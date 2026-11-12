@@ -63,7 +63,7 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 - Every one of the 1,202 clauses in the 163 rule texts has a passing and a failing sample, with the exact line and column recorded.
 - Five complete reference scripts (small, medium and large) conform to all 163 rules, and run correctly on macOS, Debian, Alpine and Bash 4.4.
-- 1,230 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
+- 1,258 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
 - The current code passes on macOS with Python 3.9 and 3.14. The Linux and other-Python runs (3.9 to 3.14, with an identical verdict on 1,672 sample scripts) were made on 12 November before the parser split, the limits and the trail, and are to be repeated before the first release.
 - Git Bash (Windows) is covered by reasoning, not execution.
 
@@ -87,5 +87,5 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 | Flavour | State |
 |---|---|
 | Bash | Built. Version 0.2.0, standard version 3, 163 rules |
-| Claude plugin | Not built. It will run the checker and relay the verdict, with no rules of its own |
+| Claude plugin | Built (`bash/plugin/`, [decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Not yet run in a live Claude Code install; no release published |
 | Dockerfile, Compose, Python, Java | Not started. Each will get its own folder, reusing the verdict format |

@@ -10,7 +10,7 @@ A local, deterministic checker that judges whether code is **written to a house 
 
 - **Bash flavour: built.** Python package `bashcheck/` in `bash/`, standard library only (decision 008). Version 0.2.0, Bash standard version 3, constitution version 1. 163 rules in 28 families, one class each, all implemented.
 - **Proved.** 1,202 clauses, each with a passing and a failing golden sample. 1,258 tests. Five complete reference scripts in `bash/testdata/comfort/` (small, medium and large) pass all 163 rules; the portability corpus (33 checks) passes on macOS, Debian, Alpine and Bash 4.4. The current code passes the suite on macOS with Python 3.9 and 3.14, and its verdict on 1,672 sample scripts is byte-identical to the baseline. The Linux and 3.10 to 3.13 runs and the cross-system build checksum (decision 013) were made before the parser split, the limits and the trail, and must be repeated before release (Docker could not pull images on 12 November, so this was not done).
-- **Added since the baseline (unreleased, see `bash/CHANGELOG.md`).** The parser split into small modules; a nesting limit of 64 (decision 016) and a time limit of 5 seconds per file (decision 015); three rules made linear; the optional per-rule trail `--trail FILE` (decision 017); `make py-test-log`; the portability harness converted to the standard (macOS run only since; Debian and Alpine to repeat); three rules on function names (decision 018: NAM-006, NAM-007, FUN-004), which make the standard version 3. PRD is v1.5.
+- **Added since the baseline (unreleased, see `bash/CHANGELOG.md`).** The parser split into small modules; a nesting limit of 64 (decision 016) and a time limit of 5 seconds per file (decision 015); three rules made linear; the optional per-rule trail `--trail FILE` (decision 017); `make py-test-log`; the portability harness converted to the standard (macOS run only since; Debian and Alpine to repeat); three rules on function names (decision 018: NAM-006, NAM-007, FUN-004), which make the standard version 3; the Claude plugin (decision 019: `bash/plugin/`, `make plugin-build`, `make plugin-install`, the checker built into it and pinned by digest) and `bash/tools/release.sh` (check, test, build, tag, publish; needs Bash 4.4+ and `gh`). PRD is v1.5.
 - **Reviewed.** The owner has reviewed every rule's clause list (eight rounds; the behaviour it settled is in the baseline of `bash/CHANGELOG.md`). All code-quality proposals are done (`bash/docs/design/code-quality-review.md`).
 - **Not done.** The Claude plugin (AC16) is built but not yet run in a live Claude Code install. No release has been cut. Git Bash is covered by reasoning, which the owner accepted. The Dockerfile, Compose, Python and Java flavours have not been started and are not to be started until asked.
 - **Record keeping.** AC14 (the checker meets its own standard) is recorded as not applicable: Python is outside the Bash standard. Each requirement is mapped to its test in `bash/docs/design/bash-checker-test-strategy.md`.
@@ -24,7 +24,8 @@ bash/                       the Bash flavour
   bashcheck/                the product: parser, rules, orchestrator, verdict, command line; data/rules.json
   tests/                    unit, golden, determinism, safety, architecture and portability tests
   testdata/                 golden/BSH-<ID>/{pass,fail}/ samples and clauses.txt; comfort/ reference scripts
-  tools/                    standard generator, clause tools, snapshots, single-file build
+  plugin/                   source of the Claude plugin (skills, hook, check.py wrapper); built by tools/build_plugin.py
+  tools/                    standard generator, clause tools, snapshots, single-file build, plugin build, release.sh
   docs/                     the standard, design notes, decisions (one short note per choice)
   Makefile, CHANGELOG.md
 ```
@@ -40,6 +41,8 @@ make py-test-log  the same with each test named; output also kept in bash/logs/p
 make py-run       check the reference scripts; must report no findings
 make py-docs      rewrite the rule tables of the standard from bashcheck/data/rules.json
 make py-build     dist/bashcheck.pyz and its checksum
+make plugin-build dist/plugin/, the Claude plugin with the checker built in (make plugin-install: into $HOME)
+tools/release.sh --tag vX.Y.Z [--dry-run]   check, test, build, tag and publish a release (Bash 4.4+, gh logged in)
 python3 -B -m tools.make_clauses       rebuild testdata/golden/*/clauses.txt from tools/clauses/
 python3 -B -m tools.clause_report      regenerate bash/docs/design/clause-coverage.md
 python3 -B -m tools.snapshot           refresh the snapshots (read the diff)
