@@ -1,10 +1,10 @@
-"""Tests for DOC-001 (doc.py), NAM-001..005 (nam.py), UNU-001..003 (unu.py) and STX (stx.py)."""
+"""Tests for DOC-001 (doc.py), NAM-001..007 (nam.py), UNU-001..003 (unu.py) and STX (stx.py)."""
 import unittest
 
 from bashcheck.canonical import BLOCKS
 from bashcheck.config import Thresholds
 from bashcheck.rules.doc import Doc001
-from bashcheck.rules.nam import Nam001, Nam002, Nam003, Nam004, Nam005
+from bashcheck.rules.nam import Nam001, Nam002, Nam003, Nam004, Nam005, Nam006, Nam007
 from bashcheck.rules.stx import Stx001, Stx002, Stx003, Stx004, Stx005, Stx101, Stx102, Stx103
 from bashcheck.rules.unu import Unu001, Unu002, Unu003
 from bashcheck.sources import SourceFile
@@ -88,6 +88,101 @@ class Nam005Rule(unittest.TestCase):
 
     def test_empty_file(self):
         self.assertEqual(seen(Nam005, "", path="X.sh"), (False, []))
+
+
+def named(name):
+    """A script that defines one function with this name."""
+    return f"{name}() {{\n  :\n}}\n"
+
+
+class Nam006Rule(unittest.TestCase):
+    def test_the_names_from_the_request(self):
+        self.assertEqual(seen(Nam006, named("x1")), (True, [(1, 1)]))
+        self.assertEqual(seen(Nam006, named("hr")), (True, [(1, 1)]))
+        self.assertEqual(seen(Nam006, named("_ts")), (True, [(1, 1)]))
+
+    def test_a_single_letter_is_left_to_nam_004(self):
+        self.assertEqual(seen(Nam006, named("q")), (True, []))
+        self.assertEqual(seen(Nam004, named("q")), (True, [(1, 1)]))
+
+    def test_the_boundary_is_three_letters(self):
+        self.assertEqual(seen(Nam006, named("get_log")), (True, []))
+        self.assertEqual(seen(Nam006, named("get_lo")), (True, [(1, 1)]))
+
+    def test_every_short_word_on_the_list_is_accepted(self):
+        for word in ("at", "as", "by", "db", "id", "in", "ip", "is", "no", "of", "ok", "on", "or", "to", "up"):
+            with self.subTest(word=word):
+                self.assertEqual(seen(Nam006, named(f"get_{word}_value")), (True, []))
+
+    def test_other_two_letter_words_are_reported(self):
+        for word in ("do", "it", "my", "go", "xq", "ab"):
+            with self.subTest(word=word):
+                self.assertEqual(seen(Nam006, named(f"get_{word}_value")), (True, [(1, 1)]))
+
+    def test_digits_are_a_word_only_after_three_letters(self):
+        self.assertEqual(seen(Nam006, named("hash_sha256")), (True, []))
+        self.assertEqual(seen(Nam006, named("get_ab1")), (True, []))
+        self.assertEqual(seen(Nam006, named("get_a1")), (True, [(1, 1)]))
+        self.assertEqual(seen(Nam006, named("get_12")), (True, [(1, 1)]))
+
+    def test_the_canonical_names_pass(self):
+        for name in ("log", "die", "usage", "main", "on_error", "start_run_log", "cleanup", "require_commands"):
+            with self.subTest(name=name):
+                self.assertEqual(seen(Nam006, named(name)), (True, []))
+
+    def test_a_name_ending_in_an_underscore_is_reported(self):
+        self.assertEqual(seen(Nam006, named("cleanup_")), (True, [(1, 1)]))
+
+    def test_each_part_of_a_library_name_is_checked(self):
+        self.assertEqual(seen(Nam006, named("strings::trim_text")), (True, []))
+        self.assertEqual(seen(Nam006, named("strings::x1")), (True, [(1, 1)]))
+        self.assertEqual(seen(Nam006, named("ab::trim_text")), (True, [(1, 1)]))
+
+    def test_one_finding_for_each_function_however_many_bad_words(self):
+        self.assertEqual(seen(Nam006, named("do_it_xq")), (True, [(1, 1)]))
+
+    def test_keyword_style_definition_is_reported_where_it_starts(self):
+        self.assertEqual(seen(Nam006, "function x1 {\n  :\n}\n"), (True, [(1, 1)]))
+
+    def test_no_functions_means_not_applicable(self):
+        self.assertEqual(seen(Nam006, "echo a\n"), (False, []))
+
+    def test_the_message_names_the_word(self):
+        outcome = Nam006().check(SourceFile("t.sh", named("get_xq_value").encode()), Thresholds())
+        self.assertIn("`xq`", outcome.findings[0].detail)
+
+
+class Nam007Rule(unittest.TestCase):
+    def test_each_vague_word_is_reported(self):
+        words = ("stuff", "thing", "things", "foo", "bar", "baz", "qux", "misc", "util", "utils", "helper",
+                 "helpers", "func", "fn", "stub", "hack")
+        for word in words:
+            with self.subTest(word=word):
+                self.assertEqual(seen(Nam007, named(f"get_{word}_value")), (True, [(1, 1)]))
+
+    def test_only_whole_words_count(self):
+        for name in ("list_utilities", "get_functions", "read_barcode", "show_stuffed_toys", "list_thingamajigs"):
+            with self.subTest(name=name):
+                self.assertEqual(seen(Nam007, named(name)), (True, []))
+
+    def test_tmp_and_temp_are_not_vague(self):
+        self.assertEqual(seen(Nam007, named("make_tmp_dir")), (True, []))
+        self.assertEqual(seen(Nam007, named("remove_temp_files")), (True, []))
+
+    def test_the_word_may_be_first_or_last(self):
+        self.assertEqual(seen(Nam007, named("stuff_count")), (True, [(1, 1)]))
+        self.assertEqual(seen(Nam007, named("list_helpers")), (True, [(1, 1)]))
+
+    def test_the_library_part_before_the_colons_counts(self):
+        self.assertEqual(seen(Nam007, named("util::trim_text")), (True, [(1, 1)]))
+
+    def test_the_canonical_names_pass(self):
+        for name in ("log", "die", "usage", "main", "on_error", "start_run_log", "cleanup"):
+            with self.subTest(name=name):
+                self.assertEqual(seen(Nam007, named(name)), (True, []))
+
+    def test_no_functions_means_not_applicable(self):
+        self.assertEqual(seen(Nam007, "echo a\n"), (False, []))
 
 
 class Unu001Rule(unittest.TestCase):

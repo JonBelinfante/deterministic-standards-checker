@@ -1,10 +1,11 @@
-"""NAM: names (NAM-001 to NAM-005)."""
+"""NAM: names (NAM-001 to NAM-007)."""
 from __future__ import annotations
 
 import re
 
 from ..config import Thresholds
 from ..header import header_of
+from ..names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
 from ..outline import Outline
 from ..sources import SourceFile
 from ..statements import writes
@@ -124,3 +125,52 @@ class Nam005(Rule):
         if not library and not EXECUTABLE_FILE.match(name):
             return Outcome(True, [Finding(1, 1, "an executable's file name is lower-case words joined by hyphens, ending `.sh`")])
         return Outcome(True)
+
+
+class Nam006(TreeRule):
+    """Every word of a function name is at least three letters, or on the short list; no `x1`; no edge underscores."""
+
+    id = "BSH-NAM-006"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind != "function":
+                continue
+            outcome.applicable = True
+            problem = self._problem(node.name)
+            if problem:
+                outcome.findings.append(Finding(node.line, node.col, f"function `{node.name}`: {problem}"))
+        return outcome
+
+    @staticmethod
+    def _problem(name: str):
+        """Why the name does not say anything, or None. A single letter is NAM-004's."""
+        if len(name) == 1:
+            return None
+        for part in name_parts(name):
+            if part.startswith("_") or part.endswith("_"):
+                return "a function name does not start or end with an underscore"
+        for word in name_words(name):
+            if re.fullmatch(r"[A-Za-z]\d+|\d+", word):
+                return f"`{word}` is a letter with digits, or only digits, not a word"
+            if len(word) < 3 and word not in SHORT_WORDS:
+                return f"`{word}` is too short to say anything"
+        return None
+
+
+class Nam007(TreeRule):
+    """A function name has none of the vague words (`stuff`, `helper`, `foo`, ...)."""
+
+    id = "BSH-NAM-007"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind != "function":
+                continue
+            outcome.applicable = True
+            vague = [word for word in name_words(node.name) if word.lower() in VAGUE_WORDS]
+            if vague:
+                outcome.findings.append(Finding(node.line, node.col, f"`{node.name}` has the vague word `{vague[0]}`"))
+        return outcome

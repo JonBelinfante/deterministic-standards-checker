@@ -117,8 +117,8 @@ class TheTrailIsComplete(unittest.TestCase):
 
     def test_every_rule_appears_once_and_none_is_silently_skipped(self):
         records = [r for r in go(inputs(a_sh=BAD)).records if r["record"] == "rule"]
-        self.assertEqual(len(records), 160)
-        self.assertEqual(len({r["rule"] for r in records}), 160)
+        self.assertEqual(len(records), len(RULE_IDS))
+        self.assertEqual(len({r["rule"] for r in records}), len(RULE_IDS))
 
     def test_every_record_has_exactly_the_documented_keys(self):
         for record in go(inputs(a_sh=BAD)).records:
@@ -214,7 +214,7 @@ class TheTrailCarriesLineage(unittest.TestCase):
         self.assertEqual(run["constitutionVersion"], CATALOGUE.constitution_version)
         self.assertEqual(run["parser"], {"name": version.PARSER_NAME, "version": version.PARSER_VERSION})
         self.assertEqual(run["config"], Thresholds().as_dict())
-        self.assertEqual((run["rulesInStandard"], run["rulesChecked"]), (160, 160))
+        self.assertEqual((run["rulesInStandard"], run["rulesChecked"]), (len(RULE_IDS), len(RULE_IDS)))
 
     def test_the_thresholds_in_force_are_recorded(self):
         files = {"/r/a.sh": BAD, "/r/c.cfg": b"max_line_length = 60\n"}
@@ -307,7 +307,7 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
 
     def test_the_run_is_meaningful(self):
         data = self.trail()
-        self.assertEqual(data.count(b'"record":"rule"'), 4 * 160)
+        self.assertEqual(data.count(b'"record":"rule"'), 4 * len(RULE_IDS))
 
     def test_repeat_runs(self):
         first = self.trail()
@@ -388,7 +388,7 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
         cli.main(["check", "--root", self.tmp.name, "--trail", self.trail, self.script], io.StringIO(), io.StringIO())
         with open(self.trail, "rb") as f:
             data = f.read()
-        self.assertEqual(data.count(b"\n"), 163)
+        self.assertEqual(data.count(b"\n"), len(RULE_IDS) + 3)  # run, file, one for each rule, result
         self.assertEqual(json.loads(data.splitlines()[0])["record"], "run")
 
     def test_an_old_trail_is_replaced(self):
@@ -626,7 +626,7 @@ class TheReferenceScriptsAreShownToBeExercised(unittest.TestCase):
             rules = [r for r in ran.records if r["record"] == "rule"]
             with self.subTest(script=os.path.basename(path)):
                 self.assertEqual(ran.code, 0)
-                self.assertEqual(len(rules), 160)
+                self.assertEqual(len(rules), len(RULE_IDS))
                 self.assertEqual([r for r in rules if r["outcome"] == "findings"], [])
                 self.assertEqual(ran.records[-1]["result"], "pass")
 

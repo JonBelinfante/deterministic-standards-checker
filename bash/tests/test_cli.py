@@ -11,7 +11,7 @@ from bashcheck.rules.registry import RULE_CLASSES
 from tests.helpers import TESTDATA
 
 BUILT = len(RULE_CLASSES)
-# a rule that has no code yet (the last one in ID order, so it is the last to be written); None once all 160 exist
+# a rule that has no code yet (the last one in ID order, so it is the last to be written); None once all 163 exist
 _BUILT_IDS = {c.id for c in RULE_CLASSES}
 UNBUILT = next((r for r in ("BSH-TIR-004", "BSH-TIR-003", "BSH-TIR-002", "BSH-TIR-001", "BSH-STX-103") if r not in _BUILT_IDS), None)
 
@@ -39,7 +39,7 @@ class Check(unittest.TestCase):
     def test_a_conforming_file_exits_0(self):
         code, out, err = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("a.sh conforms to the Bash standard, version 2.", out)
+        self.assertIn("a.sh conforms to the Bash standard, version 3.", out)
 
     def test_a_file_that_does_not_conform_exits_1(self):
         code, out, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": BAD})
@@ -58,7 +58,7 @@ class Check(unittest.TestCase):
 
     def test_the_text_form_is_the_default(self):
         _, text, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
-        self.assertTrue(text.startswith("bash-check 0.2.0 | Bash standard version 2 | constitution version 1"))
+        self.assertTrue(text.startswith("bash-check 0.2.0 | Bash standard version 3 | constitution version 1"))
 
     def test_several_files_are_reported_in_path_order(self):
         _, out, _ = run(["check", "--root", "/r", "--format", "json", "/r/b.sh", "/r/a.sh"], {"/r/a.sh": GOOD, "/r/b.sh": GOOD})
@@ -127,9 +127,9 @@ class Rules(unittest.TestCase):
         code, out, _ = run(["rules"])
         self.assertEqual(code, 0)
         lines = out.splitlines()
-        self.assertEqual(lines[0], "Bash standard version 2 | constitution version 1 | 160 rules, " + str(BUILT) + " implemented")
+        self.assertEqual(lines[0], "Bash standard version 3 | constitution version 1 | 163 rules, " + str(BUILT) + " implemented")
         rows = [line for line in lines if "BSH-" in line]
-        self.assertEqual(len(rows), 160)
+        self.assertEqual(len(rows), 163)
         self.assertTrue(any(line.startswith("  BSH-FMT-001  P3,P4   ") for line in rows))  # built: a space
         if UNBUILT:
             self.assertTrue(any(line.startswith(f"- {UNBUILT}  ") for line in rows))  # not yet: a dash
@@ -139,7 +139,7 @@ class Rules(unittest.TestCase):
         _, out, _ = run(["rules", "--format", "json"])
         data = json.loads(out)
         self.assertEqual(list(data), ["standard", "constitutionVersion", "rules"])
-        self.assertEqual(len(data["rules"]), 160)
+        self.assertEqual(len(data["rules"]), 163)
         self.assertEqual(sum(e["implemented"] for e in data["rules"]), BUILT)
         self.assertEqual(list(data["rules"][0]), ["id", "principles", "text", "why", "fix", "profile", "tiers", "implemented"])
 
@@ -171,8 +171,8 @@ class Version(unittest.TestCase):
     def test_prints_the_versions_that_define_the_law_applied(self):
         code, out, _ = run(["version"])
         self.assertEqual(code, 0)
-        self.assertEqual(out, "bash-check 0.2.0\nBash standard version 2\nconstitution version 1\n"
-                              "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 160\n")
+        self.assertEqual(out, "bash-check 0.2.0\nBash standard version 3\nconstitution version 1\n"
+                              "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 163\n")
 
 
 if __name__ == "__main__":

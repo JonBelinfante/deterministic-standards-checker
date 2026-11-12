@@ -1,8 +1,8 @@
 # Bash checker
 
-The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 160 rules in 28 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
+The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 163 rules in 28 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.2.0 · Bash standard version 2 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 0.2.0 · Bash standard version 3 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -21,9 +21,9 @@ python3 -m bashcheck version
 - Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` internal error (including a file that takes longer than 5 seconds to check, which gets no verdict).
 - You choose which files to check. The checker does not guess file types or search for files.
 
-**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 2". The JSON form carries the same fields.
+**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 3". The JSON form carries the same fields.
 
-**The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 160 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
+**The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 163 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
 
 **Settings.** `--config FILE` takes one `name = integer` per line, with `#` comments. The eleven names are the limits in section 4 of the [standard](docs/bash-standard.md) (`max_line_length`, `max_function_lines`, `max_nesting_depth`, `max_list_chain`, `max_pipeline_stages`, `max_file_lines`, `max_elif_branches`, `max_heredoc_lines`, `max_function_params`, `max_small_lines`, `max_medium_lines`). An unknown or repeated name is an error. Settings cannot enable, disable or change a rule.
 
@@ -66,6 +66,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `bashcheck/outline/` | The parser: text in, block tree out. A set of small modules (cursor, lexer, words, here-documents, one parser for each kind of command) joined by `parser.py`; it refuses more than 64 levels of nesting |
 | `bashcheck/deadline.py` | The time limit: five seconds for each file. The only place that reads a clock |
 | `bashcheck/trail.py` | The optional trail (`--trail FILE`): a record of every rule execution, rendered from the verdict |
+| `bashcheck/names.py`, `effects.py` | Shared facts for NAM-006, NAM-007 and FUN-004: the pinned word lists, and what a function visibly does (deletes, stops a process, runs unseen code) |
 | `bashcheck/layout.py` | The shared "where should each line be" behind FMT-001, 002, 004 and 005 |
 | `bashcheck/commands.py` | Which command a simple command really runs (looks through `sudo`, `env`, ...) |
 | `bashcheck/blocks.py`, `header.py`, `tier.py` | Shared facts: canonical blocks, the header, the size tier of a script |

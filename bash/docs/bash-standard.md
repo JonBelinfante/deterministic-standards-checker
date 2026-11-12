@@ -1,6 +1,6 @@
 # Bash standard
 
-Status: **version 2, amended 11 November 2026** on Jon Belinfante's instruction so that every rule text states what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
+Status: **version 3, amended 12 November 2026** on Jon Belinfante's instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md): NAM-006, NAM-007 and FUN-004, 163 rules in all). Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -295,7 +295,8 @@ The example is also a permanent golden case. Every release must pass it with zer
 | ARR | `compress_old`, `cleanup` | `local -a`, filled by `mapfile` from a captured variable, expanded as `"${old_logs[@]}"`. |
 | FLO | `compress_old`, `main`, `write_report` | `if`/`elif`/`else`, `case` with `*)`, `IFS= read -r` loop. |
 | PIP | `largest_logs`, `write_report` | A three-stage pipeline one stage per line, `find -exec ... {} +` instead of `xargs`, a loop fed by a here-string instead of a pipe. |
-| FUN | Every function | Named parameters from `local x="${1:?...}"`. |
+| FUN | Every function | Named parameters from `local x="${1:?...}"`. A name that starts with a read verb (`check_directory`, `show_report`) only reads. |
+| NAM | Every function | Names built from whole words: `compress_old`, `largest_logs`, not `x1` or `do_it` (NAM-006, NAM-007). |
 | WSP, UNU | Whole file | Single spaces, no padding, and every variable and function is used. |
 
 ### Rules satisfied by absence
@@ -351,10 +352,10 @@ IDs are `BSH-<family>-<number>`, where the family is a three-letter code. The ta
 | PIP | Pipelines and chains | Pipeline layout, `&&`/`||` chains and `xargs`. |
 | FLO | Control flow | `if`, `case` and loops: branch limits, mandatory `else` and default branches. |
 | ARR | Arrays | Declaring, filling and expanding arrays safely. |
-| FUN | Functions | Parameters, naming and shape of functions. |
+| FUN | Functions | Parameters, naming and shape of functions, and that a name starting with a read verb does not delete, stop a process or run unseen code. |
 | HDC | Here-documents | Delimiter quoting and naming, closing position and no `<<-`. |
 | SUB | Subshells and signals | `cd` in subshells, nesting, background jobs and `trap`. |
-| NAM | Naming | Case and form of function, constant and variable names, and `local` declarations. |
+| NAM | Naming | Case and form of function, constant and variable names, `local` declarations, and that a function name is made of whole, meaningful words. |
 | LAY | Layout | Indentation, blank lines and where keywords sit on the line. |
 | FMT | Indentation and placement | Bodies, closers and braces lined up with their openers. |
 | WSP | Whitespace | Trailing whitespace, stray blank lines and repeated spaces. |
@@ -638,6 +639,7 @@ For lists of items, use arrays. Never a string with spaces in it. Because namere
 | FUN-001 | Inside a function, positional parameters appear only on the right of a `local name=` assignment, using `:?` when required (`local dir="${1:?directory required}"`). `"$@"` may be passed on or iterated. `main` is exempt (its argument loop may use `$1`, `$#` and `shift`). | Names document what each parameter is. `:?` fails with a clear message instead of a vague unbound-variable error. | Start the function with `local name="${1:?name required}"` and use the name. | P3, P1 | A |
 | FUN-002 | A function has at most `max_function_params` positional parameters (threshold): the highest number used, so `${5}` means five. | Many positional parameters are hard to remember in order. Beyond a few, the call is easy to get wrong. | Group related values, or split the function. | P3 | A |
 | FUN-003 | A function is not named after a Bash builtin, or after a command in the portability table or the `Requires:` list. | A function called `cd`, `rm` or `date` silently replaces the real command for every later call. | Rename the function so it doesn't match a builtin or command. | P2, P5 | A |
+| FUN-004 | A function whose name starts with a read verb (`check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate`, `verify`) does not delete, stop a process, or run code it cannot see. Deleting is `rm`, `rmdir`, `unlink`, `shred`, `truncate`, `find` with `-delete`, or `find` with `-exec`, `-execdir`, `-ok` or `-okdir` followed by one of those. Stopping is `kill`, `pkill` or `killall`, except `kill -0` and `kill -l`, which only test and list. Code it cannot see is `eval`, `source`, `.` and a command word that is not plain text (`"${cmd[@]}"`). `command -v` is a lookup, not a run. The same holds for each function it calls in the same file, at any depth, and the call is reported; a called function that itself starts with a read verb is judged on its own. | A name is a promise. A function called `check_cache` or `get_status` that deletes files or runs a command built at run time surprises everyone who calls it, and callers rely on a read-only name being safe. | Give the function an honest name (`remove_`, `clear_` or `stop_`), or move the deleting or stopping into its own function with such a name and call that from a function that does not claim to only read. | P2, P1 | A |
 <!-- rules:end FUN -->
 
 ### HDC: here-documents
@@ -676,7 +678,18 @@ Whitespace inside here-document bodies is data and is never flagged by the white
 | NAM-003 | Variables assigned inside a function are declared `local` earlier in that function and are `lower_snake_case`. The only exceptions are `RUN_LOG` in `start_run_log` and `CLEANUP_PATHS` appends. `declare` does not count as `local`; loop variables and the targets of `read`, `mapfile`, `getopts` and `printf -v` are assignments; a `VAR=x cmd` prefix is not. | Without `local`, a variable leaks into the whole script and can overwrite another function's value. | Add `local` and name it in `lower_snake_case`. | P1, P4 | A |
 | NAM-004 | No single-letter names except `i`, `j`, `k` (allowed wherever they appear, since use as a loop counter cannot be seen). `_` marks a deliberately discarded value (UNU-001). A single-letter function name fails. | A single letter says nothing about what the value is. Loop counters are the conventional exception. | Give the variable a name that says what it holds. | P3 | A |
 | NAM-005 | An executable's file name matches `^[a-z][a-z0-9-]*\.sh$`. A library's matches `^[a-z][a-z0-9-]*\.lib\.sh$`. The suffix must agree with the declared kind (HDR-002); a file is a library only if its header declares it. | The name says what a file is before it is opened, and can't contradict the header. | Rename the file, for example `rotate-logs.sh` or `text-utils.lib.sh`. | P4, P2 | F |
+| NAM-006 | Every word of a function name is at least three letters long, or one of `at`, `as`, `by`, `db`, `id`, `in`, `ip`, `is`, `no`, `of`, `ok`, `on`, `or`, `to`, `up`. A word is a part between `_` (and each side of `::` in a library name). One letter followed by digits (`x1`) or only digits is not a word. A name does not start or end with `_`. A single-letter name is NAM-004's. | A name like `x1`, `hr` or `do_it` says nothing about what the function does, so every reader has to open it to find out. Whole words name the job. | Rename the function with whole words that say what it does, for example `read_config` instead of `rc` or `x1`. | P3, P2 | A |
+| NAM-007 | A function name has none of these vague words: `stuff`, `thing`, `things`, `foo`, `bar`, `baz`, `qux`, `misc`, `util`, `utils`, `helper`, `helpers`, `func`, `fn`, `stub`, `hack`. | A word like `stuff` or `helper` fills the name without saying what the function does. | Replace the vague word with what the function works on, for example `format_report` instead of `format_stuff`. | P3, P2 | A |
 <!-- rules:end NAM -->
+
+**How function names are judged (NAM-006, NAM-007, FUN-004).** A name is split at its underscores into words, and each word is looked up in a short list fixed in the checker: no dictionary, no language model, so the same file gives the same verdict on every machine. The lists are the ones printed in the rule texts above.
+
+- A word has at least three letters, or is one of the fifteen short words (`db`, `id`, `ip`, `of`, `in`, `to` and so on). So `x1`, `hr`, `do_it`, `get_xq` and `_ts` fail, and `get_db_id`, `read_config` and `hash_sha256` pass.
+- A name has no vague word. `stuff`, `thing`, `foo`, `helper`, `util` and the others fill a name without saying anything. `tmp` and `temp` are fine: they name something real.
+- A name that starts with a read verb (`check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate`, `verify`) is a promise that the function only looks. FUN-004 holds it to that for what the shell shows: no deleting, no stopping a process, no running of code the checker cannot see, in the function or in any function of the file that it calls.
+- A noun-first helper such as `largest_files`, `extension_of` or `sql_in_recovery` is allowed. The standard does not require a verb first.
+
+What the checker cannot judge is whether a well-formed name is the *right* one (`get_total` for something that returns a count of files), or what an external program does (see section 6).
 
 ### LAY: layout
 
@@ -862,11 +875,19 @@ What the results show:
 - **Why and How to fix wording** is agreed for every rule. Wording changed since then is flagged in the status line.
 - **Boilerplate in proportion to size and need**: small (up to 20 lines of own code), medium (up to 99) and large (100 or more). Size is the script's own code, outside the template. The small tier keeps a single appended log file. The tier is inferred from the script's content by the checker (TIR-001, TIR-002). Nothing is declared.
 
+### Decided (Jon Belinfante, 12 November 2026)
+
+- **Function names must say something** (NAM-006, NAM-007), judged by pinned word lists, not by language processing. A name need not start with a verb.
+- **A read-verb name must not delete, stop a process or run unseen code** (FUN-004). Only the unambiguous effects are covered. `kill -0` and `kill -l` only test and list, so they are allowed. `tmp` and `temp` are not vague words.
+- **The standard is version 3**, with 163 rules (decision 018).
+
 ### Still open
 
 1. **Kind declaration form and principles.** The kind declaration `# script-kind: executable`, and whether P1 to P8 are the right principles. These two are all that stand between this draft and approval, apart from the checks listed in the known gaps.
 
 ## 6. Known gaps
+
+- FUN-004 and NAM-006/007 judge only what the shell shows and the words they are given. An external program is opaque: a function named `check_round_trip` that inserts a row through `psql`, or one that runs `docker rm`, is not reported. Writing a file (`>`, `mv`, `cp`, `touch`, `mkdir`) is not an effect yet, because it is ambiguous for a verb such as `scan` that writes its own temporary file. Whether a well-formed name is the right name is a judgement the checker does not make.
 
 - Interactive scripts (prompts, `[[ -t 0 ]]`, colour output) are not covered.
 - Which of these rules apply inside a Dockerfile `RUN` fragment is only roughly set by the Profile column. The Dockerfile checker needs its own pass.

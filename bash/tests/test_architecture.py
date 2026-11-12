@@ -35,6 +35,8 @@ ALLOWED = {
     "bashcheck.outline": set(),
     "bashcheck.layout": {"bashcheck.outline"},
     "bashcheck.commands": {"bashcheck.outline"},
+    "bashcheck.names": set(),
+    "bashcheck.effects": {"bashcheck.commands", "bashcheck.names", "bashcheck.outline"},
     "bashcheck.sources": {"bashcheck.outline", "bashcheck.layout"},
     "bashcheck.canonical": set(),
     "bashcheck.header": {"bashcheck.sources"},
@@ -60,7 +62,7 @@ ALLOWED = {
 }
 RULE_FAMILY_MAY_IMPORT = {"bashcheck.rules.base", "bashcheck.config", "bashcheck.sources", "bashcheck.outline", "bashcheck.layout",
                           "bashcheck.commands", "bashcheck.header", "bashcheck.blocks", "bashcheck.options", "bashcheck.statements", "bashcheck.tables", "bashcheck.externals", "bashcheck.calls", "bashcheck.tier", "bashcheck.environment", "bashcheck.cstylefor",
-                          "bashcheck.tier"}
+                          "bashcheck.tier", "bashcheck.names", "bashcheck.effects"}
 # The only parts that hash bytes: the input file, the rule data and the trail (decision 017). Hashing is deterministic
 # and has no I/O, but a rule has no business with it.
 MAY_HASH = {"bashcheck.sources", "bashcheck.catalogue", "bashcheck.trail"}

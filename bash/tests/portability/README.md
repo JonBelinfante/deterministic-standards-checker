@@ -13,5 +13,17 @@ Run it on each supported platform with that platform's own tools. Results (12 No
 | Windows, Git Bash | | not run. Accepted by Jon Belinfante on 12 November 2026 as covered by reasoning: it cannot be reached from the machines used so far |
 
 ```
-W=/tmp/corpus-work D=$PWD/testdata/comfort bash tests/portability/run-corpus.sh
+WORK_DIR=/tmp/corpus-work CORPUS_DIR=$PWD/testdata/comfort bash tests/portability/run-corpus.sh
 ```
+
+`WORK_DIR` (an empty directory, deleted and recreated) and `CORPUS_DIR` are required; `RUN_LOG_DIR` is optional. `--help` prints the usage.
+
+## The harness is itself written to the Bash standard
+
+`run-corpus.sh` was converted on 12 November 2026, so it meets all 163 rules (it had 354 findings before). It is a large script: it carries the full template, and its cases are run by small functions instead of top-level commands. What changed for a user:
+
+- The environment variables are `WORK_DIR` and `CORPUS_DIR` (they were `W` and `D`; the standard forbids single-letter names).
+- The first line of output names the machine as Bash describes it (for example `aarch64-apple-darwin27.0.0`), instead of `uname` output.
+- It keeps going when a check fails, counts every failure and then exits 1, as before. It also writes its own run log to `RUN_LOG_DIR`.
+
+The 33 checks, their labels and their order are unchanged. On macOS (Bash 5.3.20) the output of the converted harness is identical to the original's, apart from the platform line, for a passing run and for a run where every check fails. **The table above was produced by the original harness. After the conversion it has been run on macOS only; the Debian and Alpine runs (including Bash 4.4) are still to be repeated.**

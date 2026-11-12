@@ -1,0 +1,5 @@
+NAM-007.c1	A name without a vague word is accepted; a name with one is reported.	clear-names	vague-word
+NAM-007.c2	A vague word is reported whether it comes first, in the middle or last.	clear-names	vague-word-positions
+NAM-007.c3	`tmp` and `temp` are not vague words.	tmp-and-temp-are-fine	vague-word
+NAM-007.c4	Only whole words are matched: `utilities`, `functions` and `barcode` are accepted.	words-that-contain-a-vague-word	vague-word
+NAM-007.c5	In a library name both parts are checked.	clear-names	vague-library-name

@@ -1,0 +1,7 @@
+NAM-006.c1	Words of three or more letters are accepted.	long-words	two-letter-word
+NAM-006.c2	A word of one or two letters that is not on the short list is reported.	long-words	two-letter-word
+NAM-006.c3	The fifteen short words (`at as by db id in ip is no of ok on or to up`) are accepted.	short-words-on-the-list	two-letter-word
+NAM-006.c4	One letter followed by digits, or only digits, is not a word and is reported; digits after three or more letters are accepted.	digits-inside-longer-words	letter-and-digits
+NAM-006.c5	A name that starts or ends with an underscore is reported.	no-edge-underscores	edge-underscores
+NAM-006.c6	In a library name `lib_name::func` each part is checked.	library-name	library-short-part
+NAM-006.c7	A single-letter name is left to NAM-004 and is not reported here.	single-letter-is-nam-004	two-letter-word

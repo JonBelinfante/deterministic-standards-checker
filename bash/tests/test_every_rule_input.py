@@ -1,7 +1,7 @@
 """Safety and encoding, proved on the inputs of every rule (AC3, AC4, AC12).
 
 `test_safety.py` and `test_determinism.py` use a few hand-made scripts. These tests use the golden samples, one
-passing and one failing for every rule, so each of the 160 rules has met the guards: nothing is started, no network
+passing and one failing for every rule, so each of the 163 rules has met the guards: nothing is started, no network
 is used, only the declared files and the rule data are opened, nothing is written, and bytes that are not plain LF
 text fail under their own rule instead of breaking anything.
 """
@@ -62,7 +62,7 @@ class EveryRuleSafety(unittest.TestCase):
         self.dir.cleanup()
 
     def test_the_samples_cover_every_rule(self):
-        self.assertGreaterEqual(len(SAMPLES), 2 * 160 - 20)  # a floor: nearly every rule has both kinds
+        self.assertGreaterEqual(len(SAMPLES), 2 * 163 - 20)  # a floor: nearly every rule has both kinds
 
     def test_nothing_is_started_opened_written_or_sent(self):  # AC3, AC12
         opened = []

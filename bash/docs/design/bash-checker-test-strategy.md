@@ -17,8 +17,8 @@ The checker judges how code is written, never whether it works. The tests follow
 ## 2. The argument in six steps
 
 1. The PRD says a file conforms **only if no rule has a violation** (section 11).
-2. So the verdict on a whole script is fully decided by the 160 rule results. There is nothing else to test at that level.
-3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,179 clauses at present; `tools/clause_report.py` lists them.
+2. So the verdict on a whole script is fully decided by the 163 rule results. There is nothing else to test at that level.
+3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,202 clauses at present; `tools/clause_report.py` lists them.
 4. Each clause has a **positive case** (a script that satisfies it, so the rule reports nothing) and a **negative case** (a script that breaks it, so the rule reports the exact line and column).
 5. If every clause of every rule is proved this way, and the rules are independent and all run on every file, then the whole-script verdict is correct by construction.
 6. Whole-file tests then check the argument itself: complete compliant scripts must pass, and the full run must agree with each rule on its own.
@@ -107,7 +107,7 @@ A rule's behaviour changes only by amending its text, with the owner's approval 
 
 ### 5.3 Negative tests on whole files
 
-- Every golden sample, positive and negative, of every rule that applies to all tiers (148 of the 160) is also run through the **whole checker**, not only the rule. The whole run must report that rule at exactly the recorded positions. This shows that the verdict is `fail` where it should be, and that nothing in the full run adds or hides a finding.
+- Every golden sample, positive and negative, of every rule that applies to all tiers (151 of the 163) is also run through the **whole checker**, not only the rule. The whole run must report that rule at exactly the recorded positions. This shows that the verdict is `fail` where it should be, and that nothing in the full run adds or hides a finding.
 - Every finding from every negative sample must carry its reason and fix (`EveryFindingIsComplete`).
 - The corpus scripts are reformatted in 24 ways (`testdata/mangled`). Each variant must be flagged by some rule (`test_golden.py::ReformattedCorpus`), which shows that damaging a compliant script's layout does not go unnoticed.
 - Hand-written awkward files have their full reviewed verdicts recorded as snapshots (`tools/snapshot.py`, `test_snapshots.py`), so any change of behaviour shows as a failing test.
@@ -164,9 +164,9 @@ The constitution is satisfied in two ways: **the standard's rules express each p
 
 | Principle | Rules citing it | Mainly in families | Evidence |
 |---|---|---|---|
-| P1 Fail predictably | 60 | ERR, SEC, FLO, ARR, CLI | Rule-level positive and negative cases; reference script has strict mode and traps |
-| P2 Explicit over implicit | 18 | QUO, ARR, REQ, CFG | The same; negative cases for each undeclared or implicit form |
-| P3 Readable by the next person | 36 | LAY, FMT, CLI, FLO, UNU | The same; layout cases check exact positions |
+| P1 Fail predictably | 61 | ERR, SEC, FLO, ARR, CLI | Rule-level positive and negative cases; reference script has strict mode and traps |
+| P2 Explicit over implicit | 21 | QUO, ARR, REQ, CFG | The same; negative cases for each undeclared or implicit form |
+| P3 Readable by the next person | 38 | LAY, FMT, CLI, FLO, UNU | The same; layout cases check exact positions |
 | P4 Consistent across the codebase | 47 | FMT, BAN, WSP, CLI, NAM | The same; canonical blocks compared with the reference text |
 | P5 Simple over clever | 26 | BAN, LAY, OPT, SUB, PIP | The same; limits on length, nesting and chains have boundary cases |
 | P6 Local and self-contained | 12 | BAN, SEC, PLT | The same; no fetching, no `eval`, no following of `source` |
@@ -215,6 +215,8 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | Test | Purpose |
 |---|---|
 | Parser cases against `shfmt` (`tools/parse_cases.py`, `test_parse_cases.py`) | The parser reads constructs as a mature parser does, and every difference is explained |
+| Names and effects (`tests/test_names_and_effects.py`) | The two shared-fact modules behind NAM-006, NAM-007 and FUN-004: the word lists, the words of a name, what a function visibly does, and a **drift guard** that the lists equal the words printed in the rule texts (decision 018) |
+| The repository's own scripts (`tests/test_repo_scripts.py`) | Every shell file outside the golden samples (reference scripts, reformatted copies, canonical blocks, the portability harness, parser inputs) is clean under NAM-006, NAM-007 and FUN-004. The portability harness is also held to the whole standard (`ThePortabilityHarnessIsWrittenToTheStandard`): it had 354 findings and was converted on 12 November 2026 |
 | Parser components (`tests/outline/test_parser_components.py`) | Each parser module on its own, every rejection message and place, and the extension point of the command dispatcher. Line coverage of `bashcheck/outline` was measured at 100% over the whole suite (Python 3.14; 3.9 differs only in four `break`/`pass` lines it does not trace) |
 | Limits (`tests/test_limits.py`) | Nesting at and beyond 64 levels on eight constructs, through the whole checker, with every rule run on a file at the limit; the five-second limit with a clock the test controls, between tokens and between rules, and exit 3 with no verdict; one realistic large input inside the limit (decisions 015 and 016) |
 | Architecture (`test_architecture.py`) | Only allowed imports, no banned modules, no mutable module state |
@@ -261,7 +263,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 | Property | What must be true | How it is proved |
 |---|---|---|
-| **Complete** | For every file there is exactly one `file` record and exactly one `rule` record for each of the 160 rules, in ID order, each rule once | Run the checker with a trail on each golden sample and each comfort script; count and order the records |
+| **Complete** | For every file there is exactly one `file` record and exactly one `rule` record for each of the 163 rules, in ID order, each rule once | Run the checker with a trail on each golden sample and each comfort script; count and order the records |
 | **True** | The trail and the verdict agree: the rules with outcome `findings` or `clean` are exactly `rulesApplied`, those `not-applicable` are exactly `rulesNotApplicable`, and the finding counts and positions are equal | Parse both outputs of one run and compare them rule by rule |
 | **Reasons are right** | A tier-limited rule on a small file says `outside-tier`; a tree rule on a file that does not parse says `no-tree`; a rule with nothing to check says `nothing-to-check`. The three are never confused | One sample for each reason, taken from the existing golden and tier cases |
 | **Lineage** | `sha256` and `bytes` equal the hash and length of the input; `catalogueSha256` equals the hash of the packed `rules.json`; the versions and thresholds equal those in the verdict header; `verdictSha256` equals the hash of the verdict rendered as JSON | Recompute each independently in the test |
@@ -280,13 +282,37 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 **The trail as proof of behaviour.** Once the trail exists the suite can ask questions about the checker that need no knowledge of any one rule:
 
-- **Every rule can run.** Over the comfort corpus and the golden samples, each of the 160 rules appears at least once as `clean` and at least once as `findings`. A rule that is only ever `not-applicable` is dead code or has a sample that never reaches it.
-- **No rule is silently skipped.** For every file the count of `rule` records is 160. This replaces trust in the orchestrator's loop with a check of its output.
+- **Every rule can run.** Over the comfort corpus and the golden samples, each of the 163 rules appears at least once as `clean` and at least once as `findings`. A rule that is only ever `not-applicable` is dead code or has a sample that never reaches it.
+- **No rule is silently skipped.** For every file the count of `rule` records is 163. This replaces trust in the orchestrator's loop with a check of its output.
 - **The comfort corpus is proved to be exercised.** The five reference scripts together must show every rule as `clean` or `not-applicable` for a stated reason, and none as `findings` (AC13).
 
 **Release evidence.** For each release the trail of the comfort corpus is generated, checksummed and kept with the release (the `.pyz` checksum already is). An auditor can then see which rules ran on which reference scripts and that all of them passed, without running anything. The trail is also uploaded as a build artefact in CI, so every run of the pipeline leaves one, which answers the earlier gap that test runs leave no record (gap 9).
 
 **What this does not prove.** It does not prove a rule is *right*; the clause tests do that. It shows that a rule ran and what it reported. It is not a signature, so it shows what was judged, not who ran the checker.
+
+### 8.3 Testing the rules that judge names and promises
+
+*Decision 018. NAM-006, NAM-007 and FUN-004; 23 clauses; standard version 3.*
+
+**Intent.** These rules can go wrong in a way most rules cannot: not by missing a fault, but by reporting a good name. A rule that flags `extension_of` or `check_directory` would be worse than none, because every one of the 163 rules must pass the reference scripts (AC13), and a writer who is wrongly refused loses trust in the standard. So the tests look at false positives first, then at missed faults, then at drift between the text and the code.
+
+| What must be true | How it is proved |
+|---|---|
+| Every part of each text has a case that passes it and a case that fails it | The golden samples: 7 clauses for NAM-006, 5 for NAM-007 and 11 for FUN-004, each pair named in `clauses.txt` (decision 010) |
+| The edges are exact | Unit tests at the boundary: three letters pass and two fail; each of the fifteen short words passes and other two-letter words fail; `sha256` passes and `x1` fails; each of the sixteen vague words is reported and `utilities` is not; each of the thirteen read verbs counts and `checkout_files` does not |
+| The reference scripts and the converted `pg-replication` scripts still conform | The comfort corpus run (AC13) and a run over the converted project; neither changed |
+| A good idiom is not refused | `kill -0 "${pid}"` (is the process there?), `kill -l`, `command -v tool`, `find ... -exec wc` and a noun-first helper all pass; each was a false positive in the first prototype or a case thought of while writing the rule |
+| Calls are followed, and only once | Chains of three functions, a circle of calls, a function calling itself, a read-verb function called from another (reported once, in its own body) |
+| The word lists and the printed rule texts are the same words | A drift guard: the short words, the vague words, the read verbs and each deleting, stopping and unseen-code command named in the rule text are compared, as sets, with the constants in `names.py` and `effects.py` |
+| The rule is not applicable when it has nothing to check | A file with no function (NAM-006, NAM-007) and a file with no read-verb function (FUN-004) |
+| Nothing else changed | The 1,179 clauses of the other rules still pass unchanged; the reviewed snapshots are byte-identical; the verdict of the earlier rules on the 1,672 sample scripts is unchanged |
+
+**Evidence that came before the rules.** A prototype was run on three sets of real names before any rule was written: the five reference scripts (23 names), the converted `pg-replication` scripts (54) and their originals (14). It showed that the bad names (`q`, `hr`, `_ts`, `_log_footer`, `_stamp_and_tee`) are caught cleanly, and that a rule demanding a verb first would flag `extension_of`, `used_percent`, `largest_files` and `sql_in_recovery`. That is why the rules do not demand a verb first (decision 018). The rules as built give no finding on the reference corpus or the converted scripts, and on the originals they find `hr`, `_ts`, `_stamp_and_tee` and `_log_footer`.
+
+**What the tests do not prove.**
+- That a well-formed name is the *right* name. `get_total` for something that counts files passes.
+- Anything an external program does. `check_round_trip` in the converted `verify.sh` inserts a row through `psql`, and FUN-004 does not report it. This is the stated gap in the standard, section 6.
+- That the word lists suit every team's vocabulary. They are a starting point, fixed by the standard; a word that is wrong for a project is changed by a release, not by a setting.
 
 ## 9. Known gaps
 
@@ -302,12 +328,14 @@ These are stated so that the claim "validated" is not larger than the evidence.
 8. **Growth with the size of the file is not tested.** `TheTimeTarget` would catch a slowdown of several times at 2,000 lines, but not a rule that grows with the square of the file and is only slow on files of 5,000 lines or more. The figures in the design are measured by hand. An automatic check would compare the time for a file and for the same file doubled, and is not written because the ratio of two real timings is itself machine-dependent.
 9. **Test runs are recorded only on a developer's machine.** `make py-test` prints to the terminal and keeps nothing. `make py-test-log` runs the same tests with each test named and keeps the output, with the time it started, in `bash/logs/py-test-<UTC time>.log` (not in git); `tools/test_log.py`, tested by `tests/test_test_log.py`. That log is a developer's record, with a clock in it. It is not the checker's trail, which records what the *checker* did on its inputs and holds no times. CI does not yet keep a test log, and the release-evidence pack and the CI upload described in section 8.2 are not set up yet.
 
+10. **The name rules are checked against three small sets of real names.** The reference corpus (23 names), the converted project (54) and its originals (14). A larger, independent set of everyday scripts could show a good name that the rules refuse, or a bad one that they accept. The lists can be changed only by a release (decision 018).
+
 ## 10. When the checker counts as validated
 
 The Bash checker is validated when all of the following hold:
 
 1. `make py-test` passes with no failure and no unexplained skip.
-2. `make py-run` reports every comfort script as conforming, with 160 of 160 rules checked.
+2. `make py-run` reports every comfort script as conforming, with 163 of 163 rules checked.
 3. Every AC in section 6 is **A** or **D**, or has a recorded reason (AC14).
 4. The owner of the standard has reviewed the clause lists for all rules, and every change that came out of the review is in `CHANGELOG.md`.
 5. The gaps in section 9 are closed or accepted in writing.

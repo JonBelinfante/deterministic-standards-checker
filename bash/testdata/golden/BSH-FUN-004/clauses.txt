@@ -1,0 +1,11 @@
+FUN-004.c1	A read-verb function that runs `rm`, `rmdir`, `unlink`, `shred` or `truncate` is reported.	read-verb-reads	read-verb-deletes
+FUN-004.c2	`find -delete` and `find -exec rm` are reported; `find -exec` of a command that only reads is accepted.	find-exec-of-a-reader	find-deletes
+FUN-004.c3	`kill`, `pkill` and `killall` are reported; `kill -0` and `kill -l`, which only test and list, are accepted.	kill-zero-tests-a-process	read-verb-stops-a-process
+FUN-004.c4	`eval`, `source` and `.` are reported.	read-verb-reads	read-verb-runs-unseen-code
+FUN-004.c5	A command word that is not plain text, such as `"${cmd[@]}"` or `${tool}`, is reported.	read-verb-reads	read-verb-runs-a-variable-command
+FUN-004.c6	`command -v` is a lookup, not a run, and is accepted.	command-v-and-lookup	read-verb-deletes
+FUN-004.c7	A function that does not start with a read verb may delete, stop a process or run code.	other-verbs-may-delete	read-verb-deletes
+FUN-004.c8	A call to a function of the file that deletes, at any depth, is reported at the call.	calls-a-reading-helper	calls-a-deleting-helper
+FUN-004.c9	A called function that itself starts with a read verb is judged on its own and is not reported again at the call.	calls-a-reading-helper	reader-helper-reported-once
+FUN-004.c10	Every one of the thirteen read verbs counts; a name that only begins with the same letters (`checkout_files`) does not.	lookalike-verbs	every-read-verb
+FUN-004.c11	A name that is only a read verb (`report`, `list`) counts.	read-verb-reads	verb-alone

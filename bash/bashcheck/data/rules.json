@@ -1,5 +1,5 @@
 {
-  "standard": {"name": "Bash standard", "version": 2},
+  "standard": {"name": "Bash standard", "version": 3},
   "constitutionVersion": 1,
   "principles": [
     {"id": "P1", "name": "Fail predictably"},
@@ -1297,6 +1297,18 @@
       "tiers": "all"
     },
     {
+      "id": "BSH-FUN-004",
+      "family": "FUN",
+      "table": "FUN",
+      "stage": 4,
+      "principles": ["P2", "P1"],
+      "text": "A function whose name starts with a read verb (`check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate`, `verify`) does not delete, stop a process, or run code it cannot see. Deleting is `rm`, `rmdir`, `unlink`, `shred`, `truncate`, `find` with `-delete`, or `find` with `-exec`, `-execdir`, `-ok` or `-okdir` followed by one of those. Stopping is `kill`, `pkill` or `killall`, except `kill -0` and `kill -l`, which only test and list. Code it cannot see is `eval`, `source`, `.` and a command word that is not plain text (`\"${cmd[@]}\"`). `command -v` is a lookup, not a run. The same holds for each function it calls in the same file, at any depth, and the call is reported; a called function that itself starts with a read verb is judged on its own.",
+      "why": "A name is a promise. A function called `check_cache` or `get_status` that deletes files or runs a command built at run time surprises everyone who calls it, and callers rely on a read-only name being safe.",
+      "fix": "Give the function an honest name (`remove_`, `clear_` or `stop_`), or move the deleting or stopping into its own function with such a name and call that from a function that does not claim to only read.",
+      "profile": "A",
+      "tiers": "all"
+    },
+    {
       "id": "BSH-HDC-001",
       "family": "HDC",
       "table": "HDC",
@@ -1474,6 +1486,30 @@
       "why": "The name says what a file is before it is opened, and can't contradict the header.",
       "fix": "Rename the file, for example `rotate-logs.sh` or `text-utils.lib.sh`.",
       "profile": "F",
+      "tiers": "all"
+    },
+    {
+      "id": "BSH-NAM-006",
+      "family": "NAM",
+      "table": "NAM",
+      "stage": 4,
+      "principles": ["P3", "P2"],
+      "text": "Every word of a function name is at least three letters long, or one of `at`, `as`, `by`, `db`, `id`, `in`, `ip`, `is`, `no`, `of`, `ok`, `on`, `or`, `to`, `up`. A word is a part between `_` (and each side of `::` in a library name). One letter followed by digits (`x1`) or only digits is not a word. A name does not start or end with `_`. A single-letter name is NAM-004's.",
+      "why": "A name like `x1`, `hr` or `do_it` says nothing about what the function does, so every reader has to open it to find out. Whole words name the job.",
+      "fix": "Rename the function with whole words that say what it does, for example `read_config` instead of `rc` or `x1`.",
+      "profile": "A",
+      "tiers": "all"
+    },
+    {
+      "id": "BSH-NAM-007",
+      "family": "NAM",
+      "table": "NAM",
+      "stage": 4,
+      "principles": ["P3", "P2"],
+      "text": "A function name has none of these vague words: `stuff`, `thing`, `things`, `foo`, `bar`, `baz`, `qux`, `misc`, `util`, `utils`, `helper`, `helpers`, `func`, `fn`, `stub`, `hack`.",
+      "why": "A word like `stuff` or `helper` fills the name without saying what the function does.",
+      "fix": "Replace the vague word with what the function works on, for example `format_report` instead of `format_stuff`.",
+      "profile": "A",
       "tiers": "all"
     },
     {

@@ -16,9 +16,9 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 0.2.0 | Bash standard version 2 | constitution version 1 | rules checked 160 of 160
+bash-check 0.2.0 | Bash standard version 3 | constitution version 1 | rules checked 163 of 163
 
-hello.sh conforms to the Bash standard, version 2.
+hello.sh conforms to the Bash standard, version 3.
 ```
 
 A script that does not conform gets one entry per finding, with the line and column, the rule, the principle, the reason and the fix:
@@ -34,7 +34,7 @@ Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or inp
 
 ## What it enforces
 
-The Bash standard has 160 rules in 28 families. Every rule traces to one or more of eight principles in the [constitution](docs/deterministic-standards-constitution.md):
+The Bash standard has 163 rules in 28 families. Every rule traces to one or more of eight principles in the [constitution](docs/deterministic-standards-constitution.md):
 
 | | Principle |
 |---|---|
@@ -55,14 +55,15 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 - **Rules live in the program.** Each rule's ID, principle, reason and fix are compiled in. A settings file can tune eleven numeric limits (line length, function length and so on) and nothing else. It can never switch a rule on or off, and a script cannot waive a rule.
 - **Pass or fail only.** There is no warning level. A file that cannot be parsed fails under its own rule.
 - **Never executes the input.** Sourced files are not followed. No process is started, no network is used, and only the named files are read. The only file it writes is the trail, and only if you name one (`--trail FILE`: a record of every rule execution, with the hash of each input, for audit).
+- **Names that say something.** A function name is judged by fixed word lists, not by a language model: no `x1` or `do_it`, no vague word, and a name that starts with a read verb (`check_`, `get_`, `show_`) must not delete, stop a process or run code the checker cannot see.
 - **Safe on hostile input.** A script nested more than 64 levels deep fails under its own rule, and a file that takes more than 5 seconds to check stops the run with an error and no verdict.
 - **One file to ship.** `make py-build` produces `dist/bashcheck.pyz` and its SHA-256. The build is reproducible: the same source gives the same bytes on macOS and Linux.
 
 ## How well it is tested
 
-- Every one of the 1,179 clauses in the 160 rule texts has a passing and a failing sample, with the exact line and column recorded.
-- Five complete reference scripts (small, medium and large) conform to all 160 rules, and run correctly on macOS, Debian, Alpine and Bash 4.4.
-- 1,162 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
+- Every one of the 1,202 clauses in the 163 rule texts has a passing and a failing sample, with the exact line and column recorded.
+- Five complete reference scripts (small, medium and large) conform to all 163 rules, and run correctly on macOS, Debian, Alpine and Bash 4.4.
+- 1,230 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
 - The current code passes on macOS with Python 3.9 and 3.14. The Linux and other-Python runs (3.9 to 3.14, with an identical verdict on 1,672 sample scripts) were made on 12 November before the parser split, the limits and the trail, and are to be repeated before the first release.
 - Git Bash (Windows) is covered by reasoning, not execution.
 
@@ -85,6 +86,6 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 | Flavour | State |
 |---|---|
-| Bash | Built. Version 0.2.0, standard version 2, 160 rules |
+| Bash | Built. Version 0.2.0, standard version 3, 163 rules |
 | Claude plugin | Not built. It will run the checker and relay the verdict, with no rules of its own |
 | Dockerfile, Compose, Python, Java | Not started. Each will get its own folder, reusing the verdict format |
