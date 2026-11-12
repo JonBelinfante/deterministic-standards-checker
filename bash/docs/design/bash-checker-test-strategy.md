@@ -1,0 +1,325 @@
+# Bash checker: test strategy
+
+Status: working draft for review · 12 November 2026 · Author: Claude, for Jon Belinfante
+
+Read with: the [solution design](bash-checker-solution-design.md), the [requirements (PRD v1.5)](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md) and [decision 010](../decisions/010-contract-proof-and-rule-amendment.md).
+
+## 1. Purpose
+
+This strategy shows how we know that the checker does what the requirements say. It answers three questions:
+
+1. How is each **rule** proved to be right?
+2. How does proving every rule prove the **whole script** is judged correctly?
+3. What evidence covers the **acceptance criteria** and the **constitution**?
+
+The checker judges how code is written, never whether it works. The tests follow suit: they check verdicts on the shape of scripts, and they never run a script.
+
+## 2. The argument in six steps
+
+1. The PRD says a file conforms **only if no rule has a violation** (section 11).
+2. So the verdict on a whole script is fully decided by the 160 rule results. There is nothing else to test at that level.
+3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,179 clauses at present; `tools/clause_report.py` lists them.
+4. Each clause has a **positive case** (a script that satisfies it, so the rule reports nothing) and a **negative case** (a script that breaks it, so the rule reports the exact line and column).
+5. If every clause of every rule is proved this way, and the rules are independent and all run on every file, then the whole-script verdict is correct by construction.
+6. Whole-file tests then check the argument itself: complete compliant scripts must pass, and the full run must agree with each rule on its own.
+
+The weakest link is step 3, because a person decides what the clauses are. The strategy therefore relies on the owner of the standard reviewing the clause lists (section 9).
+
+## 3. Levels of testing
+
+| Level | What it proves | Where |
+|---|---|---|
+| Clause | One part of one rule behaves as its text says | `testdata/golden/BSH-<ID>/pass`, `fail`, `clauses.txt` |
+| Rule | A rule class handles edge cases, applicability and positions | `tests/rules/test_<family>.py` |
+| Shared fact | The parser, layout, tier and header facts are right | `tests/outline/`, `tests/test_foundations.py` |
+| Whole file | A full run agrees with the rules, and everyday scripts pass | `tests/test_golden.py`, `tests/test_cli.py`, `testdata/comfort/` |
+| Contract | Verdict, catalogue and configuration keep their promises | `tests/test_verdict.py`, `test_catalogue.py`, `test_config.py` |
+| Product | Determinism, safety, encodings, delivery | `tests/test_determinism.py`, `test_safety.py`, `test_build.py` |
+| Structure | Modules import only what they may | `tests/test_architecture.py` |
+| Portability | The reference scripts run on the supported platforms | `tests/portability/` |
+
+All tests use the standard library only (`unittest`). `make py-test` runs every level in about 20 seconds.
+
+## 4. Testing one rule: positive and negative cases
+
+### 4.1 The principle
+
+A rule is trusted when it is shown to do two things:
+
+- **Accept what the text allows.** Positive cases show it raises no false alarm. They keep rules from becoming stricter than their text.
+- **Reject what the text forbids, at the right place.** Negative cases show it finds the fault, and reports the correct line and column. They keep rules from missing faults.
+
+Both are needed. A rule that always passes satisfies every positive case. A rule that always fails satisfies every negative case. Only the pair, for every clause, pins the behaviour.
+
+### 4.2 How a rule is proved, step by step
+
+1. Read the rule text in `rules.json` and list its clauses in `tools/clauses/`. A clause is one condition, for example "the value is a whole IPv4 address" or "a later `shopt -u nullglob` cancels an earlier `-s`".
+2. For each clause, write a **positive sample** and a **negative sample** as small `.sh` files under `testdata/golden/BSH-<ID>/pass` and `fail`. Each has a `.expected` file listing the `line:col` of every finding (empty for a positive sample).
+3. `tools/make_clauses.py` writes `clauses.txt` for the rule, linking each clause to its two samples.
+4. Write a test class in `tests/rules/` for edge cases that the samples do not cover: boundaries, unusual spellings, applicability, and positions.
+5. Run `make py-test`. The suite fails if any step above is missing (section 4.4).
+
+### 4.3 What each kind of sample must show
+
+| Kind | Must show |
+|---|---|
+| Positive | The rule reports nothing. It may be **not applicable** (nothing for it to check) or **applicable and clean**. |
+| Negative | The rule reports exactly the recorded positions, and nothing more. |
+| Boundary | Values on either side of a threshold, for example a line of exactly 100 and of 101 characters. |
+| Look-alike | Text that resembles a fault but is not one, for example a forbidden word inside a quoted string. |
+| Applicability | A file with nothing for the rule to check is *not applicable* and cannot fail. |
+
+Golden samples are fragments of scripts. A positive result means only that **the named rule** reports nothing. It does not mean the fragment is a complete compliant script.
+
+### 4.4 What the suite enforces about the proof
+
+| Check | Test |
+|---|---|
+| Every rule has a class and a catalogue entry | `test_registry.py`, `test_catalogue.py` |
+| Every rule has at least one positive and one negative sample (AC6) | `test_golden.py::EveryRuleHasPassAndFailCases` |
+| Every positive sample records no finding, every negative sample records some | the same class |
+| Every rule gives the recorded result on every sample | `test_golden.py::EveryCaseGivesTheRecordedResult` |
+| Every clause has a description, a positive and a negative sample | `test_clauses.py` |
+| No sample exists that belongs to no clause | `test_clauses.py` |
+| Every finding from every negative sample is complete | `test_golden.py::EveryFindingIsComplete` |
+
+### 4.5 Changing a rule
+
+A rule's behaviour changes only by amending its text, with the owner's approval and a `CHANGELOG.md` entry (decision 010, AC18). The clause list changes with the text, and the suite fails until the samples match.
+
+## 5. From rules to the whole script
+
+### 5.1 Why rule results add up to a script result
+
+| Property needed | How it is guaranteed | Test |
+|---|---|---|
+| Every rule runs on every file | The orchestrator has no skip other than "not applicable" | `test_orchestrator.py` |
+| One rule cannot stop or alter another | Rules cannot import each other or read each other's results | `test_architecture.py::test_rules_do_not_depend_on_each_other` |
+| A failure in one rule does not hide others | The orchestrator collects all findings | `test_orchestrator.py` |
+| The full run adds no findings and drops none | The orchestrator only orders and explains | `test_golden.py::test_the_whole_run_agrees_with_every_rule_for_a_rule_of_every_tier` |
+| An error in a rule is never read as a pass | A raised error is exit 3 | `test_cli.py::test_a_rule_that_raises_exits_3_and_says_so` |
+| Unparseable input fails and is never "unknown" | PRS-001 | `tests/rules/test_prs.py` |
+
+### 5.2 Positive tests on whole files
+
+- **The comfort corpus** (AC13): five complete, everyday scripts: one small, three medium and one large (`whole-script-proof.sh`). Each must pass every rule with no finding. `rotate-logs.sh` is the standard's reference script, and a test requires that it equals the example printed in the standard.
+- **A rule that fails a corpus script is wrong until shown otherwise.** This guards the PRD's comfort requirement: a legitimate script can comply without contortion.
+
+### 5.3 Negative tests on whole files
+
+- Every golden sample, positive and negative, of every rule that applies to all tiers (148 of the 160) is also run through the **whole checker**, not only the rule. The whole run must report that rule at exactly the recorded positions. This shows that the verdict is `fail` where it should be, and that nothing in the full run adds or hides a finding.
+- Every finding from every negative sample must carry its reason and fix (`EveryFindingIsComplete`).
+- The corpus scripts are reformatted in 24 ways (`testdata/mangled`). Each variant must be flagged by some rule (`test_golden.py::ReformattedCorpus`), which shows that damaging a compliant script's layout does not go unnoticed.
+- Hand-written awkward files have their full reviewed verdicts recorded as snapshots (`tools/snapshot.py`, `test_snapshots.py`), so any change of behaviour shows as a failing test.
+
+### 5.4 What a whole-file test cannot show
+
+Twelve rules are limited to the medium or large tier (OBS-001, 002, 004 and 005, ERR-004 and 007, SUB-004, CLI-002 to 004, and the large-only OBS-006 and REQ-004). Their samples are fragments too small to select that tier, so they are proved at rule level only and left out of the whole-run comparison above. Their whole-file evidence is the three medium corpus scripts, and for the large-only rules (OBS-006 and REQ-004) the large script `whole-script-proof.sh`.
+
+## 6. Verifying the acceptance criteria
+
+Status: **A** automated, **D** documented check run by hand, **N** not yet.
+
+| AC | Criterion in brief | How it is tested | Status |
+|---|---|---|---|
+| AC1 | Identical bytes on repeat, with shuffled files, on two systems and interpreters | `SameBytes` repeat and order tests; CI matrix on Ubuntu and macOS with Python 3.9 and 3.13; the build compared twice | A |
+| AC2 | Unchanged under other locale, folder, environment, host, time | `SameBytes`: working directory, root spelling, locale, time zone, hash seed | A |
+| AC3 | No network; no file outside the inputs (and the one named trail file) | `NothingIsRun`: only declared files opened, no network, no process; `test_architecture.py` bans the modules | A |
+| AC4 | Line endings and encodings handled on purpose | `LineEndingsAndEncodings`: CRLF, byte-order mark, invalid UTF-8, no final newline | A |
+| AC5 | Every rule has ID, principle, reason, fix, and can be listed | `test_catalogue.py`; `test_cli.py` for `rules` and `explain` | A |
+| AC6 | Passing and failing case for every rule | `EveryRuleHasPassAndFailCases`; `test_clauses.py` | A |
+| AC7 | Construct and structure rules; a missing element fails | Negative samples for each structure rule (HDR, STX, TIR, REQ) | A |
+| AC8 | No suppression from a script or the configuration | `test_cli.py` (a configuration cannot name a rule); `test_config.py`; `test_safety.py` | A |
+| AC9 | Every finding complete, in two forms | `EveryFindingIsComplete`; `test_verdict.py`; `test_cli.py` JSON and text | A |
+| AC10 | Versions in every verdict | `test_verdict.py`; `test_cli.py` `version` | A |
+| AC11 | Wording "conforms to standard X, version Y" | `test_verdict.py` | A |
+| AC12 | Input is never run, sourced or evaluated | `NothingIsRun`: scripts that would write files or contact a host if run, in process and in a separate process; sourced files not followed | A |
+| AC13 | Comfort corpus passes in full | `ComfortCorpus`; `make py-run` | A |
+| AC14 | The checker meets its own standard, or this is recorded as not applicable | Recorded as not applicable (Python is outside the Bash standard) | D |
+| AC15 | Runs on a clean machine with only Python | The single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | D |
+| AC16 | Plugin adds no rules and gives the same verdict as a hook | To test when built: run both routes on the corpus and compare bytes | N |
+| AC17 | Checksum a user can verify | `test_build.py`: identical bytes, a checksum file, sorted and dated entries | A |
+| AC18 | A changed golden result needs a changelog entry | Release check by review today. To automate: fail CI when `testdata/golden` changes and `CHANGELOG.md` does not | N |
+| AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict | Section 8.2; `tests/test_trail.py` | A |
+| v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict; the limit never changes a verdict | `tests/test_limits.py` (section 8.1); `test_architecture.py` allows only `deadline.py` to read a clock | A |
+| Decision 016 | More than 64 levels of nesting fails under PRS-001; never a traceback | `tests/test_limits.py` (section 8.1) | A |
+
+AC19 to AC21 belong to the Dockerfile checker.
+
+### Product integrity checks (PRD section 17)
+
+| Check | Required | Evidence |
+|---|---|---|
+| Determinism violations | zero | AC1 and AC2 tests |
+| Network or out-of-scope file access | zero | AC3 tests |
+| Findings without rule, principle or reason | zero | `EveryFindingIsComplete` |
+| Comfort corpus pass rate | 100% | AC13 test |
+| Golden change without a changelog entry | zero | AC18 (not yet automated) |
+
+## 7. Verifying the constitution
+
+The constitution is satisfied in two ways: **the standard's rules express each principle**, and **the checker itself obeys the principles that apply to it**.
+
+### 7.1 Rules express the principles
+
+| Principle | Rules citing it | Mainly in families | Evidence |
+|---|---|---|---|
+| P1 Fail predictably | 60 | ERR, SEC, FLO, ARR, CLI | Rule-level positive and negative cases; reference script has strict mode and traps |
+| P2 Explicit over implicit | 18 | QUO, ARR, REQ, CFG | The same; negative cases for each undeclared or implicit form |
+| P3 Readable by the next person | 36 | LAY, FMT, CLI, FLO, UNU | The same; layout cases check exact positions |
+| P4 Consistent across the codebase | 47 | FMT, BAN, WSP, CLI, NAM | The same; canonical blocks compared with the reference text |
+| P5 Simple over clever | 26 | BAN, LAY, OPT, SUB, PIP | The same; limits on length, nesting and chains have boundary cases |
+| P6 Local and self-contained | 12 | BAN, SEC, PLT | The same; no fetching, no `eval`, no following of `source` |
+| P7 Separate configuration from code | 10 | CFG | The same; secrets and addresses in code are negative cases |
+| P8 Observable | 10 | OBS | Log, trace and final-status shape checked at the right tiers |
+
+A rule may cite more than one principle, so the counts overlap.
+
+**What is tested.**
+
+- Every rule cites at least one principle, and every principle is cited by at least one rule (`test_catalogue.py`). A principle with no rule would be untested.
+- Each principle's rules carry the normal rule-level proof (section 4). Together with the whole-file corpus, which is written to be good against all eight, that is the evidence that the standard expresses the principle.
+- Every finding names its principle, and a test requires it (`EveryFindingIsComplete`).
+
+### 7.2 The five conditions for admitting a rule
+
+The constitution says a rule belongs only if five things hold. Each has a check.
+
+| Condition | Check |
+|---|---|
+| It cites its principle | `test_catalogue.py` |
+| It states why | `test_catalogue.py` requires a reason |
+| It says how to fix, where a fix exists | `test_catalogue.py` requires a fix |
+| It is decided from the syntax tree, with no execution or guessing | `test_architecture.py` and `test_safety.py` |
+| A legitimate everyday script can comply | The comfort corpus |
+
+The fix wording must itself pass the standard. That is checked at rule review and is not yet automated (section 9).
+
+### 7.3 The checker obeys the principles that apply to it
+
+| Principle | What it means for the checker | Evidence |
+|---|---|---|
+| P1 Fail predictably | An internal fault is loud (exit 3). Unparseable input fails. No "cannot determine" | `test_cli.py`; `tests/rules/test_prs.py` |
+| P2 Explicit over implicit | The caller names the files and the root. The tool never guesses a file type. A script declares its own kind | `test_cli.py`; HDR-002 cases |
+| P3 Readable by the next person | One class per rule, named modules, comments for maintainers | `code-quality-review.md` (review, not automated) |
+| P4 Consistent | One verdict contract and one rule shape | `test_verdict.py`; `test_registry.py` |
+| P5 Simple over clever | Standard library only, no framework | `test_architecture.py` (imports) |
+| P6 Local and self-contained | No network, no process, no file outside the inputs and the packed data | `NothingIsRun`; `test_architecture.py` |
+| P7 Separate configuration from code | Configuration holds eleven numbers and cannot name a rule | `test_config.py`; `test_cli.py` |
+| P8 Observable | Every finding names rule, principle, location and reason. No run log in the verdict. With the optional trail (decision 017), every rule execution is recorded | `EveryFindingIsComplete`; `SameBytes`; section 8.2 |
+
+The constitution version is stamped in every verdict, and a test checks it (`test_verdict.py`, `test_cli.py`).
+
+## 8. Other tests the strategy relies on
+
+| Test | Purpose |
+|---|---|
+| Parser cases against `shfmt` (`tools/parse_cases.py`, `test_parse_cases.py`) | The parser reads constructs as a mature parser does, and every difference is explained |
+| Parser components (`tests/outline/test_parser_components.py`) | Each parser module on its own, every rejection message and place, and the extension point of the command dispatcher. Line coverage of `bashcheck/outline` was measured at 100% over the whole suite (Python 3.14; 3.9 differs only in four `break`/`pass` lines it does not trace) |
+| Limits (`tests/test_limits.py`) | Nesting at and beyond 64 levels on eight constructs, through the whole checker, with every rule run on a file at the limit; the five-second limit with a clock the test controls, between tokens and between rules, and exit 3 with no verdict; one realistic large input inside the limit (decisions 015 and 016) |
+| Architecture (`test_architecture.py`) | Only allowed imports, no banned modules, no mutable module state |
+| Build (`test_build.py`) | The single file is reproducible and gives the same output as the source tree |
+| Portability (`tests/portability/run-corpus.sh`) | The corpus scripts run on macOS, Alpine with Bash 5.2 and Alpine with Bash 4.4, the baseline |
+| Continuous integration (`.github/workflows/ci.yml`) | Tests on Ubuntu and macOS with Python 3.9 and 3.13; the build twice, compared |
+
+### 8.1 Why the limits are tested the way they are
+
+**Intent.** The five-second limit and the nesting limit (decisions 015 and 016) exist so that a hostile or huge file cannot hang the checker or crash it with a traceback. The tests must prove the behaviour at the boundary *without depending on how fast the machine is*, and must keep one early warning for real slowness. They must not become a source of the flakiness the checker exists to avoid.
+
+**A clock the test controls.** A test that waited five real seconds would be slow, and its result would depend on the machine. The thing under test is a comparison, "has more than five seconds passed since this file started", so the tests give the deadline scripted readings of the clock and prove the comparison exactly. The real clock is used in one place only (below).
+
+| What must be true | How it is proved |
+|---|---|
+| A file under the limit gets its verdict, unaffected by the clock | `FakeClock` with small steps; the same bytes on repeat runs are covered by `SameBytes` |
+| Exactly five seconds is allowed, and just over is not | `TheDeadline`: scripted readings of 0 and 5, then 0 and 5.001 |
+| Over the limit gives no verdict, exit 3, a message naming the file and "5 seconds", and nothing on standard output | A command-line test that replaces `time.monotonic` with readings ten seconds apart |
+| It is reported as the time limit, not as a rule failing | The message must not contain "failed on" |
+| It is checked while parsing, between tokens, and between rules | A checkpoint that raises after a few tokens; an orchestrator run whose clock jumps past the limit |
+| Each file gets its own time | A count of how many deadlines the orchestrator makes for two files |
+| The default clock is looked up when a deadline is made, so it can be replaced in a test | `test_the_default_clock_is_looked_up_when_a_deadline_is_made` |
+| Only `deadline.py` reads a clock | `test_architecture.py`: `time` stays banned everywhere else |
+| A realistic large input fits well inside the limit | `TheTimeTarget`, below |
+| More than 64 levels of nesting fails under PRS-001, whatever the construct | Eight constructs, at the deepest accepted level and one beyond, and at 5,000 levels |
+| The nesting limit does not depend on Python's recursion limit | A test that raises the recursion limit and still gets the same refusal |
+| Nested parsers (here-document bodies, backticks) start at the level they sit in | A file whose nesting is split across a substitution and a here-document |
+| No rule fails on a file at the limit | Every rule is run on the deepest accepted file of each construct; a `RecursionError` would be the failure |
+| The whole checker never prints a traceback on nested input | `main` is run on 3,000 levels of each construct; it must return exit 1 with a PRS-001 finding and an empty standard error |
+
+**`TheTimeTarget` is the one test that uses real time, and it is a canary.** It checks a file of about 2,000 lines and requires a verdict, not exit 3. On the development machine that takes about 0.7 seconds, about a seventh of the limit. It is meant to fail only if checking becomes several times slower, for example if a rule that grows with the square of the file is added, which is what happened with WSP-007 before it was fixed. The margin is wide on purpose: a slow build machine should not fail it, and a real regression should. If it fails, the check ran out of time and the cause is a slow rule, not a wrong threshold.
+
+**What the tests do not do.**
+- They do not assert an absolute speed. The figures in the [design](bash-checker-solution-design.md), section 12.4, are measured by hand, dated, and not repeated by the suite.
+- They do not prove that the cost grows in step with the size of the file (gap 8).
+- They do not limit or test the total time of a run over many files, because only one file has a limit.
+- They do not interrupt a single slow step. The overrun is bounded by the slowest rule on that file, which is measured, not tested.
+
+### 8.2 Testing the optional trail
+
+*Status: built and passing. These are the acceptance tests (decision 017, design section 8.3, PRD F11 and AC22), in `tests/test_trail.py`: 56 tests. The architecture test lists the only modules that may import `hashlib`, and names `trail.py` and its imports.*
+
+**Intent.** The trail is worth having only if it can be trusted, so the tests prove four things: it is **complete** (no rule execution is missing), it is **true** (it says what the verdict says), it is **deterministic** (it can be compared and audited), and it is **harmless** (asking for it changes nothing else). They also use the trail as evidence about the checker, which is the point of keeping it: proof of behaviour.
+
+| Property | What must be true | How it is proved |
+|---|---|---|
+| **Complete** | For every file there is exactly one `file` record and exactly one `rule` record for each of the 160 rules, in ID order, each rule once | Run the checker with a trail on each golden sample and each comfort script; count and order the records |
+| **True** | The trail and the verdict agree: the rules with outcome `findings` or `clean` are exactly `rulesApplied`, those `not-applicable` are exactly `rulesNotApplicable`, and the finding counts and positions are equal | Parse both outputs of one run and compare them rule by rule |
+| **Reasons are right** | A tier-limited rule on a small file says `outside-tier`; a tree rule on a file that does not parse says `no-tree`; a rule with nothing to check says `nothing-to-check`. The three are never confused | One sample for each reason, taken from the existing golden and tier cases |
+| **Lineage** | `sha256` and `bytes` equal the hash and length of the input; `catalogueSha256` equals the hash of the packed `rules.json`; the versions and thresholds equal those in the verdict header; `verdictSha256` equals the hash of the verdict rendered as JSON | Recompute each independently in the test |
+| **Deterministic** | The same inputs give the same trail byte for byte: on repeat, with the files given in another order, from another working directory, under another locale, time zone and environment | Reuse the `SameBytes` harness on the trail |
+| **No forbidden content** | No time or date, no host or user, no absolute path, no environment value, no timing | Scan the trail for each class of value; run twice with a changed clock and environment and compare |
+| **Harmless** | With `--trail`, the verdict on standard output and the exit code are byte-identical to the run without it, for pass, fail, and unparseable files | Run both and compare |
+| **Optional** | Without `--trail`, no file is created or written anywhere | The safety test: only the named inputs and the rule data are opened, and nothing is opened for writing |
+| **One file only** | With `--trail FILE`, exactly one file is opened for writing, and it is `FILE` | The safety test is changed to allow that one write and nothing else |
+| **Not written for a stopped run** | After exit 3 (a rule that raises, or the time limit) and after exit 2, no trail file exists | Run with a failing rule and with the clock controlled past the limit; check the path |
+| **Unwritable is loud** | A trail path that cannot be written, or that is one of the inputs, gives exit 2 with a message, even for a passing file | A path in a missing folder; a path equal to an input |
+| **Written whole** | The file is complete or absent, never half-written | A write that fails midway leaves no file |
+
+**How the golden cases are used.** The golden cases are fragments too small to select a tier, and `test_golden.py` runs a rule on them directly. The trail tests do the same through the real orchestrator and the real trail renderer, with one change: a copy of the rule catalogue in which every rule is open to every tier, so the tier gate is not what is being tested. Each case keeps its own file name, because some rules look at it. Over more than 500 failing and 500 passing cases the trail must say what the `.expected` file says: `findings` at exactly the recorded line and column for a failing case, never `findings` for a passing one.
+
+**What the trail showed that nothing else had.** One rule can never be reported as `clean`: FLO-006 (`$?` is not tested) counts as applicable only when it has a finding, so a permitted use of `$?` leaves it not applicable rather than applied and clean. That is how the rule is written, and changing it would change its behaviour (decision 010), so the test names it in `NEVER_CLEAN` with the reason. The test fails if the list is wrong in either direction, so a change to FLO-006, or a second rule like it, is noticed.
+
+**The trail as proof of behaviour.** Once the trail exists the suite can ask questions about the checker that need no knowledge of any one rule:
+
+- **Every rule can run.** Over the comfort corpus and the golden samples, each of the 160 rules appears at least once as `clean` and at least once as `findings`. A rule that is only ever `not-applicable` is dead code or has a sample that never reaches it.
+- **No rule is silently skipped.** For every file the count of `rule` records is 160. This replaces trust in the orchestrator's loop with a check of its output.
+- **The comfort corpus is proved to be exercised.** The five reference scripts together must show every rule as `clean` or `not-applicable` for a stated reason, and none as `findings` (AC13).
+
+**Release evidence.** For each release the trail of the comfort corpus is generated, checksummed and kept with the release (the `.pyz` checksum already is). An auditor can then see which rules ran on which reference scripts and that all of them passed, without running anything. The trail is also uploaded as a build artefact in CI, so every run of the pipeline leaves one, which answers the earlier gap that test runs leave no record (gap 9).
+
+**What this does not prove.** It does not prove a rule is *right*; the clause tests do that. It shows that a rule ran and what it reported. It is not a signature, so it shows what was judged, not who ran the checker.
+
+## 9. Known gaps
+
+These are stated so that the claim "validated" is not larger than the evidence.
+
+1. **Clause lists are written by the author of the tests.** The owner has reviewed every rule's clause list, in eight rounds, and the behaviour it settled is in the baseline of `CHANGELOG.md`. Step 3 of the argument in section 2 therefore rests on the owner's reading, not only on the author's.
+2. **Few whole compliant scripts.** The corpus has five. Rules are strongly tested one by one, but few complete scripts show them working together. A wider corpus of real scripts would strengthen section 5.2. Generated scripts were declined.
+3. **One large script.** The large tier is proved by rule-level samples and by one whole script.
+4. **Platforms.** Windows with Git Bash has not been run; the owner accepted reasoning as cover for it. Python 3.9 to 3.14 have been run (decision 013), and `tests/test_every_rule_input.py` passes one passing and one failing sample of every rule through the side-effect and encoding guards (AC4, AC12).
+5. **AC16 and AC18.** The plugin is not built, and the changelog check is not automated.
+6. **Fix wording is not machine-checked** against the standard.
+7. **Appendix A of the standard** (the portability table) is mostly unverified on real systems. It does not change any verdict, but it is advice the standard gives.
+8. **Growth with the size of the file is not tested.** `TheTimeTarget` would catch a slowdown of several times at 2,000 lines, but not a rule that grows with the square of the file and is only slow on files of 5,000 lines or more. The figures in the design are measured by hand. An automatic check would compare the time for a file and for the same file doubled, and is not written because the ratio of two real timings is itself machine-dependent.
+9. **Test runs are recorded only on a developer's machine.** `make py-test` prints to the terminal and keeps nothing. `make py-test-log` runs the same tests with each test named and keeps the output, with the time it started, in `bash/logs/py-test-<UTC time>.log` (not in git); `tools/test_log.py`, tested by `tests/test_test_log.py`. That log is a developer's record, with a clock in it. It is not the checker's trail, which records what the *checker* did on its inputs and holds no times. CI does not yet keep a test log, and the release-evidence pack and the CI upload described in section 8.2 are not set up yet.
+
+## 10. When the checker counts as validated
+
+The Bash checker is validated when all of the following hold:
+
+1. `make py-test` passes with no failure and no unexplained skip.
+2. `make py-run` reports every comfort script as conforming, with 160 of 160 rules checked.
+3. Every AC in section 6 is **A** or **D**, or has a recorded reason (AC14).
+4. The owner of the standard has reviewed the clause lists for all rules, and every change that came out of the review is in `CHANGELOG.md`.
+5. The gaps in section 9 are closed or accepted in writing.
+
+## 11. Running the tests
+
+From `bash/`:
+
+```
+make py-test     # every test
+make py-test-log # the same, each test named, output kept in logs/py-test-<UTC time>.log
+make py-run      # check the comfort corpus
+make py-docs     # regenerate the rule tables in the standard
+make py-build    # the single file and its checksum
+```

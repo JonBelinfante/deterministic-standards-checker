@@ -1,0 +1,881 @@
+# Bash standard
+
+Status: **version 2, amended 11 November 2026** on Jon Belinfante's instruction so that every rule text states what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
+
+Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
+
+Target platforms: Linux, macOS, Windows (Git Bash), and containers (Docker). Baseline: Bash 4.4.
+
+## 1. What good looks like
+
+A compliant executable script is shaped like this. Everything the structure rules require is visible in it.
+
+```bash
+#!/usr/bin/env bash
+# script-kind: executable
+# Purpose: Compress old logs and report the largest remaining ones.
+# Usage: rotate-logs.sh [-h | --help] [--keep-days DAYS]
+# Requires: awk cat date du find gzip mktemp mv rm sort
+# Exit codes: 0 success, 1 failure, 2 usage or configuration error
+set -Eeuo pipefail
+
+if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404 )); then
+  printf '%s requires Bash 4.4 or later\n' "${0##*/}" >&2
+  exit 1
+fi
+
+shopt -s inherit_errexit
+export LC_COLLATE=C
+
+# Environment: LOG_DIR and REPORT_FILE are required (checked in check_environment).
+# RUN_LOG_DIR defaults to the temporary directory. KEEP_DAYS defaults to 14.
+# CONFIG_FILE may name a file that supplies defaults for any of them.
+readonly CONFIG_FILE="${CONFIG_FILE:-}"
+[[ -z "${CONFIG_FILE}" ]] || source "${CONFIG_FILE}"
+readonly LOG_DIR="${LOG_DIR:-}"
+readonly REPORT_FILE="${REPORT_FILE:-}"
+readonly RUN_LOG_DIR="${RUN_LOG_DIR:-${TMPDIR:-/tmp}}"
+readonly KEEP_DAYS="${KEEP_DAYS:-14}"
+
+readonly SCRIPT_NAME="${0##*/}"
+readonly INTEGER_PATTERN='^[0-9]+$'
+declare RUN_LOG=''
+declare -a CLEANUP_PATHS=()
+
+# Append a line to the run log and, for WARN and ERROR, to standard error.
+log() {
+  local level="${1:?level required}"
+  local message="${2:?message required}"
+  local line
+
+  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+  if [[ -n "${RUN_LOG}" ]]; then
+    printf '%s\n' "${line}" >> "${RUN_LOG}"
+  fi
+  if [[ "${level}" != 'INFO' ]]; then
+    printf '%s: %s\n' "${SCRIPT_NAME}" "${line}" >&2
+  fi
+}
+
+# Log an error, then exit with the given status.
+die() {
+  local status="${1:?status required}"
+  local message="${2:?message required}"
+
+  log ERROR "${message}"
+  exit "${status}"
+}
+
+# Log where a command failed: its line, the function it was in, and the command itself.
+on_error() {
+  local status="${?}"
+  local line_no="${1:?line required}"
+  local command_text="${2:?command required}"
+  local where="${FUNCNAME[1]:-main}"
+
+  log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
+}
+
+# Print how to run this script.
+usage() {
+  cat <<'USAGE'
+Usage: rotate-logs.sh [-h | --help] [--keep-days DAYS]
+
+Compress logs older than DAYS and write a report of the largest remaining.
+
+Environment:
+  LOG_DIR      directory containing .log files (required)
+  REPORT_FILE  path of the report to write (required)
+  RUN_LOG_DIR  directory for this run's log file (default: temporary directory)
+  KEEP_DAYS    default for --keep-days (default 14)
+  CONFIG_FILE  file that supplies defaults for the values above (optional)
+
+Exit codes: 0 success, 1 failure, 2 usage or configuration error
+USAGE
+}
+
+# Fail early if a required command is missing.
+require_commands() {
+  local cmd
+
+  for cmd in "$@"; do
+    command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
+  done
+}
+
+# Fail early if a required environment value is missing.
+check_environment() {
+  if [[ -z "${LOG_DIR}" ]]; then
+    die 2 'LOG_DIR must be set'
+  fi
+  if [[ -z "${REPORT_FILE}" ]]; then
+    die 2 'REPORT_FILE must be set'
+  fi
+}
+
+# Fail early if a value is not a whole number.
+require_integer() {
+  local name="${1:?name required}"
+  local value="${2:?value required}"
+
+  if [[ ! "${value}" =~ ${INTEGER_PATTERN} ]]; then
+    die 2 "${name} must be a whole number, got: ${value}"
+  fi
+}
+
+# Create this run's log file in RUN_LOG_DIR and record the start.
+start_run_log() {
+  local stamp
+
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
+  log INFO "started ${SCRIPT_NAME}"
+}
+
+# Record how the run ended, then remove temporary files created by this script.
+cleanup() {
+  local status="${?}"
+
+  log INFO "finished with status ${status}"
+  if (( ${#CLEANUP_PATHS[@]} > 0 )); then
+    rm -f -- "${CLEANUP_PATHS[@]}"
+  fi
+}
+
+# Compress each log file in a directory that is older than the given number of days.
+compress_old() {
+  local dir="${1:?directory required}"
+  local keep_days="${2:?days required}"
+  local -a old_logs=()
+  local output
+  local old_log
+
+  log INFO "compressing logs older than ${keep_days} days in ${dir}"
+  output="$(find "${dir}" -name '*.log' -mtime "+${keep_days}")"
+  if [[ -n "${output}" ]]; then
+    mapfile -t old_logs <<< "${output}"
+  fi
+
+  if (( ${#old_logs[@]} == 0 )); then
+    printf 'Nothing to compress.\n'
+  elif (( ${#old_logs[@]} == 1 )); then
+    printf 'Compressing 1 log.\n'
+  else
+    printf 'Compressing %d logs.\n' "${#old_logs[@]}"
+  fi
+
+  for old_log in "${old_logs[@]}"; do
+    gzip -- "${old_log}"
+  done
+}
+
+# Print the three largest uncompressed logs in a directory, largest first.
+# Uses awk rather than head so a closed pipe cannot trip pipefail.
+largest_logs() {
+  local dir="${1:?directory required}"
+
+  (
+    cd "${dir}"
+    find . -name '*.log' -exec du -k {} + |
+      sort -rn |
+      awk 'NR <= 3 { print }'
+  )
+}
+
+# Write a report of the largest logs to a file, replacing it only when complete.
+write_report() {
+  local dir="${1:?directory required}"
+  local report="${2:?report path required}"
+  local work_file
+  local output
+  local line
+
+  log INFO "writing report ${report}"
+  work_file="$(mktemp "${report}.XXXXXX")"
+  CLEANUP_PATHS+=("${work_file}")
+
+  output="$(largest_logs "${dir}")"
+  if [[ -n "${output}" ]]; then
+    while IFS= read -r line; do
+      printf 'Large log: %s\n' "${line}" >> "${work_file}"
+    done <<< "${output}"
+  fi
+
+  mv -- "${work_file}" "${report}"
+}
+
+# Script entry point.
+main() {
+  local keep_days="${KEEP_DAYS}"
+
+  require_commands awk cat date du find gzip mktemp mv rm sort
+  start_run_log
+
+  while (( $# > 0 )); do
+    case "${1}" in
+      -h | --help)
+        usage
+        return 0
+        ;;
+      --keep-days)
+        (( $# >= 2 )) || die 2 '--keep-days needs a value'
+        keep_days="${2}"
+        shift 2
+        ;;
+      --)
+        shift
+        break
+        ;;
+      -*)
+        die 2 "unknown option: ${1} (try --help)"
+        ;;
+      *)
+        die 2 "unexpected argument: ${1} (try --help)"
+        ;;
+    esac
+  done
+
+  (( $# == 0 )) || die 2 "unexpected argument: ${1} (try --help)"
+  check_environment
+  require_integer '--keep-days' "${keep_days}"
+
+  compress_old "${LOG_DIR}" "${keep_days}"
+  write_report "${LOG_DIR}" "${REPORT_FILE}"
+}
+
+trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR
+trap cleanup EXIT
+
+main "$@"
+```
+
+**Checked for real.** The example passes `bash -n` and ShellCheck (run with `-e SC1090`). The whole corpus passes a 27-check portability harness (`tests/portability/`): on macOS 27.0.1 with Bash 5.3.20 and the system's own tools, on Alpine with BusyBox and Bash 5.2.37, and on Alpine with Bash 4.4.23, the baseline. The checks cover the normal path, every error path, the failure trace, run logs, cleanup and the configuration file route. Under macOS's system Bash 3.2 the scripts stop at the version guard with a clear message. They have not been run on Linux with GNU tools or in Git Bash.
+
+### The shape at a glance
+
+A large executable has these elements, in this order. Smaller tiers leave out the parts the tier table says they don't carry.
+
+1. Shebang: `#!/usr/bin/env bash`
+2. Header block, five lines in order:
+   1. `# script-kind:` executable or library
+   2. `# Purpose:` what the script is for
+   3. `# Usage:` the command synopsis
+   4. `# Requires:` every external command the script runs, alphabetical (REQ-001)
+   5. `# Exit codes:` what each code means
+3. Strict mode: `set -Eeuo pipefail`
+4. Version guard
+5. Shell options: `shopt -s inherit_errexit`
+6. Locale pin: `export LC_COLLATE=C`
+7. Environment block: required and optional inputs
+8. Constants, and the two permitted pieces of mutable state (`RUN_LOG`, `CLEANUP_PATHS`)
+9. Functions, each documented, each defined before it is used
+10. The two traps
+11. Entry point: `main "$@"`, last
+
+The `Requires:` line and the `require_commands` call at the start of `main` are a pair: the checker compares them, and also compares the list with the commands the script actually runs (REQ-002 to REQ-004).
+
+### This example is the reference format
+
+The layout shown above is the house style: two-space indentation, `; then` and `; do` on the opening line, `case` patterns one per line with `;;` under the body, pipelines with the pipe at the end of the line, subshell brackets alone on their lines, and one blank line between blocks. Where a layout rule and this example disagree, the rule is wrong and gets fixed, not the example.
+
+The example is also a permanent golden case. Every release must pass it with zero failures on every rule.
+
+### Where each rule family shows up
+
+| Family | Where | What it shows |
+|---|---|---|
+| HDR, REQ | Header block | Declared kind, purpose, usage, `Requires:` list and exit codes, in order. `main` calls `require_commands` with exactly the same list (REQ-004). |
+| CLI | `main`, `usage`, `die`, `log` | `-h`/`--help`, a `while`/`case` parser with `--`, unknown-option and unexpected-argument branches, option value check, exit codes 0/1/2, `exit` only in `die`, `>&2` only in `log`. |
+| VER, OPT, LOC | Top of file | `set -Eeuo pipefail`, the version guard, `shopt -s inherit_errexit`, `export LC_COLLATE=C`. |
+| OBS | `start_run_log`, `log`, `on_error`, `cleanup` | One log file per run, uniform log lines, the ERR trap that records where a command failed, and the final status on exit. |
+| CFG | Environment block | Values imported once with `:-`, required ones checked in `check_environment` after the arguments are parsed, and the integer pattern held as a named constant. |
+| HDC | `usage` | A quoted delimiter, flush-left body, named `USAGE`. |
+| SUB | `largest_logs`, trap lines | `cd` only inside a subshell. Two canonical traps. |
+| SEC | `start_run_log`, `write_report` | `mktemp` with a template, literal `printf` formats. |
+| ARR | `compress_old`, `cleanup` | `local -a`, filled by `mapfile` from a captured variable, expanded as `"${old_logs[@]}"`. |
+| FLO | `compress_old`, `main`, `write_report` | `if`/`elif`/`else`, `case` with `*)`, `IFS= read -r` loop. |
+| PIP | `largest_logs`, `write_report` | A three-stage pipeline one stage per line, `find -exec ... {} +` instead of `xargs`, a loop fed by a here-string instead of a pipe. |
+| FUN | Every function | Named parameters from `local x="${1:?...}"`. |
+| WSP, UNU | Whole file | Single spaces, no padding, and every variable and function is used. |
+
+### Rules satisfied by absence
+
+Many rules are prohibitions, so a compliant script shows nothing for them: PLT (no GNU-only flags, no absolute command paths, no platform branching needed here), SEC (no `curl`, `chmod`, `sudo`, secrets in arguments), BAN, background jobs (SUB-003), and `exec` (SUB-005). Their golden cases live in the test suite, not the example.
+
+A sourced library has the same discipline but no strict mode, no `main`, and nothing that executes on load.
+
+## 2. Every rule carries its reason and its coaching
+
+A rule that can't say why it exists doesn't belong in the standard. Each rule below has a **Why** in plain words: what goes wrong without it, or what it protects. A rule is not admitted until its Why is written and you accept it.
+
+**The tool is strict and it coaches.** The verdict is pass or fail, with no leniency: no warning tier, no "good enough". But a failure that only says "no" leaves the writer guessing, so each rule also carries **How to fix**: a short, concrete instruction for putting the code right. Coaching never changes the result. It is the same text every time, built only from the rule and the finding's own details (names, positions, the expected line for format rules), and it never suggests switching a rule off. For threshold rules (line, function, nesting length) it tells the writer to restructure, not to raise the limit.
+
+The Why and the How to fix are held in the checker's rule data with the rule ID and principle (F10, AC5), and both appear in every finding (PRD section 11). Where no fix applies, the field is left out. The fixes themselves must pass this standard.
+
+The wording here is draft for review. Challenge any Why that doesn't convince you and any fix that wouldn't help a writer who is stuck.
+
+## 3. Rule families and IDs
+
+IDs are `BSH-<family>-<number>`, where the family is a three-letter code. The table below lists every code. RUN is not a code of its own: it is the heading that groups VER, OPT and LOC.
+
+**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `bashcheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `bash/`); a test fails if the tables are edited by hand.
+
+**Profile** column: **F** = file profile only, **A** = file and fragment profile (applies to shell embedded in a Dockerfile `RUN`).
+
+**Every rule runs on every file.** A failure in one rule never stops another from being checked. The file's result is pass only if no rule has a violation.
+
+**Applicability.** A rule applies only where the file has something for it to check. A script with no `case` gives FLO-004 nothing to look at, so that rule is *not applicable*: it produces no finding and cannot fail the file. This is not a waiver. Nothing a script says can switch a rule off (F5); the rule simply has no lines to apply to. Two consequences:
+
+- Rules that require something to be present (a `main`, a `Requires:` line, the version guard) apply to every file of the kind they cover, so a missing element is a failure.
+- If a file doesn't parse, PRS-001 fails and the rules that need a syntax tree have nothing to apply to. Rules that work on raw text (line endings, trailing whitespace, line length) still run.
+
+**Rule family codes.**
+
+| Code | Family | What it covers |
+|---|---|---|
+| PRS | Input | Whether the file can be read at all: it parses, is UTF-8 with LF line endings, and ends with a newline. |
+| HDR | Header | The shebang and the header comment block: script kind, purpose, usage and the other declared fields. |
+| TIR | Script tiers | Small, medium or large, worked out from the script's own size and features, and the boilerplate each tier must carry. |
+| REQ | Requirements | The `# Requires:` list of external commands: sorted, complete, every name used, and checked at the start of `main`. |
+| CLI | Command-line contract | How `main` handles `-h`, `--help`, `--`, unknown options and arguments. |
+| VER | Version | The Bash version floor and the canonical version guard. |
+| OPT | Options | Which `set` and `shopt` options are allowed, and where. |
+| LOC | Locale | Fixing the sort order so commands give the same output on every machine. |
+| ERR | Failure handling | Strict mode, no silenced errors, and the `on_error` trap and `die` helper. |
+| OBS | Observability | The run log and `log LEVEL MESSAGE`: what is logged, how and where. |
+| CFG | Configuration | Keeping secrets, URLs, addresses and environment values out of the code. |
+| SEC | Security | Temporary files, network calls, file modes and other security-sensitive shapes. |
+| PLT | Platforms | Staying portable across Linux, macOS, Git Bash and containers. |
+| QUO | Quoting | Quoting and bracing of expansions, and `"$@"` instead of `$*`. |
+| BAN | Banned constructs | Constructs the standard does not allow, such as `eval`, backticks and `[ ]`. |
+| PIP | Pipelines and chains | Pipeline layout, `&&`/`||` chains and `xargs`. |
+| FLO | Control flow | `if`, `case` and loops: branch limits, mandatory `else` and default branches. |
+| ARR | Arrays | Declaring, filling and expanding arrays safely. |
+| FUN | Functions | Parameters, naming and shape of functions. |
+| HDC | Here-documents | Delimiter quoting and naming, closing position and no `<<-`. |
+| SUB | Subshells and signals | `cd` in subshells, nesting, background jobs and `trap`. |
+| NAM | Naming | Case and form of function, constant and variable names, and `local` declarations. |
+| LAY | Layout | Indentation, blank lines and where keywords sit on the line. |
+| FMT | Indentation and placement | Bodies, closers and braces lined up with their openers. |
+| WSP | Whitespace | Trailing whitespace, stray blank lines and repeated spaces. |
+| UNU | Unused code | Variables never read, functions never called and unreachable commands. |
+| STX | Structure | Top-level order of a whole script, its only top-level commands, and `main` as the last call. |
+| DOC | Documentation | A comment before every function. |
+
+**Report order.** Findings are reported in four fixed stages, then by file and position, so the output order is always the same. The stages decide order only, never whether a rule runs.
+
+| Stage | Rules |
+|---|---|
+| 1. Input | PRS-001, PRS-002, HDR-001, HDR-002 |
+| 2. Format | FMT, WSP, LAY-001 to LAY-004, LAY-011 |
+| 3. Structure | TIR, ERR, the rest of HDR, REQ, CLI, RUN, OBS, STX |
+| 4. Constructs | Everything else |
+
+Format comes second because it is the cheapest to fix. An agent or person can clear it first, then look at the deeper findings.
+
+**Canonical blocks.** Some pieces of boilerplate must match the standard's own text exactly, ignoring comments, so every script handles the same things the same way: the version guard, `log`, `die`, `on_error`, `require_commands`, `start_run_log`, `cleanup`, and the two `trap` lines. The example above is the reference text.
+
+### Script tiers
+
+Boilerplate is in proportion to a script's size and need. Every executable has a tier: small, medium or large. The checker works it out from the script's content (TIR-001); the author declares nothing. The tiers differ only in how much of the template they carry. Every other rule applies to all three.
+
+**Size** is the number of lines of the script's own code: non-blank, non-comment lines, not counting the template. The template is the shebang, the version guard, the `set`, `shopt` and `export` lines, the template constants (`SCRIPT_NAME`, `RUN_LOG`, `RUN_LOG_DIR`, `INTEGER_PATTERN`), the state declarations, the canonical functions (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`, `require_integer`, `usage`), the two traps and `main "$@"`. File length is not used, because a 20-line file couldn't hold even the mandatory header and version guard.
+
+| Tier | Own code | What it carries |
+|---|---|---|
+| Small | up to `max_small_lines` (20) | One log file per script, appended on every run. Failures reported by `die` only. Arguments: `-h` and one positional value. No temporary files, traps or options that take a value. |
+| Medium | up to `max_medium_lines` (99) | A new log file for each run, ending with the final status. A failure trace (the ERR trap). A cleanup trap for temporary files. The full option parser. |
+| Large | 100 or more | Everything in medium, plus `require_commands` at the start of `main` and a log line at the start of each work function. |
+
+Rules that apply to some tiers only are marked in their rows: **Medium and large** (OBS-001, OBS-002, OBS-004, OBS-005, ERR-004, ERR-007, SUB-004, CLI-002 to CLI-004) and **Large only** (OBS-006, REQ-004). A script may carry more of the template than its tier requires, but using a medium part (a trap or `mktemp`) makes the script medium. The reference example below works out as medium (94 lines of own code, and it uses `mktemp`). It also carries the large-only parts so that it shows the complete template.
+
+### PRS: input
+
+<!-- rules:begin PRS -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| PRS-001 | The file must parse under the checker's own parser, read to the end with every opener closed. This is not a claim that Bash accepts it. An empty body (`then`, `else`, `do`, `{ }`, `( )`, `[[ ]]`, `(( ))`) does not parse. Unparseable input fails under this rule. | No other rule can judge a file that can't be read. Failing it keeps the answer a plain yes or no instead of "unknown". | Correct the syntax error at the reported position. `bash -n file` finds it. | P2 | A |
+| PRS-002 | UTF-8, no byte-order mark, LF line endings, and the file ends with a newline. | A carriage return on the shebang line makes the interpreter name `bash\r`, which fails on Linux and in Git Bash. Mixed endings and missing final newlines also create noisy diffs. One form gives the same bytes everywhere. | Save the file as UTF-8 with LF line endings and no byte-order mark, ending with a newline. | P4 | F |
+<!-- rules:end PRS -->
+
+### HDR: header and declared kind
+
+<!-- rules:begin HDR -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| HDR-001 | An executable's first line is exactly `#!/usr/bin/env bash`. A library (a file whose header declares `script-kind: library`) has no shebang. | `env bash` finds Bash wherever it is installed, instead of assuming `/bin/bash`. A library is never run directly, and a shebang wrongly suggests it can be. | Make line 1 exactly `#!/usr/bin/env bash` for an executable, or remove the shebang from a library. | P4 | F |
+| HDR-002 | The header comment block declares `# script-kind: executable` or `# script-kind: library`. The header is the first block of comment lines before any statement, after the shebang. The checker never infers the kind (F7); a file is a library only if it says so. | Whether a file is run or sourced decides which rules apply. Guessing from content is unreliable, so the file says. | Add `# script-kind: executable` or `# script-kind: library` to the header block. | P2 | F |
+| HDR-003 | The header has a `# Purpose:` line. | A reader should learn what a script is for without reading the body. | Add a `# Purpose:` line with one sentence saying what the script is for. | P3 | F |
+| HDR-004 | Executables also have `# Usage:` and `# Exit codes:` lines. Header lines appear in this order: `script-kind`, `Purpose`, `Usage`, `Requires`, `Exit codes`. | The facts a caller needs sit in one predictable place, readable without running anything. | Add the `# Usage:` and `# Exit codes:` lines and put the header lines in the required order. | P3, P4 | F |
+| HDR-005 | No suppression comments for any tool: `shellcheck disable`, `nolint`, `noqa`, `nosec`, `nosemgrep`, `pylint: disable`, `type: ignore`, `fmt: off`, `fmt: skip`, `checkov:skip`, `trivy:ignore`, `lint: disable` and `eslint-disable`, in any letter case. | The PRD allows no inline waivers (F5). A standard that can be switched off line by line stops being one standard. | Delete the suppression comment and fix the code it was hiding. | P4 | A |
+<!-- rules:end HDR -->
+
+### TIR: script tiers
+
+<!-- rules:begin TIR -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| TIR-001 | A script's tier is worked out from its content: **large** if its own code is more than `max_medium_lines`; otherwise **medium** if its own code is more than `max_small_lines` or TIR-002 applies; otherwise **small**. Own code is the non-blank, non-comment lines outside the template (the version guard, the `set`, `shopt` and `export` lines, `SCRIPT_NAME`, `RUN_LOG`, `RUN_LOG_DIR`, `INTEGER_PATTERN`, the canonical functions found by name, the two traps and `main "$@"`). A library has no tier. A script carries the template functions of its tier (STX-004); this rule reports them missing when the size gives the tier. | Structure should follow a script's size and risk. Because the checker decides the tier from the content, two reviewers can't disagree about which template applies, and no one can pick a lighter tier by declaring it. | If a requirement of the tier is missing, add that part from the reference text. If the tier is higher than you want, shorten the script or remove what triggers it. | P4, P2 | F |
+| TIR-002 | A script that uses `mktemp`, a `trap`, or an option that takes a value is at least medium. An option takes a value when its branch of the argument `case` in `main` reads `${2}` or runs `shift 2`. When such a script lacks the medium template functions, the finding is at the construct that makes it medium. | Temporary files need cleanup, and options with values need the full parser and its checks. The small template has neither. | Use the medium template. | P1 | F |
+| TIR-003 | A small script uses the small log: `readonly RUN_LOG="${RUN_LOG_DIR}/${SCRIPT_NAME}.log"` and the small form of `log`, which appends to that file. | Even the smallest script leaves a record of what it did, without the machinery for a new file per run. | Replace the logging block with the small form from the reference text. | P8 | F |
+| TIR-004 | A small script's `main` is exactly one `case "${1:-}" in` with three branches in this order: `-h \| --help)` with body `usage`; `-*)` with body `die 2 "unknown option: ${1} (try --help)"`; and `*)` with one or more commands. There is no argument loop and no other statement, including `local`. | A small script takes at most one positional value, so a loop adds lines and no safety. Unknown options are still rejected. | Replace the loop with the three-branch `case`, or move to medium if you need options that take values. | P3, P5 | F |
+<!-- rules:end TIR -->
+
+### REQ: declared dependencies
+
+An "external command" is anything that isn't a Bash builtin or keyword, or a function defined in the file. That includes the command a wrapper runs (`find -exec`, `env`, `nohup`, `nice`, `command`). The builtin list and the wrapper list are pinned in the checker.
+
+<!-- rules:begin REQ -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| REQ-001 | The header has a `# Requires:` line listing every external command, space-separated, in alphabetical (byte) order without repeats, or `none`. | A reader, an installer or a container build can see what the script needs at a glance, instead of finding out when it fails on a machine without the tool. | Add `# Requires:` listing every external command, alphabetically, or `none`. | P2, P3 | F |
+| REQ-002 | Every external command the script runs is listed. An external command is the command word of a simple command, anywhere in the file, that is not a shell keyword, a Bash 4.4 builtin or a function defined in the file. Wrappers (`sudo`, `doas`, `env`, `command`, `exec`, `nohup`, `nice`, `time`, `builtin`) are looked through. Names that appear only as arguments (`find -exec rm`, `xargs rm`, `command -v tool`) and text inside `trap` strings are not counted. | An unlisted command is a hidden dependency that fails on the one machine that lacks it. | Add the missing command to `# Requires:`, in alphabetical position. | P2, P6 | F |
+| REQ-003 | Every listed command is used: run as described in REQ-002, or named after `-exec`, `-execdir`, `-ok` or `-okdir` of `find`, or after `xargs`. Listing a command that is used only that way is allowed. | Stale entries mislead the reader and send installers after tools nobody needs. | Remove the unused command from `# Requires:` and from the `require_commands` call. | P3 | F |
+| REQ-004 | **Large only.** The first statement of `main` after its `local` declarations is `require_commands` with exactly the `Requires:` list, in the same order. | A missing tool is found at the start, before any change has been made, instead of half-way through. The checker compares the two lists, so they can't drift apart. | Make `require_commands` the first statement in `main` after the `local` lines, with the same list as `# Requires:`. | P1 | F |
+<!-- rules:end REQ -->
+
+### CLI: the command-line contract
+
+<!-- rules:begin CLI -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| CLI-001 | `main` handles `-h` and `--help` with a branch `-h \| --help)` whose body is `usage` followed by `return 0` in the loop form (CLI-002). In the small form (TIR-004), which ends after the `case`, the body is `usage` alone. | Every script answers "how do I use you?" the same way, with no side effects. | Add a `-h \| --help)` branch to the argument `case` that calls `usage` and returns 0 (in the small form, calls `usage` alone). | P4 | F |
+| CLI-002 | **Medium and large.** Arguments are parsed in `main` with `while (( $# > 0 )); do case "${1}" in ... esac; done`, the `case` being the only statement of the loop. No `getopts`. | `getopts` can't handle long options. One parser shape means readers recognise it in every script. | Move argument parsing into `main` as a `while (( $# > 0 ))` loop around a `case "${1}" in`, laid out as in the reference text, and remove `getopts`. | P4, P3 | F |
+| CLI-003 | **Medium and large.** The `case` has branches for `-h \| --help`, `--` (shift, then break), `-*` (unknown option) and `*` (unexpected argument). The last two call `die 2`. | Input the script doesn't understand is rejected loudly, never ignored. | Add the missing branches: `-h \| --help)`, `--)`, `-*)` and `*)`, with the last two calling `die 2`. | P1 | F |
+| CLI-004 | **Medium and large.** An option that takes a value (its branch expands `${2}`) checks one is present before reading it: the first command of the branch is `(( $# >= 2 )) \|\| die 2 '<literal message>'`. | With `set -u`, a missing value produces a confusing "unbound variable" error. A clear message says what was wrong. | Before reading the value, add `(( $# >= 2 )) \|\| die 2 '<option> needs a value'`. | P1 | F |
+| CLI-005 | Exit codes mean: 0 success, 1 runtime failure, 2 usage or configuration error. Further codes are `readonly EXIT_<NAME>` constants with whole values from 3 to 125, and are listed in the header's `Exit codes:` line. `exit` and `return` take nothing, 0, 1, 2 or such a constant (and `"${status}"` inside `die`). | Callers can rely on the same code meaning the same thing in every script. Codes above 125 are reserved by the shell. | Use only 0, 1 or 2, or define `readonly EXIT_<NAME>=<3 to 125>` and list it in `# Exit codes:`. | P4 | F |
+| CLI-006 | Results go to standard output. Diagnostics go to standard error. `>&2`, `1>&2` and `> /dev/stderr` appear only inside `log` (and the version guard). | Callers can pipe the results without error messages mixed in. | Send diagnostics through `log` and keep results on standard output. Remove `>&2` from everywhere else. | P1, P4 | F |
+| CLI-007 | `exit` appears only inside `die` (and the version guard), wherever it is, including in a subshell. Everything else uses `return`. | There is one place where a script stops on error, so every stop is logged the same way, and functions stay reusable. | Replace `exit` with `return`, or call `die` if the script must stop. | P1, P3 | F |
+| CLI-008 | Every option has a long form: `--` followed by lower-case words joined by hyphens (`--keep-days`). At most one short form (`-` and one letter) may be added. `-h` is reserved for help. | Long options explain themselves in the scripts and pipelines that call them. | Give the option a long form such as `--keep-days`, lower case with hyphens. | P3 | F |
+| CLI-009 | `SCRIPT_NAME`, `log`, `die` and `usage` are present in the canonical form: `readonly SCRIPT_NAME="${0##*/}"`; `log` and `die` as in the reference text (a small script's `log` is TIR-003's); and `usage` as one `cat` of a here-document with the quoted delimiter `USAGE`. A function that is missing is STX-004's. | Every script prefixes and reports its messages the same way. | Copy `SCRIPT_NAME`, `log`, `die` and `usage` from the reference text exactly. | P4 | F |
+<!-- rules:end CLI -->
+
+### RUN: the runtime baseline (VER, OPT, LOC)
+
+Baseline Bash 4.4. macOS ships 3.2, so Mac users install a newer Bash. Git Bash and WSL ship 5.x.
+
+<!-- rules:begin RUN -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| VER-001 | No syntax, builtin option, special variable or `shopt` introduced after Bash 4.4, from a pinned table: the variables `EPOCHSECONDS`, `EPOCHREALTIME`, `SRANDOM`, `BASH_ARGV0`, `BASH_MONOSECONDS`, `BASH_TRAPSIG` and `GLOBSORT`; the transforms `${var@U}`, `@u`, `@L`, `@K` and `@k`; `wait -f`, `wait -p`, `local -I`, `declare -I`, `trap -P`, `ulimit -R`, `source -p` (or `. -p`) and `read -E`; and the `shopt` names added or made visible in Bash 5.0 to 5.3 (`localvar_inherit`, `localvar_unset`, `progcomp_alias`, `assoc_expand_once`, `array_expand_once`, `patsub_replacement`, `varredir_close`, `globskipdots`, `noexpand_translation` and `bash_source_fullpath`). | A script that claims 4.4 but uses 5.x features fails on the older machines it says it supports. | Replace the construct with one available in Bash 4.4. The finding names the alternative where one exists. | P1, P6 | A |
+| VER-002 | The first command after `set -Eeuo pipefail` is the canonical version guard (comments between them are ignored). | `#!/usr/bin/env bash` on a Mac finds Bash 3.2, which would fail half-way with confusing errors. The guard stops at once and says why. | Paste the canonical version guard straight after `set -Eeuo pipefail`. | P1 | F |
+| OPT-001 | `set` appears once, as `set -Eeuo pipefail`. Any other `set` (`-x`, `-f`, `-v`, `-n`, `-a`, `-C`, `+o ...`, `set --`) fails. | `-x` prints every command, including secrets. The others change how every later line behaves, invisibly. | Remove the extra `set` option. Use `printf` to debug instead of `set -x`, and arrays instead of `set --`. | P1, P5 | A |
+| OPT-002 | `shopt` is used only as `shopt -s inherit_errexit` (required) and `shopt -s nullglob` (which FLO-010 requires before a `for` loop over a glob). Anything else is banned: other options (`globstar`, `extglob`, `dotglob`, `nocasematch`, `lastpipe`, `expand_aliases`, `failglob`) and other forms (`shopt -u`, `shopt -q`). | Each option changes what ordinary syntax means. A reader would have to remember which are on. | Remove the `shopt` line. Only `inherit_errexit` and `nullglob` are allowed. | P2, P5 | A |
+| OPT-003 | Executables run `shopt -s inherit_errexit` straight after the version guard. A script with no version guard needs the line somewhere. | Without it, a failure inside `$(...)` is ignored even under `set -e`. | Add `shopt -s inherit_errexit` straight after the version guard. | P1 | F |
+| OPT-004 | No `alias`. | An alias silently changes what a command word means. | Replace the alias with a function. | P5 | A |
+| LOC-001 | An executable that runs a command whose output depends on sort order or character ranges (`awk`, `comm`, `grep`, `join`, `sed`, `sort`, `uniq`) runs `export LC_COLLATE=C` straight after the last `shopt` line. | Sort order and character ranges follow the user's locale, so the same script gives different output on different machines. Only `LC_COLLATE` is pinned. Setting `LC_ALL=C` also changes character encoding, which is reported to garble non-ASCII file names under Git Bash. | Add `export LC_COLLATE=C` straight after the `shopt` line. | P1 | F |
+<!-- rules:end RUN -->
+
+### ERR: failure handling
+
+<!-- rules:begin ERR -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| ERR-001 | An executable's first statement is exactly `set -Eeuo pipefail`. | `-e`: a failed command stops the script. `-u`: a mistyped variable is an error, not an empty string. `pipefail`: a failure inside a pipeline is not hidden. `-E`: the ERR trap works inside functions, so failures are traced wherever they happen. One exact form, placed first, means nothing runs unprotected. | Make `set -Eeuo pipefail` the first command after the header. | P1 | F |
+| ERR-002 | No `set +e`, `set +u` (alone or in a bundle such as `set +eu`) or `set +o pipefail` (also `+o errexit` and `+o nounset`) anywhere. | Switching strict mode off part-way quietly removes the protection for everything after it. | Delete the `set +...` line. If a command may fail, test it with `if`. | P1 | A |
+| ERR-003 | Declare and assign separately when assigning from a command substitution (`local x; x="$(cmd)"`). `local`, `declare`, `typeset`, `readonly` and `export` with a command substitution in the value fail. | `local x="$(cmd)"` reports the exit status of `local`, not of `cmd`, so a failing command is hidden even under `set -e`. | Split it into `local x` and then `x="$(cmd)"`. | P1 | A |
+| ERR-004 | **Medium and large.** Every result of `mktemp` is stored in a variable and appended to `CLEANUP_PATHS` on the very next statement (`CLEANUP_PATHS+=("${tmp}")`). The run log (`RUN_LOG`) is exempt. | The EXIT trap removes everything in that array, so temporary files are cleaned up on every way out. | Add `CLEANUP_PATHS+=("${tmp}")` straight after the `mktemp` call. | P1 | F |
+| ERR-005 | `rm -r`, `rm -R` and `rm --recursive` targets that contain a variable write each expansion as `${var:?}`. | If the variable is empty, `rm -rf "${dir}/"` becomes `rm -rf /`. The `:?` form stops the script instead of widening the delete. | Write the target as `"${dir:?}"`, for example `rm -rf -- "${dir:?}/sub"`. | P1 | A |
+| ERR-006 | No `\|\| true` or `\|\| :`, alone or at the end of a longer `\|\|` chain. Tolerated failures use an explicit `if`. | `\|\| true` hides a failure without saying why it is acceptable. An explicit `if` shows the intent. Risk: may be too crude, so test against the corpus. | Replace `cmd \|\| true` with an `if ! cmd` block that calls `log WARN`, laid out over several lines. | P1 | A |
+| ERR-007 | **Medium and large.** `CLEANUP_PATHS` is declared at the top level as `declare -a CLEANUP_PATHS=()`. It is the only mutable top-level array (other top-level arrays are ARR-004's). | A trap function takes no arguments, so it needs one known place to find what to clean up. One named array keeps that mutable state in a single declared spot. | Declare `declare -a CLEANUP_PATHS=()` in the state block at the top. | P1 | F |
+<!-- rules:end ERR -->
+
+### OBS: observability (P8)
+
+<!-- rules:begin OBS -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| OBS-001 | **Medium and large.** `main` calls `start_run_log` straight after `require_commands`. It creates a new file in `RUN_LOG_DIR` (an optional environment value that defaults to the temporary directory) with `mktemp`, named from the script name and a UTC timestamp. Every run produces one, including `--help` and usage errors. The call is `start_run_log` with no arguments, the first statement after the `local` lines (or straight after `require_commands`), and `start_run_log` is the canonical function. | When something fails later, there is a record of exactly that run. A file per run keeps runs apart. | Add `start_run_log`, call it straight after `require_commands`, and add `RUN_LOG_DIR` to the environment block. | P8 | F |
+| OBS-002 | **Medium and large.** `RUN_LOG` is declared at the top as `declare RUN_LOG=''` and assigned only inside `start_run_log`. It is the only mutable top-level scalar (other top-level variables are NAM-002's). | Every `log` call needs the path. One named place avoids passing it through every function. | Declare `declare RUN_LOG=''` at the top and assign it only in `start_run_log`. | P8, P1 | F |
+| OBS-003 | All logging goes through `log LEVEL MESSAGE`. `LEVEL` is a literal `INFO`, `WARN` or `ERROR`, and there is one message word. Each call writes one line: UTC timestamp, level, message. WARN and ERROR also go to standard error. In a small script, `log` takes the small form (TIR-003). A `logger` command, or a redirect to `RUN_LOG` outside `log`, also fails. | Uniform lines can be searched, sorted and read by tools. Ad-hoc `printf` logging drifts into many formats. | Replace the ad-hoc output with `log INFO "..."`, `log WARN "..."` or `log ERROR "..."`. | P8, P4 | A |
+| OBS-004 | **Medium and large.** The first trap in the file is `trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR`, and `on_error` is the canonical function: it logs the status, line, function and command that failed. | The log says where a failure happened and what ran, so nobody has to re-run to find out. | Add `trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR` before `main "$@"`, and the `on_error` function. | P8, P1 | F |
+| OBS-005 | **Medium and large.** `cleanup`, the EXIT handler, first logs `finished with status N`: its first statement after the `local` lines is `log INFO "finished with status ..."`. | Every log ends with how the run ended. A log that stops with no final line shows the script was killed. | Make the first lines of `cleanup` `local status="${?}"` and `log INFO "finished with status ${status}"`. | P8 | F |
+| OBS-006 | **Large only.** Each work function that `main` calls logs an `INFO` line when it starts. A work function is a function defined in the file and called from `main`'s own body (including inside its loops and conditions), other than `usage`, names starting `require_` or `check_`, and the canonical functions. Its first command after its `local` declarations is `log INFO <literal message>`. | The log shows which step the run reached, so a failure can be placed in the sequence. | Add `log INFO "..."` as the first line of the function. | P8 | F |
+| OBS-007 | Log messages never expand a secret-like variable: the arguments of `log` and `die` do not expand a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key` (any case). | Logs are kept, copied and shared far more widely than the environment a script runs in. | Remove the secret from the message. Log its name, or whether it was set, instead. | P8, P7 | A |
+<!-- rules:end OBS -->
+
+### CFG: configuration kept outside the code (P7)
+
+The checker can't know which values are "really" environment-specific. These rules check what the syntax shows: the form of the inputs, and the obvious cases that should never be literal.
+
+<!-- rules:begin CFG -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| CFG-001 | No literal value assigned to a secret-like name (a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key`, case-insensitive). A non-empty literal, or a non-empty literal default (`${API_KEY:-abc}`), fails; an empty value does not. | A secret written into a script ends up in version control, logs and every copy of the file. It should arrive from the environment. | Remove the literal and import the value with `readonly NAME="${NAME:?NAME must be set}"`. | P7 | A |
+| CFG-002 | Environment values are imported in one block near the top, as `readonly NAME="${NAME:-default}"`. The default is a literal or another environment value (`${TMPDIR:-/tmp}`). A required value has an empty default (`${NAME:-}`) and is checked by `check_environment` (CFG-007). No other top-level read of an environment variable, apart from the configuration file line (CFG-008). | One block shows everything the script needs from outside. Checking required values after the arguments are parsed means `--help` and usage errors work on a machine with nothing configured. | Move the read into the environment block as `readonly NAME="${NAME:-default}"`, and check required values in `check_environment`. | P7, P2 | F |
+| CFG-003 | No literal URL (`scheme://`), IPv4 address or hostname in a constant or argument. Allowed: `localhost`, `127.0.0.1` and `::1`. An IPv6 address is checked only inside a URL. A hostname is a whole argument of the form `name.tld`, optionally with `user@`, `:port` or a path, where `tld` is on a pinned list. Comments and here-document bodies are not checked. | Addresses differ between test and production. A literal means editing code to change environment, and risks pointing at the wrong one. | Import the address from the environment instead of writing it in the script. | P7 | A |
+| CFG-004 | No absolute path literal assigned to a constant, including the plain-text default of an import (`${DIR:-/var/log}`), other than `/dev/null`, `/dev/stdin`, `/dev/stdout`, `/dev/stderr` and `/tmp` itself. A constant is made by `readonly`, by `declare -r` or `typeset -r`, or by a plain assignment followed later by `readonly name`. | Paths that vary by machine belong with the deployment, not in the code. Otherwise the script only works where the author's layout exists. | Import the path from the environment, or build it from a value that is. | P7 | A |
+| CFG-005 | Inside functions, environment variables are not read directly. An expansion of a name is allowed if the name is a local, loop variable or `read` target of that function; is set at the top level of the file; or is one Bash provides (positional and special parameters, `BASH_*`, `FUNCNAME`, `LINENO`, `RANDOM`, `SECONDS`, `PIPESTATUS`, `REPLY`, `IFS` and similar). Any other name is a read of the environment and fails. | A function that quietly reads the environment has a hidden dependency. Readers can't see what a script needs, and the function behaves differently on different machines. | Read the value once in the environment block and pass it to the function as an argument. | P7, P3 | F |
+| CFG-006 | A value whose name ends in `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` or `_PERCENT` (any case) and comes from the environment block or an option value is checked before first use: `require_integer NAME "${NAME}"` or `[[ "${NAME}" =~ ${INTEGER_PATTERN} ]]`, in the function that receives it (`check_environment` for environment values, `main` for options). A use is passing it to a command or using it in arithmetic; copying it to another name is not a use. A check in only one branch counts. | Values used in arithmetic can run code if they contain more than digits. A check turns a bad value into a clear error. | Call `require_integer "<name>" "${value}"` before first use. | P1, P7 | F |
+| CFG-007 | Every required environment value (an import with an empty default, apart from `CONFIG_FILE`) is checked in a function `check_environment`, which `main` calls after the argument loop. It tests each value with `[[ -z "${NAME}" ]]` and calls `die 2 'NAME must be set'`. | A missing value is reported clearly with exit code 2 and recorded in the run log. Checking after the arguments are parsed keeps `--help` working anywhere. | Add the check to `check_environment` and call it from `main` after the argument loop. | P7, P1, P8 | F |
+| CFG-008 | A script may read a configuration file. If it does, the environment block starts with `readonly CONFIG_FILE="${CONFIG_FILE:-}"` and then the line `[[ -z "${CONFIG_FILE}" ]] \|\| source "${CONFIG_FILE}"`, before the other imports. The environment comes first: the file only supplies defaults, with entries written `NAME="${NAME:-value}"`. Any other `source` or `.` fails, as does a `CONFIG_FILE` that is declared and never read. The checker does not read the file. | Values can come from the environment or from one named file, and the script says so in one place. Because the file sets a value only where the environment has none, the environment always wins. Sourcing runs the file as code, so it must come from a trusted location. | Put the `source` in the environment block as the canonical line, and write the file's entries as `NAME="${NAME:-value}"`. | P7, P2 | A |
+<!-- rules:end CFG -->
+
+Configuration route (decided): environment variables first, with one optional sourced file second (CFG-008). The checker never follows the file (PRD F9). ShellCheck can't follow a non-constant path, so run it with `-e SC1090` on the command line. That is configuration of the tool, not an inline suppression.
+
+### SEC: security shape
+
+<!-- rules:begin SEC -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| SEC-001 | Temporary files and directories come from `mktemp` with a template ending in `XXXXXX`. No literal `/tmp/...` path, and no names built from `$$`, `$RANDOM` or `date` (a word that expands one of them and also has fixed text containing `/` or `.`). | Predictable names let another user create or swap the file first (a symlink attack), and parallel runs collide. | Use `mktemp "<base>.XXXXXX"` and append the result to `CLEANUP_PATHS`. | P1 | A |
+| SEC-002 | `curl` carries `--fail` (or `-f`, `--fail-with-body`) and `--max-time` (or `-m`). `-k` and `--insecure` are banned. `wget` carries `--timeout` (or `-T`), and `--no-check-certificate` is banned. | Without `--fail`, an error page is saved as if it were the file. Without a timeout, the script can hang. Switching off certificate checks removes the point of HTTPS. | Add `--fail --max-time <seconds>` to `curl` (or `--timeout` to `wget`), and remove the option that skips certificate checks. | P1, P6 | A |
+| SEC-003 | No world-writable modes in `chmod`: an octal mode whose last digit has the write bit (2, 3, 6 or 7), or a symbolic clause with `o` or `a` that adds or sets `w`. `chmod +w` with no "who" depends on the umask and is not flagged. | Any local user could then change the file. | Use a restrictive mode such as `chmod 640`. | P1 | A |
+| SEC-004 | No `sudo`, `su` or `doas`, including behind wrappers such as `env`. | Privilege escalation is the caller's decision. A hidden `sudo` can hang on a password prompt, and doesn't exist in Git Bash or most containers. | Remove `sudo`, and document that the script must be run with the privileges it needs. | P1, P6 | A |
+| SEC-005 | A secret-like variable (the CFG-001 names, case-insensitive) is not expanded as an argument of an external command, alone or inside a larger string (`"Bearer ${token}"`). Pass it on standard input, in a file or in the environment (`TOKEN="${token}" cmd`). The length `${#name}` is not the secret and is not reported. Builtins, functions, assignments and copies to another variable are not covered; the rule does not follow copies, nor a secret placed inside a command substitution. | Command-line arguments are visible to other users in process listings. | Pass the secret on standard input, or in a file with restricted permissions, instead of as an argument. | P7, P1 | A |
+| SEC-006 | The format (first argument, after `-v name` and `--`) of `printf` is a string literal with no expansion. | `printf "${var}"` treats `%` and `\` in the variable as formatting, so data can crash or alter the output. | Use a literal format and pass the value as an argument: `printf '%s\n' "${value}"`. | P1, P2 | A |
+| SEC-007 | `ssh` and `scp` do not turn off host-key checking: no argument contains `StrictHostKeyChecking=no` or `UserKnownHostsFile=/dev/null` (any case, quoted or joined to `-o`). | It removes the check that you are talking to the machine you meant to. | Remove the option, and add the host to the known hosts properly. | P1 | A |
+<!-- rules:end SEC -->
+
+### PLT: platforms (Linux, macOS, Git Bash, containers)
+
+<!-- rules:begin PLT -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| PLT-001 | No command or flag in the portability table (Appendix A): `sed -i`, `date -d` and `-v`, `grep -P`, `find -printf` and `-regextype`, any `stat`, `base64 -w` and `-D`, and `timeout`, `tac`, `shuf`, `nproc` and `numfmt`. (`xargs` is PIP-004's and `mktemp` without a template is SEC-001's.) | The command behaves differently, or is missing, on one supported platform, so the script fails on that machine only. | Replace the command with the alternative in appendix A. The finding names it. | P1, P6 | A |
+| PLT-002 | Platform detection (`uname`, `$OSTYPE`, `$MSYSTEM`) appears only inside one function, `detect_platform`, which prints `linux`, `macos`, `windows` or `unknown`. Everything else branches on its result with `case`; testing the function directly in `[[ ]]` fails. | Platform differences stay in one place instead of spreading through the script. | Move the platform test into `detect_platform` and use `case` on its output. | P4, P5 | A |
+| PLT-003 | No absolute path to a command (`/usr/bin/awk`), and no `/proc`, `/sys` or `/etc/os-release` path. `/dev/null`, `/dev/stdin`, `/dev/stdout` and `/dev/stderr` are allowed. | Locations differ: Git Bash maps `/usr/bin` differently, and macOS has no `/proc`. | Call the command by name and let `PATH` find it. For `/proc` and `/sys`, use a portable command or drop the check. | P1, P6 | A |
+| PLT-004 | A literal argument starting with `/` passed to a native Windows tool (`docker`, `kubectl`, `az`, `aws`, `gcloud`, `terraform`) needs `MSYS_NO_PATHCONV=1`, exactly, as a prefix on that command. An earlier `export`, `env MSYS_NO_PATHCONV=1` or a quoted `"1"` does not count, and `//bin/sh` is still reported. A path after `=` or `:` inside an argument (`--opt=/path`, `host:/path`) is not checked. | Git Bash silently rewrites such arguments (`/data` becomes `C:/Program Files/Git/data`). | Prefix the command with `MSYS_NO_PATHCONV=1`. | P1 | A |
+| PLT-005 | No `ln -s` (`-s` alone or in a bundle of options, or `--symbolic`). Words after `--` are file names. Only the command `ln` is checked: not `cp -s`, and not a command written with a path such as `/bin/ln`. | On Windows, creating symlinks needs special privileges, and Git Bash may copy the file instead without saying. | Copy the file, or have the caller create the link. | P1 | A |
+<!-- rules:end PLT -->
+
+### Platform support
+
+The checker never runs scripts, so "clean on Linux, macOS, Git Bash and Alpine" depends on which constructs the standard allows. This table says how each platform is covered and how well that is established.
+
+| Platform | Bash | Userland | Established by |
+|---|---|---|---|
+| Linux (glibc) | 4.4 or later on current distributions. Older releases such as RHEL 7 (Bash 4.2) are below the baseline. | GNU coreutils and findutils | Reasoning only. The example uses options GNU supports. |
+| macOS 27 or later | The system Bash is 3.2, so install 4.4 or later (for example with Homebrew). The version guard stops older shells with a clear message (tested on the system Bash 3.2.57). | BSD | The corpus ran natively on macOS 27.0.1 with Bash 5.3.20 and the system's own tools only: 27 of 27 checks passed. That includes `find -exec ... {} +` with and without matches, `mktemp` with a template, `date -u`, `df -P`, `sort`, `awk`, `wc`, `gzip`, `mv` and `rm` with `--`. |
+| Windows, Git Bash | 5.x from MSYS2 | GNU, via MSYS2 | Reasoning only. Known quirks: path conversion of arguments starting with `/` (PLT-004), symlinks (PLT-005), slow process creation, and a possible locale and encoding problem (LOC-001). |
+| Alpine (containers) | Install `bash`. Tested with 4.4.23 (the baseline) and 5.2.37. | BusyBox and musl | The corpus ran on Alpine with BusyBox under both versions: 27 of 27 checks passed each time. |
+
+Each rule that touches a platform difference is recorded with its reason, so a wrong claim can be found and corrected in one place (PLT-001 and Appendix A).
+
+### QUO: quoting
+
+<!-- rules:begin QUO -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| QUO-001 | Every parameter expansion and command substitution in a command word, `for` list item, array element or redirect target is double-quoted. Exceptions: inside `[[ ]]` and arithmetic, assignment right-hand sides (including `local y=$x`), `case` subjects, array subscripts, and `${#name}`, `$#`, `$?`, `$$` and `$!`. | Unquoted values are split on spaces and expanded as file patterns. A filename with a space becomes two arguments, and an empty value disappears. With untrusted input it is also an injection route. | Wrap the expansion in double quotes: `"${name}"`. | P2 | A |
+| QUO-002 | Use `"$@"`. Never `$*`, and never unquoted `$@`. | Only `"$@"` passes each argument through intact. The other forms merge or split them. | Replace `$*` or bare `$@` with `"$@"`. | P2 | A |
+| QUO-003 | Variables use braces (`"${name}"`), except positional and special parameters (`$1`, `$@`, `$?`, `$#`). | Braces mark exactly where a name ends: `$name_suffix` is a different variable from `${name}_suffix`. One form means readers never have to check. | Write `"${name}"` instead of `"$name"`. | P4 | A |
+| QUO-004 | Single quotes for strings with no expansion; double quotes only when expanding. | Single quotes tell the reader that nothing inside will change. Double quotes then signal that something will. | Use single quotes for text with no expansion. | P4 | A |
+| QUO-005 | The right-hand side of `=~` is an unquoted expansion of a `readonly` pattern constant (`[[ "${v}" =~ ${INTEGER_PATTERN} ]]`), never an inline literal. | Quoting inside regexes has changed between Bash versions and is easy to get wrong. A named constant reads clearly and behaves the same everywhere. | Put the pattern in a `readonly` constant and write `=~ ${PATTERN}`. | P2, P3 | A |
+<!-- rules:end QUO -->
+
+### BAN: banned constructs
+
+<!-- rules:begin BAN -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| BAN-001 | No `eval`. | `eval` runs a string as code, so any data that reaches it becomes code. It is hard to read and a classic injection route. | Remove `eval`. Use arrays for commands (`"${cmd[@]}"`) and `case` for choices. | P5, P6 | A |
+| BAN-002 | No backtick command substitution. Use `$(...)`. | Backticks are easily mistaken for quotes and don't nest cleanly. `$(...)` nests and reads clearly. | Replace the backticks with `$(...)`. | P4 | A |
+| BAN-003 | No `[ ]` or `test`. Use `[[ ]]`. | `[ ]` is an ordinary command, so unquoted operands and `<`/`>` misbehave. `[[ ]]` is shell syntax with safer parsing. | Replace `[ ... ]` with `[[ ... ]]`. | P4 | A |
+| BAN-004 | No `function` keyword. Use `name() {`. | There are two ways to define a function and they behave slightly differently. Using one avoids mixed styles. | Write `name() {` and drop the `function` keyword. | P4 | A |
+| BAN-005 | Use `source`, not `.`. The path must be a double-quoted string. Sourced files are never followed. | A single dot is easy to miss on a page. A quoted path survives spaces. | Write `source "path"` with a double-quoted path. | P4, P6 | A |
+| BAN-006 | No `expr`, `let` or `$[ ]`. Use `$(( ))` or `(( ))`. | These are older forms, some start a separate process, and one is deprecated. One arithmetic form is enough. | Use `(( ... ))` or `$(( ... ))`. | P4 | A |
+| BAN-007 | No loops over command output split by the shell (`for f in $(ls)`). Use `while read -r` or `mapfile`. | The output is split on whitespace, so a name with a space breaks into pieces. Reading line by line keeps each item whole. | Capture the output, then `mapfile -t` it into an array or loop with `while IFS= read -r`. | P1 | A |
+| BAN-008 | `read` always has `-r`. | Without `-r`, backslashes in the input are treated as escapes and silently changed. | Add `-r` to `read`. | P1 | A |
+| BAN-009 | No piping into a shell interpreter (`curl ... \| bash`, also when it is written with a path such as `/bin/bash`). | It runs code nobody has reviewed, and a dropped connection can run a half-downloaded script. | Download to a file, check it, then run it as a separate step. | P6 | A |
+| BAN-010 | No indirect expansion (`${!name}`, `${!array[0]}`; the index list `${!array[@]}` is not indirect) and no namerefs (`declare -n`, `local -n`). | The meaning of a name then depends on another variable's value, so a reader can't tell what is read by looking at the line. | Pass values as arguments, or return them on standard output, instead of by variable name. | P5 | A |
+| BAN-011 | Use `command -v`, not `which`. | `which` differs between systems and is missing on some. `command -v` is built in and consistent. | Replace `which cmd` with `command -v cmd`. | P4 | A |
+| BAN-012 | `echo` takes no options and only literal text. Anything else uses `printf`. | `echo` handles options and escape characters differently across shells and versions. `printf` is precisely defined. | Replace `echo` with `printf '%s\n' "..."`. | P5 | A |
+| BAN-013 | No `sh -c` or `bash -c` with a command string. | It runs a string as code, with the same hazards as `eval`: quoting gets harder at each layer, and data that reaches the string becomes code. | Put the commands in a function and call it. | P5, P6 | A |
+<!-- rules:end BAN -->
+
+### PIP: pipelines, chains and xargs
+
+`\|` is the pipe. Related rules elsewhere: ERR-001 (`pipefail`), LAY-008 (maximum `&&`/`\|\|` chain length), LAY-009 (maximum pipeline stages). PIP-003 was withdrawn when `xargs` was banned, and its ID is not reused.
+
+<!-- rules:begin PIP -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| PIP-001 | A pipeline of more than two stages puts one stage per line, with `\|` last on each line (a comment may follow) and every later stage indented two spaces from the first stage's line. | On one line the stages blur together. One per line lets each stage be read, and commented, on its own. | Break after each `\|` and indent the next stage two spaces. | P3 | A |
+| PIP-002 | `A && B \|\| C` is not allowed. | It looks like if/then/else, but `C` also runs when `B` fails. That is a quiet logic bug. Use an `if`. | Rewrite it as an `if` with an `else`, laid out over several lines. | P1 | A |
+| PIP-004 | No `xargs`. Use `find ... -exec cmd {} +` or a `while IFS= read -r` loop. | On empty input GNU `xargs` runs the command once unless given `-r`, while BSD `xargs` never does, and older macOS releases may not accept `-r`. The same line can behave differently on Linux, macOS, Git Bash and Alpine. `find -exec ... {} +` behaves the same on all four. | Replace `xargs` with `find ... -exec cmd {} +` or a `while IFS= read -r` loop. | P1, P5 | A |
+| PIP-005 | No `cat file \| cmd`: `cat` with exactly one operand and no options, first in a pipeline. Use `cmd < file`. | The extra process and stage add nothing. A redirect says the same thing more simply. | Replace `cat file \| cmd` with `cmd < file`. | P5 | A |
+| PIP-006 | A loop is never a pipeline stage. Feed it from a file (`done < file`) or a here-string of a captured variable (`done <<< "${output}"`). No process substitution (`<(...)`, `>(...)`) anywhere. | A loop at the end of a pipe runs in a subshell, so any variable it sets is lost when it ends. Process substitution hides its command's exit status, so a failing source goes unnoticed. | Capture the output in a variable first, then loop with `done <<< "${output}"`. | P1 | A |
+<!-- rules:end PIP -->
+
+### FLO: if, case and loops
+
+<!-- rules:begin FLO -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| FLO-001 | An `if` has at most `max_elif_branches` `elif` branches (threshold). | A long ladder of conditions is hard to follow and hides which one applies. Use `case` or split the logic into functions. | Replace the ladder with a `case`, or move the branches into functions. | P3, P5 | A |
+| FLO-002 | An `if`/`elif` chain with at least one `elif` in which every condition is a single test of the same variable against a literal is written as `case`. The forms are `[[ "${v}" == literal ]]` (or `=`) and `(( v == number ))`; conditions joined by `\|\|` on the same variable count; a pattern (`a*`) or `=~` is not a literal. A final `else` does not stop the rule applying. | `case` shows at a glance that one value is being matched, and each option sits on its own line. | Rewrite the chain as a `case` on the variable. | P3 | A |
+| FLO-003 | An `if` with any `elif` ends with an explicit `else`. | If nothing matches, the script should do something visible. Otherwise an unexpected value silently falls through. | Add an `else` branch that handles the remaining case. | P1 | A |
+| FLO-004 | Every `case` has a `*)` branch. | The same reason: a value nobody planned for must be handled on purpose, even if that is to stop with an error. | Add a `*)` branch that handles or rejects any other value. | P1 | A |
+| FLO-005 | No empty branch, and no branch containing only `:`. A branch is `then`, `elif`, `else`, `do`, a `case` branch, a function body or a `{ }` group. A branch with no command at all does not parse (PRS-001); a `case` branch whose body is only `;;` fails. Invert the condition instead. | An empty branch makes the reader wonder whether something was forgotten. | Invert the condition so the branch holds the real work. | P3 | A |
+| FLO-006 | `$?` is not tested. Write `if cmd; then` or `cmd \|\| handler`. The exception is `$?` in the first statement of a function that a `trap` calls (`local status="${?}"`). | Under `set -e`, a failing command stops the script before the `$?` check is reached, so the check is dead code. Testing the command directly always works. | Test the command directly: `if cmd; then ...` or `cmd \|\| handler`. | P1 | A |
+| FLO-007 | A loop that reads lines is `while IFS= read -r line`: empty `IFS`, the option `-r` only, and one variable. | Without `IFS=`, leading and trailing whitespace is silently stripped from each line. | Write `while IFS= read -r line; do`. | P1 | A |
+| FLO-008 | `while true`, `while :` and `until false` must contain a `break` of that loop, a `return` or an `exit`. | A loop with no visible way out is either a bug or hides its exit somewhere else. | Add a `break`, `return` or `exit` under the condition that should end the loop. | P1 | A |
+| FLO-009 | `break` and `continue` take no numeric argument. | Jumping out of several loops at once is hard to follow. Move the inner loop into a function and `return`. | Remove the number. Move the inner loop into a function and `return` from it. | P5 | A |
+| FLO-010 | A `for` loop over a glob (an unquoted `*`, `?` or `[...]`) requires `shopt -s nullglob` set earlier in the file, judged by position in the text (inside an earlier function or branch counts). `shopt -u nullglob` does not count, and cancels an earlier `shopt -s nullglob`; `set -o nullglob` does not count. That line is permitted at the top level (STX-002). | If nothing matches, Bash passes the literal pattern `*.log` to the loop, which then runs once on a file that doesn't exist. | Add `shopt -s nullglob` after `inherit_errexit`. | P1 | A |
+<!-- rules:end FLO -->
+
+### ARR: arrays and lists
+
+For lists of items, use arrays. Never a string with spaces in it. Because namerefs are banned (BAN-010), a list passes to a function as separate arguments: `process "${items[@]}"`.
+
+<!-- rules:begin ARR -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| ARR-001 | Every element in an array assignment is a literal or a double-quoted expansion; an unquoted expansion, command substitution or pattern fails (`[index]=` elements are read by their value). Command output goes into an array in two steps: capture it (`output="$(cmd)"`), then `mapfile -t name <<< "${output}"` only when `output` is not empty, tested with `-n` in an enclosing `if`. Never `name=( $(cmd) )`. `mapfile` always has `-t`. | `name=( $(cmd) )` splits the output on whitespace and expands patterns, so items with spaces break and `*` is replaced by filenames. Capturing first keeps the command's exit status. An empty here-string would otherwise give one empty element. Without `-t`, each element keeps its trailing newline. | Capture with `output="$(cmd)"`, then `mapfile -t name <<< "${output}"` inside `if [[ -n "${output}" ]]`. | P1, P2 | A |
+| ARR-002 | Arrays are expanded only as `"${name[@]}"`. Never `${name[*]}`, never `$name` or `${name}` (which give only the first element), never an unquoted `${name[@]}`. Counts (`${#name[@]}`), keys (`${!name[@]}`) and single elements (`${name[0]}`) are allowed. | Only the quoted form keeps every element intact. The others merge items, drop them or split them again. | Expand it as `"${name[@]}"`. | P2 | A |
+| ARR-003 | Arrays are declared explicitly before use, in the same function or at the top level: `local -a name=()`, `declare -a`, `readonly -a`, or `-A` for associative arrays. | Assigning `name=(...)` without a declaration leaves the reader to spot that it is an array, and in a function it creates a global. | Declare it with `local -a name=()`. | P2, P1 | A |
+| ARR-004 | A temporary array lives inside a function and is `local -a`. A top-level array is a constant: `readonly -a NAME=(...)`. The one exception is `CLEANUP_PATHS` (ERR-007). | A temporary list at script level can be changed by any function, so its contents at any given moment can't be known from the text. Local scope ends the question. | Make the array `local` inside a function, or `readonly -a` at the top. | P1, P4 | A |
+| ARR-005 | A command held in a variable is held as an array and run as `"${cmd[@]}"`. In command position, after any wrapper, a word with a parameter expansion other than exactly that fails. `command -v name` is a lookup, not a command. | `cmd="ls -l ${dir}"; $cmd` splits on spaces and breaks on any argument containing one. An array keeps each argument whole. | Build the command as an array and run it as `"${cmd[@]}"`. | P1, P5 | A |
+| ARR-006 | `IFS` is assigned only as a prefix to a single `read` (for example `IFS=, read -r -a parts <<< "${value}"`). Never assigned on its own, never with `local`, and never as a prefix to another command. | A changed `IFS` silently alters how every later expansion is split. Limiting it to one command keeps the change contained. | Use `IFS=<separator> read -r -a parts <<< "${value}"` and remove the standalone assignment. | P1 | A |
+<!-- rules:end ARR -->
+
+### FUN: functions
+
+<!-- rules:begin FUN -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| FUN-001 | Inside a function, positional parameters appear only on the right of a `local name=` assignment, using `:?` when required (`local dir="${1:?directory required}"`). `"$@"` may be passed on or iterated. `main` is exempt (its argument loop may use `$1`, `$#` and `shift`). | Names document what each parameter is. `:?` fails with a clear message instead of a vague unbound-variable error. | Start the function with `local name="${1:?name required}"` and use the name. | P3, P1 | A |
+| FUN-002 | A function has at most `max_function_params` positional parameters (threshold): the highest number used, so `${5}` means five. | Many positional parameters are hard to remember in order. Beyond a few, the call is easy to get wrong. | Group related values, or split the function. | P3 | A |
+| FUN-003 | A function is not named after a Bash builtin, or after a command in the portability table or the `Requires:` list. | A function called `cd`, `rm` or `date` silently replaces the real command for every later call. | Rename the function so it doesn't match a builtin or command. | P2, P5 | A |
+<!-- rules:end FUN -->
+
+### HDC: here-documents
+
+Whitespace inside here-document bodies is data and is never flagged by the whitespace rules.
+
+<!-- rules:begin HDC -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| HDC-001 | The delimiter is quoted (`<<'NAME'`) unless the body contains an expansion. An unquoted delimiter requires at least one expansion in the body. | The opener tells the reader whether the text is literal or substituted. An unquoted delimiter around plain text is a trap for the next edit. | Quote the delimiter (`<<'NAME'`) for plain text, or add the expansion the unquoted form is meant for. | P2 | A |
+| HDC-002 | No `<<-`. The closing delimiter starts at column 1. Indented text inside the body is data and is allowed. | `<<-` strips leading tabs, which LAY-001 bans anyway. A flush-left body makes the boundary obvious. | Change `<<-` to `<<` and move the body and delimiter to column 1. | P4 | A |
+| HDC-003 | The delimiter is `UPPER_SNAKE_CASE` and names the content (`USAGE`), not a generic word (`EOF`, `END`, `EOT`, `EOL`, `TEXT`, `DATA`, `HEREDOC`, `HERE`, `DOC`, `STOP`, `MSG`). | A named delimiter says what the block is, which helps when several appear in one file. | Rename the delimiter to say what the text is, such as `USAGE`. | P3 | A |
+| HDC-004 | A here-document has at most `max_heredoc_lines` lines (threshold), counted between the `<<` line and the closing delimiter. | A long block buries the logic around it. Longer text belongs in its own file. | Move the text to its own file, or shorten it. | P3 | A |
+| HDC-005 | A here-document is never the input of a shell or remote shell (`bash`, `sh`, `dash`, `zsh`, `ksh`, `ash`, `ssh`, `eval`), directly or piped. | It is code written as a string, with the same quoting layers and injection risks as `eval`. | Put the commands in a function and call it. | P5, P6 | A |
+<!-- rules:end HDC -->
+
+### SUB: subshells, background jobs and signals
+
+<!-- rules:begin SUB -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| SUB-001 | `cd` appears only inside a subshell `( ... )` or a command substitution; a `{ }` group is not enough. No `pushd` or `popd`. | A bare `cd` changes the working directory for every later line and every function called afterwards. That is invisible state. | Wrap the `cd` and the commands that need it in a subshell `( ... )`. | P1, P5 | A |
+| SUB-002 | Subshells do not nest: a `( ... )` group is not inside another `( ... )` group. Command substitution `$( )` is not a subshell for this rule and starts a new context; `(( ))` is arithmetic, not a group. | Each level changes what environment applies, and nesting makes that hard to follow. | Flatten the subshells, or move the inner one into a function. | P5 | A |
+| SUB-003 | A background job (`&`) is followed straight away by `pid=$!` into a `local` variable declared earlier in the same function, and that function runs `wait "${pid}"` where its status is used: as the condition of an `if` or `while`, or on the left of `\|\|` or `&&`. A bare `wait` and a plain `wait "${pid}"` statement fail. `disown`, `nohup` and `coproc` are banned. | A bare `wait` returns 0 whatever the jobs did, hiding failures. A job nobody waits for can outlive the function that started it. | Add `pid=$!` after the `&`, then `wait "${pid}"` in the same function and use the result. | P1, P5 | A |
+| SUB-004 | **Medium and large.** The only traps are the two canonical lines: the ERR trap (OBS-004) and `trap cleanup EXIT`. They appear at the top level after the last function and before `main "$@"`. A missing `trap cleanup EXIT` fails. | The function a trap calls must exist, and the trap must be active before any work starts. Two fixed traps mean cleanup and failure tracing are handled the same way in every script. | Use only `trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR` and `trap cleanup EXIT`, placed before `main "$@"`. | P1, P4 | F |
+| SUB-005 | `exec` appears only as the last command of `main` (for example `exec "$@"` in a container entrypoint). Any other `exec`, including `exec 3> file`, fails. | `exec` replaces the shell, so nothing after it runs and no trap fires. That is right for handing over to the real process (so it receives signals as PID 1), and surprising anywhere else. | Move `exec` to the last line of `main`. | P1 | F |
+<!-- rules:end SUB -->
+
+### NAM: naming
+
+<!-- rules:begin NAM -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| NAM-001 | Functions are `lower_snake_case`. A library's are `lib_name::func`, both parts in lower snake case. | One convention makes function calls recognisable and distinct from constants. | Rename the function in `lower_snake_case`. | P4 | A |
+| NAM-002 | Top-level constants are `UPPER_SNAKE_CASE` and declared `readonly`. The only mutable top-level variables are `RUN_LOG` (OBS-002) and `CLEANUP_PATHS` (ERR-007), and the pin `export LC_COLLATE=C`. | Upper case plus `readonly` signals "this never changes", and Bash enforces it. A mutable global lets any function change state somewhere else. | Rename it in `UPPER_SNAKE_CASE` and declare it `readonly`, or make it a `local` variable in a function. | P1, P4 | F |
+| NAM-003 | Variables assigned inside a function are declared `local` earlier in that function and are `lower_snake_case`. The only exceptions are `RUN_LOG` in `start_run_log` and `CLEANUP_PATHS` appends. `declare` does not count as `local`; loop variables and the targets of `read`, `mapfile`, `getopts` and `printf -v` are assignments; a `VAR=x cmd` prefix is not. | Without `local`, a variable leaks into the whole script and can overwrite another function's value. | Add `local` and name it in `lower_snake_case`. | P1, P4 | A |
+| NAM-004 | No single-letter names except `i`, `j`, `k` (allowed wherever they appear, since use as a loop counter cannot be seen). `_` marks a deliberately discarded value (UNU-001). A single-letter function name fails. | A single letter says nothing about what the value is. Loop counters are the conventional exception. | Give the variable a name that says what it holds. | P3 | A |
+| NAM-005 | An executable's file name matches `^[a-z][a-z0-9-]*\.sh$`. A library's matches `^[a-z][a-z0-9-]*\.lib\.sh$`. The suffix must agree with the declared kind (HDR-002); a file is a library only if its header declares it. | The name says what a file is before it is opened, and can't contradict the header. | Rename the file, for example `rotate-logs.sh` or `text-utils.lib.sh`. | P4, P2 | F |
+<!-- rules:end NAM -->
+
+### LAY: layout
+
+<!-- rules:begin LAY -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| LAY-001 | Indent with two spaces. No tabs outside quoted strings and here-document bodies. | Tabs render at different widths in different editors. One indent gives every reader the same shape. | Replace tabs with two-space indents. | P4 | A |
+| LAY-002 | Top-level groups are separated by exactly one blank line, and statements in a group by none. The groups, decided by the shape of the statement, are: the header with the strict-mode line; the version guard; the `shopt` and locale lines; the environment block (the `readonly NAME="${NAME:-...}` lines and the configuration-file line); the other constants (any other `readonly`) and state declarations; each function with the comment directly above it; the traps; the entry point. | Predictable gaps make the file's sections easy to see. | Leave exactly one blank line between top-level groups, and none inside a group. | P4 | F |
+| LAY-003 | `then` and `do` share the line with `if`, `while`, `for` (`; then`). | One placement means block openers are always found at the end of the line. | Move `then` or `do` to the end of the opening line, after `;`. | P4 | A |
+| LAY-004 | One command per line. `;` is used only before `then` and `do`. | Several commands on a line hide steps, and an error then points to a line holding many things. | Put each command on its own line. | P3 | A |
+| LAY-005 | Maximum line length: threshold `max_line_length`. Lines inside here-document bodies are exempt. | Long lines wrap badly in terminals and review tools, and the end of the line gets missed. | Wrap the line with one argument per line (FMT-006). | P3 | A |
+| LAY-006 | Maximum function length: threshold `max_function_lines`. | A long function usually does several jobs. A short one can be understood in a single read. | Split the function into smaller ones. | P3, P5 | A |
+| LAY-007 | Maximum block nesting depth: threshold `max_nesting_depth`. Depth counts the enclosing `if` (with its `elif` and `else` as one level), `for`, `while`, `until`, `case`, `{ }` and `( )` within the current function. The function body, `$( )`, `(( ))` and `[[ ]]` do not count. | Each level adds a condition the reader must hold in their head. | Return early, or move the inner block into a function. | P3, P5 | A |
+| LAY-008 | Maximum `&&`/`\|\|` list length: threshold `max_list_chain`. | Long chains hide which step failed and what ran before it. In a Dockerfile this is what pushes long `RUN` chains into a checked script (UC3). | Replace the chain with an `if`, or move the steps into a function. | P5 | A |
+| LAY-009 | Maximum pipeline stages: threshold `max_pipeline_stages`. | Long pipelines are hard to debug, and a failure in the middle is hard to trace. | Capture the result of the first stages in a variable, then continue from there. | P5 | A |
+| LAY-010 | Maximum file length: threshold `max_file_lines`. | A very long file is hard to navigate. It is a sign the script should be split. | Split the script, or move shared functions into a library. | P3 | F |
+| LAY-011 | Each `case` pattern is on its own line, its body is indented two spaces, and `;;` is on its own line. | One layout means every `case` reads the same, and each option can be found by scanning the left edge. | Put each pattern on its own line, indent the body two spaces, and put `;;` on its own line. | P4 | A |
+<!-- rules:end LAY -->
+
+### FMT: indentation and placement
+
+These complete the layout rules. Together with LAY-001, LAY-003, LAY-011 and the WSP rules they define one canonical format. Text inside quoted strings and here-document bodies is data and is never flagged.
+
+<!-- rules:begin FMT -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| FMT-001 | The body of every compound command (`if`, `elif`, `else`, `for`, `while`, `until`, a `case` branch, a function, a `{ }` group, a `( )` subshell) is indented exactly two spaces deeper than the line holding its opener. | Indentation depth then always equals nesting depth, so structure can be read at a glance. A wrong level misleads the reader about what belongs to what. | Indent the body two spaces deeper than the opener. The finding shows the expected line. | P3, P4 | A |
+| FMT-002 | Closers line up with their opener: `fi`, `done`, `esac`, `}` and `)` sit at the indent of the line that opened the block. `elif` and `else` line up with their `if`. `;;` lines up with the body of its branch. | The reader can find where a block ends by looking straight down from where it began. | Move the closer to the opener's indent. | P3, P4 | A |
+| FMT-003 | A function is written `name() {` on one line. In a multi-line `{ }` group or `( )` subshell, the first command is not on the line of the opener. A function body, or a group of one command written wholly on one line, may sit on the line of its brace; a closer attached to the last command is LAY-004's. | Each form has one placement, so no one has to decide where the brace goes. | Write `name() {` on one line. In a group or multi-line subshell, put the first command on the line after the opener. | P4 | A |
+| FMT-004 | A command continued with `\`, or after `\|`, `&&` or `\|\|`, indents every continuation line exactly two spaces from the first line, never more. | Continuations read as part of the first line, and the indent can't drift as the command grows. | Indent continuation lines exactly two spaces. | P3, P4 | A |
+| FMT-005 | A comment on its own line has the same indent as the code line that follows it. | A comment indented differently seems to belong to another block. | Indent the comment to match the code under it. | P3 | A |
+| FMT-006 | A command written over several lines puts one argument on each continuation line (FMT-004 indent), each line ending in `\` except the last. An option (a word starting with `-`) and the value after it (a word that does not start with `-`) may share a line, so `--output "${file}"` may. A line that is not such a pair and holds two arguments fails. A command wraps when it is too long for `max_line_length` (LAY-005); this rule does not measure length itself. | Wrapping is predictable, and a diff then shows one argument per changed line. | Wrap with one argument per line (an option and its value may share a line), each ending in `\` except the last. | P3, P4 | A |
+| FMT-007 | An array literal on one line is `name=(a b c)`: no space after `(` or before `)`, one space between elements. A longer array has `(` at the end of the assignment line, one element per line indented two spaces, and `)` alone aligned with the assignment. | Arrays are written one way, so adding an element never changes the surrounding layout. | Write `name=(a b c)`, or one element per line for long arrays. | P4 | A |
+| FMT-008 | One space between a command and its first argument, and between arguments. None before `;`. No space before `)` in a `case` pattern, and one space either side of `\|` in a pattern list (`-h \| --help)`). In a C-style `for` header: one space after `;` and `,`, none before `;`, and one space either side of `=`, `+=`, `+`, `-`, `*`, `/`, `%` and `^`. | Consistent spacing means no gap carries meaning, and arguments are easy to count. | Use one space between arguments and none before `;`. | P4 | A |
+<!-- rules:end FMT -->
+
+In a Dockerfile `RUN`, continuation lines follow the Dockerfile rules (to be set when that checker is designed), so FMT-004 and FMT-006 may be adapted for the fragment profile.
+
+### WSP: unnecessary whitespace
+
+Whitespace inside quoted strings and here-document bodies is data and is never flagged.
+
+<!-- rules:begin WSP -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| WSP-001 | No trailing whitespace. Blank lines are empty, with no spaces or tabs. | It is invisible, shows up as noise in diffs, and editors strip it inconsistently. | Delete the trailing spaces. | P4 | A |
+| WSP-002 | No blank line directly after an opener (`{`, `then`, `do`, `else`, `(`) or directly before a closer (`}`, `fi`, `done`, `esac`, `)`). No consecutive blank lines. No blank lines at the start or end of the file. | Padding that carries no meaning pushes code off the screen. | Delete the extra blank lines. | P3, P4 | A |
+| WSP-003 | No run of two or more spaces between tokens, apart from indentation. No column alignment. No space just inside the grouping parentheses of `[[ ]]` or `(( ))` (`[[ ($a == b) ]]`), nor before a comma or after an operator by padding, in a C-style `for` header. | Alignment breaks the next time a name changes, and turns a one-line edit into a many-line diff. | Reduce to a single space and remove the alignment padding. | P4 | A |
+| WSP-004 | An inline comment has exactly one space before `#`, and `#` is followed by exactly one space (except `#!`). | One form keeps comments uniform and easy to scan. | Use one space before `#` and one after it. | P4 | A |
+| WSP-005 | One space inside `[[ ]]`, `(( ))`, `$(( ))` and `{ ...; }`. None inside `$( )`, `${ }` or a one-line `( )`. Function definitions are `name() {`. A C-style `for ((init; cond; step))` header has no space just inside `((` and `))`, except that an empty first or last part is written `(( ; ; ))`. | Consistent bracket spacing means no one has to wonder whether a gap is meaningful. | Use one space inside `[[ ]]` and `(( ))`, and none inside `$( )`. | P4 | A |
+| WSP-006 | One space either side of `\|`, `\|\|`, `&&`, `>`, `>>`, `<` and `<<<`, and of `<`, `>`, `<=`, `>=`, `<<`, `>>`, `&&`, `\|\|`, `&` and `\|` inside `(( ))`, `$(( ))` and a C-style `for` header. None inside file-descriptor forms (`2>&1`, `>&2`) or before a here-document delimiter (`<<'EOF'`). None around `=` or `+=` in assignments. | Spaces around `=` turn an assignment into a command and an argument. The other forms need one consistent layout. | Put one space either side of the operator, and none around `=` in assignments. | P4 | A |
+| WSP-007 | A line-continuation backslash has one space before it and nothing after it. | A space after `\` quietly turns the continuation into an escaped space and breaks the command. | Put one space before the `\` and nothing after it. | P1 | A |
+<!-- rules:end WSP -->
+
+### UNU: unused code
+
+<!-- rules:begin UNU -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| UNU-001 | Every variable that is assigned or declared is also read somewhere in the file, matched by name. This covers `local`, `readonly`, `declare`, plain assignments, and `for`, `read` and `mapfile` targets. Reads in arithmetic, subscripts, here-document bodies and `[[ -v name ]]` count. A value deliberately discarded is named `_`. `IFS`, and variables passed to children with `export`, are exempt. | A variable nobody reads is either leftover from an earlier version or a sign of a typo in the name that is read. Both mislead the next reader. | Delete the variable, or use it. If a value is deliberately ignored, name it `_`. | P3, P5 | A |
+| UNU-002 | Every function is called at least once, or is named by a `trap`. A call from the function itself does not count. Libraries are exempt, because their functions are the interface. | Dead functions cost reading time and go stale without anyone noticing. | Delete the function, or call it. | P3, P5 | F |
+| UNU-003 | No command directly after an unconditional `return`, `exit`, `break` or `continue` (one not joined by `&&` or `\|\|`) in the same block. | Code that can never run is misleading and usually the result of an edit gone wrong. | Delete the code after the `return`, `exit`, `break` or `continue`. | P3 | A |
+<!-- rules:end UNU -->
+
+### STX: whole-script structure (executables)
+
+<!-- rules:begin STX-EXEC -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| STX-001 | Top-level order is: header (kind, purpose, usage, requires, exit codes), strict mode, version guard, `shopt`, locale pin (when LOC-001 applies), environment block (starting with the configuration file line, if any), other constants, state declarations (`RUN_LOG`, `CLEANUP_PATHS`), functions, the two traps, entry point. Elements that don't apply are left out: a script with no locale-sensitive command has no locale pin, and one with no environment values has no environment block. | Readers know where to look in every script. Protection is in force before anything runs, and everything is defined before it is used. | Reorder the top level to match the required order. | P4 | F |
+| STX-002 | The only top-level commands are `set -Eeuo pipefail`, the version guard, `shopt` (`-s inherit_errexit`, and `nullglob` where FLO-010 needs it; OPT-002 judges the form), `export LC_COLLATE=C`, the configuration file line (CFG-008), `readonly` constants, the two state declarations (`declare RUN_LOG=''` and `declare -a CLEANUP_PATHS=()`), function definitions, the two traps, and the entry point. | Commands scattered between functions run in an order that is hard to see. With only declarations at the top, nothing happens until the entry point is called. | Move the command into a function and call it from `main`. | P5 | F |
+| STX-003 | A `main` function is defined, and the file's last command is exactly `main "$@"`. Nothing follows it but comments. | One entry point, last, means the whole file is loaded before anything runs, and the flow of the script is easy to find. | Define `main` and make `main "$@"` the last line. | P1, P3 | F |
+| STX-004 | Small scripts define `log`, `die`, `usage` and `main`. Medium scripts also define `on_error`, `start_run_log` and `cleanup`. Large scripts also define `require_commands`. Each missing function is reported once, at line 1. | Every script of a tier reports, fails, traces and cleans up the same way, so what one does is what all do. | Add the missing function from the reference text. | P4, P8 | F |
+| STX-005 | Functions are defined before every function that calls them. `main` is last. | The reader meets each helper before the code that uses it, so the file reads from the bottom up without jumping. | Move the helper above the function that calls it. | P3 | F |
+<!-- rules:end STX-EXEC -->
+
+### STX: libraries
+
+<!-- rules:begin STX-LIB -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| STX-101 | A library's top level contains only function definitions and `readonly` constants. | Sourcing runs the file. If it only declares things, sourcing has no side effects. | Move the command into a function. | P1, P6 | F |
+| STX-102 | A library never calls `set`, `exit`, or `trap` at the top level. | Those commands act on the shell that sourced the file. A `set -e` would change the caller's behaviour, and an `exit` would end the caller's script. | Remove the `set`, `exit` or `trap`. The calling script decides. | P1 | F |
+| STX-103 | Library functions carry a namespace prefix (`lib_name::func`), the prefix being the file name without `.lib.sh` (hyphens may be written as underscores). | A library's functions share a namespace with the caller's. A prefix avoids silent name clashes. | Rename the functions as `lib_name::func`. | P4 | F |
+<!-- rules:end STX-LIB -->
+
+### DOC: documentation
+
+<!-- rules:begin DOC -->
+| ID | Rule | Why | How to fix | Principle | Profile |
+|---|---|---|---|---|---|
+| DOC-001 | Every function is immediately preceded by at least one comment line, on a line of its own directly above it. The checker confirms a comment is present. Whether it says something useful is for the reviewer. | A name says what a function is called. A comment says what it is for, so the next reader doesn't have to read the body to find out. | Add a one-line comment directly above the function saying what it does. | P3 | F |
+<!-- rules:end DOC -->
+
+## 4. Tunable thresholds (the only configuration)
+
+Proposed defaults. These are the full list of knobs. Nothing else is configurable (F, AC8).
+
+| Parameter | Proposed default |
+|---|---|
+| `max_line_length` | 100 |
+| `max_function_lines` | 40 |
+| `max_nesting_depth` | 3 |
+| `max_list_chain` | 3 |
+| `max_pipeline_stages` | 4 |
+| `max_file_lines` | 400 |
+| `max_elif_branches` | 2 |
+| `max_heredoc_lines` | 20 |
+| `max_function_params` | 4 |
+| `max_small_lines` | 20 |
+| `max_medium_lines` | 99 |
+
+## Appendix A. Portability table (draft)
+
+The supported macOS is 27 or later (the version tested). On that baseline `sha256sum`, `md5sum` and `realpath` are allowed: all three are native on macOS 27.0.1 and in BusyBox on Alpine, and gave identical output on both. Git Bash has them through MSYS2, which is reasoning, not a test. They are not in the table below.
+
+Banned under PLT-001. The full list is pinned in the checker and grows by release, with a changelog entry each time. **Checked on 12 November 2026** by running each command: on macOS 27.0.1 using only the system's own tools (`/usr/bin`, `/bin`), on Debian 13 (Bash 5.2.37, GNU coreutils, sed, grep and findutils, glibc 2.41) and on Alpine (BusyBox 1.37). Git Bash (MSYS2) has not been run. "fails" means the command exited with an error or was not found. The results are below the table.
+
+
+| Avoid | Problem | Use instead |
+|---|---|---|
+| `sed -i` | GNU takes an optional suffix, BSD requires one (the GNU form `sed -i 's/a/b/' file` confirmed failing on macOS 27.0.1) | Write to a temporary file, then `mv` |
+| `date -d`, `date -v` | Different flags on GNU and BSD (`date -d` confirmed failing on macOS 27.0.1) | `find -mtime`; `date -u +FORMAT` is fine for formatting |
+| `grep -P` | Not in BSD or BusyBox grep (confirmed failing on macOS 27.0.1) | `grep -E`, or `[[ =~ ]]` |
+| `find -printf`, `-regextype` | GNU only (both confirmed failing on macOS 27.0.1) | `find -exec` |
+| `stat` | Flags differ completely (`stat -c` confirmed failing on macOS 27.0.1) | Avoid; `[[ -s file ]]`, `find -size` |
+| `xargs` | See PIP-004 | `find -exec ... {} +` |
+| `timeout`, `tac`, `shuf`, `nproc`, `numfmt` | Absent from macOS (`timeout`, `tac`, `shuf` and `nproc` confirmed absent on macOS 27.0.1; `numfmt` not checked) | Decide per tool, or wrap in one function |
+| `base64 -w`, `base64 -D` | Flags differ | Plain `base64`, decoding with `-d` only where baseline tools support it |
+| `mktemp` with no template | Behaviour differs | SEC-001 |
+
+**Results of the check (12 November 2026).** Each line is one command run on each platform.
+
+| Command | macOS 27.0.1 | Debian 13 (GNU) | Alpine (BusyBox) |
+|---|---|---|---|
+| `sed -i 's/a/b/' f` | fails | works | works |
+| `sed -i '' ...` | works | fails | fails |
+| `sed -i.bak ...` | works | works | works |
+| `readlink -f f` | works | works | works |
+| `readlink -f missing` | fails | fails | fails |
+| `realpath f` | works | works | works |
+| `date -d yesterday` | fails | works | fails |
+| `date -v+1d` | works | fails | fails |
+| `grep -P b f` | fails | works | fails |
+| `find . -printf x` | fails | works | fails |
+| `find . -regextype` | fails | works | fails |
+| `stat -c %s f` | fails | works | works |
+| `stat -f %z f` | works | fails | fails |
+| `sort -V f` | works | works | works |
+| `timeout 1 true` | fails | works | works |
+| `tac f` | fails | works | works |
+| `shuf f` | fails | works | works |
+| `nproc` | fails | works | works |
+| `numfmt --to=si 1000` | fails | works | fails |
+| `base64 -w 0 f` | fails | works | works |
+| `base64 -D` | works | fails | fails |
+| `base64 -d` | works | works | works |
+| `mktemp (no template)` | works | works | works |
+| `mktemp -d (no template)` | works | works | works |
+| `mktemp /tmp/x.XXXXXX` | works | works | works |
+| `xargs -r true` | works | works | works |
+| `sha256sum f` | works | works | works |
+| `md5sum f` | works | works | works |
+
+What the results show:
+
+- Confirmed as differing: `sed -i` (BSD needs a suffix argument, GNU and BusyBox do not accept `-i ''`), `date -d` and `date -v`, `grep -P`, `find -printf` and `-regextype`, `stat` (the flags are different on BSD), `base64 -w` and `base64 -D`, and `timeout`, `tac`, `shuf`, `nproc` and `numfmt` (absent from macOS; `numfmt` is also absent from Alpine).
+- Removed from the table on 12 November 2026, on the standard owner's decision: `sort -V` and `readlink -f` work on all three platforms tested, so PLT-001 no longer reports them. (`readlink -f` was thought to be missing before macOS 12.3; the supported baseline is macOS 27 or later.)
+- `mktemp` with no template and `xargs -r` work on all three. `mktemp` is SEC-001's, `xargs` is PIP-004's.
+
+## 5. Decisions
+
+### Decided (Jon Belinfante, 6 November 2026)
+
+- **Baseline Bash 4.4**, enforced by VER-001 and VER-002.
+- **Portable subset**, not a GNU userland target (PLT-001). The supported macOS is 27 or later, the version tested. `sha256sum`, `md5sum` and `realpath` are therefore allowed.
+- **`xargs` is banned** (PIP-004). PIP-003 is withdrawn.
+- **All 21 earlier candidate rules are approved.** Some risk failing legitimate code, so the comfort corpus must prove them: ERR-006, CFG-003, CFG-004, CFG-006, FLO-010, PLT-004, PLT-005 and SEC-005.
+- **This standard runs alongside ShellCheck.** The two verdicts are independent. HDR-005 means neither tool's suppression comments may be used. ShellCheck is run with `-e SC1090` because of CFG-008.
+- **No process substitution** (PIP-006). File names containing newlines are not supported by the capture-then-`mapfile` pattern.
+- **Configuration: environment variables first, a sourced file second** (CFG-008).
+- **Two mutable top-level variables**: `RUN_LOG` (OBS-002) and `CLEANUP_PATHS` (ERR-007).
+- **Why and How to fix wording** is agreed for every rule. Wording changed since then is flagged in the status line.
+- **Boilerplate in proportion to size and need**: small (up to 20 lines of own code), medium (up to 99) and large (100 or more). Size is the script's own code, outside the template. The small tier keeps a single appended log file. The tier is inferred from the script's content by the checker (TIR-001, TIR-002). Nothing is declared.
+
+### Still open
+
+1. **Kind declaration form and principles.** The kind declaration `# script-kind: executable`, and whether P1 to P8 are the right principles. These two are all that stand between this draft and approval, apart from the checks listed in the known gaps.
+
+## 6. Known gaps
+
+- Interactive scripts (prompts, `[[ -t 0 ]]`, colour output) are not covered.
+- Which of these rules apply inside a Dockerfile `RUN` fragment is only roughly set by the Profile column. The Dockerfile checker needs its own pass.
+- The post-4.4 table (VER-001) was checked against the Bash NEWS file for 5.0 to 5.3 on 12 November 2026, and the builtin list (REQ-002) matches `compgen -b` in Bash 4.4 exactly. The wrapper list (`sudo`, `doas`, `env`, `command`, `exec`, `builtin`, `nohup`, `nice`, `time`) is a short, deliberate list, not a checked one: a command run behind any other wrapper (for example `setsid`, `stdbuf`, `ionice` or `flock`) is not seen by the rules that look through wrappers.
+- FLO-008 accepts a `break` inside a subshell (`while true; do (break); done`) as a way out of the loop, but a `break` in a subshell does not leave the loop. Rare in real scripts; not fixed.
+- Output from native Windows programs under Git Bash can carry a trailing carriage return when captured with `$(...)`. No rule yet.
+- Signal handling beyond the EXIT trap (for example whether a SIGTERM always runs it) is unverified and not covered.
+- An error while sourcing the configuration file (for example a missing file) happens before logging exists. It prints Bash's own message and exits 1, not 2.
+- The content of a configuration file is not checked by this checker. Treating config files as a third file kind is possible later.
+- Linux with GNU tools (glibc) was run on 12 November 2026 (Debian 13, Bash 5.2.37: the 27 portability checks pass). Git Bash is covered by reasoning, not execution; it cannot be run from the macOS and Linux machines used so far. The portability harness (`tests/portability/`) is ready to run on it.
+- Paths from the environment may be Windows-style under Git Bash (`C:\\...`). Callers should supply POSIX-style paths. No rule can enforce that.
+- Whether these rules hold up on everyday scripts is only as well known as the comfort corpus is large. It has five entries in `testdata/comfort/` (one small, three medium, one large), and the checker passes all five.
