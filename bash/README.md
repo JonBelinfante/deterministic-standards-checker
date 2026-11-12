@@ -44,7 +44,7 @@ A thin Claude Code plugin ([decision 019](docs/decisions/019-claude-plugin-built
 - `bash-check`: runs the checker (`bin/check.py`, which first verifies the SHA-256 of `bashcheck.pyz`) and tells Claude to fix the findings stage by stage, checking again after each group.
 - Hook (off by default): after Claude writes or edits a `.sh` file, runs the check and sends the findings back. Switch it on with `BASHCHECK_HOOK=1` in the environment that starts Claude Code.
 
-The checker file is built, never committed (`dist/` is not in git). Needs Python 3.9 or later and `make`.
+The checker file is built, never committed (`dist/` is not in git). Needs Python 3.9 or later and `make`. Releasing also needs `git`, `tar` and the GitHub CLI `gh` (see **Release**).
 
 **Build** (writes `dist/plugin/`, a marketplace holding the plugin):
 
@@ -72,29 +72,33 @@ Inside a session the same steps are `/plugin marketplace add ...` and `/plugin i
 
 **Remove.** `claude plugin marketplace remove bashcheck` (this also uninstalls the plugin), then delete the folder.
 
-**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in the repository. Today this is done by hand, because CI has no release job yet (`.github/workflows/ci.yml` only tests). From this folder, on a clean `main` that is pushed:
+**Install the GitHub CLI.** `gh` is a dependency of `tools/release.sh` only. The checker, the plugin and the tests do not need it. Install it once, then log in once:
 
 ```
-# 1. The version: bashcheck/version.py and plugin/.claude-plugin/plugin.json must both say it (here 0.2.0).
-make py-test && make py-run                                  # must pass
-make py-build && make plugin-build
-tar -czf dist/bash-standard-plugin-0.2.0.tar.gz -C dist/plugin .
-cat dist/bashcheck.pyz.sha256                                # the checksum to record
-
-# 2. Tag the commit you tested, and push the tag.
-git tag -a v0.2.0 -m "Bash checker 0.2.0, Bash standard version 3"
-git push origin v0.2.0
-
-# 3. Create the Release and attach the files.
-gh release create v0.2.0 --title "0.2.0" \
-  --notes "bashcheck.pyz SHA-256: $(cut -d' ' -f1 dist/bashcheck.pyz.sha256)" \
-  dist/bashcheck.pyz dist/bashcheck.pyz.sha256 dist/bash-standard-plugin-0.2.0.tar.gz
+brew install gh                  # macOS (Homebrew)
+sudo apt install gh              # Debian and Ubuntu, if your release has it; otherwise follow https://github.com/cli/cli#installation
+winget install --id GitHub.cli   # Windows
+gh auth login                    # choose GitHub.com, HTTPS, and log in with the browser
+gh auth status                   # must say you are logged in to github.com
 ```
 
-- Tag names are `v` plus the version. Never move a tag; a fix is a new version.
-- Only `bashcheck.pyz` is reproducible (decision 013), so its checksum is the one to publish and compare. The plugin archive is not byte-reproducible.
-- A person using a release downloads the archive, unpacks it into a folder under `$HOME`, and adds that folder as a marketplace as in **Deploy** above. They can check `bashcheck.pyz` against the checksum in the Release notes with `shasum -a 256` (macOS) or `sha256sum` (Linux). That check against a value published outside the plugin folder is the one the build-time digest cannot give.
-- Not yet built: a CI job that does the steps above when a tag is pushed, and `check.py --verify`.
+The login needs permission to create releases on the repository (the default `repo` scope is enough). The script stops with `missing required command: gh` if it is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
+
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in the repository. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
+
+```
+tools/release.sh --tag v0.2.0 --dry-run     # every check, test and build; no tag, no push, no release
+tools/release.sh --tag v0.2.0               # the same, then tag, push the tag and create the GitHub Release
+INSTALL_PLUGIN=yes tools/release.sh --tag v0.2.0    # and also install the plugin into $HOME
+```
+
+What it does, in order, stopping at the first failure: checks the tag is `v` and three numbers; checks both version files agree with it; checks you are on `main`, with nothing uncommitted, level with `origin/main`, and that the tag exists neither here nor on `origin`; runs `make py-test` and `make py-run`; runs `make py-build` and `make plugin-build`; packs `dist/bash-standard-plugin-0.2.0.tar.gz`; creates an annotated tag and pushes it; creates the Release with `bashcheck.pyz`, its checksum file and the plugin archive, and the checksum in the notes. `RELEASE_BRANCH` and `RELEASE_REMOTE` change the branch and remote (defaults `main` and `origin`). Exit codes: 0 done, 1 a check or step failed, 2 usage error.
+
+- Always do the `--dry-run` first. Tagging and publishing cannot be undone cleanly: never move a tag; a fix is a new version.
+- If the push or the Release fails after the tag is pushed, the tag exists. Finish with `gh release create` by hand, or delete the tag on `origin` and here, and run the script again.
+- The script is itself written to the Bash standard (a test keeps it so) and is tested only as far as the early checks. The tag, push and Release steps were run against a throwaway clone with a local remote and a stand-in `gh`, not against GitHub.
+- Only `bashcheck.pyz` is reproducible (decision 013), so its checksum is the one to publish and compare. A person using a release downloads the archive, unpacks it into a folder under `$HOME`, adds that folder as a marketplace as in **Deploy** above, and checks `bashcheck.pyz` against the checksum in the Release notes (`shasum -a 256` on macOS, `sha256sum` on Linux). That check against a value published outside the plugin folder is the one the build-time digest cannot give.
+- Not yet built: a CI job that does this when a tag is pushed, and `check.py --verify`.
 
 **Use it from a terminal**, without Claude:
 

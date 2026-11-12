@@ -23,7 +23,7 @@ GOLDEN = os.path.join(ROOT, "testdata", "golden") + os.sep
 
 def repository_scripts():
     found = []
-    for pattern in ("testdata/**/*.sh", "tests/**/*.sh", "standard/**/*.sh"):
+    for pattern in ("testdata/**/*.sh", "tests/**/*.sh", "standard/**/*.sh", "tools/**/*.sh"):
         found += glob.glob(os.path.join(ROOT, pattern), recursive=True)
     return sorted(path for path in set(found) if not path.startswith(GOLDEN))
 
@@ -64,6 +64,17 @@ class ThePortabilityHarnessIsWrittenToTheStandard(unittest.TestCase):
             source = SourceFile("run-corpus.sh", f.read())
         verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check([source])
         self.assertEqual(verdict.files[0].tier, "large")
+
+
+class TheReleaseScriptIsWrittenToTheStandard(unittest.TestCase):
+    """tools/release.sh is a Bash script of this repository, so it is held to every rule (decision 019)."""
+
+    def test_no_rule_finds_anything(self):
+        with open(os.path.join(ROOT, "tools", "release.sh"), "rb") as f:
+            source = SourceFile("release.sh", f.read())
+        verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check([source])
+        self.assertEqual([(x.rule, x.line, x.detail) for x in verdict.files[0].findings], [])
+        self.assertEqual(verdict.result, "pass")
 
 
 if __name__ == "__main__":
