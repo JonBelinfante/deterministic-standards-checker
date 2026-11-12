@@ -1,0 +1,6 @@
+BAN-009.c1	Downloading to a file is accepted.	download-to-a-file	pipe-into-bash
+BAN-009.c2	Piping into `bash` is reported.	download-to-a-file	pipe-into-bash
+BAN-009.c3	Piping into `sudo sh` is reported.	download-to-a-file	pipe-into-sudo-sh
+BAN-009.c4	`zsh`, `dash`, `ksh`, `env bash`, `sudo bash` and `bash -s -- x` are reported.	download-to-a-file	other-shells
+BAN-009.c5	`tee` and `python3` are not shell interpreters.	other-pipe-targets	other-shells
+BAN-009.c6	A shell written with a path, such as `/bin/bash`, is reported.	download-to-a-file	shell-written-with-a-path

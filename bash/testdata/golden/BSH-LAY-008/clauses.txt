@@ -1,0 +1,2 @@
+LAY-008.c1	A list of `&&` or `||` three long is accepted.	chain-of-three	chain-of-four
+LAY-008.c2	A list four long is reported.	chain-of-three	chain-of-four

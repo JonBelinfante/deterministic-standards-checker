@@ -1,0 +1,7 @@
+FLO-006.c1	`$?` tested in an `if` condition is reported; `if cmd; then` is accepted.	if-on-the-command	tests-status
+FLO-006.c2	`$?` saved into a variable after other commands is reported.	if-on-the-command	saves-status-late
+FLO-006.c3	`$?` used in arithmetic or written `${?}` is reported.	if-on-the-command	arithmetic-and-braces
+FLO-006.c4	`$?` in the first statement of a function that a `trap` names is accepted.	trap-handler-reads-status	not-the-first-line-of-the-handler
+FLO-006.c5	A handler named inside a quoted trap string counts as a function that a `trap` calls.	handler-named-inside-a-trap-string	saves-status-late
+FLO-006.c6	A script that never reads `$?` is not affected.	no-status-used	tests-status
+FLO-006.c7	`echo "$?"`, `(( $? != 0 ))` and `|| y=$?` are reported.	if-on-the-command	other-ways-to-read-the-status

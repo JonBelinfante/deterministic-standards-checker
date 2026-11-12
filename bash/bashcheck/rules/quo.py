@@ -1,0 +1,198 @@
+"""QUO: quoting (QUO-001 to QUO-005)."""
+from __future__ import annotations
+
+import re
+from typing import Iterator
+
+from ..config import Thresholds
+from ..commands import first_word
+from ..outline import Node, Outline, Part, Word
+from ..sources import SourceFile
+from .base import Finding, Outcome, Rule, TreeRule
+
+DECLARATION_COMMANDS = {"declare", "typeset", "local", "readonly", "export"}
+ARITHMETIC_COMMANDS = {"let"}  # the arguments are arithmetic, which is exempt
+ONE_WORD = {"$#", "$?", "$$", "$!", "${#}", "${?}", "${$}", "${!}"}
+LENGTH_FORM = re.compile(r"^\$\{#[^}#]")
+
+
+class Quo001(Rule):
+    """Every parameter expansion and command substitution in a command word is double-quoted.
+
+    Words checked: the command word and arguments of a simple command, `for` and `select` list
+    items, the elements of an array assignment, and redirect targets (here-document bodies
+    excluded). Only the top level of a word is looked at: an expansion inside double quotes is
+    quoted, and one inside another expansion is reported once, at the outer one.
+
+    Not checked: the arguments of `let` (arithmetic), the value of a plain assignment (`y=$x`,
+    `local y=$x`, `export Y=$x`), `[[ ]]`, `(( ))`, `$(( ))`, a `case` subject and patterns, and
+    array subscripts. Left alone because they always give one word: `${#name}`, `$#`, `$?`, `$$`, `$!`.
+    """
+
+    id = "BSH-QUO-001"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        if source.outline is None:
+            return Outcome()
+        outcome = Outcome()
+        for node in source.outline.walk():
+            for word in self._checked_words(node):
+                outcome.applicable = True
+                for part in word.parts:
+                    if part.kind == "param" and not self._always_one_word(part):
+                        outcome.findings.append(Finding(part.line, part.col, "this expansion is not in double quotes, so the shell splits it on spaces and expands patterns in it"))
+                    elif part.kind in ("cmdsub", "backtick"):
+                        outcome.findings.append(Finding(part.line, part.col, "this command substitution is not in double quotes, so the shell splits its output on spaces"))
+        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        return outcome
+
+    @staticmethod
+    def _always_one_word(part: Part) -> bool:
+        return part.text in ONE_WORD or bool(LENGTH_FORM.match(part.text))
+
+    @staticmethod
+    def _array_elements(word: Word) -> Iterator[Word]:
+        for part in word.parts:
+            if part.kind == "array":
+                yield from part.inner
+
+    def _checked_words(self, node: Node) -> Iterator[Word]:
+        """The words of a statement where an unquoted expansion matters: a command's words (not those of `let` and
+        `((`), the elements of an array literal, a `for` list, and redirection targets."""
+        if node.kind == "simple":
+            for assign in node.assigns:  # a plain value is exempt; the elements of an array are not
+                yield from self._array_elements(assign)
+            words = node.words_
+            if words and words[0].static_value() in DECLARATION_COMMANDS:
+                for arg in words[1:]:
+                    yield from self._array_elements(arg)
+            elif not (words and words[0].static_value() in ARITHMETIC_COMMANDS):
+                yield from words
+        elif node.kind in ("for", "select") and node.items:
+            yield from node.items
+        for r in node.redirs:
+            if r.heredoc is None and r.target is not None:
+                yield r.target
+
+
+# -- QUO-002 to QUO-005: the expansions and quotes anywhere in the file -------------------------------
+
+HAS_INDEX = re.compile(r"^\$\{[!#]?[A-Za-z_]\w*\[")
+ALL_ARGUMENTS = re.compile(r"^\$(?:\{[#!]?([@*])|([@*]))")
+PLAIN_NAME = re.compile(r"^\$([A-Za-z_][A-Za-z0-9_]*)$")
+SUBSCRIPTED_NAME = re.compile(r"(?<![\w$])[A-Za-z_]\w*\[")
+DOUBLE_QUOTE_ESCAPE = re.compile(r"\\[$`\"\\]")
+
+
+def _arithmetic_subscripts(tree: Outline) -> bool:
+    """True if some arithmetic holds a subscripted name, such as `BASH_VERSINFO[0]` in `(( BASH_VERSINFO[0] < 4 ))`.
+    The parser counts that as an expansion, so a file with one has something for QUO-003 to look at. A bare
+    name such as `count` is not an expansion to it."""
+    def literal_text(parts):
+        return " ".join(p.text for p in parts if p.kind == "lit")
+
+    for node in tree.walk():
+        if node.kind == "arith" and SUBSCRIPTED_NAME.search(literal_text(node.parts)):
+            return True
+    return any(p.kind == "arith" and SUBSCRIPTED_NAME.search(literal_text(p.inner)) for p, _ in tree.parts())
+
+
+class Quo002(TreeRule):
+    """Use `"$@"`. Never `$*`, and never unquoted `$@`."""
+
+    id = "BSH-QUO-002"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for part, quoted in tree.parts():
+            if part.kind != "param" or HAS_INDEX.match(part.text):
+                continue
+            outcome.applicable = True
+            m = ALL_ARGUMENTS.match(part.text)
+            if not m:
+                continue
+            if (m.group(1) or m.group(2)) == "*":
+                outcome.findings.append(Finding(part.line, part.col, '`$*` joins the arguments; use `"$@"`'))
+            elif not quoted:
+                outcome.findings.append(Finding(part.line, part.col, '`$@` must be in double quotes: `"$@"`'))
+        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        return outcome
+
+
+class Quo003(TreeRule):
+    """Variables use braces (`"${name}"`), except positional and special parameters (`$1`, `$@`, `$?`, `$#`)."""
+
+    id = "BSH-QUO-003"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for part, _ in tree.parts():
+            if part.kind != "param":
+                continue
+            outcome.applicable = True
+            m = PLAIN_NAME.match(part.text)
+            if m and m.group(1) != "_":  # `$_` is a special parameter
+                outcome.findings.append(Finding(part.line, part.col, f"write `${{{m.group(1)}}}` instead of `${m.group(1)}`"))
+        outcome.applicable = outcome.applicable or _arithmetic_subscripts(tree)
+        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        return outcome
+
+
+class Quo004(TreeRule):
+    """Single quotes for strings with no expansion; double quotes only when expanding. A double-quoted string
+    is left alone if it holds a single quote or an escape that only double quotes understand."""
+
+    id = "BSH-QUO-004"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for part, _ in tree.parts():
+            if part.kind in ("sq", "ansic"):
+                outcome.applicable = True
+            elif part.kind == "dq":
+                outcome.applicable = True
+                if all(q.kind == "lit" for q in part.inner):
+                    text = "".join(q.text for q in part.inner)
+                    if "'" not in text and not DOUBLE_QUOTE_ESCAPE.search(text):
+                        outcome.findings.append(Finding(part.line, part.col, "this string has no expansion; use single quotes"))
+        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        return outcome
+
+
+CONSTANT_EXPANSION = re.compile(r"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$")
+
+
+class Quo005(TreeRule):
+    """The right-hand side of `=~` is an unquoted expansion of a `readonly` pattern constant
+    (`[[ "${v}" =~ ${INTEGER_PATTERN} ]]`), never an inline literal."""
+
+    id = "BSH-QUO-005"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        """The pattern after `=~` is an unquoted expansion of a `readonly` constant, such as `${INTEGER_PATTERN}`,
+        so that the expression is visible and named."""
+        constants = set()
+        for statement in tree.script.body:
+            if first_word(statement) == "readonly":
+                name = next((w.text.split("=")[0] for w in statement.words_[1:] if not w.text.startswith("-")), "")
+                constants.add(name)
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind != "test":
+                continue
+            for i, item in enumerate(node.items):
+                if isinstance(item, Word) and item.is_plain() and item.text == "=~":
+                    outcome.applicable = True
+                    target = node.items[i + 1] if i + 1 < len(node.items) else None
+                    if not (isinstance(target, Word) and self._is_constant(target, constants)):
+                        where = target if isinstance(target, Word) else item
+                        outcome.findings.append(Finding(where.line, where.col, "the pattern after `=~` must be an unquoted expansion of a `readonly` constant, such as `${INTEGER_PATTERN}`"))
+        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        return outcome
+
+    @staticmethod
+    def _is_constant(word: Word, constants) -> bool:
+        if len(word.parts) != 1 or word.parts[0].kind != "param":
+            return False
+        m = CONSTANT_EXPANSION.match(word.parts[0].text)
+        return bool(m) and m.group(1) in constants and ("{" in word.parts[0].text) == word.parts[0].text.endswith("}")

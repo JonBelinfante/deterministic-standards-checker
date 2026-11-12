@@ -1,0 +1,28 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  python:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test the Python checker
+        run: make py-test
+      - name: Comfort corpus conforms
+        run: make py-run
+      - name: Build the single file twice and compare
+        run: |
+          python3 -B -m tools.build_zipapp /tmp/build-one
+          python3 -B -m tools.build_zipapp /tmp/build-two
+          cmp /tmp/build-one/bashcheck.pyz /tmp/build-two/bashcheck.pyz
+          cat /tmp/build-one/bashcheck.pyz.sha256

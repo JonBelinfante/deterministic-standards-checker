@@ -1,0 +1,6 @@
+FUN-003.c1	A function named for a Bash builtin is reported.	ordinary-names	builtin-name
+FUN-003.c2	A function named for a command in the portability table is reported.	ordinary-names	portability-table-name
+FUN-003.c3	A function named for a command in the `Requires:` list is reported.	ordinary-names	requires-name
+FUN-003.c4	A function defined with the `function` keyword is checked too.	ordinary-names	keyword-style-definition
+FUN-003.c5	`Requires: none` names no commands.	requires-none	requires-name
+FUN-003.c6	A script with no functions has nothing to check.	no-functions	builtin-name

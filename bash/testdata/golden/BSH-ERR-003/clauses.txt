@@ -1,0 +1,12 @@
+ERR-003.c1	`local x; x="$(cmd)"` is accepted.	declare-then-assign	local-with-substitution
+ERR-003.c2	`local x="$(cmd)"` is reported, because `local` hides the status of `cmd`.	declare-then-assign	local-with-substitution
+ERR-003.c3	`readonly NAME="$(cmd)"` is reported.	declare-then-assign	readonly-with-substitution
+ERR-003.c4	`export` with a command substitution is reported.	declare-then-assign	export-with-backticks-in-text
+ERR-003.c5	Every declaration command is covered, one finding for each assignment.	declare-then-assign	each-declaration-command
+ERR-003.c6	A substitution inside a longer word is still a command substitution.	declare-then-assign	substitution-inside-a-longer-word
+ERR-003.c7	Arithmetic `$(( ))` and plain literals are not command substitutions.	literal-and-arithmetic	local-with-substitution
+ERR-003.c8	A plain assignment, with no declaration command, is accepted.	plain-assignment-is-fine	local-with-substitution
+ERR-003.c9	A declaration with no value is accepted.	declaration-without-value	local-with-substitution
+ERR-003.c10	`typeset` with a command substitution is reported.	declare-then-assign	typeset-with-a-substitution
+ERR-003.c11	An unquoted command substitution in a declaration is reported.	declare-then-assign	unquoted-substitution
+ERR-003.c12	A flag before the name, as in `declare -r`, does not hide the substitution.	declare-then-assign	declare-with-a-flag

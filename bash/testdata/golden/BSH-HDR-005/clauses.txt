@@ -1,0 +1,8 @@
+HDR-005.c1	Ordinary comments are accepted.	ordinary-comments	shellcheck-disable
+HDR-005.c2	`# shellcheck disable=` is reported.	ordinary-comments	shellcheck-disable
+HDR-005.c3	`# noqa` after code is reported.	ordinary-comments	noqa-after-code
+HDR-005.c4	Suppression comments for other tools are reported.	ordinary-comments	other-tools
+HDR-005.c5	`fmt: skip`, `checkov:skip`, `trivy:ignore`, `lint: disable` and `eslint-disable` are reported.	ordinary-comments	other-markers
+HDR-005.c6	The markers are recognised in any letter case.	ordinary-comments	any-letter-case
+HDR-005.c7	The same text inside a string is not a comment.	text-in-a-string-is-not-a-comment	shellcheck-disable
+HDR-005.c8	A script with no comments has nothing to check.	no-comments	shellcheck-disable

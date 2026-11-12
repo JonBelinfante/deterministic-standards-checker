@@ -1,0 +1,266 @@
+"""BAN: constructs the standard does not allow (BAN-001 to BAN-013)."""
+from __future__ import annotations
+
+import re
+from typing import Callable
+
+from ..commands import (SHELLS, calls, command_name, effective_command, first_word, has_short_option,
+                        is_declaration, literal)
+from ..config import Thresholds
+from ..outline import Node, Outline
+from ..sources import SourceFile
+from .base import Finding, Outcome, Rule, TreeRule
+
+
+class _CommandBan(TreeRule):
+    """A rule about certain simple commands.
+
+    `subject` picks the commands the rule is about; a file with none has nothing to check, so the rule is not
+    applicable. With no subject, every simple command is a subject, and the rule applies to any file that has a
+    statement. `problem` returns what is wrong with a subject, or nothing.
+    """
+
+    def subject(self, node: Node) -> bool:
+        return True
+
+    def problem(self, node: Node) -> str:
+        raise NotImplementedError
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        if type(self).subject is _CommandBan.subject:
+            outcome.applicable = len(tree.script.body) > 0
+        for node in calls(tree):
+            if not self.subject(node):
+                continue
+            outcome.applicable = True
+            detail = self.problem(node)
+            if detail:
+                outcome.findings.append(Finding(node.line, node.col, detail))
+        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        return outcome
+
+
+class _TreeBan(Rule):
+    """A rule found by looking through the whole file. Applicable to any file that has a statement."""
+
+    def find(self, tree) -> list[Finding]:
+        raise NotImplementedError
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        tree = source.outline
+        if tree is None or not tree.script.body:
+            return Outcome()
+        return Outcome(True, sorted(self.find(tree), key=lambda f: (f.line, f.column)))
+
+
+def _runs(names) -> Callable[[Node], bool]:
+    """A subject: the commands whose effective command is one of the names."""
+    return lambda node: effective_command(node)[0] in names
+
+
+class Ban001(_CommandBan):
+    """No `eval`."""
+
+    id = "BSH-BAN-001"
+
+    def problem(self, node):
+        return "`eval` runs text as code" if effective_command(node)[0] == "eval" else ""
+
+
+class Ban002(_TreeBan):
+    """No backtick command substitution. Use `$(...)`."""
+
+    id = "BSH-BAN-002"
+
+    def find(self, tree):
+        return [Finding(p.line, p.col, "backticks are not allowed; use `$(...)`") for p, _ in tree.parts() if p.kind == "backtick"]
+
+
+class Ban003(_CommandBan):
+    """No `[ ]` or `test`. Use `[[ ]]`."""
+
+    id = "BSH-BAN-003"
+
+    def problem(self, node):
+        return "`[ ]` and `test` are not allowed; use `[[ ]]`" if effective_command(node)[0] in ("[", "test") else ""
+
+
+class Ban004(_TreeBan):
+    """No `function` keyword. Use `name() {`."""
+
+    id = "BSH-BAN-004"
+
+    def find(self, tree):
+        return [Finding(n.line, n.col, "the `function` keyword is not allowed; write `name() {`")
+                for n in tree.walk() if n.kind == "function" and n.keyword_style]
+
+
+class Ban005(_CommandBan):
+    """Use `source`, not `.`. The path must be a double-quoted string. Sourced files are never followed."""
+
+    id = "BSH-BAN-005"
+
+    def subject(self, node):
+        return _runs(("source", "."))(node)
+
+    def problem(self, node):
+        name = command_name(node)
+        if name == ".":
+            return "write `source`, not `.`"
+        if name != "source" or len(node.words_) < 2:
+            return ""  # through a wrapper, or no path: the path rule is about the plain command
+        path = node.words_[1]
+        if len(path.parts) != 1:
+            return "the path given to `source` must be one double-quoted string"
+        if path.parts[0].kind != "dq":
+            return "the path given to `source` must be a double-quoted string"
+        return ""
+
+
+class Ban006(_TreeBan):
+    """No `expr`, `let` or `$[ ]`. Use `$(( ))` or `(( ))`."""
+
+    id = "BSH-BAN-006"
+
+    def find(self, tree):
+        found = [Finding(p.line, p.col, "`$[ ]` is obsolete; use `$(( ))`") for p, _ in tree.parts()
+                 if p.kind == "arith" and p.text.startswith("$[")]
+        for node in tree.walk():
+            if node.kind != "simple":
+                continue
+            if first_word(node) == "let":
+                found.append(Finding(node.line, node.col, "`let` is not allowed; use `(( ))` or `$(( ))`"))
+            elif not is_declaration(node) and command_name(node) == "expr":
+                found.append(Finding(node.line, node.col, "`expr` is not allowed; use `(( ))` or `$(( ))`"))
+        return found
+
+
+class Ban007(_TreeBan):
+    """No loops over command output split by the shell (`for f in $(ls)`). Use `while read -r` or `mapfile`."""
+
+    id = "BSH-BAN-007"
+
+    def find(self, tree):
+        found = []
+        for node in tree.walk():
+            if node.kind in ("for", "select") and node.items:
+                for word in node.items:
+                    found += [Finding(p.line, p.col, "the loop runs over command output split by the shell; use `mapfile -t` or `while IFS= read -r`")
+                              for p in word.parts if p.kind in ("cmdsub", "backtick")]
+        return found
+
+
+READ_OPTIONS_WITH_A_VALUE = "pnNtudia"
+
+
+class Ban008(_CommandBan):
+    """`read` always has `-r`."""
+
+    id = "BSH-BAN-008"
+
+    def subject(self, node):
+        return _runs(("read",))(node)
+
+    def problem(self, node):
+        name, args = effective_command(node)
+        if name != "read":
+            return ""
+        i = 0
+        while i < len(args):
+            text = literal(args[i])
+            if text is None or not text.startswith("-") or text in ("-", "--"):
+                break  # options end at the first word that is not one
+            if has_short_option(args[i], "r"):
+                return ""
+            if text[-1] in READ_OPTIONS_WITH_A_VALUE:
+                i += 1  # the option's value
+            i += 1
+        return "`read` must have `-r`, or a backslash in the input is lost"
+
+
+class Ban009(_TreeBan):
+    """No piping into a shell interpreter (`curl ... | bash`)."""
+
+    id = "BSH-BAN-009"
+
+    def find(self, tree):
+        found = []
+        for node in tree.walk():
+            if node.kind != "pipeline":
+                continue
+            for stage in node.stages[1:]:
+                if stage.kind == "simple" and not is_declaration(stage):
+                    name = effective_command(stage)[0]
+                    if name is not None and name.rsplit("/", 1)[-1] in SHELLS:
+                        found.append(Finding(stage.line, stage.col, f"output is piped into `{name}`, which runs it unchecked"))
+        return found
+
+
+NAMEREF_OPTION = re.compile(r"^-[a-zA-Z]*n[a-zA-Z]*$")
+INDIRECT = re.compile(r"^\$\{!([A-Za-z_]\w*|\d+|[@*#?$!-])(.*)\}$", re.S)
+
+
+class Ban010(_TreeBan):
+    """No indirect expansion (`${!name}`) and no namerefs (`declare -n`, `local -n`).
+    `${!array[@]}` lists indices and `${!prefix*}` lists names; `${!name}` and `${!array[0]}` read a variable by name."""
+
+    id = "BSH-BAN-010"
+
+    def find(self, tree):
+        """Report `${!name}` (a variable read by name, not `${!array[@]}` or `${!prefix*}`) and the nameref options
+        `-n` of `declare`, `local` and `typeset`."""
+        found = []
+        for part, _ in tree.parts():
+            if part.kind == "param":
+                m = INDIRECT.match(part.text)
+                if m and not re.match(r"^\[[@*]\]|^[*@]$", m.group(2)):
+                    found.append(Finding(part.line, part.col, "`${!name}` reads a variable by name"))
+        for node in tree.walk():
+            if node.kind == "simple" and is_declaration(node):
+                for word in node.words_[1:]:
+                    option = literal(word)
+                    if option is not None and NAMEREF_OPTION.match(option):
+                        found.append(Finding(node.line, node.col, f"namerefs (`{first_word(node)} {option}`) are not allowed"))
+        return found
+
+
+class Ban011(_CommandBan):
+    """Use `command -v`, not `which`."""
+
+    id = "BSH-BAN-011"
+
+    def problem(self, node):
+        return "`which` is not portable; use `command -v`" if effective_command(node)[0] == "which" else ""
+
+
+class Ban012(_CommandBan):
+    """`echo` takes no options and only literal text. Anything else uses `printf`."""
+
+    id = "BSH-BAN-012"
+
+    def subject(self, node):
+        return _runs(("echo",))(node)
+
+    def problem(self, node):
+        for arg in effective_command(node)[1]:
+            text = literal(arg)
+            if text is None:
+                return "`echo` takes only literal text; use `printf '%s\\n' ...`"
+            if text.startswith("-"):
+                return "`echo` takes no options; use `printf`"
+        return ""
+
+
+class Ban013(_CommandBan):
+    """No `sh -c` or `bash -c` with a command string."""
+
+    id = "BSH-BAN-013"
+
+    def subject(self, node):
+        return _runs(SHELLS)(node)
+
+    def problem(self, node):
+        if any(has_short_option(arg, "c") for arg in effective_command(node)[1]):
+            return "a shell is run with a command string; put the commands in a function"
+        return ""

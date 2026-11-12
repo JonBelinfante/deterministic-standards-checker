@@ -1,0 +1,7 @@
+OPT-003.c1	The line straight after the version guard is accepted.	after-guard	missing
+OPT-003.c2	A different statement after the guard is reported.	after-guard	missing
+OPT-003.c3	A guard with nothing after it is reported.	after-guard	nothing-after-guard
+OPT-003.c4	`shopt -s nullglob` in place of `inherit_errexit` is reported.	after-guard	nullglob-line-instead
+OPT-003.c5	With no guard, the line anywhere in the file satisfies the rule.	no-guard-but-shopt-present	no-guard-and-no-shopt
+OPT-003.c6	With no guard and no line, the rule is broken.	no-guard-but-shopt-present	no-guard-and-no-shopt
+OPT-003.c7	A library is not checked.	library-is-exempt	missing

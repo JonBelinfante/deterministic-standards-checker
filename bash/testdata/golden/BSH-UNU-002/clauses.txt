@@ -1,0 +1,7 @@
+UNU-002.c1	A function that is called, or named by a `trap`, is accepted.	called-or-trapped	never-called
+UNU-002.c2	A function that is never called is reported.	called-or-trapped	never-called
+UNU-002.c3	A function that only calls itself is reported.	called-or-trapped	only-calls-itself
+UNU-002.c4	A call from another function counts.	called-from-another-function	never-called
+UNU-002.c5	A handler named inside a trap string counts.	named-in-a-trap-string	never-called
+UNU-002.c6	A library's functions are its interface and are exempt.	library-is-exempt	never-called
+UNU-002.c7	A script with no functions has nothing to check.	no-functions	never-called

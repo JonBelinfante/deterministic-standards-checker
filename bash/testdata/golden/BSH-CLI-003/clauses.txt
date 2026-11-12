@@ -1,0 +1,5 @@
+CLI-003.c1	A `case` with `-h | --help`, `--`, `-*` and `*` branches is accepted.	all-four-branches	missing-branches
+CLI-003.c2	Each missing branch is reported at the `case`.	all-four-branches	missing-branches
+CLI-003.c3	The `--` branch must be `shift` then `break`.	all-four-branches	double-dash-without-break
+CLI-003.c4	The `-*` and `*` branches must call `die 2`.	all-four-branches	default-does-not-die
+CLI-003.c5	A script with no argument `case` has nothing to check.	no-case	missing-branches

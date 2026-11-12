@@ -1,0 +1,12 @@
+ERR-005.c1	A target written `${dir}` in `rm -rf` is reported; `${dir:?}` is accepted.	guarded	unguarded
+ERR-005.c2	A target written `$dir` without braces is reported.	guarded	plain-dollar
+ERR-005.c3	`rm --recursive` is treated like `rm -r`, and targets after `--` are checked.	guarded	long-option-and-separator
+ERR-005.c4	`rm -r` behind a wrapper such as `sudo` is checked.	guarded	sudo-rm
+ERR-005.c5	Each unguarded target among several is reported, and a guarded one is not.	guarded	several-targets
+ERR-005.c6	A target with no variable in it is accepted, as is `rm` without `-r`.	no-variable-or-not-recursive	unguarded
+ERR-005.c7	A literal path after `--` is not a variable and is accepted.	literal-target-after-separator	unguarded
+ERR-005.c8	Commands other than `rm`, and `rm` without `-r`, are not checked.	other-commands-and-plain-rm	unguarded
+ERR-005.c9	`rm -R` is treated like `rm -r`.	guarded	capital-r
+ERR-005.c10	`-r` bundled with other letters, as in `-fr`, is recognised.	guarded	bundled-fr
+ERR-005.c11	Only `${var:?}` guards: `${var:-x}` and `${var?}` are reported.	guarded	only-the-colon-question-form-guards
+ERR-005.c12	A word with a guarded and an unguarded variable is reported at the unguarded one.	guarded	guarded-part-and-unguarded-part

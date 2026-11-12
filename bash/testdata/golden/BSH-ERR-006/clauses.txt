@@ -1,0 +1,8 @@
+ERR-006.c1	`|| true` is reported.	explicit-if	or-true
+ERR-006.c2	`|| :` is reported.	explicit-if	or-colon
+ERR-006.c3	`|| true` at the end of a longer chain is reported.	or-with-a-real-handler	in-a-chain
+ERR-006.c4	`|| true` inside a function is reported.	explicit-if	inside-a-function
+ERR-006.c5	Both `true` and `:` are caught in one file.	explicit-if	true-and-colon
+ERR-006.c6	Only `||` is covered: `&& true` is accepted.	and-true	or-true
+ERR-006.c7	An `&&` list is accepted.	and-list-is-fine	or-true
+ERR-006.c8	A fallback that is a real command, such as `|| die 1 failed`, is accepted.	other-fallback-is-fine	or-true

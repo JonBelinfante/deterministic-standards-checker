@@ -1,0 +1,5 @@
+BAN-007.c1	A loop over an array is accepted.	loop-over-an-array	loop-over-command-output
+BAN-007.c2	A loop over unquoted command output is reported.	loop-over-an-array	loop-over-command-output
+BAN-007.c3	A loop over one quoted substitution is a single item and is accepted.	loop-over-quoted-substitution	loop-over-command-output
+BAN-007.c4	A backtick list, `$(find ...)` and the unquoted item in `"$(ls)" $(ls)` are reported.	loop-over-an-array	backticks-find-and-mixed-lists
+BAN-007.c5	A loop over a plain variable is not command output.	variable-list-is-left-to-quo-001	backticks-find-and-mixed-lists

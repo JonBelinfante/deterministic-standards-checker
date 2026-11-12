@@ -1,0 +1,4 @@
+BAN-001.c1	`eval` is reported.	no-eval	eval-a-command
+BAN-001.c2	`eval` behind a wrapper such as `sudo` or `env` is reported.	no-eval	eval-through-command
+BAN-001.c3	`eval` behind `command` or `builtin` is reported.	no-eval	eval-behind-command-and-builtin
+BAN-001.c4	The word `eval` as an argument is not a command.	eval-as-text	eval-behind-command-and-builtin

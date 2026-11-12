@@ -1,0 +1,8 @@
+HDC-005.c1	A here-document feeding `cat` or `read` is accepted.	data	bash
+HDC-005.c2	A here-document feeding `bash` is reported.	data	bash
+HDC-005.c3	A here-document feeding `ssh` is reported.	data	ssh
+HDC-005.c4	A here-document feeding `eval` or `sudo sh` is reported.	data	eval-and-sudo-sh
+HDC-005.c5	A here-document piped into `sh` is reported.	data	piped-to-sh
+HDC-005.c6	A shell later in the same pipeline is reported.	data	piped-into-a-shell-later-in-the-pipeline
+HDC-005.c7	A here-document piped into another command is accepted.	piped-to-something-else	piped-to-sh
+HDC-005.c8	`dash`, `zsh`, `ksh` and `ash` fed by a here-document are reported.	data	the-other-shells

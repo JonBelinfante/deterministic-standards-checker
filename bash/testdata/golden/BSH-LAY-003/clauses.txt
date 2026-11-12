@@ -1,0 +1,4 @@
+LAY-003.c1	`; then` on the line of the `if` is accepted.	then-on-the-if-line	then-on-next-line
+LAY-003.c2	`then` on the line after the `if` is reported.	then-on-the-if-line	then-on-next-line
+LAY-003.c3	`do` on the line after a loop header is reported.	then-on-the-if-line	do-on-next-line
+LAY-003.c4	`then` on the line after an `elif` is reported.	then-on-the-if-line	then-after-elif

@@ -1,0 +1,10 @@
+CLI-001.c1	In the loop form, `usage` then `return 0` is accepted.	loop-form	exit-zero
+CLI-001.c2	`exit 0` instead of `return 0` is reported.	loop-form	exit-zero
+CLI-001.c3	Another command between `usage` and `return 0` is reported.	loop-form	extra-command-between-usage-and-return
+CLI-001.c4	A `main` with no `-h | --help` branch is reported.	loop-form	no-help-branch
+CLI-001.c5	In the small form, `usage` alone is accepted.	small-form	small-form-with-return
+CLI-001.c6	In the small form, a `return 0` after `usage` is reported.	small-form	small-form-with-return
+CLI-001.c7	`--help | -h` in either order counts.	order-of-the-two-patterns-does-not-matter	no-help-branch
+CLI-001.c8	A script with no `main` is left to STX-003.	no-main	no-help-branch
+CLI-001.c9	A help branch with only `-h` is reported.	loop-form	help-branch-with-only-the-short-form
+CLI-001.c10	A help branch with only `--help` is reported.	loop-form	help-branch-with-only-the-long-form

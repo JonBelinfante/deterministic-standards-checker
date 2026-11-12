@@ -1,0 +1,96 @@
+"""Simple commands and function definitions.
+
+`SimpleParser` reads assignments, words and redirections in any order. `name()` after the first word makes it a
+function definition, which `FunctionParser` finishes; `FunctionParser` also reads the `function name { }` form.
+"""
+from __future__ import annotations
+
+from typing import Callable
+
+from .nodes import Node, ParseError
+from .redirects import RedirectParser
+from .stream import Stream
+from .tokens import ASSIGN, REDIR_OPS
+
+
+class FunctionParser:
+    keywords = ("function",)
+
+    def __init__(self, stream: Stream, parse_command: Callable[[], Node]) -> None:
+        self.st = stream
+        self.parse_command = parse_command
+
+    def parse(self, keyword: str) -> Node:
+        """`function name [()] body`."""
+        st = self.st
+        t0 = st.next()
+        node = st.node("function", t0.start)
+        node.keyword_style = True
+        name = st.next()
+        if name.kind != "word":
+            raise st.err(t0.start, "`function` must be followed by a name")
+        node.name = name.value
+        t = st.peek()
+        if t.kind == "op" and t.value == "(":
+            st.next()
+            close = st.next()
+            if not (close.kind == "op" and close.value == ")"):
+                raise st.err(close.start, "expected ')'")
+        st.skip_newlines()
+        if st.peek().kind == "eof":
+            raise st.err(t0.start, "a function must have a body")
+        node.body_node = self.parse_command()
+        return node
+
+    def finish_definition(self, simple: Node) -> Node:
+        """`name () body`: the name has been read as a simple command, and the cursor is at the `(`."""
+        st = self.st
+        name_word = simple.words_[0]
+        st.next()  # (
+        close = st.next()
+        if not (close.kind == "op" and close.value == ")"):
+            raise st.err(close.start, "expected ')' in function definition")
+        node = Node("function", name_word.line, name_word.col)
+        node.name, node.keyword_style = name_word.text, False
+        st.skip_newlines()
+        if st.peek().kind == "eof":
+            raise ParseError(name_word.line, name_word.col, "a function must have a body")
+        node.body_node = self.parse_command()
+        return st.finish(node)
+
+
+class SimpleParser:
+    def __init__(self, stream: Stream, redirects: RedirectParser, functions: FunctionParser) -> None:
+        self.st = stream
+        self.redirects = redirects
+        self.functions = functions
+
+    def parse(self) -> Node:
+        """An array literal cannot be an inline assignment."""
+        st = self.st
+        start = st.peek().start
+        node = st.node("simple", start)
+        node.assigns, node.words_, node.redirs = [], [], []
+        while True:
+            t = st.peek()
+            if t.kind == "op" and t.value in REDIR_OPS:
+                node.redirs.append(self.redirects.parse())
+                continue
+            if t.kind != "word":
+                break
+            if not node.words_ and ASSIGN.match(t.value) and t.word.parts[0].kind == "lit":
+                node.assigns.append(st.next().word)
+                continue
+            node.words_.append(st.next().word)
+            nxt = st.peek()
+            if (len(node.words_) == 1 and not node.assigns and nxt.kind == "op" and nxt.value == "("
+                    and not st.cursor.s.startswith("(", nxt.end)):
+                return self.functions.finish_definition(node)
+        first = (node.assigns + node.words_)
+        if first:
+            node.line, node.col = first[0].line, first[0].col
+        if node.words_:
+            for a in node.assigns:
+                if any(p.kind == "array" for p in a.parts):
+                    raise ParseError(a.line, a.col, "inline variables cannot be arrays")
+        return st.finish(node)

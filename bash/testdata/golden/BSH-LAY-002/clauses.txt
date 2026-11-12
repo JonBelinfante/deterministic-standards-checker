@@ -1,0 +1,6 @@
+LAY-002.c1	Groups separated by one blank line are accepted.	groups-separated	no-blank-between-groups
+LAY-002.c2	Two groups with no blank line between them are reported.	groups-separated	no-blank-between-groups
+LAY-002.c3	Two blank lines between groups are reported.	groups-separated	two-blanks-between-groups
+LAY-002.c4	A blank line inside a group is reported.	groups-separated	blank-inside-a-group
+LAY-002.c5	The environment block and the other constants are separate groups, with one blank line between.	environment-block-then-constants	environment-block-runs-into-constants
+LAY-002.c6	A comment belongs to the function directly below it.	comment-stays-with-its-function	no-blank-between-groups

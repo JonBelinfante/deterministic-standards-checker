@@ -1,0 +1,3 @@
+FMT-002.c1	`fi`, `done`, `esac`, `}` and `)` at the indent of the line that opened the block are accepted.	closers-aligned	fi-indented
+FMT-002.c2	A `fi` indented more than its `if` is reported.	closers-aligned	fi-indented
+FMT-002.c3	An `else` that does not line up with its `if` is reported.	closers-aligned	else-misaligned

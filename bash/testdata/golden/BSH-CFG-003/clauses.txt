@@ -1,0 +1,17 @@
+CFG-003.c1	A URL with a scheme in an argument is reported.	plain-words	url
+CFG-003.c2	A URL with another scheme, such as `ssh://`, is reported.	plain-words	other-schemes
+CFG-003.c3	An IPv4 address is reported.	version-number-three-parts	ip-address
+CFG-003.c4	Four numbers separated by dots where a number is above 255 are not an address.	bad-octets-are-not-an-address	ip-address
+CFG-003.c5	A host name whose last part is a known top-level domain is reported.	file-names	hostname
+CFG-003.c6	A host name with a `user@` in front is reported.	file-names	host-with-user
+CFG-003.c7	A host name with a `:port` after it is reported.	file-names	host-with-port
+CFG-003.c8	A host name with a path after it is reported.	file-names	host-with-path
+CFG-003.c9	A name whose last part is not on the pinned list of endings is not a host name.	host-name-with-unlisted-ending	hostname
+CFG-003.c10	File names such as `report.txt` are not host names.	file-names-are-not-host-names	hostname
+CFG-003.c11	`localhost`, `127.0.0.1` and `::1` are allowed.	local-addresses	local-and-remote
+CFG-003.c12	The loopback forms with a port or brackets are allowed.	loopback-forms	local-and-remote
+CFG-003.c13	A literal in a constant is checked as well as one in an argument.	constant-localhost	constant-url
+CFG-003.c14	An address inside a double-quoted string is reported.	plain-words	address-in-a-double-quoted-string
+CFG-003.c15	Comments and here-document bodies are not arguments and are not checked.	comment-and-here-document	url
+CFG-003.c16	The same holds when comments and here-documents are written together.	comments-and-here-documents-are-not-arguments	url
+CFG-003.c17	An IPv6 address inside a URL is reported, and `[::1]` is allowed.	plain-words	ipv6-in-a-url

@@ -1,0 +1,6 @@
+WSP-001.c1	Lines with no trailing whitespace are accepted.	clean	trailing-space
+WSP-001.c2	A trailing space is reported.	clean	trailing-space
+WSP-001.c3	A trailing tab is reported.	clean	trailing-tab
+WSP-001.c4	A blank line that holds spaces is reported.	clean	blank-line-with-spaces
+WSP-001.c5	Whitespace inside a string or here-document is data and is accepted.	space-inside-string	trailing-space
+WSP-001.c6	Trailing spaces inside a here-document body are data too.	space-inside-heredoc	trailing-space

@@ -1,0 +1,4 @@
+STX-103.c1	A library function with no prefix is reported.	string-utils	no-prefix
+STX-103.c2	A prefix that is not the file's name is reported.	string-utils	wrong-prefix
+STX-103.c3	A prefix written with the hyphens of the file name is accepted.	text-tools	no-prefix
+STX-103.c4	An executable is not checked by this rule.	executables-are-exempt	no-prefix

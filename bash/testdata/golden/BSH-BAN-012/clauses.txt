@@ -1,0 +1,4 @@
+BAN-012.c1	An `echo` that prints an expansion is reported; `printf` is used instead.	echo-literal-text	echo-with-expansion
+BAN-012.c2	An `echo` that is given an option such as `-n` is reported.	echo-literal-text	echo-with-option
+BAN-012.c3	A bare `echo`, `echo "text"` and `echo ""` are accepted.	literal-echo	echo-with-expansion
+BAN-012.c4	`echo -- x`, `echo "-n"` and `echo $(date)` are reported.	echo-literal-text	dashes-dash-n-and-substitution

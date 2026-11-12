@@ -1,0 +1,9 @@
+CLI-009.c1	A script with the canonical `SCRIPT_NAME`, `log`, `die` and `usage` is accepted.	canonical	no-script-name
+CLI-009.c2	A missing `SCRIPT_NAME` is reported.	canonical	no-script-name
+CLI-009.c3	A `die` that is not the canonical text is reported.	canonical	changed-die
+CLI-009.c4	A `usage` that does more than one `cat` of a quoted `USAGE` here-document is reported.	canonical	usage-with-echo
+CLI-009.c5	A `usage` with a second command is reported.	canonical	usage-with-a-second-command
+CLI-009.c6	A `usage` whose delimiter is unquoted is reported.	canonical	usage-with-an-unquoted-delimiter
+CLI-009.c7	A function that is missing is left to STX-004.	missing-functions-are-left-to-stx-004	changed-die
+CLI-009.c8	A library is not checked.	library-not-applicable	no-script-name
+CLI-009.c9	A `SCRIPT_NAME` that is not `"${0##*/}"` is reported.	canonical	script-name-from-basename

@@ -1,0 +1,2 @@
+wait
+nohup cmd

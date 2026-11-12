@@ -1,0 +1,5 @@
+QUO-005.c1	An unquoted expansion of a `readonly` pattern constant is accepted.	readonly-pattern	inline-pattern
+QUO-005.c2	A pattern written inline is reported.	readonly-pattern	inline-pattern
+QUO-005.c3	A pattern held in an ordinary variable is reported.	readonly-pattern	pattern-in-a-variable
+QUO-005.c4	A quoted constant, which matches as text, is reported.	readonly-pattern	quoted-constant
+QUO-005.c5	An unquoted inline pattern, `=~ ^a`, is reported.	readonly-pattern	unquoted-inline-pattern

@@ -1,0 +1,15 @@
+SEC-005.c1	A secret in a header argument of an external command is reported.	on-standard-input	in-a-header
+SEC-005.c2	A secret as a plain argument is reported.	on-standard-input	plain-argument
+SEC-005.c3	An external command behind a wrapper is checked.	on-standard-input	through-a-wrapper
+SEC-005.c4	Builtins and functions are not external commands.	builtins-and-functions	in-a-header
+SEC-005.c5	A value given in the command's own environment is allowed.	environment-prefix	plain-argument
+SEC-005.c6	Names are matched in any case and as part of a longer name.	unrelated-names	mixed-case-name
+SEC-005.c7	Copies to another variable are not followed (a stated limit of the rule).	copy-is-not-followed	plain-argument
+SEC-005.c8	A script that runs no external command has nothing to check.	nothing-external	plain-argument
+SEC-005.c9	The length of a secret, `${#name}`, is not the secret and is accepted.	length-only	plain-argument
+SEC-005.c10	The default form `${name:-}` expands the secret and is reported.	length-only	default-form
+SEC-005.c11	An element of a secret array is reported.	length-only	array-element
+SEC-005.c12	A command run through `sudo` and `env` is checked as the command.	environment-prefix	through-sudo-and-env
+SEC-005.c13	A here-string is standard input and is accepted.	here-string	plain-argument
+SEC-005.c14	A secret inside a command substitution is not followed (a stated limit of the rule).	command-substitution-is-not-followed	plain-argument
+SEC-005.c15	A name that merely contains a secret word, such as `token_count`, is reported, as in CFG-001.	unrelated-names	name-containing-the-word

@@ -1,0 +1,3 @@
+LAY-005.c1	A line within `max_line_length` is accepted.	short-line	line-over-limit
+LAY-005.c2	A line longer than `max_line_length` is reported.	short-line	line-over-limit
+LAY-005.c3	A long line inside a here-document body is exempt.	long-line-in-heredoc	line-over-limit

@@ -1,0 +1,13 @@
+CFG-006.c1	An option value used before it is checked is reported.	checked-first	used-before-check
+CFG-006.c2	An option value that is never checked is reported.	checked-first	never-checked
+CFG-006.c3	An environment value used without a check in `check_environment` is reported.	env-checked	env-unchecked
+CFG-006.c4	A check written as a `[[ =~ ${INTEGER_PATTERN} ]]` test counts.	check-by-pattern	never-checked
+CFG-006.c5	Copying a value to another name is not a use.	copy-is-not-a-use	never-checked
+CFG-006.c6	Using the value in arithmetic is a use.	arithmetic-after-check	arithmetic-use
+CFG-006.c7	Using the value inside `$(( ))` is a use as well, with or without `${ }`.	arithmetic-after-check	arithmetic-expansion
+CFG-006.c8	Arithmetic on the right of an assignment is a use.	arithmetic-after-check	arithmetic-in-an-assignment
+CFG-006.c9	A check in only one branch counts.	check-in-one-branch	env-unchecked
+CFG-006.c10	The ending of the name may be in any case.	lower-case-name-checked	lower-case-name-unchecked
+CFG-006.c11	Only names ending `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` or `_PERCENT` are covered.	other-names	never-checked
+CFG-006.c12	An imported value with another name is not tracked.	other-names-are-not-tracked	never-checked
+CFG-006.c13	Each of the nine endings is covered: `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` and `_PERCENT`.	checked-first	all-nine-endings

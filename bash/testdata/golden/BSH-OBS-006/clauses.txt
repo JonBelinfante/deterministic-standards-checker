@@ -1,0 +1,10 @@
+OBS-006.c1	A work function whose first command is not `log INFO` is reported.	work-function-logs	work-function-silent
+OBS-006.c2	A work function called from inside a loop in `main` is still a work function.	work-function-logs	work-function-called-in-a-loop
+OBS-006.c3	The message of the `log INFO` line must be a literal, not an expansion.	work-function-logs	message-must-be-literal
+OBS-006.c4	`usage` and functions named `check_...` are not work functions.	excluded-names	work-function-silent
+OBS-006.c5	Functions named `require_...` are not work functions.	require-function-excluded	work-function-silent
+OBS-006.c6	A function that `main` does not call is not a work function.	function-not-called-by-main	work-function-silent
+OBS-006.c7	A work function called from an `if` condition is checked.	work-function-logs	work-function-called-from-a-condition
+OBS-006.c8	The level must be `INFO`: `log WARN` first is reported.	work-function-logs	warn-instead-of-info
+OBS-006.c9	`log INFO` must be the first command: as the second it is reported.	work-function-logs	log-is-the-second-command
+OBS-006.c10	`local` lines before `log INFO` are allowed.	local-lines-then-log	log-is-the-second-command

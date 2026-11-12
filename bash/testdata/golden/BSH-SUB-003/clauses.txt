@@ -1,0 +1,12 @@
+SUB-003.c1	A background job not followed by `pid=$!` is reported.	job-with-wait-in-an-if	job-alone
+SUB-003.c2	A plain `wait "${pid}"` statement, whose status is thrown away, is reported.	job-with-wait-in-an-if	plain-wait
+SUB-003.c3	A `pid` that is not declared `local` is reported.	job-with-wait-in-an-if	pid-not-local
+SUB-003.c4	A `pid` declared `local` only after the job starts is reported.	job-with-wait-in-an-if	pid-declared-after-the-job
+SUB-003.c5	Waiting for a different pid does not collect this job.	job-with-wait-in-an-if	wait-for-another-job-does-not-count
+SUB-003.c6	A bare `wait` and `nohup` are reported.	job-with-wait-in-an-if	bare-wait-and-nohup
+SUB-003.c7	`coproc` is reported.	job-with-wait-in-an-if	coproc
+SUB-003.c8	A `wait` that is the condition of an `if` uses its status.	job-with-wait-in-an-if	plain-wait
+SUB-003.c9	A `wait` on the left of `||` uses its status.	wait-before-or	plain-wait
+SUB-003.c10	A `wait` that is the condition of a `while` uses its status.	wait-as-a-while-condition	plain-wait
+SUB-003.c11	A script with no background job has nothing to check.	no-background-job	job-alone
+SUB-003.c12	`disown` is reported.	job-with-wait-in-an-if	disown

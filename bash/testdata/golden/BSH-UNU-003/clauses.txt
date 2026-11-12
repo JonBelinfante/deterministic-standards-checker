@@ -1,0 +1,9 @@
+UNU-003.c1	A terminator as the last command of a block is accepted.	terminator-last	after-return
+UNU-003.c2	A command after `return` is reported.	terminator-last	after-return
+UNU-003.c3	A command after `break` is reported.	terminator-last	after-break
+UNU-003.c4	A command after `exit` in a branch is reported.	terminator-last	after-exit-in-a-branch
+UNU-003.c5	A command after `return` in a `case` branch is reported.	terminator-last	case-branch-after-terminator
+UNU-003.c6	`cmd && return 1` is conditional, so what follows can run.	conditional-return	after-return
+UNU-003.c7	A terminator joined by `&&` is not unconditional.	terminator-with-a-condition-is-not-unconditional	after-return
+UNU-003.c8	A script with no terminator has nothing to check.	nothing-to-check	after-return
+UNU-003.c9	A command after `continue`, and after `return` in a function, is reported.	terminator-last	after-continue-and-return

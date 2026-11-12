@@ -1,0 +1,10 @@
+NAM-003.c1	Variables declared `local` earlier in the function are accepted.	all-local	global-assignment
+NAM-003.c2	An assignment to a variable not declared `local` is reported.	all-local	global-assignment
+NAM-003.c3	A loop variable that is not `local` is reported.	all-local	loop-variable-not-local
+NAM-003.c4	A `local` declared after the first assignment is reported.	all-local	declared-after-use
+NAM-003.c5	A `local` name in camel case is reported.	all-local	local-in-camel-case
+NAM-003.c6	The target of `printf -v` is an assignment.	all-local	printf-v-target
+NAM-003.c7	A `read -a` target that is not `local` is reported; the `IFS` prefix is not an assignment.	all-local	prefix-assignment-is-not-a-function-variable
+NAM-003.c8	`RUN_LOG` in `start_run_log` and `CLEANUP_PATHS` appends are exceptions.	the-allowed-exceptions	global-assignment
+NAM-003.c9	A `local` declared in an earlier statement of a branch counts.	local-declared-in-an-earlier-statement-of-a-branch	declared-after-use
+NAM-003.c10	A top-level assignment is not in a function.	top-level-assignment-is-not-in-a-function	global-assignment

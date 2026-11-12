@@ -1,0 +1,6 @@
+ERR-007.c1	`declare -a CLEANUP_PATHS=()` at the top level is accepted; a script that never declares it is reported at line 1.	declared	missing
+ERR-007.c2	Any other form, such as `CLEANUP_PATHS=()`, is reported.	declared	other-form
+ERR-007.c3	`readonly -a CLEANUP_PATHS=()` is reported, since the array is appended to.	declared	readonly
+ERR-007.c4	A declaration with the wrong form is reported where it is written.	declared	wrong-form
+ERR-007.c5	A declaration inside a function is not a top-level declaration.	declared	declared-inside-a-function-is-not-at-the-top
+ERR-007.c6	A library is not checked.	library-not-applicable	missing

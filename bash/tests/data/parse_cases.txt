@@ -1,0 +1,102 @@
+if-unclosed	2:1	x=1\nif a; then\n  :\n
+while-unclosed	2:1	x=1\nwhile a; do\n  :\n
+until-unclosed	1:1	until a; do\n  :\n
+for-unclosed	1:1	for i in a; do\n  :\n
+select-unclosed	1:1	select s in a; do\n  :\n
+case-unclosed	1:1	case x in\n  a) :;;\n
+group-unclosed	2:1	x=1\n{\n  :\n
+subshell-unclosed	2:1	x=1\n(\n  :\n
+function-unclosed	1:5	f() {\n  :\n
+nested-if-unclosed	1:1	if a; then\n  if b; then\n    :\n  fi\n
+cmdsub-unclosed	1:3	x=$(date\n:\n
+procsub-unclosed	1:6	diff <(sort a\n
+array-unclosed	1:3	a=(1 2\n
+test-unclosed	1:1	[[ -n x\n
+arith-unclosed	1:6	echo $((1 + 2\n
+dquote-unclosed	1:6	echo "abc\n
+squote-unclosed	1:6	echo 'abc\n
+backtick-unclosed	1:3	x=`date\n
+heredoc-unclosed	2:5	x=1\ncat <<EOF\nbody\n
+heredoc-dash-unclosed	1:6	cat  <<-EOT\n\tbody\n
+stray-fi	2:1	echo a\nfi\n
+stray-done	2:1	echo a\ndone\n
+stray-esac	1:1	esac\n
+stray-brace	2:1	echo a\n}\n
+stray-paren	1:8	echo a )\n
+stray-then	1:1	then\n
+stray-else	valid	else\n
+stray-elif	1:1	elif\n
+stray-do	1:1	do\n
+stray-terminator	1:8	echo a ;;\n
+then-missing	3:1	if true\n  echo a\nfi\n
+do-missing	3:1	while true\n  echo a\ndone\n
+pipe-at-end	1:8	echo a |\n
+and-at-end	1:8	echo a &&\n
+or-at-end	1:8	echo a ||\n
+pipe-at-start	1:1	| echo a\n
+and-at-start	1:1	&& echo a\n
+semicolon-at-start	1:1	; echo a\n
+redirect-no-target	1:8	echo a >\n
+heredoc-no-delimiter	1:5	cat <<\n
+function-no-body	1:1	f()\n
+function-no-name	1:1	function\n
+function-command-body	valid	f() echo a\n
+case-no-in	1:1	case x\n  a) :;;\nesac\n
+for-bad-name	valid	for 1x in a; do :; done\n
+then-empty	1:7	if a; then\nfi\n
+else-empty	3:1	if a; then\n  :\nelse\nfi\n
+elif-empty	3:9	if a; then\n  :\nelif b; then\nfi\n
+do-empty	1:10	while a; do\ndone\n
+for-do-empty	1:13	for i in a; do\ndone\n
+group-empty	1:1	{\n}\n
+subshell-empty	1:1	(\n)\n
+function-empty	1:5	f() {\n}\n
+if-no-condition	1:1	if; then :; fi\n
+test-empty	1:1	[[ ]]\n
+arith-empty	1:1	(( ))\n
+case-empty	valid	case x in\nesac\n
+case-branch-empty	valid	case x in\n  a) ;;\nesac\n
+case-no-terminator	valid	case x in\n  a) :\nesac\n
+case-fallthrough	valid	case x in\n  a) :;&\n  b) :;;&\n  c) :\nesac\n
+case-leading-paren	valid	case x in\n  (a) :;;\nesac\n
+empty-file	valid	
+only-comment	valid	# c\n
+no-final-newline	valid	echo a
+continuation-at-end	valid	echo a \\\n
+semicolon-end	valid	echo a;\n
+background	valid	sleep 1 &\n
+negation	valid	! false\n
+time	valid	time echo a\n
+function-forms	valid	a() { :; }\nfunction b { :; }\nfunction c() { :; }\n
+for-no-in	valid	for i; do :; done\n
+for-arith	valid	for ((i = 0; i < 3; i++)); do :; done\n
+heredoc-ok	valid	cat <<EOF\n$x\nEOF\n
+heredoc-dash-ok	valid	cat <<-EOF\n\tx\n\tEOF\n
+subshell-in-subshell	valid	( ( : ) )\n
+arith-in-subshell	valid	( (( 1 )) )\n
+array-ok	valid	a=(1 2 [3]=x)\n
+array-prefix	1:1	a=(1) b\n
+assign-only	valid	a=1 b=2\n
+process-sub	valid	diff <(a) >(b)\n
+param-forms	valid	echo ${x:-y} ${#x} ${x//a/b} ${!x} ${x[@]}\n
+param-unclosed	1:9	echo ${x\n
+extglob	valid	echo @(a|b) +(c)\n
+regex-test	valid	[[ $a =~ ^(a|b)+$ ]]\n
+test-parens	valid	[[ ( -n a ) && -n b ]]\n
+coproc	valid	coproc cat\n
+braces-words	valid	echo {a,b} {1..3}\n
+ansi-c	valid	echo $'a\\tb'\n
+fd-redirect-no-target	1:4	a 2> &1\n
+fd-redirect-ok	valid	a 2>&1\n
+regex-closed-by-semicolon	1:19	if [[ $v =~ ${P}]]; then :; fi\n
+regex-with-group-ok	valid	[[ $v =~ ^(a|b)$ ]]\n
+heredoc-fd-unclosed	1:5	cat 3<<EOF\nx\n
+arith-in-arith	valid	echo $(( $(echo 1) + 2 ))\n
+old-arithmetic	valid	x=$[ 1 + 2 ]\n
+old-arithmetic-unclosed	1:3	x=$[ 1 + 2\n
+negated-pipeline	valid	! a | b\n
+for-arith-with-expansion	valid	for ((i = 0; i < $n; i++)); do :; done\n
+case-in-cmdsub	valid	x=$(case a in a) echo 1 ;; esac)\n
+nested-heredoc-in-cmdsub	valid	x=$(cat <<EOF\nbody\nEOF\n)\n
+comment-quote	valid	# it's\necho a\n
+eval-text	valid	echo 'eval' "sudo"\n

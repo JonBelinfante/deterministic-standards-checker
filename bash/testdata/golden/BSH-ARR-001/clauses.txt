@@ -1,0 +1,17 @@
+ARR-001.c1	Literal and double-quoted elements are accepted.	literals-and-quoted	unquoted-variable
+ARR-001.c2	An unquoted variable as an element is reported.	literals-and-quoted	unquoted-variable
+ARR-001.c3	A command substitution as an element is reported.	literals-and-quoted	command-substitution
+ARR-001.c4	Arithmetic and backticks as elements are reported.	literals-and-quoted	arithmetic-and-backticks-in-elements
+ARR-001.c5	An unquoted pattern such as `*.log` is reported.	literals-and-quoted	unquoted-glob
+ARR-001.c6	Elements appended with `+=` are checked too.	literals-and-quoted	append-form
+ARR-001.c7	A quoted command substitution is one element and is accepted.	quoted-command-substitution-is-one-element	command-substitution
+ARR-001.c8	Elements with an index, `[0]=x`, are read by their value.	index-assignment-elements	unquoted-variable
+ARR-001.c9	Capturing the output first and then `mapfile -t` inside an `if` that tests it is accepted.	capture-then-mapfile	mapfile-without-emptiness-test
+ARR-001.c10	`mapfile` without `-t` is reported.	capture-then-mapfile	mapfile-without-t
+ARR-001.c11	`readarray` without `-t` is reported.	capture-then-mapfile	readarray
+ARR-001.c12	`mapfile` reading straight from a command substitution is reported.	capture-then-mapfile	mapfile-from-substitution
+ARR-001.c13	`mapfile` that is not guarded by a test that the output is not empty is reported.	capture-then-mapfile	mapfile-without-emptiness-test
+ARR-001.c14	`mapfile` reading from a file needs no emptiness test.	mapfile-from-a-file-needs-no-emptiness-test	mapfile-without-emptiness-test
+ARR-001.c15	`-t` may be one letter in a bundle of options.	mapfile-t-in-a-bundle	mapfile-without-t
+ARR-001.c16	A script with no arrays has nothing to check.	no-arrays	unquoted-variable
+ARR-001.c17	`"$@"` as an element is accepted and an unquoted `$*` is reported.	literals-and-quoted	star-among-the-elements

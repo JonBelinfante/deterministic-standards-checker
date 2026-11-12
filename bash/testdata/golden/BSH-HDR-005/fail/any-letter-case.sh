@@ -1,0 +1,2 @@
+# NoQA
+echo a # SHELLCHECK DISABLE=SC2086

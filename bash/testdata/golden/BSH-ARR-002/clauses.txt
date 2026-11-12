@@ -1,0 +1,11 @@
+ARR-002.c1	`"${name[@]}"` is accepted.	quoted-at	unquoted-at
+ARR-002.c2	An unquoted `${name[@]}` is reported.	quoted-at	unquoted-at
+ARR-002.c3	`${name[*]}` is reported.	quoted-at	star
+ARR-002.c4	`$name`, which gives only the first element, is reported.	quoted-at	first-element-only
+ARR-002.c5	`${name}` without a subscript is reported.	quoted-at	braces-without-subscript
+ARR-002.c6	A slice must be quoted too.	quoted-at	slice-must-be-quoted
+ARR-002.c7	An array filled by `mapfile` is recognised as an array.	quoted-at	name-taken-from-mapfile
+ARR-002.c8	A single element, `${name[0]}`, is accepted.	indexed-element	unquoted-at
+ARR-002.c9	Counts and lists of indices may be unquoted.	length-and-keys-unquoted	unquoted-at
+ARR-002.c10	A variable that is not an array is not checked.	not-an-array	unquoted-at
+ARR-002.c11	An array in a `for` list must be `"${a[@]}"`.	quoted-at	unquoted-array-in-a-for-list

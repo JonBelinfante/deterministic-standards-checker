@@ -1,0 +1,4 @@
+f() {
+  cmd &
+  echo next
+}

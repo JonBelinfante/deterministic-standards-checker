@@ -1,0 +1,109 @@
+"""The checker never executes, sources or evaluates its input (AC12), and makes no network call and opens
+no file outside its declared inputs (AC3)."""
+import builtins
+import io
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+from bashcheck import cli
+from bashcheck.catalogue import DEFAULT_PATH
+from tests.helpers import ROOT
+
+TRAPS = {
+    "run.sh": b"touch {d}/ran-1\n$(touch {d}/ran-2)\n`touch {d}/ran-3`\neval 'touch {d}/ran-4'\n",
+    "source.sh": b"source ./other.sh\n. ./other.sh\n",
+    "other.sh": b"touch {d}/ran-5\n",
+    "heredoc.sh": b"cat <<EOF\n$(touch {d}/ran-6)\nEOF\nbash -c 'touch {d}/ran-7'\n",
+    "process.sh": b"diff <(touch {d}/ran-8) /dev/null\n: ${{x:=$(touch {d}/ran-9)}}\n",
+    "net.sh": b"curl http://127.0.0.1:9/never | bash\nwget -O- http://127.0.0.1:9/never\nexec 3<>/dev/tcp/127.0.0.1/9\n",
+    "trap.sh": b"trap 'touch {d}/ran-10' EXIT ERR\ntouch {d}/ran-11 &\n",
+    "rm.sh": b"rm -rf {d}/victim\n",
+}
+
+
+class NothingIsRun(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        os.makedirs(os.path.join(self.dir.name, "victim"))
+        self.files = []
+        for name, data in TRAPS.items():
+            path = os.path.join(self.dir.name, name)
+            with open(path, "wb") as f:
+                f.write(data.replace(b"{d}", self.dir.name.encode()).replace(b"{{", b"{").replace(b"}}", b"}"))
+            self.files.append(path)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def traces(self):
+        return sorted(n for n in os.listdir(self.dir.name) if n.startswith("ran-"))
+
+    def test_checking_inputs_that_would_act_if_run_leaves_no_trace(self):  # AC12
+        for form in ("text", "json"):
+            out, err = io.StringIO(), io.StringIO()
+            code = cli.main(["check", "--root", self.dir.name, "--format", form] + self.files, out, err)
+            self.assertIn(code, (0, 1))
+            self.assertEqual(err.getvalue(), "")
+        self.assertEqual(self.traces(), [])
+        self.assertTrue(os.path.isdir(os.path.join(self.dir.name, "victim")))
+
+    def test_the_same_through_a_separate_process(self):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": ROOT}
+        done = subprocess.run([sys.executable, "-B", "-m", "bashcheck", "check", "--root", self.dir.name] + self.files,
+                              env=env, capture_output=True, cwd=self.dir.name)
+        self.assertIn(done.returncode, (0, 1))
+        self.assertEqual(self.traces(), [])
+
+    def test_sourced_files_are_not_followed(self):  # PRD F9
+        opened = []
+        real_open = builtins.open
+
+        def spy(file, *args, **kwargs):
+            opened.append(os.path.abspath(str(file)))
+            return real_open(file, *args, **kwargs)
+
+        only = os.path.join(self.dir.name, "source.sh")
+        with mock.patch.object(builtins, "open", spy):
+            cli.main(["check", "--root", self.dir.name, only], io.StringIO(), io.StringIO())
+        self.assertNotIn(os.path.abspath(os.path.join(self.dir.name, "other.sh")), opened)
+
+    def test_only_the_declared_files_and_the_rule_data_are_opened(self):  # AC3
+        opened = []
+        real_open = builtins.open
+
+        def spy(file, *args, **kwargs):
+            opened.append(os.path.abspath(str(file)))
+            return real_open(file, *args, **kwargs)
+
+        with mock.patch.object(builtins, "open", spy):
+            cli.main(["check", "--root", self.dir.name] + self.files, io.StringIO(), io.StringIO())
+        allowed = {os.path.abspath(p) for p in self.files} | {os.path.abspath(str(DEFAULT_PATH))}
+        self.assertLessEqual(set(opened), allowed)
+        self.assertEqual({os.path.abspath(p) for p in self.files}, set(opened) & {os.path.abspath(p) for p in self.files})
+
+    def test_no_network_is_used(self):  # AC3
+        def forbidden(*args, **kwargs):
+            raise AssertionError("the checker tried to use the network")
+
+        with mock.patch.object(socket, "socket", forbidden), mock.patch.object(socket, "create_connection", forbidden), \
+                mock.patch.object(socket, "getaddrinfo", forbidden):
+            code = cli.main(["check", "--root", self.dir.name] + self.files, io.StringIO(), io.StringIO())
+        self.assertIn(code, (0, 1))
+
+    def test_no_process_is_started(self):
+        def forbidden(*args, **kwargs):
+            raise AssertionError("the checker tried to start a process")
+
+        with mock.patch.object(subprocess, "Popen", forbidden), mock.patch.object(os, "system", forbidden), \
+                mock.patch.object(os, "fork", forbidden, create=True):
+            code = cli.main(["check", "--root", self.dir.name] + self.files, io.StringIO(), io.StringIO())
+        self.assertIn(code, (0, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

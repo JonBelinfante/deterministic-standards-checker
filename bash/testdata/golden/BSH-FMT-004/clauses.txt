@@ -1,0 +1,3 @@
+FMT-004.c1	A continuation line indented two spaces is accepted.	continuation-two-spaces	continuation-too-deep
+FMT-004.c2	A continuation line indented more than two spaces is reported.	continuation-two-spaces	continuation-too-deep
+FMT-004.c3	The same applies to a line that continues a pipeline.	continuation-two-spaces	pipe-continuation-too-deep

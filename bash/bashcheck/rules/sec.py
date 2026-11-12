@@ -1,0 +1,238 @@
+"""SEC: security (SEC-001 to SEC-007)."""
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+from ..commands import calls, command_chain, effective_command, has_short_option, literal
+from ..config import Thresholds
+from ..outline import Node, Outline, Word
+from ..sources import SourceFile
+from ..statements import expansions, iter_parts, param_name
+from ..tables import secret_like
+from .base import CommandRule, Finding, Outcome, Rule, TreeRule
+
+OCTAL_WRITABLE = re.compile(r"^[0-7]{0,1}[0-7]{3}$")
+SYMBOLIC_CLAUSE = re.compile(r"^([ugoa]*)([-+=])([rwxXst]*)$")
+
+
+def _operands(args: list[Word]) -> list[Word]:
+    """Arguments that are not options (everything after `--` counts)."""
+    out, ended = [], False
+    for a in args:
+        text = literal(a)
+        if not ended and text == "--":
+            ended = True
+        elif ended or text is None or not text.startswith("-"):
+            out.append(a)
+    return out
+
+
+class Sec001(TreeRule):
+    """Temporary files come from `mktemp` with a template ending in `XXXXXX`; no `/tmp/...` literal."""
+
+    id = "BSH-SEC-001"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in calls(tree):
+            if effective_command(node)[0] == "mktemp":
+                outcome.applicable = True
+                outcome.findings += self._mktemp_findings(node)
+        guessable = list(self._guessable_names(tree))
+        if guessable:
+            outcome.applicable = True
+            outcome.findings += guessable
+        return outcome
+
+    @classmethod
+    def _mktemp_findings(cls, node: Node) -> list[Finding]:
+        """A `mktemp` whose template does not end in XXXXXX."""
+        template = cls._template(effective_command(node)[1])
+        if template is None or not cls._template_tail(template).endswith("XXXXXX"):
+            return [Finding(node.line, node.col, "`mktemp` needs a template ending in XXXXXX")]
+        return []
+
+    @staticmethod
+    def _template(args: list[Word]) -> Optional[Word]:
+        """The template of a `mktemp` command: its last operand, once options and the directory after `-p` are skipped."""
+        operands = []
+        skip = False
+        for a in args:
+            text = literal(a)
+            if skip:
+                skip = False
+            elif text in ("-p", "--tmpdir"):
+                skip = text == "-p"
+            elif text is None or not text.startswith("-"):
+                operands.append(a)
+        return operands[-1] if operands else None
+
+    @staticmethod
+    def _template_tail(template: Word) -> str:
+        """The literal text the template ends with, looking inside a final double-quoted part."""
+        tail = template.parts[-1] if template.parts else None
+        if tail is None:
+            return ""
+        if tail.kind == "lit":
+            return tail.text
+        if tail.kind == "dq" and tail.inner and tail.inner[-1].kind == "lit":
+            return tail.inner[-1].text
+        return ""
+
+    def _guessable_names(self, tree: Outline):
+        """A fixed path under /tmp, or a name built from `$$`, `$RANDOM` or `date`."""
+        for node in tree.walk():
+            for word in node.words():
+                for part in iter_parts(word.parts):
+                    m = re.search(r"(?<![\w$.\-])/tmp/", part.text) if part.kind in ("lit", "sq") else None
+                    if m:
+                        column = part.col + len(part.text[:m.start()].encode("utf-8"))
+                        yield Finding(part.line, column, "a fixed path under /tmp is guessable; use `mktemp`")
+                if self._name_built_from_guess(word):
+                    yield Finding(word.line, word.col, "a file name built from `$$`, `$RANDOM` or `date` is guessable; use `mktemp`")
+
+    @staticmethod
+    def _name_built_from_guess(word: Word) -> bool:
+        """Whether a word builds a file name from something guessable (`$$`, `$RANDOM` or `date`) next to a `/` or
+        `.` of its own, so that it looks like a path."""
+        guess = False
+        for p in iter_parts(word.parts):
+            if p.kind == "param" and (p.text in ("$$", "${$}") or param_name(p) == "RANDOM"):
+                guess = True
+            elif p.kind in ("cmdsub", "backtick") and any(
+                    effective_command(n)[0] == "date" for lst in [p.inner] for top in lst for n in top.walk()
+                    if n.kind == "simple"):
+                guess = True
+        if not guess:
+            return False
+        outside = "".join(p.text for p in iter_parts(word.parts) if p.kind in ("lit", "sq"))
+        return "/" in outside or "." in outside
+
+
+class Sec002(CommandRule):
+    """`curl` carries `--fail` and `--max-time`; `-k` and `--insecure` are banned; `wget` carries `--timeout`."""
+
+    id = "BSH-SEC-002"
+    commands = ("curl", "wget")
+    external = False
+
+    def check_command(self, node, name, args):
+        """`curl` has `--fail` (or `--fail-with-body`) and `--max-time` and is never told to skip certificate
+        checks. `wget` has `--timeout` and never `--no-check-certificate`."""
+        seen = [o for o in (literal(a) for a in args) if o is not None]
+
+        def has(long, short):
+            return any(o == long or o.startswith(long + "=") for o in seen) or (
+                short and any(has_short_option(a, short) for a in args))
+
+        if name == "curl":
+            if not has("--fail", "f") and "--fail-with-body" not in seen:
+                yield Finding(node.line, node.col, "`curl` has no `--fail`")
+            if not has("--max-time", "m"):
+                yield Finding(node.line, node.col, "`curl` has no `--max-time`")
+            for a in args:
+                if literal(a) == "--insecure" or has_short_option(a, "k"):
+                    yield Finding(a.line, a.col, "`curl` must not skip certificate checks")
+        else:
+            if not has("--timeout", "T"):
+                yield Finding(node.line, node.col, "`wget` has no `--timeout`")
+            for a in args:
+                if literal(a) == "--no-check-certificate":
+                    yield Finding(a.line, a.col, "`wget` must not skip certificate checks")
+
+
+class Sec003(TreeRule):
+    """No world-writable modes in `chmod`."""
+
+    id = "BSH-SEC-003"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in calls(tree):
+            name, args = effective_command(node)
+            if name != "chmod":
+                continue
+            operands = _operands(args)
+            if not operands:
+                continue
+            outcome.applicable = True
+            mode = literal(operands[0])
+            if mode is not None and self.world_writable(mode):
+                outcome.findings.append(Finding(operands[0].line, operands[0].col, f"mode `{mode}` lets every user write"))
+        return outcome
+
+    @staticmethod
+    def world_writable(mode: str) -> bool:
+        if OCTAL_WRITABLE.match(mode):
+            return int(mode[-1]) & 2 != 0
+        for clause in mode.split(","):
+            m = SYMBOLIC_CLAUSE.match(clause)
+            if m and m.group(2) in "+=" and "w" in m.group(3) and set(m.group(1)) & {"o", "a"}:
+                return True
+        return False
+
+
+class Sec004(TreeRule):
+    """No `sudo`, `su` or `doas`."""
+
+    id = "BSH-SEC-004"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in calls(tree):
+            outcome.applicable = True
+            banned = [w for w in command_chain(node) if w in ("sudo", "su", "doas")]
+            if banned:
+                outcome.findings.append(Finding(node.line, node.col, f"`{banned[0]}` raises privileges"))
+        return outcome
+
+
+class Sec005(CommandRule):
+    """A secret-like variable is not expanded as an argument to an external command (definition 18)."""
+
+    id = "BSH-SEC-005"  # every external command is in scope: `commands` is empty
+
+    def check_command(self, node, name, args):
+        for word in args:
+            for part in expansions(word):
+                variable = param_name(part)
+                if variable and secret_like(variable) and not part.text.startswith("${#"):  # `${#x}` is a length
+                    yield Finding(part.line, part.col, f"`{variable}` is passed to `{name}` as an argument, where `ps` shows it")
+
+
+class Sec006(TreeRule):
+    """The format (first argument) of `printf` is a string literal."""
+
+    id = "BSH-SEC-006"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in calls(tree):
+            name, args = effective_command(node)
+            if name != "printf":
+                continue
+            rest, i = list(args), 0
+            while i < len(rest) and literal(rest[i]) in ("-v", "--"):
+                i += 2 if literal(rest[i]) == "-v" else 1
+            if i >= len(rest):
+                continue
+            outcome.applicable = True
+            if rest[i].static_value() is None:
+                outcome.findings.append(Finding(rest[i].line, rest[i].col, "the `printf` format is not a string literal"))
+        return outcome
+
+
+class Sec007(CommandRule):
+    """`ssh` and `scp` do not turn off host-key checking."""
+
+    id = "BSH-SEC-007"
+    commands = ("ssh", "scp")
+    external = False
+    UNSAFE = ("stricthostkeychecking=no", "userknownhostsfile=/dev/null")
+
+    def check_command(self, node, name, args):
+        for word in args:
+            text = (word.static_value() or word.text).lower().replace('"', "").replace("'", "")
+            if any(bad in text for bad in self.UNSAFE):
+                yield Finding(word.line, word.col, f"`{name}` is told not to check the host key")

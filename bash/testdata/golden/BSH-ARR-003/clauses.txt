@@ -1,0 +1,10 @@
+ARR-003.c1	`local -a` and `declare -A` before use are accepted.	declared	assigned-without-declaration
+ARR-003.c2	An array assigned without a declaration is reported.	declared	assigned-without-declaration
+ARR-003.c3	`local name=(...)` without `-a` is reported.	declared	local-without-a
+ARR-003.c4	A `mapfile` target that is not declared is reported.	declared	mapfile-target
+ARR-003.c5	A declaration that comes after the use is reported.	declared	declared-after-use
+ARR-003.c6	A declaration in another function does not count.	declared	declared-in-another-function-does-not-count
+ARR-003.c7	A top-level declaration serves the functions below it.	declared-at-top-for-use-in-a-function	assigned-without-declaration
+ARR-003.c8	`readonly -a` is a declaration.	readonly-with-a	assigned-without-declaration
+ARR-003.c9	A script with no arrays has nothing to check.	no-arrays	assigned-without-declaration
+ARR-003.c10	`declare -A m` and `local -A n=()` before use are accepted.	associative-arrays-declared	assigned-without-declaration

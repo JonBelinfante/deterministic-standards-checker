@@ -1,0 +1,4 @@
+f() {
+# note
+  echo a
+}

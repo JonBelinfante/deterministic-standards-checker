@@ -1,0 +1,14 @@
+PLT-001.c1	Portable forms are accepted.	portable-forms	sed-in-place
+PLT-001.c2	`sed -i` is reported.	portable-forms	sed-in-place
+PLT-001.c3	GNU-only flags (`date -d`, `grep -P`) are reported.	portable-forms	gnu-flags
+PLT-001.c4	`readlink -f` and `sort -V`, which work on every supported platform, are accepted.	readlink-f-and-sort-v	gnu-flags
+PLT-001.c5	A bundle with `d` in it, as in `date -ud`, is reported.	portable-forms	date-in-a-bundle
+PLT-001.c6	Long options such as `--in-place` are reported.	portable-forms	long-options
+PLT-001.c7	`find -printf` and any `stat` are reported.	portable-forms	find-printf-and-stat
+PLT-001.c8	`base64 -w` and `-D` are reported.	portable-forms	base64-wrap
+PLT-001.c9	`timeout`, `tac`, `shuf`, `nproc` and `numfmt`, which macOS lacks, are reported.	portable-forms	absent-on-macos
+PLT-001.c10	A sed script is not an option.	sed-script-is-not-an-option	sed-in-place
+PLT-001.c11	`xargs` is PIP-004's, not this rule's.	xargs-is-left-to-pip-004	sed-in-place
+PLT-001.c12	The names written as text are not commands.	names-as-text	sed-in-place
+PLT-001.c13	`date -v` and `find -regextype` are reported.	portable-forms	date-v-and-regextype
+PLT-001.c14	`tac`, `shuf` and `numfmt` are reported.	portable-forms	tac-shuf-numfmt

@@ -1,0 +1,179 @@
+"""Tests for bashcheck/cli.py: arguments, output, exit codes (0 conforms, 1 does not, 2 usage or input, 3 internal)."""
+import io
+import json
+import os
+import unittest
+from unittest import mock
+
+from bashcheck import cli
+from bashcheck.rules.base import Rule
+from bashcheck.rules.registry import RULE_CLASSES
+from tests.helpers import TESTDATA
+
+BUILT = len(RULE_CLASSES)
+# a rule that has no code yet (the last one in ID order, so it is the last to be written); None once all 160 exist
+_BUILT_IDS = {c.id for c in RULE_CLASSES}
+UNBUILT = next((r for r in ("BSH-TIR-004", "BSH-TIR-003", "BSH-TIR-002", "BSH-TIR-001", "BSH-STX-103") if r not in _BUILT_IDS), None)
+
+# a script that conforms to every rule: the small reference script of the comfort corpus
+with open(os.path.join(TESTDATA, "comfort", "hello.sh"), "rb") as _f:
+    GOOD = _f.read()
+BAD = b"f() {\n    echo $x\n}\n"
+
+
+def run(argv, files=None):
+    files = files or {}
+    out, err = io.StringIO(), io.StringIO()
+
+    def read(name):
+        try:
+            return files[name]
+        except KeyError:
+            raise FileNotFoundError(2, "No such file or directory", name)
+
+    code = cli.main(argv, out, err, read)
+    return code, out.getvalue(), err.getvalue()
+
+
+class Check(unittest.TestCase):
+    def test_a_conforming_file_exits_0(self):
+        code, out, err = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("a.sh conforms to the Bash standard, version 2.", out)
+
+    def test_a_file_that_does_not_conform_exits_1(self):
+        code, out, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": BAD})
+        self.assertEqual(code, 1)
+        self.assertIn("a.sh:2:1  BSH-FMT-001", out)
+        self.assertIn("does not conform", out)
+
+    def test_json_form(self):
+        code, out, _ = run(["check", "--root", "/r", "--format", "json", "/r/a.sh"], {"/r/a.sh": BAD})
+        data = json.loads(out)
+        self.assertEqual((code, data["result"], data["files"][0]["path"]), (1, "fail", "a.sh"))
+        self.assertEqual([(f["rule"], f["location"]["line"], f["location"]["column"]) for f in data["files"][0]["findings"]
+             if f["rule"].split("-")[1] in ("PRS", "WSP", "FMT", "LAY", "BAN", "QUO")],
+                         [("BSH-FMT-001", 2, 1), ("BSH-BAN-012", 2, 5), ("BSH-QUO-001", 2, 10), ("BSH-QUO-003", 2, 10)])
+        self.assertEqual(data["rulesChecked"], BUILT)
+
+    def test_the_text_form_is_the_default(self):
+        _, text, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
+        self.assertTrue(text.startswith("bash-check 0.2.0 | Bash standard version 2 | constitution version 1"))
+
+    def test_several_files_are_reported_in_path_order(self):
+        _, out, _ = run(["check", "--root", "/r", "--format", "json", "/r/b.sh", "/r/a.sh"], {"/r/a.sh": GOOD, "/r/b.sh": GOOD})
+        self.assertEqual(json.loads(out)["inputs"], ["a.sh", "b.sh"])
+
+    def test_a_configuration_tunes_a_threshold(self):
+        long_line = b"echo " + b"a" * 120 + b"\n"
+        files = {"/r/a.sh": long_line, "/r/c.conf": b"max_line_length = 200\n"}
+        _, out, _ = run(["check", "--root", "/r", "--config", "/r/c.conf", "--format", "json", "/r/a.sh"], files)
+        self.assertEqual(json.loads(out)["config"]["max_line_length"], 200)
+
+    def test_a_configuration_cannot_name_a_rule(self):  # AC8
+        files = {"/r/a.sh": GOOD, "/r/c.conf": b"BSH-QUO-001 = 0\n"}
+        code, _, err = run(["check", "--root", "/r", "--config", "/r/c.conf", "/r/a.sh"], files)
+        self.assertEqual(code, 2)
+        self.assertIn("not a threshold", err)
+
+
+class UsageAndInputErrors(unittest.TestCase):
+    def test_exit_2_cases(self):
+        cases = {
+            "no command": [],
+            "no root": ["check", "a.sh"],
+            "no files": ["check", "--root", "/r"],
+            "bad format": ["check", "--root", "/r", "--format", "xml", "a.sh"],
+            "unknown option": ["check", "--root", "/r", "--bogus", "a.sh"],
+            "unknown command": ["frobnicate"],
+            "unreadable file": ["check", "--root", "/r", "/r/missing.sh"],
+            "outside root": ["check", "--root", "/r", "/elsewhere/a.sh"],
+            "missing config": ["check", "--root", "/r", "--config", "/r/none.conf", "/r/a.sh"],
+        }
+        for name, argv in cases.items():
+            with self.subTest(case=name):
+                code, out, err = run(argv, {"/r/a.sh": GOOD, "/elsewhere/a.sh": GOOD})
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertTrue(err.strip())
+
+    def test_help_exits_0(self):
+        code, out, _ = run(["--help"])
+        self.assertEqual(code, 0)
+        self.assertIn("check", out)
+
+    def test_an_input_error_names_the_file(self):
+        _, _, err = run(["check", "--root", "/r", "/r/missing.sh"])
+        self.assertIn("missing.sh", err)
+
+
+class InternalErrors(unittest.TestCase):
+    def test_a_rule_that_raises_exits_3_and_says_so(self):
+        class Boom(Rule):
+            id = "BSH-QUO-001"
+
+            def check(self, source, config):
+                raise RuntimeError("boom")
+
+        with mock.patch.object(cli, "all_rules", return_value=[Boom()]):
+            code, out, err = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
+        self.assertEqual((code, out), (3, ""))
+        self.assertIn("internal error", err)
+        self.assertIn("boom", err)
+
+
+class Rules(unittest.TestCase):
+    def test_text_lists_every_rule_and_whether_it_has_code(self):  # AC5
+        code, out, _ = run(["rules"])
+        self.assertEqual(code, 0)
+        lines = out.splitlines()
+        self.assertEqual(lines[0], "Bash standard version 2 | constitution version 1 | 160 rules, " + str(BUILT) + " implemented")
+        rows = [line for line in lines if "BSH-" in line]
+        self.assertEqual(len(rows), 160)
+        self.assertTrue(any(line.startswith("  BSH-FMT-001  P3,P4   ") for line in rows))  # built: a space
+        if UNBUILT:
+            self.assertTrue(any(line.startswith(f"- {UNBUILT}  ") for line in rows))  # not yet: a dash
+        self.assertIn("- = not yet implemented.", out)
+
+    def test_json_form_has_the_documented_shape(self):
+        _, out, _ = run(["rules", "--format", "json"])
+        data = json.loads(out)
+        self.assertEqual(list(data), ["standard", "constitutionVersion", "rules"])
+        self.assertEqual(len(data["rules"]), 160)
+        self.assertEqual(sum(e["implemented"] for e in data["rules"]), BUILT)
+        self.assertEqual(list(data["rules"][0]), ["id", "principles", "text", "why", "fix", "profile", "tiers", "implemented"])
+
+    def test_explain(self):
+        for name in ("FMT-001", "BSH-FMT-001"):
+            code, out, _ = run(["explain", name])
+            self.assertEqual(code, 0)
+            self.assertTrue(out.startswith("BSH-FMT-001  (P3 Readable by the next person, P4 Consistent across the codebase)\n"))
+            for part in ("  Rule: ", "  Why: ", "  Fix: ", "  Applies to: all scripts; file and fragment", "  Status: implemented"):
+                self.assertIn(part, out)
+
+    def test_explain_a_rule_without_code_yet(self):
+        if UNBUILT is None:
+            self.skipTest("every rule has code")
+        _, out, _ = run(["explain", UNBUILT])
+        self.assertIn("Status: not yet implemented", out)
+
+    def test_explain_json(self):
+        _, out, _ = run(["explain", "--format", "json", "FMT-001"])
+        self.assertEqual(json.loads(out)["id"], "BSH-FMT-001")
+
+    def test_explain_an_unknown_rule_is_a_usage_error(self):
+        code, _, err = run(["explain", "FMT-999"])
+        self.assertEqual(code, 2)
+        self.assertIn("no rule", err)
+
+
+class Version(unittest.TestCase):
+    def test_prints_the_versions_that_define_the_law_applied(self):
+        code, out, _ = run(["version"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "bash-check 0.2.0\nBash standard version 2\nconstitution version 1\n"
+                              "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 160\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

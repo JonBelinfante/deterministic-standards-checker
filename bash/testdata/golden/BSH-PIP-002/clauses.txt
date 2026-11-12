@@ -1,0 +1,7 @@
+PIP-002.c1	`A && B || C` is reported at the `||`.	if-else	and-or
+PIP-002.c2	A longer chain that has `&&` before a `||` is reported.	if-else	longer-chain
+PIP-002.c3	The same inside a function is reported.	if-else	inside-a-function
+PIP-002.c4	`||` followed by `&&` is accepted.	or-then-and-is-fine	and-or
+PIP-002.c5	A script with no `&&` or `||` list has nothing to check.	no-chain	and-or
+PIP-002.c6	The chain is reported in `$(...)`, in an `if` condition, with `[[ ]]` and with a group.	if-else	the-chain-in-other-places
+PIP-002.c7	`a || b && c`, `a || b || c` and `a && b && c` are accepted.	other-orders	the-chain-in-other-places

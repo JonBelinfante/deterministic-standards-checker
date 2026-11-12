@@ -1,0 +1,4 @@
+FLO-009.c1	A bare `break` or `continue` is accepted.	bare	break-2
+FLO-009.c2	`break 2` is reported at the number.	bare	break-2
+FLO-009.c3	`continue 2` is reported.	bare	continue-2
+FLO-009.c4	The words written as text are not commands.	a-function-named-break-text	break-2

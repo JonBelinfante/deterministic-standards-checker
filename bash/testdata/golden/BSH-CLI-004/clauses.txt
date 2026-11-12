@@ -1,0 +1,8 @@
+CLI-004.c1	`(( $# >= 2 )) || die 2 '...'` as the first line of the branch is accepted.	checked-first	unchecked
+CLI-004.c2	A value-taking option with no check is reported.	checked-first	unchecked
+CLI-004.c3	A check that comes after the value is read is reported.	checked-first	checked-after-reading
+CLI-004.c4	The message must be a literal.	checked-first	message-must-be-literal
+CLI-004.c5	`${2:-}` counts as reading a value.	default-value-form	unchecked
+CLI-004.c6	A flag that takes no value needs no check.	flag-without-a-value-needs-no-check	unchecked
+CLI-004.c7	A check that dies with a status other than 2 is reported.	checked-first	wrong-status-in-the-check
+CLI-004.c8	A check written as `(( $# > 1 ))` is reported: the test is `(( $# >= 2 ))`.	checked-first	check-is-not-the-canonical-test

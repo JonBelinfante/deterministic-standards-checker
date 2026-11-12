@@ -1,0 +1,2 @@
+trap f EXIT
+main "$@"

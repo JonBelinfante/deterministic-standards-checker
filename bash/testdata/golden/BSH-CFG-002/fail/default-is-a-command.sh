@@ -1,0 +1,1 @@
+readonly WHEN="${WHEN:-$(date)}"

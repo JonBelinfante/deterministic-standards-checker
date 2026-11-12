@@ -1,0 +1,10 @@
+CFG-002.c1	Imports written `readonly NAME="${NAME:-default}"` are accepted.	imports-only	not-readonly-import
+CFG-002.c2	An import that is not `readonly` is reported.	imports-only	not-readonly-import
+CFG-002.c3	A default that runs a command is reported; it must be a literal or another environment value.	imports-only	default-is-a-command
+CFG-002.c4	A default that is another environment value with its own default (`${TMPDIR:-/tmp}`) is accepted.	import-with-a-second-variable-default	default-is-a-command
+CFG-002.c5	Any other read of an environment variable at the top level is reported.	imports-only	plain-read
+CFG-002.c6	A read inside a command substitution at the top level counts as well.	imports-only	command-substitution-reads-count
+CFG-002.c7	Reading a name the script has already set is not a read of the environment.	reads-of-names-the-script-set-are-fine	plain-read
+CFG-002.c8	Names that Bash provides, such as `BASH_VERSINFO` and `PWD`, are not environment reads.	bash-provided-names	plain-read
+CFG-002.c9	The variable of a top-level loop is set by the loop and may be read.	loop-variable-is-set-by-the-loop	plain-read
+CFG-002.c10	Function bodies are left to CFG-005.	function-bodies-are-not-this-rules-business	plain-read

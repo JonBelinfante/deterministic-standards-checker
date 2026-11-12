@@ -1,0 +1,3 @@
+BAN-013.c1	`bash -c` followed by a command string is reported; running a script file with `bash` is not.	run-a-script	bash-dash-c
+BAN-013.c2	`sh` with `-c` combined with other options (`-lc`) is reported.	run-a-script	sh-with-combined-options
+BAN-013.c3	`dash`, `zsh`, `ksh`, `env bash`, `-ec`, `--norc -c` and a command in a variable are reported.	run-a-script	other-ways-to-write-it

@@ -1,0 +1,8 @@
+NAM-002.c1	`readonly` constants in upper snake case, `RUN_LOG`, `CLEANUP_PATHS` and the locale pin are accepted.	constants-and-state	not-readonly
+NAM-002.c2	A top-level constant that is not `readonly` is reported.	constants-and-state	not-readonly
+NAM-002.c3	A top-level name in lower case is reported.	constants-and-state	lower-case
+NAM-002.c4	`readonly` with a lower-case name is reported.	constants-and-state	readonly-with-lower-case-name
+NAM-002.c5	Another mutable top-level variable is reported.	constants-and-state	mutable-extra
+NAM-002.c6	An assignment inside a top-level `if` is still top level.	constants-and-state	assignment-inside-a-top-level-if
+NAM-002.c7	Assignments inside functions are not top level.	assignments-inside-functions-are-not-top-level	lower-case
+NAM-002.c8	A value given to one command (`IFS=, cmd`) is not a variable.	prefix-assignment-is-not-a-variable	lower-case

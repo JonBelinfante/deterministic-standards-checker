@@ -1,0 +1,6 @@
+QUO-004.c1	Single quotes around text with no expansion are accepted.	single-quotes-for-text	double-quotes-without-expansion
+QUO-004.c2	Double quotes with nothing to expand are reported.	single-quotes-for-text	double-quotes-without-expansion
+QUO-004.c3	Empty double quotes are reported.	single-quotes-for-text	empty-double-quotes
+QUO-004.c4	Double quotes that expand, or that are needed, are accepted.	double-quotes-that-expand-or-need-them	double-quotes-without-expansion
+QUO-004.c5	Double quotes around an apostrophe or an escaped `$` are needed and accepted.	double-quotes-that-are-needed	double-quotes-without-expansion
+QUO-004.c6	`"~"` and `"a b"` are reported.	single-quotes-for-text	quotes-with-nothing-to-expand

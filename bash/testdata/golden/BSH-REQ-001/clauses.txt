@@ -1,0 +1,10 @@
+REQ-001.c1	A sorted list of command names is accepted.	sorted-list	unsorted
+REQ-001.c2	`Requires: none` is accepted.	none	unsorted
+REQ-001.c3	A missing `Requires:` line is reported.	sorted-list	missing
+REQ-001.c4	An empty `Requires:` line is reported.	sorted-list	empty
+REQ-001.c5	A list that is not in alphabetical order is reported.	sorted-list	unsorted
+REQ-001.c6	Commas between names are reported.	sorted-list	commas
+REQ-001.c7	A repeated name is reported.	sorted-list	repeated-name
+REQ-001.c8	`none` together with other names is reported.	sorted-list	none-with-others
+REQ-001.c9	Names with digits and dots, such as `python3`, are accepted.	names-with-digits-and-dots	unsorted
+REQ-001.c10	The order is byte order, not locale order: `Zcat awk` is accepted and `awk Zcat` is reported.	byte-order-not-locale-order	byte-order-reversed

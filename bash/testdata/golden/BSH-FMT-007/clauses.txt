@@ -1,0 +1,3 @@
+FMT-007.c1	A short array on one line, `name=(a b c)`, is accepted.	short-array	spaces-inside-parentheses
+FMT-007.c2	A space after `(` or before `)` in a one-line array is reported.	short-array	spaces-inside-parentheses
+FMT-007.c3	A long array with one element per line is accepted.	long-array	spaces-inside-parentheses

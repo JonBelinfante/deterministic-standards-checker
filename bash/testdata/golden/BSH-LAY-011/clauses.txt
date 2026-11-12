@@ -1,0 +1,4 @@
+LAY-011.c1	A pattern, its body indented two spaces, and `;;` each on their own lines are accepted.	case-on-separate-lines	whole-item-on-one-line
+LAY-011.c2	A pattern and its body on one line are reported.	case-on-separate-lines	pattern-and-body-on-one-line
+LAY-011.c3	`;;` on the same line as the body is reported.	case-on-separate-lines	terminator-after-body
+LAY-011.c4	A whole case item written on one line is reported.	case-on-separate-lines	whole-item-on-one-line

@@ -1,0 +1,6 @@
+FMT-008.c1	A single space between a command and its arguments is accepted.	single-spaces	space-before-semicolon
+FMT-008.c2	A space before `;` is reported.	single-spaces	space-before-semicolon
+FMT-008.c3	A space before `)` in a case pattern is reported.	single-spaces	space-before-case-parenthesis
+FMT-008.c4	In a C-style `for` header, a missing space after `;` is reported.	c-style-for-semicolons-spaced	c-style-for-missing-space-after-a-semicolon
+FMT-008.c5	In a C-style `for` header, an assignment without spaces is reported.	c-style-for-semicolons-spaced	c-style-for-assignment-without-spaces
+FMT-008.c6	In a C-style `for` header, `+ - * / % ^` without spaces are reported.	c-style-for-semicolons-spaced	c-style-for-arithmetic-without-spaces

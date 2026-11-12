@@ -1,0 +1,8 @@
+SUB-001.c1	`( cd dir && ... )` is accepted.	in-a-subshell-or-substitution	bare-cd
+SUB-001.c2	A bare `cd` is reported.	in-a-subshell-or-substitution	bare-cd
+SUB-001.c3	`cd` in a `{ }` group is not enough.	in-a-subshell-or-substitution	cd-in-a-group
+SUB-001.c4	`command cd` is reported.	in-a-subshell-or-substitution	cd-through-command
+SUB-001.c5	`pushd` and `popd` are reported.	in-a-subshell-or-substitution	pushd-and-popd
+SUB-001.c6	`cd` inside backticks is a command substitution.	cd-in-backticks-is-a-substitution	bare-cd
+SUB-001.c7	A `{ }` group inside a subshell is inside a subshell.	cd-in-a-group-inside-a-subshell	cd-in-a-group
+SUB-001.c8	The word `cd` written as text is not a command.	cd-as-text	bare-cd

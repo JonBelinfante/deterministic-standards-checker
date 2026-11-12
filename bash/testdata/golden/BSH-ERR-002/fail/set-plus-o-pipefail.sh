@@ -1,0 +1,3 @@
+f() {
+  set +o pipefail
+}

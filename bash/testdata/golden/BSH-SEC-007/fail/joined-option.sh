@@ -1,0 +1,1 @@
+ssh -oStrictHostKeyChecking=no h

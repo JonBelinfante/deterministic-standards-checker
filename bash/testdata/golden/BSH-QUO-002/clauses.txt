@@ -1,0 +1,6 @@
+QUO-002.c1	`"$@"` is accepted.	quoted-at	unquoted-at
+QUO-002.c2	An unquoted `$@` is reported.	quoted-at	unquoted-at
+QUO-002.c3	`$*` is reported.	quoted-at	star
+QUO-002.c4	`"$*"` is reported.	quoted-at	quoted-star
+QUO-002.c5	`${@}`, `"${*}"`, `a=$*` and `for x in $@` are reported.	quoted-at	braced-and-assigned-forms
+QUO-002.c6	`"${@}"`, `a="$@"` and `for x in "$@"` are accepted.	braced-quoted-at	unquoted-at

@@ -1,0 +1,8 @@
+FLO-005.c1	A `then` branch holding only `:` is reported.	real-work	then-colon
+FLO-005.c2	An `else` branch holding only `:` is reported.	real-work	else-colon
+FLO-005.c3	A loop body holding only `:` is reported.	real-work	loop-body-colon
+FLO-005.c4	A `case` branch with no command is reported.	real-work	case-branch-does-nothing
+FLO-005.c5	A function body or a `{ }` group holding only `:` is reported.	real-work	function-body-group-and-while
+FLO-005.c6	`:` among other commands is accepted.	colon-among-other-commands-is-fine	then-colon
+FLO-005.c7	`:` with a redirect, which truncates a file, is a real command.	colon-with-redirect	then-colon
+FLO-005.c8	`true` as a stand-in is not covered.	true-is-not-covered	then-colon

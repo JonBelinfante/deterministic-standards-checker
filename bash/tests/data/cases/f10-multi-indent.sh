@@ -1,0 +1,4 @@
+e=(
+    wide
+   narrow
+ )

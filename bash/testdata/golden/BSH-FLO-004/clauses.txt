@@ -1,0 +1,4 @@
+FLO-004.c1	A `case` with a `*)` branch is accepted.	has-default	no-default
+FLO-004.c2	A `case` with no `*)` branch is reported.	has-default	no-default
+FLO-004.c3	`*` listed with other patterns still counts as the default.	star-among-other-patterns-counts-only-alone	no-default
+FLO-004.c4	A pattern such as `a*` is not the default.	has-default	star-prefix-is-not-the-default

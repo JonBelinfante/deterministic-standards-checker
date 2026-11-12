@@ -1,0 +1,9 @@
+CFG-005.c1	A name set at the top level may be read inside a function.	top-level-constant	reads-home
+CFG-005.c2	A name that is not set in the script, such as `${HOME}`, is a read of the environment and is reported.	top-level-constant	reads-home
+CFG-005.c3	A default does not make it local: `${TMPDIR:-/tmp}` is still reported.	top-level-constant	tmpdir-default
+CFG-005.c4	A local, a loop variable or a `read` target of the function may be read.	locals-loop-variables-and-read-targets	reads-home
+CFG-005.c5	A variable the function sets without `local` may be read by that function.	variable-set-without-local-in-the-same-function	reads-home
+CFG-005.c6	A name set by a different function does not count.	variable-set-without-local-in-the-same-function	set-by-another-function-is-not-this-ones
+CFG-005.c7	A read inside a here-document body in a function is reported.	top-level-constant	here-document-in-a-function
+CFG-005.c8	Positional and special parameters, `FUNCNAME` and `LINENO` are provided by Bash and may be read.	special-parameters	reads-home
+CFG-005.c9	A script with no functions has nothing to check.	no-functions	reads-home

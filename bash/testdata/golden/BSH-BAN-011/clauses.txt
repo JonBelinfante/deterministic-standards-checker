@@ -1,0 +1,2 @@
+BAN-011.c1	`command -v` is accepted.	command-v	which
+BAN-011.c2	`which` is reported.	command-v	which

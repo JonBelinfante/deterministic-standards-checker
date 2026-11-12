@@ -1,0 +1,15 @@
+PLT-004.c1	A literal path starting with `/` passed to `docker` is reported without the prefix.	prefixed-or-relative	bare-path-argument
+PLT-004.c2	The same applies to the other native tools; `kubectl` is shown.	prefixed-or-relative	kubectl-path
+PLT-004.c3	The prefix must be exactly `MSYS_NO_PATHCONV=1`; `MSYS_NO_PATHCONV=0` is reported.	prefixed-or-relative	pathconv-zero
+PLT-004.c4	Several paths on one command give one finding for that command.	prefixed-or-relative	two-paths-one-finding
+PLT-004.c5	Commands that are not native Windows tools are not checked.	other-tool	bare-path-argument
+PLT-004.c6	A relative path, or a path built from a variable, is not a literal starting with `/`.	relative-and-variable	bare-path-argument
+PLT-004.c7	A tool run through `sudo` is checked as the tool.	prefixed-or-relative	through-sudo
+PLT-004.c8	A quoted literal path is still a literal starting with `/`.	prefixed-or-relative	quoted-path
+PLT-004.c9	The prefix may stand among other assignments on the command.	prefix-among-other-assignments	bare-path-argument
+PLT-004.c10	An earlier `export MSYS_NO_PATHCONV=1` is not the prefix and does not count.	prefixed-or-relative	export-does-not-count
+PLT-004.c11	`env MSYS_NO_PATHCONV=1 docker ...` is not the prefix and does not count.	prefixed-or-relative	env-does-not-count
+PLT-004.c12	The value must be exactly `1`: a quoted `"1"` does not count.	prefixed-or-relative	quoted-one-is-not-exact
+PLT-004.c13	A path written with a doubled slash (`//bin/sh`) still starts with `/` and is reported.	prefixed-or-relative	double-slash-is-reported
+PLT-004.c14	A path after `=` in an option (`--entrypoint=/bin/sh`) does not start the argument and is outside the rule.	option-with-equals-is-outside	bare-path-argument
+PLT-004.c15	`az`, `aws`, `gcloud` and `terraform` are checked like `docker`.	prefixed-or-relative	the-other-native-tools

@@ -1,0 +1,120 @@
+"""PIP: pipelines and chains (PIP-001, 002, 004, 005, 006). PIP-003 does not exist in the standard."""
+from __future__ import annotations
+
+from ..commands import calls, effective_command, literal
+from ..config import Thresholds
+from ..outline import Outline
+from ..sources import SourceFile
+from .base import Finding, Outcome, Rule, TreeRule
+
+LOOPS = ("while", "until", "for", "select")
+
+
+def _rest_is_empty(source: SourceFile, line: int, column: int) -> bool:
+    """True if nothing but a comment follows the pipe at this position."""
+    text = source.lines[line - 1].encode("utf-8")[column:].decode("utf-8", errors="ignore").strip()
+    return text == "" or text.startswith("#")
+
+
+def _indent(source: SourceFile, line: int) -> int:
+    text = source.lines[line - 1]
+    return len(text) - len(text.lstrip(" "))
+
+
+class Pip001(TreeRule):
+    """A pipeline of more than two stages has one stage per line, `|` at the end of each line, next stage indented."""
+
+    id = "BSH-PIP-001"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind != "pipeline" or len(node.stages) <= 2:
+                continue
+            outcome.applicable = True
+            base = _indent(source, node.stages[0].line)
+            fault = None
+            for i, (line, col) in enumerate(node.op_pos):
+                if not _rest_is_empty(source, line, col):
+                    fault = (line, col, "the `|` is not at the end of its line")
+                    break
+                follower = node.stages[i + 1]
+                if follower.line == line:
+                    fault = (follower.line, follower.col, "each stage goes on its own line")
+                    break
+                if follower.col != base + 3:
+                    fault = (follower.line, follower.col, "a later stage is indented two spaces from the first")
+                    break
+            if fault:
+                outcome.findings.append(Finding(*fault))
+        return outcome
+
+
+class Pip002(TreeRule):
+    """`A && B || C` is not allowed."""
+
+    id = "BSH-PIP-002"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind != "andor":
+                continue
+            outcome.applicable = True
+            for i, op in enumerate(node.ops):
+                if op == "||" and "&&" in node.ops[:i]:
+                    outcome.findings.append(Finding(*node.op_pos[i], "`A && B || C` runs C when B fails; use an `if`"))
+                    break
+        return outcome
+
+
+class Pip004(TreeRule):
+    """No `xargs`."""
+
+    id = "BSH-PIP-004"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in calls(tree):
+            outcome.applicable = True
+            if effective_command(node)[0] == "xargs":
+                outcome.findings.append(Finding(node.line, node.col, "`xargs` splits on spaces; use `find -exec ... +` or a `while read` loop"))
+        return outcome
+
+
+class Pip005(TreeRule):
+    """No `cat file | cmd`."""
+
+    id = "BSH-PIP-005"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind != "pipeline":
+                continue
+            outcome.applicable = True
+            first = node.stages[0]
+            if first.kind == "simple" and not first.redirs and effective_command(first)[0] == "cat" \
+                    and len(effective_command(first)[1]) == 1 and not (literal(effective_command(first)[1][0]) or "").startswith("-"):
+                outcome.findings.append(Finding(first.line, first.col, "`cat file | cmd` is `cmd < file`"))
+        return outcome
+
+
+class Pip006(TreeRule):
+    """A loop is never a pipeline stage, and there is no process substitution."""
+
+    id = "BSH-PIP-006"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in tree.walk():
+            if node.kind == "pipeline":
+                outcome.applicable = True
+                for stage in node.stages:
+                    if stage.kind in LOOPS:
+                        outcome.findings.append(Finding(stage.line, stage.col, "a loop in a pipeline runs in a subshell; feed it with `<` or `<<<`"))
+        for part, _ in tree.parts():
+            if part.kind == "procsub":
+                outcome.applicable = True
+                outcome.findings.append(Finding(part.line, part.col, "process substitution is not allowed"))
+        return outcome

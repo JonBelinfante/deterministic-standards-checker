@@ -1,0 +1,8 @@
+ERR-001.c1	`set -Eeuo pipefail` as the first statement is accepted.	strict-mode-first	missing
+ERR-001.c2	A first statement that is something else is reported.	strict-mode-first	something-else-first
+ERR-001.c3	Weaker options such as `set -eu` are reported.	strict-mode-first	weaker-options
+ERR-001.c4	The same options in another order are reported.	strict-mode-first	other-order
+ERR-001.c5	An extra word after the options is reported.	strict-mode-first	set-with-extra-word
+ERR-001.c6	A library, which sets nothing for its caller, is not checked.	library-is-exempt	missing
+ERR-001.c7	A library that has statements of its own is still not checked.	library-with-statements	missing
+ERR-001.c8	A file with only comments has no first statement.	comments-only	missing

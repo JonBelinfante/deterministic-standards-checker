@@ -1,0 +1,4 @@
+BAN-006.c1	`$(( ))` and `(( ))` are accepted.	arithmetic-commands	expr-command
+BAN-006.c2	`expr` is reported.	arithmetic-commands	expr-command
+BAN-006.c3	`let` is reported.	arithmetic-commands	let-command
+BAN-006.c4	The old `$[ ]` arithmetic is reported.	arithmetic-commands	old-bracket-arithmetic

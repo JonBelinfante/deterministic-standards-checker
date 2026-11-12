@@ -1,0 +1,1 @@
+TOKEN="${token}" curl x

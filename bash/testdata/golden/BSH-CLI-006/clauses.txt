@@ -1,0 +1,6 @@
+CLI-006.c1	`>&2` inside `log` and the version guard is accepted.	stderr-in-log	stderr-elsewhere
+CLI-006.c2	`>&2` anywhere else is reported.	stderr-in-log	stderr-elsewhere
+CLI-006.c3	`> /dev/stderr` is reported.	stderr-in-log	dev-stderr
+CLI-006.c4	`>> /dev/stderr` is reported.	stderr-in-log	appending-to-dev-stderr
+CLI-006.c5	`1>&2` is reported.	stderr-in-log	one-and-two
+CLI-006.c6	`2>&1` sends errors to standard output and is not output to standard error.	two-to-one-is-not-stderr-output	stderr-elsewhere

@@ -1,0 +1,4 @@
+FMT-006.c1	Each continuation line holds one argument.	one-argument-per-line	two-arguments-on-a-line
+FMT-006.c2	An option and its value may share a continuation line.	option-and-value-share-a-line	two-arguments-on-a-line
+FMT-006.c3	An option, its value and a further argument on one line are reported.	option-and-value-share-a-line	option-value-and-another-argument
+FMT-006.c4	A command written on one line is not wrapped, so the rule has nothing to check.	not-wrapped	two-arguments-on-a-line

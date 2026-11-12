@@ -1,0 +1,10 @@
+PLT-005.c1	`ln -s` is reported.	hard-link-and-copy	symbolic
+PLT-005.c2	`-s` inside a bundle of options, as in `-sf`, is reported.	hard-link-and-copy	bundled-flags
+PLT-005.c3	`ln --symbolic` is reported.	hard-link-and-copy	long-option
+PLT-005.c4	The words `ln -s` written as text are not a command.	text-only	symbolic
+PLT-005.c5	`ln -s` run through `sudo` is reported.	hard-link-and-copy	through-sudo
+PLT-005.c6	`ln -s` run through `command` is reported.	hard-link-and-copy	through-command
+PLT-005.c7	`ln -s` inside a function is reported.	hard-link-and-copy	inside-a-function
+PLT-005.c8	After `--` every word is a file name: `ln -- -s b` is not an option.	after-double-dash	symbolic
+PLT-005.c9	A command written with a path, such as `/bin/ln`, is not recognised as `ln` and is outside the rule.	path-qualified-command-is-outside	symbolic
+PLT-005.c10	`cp -s` is not `ln` and is outside the rule.	cp-symbolic-is-outside	symbolic

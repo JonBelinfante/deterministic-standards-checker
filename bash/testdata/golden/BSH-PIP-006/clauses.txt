@@ -1,0 +1,8 @@
+PIP-006.c1	A loop that reads a file is accepted.	loop-fed-from-file	loop-in-pipeline
+PIP-006.c2	A loop that is a pipeline stage is reported.	loop-fed-from-file	loop-in-pipeline
+PIP-006.c3	Both `for` and `while` stages are reported.	loop-fed-from-file	for-and-while-stages
+PIP-006.c4	Input process substitution, `<(...)`, is reported.	loop-fed-from-file	process-substitution
+PIP-006.c5	Output process substitution, `>(...)`, is reported.	loop-fed-from-file	output-process-substitution
+PIP-006.c6	A script with no pipelines has nothing to check.	no-pipelines	loop-in-pipeline
+PIP-006.c7	`until` and `select` loops, and a loop inside `$(...)`, as stages are reported.	loop-fed-from-file	until-select-and-substitution
+PIP-006.c8	A group `{ ...; }` or `( ... )` as a stage is not a loop.	groups-are-not-loops	until-select-and-substitution

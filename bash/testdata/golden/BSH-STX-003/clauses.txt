@@ -1,0 +1,5 @@
+STX-003.c1	A `main` function and `main "$@"` as the last command are accepted.	main-last	no-main
+STX-003.c2	A script with no `main` is reported.	main-last	no-main
+STX-003.c3	Something after `main "$@"` is reported.	main-last	something-after
+STX-003.c4	`main` called without `"$@"` is reported.	main-last	arguments-dropped
+STX-003.c5	A comment after `main "$@"` is not a command.	comment-after-main-is-not-a-command	something-after

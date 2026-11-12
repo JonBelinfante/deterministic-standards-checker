@@ -1,0 +1,9 @@
+OBS-007.c1	A message that expands a secret-like variable is reported.	safe-message	secret-in-log
+OBS-007.c2	A `die` message that expands one is reported too, since `die` logs it.	safe-message	secret-in-die
+OBS-007.c3	Names are matched in any letter case.	safe-message	secret-names-in-any-case
+OBS-007.c4	A name that merely contains the word, such as `tokenizer`, is reported.	safe-message	names-that-merely-contain-the-word
+OBS-007.c5	Writing the word `password` in the message text is not an expansion.	the-name-not-the-value-is-fine	secret-in-log
+OBS-007.c6	Commands other than `log` and `die` are not log messages.	other-commands-are-not-log-messages	secret-in-log
+OBS-007.c7	`passwd`, `secret`, `credential`, `private_key` and `apikey` in a name are reported.	safe-message	other-secret-names
+OBS-007.c8	Any form of expansion counts, such as `${secret:-none}`.	safe-message	default-form
+OBS-007.c9	A secret-like name expanded inside a command substitution in the message is not reported: the substitution is its own command.	command-substitution-is-its-own-command	default-form

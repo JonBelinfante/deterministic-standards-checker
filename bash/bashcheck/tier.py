@@ -1,0 +1,104 @@
+"""A script's tier, worked out from its content (TIR-001, TIR-002).
+
+Own code is the non-blank, non-comment lines of the script that are not template: the template is the version
+guard, the `set`, `shopt` and `export` lines, the template constants, the state declarations, the canonical
+functions (found by name), the two traps and `main "$@"`. A library has no tier, nor does a file that does not parse.
+"""
+from __future__ import annotations
+
+from typing import Optional
+
+from .blocks import TEMPLATE_CONSTANTS, TEMPLATE_FUNCTIONS, functions, is_version_guard, top_level
+from .commands import calls, effective_command, first_word
+from .header import header_of
+from .options import option_branches
+from .outline import Node
+from .sources import SourceFile
+
+
+def _declared_name(node: Node) -> str:
+    """`NAME` in `readonly NAME=value` or `declare -a NAME=()`."""
+    for word in node.words_[1:]:
+        text = word.text
+        if text.startswith("-"):
+            continue
+        return text.split("=", 1)[0]
+    return ""
+
+
+def is_template(source: SourceFile, node: Node) -> bool:
+    """True if a top-level statement is part of the template, so it is not the script's own code."""
+    if node.kind == "function":
+        return node.name in TEMPLATE_FUNCTIONS
+    if node.kind == "if":
+        return is_version_guard(node)
+    if node.kind != "simple":
+        return False
+    word = first_word(node)
+    if word in ("set", "shopt", "trap"):
+        return True
+    if word == "export":
+        return _declared_name(node) == "LC_COLLATE"
+    if word in ("readonly", "declare"):
+        return _declared_name(node) in TEMPLATE_CONSTANTS
+    if word == "main":
+        return [w.text for w in node.words_] == ["main", '"$@"']
+    return False
+
+
+def own_code_lines(source: SourceFile) -> int:
+    tree = source.outline
+    if tree is None:
+        return 0
+    template: set[int] = set()
+    for node in top_level(source):
+        if is_template(source, node):
+            template.update(range(node.line, node.end_line + 1))
+    comments = {c.line for c in tree.comments if c.own_line}
+    return sum(1 for number, text in source.real_lines
+               if text.strip() and number not in comments and number not in template)
+
+
+def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
+    """TIR-002: the places that make a script at least medium, with what they are: `mktemp`, `trap`, or an option that
+    takes a value."""
+    tree = source.outline
+    found = []
+    for node in calls(tree):
+        name = effective_command(node)[0]
+        if name in ("mktemp", "trap"):
+            found.append((node, f"`{name}`"))
+    main = functions(source).get("main")
+    if main is not None:
+        found += [(o.branch, "an option that takes a value") for o in option_branches(main) if o.takes_value]
+    return found
+
+
+def forces_medium(source: SourceFile) -> bool:
+    return bool(medium_triggers(source))
+
+
+# The functions each tier defines (STX-004).
+TIER_FUNCTIONS = {
+    "small": ("log", "die", "usage", "main"),
+    "medium": ("log", "die", "usage", "main", "on_error", "start_run_log", "cleanup"),
+    "large": ("log", "die", "usage", "main", "on_error", "start_run_log", "cleanup", "require_commands"),
+}
+
+
+def missing_functions(source: SourceFile, tier: str) -> list[str]:
+    """The template functions the tier needs that the file does not define."""
+    defined = functions(source)
+    return [name for name in TIER_FUNCTIONS[tier] if name not in defined]
+
+
+def tier_of(source: SourceFile, max_small: int, max_medium: int) -> Optional[str]:
+    """small, medium or large; None for a library or a file that does not parse."""
+    if source.outline is None or header_of(source).kind == "library":
+        return None
+    lines = own_code_lines(source)
+    if lines > max_medium:
+        return "large"
+    if lines > max_small or forces_medium(source):
+        return "medium"
+    return "small"

@@ -1,0 +1,6 @@
+BAN-008.c1	`read -r` is accepted.	read-with-r	read-without-r
+BAN-008.c2	`read` without `-r` is reported.	read-with-r	read-without-r
+BAN-008.c3	`read` with other options but not `-r` is reported.	read-with-r	read-with-other-option
+BAN-008.c4	Option bundles that include `r` (`-rp`, `-ra`, `-rs`, `-sr`) are accepted.	bundles-with-r	other-options-without-r
+BAN-008.c5	`-p`, `-a` and `-d` without `-r` are reported.	read-with-r	other-options-without-r
+BAN-008.c6	`read` behind `command` is checked.	read-with-r	read-behind-command

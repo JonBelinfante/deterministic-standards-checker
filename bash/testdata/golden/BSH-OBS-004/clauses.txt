@@ -1,0 +1,8 @@
+OBS-004.c1	The canonical ERR trap with the canonical `on_error` is accepted.	canonical-trap	no-trap
+OBS-004.c2	A script with no trap is reported.	canonical-trap	no-trap
+OBS-004.c3	A first trap that is something else is reported.	canonical-trap	other-first-trap
+OBS-004.c4	The right handler on the wrong signal is reported.	canonical-trap	wrong-signal
+OBS-004.c5	An `on_error` that is not the canonical text is reported.	canonical-trap	changed-on-error
+OBS-004.c6	Indentation and a trailing comment do not matter.	indent-and-comments-do-not-matter	wrong-signal
+OBS-004.c7	Only the first trap is judged here; later traps are left to SUB-004.	second-trap-is-not-this-rules-business	other-first-trap
+OBS-004.c8	The canonical trap line is accepted even when the file has no `on_error` function (a missing function is left to STX-004).	canonical	no-trap

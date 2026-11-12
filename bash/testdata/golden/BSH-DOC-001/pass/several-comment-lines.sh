@@ -1,0 +1,5 @@
+# Say hello.
+# Politely.
+hello() {
+  :
+}

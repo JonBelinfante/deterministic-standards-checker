@@ -1,0 +1,12 @@
+SEC-003.c1	The octal mode `777` is reported.	ordinary-modes	777
+SEC-003.c2	`666` and the symbolic `a+w` are reported.	ordinary-modes	666-and-a-plus-w
+SEC-003.c3	The symbolic `o+w` is reported.	ordinary-modes	o-plus-w
+SEC-003.c4	A symbolic clause that sets with `=`, such as `a=rwx`, is reported.	ordinary-modes	equals-form
+SEC-003.c5	The mode is found after options such as `-v` and `--`.	ordinary-modes	option-before-mode
+SEC-003.c6	A mode with the sticky bit, `1777`, is still world-writable and is reported.	ordinary-modes	sticky-bit-with-world-write
+SEC-003.c7	Write permission for the group or owner only is accepted.	write-for-the-group-only	777
+SEC-003.c8	A mode held in a variable cannot be judged and is not reported.	mode-from-a-variable	777
+SEC-003.c9	A script that never runs `chmod` has nothing to check.	no-chmod	777
+SEC-003.c10	The last digit decides: 2, 3, 6 or 7 is reported, with or without a leading digit.	ordinary-modes	last-digit-decides
+SEC-003.c11	`ugo+w`, `go+w`, `o+rw` and `a+rwx` are reported.	ordinary-modes	symbolic-forms
+SEC-003.c12	`644`, `750`, `+w`, `u+w`, `g+w`, `o-w` and `-w` are accepted.	modes-without-a-world-write	symbolic-forms

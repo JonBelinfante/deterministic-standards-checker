@@ -1,0 +1,7 @@
+HDC-001.c1	A quoted delimiter with no expansion in the body is accepted.	quoted-without-expansion	unquoted-without-expansion
+HDC-001.c2	An unquoted delimiter with no expansion in the body is reported.	quoted-without-expansion	unquoted-without-expansion
+HDC-001.c3	An unquoted delimiter with an expansion in the body is accepted.	unquoted-with-expansion	unquoted-without-expansion
+HDC-001.c4	A command substitution or arithmetic in the body is an expansion.	command-substitution-and-arithmetic-are-expansions	unquoted-without-expansion
+HDC-001.c5	A delimiter in double quotes counts as quoted.	double-quoted-delimiter-counts-as-quoted	unquoted-without-expansion
+HDC-001.c6	A quoted body that contains `$` text is accepted.	quoted-body-with-dollar-text-is-fine	unquoted-without-expansion
+HDC-001.c7	A script with no here-document has nothing to check.	no-here-document	unquoted-without-expansion

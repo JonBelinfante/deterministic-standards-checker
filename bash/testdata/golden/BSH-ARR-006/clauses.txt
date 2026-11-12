@@ -1,0 +1,8 @@
+ARR-006.c1	`IFS=, read -r -a parts` is accepted.	prefix-to-read	assigned-alone
+ARR-006.c2	`IFS` assigned on its own is reported.	prefix-to-read	assigned-alone
+ARR-006.c3	`local IFS=...` and `declare IFS=...` are reported.	prefix-to-read	local-ifs
+ARR-006.c4	`declare IFS=` is reported.	prefix-to-read	declare-ifs
+ARR-006.c5	`IFS` as a prefix to a command other than `read` is reported.	prefix-to-read	prefix-to-another-command
+ARR-006.c6	`IFS` beside other prefix assignments on a `read` is accepted.	prefix-to-read-with-other-assignments	assigned-alone
+ARR-006.c7	Other variable names are not IFS.	other-names	assigned-alone
+ARR-006.c8	`IFS=` before `mapfile` or another command is reported, and `unset IFS` is not.	prefix-to-read	ifs-before-other-commands

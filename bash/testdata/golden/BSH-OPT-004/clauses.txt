@@ -1,0 +1,3 @@
+OPT-004.c1	A function in place of an alias is accepted.	function	alias
+OPT-004.c2	`alias` is reported.	function	alias
+OPT-004.c3	`alias` behind a wrapper is reported; the word as text is not.	function	through-a-wrapper-and-as-text

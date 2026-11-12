@@ -1,0 +1,98 @@
+"""The canonical blocks: the reference text of the pieces every script copies from the standard.
+
+The same text is in standard/bash/canonical/*.sh (comments there are ignored when a script is compared).
+tests/test_canonical.py keeps the two in step.
+"""
+from __future__ import annotations
+
+BLOCKS = {
+    'cleanup': r"""
+cleanup() {
+  local status="${?}"
+  log INFO "finished with status ${status}"
+  if (( ${#CLEANUP_PATHS[@]} > 0 )); then
+    rm -f -- "${CLEANUP_PATHS[@]}"
+  fi
+}
+""",
+    'die': r"""
+die() {
+  local status="${1:?status required}"
+  local message="${2:?message required}"
+  log ERROR "${message}"
+  exit "${status}"
+}
+""",
+    'log': r"""
+log() {
+  local level="${1:?level required}"
+  local message="${2:?message required}"
+  local line
+  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+  if [[ -n "${RUN_LOG}" ]]; then
+    printf '%s\n' "${line}" >> "${RUN_LOG}"
+  fi
+  if [[ "${level}" != 'INFO' ]]; then
+    printf '%s: %s\n' "${SCRIPT_NAME}" "${line}" >&2
+  fi
+}
+""",
+    'log.small': r"""
+log() {
+  local level="${1:?level required}"
+  local message="${2:?message required}"
+  local line
+  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+  printf '%s\n' "${line}" >> "${RUN_LOG}"
+  if [[ "${level}" != 'INFO' ]]; then
+    printf '%s: %s\n' "${SCRIPT_NAME}" "${line}" >&2
+  fi
+}
+""",
+    'on_error': r"""
+on_error() {
+  local status="${?}"
+  local line_no="${1:?line required}"
+  local command_text="${2:?command required}"
+  local where="${FUNCNAME[1]:-main}"
+  log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
+}
+""",
+    'require_commands': r"""
+require_commands() {
+  local cmd
+  for cmd in "$@"; do
+    command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
+  done
+}
+""",
+    'require_integer': r"""
+require_integer() {
+  local name="${1:?name required}"
+  local value="${2:?value required}"
+  if [[ ! "${value}" =~ ${INTEGER_PATTERN} ]]; then
+    die 2 "${name} must be a whole number, got: ${value}"
+  fi
+}
+""",
+    'start_run_log': r"""
+start_run_log() {
+  local stamp
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
+  log INFO "started ${SCRIPT_NAME}"
+}
+""",
+    'trap-err': r"""
+trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR
+""",
+    'trap-exit': r"""
+trap cleanup EXIT
+""",
+    'version-guard': r"""
+if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404 )); then
+  printf '%s requires Bash 4.4 or later\n' "${0##*/}" >&2
+  exit 1
+fi
+""",
+}

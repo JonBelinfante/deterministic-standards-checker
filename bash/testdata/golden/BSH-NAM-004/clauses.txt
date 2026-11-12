@@ -1,0 +1,6 @@
+NAM-004.c1	`i`, `j` and `k` and longer names are accepted.	loop-counters-and-names	single-letter-variable
+NAM-004.c2	Another single-letter variable is reported.	loop-counters-and-names	single-letter-variable
+NAM-004.c3	A single upper-case letter is reported.	loop-counters-and-names	upper-case-single-letter
+NAM-004.c4	A single-letter `read` target is reported.	loop-counters-and-names	read-target
+NAM-004.c5	A single-letter function name is reported.	loop-counters-and-names	single-letter-function
+NAM-004.c6	A value given to one command by a prefix assignment is not a variable.	prefix-assignment	single-letter-variable

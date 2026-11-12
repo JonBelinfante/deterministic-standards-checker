@@ -1,0 +1,8 @@
+TIR-001.c1	A short script is small and needs only the small template.	short-script	long-without-it
+TIR-001.c2	A script of more than 20 lines of own code without the medium template is reported.	long-with-the-medium-template	long-without-it
+TIR-001.c3	A script of more than 20 lines with the medium template is accepted.	long-with-the-medium-template	long-without-it
+TIR-001.c4	Exactly 20 lines of own code is still small.	exactly-20-lines	long-without-it
+TIR-001.c5	Blank lines and comments are not counted as own code.	blank-lines-and-comments-are-not-counted	long-without-it
+TIR-001.c6	The `set`, `shopt` and `export` template lines are not counted as own code.	template-lines-are-not-counted	long-without-it
+TIR-001.c7	A script of more than 99 lines of own code without `require_commands` is reported.	large-with-require-commands	large-without-require-commands
+TIR-001.c8	A library has no tier.	library-has-no-tier	long-without-it

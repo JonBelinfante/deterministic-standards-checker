@@ -1,0 +1,7 @@
+# outer
+outer() {
+  # inner
+  inner() {
+    :
+  }
+}

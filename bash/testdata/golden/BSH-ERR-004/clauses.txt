@@ -1,0 +1,13 @@
+ERR-004.c1	A result added on the very next statement is accepted.	added-straight-away	never-added
+ERR-004.c2	A result that is never added is reported.	added-straight-away	never-added
+ERR-004.c3	A result added later, not on the next statement, is reported.	added-straight-away	added-late
+ERR-004.c4	A different variable added on the next statement is reported.	added-straight-away	different-variable-added
+ERR-004.c5	A `mktemp` whose result is not stored in a variable is reported.	added-straight-away	not-stored
+ERR-004.c6	A `mktemp` that is the last statement of a block is reported.	added-straight-away	last-statement-in-block
+ERR-004.c7	`mktemp` behind a wrapper is checked.	added-straight-away	through-a-wrapper
+ERR-004.c8	The run log, which is kept, is exempt.	run-log-exempt	never-added
+ERR-004.c9	The run log made by `start_run_log` is exempt.	run-log-is-kept	never-added
+ERR-004.c10	The word `mktemp` written as text is not a command.	mktemp-as-text	never-added
+ERR-004.c11	`mktemp -d` followed by the append is accepted.	mktemp-d	assignment-instead-of-append
+ERR-004.c12	The path must be appended quoted as `"${tmp}"`.	added-straight-away	unquoted-path-in-the-append
+ERR-004.c13	`CLEANUP_PATHS=(...)` in place of `+=` is reported.	added-straight-away	assignment-instead-of-append

@@ -1,0 +1,8 @@
+SUB-004.c1	The two canonical traps after the functions and before `main "$@"` are accepted.	after-functions-before-main	before-the-functions
+SUB-004.c2	A trap before the functions is reported.	after-functions-before-main	before-the-functions
+SUB-004.c3	A trap after `main "$@"` is reported.	after-functions-before-main	traps-after-main
+SUB-004.c4	A third trap is reported.	after-functions-before-main	extra-trap
+SUB-004.c5	A trap inside a function is reported.	after-functions-before-main	inside-a-function
+SUB-004.c6	A trap with another handler is reported.	after-functions-before-main	trap-with-a-different-handler
+SUB-004.c7	A missing `trap cleanup EXIT` is reported.	after-functions-before-main	no-exit-trap
+SUB-004.c8	A script with no traps at all is reported.	after-functions-before-main	no-traps-at-all

@@ -1,0 +1,8 @@
+CFG-001.c1	A non-empty literal assigned to a secret-like name is reported.	from-environment	literal-password
+CFG-001.c2	A non-empty literal default, as in `${API_KEY:-abc}`, is reported.	from-environment	literal-default
+CFG-001.c3	An empty value for a secret-like name is accepted.	empty-value	literal-password
+CFG-001.c4	A value that comes from a command or another variable is accepted.	value-from-a-command-or-variable	literal-password
+CFG-001.c5	A secret-like name is recognised in any letter case and inside a longer name.	other-names	mixed-case-and-longer-name
+CFG-001.c6	The rule applies inside a function as well as at the top level.	from-environment	in-a-function
+CFG-001.c7	`passwd`, `token`, `apikey`, `api_key`, `credential` and `private_key` in a name are reported.	from-environment	the-other-secret-names
+CFG-001.c8	`export` and `declare` with a literal are reported as well as `readonly` and `local`.	from-environment	export-and-declare

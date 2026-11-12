@@ -1,0 +1,8 @@
+SEC-006.c1	A literal format is accepted.	literal-format	variable-format
+SEC-006.c2	A format held in a variable is reported.	literal-format	variable-format
+SEC-006.c3	A double-quoted format with an expansion in it is reported.	literal-format	format-with-expansion
+SEC-006.c4	A command substitution as the format is reported.	literal-format	command-substitution-as-format
+SEC-006.c5	Percent signs and backslashes in a single-quoted format are fine.	single-quoted-with-percent-and-backslash	variable-format
+SEC-006.c6	`printf` with no format has nothing to check.	no-format-at-all	variable-format
+SEC-006.c7	The format is the first argument after `-v name` and `--`: an expansion there is reported.	literal-format	format-after-v-and-dashes
+SEC-006.c8	A literal format after `-v name` is accepted.	literal-format-after-v	format-after-v-and-dashes

@@ -1,0 +1,2 @@
+now="${EPOCHSECONDS}"
+echo $EPOCHREALTIME

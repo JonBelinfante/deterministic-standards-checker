@@ -1,0 +1,3 @@
+BAN-002.c1	Backtick command substitution is reported.	dollar-parenthesis	backticks
+BAN-002.c2	Backticks inside double quotes or a here-document body are reported.	dollar-parenthesis	backticks-in-quotes-and-here-documents
+BAN-002.c3	Backticks inside single quotes are text and are accepted.	backticks-in-single-quotes	backticks-in-quotes-and-here-documents

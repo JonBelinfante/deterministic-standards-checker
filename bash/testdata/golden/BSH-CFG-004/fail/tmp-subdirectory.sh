@@ -1,0 +1,1 @@
+readonly A=/tmp/app

@@ -1,0 +1,6 @@
+SUB-005.c1	`exec` that is not the last command of `main` is reported.	last-command-of-main	not-last
+SUB-005.c2	`exec` in a function other than `main` is reported.	last-command-of-main	other-function
+SUB-005.c3	`exec` used only to open a file descriptor is reported.	last-command-of-main	redirect-only-exec
+SUB-005.c4	`exec` inside a branch of `main` is not the last command and is reported.	last-command-of-main	exec-inside-a-branch-of-main-is-not-last
+SUB-005.c5	`exec` behind a wrapper such as `env` is reported.	last-command-of-main	exec-with-a-wrapper
+SUB-005.c6	The word `exec` written as text is not a command.	exec-written-as-text	not-last

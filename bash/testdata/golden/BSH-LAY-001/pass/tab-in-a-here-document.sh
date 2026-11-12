@@ -1,0 +1,3 @@
+cat <<'USAGE'
+	x
+USAGE

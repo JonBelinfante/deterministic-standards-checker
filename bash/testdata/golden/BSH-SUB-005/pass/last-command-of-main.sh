@@ -1,0 +1,4 @@
+main() {
+  prepare
+  exec "$@"
+}

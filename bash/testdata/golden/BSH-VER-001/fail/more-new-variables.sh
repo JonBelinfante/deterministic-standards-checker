@@ -1,0 +1,1 @@
+echo "${BASH_MONOSECONDS}" "${BASH_TRAPSIG}"

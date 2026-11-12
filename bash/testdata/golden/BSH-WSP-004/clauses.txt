@@ -1,0 +1,4 @@
+WSP-004.c1	One space before `#` and one after it are accepted.	comments-spaced	extra-space-before-inline-comment
+WSP-004.c2	Two spaces before an inline comment are reported.	comments-spaced	extra-space-before-inline-comment
+WSP-004.c3	No space after `#` is reported.	comments-spaced	no-space-after-hash
+WSP-004.c4	Two spaces after `#` are reported.	comments-spaced	two-spaces-after-hash

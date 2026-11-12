@@ -1,0 +1,4 @@
+# Requires: gzip
+gzip() {
+  :
+}

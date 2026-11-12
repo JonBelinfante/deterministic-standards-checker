@@ -1,0 +1,3 @@
+cat <<'HELP_TEXT_2'
+x
+HELP_TEXT_2

@@ -1,0 +1,12 @@
+OBS-003.c1	`log INFO`, `log WARN` and `log ERROR` with one message word are accepted.	literal-levels	variable-level
+OBS-003.c2	A level held in a variable is reported.	literal-levels	variable-level
+OBS-003.c3	A level other than INFO, WARN and ERROR is reported.	literal-levels	unknown-level
+OBS-003.c4	More than one message word is reported.	literal-levels	message-word-count
+OBS-003.c5	A quoted level is accepted.	quoted-level	variable-level
+OBS-003.c6	`logger` is reported.	literal-levels	logger
+OBS-003.c7	A write to `RUN_LOG` outside `log` is reported.	literal-levels	direct-write
+OBS-003.c8	The write inside `log` itself is accepted.	redirect-inside-log-is-allowed	direct-write
+OBS-003.c9	The definition of `log` is not a call.	function-definition-is-not-a-call	variable-level
+OBS-003.c10	A level in lower case is reported.	literal-levels	lowercase-level
+OBS-003.c11	A call with no message is reported.	literal-levels	no-message
+OBS-003.c12	`printf` redirected to `RUN_LOG` outside `log` is reported.	literal-levels	printf-to-run-log

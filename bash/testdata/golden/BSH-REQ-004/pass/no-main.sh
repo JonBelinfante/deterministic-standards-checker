@@ -1,0 +1,2 @@
+# Requires: awk
+echo a

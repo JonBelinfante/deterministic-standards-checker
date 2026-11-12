@@ -1,0 +1,3 @@
+WSP-007.c1	A backslash with no space before it is reported.	one-space-before-backslash	no-space-before-backslash
+WSP-007.c2	A backslash with two spaces before it is reported.	one-space-before-backslash	two-spaces-before-backslash
+WSP-007.c3	A backslash followed by a space is reported.	one-space-before-backslash	space-after-backslash

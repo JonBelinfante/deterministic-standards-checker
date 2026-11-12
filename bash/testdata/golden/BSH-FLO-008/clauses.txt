@@ -1,0 +1,9 @@
+FLO-008.c1	A `while true` loop with no `break`, `return` or `exit` is reported.	breaks	never-ends
+FLO-008.c2	An `until false` loop with no way out is reported.	breaks	until-false
+FLO-008.c3	A `break` that belongs to an inner loop does not end the outer one.	breaks	break-belongs-to-inner-loop
+FLO-008.c4	A `return` inside the loop is a way out.	returns	never-ends
+FLO-008.c5	An `exit` inside a nested loop is a way out of the whole script.	exit-inside-a-nested-loop	never-ends
+FLO-008.c6	A `break` inside a `case` in the loop is a way out.	break-in-a-case-in-the-loop	never-ends
+FLO-008.c7	A loop with a real condition is not covered by the rule.	ordinary-loop	never-ends
+FLO-008.c8	An `until` loop with a real condition is not covered either.	until-with-a-real-condition	until-false
+FLO-008.c9	A `while :` loop with no way out is reported.	breaks	while-colon

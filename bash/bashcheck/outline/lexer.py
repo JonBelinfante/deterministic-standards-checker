@@ -1,0 +1,101 @@
+"""The lexer: cuts the text into tokens, one at a time, with one token of look-ahead.
+
+One job: skip blanks, line continuations and comments (comments are recorded), recognise operators and
+redirections with a file descriptor, hand words to the word reader, and tell the here-document reader when a
+newline is reached.
+"""
+from __future__ import annotations
+
+from typing import Callable, Optional
+
+from .cursor import Cursor
+from .heredocs import HeredocReader
+from .tokens import OPS, REDIR_OPS, Tok
+from .words import WordReader
+
+
+class Lexer:
+    def __init__(self, cursor: Cursor, words: WordReader, heredocs: HeredocReader,
+                 checkpoint: Optional[Callable[[], None]] = None) -> None:
+        self.checkpoint = checkpoint  # called between tokens; may raise to stop the parse (the time limit)
+        self.cur = cursor
+        self.words = words
+        self.heredocs = heredocs
+        self.buf: Optional[Tok] = None
+        self.last_end = 0
+
+    def peek(self) -> Tok:
+        if self.buf is None:
+            if self.checkpoint is not None:
+                self.checkpoint()
+            self.buf = self._lex()
+        return self.buf
+
+    def next(self) -> Tok:
+        t = self.peek()
+        self.buf = None
+        self.last_end = t.end
+        return t
+
+    def jump(self, end: int) -> None:
+        """Continue from offset `end`, as if everything before it had been read (the look-ahead is dropped)."""
+        self.buf = None
+        self.cur.i = end
+        self.last_end = end
+
+    def drop_lookahead(self) -> None:
+        self.buf = None
+
+    def word_token(self, mode: str = "word") -> Tok:
+        w = self.words.read_word(mode)
+        self.cur.record("word", w.start, w.end, w.text)
+        return Tok("word", w.text, w.start, w.end, word=w)
+
+    def _lex(self) -> Tok:
+        """Return the next token. Blanks, line continuations and comments are skipped (comments are recorded), and
+        a newline also reads the here-document bodies waiting for it."""
+        cur = self.cur
+        s, n = cur.s, cur.n
+        while True:
+            i = cur.i
+            if i >= n:
+                return Tok("eof", "", n, n)
+            c = s[i]
+            if c in " \t":
+                cur.i += 1
+            elif c == "\\" and s.startswith("\n", i + 1):
+                cur.i += 2
+            elif c == "#":
+                cur.i = cur.take_comment(i)
+            elif c == "\n":
+                cur.i += 1
+                self.heredocs.read_bodies()
+                return Tok("nl", "\n", i, i + 1)
+            else:
+                break
+        # redirection with a file descriptor prefix: 2>&1, 3<file
+        j = i
+        while j < n and s[j].isdigit():
+            j += 1
+        if j > i and j < n and s[j] in "<>" and not s.startswith("(", j + 1):
+            op = self._match_op(j)
+            if op in REDIR_OPS:
+                cur.i = j + len(op)
+                cur.record("op", i, cur.i, s[i:cur.i])
+                return Tok("op", op, i, cur.i, fd=s[i:j])
+        if c in "<>" and s.startswith("(", i + 1):
+            return self.word_token()
+        op = self._match_op(i)
+        if op:
+            cur.i = i + len(op)
+            if op == ";":
+                cur.semis.append(cur.pos(i))
+            cur.record("op", i, cur.i, op)
+            return Tok("op", op, i, cur.i)
+        return self.word_token()
+
+    def _match_op(self, i: int) -> Optional[str]:
+        for op in OPS:
+            if self.cur.s.startswith(op, i):
+                return op
+        return None

@@ -1,0 +1,3 @@
+mycmd \
+  --one \
+  --two

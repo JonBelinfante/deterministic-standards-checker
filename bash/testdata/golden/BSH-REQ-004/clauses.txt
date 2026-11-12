@@ -1,0 +1,8 @@
+REQ-004.c1	`require_commands` as the first statement after the `local` lines, with the listed commands, is accepted.	first-statement	different-list
+REQ-004.c2	A list that differs from the `Requires:` line is reported.	first-statement	different-list
+REQ-004.c3	The same names in another order are reported.	first-statement	same-names-in-another-order
+REQ-004.c4	An extra name in the call is reported.	first-statement	an-extra-name
+REQ-004.c5	`require_commands` that is not the first statement is reported.	first-statement	not-first
+REQ-004.c6	Quoted command names are the same as unquoted ones.	quoted-names	different-list
+REQ-004.c7	A `Requires: none` line goes with a `require_commands` call that has no arguments.	none-list-without-arguments	different-list
+REQ-004.c8	A script with no `main` is left to STX-003.	no-main	different-list

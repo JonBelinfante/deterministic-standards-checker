@@ -1,0 +1,8 @@
+DOC-001.c1	A function with a comment line directly above it is accepted.	commented	no-comment
+DOC-001.c2	A function with no comment is reported.	commented	no-comment
+DOC-001.c3	A blank line between the comment and the function is reported.	commented	blank-line-between
+DOC-001.c4	A comment at the end of a code line is not above the function.	commented	trailing-comment-is-not-above
+DOC-001.c5	A function defined with the `function` keyword is checked too.	commented	keyword-style-function
+DOC-001.c6	Several comment lines above are accepted.	several-comment-lines	no-comment
+DOC-001.c7	A function nested in another is checked on its own.	comment-on-the-first-line-of-a-nested-function	no-comment
+DOC-001.c8	A script with no functions has nothing to check.	no-function	no-comment

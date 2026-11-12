@@ -1,0 +1,8 @@
+WSP-003.c1	Single spaces between words are accepted.	single-spaces	extra-spaces
+WSP-003.c2	A run of two or more spaces between words is reported.	single-spaces	extra-spaces
+WSP-003.c3	Spaces used to align columns are reported.	single-spaces	alignment-padding
+WSP-003.c4	A space just inside a grouping parenthesis of `[[ ]]` is reported.	grouping-parentheses-tight	space-inside-a-test-grouping-parenthesis
+WSP-003.c5	A space before the closing grouping parenthesis is reported.	grouping-parentheses-tight	space-before-the-closing-grouping-parenthesis
+WSP-003.c6	The same applies inside `(( ))`.	grouping-parentheses-tight	space-inside-an-arithmetic-grouping-parenthesis
+WSP-003.c7	Padding inside a C-style `for` header is reported.	grouping-parentheses-tight	c-style-for-padding
+WSP-003.c8	A space before a comma in a C-style `for` header is reported.	grouping-parentheses-tight	c-style-for-space-before-a-comma

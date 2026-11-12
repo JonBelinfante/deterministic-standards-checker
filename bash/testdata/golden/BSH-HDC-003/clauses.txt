@@ -1,0 +1,7 @@
+HDC-003.c1	A delimiter that names the content, such as `USAGE`, is accepted.	names-the-content	eof
+HDC-003.c2	`EOF` is reported.	names-the-content	eof
+HDC-003.c3	Other generic words, such as `END` and `EOT`, are reported.	names-the-content	generic-names
+HDC-003.c4	A lower-case delimiter is reported.	names-the-content	lower-case
+HDC-003.c5	A double underscore is not snake case.	names-the-content	double-underscore-is-not-snake-case
+HDC-003.c6	Digits and single underscores are allowed.	digits-and-underscores	eof
+HDC-003.c7	`EOL`, `TEXT`, `DATA`, `HEREDOC`, `HERE`, `DOC`, `STOP` and `MSG` are reported.	names-the-content	the-other-generic-words

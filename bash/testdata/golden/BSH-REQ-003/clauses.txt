@@ -1,0 +1,7 @@
+REQ-003.c1	A list in which every command is run is accepted.	all-used	never-run
+REQ-003.c2	A command that is listed but never run is reported.	all-used	never-run
+REQ-003.c3	A command that appears only as text is not run.	all-used	only-mentioned
+REQ-003.c4	A name used only after `xargs` counts as used.	xargs-name-counts-as-used	never-run
+REQ-003.c5	A name used only after `-execdir`, `-ok` or `-okdir` counts as used.	find-execdir-ok-and-okdir	never-run
+REQ-003.c6	`none` lists nothing, so nothing is unused.	none-is-never-unused	never-run
+REQ-003.c7	Without a `Requires:` line the rule waits for REQ-001.	no-requires-line	never-run

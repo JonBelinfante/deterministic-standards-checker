@@ -1,0 +1,81 @@
+b01-fn-brace-next: FMT-003@2:1
+b02-fn-one-line: LAY-004@1:7
+b03-group-one-line: FMT-003@1:1 LAY-004@1:3
+b04-group-ok: 
+b05-group-after-and: 
+b06-subshell-one-line: WSP-005@1:2 LAY-004@1:3
+b07-subshell-multi-ok: 
+b08-subshell-body-on-opener: FMT-003@1:1 LAY-004@1:3
+b09-subshell-closer-attached: 
+b10-group-closer-attached: LAY-004@2:9
+b11-keyword-function: FMT-003@2:1 BAN-004@1:1
+b12-fn-subshell-body: 
+b13-fn-closer-attached: LAY-004@2:9
+c01-backslash-deep: FMT-004@2:1
+c02-pipe-deep: FMT-004@2:1
+c03-pipe-three: FMT-004@2:1
+c04-operator-first: FMT-004@1:6
+c05-operator-first-chain: FMT-004@1:6
+c06-and-first: FMT-004@1:6
+c07-stage-wrap-ok: 
+c08-stage-wrap-bad: FMT-004@3:1
+c09-andor-wrap-ok: 
+c10-andor-wrap-bad: FMT-004@3:1
+c11-if-cond: 
+c12-if-cond-bad: FMT-004@2:1
+c13-for-list: 
+c14-redirect-wrap: FMT-004@3:1
+c15-in-function: FMT-004@3:1
+c16-or-chain: FMT-004@2:1
+c17-or-first: FMT-004@1:6
+c18-operator-first-deep: FMT-004@1:6 FMT-004@2:7
+c19-operator-first-in-function: FMT-004@2:8
+d01-before-else: 
+d02-before-fi: FMT-005@3:1
+d03-before-brace: FMT-005@3:1
+d04-before-brace-body: 
+d05-before-esac: FMT-005@5:1
+d06-before-pattern: FMT-005@2:1
+d07-before-terminator: FMT-005@4:1
+d08-after-blank: FMT-005@4:1
+d09-end-of-file: FMT-005@2:1
+d10-before-done: FMT-005@3:1
+d11-before-elif: 
+d12-top-level: FMT-005@1:1
+d13-before-paren: FMT-005@3:1
+e01-two-args: FMT-006@2:1
+e02-option-value: 
+e03-three-words: FMT-006@2:1
+e04-assign-prefix: FMT-006@2:1
+e05-assign-prefix-two: FMT-006@2:1
+e06-value-is-option: 
+e07-option-quoted-value: 
+e08-in-function: FMT-006@4:1 FMT-006@5:1
+f01-space-after-open: FMT-007@1:4
+f02-space-before-close: FMT-007@1:9
+f03-double-space: FMT-007@1:6
+f04-empty-spaced: FMT-007@1:4
+f05-empty-one-space: FMT-007@1:4
+f06-empty: 
+f07-append: FMT-007@1:7
+f08-declare: FMT-007@1:15 QUO-004@1:16 QUO-001@1:22
+f09-multi-ok: 
+f10-multi-indent: FMT-001@2:1 FMT-001@3:1 FMT-002@4:1
+f11-open-then-element: 
+f12-two-per-line: 
+f13-in-function: FMT-007@2:15
+g01-space-before-semicolon: FMT-008@1:8
+g02-no-space-after: FMT-008@1:9
+g03-both: FMT-008@1:13
+g04-while-one-line: FMT-008@1:11 LAY-004@1:17
+g05-case-space-paren: FMT-008@2:4
+g06-case-pipe-tight: FMT-008@2:4
+g07-case-pipe-mixed: FMT-008@2:6
+g08-case-ok: 
+g09-trailing-semicolon: LAY-004@1:8
+g10-two-commands: LAY-004@1:8
+g11-for-arith: LAY-004@1:31
+g12-semicolon-in-string: QUO-004@1:10
+g13-case-leading-paren: 
+g14-case-star: FMT-008@2:4
+g15-do-next-line: LAY-003@2:1

@@ -1,0 +1,10 @@
+CLI-008.c1	A long option, with or without one short form, is accepted.	long-with-short	short-only
+CLI-008.c2	A short option with no long form is reported.	long-with-short	short-only
+CLI-008.c3	Capital letters in the long form are reported.	long-only	capitals
+CLI-008.c4	An underscore in the long form is reported.	long-only	underscore
+CLI-008.c5	`-h` with any long form other than `--help` is reported.	long-only	h-is-reserved
+CLI-008.c6	Two short forms are reported.	long-with-short	two-short-forms
+CLI-008.c7	Two long forms are accepted.	two-long-forms-are-fine	short-only
+CLI-008.c8	Digits in the words of a long option are accepted.	digits-in-words	short-only
+CLI-008.c9	Two hyphens in a row inside a long option are reported.	long-with-short	double-hyphen
+CLI-008.c10	A hyphen at the end of a long option is reported.	long-with-short	trailing-hyphen

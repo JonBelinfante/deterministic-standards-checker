@@ -1,0 +1,21 @@
+PRS-001.c1	A complete script, including constructs that other rules ban, parses.	banned-but-valid	unclosed-if
+PRS-001.c2	An `if` with no `fi` does not parse.	valid	unclosed-if
+PRS-001.c3	A quotation mark that is never closed does not parse.	valid	unclosed-quote
+PRS-001.c4	A `fi` with no `if` does not parse.	function	stray-fi
+PRS-001.c5	A branch with no command in it does not parse.	valid	empty-then-branch
+PRS-001.c6	A here-document with no closing delimiter does not parse.	function	unclosed-here-document
+PRS-001.c7	A branch `else` with no command in it does not parse.	else-branch-with-a-command	empty-else-branch
+PRS-001.c8	A loop body with no command in it does not parse.	loop-body-with-a-command	empty-do-body
+PRS-001.c9	An empty `{ }` group does not parse.	group-with-a-command	empty-group
+PRS-001.c10	An empty `( )` subshell does not parse.	subshell-with-a-command	empty-subshell
+PRS-001.c11	An empty `[[ ]]` does not parse.	test-with-an-expression	empty-test
+PRS-001.c12	An empty `(( ))` does not parse.	arithmetic-with-an-expression	empty-arithmetic
+PRS-001.c13	A `{` with no `}` does not parse.	closed-group	unclosed-group
+PRS-001.c14	A `(` with no `)` does not parse.	closed-subshell	unclosed-subshell
+PRS-001.c15	A `case` with no `esac` does not parse.	closed-case	unclosed-case
+PRS-001.c16	A loop with no `done` does not parse.	closed-loop	unclosed-loop
+PRS-001.c17	A `[[` with no `]]` does not parse.	closed-test	unclosed-test
+PRS-001.c18	A `$(` with no `)` does not parse.	closed-command-substitution	unclosed-command-substitution
+PRS-001.c19	A `${` with no `}` does not parse.	closed-parameter-expansion	unclosed-parameter-expansion
+PRS-001.c20	A backtick that is never closed does not parse.	closed-backtick	unclosed-backtick
+PRS-001.c21	A `$((` with no `))` does not parse.	closed-arithmetic-expansion	unclosed-arithmetic-expansion

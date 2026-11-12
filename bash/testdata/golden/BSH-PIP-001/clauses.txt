@@ -1,0 +1,9 @@
+PIP-001.c1	A three-stage pipeline with one stage per line and `|` last on each line is accepted.	one-stage-per-line	one-line
+PIP-001.c2	A pipeline of more than two stages written on one line is reported.	one-stage-per-line	one-line
+PIP-001.c3	A later stage must be indented two spaces from the first stage's line.	indented-block	wrong-indent
+PIP-001.c4	The indent is measured from the first stage, wherever the pipeline sits.	indented-block	first-stage-indent-is-the-base
+PIP-001.c5	A `|` that is not last on its line is reported.	one-stage-per-line	second-pipe-mid-line
+PIP-001.c6	Only the first fault of a pipeline is reported.	one-stage-per-line	one-fault-per-pipeline
+PIP-001.c7	A comment after the `|` is allowed.	comment-after-the-pipe-is-fine	one-line
+PIP-001.c8	A pipeline of two stages may be laid out either way.	two-stages-any-layout	one-line
+PIP-001.c9	Two stages are never reported, whatever the layout.	two-stages-never-fail	one-line

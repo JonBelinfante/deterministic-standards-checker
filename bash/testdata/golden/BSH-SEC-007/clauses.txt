@@ -1,0 +1,6 @@
+SEC-007.c1	`StrictHostKeyChecking=no` is reported.	checked	strict-no
+SEC-007.c2	`UserKnownHostsFile=/dev/null` is reported.	checked	known-hosts-null
+SEC-007.c3	The option joined to `-o`, as in `-oStrictHostKeyChecking=no`, is reported.	checked	joined-option
+SEC-007.c4	The option inside quotes is reported.	checked	quoted-option
+SEC-007.c5	`StrictHostKeyChecking=accept-new` is not banned.	accept-new-is-not-banned	strict-no
+SEC-007.c6	Commands other than `ssh` and `scp` are not checked.	other-commands	strict-no

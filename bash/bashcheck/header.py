@@ -1,0 +1,92 @@
+"""The header of a script: the shebang and the comment block that declares what the script is.
+
+The header is the first block of comment lines before any statement (the shebang line is not part of it).
+Each line of the form `# Name: value` is a field. HDR-001 to HDR-005, REQ-001, TIR and the tier inference read it.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Optional
+
+from .sources import SourceFile
+
+FIELD_NAMES = ("script-kind", "Purpose", "Usage", "Requires", "Exit codes")
+_FIELD = re.compile(r"^#\s*(script-kind|Purpose|Usage|Requires|Exit codes):[ \t]*(.*?)[ \t]*$")
+
+
+@dataclass(frozen=True)
+class Field:
+    name: str
+    value: str
+    line: int
+
+
+@dataclass(frozen=True)
+class Header:
+    shebang: Optional[str]  # the text of line 1 when it starts with `#!`
+    comment_lines: list[int]  # line numbers of the header comment block
+    fields: list[Field]  # recognised fields, in file order
+
+    def field(self, name: str) -> Optional[Field]:
+        """The first field with this name."""
+        for f in self.fields:
+            if f.name == name:
+                return f
+        return None
+
+    @property
+    def kind(self) -> Optional[str]:
+        """The declared script-kind, or None if the header does not declare one."""
+        f = self.field("script-kind")
+        return f.value if f else None
+
+    @property
+    def requires(self) -> Optional[list[str]]:
+        """The commands in the `Requires:` line (an empty list for `none`), or None if there is no such line."""
+        f = self.field("Requires")
+        if f is None:
+            return None
+        return [] if f.value == "none" else f.value.split()
+
+
+def first_statement_line(source: SourceFile) -> int:
+    """The line of the first statement, or one past the last line when there is none."""
+    tree = source.outline
+    if tree is not None and tree.script.body:
+        return tree.script.body[0].line
+    return len(source.lines) + 1
+
+
+def header_of(source: SourceFile) -> Header:
+    lines = source.lines
+    shebang = lines[0] if lines and lines[0].startswith("#!") else None
+    limit = first_statement_line(source)
+    block: list[int] = []
+    for number in range(2 if shebang is not None else 1, limit):
+        text = lines[number - 1].strip()
+        if text.startswith("#"):
+            block.append(number)
+        elif not text:
+            if block:
+                break
+        else:
+            break
+    fields = []
+    for number in block:
+        m = _FIELD.match(lines[number - 1].strip())
+        if m:
+            fields.append(Field(m.group(1), m.group(2), number))
+    return Header(shebang, block, fields)
+
+
+def executable_tree(source: SourceFile):
+    """The outline of an executable that has a statement, else None.
+
+    An executable is any file not declared a library. A file that does not parse, a library, and a file with no
+    statement have nothing for the executable-only rules to check, so those rules are not applicable to them.
+    """
+    tree = source.outline
+    if tree is None or header_of(source).kind == "library" or not tree.script.body:
+        return None
+    return tree

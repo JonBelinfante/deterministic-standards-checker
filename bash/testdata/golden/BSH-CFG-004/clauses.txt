@@ -1,0 +1,11 @@
+CFG-004.c1	A fixed absolute path assigned to a constant is reported.	relative-and-computed-paths	fixed-directory
+CFG-004.c2	The plain-text default inside an import (`${DIR:-/var/log}`) is checked.	relative-default	fixed-default
+CFG-004.c3	`/dev/null`, `/dev/stdin`, `/dev/stdout`, `/dev/stderr` and `/tmp` itself are allowed.	allowed-paths	tmp-subdirectory
+CFG-004.c4	The `/dev` paths are allowed.	dev-paths	fixed-directory
+CFG-004.c5	A path under `/tmp`, such as `/tmp/app`, is reported.	allowed-paths	tmp-subdirectory
+CFG-004.c6	Ordinary variables, not made constant, are not covered.	variables-are-not-constants	fixed-directory
+CFG-004.c7	`declare -r` makes a constant, and its fixed path is reported.	variables-are-not-constants	declare-r-constant
+CFG-004.c8	`typeset -r` makes a constant, and its fixed path is reported.	variables-are-not-constants	typeset-r-constant
+CFG-004.c9	A variable that is set and later made `readonly` is a constant, and its fixed path is reported.	variables-are-not-constants	assigned-then-readonly
+CFG-004.c10	`declare` without `-r`, and a name whose last value before `readonly` is not a fixed path, are not reported.	declare-without-r-and-reassigned	assigned-then-readonly
+CFG-004.c11	Variables assigned inside functions are not constants.	only-constants-are-checked	fixed-directory

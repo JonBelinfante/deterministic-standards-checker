@@ -1,0 +1,2 @@
+LAY-006.c1	A function of exactly `max_function_lines` lines is accepted.	function-at-limit	function-over-limit
+LAY-006.c2	A function longer than `max_function_lines` is reported.	function-at-limit	function-over-limit

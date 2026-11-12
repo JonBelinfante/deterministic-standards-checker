@@ -1,0 +1,23 @@
+cat <<'USAGE'
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+line
+USAGE

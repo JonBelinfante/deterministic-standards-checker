@@ -1,0 +1,3 @@
+HDC-004.c1	A short here-document is accepted.	short	twenty-one-lines
+HDC-004.c2	A here-document of twenty-one lines is reported.	short	twenty-one-lines
+HDC-004.c3	A here-document of exactly twenty lines is accepted.	exactly-twenty-lines	twenty-one-lines

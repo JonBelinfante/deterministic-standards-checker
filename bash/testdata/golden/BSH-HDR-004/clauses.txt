@@ -1,0 +1,6 @@
+HDR-004.c1	A complete header in the right order is accepted.	complete-and-in-order	no-usage-or-exit-codes
+HDR-004.c2	An executable with no `Usage:` and no `Exit codes:` line is reported for each.	complete-and-in-order	no-usage-or-exit-codes
+HDR-004.c3	A line out of order is reported.	complete-and-in-order	out-of-order
+HDR-004.c4	Each line that comes too late is reported.	complete-and-in-order	each-late-field-is-reported
+HDR-004.c5	`Requires:` between `Usage:` and `Exit codes:` is in order.	requires-between-usage-and-exit-codes	out-of-order
+HDR-004.c6	A library needs no `Usage:` or `Exit codes:` line.	library-needs-no-usage	no-usage-or-exit-codes

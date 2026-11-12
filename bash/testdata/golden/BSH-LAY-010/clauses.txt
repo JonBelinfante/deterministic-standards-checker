@@ -1,0 +1,2 @@
+LAY-010.c1	A file within `max_file_lines` is accepted.	short-file	file-over-limit
+LAY-010.c2	A file longer than `max_file_lines` is reported.	short-file	file-over-limit

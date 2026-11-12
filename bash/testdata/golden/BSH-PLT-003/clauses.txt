@@ -1,0 +1,7 @@
+PLT-003.c1	Plain command names and the `/dev` paths are accepted.	plain-names-and-dev	absolute-command
+PLT-003.c2	An absolute path to a command is reported.	plain-names-and-dev	absolute-command
+PLT-003.c3	An absolute path behind a wrapper is reported.	plain-names-and-dev	absolute-path-behind-a-wrapper
+PLT-003.c4	A path under `/proc` or `/sys`, or `/etc/os-release`, is reported.	plain-names-and-dev	proc-and-os-release
+PLT-003.c5	The same as a redirect target is reported.	plain-names-and-dev	sys-and-redirect
+PLT-003.c6	An absolute path as an argument, not as a command, is accepted.	a-path-that-is-an-argument-is-fine	absolute-command
+PLT-003.c7	`/processing` is not `/proc/`.	proc-prefix-only-at-the-start	proc-and-os-release

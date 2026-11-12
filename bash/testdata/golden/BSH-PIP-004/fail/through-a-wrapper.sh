@@ -1,0 +1,1 @@
+sudo xargs rm

@@ -1,0 +1,12 @@
+FUN-001.c1	`local name="${1:?...}"` is accepted.	local-assignments	direct-use
+FUN-001.c2	A positional parameter used directly is reported.	local-assignments	direct-use
+FUN-001.c3	A positional parameter assigned with a plain assignment is reported.	local-assignments	plain-assignment
+FUN-001.c4	`$#` and `shift` in a function other than `main` are reported.	local-assignments	count-and-shift
+FUN-001.c5	`$*` is reported; `"$@"` is allowed.	local-assignments	star-is-not-at
+FUN-001.c6	A positional parameter inside a command substitution is reported.	local-assignments	arguments-inside-a-substitution
+FUN-001.c7	A function nested in another is judged on its own.	local-assignments	functions-nested-in-a-function-are-their-own
+FUN-001.c8	`main` may use its arguments anywhere.	main-may-use-arguments-anywhere	direct-use
+FUN-001.c9	`main`'s argument loop is accepted.	main-reads-arguments	direct-use
+FUN-001.c10	`$0` is not a positional parameter.	zero-is-not-positional	direct-use
+FUN-001.c11	The top level is not inside a function.	top-level-is-not-a-function	direct-use
+FUN-001.c12	Two parameters read on one `local` line are accepted.	two-parameters-on-one-local-line	direct-use

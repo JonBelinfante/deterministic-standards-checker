@@ -1,0 +1,194 @@
+"""OBS: observability (OBS-001 to OBS-007)."""
+from __future__ import annotations
+
+from ..blocks import canonical_lines, code_lines, functions, matches
+from ..commands import calls, command_name, effective_command, literal
+from ..config import Thresholds
+from ..outline import Outline
+from ..sources import SourceFile
+from ..statements import (after_locals, assigned_name, assignment_words, enclosing_function, expansions,
+                          function_body, param_name, words_of, writes)
+from ..tables import secret_like
+from .base import Finding, Outcome, Rule, TreeRule
+
+CANONICAL_FUNCTIONS = ("log", "die", "on_error", "require_commands", "require_integer", "start_run_log", "cleanup")
+LEVELS = ("INFO", "WARN", "ERROR")
+
+
+def _command(node, name):
+    return node is not None and node.kind == "simple" and not node.assigns and bool(node.words_) \
+        and literal(node.words_[0]) == name
+
+
+class Obs001(Rule):
+    """`main` calls `start_run_log` straight after `require_commands`, and it is the canonical function."""
+
+    id = "BSH-OBS-001"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """`start_run_log` is the canonical text, and `main` calls it straight after `require_commands` , or first
+        when `main` does not call that."""
+        fns = functions(source)
+        main, starter = fns.get("main"), fns.get("start_run_log")
+        if main is None and starter is None:
+            return Outcome()
+        findings = []
+        if starter is not None and not matches(source, starter, "start_run_log"):
+            findings.append(Finding(starter.line, starter.col, "`start_run_log` is not the canonical text"))
+        if main is not None:
+            statements = after_locals(function_body(main))
+            index = 1 if statements and _command(statements[0], "require_commands") else 0
+            target = statements[index] if index < len(statements) else None
+            if not (_command(target, "start_run_log") and len(target.words_) == 1):
+                where = target or main
+                findings.append(Finding(where.line, where.col,
+                                        "`main` does not call `start_run_log` straight after `require_commands`"))
+        return Outcome(True, findings)
+
+
+class Obs002(Rule):
+    """`RUN_LOG` is declared at the top as `declare RUN_LOG=''` and assigned only inside `start_run_log`."""
+
+    id = "BSH-OBS-002"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """`RUN_LOG` is declared once at the top level as `declare RUN_LOG=''` and assigned only inside
+        `start_run_log`."""
+        tree = source.outline
+        if tree is None or not tree.script.body:
+            return Outcome()
+        findings = []
+        declaration = next((n for n in tree.script.body
+                            if any(assigned_name(w) == "RUN_LOG" for w in assignment_words(n))), None)
+        if declaration is None:
+            findings.append(Finding(1, 1, "RUN_LOG is not declared at the top level"))
+        elif words_of(declaration) != ["declare", "RUN_LOG=''"] or declaration.assigns:
+            findings.append(Finding(declaration.line, declaration.col, "RUN_LOG is not declared as `declare RUN_LOG=''`"))
+        for node in tree.walk():
+            if node is declaration or enclosing_function(node) == "start_run_log":
+                continue
+            seen = set()
+            for word in assignment_words(node):
+                if assigned_name(word) == "RUN_LOG":
+                    seen.add((word.line, word.col))
+                    findings.append(Finding(word.line, word.col, "RUN_LOG is assigned outside `start_run_log`"))
+            for write in writes(node):
+                if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
+                    findings.append(Finding(write.line, write.col, "RUN_LOG is assigned outside `start_run_log`"))
+        return Outcome(True, findings)
+
+
+class Obs003(TreeRule):
+    """All logging goes through `log LEVEL MESSAGE`, with a literal level."""
+
+    id = "BSH-OBS-003"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        """Every `log` call takes a literal level (INFO, WARN or ERROR) and one message; `logger` is not used; and
+        nothing writes to `RUN_LOG` except `log` itself."""
+        outcome = Outcome()
+        for node in calls(tree):
+            name = command_name(node)
+            if name == "log":
+                outcome.applicable = True
+                level = literal(node.words_[1]) if len(node.words_) > 1 else None
+                if len(node.words_) != 3 or level not in LEVELS:
+                    outcome.findings.append(Finding(node.line, node.col,
+                                                    "`log` takes a literal level (INFO, WARN or ERROR) and one message"))
+            elif effective_command(node)[0] == "logger":
+                outcome.applicable = True
+                outcome.findings.append(Finding(node.line, node.col, "`logger` bypasses `log`"))
+            if enclosing_function(node) != "log":
+                for r in node.redirs:
+                    if r.target is not None and any(param_name(p) == "RUN_LOG" for p in expansions(r.target)):
+                        outcome.applicable = True
+                        outcome.findings.append(Finding(r.line, r.col, "writes to RUN_LOG directly instead of through `log`"))
+        return outcome
+
+
+class Obs004(Rule):
+    """The first trap is the canonical ERR trap, and `on_error` is the canonical function."""
+
+    id = "BSH-OBS-004"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        tree = source.outline
+        if tree is None or not tree.script.body:
+            return Outcome()
+        findings = []
+        traps = sorted((n for n in calls(tree) if effective_command(n)[0] == "trap"), key=lambda n: (n.line, n.col))
+        if not traps:
+            findings.append(Finding(1, 1, "there is no ERR trap"))
+        elif code_lines(source, traps[0].line, traps[0].end_line) != canonical_lines("trap-err"):
+            findings.append(Finding(traps[0].line, traps[0].col, "the first trap is not the canonical ERR trap"))
+        handler = functions(source).get("on_error")
+        if handler is not None and not matches(source, handler, "on_error"):
+            findings.append(Finding(handler.line, handler.col, "`on_error` is not the canonical text"))
+        return Outcome(True, findings)
+
+
+class Obs005(Rule):
+    """`cleanup` first logs `finished with status N`."""
+
+    id = "BSH-OBS-005"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        cleanup = functions(source).get("cleanup")
+        if cleanup is None:
+            return Outcome()
+        statements = after_locals(function_body(cleanup))
+        first = statements[0] if statements else None
+        ok = (_command(first, "log") and len(first.words_) == 3 and literal(first.words_[1]) == "INFO"
+              and first.words_[2].text.startswith(('"finished with status ', "'finished with status ")))
+        if ok:
+            return Outcome(True)
+        where = first or cleanup
+        return Outcome(True, [Finding(where.line, where.col, "`cleanup` does not first log `finished with status`")])
+
+
+class Obs006(Rule):
+    """Each work function that `main` calls logs an INFO line when it starts (definition 16)."""
+
+    id = "BSH-OBS-006"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """In a large script, each work function that `main` calls (not `usage`, the canonical functions, or
+        `require_*` and `check_*`) logs a literal INFO line as its first statement after its `local` lines."""
+        fns = functions(source)
+        main = fns.get("main")
+        if main is None:
+            return Outcome()
+        called = {command_name(n) for n in calls(main)}
+        outcome = Outcome()
+        for name, fn in fns.items():
+            if name == "main" or name not in called or name == "usage" or name in CANONICAL_FUNCTIONS \
+                    or name.startswith(("require_", "check_")):
+                continue
+            outcome.applicable = True
+            statements = after_locals(function_body(fn))
+            first = statements[0] if statements else None
+            ok = (_command(first, "log") and len(first.words_) == 3 and literal(first.words_[1]) == "INFO"
+                  and first.words_[2].static_value() is not None)
+            if not ok:
+                where = first or fn
+                outcome.findings.append(Finding(where.line, where.col, f"`{name}` does not log an INFO line when it starts"))
+        return outcome
+
+
+class Obs007(TreeRule):
+    """Log messages never expand a secret-like variable."""
+
+    id = "BSH-OBS-007"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node in calls(tree):
+            if command_name(node) not in ("log", "die"):
+                continue
+            outcome.applicable = True
+            for word in node.words_[1:]:
+                for part in expansions(word):
+                    name = param_name(part)
+                    if name and secret_like(name):
+                        outcome.findings.append(Finding(part.line, part.col, f"`{name}` looks like a secret and is written to the log"))
+        return outcome

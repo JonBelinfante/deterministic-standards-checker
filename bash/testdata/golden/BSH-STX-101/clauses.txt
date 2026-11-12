@@ -1,0 +1,3 @@
+STX-101.c1	A command at the top level of a library is reported.	functions-and-constants	a-command
+STX-101.c2	A variable that is not `readonly` at the top level of a library is reported.	functions-and-constants	mutable-variable
+STX-101.c3	An executable is not checked by this rule.	executables-are-exempt	a-command

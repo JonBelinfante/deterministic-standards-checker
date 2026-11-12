@@ -1,0 +1,4 @@
+STX-004.c1	A small script that defines `log`, `die`, `usage` and `main` is accepted.	small-set	missing-die-and-usage
+STX-004.c2	Each missing function is reported.	small-set	missing-die-and-usage
+STX-004.c3	A medium script also needs `on_error`, `start_run_log` and `cleanup`.	small-set	medium-needs-three-more
+STX-004.c4	A library has no tier and is not checked.	library-has-no-tier	missing-die-and-usage

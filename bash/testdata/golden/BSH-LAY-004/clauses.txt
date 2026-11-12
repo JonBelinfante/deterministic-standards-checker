@@ -1,0 +1,4 @@
+LAY-004.c1	One command on each line is accepted.	one-command-per-line	two-commands
+LAY-004.c2	Two commands on one line are reported.	one-command-per-line	two-commands
+LAY-004.c3	A `;` that ends a command is reported.	one-command-per-line	trailing-semicolon
+LAY-004.c4	An `if` written on one line is reported.	one-command-per-line	one-line-if

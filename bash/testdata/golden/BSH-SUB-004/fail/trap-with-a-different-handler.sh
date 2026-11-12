@@ -1,0 +1,4 @@
+f() {
+  :
+}
+trap other EXIT

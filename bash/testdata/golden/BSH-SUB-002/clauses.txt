@@ -1,0 +1,7 @@
+SUB-002.c1	One subshell, or a subshell and a substitution, is accepted.	single-and-substitution	nested
+SUB-002.c2	A subshell inside a subshell is reported.	single-and-substitution	nested
+SUB-002.c3	A subshell after a command inside a subshell is reported.	single-and-substitution	after-a-command
+SUB-002.c4	Each inner group of a deep nest is reported.	single-and-substitution	deep-nesting-reports-each-inner-group
+SUB-002.c5	A command substitution between two groups starts a new context.	substitution-between-groups-resets-the-context	nested
+SUB-002.c6	`(( ))` is arithmetic, not a group.	arithmetic-is-not-a-group	nested
+SUB-002.c7	A script with no subshell has nothing to check.	none	nested

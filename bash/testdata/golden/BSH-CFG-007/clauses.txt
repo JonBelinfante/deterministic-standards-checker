@@ -1,0 +1,8 @@
+CFG-007.c1	A required value that `check_environment` tests with `[[ -z ]]` and `die 2` is accepted.	checked-and-called	not-checked
+CFG-007.c2	A required value that is not tested in `check_environment` is reported.	checked-and-called	not-checked
+CFG-007.c3	The message must be exactly `NAME must be set`.	checked-and-called	wrong-message
+CFG-007.c4	`main` must call `check_environment`.	checked-and-called	never-called
+CFG-007.c5	The call must come after the argument loop.	checked	called-before-arguments
+CFG-007.c6	A value with a default is not required.	defaults-are-not-required-values	not-checked
+CFG-007.c7	`CONFIG_FILE` is optional and needs no check.	config-file-is-optional	not-checked
+CFG-007.c8	A script with a check and no `main` is left to STX-003.	no-main	never-called

@@ -1,0 +1,11 @@
+QUO-001.c1	Quoted expansions are accepted.	quoted-expansions	unquoted-variable
+QUO-001.c2	An unquoted variable in a command word is reported.	quoted-expansions	unquoted-variable
+QUO-001.c3	An unquoted command substitution is reported.	quoted-expansions	unquoted-substitution
+QUO-001.c4	An unquoted list item in a `for` loop is reported.	quoted-expansions	unquoted-loop-list
+QUO-001.c5	An unquoted array element is reported.	quoted-expansions	unquoted-array-element
+QUO-001.c6	An unquoted redirect target is reported.	quoted-expansions	unquoted-redirect-target
+QUO-001.c7	Inside `[[ ]]`, in assignments, `case` subjects and arithmetic, no quotes are needed.	exceptions	unquoted-variable
+QUO-001.c8	`${#name}`, `$#`, `$?`, `$$`, `$!`, `local y=$x` and an array subscript need no quotes.	unquoted-exceptions	unquoted-variable
+QUO-001.c9	An unquoted `${x:-d}` or `${arr[@]}` is reported.	quoted-expansions	unquoted-default-and-array
+QUO-001.c10	An unquoted here-string word is reported.	quoted-expansions	unquoted-here-string
+QUO-001.c11	Unquoted positional parameters and `$-` are reported.	quoted-expansions	unquoted-positional-and-dash

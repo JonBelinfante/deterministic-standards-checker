@@ -1,0 +1,3 @@
+cat <<'USAGE'
+    indented
+USAGE

@@ -1,0 +1,5 @@
+TIR-003.c1	A small script without the `RUN_LOG` constant is reported.	small-log	no-run-log-constant
+TIR-003.c2	A small script that uses the full form of `log` is reported.	small-log	full-log-in-a-small-script
+TIR-003.c3	A small script whose `RUN_LOG` is not the small-log form is reported.	small-log	wrong-run-log-form
+TIR-003.c4	A script that is not small is not checked by this rule.	medium-script-is-not-checked	no-run-log-constant
+TIR-003.c5	A small script with no `log` function is left to STX-004.	missing-log-function-left-to-stx-004	full-log-in-a-small-script

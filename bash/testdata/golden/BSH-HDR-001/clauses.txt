@@ -1,0 +1,5 @@
+HDR-001.c1	`#!/usr/bin/env bash` as the first line is accepted.	env-bash	bin-bash
+HDR-001.c2	`#!/bin/bash` is reported.	env-bash	bin-bash
+HDR-001.c3	A missing shebang is reported.	env-bash	no-shebang
+HDR-001.c4	A trailing space after the shebang is reported.	env-bash	trailing-space-is-not-exact
+HDR-001.c5	A library has no shebang; one that has is reported.	library-without-shebang	library-with-shebang

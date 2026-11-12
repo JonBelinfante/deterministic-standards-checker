@@ -1,0 +1,1 @@
+x="${BASH_VERSINFO[0]}${PWD}"

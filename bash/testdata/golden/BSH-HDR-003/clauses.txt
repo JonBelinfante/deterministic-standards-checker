@@ -1,0 +1,4 @@
+HDR-003.c1	A `Purpose:` line with text is accepted.	purpose	missing
+HDR-003.c2	A missing `Purpose:` line is reported.	purpose	missing
+HDR-003.c3	An empty `Purpose:` line is reported.	purpose	empty
+HDR-003.c4	A blank line after the shebang does not end the header search.	purpose-inside-the-header-block-only	missing

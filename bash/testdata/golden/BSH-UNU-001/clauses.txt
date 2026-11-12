@@ -1,0 +1,12 @@
+UNU-001.c1	Variables that are all read are accepted.	every-variable-is-read	never-read
+UNU-001.c2	A variable that is set and never read is reported.	every-variable-is-read	never-read
+UNU-001.c3	A variable assigned twice and never read is reported once.	every-variable-is-read	assigned-twice-never-read
+UNU-001.c4	A loop variable that is never read is reported.	every-variable-is-read	loop-target-not-read
+UNU-001.c5	Appending to an array does not read it.	every-variable-is-read	array-append-does-not-read
+UNU-001.c6	A value discarded into `_` and an exported variable are exempt.	discard-and-export	never-read
+UNU-001.c7	Reads in arithmetic and in a subscript count.	read-in-arithmetic-and-in-a-subscript	never-read
+UNU-001.c8	A read inside a here-document body counts.	read-inside-a-here-document	never-read
+UNU-001.c9	A read in `[[ -v name ]]` counts.	read-only-in-a-test	never-read
+UNU-001.c10	A prefix assignment is for the child command.	prefix-assignments-are-for-the-child	never-read
+UNU-001.c11	A script with no variables has nothing to check.	no-variables	never-read
+UNU-001.c12	`IFS`, assigned and never read, is exempt.	ifs-is-exempt	never-read

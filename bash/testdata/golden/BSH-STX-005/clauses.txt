@@ -1,0 +1,5 @@
+STX-005.c1	Callees first and `main` last is accepted.	callee-first-main-last	caller-first
+STX-005.c2	A function defined after one that calls it is reported.	callee-first-main-last	caller-first
+STX-005.c3	A `main` that is not the last function is reported.	callee-first-main-last	main-not-last
+STX-005.c4	A function that calls itself is fine.	a-function-calling-itself-is-fine	caller-first
+STX-005.c5	A script with one function has nothing to order.	one-function-only	caller-first

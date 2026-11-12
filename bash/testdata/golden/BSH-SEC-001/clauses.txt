@@ -1,0 +1,12 @@
+SEC-001.c1	A template ending in `XXXXXX` is accepted.	template	no-template
+SEC-001.c2	`mktemp` with no template is reported.	template	no-template
+SEC-001.c3	A template with fewer than six X characters is reported.	template	short-template
+SEC-001.c4	A template that does not end in the X characters is reported.	template	template-that-does-not-end-in-x
+SEC-001.c5	A fixed path under `/tmp/` is reported.	template	literal-tmp-path
+SEC-001.c6	A file name built from `$$` is reported.	template	pid-name
+SEC-001.c7	File names built from `$RANDOM` or `date` are reported.	template	random-and-date
+SEC-001.c8	A template inside quotes, and options before it, are read correctly.	template-in-quotes	no-template
+SEC-001.c9	Options such as `-d` and `-p` before the template are skipped.	options-before-the-template	no-template
+SEC-001.c10	`/tmp` itself, as in `${TMPDIR:-/tmp}`, is not a file under `/tmp/`.	tmp-itself-is-not-a-file	literal-tmp-path
+SEC-001.c11	A timestamp in a message is not a file name.	a-timestamp-in-a-message-is-not-a-file-name	random-and-date
+SEC-001.c12	Text in a here-document is not checked.	text-in-a-here-document	literal-tmp-path

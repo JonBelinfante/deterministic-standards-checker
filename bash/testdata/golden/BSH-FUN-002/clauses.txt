@@ -1,0 +1,3 @@
+FUN-002.c1	A function using four positional parameters is accepted.	four	five
+FUN-002.c2	A function using five is reported.	four	five
+FUN-002.c3	The highest number used counts, so `${9}` is nine parameters.	four	highest-number-counts

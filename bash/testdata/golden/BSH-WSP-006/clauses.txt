@@ -1,0 +1,9 @@
+WSP-006.c1	One space either side of `|`, `>` and `<` is accepted.	operator-spacing	pipe-without-spaces
+WSP-006.c2	A pipe with no spaces is reported.	operator-spacing	pipe-without-spaces
+WSP-006.c3	A redirect with no spaces is reported.	operator-spacing	redirect-without-spaces
+WSP-006.c4	A space between `<<` and a here-document delimiter is reported.	heredoc-delimiter	heredoc-delimiter-spaced
+WSP-006.c5	A comparison in a C-style `for` header needs a space either side.	c-style-for-spaced-operators	c-style-for-comparison-without-spaces
+WSP-006.c6	A space is needed after an assignment operator in the header.	c-style-for-spaced-operators	c-style-for-assignment-missing-the-space-after
+WSP-006.c7	`>>`, `<<<`, `&&` and `||` without spaces are reported.	operator-spacing	no-space-around-redirects-and-lists
+WSP-006.c8	`x<y`, `x&&y` and `$(( a<<2 ))` without spaces are reported.	operator-spacing	no-space-in-arithmetic
+WSP-006.c9	`2>&1` and `>&2` need no spaces.	descriptor-forms	no-space-around-redirects-and-lists

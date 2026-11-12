@@ -1,0 +1,2 @@
+FMT-005.c1	A comment indented like the code below it is accepted.	comment-aligned	comment-flush-left
+FMT-005.c2	A comment at the left margin above indented code is reported.	comment-aligned	comment-flush-left

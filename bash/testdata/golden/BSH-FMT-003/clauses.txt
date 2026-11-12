@@ -1,0 +1,9 @@
+FMT-003.c1	A function written `name() {` on one line is accepted.	brace-on-same-line	brace-on-next-line
+FMT-003.c2	A `{` on the line after the function name is reported.	brace-on-same-line	brace-on-next-line
+FMT-003.c3	A function body written on the line of its brace is not FMT-003's concern.	one-line-function	brace-on-next-line
+FMT-003.c4	A group of one command written wholly on one line is accepted.	one-statement-group-on-one-line	group-with-a-statement-on-the-opener-line
+FMT-003.c5	A closer attached to the last command is left to LAY-004.	closer-attached-to-the-last-command	brace-on-next-line
+FMT-003.c6	A multi-line `{ }` group with a command on the opener's line is reported.	brace-on-same-line	group-with-a-statement-on-the-opener-line
+FMT-003.c7	A group of several commands written on one line is reported.	brace-on-same-line	group-on-one-line
+FMT-003.c8	A multi-line subshell with its opener alone on its line is accepted.	multi-line-subshell-opener-alone	subshell-with-a-command-on-the-opener-line
+FMT-003.c9	A multi-line subshell with a command on the opener's line is reported.	multi-line-subshell-opener-alone	subshell-with-a-command-on-the-opener-line

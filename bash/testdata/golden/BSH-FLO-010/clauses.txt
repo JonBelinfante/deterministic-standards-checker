@@ -1,0 +1,15 @@
+FLO-010.c1	A `for` loop over `*.log` is reported when `nullglob` has not been set.	nullglob-first	no-nullglob
+FLO-010.c2	`nullglob` set after the loop does not count; it must come earlier.	nullglob-first	set-too-late
+FLO-010.c3	`shopt -u nullglob` does not count as setting it.	nullglob-first	unset-does-not-count
+FLO-010.c4	A `?` glob is reported as well as `*`.	nullglob-first	question-mark-glob
+FLO-010.c5	A bracket glob such as `[ab].txt` is reported.	nullglob-first	question-mark-and-bracket-globs
+FLO-010.c6	A list of plain words is not a glob and needs no `nullglob`.	no-glob	no-nullglob
+FLO-010.c7	A quoted glob is plain text and needs no `nullglob`.	quoted-glob	no-nullglob
+FLO-010.c8	`nullglob` named among other options of one `shopt` command counts.	nullglob-among-other-options	no-nullglob
+FLO-010.c9	A later `shopt -u nullglob` cancels an earlier `shopt -s nullglob`, so the loop is reported.	nullglob-first	set-then-unset
+FLO-010.c10	Setting `nullglob` again after an unset counts.	set-again-after-unset	set-then-unset
+FLO-010.c11	"Earlier" is by position in the file: a `shopt -s nullglob` inside an earlier function counts.	set-in-an-earlier-function	no-nullglob
+FLO-010.c12	"Earlier" is by position in the file: a `shopt -s nullglob` inside an earlier branch counts.	set-in-an-earlier-branch	no-nullglob
+FLO-010.c13	`set -o nullglob` is not `shopt -s nullglob` and does not count.	nullglob-first	set-o-nullglob-does-not-count
+FLO-010.c14	A glob after a quoted prefix, such as `"${LOG_DIR}"/*.log`, is still a glob and is reported.	quoted-glob	glob-after-a-quoted-prefix
+FLO-010.c15	Only a `for` loop is covered: a glob assigned to an array is not.	glob-in-an-array	no-nullglob

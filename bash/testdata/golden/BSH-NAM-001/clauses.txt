@@ -1,0 +1,7 @@
+NAM-001.c1	`lower_snake_case` names are accepted.	snake-case	camel-case
+NAM-001.c2	A camel-case name is reported.	snake-case	camel-case
+NAM-001.c3	An upper-case name is reported.	snake-case	upper-case
+NAM-001.c4	A hyphen in the name is reported.	snake-case	hyphen
+NAM-001.c5	A double underscore is reported.	snake-case	double-underscore
+NAM-001.c6	A digit may be in the name but not first.	snake-case	digits-are-allowed-but-not-leading
+NAM-001.c7	A library function may be `lib_name::func`.	library-namespace	camel-case

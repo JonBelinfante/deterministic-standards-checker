@@ -1,0 +1,6 @@
+WSP-002.c1	Single blank lines between blocks are accepted.	tidy-blank-lines	two-blank-lines
+WSP-002.c2	Two blank lines in a row are reported.	tidy-blank-lines	two-blank-lines
+WSP-002.c3	A blank line directly after an opener is reported.	tidy-blank-lines	blank-after-opener
+WSP-002.c4	A blank line directly before a closer is reported.	tidy-blank-lines	blank-before-closer
+WSP-002.c5	A blank line at the start of the file is reported.	tidy-blank-lines	blank-at-start
+WSP-002.c6	A blank line at the end of the file is reported.	tidy-blank-lines	blank-at-end

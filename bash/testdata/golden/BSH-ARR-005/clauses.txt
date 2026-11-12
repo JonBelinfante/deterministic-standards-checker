@@ -1,0 +1,11 @@
+ARR-005.c1	`"${cmd[@]}"` in command position is accepted.	array-command	string-command
+ARR-005.c2	An unquoted `$cmd` in command position is reported.	array-command	string-command
+ARR-005.c3	A quoted `"${cmd}"` in command position is reported.	array-command	quoted-variable
+ARR-005.c4	An unquoted array expansion is not the accepted form.	array-command	unquoted-array-expansion-is-not-the-form
+ARR-005.c5	A variable in command position behind a wrapper is reported.	array-command	behind-a-wrapper
+ARR-005.c6	A variable in command position after an assignment prefix is reported.	array-command	prefix-assignment-then-variable
+ARR-005.c7	A variable as an argument, not the command, is accepted.	variable-that-is-not-a-command	string-command
+ARR-005.c8	A command substitution in command position is not a parameter expansion.	command-substitution-in-command-position-is-not-a-parameter	string-command
+ARR-005.c9	A statement that is only an assignment has no command position.	assignment-only	string-command
+ARR-005.c10	`"${cmd[0]}"` in command position is reported: only the whole array runs.	array-command	element-zero-is-not-the-command
+ARR-005.c11	`command -v "${tool}"` is a lookup, not a command.	command-v-is-a-lookup	string-command

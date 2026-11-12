@@ -1,0 +1,4 @@
+FLO-003.c1	An `if` with `elif` and a final `else` is accepted.	has-else	elif-without-else
+FLO-003.c2	An `if` with `elif` and no `else` is reported.	has-else	elif-without-else
+FLO-003.c3	A nested `if` is judged on its own.	has-else	nested
+FLO-003.c4	An `if` with no `elif` needs no `else`.	no-elif-no-else	elif-without-else

@@ -1,0 +1,6 @@
+CLI-007.c1	`exit` inside `die` is accepted.	exit-in-die	exit-in-a-function
+CLI-007.c2	`exit` in another function is reported.	exit-in-die	exit-in-a-function
+CLI-007.c3	`exit` at the top level is reported.	exit-in-die	exit-at-top-level
+CLI-007.c4	`exit` in a subshell is reported.	exit-in-die	exit-in-a-subshell
+CLI-007.c5	`exit` in the version guard is accepted.	version-guard-is-allowed	exit-at-top-level
+CLI-007.c6	`exit` in a command substitution is reported.	exit-in-die	exit-in-a-command-substitution

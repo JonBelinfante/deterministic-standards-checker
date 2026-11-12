@@ -1,0 +1,3 @@
+FMT-001.c1	A body indented by two spaces is accepted.	body-indented	body-four-spaces
+FMT-001.c2	A body indented by four spaces is reported.	body-indented	body-four-spaces
+FMT-001.c3	The rule applies to nested compound commands.	body-indented	nested-if

@@ -1,0 +1,8 @@
+ARR-004.c1	`local -a` inside a function and `readonly -a` at the top level are accepted.	local-and-readonly	top-level-plain
+ARR-004.c2	A plain top-level array is reported.	local-and-readonly	top-level-plain
+ARR-004.c3	A top-level `declare -a` array is reported.	local-and-readonly	top-level-variable-array
+ARR-004.c4	`declare -a` inside a function, instead of `local -a`, is reported.	local-and-readonly	declare-in-function
+ARR-004.c5	`readonly -a` inside a function is reported.	local-and-readonly	readonly-inside-a-function
+ARR-004.c6	Only `CLEANUP_PATHS` is exempt; another name is reported.	local-and-readonly	cleanup-paths-exception-is-only-the-name
+ARR-004.c7	A plain array assignment in a function is left to ARR-003.	plain-array-in-a-function-is-arr-003s	declare-in-function
+ARR-004.c8	A `readonly -A` associative array is accepted.	readonly-associative	top-level-plain

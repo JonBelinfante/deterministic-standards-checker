@@ -1,0 +1,75 @@
+{
+  "checker": "bash-check",
+  "checkerVersion": "1.0.0",
+  "standard": {
+    "name": "Bash standard",
+    "version": 2
+  },
+  "constitutionVersion": 1,
+  "parser": {
+    "name": "bashcheck.outline",
+    "version": "1"
+  },
+  "config": {
+    "max_line_length": 100,
+    "max_function_lines": 40,
+    "max_nesting_depth": 3,
+    "max_list_chain": 3,
+    "max_pipeline_stages": 4,
+    "max_file_lines": 400,
+    "max_elif_branches": 2,
+    "max_heredoc_lines": 20,
+    "max_function_params": 4,
+    "max_small_lines": 20,
+    "max_medium_lines": 99
+  },
+  "rulesInStandard": 160,
+  "rulesChecked": 3,
+  "inputs": [
+    "a.sh",
+    "b.sh"
+  ],
+  "result": "fail",
+  "summary": "1 of 2 files does not conform to the Bash standard, version 2. Rules checked: 3 of 160.",
+  "files": [
+    {
+      "path": "a.sh",
+      "tier": "medium",
+      "result": "fail",
+      "findings": [
+        {
+          "rule": "BSH-QUO-001",
+          "principle": [
+            {
+              "id": "P2",
+              "name": "Explicit over implicit"
+            }
+          ],
+          "location": {
+            "line": 42,
+            "column": 14
+          },
+          "detail": "unquoted expansion <${name}> & more",
+          "reason": "Unquoted values are split on spaces.",
+          "fix": "Wrap it in double quotes.",
+          "result": "fail"
+        }
+      ],
+      "rulesApplied": [
+        "BSH-QUO-001"
+      ],
+      "rulesNotApplicable": [
+        "BSH-FLO-004"
+      ]
+    },
+    {
+      "path": "b.sh",
+      "result": "pass",
+      "findings": [],
+      "rulesApplied": [
+        "BSH-QUO-001"
+      ],
+      "rulesNotApplicable": []
+    }
+  ]
+}

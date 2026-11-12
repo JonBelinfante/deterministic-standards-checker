@@ -1,0 +1,5 @@
+SEC-004.c1	`sudo` is reported.	no-privilege-change	sudo
+SEC-004.c2	`su` and `doas` are reported.	no-privilege-change	su-and-doas
+SEC-004.c3	`sudo` behind a wrapper such as `env` is reported.	no-privilege-change	behind-env
+SEC-004.c4	`sudo` inside a command substitution is reported.	no-privilege-change	inside-a-substitution
+SEC-004.c5	The word `sudo` written as text is not a command.	text-is-not-a-command	sudo

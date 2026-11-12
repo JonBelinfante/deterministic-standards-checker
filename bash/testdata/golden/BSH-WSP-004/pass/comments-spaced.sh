@@ -1,0 +1,2 @@
+# note
+echo a # inline

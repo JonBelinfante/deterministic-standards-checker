@@ -1,0 +1,15 @@
+CLI-005.c1	`exit` and `return` with 0, 1, 2 or an `EXIT_` constant are accepted.	standard-codes	odd-code
+CLI-005.c2	Another number, such as 7, is reported.	standard-codes	odd-code
+CLI-005.c3	A variable that is not the status in `die` is reported.	standard-codes	variable-status
+CLI-005.c4	`exit "${status}"` outside `die` is reported.	standard-codes	exit-status-variable-outside-die
+CLI-005.c5	A constant outside 3 to 125 is reported.	standard-codes	constant-out-of-range
+CLI-005.c6	A constant whose number is not in the header's `Exit codes:` line is reported.	standard-codes	constant-not-in-header
+CLI-005.c7	The number must appear as a whole number, not inside a longer one.	standard-codes	constant-with-a-number-inside-a-longer-number
+CLI-005.c8	`exit "${status}"` inside `die` is accepted.	die-passes-the-status-on	exit-status-variable-outside-die
+CLI-005.c9	A bare `return` or `exit` is accepted.	bare-return-and-exit	odd-code
+CLI-005.c10	The constants 3 and 125 are accepted.	boundary-constants	constant-above-125
+CLI-005.c11	A constant of 2 is reported: 2 is the usage code.	standard-codes	constant-below-3
+CLI-005.c12	A constant of 126 is reported.	standard-codes	constant-above-125
+CLI-005.c13	`return $?` is reported.	standard-codes	return-the-last-status
+CLI-005.c14	`return` with a constant that is not declared is reported.	standard-codes	undeclared-constant
+CLI-005.c15	A number with a leading zero, such as `03`, is reported.	standard-codes	leading-zero

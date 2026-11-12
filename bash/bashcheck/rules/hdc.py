@@ -1,0 +1,109 @@
+"""HDC: here-documents (HDC-001 to HDC-005)."""
+from __future__ import annotations
+
+import re
+from typing import Iterator
+
+from ..commands import SHELLS, effective_command
+from ..config import Thresholds
+from ..outline import Node, Outline, Redirect
+from ..sources import SourceFile
+from .base import Finding, Outcome, Rule, TreeRule
+
+GENERIC_DELIMITERS = ("EOF", "END", "EOT", "EOL", "TEXT", "DATA", "HEREDOC", "HERE", "DOC", "STOP", "MSG")
+UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
+FEEDS_A_SHELL = tuple(SHELLS) + ("ssh", "eval")
+
+
+def heredocs(tree) -> Iterator[tuple[Node, Redirect]]:
+    for node in tree.walk():
+        for r in node.redirs:
+            if r.heredoc is not None:
+                yield node, r
+
+
+class Hdc001(TreeRule):
+    """The delimiter is quoted unless the body contains an expansion."""
+
+    id = "BSH-HDC-001"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for _, r in heredocs(tree):
+            outcome.applicable = True
+            if r.heredoc["quoted"]:
+                continue
+            expands = any(p.kind in ("param", "cmdsub", "arith", "backtick") for p in (r.heredoc["parts"] or []))
+            if not expands:
+                outcome.findings.append(Finding(r.line, r.col, "the body has no expansion, so quote the delimiter: `<<'NAME'`"))
+        return outcome
+
+
+class Hdc002(TreeRule):
+    """No `<<-`; the body and the closing delimiter start at column 1."""
+
+    id = "BSH-HDC-002"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for _, r in heredocs(tree):
+            outcome.applicable = True
+            if r.heredoc["strip_tabs"] or r.op == "<<-":
+                outcome.findings.append(Finding(r.line, r.col, "`<<-` indents the here-document; use `<<` with the body at column 1"))
+            elif not source.lines[r.heredoc["end_line"] - 1].startswith(r.heredoc["delimiter"]):
+                outcome.findings.append(Finding(r.heredoc["end_line"], 1, "the closing delimiter starts at column 1"))
+        return outcome
+
+
+class Hdc003(TreeRule):
+    """The delimiter is `UPPER_SNAKE_CASE` and names the content, not `EOF`."""
+
+    id = "BSH-HDC-003"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for _, r in heredocs(tree):
+            outcome.applicable = True
+            name = r.heredoc["delimiter"]
+            if name in GENERIC_DELIMITERS or not UPPER_SNAKE.match(name):
+                outcome.findings.append(Finding(r.line, r.col, f"`{name}` is not an UPPER_SNAKE_CASE name for the content (such as `USAGE`)"))
+        return outcome
+
+
+class Hdc004(TreeRule):
+    """A here-document has at most `max_heredoc_lines` lines."""
+
+    id = "BSH-HDC-004"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for _, r in heredocs(tree):
+            outcome.applicable = True
+            lines = r.heredoc["end_line"] - r.heredoc["body_line"]
+            if lines > config.max_heredoc_lines:
+                outcome.findings.append(Finding(r.line, r.col, f"the here-document is {lines} lines; the limit is {config.max_heredoc_lines}"))
+        return outcome
+
+
+class Hdc005(TreeRule):
+    """A here-document is never the input of a shell or remote shell."""
+
+    id = "BSH-HDC-005"
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        for node, r in heredocs(tree):
+            outcome.applicable = True
+            if node.kind != "simple":
+                continue
+            if effective_command(node)[0] in FEEDS_A_SHELL or self._piped_to_a_shell(node):
+                outcome.findings.append(Finding(r.line, r.col, "a here-document is run as a script here; keep the text as data"))
+        return outcome
+
+    @staticmethod
+    def _piped_to_a_shell(node: Node) -> bool:
+        parent = node.parent
+        if parent is None or parent.kind != "pipeline":
+            return False
+        later = parent.stages[[s is node for s in parent.stages].index(True) + 1:]
+        return any(s.kind == "simple" and effective_command(s)[0] in FEEDS_A_SHELL for s in later)

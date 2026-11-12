@@ -1,0 +1,1 @@
+echo StrictHostKeyChecking=no

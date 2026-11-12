@@ -1,0 +1,10 @@
+OBS-002.c1	`declare RUN_LOG=''` at the top, assigned only in `start_run_log`, is accepted.	declared-and-set-in-start	not-declared
+OBS-002.c2	A script that does not declare it is reported.	declared-and-set-in-start	not-declared
+OBS-002.c3	An assignment outside `start_run_log` is reported.	declared-and-set-in-start	assigned-elsewhere
+OBS-002.c4	An assignment through a declaration command elsewhere is reported.	declared-and-set-in-start	assigned-by-a-declaration-elsewhere
+OBS-002.c5	A declaration that is not `declare RUN_LOG=''`, such as `readonly`, is reported.	declared-and-set-in-start	readonly-form
+OBS-002.c6	A different variable with a similar name is not RUN_LOG.	other-name-is-fine	assigned-elsewhere
+OBS-002.c7	`read RUN_LOG` outside `start_run_log` is reported.	declared-and-set-in-start	read-into-run-log
+OBS-002.c8	`printf -v RUN_LOG` outside `start_run_log` is reported.	declared-and-set-in-start	printf-v-into-run-log
+OBS-002.c9	`mapfile RUN_LOG` outside `start_run_log` is reported.	declared-and-set-in-start	mapfile-into-run-log
+OBS-002.c10	`RUN_LOG` as a `for` loop variable outside `start_run_log` is reported.	declared-and-set-in-start	run-log-as-a-loop-variable

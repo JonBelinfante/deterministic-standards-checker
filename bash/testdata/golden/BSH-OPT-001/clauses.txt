@@ -1,0 +1,8 @@
+OPT-001.c1	A single `set -Eeuo pipefail` is accepted.	once	twice
+OPT-001.c2	A second `set -Eeuo pipefail` is reported.	once	twice
+OPT-001.c3	`set -x` is reported.	once	xtrace
+OPT-001.c4	`set --` is reported.	once	set-dash-dash
+OPT-001.c5	`set +o ...` is reported.	once	plus-o
+OPT-001.c6	The word `set` written as text is not a command.	text-is-not-a-command	xtrace
+OPT-001.c7	A script with no `set` is left to ERR-001.	no-set-at-all	xtrace
+OPT-001.c8	`set -f`, `-v`, `-n`, `-a` and `-C` are reported.	once	other-set-options

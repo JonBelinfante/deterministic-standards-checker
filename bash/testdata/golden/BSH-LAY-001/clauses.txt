@@ -1,0 +1,4 @@
+LAY-001.c1	Indentation with spaces is accepted.	spaces	tab-indent
+LAY-001.c2	A tab used for indentation is reported.	spaces	tab-indent
+LAY-001.c3	A tab inside a quoted string is data and is accepted.	tab-inside-string	tab-indent
+LAY-001.c4	A tab inside a here-document body is data and is accepted.	tab-in-a-here-document	tab-indent

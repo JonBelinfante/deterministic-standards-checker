@@ -1,0 +1,3 @@
+PIP-004.c1	`xargs` is reported; `find -exec` is accepted.	find-exec	xargs
+PIP-004.c2	`xargs` behind a wrapper such as `sudo` is reported.	find-exec	through-a-wrapper
+PIP-004.c3	The word `xargs` written as text is not a command.	name-as-text	xargs

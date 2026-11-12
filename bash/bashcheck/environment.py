@@ -1,0 +1,23 @@
+"""The environment block: the `readonly NAME="${NAME:-default}"` lines that bring environment values in (CFG-002)."""
+from __future__ import annotations
+
+import re
+
+from .outline import Node
+from .sources import SourceFile
+from .statements import words_of
+
+IMPORT = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*)="\$\{([A-Za-z_][A-Za-z0-9_]*):-(.*)\}"$', re.S)
+
+
+def imports(source: SourceFile) -> list[tuple[Node, str, str]]:
+    """(statement, name, default text) for each `readonly NAME="${NAME:-default}"` at the top level."""
+    found = []
+    for node in source.outline.script.body:
+        if node.kind == "simple" and words_of(node)[:1] == ["readonly"] and len(node.words_) == 2:
+            m = IMPORT.match(node.words_[1].text)
+            if m and m.group(1) == m.group(2):
+                found.append((node, m.group(1), m.group(3)))
+    return found
+
+

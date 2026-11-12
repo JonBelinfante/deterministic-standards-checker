@@ -1,0 +1,7 @@
+CLI-002.c1	`while (( $# > 0 ))` around `case "${1}"` is accepted.	the-loop	for-loop
+CLI-002.c2	A `for` loop over the arguments is reported.	the-loop	for-loop
+CLI-002.c3	A condition other than `$# > 0` is reported.	the-loop	arithmetic-condition-spelled-differently
+CLI-002.c4	A statement in the loop besides the `case` is reported.	the-loop	other-statement-in-the-loop
+CLI-002.c5	`getopts` in `main` is reported.	the-loop	getopts
+CLI-002.c6	`getopts` in another function is reported too.	the-loop	getopts-outside-main
+CLI-002.c7	A different spelling of the same condition is accepted when it is `$# > 0`.	arithmetic-condition-spelled-differently	arithmetic-condition-spelled-differently

@@ -1,0 +1,5 @@
+BAN-003.c1	`[[ ]]` is accepted.	double-brackets	single-brackets
+BAN-003.c2	`[ ]` is reported.	double-brackets	single-brackets
+BAN-003.c3	`test` is reported.	double-brackets	test-command
+BAN-003.c4	`[` behind `command`, and `[` in an `if` condition, are reported.	double-brackets	bracket-behind-command-and-in-if
+BAN-003.c5	`[` or `test` as an argument is not the command.	bracket-as-an-argument	bracket-behind-command-and-in-if

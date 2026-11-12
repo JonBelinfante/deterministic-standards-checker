@@ -1,0 +1,3 @@
+FLO-001.c1	Two `elif` branches are accepted.	two-elifs	three-elifs
+FLO-001.c2	A third `elif` is reported at that `elif`.	two-elifs	three-elifs
+FLO-001.c3	A script with no `if` has nothing to check.	no-if	three-elifs

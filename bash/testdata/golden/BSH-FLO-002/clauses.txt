@@ -1,0 +1,13 @@
+FLO-002.c1	A chain that tests one variable against literals in every branch is reported.	different-variables	same-variable
+FLO-002.c2	The arithmetic form `(( n == 1 ))` counts.	different-variables	arithmetic
+FLO-002.c3	Conditions joined by `||` on the same variable count.	different-variables	or-joined
+FLO-002.c4	An unquoted variable and a single `=` count.	different-variables	unquoted-variable-and-single-bracket-equals
+FLO-002.c5	A chain on different variables is accepted.	different-variables	same-variable
+FLO-002.c6	An `if` with no `elif` is accepted.	no-elif	same-variable
+FLO-002.c7	A branch that tests something else, such as `-f`, is accepted.	other-test-in-a-branch	same-variable
+FLO-002.c8	A comparison with a pattern such as `x*` is not a literal.	pattern-comparison-is-not-a-literal	same-variable
+FLO-002.c9	A `=~` match is not a comparison with a literal.	regex-branch	same-variable
+FLO-002.c10	A condition made of several commands is not a single test.	branch-with-two-statements-in-the-condition	same-variable
+FLO-002.c11	A nested chain is judged on its own.	different-variables	nested-if-is-judged-on-its-own
+FLO-002.c12	A final `else` does not stop the rule applying.	different-variables	final-else-does-not-stop-the-rule
+FLO-002.c13	A `!=` test is not a comparison for equality with a literal.	not-equal-is-not-a-literal-match	same-variable

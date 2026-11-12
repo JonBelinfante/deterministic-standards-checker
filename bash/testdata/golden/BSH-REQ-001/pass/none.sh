@@ -1,0 +1,2 @@
+# Requires: none
+echo a

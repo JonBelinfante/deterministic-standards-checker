@@ -1,0 +1,6 @@
+PIP-005.c1	`cat file | cmd` is reported; `cmd < file` is accepted.	redirect	cat-file
+PIP-005.c2	A quoted variable as the file is reported too.	redirect	cat-quoted-variable
+PIP-005.c3	`cat` with an option is not a plain read of one file.	cat-with-an-option-is-not-a-plain-read	cat-file
+PIP-005.c4	`cat` that is not the first stage is not reported.	cat-not-first	cat-file
+PIP-005.c5	`cat a b`, a bare `cat`, `cat < f` and `cat -n f` as the first stage are accepted.	cat-that-is-not-a-plain-read	cat-first-in-a-longer-pipeline
+PIP-005.c6	`cat f` first in a longer pipeline, and `cat $f`, are reported.	redirect	cat-first-in-a-longer-pipeline

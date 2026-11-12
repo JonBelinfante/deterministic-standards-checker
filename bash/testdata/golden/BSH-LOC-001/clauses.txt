@@ -1,0 +1,16 @@
+LOC-001.c1	`export LC_COLLATE=C` straight after the `shopt` line is accepted.	pinned	not-pinned
+LOC-001.c2	A sort-sensitive command with no pin is reported.	pinned	not-pinned
+LOC-001.c3	A pin that is not straight after the `shopt` line is reported.	pinned	pinned-late
+LOC-001.c4	A script with no `shopt` line is reported.	pinned	no-shopt-line
+LOC-001.c5	The pin goes after the last of two `shopt` lines.	pin-after-the-last-of-two-shopt-lines	pin-between-the-shopt-lines-is-not-straight-after
+LOC-001.c6	A script with no sort-sensitive command needs no pin.	no-sort-sensitive-command	not-pinned
+LOC-001.c7	A command named only as an argument, as in `find -exec grep`, is not run.	command-used-only-as-an-argument	not-pinned
+LOC-001.c8	A library is not checked.	library	not-pinned
+LOC-001.c9	`comm` is a sort-sensitive command and needs the pin.	pinned	comm-needs-the-pin
+LOC-001.c10	`join` is a sort-sensitive command and needs the pin.	pinned	join-needs-the-pin
+LOC-001.c11	`sed` is a sort-sensitive command and needs the pin.	pinned	sed-needs-the-pin
+LOC-001.c12	`export LC_ALL=C` does not stand in for `export LC_COLLATE=C`.	pinned	lc-all-is-not-the-pin
+LOC-001.c13	`LC_COLLATE=C.UTF-8` is not the pin: the value is exactly `C`.	pinned	lc-collate-with-a-locale-name
+LOC-001.c14	`LC_COLLATE=C` without `export` is not the pin.	pinned	pin-without-export
+LOC-001.c15	A sort-sensitive command inside `$(...)` is found.	pinned	sort-in-a-command-substitution
+LOC-001.c16	A sort-sensitive command behind a wrapper such as `nice` is found.	pinned	sort-behind-a-wrapper

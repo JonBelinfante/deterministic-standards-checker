@@ -1,0 +1,2 @@
+LAY-009.c1	A pipeline of four stages is accepted.	four-stages	five-stages
+LAY-009.c2	A pipeline of five stages is reported.	four-stages	five-stages

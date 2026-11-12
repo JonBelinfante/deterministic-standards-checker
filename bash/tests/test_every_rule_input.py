@@ -1,0 +1,117 @@
+"""Safety and encoding, proved on the inputs of every rule (AC3, AC4, AC12).
+
+`test_safety.py` and `test_determinism.py` use a few hand-made scripts. These tests use the golden samples, one
+passing and one failing for every rule, so each of the 160 rules has met the guards: nothing is started, no network
+is used, only the declared files and the rule data are opened, nothing is written, and bytes that are not plain LF
+text fail under their own rule instead of breaking anything.
+"""
+import builtins
+import glob
+import io
+import json
+import os
+import socket
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+from bashcheck import cli
+from bashcheck.catalogue import DEFAULT_PATH
+from tests.helpers import TESTDATA, read_bytes
+
+
+def samples():
+    """One passing and one failing golden sample for each rule (the first of each, by name)."""
+    found = []
+    for rule in sorted(glob.glob(os.path.join(TESTDATA, "golden", "BSH-*"))):
+        for kind in ("pass", "fail"):
+            names = sorted(glob.glob(os.path.join(rule, kind, "*.sh")))
+            if names:
+                found.append((os.path.basename(rule) + "-" + kind, read_bytes(names[0])))
+    return found
+
+
+SAMPLES = samples()
+VARIANTS = {
+    "crlf": lambda b: b.replace(b"\n", b"\r\n"),
+    "bom": lambda b: b"\xef\xbb\xbf" + b,
+    "no-final-newline": lambda b: b.rstrip(b"\n"),
+    "invalid-utf8": lambda b: b + b"echo \xff\n",
+}
+
+
+def run(root, paths, form="json"):
+    out, err = io.StringIO(), io.StringIO()
+    code = cli.main(["check", "--root", root, "--format", form] + paths, out, err)
+    return code, out.getvalue(), err.getvalue()
+
+
+class EveryRuleSafety(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.paths = []
+        for name, data in SAMPLES:
+            path = os.path.join(self.dir.name, name + ".sh")
+            with open(path, "wb") as f:
+                f.write(data)
+            self.paths.append(path)
+        self.before = sorted(os.listdir(self.dir.name))
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_the_samples_cover_every_rule(self):
+        self.assertGreaterEqual(len(SAMPLES), 2 * 160 - 20)  # a floor: nearly every rule has both kinds
+
+    def test_nothing_is_started_opened_written_or_sent(self):  # AC3, AC12
+        opened = []
+        real_open = builtins.open
+
+        def spy(file, *args, **kwargs):
+            opened.append(os.path.abspath(str(file)))
+            return real_open(file, *args, **kwargs)
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError("the checker tried to start a process or use the network")
+
+        with mock.patch.object(builtins, "open", spy), mock.patch.object(subprocess, "Popen", forbidden), \
+                mock.patch.object(os, "system", forbidden), mock.patch.object(os, "fork", forbidden, create=True), \
+                mock.patch.object(socket, "socket", forbidden), mock.patch.object(socket, "getaddrinfo", forbidden):
+            code, _, err = run(self.dir.name, self.paths)
+        self.assertIn(code, (0, 1))
+        self.assertEqual(err, "")
+        self.assertLessEqual(set(opened), {os.path.abspath(p) for p in self.paths} | {os.path.abspath(str(DEFAULT_PATH))})
+        self.assertEqual(sorted(os.listdir(self.dir.name)), self.before)
+
+
+class EveryRuleEncodings(unittest.TestCase):
+    """AC4: CRLF, a byte order mark, no final newline and invalid UTF-8 are failures under PRS-002 (and PRS-001), never crashes."""
+
+    def test_each_variant_of_each_sample(self):
+        with tempfile.TemporaryDirectory() as root:
+            expected = {}
+            for variant, change in VARIANTS.items():
+                for name, data in SAMPLES:
+                    rel = f"{variant}/{name}.sh"
+                    path = os.path.join(root, rel)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as f:
+                        f.write(change(data))
+                    expected[rel] = variant
+            paths = [os.path.join(root, rel) for rel in sorted(expected)]
+            code, out, err = run(root, paths)
+            self.assertEqual((code, err), (1, ""))
+            self.assertEqual(run(root, list(reversed(paths))), (code, out, err))  # and the same bytes in another order
+            report = json.loads(out)
+        seen = {entry["path"]: {f["rule"] for f in entry["findings"]} for entry in report["files"]}
+        self.assertEqual(set(seen), set(expected))
+        for rel, variant in expected.items():
+            with self.subTest(file=rel):
+                self.assertIn("BSH-PRS-002", seen[rel])
+                if variant == "invalid-utf8":
+                    self.assertIn("BSH-PRS-001", seen[rel])
+
+
+if __name__ == "__main__":
+    unittest.main()

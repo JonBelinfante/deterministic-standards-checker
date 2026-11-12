@@ -1,0 +1,1 @@
+mapfile -t lines <<< "$(ls)"

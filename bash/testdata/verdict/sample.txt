@@ -1,0 +1,10 @@
+bash-check 1.0.0 | Bash standard version 2 | constitution version 1 | rules checked 3 of 160
+
+a.sh:42:14  BSH-QUO-001  (P2 Explicit over implicit)
+  Found: unquoted expansion <${name}> & more
+  Why: Unquoted values are split on spaces.
+  Fix: Wrap it in double quotes.
+
+a.sh does not conform to the Bash standard, version 2 (1 finding).
+b.sh conforms to the Bash standard, version 2.
+Rules checked: 3 of 160.

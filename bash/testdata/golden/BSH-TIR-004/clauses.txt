@@ -1,0 +1,9 @@
+TIR-004.c1	A small `main` with an argument loop is reported.	the-small-main	loop-in-main
+TIR-004.c2	A `local` line before the `case` is reported.	the-small-main	local-before-the-case
+TIR-004.c3	A fourth branch is reported.	the-small-main	four-branches
+TIR-004.c4	The `-h | --help` branch must be `usage` alone.	the-small-main	help-does-more
+TIR-004.c5	The `-*` branch must be `die 2 "unknown option: ${1} (try --help)"`.	the-small-main	wrong-unknown-option-message
+TIR-004.c6	The branches must be in the order `-h | --help`, `-*`, `*`.	the-small-main	branches-out-of-order
+TIR-004.c7	The `*)` branch must run the script and cannot be empty.	the-small-main	empty-default-branch
+TIR-004.c8	The `case` must be on `"${1:-}"`.	the-small-main	case-on-the-wrong-word
+TIR-004.c9	A small script with no `main` is left to STX-003.	no-main-left-to-stx-003	loop-in-main

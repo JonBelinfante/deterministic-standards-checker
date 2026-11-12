@@ -1,0 +1,6 @@
+TIR-002.c1	A `mktemp` in a script without the medium template is reported at the `mktemp`.	mktemp-with-template	mktemp-in-a-small-script
+TIR-002.c2	A `trap` in a script without the medium template is reported.	mktemp-with-template	trap-in-a-small-script
+TIR-002.c3	An option that takes a value in such a script is reported.	mktemp-with-template	option-with-a-value
+TIR-002.c4	An option that takes a value through `shift 2` is reported.	mktemp-with-template	option-with-shift-2
+TIR-002.c5	Only the first trigger is reported.	mktemp-with-template	first-trigger-reported
+TIR-002.c6	A script with none of these triggers has nothing to check.	no-trigger	mktemp-in-a-small-script

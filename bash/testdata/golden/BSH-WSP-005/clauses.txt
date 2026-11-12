@@ -1,0 +1,9 @@
+WSP-005.c1	One space inside `[[ ]]` and `(( ))` is accepted.	bracket-spacing	double-bracket-spaces
+WSP-005.c2	More than one space after `[[` is reported.	bracket-spacing	double-bracket-spaces
+WSP-005.c3	Arithmetic written without the inner spaces is reported.	bracket-spacing	arithmetic-without-spaces
+WSP-005.c4	A space just inside `$( )` is reported.	bracket-spacing	command-substitution-spaces
+WSP-005.c5	A function head that is not `name() {` is reported.	bracket-spacing	function-head
+WSP-005.c6	A C-style `for` header with no space just inside `((` and `))` is accepted.	c-style-for-canonical	c-style-for-space-just-inside
+WSP-005.c7	An empty part of a C-style `for` header is written `(( ; ; ))`.	c-style-for-empty-parts	c-style-for-empty-parts-without-spaces
+WSP-005.c8	Two spaces before `]]` or before `}` are reported.	bracket-spacing	two-spaces-before-the-closer
+WSP-005.c9	The heads `f () {`, `f(){` and `f()  {` are each reported.	bracket-spacing	function-heads

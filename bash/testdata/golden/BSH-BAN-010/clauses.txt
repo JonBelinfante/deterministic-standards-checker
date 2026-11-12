@@ -1,0 +1,7 @@
+BAN-010.c1	The list of indices `${!list[@]}` is not indirect expansion and is accepted.	array-indices	indirect-expansion
+BAN-010.c2	Indirect expansion `${!name}` is reported.	array-indices	indirect-expansion
+BAN-010.c3	`declare -n` is reported.	array-indices	declare-nameref
+BAN-010.c4	`local -n` is reported.	array-indices	local-nameref
+BAN-010.c5	`declare -nr`, `typeset -n`, `local -rn` and `readonly -n` are reported.	array-indices	nameref-options
+BAN-010.c6	`${!x*}`, `${!x@}`, `${!a[@]}` and `${!a[*]}` list names or indices and are accepted.	name-lists-are-not-indirect	nameref-options
+BAN-010.c7	`${!x[0]}` reads a variable by name and is reported.	array-indices	indirect-through-an-array-element

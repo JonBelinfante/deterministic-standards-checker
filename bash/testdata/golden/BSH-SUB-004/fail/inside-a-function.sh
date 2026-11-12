@@ -1,0 +1,3 @@
+f() {
+  trap cleanup EXIT
+}

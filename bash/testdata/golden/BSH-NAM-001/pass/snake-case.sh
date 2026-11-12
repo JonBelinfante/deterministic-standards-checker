@@ -1,0 +1,6 @@
+compress_old() {
+  :
+}
+main() {
+  :
+}

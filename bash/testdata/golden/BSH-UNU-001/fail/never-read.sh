@@ -1,0 +1,3 @@
+f() {
+  local unused="x"
+}

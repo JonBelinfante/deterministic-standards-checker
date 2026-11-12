@@ -1,0 +1,9 @@
+CFG-008.c1	The two canonical lines, in the right place, are accepted.	canonical-lines	source-without-declaration
+CFG-008.c2	A `source` of the configuration file without the `CONFIG_FILE` declaration is reported.	canonical-lines	source-without-declaration
+CFG-008.c3	`CONFIG_FILE` declared after other imports is reported.	canonical-lines	after-other-imports
+CFG-008.c4	Any other `source` is reported.	canonical-lines	other-source
+CFG-008.c5	The `.` command is reported as well.	canonical-lines	dot-command
+CFG-008.c6	A `CONFIG_FILE` that is declared and never read is reported.	canonical-lines	declared-but-never-read
+CFG-008.c7	A load line that is not exactly the canonical one is reported.	canonical-lines	other-text-in-the-load-line
+CFG-008.c8	A script that reads no configuration file is not affected.	no-configuration-file	source-without-declaration
+CFG-008.c9	A script with nothing to source has nothing to check.	nothing-to-check	source-without-declaration

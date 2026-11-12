@@ -1,0 +1,8 @@
+FLO-007.c1	`while IFS= read -r line` is accepted.	canonical-loop	no-ifs
+FLO-007.c2	A `read` without `IFS=` is reported.	canonical-loop	no-ifs
+FLO-007.c3	A `read` without `-r` is reported.	canonical-loop	no-r
+FLO-007.c4	A `read` into two variables is reported.	canonical-loop	two-variables
+FLO-007.c5	Other `read` options, such as `-d`, make it a different loop and are reported.	canonical-loop	other-read-options-are-not-the-standard-form
+FLO-007.c6	An empty `IFS` written with double quotes counts.	double-quoted-empty-ifs	no-ifs
+FLO-007.c7	A `read` that is not a loop condition is not checked here.	read-outside-a-loop-condition-is-not-checked	no-ifs
+FLO-007.c8	`IFS=,` and a `read` with no variable are reported.	canonical-loop	ifs-not-empty-and-no-variable
