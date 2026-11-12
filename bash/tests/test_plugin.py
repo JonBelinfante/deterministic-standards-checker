@@ -1,0 +1,170 @@
+"""The Claude plugin (decision 019, PRD AC16): built from the repository, carries no rules, and relays the checker unchanged."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from tests.helpers import ROOT
+from tools import build_plugin, build_zipapp
+
+COMFORT = os.path.join(ROOT, "testdata", "comfort")
+
+
+class BuiltPlugin(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.market = os.path.join(cls.folder.name, "market")
+        cls.digest = build_plugin.build(cls.market)
+        cls.plugin = os.path.join(cls.market, "bash-standard")
+        cls.check = os.path.join(cls.plugin, "bin", "check.py")
+        cls.work = os.path.join(cls.folder.name, "work")
+        os.makedirs(cls.work)
+        with open(os.path.join(cls.work, "bad.sh"), "w", encoding="utf-8") as f:
+            f.write("x1() { echo hi; }\n")
+        with open(os.path.join(COMFORT, "hello.sh"), "rb") as source, open(os.path.join(cls.work, "hello.sh"), "wb") as f:
+            f.write(source.read())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def run_check(self, *args, stdin=None, env=None):
+        environment = dict(os.environ, **(env or {}))
+        return subprocess.run([sys.executable, "-B", self.check, *args], cwd=self.work, input=stdin,
+                              capture_output=True, text=True, env=environment, check=False)
+
+
+class ThePluginBuild(BuiltPlugin):
+    def test_the_checker_inside_is_the_reproducible_build(self):
+        with tempfile.TemporaryDirectory() as other:
+            self.assertEqual(build_zipapp.build(other), self.digest)
+
+    def test_every_file_the_plugin_needs_is_there(self):
+        for path in (".claude-plugin/plugin.json", "hooks/hooks.json", "data/stages.json", "bin/bashcheck.pyz.sha256",
+                     "skills/bash-standard/SKILL.md", "skills/bash-check/SKILL.md",
+                     "skills/bash-standard/references/standard.md"):
+            with self.subTest(path=path):
+                self.assertTrue(os.path.isfile(os.path.join(self.plugin, path)))
+        self.assertTrue(os.path.isfile(os.path.join(self.market, ".claude-plugin", "marketplace.json")))
+
+    def test_the_marketplace_names_the_plugin_and_its_version(self):
+        with open(os.path.join(self.market, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
+            listed = json.load(f)["plugins"][0]
+        with open(os.path.join(self.plugin, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        self.assertEqual((listed["name"], listed["version"]), (manifest["name"], manifest["version"]))
+        self.assertTrue(os.path.isdir(os.path.join(self.market, listed["source"])))
+
+    def test_the_standard_inside_is_the_repository_standard(self):
+        with open(os.path.join(ROOT, "docs", "bash-standard.md"), "rb") as source:
+            with open(os.path.join(self.plugin, "skills", "bash-standard", "references", "standard.md"), "rb") as copy:
+                self.assertEqual(copy.read(), source.read())
+
+    def test_the_stage_table_covers_every_rule(self):
+        with open(os.path.join(self.plugin, "data", "stages.json"), encoding="utf-8") as f:
+            stages = json.load(f)
+        with open(os.path.join(ROOT, "bashcheck", "data", "rules.json"), encoding="utf-8") as f:
+            ids = {rule["id"] for rule in json.load(f)["rules"]}
+        self.assertEqual(set(stages), ids)
+        self.assertEqual(set(stages.values()), {1, 2, 3, 4})
+
+    def test_the_skills_have_a_name_and_a_description(self):
+        for skill in ("bash-standard", "bash-check"):
+            with open(os.path.join(self.plugin, "skills", skill, "SKILL.md"), encoding="utf-8") as f:
+                text = f.read()
+            with self.subTest(skill=skill):
+                head = re.match(r"---\nname: (.+)\ndescription: (.+)\n---\n", text)
+                self.assertIsNotNone(head)
+                self.assertEqual(head.group(1), skill)
+
+    def test_every_reference_script_the_skill_names_exists(self):
+        with open(os.path.join(self.plugin, "skills", "bash-standard", "SKILL.md"), encoding="utf-8") as f:
+            named = set(re.findall(r"`([\w-]+\.sh)`", f.read()))
+        self.assertEqual(named, set(n for n in os.listdir(COMFORT) if n.endswith(".sh")))
+        for name in named:
+            self.assertTrue(os.path.isfile(os.path.join(self.plugin, "skills", "bash-standard", "references", "examples", name)))
+
+
+class TheWrapper(BuiltPlugin):
+    def test_the_json_output_is_the_checkers_own_bytes(self):
+        direct = subprocess.run([sys.executable, "-B", "-m", "bashcheck", "check", "--root", self.work, "--format", "json",
+                                 os.path.join(self.work, "bad.sh")], cwd=ROOT, capture_output=True, text=True, check=False)
+        ours = self.run_check("bad.sh")
+        self.assertEqual(ours.stdout, direct.stdout)
+        self.assertEqual((ours.returncode, direct.returncode), (1, 1))
+
+    def test_a_conforming_script_exits_zero(self):
+        self.assertEqual(self.run_check("hello.sh").returncode, 0)
+
+    def test_the_plan_groups_by_stage_and_adds_nothing(self):
+        result = self.run_check("--plan", "bad.sh")
+        self.assertEqual(result.returncode, 1)
+        self.assertLess(result.stdout.index("Stage 1 (Input)"), result.stdout.index("Stage 2 (Format)"))
+        self.assertLess(result.stdout.index("Stage 2 (Format)"), result.stdout.index("Stage 3 (Structure)"))
+        self.assertIn("BSH-HDR-001", result.stdout)
+
+    def test_a_damaged_checker_is_exit_three_and_is_not_run(self):
+        pyz = os.path.join(self.plugin, "bin", "bashcheck.pyz")
+        with open(pyz, "rb") as f:
+            original = f.read()
+        try:
+            with open(pyz, "ab") as f:
+                f.write(b"#")
+            result = self.run_check("hello.sh")
+        finally:
+            with open(pyz, "wb") as f:
+                f.write(original)
+        self.assertEqual((result.returncode, result.stdout), (3, ""))
+        self.assertIn("sha256", result.stderr)
+
+    def test_replacing_the_checker_and_its_checksum_file_is_still_caught(self):
+        import hashlib
+        pyz = os.path.join(self.plugin, "bin", "bashcheck.pyz")
+        with open(pyz, "rb") as f, open(pyz + ".sha256", "rb") as g:
+            original, checksum = f.read(), g.read()
+        swapped = original + b"#"
+        try:
+            with open(pyz, "wb") as f:
+                f.write(swapped)
+            with open(pyz + ".sha256", "w", encoding="utf-8") as f:
+                f.write(hashlib.sha256(swapped).hexdigest() + "  bashcheck.pyz\n")
+            result = self.run_check("hello.sh")
+        finally:
+            with open(pyz, "wb") as f:
+                f.write(original)
+            with open(pyz + ".sha256", "wb") as f:
+                f.write(checksum)
+        self.assertEqual((result.returncode, result.stdout), (3, ""))
+
+    def test_the_wrapper_holds_the_digest_of_the_checker_it_shipped_with(self):
+        with open(self.check, encoding="utf-8") as f:
+            self.assertIn(f'EXPECTED_SHA256 = "{self.digest}"', f.read())
+        with open(os.path.join(ROOT, "plugin", "bin", "check.py"), encoding="utf-8") as f:
+            self.assertIn('EXPECTED_SHA256 = "unbuilt"', f.read())  # the source never carries a digest
+
+    def test_no_file_is_a_usage_error(self):
+        self.assertEqual(self.run_check().returncode, 2)
+
+    def hook(self, name, **env):
+        record = json.dumps({"tool_input": {"file_path": os.path.join(self.work, name)}})
+        return self.run_check("--hook", stdin=record, env=env)
+
+    def test_the_hook_does_nothing_unless_switched_on(self):
+        self.assertEqual(self.hook("bad.sh", BASHCHECK_HOOK="0").returncode, 0)
+
+    def test_the_hook_sends_findings_back_when_switched_on(self):
+        result = self.hook("bad.sh", BASHCHECK_HOOK="1")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("BSH-HDR-001", result.stderr)
+
+    def test_the_hook_is_quiet_for_a_conforming_script(self):
+        self.assertEqual(self.hook("hello.sh", BASHCHECK_HOOK="1").returncode, 0)
+
+    def test_the_hook_ignores_other_files_and_bad_records(self):
+        self.assertEqual(self.run_check("--hook", stdin="not json", env={"BASHCHECK_HOOK": "1"}).returncode, 0)
+        record = json.dumps({"tool_input": {"file_path": os.path.join(self.work, "notes.md")}})
+        self.assertEqual(self.run_check("--hook", stdin=record, env={"BASHCHECK_HOOK": "1"}).returncode, 0)

@@ -3,7 +3,7 @@ PYTHON ?= python3
 
 LOGS ?= logs
 
-.PHONY: py-test py-test-log py-run py-docs py-build
+.PHONY: py-test py-test-log py-run py-docs py-build plugin-build plugin-install
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -25,3 +25,11 @@ py-run:
 # The single-file deliverable: dist/bashcheck.pyz and dist/bashcheck.pyz.sha256 (reproducible; decision 013).
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
+
+# The Claude plugin (decision 019): dist/plugin/ is a marketplace holding the plugin, with the checker built into it.
+plugin-build:
+	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# The same, written to $(PLUGIN_DIR) (default: $$HOME/.claude/local-marketplaces/bashcheck). Then add it in Claude Code.
+plugin-install:
+	$(PYTHON) -B -m tools.build_plugin --install $(PLUGIN_DIR)

@@ -36,6 +36,76 @@ python3 dist/bashcheck.pyz check --root DIR FILE...
 
 The build is reproducible, so the same source gives the same bytes on macOS and Linux. Check a download with the checksum file: `sha256sum -c bashcheck.pyz.sha256` (on macOS, `shasum -a 256 -c`).
 
+## The Claude plugin
+
+A thin Claude Code plugin ([decision 019](docs/decisions/019-claude-plugin-built-not-committed.md)) with no rules of its own. It has two skills and an optional hook:
+
+- `bash-standard`: tells Claude how to write a conforming script. It starts from a reference script and reads the full standard only when needed.
+- `bash-check`: runs the checker (`bin/check.py`, which first verifies the SHA-256 of `bashcheck.pyz`) and tells Claude to fix the findings stage by stage, checking again after each group.
+- Hook (off by default): after Claude writes or edits a `.sh` file, runs the check and sends the findings back. Switch it on with `BASHCHECK_HOOK=1` in the environment that starts Claude Code.
+
+The checker file is built, never committed (`dist/` is not in git). Needs Python 3.9 or later and `make`.
+
+**Build** (writes `dist/plugin/`, a marketplace holding the plugin):
+
+```
+make plugin-build
+```
+
+**Try it without installing**, for one session:
+
+```
+claude --plugin-dir dist/plugin/bash-standard
+```
+
+**Deploy to `$HOME`.** This builds the plugin into `$HOME/.claude/local-marketplaces/bashcheck` (change it with `make plugin-install PLUGIN_DIR=/some/folder`), then you add it once in Claude Code:
+
+```
+make plugin-install
+claude plugin marketplace add "$HOME/.claude/local-marketplaces/bashcheck"
+claude plugin install bash-standard@bashcheck
+```
+
+Inside a session the same steps are `/plugin marketplace add ...` and `/plugin install bash-standard@bashcheck`. The skills appear as `/bash-standard:bash-standard` and `/bash-standard:bash-check`, and Claude uses them when you write or check Bash.
+
+**Update.** Run `make plugin-install` again and then `/reload-plugins` (or start a new session). A local folder marketplace is read in place, so no version bump is needed. Bump `version` in `plugin/.claude-plugin/plugin.json` at each release.
+
+**Remove.** `claude plugin marketplace remove bashcheck` (this also uninstalls the plugin), then delete the folder.
+
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in the repository. Today this is done by hand, because CI has no release job yet (`.github/workflows/ci.yml` only tests). From this folder, on a clean `main` that is pushed:
+
+```
+# 1. The version: bashcheck/version.py and plugin/.claude-plugin/plugin.json must both say it (here 0.2.0).
+make py-test && make py-run                                  # must pass
+make py-build && make plugin-build
+tar -czf dist/bash-standard-plugin-0.2.0.tar.gz -C dist/plugin .
+cat dist/bashcheck.pyz.sha256                                # the checksum to record
+
+# 2. Tag the commit you tested, and push the tag.
+git tag -a v0.2.0 -m "Bash checker 0.2.0, Bash standard version 3"
+git push origin v0.2.0
+
+# 3. Create the Release and attach the files.
+gh release create v0.2.0 --title "0.2.0" \
+  --notes "bashcheck.pyz SHA-256: $(cut -d' ' -f1 dist/bashcheck.pyz.sha256)" \
+  dist/bashcheck.pyz dist/bashcheck.pyz.sha256 dist/bash-standard-plugin-0.2.0.tar.gz
+```
+
+- Tag names are `v` plus the version. Never move a tag; a fix is a new version.
+- Only `bashcheck.pyz` is reproducible (decision 013), so its checksum is the one to publish and compare. The plugin archive is not byte-reproducible.
+- A person using a release downloads the archive, unpacks it into a folder under `$HOME`, and adds that folder as a marketplace as in **Deploy** above. They can check `bashcheck.pyz` against the checksum in the Release notes with `shasum -a 256` (macOS) or `sha256sum` (Linux). That check against a value published outside the plugin folder is the one the build-time digest cannot give.
+- Not yet built: a CI job that does the steps above when a tag is pushed, and `check.py --verify`.
+
+**Use it from a terminal**, without Claude:
+
+```
+python3 "$HOME/.claude/local-marketplaces/bashcheck/bash-standard/bin/check.py" --plan script.sh
+```
+
+Exit codes are the checker's. The plugin runs `bashcheck.pyz` with `python3`. Before it does, the wrapper requires the file's SHA-256 to equal both the checksum file beside it and a digest written into `check.py` at build time; if not, or if the file is missing, it is exit 3 and nothing is run. This catches damage and a careless swap, not someone who can rewrite the whole folder; only a checksum published with a release will do that. Output without `--plan` is byte-identical to `python3 -m bashcheck check --format json`.
+
+Not done: no release is cut, so there is no published tarball or checksum; the plugin has run on macOS only; the commands above follow the Claude Code documentation and have not been run against a live Claude Code install.
+
 ## Guarantees and limits
 
 - Same rules, settings, files and version give byte-identical output: no environment, locale, hostname or network, and a stable order of files and findings. The only clock is the 5-second limit per file, which ends the run with exit 3 and no verdict and never changes a verdict.
@@ -54,6 +124,7 @@ make py-test-log  # the same, with each test named; the output is also kept in l
 make py-run       # check the reference scripts: must report no findings
 make py-docs      # rewrite the rule tables of docs/bash-standard.md from rules.json
 make py-build     # dist/bashcheck.pyz and its checksum
+make plugin-build # dist/plugin/, the Claude plugin with the checker built in (see The Claude plugin)
 ```
 
 Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repository.
@@ -75,7 +146,8 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `bashcheck/data/rules.json` | Every rule's text, reason, fix and principles. The tables in the standard are generated from it. |
 | `tests/` | Mirrors the package. `test_architecture.py` enforces what may import what. |
 | `testdata/` | Golden samples (`golden/BSH-<ID>/pass`, `fail`, with `clauses.txt`) and the reference scripts (`comfort/`) |
-| `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the test log (`make py-test-log`) |
+| `plugin/` | The hand-written source of the Claude plugin: manifest, two skills, hook, the `bin/check.py` wrapper. `tools/build_plugin.py` adds the built checker, the standard and the reference scripts |
+| `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the plugin build, the test log (`make py-test-log`) |
 | `docs/` | The standard, the [solution design](docs/design/bash-checker-solution-design.md), the [test strategy](docs/design/bash-checker-test-strategy.md), and the [decisions](docs/decisions/) (one short note per choice) |
 | `CHANGELOG.md` | Every change to a golden result, with the reason |
 
@@ -96,7 +168,7 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 ## What is not done
 
-- The Claude plugin is not built. The command line is the whole contract it will use.
+- The Claude plugin is built (decision 019) but not yet run in a live Claude Code install, and not published.
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
 - Release: the version is 0.2.0 and no release has been cut. The checksum must be recorded at each release.
 - The Linux and other-Python runs of the suite (decision 013) were made on 12 November before the parser split, the nesting and time limits and the trail. The current code has passed on macOS with Python 3.9 and 3.14 only. Repeat the matrix, and compare the single-file checksum across systems, before the first release.
