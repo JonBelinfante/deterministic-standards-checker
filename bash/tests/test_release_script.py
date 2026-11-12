@@ -4,6 +4,7 @@ Only the checks that stop early are run here. The tag, push and release steps ar
 with a local remote and a stand-in `gh`, never against the real repository.
 """
 import os
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -12,8 +13,28 @@ import unittest
 from tests.helpers import ROOT
 
 SCRIPT = os.path.join(ROOT, "tools", "release.sh")
+CANDIDATES = ("/opt/homebrew/bin/bash", "/usr/local/bin/bash", "/usr/bin/bash", "/bin/bash")
 
 
+def is_bash_44_or_later(path):
+    """The script needs Bash 4.4 (the baseline of the standard); macOS ships 3.2, so `bash` alone may be too old."""
+    probe = subprocess.run([path, "-c", "echo $(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] ))"],
+                           capture_output=True, text=True, check=False)
+    return probe.returncode == 0 and probe.stdout.strip().isdigit() and int(probe.stdout) >= 404
+
+
+def find_bash():
+    found = shutil.which("bash")
+    for path in (found,) + CANDIDATES:
+        if path and os.path.isfile(path) and is_bash_44_or_later(path):
+            return path
+    return None
+
+
+BASH = find_bash()
+
+
+@unittest.skipIf(BASH is None, "no Bash 4.4 or later on this machine (on macOS: brew install bash)")
 class TheReleaseScriptStopsEarly(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -29,7 +50,7 @@ class TheReleaseScriptStopsEarly(unittest.TestCase):
         cls.folder.cleanup()
 
     def run_script(self, *args):
-        return subprocess.run(["bash", SCRIPT, *args], cwd=ROOT, env=self.env, capture_output=True, text=True, check=False)
+        return subprocess.run([BASH, SCRIPT, *args], cwd=ROOT, env=self.env, capture_output=True, text=True, check=False)
 
     def test_help_exits_zero(self):
         result = self.run_script("--help")

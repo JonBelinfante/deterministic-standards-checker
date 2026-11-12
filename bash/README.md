@@ -84,7 +84,7 @@ gh auth status                   # must say you are logged in to github.com
 
 The login needs permission to create releases on the repository (the default `repo` scope is enough). The script stops with `missing required command: gh` if it is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
 
-**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in the repository. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in the repository. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 4.4 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
 
 ```
 tools/release.sh --tag v0.2.0 --dry-run     # every check, test and build; no tag, no push, no release
