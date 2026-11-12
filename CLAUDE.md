@@ -1,0 +1,108 @@
+# CLAUDE.md
+
+> **Starting a session, or resuming after the conversation was compacted?** Read this file, then [bash/README.md](bash/README.md) (how to use, develop and extend the checker). Decisions already taken are in `bash/docs/decisions/`.
+
+## What this is
+
+A local, deterministic checker that judges whether code is **written to a house standard**, grounded in the eight principles of the [constitution](docs/deterministic-standards-constitution.md). It never runs code and never judges whether code works. The requirements are the [PRD](docs/prd-deterministic-standards-checker.md) (v1.5; v1.3 approved 2026-11-10; amended for fix advice, rule applicability, the accepted interpreter, the per-file time limit and the optional trail). The owner and approver is Jon Belinfante.
+
+## Where we are (12 November 2026)
+
+- **Bash flavour: built.** Python package `bashcheck/` in `bash/`, standard library only (decision 008). Version 0.2.0, Bash standard version 2, constitution version 1. 160 rules in 28 families, one class each, all implemented.
+- **Proved.** 1,179 clauses, each with a passing and a failing golden sample. 1,162 tests. Five complete reference scripts in `bash/testdata/comfort/` (small, medium and large) pass all 160 rules; the portability corpus (33 checks) passes on macOS, Debian, Alpine and Bash 4.4. The current code passes the suite on macOS with Python 3.9 and 3.14, and its verdict on 1,672 sample scripts is byte-identical to the baseline. The Linux and 3.10 to 3.13 runs and the cross-system build checksum (decision 013) were made before the parser split, the limits and the trail, and must be repeated before release (Docker could not pull images on 12 November, so this was not done).
+- **Added since the baseline (unreleased, see `bash/CHANGELOG.md`).** The parser split into small modules; a nesting limit of 64 (decision 016) and a time limit of 5 seconds per file (decision 015); three rules made linear; the optional per-rule trail `--trail FILE` (decision 017); `make py-test-log`. PRD is v1.5.
+- **Reviewed.** The owner has reviewed every rule's clause list (eight rounds; the behaviour it settled is in the baseline of `bash/CHANGELOG.md`). All code-quality proposals are done (`bash/docs/design/code-quality-review.md`).
+- **Not done.** The Claude plugin (AC16) is not built. No release has been cut and no git commit has been made. Git Bash is covered by reasoning, which the owner accepted. The Dockerfile, Compose, Python and Java flavours have not been started and are not to be started until asked.
+- **Record keeping.** AC14 (the checker meets its own standard) is recorded as not applicable: Python is outside the Bash standard. Each requirement is mapped to its test in `bash/docs/design/bash-checker-test-strategy.md`.
+
+## Repository layout
+
+```
+CLAUDE.md, README.md        project instructions and the introduction
+docs/                       shared by every flavour: the PRD, the constitution, the product brief, the proposal
+bash/                       the Bash flavour
+  bashcheck/                the product: parser, rules, orchestrator, verdict, command line; data/rules.json
+  tests/                    unit, golden, determinism, safety, architecture and portability tests
+  testdata/                 golden/BSH-<ID>/{pass,fail}/ samples and clauses.txt; comfort/ reference scripts
+  tools/                    standard generator, clause tools, snapshots, single-file build
+  docs/                     the standard, design notes, decisions (one short note per choice)
+  Makefile, CHANGELOG.md
+```
+
+Every command below is run from `bash/`.
+
+## Commands
+
+```
+python3 -m bashcheck check --root DIR FILE...     run the checker
+make py-test      every test (about 30 seconds); run before calling any step done
+make py-test-log  the same with each test named; output also kept in bash/logs/py-test-<UTC time>.log (not in git)
+make py-run       check the reference scripts; must report no findings
+make py-docs      rewrite the rule tables of the standard from bashcheck/data/rules.json
+make py-build     dist/bashcheck.pyz and its checksum
+python3 -B -m tools.make_clauses       rebuild testdata/golden/*/clauses.txt from tools/clauses/
+python3 -B -m tools.clause_report      regenerate bash/docs/design/clause-coverage.md
+python3 -B -m tools.snapshot           refresh the snapshots (read the diff)
+```
+
+Run modules as `python3 -B -m ...`. Keep the repository on a local disk: in a cloud-synced folder the suite ran about ten times slower and a stale sync once broke it.
+
+## How the code is organised
+
+- The design is [bash/docs/design/bash-checker-solution-design.md](bash/docs/design/bash-checker-solution-design.md). Read it before changing the code.
+- One class per rule in `bashcheck/rules/<family>.py` (`Rule`, `TreeRule` or `CommandRule`). The orchestrator, verdict, command line and parser are separate modules with one job each. `tests/test_architecture.py` enforces what may import what.
+- Rule text, reason, fix and principles live in `bashcheck/data/rules.json`; the rule tables of the standard are generated from it (`make py-docs`), and a test fails if they are edited by hand.
+- Adding a rule: the checklist is in [bash/README.md](bash/README.md). A rule is not done until it has a class, a catalogue entry, golden cases (pass and fail) and a test class.
+
+## Source of truth
+
+- The Bash standard is [bash/docs/bash-standard.md](bash/docs/bash-standard.md); the principles are in the [constitution](docs/deterministic-standards-constitution.md).
+- The PRD is authoritative. If a design or implementation choice conflicts with it, stop and raise it. Do not quietly deviate.
+- Cite PRD IDs (F1–F11, AC1–AC22, section numbers) in design notes, commits and tests so every decision traces back to a requirement.
+- Decisions the PRD already took (section 18) and decisions recorded in `bash/docs/decisions/` are closed. Do not re-litigate them.
+- Do not expand scope. Non-goals (PRD section 6) stay out: no correctness judgments, no inline waivers, no per-project dialects, no model or probabilistic logic in the verdict, no cross-file checks.
+
+## Non-negotiable constraints
+
+These shape every design choice. Treat a violation as a defect.
+
+1. **Deterministic.** Same rules, config, input files and checker version give byte-identical output. No env vars, locale, hostname or network, and no clock except the per-file time limit of 5 seconds in `bashcheck/deadline.py`, which gives exit 3 and no verdict (decision 015). Stable ordering of files and findings. No timing-dependent parallelism. No floats in the verdict. Paths relative to a declared root. Explicit line-ending and encoding handling (PRD section 10, AC1–AC4).
+2. **Pass or fail only.** No warning tier, no "cannot determine". Unparseable input fails under its own rule (F4, section 11).
+3. **Rules live in the binary.** Each rule has an ID, a principle link and a rationale compiled in. Config tunes numeric thresholds only and can never enable, disable or reshape rules (F10, section 12, AC5, AC8).
+4. **Parse, don't grep.** Rules are pure functions over a syntax tree, not regex over text (F2). Layout rules, comments and the byte-level input rules are the stated exceptions.
+5. **Never execute, source or evaluate input.** Sourced files are not followed (F9, AC12).
+6. **No inline waivers** or "disable rule" comments (F5).
+7. **Single self-contained deliverable** per flavour: one checksum-verifiable file that needs only a supported interpreter on the target, nothing else (AC15, AC17 as amended in v1.3; decision 008).
+8. **Shared verdict contract** across all flavours: rule ID, principle, location (nested for embedded shell), plain reason, pass/fail. Header carries checker name, checker version, constitution version and input list. Wording is "conforms to standard X, version Y", never "this script is good" (section 11, AC9–AC11).
+9. **The caller chooses the binary.** The tool never guesses file type.
+
+## Testing standards
+
+- **Golden tests are the specification.** Every rule has at least one passing and one failing case (AC6), one pair per clause of its text. A change to any golden result needs a `bash/CHANGELOG.md` entry stating what changed and why (AC18).
+- Keep tests for: determinism (repeat runs, shuffled file order, different cwd, locale and environment), line endings and encodings, unparseable input, inputs that would cause side effects if executed (AC12), and no network or out-of-scope file access (AC3). `tests/test_every_rule_input.py` runs a sample of every rule through the safety and encoding guards.
+- The comfort corpus of reference scripts must pass 100% (AC13). Do not generate sets of whole scripts for testing; add a whole script only when Jon asks for one.
+- Run the full suite (`make py-test`) before calling any step done. Report failures with their output. Do not claim success on partial results.
+- A change to the package should leave the verdict on the sample scripts unchanged unless a rule is meant to change; compare the full output before and after.
+
+## Working agreements
+
+- Prefer simple over clever, the same principle the product enforces. Choose the option that is easiest to read and to reproduce.
+- Give a recommendation with a short reason, not an option survey, when a decision is needed. Ask the user only for choices that are genuinely theirs: what "compliant" means (a rule text or its behaviour), the principle set, scope.
+- A change to a rule's text or behaviour needs Jon's approval and a changelog entry (decision 010). Tests-only additions that match the text do not.
+- Keep design notes short and in the repo (for example `bash/docs/decisions/NNN-title.md`), one decision per file.
+- Pin every dependency. There are none at runtime; the checker uses the Python standard library only.
+- Do not add configuration knobs, rule switches or escape hatches. If a rule is wrong, the fix is a tool release (PRD section 12), not a setting.
+- Do not commit until Jon asks. Do not recreate an archive or legacy folder; history is in `bash/CHANGELOG.md` and the decision notes.
+- Use British English in docs and user-facing text, matching the PRD.
+
+## What comes next
+
+1. Cut the first release: record the checksum of `dist/bashcheck.pyz`, and make the first git commit when Jon asks.
+2. The thin Claude plugin (AC16). It runs the checker and relays the verdict; it carries no rules or opinions. Test it by running the plugin route and a plain pre-commit hook on the corpus and comparing the bytes.
+3. The optional per-rule trail (`--trail FILE`, decision 017) is built and tested (`tests/test_trail.py`). Still to do for it: the release evidence pack (a trail of the comfort corpus kept with each release) and the CI upload.
+4. Further flavours (Dockerfile, Compose, Python, Java) only when asked. Keep the verdict contract shared and the Bash rule library separable (file profile and fragment profile), so the Dockerfile flavour can reuse it. Shell reset per build stage in Dockerfiles needs a real build to test.
+5. Run `tests/portability/run-corpus.sh` on Git Bash if a Windows machine becomes available.
+
+## Definition of done (Bash release)
+
+All of AC1–AC18 hold and each is backed by an automated test or a documented verification (`bash/docs/design/bash-checker-test-strategy.md`, section 6). AC14 is recorded as not applicable. What remains is AC16 (the plugin, not built) and the release steps above. AC18 (a changelog entry for every golden change) is kept by discipline, not by a test.
