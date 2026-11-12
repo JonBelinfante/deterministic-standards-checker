@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Run the bundled Bash checker on files, after checking the file's SHA-256 (decision 019).
+
+    check.py [--root DIR] [--plan] FILE...    JSON verdict (or, with --plan, the findings grouped by stage and rule)
+    check.py --hook                           read a tool-call record on stdin; check a written .sh file when BASHCHECK_HOOK=1
+
+The checker's output is passed through unchanged, so the bytes equal the command line's. --plan and --hook only
+regroup or select; they add no rule. Exit codes are the checker's (0 conforms, 1 does not, 2 usage, 3 internal);
+a missing or altered checker file is 3.
+The digest is written into this file at build time and must also match the checksum file beside the checker, so
+replacing the checker takes two changes. This catches damage and a careless swap; it is not protection against someone
+who can rewrite this whole folder (decision 019).
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHECKER = os.path.join(HERE, "bashcheck.pyz")
+STAGES = os.path.join(os.path.dirname(HERE), "data", "stages.json")
+STAGE_NAMES = {1: "Input", 2: "Format", 3: "Structure", 4: "Constructs"}
+# Written into this file by tools/build_plugin.py. In the source tree it stays "unbuilt", which never matches.
+EXPECTED_SHA256 = "unbuilt"
+
+
+def checker_is_intact() -> bool:
+    try:
+        with open(CHECKER, "rb") as f:
+            actual = hashlib.sha256(f.read()).hexdigest()
+        with open(CHECKER + ".sha256", encoding="utf-8") as f:
+            beside = f.read().split()[0]
+    except (OSError, IndexError):
+        return False
+    return actual == beside == EXPECTED_SHA256
+
+
+def run_checker(root: str, files: list, form: str):
+    command = [sys.executable, "-B", CHECKER, "check", "--root", root, "--format", form] + files
+    return subprocess.run(command, capture_output=True, text=True, check=False)
+
+
+def plan(verdict: dict) -> str:
+    with open(STAGES, encoding="utf-8") as f:
+        stages = json.load(f)
+    groups = {}
+    for file in verdict["files"]:
+        for finding in file["findings"]:
+            key = (stages.get(finding["rule"], 4), finding["rule"])
+            groups.setdefault(key, []).append((file["path"], finding))
+    lines = [f"{verdict['summary']} Fix one group, then run the check again."]
+    for (stage, rule), items in sorted(groups.items()):
+        first = items[0][1]
+        lines.append(f"\nStage {stage} ({STAGE_NAMES[stage]}) {rule}: {len(items)} finding(s)")
+        lines.append(f"  Fix: {first['fix']}")
+        for path, finding in items:
+            where = finding["location"]
+            lines.append(f"  {path}:{where['line']}:{where['column']}  {finding['detail']}")
+    return "\n".join(lines) + "\n"
+
+
+def hook() -> int:
+    if os.environ.get("BASHCHECK_HOOK") != "1":
+        return 0
+    try:
+        path = json.load(sys.stdin)["tool_input"]["file_path"]
+    except (ValueError, KeyError, TypeError):
+        return 0
+    if not path.endswith(".sh") or not os.path.isfile(path):
+        return 0
+    result = run_checker(os.path.dirname(path), [path], "text")
+    if result.returncode == 0:
+        return 0
+    sys.stderr.write(result.stdout or result.stderr)
+    return 2
+
+
+def main(argv: list) -> int:
+    if not checker_is_intact():
+        sys.stderr.write("check.py: bashcheck.pyz is missing or does not match bashcheck.pyz.sha256\n")
+        return 3
+    if argv == ["--hook"]:
+        return hook()
+    root, show_plan, files = os.getcwd(), False, []
+    args = iter(argv)
+    for arg in args:
+        if arg == "--root":
+            root = next(args, "")
+        elif arg == "--plan":
+            show_plan = True
+        else:
+            files.append(arg)
+    if not files or not root:
+        sys.stderr.write("usage: check.py [--root DIR] [--plan] FILE...\n")
+        return 2
+    result = run_checker(root, files, "json")
+    if show_plan and result.returncode in (0, 1):
+        sys.stdout.write(plan(json.loads(result.stdout)))
+    else:
+        sys.stdout.write(result.stdout)
+    sys.stderr.write(result.stderr)
+    return result.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
