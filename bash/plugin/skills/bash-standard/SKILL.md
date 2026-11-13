@@ -40,7 +40,7 @@ Each is a rule the checker enforces; the ID says where to read more in `referenc
 - Arrays: `local -a`; fill with `mapfile -t name <<< "${output}"` from a captured variable; expand as `"${items[@]}"` (ARR-001).
 - Configuration is imported in one block as `readonly NAME="${NAME:-default}"`. The default is a literal or another environment value (`${TMPDIR:-/tmp}`), not a built-up path such as `${HOME}/x`; build such a path in a constant afterwards (CFG-002). A required value has an empty default and is checked in `check_environment`.
 - Temporary files come from `mktemp` with a template ending in `XXXXXX`, and each is added to `CLEANUP_PATHS` on the next statement (SEC-001, ERR-004). No literal `/tmp/...` paths.
-- Portable to Linux, macOS, Git Bash and containers on Bash 4.4: nothing from the portability table (`sed -i`, `date -d`, `grep -P`, `stat`, `timeout` and so on; PLT-001), no absolute command paths, and platform detection only inside `detect_platform` (PLT-002).
+- Portable to Linux, macOS, Git Bash and containers on Bash 5.0: nothing from the portability table (`sed -i`, `date -d`, `grep -P`, `stat`, `timeout` and so on; PLT-001), no absolute command paths, and platform detection only inside `detect_platform` (PLT-002).
 - Interactive scripts (prompts, colour) are outside the standard.
 
 ## When you need more

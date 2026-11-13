@@ -51,6 +51,7 @@ CLAUSES = [
     ("CFG-005", 0, "A name set by a different function does not count.", "variable-set-without-local-in-the-same-function", "set-by-another-function-is-not-this-ones"),
     ("CFG-005", 0, "A read inside a here-document body in a function is reported.", "top-level-constant", "here-document-in-a-function"),
     ("CFG-005", 0, "Positional and special parameters, `FUNCNAME` and `LINENO` are provided by Bash and may be read.", "special-parameters", "reads-home"),
+    ("CFG-005", 0, "`EPOCHREALTIME` and `EPOCHSECONDS`, which Bash provides, may be read.", "epoch-clock", "reads-home"),
     ("CFG-005", 0, "A script with no functions has nothing to check.", "no-functions", "reads-home"),
     # CFG-006 (a risky rule): numeric values are checked before first use.
     ("CFG-006", 0, "An option value used before it is checked is reported.", "checked-first", "used-before-check"),

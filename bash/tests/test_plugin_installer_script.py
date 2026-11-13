@@ -16,7 +16,7 @@ from tests.test_release_script import BASH
 SCRIPT = os.path.join(ROOT, "tools", "plugin-installer.sh")
 
 
-@unittest.skipIf(BASH is None, "no Bash 4.4 or later on this machine (on macOS: brew install bash)")
+@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
 class ThePluginInstallerStopsEarly(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

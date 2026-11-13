@@ -1,2 +1,2 @@
-# uses EPOCHSECONDS
+# uses SRANDOM
 echo a

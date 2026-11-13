@@ -1,0 +1,56 @@
+"""The canonical `log` block writes a UTC time to the millisecond (decision 020).
+
+The block is run for real, in Bash 5, and its output is read back. The text of the block itself is held by
+tests/test_canonical.py and by the CLI-009 and TIR-003 golden samples.
+"""
+import datetime
+import os
+import re
+import subprocess
+import tempfile
+import unittest
+
+from bashcheck.canonical import BLOCKS
+from tests.test_release_script import BASH
+
+STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(\d{3})Z INFO hello$")
+
+
+@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+class TheLogLine(unittest.TestCase):
+    def log_line(self, block, **env):
+        with tempfile.TemporaryDirectory() as folder:
+            run_log = os.path.join(folder, "run.log")
+            script = f"RUN_LOG={run_log!r}\nSCRIPT_NAME=t\n{BLOCKS[block]}\nlog INFO hello\n"
+            result = subprocess.run([BASH, "-c", script], capture_output=True, text=True, check=False,
+                                    env=dict(os.environ, **env))
+            self.assertEqual((result.returncode, result.stderr), (0, ""))
+            with open(run_log, encoding="utf-8") as f:
+                return f.read().rstrip("\n")
+
+    def assert_now_in_utc_to_the_millisecond(self, line):
+        match = STAMP.match(line)
+        self.assertIsNotNone(match, line)
+        logged = datetime.datetime.strptime(match.group(1), "%Y-%m-%dT%H:%M:%S")
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        self.assertLess(abs((now - logged).total_seconds()), 5)
+
+    def test_the_full_form_has_milliseconds_and_is_utc(self):
+        self.assert_now_in_utc_to_the_millisecond(self.log_line("log"))
+
+    def test_the_small_form_is_the_same(self):
+        self.assert_now_in_utc_to_the_millisecond(self.log_line("log.small"))
+
+    def test_the_time_zone_of_the_machine_does_not_change_it(self):
+        self.assert_now_in_utc_to_the_millisecond(self.log_line("log", TZ="Asia/Tokyo"))
+
+    def test_a_locale_that_writes_a_decimal_comma_does_not_change_it(self):
+        locales = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=False).stdout.split()
+        comma = [name for name in locales if name.startswith("de_DE") and "utf" in name.lower().replace("-", "")]
+        if not comma:
+            self.skipTest("no locale with a decimal comma on this machine")
+        self.assert_now_in_utc_to_the_millisecond(self.log_line("log", LC_ALL=comma[0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

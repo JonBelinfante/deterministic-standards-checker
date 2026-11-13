@@ -1,1 +1,1 @@
-BASH_ARGV0=x
+GLOBSORT=name

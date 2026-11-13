@@ -9,7 +9,7 @@ from ..config import Thresholds
 from ..header import header_of
 from ..sources import SourceFile
 from ..statements import assigned_name, assignment_words, param_name
-from ..tables import POST44_OPTIONS, POST44_SHOPT, POST44_TRANSFORMS, POST44_VARIABLES
+from ..tables import POST50_OPTIONS, POST50_SHOPT, POST50_TRANSFORMS, POST50_VARIABLES
 from .base import Finding, Outcome, Rule
 
 TRANSFORM = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?@([A-Za-z])\}$")
@@ -17,12 +17,12 @@ STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
 
 class Ver001(Rule):
-    """No syntax, builtin option, special variable or `shopt` introduced after Bash 4.4."""
+    """No syntax, builtin option, special variable or `shopt` introduced after Bash 5.0."""
 
     id = "BSH-VER-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report anything that needs a Bash newer than 4.4: later variables, `@` transforms, `shopt` names and
+        """Report anything that needs a Bash newer than 5.0: later variables, `@` transforms, `shopt` names and
         command options, each found in an expansion, an assignment or a command."""
         tree = source.outline
         if tree is None or not tree.script.body:
@@ -32,25 +32,25 @@ class Ver001(Rule):
             if part.kind != "param":
                 continue
             name = param_name(part)
-            if name in POST44_VARIABLES:
-                findings.append(Finding(part.line, part.col, f"`{name}` needs a Bash newer than 4.4"))
+            if name in POST50_VARIABLES:
+                findings.append(Finding(part.line, part.col, f"`{name}` needs a Bash newer than 5.0"))
             m = TRANSFORM.match(part.text)
-            if m and m.group(2) in POST44_TRANSFORMS:
-                findings.append(Finding(part.line, part.col, f"`@{m.group(2)}` needs a Bash newer than 4.4"))
+            if m and m.group(2) in POST50_TRANSFORMS:
+                findings.append(Finding(part.line, part.col, f"`@{m.group(2)}` needs a Bash newer than 5.0"))
         for node in tree.walk():
             for word in assignment_words(node):
-                if assigned_name(word) in POST44_VARIABLES:
-                    findings.append(Finding(word.line, word.col, f"`{assigned_name(word)}` needs a Bash newer than 4.4"))
+                if assigned_name(word) in POST50_VARIABLES:
+                    findings.append(Finding(word.line, word.col, f"`{assigned_name(word)}` needs a Bash newer than 5.0"))
         for node in (n for n in tree.walk() if n.kind == "simple" and n.words_):
             name, args = effective_command(node)
             if name == "shopt":
                 for a in args:
-                    if literal(a) in POST44_SHOPT:
-                        findings.append(Finding(a.line, a.col, f"`shopt {literal(a)}` needs a Bash newer than 4.4"))
-            for letter in POST44_OPTIONS.get(name, ()):
+                    if literal(a) in POST50_SHOPT:
+                        findings.append(Finding(a.line, a.col, f"`shopt {literal(a)}` needs a Bash newer than 5.0"))
+            for letter in POST50_OPTIONS.get(name, ()):
                 for a in args:
                     if has_short_option(a, letter):
-                        findings.append(Finding(a.line, a.col, f"`{name} -{letter}` needs a Bash newer than 4.4"))
+                        findings.append(Finding(a.line, a.col, f"`{name} -{letter}` needs a Bash newer than 5.0"))
         return Outcome(True, sorted(findings, key=lambda f: (f.line, f.column)))
 
 

@@ -294,6 +294,8 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 *Decision 018. NAM-006, NAM-007 and FUN-004; 23 clauses; standard version 3.*
 
+*Decision 020 (standard version 4): the baseline is Bash 5.0 and `log` writes milliseconds. VER-001 gained two clauses, CFG-005 one. `tests/test_log_time.py` runs the canonical `log` block in Bash 5 and reads the line back (UTC, three digits, a time zone and a decimal-comma locale that must not change it).*
+
 **Intent.** These rules can go wrong in a way most rules cannot: not by missing a fault, but by reporting a good name. A rule that flags `extension_of` or `check_directory` would be worse than none, because every one of the 163 rules must pass the reference scripts (AC13), and a writer who is wrongly refused loses trust in the standard. So the tests look at false positives first, then at missed faults, then at drift between the text and the code.
 
 | What must be true | How it is proved |

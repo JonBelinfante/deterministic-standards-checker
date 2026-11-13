@@ -7,7 +7,7 @@
 set -Eeuo pipefail
 
 if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404)); then
-	printf '%s requires Bash 4.4 or later\n' "${0##*/}" >&2
+	printf '%s requires Bash 5.0 or later\n' "${0##*/}" >&2
 	exit 1
 fi
 
@@ -29,9 +29,13 @@ declare -a CLEANUP_PATHS=()
 log() {
 	local level="${1:?level required}"
 	local message="${2:?message required}"
+	local now="${EPOCHREALTIME}"
+	local fraction="${now#*[.,]}"
+	local stamp
 	local line
 
-	line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+	TZ=UTC printf -v stamp '%(%Y-%m-%dT%H:%M:%S)T' "${now%%[.,]*}"
+	line="${stamp}.${fraction:0:3}Z ${level} ${message}"
 	if [[ -n "${RUN_LOG}" ]]; then
 		printf '%s\n' "${line}" >> "${RUN_LOG}"
 	fi

@@ -6,4 +6,5 @@ CFG-005.c5	A variable the function sets without `local` may be read by that func
 CFG-005.c6	A name set by a different function does not count.	variable-set-without-local-in-the-same-function	set-by-another-function-is-not-this-ones
 CFG-005.c7	A read inside a here-document body in a function is reported.	top-level-constant	here-document-in-a-function
 CFG-005.c8	Positional and special parameters, `FUNCNAME` and `LINENO` are provided by Bash and may be read.	special-parameters	reads-home
-CFG-005.c9	A script with no functions has nothing to check.	no-functions	reads-home
+CFG-005.c9	`EPOCHREALTIME` and `EPOCHSECONDS`, which Bash provides, may be read.	epoch-clock	reads-home
+CFG-005.c10	A script with no functions has nothing to check.	no-functions	reads-home

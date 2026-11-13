@@ -1,6 +1,6 @@
 """Which commands a script runs that are not part of Bash (approved definition 17).
 
-An external command is the command word of a simple command, anywhere in the file, that is not a Bash 4.4
+An external command is the command word of a simple command, anywhere in the file, that is not a Bash 5.0
 builtin or a function defined in the file. It looks through wrappers (`sudo`, `env`, ...). Names that only appear
 as arguments (`find -exec rm`, `command -v tool`) are not counted.
 """

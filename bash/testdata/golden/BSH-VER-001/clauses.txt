@@ -1,21 +1,23 @@
-VER-001.c1	Bash 4.4 features are accepted.	bash-44-features	epoch-variables
-VER-001.c2	`$EPOCHSECONDS` and `$EPOCHREALTIME` are reported.	bash-44-features	epoch-variables
-VER-001.c3	`$SRANDOM` and `wait -f` are reported.	bash-44-features	wait-f-and-srandom
-VER-001.c4	A new special variable that is assigned is reported.	bash-44-features	assigning-a-new-variable
-VER-001.c5	A new variable inside a string or arithmetic is reported.	bash-44-features	in-arithmetic-and-in-a-string
-VER-001.c6	The case transforms `${var@U}` and `${var@L}` are reported.	bash-44-features	case-transform
-VER-001.c7	A transform on an array element is reported.	bash-44-features	array-subscript-transform
-VER-001.c8	The transforms Bash 4.4 already has (`@Q`, `@E`, `@P`, `@A`, `@a`) are accepted.	old-transforms	case-transform
-VER-001.c9	A `shopt` option added in Bash 5.0 or later is reported.	bash-44-features	new-shopt
-VER-001.c10	A new `shopt` name in a list of names is reported.	bash-44-features	a-shopt-from-5-0-in-the-name-list
-VER-001.c11	`local -I` is reported.	bash-44-features	local-dash-i
-VER-001.c12	A longer name that merely starts with a new one is a different variable.	a-longer-name-is-a-different-variable	epoch-variables
-VER-001.c13	A comment that mentions a new feature is not code.	comments-are-not-checked	epoch-variables
-VER-001.c14	`wait -p` and `trap -P` are reported.	bash-44-features	wait-p-and-trap-p
-VER-001.c15	The transforms `${var@u}`, `@K` and `@k` are reported.	bash-44-features	more-case-transforms
-VER-001.c16	`BASH_MONOSECONDS` and `BASH_TRAPSIG` are reported.	bash-44-features	more-new-variables
-VER-001.c17	`wait -n`, which is older than Bash 4.4, is accepted.	wait-n-is-older	wait-p-and-trap-p
-VER-001.c18	Every `shopt` name added or made visible in Bash 5.0 to 5.3 is reported.	bash-44-features	every-shopt-from-5-0-to-5-3
-VER-001.c19	`GLOBSORT` is reported.	bash-44-features	globsort-variable
-VER-001.c20	`declare -I`, `ulimit -R`, `source -p`, `. -p` and `read -E` are reported.	bash-44-features	newer-builtin-options
-VER-001.c21	`compat50` to `compat53` are not `shopt` names, so this rule does not report them (OPT-002 does).	compat-levels-are-not-shopt-names	newer-builtin-options
+VER-001.c1	Bash 5.0 features are accepted.	bash-50-features	srandom-variable
+VER-001.c2	`$EPOCHSECONDS`, `$EPOCHREALTIME` and `BASH_ARGV0`, new in Bash 5.0, are accepted.	epoch-variables-are-5-0	srandom-variable
+VER-001.c3	`$SRANDOM` is reported.	bash-50-features	srandom-variable
+VER-001.c4	`wait -f`, new in Bash 5.0, is accepted.	wait-f-is-5-0	wait-p-and-trap-p
+VER-001.c5	A new special variable that is assigned is reported.	bash-50-features	assigning-a-new-variable
+VER-001.c6	A new variable inside a string or arithmetic is reported.	bash-50-features	in-arithmetic-and-in-a-string
+VER-001.c7	The case transforms `${var@U}` and `${var@L}` are reported.	bash-50-features	case-transform
+VER-001.c8	A transform on an array element is reported.	bash-50-features	array-subscript-transform
+VER-001.c9	The transforms Bash 5.0 already has (`@Q`, `@E`, `@P`, `@A`, `@a`) are accepted.	old-transforms	case-transform
+VER-001.c10	A `shopt` option added after Bash 5.0 is reported.	bash-50-features	new-shopt
+VER-001.c11	A new `shopt` name in a list of names is reported.	bash-50-features	a-shopt-after-5-0-in-the-name-list
+VER-001.c12	The `shopt` names of Bash 5.0 (`localvar_inherit`, `localvar_unset`, `progcomp_alias`, `assoc_expand_once`) are accepted.	shopts-from-5-0	every-shopt-after-5-0
+VER-001.c13	`local -I` is reported.	bash-50-features	local-dash-i
+VER-001.c14	A longer name that merely starts with a new one is a different variable.	a-longer-name-is-a-different-variable	srandom-variable
+VER-001.c15	A comment that mentions a new feature is not code.	comments-are-not-checked	srandom-variable
+VER-001.c16	`wait -p` and `trap -P` are reported.	bash-50-features	wait-p-and-trap-p
+VER-001.c17	The transforms `${var@u}`, `@K` and `@k` are reported.	bash-50-features	more-case-transforms
+VER-001.c18	`BASH_MONOSECONDS` and `BASH_TRAPSIG` are reported.	bash-50-features	more-new-variables
+VER-001.c19	`wait -n`, which is older than Bash 5.0, is accepted.	wait-n-is-older	wait-p-and-trap-p
+VER-001.c20	Every `shopt` name added in Bash 5.1 to 5.3 is reported.	bash-50-features	every-shopt-after-5-0
+VER-001.c21	`GLOBSORT` is reported.	bash-50-features	globsort-variable
+VER-001.c22	`declare -I`, `ulimit -R`, `source -p`, `. -p` and `read -E` are reported.	bash-50-features	newer-builtin-options
+VER-001.c23	`compat50` to `compat53` are not `shopt` names, so this rule does not report them (OPT-002 does).	compat-levels-are-not-shopt-names	newer-builtin-options

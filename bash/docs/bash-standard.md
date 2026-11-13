@@ -1,10 +1,10 @@
 # Bash standard
 
-Status: **version 3, amended 12 November 2026** on Jon Belinfante's instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md): NAM-006, NAM-007 and FUN-004, 163 rules in all). Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
+Status: **version 4, amended 13 November 2026** on Jon Belinfante's instruction: the baseline is Bash 5.0, and every log line carries a UTC time to the millisecond ([decision 020](decisions/020-bash-5-baseline-and-millisecond-log-time.md): VER-001, the canonical version guard and `log`, and CFG-005; 163 rules, 1,205 clauses). Version 3 (12 November 2026) was an earlier amendment, on the same instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md): NAM-006, NAM-007 and FUN-004, 163 rules in all). Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
-Target platforms: Linux, macOS, Windows (Git Bash), and containers (Docker). Baseline: Bash 4.4.
+Target platforms: Linux, macOS, Windows (Git Bash), and containers (Docker). Baseline: Bash 5.0.
 
 ## 1. What good looks like
 
@@ -19,8 +19,8 @@ A compliant executable script is shaped like this. Everything the structure rule
 # Exit codes: 0 success, 1 failure, 2 usage or configuration error
 set -Eeuo pipefail
 
-if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404 )); then
-  printf '%s requires Bash 4.4 or later\n' "${0##*/}" >&2
+if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 500 )); then
+  printf '%s requires Bash 5.0 or later\n' "${0##*/}" >&2
   exit 1
 fi
 
@@ -46,9 +46,13 @@ declare -a CLEANUP_PATHS=()
 log() {
   local level="${1:?level required}"
   local message="${2:?message required}"
+  local now="${EPOCHREALTIME}"
+  local fraction="${now#*[.,]}"
+  local stamp
   local line
 
-  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+  TZ=UTC printf -v stamp '%(%Y-%m-%dT%H:%M:%S)T' "${now%%[.,]*}"
+  line="${stamp}.${fraction:0:3}Z ${level} ${message}"
   if [[ -n "${RUN_LOG}" ]]; then
     printf '%s\n' "${line}" >> "${RUN_LOG}"
   fi
@@ -430,7 +434,7 @@ An "external command" is anything that isn't a Bash builtin or keyword, or a fun
 | ID | Rule | Why | How to fix | Principle | Profile |
 |---|---|---|---|---|---|
 | REQ-001 | The header has a `# Requires:` line listing every external command, space-separated, in alphabetical (byte) order without repeats, or `none`. | A reader, an installer or a container build can see what the script needs at a glance, instead of finding out when it fails on a machine without the tool. | Add `# Requires:` listing every external command, alphabetically, or `none`. | P2, P3 | F |
-| REQ-002 | Every external command the script runs is listed. An external command is the command word of a simple command, anywhere in the file, that is not a shell keyword, a Bash 4.4 builtin or a function defined in the file. Wrappers (`sudo`, `doas`, `env`, `command`, `exec`, `nohup`, `nice`, `time`, `builtin`) are looked through. Names that appear only as arguments (`find -exec rm`, `xargs rm`, `command -v tool`) and text inside `trap` strings are not counted. | An unlisted command is a hidden dependency that fails on the one machine that lacks it. | Add the missing command to `# Requires:`, in alphabetical position. | P2, P6 | F |
+| REQ-002 | Every external command the script runs is listed. An external command is the command word of a simple command, anywhere in the file, that is not a shell keyword, a Bash 5.0 builtin or a function defined in the file. Wrappers (`sudo`, `doas`, `env`, `command`, `exec`, `nohup`, `nice`, `time`, `builtin`) are looked through. Names that appear only as arguments (`find -exec rm`, `xargs rm`, `command -v tool`) and text inside `trap` strings are not counted. | An unlisted command is a hidden dependency that fails on the one machine that lacks it. | Add the missing command to `# Requires:`, in alphabetical position. | P2, P6 | F |
 | REQ-003 | Every listed command is used: run as described in REQ-002, or named after `-exec`, `-execdir`, `-ok` or `-okdir` of `find`, or after `xargs`. Listing a command that is used only that way is allowed. | Stale entries mislead the reader and send installers after tools nobody needs. | Remove the unused command from `# Requires:` and from the `require_commands` call. | P3 | F |
 | REQ-004 | **Large only.** The first statement of `main` after its `local` declarations is `require_commands` with exactly the `Requires:` list, in the same order. | A missing tool is found at the start, before any change has been made, instead of half-way through. The checker compares the two lists, so they can't drift apart. | Make `require_commands` the first statement in `main` after the `local` lines, with the same list as `# Requires:`. | P1 | F |
 <!-- rules:end REQ -->
@@ -453,12 +457,12 @@ An "external command" is anything that isn't a Bash builtin or keyword, or a fun
 
 ### RUN: the runtime baseline (VER, OPT, LOC)
 
-Baseline Bash 4.4. macOS ships 3.2, so Mac users install a newer Bash. Git Bash and WSL ship 5.x.
+Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer Bash (Homebrew gives 5.x). Git Bash and WSL ship 5.x. Debian 10 and Ubuntu 20.04 and later ship 5.0 or later; RHEL 8 (Bash 4.4) is below the baseline.
 
 <!-- rules:begin RUN -->
 | ID | Rule | Why | How to fix | Principle | Profile |
 |---|---|---|---|---|---|
-| VER-001 | No syntax, builtin option, special variable or `shopt` introduced after Bash 4.4, from a pinned table: the variables `EPOCHSECONDS`, `EPOCHREALTIME`, `SRANDOM`, `BASH_ARGV0`, `BASH_MONOSECONDS`, `BASH_TRAPSIG` and `GLOBSORT`; the transforms `${var@U}`, `@u`, `@L`, `@K` and `@k`; `wait -f`, `wait -p`, `local -I`, `declare -I`, `trap -P`, `ulimit -R`, `source -p` (or `. -p`) and `read -E`; and the `shopt` names added or made visible in Bash 5.0 to 5.3 (`localvar_inherit`, `localvar_unset`, `progcomp_alias`, `assoc_expand_once`, `array_expand_once`, `patsub_replacement`, `varredir_close`, `globskipdots`, `noexpand_translation` and `bash_source_fullpath`). | A script that claims 4.4 but uses 5.x features fails on the older machines it says it supports. | Replace the construct with one available in Bash 4.4. The finding names the alternative where one exists. | P1, P6 | A |
+| VER-001 | No syntax, builtin option, special variable or `shopt` introduced after Bash 5.0, from a pinned table: the variables `SRANDOM`, `BASH_MONOSECONDS`, `BASH_TRAPSIG` and `GLOBSORT`; the transforms `${var@U}`, `@u`, `@L`, `@K` and `@k`; `wait -p`, `local -I`, `declare -I`, `trap -P`, `ulimit -R`, `source -p` (or `. -p`) and `read -E`; and the `shopt` names added in Bash 5.1 to 5.3 (`array_expand_once`, `patsub_replacement`, `varredir_close`, `globskipdots`, `noexpand_translation` and `bash_source_fullpath`). The Bash 5.0 additions (`EPOCHSECONDS`, `EPOCHREALTIME`, `BASH_ARGV0`, `wait -f`, and the shopts `localvar_inherit`, `localvar_unset`, `progcomp_alias` and `assoc_expand_once`) are allowed. | A script that claims 5.0 but uses 5.1 or later features fails on the older machines it says it supports. | Replace the construct with one available in Bash 5.0. The finding names the alternative where one exists. | P1, P6 | A |
 | VER-002 | The first command after `set -Eeuo pipefail` is the canonical version guard (comments between them are ignored). | `#!/usr/bin/env bash` on a Mac finds Bash 3.2, which would fail half-way with confusing errors. The guard stops at once and says why. | Paste the canonical version guard straight after `set -Eeuo pipefail`. | P1 | F |
 | OPT-001 | `set` appears once, as `set -Eeuo pipefail`. Any other `set` (`-x`, `-f`, `-v`, `-n`, `-a`, `-C`, `+o ...`, `set --`) fails. | `-x` prints every command, including secrets. The others change how every later line behaves, invisibly. | Remove the extra `set` option. Use `printf` to debug instead of `set -x`, and arrays instead of `set --`. | P1, P5 | A |
 | OPT-002 | `shopt` is used only as `shopt -s inherit_errexit` (required) and `shopt -s nullglob` (which FLO-010 requires before a `for` loop over a glob). Anything else is banned: other options (`globstar`, `extglob`, `dotglob`, `nocasematch`, `lastpipe`, `expand_aliases`, `failglob`) and other forms (`shopt -u`, `shopt -q`). | Each option changes what ordinary syntax means. A reader would have to remember which are on. | Remove the `shopt` line. Only `inherit_errexit` and `nullglob` are allowed. | P2, P5 | A |
@@ -506,7 +510,7 @@ The checker can't know which values are "really" environment-specific. These rul
 | CFG-002 | Environment values are imported in one block near the top, as `readonly NAME="${NAME:-default}"`. The default is a literal or another environment value (`${TMPDIR:-/tmp}`). A required value has an empty default (`${NAME:-}`) and is checked by `check_environment` (CFG-007). No other top-level read of an environment variable, apart from the configuration file line (CFG-008). | One block shows everything the script needs from outside. Checking required values after the arguments are parsed means `--help` and usage errors work on a machine with nothing configured. | Move the read into the environment block as `readonly NAME="${NAME:-default}"`, and check required values in `check_environment`. | P7, P2 | F |
 | CFG-003 | No literal URL (`scheme://`), IPv4 address or hostname in a constant or argument. Allowed: `localhost`, `127.0.0.1` and `::1`. An IPv6 address is checked only inside a URL. A hostname is a whole argument of the form `name.tld`, optionally with `user@`, `:port` or a path, where `tld` is on a pinned list. Comments and here-document bodies are not checked. | Addresses differ between test and production. A literal means editing code to change environment, and risks pointing at the wrong one. | Import the address from the environment instead of writing it in the script. | P7 | A |
 | CFG-004 | No absolute path literal assigned to a constant, including the plain-text default of an import (`${DIR:-/var/log}`), other than `/dev/null`, `/dev/stdin`, `/dev/stdout`, `/dev/stderr` and `/tmp` itself. A constant is made by `readonly`, by `declare -r` or `typeset -r`, or by a plain assignment followed later by `readonly name`. | Paths that vary by machine belong with the deployment, not in the code. Otherwise the script only works where the author's layout exists. | Import the path from the environment, or build it from a value that is. | P7 | A |
-| CFG-005 | Inside functions, environment variables are not read directly. An expansion of a name is allowed if the name is a local, loop variable or `read` target of that function; is set at the top level of the file; or is one Bash provides (positional and special parameters, `BASH_*`, `FUNCNAME`, `LINENO`, `RANDOM`, `SECONDS`, `PIPESTATUS`, `REPLY`, `IFS` and similar). Any other name is a read of the environment and fails. | A function that quietly reads the environment has a hidden dependency. Readers can't see what a script needs, and the function behaves differently on different machines. | Read the value once in the environment block and pass it to the function as an argument. | P7, P3 | F |
+| CFG-005 | Inside functions, environment variables are not read directly. An expansion of a name is allowed if the name is a local, loop variable or `read` target of that function; is set at the top level of the file; or is one Bash provides (positional and special parameters, `BASH_*`, `FUNCNAME`, `LINENO`, `RANDOM`, `SECONDS`, `EPOCHREALTIME`, `EPOCHSECONDS`, `PIPESTATUS`, `REPLY`, `IFS` and similar). Any other name is a read of the environment and fails. | A function that quietly reads the environment has a hidden dependency. Readers can't see what a script needs, and the function behaves differently on different machines. | Read the value once in the environment block and pass it to the function as an argument. | P7, P3 | F |
 | CFG-006 | A value whose name ends in `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` or `_PERCENT` (any case) and comes from the environment block or an option value is checked before first use: `require_integer NAME "${NAME}"` or `[[ "${NAME}" =~ ${INTEGER_PATTERN} ]]`, in the function that receives it (`check_environment` for environment values, `main` for options). A use is passing it to a command or using it in arithmetic; copying it to another name is not a use. A check in only one branch counts. | Values used in arithmetic can run code if they contain more than digits. A check turns a bad value into a clear error. | Call `require_integer "<name>" "${value}"` before first use. | P1, P7 | F |
 | CFG-007 | Every required environment value (an import with an empty default, apart from `CONFIG_FILE`) is checked in a function `check_environment`, which `main` calls after the argument loop. It tests each value with `[[ -z "${NAME}" ]]` and calls `die 2 'NAME must be set'`. | A missing value is reported clearly with exit code 2 and recorded in the run log. Checking after the arguments are parsed keeps `--help` working anywhere. | Add the check to `check_environment` and call it from `main` after the argument loop. | P7, P1, P8 | F |
 | CFG-008 | A script may read a configuration file. If it does, the environment block starts with `readonly CONFIG_FILE="${CONFIG_FILE:-}"` and then the line `[[ -z "${CONFIG_FILE}" ]] \|\| source "${CONFIG_FILE}"`, before the other imports. The environment comes first: the file only supplies defaults, with entries written `NAME="${NAME:-value}"`. Any other `source` or `.` fails, as does a `CONFIG_FILE` that is declared and never read. The checker does not read the file. | Values can come from the environment or from one named file, and the script says so in one place. Because the file sets a value only where the environment has none, the environment always wins. Sourcing runs the file as code, so it must come from a trusted location. | Put the `source` in the environment block as the canonical line, and write the file's entries as `NAME="${NAME:-value}"`. | P7, P2 | A |
@@ -546,10 +550,10 @@ The checker never runs scripts, so "clean on Linux, macOS, Git Bash and Alpine" 
 
 | Platform | Bash | Userland | Established by |
 |---|---|---|---|
-| Linux (glibc) | 4.4 or later on current distributions. Older releases such as RHEL 7 (Bash 4.2) are below the baseline. | GNU coreutils and findutils | Reasoning only. The example uses options GNU supports. |
-| macOS 27 or later | The system Bash is 3.2, so install 4.4 or later (for example with Homebrew). The version guard stops older shells with a clear message (tested on the system Bash 3.2.57). | BSD | The corpus ran natively on macOS 27.0.1 with Bash 5.3.20 and the system's own tools only: 27 of 27 checks passed. That includes `find -exec ... {} +` with and without matches, `mktemp` with a template, `date -u`, `df -P`, `sort`, `awk`, `wc`, `gzip`, `mv` and `rm` with `--`. |
+| Linux (glibc) | 5.0 or later on current distributions. Older releases such as RHEL 8 (Bash 4.4) are below the baseline. | GNU coreutils and findutils | Reasoning only. The example uses options GNU supports. |
+| macOS 27 or later | The system Bash is 3.2, so install 5.0 or later (for example with Homebrew). The version guard stops older shells with a clear message (tested on the system Bash 3.2.57). | BSD | The corpus ran natively on macOS 27.0.1 with Bash 5.3.20 and the system's own tools only: 27 of 27 checks passed. That includes `find -exec ... {} +` with and without matches, `mktemp` with a template, `date -u`, `df -P`, `sort`, `awk`, `wc`, `gzip`, `mv` and `rm` with `--`. |
 | Windows, Git Bash | 5.x from MSYS2 | GNU, via MSYS2 | Reasoning only. Known quirks: path conversion of arguments starting with `/` (PLT-004), symlinks (PLT-005), slow process creation, and a possible locale and encoding problem (LOC-001). |
-| Alpine (containers) | Install `bash`. Tested with 4.4.23 (the baseline) and 5.2.37. | BusyBox and musl | The corpus ran on Alpine with BusyBox under both versions: 27 of 27 checks passed each time. |
+| Alpine (containers) | Install `bash`. Tested with 5.2.37 (and earlier with 4.4.23, before the baseline moved to 5.0). | BusyBox and musl | The corpus ran on Alpine with BusyBox under both versions: 27 of 27 checks passed each time. |
 
 Each rule that touches a platform difference is recorded with its reason, so a wrong claim can be found and corrected in one place (PLT-001 and Appendix A).
 
@@ -864,7 +868,7 @@ What the results show:
 
 ### Decided (Jon Belinfante, 6 November 2026)
 
-- **Baseline Bash 4.4**, enforced by VER-001 and VER-002.
+- **Baseline Bash 5.0**, enforced by VER-001 and VER-002 (decision 020).
 - **Portable subset**, not a GNU userland target (PLT-001). The supported macOS is 27 or later, the version tested. `sha256sum`, `md5sum` and `realpath` are therefore allowed.
 - **`xargs` is banned** (PIP-004). PIP-003 is withdrawn.
 - **All 21 earlier candidate rules are approved.** Some risk failing legitimate code, so the comfort corpus must prove them: ERR-006, CFG-003, CFG-004, CFG-006, FLO-010, PLT-004, PLT-005 and SEC-005.
@@ -879,7 +883,7 @@ What the results show:
 
 - **Function names must say something** (NAM-006, NAM-007), judged by pinned word lists, not by language processing. A name need not start with a verb.
 - **A read-verb name must not delete, stop a process or run unseen code** (FUN-004). Only the unambiguous effects are covered. `kill -0` and `kill -l` only test and list, so they are allowed. `tmp` and `temp` are not vague words.
-- **The standard is version 3**, with 163 rules (decision 018).
+- **The standard is version 3**, with 163 rules (decision 018). Version 4 (decision 020) moves the baseline to Bash 5.0 and logs to the millisecond; it adds no rule.
 
 ### Still open
 
@@ -891,7 +895,7 @@ What the results show:
 
 - Interactive scripts (prompts, `[[ -t 0 ]]`, colour output) are not covered.
 - Which of these rules apply inside a Dockerfile `RUN` fragment is only roughly set by the Profile column. The Dockerfile checker needs its own pass.
-- The post-4.4 table (VER-001) was checked against the Bash NEWS file for 5.0 to 5.3 on 12 November 2026, and the builtin list (REQ-002) matches `compgen -b` in Bash 4.4 exactly. The wrapper list (`sudo`, `doas`, `env`, `command`, `exec`, `builtin`, `nohup`, `nice`, `time`) is a short, deliberate list, not a checked one: a command run behind any other wrapper (for example `setsid`, `stdbuf`, `ionice` or `flock`) is not seen by the rules that look through wrappers.
+- The post-5.0 table (VER-001) was checked against the Bash NEWS file for 5.0 to 5.3 on 12 and 13 November 2026, and the builtin list (REQ-002) matches `compgen -b` exactly in Bash 4.4 (earlier check) and in Bash 5.3.20 (13 November), so also in 5.0. The wrapper list (`sudo`, `doas`, `env`, `command`, `exec`, `builtin`, `nohup`, `nice`, `time`) is a short, deliberate list, not a checked one: a command run behind any other wrapper (for example `setsid`, `stdbuf`, `ionice` or `flock`) is not seen by the rules that look through wrappers.
 - FLO-008 accepts a `break` inside a subshell (`while true; do (break); done`) as a way out of the loop, but a `break` in a subshell does not leave the loop. Rare in real scripts; not fixed.
 - Output from native Windows programs under Git Bash can carry a trailing carriage return when captured with `$(...)`. No rule yet.
 - Signal handling beyond the EXIT trap (for example whether a SIGTERM always runs it) is unverified and not covered.

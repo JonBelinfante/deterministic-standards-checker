@@ -16,9 +16,9 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 0.2.0 | Bash standard version 3 | constitution version 1 | rules checked 163 of 163
+bash-check 0.2.0 | Bash standard version 4 | constitution version 1 | rules checked 163 of 163
 
-hello.sh conforms to the Bash standard, version 3.
+hello.sh conforms to the Bash standard, version 4.
 ```
 
 A script that does not conform gets one entry per finding, with the line and column, the rule, the principle, the reason and the fix:
@@ -61,9 +61,9 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 ## How well it is tested
 
-- Every one of the 1,202 clauses in the 163 rule texts has a passing and a failing sample, with the exact line and column recorded.
-- Five complete reference scripts (small, medium and large) conform to all 163 rules, and run correctly on macOS, Debian, Alpine and Bash 4.4.
-- 1,261 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
+- Every one of the 1,205 clauses in the 163 rule texts has a passing and a failing sample, with the exact line and column recorded.
+- Five complete reference scripts (small, medium and large) conform to all 163 rules, and run correctly on macOS, Debian and Alpine (the Bash 4.4 run was made before the baseline moved to 5.0; see decision 020).
+- 1,267 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
 - The current code passes on macOS with Python 3.9 and 3.14. The Linux and other-Python runs (3.9 to 3.14, with an identical verdict on 1,672 sample scripts) were made on 12 November before the parser split, the limits and the trail, and are to be repeated before the first release.
 - Git Bash (Windows) is covered by reasoning, not execution.
 
@@ -86,6 +86,6 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 | Flavour | State |
 |---|---|
-| Bash | Built. Version 0.2.0, standard version 3, 163 rules |
+| Bash | Built. Version 0.2.0, standard version 4, 163 rules |
 | Claude plugin | Built (`bash/plugin/`, [decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Not yet run in a live Claude Code install; no release published |
 | Dockerfile, Compose, Python, Java | Not started. Each will get its own folder, reusing the verdict format |

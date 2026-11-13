@@ -1,1 +1,1 @@
-echo $EPOCHSECONDS_OLD
+echo $SRANDOM_OLD

@@ -2,12 +2,12 @@
 # script-kind: executable
 # Purpose: Print a greeting.
 # Usage: hello.sh [-h | --help] [NAME]
-# Requires: cat date
+# Requires: cat
 # Exit codes: 0 success, 1 failure, 2 usage or configuration error
 set -Eeuo pipefail
 
 if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404)); then
-	printf '%s requires Bash 4.4 or later\n' "${0##*/}" >&2
+	printf '%s requires Bash 5.0 or later\n' "${0##*/}" >&2
 	exit 1
 fi
 
@@ -23,9 +23,13 @@ readonly RUN_LOG="${RUN_LOG_DIR}/${SCRIPT_NAME}.log"
 log() {
 	local level="${1:?level required}"
 	local message="${2:?message required}"
+	local now="${EPOCHREALTIME}"
+	local fraction="${now#*[.,]}"
+	local stamp
 	local line
 
-	line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+	TZ=UTC printf -v stamp '%(%Y-%m-%dT%H:%M:%S)T' "${now%%[.,]*}"
+	line="${stamp}.${fraction:0:3}Z ${level} ${message}"
 	printf '%s\n' "${line}" >> "${RUN_LOG}"
 	if [[ "${level}" != 'INFO' ]]; then
 		printf '%s: %s\n' "${SCRIPT_NAME}" "${line}" >&2

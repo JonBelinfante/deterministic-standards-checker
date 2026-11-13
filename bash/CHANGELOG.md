@@ -4,6 +4,15 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+**The Bash standard is now version 4: the baseline is Bash 5.0 and every log line carries the time to the millisecond** (decision 020). No rule is added (163 rules; 1,205 clauses, +3). A script written to version 3 now fails, and can be fixed by replacing two blocks. What changed:
+
+- **Baseline Bash 4.4 becomes 5.0.** The canonical version guard tests `< 500` and says `requires Bash 5.0 or later`, so a version 3 script fails VER-002. VER-001's table is now what came **after** 5.0: `EPOCHSECONDS`, `EPOCHREALTIME`, `BASH_ARGV0`, `wait -f` and the shopts `localvar_inherit`, `localvar_unset`, `progcomp_alias` and `assoc_expand_once` are accepted (checked against the Bash NEWS file). The rest of the table is unchanged. Four golden samples were changed, six added or renamed, and one test added.
+- **The canonical `log` (full and small forms) writes `YYYY-MM-DDTHH:MM:SS.mmmZ`** from one read of `EPOCHREALTIME` (it was whole seconds from `date`). It is UTC whatever `TZ` is, and it copes with a decimal comma in the locale. The run-log file name keeps its whole-second stamp. A script written to version 3 fails CLI-009 or TIR-003 until its `log` is replaced. `tests/test_log_time.py` runs the block and reads the line back.
+- **CFG-005** (text and one new clause): `EPOCHREALTIME` and `EPOCHSECONDS` are names Bash provides, so reading them in a function is allowed.
+- **A small script no longer lists `date`** under `# Requires:` when its `log` was the only user (REQ-003); `hello.sh` and its copies changed.
+- Every script in the repository that carries the two blocks was changed by a text replacement (five reference scripts, 24 reformatted copies, the golden samples with the blocks, the portability harness, `tools/release.sh`, `tools/plugin-installer.sh`). Every recorded finding position and every snapshot still matches. The five reference scripts conform to all 163 rules.
+- The release and installer scripts, their tests, CI and the plugin skill now say Bash 5.0. Not yet done: the Debian and Alpine runs of the converted portability harness on the new baseline, a run on a real Bash 5.0, and converting the `pg-replication` scripts (they were written to version 3).
+
 **The Bash standard is now version 3, with 163 rules** (decision 018). A script that conformed to version 2 is now judged by three more rules, and can fail them (see the first item). No existing golden result changes: every one of the 1,179 earlier clauses gives the same result, the reviewed snapshots are byte-identical, and the five reference scripts conform to all 163 rules. What changed:
 
 - **Three new rules on function names**, with 23 clauses (a passing and a failing golden sample each), taken from the owner's request that names be self-describing and that a name which promises only to read must not delete:

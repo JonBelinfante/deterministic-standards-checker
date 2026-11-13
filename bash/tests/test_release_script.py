@@ -17,10 +17,10 @@ CANDIDATES = ("/opt/homebrew/bin/bash", "/usr/local/bin/bash", "/usr/bin/bash", 
 
 
 def is_bash_44_or_later(path):
-    """The script needs Bash 4.4 (the baseline of the standard); macOS ships 3.2, so `bash` alone may be too old."""
+    """The script needs Bash 5.0 (the baseline of the standard); macOS ships 3.2, so `bash` alone may be too old."""
     probe = subprocess.run([path, "-c", "echo $(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] ))"],
                            capture_output=True, text=True, check=False)
-    return probe.returncode == 0 and probe.stdout.strip().isdigit() and int(probe.stdout) >= 404
+    return probe.returncode == 0 and probe.stdout.strip().isdigit() and int(probe.stdout) >= 500
 
 
 def find_bash():
@@ -34,7 +34,7 @@ def find_bash():
 BASH = find_bash()
 
 
-@unittest.skipIf(BASH is None, "no Bash 4.4 or later on this machine (on macOS: brew install bash)")
+@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
 class TheReleaseScriptStopsEarly(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

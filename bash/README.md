@@ -2,7 +2,7 @@
 
 The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 163 rules in 28 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.2.0 · Bash standard version 3 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 0.2.0 · Bash standard version 4 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -21,7 +21,7 @@ python3 -m bashcheck version
 - Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` internal error (including a file that takes longer than 5 seconds to check, which gets no verdict).
 - You choose which files to check. The checker does not guess file types or search for files.
 
-**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 3". The JSON form carries the same fields.
+**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 4". The JSON form carries the same fields.
 
 **The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 163 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
 
@@ -58,7 +58,7 @@ make plugin-build
 claude --plugin-dir dist/plugin/bash-standard
 ```
 
-**Deploy to `$HOME` with one command.** `claude` must be on your PATH (for the macOS command-line install, see the Claude Code documentation), and Bash 4.4 or later. From this folder:
+**Deploy to `$HOME` with one command.** `claude` must be on your PATH (for the macOS command-line install, see the Claude Code documentation), and Bash 5.0 or later. From this folder:
 
 ```
 tools/plugin-installer.sh
@@ -92,7 +92,7 @@ gh auth status                   # must say you are logged in to github.com
 
 The login needs permission to create releases on the repository (the default `repo` scope is enough). The script stops with `missing required command: gh` if it is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
 
-**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 4.4 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 5.0 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
 
 ```
 tools/release.sh --tag v0.2.0 --dry-run     # every check, test and build; no tag, no push, no release

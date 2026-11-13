@@ -17,13 +17,13 @@ def seen(rule, text):
 
 class Ver001Rule(unittest.TestCase):
     def test_assigning_a_new_variable(self):
-        self.assertEqual(seen(Ver001, "BASH_ARGV0=x\n"), (True, [(1, 1)]))
+        self.assertEqual(seen(Ver001, "GLOBSORT=x\n"), (True, [(1, 1)]))
 
     def test_in_arithmetic_and_in_a_string(self):
-        self.assertEqual(seen(Ver001, 'echo "t=${EPOCHSECONDS}"\n'), (True, [(1, 9)]))
+        self.assertEqual(seen(Ver001, 'echo "t=${SRANDOM}"\n'), (True, [(1, 9)]))
 
     def test_a_longer_name_is_a_different_variable(self):
-        self.assertEqual(seen(Ver001, "echo $EPOCHSECONDS_OLD\n"), (True, []))
+        self.assertEqual(seen(Ver001, "echo $SRANDOM_OLD\n"), (True, []))
 
     def test_old_transforms(self):
         self.assertEqual(seen(Ver001, 'echo "${x@E}" "${x@P}" "${x@A}" "${x@a}"\n'), (True, []))
@@ -34,11 +34,15 @@ class Ver001Rule(unittest.TestCase):
     def test_local_dash_i(self):
         self.assertEqual(seen(Ver001, "f() {\n  local -I x\n}\n"), (True, [(2, 9)]))
 
-    def test_a_shopt_from_5_0_in_the_name_list(self):
-        self.assertEqual(seen(Ver001, "shopt -s nullglob localvar_inherit\n"), (True, [(1, 19)]))
+    def test_a_shopt_after_5_0_in_the_name_list(self):
+        self.assertEqual(seen(Ver001, "shopt -s nullglob array_expand_once\n"), (True, [(1, 19)]))
+
+    def test_the_bash_5_0_additions_are_allowed(self):
+        text = 'now="${EPOCHSECONDS}"\necho "${EPOCHREALTIME}" "${BASH_ARGV0}"\nwait -f\nshopt -s localvar_inherit assoc_expand_once\n'
+        self.assertEqual(seen(Ver001, text), (True, []))
 
     def test_comments_are_not_checked(self):
-        self.assertEqual(seen(Ver001, "# uses EPOCHSECONDS\necho a\n"), (True, []))
+        self.assertEqual(seen(Ver001, "# uses SRANDOM\necho a\n"), (True, []))
 
 
 class Ver002Rule(unittest.TestCase):

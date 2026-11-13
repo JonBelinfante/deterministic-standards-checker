@@ -640,7 +640,7 @@ The design rules for this step are:
 The same `Verdict` object renders as text or JSON. This is the checker's own output for a script whose first line is `#!/bin/sh` (the full run reports more findings; two are shown):
 
 ```
-bash-check 0.2.0 | Bash standard version 3 | constitution version 1 | rules checked 163 of 163
+bash-check 0.2.0 | Bash standard version 4 | constitution version 1 | rules checked 163 of 163
 
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
   Found: the first line is not exactly `#!/usr/bin/env bash`
@@ -651,7 +651,7 @@ bad.sh:1:1  BSH-HDR-002  (P2 Explicit over implicit)
   Found: the header does not declare `# script-kind:`
   ...
 
-bad.sh does not conform to the Bash standard, version 3 (N findings).
+bad.sh does not conform to the Bash standard, version 4 (N findings).
 ```
 
 The JSON form carries the same facts as fields (shortened here):
@@ -668,7 +668,7 @@ The JSON form carries the same facts as fields (shortened here):
   "rulesChecked": 163,
   "inputs": ["bad.sh"],
   "result": "fail",
-  "summary": "1 file does not conform to the Bash standard, version 3.",
+  "summary": "1 file does not conform to the Bash standard, version 4.",
   "files": [{
     "path": "bad.sh",
     "tier": "small",
@@ -694,7 +694,7 @@ The JSON form carries the same facts as fields (shortened here):
 | `rulesChecked` of `rulesInStandard` | Shows that the checker ran every rule in the standard it names. |
 | Per file: `tier`, `result`, `findings`, `rulesApplied`, `rulesNotApplicable` | The verdict, and which rules had something to check. A rule that was not applicable could not fail the file. |
 | Per finding: rule, principle(s), location, detail, reason, fix, result | A finding is complete or it does not exist (AC9). `location` is flat today; a nested location is reserved for embedded shell in later flavours. |
-| Wording | "conforms to the Bash standard, version 3". It never says a script is good or correct (AC11). |
+| Wording | "conforms to the Bash standard, version 4". It never says a script is good or correct (AC11). |
 
 ### 7.2 Exit codes and failure modes
 

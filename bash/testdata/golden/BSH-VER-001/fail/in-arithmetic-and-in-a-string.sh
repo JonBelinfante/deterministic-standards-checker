@@ -1,1 +1,1 @@
-echo "t=${EPOCHSECONDS}"
+echo "t=${SRANDOM}"

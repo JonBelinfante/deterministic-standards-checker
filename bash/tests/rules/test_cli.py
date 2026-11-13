@@ -83,7 +83,7 @@ class Cli007Rule(unittest.TestCase):
         self.assertEqual(seen(Cli007, "( exit 1 )\n"), (True, [(1, 3)]))
 
     def test_version_guard_is_allowed(self):
-        text = 'if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404 )); then\n  exit 1\nfi\n'
+        text = 'if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 500 )); then\n  exit 1\nfi\n'
         self.assertEqual(seen(Cli007, text), (True, []))
 
 

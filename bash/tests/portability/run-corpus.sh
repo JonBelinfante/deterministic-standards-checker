@@ -6,8 +6,8 @@
 # Exit codes: 0 all checks passed, 1 a check failed, 2 usage or configuration error
 set -Eeuo pipefail
 
-if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 404 )); then
-  printf '%s requires Bash 4.4 or later\n' "${0##*/}" >&2
+if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 500 )); then
+  printf '%s requires Bash 5.0 or later\n' "${0##*/}" >&2
   exit 1
 fi
 
@@ -31,9 +31,13 @@ declare -a CLEANUP_PATHS=()
 log() {
   local level="${1:?level required}"
   local message="${2:?message required}"
+  local now="${EPOCHREALTIME}"
+  local fraction="${now#*[.,]}"
+  local stamp
   local line
 
-  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) ${level} ${message}"
+  TZ=UTC printf -v stamp '%(%Y-%m-%dT%H:%M:%S)T' "${now%%[.,]*}"
+  line="${stamp}.${fraction:0:3}Z ${level} ${message}"
   if [[ -n "${RUN_LOG}" ]]; then
     printf '%s\n' "${line}" >> "${RUN_LOG}"
   fi
@@ -77,7 +81,7 @@ Usage: run-corpus.sh [-h | --help]
 
 Portability test for the comfort corpus: run it on each platform, with that platform's
 own tools on PATH. It runs every corpus script and checks exit codes and key output.
-It needs Bash 4.4 or later on PATH as `bash`.
+It needs Bash 5.0 or later on PATH as `bash`.
 
 Environment:
   WORK_DIR     an empty directory to work in (required; deleted and recreated)

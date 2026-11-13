@@ -39,7 +39,7 @@ class Check(unittest.TestCase):
     def test_a_conforming_file_exits_0(self):
         code, out, err = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("a.sh conforms to the Bash standard, version 3.", out)
+        self.assertIn("a.sh conforms to the Bash standard, version 4.", out)
 
     def test_a_file_that_does_not_conform_exits_1(self):
         code, out, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": BAD})
@@ -58,7 +58,7 @@ class Check(unittest.TestCase):
 
     def test_the_text_form_is_the_default(self):
         _, text, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
-        self.assertTrue(text.startswith("bash-check 0.2.0 | Bash standard version 3 | constitution version 1"))
+        self.assertTrue(text.startswith("bash-check 0.2.0 | Bash standard version 4 | constitution version 1"))
 
     def test_several_files_are_reported_in_path_order(self):
         _, out, _ = run(["check", "--root", "/r", "--format", "json", "/r/b.sh", "/r/a.sh"], {"/r/a.sh": GOOD, "/r/b.sh": GOOD})
@@ -127,7 +127,7 @@ class Rules(unittest.TestCase):
         code, out, _ = run(["rules"])
         self.assertEqual(code, 0)
         lines = out.splitlines()
-        self.assertEqual(lines[0], "Bash standard version 3 | constitution version 1 | 163 rules, " + str(BUILT) + " implemented")
+        self.assertEqual(lines[0], "Bash standard version 4 | constitution version 1 | 163 rules, " + str(BUILT) + " implemented")
         rows = [line for line in lines if "BSH-" in line]
         self.assertEqual(len(rows), 163)
         self.assertTrue(any(line.startswith("  BSH-FMT-001  P3,P4   ") for line in rows))  # built: a space
@@ -171,7 +171,7 @@ class Version(unittest.TestCase):
     def test_prints_the_versions_that_define_the_law_applied(self):
         code, out, _ = run(["version"])
         self.assertEqual(code, 0)
-        self.assertEqual(out, "bash-check 0.2.0\nBash standard version 3\nconstitution version 1\n"
+        self.assertEqual(out, "bash-check 0.2.0\nBash standard version 4\nconstitution version 1\n"
                               "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 163\n")
 
 

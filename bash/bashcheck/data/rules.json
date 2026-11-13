@@ -1,5 +1,5 @@
 {
-  "standard": {"name": "Bash standard", "version": 3},
+  "standard": {"name": "Bash standard", "version": 4},
   "constitutionVersion": 1,
   "principles": [
     {"id": "P1", "name": "Fail predictably"},
@@ -162,7 +162,7 @@
       "table": "REQ",
       "stage": 3,
       "principles": ["P2", "P6"],
-      "text": "Every external command the script runs is listed. An external command is the command word of a simple command, anywhere in the file, that is not a shell keyword, a Bash 4.4 builtin or a function defined in the file. Wrappers (`sudo`, `doas`, `env`, `command`, `exec`, `nohup`, `nice`, `time`, `builtin`) are looked through. Names that appear only as arguments (`find -exec rm`, `xargs rm`, `command -v tool`) and text inside `trap` strings are not counted.",
+      "text": "Every external command the script runs is listed. An external command is the command word of a simple command, anywhere in the file, that is not a shell keyword, a Bash 5.0 builtin or a function defined in the file. Wrappers (`sudo`, `doas`, `env`, `command`, `exec`, `nohup`, `nice`, `time`, `builtin`) are looked through. Names that appear only as arguments (`find -exec rm`, `xargs rm`, `command -v tool`) and text inside `trap` strings are not counted.",
       "why": "An unlisted command is a hidden dependency that fails on the one machine that lacks it.",
       "fix": "Add the missing command to `# Requires:`, in alphabetical position.",
       "profile": "F",
@@ -306,9 +306,9 @@
       "table": "RUN",
       "stage": 3,
       "principles": ["P1", "P6"],
-      "text": "No syntax, builtin option, special variable or `shopt` introduced after Bash 4.4, from a pinned table: the variables `EPOCHSECONDS`, `EPOCHREALTIME`, `SRANDOM`, `BASH_ARGV0`, `BASH_MONOSECONDS`, `BASH_TRAPSIG` and `GLOBSORT`; the transforms `${var@U}`, `@u`, `@L`, `@K` and `@k`; `wait -f`, `wait -p`, `local -I`, `declare -I`, `trap -P`, `ulimit -R`, `source -p` (or `. -p`) and `read -E`; and the `shopt` names added or made visible in Bash 5.0 to 5.3 (`localvar_inherit`, `localvar_unset`, `progcomp_alias`, `assoc_expand_once`, `array_expand_once`, `patsub_replacement`, `varredir_close`, `globskipdots`, `noexpand_translation` and `bash_source_fullpath`).",
-      "why": "A script that claims 4.4 but uses 5.x features fails on the older machines it says it supports.",
-      "fix": "Replace the construct with one available in Bash 4.4. The finding names the alternative where one exists.",
+      "text": "No syntax, builtin option, special variable or `shopt` introduced after Bash 5.0, from a pinned table: the variables `SRANDOM`, `BASH_MONOSECONDS`, `BASH_TRAPSIG` and `GLOBSORT`; the transforms `${var@U}`, `@u`, `@L`, `@K` and `@k`; `wait -p`, `local -I`, `declare -I`, `trap -P`, `ulimit -R`, `source -p` (or `. -p`) and `read -E`; and the `shopt` names added in Bash 5.1 to 5.3 (`array_expand_once`, `patsub_replacement`, `varredir_close`, `globskipdots`, `noexpand_translation` and `bash_source_fullpath`). The Bash 5.0 additions (`EPOCHSECONDS`, `EPOCHREALTIME`, `BASH_ARGV0`, `wait -f`, and the shopts `localvar_inherit`, `localvar_unset`, `progcomp_alias` and `assoc_expand_once`) are allowed.",
+      "why": "A script that claims 5.0 but uses 5.1 or later features fails on the older machines it says it supports.",
+      "fix": "Replace the construct with one available in Bash 5.0. The finding names the alternative where one exists.",
       "profile": "A",
       "tiers": "all"
     },
@@ -606,7 +606,7 @@
       "table": "CFG",
       "stage": 4,
       "principles": ["P7", "P3"],
-      "text": "Inside functions, environment variables are not read directly. An expansion of a name is allowed if the name is a local, loop variable or `read` target of that function; is set at the top level of the file; or is one Bash provides (positional and special parameters, `BASH_*`, `FUNCNAME`, `LINENO`, `RANDOM`, `SECONDS`, `PIPESTATUS`, `REPLY`, `IFS` and similar). Any other name is a read of the environment and fails.",
+      "text": "Inside functions, environment variables are not read directly. An expansion of a name is allowed if the name is a local, loop variable or `read` target of that function; is set at the top level of the file; or is one Bash provides (positional and special parameters, `BASH_*`, `FUNCNAME`, `LINENO`, `RANDOM`, `SECONDS`, `EPOCHREALTIME`, `EPOCHSECONDS`, `PIPESTATUS`, `REPLY`, `IFS` and similar). Any other name is a read of the environment and fails.",
       "why": "A function that quietly reads the environment has a hidden dependency. Readers can't see what a script needs, and the function behaves differently on different machines.",
       "fix": "Read the value once in the environment block and pass it to the function as an argument.",
       "profile": "F",
