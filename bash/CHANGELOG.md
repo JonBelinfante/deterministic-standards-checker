@@ -4,7 +4,7 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## 0.3.0 (13 November 2026)
 
-The first release. The version moves from 0.2.0 to 0.3.0 because the Bash standard changed (version 4) after the 0.2.0 baseline below; no 0.2.0 release was cut.
+Released as `v0.3.0` on GitHub on 13 November 2026 (`bashcheck.pyz` SHA-256 `db6f66e8fd0a0174bd1f3a8ed6cf4db57a5000fa852b97dd3f593b230a418010`). The version moves from 0.2.0 (released 12 November 2026 with standard version 3 and the Bash 4.4 baseline; the baseline entry below) to 0.3.0 because the Bash standard changed to version 4.
 
 **The Bash standard is now version 4: the baseline is Bash 5.0 and every log line carries the time to the millisecond** (decision 020). No rule is added (163 rules; 1,205 clauses, +3). A script written to version 3 now fails, and can be fixed by replacing two blocks. What changed:
 

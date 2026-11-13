@@ -116,7 +116,7 @@ python3 "$HOME/.claude/local-marketplaces/bashcheck/bash-standard/bin/check.py" 
 
 Exit codes are the checker's. The plugin runs `bashcheck.pyz` with `python3`. Before it does, the wrapper requires the file's SHA-256 to equal both the checksum file beside it and a digest written into `check.py` at build time; if not, or if the file is missing, it is exit 3 and nothing is run. This catches damage and a careless swap, not someone who can rewrite the whole folder; only a checksum published with a release will do that. Output without `--plan` is byte-identical to `python3 -m bashcheck check --format json`.
 
-Not done: no release is cut, so there is no published tarball or checksum; the plugin has run on macOS only; the commands above follow the Claude Code documentation and have not been run against a live Claude Code install.
+Done and not done: releases `v0.2.0` and `v0.3.0` are published, each with a tarball and the checksum in its notes. The plugin has run on macOS only. The install commands were run for real on 13 November (the skill loads and the installed `check.py` conforms a reference script); the hook has not been run live.
 
 ## Guarantees and limits
 
@@ -182,6 +182,6 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 - The Claude plugin is built (decision 019) but not yet run in a live Claude Code install, and not published.
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
-- Release: the version is 0.2.0 and no release has been cut. The checksum must be recorded at each release.
+- Release: the version is 0.3.0, released on GitHub as `v0.3.0` (checksum in the Release notes). `v0.2.0` was released the day before, to standard version 3. The checksum must be recorded at each release; `tools/release.sh` does it.
 - The Linux and other-Python runs of the suite (decision 013) were made on 12 November before the parser split, the nesting and time limits and the trail. The current code has passed on macOS with Python 3.9 and 3.14 only. Repeat the matrix, and compare the single-file checksum across systems, before the first release.
 - The trail's release evidence pack (a trail of the comfort corpus kept with each release) and a CI upload of it are not set up.
