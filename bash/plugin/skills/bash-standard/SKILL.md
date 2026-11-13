@@ -21,19 +21,26 @@ These scripts pass every rule. The tier is worked out from the script's content;
 
 ## The shape of an executable
 
-In this order: `#!/usr/bin/env bash`; a header (`# script-kind:`, `# Purpose:`, `# Usage:`, `# Requires:` sorted alphabetically, `# Exit codes:`); `set -Eeuo pipefail`; the version guard; `shopt -s inherit_errexit`; `export LC_COLLATE=C`; environment block; constants; documented functions, each defined before use; the traps; `main "$@"` as the last line. The log, die, usage and trap blocks must match the canonical text in the examples exactly, so copy them.
+In this order (STX-001): `#!/usr/bin/env bash`; a header (`# script-kind:`, `# Purpose:`, `# Usage:`, `# Requires:` sorted alphabetically, `# Exit codes:`); `set -Eeuo pipefail`; the version guard; `shopt -s inherit_errexit`; `export LC_COLLATE=C` **only if the script runs `awk`, `comm`, `grep`, `join`, `sed`, `sort` or `uniq`** (LOC-001; leave it out otherwise); the environment block; other constants; the state declarations; documented functions, each defined before use; the two traps; `main "$@"` as the last line. The log, die, usage and trap blocks must match the canonical text in the examples exactly, so copy them. Nothing else may sit at the top level (STX-002).
+
+A script that uses `mktemp`, a `trap`, or an option that takes a value is at least medium (TIR-002), so it carries the medium template.
 
 ## Rules of thumb
 
-- Two-space indentation. One command per line. Lines of at most 100 characters. One blank line between blocks.
-- Functions: at most 40 lines, at most 4 parameters, each named from `local x="${1:?...}"`, each preceded by a comment.
-- Function names are lower snake case, made of whole words (`compress_old`, not `x1`, `do_it` or `_ts`). No vague words (`stuff`, `helper`, `util`, `foo`).
-- A function whose name starts with `check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate` or `verify` only reads: no `rm`, `kill`, `eval`, `source`, and nothing it calls may do those.
-- Quote and brace every expansion: `"${name}"`, `"$@"`. Use `[[ ]]`, never `[ ]`. No `eval`, backticks, `$?`, `|| true` or `xargs` (use `find -exec ... {} +`).
-- Nesting at most 3 deep. `if` chains of at most 2 `elif`. Every `case` has a `*)` branch.
-- Arrays: `local -a`, fill with `mapfile`, expand as `"${items[@]}"`.
-- Configuration comes from the environment with `:-` defaults; no secrets, URLs or addresses in the code. Temporary files come from `mktemp` with a template.
-- Portable to Linux, macOS, Git Bash and containers on Bash 4.4: no GNU-only flags, no absolute command paths.
+Each is a rule the checker enforces; the ID says where to read more in `references/standard.md`.
+
+- Layout: two-space indentation, one command per line, lines of at most 100 characters (LAY-005), a pipeline of more than two stages with one stage per line and `|` last (PIP-001).
+- Functions: at most 40 lines (LAY-006), at most 4 parameters (FUN-002), each preceded by a comment. Positional parameters are read only as `local name="${1:?message}"` (FUN-001).
+- Names are lower snake case, made of whole words of three or more letters (`compress_old`, not `x1`, `do_it` or `_ts`), with no vague words (`stuff`, `helper`, `util`, `foo`) (NAM-006, NAM-007).
+- A function whose name starts with `check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate` or `verify` only reads: no `rm`, `kill`, `eval`, `source`, and nothing it calls may do those. A command word that is a variable (`"${cmd}"`) counts as unseen code (FUN-004).
+- Quote and brace every expansion: `"${name}"`, `"$@"`, never `$*` (QUO-001 to QUO-003).
+- Declare and assign separately when the value is a command: `local x` then `x="$(cmd)"` (ERR-003).
+- Banned: `eval`, backticks, `[ ]` and `test`, the `function` keyword, `expr` and `let`, `which` (use `command -v`), `echo` with options or variables (use `printf`), `xargs` (use `find ... -exec cmd {} +` or a `while IFS= read -r` loop), `A && B || C`, `|| true` and `|| :`, `set +e`, testing `$?`, `sudo` (BAN-*, PIP-002, PIP-004, ERR-002, ERR-006, FLO-006, SEC-004).
+- Control flow: at most 2 `elif`, every `case` has a `*)` branch, and a chain that tests one variable against literals is a `case` (FLO-001, FLO-002, FLO-004). Nesting at most 3 deep (LAY-007).
+- Arrays: `local -a`; fill with `mapfile -t name <<< "${output}"` from a captured variable; expand as `"${items[@]}"` (ARR-001).
+- Configuration is imported in one block as `readonly NAME="${NAME:-default}"`. The default is a literal or another environment value (`${TMPDIR:-/tmp}`), not a built-up path such as `${HOME}/x`; build such a path in a constant afterwards (CFG-002). A required value has an empty default and is checked in `check_environment`.
+- Temporary files come from `mktemp` with a template ending in `XXXXXX`, and each is added to `CLEANUP_PATHS` on the next statement (SEC-001, ERR-004). No literal `/tmp/...` paths.
+- Portable to Linux, macOS, Git Bash and containers on Bash 4.4: nothing from the portability table (`sed -i`, `date -d`, `grep -P`, `stat`, `timeout` and so on; PLT-001), no absolute command paths, and platform detection only inside `detect_platform` (PLT-002).
 - Interactive scripts (prompts, colour) are outside the standard.
 
 ## When you need more

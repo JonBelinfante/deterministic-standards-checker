@@ -81,6 +81,22 @@ class ThePluginBuild(BuiltPlugin):
                 self.assertIsNotNone(head)
                 self.assertEqual(head.group(1), skill)
 
+    def test_every_rule_the_skills_cite_exists(self):
+        with open(os.path.join(ROOT, "bashcheck", "data", "rules.json"), encoding="utf-8") as f:
+            known = {rule["id"].replace("BSH-", "", 1) for rule in json.load(f)["rules"]}
+            families = {name.split("-")[0] for name in known}
+        for skill in ("bash-standard", "bash-check"):
+            with open(os.path.join(self.plugin, "skills", skill, "SKILL.md"), encoding="utf-8") as f:
+                text = f.read()
+            for cited in re.findall(r"\b([A-Z]{3}-\d{3})\b", text):
+                if cited.split("-")[0] not in families:
+                    continue  # not a rule ID (for example SHA-256)
+                with self.subTest(skill=skill, rule=cited):
+                    self.assertIn(cited, known)
+            for family in re.findall(r"\b([A-Z]{3})-\*", text):
+                with self.subTest(skill=skill, family=family):
+                    self.assertIn(family, families)
+
     def test_every_reference_script_the_skill_names_exists(self):
         with open(os.path.join(self.plugin, "skills", "bash-standard", "SKILL.md"), encoding="utf-8") as f:
             named = set(re.findall(r"`([\w-]+\.sh)`", f.read()))

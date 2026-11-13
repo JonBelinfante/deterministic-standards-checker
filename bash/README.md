@@ -44,7 +44,7 @@ A thin Claude Code plugin ([decision 019](docs/decisions/019-claude-plugin-built
 - `bash-check`: runs the checker (`bin/check.py`, which first verifies the SHA-256 of `bashcheck.pyz`) and tells Claude to fix the findings stage by stage, checking again after each group.
 - Hook (off by default): after Claude writes or edits a `.sh` file, runs the check and sends the findings back. Switch it on with `BASHCHECK_HOOK=1` in the environment that starts Claude Code.
 
-The checker file is built, never committed (`dist/` is not in git). Needs Python 3.9 or later and `make`. Releasing also needs `git`, `tar` and the GitHub CLI `gh` (see **Release**).
+The checker file is built, never committed to git (`dist/` is not tracked, so it is in no commit and not in the history). Needs Python 3.9 or later and `make`. Releasing also needs `git`, `tar` and the GitHub CLI `gh` (see **Release**).
 
 **Build** (writes `dist/plugin/`, a marketplace holding the plugin):
 
@@ -58,7 +58,15 @@ make plugin-build
 claude --plugin-dir dist/plugin/bash-standard
 ```
 
-**Deploy to `$HOME`.** This builds the plugin into `$HOME/.claude/local-marketplaces/bashcheck` (change it with `make plugin-install PLUGIN_DIR=/some/folder`), then you add it once in Claude Code:
+**Deploy to `$HOME` with one command.** `claude` must be on your PATH (for the macOS command-line install, see the Claude Code documentation), and Bash 4.4 or later. From this folder:
+
+```
+tools/plugin-installer.sh
+```
+
+It builds the plugin and its marketplace into `$HOME/.claude/local-marketplaces/bashcheck` (`MARKETPLACE_ROOT` changes the base folder), adds the marketplace (or refreshes it if it is already added), installs the plugin (replacing an installed copy), then checks the result: it runs the installed `check.py` on a reference script, which must report that it conforms, and it reads `claude plugin list --json`, where the plugin must be listed and enabled. Any failed step is exit 1 and says which. It is safe to run again. Then run `/reload-plugins` in any session that is already open. The script is written to the Bash standard (a test keeps it so); its early refusals are tested, and the full install was run only against a stand-in `claude` and a scratch folder.
+
+**Deploy to `$HOME` by hand.** This builds the plugin into `$HOME/.claude/local-marketplaces/bashcheck` (change it with `make plugin-install PLUGIN_DIR=/some/folder`), then you add it once in Claude Code:
 
 ```
 make plugin-install
@@ -68,7 +76,7 @@ claude plugin install bash-standard@bashcheck
 
 Inside a session the same steps are `/plugin marketplace add ...` and `/plugin install bash-standard@bashcheck`. The skills appear as `/bash-standard:bash-standard` and `/bash-standard:bash-check`, and Claude uses them when you write or check Bash.
 
-**Update.** Run `make plugin-install` again and then `/reload-plugins` (or start a new session). A local folder marketplace is read in place, so no version bump is needed. Bump `version` in `plugin/.claude-plugin/plugin.json` at each release.
+**Update.** Run `tools/plugin-installer.sh` again and then `/reload-plugins` (or start a new session). Claude Code installs a copy of the plugin under `~/.claude/plugins/cache/`, so rebuilding the marketplace folder alone does not change the installed plugin: the script uninstalls and installs again. Bump `version` in `plugin/.claude-plugin/plugin.json` (and `bashcheck/version.py`) at each release.
 
 **Remove.** `claude plugin marketplace remove bashcheck` (this also uninstalls the plugin), then delete the folder.
 
@@ -84,7 +92,7 @@ gh auth status                   # must say you are logged in to github.com
 
 The login needs permission to create releases on the repository (the default `repo` scope is enough). The script stops with `missing required command: gh` if it is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
 
-**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in the repository. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 4.4 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 4.4 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
 
 ```
 tools/release.sh --tag v0.2.0 --dry-run     # every check, test and build; no tag, no push, no release
