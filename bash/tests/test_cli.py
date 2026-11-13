@@ -58,7 +58,7 @@ class Check(unittest.TestCase):
 
     def test_the_text_form_is_the_default(self):
         _, text, _ = run(["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD})
-        self.assertTrue(text.startswith("bash-check 0.2.0 | Bash standard version 4 | constitution version 1"))
+        self.assertTrue(text.startswith("bash-check 0.3.0 | Bash standard version 4 | constitution version 1"))
 
     def test_several_files_are_reported_in_path_order(self):
         _, out, _ = run(["check", "--root", "/r", "--format", "json", "/r/b.sh", "/r/a.sh"], {"/r/a.sh": GOOD, "/r/b.sh": GOOD})
@@ -171,7 +171,7 @@ class Version(unittest.TestCase):
     def test_prints_the_versions_that_define_the_law_applied(self):
         code, out, _ = run(["version"])
         self.assertEqual(code, 0)
-        self.assertEqual(out, "bash-check 0.2.0\nBash standard version 4\nconstitution version 1\n"
+        self.assertEqual(out, "bash-check 0.3.0\nBash standard version 4\nconstitution version 1\n"
                               "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 163\n")
 
 

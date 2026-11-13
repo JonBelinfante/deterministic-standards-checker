@@ -2,7 +2,7 @@
 
 The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 163 rules in 28 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.2.0 · Bash standard version 4 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 0.3.0 · Bash standard version 4 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -95,9 +95,9 @@ The login needs permission to create releases on the repository (the default `re
 **Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 5.0 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
 
 ```
-tools/release.sh --tag v0.2.0 --dry-run     # every check, test and build; no tag, no push, no release
-tools/release.sh --tag v0.2.0               # the same, then tag, push the tag and create the GitHub Release
-INSTALL_PLUGIN=yes tools/release.sh --tag v0.2.0    # and also install the plugin into $HOME
+tools/release.sh --tag v0.3.0 --dry-run     # every check, test and build; no tag, no push, no release
+tools/release.sh --tag v0.3.0               # the same, then tag, push the tag and create the GitHub Release
+INSTALL_PLUGIN=yes tools/release.sh --tag v0.3.0    # and also install the plugin into $HOME
 ```
 
 What it does, in order, stopping at the first failure: checks the tag is `v` and three numbers; checks both version files agree with it; checks you are on `main`, with nothing uncommitted, level with `origin/main`, and that the tag exists neither here nor on `origin`; runs `make py-test` and `make py-run`; runs `make py-build` and `make plugin-build`; packs `dist/bash-standard-plugin-0.2.0.tar.gz`; creates an annotated tag and pushes it; creates the Release with `bashcheck.pyz`, its checksum file and the plugin archive, and the checksum in the notes. `RELEASE_BRANCH` and `RELEASE_REMOTE` change the branch and remote (defaults `main` and `origin`). Exit codes: 0 done, 1 a check or step failed, 2 usage error.

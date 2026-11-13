@@ -26,7 +26,7 @@ A time to the millisecond needs a clock source, and none was portable under the 
 
 - **No fallback for older Bash.** The version guard stops anything below 5.0 with a clear message, so the log block needs no `date +%N` fallback.
 - **No microseconds.** Three digits, as asked for "milliseconds". `EPOCHREALTIME` has six; the rest is cut, not rounded, so the time never runs ahead of the clock.
-- **No change to the checker.** `bashcheck` itself is Python and unaffected; the checker's version stays 0.2.0 and no release has been cut.
+- **No change to the checker.** `bashcheck` itself is Python and unaffected; the checker's version moves from 0.2.0 to 0.3.0 with the release of this change (no 0.2.0 release was ever cut).
 - **Other people's scripts are not converted.** Any script written to version 3 now fails VER-002 and the `log` comparison (CLI-009, TIR-003) until its two blocks are replaced. That includes the converted `pg-replication` scripts outside this repository.
 
 ## Consequences

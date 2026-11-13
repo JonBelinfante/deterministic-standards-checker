@@ -2,7 +2,9 @@
 
 Every change to a golden result is recorded here with what changed and why (PRD AC18). Versions follow the checker version in `bashcheck/version.py`. Changes after the baseline below are listed above it, newest first.
 
-## Unreleased
+## 0.3.0 (13 November 2026)
+
+The first release. The version moves from 0.2.0 to 0.3.0 because the Bash standard changed (version 4) after the 0.2.0 baseline below; no 0.2.0 release was cut.
 
 **The Bash standard is now version 4: the baseline is Bash 5.0 and every log line carries the time to the millisecond** (decision 020). No rule is added (163 rules; 1,205 clauses, +3). A script written to version 3 now fails, and can be fixed by replacing two blocks. What changed:
 

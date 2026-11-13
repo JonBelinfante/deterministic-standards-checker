@@ -640,7 +640,7 @@ The design rules for this step are:
 The same `Verdict` object renders as text or JSON. This is the checker's own output for a script whose first line is `#!/bin/sh` (the full run reports more findings; two are shown):
 
 ```
-bash-check 0.2.0 | Bash standard version 4 | constitution version 1 | rules checked 163 of 163
+bash-check 0.3.0 | Bash standard version 4 | constitution version 1 | rules checked 163 of 163
 
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
   Found: the first line is not exactly `#!/usr/bin/env bash`
@@ -659,7 +659,7 @@ The JSON form carries the same facts as fields (shortened here):
 ```json
 {
   "checker": "bash-check",
-  "checkerVersion": "0.2.0",
+  "checkerVersion": "0.3.0",
   "standard": { "name": "Bash standard", "version": 3 },
   "constitutionVersion": 1,
   "parser": { "name": "bashcheck.outline", "version": "1" },
@@ -764,7 +764,7 @@ The constitution (P8, last paragraph) is explicit: the checker writes no run log
 **What it contains.** JSON Lines, one record per line, in a fixed order: one `run` record, then for each file (in the sorted order of the verdict) one `file` record followed by one `rule` record for each of the rules in ID order, then one `result` record.
 
 ```json
-{"record":"run","checker":"bash-check","checkerVersion":"0.2.0","standardVersion":3,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":163,"rulesChecked":163}
+{"record":"run","checker":"bash-check","checkerVersion":"0.3.0","standardVersion":4,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":163,"rulesChecked":163}
 {"record":"file","path":"bad.sh","sha256":"…","bytes":28,"tier":"small","parsed":true}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-001","stage":1,"outcome":"findings","findings":1,"at":[[1,1]]}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-005","stage":1,"outcome":"clean","findings":0}

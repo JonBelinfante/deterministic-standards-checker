@@ -16,7 +16,7 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 0.2.0 | Bash standard version 4 | constitution version 1 | rules checked 163 of 163
+bash-check 0.3.0 | Bash standard version 4 | constitution version 1 | rules checked 163 of 163
 
 hello.sh conforms to the Bash standard, version 4.
 ```
@@ -86,6 +86,6 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 | Flavour | State |
 |---|---|
-| Bash | Built. Version 0.2.0, standard version 4, 163 rules |
+| Bash | Built. Version 0.3.0, standard version 4, 163 rules |
 | Claude plugin | Built (`bash/plugin/`, [decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Not yet run in a live Claude Code install; no release published |
 | Dockerfile, Compose, Python, Java | Not started. Each will get its own folder, reusing the verdict format |

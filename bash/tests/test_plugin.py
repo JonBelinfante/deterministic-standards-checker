@@ -51,6 +51,11 @@ class ThePluginBuild(BuiltPlugin):
                 self.assertTrue(os.path.isfile(os.path.join(self.plugin, path)))
         self.assertTrue(os.path.isfile(os.path.join(self.market, ".claude-plugin", "marketplace.json")))
 
+    def test_the_plugin_version_is_the_checker_version(self):
+        from bashcheck.version import VERSION
+        with open(os.path.join(ROOT, "plugin", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["version"], VERSION)
+
     def test_the_marketplace_names_the_plugin_and_its_version(self):
         with open(os.path.join(self.market, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
             listed = json.load(f)["plugins"][0]
