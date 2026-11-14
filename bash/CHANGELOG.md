@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.4.1 (14 November 2026)
+
 **Documentation only: the standard is easier to read. No rule, golden result or verdict changes.**
 
 - **New section "What every executable must do"** at the top of `docs/bash-standard.md`: one table of requirements with the rules that check each (help, exit codes, `main`, logging, traps, header, quoting), so a reader no longer has to find them across the families.
