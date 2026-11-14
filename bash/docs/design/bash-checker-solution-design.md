@@ -594,7 +594,7 @@ A worked example, for the file `broken.sh` whose body is `if then`:
 ```mermaid
 flowchart TD
     file["broken.sh<br/>shebang + 'if then'"] --> tier["tier_of: the file does not parse<br/>so tier = none"]
-    tier --> all["151 rules for every tier: run<br/>12 tier-limited rules: not applicable"]
+    tier --> all["156 rules for every tier: run<br/>12 tier-limited rules: not applicable"]
     all --> tree["tree rules get no tree<br/>not applicable"]
     all --> byte["byte and header rules run"]
     byte --> f1["HDR-002 (stage 1): no script-kind line<br/>and the other header rules"]
