@@ -11,6 +11,7 @@ import io
 import json
 import os
 import pkgutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -244,9 +245,13 @@ class TheTrailCarriesLineage(unittest.TestCase):
 class TheTrailHoldsNothingThatVaries(unittest.TestCase):
     def test_no_time_host_user_environment_or_absolute_path(self):
         text = go(inputs(a_sh=BAD)).trail
-        for forbidden in (os.getcwd(), os.path.expanduser("~"), ROOT, "/r/", "/t/", os.environ.get("USER", "-user-"),
-                          os.uname().nodename, str(os.getpid())):
+        for forbidden in (os.getcwd(), os.path.expanduser("~"), ROOT, "/r/", "/t/"):
             self.assertNotIn(forbidden, text, forbidden)
+        # A user name, a host name and the process number are short words or digits that can occur in the trail by
+        # chance (a rule ID, a word such as "tier", a SHA-256: the check failed the CI run on the v0.5.0 tag on the
+        # digits 2209 inside a digest). So each is looked for only as a whole token, with a name character on neither side.
+        for name in (os.environ.get("USER", "-user-"), os.uname().nodename, str(os.getpid())):
+            self.assertIsNone(re.search(r"(?<![A-Za-z0-9_.-])%s(?![A-Za-z0-9_.-])" % re.escape(name), text), name)
 
     def test_it_does_not_name_its_own_path(self):
         self.assertNotIn("out.trail", go(inputs(a_sh=BAD)).trail)

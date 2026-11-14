@@ -160,7 +160,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 ### 3.12 The runtime library (decision 023: built, standard version 6)
 
-*Status: built and tested on 14 November 2026; not yet released (it will be 0.5.0). It answers step 2 of decision 021 and needed no change to the constitution or the PRD.*
+*Status: built and tested on 14 November 2026 and released as 0.5.0. It answers step 2 of decision 021 and needed no change to the constitution or the PRD.*
 
 **The aim.** A medium or large script does not carry `log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands` or `require_integer`. They are held once in a reserved library, `runtime.sh`, which a script imports with one line. A small script keeps its own `log` and `die`, because the constitution (P8) gives the smallest scripts a one-file log and the larger ones a new file for each run.
 

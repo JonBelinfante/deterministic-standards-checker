@@ -4,7 +4,7 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
-Nothing yet.
+**Tests only: no rule, golden result or verdict changes.** `tests/test_trail.py` no longer fails by chance: it looked for the process number anywhere in the trail, and a short number can occur inside a SHA-256 (it failed the CI run on the `v0.5.0` tag on the digits `2209`). It now looks for the number only as a whole token, outside a hexadecimal digest.
 
 ## 0.5.0 (14 November 2026)
 

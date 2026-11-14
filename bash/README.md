@@ -144,7 +144,7 @@ Rules LIB-001 and LIB-002 check the form. The checker never opens, follows or ev
 - **Three conventions.** (1) ShellCheck cannot follow `source "${SCRIPT_DIR}..."`: write `# shellcheck source=./name.sh` above the import and set `source-path=SCRIPTDIR` in the project's ShellCheck configuration (HDR-005 allows it; it forbids only `shellcheck disable`). (2) `SCRIPT_DIR` has one form, because command substitution is not allowed in top-level constants, so `dirname` and `cd ... && pwd` are rejected. (3) A library may assume `log`, `die` and `SCRIPT_NAME` exist, because the importing script supplies them; the checker cannot verify that.
 - **Existing scripts.** `python3 -B -m tools.use_runtime FILE...` removes the functions and state that are exactly the standard's text, adds `SCRIPT_DIR` and the import, and prunes `# Requires:`. It is a convenience outside the checker and judges nothing: run the checker on the result. Small scripts and scripts whose blocks were edited are left as they are.
 
-The decision is [023](docs/decisions/023-runtime-library.md); the design is section 3.12 of the [solution design](docs/design/bash-checker-solution-design.md) and the tests are section 8.4 of the [test strategy](docs/design/bash-checker-test-strategy.md). The release that brings it will be 0.5.0.
+The decision is [023](docs/decisions/023-runtime-library.md); the design is section 3.12 of the [solution design](docs/design/bash-checker-solution-design.md) and the tests are section 8.4 of the [test strategy](docs/design/bash-checker-test-strategy.md). It was released in 0.5.0.
 
 ## Guarantees and limits
 
@@ -209,7 +209,6 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 ## What is not done
 
-- **Decision 023 (the runtime library, standard version 6) is built but not yet released** (it will be 0.5.0). See **Sharing code between scripts**. The installed plugin is the 0.4.1 build and does not know it until the plugin is rebuilt (`tools/plugin-installer.sh`).
 - The byte-for-byte comparison of the plugin route with a plain pre-commit hook is not done.
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
 - The Python 3.10 to 3.13 runs on Linux and the cross-system checksum comparison of 12 November (decision 013) were made before the parser split, the limits and the trail. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13, and `release.yml` rebuilt `v0.4.1` on a clean runner and compared the checksum; the full 3.9 to 3.14 matrix has not been repeated.
