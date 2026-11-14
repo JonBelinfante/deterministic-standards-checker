@@ -14,6 +14,10 @@ Run it on each supported platform with that platform's own tools. Results (12 No
 | Bash 5.0, the baseline (Docker `bash:5.0`, aarch64, BusyBox; 14 November 2026) | 5.0.18 | 33 passed |
 | Linux with GNU tools (Debian 13, Docker, aarch64; 14 November 2026) | 5.2.37 | 33 passed |
 | Alpine 3.24 (Docker, aarch64, BusyBox, musl; 14 November 2026) | 5.3.9 | 33 passed |
+| macOS 27.0.1 (arm64), system tools only (14 November 2026, standard version 6, `runtime.sh`) | 5.3.20 (Homebrew) | 33 passed |
+| Bash 5.0, the baseline (Docker `bash:5.0`; 14 November 2026, standard version 6, `runtime.sh`) | 5.0.18 | 33 passed |
+| Linux with GNU tools (Debian 13, Docker, aarch64; 14 November 2026, standard version 6, `runtime.sh`) | 5.2.37 | 33 passed |
+| Alpine 3.24 (Docker, aarch64, BusyBox, musl; 14 November 2026, standard version 6, `runtime.sh`) | 5.3.9 | 33 passed |
 | Windows, Git Bash | | not run. Accepted by Jon Belinfante on 12 November 2026 as covered by reasoning: it cannot be reached from the machines used so far |
 
 ```

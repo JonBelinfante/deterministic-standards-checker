@@ -1,7 +1,7 @@
 """Safety and encoding, proved on the inputs of every rule (AC3, AC4, AC12).
 
 `test_safety.py` and `test_determinism.py` use a few hand-made scripts. These tests use the golden samples, one
-passing and one failing for every rule, so each of the 163 rules has met the guards: nothing is started, no network
+passing and one failing for every rule, so each of the 168 rules has met the guards: nothing is started, no network
 is used, only the declared files and the rule data are opened, nothing is written, and bytes that are not plain LF
 text fail under their own rule instead of breaking anything.
 """

@@ -1,5 +1,7 @@
 # Requires: awk
 main() {
-  start_run_log
+  while (( $# > 0 )); do
+    shift
+  done
   require_commands awk
 }

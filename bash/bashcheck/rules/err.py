@@ -5,6 +5,7 @@ import re
 
 from ..commands import calls, effective_command, has_short_option, literal
 from ..config import Thresholds
+from ..libraries import imports_runtime
 from ..header import executable_tree
 from ..outline import Outline
 from ..sources import SourceFile
@@ -82,12 +83,13 @@ class Err003(TreeRule):
 
 
 class Err004(TreeRule):
-    """Every result of `mktemp` is appended to `CLEANUP_PATHS` straight away."""
+    """Every result of `mktemp` is appended to `CLEANUP_PATHS` straight away, and nothing else is."""
 
     id = "BSH-ERR-004"
 
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         outcome = Outcome()
+        made: set[str] = set()  # the variables that hold the result of a `mktemp`
         for node in calls(tree):
             if effective_command(node)[0] != "mktemp":
                 continue
@@ -100,11 +102,17 @@ class Err004(TreeRule):
             name = assigned_name(word)
             if name == "RUN_LOG":
                 continue  # the run log is kept, not cleaned up (OBS-001)
+            made.add(name)
             follower = next_statement(holder)
             pattern = r'CLEANUP_PATHS\+=\(\s*"\$\{%s\}"\s*\)' % re.escape(name)
             if follower is None or not any(re.fullmatch(pattern, w.text) for w in follower.assigns):
                 outcome.findings.append(Finding(
                     holder.line, holder.col, f"`{name}` is not added to CLEANUP_PATHS on the next line"))
+        for node in tree.walk():
+            for word in getattr(node, "assigns", ()):
+                if word.text.startswith("CLEANUP_PATHS+=") and not made.intersection(re.findall(r"\$\{?(\w+)", word.text)):
+                    outcome.applicable = True
+                    outcome.findings.append(Finding(node.line, node.col, "only the result of a `mktemp` is added to CLEANUP_PATHS"))
         return outcome
 
 
@@ -125,11 +133,11 @@ class Err005(TreeRule):
     """`rm -r` and `rm -rf` targets that contain a variable must use `${var:?}`."""
 
     id = "BSH-ERR-005"
-    GUARDED = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*:\?")
+    GUARDED = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[@*]\])?:\?")
 
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        """For each recursive `rm`, report an operand whose expansion can be empty. Only `${name:?message}`, which
-        stops the script when the name is empty, is accepted."""
+        """For each recursive `rm`, report an operand whose expansion can be empty. Only `${name:?message}` (or
+        `${name[@]:?message}` for an array), which stops the script when it is empty, is accepted."""
         outcome = Outcome()
         for node in calls(tree):
             name, args = effective_command(node)
@@ -186,6 +194,10 @@ class Err007(Rule):
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
+        if imports_runtime(tree):
+            return Outcome(True, [Finding(n.line, n.col, "CLEANUP_PATHS belongs to runtime.sh; do not declare it")
+                                  for n in tree.script.body
+                                  if n.kind == "simple" and any(assigned_name(w) == "CLEANUP_PATHS" for w in assignment_words(n))])
         for node in tree.script.body:
             if node.kind != "simple":
                 continue

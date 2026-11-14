@@ -1,8 +1,8 @@
 OBS-001.c1	`start_run_log` as the first statement after the `local` lines is accepted.	first-in-main	late
-OBS-001.c2	`start_run_log` straight after `require_commands` is accepted.	after-require-commands	late
-OBS-001.c3	The same, with `require_commands` first after the `local` lines.	straight-after-require-commands	require-commands-not-first
-OBS-001.c4	A call that comes later than that is reported.	after-require-commands	late
-OBS-001.c5	A `main` that never calls it is reported.	after-require-commands	never-called
-OBS-001.c6	A call with arguments is reported.	after-require-commands	called-with-arguments
-OBS-001.c7	A `start_run_log` that is not the canonical function is reported.	after-require-commands	changed-function
+OBS-001.c2	`start_run_log` before `require_commands` is accepted: the arguments and the tools are checked after the log exists (decision 023).	before-require-commands	after-require-commands
+OBS-001.c3	`start_run_log` straight after `require_commands` is reported: `require_commands` no longer comes first.	first-in-main	after-require-commands
+OBS-001.c4	A call that comes later than the first statement is reported.	first-in-main	late
+OBS-001.c5	A `main` that never calls it is reported.	first-in-main	never-called
+OBS-001.c6	A call with arguments is reported.	first-in-main	called-with-arguments
+OBS-001.c7	A `start_run_log` that is not the canonical function is reported.	first-in-main	changed-function
 OBS-001.c8	A file with neither `main` nor `start_run_log` has nothing to check.	no-main-and-no-function	late

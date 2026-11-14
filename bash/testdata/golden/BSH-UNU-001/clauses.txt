@@ -10,3 +10,4 @@ UNU-001.c9	A read in `[[ -v name ]]` counts.	read-only-in-a-test	never-read
 UNU-001.c10	A prefix assignment is for the child command.	prefix-assignments-are-for-the-child	never-read
 UNU-001.c11	A script with no variables has nothing to check.	no-variables	never-read
 UNU-001.c12	`IFS`, assigned and never read, is exempt.	ifs-is-exempt	never-read
+UNU-001.c13	`CLEANUP_PATHS` and the other state `runtime.sh` declares are not reported as set and never read in a script that imports it.	state-supplied-by-runtime	never-read

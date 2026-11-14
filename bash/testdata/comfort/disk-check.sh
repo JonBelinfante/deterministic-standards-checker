@@ -2,7 +2,7 @@
 # script-kind: executable
 # Purpose: Fail when the filesystem holding a path is fuller than a limit.
 # Usage: disk-check.sh [-h | --help] [--max-percent PERCENT]
-# Requires: awk cat date df mktemp rm
+# Requires: awk cat df
 # Exit codes: 0 success, 1 failure, 2 usage or configuration error
 set -Eeuo pipefail
 
@@ -18,50 +18,11 @@ export LC_COLLATE=C
 # MAX_PERCENT defaults to 90. RUN_LOG_DIR defaults to the temporary directory.
 readonly CHECK_PATH="${CHECK_PATH:-}"
 readonly MAX_PERCENT="${MAX_PERCENT:-90}"
-readonly RUN_LOG_DIR="${RUN_LOG_DIR:-${TMPDIR:-/tmp}}"
 
 readonly SCRIPT_NAME="${0##*/}"
-readonly INTEGER_PATTERN='^[0-9]+$'
-declare RUN_LOG=''
-declare -a CLEANUP_PATHS=()
+readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"
 
-# Append a line to the run log and, for WARN and ERROR, to standard error.
-log() {
-  local level="${1:?level required}"
-  local message="${2:?message required}"
-  local now="${EPOCHREALTIME}"
-  local fraction="${now#*[.,]}"
-  local stamp
-  local line
-
-  TZ=UTC printf -v stamp '%(%Y-%m-%dT%H:%M:%S)T' "${now%%[.,]*}"
-  line="${stamp}.${fraction:0:3}Z ${level} ${message}"
-  if [[ -n "${RUN_LOG}" ]]; then
-    printf '%s\n' "${line}" >> "${RUN_LOG}"
-  fi
-  if [[ "${level}" != 'INFO' ]]; then
-    printf '%s: %s\n' "${SCRIPT_NAME}" "${line}" >&2
-  fi
-}
-
-# Log an error, then exit with the given status.
-die() {
-  local status="${1:?status required}"
-  local message="${2:?message required}"
-
-  log ERROR "${message}"
-  exit "${status}"
-}
-
-# Log where a command failed: its line, the function it was in, and the command itself.
-on_error() {
-  local status="${?}"
-  local line_no="${1:?line required}"
-  local command_text="${2:?command required}"
-  local where="${FUNCNAME[1]:-main}"
-
-  log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
-}
+source "${SCRIPT_DIR}runtime.sh"
 
 # Print how to run this script.
 usage() {
@@ -83,35 +44,6 @@ USAGE
 check_environment() {
   if [[ -z "${CHECK_PATH}" ]]; then
     die 2 'CHECK_PATH must be set'
-  fi
-}
-
-# Fail early if a value is not a whole number.
-require_integer() {
-  local name="${1:?name required}"
-  local value="${2:?value required}"
-
-  if [[ ! "${value}" =~ ${INTEGER_PATTERN} ]]; then
-    die 2 "${name} must be a whole number, got: ${value}"
-  fi
-}
-
-# Create this run's log file in RUN_LOG_DIR and record the start.
-start_run_log() {
-  local stamp
-
-  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
-  log INFO "started ${SCRIPT_NAME}"
-}
-
-# Record how the run ended, then remove temporary files created by this script.
-cleanup() {
-  local status="${?}"
-
-  log INFO "finished with status ${status}"
-  if (( ${#CLEANUP_PATHS[@]} > 0 )); then
-    rm -f -- "${CLEANUP_PATHS[@]}"
   fi
 }
 

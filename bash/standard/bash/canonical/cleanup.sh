@@ -5,6 +5,6 @@ cleanup() {
 
   log INFO "finished with status ${status}"
   if (( ${#CLEANUP_PATHS[@]} > 0 )); then
-    rm -f -- "${CLEANUP_PATHS[@]}"
+    rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"
   fi
 }

@@ -5,3 +5,4 @@ FLO-006.c4	`$?` in the first statement of a function that a `trap` names is acce
 FLO-006.c5	A handler named inside a quoted trap string counts as a function that a `trap` calls.	handler-named-inside-a-trap-string	saves-status-late
 FLO-006.c6	A script that never reads `$?` is not affected.	no-status-used	tests-status
 FLO-006.c7	`echo "$?"`, `(( $? != 0 ))` and `|| y=$?` are reported.	if-on-the-command	other-ways-to-read-the-status
+FLO-006.c8	In `runtime.sh` the functions `on_error` and `cleanup` read the status the traps in the importing script pass on.	runtime	tests-status

@@ -8,3 +8,4 @@ ARR-003.c7	A top-level declaration serves the functions below it.	declared-at-to
 ARR-003.c8	`readonly -a` is a declaration.	readonly-with-a	assigned-without-declaration
 ARR-003.c9	A script with no arrays has nothing to check.	no-arrays	assigned-without-declaration
 ARR-003.c10	`declare -A m` and `local -A n=()` before use are accepted.	associative-arrays-declared	assigned-without-declaration
+ARR-003.c11	`CLEANUP_PATHS` is declared as an array in `runtime.sh`, so a script that imports it need not declare it.	array-declared-in-runtime	assigned-without-declaration

@@ -13,6 +13,10 @@ CLAUSES = [
     ("BAN-013", 0, "`bash -c` followed by a command string is reported; running a script file with `bash` is not.", "run-a-script", "bash-dash-c"),
     ("BAN-013", 0, "`sh` with `-c` combined with other options (`-lc`) is reported.", "run-a-script", "sh-with-combined-options"),
     ("BAN-013", 0, "`dash`, `zsh`, `ksh`, `env bash`, `-ec`, `--norc -c` and a command in a variable are reported.", "run-a-script", "other-ways-to-write-it"),
+    ("BAN-013", 0, "A `-c` that comes after the script's name belongs to the script, not to the shell, and is not reported (decision 023).", "options-after-the-script", "bash-dash-c"),
+    ("BAN-013", 0, "A script held in a variable (`bash \"${tool}\" -c x`) is the first word that is not an option, so what follows it is not reported.", "options-after-the-script", "bash-dash-c"),
+    ("BAN-013", 0, "`--` ends the shell's options: a `-c` after it is not reported.", "options-after-the-script", "bash-dash-c"),
+    ("BAN-013", 0, "A shell option that takes a value (`-o`, `+o`, `-O`, `--rcfile`, `--init-file`, also at the end of a bundle) does not make its value the script: a `-c` after it is still reported.", "options-after-the-script", "options-that-take-a-value"),
     # CFG-001: no literal value assigned to a secret-like name.
     ("CFG-001", 0, "A non-empty literal assigned to a secret-like name is reported.", "from-environment", "literal-password"),
     ("CFG-001", 0, "A non-empty literal default, as in `${API_KEY:-abc}`, is reported.", "from-environment", "literal-default"),
@@ -35,6 +39,7 @@ CLAUSES = [
     ("ERR-005", 0, "`-r` bundled with other letters, as in `-fr`, is recognised.", "guarded", "bundled-fr"),
     ("ERR-005", 0, "Only `${var:?}` guards: `${var:-x}` and `${var?}` are reported.", "guarded", "only-the-colon-question-form-guards"),
     ("ERR-005", 0, "A word with a guarded and an unguarded variable is reported at the unguarded one.", "guarded", "guarded-part-and-unguarded-part"),
+    ("ERR-005", 0, "An array target is guarded as `${list[@]:?message}`; `${list[@]}` is reported (decision 023: the clean-up removes directories too).", "guarded-array", "unguarded-array"),
     # FLO-006: `$?` is not tested.
     ("FLO-006", 0, "`$?` tested in an `if` condition is reported; `if cmd; then` is accepted.", "if-on-the-command", "tests-status"),
     ("FLO-006", 0, "`$?` saved into a variable after other commands is reported.", "if-on-the-command", "saves-status-late"),
@@ -43,6 +48,7 @@ CLAUSES = [
     ("FLO-006", 0, "A handler named inside a quoted trap string counts as a function that a `trap` calls.", "handler-named-inside-a-trap-string", "saves-status-late"),
     ("FLO-006", 0, "A script that never reads `$?` is not affected.", "no-status-used", "tests-status"),
     ("FLO-006", 0, "`echo \"$?\"`, `(( $? != 0 ))` and `|| y=$?` are reported.", "if-on-the-command", "other-ways-to-read-the-status"),
+    ("FLO-006", 0, 'In `runtime.sh` the functions `on_error` and `cleanup` read the status the traps in the importing script pass on.', "runtime", "tests-status"),
     # FLO-008: `while true`, `while :` and `until false` must be able to end.
     ("FLO-008", 0, "A `while true` loop with no `break`, `return` or `exit` is reported.", "breaks", "never-ends"),
     ("FLO-008", 0, "An `until false` loop with no way out is reported.", "breaks", "until-false"),
@@ -122,14 +128,17 @@ CLAUSES = [
     ("PLT-005", 0, "A command written with a path, such as `/bin/ln`, is not recognised as `ln` and is outside the rule.", "path-qualified-command-is-outside", "symbolic"),
     ("PLT-005", 0, "`cp -s` is not `ln` and is outside the rule.", "cp-symbolic-is-outside", "symbolic"),
     # REQ-004: `main` starts with `require_commands` and exactly the `Requires:` list.
-    ("REQ-004", 0, "`require_commands` as the first statement after the `local` lines, with the listed commands, is accepted.", "first-statement", "different-list"),
-    ("REQ-004", 0, "A list that differs from the `Requires:` line is reported.", "first-statement", "different-list"),
-    ("REQ-004", 0, "The same names in another order are reported.", "first-statement", "same-names-in-another-order"),
-    ("REQ-004", 0, "An extra name in the call is reported.", "first-statement", "an-extra-name"),
-    ("REQ-004", 0, "`require_commands` that is not the first statement is reported.", "first-statement", "not-first"),
-    ("REQ-004", 0, "Quoted command names are the same as unquoted ones.", "quoted-names", "different-list"),
-    ("REQ-004", 0, "A `Requires: none` line goes with a `require_commands` call that has no arguments.", "none-list-without-arguments", "different-list"),
-    ("REQ-004", 0, "A script with no `main` is left to STX-003.", "no-main", "different-list"),
+    ("REQ-004", 0, '`require_commands` with the listed commands, straight after the argument loop, its check of the positional arguments and `check_environment`, is accepted.', "after-the-loop", "different-list"),
+    ("REQ-004", 0, 'With no `check_environment` and no check of the arguments, the call may follow the loop directly.', "straight-after-the-loop", "different-list"),
+    ("REQ-004", 0, 'A list that differs from the `Requires:` line is reported.', "after-the-loop", "different-list"),
+    ("REQ-004", 0, 'The same names in another order are reported.', "after-the-loop", "same-names-in-another-order"),
+    ("REQ-004", 0, 'An extra name in the call is reported.', "after-the-loop", "an-extra-name"),
+    ("REQ-004", 0, 'A call before the argument loop is reported: `--help` must work when a tool is missing.', "after-the-loop", "before-the-loop"),
+    ("REQ-004", 0, 'Any statement between the loop and the call, other than the check of the positional arguments and `check_environment`, is reported.', "after-the-loop", "another-call-between"),
+    ("REQ-004", 0, 'A `main` with no argument loop has no place for the call and is reported.', "after-the-loop", "no-argument-loop"),
+    ("REQ-004", 0, 'Quoted command names are the same as unquoted ones.', "quoted-names", "different-list"),
+    ("REQ-004", 0, 'A `Requires: none` line goes with a `require_commands` call that has no arguments.', "none-list-without-arguments", "different-list"),
+    ("REQ-004", 0, 'A script with no `main` is left to STX-003.', "no-main", "different-list"),
     # SEC-002: `curl` and `wget` carry a time limit and check certificates.
     ("SEC-002", 0, "`curl` without `--fail` and `--max-time` is reported twice, once for each.", "safe-curl", "no-fail-no-timeout"),
     ("SEC-002", 0, "`curl --insecure` is reported.", "safe-curl", "insecure"),
@@ -164,6 +173,7 @@ CLAUSES = [
     ("STX-101", 0, "A command at the top level of a library is reported.", "functions-and-constants", "a-command"),
     ("STX-101", 0, "A variable that is not `readonly` at the top level of a library is reported.", "functions-and-constants", "mutable-variable"),
     ("STX-101", 0, "An executable is not checked by this rule.", "executables-are-exempt", "a-command"),
+    ("STX-101", 0, 'The file `runtime.sh` may declare state and import a value from the environment at its top level (decision 023).', "runtime", "a-command"),
     # STX-102: a library never calls `set`, `exit` or `trap` at the top level.
     ("STX-102", 0, "`set` and `trap` at the top level of a library are reported.", "no-set-exit-trap", "set-and-trap"),
     ("STX-102", 0, "`exit` inside a branch at the top level of a library is reported.", "no-set-exit-trap", "exit-in-a-top-level-branch"),
@@ -174,6 +184,7 @@ CLAUSES = [
     ("STX-103", 0, "A prefix that is not the file's name is reported.", "string-utils", "wrong-prefix"),
     ("STX-103", 0, "A prefix written with the hyphens of the file name is accepted.", "text-tools", "no-prefix"),
     ("STX-103", 0, "An executable is not checked by this rule.", "executables-are-exempt", "no-prefix"),
+    ("STX-103", 0, 'The functions of `runtime.sh` have plain names (decision 023).', "runtime", "no-prefix"),
     # SUB-003: a background job is collected with `pid=$!` and `wait`.
     ("SUB-003", 0, "A background job not followed by `pid=$!` is reported.", "job-with-wait-in-an-if", "job-alone"),
     ("SUB-003", 0, "A plain `wait \"${pid}\"` statement, whose status is thrown away, is reported.", "job-with-wait-in-an-if", "plain-wait"),

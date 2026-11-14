@@ -131,6 +131,7 @@ CLAUSES = [
     ("ARR-003", 0, "`readonly -a` is a declaration.", "readonly-with-a", "assigned-without-declaration"),
     ("ARR-003", 0, "A script with no arrays has nothing to check.", "no-arrays", "assigned-without-declaration"),
     ("ARR-003", 0, "`declare -A m` and `local -A n=()` before use are accepted.", "associative-arrays-declared", "assigned-without-declaration"),
+    ("ARR-003", 0, '`CLEANUP_PATHS` is declared as an array in `runtime.sh`, so a script that imports it need not declare it.', "array-declared-in-runtime", "assigned-without-declaration"),
     # ARR-004: temporary arrays are local; top-level arrays are readonly constants.
     ("ARR-004", 0, "`local -a` inside a function and `readonly -a` at the top level are accepted.", "local-and-readonly", "top-level-plain"),
     ("ARR-004", 0, "A plain top-level array is reported.", "local-and-readonly", "top-level-plain"),
@@ -244,6 +245,7 @@ CLAUSES = [
     ("HDR-004", 0, "Each line that comes too late is reported.", "complete-and-in-order", "each-late-field-is-reported"),
     ("HDR-004", 0, "`Requires:` between `Usage:` and `Exit codes:` is in order.", "requires-between-usage-and-exit-codes", "out-of-order"),
     ("HDR-004", 0, "A library needs no `Usage:` or `Exit codes:` line.", "library-needs-no-usage", "no-usage-or-exit-codes"),
+    ("HDR-004", 0, "A library's `Depends:` line comes after `Requires:` and before `Exit codes:` (decision 023).", "depends-after-requires", "depends-before-requires"),
     # HDR-005: no suppression comments.
     ("HDR-005", 0, "Ordinary comments are accepted.", "ordinary-comments", "shellcheck-disable"),
     ("HDR-005", 0, "`# shellcheck disable=` is reported.", "ordinary-comments", "shellcheck-disable"),
@@ -274,6 +276,8 @@ CLAUSES = [
     ("REQ-002", 0, "Builtins, functions defined in the file, and names used only as arguments are not external commands.", "arguments-and-functions-are-not-commands", "not-listed"),
     ("REQ-002", 0, "A call into an imported library, `stem::function`, is not an external command.", "library-calls-are-not-external", "call-without-an-import"),
     ("REQ-002", 0, "A `stem::function` call whose library is not imported is an external command and is reported.", "all-listed", "call-without-an-import"),
+    ("REQ-002", 0, "In a library, a call to another library's `stem::function` is not an external command; LIB-003 asks the library to declare it (decision 023).", "a-library-calls-another-library", "not-listed"),
+    ("REQ-002", 0, "In a library, a call to `log`, `die` or another function the runtime library supplies is not an external command: the importing script supplies it (decision 023).", "a-library-calls-log-and-die", "not-listed"),
     ("REQ-002", 0, "Text in a `trap` string is not a command run here.", "trap-text-is-not-a-command-run-here", "not-listed"),
     ("REQ-002", 0, "Without a `Requires:` line the rule waits for REQ-001.", "without-a-requires-line-the-rule-waits-for-req-001", "not-listed"),
     # REQ-003: every listed command is used.

@@ -638,7 +638,7 @@ class TheReferenceScriptsAreShownToBeExercised(unittest.TestCase):
             ran = go({"/r/" + os.path.basename(path): read_bytes(path)})
             tier = next(r["tier"] for r in ran.records if r["record"] == "file")
             outside[tier] = sum(1 for r in ran.records if r["record"] == "rule" and r.get("reason") == "outside-tier")
-        self.assertEqual(outside, {"small": 12, "medium": 2, "large": 0})
+        self.assertEqual(outside, {"small": 12, "medium": 2, "large": 0, None: 12})  # None: runtime.sh, a library has no tier
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ from .obs import Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007
 from .opt import Opt001, Opt002, Opt003, Opt004
 from .pip import Pip001, Pip002, Pip004, Pip005, Pip006
 from .prs import Prs001, Prs002
-from .lib import Lib001, Lib002
+from .lib import Lib001, Lib002, Lib003, Lib004, Lib005
 from .lay import Lay001, Lay002, Lay003, Lay004, Lay005, Lay006, Lay007, Lay008, Lay009, Lay010, Lay011
 from .quo import Quo001, Quo002, Quo003, Quo004, Quo005
 from .req import Req001, Req002, Req003, Req004
@@ -48,7 +48,7 @@ RULE_CLASSES = [
     Loc001, Opt001, Opt002, Opt003, Opt004, Ver001, Ver002,
     Hdc001, Hdc002, Hdc003, Hdc004, Hdc005,
     Sub001, Sub002, Sub003, Sub004, Sub005,
-    Lib001, Lib002,
+    Lib001, Lib002, Lib003, Lib004, Lib005,
     Doc001, Nam001, Nam002, Nam003, Nam004, Nam005, Nam006, Nam007, Unu001, Unu002, Unu003,
     Stx001, Stx002, Stx003, Stx004, Stx005, Stx101, Stx102, Stx103,
     Plt001, Plt002, Plt003, Plt004, Plt005,

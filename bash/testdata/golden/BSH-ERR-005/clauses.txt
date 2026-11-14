@@ -10,3 +10,4 @@ ERR-005.c9	`rm -R` is treated like `rm -r`.	guarded	capital-r
 ERR-005.c10	`-r` bundled with other letters, as in `-fr`, is recognised.	guarded	bundled-fr
 ERR-005.c11	Only `${var:?}` guards: `${var:-x}` and `${var?}` are reported.	guarded	only-the-colon-question-form-guards
 ERR-005.c12	A word with a guarded and an unguarded variable is reported at the unguarded one.	guarded	guarded-part-and-unguarded-part
+ERR-005.c13	An array target is guarded as `${list[@]:?message}`; `${list[@]}` is reported (decision 023: the clean-up removes directories too).	guarded-array	unguarded-array

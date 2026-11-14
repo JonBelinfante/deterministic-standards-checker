@@ -62,7 +62,7 @@ class Err004Rule(unittest.TestCase):
         self.assertEqual(seen(Err004, 't="$(mktemp -d)"\nCLEANUP_PATHS+=("${t}")\n'), (True, []))
 
     def test_different_variable_added(self):
-        self.assertEqual(seen(Err004, 't="$(mktemp)"\nCLEANUP_PATHS+=("${u}")\n'), (True, [(1, 1)]))
+        self.assertEqual(seen(Err004, 't="$(mktemp)"\nCLEANUP_PATHS+=("${u}")\n'), (True, [(1, 1), (2, 1)]))
 
     def test_through_a_wrapper(self):
         self.assertEqual(seen(Err004, 'local t\nt="$(command mktemp)"\n'), (True, [(2, 1)]))

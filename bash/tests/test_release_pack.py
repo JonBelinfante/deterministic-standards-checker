@@ -42,12 +42,12 @@ class TheReleasePack(unittest.TestCase):
         self.assertIn(pack.sha256_of(os.path.join(self.out, f"bash-standard-plugin-{VERSION}.tar.gz")), text)
         self.assertNotIn("bashcheck.pyz.sha256`", text)  # the checksum file is not itself a row
 
-    def test_the_trail_covers_the_five_reference_scripts_and_ends_with_a_result(self):
+    def test_the_trail_covers_the_reference_files_and_ends_with_a_result(self):
         trail = self.build()[1]
         with open(trail, encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
         self.assertEqual(records[0]["record"], "run")
-        self.assertEqual(sum(1 for r in records if r["record"] == "file"), 5)
+        self.assertEqual(sum(1 for r in records if r["record"] == "file"), 6)  # five scripts and runtime.sh
         self.assertEqual(records[-1]["record"], "result")
 
     def test_the_trail_is_the_same_each_time(self):

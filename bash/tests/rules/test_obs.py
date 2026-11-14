@@ -15,18 +15,22 @@ def seen(rule, text):
 
 
 class Obs001Rule(unittest.TestCase):
-    def test_straight_after_require_commands(self):
-        self.assertEqual(seen(Obs001, START + "main() {\n  local a\n  require_commands x\n  start_run_log\n}\n"), (True, []))
+    def test_first_statement(self):
+        self.assertEqual(seen(Obs001, START + "main() {\n  local a\n  start_run_log\n  require_commands x\n}\n"), (True, []))
 
-    def test_require_commands_not_first(self):
-        text = START + "main() {\n  parse\n  require_commands x\n  start_run_log\n}\n"
-        self.assertEqual(seen(Obs001, text), (True, [(8, 3)]))
+    def test_straight_after_require_commands_is_reported(self):
+        text = START + "main() {\n  local a\n  require_commands x\n  start_run_log\n}\n"
+        self.assertEqual(seen(Obs001, text), (True, [(14, 3)]))
+
+    def test_after_other_statements_is_reported(self):
+        text = START + "main() {\n  parse\n  start_run_log\n}\n"
+        self.assertEqual(seen(Obs001, text), (True, [(13, 3)]))
 
     def test_never_called(self):
-        self.assertEqual(seen(Obs001, START + "main() {\n  require_commands x\n}\n"), (True, [(7, 1)]))
+        self.assertEqual(seen(Obs001, START + "main() {\n  require_commands x\n}\n"), (True, [(13, 3)]))
 
     def test_called_with_arguments(self):
-        self.assertEqual(seen(Obs001, START + "main() {\n  start_run_log x\n}\n"), (True, [(8, 3)]))
+        self.assertEqual(seen(Obs001, START + "main() {\n  start_run_log x\n}\n"), (True, [(13, 3)]))
 
     def test_no_main_and_no_function(self):
         self.assertEqual(seen(Obs001, "echo a\n"), (False, []))

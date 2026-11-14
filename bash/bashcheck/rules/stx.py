@@ -11,7 +11,7 @@ from ..config import Thresholds
 from ..environment import imports
 from ..externals import external_commands
 from ..header import executable_tree, header_of
-from ..libraries import is_import
+from ..libraries import is_import, is_runtime_path
 from ..outline import Node
 from ..sources import SourceFile
 from ..statements import assigned_name, assignment_words, words_of
@@ -163,7 +163,7 @@ class Stx101(Rule):
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         tree = _library_tree(source)
-        if tree is None:
+        if tree is None or is_runtime_path(source.path):  # runtime.sh is judged by LIB-004
             return Outcome()
         findings = [Finding(n.line, n.col, "a library's top level is only functions and `readonly` constants")
                     for n in tree.script.body if not (n.kind == "function" or (n.kind == "simple" and words_of(n)[:1] == ["readonly"]))]
@@ -198,7 +198,7 @@ class Stx103(Rule):
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         tree = _library_tree(source)
-        if tree is None:
+        if tree is None or is_runtime_path(source.path):  # runtime.sh is judged by LIB-004
             return Outcome()
         stem = source.path.rsplit("/", 1)[-1]
         stem = stem[:-len(".sh")] if stem.endswith(".sh") else stem.rsplit(".", 1)[0]

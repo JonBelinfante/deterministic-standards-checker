@@ -159,6 +159,7 @@ CLAUSES = [
     ("UNU-001", 0, "A prefix assignment is for the child command.", "prefix-assignments-are-for-the-child", "never-read"),
     ("UNU-001", 0, "A script with no variables has nothing to check.", "no-variables", "never-read"),
     ("UNU-001", 0, "`IFS`, assigned and never read, is exempt.", "ifs-is-exempt", "never-read"),
+    ("UNU-001", 0, '`CLEANUP_PATHS` and the other state `runtime.sh` declares are not reported as set and never read in a script that imports it.', "state-supplied-by-runtime", "never-read"),
     # UNU-002: every function is called.
     ("UNU-002", 0, "A function that is called, or named by a `trap`, is accepted.", "called-or-trapped", "never-called"),
     ("UNU-002", 0, "A function that is never called is reported.", "called-or-trapped", "never-called"),
@@ -207,6 +208,7 @@ CLAUSES = [
     ("STX-004", 0, "Each missing function is reported.", "small-set", "missing-die-and-usage"),
     ("STX-004", 0, "A medium script also needs `on_error`, `start_run_log` and `cleanup`.", "small-set", "medium-needs-three-more"),
     ("STX-004", 0, "A library has no tier and is not checked.", "library-has-no-tier", "missing-die-and-usage"),
+    ("STX-004", 0, 'A script that imports `runtime.sh` is not asked to define the functions it supplies (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`) (decision 023).', "runtime-supplies-the-medium-functions", "medium-needs-three-more"),
     # STX-005: functions are defined before the functions that call them; `main` is last.
     ("STX-005", 0, "Callees first and `main` last is accepted.", "callee-first-main-last", "caller-first"),
     ("STX-005", 0, "A function defined after one that calls it is reported.", "callee-first-main-last", "caller-first"),
@@ -261,4 +263,5 @@ CLAUSES = [
     ("TIR-002", 0, "An option that takes a value through `shift 2` is reported.", "mktemp-with-template", "option-with-shift-2"),
     ("TIR-002", 0, "Only the first trigger is reported.", "mktemp-with-template", "first-trigger-reported"),
     ("TIR-002", 0, "A script with none of these triggers has nothing to check.", "no-trigger", "mktemp-in-a-small-script"),
+    ("TIR-002", 0, 'An import of `runtime.sh` makes a script at least medium, and its functions count as defined (decision 023).', "runtime-import-supplies-the-medium-functions", "runtime-import-without-usage"),
 ]

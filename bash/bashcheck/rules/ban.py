@@ -261,6 +261,28 @@ class Ban013(_CommandBan):
         return _runs(SHELLS)(node)
 
     def problem(self, node):
-        if any(has_short_option(arg, "c") for arg in effective_command(node)[1]):
+        if runs_command_string(effective_command(node)[1]):
             return "a shell is run with a command string; put the commands in a function"
         return ""
+
+
+# Shell options whose next word is their value, so that word is not the script (BAN-013).
+SHELL_OPTIONS_WITH_VALUE = frozenset(["-o", "+o", "-O", "+O", "--rcfile", "--init-file"])
+
+
+def runs_command_string(arguments) -> bool:
+    """True if `-c` is an option of the shell itself: it comes before the first word that is not an option.
+    A word after that (the script, or a script held in a variable) and what follows it belong to the script."""
+    skip_value = False
+    for word in arguments:
+        if skip_value:
+            skip_value = False
+            continue
+        text = literal(word)
+        if text is None or text in ("-", "--") or text[:1] not in ("-", "+"):
+            return False
+        if has_short_option(word, "c"):
+            return True
+        if text in SHELL_OPTIONS_WITH_VALUE or (text[0] == "-" and text[1:2] != "-" and text[-1] in "oO"):
+            skip_value = True
+    return False

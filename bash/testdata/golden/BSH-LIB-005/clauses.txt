@@ -1,0 +1,10 @@
+LIB-005.c1	`source "${SCRIPT_DIR}runtime.sh"` as the first import is accepted.	runtime-first	not-the-first-import
+LIB-005.c2	A script that does not import `runtime.sh` is not affected.	no-runtime-import	current-directory-form
+LIB-005.c3	The current-directory form, `source './runtime.sh'`, is reported.	runtime-first	current-directory-form
+LIB-005.c4	A folder in the path, `${SCRIPT_DIR}lib/runtime.sh`, is reported.	runtime-first	folder-in-the-path
+LIB-005.c5	An environment directory, `${LIB_DIR}/runtime.sh`, is reported.	runtime-first	environment-directory-form
+LIB-005.c6	`runtime.sh` imported after another library is reported at the first import.	runtime-first	not-the-first-import
+LIB-005.c7	`runtime.sh` imported twice is reported at the second.	runtime-first	imported-twice
+LIB-005.c8	The `.` command is reported: the word is `source`.	runtime-first	dot-command
+LIB-005.c9	A script that imports `runtime.sh` and defines one of its functions again (`log`, `die` and the rest) is reported at the definition.	runtime-first	defines-a-runtime-function
+LIB-005.c10	`RUN_LOG_DIR` and `INTEGER_PATTERN` declared again in a script that imports `runtime.sh` are reported: the library makes them read-only.	runtime-first	declares-runtime-state

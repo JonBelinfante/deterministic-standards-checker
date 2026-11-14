@@ -47,14 +47,37 @@ class Req003Rule(unittest.TestCase):
 
 
 class Req004Rule(unittest.TestCase):
+    LOOP = "  while (( $# > 0 )); do\n    shift\n  done\n"
+
+    def main_with(self, requires, body):
+        return "# Requires: " + requires + "\nmain() {\n" + body + "}\n"
+
     def test_none_list_needs_no_arguments(self):
-        self.assertEqual(seen(Req004, "# Requires: none\nmain() {\n  require_commands\n}\n"), (True, []))
+        self.assertEqual(seen(Req004, self.main_with("none", self.LOOP + "  require_commands\n")), (True, []))
 
     def test_no_main(self):
         self.assertEqual(seen(Req004, "# Requires: awk\necho a\n"), (False, []))
 
     def test_quoted_names_are_the_same(self):
-        self.assertEqual(seen(Req004, "# Requires: awk\nmain() {\n  require_commands 'awk'\n}\n"), (True, []))
+        self.assertEqual(seen(Req004, self.main_with("awk", self.LOOP + "  require_commands 'awk'\n")), (True, []))
+
+    def test_after_the_loop_the_argument_check_and_check_environment(self):
+        body = self.LOOP + "  (( $# == 0 )) || die 2 'x'\n  check_environment\n  require_commands awk\n  work\n"
+        self.assertEqual(seen(Req004, self.main_with("awk", body)), (True, []))
+
+    def test_before_the_loop_is_reported_at_the_call(self):
+        body = "  require_commands awk\n" + self.LOOP
+        self.assertEqual(seen(Req004, self.main_with("awk", body)), (True, [(3, 3)]))
+
+    def test_another_statement_in_between_is_reported(self):
+        body = self.LOOP + "  work\n  require_commands awk\n"
+        self.assertEqual(seen(Req004, self.main_with("awk", body)), (True, [(6, 3)]))
+
+    def test_no_loop_is_reported(self):
+        self.assertEqual(seen(Req004, self.main_with("awk", "  require_commands awk\n")), (True, [(3, 3)]))
+
+    def test_a_different_list_is_reported(self):
+        self.assertEqual(seen(Req004, self.main_with("awk sed", self.LOOP + "  require_commands awk\n")), (True, [(6, 3)]))
 
 
 if __name__ == "__main__":

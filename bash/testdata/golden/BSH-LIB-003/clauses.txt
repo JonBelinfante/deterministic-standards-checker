@@ -1,0 +1,10 @@
+LIB-003.c1	A library that calls another library's function and lists its stem in `# Depends:` is accepted.	declared-and-called	call-not-declared
+LIB-003.c2	A foreign stem that is called but not listed is reported at the call.	declared-and-called	call-not-declared
+LIB-003.c3	A stem that is listed but never called is reported.	declared-and-called	declared-not-called
+LIB-003.c4	Several stems in alphabetical order are accepted; stems out of order are reported.	two-libraries-in-order	wrong-order
+LIB-003.c5	A stem listed twice is reported.	declared-and-called	listed-twice
+LIB-003.c6	A stem that is not lower-case letters, digits and `_` is reported.	declared-and-called	not-a-stem
+LIB-003.c7	The library's own stem is not a dependence, and is reported if listed.	own-calls-are-not-dependences	own-stem-listed
+LIB-003.c8	An empty `# Depends:` line is reported.	declared-and-called	empty-line
+LIB-003.c9	A library that calls no other library, and has no `# Depends:` line, is not affected.	no-dependence	call-not-declared
+LIB-003.c10	An executable has no `# Depends:` line; it imports with `source`.	executable-without-depends	in-an-executable

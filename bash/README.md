@@ -1,8 +1,8 @@
 # Bash checker
 
-The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 165 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
+The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 168 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.4.1 · Bash standard version 5 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 0.4.1 · Bash standard version 6 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -21,9 +21,9 @@ python3 -m bashcheck version
 - Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` internal error (including a file that takes longer than 5 seconds to check, which gets no verdict).
 - You choose which files to check. The checker does not guess file types or search for files.
 
-**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 5". The JSON form carries the same fields.
+**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 6". The JSON form carries the same fields.
 
-**The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 165 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
+**The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 168 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
 
 **Settings.** `--config FILE` takes one `name = integer` per line, with `#` comments. The eleven names are the limits in section 4 of the [standard](docs/bash-standard.md) (`max_line_length`, `max_function_lines`, `max_nesting_depth`, `max_list_chain`, `max_pipeline_stages`, `max_file_lines`, `max_elif_branches`, `max_heredoc_lines`, `max_function_params`, `max_small_lines`, `max_medium_lines`). An unknown or repeated name is an error. Settings cannot enable, disable or change a rule.
 
@@ -119,6 +119,33 @@ Exit codes are the checker's (`--verify SHA256` compares the checker file with a
 
 Done and not done: every release is published on GitHub with a tarball and the checksum in its notes (see the Releases page and `docs/releases/`). The plugin has run on macOS only. The install commands were run for real on 13 November (the skill loads and the installed `check.py` conforms a reference script); the hook was run live on 14 November with `BASHCHECK_HOOK=1` (a nested `claude -p` run writing a bad `.sh` file): the `PostToolUse` hook fired, ran the checker, and the model received and quoted the findings.
 
+## Sharing code between scripts
+
+**Built (standard version 5, decision 021).** A script may import a library instead of copying code. A library is an ordinary `name.sh` file whose header says `# script-kind: library`. It has no shebang, no `set`, no `main`, no `exit` and no `trap`, and runs nothing when it is loaded: it holds only `readonly` constants and functions named `name::function`, where `name` is the file name without `.sh`. A script imports it with one top-level `source` line, after its other constants, in one of three forms:
+
+| The path is relative to | Written | Notes |
+|---|---|---|
+| The script (preferred) | `source "${SCRIPT_DIR}../common/text-tools.sh"` | Declare `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"` straight after `SCRIPT_NAME`. It is the folder the script was started from, with its trailing `/` and not resolved through a soft link. |
+| The current directory | `source './common/text-tools.sh'` | Works only when the script is started from the right folder; it fails loudly otherwise. |
+| A directory the environment names | `source "${LIB_DIR}/text-tools.sh"` | The name ends `_DIR` and is imported in the environment block. |
+
+Rules LIB-001 and LIB-002 check the form. The checker never opens, follows or evaluates the imported file (PRD F9): a library is checked as a file of its own, by listing it among the files you pass. What an imported function does is outside what the checker can see. Any other `source`, apart from the configuration file line, is still reported. See [decision 021](docs/decisions/021-library-imports.md).
+
+**Built (standard version 6, decision 023): the standard's own functions in one library, `runtime.sh`.** `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log` and `cleanup`, and the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`), are held once in a reserved library, so a script no longer copies them. The reference copy is [testdata/comfort/runtime.sh](testdata/comfort/runtime.sh).
+
+- **Who uses it.** Medium and large scripts import `runtime.sh`; importing it makes a script at least medium (TIR-002). Small scripts keep their own `log` and `die`, because the constitution gives the smallest scripts a one-file log and the larger ones a new file for each run. A script that does not import it may still carry the blocks itself, copied exactly.
+- **How it is imported.** Only as `source "${SCRIPT_DIR}runtime.sh"`, once, as the first library import (LIB-005), after `readonly SCRIPT_DIR=...`. No other form, because the others can point outside the project. A soft link is not resolved, so `runtime.sh` must sit beside the path the script is started by; if it does not, the script stops at the import line with Bash's own message and status 1, before any log exists.
+- **What the checker checks.** The file named `runtime.sh` is compared with the standard's text, word for word, comments and blank lines aside (LIB-004); each script's import line is checked as written. A passing script means "the import is correct", not "`log` is correct". **Your project** makes sure `runtime.sh` is in the repository and is passed to the checker in the same run as the scripts that import it (for example in a pre-commit hook or a CI step).
+- **Why it is allowed.** The constitution's P6 forbids unseen code and hidden dependence. A library that is in the repository, checked by the same checker and named at the import line is seen code. Neither the constitution nor the PRD changed.
+- **The order in `main`.** `start_run_log` first, then the argument loop, the check of the positional arguments, `check_environment`, and (large scripts) `require_commands` with the `# Requires:` list (OBS-001, REQ-004). `--help` and a usage error therefore work on a machine that lacks one of the script's tools. `start_run_log` checks `date` and `mktemp` itself.
+- **Temporary directories.** `mktemp -d` works like `mktemp`: the result is added to `CLEANUP_PATHS` on the next statement, and nothing else may be added (ERR-004). `cleanup` removes everything in the list with `rm -rf` (ERR-005 accepts the array form `${list[@]:?message}`).
+- **Libraries calling libraries.** A library that calls another library's function lists its stem in a `# Depends:` header line after `# Requires:`; the call needs no `# Requires:` entry (LIB-003). The checker checks the line, not that the file exists.
+- **BAN-013** reports `-c` only when it is an option of the shell itself, so `bash ./tool.sh --flag -c "text"` passes and `bash -c "$cmd"` still fails.
+- **Three conventions.** (1) ShellCheck cannot follow `source "${SCRIPT_DIR}..."`: write `# shellcheck source=./name.sh` above the import and set `source-path=SCRIPTDIR` in the project's ShellCheck configuration (HDR-005 allows it; it forbids only `shellcheck disable`). (2) `SCRIPT_DIR` has one form, because command substitution is not allowed in top-level constants, so `dirname` and `cd ... && pwd` are rejected. (3) A library may assume `log`, `die` and `SCRIPT_NAME` exist, because the importing script supplies them; the checker cannot verify that.
+- **Existing scripts.** `python3 -B -m tools.use_runtime FILE...` removes the functions and state that are exactly the standard's text, adds `SCRIPT_DIR` and the import, and prunes `# Requires:`. It is a convenience outside the checker and judges nothing: run the checker on the result. Small scripts and scripts whose blocks were edited are left as they are.
+
+The decision is [023](docs/decisions/023-runtime-library.md); the design is section 3.12 of the [solution design](docs/design/bash-checker-solution-design.md) and the tests are section 8.4 of the [test strategy](docs/design/bash-checker-test-strategy.md). The release that brings it will be 0.5.0.
+
 ## Guarantees and limits
 
 - Same rules, settings, files and version give byte-identical output: no environment, locale, hostname or network, and a stable order of files and findings. The only clock is the 5-second limit per file, which ends the run with exit 3 and no verdict and never changes a verdict.
@@ -150,7 +177,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `bashcheck/outline/` | The parser: text in, block tree out. A set of small modules (cursor, lexer, words, here-documents, one parser for each kind of command) joined by `parser.py`; it refuses more than 64 levels of nesting |
 | `bashcheck/deadline.py` | The time limit: five seconds for each file. The only place that reads a clock |
 | `bashcheck/trail.py` | The optional trail (`--trail FILE`): a record of every rule execution, rendered from the verdict |
-| `bashcheck/libraries.py` | Shared facts for LIB-001, LIB-002 and the library parts of CFG-008, STX-001, STX-002 and REQ-002: the one permitted form of import, and what counts as a call into an imported library |
+| `bashcheck/libraries.py` | Shared facts for LIB-001 to LIB-005 and the library parts of CFG-008, STX-001, STX-002, REQ-002, TIR-002 and STX-004: the permitted forms of import, what counts as a call into an imported library, the `# Depends:` line, and the reserved `runtime.sh` (its name, its one import, and the names and state it supplies) |
 | `bashcheck/names.py`, `effects.py` | Shared facts for NAM-006, NAM-007 and FUN-004: the pinned word lists, and what a function visibly does (deletes, stops a process, runs unseen code) |
 | `bashcheck/layout.py` | The shared "where should each line be" behind FMT-001, 002, 004 and 005 |
 | `bashcheck/commands.py` | Which command a simple command really runs (looks through `sudo`, `env`, ...) |
@@ -161,7 +188,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `tests/` | Mirrors the package. `test_architecture.py` enforces what may import what. |
 | `testdata/` | Golden samples (`golden/BSH-<ID>/pass`, `fail`, with `clauses.txt`) and the reference scripts (`comfort/`) |
 | `plugin/` | The hand-written source of the Claude plugin: manifest, two skills, hook, the `bin/check.py` wrapper. `tools/build_plugin.py` adds the built checker, the standard and the reference scripts |
-| `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the plugin build, the test log (`make py-test-log`) |
+| `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the plugin build, the test log (`make py-test-log`), and `use_runtime.py`, which converts scripts that carry the standard's blocks to import `runtime.sh` (decision 023) |
 | `docs/` | The standard, the [solution design](docs/design/bash-checker-solution-design.md), the [test strategy](docs/design/bash-checker-test-strategy.md), and the [decisions](docs/decisions/) (one short note per choice) |
 | `CHANGELOG.md` | Every change to a golden result, with the reason |
 
@@ -182,8 +209,8 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 ## What is not done
 
-- The Claude plugin is built (decision 019) but not yet run in a live Claude Code install, and not published.
+- **Decision 023 (the runtime library, standard version 6) is built but not yet released** (it will be 0.5.0). See **Sharing code between scripts**. The installed plugin is the 0.4.1 build and does not know it until the plugin is rebuilt (`tools/plugin-installer.sh`).
+- The byte-for-byte comparison of the plugin route with a plain pre-commit hook is not done.
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
-- Release: the current version is in `bashcheck/version.py`; each release is a tag and a GitHub Release, with its checksum in the notes. `tools/bump_version.py` raises the version and `tools/release.sh` publishes it (see `docs/releasing.md`).
-- The Linux and other-Python runs of the suite (decision 013) were made on 12 November before the parser split, the nesting and time limits and the trail. The current code has passed on macOS with Python 3.9 and 3.14 only. Repeat the matrix, and compare the single-file checksum across systems, before the first release.
-- The release pack (the trail of the comfort corpus and the release record, decision 022) is built and was rehearsed against a stand-in `gh`; it has not yet been used for a real release, and the "create the Release" path of `release.yml` is unproven.
+- The Python 3.10 to 3.13 runs on Linux and the cross-system checksum comparison of 12 November (decision 013) were made before the parser split, the limits and the trail. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13, and `release.yml` rebuilt `v0.4.1` on a clean runner and compared the checksum; the full 3.9 to 3.14 matrix has not been repeated.
+- The release pack (the trail of the comfort corpus and the release record, decision 022) was built for `v0.4.1`. The path of `release.yml` that creates a Release itself is unproven: so far it has found the Release `tools/release.sh` made.

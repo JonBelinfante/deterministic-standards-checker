@@ -48,11 +48,11 @@ class Joining(unittest.TestCase):
 
     def test_the_header_states_what_was_checked(self):
         v = check([fake("BSH-QUO-001")])
-        self.assertEqual((v.rules_checked, v.rules_in_standard), (1, 165))
-        self.assertEqual((v.standard_name, v.standard_version, v.constitution_version), ("Bash standard", 5, 1))
+        self.assertEqual((v.rules_checked, v.rules_in_standard), (1, 168))
+        self.assertEqual((v.standard_name, v.standard_version, v.constitution_version), ("Bash standard", 6, 1))
         self.assertEqual(v.config, Thresholds().as_dict())
         self.assertEqual(v.inputs, ["a.sh"])
-        self.assertTrue(v.summary.endswith("Rules checked: 1 of 165."))
+        self.assertTrue(v.summary.endswith("Rules checked: 1 of 168."))
 
     def test_a_file_without_findings_passes(self):
         v = check([fake("BSH-QUO-001")])

@@ -8,6 +8,7 @@ from ..blocks import functions
 from ..calls import trap_handlers
 from ..commands import calls, command_name, literal
 from ..config import Thresholds
+from ..libraries import is_runtime_path
 from ..outline import Node, Outline
 from ..sources import SourceFile
 from ..statements import function_body, iter_parts, words_of
@@ -152,6 +153,8 @@ class Flo006(TreeRule):
         """Report each test of `$?`, except inside the first statement of a function that a `trap` names as its
         handler."""
         handlers = trap_handlers(tree)
+        if is_runtime_path(source.path):
+            handlers = handlers | {"on_error", "cleanup"}  # the traps are in the importing script
         exempt = set()
         for name, fn in functions(source).items():
             if name in handlers:

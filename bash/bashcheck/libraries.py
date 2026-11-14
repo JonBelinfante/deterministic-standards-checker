@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .commands import command_name
+from .commands import calls, command_name, effective_command
 from .outline import Node, Outline
 from .statements import words_of
 
@@ -98,3 +98,54 @@ def is_library_call(name: str, stems: set[str]) -> bool:
 def declares_script_dir(node: Node) -> bool:
     return node.kind == "simple" and words_of(node)[:1] == ["readonly"] and any(
         w.startswith("SCRIPT_DIR=") for w in words_of(node)[1:])
+
+
+# A library's own dependencies on other libraries (decision 023). A library cannot import (STX-101), so it declares
+# in its header, as `# Depends: stem stem`, the stems of the libraries whose functions it calls.
+LIBRARY_KIND = re.compile(r"^#\s*script-kind:[ \t]*library[ \t]*$")
+DEPENDS_LINE = re.compile(r"^#\s*Depends:[ \t]*(.*?)[ \t]*$")
+STEM = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def is_library_tree(tree: Outline) -> bool:
+    """True if the header declares `# script-kind: library`."""
+    return any(LIBRARY_KIND.match(c.text.strip()) for c in tree.comments)
+
+
+def library_function_name(name: str) -> bool:
+    """`stem::function`: a name in the form a library gives its functions."""
+    stem, separator, rest = name.partition("::")
+    return bool(separator) and bool(stem) and bool(rest)
+
+
+def foreign_stem_calls(tree: Outline, own_stems: tuple) -> list[tuple[Node, str]]:
+    """(statement, stem) for each call to a `stem::function` whose stem is not the library's own."""
+    found = []
+    for node in calls(tree):
+        name = effective_command(node)[0]
+        if library_function_name(name) and name.partition("::")[0] not in own_stems:
+            found.append((node, name.partition("::")[0]))
+    return found
+
+
+# The standard's own functions, held once in the reserved library `runtime.sh` (decision 023). Only its name is special:
+# it is a library like any other, and the checker compares it with its reference text (LIB-004).
+RUNTIME_FILE = "runtime.sh"
+RUNTIME_IMPORT = ["source", '"${SCRIPT_DIR}runtime.sh"']
+RUNTIME_FUNCTIONS = ("cleanup", "die", "log", "on_error", "require_commands", "require_integer", "start_run_log")
+RUNTIME_STATE = ("CLEANUP_PATHS", "INTEGER_PATTERN", "RUN_LOG", "RUN_LOG_DIR")
+
+
+def is_runtime_path(path: str) -> bool:
+    """True if the file is named `runtime.sh`, whatever folder it is in."""
+    return path.rsplit("/", 1)[-1] == RUNTIME_FILE
+
+
+def runtime_imports(tree: Outline) -> list[Node]:
+    """The import lines that name `runtime.sh`, in whatever form (LIB-005 judges the form)."""
+    return [n for n in import_attempts(tree) if n.words_[1].text.strip("'\"").endswith(RUNTIME_FILE)]
+
+
+def imports_runtime(tree: Outline) -> bool:
+    """True if the script imports `runtime.sh`: it then gets the runtime functions and state from that file."""
+    return bool(runtime_imports(tree))

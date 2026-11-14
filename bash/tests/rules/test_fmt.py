@@ -181,7 +181,7 @@ class AgainstTheProject(unittest.TestCase):
     def test_reference_scripts_have_no_findings(self):
         paths = sorted(glob.glob(os.path.join(TESTDATA, "comfort", "*.sh")))
         paths.append(os.path.join(TESTDATA, "format", "constructs.sh"))
-        self.assertEqual(len(paths), 6)  # five comfort scripts and the constructs file
+        self.assertEqual(len(paths), 7)  # five comfort scripts, runtime.sh and the constructs file
         for path in paths:
             with self.subTest(file=os.path.basename(path)):
                 self.assertEqual(found(read(path)), [])

@@ -16,8 +16,8 @@ TEMPLATE_FUNCTIONS = ("log", "die", "on_error", "start_run_log", "cleanup", "req
 TEMPLATE_CONSTANTS = ("SCRIPT_NAME", "RUN_LOG", "RUN_LOG_DIR", "INTEGER_PATTERN", "CLEANUP_PATHS")
 
 
-def code_lines(source: SourceFile, first: int, last: int) -> list[str]:
-    """The lines first..last (1-based) with comments and blank lines removed and each line trimmed."""
+def numbered_code_lines(source: SourceFile, first: int, last: int) -> list[tuple[int, str]]:
+    """(line number, text) of the lines first..last (1-based) with comments and blank lines removed, each trimmed."""
     tree = source.outline
     trailing = {}
     own = set()
@@ -36,8 +36,13 @@ def code_lines(source: SourceFile, first: int, last: int) -> list[str]:
             text = text.encode("utf-8")[: trailing[number] - 1].decode("utf-8", errors="ignore")
         text = text.strip()
         if text:
-            out.append(text)
+            out.append((number, text))
     return out
+
+
+def code_lines(source: SourceFile, first: int, last: int) -> list[str]:
+    """The lines first..last (1-based) with comments and blank lines removed and each line trimmed."""
+    return [text for _, text in numbered_code_lines(source, first, last)]
 
 
 def canonical_lines(name: str) -> list[str]:

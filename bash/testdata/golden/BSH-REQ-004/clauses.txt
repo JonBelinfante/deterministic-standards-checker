@@ -1,8 +1,11 @@
-REQ-004.c1	`require_commands` as the first statement after the `local` lines, with the listed commands, is accepted.	first-statement	different-list
-REQ-004.c2	A list that differs from the `Requires:` line is reported.	first-statement	different-list
-REQ-004.c3	The same names in another order are reported.	first-statement	same-names-in-another-order
-REQ-004.c4	An extra name in the call is reported.	first-statement	an-extra-name
-REQ-004.c5	`require_commands` that is not the first statement is reported.	first-statement	not-first
-REQ-004.c6	Quoted command names are the same as unquoted ones.	quoted-names	different-list
-REQ-004.c7	A `Requires: none` line goes with a `require_commands` call that has no arguments.	none-list-without-arguments	different-list
-REQ-004.c8	A script with no `main` is left to STX-003.	no-main	different-list
+REQ-004.c1	`require_commands` with the listed commands, straight after the argument loop, its check of the positional arguments and `check_environment`, is accepted.	after-the-loop	different-list
+REQ-004.c2	With no `check_environment` and no check of the arguments, the call may follow the loop directly.	straight-after-the-loop	different-list
+REQ-004.c3	A list that differs from the `Requires:` line is reported.	after-the-loop	different-list
+REQ-004.c4	The same names in another order are reported.	after-the-loop	same-names-in-another-order
+REQ-004.c5	An extra name in the call is reported.	after-the-loop	an-extra-name
+REQ-004.c6	A call before the argument loop is reported: `--help` must work when a tool is missing.	after-the-loop	before-the-loop
+REQ-004.c7	Any statement between the loop and the call, other than the check of the positional arguments and `check_environment`, is reported.	after-the-loop	another-call-between
+REQ-004.c8	A `main` with no argument loop has no place for the call and is reported.	after-the-loop	no-argument-loop
+REQ-004.c9	Quoted command names are the same as unquoted ones.	quoted-names	different-list
+REQ-004.c10	A `Requires: none` line goes with a `require_commands` call that has no arguments.	none-list-without-arguments	different-list
+REQ-004.c11	A script with no `main` is left to STX-003.	no-main	different-list

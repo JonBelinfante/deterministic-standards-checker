@@ -44,7 +44,7 @@ class TheReferenceExample(unittest.TestCase):
         from bashcheck.sources import SourceFile
         verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check([SourceFile("rotate-logs.sh", text.encode("utf-8"))])
         self.assertEqual([(f.rule, f.line, f.column) for f in verdict.files[0].findings], [])
-        self.assertEqual(len(verdict.files[0].rules_applied) + len(verdict.files[0].rules_not_applicable), 165)
+        self.assertEqual(len(verdict.files[0].rules_applied) + len(verdict.files[0].rules_not_applicable), 168)
 
     def test_the_thresholds_in_the_standard_are_the_ones_the_checker_uses(self):
         from bashcheck.config import Thresholds

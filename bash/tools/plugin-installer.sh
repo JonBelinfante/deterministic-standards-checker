@@ -105,7 +105,11 @@ require_commands() {
 # Create this run's log file in RUN_LOG_DIR and record the start.
 start_run_log() {
   local stamp
+  local cmd
 
+  for cmd in date mktemp; do
+    command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
+  done
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
   log INFO "started ${SCRIPT_NAME}"
@@ -117,7 +121,7 @@ cleanup() {
 
   log INFO "finished with status ${status}"
   if (( ${#CLEANUP_PATHS[@]} > 0 )); then
-    rm -f -- "${CLEANUP_PATHS[@]}"
+    rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"
   fi
 }
 
@@ -216,7 +220,6 @@ confirm_listed() {
 
 # Script entry point.
 main() {
-  require_commands cat claude date make mktemp python3 rm
   start_run_log
 
   while (( $# > 0 )); do
@@ -239,6 +242,7 @@ main() {
   done
 
   (( $# == 0 )) || die 2 "unexpected argument: ${1} (try --help)"
+  require_commands cat claude date make mktemp python3 rm
   check_location
   build_marketplace
   add_marketplace

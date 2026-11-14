@@ -7,5 +7,7 @@ REQ-002.c6	Commands inside substitutions and conditions are found.	all-listed	su
 REQ-002.c7	Builtins, functions defined in the file, and names used only as arguments are not external commands.	arguments-and-functions-are-not-commands	not-listed
 REQ-002.c8	A call into an imported library, `stem::function`, is not an external command.	library-calls-are-not-external	call-without-an-import
 REQ-002.c9	A `stem::function` call whose library is not imported is an external command and is reported.	all-listed	call-without-an-import
-REQ-002.c10	Text in a `trap` string is not a command run here.	trap-text-is-not-a-command-run-here	not-listed
-REQ-002.c11	Without a `Requires:` line the rule waits for REQ-001.	without-a-requires-line-the-rule-waits-for-req-001	not-listed
+REQ-002.c10	In a library, a call to another library's `stem::function` is not an external command; LIB-003 asks the library to declare it (decision 023).	a-library-calls-another-library	not-listed
+REQ-002.c11	In a library, a call to `log`, `die` or another function the runtime library supplies is not an external command: the importing script supplies it (decision 023).	a-library-calls-log-and-die	not-listed
+REQ-002.c12	Text in a `trap` string is not a command run here.	trap-text-is-not-a-command-run-here	not-listed
+REQ-002.c13	Without a `Requires:` line the rule waits for REQ-001.	without-a-requires-line-the-rule-waits-for-req-001	not-listed

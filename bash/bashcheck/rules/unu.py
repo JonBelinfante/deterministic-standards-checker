@@ -7,6 +7,7 @@ from ..blocks import functions
 from ..calls import call_graph, trap_handlers
 from ..commands import command_name
 from ..config import Thresholds
+from ..libraries import RUNTIME_STATE, imports_runtime
 from ..header import header_of
 from ..outline import Outline
 from ..sources import SourceFile
@@ -30,8 +31,9 @@ class Unu001(TreeRule):
             return Outcome()
         read = self._names_read(tree)
         outcome = Outcome(True)
+        supplied = set(RUNTIME_STATE) if imports_runtime(tree) else set()  # runtime.sh reads them
         for name, w in first.items():
-            if name not in read and name not in exported:
+            if name not in read and name not in exported and name not in supplied:
                 outcome.findings.append(Finding(w.line, w.col, f"`{name}` is set but never read"))
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome

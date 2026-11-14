@@ -384,6 +384,20 @@ class Ban013Rule(unittest.TestCase):
         outcome = run_rule(Ban013, 'bash --norc -c x\n')
         self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, [(1, 1)]))
 
+    def test_option_after_the_script_belongs_to_the_script(self):
+        for text in ('bash ./tool.sh --flag -c "text"\n', 'bash "${tool}" --flag -c x\n', 'bash -- ./tool.sh -c x\n',
+                     'bash -o pipefail ./tool.sh -c x\n', 'sudo bash ./tool.sh -c x\n'):
+            with self.subTest(text=text):
+                outcome = run_rule(Ban013, text)
+                self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, []))
+
+    def test_options_that_take_a_value_are_skipped(self):
+        for text in ('bash -o pipefail -c x\n', 'bash -O extglob -c x\n', 'bash --rcfile f -c x\n', 'bash +o pipefail -c x\n',
+                     'bash -eo pipefail -c x\n', 'bash -ec x\n', 'bash -co pipefail x\n', 'sh -c "$cmd"\n'):
+            with self.subTest(text=text):
+                outcome = run_rule(Ban013, text)
+                self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, [(1, 1)]))
+
 
 
 if __name__ == "__main__":

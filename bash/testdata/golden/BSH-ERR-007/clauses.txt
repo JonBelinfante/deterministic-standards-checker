@@ -4,3 +4,4 @@ ERR-007.c3	`readonly -a CLEANUP_PATHS=()` is reported, since the array is append
 ERR-007.c4	A declaration with the wrong form is reported where it is written.	declared	wrong-form
 ERR-007.c5	A declaration inside a function is not a top-level declaration.	declared	declared-inside-a-function-is-not-at-the-top
 ERR-007.c6	A library is not checked.	library-not-applicable	missing
+ERR-007.c7	A script that imports `runtime.sh` does not declare `CLEANUP_PATHS`; if it does it is reported (decision 023).	imported-and-not-declared	declared-in-a-script-that-imports

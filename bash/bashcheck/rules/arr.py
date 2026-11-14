@@ -6,6 +6,7 @@ from typing import Optional
 
 from ..commands import calls, command_name, command_word, is_lookup, literal
 from ..config import Thresholds
+from ..libraries import RUNTIME_STATE, imports_runtime
 from ..outline import Node, Outline, Word
 from ..sources import SourceFile
 from ..statements import assigned_name, assignment_words, enclosing_function, expansions, iter_parts, param_name
@@ -196,8 +197,11 @@ class Arr003(TreeRule):
                 plain = [w for w in node.words_[1:] if re.fullmatch(r"[A-Za-z_]\w*", literal(w) or "")]
                 if plain:
                     uses.append((node, literal(plain[-1]), plain[-1].line, plain[-1].col))
+        supplied = set(RUNTIME_STATE) if imports_runtime(tree) else set()  # declared in runtime.sh
         outcome = Outcome(bool(uses) or bool(declared))
         for node, name, line, col in uses:
+            if name in supplied:
+                continue
             scope = enclosing_function(node) or ""
             earlier = [d for s in {scope, ""} for d in declared.get(s, []) if name in d[2] and (d[0], d[1]) < (line, col)]
             if not earlier:

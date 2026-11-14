@@ -198,7 +198,7 @@ class TheTimeTarget(unittest.TestCase):
         with open(os.path.join(TESTDATA, "comfort", "whole-script-proof.sh"), encoding="utf-8") as f:
             text = f.read()
         header, body = text.split("\n", 1)
-        big = header + "\n" + "\n".join([body] * 7)
+        big = header + "\n" + "\n".join([body] * 9)
         self.assertGreater(big.count("\n"), 1900)
         out, err = io.StringIO(), io.StringIO()
         code = main(["check", "--root", "r", "r/big.sh"], out, err, reader=lambda path: big.encode())

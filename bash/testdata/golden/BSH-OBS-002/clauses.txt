@@ -8,3 +8,4 @@ OBS-002.c7	`read RUN_LOG` outside `start_run_log` is reported.	declared-and-set-
 OBS-002.c8	`printf -v RUN_LOG` outside `start_run_log` is reported.	declared-and-set-in-start	printf-v-into-run-log
 OBS-002.c9	`mapfile RUN_LOG` outside `start_run_log` is reported.	declared-and-set-in-start	mapfile-into-run-log
 OBS-002.c10	`RUN_LOG` as a `for` loop variable outside `start_run_log` is reported.	declared-and-set-in-start	run-log-as-a-loop-variable
+OBS-002.c11	A script that imports `runtime.sh` does not declare `RUN_LOG`; if it does it is reported (decision 023).	imported-and-not-declared	declared-in-a-script-that-imports

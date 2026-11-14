@@ -91,20 +91,31 @@ class Req003(Rule):
 
 
 class Req004(Rule):
-    """`main` starts with `require_commands` and exactly the `Requires:` list."""
+    """`main` calls `require_commands` with exactly the `Requires:` list, straight after the argument loop."""
 
     id = "BSH-REQ-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """After the argument loop, the only statements before the call are the check of the positional arguments
+        (an and-or list) and the call to `check_environment`."""
         main = functions(source).get("main")
         if main is None:
             return Outcome()
         listed = header_of(source).requires
         statements = after_locals(function_body(main))
-        first = statements[0] if statements else None
-        if first is not None and first.kind == "simple" and command_name(first) == "require_commands":
+        loop = next((i for i, s in enumerate(statements) if s.kind in ("while", "until")), None)
+        after = statements[loop + 1:] if loop is not None else []
+        index = 0
+        while index < len(after) and (after[index].kind == "andor" or _calls(after[index], "check_environment")):
+            index += 1
+        first = after[index] if index < len(after) else None
+        if first is not None and _calls(first, "require_commands"):
             given = [w.static_value() for w in first.words_[1:]]
             if listed is not None and given == listed:
                 return Outcome(True)
-        where = first or main
-        return Outcome(True, [Finding(where.line, where.col, "`main` does not start with `require_commands` and the `# Requires:` list")])
+        where = first or next((s for s in statements if _calls(s, "require_commands")), None) or main
+        return Outcome(True, [Finding(where.line, where.col, "`main` does not call `require_commands` with the `# Requires:` list straight after the argument loop")])
+
+
+def _calls(node, name: str) -> bool:
+    return node.kind == "simple" and command_name(node) == name

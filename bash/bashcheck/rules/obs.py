@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..blocks import canonical_lines, code_lines, functions, matches
 from ..commands import calls, command_name, effective_command, literal
 from ..config import Thresholds
+from ..libraries import imports_runtime
 from ..outline import Outline
 from ..sources import SourceFile
 from ..statements import (after_locals, assigned_name, assignment_words, enclosing_function, expansions,
@@ -21,13 +22,12 @@ def _command(node, name):
 
 
 class Obs001(Rule):
-    """`main` calls `start_run_log` straight after `require_commands`, and it is the canonical function."""
+    """`main` calls `start_run_log` first, and it is the canonical function."""
 
     id = "BSH-OBS-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """`start_run_log` is the canonical text, and `main` calls it straight after `require_commands` , or first
-        when `main` does not call that."""
+        """`start_run_log` is the canonical text, and `main` calls it as its first statement."""
         fns = functions(source)
         main, starter = fns.get("main"), fns.get("start_run_log")
         if main is None and starter is None:
@@ -37,12 +37,10 @@ class Obs001(Rule):
             findings.append(Finding(starter.line, starter.col, "`start_run_log` is not the canonical text"))
         if main is not None:
             statements = after_locals(function_body(main))
-            index = 1 if statements and _command(statements[0], "require_commands") else 0
-            target = statements[index] if index < len(statements) else None
+            target = statements[0] if statements else None
             if not (_command(target, "start_run_log") and len(target.words_) == 1):
                 where = target or main
-                findings.append(Finding(where.line, where.col,
-                                        "`main` does not call `start_run_log` straight after `require_commands`"))
+                findings.append(Finding(where.line, where.col, "`main` does not call `start_run_log` first"))
         return Outcome(True, findings)
 
 
@@ -58,6 +56,8 @@ class Obs002(Rule):
         if tree is None or not tree.script.body:
             return Outcome()
         findings = []
+        if imports_runtime(tree):
+            return self._imported(tree)
         declaration = next((n for n in tree.script.body
                             if any(assigned_name(w) == "RUN_LOG" for w in assignment_words(n))), None)
         if declaration is None:
@@ -75,6 +75,22 @@ class Obs002(Rule):
             for write in writes(node):
                 if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
                     findings.append(Finding(write.line, write.col, "RUN_LOG is assigned outside `start_run_log`"))
+        return Outcome(True, findings)
+
+
+    @staticmethod
+    def _imported(tree) -> Outcome:
+        """A script that imports `runtime.sh` neither declares nor assigns `RUN_LOG`: that file owns it."""
+        findings = []
+        for node in tree.walk():
+            seen = set()
+            for word in assignment_words(node):
+                if assigned_name(word) == "RUN_LOG":
+                    seen.add((word.line, word.col))
+                    findings.append(Finding(word.line, word.col, "RUN_LOG belongs to runtime.sh; do not declare or assign it"))
+            for write in writes(node):
+                if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
+                    findings.append(Finding(write.line, write.col, "RUN_LOG belongs to runtime.sh; do not declare or assign it"))
         return Outcome(True, findings)
 
 

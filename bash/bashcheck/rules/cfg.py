@@ -8,7 +8,7 @@ from ..blocks import functions, is_config_load
 from ..commands import calls, command_name, literal
 from ..config import Thresholds
 from ..environment import IMPORT, imports
-from ..libraries import is_import
+from ..libraries import is_import, is_runtime_path
 from ..outline import Node, Outline, Word
 from ..sources import SourceFile
 from ..statements import (assigned_name, assignment_words, expansions, 
@@ -256,6 +256,8 @@ class Cfg005(TreeRule):
         """In each function, report a read of a variable that the function does not set, that is not declared at
         the top level, and that Bash does not provide. Duplicate findings are removed."""
         top = top_level_declared(source)
+        if is_runtime_path(source.path):
+            top = top | {"SCRIPT_NAME"}  # the importing script declares it (decision 023)
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == "function"):
             outcome.applicable = True

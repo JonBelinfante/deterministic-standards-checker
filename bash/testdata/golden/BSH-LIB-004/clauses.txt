@@ -1,0 +1,1 @@
+LIB-004.c1	The file `runtime.sh` holding the standard's text is accepted whatever its comments and blank lines; one line of code that differs is reported at that line.	runtime	runtime

@@ -1,3 +1,7 @@
 BAN-013.c1	`bash -c` followed by a command string is reported; running a script file with `bash` is not.	run-a-script	bash-dash-c
 BAN-013.c2	`sh` with `-c` combined with other options (`-lc`) is reported.	run-a-script	sh-with-combined-options
 BAN-013.c3	`dash`, `zsh`, `ksh`, `env bash`, `-ec`, `--norc -c` and a command in a variable are reported.	run-a-script	other-ways-to-write-it
+BAN-013.c4	A `-c` that comes after the script's name belongs to the script, not to the shell, and is not reported (decision 023).	options-after-the-script	bash-dash-c
+BAN-013.c5	A script held in a variable (`bash "${tool}" -c x`) is the first word that is not an option, so what follows it is not reported.	options-after-the-script	bash-dash-c
+BAN-013.c6	`--` ends the shell's options: a `-c` after it is not reported.	options-after-the-script	bash-dash-c
+BAN-013.c7	A shell option that takes a value (`-o`, `+o`, `-O`, `--rcfile`, `--init-file`, also at the end of a bundle) does not make its value the script: a `-c` after it is still reported.	options-after-the-script	options-that-take-a-value

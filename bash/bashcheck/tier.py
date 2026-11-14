@@ -11,6 +11,7 @@ from typing import Optional
 from .blocks import TEMPLATE_CONSTANTS, TEMPLATE_FUNCTIONS, functions, is_version_guard, top_level
 from .commands import calls, effective_command, first_word
 from .header import header_of
+from .libraries import RUNTIME_FUNCTIONS, RUNTIME_IMPORT, imports_runtime, runtime_imports
 from .options import option_branches
 from .outline import Node
 from .sources import SourceFile
@@ -40,7 +41,10 @@ def is_template(source: SourceFile, node: Node) -> bool:
     if word == "export":
         return _declared_name(node) == "LC_COLLATE"
     if word in ("readonly", "declare"):
-        return _declared_name(node) in TEMPLATE_CONSTANTS
+        name = _declared_name(node)
+        return name in TEMPLATE_CONSTANTS or (name == "SCRIPT_DIR" and imports_runtime(source.outline))
+    if word == "source":
+        return [w.text for w in node.words_] == RUNTIME_IMPORT
     if word == "main":
         return [w.text for w in node.words_] == ["main", '"$@"']
     return False
@@ -60,14 +64,15 @@ def own_code_lines(source: SourceFile) -> int:
 
 
 def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
-    """TIR-002: the places that make a script at least medium, with what they are: `mktemp`, `trap`, or an option that
-    takes a value."""
+    """TIR-002: the places that make a script at least medium, with what they are: `mktemp`, `trap`, an import of `runtime.sh`, or
+    an option that takes a value."""
     tree = source.outline
     found = []
     for node in calls(tree):
         name = effective_command(node)[0]
         if name in ("mktemp", "trap"):
             found.append((node, f"`{name}`"))
+    found += [(node, "an import of `runtime.sh`") for node in runtime_imports(tree)]
     main = functions(source).get("main")
     if main is not None:
         found += [(o.branch, "an option that takes a value") for o in option_branches(main) if o.takes_value]
@@ -88,7 +93,9 @@ TIER_FUNCTIONS = {
 
 def missing_functions(source: SourceFile, tier: str) -> list[str]:
     """The template functions the tier needs that the file does not define."""
-    defined = functions(source)
+    defined = set(functions(source))
+    if source.outline is not None and imports_runtime(source.outline):
+        defined |= set(RUNTIME_FUNCTIONS)  # supplied by the import
     return [name for name in TIER_FUNCTIONS[tier] if name not in defined]
 
 

@@ -8,3 +8,4 @@ CFG-005.c7	A read inside a here-document body in a function is reported.	top-lev
 CFG-005.c8	Positional and special parameters, `FUNCNAME` and `LINENO` are provided by Bash and may be read.	special-parameters	reads-home
 CFG-005.c9	`EPOCHREALTIME` and `EPOCHSECONDS`, which Bash provides, may be read.	epoch-clock	reads-home
 CFG-005.c10	A script with no functions has nothing to check.	no-functions	reads-home
+CFG-005.c11	The file `runtime.sh` may read `SCRIPT_NAME`, which the importing script declares (decision 023).	runtime	reads-home

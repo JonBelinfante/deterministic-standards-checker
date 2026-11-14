@@ -16,9 +16,9 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 0.4.1 | Bash standard version 5 | constitution version 1 | rules checked 165 of 165
+bash-check 0.4.1 | Bash standard version 6 | constitution version 1 | rules checked 168 of 168
 
-hello.sh conforms to the Bash standard, version 5.
+hello.sh conforms to the Bash standard, version 6.
 ```
 
 A script that does not conform gets one entry per finding, with the line and column, the rule, the principle, the reason and the fix:
@@ -34,7 +34,7 @@ Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or inp
 
 ## What it enforces
 
-The Bash standard has 165 rules in 29 families. Every rule traces to one or more of eight principles in the [constitution](docs/deterministic-standards-constitution.md):
+The Bash standard has 168 rules in 29 families. Every rule traces to one or more of eight principles in the [constitution](docs/deterministic-standards-constitution.md):
 
 | | Principle |
 |---|---|
@@ -61,10 +61,10 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 ## How well it is tested
 
-- Every one of the 1,236 clauses in the 165 rule texts has a passing and a failing sample, with the exact line and column recorded.
-- Five complete reference scripts (small, medium and large) conform to all 165 rules, and run correctly on macOS, Debian and Alpine (the Bash 4.4 run was made before the baseline moved to 5.0; see decision 020).
-- 1,318 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
-- The current code passes on macOS with Python 3.9 and 3.14. The Linux and other-Python runs (3.9 to 3.14, with an identical verdict on 1,672 sample scripts) were made on 12 November before the parser split, the limits and the trail, and are to be repeated before the first release.
+- Every one of the 1,278 clauses in the 168 rule texts has a passing and a failing sample, with the exact line and column recorded.
+- Five complete reference scripts (small, medium and large) conform to all 168 rules (four of them import the standard's own functions from the sixth file, `runtime.sh`, which is checked with them), and run correctly on macOS, Debian, Alpine and Bash 5.0.
+- 1,361 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
+- The current code passes the suite on macOS with Python 3.9 and 3.14, and CI runs it on Ubuntu and macOS with Python 3.9 and 3.13 on every push; `release.yml` rebuilds each release on a clean runner and compares the checksum. The 3.9 to 3.14 matrix with an identical verdict on 1,672 sample scripts was run on 12 November, before the parser split, the limits and the trail, and has not been repeated in full.
 - Git Bash (Windows) is covered by reasoning, not execution.
 
 ## Where things are
@@ -86,6 +86,6 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 | Flavour | State |
 |---|---|
-| Bash | Built. Version 0.4.1, standard version 5, 165 rules |
-| Claude plugin | Built (`bash/plugin/`, [decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Not yet run in a live Claude Code install; no release published |
+| Bash | Built. Version 0.4.1, standard version 6 (168 rules; the last release, 0.4.1, is standard version 5, and version 6 is to be released as 0.5.0) |
+| Claude plugin | Built and installed (`bash/plugin/`, [decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Run live in Claude Code on 13 and 14 November 2026 (the skill loads, the installed checker conforms a reference script, the hook delivered findings to the model). Published as a tarball with each GitHub Release |
 | Dockerfile, Compose, Python, Java | Not started. Each will get its own folder, reusing the verdict format |

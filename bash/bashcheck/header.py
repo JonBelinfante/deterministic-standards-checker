@@ -11,8 +11,8 @@ from typing import Optional
 
 from .sources import SourceFile
 
-FIELD_NAMES = ("script-kind", "Purpose", "Usage", "Requires", "Exit codes")
-_FIELD = re.compile(r"^#\s*(script-kind|Purpose|Usage|Requires|Exit codes):[ \t]*(.*?)[ \t]*$")
+FIELD_NAMES = ("script-kind", "Purpose", "Usage", "Requires", "Depends", "Exit codes")
+_FIELD = re.compile(r"^#\s*(script-kind|Purpose|Usage|Requires|Depends|Exit codes):[ \t]*(.*?)[ \t]*$")
 
 
 @dataclass(frozen=True)
@@ -48,6 +48,12 @@ class Header:
         if f is None:
             return None
         return [] if f.value == "none" else f.value.split()
+
+    @property
+    def depends(self) -> Optional[list[str]]:
+        """The library stems in the `Depends:` line, or None if there is no such line."""
+        f = self.field("Depends")
+        return None if f is None else f.value.split()
 
 
 def first_statement_line(source: SourceFile) -> int:

@@ -50,9 +50,11 @@ Libraries cannot import libraries: STX-101 limits a library's top level to funct
 - 31 new clauses, each with a passing and a failing sample, and changed or added clauses for CFG-008, STX-001, STX-002, REQ-002, NAM-005 and BAN-005. Rule tests for each, and `tests/test_library_import.py`, which builds an executable and a library in separate folders and shows: both conform, the script runs from four different working directories, the current-directory form fails from another folder, the environment form follows its variable, and a missing library stops the script.
 - A script with no import is unaffected. Golden results that changed: BAN-005 (a single-quoted path now passes), NAM-005 (a library is named `.sh`; `.lib.sh` is reported).
 - The standard version is 5. The verdict header, `rules` and `version` say so.
-- Known gap: step 2.
+- Known gap: step 2, which decision 023 built.
 
-## Step 2 (not built): the standard's own blocks in one shared library
+## Step 2 (built in decision 023): the standard's own blocks in one shared library
+
+**Settled by [decision 023](023-runtime-library.md) (accepted and built 14 November 2026).** The text below is the question as it stood.
 
 The aim is that a script no longer carries `log`, `die`, `on_error`, `cleanup`, `start_run_log`, `require_commands` and `require_integer`. Moving them is not mechanical, because the rules were written for blocks that sit in the same file:
 - The library functions use script state: `RUN_LOG`, `CLEANUP_PATHS`, `SCRIPT_NAME`, `RUN_LOG_DIR`, `INTEGER_PATTERN`. Either the library owns that state (a standard library with `declare` lines, which STX-101 forbids today) or the script keeps it, and then UNU-001 reports state the script itself never reads.
