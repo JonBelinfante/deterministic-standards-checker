@@ -167,6 +167,20 @@ class TheWrapper(BuiltPlugin):
         with open(os.path.join(ROOT, "plugin", "bin", "check.py"), encoding="utf-8") as f:
             self.assertIn('EXPECTED_SHA256 = "unbuilt"', f.read())  # the source never carries a digest
 
+    def test_verify_accepts_the_checksum_of_this_checker_and_refuses_any_other(self):
+        good = self.run_check("--verify", self.digest)
+        self.assertEqual((good.returncode, good.stderr), (0, ""))
+        self.assertIn(self.digest, good.stdout)
+        self.assertEqual(self.run_check("--verify", self.digest.upper()).returncode, 0)  # case does not matter
+        other = self.run_check("--verify", "0" * 64)
+        self.assertEqual((other.returncode, other.stdout), (3, ""))
+        self.assertIn(self.digest, other.stderr)
+
+    def test_verify_wants_exactly_one_checksum_of_64_hex_digits(self):
+        for arguments in ((), ("abc",), ("g" * 64,), (self.digest, self.digest)):
+            with self.subTest(arguments=arguments):
+                self.assertEqual(self.run_check("--verify", *arguments).returncode, 2)
+
     def test_no_file_is_a_usage_error(self):
         self.assertEqual(self.run_check().returncode, 2)
 

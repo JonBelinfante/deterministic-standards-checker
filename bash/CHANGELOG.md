@@ -2,6 +2,16 @@
 
 Every change to a golden result is recorded here with what changed and why (PRD AC18). Versions follow the checker version in `bashcheck/version.py`. Changes after the baseline below are listed above it, newest first.
 
+## Unreleased
+
+No golden result changes.
+
+- **`check.py --verify SHA256`** in the plugin compares `bashcheck.pyz` with the checksum published in a Release (exit 0 match, 3 no match, 2 bad usage). Tests added.
+- **`.github/workflows/release.yml`**: on a pushed tag `v*.*.*` (or by hand for an existing tag) CI rebuilds on a clean runner, runs the tests, checks the tag against both version files, and either checks that the Release's checksum equals its own build or creates the Release. Not yet run (it needs to be pushed first).
+- **The plugin hook was run live (14 November 2026)** in a nested `claude -p` run with `BASHCHECK_HOOK=1`: the `PostToolUse` hook fired on a written `.sh` file and the model received the checker's findings.
+- **The 18 pg-replication scripts were converted to standard version 4** (outside this repository): the version guard and `log` replaced, the project's `lint.sh` gate (bash -n, ShellCheck, the standard) passes, and its README says Bash 5.0.
+- **Evidence on the new baseline (14 November 2026).** The 33-check portability corpus passes on macOS (Bash 5.3.20), on a real Bash 5.0.18 (Docker `bash:5.0`, BusyBox), on Debian 13 (Bash 5.2.37) and on Alpine 3.24 (Bash 5.3.9). The canonical `log` line was run on Bash 5.0.18 with `TZ=Asia/Tokyo` and gave UTC to the millisecond. `bashcheck.pyz` built on macOS, on Linux with Python 3.9 and with Python 3.13 gives the published checksum `db6f66e8...`.
+
 ## 0.3.0 (13 November 2026)
 
 Released as `v0.3.0` on GitHub on 13 November 2026 (`bashcheck.pyz` SHA-256 `db6f66e8fd0a0174bd1f3a8ed6cf4db57a5000fa852b97dd3f593b230a418010`). The version moves from 0.2.0 (released 12 November 2026 with standard version 3 and the Bash 4.4 baseline; the baseline entry below) to 0.3.0 because the Bash standard changed to version 4.

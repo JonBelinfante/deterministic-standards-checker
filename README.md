@@ -63,7 +63,7 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 - Every one of the 1,205 clauses in the 163 rule texts has a passing and a failing sample, with the exact line and column recorded.
 - Five complete reference scripts (small, medium and large) conform to all 163 rules, and run correctly on macOS, Debian and Alpine (the Bash 4.4 run was made before the baseline moved to 5.0; see decision 020).
-- 1,267 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
+- 1,270 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
 - The current code passes on macOS with Python 3.9 and 3.14. The Linux and other-Python runs (3.9 to 3.14, with an identical verdict on 1,672 sample scripts) were made on 12 November before the parser split, the limits and the trail, and are to be repeated before the first release.
 - Git Bash (Windows) is covered by reasoning, not execution.
 

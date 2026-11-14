@@ -1,0 +1,73 @@
+name: release
+
+# Runs when a tag such as v0.3.0 is pushed (tools/release.sh pushes it), and by hand for an existing tag.
+# It rebuilds the checker on a clean runner. If a GitHub Release for the tag already exists (made by
+# tools/release.sh), it checks that the published checksum equals this build: the build is reproducible
+# (decision 013), so a second builder must get the same bytes. If there is no Release after a wait, it creates one.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "An existing tag to rebuild and check, for example v0.3.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bash
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: The tag is v and the version, and both version files say it
+        run: |
+          version="${TAG#v}"
+          checker="$(python3 -B -c 'from bashcheck.version import VERSION; print(VERSION)')"
+          plugin="$(python3 -B -c 'import json; print(json.load(open("plugin/.claude-plugin/plugin.json"))["version"])')"
+          echo "tag ${TAG}, checker ${checker}, plugin ${plugin}"
+          test "${checker}" = "${version}"
+          test "${plugin}" = "${version}"
+      - name: Tests and reference scripts
+        run: |
+          make py-test
+          make py-run
+      - name: Build the checker and the plugin
+        run: |
+          make py-build
+          make plugin-build
+          tar -czf "dist/bash-standard-plugin-${TAG#v}.tar.gz" -C dist/plugin .
+          cat dist/bashcheck.pyz.sha256
+      - name: Create the Release, or check the one that exists
+        run: |
+          digest="$(cut -d' ' -f1 dist/bashcheck.pyz.sha256)"
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if gh release view "${TAG}" > /dev/null 2>&1; then
+              published="$(gh release view "${TAG}" --json body --jq .body | grep -o '[0-9a-f]\{64\}' | head -n 1)"
+              echo "published ${published}"
+              echo "built     ${digest}"
+              test "${published}" = "${digest}"
+              echo "The Release for ${TAG} holds the checksum of this build."
+              exit 0
+            fi
+            echo "No Release for ${TAG} yet (attempt ${attempt} of 8); waiting for tools/release.sh to make it."
+            sleep 15
+          done
+          gh release create "${TAG}" \
+            --title "${TAG#v}" \
+            --notes "bashcheck.pyz SHA-256: ${digest}" \
+            dist/bashcheck.pyz \
+            dist/bashcheck.pyz.sha256 \
+            "dist/bash-standard-plugin-${TAG#v}.tar.gz"

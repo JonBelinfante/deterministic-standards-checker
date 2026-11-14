@@ -850,7 +850,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | AC13 | Everyday compliant scripts all pass | The comfort corpus, run in every test run. |
 | AC14 | The checker meets its own standard where that applies | Not applicable: the Bash standard does not apply to Python. Revisit when a Python flavour exists. |
 | AC15 | Runs on a clean machine with only Python | The single file uses the standard library only. |
-| AC16 | A thin plugin that adds no rules | **Built, not yet run live** ([decision 019](../decisions/019-claude-plugin-built-not-committed.md)). The command line is the whole contract the plugin uses. `plugin/` holds two skills, an optional hook and a wrapper that checks the checker's digest; `tools/build_plugin.py` builds it with the checker inside. |
+| AC16 | A thin plugin that adds no rules | **Built and run live** (the skill loads, the installed wrapper conforms a reference script, and the hook delivered findings to the model in a nested `claude -p` run on 14 November) ([decision 019](../decisions/019-claude-plugin-built-not-committed.md)). The command line is the whole contract the plugin uses. `plugin/` holds two skills, an optional hook and a wrapper that checks the checker's digest; `tools/build_plugin.py` builds it with the checker inside. |
 | AC17 | A checksum the user can verify | `dist/bashcheck.pyz.sha256`, from a reproducible build. |
 | AC18 | A changed golden result needs a changelog entry | `CHANGELOG.md`. This is a working rule and a release check. |
 | AC22 | The optional trail is complete, true to the verdict, deterministic and harmless | `--trail FILE`, section 8.3. Tests: `tests/test_trail.py` (test strategy, section 8.2). |

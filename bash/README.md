@@ -106,7 +106,8 @@ What it does, in order, stopping at the first failure: checks the tag is `v` and
 - If the push or the Release fails after the tag is pushed, the tag exists. Finish with `gh release create` by hand, or delete the tag on `origin` and here, and run the script again.
 - The script is itself written to the Bash standard (a test keeps it so) and is tested only as far as the early checks. The tag, push and Release steps were run against a throwaway clone with a local remote and a stand-in `gh`, not against GitHub.
 - Only `bashcheck.pyz` is reproducible (decision 013), so its checksum is the one to publish and compare. A person using a release downloads the archive, unpacks it into a folder under `$HOME`, adds that folder as a marketplace as in **Deploy** above, and checks `bashcheck.pyz` against the checksum in the Release notes (`shasum -a 256` on macOS, `sha256sum` on Linux). That check against a value published outside the plugin folder is the one the build-time digest cannot give.
-- Not yet built: a CI job that does this when a tag is pushed, and `check.py --verify`.
+- **CI also checks it.** `.github/workflows/release.yml` runs when a tag `v*.*.*` is pushed (and by hand for an existing tag: Actions, release, Run workflow). It rebuilds on a clean Ubuntu runner, runs the tests, and checks that the tag and both version files agree. If the Release already exists, it checks that the checksum in the Release notes equals its own build, which the reproducible build makes a real second opinion on the one made on your machine. If no Release appears after about two minutes, it creates one. The "creates one" path has not been run yet; the "checks the one that exists" path is the normal one.
+- **Check a download against the published checksum.** Copy the 64-digit checksum from the Release notes (not from the downloaded folder), then run `python3 bin/check.py --verify SHA256` from the unpacked plugin. It exits 0 and says the file matches, or exits 3 and shows both values. This is the check against a value published outside the plugin folder; the build-time digest inside `check.py` cannot give it.
 
 **Use it from a terminal**, without Claude:
 
@@ -114,9 +115,9 @@ What it does, in order, stopping at the first failure: checks the tag is `v` and
 python3 "$HOME/.claude/local-marketplaces/bashcheck/bash-standard/bin/check.py" --plan script.sh
 ```
 
-Exit codes are the checker's. The plugin runs `bashcheck.pyz` with `python3`. Before it does, the wrapper requires the file's SHA-256 to equal both the checksum file beside it and a digest written into `check.py` at build time; if not, or if the file is missing, it is exit 3 and nothing is run. This catches damage and a careless swap, not someone who can rewrite the whole folder; only a checksum published with a release will do that. Output without `--plan` is byte-identical to `python3 -m bashcheck check --format json`.
+Exit codes are the checker's (`--verify SHA256` compares the checker file with a published checksum: 0 matches, 3 does not, 2 bad usage). The plugin runs `bashcheck.pyz` with `python3`. Before it does, the wrapper requires the file's SHA-256 to equal both the checksum file beside it and a digest written into `check.py` at build time; if not, or if the file is missing, it is exit 3 and nothing is run. This catches damage and a careless swap, not someone who can rewrite the whole folder; only a checksum published with a release will do that. Output without `--plan` is byte-identical to `python3 -m bashcheck check --format json`.
 
-Done and not done: releases `v0.2.0` and `v0.3.0` are published, each with a tarball and the checksum in its notes. The plugin has run on macOS only. The install commands were run for real on 13 November (the skill loads and the installed `check.py` conforms a reference script); the hook has not been run live.
+Done and not done: releases `v0.2.0` and `v0.3.0` are published, each with a tarball and the checksum in its notes. The plugin has run on macOS only. The install commands were run for real on 13 November (the skill loads and the installed `check.py` conforms a reference script); the hook was run live on 14 November with `BASHCHECK_HOOK=1` (a nested `claude -p` run writing a bad `.sh` file): the `PostToolUse` hook fired, ran the checker, and the model received and quoted the findings.
 
 ## Guarantees and limits
 

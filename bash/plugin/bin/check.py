@@ -3,6 +3,7 @@
 
     check.py [--root DIR] [--plan] FILE...    JSON verdict (or, with --plan, the findings grouped by stage and rule)
     check.py --hook                           read a tool-call record on stdin; check a written .sh file when BASHCHECK_HOOK=1
+    check.py --verify SHA256                  compare bashcheck.pyz with the checksum published in the GitHub Release notes
 
 The checker's output is passed through unchanged, so the bytes equal the command line's. --plan and --hook only
 regroup or select; they add no rule. Exit codes are the checker's (0 conforms, 1 does not, 2 usage, 3 internal);
@@ -41,6 +42,25 @@ def run_checker(root: str, files: list, form: str):
     return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
+def verify(arguments: list) -> int:
+    """Compare the checker file with a checksum the caller got from outside this folder (the Release notes)."""
+    published = arguments[0].strip().lower() if len(arguments) == 1 else ""
+    if len(published) != 64 or any(c not in "0123456789abcdef" for c in published):
+        sys.stderr.write("usage: check.py --verify SHA256   (64 hexadecimal digits, from the GitHub Release notes)\n")
+        return 2
+    try:
+        with open(CHECKER, "rb") as f:
+            actual = hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        sys.stderr.write("check.py: bashcheck.pyz is missing\n")
+        return 3
+    if actual != published:
+        sys.stderr.write(f"check.py: bashcheck.pyz is {actual}, not the published {published}\n")
+        return 3
+    sys.stdout.write(f"bashcheck.pyz matches the published SHA-256 {actual}\n")
+    return 0
+
+
 def plan(verdict: dict) -> str:
     with open(STAGES, encoding="utf-8") as f:
         stages = json.load(f)
@@ -77,6 +97,8 @@ def hook() -> int:
 
 
 def main(argv: list) -> int:
+    if argv[:1] == ["--verify"]:
+        return verify(argv[1:])
     if not checker_is_intact():
         sys.stderr.write("check.py: bashcheck.pyz is missing or does not match bashcheck.pyz.sha256\n")
         return 3
