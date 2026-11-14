@@ -29,6 +29,7 @@ A script that uses `mktemp`, a `trap`, or an option that takes a value is at lea
 
 Each is a rule the checker enforces; the ID says where to read more in `references/standard.md`.
 
+- Command line: `main` answers `-h | --help` by calling `usage` and nothing else (CLI-001; a small script's `main` is the fixed three-branch `case` of TIR-004; a larger one uses the `while`/`case` parser of CLI-002 and CLI-003, with `--`, `-*` and `*` branches that call `die 2`). Exit 0 on success, 1 on failure, 2 for wrong usage or configuration (CLI-005); `exit` appears only inside `die` (CLI-007). Results go to standard output; diagnostics go through `log` and `die` to standard error (CLI-006). Removing the help branch fails CLI-001 and CLI-003.
 - Layout: two-space indentation, one command per line, lines of at most 100 characters (LAY-005), a pipeline of more than two stages with one stage per line and `|` last (PIP-001).
 - Functions: at most 40 lines (LAY-006), at most 4 parameters (FUN-002), each preceded by a comment. Positional parameters are read only as `local name="${1:?message}"` (FUN-001).
 - Names are lower snake case, made of whole words of three or more letters (`compress_old`, not `x1`, `do_it` or `_ts`), with no vague words (`stuff`, `helper`, `util`, `foo`) (NAM-006, NAM-007).

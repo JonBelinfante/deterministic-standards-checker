@@ -1,10 +1,34 @@
 # Bash standard
 
-Status: **version 5, amended 14 November 2026** on Jon Belinfante's instruction: an executable may import shared code from a library by one fixed `source` line, so common functions are kept once and not copied into every script ([decision 021](decisions/021-library-imports.md): LIB-001 and LIB-002 are new; CFG-008, STX-001, STX-002, REQ-002, NAM-005, STX-103 and BAN-005 each changed; a library is named `name.sh` like any script; 165 rules, 1,236 clauses). Version 4 (13 November 2026) was an earlier amendment, on the same instruction: the baseline is Bash 5.0, and every log line carries a UTC time to the millisecond ([decision 020](decisions/020-bash-5-baseline-and-millisecond-log-time.md): VER-001, the canonical version guard and `log`, and CFG-005; 163 rules, 1,205 clauses). Version 3 (12 November 2026) was an earlier amendment, on the same instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md): NAM-006, NAM-007 and FUN-004, 163 rules in all). Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
+Status: **version 5**, amended 14 November 2026 (165 rules, 1,236 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
 Target platforms: Linux, macOS, Windows (Git Bash), and containers (Docker). Baseline: Bash 5.0.
+
+## What every executable must do
+
+If you read nothing else, read this. Each line is a requirement and the rules that check it. How much of the template a script carries depends on its size (see *Script tiers* below); a requirement marked *medium and up* is not asked of a small script.
+
+| An executable must | Rules |
+|---|---|
+| Start with `#!/usr/bin/env bash`, then a header of five lines in this order: kind, `Purpose`, `Usage`, `Requires` (every external command, alphabetical), `Exit codes` | HDR-001 to HDR-004, REQ-001 |
+| Turn on strict mode first (`set -Eeuo pipefail`), then check the Bash version, then `shopt -s inherit_errexit` | ERR-001, VER-002, OPT-001, OPT-003 |
+| Take its settings from the environment, in one block, with defaults; check required ones in `check_environment` | CFG-002, CFG-007 |
+| Define a `main`, and make `main "$@"` the last line | STX-003 |
+| Answer `-h` and `--help` by printing `usage` and doing nothing else; reject an unknown option or argument with exit code 2 | CLI-001, CLI-003, TIR-004 |
+| Exit 0 on success, 1 on failure, 2 for wrong usage or configuration; call `exit` only inside `die` | CLI-005, CLI-007 |
+| Send results to standard output and diagnostics to standard error, always through `log` and `die`, with a UTC time to the millisecond on every log line | CLI-006, OBS-003 |
+| Write one log file per run, including for `--help` | OBS-001 (medium and up), TIR-003 (small) |
+| Record the line that failed, record the final status, and delete its temporary files on exit | OBS-004, OBS-005, ERR-004, ERR-007 (medium and up) |
+| Carry the standard's own blocks (`log`, `die`, `usage`, the traps) exactly as written in the reference script | CLI-009, STX-004 |
+| Document each function with a comment, name each parameter with `local x="${1:?...}"`, and define each function before it is used | DOC-001, FUN-001, STX-005 |
+| List every external command it runs in `Requires`, and (large only) check them first thing in `main` | REQ-002, REQ-004 |
+| Quote and brace every expansion | QUO-001 to QUO-003 |
+
+A **library** (`# script-kind: library`) is the exception: it has no shebang, no strict mode and no `main`, and runs nothing when it is loaded (HDR-001, STX-101 to STX-103). A script uses a library through one fixed `source` line (LIB-001, LIB-002).
+
+The sections below explain the shape, then give every rule with its reason and its fix.
 
 ## 1. What good looks like
 
@@ -253,7 +277,7 @@ trap cleanup EXIT
 main "$@"
 ```
 
-**Checked for real.** The example passes `bash -n` and ShellCheck (run with `-e SC1090`). The whole corpus passes a 27-check portability harness (`tests/portability/`): on macOS 27.0.1 with Bash 5.3.20 and the system's own tools, on Alpine with BusyBox and Bash 5.2.37, and on Alpine with Bash 4.4.23, the baseline. The checks cover the normal path, every error path, the failure trace, run logs, cleanup and the configuration file route. Under macOS's system Bash 3.2 the scripts stop at the version guard with a clear message. They have not been run on Linux with GNU tools or in Git Bash.
+**Checked for real.** The example passes `bash -n` and ShellCheck (run with `-e SC1090`). The whole corpus passes a 33-check portability harness (`tests/portability/`): on macOS 27.0.1 with Bash 5.3.20 and the system's own tools, on Alpine with BusyBox and Bash 5.2.37, and on Alpine with Bash 4.4.23, the baseline. The checks cover the normal path, every error path, the failure trace, run logs, cleanup and the configuration file route. Under macOS's system Bash 3.2 the scripts stop at the version guard with a clear message. They have not been run on Linux with GNU tools or in Git Bash.
 
 ### The shape at a glance
 
@@ -319,7 +343,7 @@ A rule that can't say why it exists doesn't belong in the standard. Each rule be
 
 The Why and the How to fix are held in the checker's rule data with the rule ID and principle (F10, AC5), and both appear in every finding (PRD section 11). Where no fix applies, the field is left out. The fixes themselves must pass this standard.
 
-The wording here is draft for review. Challenge any Why that doesn't convince you and any fix that wouldn't help a writer who is stuck.
+The wording of every Why and How to fix was agreed on 6 November 2026. Challenge any Why that doesn't convince you and any fix that wouldn't help a writer who is stuck.
 
 ## 3. Rule families and IDs
 
@@ -830,7 +854,7 @@ Proposed defaults. These are the full list of knobs. Nothing else is configurabl
 | `max_small_lines` | 20 |
 | `max_medium_lines` | 99 |
 
-## Appendix A. Portability table (draft)
+## Appendix A. Portability table
 
 The supported macOS is 27 or later (the version tested). On that baseline `sha256sum`, `md5sum` and `realpath` are allowed: all three are native on macOS 27.0.1 and in BusyBox on Alpine, and gave identical output on both. Git Bash has them through MSYS2, which is reasoning, not a test. They are not in the table below.
 
@@ -907,7 +931,12 @@ What the results show:
 
 - **Function names must say something** (NAM-006, NAM-007), judged by pinned word lists, not by language processing. A name need not start with a verb.
 - **A read-verb name must not delete, stop a process or run unseen code** (FUN-004). Only the unambiguous effects are covered. `kill -0` and `kill -l` only test and list, so they are allowed. `tmp` and `temp` are not vague words.
-- **The standard is version 3**, with 163 rules (decision 018). Version 4 (decision 020) moves the baseline to Bash 5.0 and logs to the millisecond; it adds no rule.
+- **The standard became version 3**, with 163 rules (decision 018).
+
+### Decided (Jon Belinfante, 13 and 14 November 2026)
+
+- **Version 4:** the baseline is Bash 5.0 and every log line carries a UTC time to the millisecond; no rule is added (decision 020).
+- **Version 5:** an executable may import a library by one fixed `source` line; a library is named `name.sh`; 165 rules (decision 021).
 
 ### Still open
 
@@ -928,3 +957,7 @@ What the results show:
 - Linux with GNU tools (glibc) was run on 12 November 2026 (Debian 13, Bash 5.2.37: the 27 portability checks pass). Git Bash is covered by reasoning, not execution; it cannot be run from the macOS and Linux machines used so far. The portability harness (`tests/portability/`) is ready to run on it.
 - Paths from the environment may be Windows-style under Git Bash (`C:\\...`). Callers should supply POSIX-style paths. No rule can enforce that.
 - Whether these rules hold up on everyday scripts is only as well known as the comfort corpus is large. It has five entries in `testdata/comfort/` (one small, three medium, one large), and the checker passes all five.
+
+## 7. Version history
+
+**version 5, amended 14 November 2026** on Jon Belinfante's instruction: an executable may import shared code from a library by one fixed `source` line, so common functions are kept once and not copied into every script ([decision 021](decisions/021-library-imports.md): LIB-001 and LIB-002 are new; CFG-008, STX-001, STX-002, REQ-002, NAM-005, STX-103 and BAN-005 each changed; a library is named `name.sh` like any script; 165 rules, 1,236 clauses). Version 4 (13 November 2026) was an earlier amendment, on the same instruction: the baseline is Bash 5.0, and every log line carries a UTC time to the millisecond ([decision 020](decisions/020-bash-5-baseline-and-millisecond-log-time.md): VER-001, the canonical version guard and `log`, and CFG-005; 163 rules, 1,205 clauses). Version 3 (12 November 2026) was an earlier amendment, on the same instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md): NAM-006, NAM-007 and FUN-004, 163 rules in all). Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.

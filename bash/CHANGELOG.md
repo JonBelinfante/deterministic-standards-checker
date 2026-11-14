@@ -4,7 +4,12 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
-Nothing yet.
+**Documentation only: the standard is easier to read. No rule, golden result or verdict changes.**
+
+- **New section "What every executable must do"** at the top of `docs/bash-standard.md`: one table of requirements with the rules that check each (help, exit codes, `main`, logging, traps, header, quoting), so a reader no longer has to find them across the families.
+- **The version history moved** from the opening status line to a new section 7. The status line is now two sentences.
+- **Stale statements corrected:** the portability harness is 33 checks (it said 27); "draft" removed from the Why wording and Appendix A; the decisions of 13 and 14 November (standard versions 4 and 5) are listed, and the 12 November entry no longer says the standard is version 3.
+- **The `bash-standard` skill** has a new "Command line" rule of thumb (help, exit codes, standard output and error).
 
 ## 0.4.0 (14 November 2026)
 
