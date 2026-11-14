@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.4.0 (14 November 2026)
+
 **The Bash standard is now version 5, with 165 rules: an executable may import a library** (decision 021, step 1 of 2). 31 clauses are added (1,236 in all). A script with no import is unaffected, and all five reference scripts still conform. What changed:
 
 - **LIB-001 and LIB-002 (new).** A library is imported only by a top-level `source "PATH"` line in one of three forms: relative to the current directory (`source './common/text-tools.sh'`, starting `./` or `../`), relative to the script (`source "${SCRIPT_DIR}../common/text-tools.sh"`), or relative to a directory the environment names (`source "${LIB_DIR}/text-tools.sh"`, the variable ending `_DIR` and imported in the environment block). `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"` is declared once, after `SCRIPT_NAME`, by a script that uses it; it is the starting folder with its trailing `/` (empty for a bare name), from parameter expansion alone.
