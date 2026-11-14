@@ -17,10 +17,10 @@ class TheStandardsData(unittest.TestCase):
         cls.cat = Catalogue.load()
 
     def test_the_standard_and_constitution(self):
-        self.assertEqual((self.cat.standard_name, self.cat.standard_version, self.cat.constitution_version), ("Bash standard", 4, 1))
+        self.assertEqual((self.cat.standard_name, self.cat.standard_version, self.cat.constitution_version), ("Bash standard", 5, 1))
 
-    def test_there_are_163_rules_and_8_principles(self):
-        self.assertEqual(len(self.cat.rules), 163)
+    def test_there_are_165_rules_and_8_principles(self):
+        self.assertEqual(len(self.cat.rules), 165)
         self.assertEqual(sorted(self.cat.principles), [f"P{i}" for i in range(1, 9)])
 
     def test_every_principle_is_served_by_at_least_one_rule(self):  # constitution: a principle with no rule is untested

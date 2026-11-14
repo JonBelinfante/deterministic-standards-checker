@@ -97,7 +97,7 @@ class Ban004(_TreeBan):
 
 
 class Ban005(_CommandBan):
-    """Use `source`, not `.`. The path must be a double-quoted string. Sourced files are never followed."""
+    """Use `source`, not `.`. The path must be one quoted string: double quotes when it expands, else single (QUO-004). Sourced files are never followed."""
 
     id = "BSH-BAN-005"
 
@@ -112,9 +112,9 @@ class Ban005(_CommandBan):
             return ""  # through a wrapper, or no path: the path rule is about the plain command
         path = node.words_[1]
         if len(path.parts) != 1:
-            return "the path given to `source` must be one double-quoted string"
-        if path.parts[0].kind != "dq":
-            return "the path given to `source` must be a double-quoted string"
+            return "the path given to `source` must be one quoted string"
+        if path.parts[0].kind not in ("dq", "sq"):
+            return "the path given to `source` must be a quoted string: double quotes when it has an expansion, single quotes when it has none"
         return ""
 
 

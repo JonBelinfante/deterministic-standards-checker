@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # script-kind: executable
-# Purpose: Check, build, tag and publish a release of the Bash checker and its Claude plugin.
+# Purpose: Check, build, tag and publish a release: the checker, its plugin and the release pack.
 # Usage: release.sh [-h | --help] [--dry-run] --tag TAG
-# Requires: cat cut date gh git grep make mktemp rm tar
+# Requires: cat cut date gh git grep make mktemp python3 rm tar
 # Exit codes: 0 success, 1 failure, 2 usage or configuration error
 set -Eeuo pipefail
 
@@ -78,12 +78,13 @@ Usage: release.sh [-h | --help] [--dry-run] --tag TAG
 Check, build, tag and publish a release. Run it from the bash/ folder, on the release
 branch, with everything committed and pushed.
 
-  --tag TAG   v and the version, for example v0.2.0 (required). The version must equal
-              VERSION in bashcheck/version.py and "version" in plugin/.claude-plugin/plugin.json.
+  --tag TAG   v and the version, for example v1.2.3 (required). The version must equal
+              VERSION in bashcheck/version.py and every other place that states it
+              (tools/bump_version.py raises them together; run it first).
   --dry-run   do every check, test and build, but do not tag, push or create the release
 
 Steps: check the tag and git state, run the tests, build the checker and the plugin, pack
-dist/bash-standard-plugin-VERSION.tar.gz, push an annotated tag, create the GitHub Release.
+the plugin and the release pack, push an annotated tag, create the GitHub Release.
 
 Environment:
   RELEASE_BRANCH  branch a release is made from (default: main)
@@ -129,7 +130,7 @@ check_tag_format() {
 
   log INFO "checking the tag ${tag}"
   if [[ ! "${tag}" =~ ${TAG_PATTERN} ]]; then
-    die 2 "the tag must be v and a version such as v0.2.0, got: ${tag}"
+    die 2 "the tag must be v and a version such as v1.2.3, got: ${tag}"
   fi
 }
 
@@ -151,6 +152,9 @@ check_versions() {
   local plugin
 
   log INFO "checking that the versions say ${wanted}"
+  if ! python3 -B -m tools.bump_version --check > /dev/null; then
+    die 1 'the places that state the version disagree (see tools/bump_version.py --check)'
+  fi
   checker="$(version_in_file "${CHECKER_VERSION_FILE}" '^VERSION')"
   plugin="$(version_in_file "${PLUGIN_MANIFEST}" '"version"')"
   if [[ "${checker}" != "${wanted}" ]]; then
@@ -201,6 +205,8 @@ build_release() {
   make py-build
   make plugin-build
   tar -czf "${archive}" -C dist/plugin .
+  log INFO 'building the release pack'
+  python3 -B -m tools.release_pack --version "${version}" --out dist
 }
 
 # Create the annotated tag, push it, and create the GitHub Release with its files.
@@ -218,7 +224,9 @@ publish_release() {
     --notes "bashcheck.pyz SHA-256: ${digest}" \
     dist/bashcheck.pyz \
     dist/bashcheck.pyz.sha256 \
-    "${archive}"
+    "${archive}" \
+    "dist/release-pack-${tag#v}.md" \
+    "dist/comfort-trail-${tag#v}.jsonl"
 }
 
 # Install the built plugin into the local marketplace folder under HOME.
@@ -255,7 +263,7 @@ main() {
   local tag=''
   local dry_run='no'
 
-  require_commands cat cut date gh git grep make mktemp rm tar
+  require_commands cat cut date gh git grep make mktemp python3 rm tar
   start_run_log
 
   while (( $# > 0 )); do

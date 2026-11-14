@@ -116,6 +116,10 @@ class Ban005Rule(unittest.TestCase):
         outcome = run_rule(Ban005, 'source "x"\n')
         self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, []))
 
+    def test_single_quoted_path(self):
+        outcome = run_rule(Ban005, "source 'x'\n")
+        self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, []))
+
     def test_path_with_an_expansion_outside_the_quotes(self):
         outcome = run_rule(Ban005, 'source "$d"/x\n')
         self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, [(1, 1)]))

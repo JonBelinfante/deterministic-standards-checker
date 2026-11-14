@@ -3,7 +3,7 @@ PYTHON ?= python3
 
 LOGS ?= logs
 
-.PHONY: py-test py-test-log py-run py-docs py-build plugin-build plugin-install
+.PHONY: py-test py-test-log py-run py-docs py-build plugin-build plugin-install bump versions
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -33,3 +33,11 @@ plugin-build:
 # The same, written to $(PLUGIN_DIR) (default: $$HOME/.claude/local-marketplaces/bashcheck). Then add it in Claude Code.
 plugin-install:
 	$(PYTHON) -B -m tools.build_plugin --install $(PLUGIN_DIR)
+
+# Raise the version everywhere, roll the CHANGELOG and write the release record: make bump VERSION=0.4.0 (decision 022).
+bump:
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION)
+
+# Say whether every place that states the version agrees with bashcheck/version.py.
+versions:
+	$(PYTHON) -B -m tools.bump_version --check

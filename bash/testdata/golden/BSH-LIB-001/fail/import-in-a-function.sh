@@ -1,0 +1,3 @@
+load() {
+  source './a.sh'
+}

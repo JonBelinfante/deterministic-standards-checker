@@ -44,7 +44,7 @@ class TheReferenceExample(unittest.TestCase):
         from bashcheck.sources import SourceFile
         verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check([SourceFile("rotate-logs.sh", text.encode("utf-8"))])
         self.assertEqual([(f.rule, f.line, f.column) for f in verdict.files[0].findings], [])
-        self.assertEqual(len(verdict.files[0].rules_applied) + len(verdict.files[0].rules_not_applicable), 163)
+        self.assertEqual(len(verdict.files[0].rules_applied) + len(verdict.files[0].rules_not_applicable), 165)
 
     def test_the_thresholds_in_the_standard_are_the_ones_the_checker_uses(self):
         from bashcheck.config import Thresholds
@@ -93,7 +93,7 @@ class TheProseAgreesWithTheData(unittest.TestCase):
         self.assertTrue(all(i.split("-")[0] in ("FMT", "WSP", "LAY") for i in stages[2]))
         self.assertEqual({i for i in stages[2] if i.startswith("LAY")}, {"LAY-001", "LAY-002", "LAY-003", "LAY-004", "LAY-011"})
         families3 = {i.split("-")[0] for i in stages[3]}
-        self.assertEqual(families3, {"HDR", "TIR", "REQ", "CLI", "VER", "OPT", "LOC", "ERR", "OBS", "STX"})
+        self.assertEqual(families3, {"HDR", "TIR", "REQ", "CLI", "VER", "OPT", "LOC", "ERR", "OBS", "LIB", "STX"})
         self.assertTrue(stages[3] >= {"HDR-003", "HDR-004", "HDR-005"} and not (stages[3] & {"HDR-001", "HDR-002"}))
 
 

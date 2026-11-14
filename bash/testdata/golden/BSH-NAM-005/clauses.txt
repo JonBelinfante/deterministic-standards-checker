@@ -1,4 +1,4 @@
 NAM-005.c1	An executable named in lower-case words joined by hyphens, ending `.sh`, is accepted.	executable-name	Bad_Name
 NAM-005.c2	An executable with capitals or underscores in its name is reported.	executable-name	Bad_Name
-NAM-005.c3	A library named `....lib.sh` is accepted.	string-utils.lib	library-with-plain-suffix
-NAM-005.c4	A library whose name ends only `.sh` is reported.	string-utils.lib	library-with-plain-suffix
+NAM-005.c3	A library is named like an executable: lower-case words joined by hyphens, ending `.sh`.	string-utils	Bad_Library_Name
+NAM-005.c4	A name ending `.lib.sh` is reported: the kind comes from the header, not the name.	string-utils	string-utils.lib

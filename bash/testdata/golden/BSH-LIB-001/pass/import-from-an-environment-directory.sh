@@ -1,0 +1,5 @@
+readonly LIB_DIR="${LIB_DIR:-}"
+readonly TOOLS_DIR="${TOOLS_DIR:-tools}"
+source "${LIB_DIR}/common.sh"
+source "${LIB_DIR}/../shared/net.sh"
+source "${TOOLS_DIR}/x/y.sh"

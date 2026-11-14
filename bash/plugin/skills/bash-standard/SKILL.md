@@ -1,6 +1,6 @@
 ---
 name: bash-standard
-description: Write or change a Bash script so it conforms to the house Bash standard (163 rules checked by a deterministic checker). Use whenever you create, edit or review a .sh file or a Bash script, before writing any code.
+description: Write or change a Bash script so it conforms to the house Bash standard (165 rules checked by a deterministic checker). Use whenever you create, edit or review a .sh file or a Bash script, before writing any code.
 ---
 
 # Writing Bash to the house standard
@@ -41,6 +41,7 @@ Each is a rule the checker enforces; the ID says where to read more in `referenc
 - Configuration is imported in one block as `readonly NAME="${NAME:-default}"`. The default is a literal or another environment value (`${TMPDIR:-/tmp}`), not a built-up path such as `${HOME}/x`; build such a path in a constant afterwards (CFG-002). A required value has an empty default and is checked in `check_environment`.
 - Temporary files come from `mktemp` with a template ending in `XXXXXX`, and each is added to `CLEANUP_PATHS` on the next statement (SEC-001, ERR-004). No literal `/tmp/...` paths.
 - Portable to Linux, macOS, Git Bash and containers on Bash 5.0: nothing from the portability table (`sed -i`, `date -d`, `grep -P`, `stat`, `timeout` and so on; PLT-001), no absolute command paths, and platform detection only inside `detect_platform` (PLT-002).
+- Share code instead of copying it. A function used by more than one script goes in a library: an ordinary `name.sh` file with `# script-kind: library` in its header, no shebang, no `set`, `main`, `exit` or `trap`, only functions named `name::function` and `readonly` constants (HDR-002, STX-101 to STX-103). A script imports it with one top-level line after its other constants, with a blank line before the imports, in one of three forms (LIB-001): `source './common/name.sh'` (relative to the directory the script is started from; starts `./` or `../`; single quotes), `source "${SCRIPT_DIR}../common/name.sh"` (relative to the script; declare `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"` straight after `SCRIPT_NAME`, LIB-002; no `/` after `SCRIPT_DIR`), or `source "${LIB_DIR}/name.sh"` (relative to a directory the environment names; import it as `readonly LIB_DIR="${LIB_DIR:-default}"`; the name ends `_DIR`). Prefer the `SCRIPT_DIR` form: the first form only works when the script is started from the right folder. Call its functions as `name::function`. No other `source` is allowed except the configuration file line (CFG-008). The standard's own blocks (`log`, `die` and so on) are still copied into each script for now.
 - Interactive scripts (prompts, colour) are outside the standard.
 
 ## When you need more

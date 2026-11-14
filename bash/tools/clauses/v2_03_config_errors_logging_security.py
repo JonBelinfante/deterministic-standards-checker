@@ -84,6 +84,7 @@ CLAUSES = [
     ("CFG-008", 0, "The `.` command is reported as well.", "canonical-lines", "dot-command"),
     ("CFG-008", 0, "A `CONFIG_FILE` that is declared and never read is reported.", "canonical-lines", "declared-but-never-read"),
     ("CFG-008", 0, "A load line that is not exactly the canonical one is reported.", "canonical-lines", "other-text-in-the-load-line"),
+    ("CFG-008", 0, "A library import is left to LIB-001.", "library-import-is-lib-001s", "other-source"),
     ("CFG-008", 0, "A script that reads no configuration file is not affected.", "no-configuration-file", "source-without-declaration"),
     ("CFG-008", 0, "A script with nothing to source has nothing to check.", "nothing-to-check", "source-without-declaration"),
     # ERR-001: the first statement is `set -Eeuo pipefail`.

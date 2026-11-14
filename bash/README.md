@@ -1,8 +1,8 @@
 # Bash checker
 
-The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 163 rules in 28 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
+The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 165 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.3.0 · Bash standard version 4 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 0.3.0 · Bash standard version 5 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -21,9 +21,9 @@ python3 -m bashcheck version
 - Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` internal error (including a file that takes longer than 5 seconds to check, which gets no verdict).
 - You choose which files to check. The checker does not guess file types or search for files.
 
-**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 4". The JSON form carries the same fields.
+**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 5". The JSON form carries the same fields.
 
-**The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 163 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
+**The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 165 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
 
 **Settings.** `--config FILE` takes one `name = integer` per line, with `#` comments. The eleven names are the limits in section 4 of the [standard](docs/bash-standard.md) (`max_line_length`, `max_function_lines`, `max_nesting_depth`, `max_list_chain`, `max_pipeline_stages`, `max_file_lines`, `max_elif_branches`, `max_heredoc_lines`, `max_function_params`, `max_small_lines`, `max_medium_lines`). An unknown or repeated name is an error. Settings cannot enable, disable or change a rule.
 
@@ -92,15 +92,15 @@ gh auth status                   # must say you are logged in to github.com
 
 The login needs permission to create releases on the repository (the default `repo` scope is enough). The script stops with `missing required command: gh` if it is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
 
-**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. `tools/release.sh` does it all (CI has no release job yet; `.github/workflows/ci.yml` only tests). It needs Bash 5.0 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised in `bashcheck/version.py` and `plugin/.claude-plugin/plugin.json` (they must both equal the tag without its `v`):
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. The whole process, in order, is in [docs/releasing.md](docs/releasing.md): raise the version with `make bump VERSION=X.Y.Z` (every place that states it, the CHANGELOG and a release record, all or nothing; it does not commit), commit and push, then `tools/release.sh` publishes it. Each release carries a pack, `release-pack-X.Y.Z.md` and `comfort-trail-X.Y.Z.jsonl`, besides the checker and the plugin. It needs Bash 5.0 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised by `make bump` (every place that states it must equal the tag without its `v`; `make versions` checks):
 
 ```
-tools/release.sh --tag v0.3.0 --dry-run     # every check, test and build; no tag, no push, no release
-tools/release.sh --tag v0.3.0               # the same, then tag, push the tag and create the GitHub Release
-INSTALL_PLUGIN=yes tools/release.sh --tag v0.3.0    # and also install the plugin into $HOME
+tools/release.sh --tag vX.Y.Z --dry-run     # every check, test and build; no tag, no push, no release
+tools/release.sh --tag vX.Y.Z               # the same, then tag, push the tag and create the GitHub Release
+INSTALL_PLUGIN=yes tools/release.sh --tag vX.Y.Z    # and also install the plugin into $HOME
 ```
 
-What it does, in order, stopping at the first failure: checks the tag is `v` and three numbers; checks both version files agree with it; checks you are on `main`, with nothing uncommitted, level with `origin/main`, and that the tag exists neither here nor on `origin`; runs `make py-test` and `make py-run`; runs `make py-build` and `make plugin-build`; packs `dist/bash-standard-plugin-0.2.0.tar.gz`; creates an annotated tag and pushes it; creates the Release with `bashcheck.pyz`, its checksum file and the plugin archive, and the checksum in the notes. `RELEASE_BRANCH` and `RELEASE_REMOTE` change the branch and remote (defaults `main` and `origin`). Exit codes: 0 done, 1 a check or step failed, 2 usage error.
+What it does, in order, stopping at the first failure: checks the tag is `v` and three numbers; checks every place that states the version agrees with it; checks you are on `main`, with nothing uncommitted, level with `origin/main`, and that the tag exists neither here nor on `origin`; runs `make py-test` and `make py-run`; runs `make py-build` and `make plugin-build`; packs `dist/bash-standard-plugin-0.2.0.tar.gz`; creates an annotated tag and pushes it; creates the Release with `bashcheck.pyz`, its checksum file and the plugin archive, and the checksum in the notes. `RELEASE_BRANCH` and `RELEASE_REMOTE` change the branch and remote (defaults `main` and `origin`). Exit codes: 0 done, 1 a check or step failed, 2 usage error.
 
 - Always do the `--dry-run` first. Tagging and publishing cannot be undone cleanly: never move a tag; a fix is a new version.
 - If the push or the Release fails after the tag is pushed, the tag exists. Finish with `gh release create` by hand, or delete the tag on `origin` and here, and run the script again.
@@ -117,7 +117,7 @@ python3 "$HOME/.claude/local-marketplaces/bashcheck/bash-standard/bin/check.py" 
 
 Exit codes are the checker's (`--verify SHA256` compares the checker file with a published checksum: 0 matches, 3 does not, 2 bad usage). The plugin runs `bashcheck.pyz` with `python3`. Before it does, the wrapper requires the file's SHA-256 to equal both the checksum file beside it and a digest written into `check.py` at build time; if not, or if the file is missing, it is exit 3 and nothing is run. This catches damage and a careless swap, not someone who can rewrite the whole folder; only a checksum published with a release will do that. Output without `--plan` is byte-identical to `python3 -m bashcheck check --format json`.
 
-Done and not done: releases `v0.2.0` and `v0.3.0` are published, each with a tarball and the checksum in its notes. The plugin has run on macOS only. The install commands were run for real on 13 November (the skill loads and the installed `check.py` conforms a reference script); the hook was run live on 14 November with `BASHCHECK_HOOK=1` (a nested `claude -p` run writing a bad `.sh` file): the `PostToolUse` hook fired, ran the checker, and the model received and quoted the findings.
+Done and not done: every release is published on GitHub with a tarball and the checksum in its notes (see the Releases page and `docs/releases/`). The plugin has run on macOS only. The install commands were run for real on 13 November (the skill loads and the installed `check.py` conforms a reference script); the hook was run live on 14 November with `BASHCHECK_HOOK=1` (a nested `claude -p` run writing a bad `.sh` file): the `PostToolUse` hook fired, ran the checker, and the model received and quoted the findings.
 
 ## Guarantees and limits
 
@@ -150,6 +150,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `bashcheck/outline/` | The parser: text in, block tree out. A set of small modules (cursor, lexer, words, here-documents, one parser for each kind of command) joined by `parser.py`; it refuses more than 64 levels of nesting |
 | `bashcheck/deadline.py` | The time limit: five seconds for each file. The only place that reads a clock |
 | `bashcheck/trail.py` | The optional trail (`--trail FILE`): a record of every rule execution, rendered from the verdict |
+| `bashcheck/libraries.py` | Shared facts for LIB-001, LIB-002 and the library parts of CFG-008, STX-001, STX-002 and REQ-002: the one permitted form of import, and what counts as a call into an imported library |
 | `bashcheck/names.py`, `effects.py` | Shared facts for NAM-006, NAM-007 and FUN-004: the pinned word lists, and what a function visibly does (deletes, stops a process, runs unseen code) |
 | `bashcheck/layout.py` | The shared "where should each line be" behind FMT-001, 002, 004 and 005 |
 | `bashcheck/commands.py` | Which command a simple command really runs (looks through `sudo`, `env`, ...) |
@@ -183,6 +184,6 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 - The Claude plugin is built (decision 019) but not yet run in a live Claude Code install, and not published.
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
-- Release: the version is 0.3.0, released on GitHub as `v0.3.0` (checksum in the Release notes). `v0.2.0` was released the day before, to standard version 3. The checksum must be recorded at each release; `tools/release.sh` does it.
+- Release: the current version is in `bashcheck/version.py`; each release is a tag and a GitHub Release, with its checksum in the notes. `tools/bump_version.py` raises the version and `tools/release.sh` publishes it (see `docs/releasing.md`).
 - The Linux and other-Python runs of the suite (decision 013) were made on 12 November before the parser split, the nesting and time limits and the trail. The current code has passed on macOS with Python 3.9 and 3.14 only. Repeat the matrix, and compare the single-file checksum across systems, before the first release.
-- The trail's release evidence pack (a trail of the comfort corpus kept with each release) and a CI upload of it are not set up.
+- The release pack (the trail of the comfort corpus and the release record, decision 022) is built and was rehearsed against a stand-in `gh`; it has not yet been used for a real release, and the "create the Release" path of `release.yml` is unproven.

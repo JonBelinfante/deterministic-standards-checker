@@ -3,6 +3,7 @@ STX-001.c2	A constant before the environment block is reported.	in-order	constan
 STX-001.c3	A function before the constants is reported.	in-order	function-before-constant
 STX-001.c4	The entry point before the traps is reported.	in-order	main-before-traps
 STX-001.c5	A locale pin in a script with no sort-sensitive command is reported.	in-order	pin-without-a-sort-command
-STX-001.c6	Comments do not affect the order.	comments-do-not-matter	constant-before-import
-STX-001.c7	Statements that fit nowhere in the order are left to STX-002.	statements-that-fit-nowhere-are-left-to-stx-002	constant-before-import
-STX-001.c8	A library is not checked.	library-is-exempt	constant-before-import
+STX-001.c6	Library imports come after the other constants and before the state declarations.	library-imports-in-order	constant-after-a-library-import
+STX-001.c7	Comments do not affect the order.	comments-do-not-matter	constant-before-import
+STX-001.c8	Statements that fit nowhere in the order are left to STX-002.	statements-that-fit-nowhere-are-left-to-stx-002	constant-before-import
+STX-001.c9	A library is not checked.	library-is-exempt	constant-before-import

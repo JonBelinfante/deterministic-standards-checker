@@ -1,0 +1,9 @@
+LIB-002.c1	The declaration straight after SCRIPT_NAME is accepted.	declared-after-script-name	import-without-declaration
+LIB-002.c2	An import from `${SCRIPT_DIR}` without the declaration is reported.	declared-after-script-name	import-without-declaration
+LIB-002.c3	Imports that do not use `SCRIPT_DIR` need no declaration.	imports-that-do-not-use-script-dir	import-without-declaration
+LIB-002.c4	A declaration in any other form is reported.	declared-after-script-name	other-form
+LIB-002.c5	A second declaration is reported.	declared-after-script-name	declared-twice
+LIB-002.c6	A declaration before SCRIPT_NAME is reported.	declared-after-script-name	before-script-name
+LIB-002.c7	A script that imports nothing and declares nothing is not affected.	no-import-no-declaration	other-form
+LIB-002.c8	A correct declaration without an import is accepted here (UNU-001 reports it unread).	declared-without-an-import	other-form
+LIB-002.c9	A library file is not checked by this rule.	library-is-exempt	other-form

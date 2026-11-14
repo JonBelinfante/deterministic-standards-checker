@@ -144,8 +144,8 @@ CLAUSES = [
     # NAM-005: file names.
     ("NAM-005", 0, "An executable named in lower-case words joined by hyphens, ending `.sh`, is accepted.", "executable-name", "Bad_Name"),
     ("NAM-005", 0, "An executable with capitals or underscores in its name is reported.", "executable-name", "Bad_Name"),
-    ("NAM-005", 0, "A library named `....lib.sh` is accepted.", "string-utils.lib", "library-with-plain-suffix"),
-    ("NAM-005", 0, "A library whose name ends only `.sh` is reported.", "string-utils.lib", "library-with-plain-suffix"),
+    ("NAM-005", 0, "A library is named like an executable: lower-case words joined by hyphens, ending `.sh`.", "string-utils", "Bad_Library_Name"),
+    ("NAM-005", 0, "A name ending `.lib.sh` is reported: the kind comes from the header, not the name.", "string-utils", "string-utils.lib"),
     # UNU-001: every variable that is set is read.
     ("UNU-001", 0, "Variables that are all read are accepted.", "every-variable-is-read", "never-read"),
     ("UNU-001", 0, "A variable that is set and never read is reported.", "every-variable-is-read", "never-read"),
@@ -183,11 +183,13 @@ CLAUSES = [
     ("STX-001", 0, "A function before the constants is reported.", "in-order", "function-before-constant"),
     ("STX-001", 0, "The entry point before the traps is reported.", "in-order", "main-before-traps"),
     ("STX-001", 0, "A locale pin in a script with no sort-sensitive command is reported.", "in-order", "pin-without-a-sort-command"),
+    ("STX-001", 0, "Library imports come after the other constants and before the state declarations.", "library-imports-in-order", "constant-after-a-library-import"),
     ("STX-001", 0, "Comments do not affect the order.", "comments-do-not-matter", "constant-before-import"),
     ("STX-001", 0, "Statements that fit nowhere in the order are left to STX-002.", "statements-that-fit-nowhere-are-left-to-stx-002", "constant-before-import"),
     ("STX-001", 0, "A library is not checked.", "library-is-exempt", "constant-before-import"),
     # STX-002: the only top-level commands.
     ("STX-002", 0, "Only the template statements at the top level are accepted.", "only-template-statements", "free-standing-command"),
+    ("STX-002", 0, "A library import is allowed at the top level.", "library-import-is-allowed", "free-standing-command"),
     ("STX-002", 0, "A free-standing command is reported.", "only-template-statements", "free-standing-command"),
     ("STX-002", 0, "A plain assignment is reported.", "only-template-statements", "assignment"),
     ("STX-002", 0, "A loop at the top level is reported.", "only-template-statements", "loop"),

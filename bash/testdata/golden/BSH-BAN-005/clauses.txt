@@ -1,4 +1,4 @@
-BAN-005.c1	`source` with a double-quoted path is accepted.	source-double-quoted-path	dot-command
+BAN-005.c1	`source` with a double-quoted path (one that expands) is accepted.	source-double-quoted-path	dot-command
 BAN-005.c2	The `.` command is reported.	source-double-quoted-path	dot-command
-BAN-005.c3	A single-quoted path is reported.	source-double-quoted-path	single-quoted-path
+BAN-005.c3	A single-quoted path, which has no expansion (QUO-004), is accepted.	source-single-quoted-path	unquoted-path
 BAN-005.c4	An unquoted path is reported.	source-double-quoted-path	unquoted-path

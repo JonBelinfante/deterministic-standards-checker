@@ -8,6 +8,7 @@ from ..blocks import functions, is_config_load
 from ..commands import calls, command_name, literal
 from ..config import Thresholds
 from ..environment import IMPORT, imports
+from ..libraries import is_import
 from ..outline import Node, Outline, Word
 from ..sources import SourceFile
 from ..statements import (assigned_name, assignment_words, expansions, 
@@ -452,7 +453,8 @@ class Cfg008(TreeRule):
 
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         body = tree.script.body
-        readers = [n for n in tree.walk() if n.kind == "simple" and command_name(n) in ("source", ".")]
+        readers = [n for n in tree.walk() if n.kind == "simple" and command_name(n) in ("source", ".")
+                   and not is_import(n)]  # a correct library import is LIB-001's
         declared = next((i for i, n in enumerate(body) if n.kind == "simple" and "CONFIG_FILE" in " ".join(
             assigned_name(w) or "" for w in assignment_words(n))), None)
         if not readers and declared is None:

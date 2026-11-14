@@ -1,0 +1,174 @@
+"""The version bump (decision 022): every place that states the version moves together, or nothing moves."""
+import os
+import re
+import shutil
+import tempfile
+import unittest
+
+from tests.helpers import ROOT
+from tools import bump_version as bump
+
+REPO = bump.REPO
+
+
+class EveryPlaceStatesTheCurrentVersion(unittest.TestCase):
+    def test_the_repository_is_consistent(self):
+        self.assertEqual(bump.check(REPO), [])
+
+    def test_the_plugin_and_the_checker_agree(self):
+        from bashcheck.version import VERSION
+        self.assertEqual(bump.current_version(REPO), VERSION)
+
+
+class TheBump(unittest.TestCase):
+    """Works on a copy of the repository's files set to version 1.2.3, so it never depends on the real version."""
+
+    OLD = "1.2.3"
+    NEW = "1.3.0"
+    CHANGELOG_BODY = "**A change.**\n\n- One thing.\n"
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = self.folder.name
+        files = {relative for relative, _, _ in bump.PLACES} | {bump.CHANGELOG, "bash/bashcheck/data/rules.json"}
+        for relative in files:
+            target = os.path.join(self.root, relative)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(os.path.join(REPO, relative), target)
+        for relative, pattern, _ in bump.PLACES:
+            text = bump.read(self.root, relative)
+            with open(os.path.join(self.root, relative), "w", encoding="utf-8") as f:
+                f.write(re.sub(pattern, lambda m: m.group(1) + self.OLD + m.group(3), text))
+        os.makedirs(os.path.join(self.root, "bash/testdata/golden/BSH-X-001"))
+        with open(os.path.join(self.root, "bash/testdata/golden/BSH-X-001/clauses.txt"), "w", encoding="utf-8") as f:
+            f.write("a\nb\n")
+        self.set_changelog("# Changelog\n\n## Unreleased\n\n" + self.CHANGELOG_BODY + f"\n## {self.OLD} (13 November 2026)\n\nOld.\n")
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def set_changelog(self, text):
+        with open(os.path.join(self.root, bump.CHANGELOG), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def plan(self, version=None, tests=1000, tag="v1.2.3"):
+        return bump.plan(self.root, self.NEW if version is None else version, "2026-11-14", tests, tag)
+
+    def apply(self, changes):
+        for relative, text in changes.items():
+            target = os.path.join(self.root, relative)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(text)
+
+    def test_every_place_moves_to_the_new_version_and_the_tree_is_consistent_again(self):
+        self.apply(self.plan())
+        self.assertEqual(bump.current_version(self.root), self.NEW)
+        self.assertEqual(bump.check(self.root), [])
+
+    def test_the_changelog_is_rolled_and_keeps_what_was_under_unreleased(self):
+        text = self.plan()[bump.CHANGELOG]
+        self.assertIn(f"## Unreleased\n\nNothing yet.\n\n## {self.NEW} (14 November 2026)\n\n**A change.**", text)
+        self.assertEqual(text.count("## Unreleased"), 1)
+        self.assertIn(f"## {self.OLD} (13 November 2026)", text)
+
+    def test_the_release_record_states_the_facts(self):
+        record = self.plan(tests=1294)[f"bash/docs/releases/{self.NEW}.md"]
+        self.assertIn(f"# Release {self.NEW}", record)
+        self.assertIn("Previous release: v1.2.3", record)
+        self.assertIn("2 clauses · 1,294 tests", record)
+        self.assertIn("**A change.**", record)
+        self.assertIn(f"release-pack-{self.NEW}.md", record)
+
+    def test_writing_creates_the_releases_folder_and_leaves_no_temporary_file(self):
+        bump.write_all(self.root, self.plan())
+        self.assertTrue(os.path.isfile(os.path.join(self.root, f"bash/docs/releases/{self.NEW}.md")))
+        left = [n for folder, _, names in os.walk(self.root) for n in names if n.endswith(".bump")]
+        self.assertEqual(left, [])
+        self.assertEqual(bump.check(self.root), [])
+
+    def test_a_write_that_fails_part_way_changes_nothing(self):
+        changes = self.plan()
+        before = bump.read(self.root, "README.md")
+        blocker = os.path.join(self.root, "bash/docs/releases")  # a file where a folder is needed: the last write cannot be made
+        with open(blocker, "w", encoding="utf-8") as f:
+            f.write("not a folder")
+        with self.assertRaises(OSError):
+            bump.write_all(self.root, changes)
+        self.assertEqual(bump.read(self.root, "README.md"), before)
+        self.assertEqual(bump.current_version(self.root), self.OLD)
+        left = [n for folder, _, names in os.walk(self.root) for n in names if n.endswith(".bump")]
+        self.assertEqual(left, [])
+
+    def test_a_plan_changes_nothing_on_disk(self):
+        before = bump.read(self.root, "bash/bashcheck/version.py")
+        self.plan()
+        self.assertEqual(bump.read(self.root, "bash/bashcheck/version.py"), before)
+
+    def test_a_version_that_is_not_higher_is_refused(self):
+        for version in ("1.2.3", "1.2.2", "1.1.9", "0.9.9"):
+            with self.subTest(version=version), self.assertRaises(bump.Problem):
+                self.plan(version)
+
+    def test_numbers_are_compared_as_numbers_not_text(self):
+        self.assertTrue(bump.as_tuple("1.10.0") > bump.as_tuple("1.9.0"))
+        self.apply(self.plan("1.10.0"))
+        self.assertEqual(bump.current_version(self.root), "1.10.0")
+
+    def test_a_malformed_version_is_refused(self):
+        for version in ("1", "1.2", "v1.2.3", "1.2.3.4", "one.two.three", ""):
+            with self.subTest(version=version), self.assertRaises(bump.Problem):
+                self.plan(version)
+
+    def test_a_changelog_with_nothing_to_release_is_refused(self):
+        self.set_changelog(f"# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## {self.OLD} (13 November 2026)\n\nOld.\n")
+        with self.assertRaises(bump.Problem):
+            self.plan()
+
+    def test_a_changelog_without_an_unreleased_section_is_refused(self):
+        self.set_changelog(f"# Changelog\n\n## {self.OLD} (13 November 2026)\n\nOld.\n")
+        with self.assertRaises(bump.Problem):
+            self.plan()
+
+    def test_a_heading_for_the_new_version_is_refused(self):
+        self.set_changelog(f"# Changelog\n\n## Unreleased\n\nX.\n\n## {self.NEW} (1 January 2026)\n\n## {self.OLD} (13 November 2026)\n")
+        with self.assertRaises(bump.Problem):
+            self.plan()
+
+    def test_places_that_already_disagree_stop_the_bump(self):
+        path = os.path.join(self.root, "bash/plugin/.claude-plugin/plugin.json")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text.replace(self.OLD, "1.1.0"))
+        with self.assertRaises(bump.Problem) as caught:
+            self.plan()
+        self.assertIn("disagree", str(caught.exception))
+
+    def test_a_place_that_no_longer_matches_stops_the_bump(self):
+        path = os.path.join(self.root, "README.md")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(re.sub(r"Built\. Version \d+\.\d+\.\d+,", "Built.", text))
+        with self.assertRaises(bump.Problem):
+            self.plan()
+
+    def test_an_existing_record_is_refused(self):
+        record = os.path.join(self.root, f"bash/docs/releases/{self.NEW}.md")
+        os.makedirs(os.path.dirname(record))
+        with open(record, "w", encoding="utf-8") as f:
+            f.write("x")
+        with self.assertRaises(bump.Problem):
+            self.plan()
+
+    def test_long_dates_do_not_depend_on_the_locale(self):
+        self.assertEqual(bump.long_date("2026-01-05"), "5 January 2026")
+        self.assertEqual(bump.long_date("2026-11-14"), "14 November 2026")
+
+    def test_without_a_previous_tag_there_are_no_decisions_to_list(self):
+        self.assertEqual(bump.decisions_since(self.root, ""), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

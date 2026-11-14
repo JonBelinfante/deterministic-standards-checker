@@ -1,7 +1,8 @@
 STX-002.c1	Only the template statements at the top level are accepted.	only-template-statements	free-standing-command
-STX-002.c2	A free-standing command is reported.	only-template-statements	free-standing-command
-STX-002.c3	A plain assignment is reported.	only-template-statements	assignment
-STX-002.c4	A loop at the top level is reported.	only-template-statements	loop
-STX-002.c5	`export` of anything other than the locale pin is reported.	only-template-statements	export-other-than-the-pin
-STX-002.c6	Which `shopt` forms are allowed is OPT-002's decision.	other-shopt-forms-are-left-to-opt-002	free-standing-command
-STX-002.c7	A library is not checked.	library-is-exempt	free-standing-command
+STX-002.c2	A library import is allowed at the top level.	library-import-is-allowed	free-standing-command
+STX-002.c3	A free-standing command is reported.	only-template-statements	free-standing-command
+STX-002.c4	A plain assignment is reported.	only-template-statements	assignment
+STX-002.c5	A loop at the top level is reported.	only-template-statements	loop
+STX-002.c6	`export` of anything other than the locale pin is reported.	only-template-statements	export-other-than-the-pin
+STX-002.c7	Which `shopt` forms are allowed is OPT-002's decision.	other-shopt-forms-are-left-to-opt-002	free-standing-command
+STX-002.c8	A library is not checked.	library-is-exempt	free-standing-command

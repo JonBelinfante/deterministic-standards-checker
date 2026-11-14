@@ -36,6 +36,7 @@ ALLOWED = {
     "bashcheck.layout": {"bashcheck.outline"},
     "bashcheck.commands": {"bashcheck.outline"},
     "bashcheck.names": set(),
+    "bashcheck.libraries": {"bashcheck.commands", "bashcheck.outline", "bashcheck.statements"},
     "bashcheck.effects": {"bashcheck.commands", "bashcheck.names", "bashcheck.outline"},
     "bashcheck.sources": {"bashcheck.outline", "bashcheck.layout"},
     "bashcheck.canonical": set(),
@@ -47,7 +48,7 @@ ALLOWED = {
     "bashcheck.cstylefor": {"bashcheck.sources"},
     "bashcheck.environment": {"bashcheck.outline", "bashcheck.sources", "bashcheck.statements"},
     "bashcheck.calls": {"bashcheck.commands", "bashcheck.outline"},
-    "bashcheck.externals": {"bashcheck.commands", "bashcheck.outline", "bashcheck.tables"},
+    "bashcheck.externals": {"bashcheck.commands", "bashcheck.libraries", "bashcheck.outline", "bashcheck.tables"},
     "bashcheck.tier": {"bashcheck.blocks", "bashcheck.commands", "bashcheck.header", "bashcheck.options",
                        "bashcheck.outline", "bashcheck.sources"},
     "bashcheck.rules.base": {"bashcheck.commands", "bashcheck.config", "bashcheck.externals", "bashcheck.outline",
@@ -62,7 +63,7 @@ ALLOWED = {
 }
 RULE_FAMILY_MAY_IMPORT = {"bashcheck.rules.base", "bashcheck.config", "bashcheck.sources", "bashcheck.outline", "bashcheck.layout",
                           "bashcheck.commands", "bashcheck.header", "bashcheck.blocks", "bashcheck.options", "bashcheck.statements", "bashcheck.tables", "bashcheck.externals", "bashcheck.calls", "bashcheck.tier", "bashcheck.environment", "bashcheck.cstylefor",
-                          "bashcheck.tier", "bashcheck.names", "bashcheck.effects"}
+                          "bashcheck.tier", "bashcheck.names", "bashcheck.effects", "bashcheck.libraries"}
 # The only parts that hash bytes: the input file, the rule data and the trail (decision 017). Hashing is deterministic
 # and has no I/O, but a rule has no business with it.
 MAY_HASH = {"bashcheck.sources", "bashcheck.catalogue", "bashcheck.trail"}

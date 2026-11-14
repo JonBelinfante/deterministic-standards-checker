@@ -272,6 +272,8 @@ CLAUSES = [
     ("REQ-002", 0, "A command is reported once, however often it is run.", "all-listed", "each-command-is-reported-once"),
     ("REQ-002", 0, "Commands inside substitutions and conditions are found.", "all-listed", "substitution-and-condition"),
     ("REQ-002", 0, "Builtins, functions defined in the file, and names used only as arguments are not external commands.", "arguments-and-functions-are-not-commands", "not-listed"),
+    ("REQ-002", 0, "A call into an imported library, `stem::function`, is not an external command.", "library-calls-are-not-external", "call-without-an-import"),
+    ("REQ-002", 0, "A `stem::function` call whose library is not imported is an external command and is reported.", "all-listed", "call-without-an-import"),
     ("REQ-002", 0, "Text in a `trap` string is not a command run here.", "trap-text-is-not-a-command-run-here", "not-listed"),
     ("REQ-002", 0, "Without a `Requires:` line the rule waits for REQ-001.", "without-a-requires-line-the-rule-waits-for-req-001", "not-listed"),
     # REQ-003: every listed command is used.

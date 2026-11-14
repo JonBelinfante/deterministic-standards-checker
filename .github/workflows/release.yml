@@ -1,6 +1,6 @@
 name: release
 
-# Runs when a tag such as v0.3.0 is pushed (tools/release.sh pushes it), and by hand for an existing tag.
+# Runs when a tag such as v1.2.3 is pushed (tools/release.sh pushes it), and by hand for an existing tag.
 # It rebuilds the checker on a clean runner. If a GitHub Release for the tag already exists (made by
 # tools/release.sh), it checks that the published checksum equals this build: the build is reproducible
 # (decision 013), so a second builder must get the same bytes. If there is no Release after a wait, it creates one.
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "An existing tag to rebuild and check, for example v0.3.0"
+        description: "An existing tag to rebuild and check, for example v1.2.3"
         required: true
 
 permissions:
@@ -50,9 +50,18 @@ jobs:
           make plugin-build
           tar -czf "dist/bash-standard-plugin-${TAG#v}.tar.gz" -C dist/plugin .
           cat dist/bashcheck.pyz.sha256
+      - name: Build the release pack (releases from 0.4.0 on have a record in docs/releases/)
+        run: |
+          if test -f "docs/releases/${TAG#v}.md"; then
+            python3 -B -m tools.release_pack --version "${TAG#v}"
+          fi
       - name: Create the Release, or check the one that exists
         run: |
           digest="$(cut -d' ' -f1 dist/bashcheck.pyz.sha256)"
+          files=(dist/bashcheck.pyz dist/bashcheck.pyz.sha256 "dist/bash-standard-plugin-${TAG#v}.tar.gz")
+          for extra in "dist/release-pack-${TAG#v}.md" "dist/comfort-trail-${TAG#v}.jsonl"; do
+            if test -f "${extra}"; then files+=("${extra}"); fi
+          done
           for attempt in 1 2 3 4 5 6 7 8; do
             if gh release view "${TAG}" > /dev/null 2>&1; then
               published="$(gh release view "${TAG}" --json body --jq .body | grep -o '[0-9a-f]\{64\}' | head -n 1)"
@@ -65,9 +74,4 @@ jobs:
             echo "No Release for ${TAG} yet (attempt ${attempt} of 8); waiting for tools/release.sh to make it."
             sleep 15
           done
-          gh release create "${TAG}" \
-            --title "${TAG#v}" \
-            --notes "bashcheck.pyz SHA-256: ${digest}" \
-            dist/bashcheck.pyz \
-            dist/bashcheck.pyz.sha256 \
-            "dist/bash-standard-plugin-${TAG#v}.tar.gz"
+          gh release create "${TAG}" --title "${TAG#v}" --notes "bashcheck.pyz SHA-256: ${digest}" "${files[@]}"

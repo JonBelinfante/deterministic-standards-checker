@@ -104,7 +104,9 @@ class ThePluginBuild(BuiltPlugin):
 
     def test_every_reference_script_the_skill_names_exists(self):
         with open(os.path.join(self.plugin, "skills", "bash-standard", "SKILL.md"), encoding="utf-8") as f:
-            named = set(re.findall(r"`([\w-]+\.sh)`", f.read()))
+            text = f.read()
+        section = text[text.index("## Start from a reference script"):]
+        named = set(re.findall(r"`([\w-]+\.sh)`", section[: section.index("\n## ", 5)]))
         self.assertEqual(named, set(n for n in os.listdir(COMFORT) if n.endswith(".sh")))
         for name in named:
             self.assertTrue(os.path.isfile(os.path.join(self.plugin, "skills", "bash-standard", "references", "examples", name)))

@@ -11,6 +11,7 @@ from ..config import Thresholds
 from ..environment import imports
 from ..externals import external_commands
 from ..header import executable_tree, header_of
+from ..libraries import is_import
 from ..outline import Node
 from ..sources import SourceFile
 from ..statements import assigned_name, assignment_words, words_of
@@ -18,14 +19,14 @@ from ..tier import missing_functions, tier_of
 from .base import Finding, Outcome, Rule
 
 STAGES = ("strict mode", "version guard", "shopt", "locale pin", "environment block", "other constants",
-          "state declarations", "functions", "traps", "entry point")
+          "library imports", "state declarations", "functions", "traps", "entry point")
 SORT_SENSITIVE = ("awk", "comm", "grep", "join", "sed", "sort", "uniq")
 
 
 def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
     """Where a top-level statement belongs in the standard's order (an index into STAGES), or None if it belongs nowhere."""
     if node.kind == "function":
-        return 7
+        return 8
     if node.kind == "if":
         return 1 if is_version_guard(node) else None
     if node.kind == "andor":
@@ -40,15 +41,17 @@ def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
     if words == ["export", "LC_COLLATE=C"]:
         return 3
     if words[:1] == ["trap"]:
-        return 8
-    if words == ["main", '"$@"']:
         return 9
+    if words == ["main", '"$@"']:
+        return 10
+    if is_import(node):
+        return 6
     if words[:1] == ["readonly"]:
         if id(node) in import_ids or words[1:2] == ['CONFIG_FILE="${CONFIG_FILE:-}"']:
             return 4
         return 5
     if words[:1] == ["declare"] and any(assigned_name(w) in ("RUN_LOG", "CLEANUP_PATHS") for w in assignment_words(node)):
-        return 6
+        return 7
     return None
 
 
@@ -198,7 +201,7 @@ class Stx103(Rule):
         if tree is None:
             return Outcome()
         stem = source.path.rsplit("/", 1)[-1]
-        stem = stem[:-len(".lib.sh")] if stem.endswith(".lib.sh") else stem.rsplit(".", 1)[0]
+        stem = stem[:-len(".sh")] if stem.endswith(".sh") else stem.rsplit(".", 1)[0]
         prefixes = (stem, stem.replace("-", "_"))
         findings = []
         for node in tree.script.body:

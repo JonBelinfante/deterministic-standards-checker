@@ -4,7 +4,6 @@ from __future__ import annotations
 import re
 
 from ..config import Thresholds
-from ..header import header_of
 from ..names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
 from ..outline import Outline
 from ..sources import SourceFile
@@ -16,8 +15,7 @@ UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
 NAMESPACED = re.compile(r"^[a-z][a-z0-9_]*::[a-z][a-z0-9_]*$")
 MUTABLE_STATE = ("RUN_LOG", "CLEANUP_PATHS")
 LOOP_COUNTERS = ("i", "j", "k")
-EXECUTABLE_FILE = re.compile(r"^[a-z][a-z0-9-]*\.sh$")
-LIBRARY_FILE = re.compile(r"^[a-z][a-z0-9-]*\.lib\.sh$")
+FILE_NAME = re.compile(r"^[a-z][a-z0-9-]*\.sh$")
 
 
 class Nam001(TreeRule):
@@ -111,7 +109,7 @@ class Nam004(TreeRule):
 
 
 class Nam005(Rule):
-    """An executable's file name matches `^[a-z][a-z0-9-]*\\.sh$`; a library's `^[a-z][a-z0-9-]*\\.lib\\.sh$`."""
+    """A file name, of an executable or of a library, matches `^[a-z][a-z0-9-]*\\.sh$`."""
 
     id = "BSH-NAM-005"
 
@@ -119,11 +117,8 @@ class Nam005(Rule):
         if not source.text:
             return Outcome()
         name = source.path.rsplit("/", 1)[-1]
-        library = header_of(source).kind == "library"
-        if library and not LIBRARY_FILE.match(name):
-            return Outcome(True, [Finding(1, 1, "a library's file name is lower-case words joined by hyphens, ending `.lib.sh`")])
-        if not library and not EXECUTABLE_FILE.match(name):
-            return Outcome(True, [Finding(1, 1, "an executable's file name is lower-case words joined by hyphens, ending `.sh`")])
+        if not FILE_NAME.match(name):
+            return Outcome(True, [Finding(1, 1, "a file name is lower-case words joined by hyphens, ending `.sh`")])
         return Outcome(True)
 
 
