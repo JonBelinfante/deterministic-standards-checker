@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.5.0 (14 November 2026)
+
 **The Bash standard is now version 6, with 168 rules: the standard's own functions are held once in a reserved library, `runtime.sh`** (decision 023, accepted by the owner on 14 November 2026; it follows step 1 of decision 021). 42 clauses are added (1,278 in all). Neither the constitution nor the PRD changes. A script that carries its own copies of the blocks is still valid, so no existing script breaks except by the changes marked *breaking* below.
 
 - **LIB-004 (new).** The file named `runtime.sh` declares `script-kind: library` and holds the standard's runtime library word for word (`RUN_LOG_DIR`, `INTEGER_PATTERN`, `RUN_LOG`, `CLEANUP_PATHS`, and `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log`, `cleanup`). Comments and blank lines are not compared. STX-101 and STX-103 do not apply to it; CFG-005 lets it read `SCRIPT_NAME`; FLO-006 treats its `on_error` and `cleanup` as trap handlers.
