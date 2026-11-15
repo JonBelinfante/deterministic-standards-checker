@@ -11,8 +11,8 @@ from .canonical import BLOCKS
 from .outline import Node
 from .sources import SourceFile
 
-TEMPLATE_FUNCTIONS = ("log", "die", "on_error", "start_run_log", "cleanup", "require_commands", "require_integer",
-                      "usage")
+TEMPLATE_FUNCTIONS = ("log", "die", "on_error", "start_run_log", "end_run_log", "cleanup", "require_commands",
+                      "require_integer", "usage")
 TEMPLATE_CONSTANTS = ("SCRIPT_NAME", "RUN_LOG", "RUN_LOG_DIR", "INTEGER_PATTERN", "CLEANUP_PATHS")
 
 

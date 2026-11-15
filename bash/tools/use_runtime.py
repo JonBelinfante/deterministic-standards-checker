@@ -116,6 +116,10 @@ def current_blocks() -> dict:
     return {name: (tuple(canonical_lines(name)), reference_text(name)) for name in (*RUNTIME_FUNCTIONS, "runtime")}
 
 
+# A function that a refreshed function now calls: put just before it when the file does not have it yet.
+COMPANIONS = {"cleanup": ("end_run_log",)}
+
+
 def older_forms(name: str) -> set:
     return {tuple(blocks[name]) for blocks in KNOWN.values() if name in blocks}
 
@@ -135,9 +139,14 @@ def refresh(text: str, path: str, current: dict = None):
         pattern = re.compile(r"(?:^#[^\n]*\n)*^" + name + r"\(\) \{\n.*?^\}\n", re.S | re.M)
         match = pattern.search(text)
         if match is not None and tuple(code_of(match.group(0))) in older_forms(name) - {lines}:
-            text = text[: match.start()] + reference + text[match.end():]
+            added = "".join(current[c][1] + "\n" for c in COMPANIONS.get(name, ()) if not defines(text, c))
+            text = text[: match.start()] + added + reference + text[match.end():]
             refreshed.append(name)
     return text, refreshed
+
+
+def defines(text: str, name: str) -> bool:
+    return re.search(r"^" + name + r"\(\) \{", text, re.M) is not None
 
 
 def main(argv: list) -> int:

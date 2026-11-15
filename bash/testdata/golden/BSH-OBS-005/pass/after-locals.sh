@@ -1,5 +1,6 @@
 cleanup() {
   local status="${?}"
+  local other
 
-  log INFO "finished with status ${status}"
+  end_run_log "${status}"
 }

@@ -206,9 +206,9 @@ CLAUSES = [
     # STX-004: each tier defines its functions.
     ("STX-004", 0, "A small script that defines `log`, `die`, `usage` and `main` is accepted.", "small-set", "missing-die-and-usage"),
     ("STX-004", 0, "Each missing function is reported.", "small-set", "missing-die-and-usage"),
-    ("STX-004", 0, "A medium script also needs `on_error`, `start_run_log` and `cleanup`.", "small-set", "medium-needs-three-more"),
+    ("STX-004", 0, "A medium script also needs `on_error`, `start_run_log`, `end_run_log` and `cleanup`.", "small-set", "medium-needs-four-more"),
     ("STX-004", 0, "A library has no tier and is not checked.", "library-has-no-tier", "missing-die-and-usage"),
-    ("STX-004", 0, 'A script that imports `runtime.sh` is not asked to define the functions it supplies (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`) (decision 023).', "runtime-supplies-the-medium-functions", "medium-needs-three-more"),
+    ("STX-004", 0, 'A script that imports `runtime.sh` is not asked to define the functions it supplies (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`) (decision 023).', "runtime-supplies-the-medium-functions", "medium-needs-four-more"),
     # STX-005: functions are defined before the functions that call them; `main` is last.
     ("STX-005", 0, "Callees first and `main` last is accepted.", "callee-first-main-last", "caller-first"),
     ("STX-005", 0, "A function defined after one that calls it is reported.", "callee-first-main-last", "caller-first"),

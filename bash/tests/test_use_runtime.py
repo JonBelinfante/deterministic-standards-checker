@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 
+from bashcheck.blocks import canonical_lines
 from tools import use_runtime
 from tools.runtime_history import KNOWN
 
@@ -27,6 +28,7 @@ def function(name: str, comment: str = "") -> str:
 def current_with_new_cleanup() -> dict:
     current = use_runtime.current_blocks()
     current["cleanup"] = (NEW_CLEANUP_LINES, NEW_CLEANUP_TEXT)
+    current["end_run_log"] = (("end_run_log() {", "}"), "# Conclude.\nend_run_log() {\n  :\n}\n")
     return current
 
 
@@ -48,6 +50,17 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
     def test_a_function_that_is_already_current_is_left_alone(self):
         text = NEW_CLEANUP_TEXT + "\nmain() {\n  :\n}\n"
         self.assertEqual(use_runtime.refresh(text, "script.sh", current_with_new_cleanup()), (text, []))
+
+    def test_a_function_the_refreshed_one_now_calls_is_added_before_it_when_missing(self):
+        current = current_with_new_cleanup()
+        current["end_run_log"] = (("end_run_log() {", "}"), "# Conclude.\nend_run_log() {\n  :\n}\n")
+        new, _ = use_runtime.refresh(function("cleanup"), "script.sh", current)
+        self.assertLess(new.index("end_run_log() {"), new.index("cleanup() {"))
+        again, _ = use_runtime.refresh(function("cleanup"), "script.sh", current)
+        self.assertEqual(new, again)
+        present = "end_run_log() {\n  :\n}\n\n" + function("cleanup")
+        kept, _ = use_runtime.refresh(present, "script.sh", current)
+        self.assertEqual(kept.count("end_run_log() {"), 1)
 
     def test_refreshing_twice_changes_nothing_the_second_time(self):
         once, _ = use_runtime.refresh(function("cleanup"), "script.sh", current_with_new_cleanup())
@@ -72,12 +85,14 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
         old_file = "\n".join(OLD["runtime"]) + "\n"
         current = use_runtime.current_blocks()
         current["runtime"] = (("# changed",), "new\n")
-        self.assertEqual(use_runtime.refresh(old_file, "other.sh", current)[1], [])
+        new, refreshed = use_runtime.refresh(old_file, "other.sh", current)
+        self.assertNotIn("runtime", refreshed)  # the file is not replaced; its functions are refreshed as in any script
+        self.assertNotEqual(new, "new\n")
 
     def test_the_history_holds_every_block_the_tool_can_refresh(self):
         for name in (*use_runtime.RUNTIME_FUNCTIONS, "runtime"):
             with self.subTest(block=name):
-                self.assertIn(name, OLD)
+                self.assertIn(name, OLD if name != "end_run_log" else {**OLD, name: ()})  # added in version 7
                 self.assertTrue(os.path.isfile(os.path.join(use_runtime.CANONICAL_DIRECTORY, name + ".sh")))
 
 
@@ -108,7 +123,7 @@ class ConvertStillWorks(unittest.TestCase):
                   "# Requires: date mktemp rm\n# Exit codes: 0 success\n")
         constants = ('readonly SCRIPT_NAME="${0##*/}"\nreadonly INTEGER_PATTERN=\'^[0-9]+$\'\n'
                      "declare RUN_LOG=''\ndeclare -a CLEANUP_PATHS=()\n\n")
-        functions = "\n".join(function(name, "A comment.") for name in use_runtime.RUNTIME_FUNCTIONS)
+        functions = "\n".join("# A comment.\n" + "\n".join(canonical_lines(name)) + "\n" for name in use_runtime.RUNTIME_FUNCTIONS)
         return header + "\n" + constants + functions + "\nmain() {\n  :\n}\n"
 
     def test_the_standards_blocks_and_state_are_removed_and_the_import_added(self):
@@ -119,13 +134,13 @@ class ConvertStillWorks(unittest.TestCase):
         self.assertIn('readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"\n\nsource "${SCRIPT_DIR}runtime.sh"', new)
         self.assertNotIn("declare RUN_LOG=", new)
         self.assertIn("# Requires: none", new)
-        self.assertEqual(len(removed), 7 + 3)  # seven functions, three declarations the script carried
+        self.assertEqual(len(removed), len(use_runtime.RUNTIME_FUNCTIONS) + 3)  # the functions, and three declarations
 
     def test_an_edited_function_is_kept_so_the_checker_can_report_it(self):
         text = self.script().replace("rm -rf", "rm -f")
         new, removed = use_runtime.convert(text)
-        self.assertIn("cleanup() {", new)
-        self.assertNotIn("cleanup", removed)
+        self.assertIn("end_run_log() {", new)
+        self.assertNotIn("end_run_log", removed)
 
     def test_a_library_a_small_script_and_a_converted_script_are_not_converted(self):
         self.assertIsNone(use_runtime.convert("# script-kind: library\n")[0])

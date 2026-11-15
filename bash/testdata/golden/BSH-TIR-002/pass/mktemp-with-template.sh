@@ -16,6 +16,9 @@ on_error() {
 start_run_log() {
   :
 }
+end_run_log() {
+  :
+}
 cleanup() {
   :
 }

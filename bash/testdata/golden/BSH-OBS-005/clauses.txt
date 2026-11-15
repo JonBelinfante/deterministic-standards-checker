@@ -1,7 +1,7 @@
-OBS-005.c1	`cleanup` whose first statement after the `local` lines is `log INFO "finished with status ..."` is accepted.	logs-first	logs-nothing
-OBS-005.c2	A `cleanup` that logs nothing first is reported.	logs-first	logs-nothing
-OBS-005.c3	A message other than `finished with status` is reported.	logs-first	wrong-message
-OBS-005.c4	A level other than INFO is reported.	logs-first	warn-level
+OBS-005.c1	`cleanup` whose first statement after the `local` lines is `end_run_log "${status}"` is accepted.	logs-first	logs-nothing
+OBS-005.c2	A `cleanup` that does something else first is reported.	logs-first	logs-nothing
+OBS-005.c3	A `cleanup` that writes `finished with status` itself with `log`, and not through `end_run_log`, is reported (decision 024).	logs-first	logs-directly
+OBS-005.c4	`end_run_log` must be called with `"${status}"` and nothing else.	logs-first	wrong-arguments
 OBS-005.c5	The `local` lines may come first.	after-locals	logs-nothing
-OBS-005.c6	A script with no `cleanup` is left to STX-004.	no-cleanup	logs-nothing
-OBS-005.c7	The message must carry the status after `finished with status`.	logs-first	no-status-after-the-words
+OBS-005.c6	A script with neither `cleanup` nor `end_run_log` is left to STX-004.	no-cleanup	logs-nothing
+OBS-005.c7	A function named `end_run_log` that is not the canonical text is reported.	logs-first	changed-end-run-log

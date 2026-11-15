@@ -12,7 +12,8 @@ from ..statements import (after_locals, assigned_name, assignment_words, enclosi
 from ..tables import secret_like
 from .base import Finding, Outcome, Rule, TreeRule
 
-CANONICAL_FUNCTIONS = ("log", "die", "on_error", "require_commands", "require_integer", "start_run_log", "cleanup")
+CANONICAL_FUNCTIONS = ("log", "die", "on_error", "require_commands", "require_integer", "start_run_log", "end_run_log",
+                       "cleanup")
 LEVELS = ("INFO", "WARN", "ERROR")
 
 
@@ -144,22 +145,28 @@ class Obs004(Rule):
 
 
 class Obs005(Rule):
-    """`cleanup` first logs `finished with status N`."""
+    """`cleanup`, the EXIT handler, ends the run through `end_run_log`, which is the canonical function."""
 
     id = "BSH-OBS-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        cleanup = functions(source).get("cleanup")
-        if cleanup is None:
+        """The first statement of `cleanup` after its `local` lines is `end_run_log "${status}"`, and a function named
+        `end_run_log` in the file is the canonical text."""
+        fns = functions(source)
+        cleanup, ender = fns.get("cleanup"), fns.get("end_run_log")
+        if cleanup is None and ender is None:
             return Outcome()
-        statements = after_locals(function_body(cleanup))
-        first = statements[0] if statements else None
-        ok = (_command(first, "log") and len(first.words_) == 3 and literal(first.words_[1]) == "INFO"
-              and first.words_[2].text.startswith(('"finished with status ', "'finished with status ")))
-        if ok:
-            return Outcome(True)
-        where = first or cleanup
-        return Outcome(True, [Finding(where.line, where.col, "`cleanup` does not first log `finished with status`")])
+        findings = []
+        if ender is not None and not matches(source, ender, "end_run_log"):
+            findings.append(Finding(ender.line, ender.col, "`end_run_log` is not the canonical text"))
+        if cleanup is not None:
+            statements = after_locals(function_body(cleanup))
+            first = statements[0] if statements else None
+            ok = _command(first, "end_run_log") and [w.text for w in first.words_[1:]] == ['"${status}"']
+            if not ok:
+                where = first or cleanup
+                findings.append(Finding(where.line, where.col, '`cleanup` does not first call `end_run_log "${status}"`'))
+        return Outcome(True, findings)
 
 
 class Obs006(Rule):

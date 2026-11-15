@@ -19,7 +19,7 @@ Do not write from memory. Copy the closest one in `references/examples/` and cha
 
 These scripts pass every rule. The tier is worked out from the script's content; you do not declare it. Keep the template parts the tier carries and leave the rest out.
 
-**The standard's own functions live in `runtime.sh`.** A medium or large script does not carry `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log` or `cleanup`, nor the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`): it imports them from `runtime.sh`, which sits in the same folder as the script. Copy `runtime.sh` from the examples, unchanged: the checker compares it with the standard word for word (LIB-004), so check it in the same run as your scripts. A small script (`hello.sh`) keeps its own `log` and `die` and does not import it. A script that does not import `runtime.sh` may still carry the blocks itself, copied exactly.
+**The standard's own functions live in `runtime.sh`.** A medium or large script does not carry `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log`, `end_run_log` or `cleanup`, nor the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`): it imports them from `runtime.sh`, which sits in the same folder as the script. Copy `runtime.sh` from the examples, unchanged: the checker compares it with the standard word for word (LIB-004), so check it in the same run as your scripts. A small script (`hello.sh`) keeps its own `log` and `die` and does not import it. A script that does not import `runtime.sh` may still carry the blocks itself, copied exactly.
 
 ## The shape of an executable
 

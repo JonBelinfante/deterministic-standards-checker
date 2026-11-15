@@ -86,8 +86,8 @@ def forces_medium(source: SourceFile) -> bool:
 # The functions each tier defines (STX-004).
 TIER_FUNCTIONS = {
     "small": ("log", "die", "usage", "main"),
-    "medium": ("log", "die", "usage", "main", "on_error", "start_run_log", "cleanup"),
-    "large": ("log", "die", "usage", "main", "on_error", "start_run_log", "cleanup", "require_commands"),
+    "medium": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup"),
+    "large": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup", "require_commands"),
 }
 
 

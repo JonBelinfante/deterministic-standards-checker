@@ -1,3 +1,0 @@
-cleanup() {
-  log INFO done
-}

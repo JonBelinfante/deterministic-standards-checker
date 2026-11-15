@@ -41,7 +41,7 @@ HISTORY = (
     "Version 3 (12 November 2026)",
     "1,205 clauses",                                 # standard: version 4
     "1,236 clauses",                                 # standard: version 5
-    "168 rules, 1,278 clauses. ",                    # standard: the version 6 history entry
+    "168 rules, 1,278 clauses.",                     # standard: the version 6 history entry
     "1,278 clauses)",                                # standard: version 6 history entry
     "the 1,672 sample scripts",
 )
@@ -114,17 +114,17 @@ def links_that_do_not_resolve(base: str, text: str) -> list:
 class TheGuardItself(unittest.TestCase):
     """The guard is shown to catch a wrong count and to leave history and planned sections alone."""
 
-    REAL = {"rules": 168, "families": 29, "clauses": 1278, "standard": 6}
+    REAL = {"rules": 168, "families": 29, "clauses": 1278, "standard": 7}
 
     def test_a_wrong_count_is_reported_with_its_place(self):
         text = "line one\nThe standard has 150 rules in 28 families, 1,111 clauses, Bash standard version 5.\n"
         found = mismatches("a.md", text, self.REAL)
         self.assertEqual([(f[1], f[2], f[3], f[4]) for f in found],
                          [(2, "150 rules", 150, 168), (2, "1,111 clauses", 1111, 1278),
-                          (2, "28 families", 28, 29), (2, "Bash standard version 5", 5, 6)])
+                          (2, "28 families", 28, 29), (2, "Bash standard version 5", 5, 7)])
 
     def test_the_right_counts_pass(self):
-        text = "168 rules in 29 families, 1,278 clauses, rules checked 168 of 168, Bash standard, version 6."
+        text = "168 rules in 29 families, 1,278 clauses, rules checked 168 of 168, Bash standard, version 7."
         self.assertEqual(mismatches("a.md", text, self.REAL), [])
 
     def test_json_in_a_document_is_read(self):

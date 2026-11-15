@@ -84,11 +84,22 @@ class Obs004Rule(unittest.TestCase):
 
 class Obs005Rule(unittest.TestCase):
     def test_after_locals(self):
-        text = 'cleanup() {\n  local status="${?}"\n\n  log INFO "finished with status ${status}"\n}\n'
+        text = 'cleanup() {\n  local status="${?}"\n\n  end_run_log "${status}"\n}\n'
         self.assertEqual(seen(Obs005, text), (True, []))
 
-    def test_warn_level(self):
-        self.assertEqual(seen(Obs005, 'cleanup() {\n  log WARN "finished with status 1"\n}\n'), (True, [(2, 3)]))
+    def test_logging_the_end_directly_is_no_longer_accepted(self):
+        text = 'cleanup() {\n  local status="${?}"\n\n  log INFO "finished with status ${status}"\n}\n'
+        self.assertEqual(seen(Obs005, text), (True, [(4, 3)]))
+
+    def test_the_call_takes_the_status_and_nothing_else(self):
+        for call in ("end_run_log", "end_run_log 0", 'end_run_log "${status}" extra'):
+            with self.subTest(call=call):
+                self.assertEqual(seen(Obs005, "cleanup() {\n  local status=1\n\n  " + call + "\n}\n"), (True, [(4, 3)]))
+
+    def test_end_run_log_must_be_the_canonical_text(self):
+        text = ('end_run_log() {\n  :\n}\ncleanup() {\n  local status="${?}"\n\n  end_run_log "${status}"\n}\n')
+        self.assertEqual(seen(Obs005, text), (True, [(1, 1)]))
+        self.assertEqual(seen(Obs005, "end_run_log() {\n  :\n}\n"), (True, [(1, 1)]))
 
     def test_no_cleanup(self):
         self.assertEqual(seen(Obs005, "echo a\n"), (False, []))

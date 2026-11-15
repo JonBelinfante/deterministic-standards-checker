@@ -71,6 +71,11 @@ class Cli005Rule(unittest.TestCase):
 
 
 class Cli006Rule(unittest.TestCase):
+    def test_end_run_log_may_say_where_the_log_is(self):
+        text = "end_run_log() {\n  printf 'log: %s\\n' \"${RUN_LOG}\" >&2\n}\n"
+        self.assertEqual(seen(Cli006, text), (True, []))
+        self.assertEqual(seen(Cli006, text.replace("end_run_log", "report_log")), (True, [(2, 35)]))
+
     def test_two_to_one_is_not_stderr_output(self):
         self.assertEqual(seen(Cli006, "cmd 2>&1\n"), (False, []))
 

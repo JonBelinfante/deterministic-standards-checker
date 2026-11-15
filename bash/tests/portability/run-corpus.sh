@@ -14,9 +14,8 @@ fi
 shopt -s inherit_errexit
 
 # Environment: PATH, WORK_DIR (an empty directory the run may fill and delete) and CORPUS_DIR (the
-# comfort corpus) are required, and are checked in check_environment.
-# RUN_LOG_DIR defaults to the temporary directory and must exist.
-# PATH is imported so that a clean environment can keep it.
+# comfort corpus) are required, and are checked in check_environment. PATH is imported so that a
+# clean environment can keep it. RUN_LOG_DIR defaults to the temporary directory and must exist.
 readonly PATH="${PATH:-}"
 readonly WORK_DIR="${WORK_DIR:-}"
 readonly CORPUS_DIR="${CORPUS_DIR:-}"
@@ -118,14 +117,26 @@ start_run_log() {
   log INFO "started ${SCRIPT_NAME}"
 }
 
-# Record how the run ended, then remove temporary files created by this script.
+# Remove the temporary paths of the run, write the last log line, and say where the log is.
+end_run_log() {
+  local status="${1:?status required}"
+
+  if (( ${#CLEANUP_PATHS[@]} > 0 )); then
+    if ! rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"; then
+      log WARN 'some temporary paths could not be removed'
+    fi
+  fi
+  if [[ -n "${RUN_LOG}" ]]; then
+    log INFO "finished with status ${status} after ${SECONDS} seconds"
+    printf 'log: %s\n' "${RUN_LOG}" >&2
+  fi
+}
+
+# Record how the run ended: the EXIT handler.
 cleanup() {
   local status="${?}"
 
-  log INFO "finished with status ${status}"
-  if (( ${#CLEANUP_PATHS[@]} > 0 )); then
-    rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"
-  fi
+  end_run_log "${status}"
 }
 
 # Record and show one result. WANT is EXIT:TEXT, the exit code and the text the output must hold.

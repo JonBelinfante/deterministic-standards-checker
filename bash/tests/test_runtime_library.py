@@ -87,6 +87,13 @@ main() {
     fail)
       break_down
       ;;
+    stuck)
+      tmp="$(mktemp -d "${RUN_LOG_DIR}/stuck.XXXXXX")"
+      mkdir "${tmp}/inner"
+      CLEANUP_PATHS+=("${tmp}/inner")
+      chmod 555 "${tmp}"
+      log INFO 'a path that cannot be removed'
+      ;;
     *)
       die 2 "unknown mode: ${1:-}"
       ;;
@@ -156,6 +163,8 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
     def clean(text: str, logs: str) -> str:
         text = TIME.sub("TIME", text).replace(logs, "LOGS")
         text = re.sub(r"at line \d+", "at line N", text)
+        text = re.sub(r"after \d+ seconds", "after N seconds", text)
+        text = re.sub(r"log: \S+", "log: PATH", text)
         text = re.sub(r"work\.\w{6}", "work.NAME", text)
         return text
 
@@ -173,6 +182,62 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertEqual(len(records), 1)
         self.assertIn("INFO started shape.sh", records[0][1])
         self.assertIn("INFO finished with status 0", records[0][1])
+
+    def test_the_log_ends_with_the_finish_line_and_stderr_says_where_the_log_is(self):
+        for mode, status in (("normal", 0), ("die", 2), ("fail", 1)):
+            with self.subTest(mode=mode):
+                code, err, _, records, _ = self.same(mode)
+                self.assertEqual(code, status)
+                last = records[0][1].rstrip("\n").split("\n")[-1]
+                self.assertTrue(last.endswith(f"INFO finished with status {status} after N seconds"), last)
+                self.assertEqual(err.rstrip("\n").split("\n")[-1], "log: PATH")
+
+    def test_the_path_line_names_the_real_file(self):
+        logs = tempfile.mkdtemp(dir=self.folder.name)
+        done = subprocess.run([BASH, self.imported, "normal"], capture_output=True, text=True, check=False,
+                              env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs})
+        named = done.stderr.rstrip("\n").split("\n")[-1]
+        self.assertTrue(named.startswith("log: "))
+        self.assertTrue(os.path.isfile(named[len("log: "):]))
+        self.assertEqual(os.path.dirname(named[len("log: "):]), logs)
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can remove a path in a read-only folder")
+    def test_a_path_that_cannot_be_removed_is_a_warning_and_the_log_still_ends(self):
+        logs = tempfile.mkdtemp(dir=self.folder.name)
+        done = subprocess.run([BASH, self.imported, "stuck"], capture_output=True, text=True, check=False,
+                              env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs})
+        try:
+            self.assertEqual(done.returncode, 0)
+            self.assertIn("WARN some temporary paths could not be removed", done.stderr)
+            log = [n for n in os.listdir(logs) if n.startswith("shape.sh-")][0]
+            with open(os.path.join(logs, log), encoding="utf-8") as f:
+                lines = f.read().rstrip("\n").split("\n")
+            self.assertIn("WARN some temporary paths could not be removed", lines[-2])
+            self.assertIn("INFO finished with status 0", lines[-1])
+        finally:
+            for root, folders, _ in os.walk(logs):
+                for folder in folders:
+                    os.chmod(os.path.join(root, folder), 0o755)
+
+    def test_with_no_log_started_the_temporary_paths_are_still_removed_and_nothing_is_written(self):
+        folder = os.path.join(self.folder.name, "early")
+        os.makedirs(folder)
+        shutil_copy = os.path.join(folder, "runtime.sh")
+        with open(shutil_copy, "w", encoding="utf-8") as f:
+            f.write(runtime_text())
+        script = os.path.join(folder, "early.sh")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write('#!/usr/bin/env bash\nset -Eeuo pipefail\nreadonly SCRIPT_NAME="${0##*/}"\n'
+                    'readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"\nsource "${SCRIPT_DIR}runtime.sh"\n'
+                    'trap cleanup EXIT\nmade="$(mktemp -d "${RUN_LOG_DIR}/early.XXXXXX")"\n'
+                    'CLEANUP_PATHS+=("${made}")\nprintf "%s\\n" "${made}"\nexit 3\n')
+        logs = tempfile.mkdtemp(dir=self.folder.name)
+        done = subprocess.run([BASH, script], capture_output=True, text=True, check=False,
+                              env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs})
+        self.assertEqual(done.returncode, 3)
+        self.assertFalse(os.path.exists(done.stdout.strip()))
+        self.assertEqual(os.listdir(logs), [])
+        self.assertNotIn("log:", done.stderr)
 
     def test_die_gives_the_same_status_message_and_log(self):
         status, err, _, records, _ = self.same("die")

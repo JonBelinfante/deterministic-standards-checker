@@ -2,7 +2,7 @@
 
 The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 168 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.5.0 · Bash standard version 6 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 0.5.0 · Bash standard version 7 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -21,7 +21,7 @@ python3 -m bashcheck version
 - Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` internal error (including a file that takes longer than 5 seconds to check, which gets no verdict).
 - You choose which files to check. The checker does not guess file types or search for files.
 
-**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 6". The JSON form carries the same fields.
+**The verdict.** Each finding has the file, line and column, the rule ID, the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 7". The JSON form carries the same fields.
 
 **The trail.** `--trail FILE` writes JSON Lines, one record per line: a `run` record (versions, thresholds, a hash of the rule data), then for each file a `file` record (its SHA-256 and size, its tier, whether it parsed) and one `rule` record for each of the 168 rules in ID order, then a `result` record that includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run: a run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
 
@@ -131,7 +131,7 @@ Done and not done: every release is published on GitHub with a tarball and the c
 
 Rules LIB-001 and LIB-002 check the form. The checker never opens, follows or evaluates the imported file (PRD F9): a library is checked as a file of its own, by listing it among the files you pass. What an imported function does is outside what the checker can see. Any other `source`, apart from the configuration file line, is still reported. See [decision 021](docs/decisions/021-library-imports.md).
 
-**Built (standard version 6, decision 023): the standard's own functions in one library, `runtime.sh`.** `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log` and `cleanup`, and the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`), are held once in a reserved library, so a script no longer copies them. The reference copy is [testdata/comfort/runtime.sh](testdata/comfort/runtime.sh).
+**Built (standard version 6, decision 023): the standard's own functions in one library, `runtime.sh`.** `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log`, `end_run_log` and `cleanup`, and the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`), are held once in a reserved library, so a script no longer copies them. The reference copy is [testdata/comfort/runtime.sh](testdata/comfort/runtime.sh).
 
 - **Who uses it.** Medium and large scripts import `runtime.sh`; importing it makes a script at least medium (TIR-002). Small scripts keep their own `log` and `die`, because the constitution gives the smallest scripts a one-file log and the larger ones a new file for each run. A script that does not import it may still carry the blocks itself, copied exactly.
 - **How it is imported.** Only as `source "${SCRIPT_DIR}runtime.sh"`, once, as the first library import (LIB-005), after `readonly SCRIPT_DIR=...`. No other form, because the others can point outside the project. A soft link is not resolved, so `runtime.sh` must sit beside the path the script is started by; if it does not, the script stops at the import line with Bash's own message and status 1, before any log exists.

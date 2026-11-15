@@ -345,6 +345,7 @@ CLAUSES = [
     ("CLI-006", 0, "`>> /dev/stderr` is reported.", "stderr-in-log", "appending-to-dev-stderr"),
     ("CLI-006", 0, "`1>&2` is reported.", "stderr-in-log", "one-and-two"),
     ("CLI-006", 0, "`2>&1` sends errors to standard output and is not output to standard error.", "two-to-one-is-not-stderr-output", "stderr-elsewhere"),
+    ("CLI-006", 0, "`>&2` inside `end_run_log` is accepted: it says where the log is (decision 024).", "end-run-log-says-where-the-log-is", "stderr-elsewhere"),
     # CLI-007: `exit` appears only in `die`.
     ("CLI-007", 0, "`exit` inside `die` is accepted.", "exit-in-die", "exit-in-a-function"),
     ("CLI-007", 0, "`exit` in another function is reported.", "exit-in-die", "exit-in-a-function"),

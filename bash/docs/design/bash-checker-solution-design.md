@@ -162,7 +162,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 *Status: built and tested on 14 November 2026 and released as 0.5.0. It answers step 2 of decision 021 and needed no change to the constitution or the PRD.*
 
-**The aim.** A medium or large script does not carry `log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands` or `require_integer`. They are held once in a reserved library, `runtime.sh`, which a script imports with one line. A small script keeps its own `log` and `die`, because the constitution (P8) gives the smallest scripts a one-file log and the larger ones a new file for each run.
+**The aim.** A medium or large script does not carry `log`, `die`, `on_error`, `start_run_log`, `end_run_log`, `cleanup`, `require_commands` or `require_integer`. They are held once in a reserved library, `runtime.sh`, which a script imports with one line. A small script keeps its own `log` and `die`, because the constitution (P8) gives the smallest scripts a one-file log and the larger ones a new file for each run.
 
 **What does not change.** The verdict contract, the orchestrator, the parser, the configuration (numbers only), the single-file build and the determinism guarantees. The checker still reads only the files it is given. It does not follow a `source` or a soft link (PRD F9, AC12), and it makes no cross-file check (PRD section 6). It checks `runtime.sh` as a file of its own, and checks each script's import line as written. A passing script therefore means "the import is correct", not "`log` behaves correctly"; the standard says so in plain words. The project, not the checker, makes sure `runtime.sh` is in the repository and passed to the checker in the same run (decision 023).
 
@@ -186,9 +186,9 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 **Alternatives considered.** Namespaced runtime functions (`runtime::log`) change every call and make libraries that call them external commands under REQ-002. A generator that stamps the blocks into new scripts removes typing errors but not the duplication. Leaving it as it is keeps scripts self-contained at the cost of duplication and the file-length limit. A new header kind (`script-kind: runtime`) was considered and rejected: the owner chose to keep two kinds and let only the file name carry the exceptions.
 
-### 3.13 The run log and signals (decision 024: planned, being built for standard version 7)
+### 3.13 The run log and signals (decision 024: planned, partly built for standard version 7)
 
-*Status: specified on 15 November 2026 and being built in small commits on a branch; it will be released as 0.7.0. Nothing below is in the checker until the commits that build it. It refines section 3.12 and needs no change to the constitution or the PRD.*
+*Status: specified on 15 November 2026 and being built in small commits on a branch; it will be released as 0.7.0. Built so far: `end_run_log`, the new `cleanup`, CLI-006, OBS-005 and STX-004. The rest is in the checker only when the commit that builds it is in. It refines section 3.12 and needs no change to the constitution or the PRD.*
 
 **The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
 
@@ -705,7 +705,7 @@ The design rules for this step are:
 The same `Verdict` object renders as text or JSON. This is the checker's own output for a script whose first line is `#!/bin/sh` (the full run reports more findings; two are shown):
 
 ```
-bash-check 0.5.0 | Bash standard version 6 | constitution version 1 | rules checked 168 of 168
+bash-check 0.5.0 | Bash standard version 7 | constitution version 1 | rules checked 168 of 168
 
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
   Found: the first line is not exactly `#!/usr/bin/env bash`
@@ -716,7 +716,7 @@ bad.sh:1:1  BSH-HDR-002  (P2 Explicit over implicit)
   Found: the header does not declare `# script-kind:`
   ...
 
-bad.sh does not conform to the Bash standard, version 6 (N findings).
+bad.sh does not conform to the Bash standard, version 7 (N findings).
 ```
 
 The JSON form carries the same facts as fields (shortened here):
@@ -733,7 +733,7 @@ The JSON form carries the same facts as fields (shortened here):
   "rulesChecked": 168,
   "inputs": ["bad.sh"],
   "result": "fail",
-  "summary": "1 file does not conform to the Bash standard, version 6.",
+  "summary": "1 file does not conform to the Bash standard, version 7.",
   "files": [{
     "path": "bad.sh",
     "tier": "small",
@@ -759,7 +759,7 @@ The JSON form carries the same facts as fields (shortened here):
 | `rulesChecked` of `rulesInStandard` | Shows that the checker ran every rule in the standard it names. |
 | Per file: `tier`, `result`, `findings`, `rulesApplied`, `rulesNotApplicable` | The verdict, and which rules had something to check. A rule that was not applicable could not fail the file. |
 | Per finding: rule, principle(s), location, detail, reason, fix, result | A finding is complete or it does not exist (AC9). `location` is flat today; a nested location is reserved for embedded shell in later flavours. |
-| Wording | "conforms to the Bash standard, version 6". It never says a script is good or correct (AC11). |
+| Wording | "conforms to the Bash standard, version 7". It never says a script is good or correct (AC11). |
 
 ### 7.2 Exit codes and failure modes
 
@@ -829,7 +829,7 @@ The constitution (P8, last paragraph) is explicit: the checker writes no run log
 **What it contains.** JSON Lines, one record per line, in a fixed order: one `run` record, then for each file (in the sorted order of the verdict) one `file` record followed by one `rule` record for each of the rules in ID order, then one `result` record.
 
 ```json
-{"record":"run","checker":"bash-check","checkerVersion":"0.5.0","standardVersion":6,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":168,"rulesChecked":163}
+{"record":"run","checker":"bash-check","checkerVersion":"0.5.0","standardVersion":7,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":168,"rulesChecked":163}
 {"record":"file","path":"bad.sh","sha256":"…","bytes":28,"tier":"small","parsed":true}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-001","stage":1,"outcome":"findings","findings":1,"at":[[1,1]]}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-005","stage":1,"outcome":"clean","findings":0}

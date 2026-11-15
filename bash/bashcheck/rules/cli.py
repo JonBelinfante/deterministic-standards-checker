@@ -191,13 +191,13 @@ class Cli005(TreeRule):
 
 
 class Cli006(TreeRule):
-    """Diagnostics go to standard error only from inside `log` (and the version guard)."""
+    """Diagnostics go to standard error only from inside `log` and `end_run_log` (and the version guard)."""
 
     id = "BSH-CLI-006"
 
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report a redirection to standard error (`>&2`, `1>&2`, `> /dev/stderr`) anywhere but inside `log` or the
-        version guard."""
+        """Report a redirection to standard error (`>&2`, `1>&2`, `> /dev/stderr`) anywhere but inside `log`,
+        `end_run_log` (which says where the log is) or the version guard."""
         outcome = Outcome()
         for node in tree.walk():
             for r in node.redirs:
@@ -206,7 +206,7 @@ class Cli006(TreeRule):
                 if not to_stderr:
                     continue
                 outcome.applicable = True
-                if enclosing_function(node) != "log" and not in_version_guard(node):
+                if enclosing_function(node) not in ("log", "end_run_log") and not in_version_guard(node):
                     outcome.findings.append(Finding(r.line, r.col, "output goes to standard error outside `log`"))
         return outcome
 

@@ -67,6 +67,13 @@ The user comes from `id -un`, the host from Bash's own `HOSTNAME`. Arguments: on
 - The repository's own scripts: `tools/release.sh` and `tools/plugin-installer.sh` import one `tools/runtime.sh`. The portability probe `tests/portability/run-corpus.sh` stays self-contained, because it runs on bare systems, and carries the new text.
 - A guard test (`tests/test_docs_current.py`) checks that the counts and versions in the documents match the data, so a commit that forgets its documents fails.
 
+## Build status
+
+Updated in each commit of the series.
+
+- Done: the decision and the design; the documentation guard test; the migration tool's `--refresh`; **`end_run_log` and the new `cleanup`** (point 4 of the decision, the canonical text, CLI-006, OBS-005, STX-004, the standard version 7, the behaviour tests of the end record).
+- To do: `start_run_log "$@"`, the `.log` name and the trace lines; `on_signal`, `trap_signals` and OBS-008; the repository's own scripts; the read-through; portability on four platforms; the version bump to 0.7.0.
+
 ## Order of work
 
 On the branch `run-log-0.7.0`, one purpose per commit, the full suite green before each: this decision and the design; the documentation guard test; the migration tool; `end_run_log`; `start_run_log "$@"` and the name; signals and OBS-008; the repository's scripts; read-through; portability on four platforms; the version bump to 0.7.0. The branch is pushed once, CI is checked, it is merged to `main` keeping the commits, and the release is cut from `main`.

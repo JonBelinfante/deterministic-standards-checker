@@ -17,7 +17,7 @@ class TheStandardsData(unittest.TestCase):
         cls.cat = Catalogue.load()
 
     def test_the_standard_and_constitution(self):
-        self.assertEqual((self.cat.standard_name, self.cat.standard_version, self.cat.constitution_version), ("Bash standard", 6, 1))
+        self.assertEqual((self.cat.standard_name, self.cat.standard_version, self.cat.constitution_version), ("Bash standard", 7, 1))
 
     def test_there_are_166_rules_and_8_principles(self):
         self.assertEqual(len(self.cat.rules), 168)
