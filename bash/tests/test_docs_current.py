@@ -44,6 +44,7 @@ HISTORY = (
     "168 rules, 1,278 clauses.",                     # standard: the version 6 history entry
     "1,278 clauses)",                                # standard: version 6 history entry
     "the 1,672 sample scripts",
+    "168 rules (LIB-003 to LIB-005 are new;",          # standard: the version 6 bullet of section 5
 )
 
 COUNTS = (

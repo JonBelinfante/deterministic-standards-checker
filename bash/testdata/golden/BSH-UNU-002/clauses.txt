@@ -5,3 +5,4 @@ UNU-002.c4	A call from another function counts.	called-from-another-function	nev
 UNU-002.c5	A handler named inside a trap string counts.	named-in-a-trap-string	never-called
 UNU-002.c6	A library's functions are its interface and are exempt.	library-is-exempt	never-called
 UNU-002.c7	A script with no functions has nothing to check.	no-functions	never-called
+UNU-002.c8	A function named in a `trap` action that expands a variable (`trap "fn ${name}" INT`) is called, not unused.	named-in-a-trap-string-that-expands-a-variable	never-called

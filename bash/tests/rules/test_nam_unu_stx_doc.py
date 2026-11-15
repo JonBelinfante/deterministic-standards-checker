@@ -255,9 +255,9 @@ class Stx003Rule(unittest.TestCase):
 
 
 class Stx004Rule(unittest.TestCase):
-    def test_medium_needs_four_more(self):
+    def test_medium_needs_six_more(self):
         text = ("log() {\n  :\n}\ndie() {\n  :\n}\nusage() {\n  :\n}\nmain() {\n  trap x EXIT\n}\n")
-        self.assertEqual(seen(Stx004, text), (True, [(1, 1), (1, 1), (1, 1), (1, 1)]))
+        self.assertEqual(seen(Stx004, text), (True, [(1, 1)] * 6))
 
     def test_library_has_no_tier(self):
         self.assertEqual(seen(Stx004, "# script-kind: library\necho a\n"), (False, []))

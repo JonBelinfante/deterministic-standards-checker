@@ -280,7 +280,8 @@ class RuntimeImportInOtherRules(unittest.TestCase):
         file = source(text)
         self.assertEqual(tier_of(file, 20, 99), "medium")
         self.assertEqual(missing_functions(file, "medium"), [])
-        self.assertEqual(missing_functions(source("main() {\n  :\n}\n"), "medium"), ["log", "die", "usage", "on_error", "start_run_log", "end_run_log", "cleanup"])
+        self.assertEqual(missing_functions(source("main() {\n  :\n}\n"), "medium"), ["log", "die", "usage", "on_error", "start_run_log", "end_run_log", "cleanup", "on_signal",
+                          "trap_signals"])
 
 
 if __name__ == "__main__":

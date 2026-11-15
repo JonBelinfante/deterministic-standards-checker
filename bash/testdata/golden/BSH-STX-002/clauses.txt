@@ -6,3 +6,4 @@ STX-002.c5	A loop at the top level is reported.	only-template-statements	loop
 STX-002.c6	`export` of anything other than the locale pin is reported.	only-template-statements	export-other-than-the-pin
 STX-002.c7	Which `shopt` forms are allowed is OPT-002's decision.	other-shopt-forms-are-left-to-opt-002	free-standing-command
 STX-002.c8	A library is not checked.	library-is-exempt	free-standing-command
+STX-002.c9	The call `trap_signals` is allowed at the top level, among the traps (decision 024).	the-trap-signals-call-is-allowed	assignment

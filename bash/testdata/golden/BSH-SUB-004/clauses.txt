@@ -6,3 +6,4 @@ SUB-004.c5	A trap inside a function is reported.	after-functions-before-main	ins
 SUB-004.c6	A trap with another handler is reported.	after-functions-before-main	trap-with-a-different-handler
 SUB-004.c7	A missing `trap cleanup EXIT` is reported.	after-functions-before-main	no-exit-trap
 SUB-004.c8	A script with no traps at all is reported.	after-functions-before-main	no-traps-at-all
+SUB-004.c9	The `trap` command inside `trap_signals` is not one of the script's traps; the call `trap_signals` follows the two canonical traps (decision 024).	the-trap-inside-trap-signals-is-not-counted	before-the-functions

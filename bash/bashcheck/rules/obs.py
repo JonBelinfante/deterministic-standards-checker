@@ -13,7 +13,7 @@ from ..tables import secret_like
 from .base import Finding, Outcome, Rule, TreeRule
 
 CANONICAL_FUNCTIONS = ("log", "die", "on_error", "require_commands", "require_integer", "start_run_log", "end_run_log",
-                       "cleanup")
+                       "cleanup", "on_signal", "trap_signals")
 LEVELS = ("INFO", "WARN", "ERROR")
 
 
@@ -133,7 +133,8 @@ class Obs004(Rule):
         if tree is None or not tree.script.body:
             return Outcome()
         findings = []
-        traps = sorted((n for n in calls(tree) if effective_command(n)[0] == "trap"), key=lambda n: (n.line, n.col))
+        traps = sorted((n for n in calls(tree) if effective_command(n)[0] == "trap" and enclosing_function(n) != "trap_signals"),
+                       key=lambda n: (n.line, n.col))
         if not traps:
             findings.append(Finding(1, 1, "there is no ERR trap"))
         elif code_lines(source, traps[0].line, traps[0].end_line) != canonical_lines("trap-err"):
@@ -215,3 +216,35 @@ class Obs007(TreeRule):
                     if name and secret_like(name):
                         outcome.findings.append(Finding(part.line, part.col, f"`{name}` looks like a secret and is written to the log"))
         return outcome
+
+
+class Obs008(Rule):
+    """A script calls `trap_signals` after its two traps and before `main "$@"`, so a signal ends the log neatly."""
+
+    id = "BSH-OBS-008"
+
+    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """The top-level statement `trap_signals` (no arguments) comes after the last `trap` command and before
+        `main "$@"`. A missing call is reported at `main "$@"`, or at line 1 when there is none. `on_signal` and
+        `trap_signals`, when the file defines them, are the canonical text."""
+        tree = source.outline
+        if tree is None or not tree.script.body:
+            return Outcome()
+        findings = []
+        for name in ("on_signal", "trap_signals"):
+            node = functions(source).get(name)
+            if node is not None and not matches(source, node, name):
+                findings.append(Finding(node.line, node.col, f"`{name}` is not the canonical text"))
+        body = tree.script.body
+        entry = next((i for i in range(len(body) - 1, -1, -1) if words_of(body[i]) == ["main", '"$@"']), None)
+        traps = [i for i, n in enumerate(body) if n.kind == "simple" and effective_command(n)[0] == "trap"]
+        calls_at = [i for i, n in enumerate(body) if n.kind == "simple" and words_of(n) == ["trap_signals"]]
+        if not calls_at:
+            where = body[entry] if entry is not None else None
+            findings.append(Finding(where.line if where else 1, where.col if where else 1,
+                                    "there is no `trap_signals` call before `main \"$@\"`"))
+        for i in calls_at:
+            if (traps and i < max(traps)) or (entry is not None and i > entry):
+                findings.append(Finding(body[i].line, body[i].col,
+                                        "`trap_signals` goes after the two traps and before `main \"$@\"`"))
+        return Outcome(True, findings)

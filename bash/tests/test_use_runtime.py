@@ -18,6 +18,8 @@ from tools.runtime_history import KNOWN
 OLD = KNOWN["6"]
 NEW_CLEANUP_LINES = ("cleanup() {", "end_run_log \"${?}\"", "}")
 NEW_CLEANUP_TEXT = "# Conclude the run.\ncleanup() {\n  end_run_log \"${?}\"\n}\n"
+# A script that already has the two signal functions, so that refreshing adds nothing of them.
+SIGNAL_STUBS = "on_signal() {\n  :\n}\n\ntrap_signals() {\n  :\n}\n"
 
 
 def function(name: str, comment: str = "") -> str:
@@ -34,7 +36,7 @@ def current_with_new_cleanup() -> dict:
 
 class RefreshReplacesAnEarlierVersion(unittest.TestCase):
     def test_a_function_that_is_exactly_the_earlier_text_is_replaced_with_its_comment(self):
-        text = "x=1\n\n" + function("cleanup", "Old comment.") + "\nmain() {\n  :\n}\n"
+        text = "x=1\n\n" + function("cleanup", "Old comment.") + "\n" + SIGNAL_STUBS + "\nmain() {\n  :\n}\n"
         new, refreshed = use_runtime.refresh(text, "script.sh", current_with_new_cleanup())
         self.assertEqual(refreshed, ["cleanup"])
         self.assertIn(NEW_CLEANUP_TEXT, new)
@@ -43,12 +45,12 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
         self.assertTrue(new.startswith("x=1\n\n") and new.endswith("\nmain() {\n  :\n}\n"))
 
     def test_a_function_the_author_edited_is_left_alone(self):
-        edited = function("cleanup").replace("rm -rf", "rm -f")
+        edited = function("cleanup").replace("rm -rf", "rm -f") + "\n" + SIGNAL_STUBS
         new, refreshed = use_runtime.refresh(edited, "script.sh", current_with_new_cleanup())
         self.assertEqual((new, refreshed), (edited, []))
 
     def test_a_function_that_is_already_current_is_left_alone(self):
-        text = NEW_CLEANUP_TEXT + "\nmain() {\n  :\n}\n"
+        text = NEW_CLEANUP_TEXT + "\n" + SIGNAL_STUBS + "\nmain() {\n  :\n}\n"
         self.assertEqual(use_runtime.refresh(text, "script.sh", current_with_new_cleanup()), (text, []))
 
     def test_a_function_the_refreshed_one_now_calls_is_added_before_it_when_missing(self):
@@ -70,7 +72,7 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
         current = use_runtime.current_blocks()
         current["cleanup"] = (NEW_CLEANUP_LINES, NEW_CLEANUP_TEXT)
         current["die"] = (("die() {", "exit 1", "}"), "# Stop.\ndie() {\n  exit 1\n}\n")
-        text = function("die") + "\n" + function("cleanup")
+        text = function("die") + "\n" + function("cleanup") + "\n" + SIGNAL_STUBS
         new, refreshed = use_runtime.refresh(text, "script.sh", current)
         self.assertEqual(sorted(refreshed), ["cleanup", "die"])
 
@@ -92,8 +94,39 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
     def test_the_history_holds_every_block_the_tool_can_refresh(self):
         for name in (*use_runtime.RUNTIME_FUNCTIONS, "runtime"):
             with self.subTest(block=name):
-                self.assertIn(name, OLD if name != "end_run_log" else {**OLD, name: ()})  # added in version 7
+                if name not in ("end_run_log", "on_signal", "trap_signals"):  # these three are new in version 7
+                    self.assertIn(name, OLD)
                 self.assertTrue(os.path.isfile(os.path.join(use_runtime.CANONICAL_DIRECTORY, name + ".sh")))
+
+
+class RefreshAddsTheSignalParts(unittest.TestCase):
+    TRAPS = "trap 'on_error \"${LINENO}\" \"${BASH_COMMAND}\"' ERR\ntrap cleanup EXIT\n"
+
+    def test_the_call_is_added_after_the_exit_trap_after_a_blank_line_and_only_once(self):
+        text = "main() {\n  :\n}\n\n" + self.TRAPS + "\nmain \"$@\"\n"
+        new, refreshed = use_runtime.refresh(text, "script.sh")
+        self.assertEqual(refreshed, ["trap_signals call"])
+        self.assertIn("trap cleanup EXIT\n\ntrap_signals\n\nmain", new)
+        self.assertEqual(use_runtime.refresh(new, "script.sh"), (new, []))
+
+    def test_no_call_is_added_to_a_file_without_the_exit_trap(self):
+        text = "main() {\n  :\n}\n"
+        self.assertEqual(use_runtime.refresh(text, "script.sh"), (text, []))
+
+    def test_a_script_that_carries_cleanup_gets_the_two_functions_just_after_it(self):
+        text = "# Done.\n" + "\n".join(use_runtime.canonical_lines("cleanup")) + "\n\nmain() {\n  :\n}\n"
+        new, refreshed = use_runtime.refresh(text, "script.sh")
+        self.assertIn("signal functions", refreshed)
+        self.assertLess(new.index("cleanup() {"), new.index("on_signal() {"))
+        self.assertLess(new.index("on_signal() {"), new.index("trap_signals() {"))
+        self.assertLess(new.index("trap_signals() {"), new.index("main() {"))
+        self.assertEqual(use_runtime.refresh(new, "script.sh")[0], new)
+
+    def test_a_script_that_imports_runtime_sh_gets_only_the_call(self):
+        text = ('source "${SCRIPT_DIR}runtime.sh"\n\nmain() {\n  :\n}\n\n' + self.TRAPS + "\nmain \"$@\"\n")
+        new, refreshed = use_runtime.refresh(text, "script.sh")
+        self.assertEqual(refreshed, ["trap_signals call"])
+        self.assertNotIn("on_signal() {", new)
 
 
 class RefreshOnTheCommandLine(unittest.TestCase):

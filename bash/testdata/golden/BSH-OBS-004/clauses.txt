@@ -6,3 +6,4 @@ OBS-004.c5	An `on_error` that is not the canonical text is reported.	canonical-t
 OBS-004.c6	Indentation and a trailing comment do not matter.	indent-and-comments-do-not-matter	wrong-signal
 OBS-004.c7	Only the first trap is judged here; later traps are left to SUB-004.	second-trap-is-not-this-rules-business	other-first-trap
 OBS-004.c8	The canonical trap line is accepted even when the file has no `on_error` function (a missing function is left to STX-004).	canonical	no-trap
+OBS-004.c9	The `trap` command inside `trap_signals` is not the first trap of the script.	the-trap-inside-trap-signals-is-not-the-first	changed-on-error

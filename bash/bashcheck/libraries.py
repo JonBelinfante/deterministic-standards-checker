@@ -132,8 +132,8 @@ def foreign_stem_calls(tree: Outline, own_stems: tuple) -> list[tuple[Node, str]
 # it is a library like any other, and the checker compares it with its reference text (LIB-004).
 RUNTIME_FILE = "runtime.sh"
 RUNTIME_IMPORT = ["source", '"${SCRIPT_DIR}runtime.sh"']
-RUNTIME_FUNCTIONS = ("cleanup", "die", "end_run_log", "log", "on_error", "require_commands", "require_integer",
-                     "start_run_log")
+RUNTIME_FUNCTIONS = ("cleanup", "die", "end_run_log", "log", "on_error", "on_signal", "require_commands",
+                     "require_integer", "start_run_log", "trap_signals")
 RUNTIME_STATE = ("CLEANUP_PATHS", "INTEGER_PATTERN", "RUN_LOG", "RUN_LOG_DIR")
 
 

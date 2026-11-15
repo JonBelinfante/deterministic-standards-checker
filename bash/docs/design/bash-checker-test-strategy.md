@@ -17,8 +17,8 @@ The checker judges how code is written, never whether it works. The tests follow
 ## 2. The argument in six steps
 
 1. The PRD says a file conforms **only if no rule has a violation** (section 11).
-2. So the verdict on a whole script is fully decided by the 168 rule results. There is nothing else to test at that level.
-3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,281 clauses at present; `tools/clause_report.py` lists them.
+2. So the verdict on a whole script is fully decided by the 169 rule results. There is nothing else to test at that level.
+3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,293 clauses at present; `tools/clause_report.py` lists them.
 4. Each clause has a **positive case** (a script that satisfies it, so the rule reports nothing) and a **negative case** (a script that breaks it, so the rule reports the exact line and column).
 5. If every clause of every rule is proved this way, and the rules are independent and all run on every file, then the whole-script verdict is correct by construction.
 6. Whole-file tests then check the argument itself: complete compliant scripts must pass, and the full run must agree with each rule on its own.
@@ -114,7 +114,7 @@ A rule's behaviour changes only by amending its text, with the owner's approval 
 
 ### 5.4 What a whole-file test cannot show
 
-Twelve rules are limited to the medium or large tier (OBS-001, 002, 004 and 005, ERR-004 and 007, SUB-004, CLI-002 to 004, and the large-only OBS-006 and REQ-004). Their samples are fragments too small to select that tier, so they are proved at rule level only and left out of the whole-run comparison above. Their whole-file evidence is the three medium corpus scripts, and for the large-only rules (OBS-006 and REQ-004) the large script `whole-script-proof.sh`.
+Thirteen rules are limited to the medium or large tier (OBS-001, 002, 004, 005 and 008, ERR-004 and 007, SUB-004, CLI-002 to 004, and the large-only OBS-006 and REQ-004). Their samples are fragments too small to select that tier, so they are proved at rule level only and left out of the whole-run comparison above. Their whole-file evidence is the three medium corpus scripts, and for the large-only rules (OBS-006 and REQ-004) the large script `whole-script-proof.sh`.
 
 ## 6. Verifying the acceptance criteria
 
@@ -263,7 +263,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 | Property | What must be true | How it is proved |
 |---|---|---|
-| **Complete** | For every file there is exactly one `file` record and exactly one `rule` record for each of the 168 rules, in ID order, each rule once | Run the checker with a trail on each golden sample and each comfort script; count and order the records |
+| **Complete** | For every file there is exactly one `file` record and exactly one `rule` record for each of the 169 rules, in ID order, each rule once | Run the checker with a trail on each golden sample and each comfort script; count and order the records |
 | **True** | The trail and the verdict agree: the rules with outcome `findings` or `clean` are exactly `rulesApplied`, those `not-applicable` are exactly `rulesNotApplicable`, and the finding counts and positions are equal | Parse both outputs of one run and compare them rule by rule |
 | **Reasons are right** | A tier-limited rule on a small file says `outside-tier`; a tree rule on a file that does not parse says `no-tree`; a rule with nothing to check says `nothing-to-check`. The three are never confused | One sample for each reason, taken from the existing golden and tier cases |
 | **Lineage** | `sha256` and `bytes` equal the hash and length of the input; `catalogueSha256` equals the hash of the packed `rules.json`; the versions and thresholds equal those in the verdict header; `verdictSha256` equals the hash of the verdict rendered as JSON | Recompute each independently in the test |
@@ -282,7 +282,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 **The trail as proof of behaviour.** Once the trail exists the suite can ask questions about the checker that need no knowledge of any one rule:
 
-- **Every rule can run.** Over the comfort corpus and the golden samples, each of the 168 rules appears at least once as `clean` and at least once as `findings`. A rule that is only ever `not-applicable` is dead code or has a sample that never reaches it.
+- **Every rule can run.** Over the comfort corpus and the golden samples, each of the 169 rules appears at least once as `clean` and at least once as `findings`. A rule that is only ever `not-applicable` is dead code or has a sample that never reaches it.
 - **No rule is silently skipped.** For every file the count of `rule` records is 168. This replaces trust in the orchestrator's loop with a check of its output.
 - **The comfort corpus is proved to be exercised.** The five reference scripts together must show every rule as `clean` or `not-applicable` for a stated reason, and none as `findings` (AC13).
 
@@ -296,7 +296,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 *Decision 020 (standard version 4): the baseline is Bash 5.0 and `log` writes milliseconds. VER-001 gained two clauses, CFG-005 one. `tests/test_log_time.py` runs the canonical `log` block in Bash 5 and reads the line back (UTC, three digits, a time zone and a decimal-comma locale that must not change it).*
 
-**Intent.** These rules can go wrong in a way most rules cannot: not by missing a fault, but by reporting a good name. A rule that flags `extension_of` or `check_directory` would be worse than none, because every one of the 168 rules must pass the reference scripts (AC13), and a writer who is wrongly refused loses trust in the standard. So the tests look at false positives first, then at missed faults, then at drift between the text and the code.
+**Intent.** These rules can go wrong in a way most rules cannot: not by missing a fault, but by reporting a good name. A rule that flags `extension_of` or `check_directory` would be worse than none, because every one of the 169 rules must pass the reference scripts (AC13), and a writer who is wrongly refused loses trust in the standard. So the tests look at false positives first, then at missed faults, then at drift between the text and the code.
 
 | What must be true | How it is proved |
 |---|---|
@@ -339,7 +339,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 ### 8.5 Testing the run log and signals (decision 024: planned)
 
-*Status: specified on 15 November 2026; the tests are written in the commits that build each part, so that every commit leaves the suite green. Built so far: the guard (`tests/test_docs_current.py`), the migration tests (`tests/test_use_runtime.py`) and the end-of-run tests in `tests/test_runtime_library.py` (the finish line, the path line, a path that cannot be removed, and no log started). The file, mode and trace tests (name `shape.sh-STAMP-PID.log`, mode 600, user, host, directory, script, option names, no value ever written) are built too. The signal tests come with the commit that builds them.*
+*Status: specified on 15 November 2026; the tests are written in the commits that build each part, so that every commit leaves the suite green. Built so far: the guard (`tests/test_docs_current.py`), the migration tests (`tests/test_use_runtime.py`) and the end-of-run tests in `tests/test_runtime_library.py` (the finish line, the path line, a path that cannot be removed, and no log started). The file, mode and trace tests (name `shape.sh-STAMP-PID.log`, mode 600, user, host, directory, script, option names, no value ever written) are built too. The signal tests (`tests/test_runtime_signals.py`: SIGTERM, SIGINT and SIGHUP each give the right last lines, exit status and no leftovers; a signal while a foreground command runs waits for it; SIGKILL leaves no finish line) are built too.*
 
 **Intent.** The checker can only check the text of `runtime.sh` and the call in each script (PRD F9). What the log holds when a script really runs is shown by running real scripts, with the same method as section 8.4: a small script that imports `runtime.sh`, run under Bash 5.0 or later.
 
@@ -381,7 +381,7 @@ These are stated so that the claim "validated" is not larger than the evidence.
 The Bash checker is validated when all of the following hold:
 
 1. `make py-test` passes with no failure and no unexplained skip.
-2. `make py-run` reports every comfort script as conforming, with 168 of 168 rules checked.
+2. `make py-run` reports every comfort script as conforming, with 169 of 169 rules checked.
 3. Every AC in section 6 is **A** or **D**, or has a recorded reason (AC14).
 4. The owner of the standard has reviewed the clause lists for all rules, and every change that came out of the review is in `CHANGELOG.md`.
 5. The gaps in section 9 are closed or accepted in writing.

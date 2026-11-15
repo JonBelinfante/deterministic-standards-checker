@@ -20,7 +20,7 @@ class TheStandardsData(unittest.TestCase):
         self.assertEqual((self.cat.standard_name, self.cat.standard_version, self.cat.constitution_version), ("Bash standard", 7, 1))
 
     def test_there_are_166_rules_and_8_principles(self):
-        self.assertEqual(len(self.cat.rules), 168)
+        self.assertEqual(len(self.cat.rules), 169)
         self.assertEqual(sorted(self.cat.principles), [f"P{i}" for i in range(1, 9)])
 
     def test_every_principle_is_served_by_at_least_one_rule(self):  # constitution: a principle with no rule is untested

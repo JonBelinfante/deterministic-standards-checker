@@ -106,6 +106,7 @@ CLAUSES = [
     ("SUB-004", 0, "A trap with another handler is reported.", "after-functions-before-main", "trap-with-a-different-handler"),
     ("SUB-004", 0, "A missing `trap cleanup EXIT` is reported.", "after-functions-before-main", "no-exit-trap"),
     ("SUB-004", 0, "A script with no traps at all is reported.", "after-functions-before-main", "no-traps-at-all"),
+    ('SUB-004', 0, "The `trap` command inside `trap_signals` is not one of the script's traps; the call `trap_signals` follows the two canonical traps (decision 024).", 'the-trap-inside-trap-signals-is-not-counted', 'before-the-functions'),
     # NAM-001: function names.
     ("NAM-001", 0, "`lower_snake_case` names are accepted.", "snake-case", "camel-case"),
     ("NAM-001", 0, "A camel-case name is reported.", "snake-case", "camel-case"),
@@ -168,6 +169,7 @@ CLAUSES = [
     ("UNU-002", 0, "A handler named inside a trap string counts.", "named-in-a-trap-string", "never-called"),
     ("UNU-002", 0, "A library's functions are its interface and are exempt.", "library-is-exempt", "never-called"),
     ("UNU-002", 0, "A script with no functions has nothing to check.", "no-functions", "never-called"),
+    ('UNU-002', 0, 'A function named in a `trap` action that expands a variable (`trap "fn ${name}" INT`) is called, not unused.', 'named-in-a-trap-string-that-expands-a-variable', 'never-called'),
     # UNU-003: no command after an unconditional return, exit, break or continue.
     ("UNU-003", 0, "A terminator as the last command of a block is accepted.", "terminator-last", "after-return"),
     ("UNU-003", 0, "A command after `return` is reported.", "terminator-last", "after-return"),
@@ -188,6 +190,7 @@ CLAUSES = [
     ("STX-001", 0, "Comments do not affect the order.", "comments-do-not-matter", "constant-before-import"),
     ("STX-001", 0, "Statements that fit nowhere in the order are left to STX-002.", "statements-that-fit-nowhere-are-left-to-stx-002", "constant-before-import"),
     ("STX-001", 0, "A library is not checked.", "library-is-exempt", "constant-before-import"),
+    ('STX-001', 0, 'The call `trap_signals` belongs to the traps, after the functions and before `main "$@"`.', 'the-trap-signals-call-is-in-the-traps-group', 'constant-after-a-library-import'),
     # STX-002: the only top-level commands.
     ("STX-002", 0, "Only the template statements at the top level are accepted.", "only-template-statements", "free-standing-command"),
     ("STX-002", 0, "A library import is allowed at the top level.", "library-import-is-allowed", "free-standing-command"),
@@ -197,6 +200,7 @@ CLAUSES = [
     ("STX-002", 0, "`export` of anything other than the locale pin is reported.", "only-template-statements", "export-other-than-the-pin"),
     ("STX-002", 0, "Which `shopt` forms are allowed is OPT-002's decision.", "other-shopt-forms-are-left-to-opt-002", "free-standing-command"),
     ("STX-002", 0, "A library is not checked.", "library-is-exempt", "free-standing-command"),
+    ('STX-002', 0, 'The call `trap_signals` is allowed at the top level, among the traps (decision 024).', 'the-trap-signals-call-is-allowed', 'assignment'),
     # STX-003: `main` is defined and is the last command.
     ("STX-003", 0, "A `main` function and `main \"$@\"` as the last command are accepted.", "main-last", "no-main"),
     ("STX-003", 0, "A script with no `main` is reported.", "main-last", "no-main"),
@@ -206,9 +210,9 @@ CLAUSES = [
     # STX-004: each tier defines its functions.
     ("STX-004", 0, "A small script that defines `log`, `die`, `usage` and `main` is accepted.", "small-set", "missing-die-and-usage"),
     ("STX-004", 0, "Each missing function is reported.", "small-set", "missing-die-and-usage"),
-    ("STX-004", 0, "A medium script also needs `on_error`, `start_run_log`, `end_run_log` and `cleanup`.", "small-set", "medium-needs-four-more"),
+    ("STX-004", 0, "A medium script also needs `on_error`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal` and `trap_signals`.", "small-set", "medium-needs-six-more"),
     ("STX-004", 0, "A library has no tier and is not checked.", "library-has-no-tier", "missing-die-and-usage"),
-    ("STX-004", 0, 'A script that imports `runtime.sh` is not asked to define the functions it supplies (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`) (decision 023).', "runtime-supplies-the-medium-functions", "medium-needs-four-more"),
+    ("STX-004", 0, 'A script that imports `runtime.sh` is not asked to define the functions it supplies (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`) (decision 023).', "runtime-supplies-the-medium-functions", "medium-needs-six-more"),
     # STX-005: functions are defined before the functions that call them; `main` is last.
     ("STX-005", 0, "Callees first and `main` last is accepted.", "callee-first-main-last", "caller-first"),
     ("STX-005", 0, "A function defined after one that calls it is reported.", "callee-first-main-last", "caller-first"),

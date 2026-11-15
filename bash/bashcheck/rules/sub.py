@@ -7,7 +7,7 @@ from ..commands import calls, command_chain, command_name, effective_command, li
 from ..config import Thresholds
 from ..outline import Node, Outline
 from ..sources import SourceFile
-from ..statements import (assigned_name, enclosing_simple, function_body, next_statement, 
+from ..statements import (assigned_name, enclosing_function, enclosing_simple, function_body, next_statement, 
                           words_of)
 from .base import Finding, Outcome, Rule, TreeRule
 
@@ -149,7 +149,8 @@ class Sub004(Rule):
         canonical = (canonical_lines("trap-err"), canonical_lines("trap-exit"))
         findings = []
         has_exit = False
-        for node in sorted((n for n in calls(tree) if effective_command(n)[0] == "trap"), key=lambda n: (n.line, n.col)):
+        traps = (n for n in calls(tree) if effective_command(n)[0] == "trap" and enclosing_function(n) != "trap_signals")
+        for node in sorted(traps, key=lambda n: (n.line, n.col)):
             text = code_lines(source, node.line, node.end_line)
             if text not in canonical:
                 findings.append(Finding(node.line, node.col, "this trap is not one of the two canonical traps"))

@@ -636,14 +636,14 @@ class TheReferenceScriptsAreShownToBeExercised(unittest.TestCase):
                 self.assertEqual(ran.records[-1]["result"], "pass")
 
     def test_the_tier_gate_shows_in_the_trail(self):
-        """Twelve rules are limited to a higher tier: ten to medium and large, two to large only. A small script shows
-        all twelve as outside its tier, a medium one the two large-only, and a large one none."""
+        """Thirteen rules are limited to a higher tier: eleven to medium and large, two to large only. A small script shows
+        all thirteen as outside its tier, a medium one the two large-only, and a large one none."""
         outside = {}
         for path in COMFORT:
             ran = go({"/r/" + os.path.basename(path): read_bytes(path)})
             tier = next(r["tier"] for r in ran.records if r["record"] == "file")
             outside[tier] = sum(1 for r in ran.records if r["record"] == "rule" and r.get("reason") == "outside-tier")
-        self.assertEqual(outside, {"small": 12, "medium": 2, "large": 0, None: 12})  # None: runtime.sh, a library has no tier
+        self.assertEqual(outside, {"small": 13, "medium": 2, "large": 0, None: 13})  # None: runtime.sh, a library has no tier
 
 
 if __name__ == "__main__":

@@ -128,9 +128,9 @@ class Rules(unittest.TestCase):
         code, out, _ = run(["rules"])
         self.assertEqual(code, 0)
         lines = out.splitlines()
-        self.assertEqual(lines[0], "Bash standard version 7 | constitution version 1 | 168 rules, " + str(BUILT) + " implemented")
+        self.assertEqual(lines[0], "Bash standard version 7 | constitution version 1 | 169 rules, " + str(BUILT) + " implemented")
         rows = [line for line in lines if "BSH-" in line]
-        self.assertEqual(len(rows), 168)
+        self.assertEqual(len(rows), 169)
         self.assertTrue(any(line.startswith("  BSH-FMT-001  P3,P4   ") for line in rows))  # built: a space
         if UNBUILT:
             self.assertTrue(any(line.startswith(f"- {UNBUILT}  ") for line in rows))  # not yet: a dash
@@ -140,7 +140,7 @@ class Rules(unittest.TestCase):
         _, out, _ = run(["rules", "--format", "json"])
         data = json.loads(out)
         self.assertEqual(list(data), ["standard", "constitutionVersion", "rules"])
-        self.assertEqual(len(data["rules"]), 168)
+        self.assertEqual(len(data["rules"]), 169)
         self.assertEqual(sum(e["implemented"] for e in data["rules"]), BUILT)
         self.assertEqual(list(data["rules"][0]), ["id", "principles", "text", "why", "fix", "profile", "tiers", "implemented"])
 
@@ -173,7 +173,7 @@ class Version(unittest.TestCase):
         code, out, _ = run(["version"])
         self.assertEqual(code, 0)
         self.assertEqual(out, f"bash-check {VERSION}\nBash standard version 7\nconstitution version 1\n"
-                              "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 168\n")
+                              "parser bashcheck.outline 1\nrules implemented " + str(BUILT) + " of 169\n")
 
 
 if __name__ == "__main__":

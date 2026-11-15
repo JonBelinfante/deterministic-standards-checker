@@ -77,6 +77,14 @@ on_error() {
   log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
 }
 """,
+    'on_signal': r"""
+on_signal() {
+  local name="${1:?signal name required}"
+  local number
+  number="$(kill -l "${name}")"
+  die "$(( 128 + number ))" "interrupted by SIG${name}"
+}
+""",
     'require_commands': r"""
 require_commands() {
   local cmd
@@ -188,6 +196,18 @@ cleanup() {
   local status="${?}"
   end_run_log "${status}"
 }
+on_signal() {
+  local name="${1:?signal name required}"
+  local number
+  number="$(kill -l "${name}")"
+  die "$(( 128 + number ))" "interrupted by SIG${name}"
+}
+trap_signals() {
+  local name
+  for name in INT TERM HUP; do
+    trap "on_signal ${name}" "${name}"
+  done
+}
 """,
     'start_run_log': r"""
 start_run_log() {
@@ -220,6 +240,14 @@ start_run_log() {
     fi
   done
   log INFO "options${names:- none} (${others} other arguments)"
+}
+""",
+    'trap_signals': r"""
+trap_signals() {
+  local name
+  for name in INT TERM HUP; do
+    trap "on_signal ${name}" "${name}"
+  done
 }
 """,
     'trap-err': r"""

@@ -21,7 +21,7 @@ from .hdr import Hdr001, Hdr002, Hdr003, Hdr004, Hdr005
 from .hdc import Hdc001, Hdc002, Hdc003, Hdc004, Hdc005
 from .loc import Loc001
 from .nam import Nam001, Nam002, Nam003, Nam004, Nam005, Nam006, Nam007
-from .obs import Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007
+from .obs import Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007, Obs008
 from .opt import Opt001, Opt002, Opt003, Opt004
 from .pip import Pip001, Pip002, Pip004, Pip005, Pip006
 from .prs import Prs001, Prs002
@@ -54,7 +54,7 @@ RULE_CLASSES = [
     Plt001, Plt002, Plt003, Plt004, Plt005,
     Tir001, Tir002, Tir003, Tir004,
     Err001, Err002, Err003, Err004, Err005, Err006, Err007,
-    Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007,
+    Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007, Obs008,
     Cfg001, Cfg002, Cfg003, Cfg004, Cfg005, Cfg006, Cfg007, Cfg008,
     Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007,
     Flo001, Flo002, Flo003, Flo004, Flo005, Flo006, Flo007, Flo008, Flo009, Flo010,

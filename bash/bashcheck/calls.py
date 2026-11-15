@@ -20,6 +20,8 @@ def trap_actions(tree: Outline) -> list[tuple[Node, list[str]]]:
         if len(operands) < 2:
             continue
         text = operands[0].static_value()
+        if text is None and operands[0].text.startswith('"') and operands[0].text.endswith('"'):
+            text = operands[0].text[1:-1]  # "on_signal ${name}": the action still calls on_signal
         if not text:
             continue
         try:

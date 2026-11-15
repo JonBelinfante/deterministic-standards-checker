@@ -47,6 +47,8 @@ def is_template(source: SourceFile, node: Node) -> bool:
         return [w.text for w in node.words_] == RUNTIME_IMPORT
     if word == "main":
         return [w.text for w in node.words_] == ["main", '"$@"']
+    if word == "trap_signals":
+        return [w.text for w in node.words_] == ["trap_signals"]
     return False
 
 
@@ -86,8 +88,10 @@ def forces_medium(source: SourceFile) -> bool:
 # The functions each tier defines (STX-004).
 TIER_FUNCTIONS = {
     "small": ("log", "die", "usage", "main"),
-    "medium": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup"),
-    "large": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup", "require_commands"),
+    "medium": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup", "on_signal",
+               "trap_signals"),
+    "large": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup", "on_signal",
+              "trap_signals", "require_commands"),
 }
 
 

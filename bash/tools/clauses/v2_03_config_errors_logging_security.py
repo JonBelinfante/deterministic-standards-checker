@@ -194,6 +194,7 @@ CLAUSES = [
     ("OBS-004", 0, "Indentation and a trailing comment do not matter.", "indent-and-comments-do-not-matter", "wrong-signal"),
     ("OBS-004", 0, "Only the first trap is judged here; later traps are left to SUB-004.", "second-trap-is-not-this-rules-business", "other-first-trap"),
     ("OBS-004", 0, "The canonical trap line is accepted even when the file has no `on_error` function (a missing function is left to STX-004).", "canonical", "no-trap"),
+    ('OBS-004', 0, 'The `trap` command inside `trap_signals` is not the first trap of the script.', 'the-trap-inside-trap-signals-is-not-the-first', 'changed-on-error'),
     # OBS-005: `cleanup` first logs the final status.
     ("OBS-005", 0, '`cleanup` whose first statement after the `local` lines is `end_run_log "${status}"` is accepted.', "logs-first", "logs-nothing"),
     ("OBS-005", 0, 'A `cleanup` that does something else first is reported.', "logs-first", "logs-nothing"),

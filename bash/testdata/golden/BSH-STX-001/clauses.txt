@@ -7,3 +7,4 @@ STX-001.c6	Library imports come after the other constants and before the state d
 STX-001.c7	Comments do not affect the order.	comments-do-not-matter	constant-before-import
 STX-001.c8	Statements that fit nowhere in the order are left to STX-002.	statements-that-fit-nowhere-are-left-to-stx-002	constant-before-import
 STX-001.c9	A library is not checked.	library-is-exempt	constant-before-import
+STX-001.c10	The call `trap_signals` belongs to the traps, after the functions and before `main "$@"`.	the-trap-signals-call-is-in-the-traps-group	constant-after-a-library-import

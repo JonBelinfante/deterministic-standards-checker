@@ -122,6 +122,14 @@ end_run_log() {
 cleanup() {
   :
 }
+
+on_signal() {
+  :
+}
+
+trap_signals() {
+  :
+}
 require_commands() {
   :
 }

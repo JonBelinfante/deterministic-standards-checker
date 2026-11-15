@@ -40,7 +40,7 @@ def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
         return 2
     if words == ["export", "LC_COLLATE=C"]:
         return 3
-    if words[:1] == ["trap"]:
+    if words[:1] == ["trap"] or words == ["trap_signals"]:
         return 9
     if words == ["main", '"$@"']:
         return 10

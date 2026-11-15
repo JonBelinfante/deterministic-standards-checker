@@ -2,7 +2,7 @@
 import unittest
 
 from bashcheck.canonical import BLOCKS
-from bashcheck.rules.obs import Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007
+from bashcheck.rules.obs import Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007, Obs008
 from tests.helpers import run_rule
 
 START = BLOCKS["start_run_log"].strip() + "\n"
@@ -139,6 +139,38 @@ class Obs007Rule(unittest.TestCase):
 
     def test_other_commands_are_not_log_messages(self):
         self.assertEqual(seen(Obs007, 'echo "$password"\n'), (False, []))
+
+class Obs008Rule(unittest.TestCase):
+    TRAPS = BLOCKS["trap-err"].strip() + "\ntrap cleanup EXIT\n"
+    MAIN = 'main "$@"\n'
+
+    def test_the_call_between_the_traps_and_main(self):
+        self.assertEqual(seen(Obs008, self.TRAPS + "\ntrap_signals\n\n" + self.MAIN), (True, []))
+
+    def test_no_call_is_reported_at_main(self):
+        self.assertEqual(seen(Obs008, self.TRAPS + "\n" + self.MAIN), (True, [(4, 1)]))
+
+    def test_no_main_and_no_call_is_reported_at_the_start(self):
+        self.assertEqual(seen(Obs008, "echo a\n"), (True, [(1, 1)]))
+
+    def test_a_call_before_the_traps_or_after_main_is_reported_at_the_call(self):
+        self.assertEqual(seen(Obs008, "trap_signals\n\n" + self.TRAPS + "\n" + self.MAIN), (True, [(1, 1)]))
+        self.assertEqual(seen(Obs008, self.TRAPS + "\n" + self.MAIN + "trap_signals\n"), (True, [(5, 1)]))
+
+    def test_an_argument_makes_it_another_command(self):
+        self.assertEqual(seen(Obs008, self.TRAPS + "\ntrap_signals INT\n\n" + self.MAIN), (True, [(6, 1)]))
+
+    def test_the_two_functions_are_the_canonical_text_when_the_script_carries_them(self):
+        ok = BLOCKS["on_signal"].strip() + "\n" + BLOCKS["trap_signals"].strip() + "\n" + self.TRAPS + "trap_signals\n" + self.MAIN
+        self.assertEqual(seen(Obs008, ok), (True, []))
+        changed = ok.replace("kill -l", "echo")
+        self.assertEqual(seen(Obs008, changed), (True, [(1, 1)]))
+        self.assertEqual(seen(Obs008, ok.replace('trap "on_signal ${name}"', "trap ':'")), (True, [(7, 1)]))
+
+    def test_the_trap_inside_trap_signals_is_not_one_of_the_scripts_traps(self):
+        text = BLOCKS["trap_signals"].strip() + "\n" + self.TRAPS
+        self.assertEqual(seen(Obs004, text)[1], [])
+
 
 
 if __name__ == "__main__":

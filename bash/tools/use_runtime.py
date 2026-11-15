@@ -121,6 +121,9 @@ def current_blocks() -> dict:
 COMPANIONS = {"cleanup": ("end_run_log",)}
 # Commands a refreshed function now runs, to be added to `# Requires:` and the `require_commands` call that repeats it.
 ADDED_COMMANDS = {"start_run_log": ("id", "mv")}
+# Functions that follow `cleanup` in a script that carries its own blocks, and the call that installs the signal traps (decision 024).
+AFTER_CLEANUP = ("on_signal", "trap_signals")
+SIGNAL_CALL = "trap_signals"
 # The call to start_run_log, which passes the script's arguments from decision 024 on.
 START_CALL = re.compile(r"^(\s*)start_run_log$", re.M)
 
@@ -151,7 +154,31 @@ def refresh(text: str, path: str, current: dict = None):
     called = START_CALL.sub(r'\1start_run_log "$@"', text)
     if called != text:
         text, refreshed = called, refreshed + ["start_run_log call"]
+    added = add_signal_functions(text, current)
+    if added != text:
+        text, refreshed = added, refreshed + ["signal functions"]
+    called = add_signal_call(text)
+    if called != text:
+        text, refreshed = called, refreshed + ["trap_signals call"]
     return text, refreshed
+
+
+def add_signal_functions(text: str, current: dict) -> str:
+    """A script that carries its own `cleanup` also carries `on_signal` and `trap_signals`, just after it."""
+    if not defines(text, "cleanup") or "runtime.sh" in text:
+        return text
+    missing = [name for name in AFTER_CLEANUP if not defines(text, name)]
+    match = re.search(r"^cleanup\(\) \{\n.*?^\}\n", text, re.S | re.M)
+    if not missing or match is None:
+        return text
+    return text[: match.end()] + "".join("\n" + current[name][1] for name in missing) + text[match.end():]
+
+
+def add_signal_call(text: str) -> str:
+    """The call `trap_signals` straight after `trap cleanup EXIT`, when the script has that trap and no such call."""
+    if re.search(r"^" + SIGNAL_CALL + r"$", text, re.M):
+        return text
+    return re.sub(r"^(trap cleanup EXIT)$", r"\1\n\n" + SIGNAL_CALL, text, count=1, flags=re.M)
 
 
 def add_commands(text: str, commands: tuple) -> str:

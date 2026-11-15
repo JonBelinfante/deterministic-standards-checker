@@ -1,0 +1,7 @@
+OBS-008.c1	A `trap_signals` call after the two traps and before `main "$@"` is accepted.	call-after-the-traps-and-before-main	no-call
+OBS-008.c2	A script with no `trap_signals` call is reported, at `main "$@"`.	call-after-the-traps-and-before-main	no-call
+OBS-008.c3	A call after `main "$@"` is reported.	call-after-the-traps-and-before-main	call-after-main
+OBS-008.c4	A call before the traps is reported.	call-after-the-traps-and-before-main	call-before-the-traps
+OBS-008.c5	A call with an argument is not the call, so the script is reported as having none.	call-after-the-traps-and-before-main	call-with-an-argument
+OBS-008.c6	`on_signal` and `trap_signals` defined in the script are the canonical text, and a changed `on_signal` is reported.	the-functions-are-canonical	changed-on-signal
+OBS-008.c7	A changed `trap_signals` is reported.	the-functions-are-canonical	changed-trap-signals
