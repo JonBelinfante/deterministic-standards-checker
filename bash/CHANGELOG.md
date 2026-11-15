@@ -2,9 +2,9 @@
 
 Every change to a golden result is recorded here with what changed and why (PRD AC18). Versions follow the checker version in `bashcheck/version.py`. Changes after the baseline below are listed above it, newest first.
 
-## Unreleased
+## 0.7.1 (16 November 2026)
 
-Nothing yet.
+**Plugin skill enhancement only.** No changes to checker code or golden results. The `bash-standard` skill in the Claude plugin was updated to provide more explicit guidance on commonly-missed rules (HDR-005, QUO-004, REQ-002/004, UNU-001/002, ERR-005, OBS-003/006, CFG-005), helping lower-level models write conforming scripts on first attempt by making expectations clearer.
 
 ## 0.7.0 (15 November 2026)
 
