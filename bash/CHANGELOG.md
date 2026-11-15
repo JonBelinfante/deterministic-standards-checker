@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.7.0 (15 November 2026)
+
 **The Bash standard is now version 7, with 169 rules: the run log of a medium or large script is a traceable `.log` file that always ends neatly** (decision 024; there is no 0.6.0). Neither the constitution nor the PRD changes, and small scripts are not affected. This is a **breaking** change for medium and large scripts: see *Upgrading from 0.5.0*.
 
 ### What you get

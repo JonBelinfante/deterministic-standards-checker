@@ -1,7 +1,7 @@
 """Names and versions that appear in every verdict (PRD F8, AC10)."""
 
 NAME = "bash-check"
-VERSION = "0.5.0"
+VERSION = "0.7.0"
 
 # The parser is part of the checker (PRD section 10), so it is versioned with it.
 PARSER_NAME = "bashcheck.outline"

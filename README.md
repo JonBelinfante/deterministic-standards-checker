@@ -16,7 +16,7 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 0.5.0 | Bash standard version 7 | constitution version 1 | rules checked 169 of 169
+bash-check 0.7.0 | Bash standard version 7 | constitution version 1 | rules checked 169 of 169
 
 hello.sh conforms to the Bash standard, version 7.
 ```
@@ -86,6 +86,6 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 | Flavour | State |
 |---|---|
-| Bash | Built. Version 0.5.0, standard version 6, 169 rules; released on GitHub |
+| Bash | Built. Version 0.7.0, standard version 6, 169 rules; released on GitHub |
 | Claude plugin | Built and installed (`bash/plugin/`, [decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Run live in Claude Code on 13 and 14 November 2026 (the skill loads, the installed checker conforms a reference script, the hook delivered findings to the model). Published as a tarball with each GitHub Release |
 | Dockerfile, Compose, Python, Java | Not started. Each will get its own folder, reusing the verdict format |
