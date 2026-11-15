@@ -20,7 +20,13 @@ Run it on each supported platform with that platform's own tools. Results (12 No
 | Bash 5.0, the baseline (Docker `bash:5.0`; 14 November 2026, standard version 6, `runtime.sh`) | 5.0.18 | 33 passed |
 | Linux with GNU tools (Debian 13, Docker, aarch64; 14 November 2026, standard version 6, `runtime.sh`) | 5.2.37 | 33 passed |
 | Alpine 3.24 (Docker, aarch64, BusyBox, musl; 14 November 2026, standard version 6, `runtime.sh`) | 5.3.9 | 33 passed |
+| macOS 27.0.1 (arm64), system tools only (15 November 2026, standard version 7, run log) | 5.3.20 (Homebrew) | 33 passed |
+| Bash 5.0, the baseline (Docker `bash:5.0`; 15 November 2026, standard version 7, run log) | 5.0.18 | 33 passed |
+| Linux with GNU tools (Debian 13, Docker, aarch64; 15 November 2026, standard version 7, run log) | 5.2.37 | 33 passed |
+| Alpine 3.24 (Docker, aarch64, BusyBox, musl; 15 November 2026, standard version 7, run log) | 5.3.9 | 33 passed |
 | Windows, Git Bash | | not run. Accepted by Jon Belinfante on 12 November 2026 as covered by reasoning: it cannot be reached from the machines used so far |
+
+**Signals and the log file (15 November 2026, decision 024).** The 33 checks start and end the run log of every medium and large script, with `id`, `mv` and `mktemp` on each platform's own tools (BusyBox on Alpine). They do not send signals, which behave differently by platform, so a short script was also run on each of the four platforms above: it imports `runtime.sh`, is started in the background with `--demo value`, and is sent SIGTERM and then (in a second run) SIGHUP once it says it is ready. On all four: SIGTERM gave exit 143 and SIGHUP exit 129; the log's last lines were `ERROR interrupted by SIGNAME` and `finished with status 143` (or 129); the log was named `sig.sh-UTCSTAMP-PID.log`; no work folder was left behind; and the option value `value` appeared nowhere in the log. SIGINT is not sent from a background job (a shell starts those with SIGINT ignored, which Bash cannot trap); `tests/test_runtime_signals.py` covers it with real signals on the machines that run the suite.
 
 ```
 WORK_DIR=/tmp/corpus-work CORPUS_DIR=$PWD/testdata/comfort bash tests/portability/run-corpus.sh

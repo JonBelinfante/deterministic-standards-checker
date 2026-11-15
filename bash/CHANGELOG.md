@@ -38,6 +38,7 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 - **A guard on the documents:** `tests/test_docs_current.py` reads the real rule, clause and family counts and the standard version, checks the sentences in the current documents that state them, and checks that every Markdown link resolves. A commit that changes a count without its documents now fails the suite.
 - **Every copy of `runtime.sh`** in the repository is found and held to the standard's text (`tests/test_repo_scripts.py`).
 - **The repository's own scripts:** `tools/release.sh` and `tools/plugin-installer.sh` import `tools/runtime.sh` (362 and 311 lines before, 241 and 190 now); the portability probe `tests/portability/run-corpus.sh` imports its own copy kept beside it (its own blocks took it over the 400-line limit). Each run of the first two leaves a log and prints its path.
+- **Portability:** the 33-check corpus passes on macOS (Bash 5.3.20), Bash 5.0.18, Debian 13 (5.2.37) and Alpine 3.24 (5.3.9, BusyBox); a signal check (SIGTERM and SIGHUP) on the same four gives the same exit status, the same last log lines and no leftovers. Git Bash is still covered by reasoning.
 - **A flaky test fixed:** `tests/test_trail.py` looked for the process number anywhere in the trail, and a short number can occur inside a SHA-256 (it failed the CI run on the `v0.5.0` tag on the digits `2209`). It now looks for it, and for the user and host names, only as whole tokens.
 
 ## 0.5.0 (14 November 2026)
