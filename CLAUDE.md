@@ -45,7 +45,7 @@ make plugin-build dist/plugin/, the Claude plugin with the checker built in (mak
 tools/release.sh --tag vX.Y.Z [--dry-run]   check, test, build, tag and publish a release (Bash 5.0+, gh logged in)
 make bump VERSION=X.Y.Z   raise the version in every place, roll the CHANGELOG, write docs/releases/X.Y.Z.md (no commit); make versions checks (docs/releasing.md)
 tools/plugin-installer.sh   build the plugin, add the marketplace, install it, and verify it (Bash 5.0+, claude on PATH)
-python3 -B -m tools.use_runtime FILE...   convert scripts that carry the standard's blocks to import runtime.sh (decision 023; judges nothing)
+python3 -B -m tools.use_runtime [--refresh] FILE...   convert scripts that carry the standard's blocks to import runtime.sh, or bring older blocks up to date (decisions 023, 024; judges nothing)
 python3 -B -m tools.make_clauses       rebuild testdata/golden/*/clauses.txt from tools/clauses/
 python3 -B -m tools.clause_report      regenerate bash/docs/design/clause-coverage.md
 python3 -B -m tools.snapshot           refresh the snapshots (read the diff)

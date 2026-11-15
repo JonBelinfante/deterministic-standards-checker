@@ -1,13 +1,18 @@
 """Convert a script that carries the standard's own functions to one that imports `runtime.sh` (decision 023).
 
-    python3 -B -m tools.use_runtime FILE...          rewrite each file in place
-    python3 -B -m tools.use_runtime --check FILE...  say what would change, change nothing
+    python3 -B -m tools.use_runtime FILE...                   rewrite each file in place
+    python3 -B -m tools.use_runtime --check FILE...           say what would change, change nothing
+    python3 -B -m tools.use_runtime --refresh [--check] FILE...  bring blocks of an earlier version up to date
 
 This is a convenience for migration, not part of the checker, and it judges nothing: run the checker on the result.
 It only removes a function or a declaration that is exactly the standard's text, so a script that changed one keeps
 it (and the checker then reports it). It then adds `SCRIPT_DIR` and the import, and prunes `# Requires:`: a command
 that only the removed functions ran (`date`, `mktemp`, `rm`) leaves the list unless the script runs it itself.
 Run from the bash/ folder. A small script is left as it is: it keeps its own `log` and `die`.
+
+`--refresh` is for a new standard version (decision 024). It replaces a function that is exactly the text an earlier
+version had (`tools/runtime_history.py`) with the current reference text, and a copy of `runtime.sh` that is exactly
+an earlier version with the current file. A block the author edited is left as it is, and the checker then reports it.
 """
 import argparse
 import os
@@ -19,6 +24,7 @@ sys.path.insert(0, BASH_DIR)
 
 from bashcheck.blocks import canonical_lines  # noqa: E402
 from bashcheck.libraries import RUNTIME_FUNCTIONS  # noqa: E402
+from tools.runtime_history import KNOWN  # noqa: E402
 
 DECLARATIONS = ("declare RUN_LOG=''", "declare -a CLEANUP_PATHS=()", "readonly INTEGER_PATTERN='^[0-9]+$'",
                 'readonly RUN_LOG_DIR="${RUN_LOG_DIR:-${TMPDIR:-/tmp}}"')
@@ -95,15 +101,65 @@ def convert(text: str):
     return requires_after(text, removed), removed
 
 
+CANONICAL_DIRECTORY = os.path.join(BASH_DIR, "standard", "bash", "canonical")
+
+
+def reference_text(name: str) -> str:
+    """The reference text of a block, as the standard shows it, without its first line (a note that it is a reference)."""
+    with open(os.path.join(CANONICAL_DIRECTORY, name + ".sh"), encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    return "\n".join(lines[1:] if lines[0].startswith("# Reference text") else lines).strip("\n") + "\n"
+
+
+def current_blocks() -> dict:
+    """name -> (code lines, reference text) of every block `--refresh` can bring up to date, as the checker has them now."""
+    return {name: (tuple(canonical_lines(name)), reference_text(name)) for name in (*RUNTIME_FUNCTIONS, "runtime")}
+
+
+def older_forms(name: str) -> set:
+    return {tuple(blocks[name]) for blocks in KNOWN.values() if name in blocks}
+
+
+def refresh(text: str, path: str, current: dict = None):
+    """(new text, names refreshed): each function that is exactly an earlier version's, and the whole file when it is a
+    copy of runtime.sh that is exactly an earlier version's, replaced by the current text."""
+    current = current if current is not None else current_blocks()
+    refreshed = []
+    if os.path.basename(path) == "runtime.sh":
+        lines, reference = current["runtime"]
+        if tuple(code_of(text)) in older_forms("runtime") - {lines}:
+            return reference, ["runtime"]
+        return text, []
+    for name in RUNTIME_FUNCTIONS:
+        lines, reference = current[name]
+        pattern = re.compile(r"(?:^#[^\n]*\n)*^" + name + r"\(\) \{\n.*?^\}\n", re.S | re.M)
+        match = pattern.search(text)
+        if match is not None and tuple(code_of(match.group(0))) in older_forms(name) - {lines}:
+            text = text[: match.start()] + reference + text[match.end():]
+            refreshed.append(name)
+    return text, refreshed
+
+
 def main(argv: list) -> int:
     parser = argparse.ArgumentParser(prog="use_runtime", description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--refresh", action="store_true")
     parser.add_argument("files", nargs="+")
     args = parser.parse_args(argv)
     status = 0
     for path in args.files:
         with open(path, encoding="utf-8") as f:
             text = f.read()
+        if args.refresh:
+            new, what = refresh(text, path)
+            if not what:
+                print(f"{path}: not changed (nothing of an earlier version found)")
+                continue
+            print(f"{path}: {'would refresh' if args.check else 'refreshed'} {', '.join(what)}")
+            if not args.check:
+                with open(path, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(new)
+            continue
         new, what = convert(text)
         if new is None:
             print(f"{path}: not changed ({what})")

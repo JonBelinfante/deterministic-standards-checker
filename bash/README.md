@@ -188,7 +188,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `tests/` | Mirrors the package. `test_architecture.py` enforces what may import what. |
 | `testdata/` | Golden samples (`golden/BSH-<ID>/pass`, `fail`, with `clauses.txt`) and the reference scripts (`comfort/`) |
 | `plugin/` | The hand-written source of the Claude plugin: manifest, two skills, hook, the `bin/check.py` wrapper. `tools/build_plugin.py` adds the built checker, the standard and the reference scripts |
-| `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the plugin build, the test log (`make py-test-log`), and `use_runtime.py`, which converts scripts that carry the standard's blocks to import `runtime.sh` (decision 023) |
+| `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the plugin build, the test log (`make py-test-log`), and `use_runtime.py`, which converts scripts that carry the standard's blocks to import `runtime.sh` (decision 023) and, with `--refresh`, brings blocks of an earlier standard version up to date (decision 024; `tools/runtime_history.py` keeps the earlier texts) |
 | `docs/` | The standard, the [solution design](docs/design/bash-checker-solution-design.md), the [test strategy](docs/design/bash-checker-test-strategy.md), and the [decisions](docs/decisions/) (one short note per choice) |
 | `CHANGELOG.md` | Every change to a golden result, with the reason |
 
