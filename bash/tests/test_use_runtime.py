@@ -129,6 +129,59 @@ class RefreshAddsTheSignalParts(unittest.TestCase):
         self.assertNotIn("on_signal() {", new)
 
 
+class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
+    """A project that imports runtime.sh as release 0.5.0 had it: the old library, the old call, no signal traps. One
+    `--refresh` brings the library and the script to the current text, and both then pass every rule."""
+
+    def downgraded(self, name: str) -> str:
+        with open(os.path.join(use_runtime.BASH_DIR, "testdata", "comfort", name), encoding="utf-8") as f:
+            text = f.read()
+        text = text.replace('start_run_log "$@"', "start_run_log").replace("\ntrap_signals\n\nmain", "\nmain")
+        self.assertNotIn("trap_signals", text)
+        return text
+
+    def test_the_library_and_a_script_are_brought_up_to_date_and_conform(self):
+        from bashcheck.catalogue import Catalogue
+        from bashcheck.config import Thresholds
+        from bashcheck.orchestrator import Orchestrator
+        from bashcheck.rules.registry import all_rules
+        from bashcheck.sources import SourceFile
+        with tempfile.TemporaryDirectory() as folder:
+            files = {"runtime.sh": "# script-kind: library\n" + "\n".join(KNOWN["6"]["runtime"]) + "\n",
+                     "rotate-logs.sh": self.downgraded("rotate-logs.sh")}
+            for name, text in files.items():
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                    f.write(text)
+            out = io.StringIO()
+            with redirect_stdout(out):
+                status = use_runtime.main(["--refresh", *[os.path.join(folder, n) for n in files]])
+            self.assertEqual(status, 0)
+            self.assertIn("refreshed runtime", out.getvalue())
+            self.assertIn("refreshed start_run_log call, trap_signals call", out.getvalue())
+            sources = []
+            for name in files:
+                with open(os.path.join(folder, name), "rb") as f:
+                    sources.append(SourceFile(name, f.read()))
+            verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check(sources)
+            self.assertEqual([(f.rule, f.line) for file in verdict.files for f in file.findings], [])
+            with open(os.path.join(folder, "rotate-logs.sh"), encoding="utf-8") as f:
+                upgraded = f.read()
+            with open(os.path.join(use_runtime.BASH_DIR, "testdata", "comfort", "rotate-logs.sh"), encoding="utf-8") as f:
+                self.assertEqual(upgraded, f.read())  # the same text the reference script has today
+
+    def test_a_second_refresh_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "rotate-logs.sh")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.downgraded("rotate-logs.sh"))
+            with redirect_stdout(io.StringIO()):
+                use_runtime.main(["--refresh", path])
+            out = io.StringIO()
+            with redirect_stdout(out):
+                use_runtime.main(["--refresh", "--check", path])
+            self.assertIn("not changed", out.getvalue())
+
+
 class RefreshOnTheCommandLine(unittest.TestCase):
     def run_tool(self, *arguments):
         out = io.StringIO()

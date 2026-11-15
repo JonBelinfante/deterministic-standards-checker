@@ -44,6 +44,7 @@ HISTORY = (
     "168 rules, 1,278 clauses.",                     # standard: the version 6 history entry
     "1,278 clauses)",                                # standard: version 6 history entry
     "the 1,672 sample scripts",
+    "(14 November 2026, Bash standard version 6, with the release pack",  # CLAUDE.md: what release 0.5.0 was
     "168 rules (LIB-003 to LIB-005 are new;",          # standard: the version 6 bullet of section 5
 )
 

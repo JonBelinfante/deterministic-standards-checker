@@ -1,6 +1,6 @@
 # 024: The run log of a medium or large script is a traceable `.log` file that always ends neatly
 
-Date: 15 November 2026. **Status: accepted by Jon Belinfante on 15 November 2026; being built on the branch `run-log-0.7.0`, in small commits.** This is a standards decision under decision 010. It makes the Bash standard **version 7** and is to be released as **0.7.0** (there is no 0.6.0). It refines decision 023 (the runtime library): the work is in `runtime.sh`. **Neither the constitution nor the PRD changes.** P8 already says that larger scripts "write a new file for each run, so runs can be told apart and compared"; this decision makes that file traceable and its ending reliable.
+Date: 15 November 2026. **Status: accepted by Jon Belinfante on 15 November 2026; built on the branch `run-log-0.7.0` in small commits, each tested in a clean checkout; to be released as 0.7.0.** This is a standards decision under decision 010. It makes the Bash standard **version 7** and is to be released as **0.7.0** (there is no 0.6.0). It refines decision 023 (the runtime library): the work is in `runtime.sh`. **Neither the constitution nor the PRD changes.** P8 already says that larger scripts "write a new file for each run, so runs can be told apart and compared"; this decision makes that file traceable and its ending reliable.
 
 ## Context
 
@@ -69,12 +69,9 @@ The user comes from `id -un`, the host from Bash's own `HOSTNAME`. Arguments: on
 
 ## Build status
 
-Updated in each commit of the series.
+Built, one commit each: the decision and the design; the documentation guard test; the migration tool's `--refresh`; `end_run_log` and the new `cleanup`; `start_run_log "$@"` with the `.log` name and the trace lines; signals (`on_signal`, `trap_signals`, OBS-008); the repository's own scripts importing `tools/runtime.sh`; the read-through of every document, with the CHANGELOG written as one release; the portability record on four platforms; the version bump to 0.7.0. The portability probe imports its own copy of `runtime.sh` beside it, because its own copy of the blocks took it over the 400-line limit (LAY-010).
 
-- Done: the decision and the design; the documentation guard test; the migration tool's `--refresh`; `end_run_log` and the new `cleanup` (the canonical text, CLI-006, OBS-005, STX-004, the standard version 7, the behaviour tests of the end record); `start_run_log "$@"`: the `SCRIPT-UTCSTAMP-PID.log` name, the trace lines, OBS-001, SEC-001 (a `$$` in a `mktemp` template), the tool's call-site and `# Requires:` steps, and the behaviour tests of the file, its mode and the option names. The portability probe now imports a copy of `runtime.sh` beside it, because its own copy of the blocks took it over the 400-line limit (LAY-010).
-- Done: **signals**: `on_signal`, `trap_signals`, the new rule OBS-008 (169 rules), the amended SUB-004 and OBS-004 (they ignore the `trap` commands inside `trap_signals`), the migration tool's call and function steps, and Python-driven tests that send real SIGTERM, SIGINT and SIGHUP, SIGKILL, and a signal while a foreground command runs.
-- Done: **the repository's own scripts**: `tools/release.sh` and `tools/plugin-installer.sh` import `tools/runtime.sh`.
-- To do: the read-through; portability on four platforms; the version bump to 0.7.0.
+The upgrade path was tried on the real files of the `v0.5.0` tag: `use_runtime.py --refresh` brought the reference scripts, `tools/release.sh`, `tools/plugin-installer.sh` and the runtime library to conformity; the portability probe, which carries its own blocks, was then 442 lines, and `use_runtime.py` (convert) plus a copy of `runtime.sh` made it conform. A test builds a version-6 project and upgrades it.
 
 ## Order of work
 

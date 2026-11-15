@@ -1017,7 +1017,7 @@ What the results show:
 
 - **Version 4:** the baseline is Bash 5.0 and every log line carries a UTC time to the millisecond; no rule is added (decision 020).
 - **Version 5:** an executable may import a library by one fixed `source` line; a library is named `name.sh`; 165 rules (decision 021).
-- **Version 7 (in progress):** the run log of a medium or large script is traceable and always ends neatly (decision 024); see section 7.
+- **Version 7:** the run log of a medium or large script is traceable and always ends neatly, also when a signal ends the run (decision 024); 169 rules; see section 7.
 - **Version 6:** the standard's own functions are held once in the reserved library `runtime.sh`, imported only as `source "${SCRIPT_DIR}runtime.sh"` by medium and large scripts; small scripts keep their own copies; a library may call another library if it lists it in `# Depends:`; in a large script `require_commands` comes after the argument loop so `--help` works when a tool is missing; clean-up also removes temporary directories (`rm -rf`); BAN-013 reports `-c` only as an option of the shell; 168 rules (LIB-003 to LIB-005 are new; OBS-001, REQ-002, REQ-004, ERR-004, ERR-005, HDR-004, BAN-013, TIR-002, STX-004, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006 changed) (decision 023).
 
 ### Still open
@@ -1034,7 +1034,7 @@ What the results show:
 - FLO-008 accepts a `break` inside a subshell (`while true; do (break); done`) as a way out of the loop, but a `break` in a subshell does not leave the loop. Rare in real scripts; not fixed.
 - Output from native Windows programs under Git Bash can carry a trailing carriage return when captured with `$(...)`. No rule yet.
 - Signals: SIGINT, SIGTERM and SIGHUP end a medium or large script's log neatly (OBS-008, tested with real signals). SIGKILL cannot be handled, and a trap waits for a foreground command (see the OBS section). A small script has no signal trap.
-- An error while sourcing the configuration file (for example a missing file) happens before logging exists. It prints Bash's own message and exits 1, not 2.
+- An error while sourcing the configuration file (for example a missing file) happens before logging exists. It prints Bash's own message and exits 1, not 2. The same holds for a missing `runtime.sh`: the script stops at the import line with status 1 and no log.
 - The content of a configuration file is not checked by this checker. Treating config files as a third file kind is possible later.
 - Linux with GNU tools (glibc) was run on 12 November 2026 (Debian 13, Bash 5.2.37: the 27 portability checks pass). Git Bash is covered by reasoning, not execution; it cannot be run from the macOS and Linux machines used so far. The portability harness (`tests/portability/`) is ready to run on it.
 - Paths from the environment may be Windows-style under Git Bash (`C:\\...`). Callers should supply POSIX-style paths. No rule can enforce that.
@@ -1042,7 +1042,7 @@ What the results show:
 
 ## 7. Version history
 
-Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. Built so far: `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (CLI-006, OBS-005, STX-004); `start_run_log "$@"` creates the `SCRIPT-UTCSTAMP-PID.log` file and writes the trace lines (OBS-001), and SEC-001 lets a `mktemp` template contain `$$`. `trap_signals` and `on_signal` install traps for INT, TERM and HUP so a signal is logged with the true status (OBS-008; OBS-004 and SUB-004 ignore the `trap` commands inside `trap_signals`). That completes the run log of this version.
+Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. `start_run_log "$@"` creates `SCRIPT-UTCSTAMP-PID.log` and records who and what ran, by option names only (OBS-001); `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (OBS-005, CLI-006); `trap_signals` and `on_signal` end the log with the true status when a signal ends the run (OBS-008); SEC-001 lets a `mktemp` template contain `$$`; STX-004 and LIB-004 name the new functions. 169 rules, 1,293 clauses. Breaking for medium and large scripts: the README ("Upgrading from 0.5.0") says how to move them with `tools/use_runtime.py --refresh`.
 
 Version 6 (14 November 2026) was an amendment on Jon Belinfante's instruction (a change request, reviewed against the constitution and the PRD, neither of which changed): the standard's own functions are held once in a reserved library `runtime.sh` ([decision 023](decisions/023-runtime-library.md)); 168 rules, 1,278 clauses.
 

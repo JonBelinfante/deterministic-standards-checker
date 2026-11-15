@@ -186,9 +186,9 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 **Alternatives considered.** Namespaced runtime functions (`runtime::log`) change every call and make libraries that call them external commands under REQ-002. A generator that stamps the blocks into new scripts removes typing errors but not the duplication. Leaving it as it is keeps scripts self-contained at the cost of duplication and the file-length limit. A new header kind (`script-kind: runtime`) was considered and rejected: the owner chose to keep two kinds and let only the file name carry the exceptions.
 
-### 3.13 The run log and signals (decision 024: built, for standard version 7; the planned wording below is kept until the release)
+### 3.13 The run log and signals (decision 024, standard version 7)
 
-*Status: specified on 15 November 2026 and being built in small commits on a branch; it will be released as 0.7.0. Built: `end_run_log`, the new `cleanup`, CLI-006, OBS-005 and STX-004; `start_run_log "$@"` with the `.log` name and the trace lines (OBS-001), and SEC-001 allowing `$$` in a `mktemp` template; `on_signal`, `trap_signals` and the new rule OBS-008, with SUB-004 and OBS-004 ignoring the `trap` commands inside `trap_signals`. The rest is in the checker only when the commit that builds it is in. It refines section 3.12 and needs no change to the constitution or the PRD.*
+*Status: built and tested; part of release 0.7.0. It refines section 3.12 and needed no change to the constitution or the PRD.*
 
 **The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
 
