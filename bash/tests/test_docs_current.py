@@ -1,0 +1,185 @@
+"""The documents state the counts and versions the checker really has, and their links work (decision 024).
+
+A document that says "168 rules" when there are 169 is wrong the day the rule is added. This test reads the real
+numbers (the rule data, the clause lists) and checks the sentences in the current documents that state them, so a
+commit that changes a count without changing its documents fails. It is a guard on the documents, not a rule of the
+product. What it deliberately leaves alone:
+
+- the history: decisions, the CHANGELOG, the release records, and sentences that describe an earlier state
+  (listed in HISTORY below, each by the words that make it history);
+- a section whose heading says it is *planned*, because it describes something not built yet;
+- the number of tests, which changes in nearly every commit.
+"""
+import glob
+import json
+import os
+import re
+import unittest
+
+from tests.helpers import ROOT
+
+REPOSITORY = os.path.dirname(ROOT)
+
+# The current documents. Decisions, the CHANGELOG and docs/releases are history and are not read for counts.
+DOCUMENTS = [
+    "README.md", "CLAUDE.md", "bash/README.md", "bash/docs/bash-standard.md", "bash/docs/releasing.md",
+    "bash/docs/design/bash-checker-solution-design.md", "bash/docs/design/bash-checker-test-strategy.md",
+    "bash/plugin/skills/bash-standard/SKILL.md", "bash/plugin/skills/bash-check/SKILL.md",
+]
+# Not listed on purpose: bash/docs/design/clause-coverage.md. It is generated from the clause lists (tools/clause_report.py)
+# and git ignores it, so it exists on a developer's machine and not in a clean clone or in CI.
+
+# A sentence that states an earlier count on purpose. Each entry is part of the sentence; a line that contains one is
+# not checked. If the sentence is reworded the entry stops matching and the test names the line to look at.
+HISTORY = (
+    "The 1,179 clauses of the other rules",          # test strategy: what stayed unchanged when names were added
+    "163 rules in all",                              # standard: version 3
+    "with 163 rules (decision 018)",
+    "165 rules (decision 021)",                      # standard: version 5
+    "Version 5, amended 14 November 2026",           # standard: version history
+    "Version 4 (13 November 2026)",
+    "Version 3 (12 November 2026)",
+    "1,205 clauses",                                 # standard: version 4
+    "1,236 clauses",                                 # standard: version 5
+    "168 rules, 1,278 clauses. ",                    # standard: the version 6 history entry
+    "1,278 clauses)",                                # standard: version 6 history entry
+    "the 1,672 sample scripts",
+)
+
+COUNTS = (
+    ("rules", re.compile(r"\b(\d{3}) (?:rules?|rule classes|rule texts)\b(?! for every tier)")),
+    ("rules", re.compile(r"rules checked (\d{3}) of (\d{3})")),
+    ("rules", re.compile(r'"rulesInStandard": (\d{3})')),
+    ("rules", re.compile(r'"rulesChecked": (\d{3})')),
+    ("clauses", re.compile(r"\b(\d,\d{3}) clauses\b")),
+    ("families", re.compile(r"\b(\d{2}) families\b")),
+    ("standard", re.compile(r"Bash standard,? version (\d+)\b")),
+    ("standard", re.compile(r'"standardVersion":\s*(\d+)')),
+)
+
+
+def facts() -> dict:
+    with open(os.path.join(ROOT, "bashcheck", "data", "rules.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    clauses = 0
+    for path in glob.glob(os.path.join(ROOT, "testdata", "golden", "*", "clauses.txt")):
+        with open(path, encoding="utf-8") as f:
+            clauses += sum(1 for line in f if line.strip())
+    return {"rules": len(data["rules"]), "families": len({r["family"] for r in data["rules"]}),
+            "clauses": clauses, "standard": data["standard"]["version"]}
+
+
+def lines_to_check(text: str) -> list:
+    """(line number, line) for each line outside a section whose heading says `planned` (the section runs to the next
+    heading of the same or a higher level). Line numbers are those of the whole document."""
+    kept, skipping = [], None
+    for number, line in enumerate(text.split("\n"), 1):
+        heading = re.match(r"^(#{1,6}) ", line)
+        if heading:
+            level = len(heading.group(1))
+            if skipping is not None and level <= skipping:
+                skipping = None
+            if skipping is None and re.search(r"\bplanned\b", line, re.I):
+                skipping = level
+        if skipping is None:
+            kept.append((number, line))
+    return kept
+
+
+def mismatches(name: str, text: str, real: dict, history=HISTORY) -> list:
+    """(file, line number, statement, found, expected) for each count in the text that is not the real one."""
+    found = []
+    for number, line in lines_to_check(text):
+        if any(h in line for h in history):
+            continue
+        for fact, pattern in COUNTS:
+            for match in pattern.finditer(line):
+                for group in match.groups():
+                    value = int(group.replace(",", ""))
+                    if value != real[fact]:
+                        found.append((name, number, match.group(0), value, real[fact]))
+    return found
+
+
+def links_that_do_not_resolve(base: str, text: str) -> list:
+    broken = []
+    for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
+        if link.startswith(("http://", "https://", "mailto:")):
+            continue
+        if not os.path.exists(os.path.normpath(os.path.join(base, link))):
+            broken.append(link)
+    return broken
+
+
+class TheGuardItself(unittest.TestCase):
+    """The guard is shown to catch a wrong count and to leave history and planned sections alone."""
+
+    REAL = {"rules": 168, "families": 29, "clauses": 1278, "standard": 6}
+
+    def test_a_wrong_count_is_reported_with_its_place(self):
+        text = "line one\nThe standard has 150 rules in 28 families, 1,111 clauses, Bash standard version 5.\n"
+        found = mismatches("a.md", text, self.REAL)
+        self.assertEqual([(f[1], f[2], f[3], f[4]) for f in found],
+                         [(2, "150 rules", 150, 168), (2, "1,111 clauses", 1111, 1278),
+                          (2, "28 families", 28, 29), (2, "Bash standard version 5", 5, 6)])
+
+    def test_the_right_counts_pass(self):
+        text = "168 rules in 29 families, 1,278 clauses, rules checked 168 of 168, Bash standard, version 6."
+        self.assertEqual(mismatches("a.md", text, self.REAL), [])
+
+    def test_json_in_a_document_is_read(self):
+        self.assertEqual(len(mismatches("a.md", '  "rulesInStandard": 167,\n  "rulesChecked": 168,\n', self.REAL)), 1)
+
+    def test_other_numbers_are_not_counts(self):
+        self.assertEqual(mismatches("a.md", "156 rules for every tier; 12 tier-limited; 1,361 tests; 5 rules", self.REAL), [])
+
+    def test_a_history_sentence_is_left_alone_and_a_reworded_one_is_not(self):
+        history = ("with 163 rules (decision 018)",)
+        self.assertEqual(mismatches("a.md", "It became version 3, with 163 rules (decision 018).", self.REAL, history), [])
+        self.assertEqual(len(mismatches("a.md", "It became version 3, with 163 rules.", self.REAL, history)), 1)
+
+    def test_a_planned_section_is_skipped_to_the_next_heading_of_the_same_level(self):
+        text = ("## Now\n168 rules.\n### 3.13 The log (planned)\nIt will make 169 rules.\n#### Detail\nMore: 169 rules.\n"
+                "### 3.14 Next\n167 rules.\n")
+        self.assertEqual([f[1] for f in mismatches("a.md", text, self.REAL)], [8])
+
+    def test_a_link_to_a_missing_file_is_reported(self):
+        self.assertEqual(links_that_do_not_resolve(REPOSITORY, "[a](README.md) [b](no/such.md#x) [c](https://x.y/z)"), ["no/such.md"])
+
+
+class TheDocumentsMatchTheData(unittest.TestCase):
+    def test_every_current_statement_of_a_count_or_version_is_right(self):
+        real = facts()
+        found = []
+        for name in DOCUMENTS:
+            with open(os.path.join(REPOSITORY, name), encoding="utf-8") as f:
+                found += mismatches(name, f.read(), real)
+        self.assertEqual(found, [], "a document states a count the checker does not have (file, line, text, found, real); "
+                         "fix the document, or if the sentence is history add it to HISTORY with a reason")
+
+    def test_the_documents_are_not_silent_about_the_counts(self):
+        """The guard would pass if the sentences vanished, so each main document must still state the key counts."""
+        real = facts()
+        for name, fact in (("README.md", "rules"), ("README.md", "clauses"), ("CLAUDE.md", "rules"), ("CLAUDE.md", "clauses"),
+                           ("bash/docs/bash-standard.md", "rules"), ("bash/docs/bash-standard.md", "clauses"),
+                           ("bash/docs/design/bash-checker-solution-design.md", "rules")):
+            with open(os.path.join(REPOSITORY, name), encoding="utf-8") as f:
+                text = "\n".join(line for _, line in lines_to_check(f.read()))
+            states = any(int(g.replace(",", "")) == real[fact] for kind, pattern in COUNTS if kind == fact
+                         for m in pattern.finditer(text) for g in m.groups())
+            with self.subTest(file=name, fact=fact):
+                self.assertTrue(states, f"{name} no longer states the {fact} count {real[fact]}")
+
+    def test_every_link_in_the_documents_resolves(self):
+        broken = []
+        for path in sorted(glob.glob(os.path.join(REPOSITORY, "**", "*.md"), recursive=True)):
+            relative = os.path.relpath(path, REPOSITORY)
+            if relative.startswith(("bash/dist", "dist", ".git")) or "/dist/" in relative or "node_modules" in relative:
+                continue
+            with open(path, encoding="utf-8") as f:
+                broken += [(relative, link) for link in links_that_do_not_resolve(os.path.dirname(path), f.read())]
+        self.assertEqual(broken, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

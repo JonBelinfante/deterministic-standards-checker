@@ -6,6 +6,8 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 **Tests only: no rule, golden result or verdict changes.** `tests/test_trail.py` no longer fails by chance: it looked for the process number anywhere in the trail, and a short number can occur inside a SHA-256 (it failed the CI run on the `v0.5.0` tag on the digits `2209`). It now looks for the number only as a whole token, outside a hexadecimal digest.
 
+- **A guard on the documents (tests only).** `tests/test_docs_current.py` reads the real rule, clause and family counts and the standard version, checks the sentences in the current documents that state them (the READMEs, CLAUDE.md, the standard, the design, the test strategy, the clause coverage and the skills), and checks that every Markdown link resolves. History (decisions, this file, release records, and sentences that describe an earlier state) and sections whose heading says *planned* are left alone. A commit that changes a count without its documents now fails the suite (decision 024). No rule, golden result or verdict changes.
+
 ## 0.5.0 (14 November 2026)
 
 **The Bash standard is now version 6, with 168 rules: the standard's own functions are held once in a reserved library, `runtime.sh`** (decision 023, accepted by the owner on 14 November 2026; it follows step 1 of decision 021). 42 clauses are added (1,278 in all). Neither the constitution nor the PRD changes. A script that carries its own copies of the blocks is still valid, so no existing script breaks except by the changes marked *breaking* below.
