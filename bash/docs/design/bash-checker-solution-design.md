@@ -135,7 +135,7 @@ Three small base classes remove the boilerplate: `Rule` (any rule), `TreeRule` (
 
 ### 3.10 Other decisions
 
-Rule applicability (002), strict with coaching (003), the standard's baseline (004), the contract proof by clause (010), standard version 2 (011), the build and cross-platform proof (013), one folder per flavour (014), the time limit of five seconds (015), the nesting limit (016), the optional trail (017), function names (018), the Claude plugin (019), the Bash 5.0 baseline and millisecond log time (020), library imports (021), the version bump and release pack (022) and the runtime library (023, section 3.12) are recorded in `docs/decisions/`.
+Rule applicability (002), strict with coaching (003), the standard's baseline (004), the contract proof by clause (010), standard version 2 (011), the build and cross-platform proof (013), one folder per flavour (014), the time limit of five seconds (015), the nesting limit (016), the optional trail (017), function names (018), the Claude plugin (019), the Bash 5.0 baseline and millisecond log time (020), library imports (021), the version bump and release pack (022) the runtime library (023, section 3.12) and the run log (024, section 3.13, planned) are recorded in `docs/decisions/`.
 
 ### 3.11 Alternatives considered
 
@@ -185,6 +185,42 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 | Bootstrap | A missing `runtime.sh` stops at the import line with Bash's own message and status 1, before any log exists. It is a known gap, like the configuration file. |
 
 **Alternatives considered.** Namespaced runtime functions (`runtime::log`) change every call and make libraries that call them external commands under REQ-002. A generator that stamps the blocks into new scripts removes typing errors but not the duplication. Leaving it as it is keeps scripts self-contained at the cost of duplication and the file-length limit. A new header kind (`script-kind: runtime`) was considered and rejected: the owner chose to keep two kinds and let only the file name carry the exceptions.
+
+### 3.13 The run log and signals (decision 024: planned, being built for standard version 7)
+
+*Status: specified on 15 November 2026 and being built in small commits on a branch; it will be released as 0.7.0. Nothing below is in the checker until the commits that build it. It refines section 3.12 and needs no change to the constitution or the PRD.*
+
+**The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
+
+**What does not change.** The checker, the verdict contract, the determinism guarantees and the rule that the checker never runs or follows a script. The rules only check the text of the library and how a script calls it (PRD F9). What the log contains when a script runs is shown by behaviour tests (test strategy 8.5), not by the checker.
+
+**The functions.**
+
+| Function | Job |
+|---|---|
+| `start_run_log "$@"` | Creates the file with `mktemp` as `SCRIPT-UTCSTAMP-PID.XXXXXX`, renames it to `SCRIPT-UTCSTAMP-PID.log` (macOS `mktemp` cannot put a suffix after the random part), and writes the trace lines: process, user and host, directory and script path, and the option names with a count of the other arguments (never their values). |
+| `log LEVEL MESSAGE` | Unchanged: the one writer; appends a line with `>>`; WARN and ERROR also go to standard error. |
+| `end_run_log STATUS` | Removes the temporary files of the run (a failure is a WARN, not a stop), then writes `finished with status N after S seconds`, then prints `log: PATH` on standard error. With no log started it only removes the temporary files. |
+| `cleanup` | The EXIT trap: takes the status and calls `end_run_log`. |
+| `on_error`, `die` | Unchanged. |
+| `trap_signals` | Installs traps for INT, TERM and HUP that call `on_signal`. |
+| `on_signal NAME` | Calls `die` with 128 plus the signal number and the message `interrupted by SIGNAME`, so the normal exit path ends the log with the true status. |
+
+**How a run ends and what the log shows.**
+
+| End | What runs | Last lines of the log |
+|---|---|---|
+| Normal | EXIT trap, `cleanup`, `end_run_log` | `finished with status 0 after S seconds` |
+| `die` | `die` logs ERROR and exits; the same | `ERROR message`, then `finished ...` |
+| Failing command | ERR trap (`on_error`), then the EXIT path | `ERROR failed (status N) at line L ...`, then `finished ...` |
+| SIGINT, SIGTERM, SIGHUP | the signal trap, `on_signal`, `die`, then the EXIT path | `ERROR interrupted by SIGTERM`, then `finished with status 143 ...` |
+| SIGKILL, power loss | nothing can run | no `finished` line; that means exactly this |
+
+**Rules (standard version 7).** The checker holds `runtime.sh` word for word (LIB-004), so the new text is data in `canonical.py`. OBS-001 requires the call `start_run_log "$@"`. OBS-005 and the per-script `cleanup` and `end_run_log` blocks are canonical. OBS-004 and SUB-004 change the traps to `ERR`, `EXIT` and the call `trap_signals`. A new rule, OBS-008, requires that call after the two traps and before `main` in a medium or large script. CLI-006 allows `>&2` inside `end_run_log` as well as `log`. STX-004 names the new functions per tier, for scripts that carry their own copies. The runtime's `# Requires:` gains `id` and `mv`.
+
+**Limits stated in the standard.** (1) SIGKILL cannot be handled. (2) A trap waits for a foreground command: if only the script is sent SIGTERM while an external command such as `sleep 30` runs, Bash runs the trap when that command ends. Ctrl-C reaches both and is prompt. (3) `$$` is the process of the main shell, also in a subshell; a PID reused within the same second would replace the file. (4) The log directory defaults to the temporary directory, which the system may clear; a project sets `RUN_LOG_DIR` to keep logs.
+
+**Alternatives considered.** The `tee` command (a dependency and a subshell, and the file is written by another process); a file descriptor opened once with `exec` (`exec` is banned, SUB-005); one folder per run holding `SCRIPT.log` (heavier, and nothing else would use the folder); showing every level on the terminal, or only when standard error is a terminal (the owner chose to keep WARN and ERROR, plus the path at the end); capturing `"$@"` when the library loads instead of passing it (implicit, against P2); three `trap` lines in each script instead of one call (more lines in every script, and the owner chose the call).
 
 ## 4. How the standard's "what good looks like" is achieved
 
