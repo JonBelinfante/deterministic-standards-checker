@@ -1,6 +1,6 @@
 # 024: The run log of a medium or large script is a traceable `.log` file that always ends neatly
 
-Date: 15 November 2026. **Status: accepted by Jon Belinfante on 15 November 2026; built on the branch `run-log-0.7.0` in small commits, each tested in a clean checkout; to be released as 0.7.0.** This is a standards decision under decision 010. It makes the Bash standard **version 7** and is to be released as **0.7.0** (there is no 0.6.0). It refines decision 023 (the runtime library): the work is in `runtime.sh`. **Neither the constitution nor the PRD changes.** P8 already says that larger scripts "write a new file for each run, so runs can be told apart and compared"; this decision makes that file traceable and its ending reliable.
+Date: 15 November 2026. **Status: accepted by Jon Belinfante on 15 November 2026; built on the branch `run-log-0.7.0` in small commits, each tested in a clean checkout; released as `v0.7.0` on 15 November 2026.** This is a standards decision under decision 010. It makes the Bash standard **version 7** and is to be released as **0.7.0** (there is no 0.6.0). It refines decision 023 (the runtime library): the work is in `runtime.sh`. **Neither the constitution nor the PRD changes.** P8 already says that larger scripts "write a new file for each run, so runs can be told apart and compared"; this decision makes that file traceable and its ending reliable.
 
 ## Context
 
@@ -72,6 +72,10 @@ The user comes from `id -un`, the host from Bash's own `HOSTNAME`. Arguments: on
 Built, one commit each: the decision and the design; the documentation guard test; the migration tool's `--refresh`; `end_run_log` and the new `cleanup`; `start_run_log "$@"` with the `.log` name and the trace lines; signals (`on_signal`, `trap_signals`, OBS-008); the repository's own scripts importing `tools/runtime.sh`; the read-through of every document, with the CHANGELOG written as one release; the portability record on four platforms; the version bump to 0.7.0. The portability probe imports its own copy of `runtime.sh` beside it, because its own copy of the blocks took it over the 400-line limit (LAY-010).
 
 The upgrade path was tried on the real files of the `v0.5.0` tag: `use_runtime.py --refresh` brought the reference scripts, `tools/release.sh`, `tools/plugin-installer.sh` and the runtime library to conformity; the portability probe, which carries its own blocks, was then 442 lines, and `use_runtime.py` (convert) plus a copy of `runtime.sh` made it conform. A test builds a version-6 project and upgrades it.
+
+## Released
+
+`v0.7.0`, 15 November 2026. The dry run passed on the commit that was released. `release.yml` rebuilt it on a clean runner and the checksum matched: `41a66aa140f9de6af7bda7b8a5a3c664ebcf4d6de365e807c1ec2002751c26de` is the published one, the rebuilt one and the one pinned in the installed plugin's `check.py`; the installed plugin folder is byte-identical to the released tarball.
 
 ## Order of work
 

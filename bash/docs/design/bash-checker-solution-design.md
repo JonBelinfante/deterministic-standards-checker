@@ -188,7 +188,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 ### 3.13 The run log and signals (decision 024, standard version 7)
 
-*Status: built and tested; part of release 0.7.0. It refines section 3.12 and needed no change to the constitution or the PRD.*
+*Status: built, tested and released in 0.7.0. It refines section 3.12 and needed no change to the constitution or the PRD.*
 
 **The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
 
