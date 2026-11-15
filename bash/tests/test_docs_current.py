@@ -57,6 +57,7 @@ COUNTS = (
     ("families", re.compile(r"\b(\d{2}) families\b")),
     ("standard", re.compile(r"Bash standard,? version (\d+)\b")),
     ("standard", re.compile(r'"standardVersion":\s*(\d+)')),
+    ("standard", re.compile(r"Built\. Version \d+\.\d+\.\d+, standard version (\d+)")),  # the status row of the README
 )
 
 
@@ -128,6 +129,11 @@ class TheGuardItself(unittest.TestCase):
     def test_the_right_counts_pass(self):
         text = "168 rules in 29 families, 1,278 clauses, rules checked 168 of 168, Bash standard, version 7."
         self.assertEqual(mismatches("a.md", text, self.REAL), [])
+
+    def test_the_status_row_of_the_readme_is_read(self):
+        row = "| Bash | Built. Version 0.7.0, standard version 6, 169 rules; released on GitHub |"
+        self.assertEqual([(f[2], f[3], f[4]) for f in mismatches("README.md", row, self.REAL)],
+                         [("169 rules", 169, 168), ("Built. Version 0.7.0, standard version 6", 6, 7)])
 
     def test_json_in_a_document_is_read(self):
         self.assertEqual(len(mismatches("a.md", '  "rulesInStandard": 167,\n  "rulesChecked": 168,\n', self.REAL)), 1)
