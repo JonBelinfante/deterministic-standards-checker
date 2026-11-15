@@ -12,9 +12,6 @@ from bashcheck.version import VERSION
 from tests.helpers import TESTDATA
 
 BUILT = len(RULE_CLASSES)
-# a rule that has no code yet (the last one in ID order, so it is the last to be written); None once all 163 exist
-_BUILT_IDS = {c.id for c in RULE_CLASSES}
-UNBUILT = next((r for r in ("BSH-TIR-004", "BSH-TIR-003", "BSH-TIR-002", "BSH-TIR-001", "BSH-STX-103") if r not in _BUILT_IDS), None)
 
 # a script that conforms to every rule: the small reference script of the comfort corpus
 with open(os.path.join(TESTDATA, "comfort", "hello.sh"), "rb") as _f:
@@ -132,8 +129,6 @@ class Rules(unittest.TestCase):
         rows = [line for line in lines if "BSH-" in line]
         self.assertEqual(len(rows), 169)
         self.assertTrue(any(line.startswith("  BSH-FMT-001  P3,P4   ") for line in rows))  # built: a space
-        if UNBUILT:
-            self.assertTrue(any(line.startswith(f"- {UNBUILT}  ") for line in rows))  # not yet: a dash
         self.assertIn("- = not yet implemented.", out)
 
     def test_json_form_has_the_documented_shape(self):
@@ -152,11 +147,26 @@ class Rules(unittest.TestCase):
             for part in ("  Rule: ", "  Why: ", "  Fix: ", "  Applies to: all scripts; file and fragment", "  Status: implemented"):
                 self.assertIn(part, out)
 
-    def test_explain_a_rule_without_code_yet(self):
-        if UNBUILT is None:
-            self.skipTest("every rule has code")
-        _, out, _ = run(["explain", UNBUILT])
-        self.assertIn("Status: not yet implemented", out)
+    def test_no_rule_is_marked_as_missing_its_code(self):
+        """Every rule has code, so no row of the list starts with the dash that means `not yet implemented`."""
+        _, out, _ = run(["rules"])
+        self.assertEqual([line for line in out.splitlines() if line.startswith("- BSH-")], [])
+        for rule in ("FMT-001", "OBS-008", "LIB-004"):
+            with self.subTest(rule=rule):
+                self.assertIn("Status: implemented", run(["explain", rule])[1])
+
+    def test_a_rule_without_code_would_be_marked_and_explained_as_such(self):
+        """The marker is kept for a catalogue that is ahead of its code. Shown here on a catalogue with one rule's code
+        taken away, so the path is tested and does not depend on how many rules happen to have code."""
+        from bashcheck.catalogue import Catalogue
+        from bashcheck import describe
+        catalogue = Catalogue.load()
+        items = describe.entries(catalogue, {r.id for r in catalogue.rules} - {"BSH-FMT-001"})
+        listing = describe.list_text(catalogue, items)
+        self.assertIn(f"{len(items)} rules, {len(items) - 1} implemented", listing)
+        self.assertEqual([line.split()[1] for line in listing.splitlines() if line.startswith("- BSH-")], ["BSH-FMT-001"])
+        self.assertIn("Status: not yet implemented", describe.explain_text(describe.find(items, "FMT-001")))
+        self.assertIn("Status: implemented\n", describe.explain_text(describe.find(items, "FMT-002")))
 
     def test_explain_json(self):
         _, out, _ = run(["explain", "--format", "json", "FMT-001"])
