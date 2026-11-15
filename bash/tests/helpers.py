@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import os
+import unittest
 from typing import NamedTuple, Optional, Type
 
 from bashcheck.config import Thresholds
@@ -16,6 +17,35 @@ from bashcheck.sources import SourceFile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "tests", "data")  # inputs used only by the Python tests
 TESTDATA = os.path.join(ROOT, "testdata")  # golden cases and corpora
+
+
+def in_ci() -> bool:
+    """True when the tests run in continuous integration (GitHub Actions sets CI=true)."""
+    return bool(os.environ.get("CI"))
+
+
+def need(found, what: str) -> None:
+    """Stop a test, or a whole class from its setUpClass, when a tool it needs is missing.
+
+    On a developer's machine that is a skip, with the reason. In CI it is a failure: a check that CI cannot run is not a
+    check, and a green pipeline must never mean that it was skipped. The fix for the failure is to install the tool in
+    the workflow (.github/workflows/ci.yml), not to skip the test."""
+    if found:
+        return
+    if in_ci():
+        raise AssertionError(f"{what} is required in CI and was not found; install it in .github/workflows/ci.yml")
+    raise unittest.SkipTest(f"{what} is not installed on this machine")
+
+
+def needs(found, what: str):
+    """A class decorator form of `need`: the class is skipped (or, in CI, fails) when `found` is false."""
+    def decorate(cls):
+        if not found:
+            def set_up_class(klass):
+                need(False, what)
+            cls.setUpClass = classmethod(set_up_class)
+        return cls
+    return decorate
 
 
 def read_text(*parts: str) -> str:

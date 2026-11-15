@@ -10,6 +10,7 @@ import sys
 import unittest
 
 from bashcheck import outline
+from tests.helpers import needs
 from tools import compare_shfmt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -354,7 +355,7 @@ class Rejection(unittest.TestCase):
         self.assertEqual(first, outline.dump(tree(text).script))
 
 
-@unittest.skipUnless(shutil.which("shfmt"), "shfmt is not installed")
+@needs(shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)")
 class AgreesWithShfmt(unittest.TestCase):
     """Independent check: shfmt's parse and the outline report the same facts."""
 

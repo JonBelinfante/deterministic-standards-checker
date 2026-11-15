@@ -11,12 +11,13 @@ import tempfile
 import unittest
 
 from bashcheck.canonical import BLOCKS
+from tests.helpers import need, needs
 from tests.test_release_script import BASH
 
 STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(\d{3})Z INFO hello$")
 
 
-@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class TheLogLine(unittest.TestCase):
     def log_line(self, block, **env):
         with tempfile.TemporaryDirectory() as folder:
@@ -47,8 +48,7 @@ class TheLogLine(unittest.TestCase):
     def test_a_locale_that_writes_a_decimal_comma_does_not_change_it(self):
         locales = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=False).stdout.split()
         comma = [name for name in locales if name.startswith("de_DE") and "utf" in name.lower().replace("-", "")]
-        if not comma:
-            self.skipTest("no locale with a decimal comma on this machine")
+        need(comma, "a locale with a decimal comma (de_DE.UTF-8; the CI workflow generates it on Ubuntu)")
         self.assert_now_in_utc_to_the_millisecond(self.log_line("log", LC_ALL=comma[0]))
 
 

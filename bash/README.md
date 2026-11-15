@@ -169,7 +169,7 @@ The decisions are [023](docs/decisions/023-runtime-library.md) (the library, rel
 | shfmt 3.14.1 | two tests compare the parser with it, an independent check | `brew install shfmt` | `go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1` (the apt package is an older version) |
 | A German locale (`de_DE.UTF-8`) | one test checks the log time where the decimal mark is a comma | already there | `sudo apt-get install locales && sudo locale-gen de_DE.UTF-8` |
 
-`gh` (the GitHub CLI) is needed only to cut a release, and Docker only for the portability runs on other systems. The CI workflows install the three tools above (`.github/workflows/ci.yml` and `release.yml`).
+`gh` (the GitHub CLI) is needed only to cut a release, and Docker only for the portability runs on other systems. The CI workflows install the three tools above (`.github/workflows/ci.yml` and `release.yml`). **A missing tool skips its tests on your machine, with the reason, and fails them in CI**: GitHub sets `CI=true`, and `tests/helpers.py` (`need`) turns the skip into a failure, so a green pipeline never means a check was skipped. With all three installed the suite has no skip.
 
 ```
 make py-test      # every Python test (about 30 seconds)

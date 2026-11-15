@@ -13,7 +13,7 @@ from bashcheck.config import Thresholds
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
-from tests.helpers import TESTDATA
+from tests.helpers import needs, TESTDATA
 from tests.test_release_script import BASH
 
 LIBRARY = """# script-kind: library
@@ -46,7 +46,7 @@ def executable_text(import_line='source "${SCRIPT_DIR}../common/greeting.sh"\n',
     return (text[:start] + text[end:]).replace('greet "${1:-world}"', 'greeting::hello "${1:-world}"')
 
 
-@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class AScriptThatImportsALibrary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

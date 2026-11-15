@@ -10,13 +10,13 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.helpers import ROOT
+from tests.helpers import needs, ROOT
 from tests.test_release_script import BASH
 
 SCRIPT = os.path.join(ROOT, "tools", "plugin-installer.sh")
 
 
-@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class ThePluginInstallerStopsEarly(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

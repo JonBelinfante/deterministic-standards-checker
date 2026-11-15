@@ -13,6 +13,7 @@ import tempfile
 import time
 import unittest
 
+from tests.helpers import needs
 from tests.test_release_script import BASH
 from tests.test_runtime_library import runtime_text
 
@@ -64,7 +65,7 @@ def default_interrupt():
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
-@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class ASignalEndsTheLogNeatly(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

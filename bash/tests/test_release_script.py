@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.helpers import ROOT
+from tests.helpers import needs, ROOT
 
 SCRIPT = os.path.join(ROOT, "tools", "release.sh")
 CANDIDATES = ("/opt/homebrew/bin/bash", "/usr/local/bin/bash", "/usr/bin/bash", "/bin/bash")
@@ -34,7 +34,7 @@ def find_bash():
 BASH = find_bash()
 
 
-@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class TheReleaseScriptStopsEarly(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

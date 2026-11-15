@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.helpers import TESTDATA
+from tests.helpers import needs, TESTDATA
 from tests.test_release_script import BASH
 
 SCRIPT = """#!/usr/bin/env bash
@@ -119,7 +119,7 @@ def pasted(script: str) -> str:
     return script.replace('source "${SCRIPT_DIR}runtime.sh"', runtime_text(), 1)
 
 
-@unittest.skipIf(BASH is None, "no Bash 5.0 or later on this machine (on macOS: brew install bash)")
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class RuntimeLibraryBehaviour(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
