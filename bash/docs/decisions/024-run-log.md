@@ -64,7 +64,7 @@ The user comes from `id -un`, the host from Bash's own `HOSTNAME`. Arguments: on
 
 - The design is section 3.13 of the [solution design](../design/bash-checker-solution-design.md); the tests are section 8.5 of the [test strategy](../design/bash-checker-test-strategy.md).
 - Golden results change for OBS-001, OBS-005, OBS-004 and SUB-004, and CLI-006 and STX-004 gain clauses; OBS-008 is new. Each is recorded in the CHANGELOG (AC18).
-- The repository's own scripts: `tools/release.sh` and `tools/plugin-installer.sh` import one `tools/runtime.sh`. The portability probe `tests/portability/run-corpus.sh` stays self-contained, because it runs on bare systems, and carries the new text.
+- The repository's own scripts: `tools/release.sh` and `tools/plugin-installer.sh` import one `tools/runtime.sh` (they were 362 and 311 lines, and are 241 and 190). The portability probe `tests/portability/run-corpus.sh` imports its own copy, `tests/portability/runtime.sh`, kept beside it: its own copy of the blocks took it over the 400-line limit (LAY-010). A test finds every copy of `runtime.sh` in the repository and holds each to the standard's text.
 - A guard test (`tests/test_docs_current.py`) checks that the counts and versions in the documents match the data, so a commit that forgets its documents fails.
 
 ## Build status
@@ -73,7 +73,8 @@ Updated in each commit of the series.
 
 - Done: the decision and the design; the documentation guard test; the migration tool's `--refresh`; `end_run_log` and the new `cleanup` (the canonical text, CLI-006, OBS-005, STX-004, the standard version 7, the behaviour tests of the end record); `start_run_log "$@"`: the `SCRIPT-UTCSTAMP-PID.log` name, the trace lines, OBS-001, SEC-001 (a `$$` in a `mktemp` template), the tool's call-site and `# Requires:` steps, and the behaviour tests of the file, its mode and the option names. The portability probe now imports a copy of `runtime.sh` beside it, because its own copy of the blocks took it over the 400-line limit (LAY-010).
 - Done: **signals**: `on_signal`, `trap_signals`, the new rule OBS-008 (169 rules), the amended SUB-004 and OBS-004 (they ignore the `trap` commands inside `trap_signals`), the migration tool's call and function steps, and Python-driven tests that send real SIGTERM, SIGINT and SIGHUP, SIGKILL, and a signal while a foreground command runs.
-- To do: the repository's other scripts (`tools/release.sh`, `tools/plugin-installer.sh`); the read-through; portability on four platforms; the version bump to 0.7.0.
+- Done: **the repository's own scripts**: `tools/release.sh` and `tools/plugin-installer.sh` import `tools/runtime.sh`.
+- To do: the read-through; portability on four platforms; the version bump to 0.7.0.
 
 ## Order of work
 

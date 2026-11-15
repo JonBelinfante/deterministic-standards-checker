@@ -4,6 +4,8 @@ How a version of the checker is made, in order. Every step is a command, and eac
 
 ## The steps
 
+`tools/release.sh` and `tools/plugin-installer.sh` import the standard's runtime library, `tools/runtime.sh`, which must stay beside them (decision 024); a script started through a link or by a bare name from `PATH` would not find it. A test holds that file to the standard's text. Each run of either script writes a log file (the path is printed at the end), and the script's own refusals appear in it.
+
 1. **Finish the work and commit it.** Everything that is in the release is committed and pushed, and CI is green. The `CHANGELOG.md` has the changes under `## Unreleased`.
 2. **Choose the version** (see the table below) and raise it:
    ```
