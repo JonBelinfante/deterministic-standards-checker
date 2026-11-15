@@ -19,7 +19,7 @@ How a version of the checker is made, in order. Every step is a command, and eac
    tools/release.sh --tag v0.4.0
    ```
    It checks the tag against the version files, that you are on `main` and level with `origin/main` with nothing uncommitted, and that the tag is not used. It runs the tests, builds the checker and the plugin, builds the release pack, pushes an annotated tag and creates the GitHub Release with the five files below. It needs Bash 5.0 or later and `gh` (logged in).
-5. **CI checks the release.** The tag push starts `release.yml`. It rebuilds on a clean runner and checks that the checksum in the Release equals its own. Look at the run (`gh run list --workflow release.yml`).
+5. **CI checks the release.** The tag push starts `release.yml` (it installs the same test tools as `ci.yml`: shfmt 3.14.1 and, on Ubuntu, a German locale; without them its tests would fail, see `bash/README.md`, "Develop"). It rebuilds on a clean runner and checks that the checksum in the Release equals its own. Look at the run (`gh run list --workflow release.yml`).
 6. **Install it** where you use it: `tools/plugin-installer.sh`, then `/reload-plugins`.
 
 ## Choosing the version

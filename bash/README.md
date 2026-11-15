@@ -161,6 +161,16 @@ The decisions are [023](docs/decisions/023-runtime-library.md) (the library, rel
 
 ## Develop
 
+**What the tests need besides Python 3.9 or later** (the checker itself needs only Python):
+
+| Tool | Why | macOS | Ubuntu / Debian |
+|---|---|---|---|
+| Bash 5.0 or later | the tests that run real scripts (the runtime library, signals, the release and installer scripts) | `brew install bash` (the system one is 3.2) | already there (Ubuntu 24.04 has 5.2) |
+| shfmt 3.14.1 | two tests compare the parser with it, an independent check | `brew install shfmt` | `go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1` (the apt package is an older version) |
+| A German locale (`de_DE.UTF-8`) | one test checks the log time where the decimal mark is a comma | already there | `sudo apt-get install locales && sudo locale-gen de_DE.UTF-8` |
+
+`gh` (the GitHub CLI) is needed only to cut a release, and Docker only for the portability runs on other systems. The CI workflows install the three tools above (`.github/workflows/ci.yml` and `release.yml`).
+
 ```
 make py-test      # every Python test (about 30 seconds)
 make py-test-log  # the same, with each test named; the output is also kept in logs/py-test-<UTC time>.log (not in git)

@@ -32,6 +32,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.9"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: shfmt 3.14.1 (two tests compare the parser with it; the version is the pin, Go checks the content)
+        run: |
+          go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          shfmt --version
+      - name: A German locale (a test checks the log time where the decimal mark is a comma)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq locales
+          sudo locale-gen de_DE.UTF-8
+          locale -a | grep -i '^de_DE'
       - name: The tag is v and the version, and both version files say it
         run: |
           version="${TAG#v}"
