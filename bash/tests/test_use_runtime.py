@@ -15,7 +15,7 @@ from bashcheck.blocks import canonical_lines
 from tools import use_runtime
 from tools.runtime_history import KNOWN
 
-OLD = KNOWN[6]
+OLD = KNOWN["6"]
 NEW_CLEANUP_LINES = ("cleanup() {", "end_run_log \"${?}\"", "}")
 NEW_CLEANUP_TEXT = "# Conclude the run.\ncleanup() {\n  end_run_log \"${?}\"\n}\n"
 
@@ -135,6 +135,17 @@ class ConvertStillWorks(unittest.TestCase):
         self.assertNotIn("declare RUN_LOG=", new)
         self.assertIn("# Requires: none", new)
         self.assertEqual(len(removed), len(use_runtime.RUNTIME_FUNCTIONS) + 3)  # the functions, and three declarations
+
+    def test_the_import_comes_after_every_constant_not_in_the_middle_of_them(self):
+        text = self.script().replace('readonly SCRIPT_NAME="${0##*/}"\n', 'readonly SCRIPT_NAME="${0##*/}"\nreadonly OTHER="x"\n')
+        new, _ = use_runtime.convert(text)
+        self.assertLess(new.index("readonly OTHER"), new.index("source \"${SCRIPT_DIR}runtime.sh\""))
+        self.assertLess(new.index("readonly SCRIPT_DIR"), new.index("readonly OTHER"))
+
+    def test_the_commands_only_the_removed_functions_ran_leave_the_list(self):
+        text = self.script().replace("# Requires: date mktemp rm", "# Requires: date id mktemp mv rm")
+        new, _ = use_runtime.convert(text)
+        self.assertIn("# Requires: none", new)
 
     def test_an_edited_function_is_kept_so_the_checker_can_report_it(self):
         text = self.script().replace("rm -rf", "rm -f")

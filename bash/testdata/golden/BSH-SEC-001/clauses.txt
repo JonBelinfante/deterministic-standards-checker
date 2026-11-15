@@ -10,3 +10,4 @@ SEC-001.c9	Options such as `-d` and `-p` before the template are skipped.	option
 SEC-001.c10	`/tmp` itself, as in `${TMPDIR:-/tmp}`, is not a file under `/tmp/`.	tmp-itself-is-not-a-file	literal-tmp-path
 SEC-001.c11	A timestamp in a message is not a file name.	a-timestamp-in-a-message-is-not-a-file-name	random-and-date
 SEC-001.c12	Text in a here-document is not checked.	text-in-a-here-document	literal-tmp-path
+SEC-001.c13	A `$$` in the template given to `mktemp` is allowed: `mktemp` adds the random part (decision 024); in any other file name it is still reported.	process-number-in-the-template	pid-name

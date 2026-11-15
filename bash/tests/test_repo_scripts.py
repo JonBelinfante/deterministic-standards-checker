@@ -46,6 +46,36 @@ class TheRepositoryOwnScripts(unittest.TestCase):
                     self.assertEqual(found, [])
 
 
+class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
+    """The runtime library is copied beside the scripts that import it (decision 023). LIB-004 holds each copy to the
+    standard's text; this test finds them all, so a copy that is not checked, or has drifted, is noticed."""
+
+    def copies(self):
+        found = []
+        for pattern in ("testdata/**/runtime.sh", "tests/**/runtime.sh", "standard/**/runtime.sh", "tools/**/runtime.sh"):
+            found += glob.glob(os.path.join(ROOT, pattern), recursive=True)
+        return sorted(path for path in set(found) if not path.startswith(GOLDEN))
+
+    def test_each_copy_passes_every_rule_including_lib_004(self):
+        copies = self.copies()
+        self.assertGreaterEqual(len(copies), 3)  # the reference, the comfort corpus and the portability harness
+        orchestrator = Orchestrator(Catalogue.load(), all_rules(), Thresholds())
+        for path in copies:
+            with open(path, "rb") as f:
+                source = SourceFile("runtime.sh", f.read())
+            with self.subTest(copy=os.path.relpath(path, ROOT)):
+                verdict = orchestrator.check([source])
+                self.assertEqual([(x.rule, x.line) for x in verdict.files[0].findings], [])
+
+    def test_all_the_copies_hold_the_same_code(self):
+        from bashcheck.blocks import canonical_lines
+        from tools.use_runtime import code_of
+        for path in self.copies():
+            with open(path, encoding="utf-8") as f:
+                with self.subTest(copy=os.path.relpath(path, ROOT)):
+                    self.assertEqual(code_of(f.read()), canonical_lines("runtime"))
+
+
 class ThePortabilityHarnessIsWrittenToTheStandard(unittest.TestCase):
     """The harness is a Bash script of this repository, so it is held to every rule (it was converted on 12 November 2026)."""
 

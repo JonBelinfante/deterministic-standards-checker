@@ -151,12 +151,13 @@ CLAUSES = [
     ("ERR-007", 0, "A library is not checked.", "library-not-applicable", "missing"),
     ("ERR-007", 0, 'A script that imports `runtime.sh` does not declare `CLEANUP_PATHS`; if it does it is reported (decision 023).', "imported-and-not-declared", "declared-in-a-script-that-imports"),
     # OBS-001: `main` calls `start_run_log` straight after `require_commands`.
-    ("OBS-001", 0, '`start_run_log` as the first statement after the `local` lines is accepted.', "first-in-main", "late"),
-    ("OBS-001", 0, '`start_run_log` before `require_commands` is accepted: the arguments and the tools are checked after the log exists (decision 023).', "before-require-commands", "after-require-commands"),
+    ("OBS-001", 0, '`start_run_log "$@"` as the first statement after the `local` lines is accepted.', "first-in-main", "late"),
+    ("OBS-001", 0, '`start_run_log "$@"` before `require_commands` is accepted: the arguments and the tools are checked after the log exists (decision 023).', "before-require-commands", "after-require-commands"),
     ("OBS-001", 0, '`start_run_log` straight after `require_commands` is reported: `require_commands` no longer comes first.', "first-in-main", "after-require-commands"),
     ("OBS-001", 0, 'A call that comes later than the first statement is reported.', "first-in-main", "late"),
     ("OBS-001", 0, 'A `main` that never calls it is reported.', "first-in-main", "never-called"),
-    ("OBS-001", 0, 'A call with arguments is reported.', "first-in-main", "called-with-arguments"),
+    ("OBS-001", 0, 'A call with arguments other than `"$@"` is reported.', "first-in-main", "called-with-arguments"),
+    ("OBS-001", 0, 'A call without `"$@"` is reported: the log records the names of the options (decision 024).', "first-in-main", "called-without-the-arguments"),
     ("OBS-001", 0, 'A `start_run_log` that is not the canonical function is reported.', "first-in-main", "changed-function"),
     ("OBS-001", 0, 'A file with neither `main` nor `start_run_log` has nothing to check.', "no-main-and-no-function", "late"),
     # OBS-002: RUN_LOG is declared at the top and assigned only in `start_run_log`.
@@ -224,6 +225,7 @@ CLAUSES = [
     ("SEC-001", 0, "`/tmp` itself, as in `${TMPDIR:-/tmp}`, is not a file under `/tmp/`.", "tmp-itself-is-not-a-file", "literal-tmp-path"),
     ("SEC-001", 0, "A timestamp in a message is not a file name.", "a-timestamp-in-a-message-is-not-a-file-name", "random-and-date"),
     ("SEC-001", 0, "Text in a here-document is not checked.", "text-in-a-here-document", "literal-tmp-path"),
+    ("SEC-001", 0, "A `$$` in the template given to `mktemp` is allowed: `mktemp` adds the random part (decision 024); in any other file name it is still reported.", "process-number-in-the-template", "pid-name"),
     # SEC-004: no `sudo`, `su` or `doas`.
     ("SEC-004", 0, "`sudo` is reported.", "no-privilege-change", "sudo"),
     ("SEC-004", 0, "`su` and `doas` are reported.", "no-privilege-change", "su-and-doas"),

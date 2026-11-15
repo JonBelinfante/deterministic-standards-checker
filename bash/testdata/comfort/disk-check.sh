@@ -71,7 +71,7 @@ check_usage() {
 main() {
   local max_percent="${MAX_PERCENT}"
 
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in

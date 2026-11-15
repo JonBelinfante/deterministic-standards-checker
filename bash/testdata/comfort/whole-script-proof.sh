@@ -183,7 +183,7 @@ show_report() {
 main() {
   local top_count="${TOP_COUNT}"
 
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in

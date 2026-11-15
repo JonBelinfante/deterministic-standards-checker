@@ -1,6 +1,6 @@
 # Bash standard
 
-Status: **version 7**, amended 15 November 2026 (168 rules, 1,279 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
+Status: **version 7**, amended 15 November 2026 (168 rules, 1,281 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -19,7 +19,7 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Answer `-h` and `--help` by printing `usage` and doing nothing else; reject an unknown option or argument with exit code 2 | CLI-001, CLI-003, TIR-004 |
 | Exit 0 on success, 1 on failure, 2 for wrong usage or configuration; call `exit` only inside `die` | CLI-005, CLI-007 |
 | Send results to standard output and diagnostics to standard error, always through `log` and `die`, with a UTC time to the millisecond on every log line | CLI-006, OBS-003 |
-| Write one log file per run, including for `--help` | OBS-001 (medium and up), TIR-003 (small) |
+| Write one log file per run, including for `--help`: in a medium or large script a file ending in `.log`, named from the script, the UTC start time and the process, whose first lines say who ran it (`start_run_log "$@"`) | OBS-001 (medium and up), TIR-003 (small) |
 | Record the line that failed, record the final status, and delete its temporary files on exit | OBS-004, OBS-005, ERR-004, ERR-007 (medium and up) |
 | Get `log`, `die`, the failure trace, the run log, clean-up and the checks from `runtime.sh` (`source "${SCRIPT_DIR}runtime.sh"`, first among the imports); carry `usage` and the two traps exactly as written. A small script keeps its own `log` and `die`; a script may still carry all the blocks itself | LIB-004, LIB-005, CLI-009, STX-004 |
 | Document each function with a comment, name each parameter with `local x="${1:?...}"`, and define each function before it is used | DOC-001, FUN-001, STX-005 |
@@ -39,7 +39,7 @@ A compliant executable script is shaped like this. Everything the structure rule
 # script-kind: executable
 # Purpose: Compress old logs and report the largest remaining ones.
 # Usage: rotate-logs.sh [-h | --help] [--keep-days DAYS]
-# Requires: awk cat date du find gzip mktemp mv rm sort
+# Requires: awk cat date du find gzip id mktemp mv rm sort
 # Exit codes: 0 success, 1 failure, 2 usage or configuration error
 set -Eeuo pipefail
 
@@ -151,17 +151,38 @@ require_integer() {
   fi
 }
 
-# Create this run's log file in RUN_LOG_DIR and record the start.
+# Create this run's log file in RUN_LOG_DIR and say which execution it records.
 start_run_log() {
   local stamp
   local cmd
+  local final
+  local user
+  local arg
+  local names=''
+  local others=0
 
-  for cmd in date mktemp; do
+  for cmd in date id mktemp mv; do
     command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
   done
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
-  log INFO "started ${SCRIPT_NAME}"
+  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}-$$.XXXXXX")"
+  final="${RUN_LOG%.*}.log"
+  mv -- "${RUN_LOG}" "${final}"
+  RUN_LOG="${final}"
+  user="$(id -un 2> /dev/null || id -u)"
+  log INFO "started ${SCRIPT_NAME} (process $$)"
+  log INFO "user ${user} on host ${HOSTNAME}"
+  log INFO "directory ${PWD}, script ${0}"
+  for arg in "$@"; do
+    if [[ "${arg}" == --* ]]; then
+      names+=" ${arg%%=*}"
+    elif [[ "${arg}" == -?* ]]; then
+      names+=" ${arg:0:2}"
+    else
+      others=$(( others + 1 ))
+    fi
+  done
+  log INFO "options${names:- none} (${others} other arguments)"
 }
 
 # Remove the temporary paths of the run, write the last log line, and say where the log is.
@@ -252,7 +273,7 @@ write_report() {
 main() {
   local keep_days="${KEEP_DAYS}"
 
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in
@@ -280,7 +301,7 @@ main() {
 
   (( $# == 0 )) || die 2 "unexpected argument: ${1} (try --help)"
   check_environment
-  require_commands awk cat date du find gzip mktemp mv rm sort
+  require_commands awk cat date du find gzip id mktemp mv rm sort
   require_integer '--keep-days' "${keep_days}"
 
   compress_old "${LOG_DIR}" "${keep_days}"
@@ -530,12 +551,14 @@ Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer 
 
 ### OBS: observability (P8)
 
+**How a run starts (decision 024).** In a medium or large script `main` begins with `start_run_log "$@"`. `mktemp` creates `SCRIPT-UTCSTAMP-PID.XXXXXX` in `RUN_LOG_DIR` (private, mode 600) and `mv` renames it to `SCRIPT-UTCSTAMP-PID.log`, for example `rotate-logs.sh-20261115T094358Z-4321.log`, so the name ends in `.log` and says which process made it. The first lines say which execution it is: `started SCRIPT (process PID)`, `user USER on host HOST`, `directory DIR, script PATH-AS-STARTED` and `options NAME NAME (N other arguments)`. Only the **names** of options are written (a word starting `--` up to any `=`, or the first two characters of a short option). The word after an option, and every positional argument, are counted and never written, so `--token SECRET` is recorded as `--token` and a secret cannot reach the log (OBS-007). A `$$` in the template given to `mktemp` is allowed (SEC-001): `mktemp` adds the random part.
+
 **How a run ends (decision 024).** In a medium or large script the EXIT trap, `cleanup`, hands the exit status to `end_run_log`. That function first removes every temporary path of the run (a failure is logged as a WARN and does not stop it), then writes the last line of the log, `finished with status N after S seconds`, and then prints `log: PATH` on standard error, so the whole record can be shown with `cat`. The log is kept; only the temporary files are removed. If no log was started, only the temporary files are removed. A log with no `finished` line means the script was killed in a way no script can handle (SIGKILL) or the machine stopped.
 
 <!-- rules:begin OBS -->
 | ID | Rule | Why | How to fix | Principle | Profile |
 |---|---|---|---|---|---|
-| OBS-001 | **Medium and large.** `main` calls `start_run_log` first. It creates a new file in `RUN_LOG_DIR` (an optional environment value that defaults to the temporary directory) with `mktemp`, named from the script name and a UTC timestamp. Every run produces one, including `--help` and usage errors. The call is `start_run_log` with no arguments, the first statement after the `local` lines, before the arguments are read, and `start_run_log` is the canonical function. It checks that `date` and `mktemp` exist before it uses them. | When something fails later, there is a record of exactly that run. A file per run keeps runs apart. | Add `start_run_log`, call it as the first statement in `main` after the `local` lines, and add `RUN_LOG_DIR` to the environment block. | P8 | F |
+| OBS-001 | **Medium and large.** `main` calls `start_run_log` first. It creates a new file in `RUN_LOG_DIR` (an optional environment value that defaults to the temporary directory): `mktemp` makes `SCRIPT-UTCSTAMP-PID.XXXXXX` (private, mode 600) and `mv` renames it to `SCRIPT-UTCSTAMP-PID.log`, so the name ends in `.log` and says which process made it. The first lines say which execution this is: the process, the user and host, the directory and the script path, and the names of the options (only the names: the word after an option and every positional argument are counted, never written). Every run produces one, including `--help` and usage errors. The call is `start_run_log "$@"`, the first statement after the `local` lines, before the arguments are read, and `start_run_log` is the canonical function. It checks that `date`, `id`, `mktemp` and `mv` exist before it uses them. | When something fails later, there is a record of exactly that run, and it can be traced back to the process, the user, the host and the command that made it. A file per run keeps runs apart. Writing only option names keeps secrets out of the log (OBS-007). | Copy `start_run_log` from the reference text, call it as `start_run_log "$@"` as the first statement in `main` after the `local` lines, and add `RUN_LOG_DIR` to the environment block. | P8 | F |
 | OBS-002 | **Medium and large.** `RUN_LOG` is declared at the top as `declare RUN_LOG=''` and assigned only inside `start_run_log`. It is the only mutable top-level scalar (other top-level variables are NAM-002's). | Every `log` call needs the path. One named place avoids passing it through every function. | Declare `declare RUN_LOG=''` at the top and assign it only in `start_run_log`. | P8, P1 | F |
 | OBS-003 | All logging goes through `log LEVEL MESSAGE`. `LEVEL` is a literal `INFO`, `WARN` or `ERROR`, and there is one message word. Each call writes one line: UTC timestamp, level, message. WARN and ERROR also go to standard error. In a small script, `log` takes the small form (TIR-003). A `logger` command, or a redirect to `RUN_LOG` outside `log`, also fails. | Uniform lines can be searched, sorted and read by tools. Ad-hoc `printf` logging drifts into many formats. | Replace the ad-hoc output with `log INFO "..."`, `log WARN "..."` or `log ERROR "..."`. | P8, P4 | A |
 | OBS-004 | **Medium and large.** The first trap in the file is `trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR`, and `on_error` is the canonical function: it logs the status, line, function and command that failed. | The log says where a failure happened and what ran, so nobody has to re-run to find out. | Add `trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR` before `main "$@"`, and the `on_error` function. | P8, P1 | F |
@@ -604,7 +627,7 @@ The checker never follows an import (F9): it judges how the line is written, and
 <!-- rules:begin SEC -->
 | ID | Rule | Why | How to fix | Principle | Profile |
 |---|---|---|---|---|---|
-| SEC-001 | Temporary files and directories come from `mktemp` with a template ending in `XXXXXX`. No literal `/tmp/...` path, and no names built from `$$`, `$RANDOM` or `date` (a word that expands one of them and also has fixed text containing `/` or `.`). | Predictable names let another user create or swap the file first (a symlink attack), and parallel runs collide. | Use `mktemp "<base>.XXXXXX"` and append the result to `CLEANUP_PATHS`. | P1 | A |
+| SEC-001 | Temporary files and directories come from `mktemp` with a template ending in `XXXXXX`. No literal `/tmp/...` path, and no names built from `$$`, `$RANDOM` or `date` (a word that expands one of them and also has fixed text containing `/` or `.`). The template given to `mktemp` is not judged for that: `mktemp` adds the random part, so `$$` before it is allowed. | Predictable names let another user create or swap the file first (a symlink attack), and parallel runs collide. | Use `mktemp "<base>.XXXXXX"` and append the result to `CLEANUP_PATHS`. | P1 | A |
 | SEC-002 | `curl` carries `--fail` (or `-f`, `--fail-with-body`) and `--max-time` (or `-m`). `-k` and `--insecure` are banned. `wget` carries `--timeout` (or `-T`), and `--no-check-certificate` is banned. | Without `--fail`, an error page is saved as if it were the file. Without a timeout, the script can hang. Switching off certificate checks removes the point of HTTPS. | Add `--fail --max-time <seconds>` to `curl` (or `--timeout` to `wget`), and remove the option that skips certificate checks. | P1, P6 | A |
 | SEC-003 | No world-writable modes in `chmod`: an octal mode whose last digit has the write bit (2, 3, 6 or 7), or a symbolic clause with `o` or `a` that adds or sets `w`. `chmod +w` with no "who" depends on the umask and is not flagged. | Any local user could then change the file. | Use a restrictive mode such as `chmod 640`. | P1 | A |
 | SEC-004 | No `sudo`, `su` or `doas`, including behind wrappers such as `env`. | Privilege escalation is the caller's decision. A hidden `sudo` can hang on a password prompt, and doesn't exist in Git Bash or most containers. | Remove `sudo`, and document that the script must be run with the privileges it needs. | P1, P6 | A |
@@ -995,7 +1018,7 @@ What the results show:
 
 ## 7. Version history
 
-Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. Built so far: `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is; CLI-006 allows `>&2` inside it; OBS-005 and STX-004 name it. Still to come in this version: the `SCRIPT-UTCSTAMP-PID.log` name and the trace lines (`start_run_log "$@"`), and the signal trap (`trap_signals`).
+Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. Built so far: `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (CLI-006, OBS-005, STX-004); `start_run_log "$@"` creates the `SCRIPT-UTCSTAMP-PID.log` file and writes the trace lines (OBS-001), and SEC-001 lets a `mktemp` template contain `$$`. Still to come in this version: the signal trap (`trap_signals`).
 
 Version 6 (14 November 2026) was an amendment on Jon Belinfante's instruction (a change request, reviewed against the constitution and the PRD, neither of which changed): the standard's own functions are held once in a reserved library `runtime.sh` ([decision 023](decisions/023-runtime-library.md)); 168 rules, 1,278 clauses.
 

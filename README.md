@@ -61,7 +61,7 @@ The [Bash standard](bash/docs/bash-standard.md) is the full definition: a comple
 
 ## How well it is tested
 
-- Every one of the 1,279 clauses in the 168 rule texts has a passing and a failing sample, with the exact line and column recorded.
+- Every one of the 1,281 clauses in the 168 rule texts has a passing and a failing sample, with the exact line and column recorded.
 - Five complete reference scripts (small, medium and large) conform to all 168 rules (four of them import the standard's own functions from the sixth file, `runtime.sh`, which is checked with them), and run correctly on macOS, Debian, Alpine and Bash 5.0.
 - 1,361 automated tests cover determinism (repeat runs, file order, working directory, locale, hash seed), line endings and encodings, unparseable input, inputs that would do damage if run, the nesting and time limits, the trail, and the import structure.
 - The current code passes the suite on macOS with Python 3.9 and 3.14, and CI runs it on Ubuntu and macOS with Python 3.9 and 3.13 on every push; `release.yml` rebuilds each release on a clean runner and compares the checksum. The 3.9 to 3.14 matrix with an identical verdict on 1,672 sample scripts was run on 12 November, before the parser split, the limits and the trail, and has not been repeated in full.

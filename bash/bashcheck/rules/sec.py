@@ -39,7 +39,8 @@ class Sec001(TreeRule):
             if effective_command(node)[0] == "mktemp":
                 outcome.applicable = True
                 outcome.findings += self._mktemp_findings(node)
-        guessable = list(self._guessable_names(tree))
+        templates = {id(self._template(effective_command(n)[1])) for n in calls(tree) if effective_command(n)[0] == "mktemp"}
+        guessable = list(self._guessable_names(tree, templates))
         if guessable:
             outcome.applicable = True
             outcome.findings += guessable
@@ -80,8 +81,9 @@ class Sec001(TreeRule):
             return tail.inner[-1].text
         return ""
 
-    def _guessable_names(self, tree: Outline):
-        """A fixed path under /tmp, or a name built from `$$`, `$RANDOM` or `date`."""
+    def _guessable_names(self, tree: Outline, templates: set):
+        """A fixed path under /tmp, or a name built from `$$`, `$RANDOM` or `date`. The template of a `mktemp` is not
+        judged for the second: `mktemp` adds the random part, so `$$` in front of it only makes the name easier to read."""
         for node in tree.walk():
             for word in node.words():
                 for part in iter_parts(word.parts):
@@ -89,7 +91,7 @@ class Sec001(TreeRule):
                     if m:
                         column = part.col + len(part.text[:m.start()].encode("utf-8"))
                         yield Finding(part.line, column, "a fixed path under /tmp is guessable; use `mktemp`")
-                if self._name_built_from_guess(word):
+                if id(word) not in templates and self._name_built_from_guess(word):
                     yield Finding(word.line, word.col, "a file name built from `$$`, `$RANDOM` or `date` is guessable; use `mktemp`")
 
     @staticmethod

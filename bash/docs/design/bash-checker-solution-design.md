@@ -188,7 +188,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 ### 3.13 The run log and signals (decision 024: planned, partly built for standard version 7)
 
-*Status: specified on 15 November 2026 and being built in small commits on a branch; it will be released as 0.7.0. Built so far: `end_run_log`, the new `cleanup`, CLI-006, OBS-005 and STX-004. The rest is in the checker only when the commit that builds it is in. It refines section 3.12 and needs no change to the constitution or the PRD.*
+*Status: specified on 15 November 2026 and being built in small commits on a branch; it will be released as 0.7.0. Built so far: `end_run_log`, the new `cleanup`, CLI-006, OBS-005 and STX-004; `start_run_log "$@"` with the `.log` name and the trace lines (OBS-001), and SEC-001 allowing `$$` in a `mktemp` template. The rest is in the checker only when the commit that builds it is in. It refines section 3.12 and needs no change to the constitution or the PRD.*
 
 **The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
 

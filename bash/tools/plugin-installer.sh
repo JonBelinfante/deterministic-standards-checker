@@ -2,7 +2,7 @@
 # script-kind: executable
 # Purpose: Build the Claude plugin, add its marketplace, install it, then check it is installed.
 # Usage: plugin-installer.sh [-h | --help]
-# Requires: cat claude date make mktemp python3 rm
+# Requires: cat claude date id make mktemp mv python3 rm
 # Exit codes: 0 success, 1 failure, 2 usage or configuration error
 set -Eeuo pipefail
 
@@ -102,17 +102,38 @@ require_commands() {
   done
 }
 
-# Create this run's log file in RUN_LOG_DIR and record the start.
+# Create this run's log file in RUN_LOG_DIR and say which execution it records.
 start_run_log() {
   local stamp
   local cmd
+  local final
+  local user
+  local arg
+  local names=''
+  local others=0
 
-  for cmd in date mktemp; do
+  for cmd in date id mktemp mv; do
     command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
   done
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
-  log INFO "started ${SCRIPT_NAME}"
+  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}-$$.XXXXXX")"
+  final="${RUN_LOG%.*}.log"
+  mv -- "${RUN_LOG}" "${final}"
+  RUN_LOG="${final}"
+  user="$(id -un 2> /dev/null || id -u)"
+  log INFO "started ${SCRIPT_NAME} (process $$)"
+  log INFO "user ${user} on host ${HOSTNAME}"
+  log INFO "directory ${PWD}, script ${0}"
+  for arg in "$@"; do
+    if [[ "${arg}" == --* ]]; then
+      names+=" ${arg%%=*}"
+    elif [[ "${arg}" == -?* ]]; then
+      names+=" ${arg:0:2}"
+    else
+      others=$(( others + 1 ))
+    fi
+  done
+  log INFO "options${names:- none} (${others} other arguments)"
 }
 
 # Remove the temporary paths of the run, write the last log line, and say where the log is.
@@ -232,7 +253,7 @@ confirm_listed() {
 
 # Script entry point.
 main() {
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in
@@ -254,7 +275,7 @@ main() {
   done
 
   (( $# == 0 )) || die 2 "unexpected argument: ${1} (try --help)"
-  require_commands cat claude date make mktemp python3 rm
+  require_commands cat claude date id make mktemp mv python3 rm
   check_location
   build_marketplace
   add_marketplace

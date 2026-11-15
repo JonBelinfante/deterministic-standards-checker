@@ -15,22 +15,28 @@ def seen(rule, text):
 
 
 class Obs001Rule(unittest.TestCase):
+    CALL = 'start_run_log "$@"'
+    N = START.count("\n")  # the line before `main() {`
+
     def test_first_statement(self):
-        self.assertEqual(seen(Obs001, START + "main() {\n  local a\n  start_run_log\n  require_commands x\n}\n"), (True, []))
+        text = START + "main() {\n  local a\n  " + self.CALL + "\n  require_commands x\n}\n"
+        self.assertEqual(seen(Obs001, text), (True, []))
 
     def test_straight_after_require_commands_is_reported(self):
-        text = START + "main() {\n  local a\n  require_commands x\n  start_run_log\n}\n"
-        self.assertEqual(seen(Obs001, text), (True, [(14, 3)]))
+        text = START + "main() {\n  local a\n  require_commands x\n  " + self.CALL + "\n}\n"
+        self.assertEqual(seen(Obs001, text), (True, [(self.N + 3, 3)]))
 
     def test_after_other_statements_is_reported(self):
-        text = START + "main() {\n  parse\n  start_run_log\n}\n"
-        self.assertEqual(seen(Obs001, text), (True, [(13, 3)]))
+        text = START + "main() {\n  parse\n  " + self.CALL + "\n}\n"
+        self.assertEqual(seen(Obs001, text), (True, [(self.N + 2, 3)]))
 
     def test_never_called(self):
-        self.assertEqual(seen(Obs001, START + "main() {\n  require_commands x\n}\n"), (True, [(13, 3)]))
+        self.assertEqual(seen(Obs001, START + "main() {\n  require_commands x\n}\n"), (True, [(self.N + 2, 3)]))
 
-    def test_called_with_arguments(self):
-        self.assertEqual(seen(Obs001, START + "main() {\n  start_run_log x\n}\n"), (True, [(13, 3)]))
+    def test_the_call_passes_the_arguments_and_nothing_else(self):
+        for call in ("start_run_log x", "start_run_log", 'start_run_log "$@" x', "start_run_log '$@'", "start_run_log $@"):
+            with self.subTest(call=call):
+                self.assertEqual(seen(Obs001, START + "main() {\n  " + call + "\n}\n"), (True, [(self.N + 2, 3)]))
 
     def test_no_main_and_no_function(self):
         self.assertEqual(seen(Obs001, "echo a\n"), (False, []))

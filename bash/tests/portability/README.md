@@ -2,6 +2,8 @@
 
 `run-corpus.sh` runs every script in `testdata/comfort/` and checks exit codes and key output: the normal path, every error path, the failure trace, run logs, cleanup, and the configuration file route (33 checks).
 
+The harness imports the standard's runtime library, so `runtime.sh` (a copy of `testdata/comfort/runtime.sh`) sits beside it in this folder; keep the two together when you copy the harness to another machine.
+
 Run it on each supported platform with that platform's own tools. Results (12 November 2026 unless a row says otherwise, 33 checks; the first three were 27 checks on 6 November before `whole-script-proof.sh` was added):
 
 | Platform | Bash | Result |

@@ -71,8 +71,8 @@ The user comes from `id -un`, the host from Bash's own `HOSTNAME`. Arguments: on
 
 Updated in each commit of the series.
 
-- Done: the decision and the design; the documentation guard test; the migration tool's `--refresh`; **`end_run_log` and the new `cleanup`** (point 4 of the decision, the canonical text, CLI-006, OBS-005, STX-004, the standard version 7, the behaviour tests of the end record).
-- To do: `start_run_log "$@"`, the `.log` name and the trace lines; `on_signal`, `trap_signals` and OBS-008; the repository's own scripts; the read-through; portability on four platforms; the version bump to 0.7.0.
+- Done: the decision and the design; the documentation guard test; the migration tool's `--refresh`; `end_run_log` and the new `cleanup` (the canonical text, CLI-006, OBS-005, STX-004, the standard version 7, the behaviour tests of the end record); **`start_run_log "$@"`**: the `SCRIPT-UTCSTAMP-PID.log` name, the trace lines, OBS-001, SEC-001 (a `$$` in a `mktemp` template), the tool's call-site and `# Requires:` steps, and the behaviour tests of the file, its mode and the option names. The portability probe now imports a copy of `runtime.sh` beside it, because its own copy of the blocks took it over the 400-line limit (LAY-010).
+- To do: `on_signal`, `trap_signals` and OBS-008; the repository's other scripts (`tools/release.sh`, `tools/plugin-installer.sh`); the read-through; portability on four platforms; the version bump to 0.7.0.
 
 ## Order of work
 

@@ -23,7 +23,7 @@ def _command(node, name):
 
 
 class Obs001(Rule):
-    """`main` calls `start_run_log` first, and it is the canonical function."""
+    """`main` calls `start_run_log "$@"` first, and it is the canonical function."""
 
     id = "BSH-OBS-001"
 
@@ -39,9 +39,9 @@ class Obs001(Rule):
         if main is not None:
             statements = after_locals(function_body(main))
             target = statements[0] if statements else None
-            if not (_command(target, "start_run_log") and len(target.words_) == 1):
+            if not (_command(target, "start_run_log") and [w.text for w in target.words_[1:]] == ['"$@"']):
                 where = target or main
-                findings.append(Finding(where.line, where.col, "`main` does not call `start_run_log` first"))
+                findings.append(Finding(where.line, where.col, '`main` does not call `start_run_log "$@"` first'))
         return Outcome(True, findings)
 
 

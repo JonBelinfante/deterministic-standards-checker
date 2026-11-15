@@ -47,7 +47,7 @@ main() {
   local tmp
   local seen
 
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in
@@ -164,6 +164,9 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         text = TIME.sub("TIME", text).replace(logs, "LOGS")
         text = re.sub(r"at line \d+", "at line N", text)
         text = re.sub(r"after \d+ seconds", "after N seconds", text)
+        text = re.sub(r"\d{8}T\d{6}Z-\d+\.log", "STAMP-PID.log", text)
+        text = re.sub(r"\(process \d+\)", "(process N)", text)
+        text = re.sub(r"/(imported|pasted)/", "/VARIANT/", text)
         text = re.sub(r"log: \S+", "log: PATH", text)
         text = re.sub(r"work\.\w{6}", "work.NAME", text)
         return text
@@ -182,6 +185,54 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertEqual(len(records), 1)
         self.assertIn("INFO started shape.sh", records[0][1])
         self.assertIn("INFO finished with status 0", records[0][1])
+
+    def start_one(self, *arguments, cwd=None):
+        """Run the imported script once in a fresh log folder: (completed process, folder, the log's path, its lines)."""
+        logs = tempfile.mkdtemp(dir=self.folder.name)
+        done = subprocess.run([BASH, self.imported, *arguments], capture_output=True, text=True, check=False, cwd=cwd,
+                              env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs})
+        names = [n for n in os.listdir(logs) if os.path.isfile(os.path.join(logs, n))]
+        path = os.path.join(logs, names[0]) if names else None
+        with open(path, encoding="utf-8") as f:
+            return done, logs, path, f.read().rstrip("\n").split("\n")
+
+    def test_the_log_is_named_script_time_process_dot_log_and_nothing_else_is_left(self):
+        done, logs, path, lines = self.start_one("normal")
+        name = os.path.basename(path)
+        match = re.fullmatch(r"shape\.sh-\d{8}T\d{6}Z-(\d+)\.log", name)
+        self.assertIsNotNone(match, name)
+        self.assertIn(f"(process {match.group(1)})", lines[0])
+        self.assertEqual([n for n in os.listdir(logs) if n != name], [])  # no ".XXXXXX" file, no work directory
+
+    def test_the_log_is_private_to_the_user(self):
+        _, _, path, _ = self.start_one("normal")
+        self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+
+    def test_two_runs_make_two_logs(self):
+        logs = tempfile.mkdtemp(dir=self.folder.name)
+        env = {"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs}
+        for _ in range(2):
+            subprocess.run([BASH, self.imported, "normal"], capture_output=True, text=True, check=False, env=env)
+        self.assertEqual(len([n for n in os.listdir(logs) if n.endswith(".log")]), 2)
+
+    def test_the_first_lines_say_which_execution_it_is(self):
+        where = tempfile.mkdtemp(dir=self.folder.name)
+        user = subprocess.run(["id", "-un"], capture_output=True, text=True, check=False).stdout.strip()
+        host = subprocess.run([BASH, "-c", "printf %s \"$HOSTNAME\""], capture_output=True, text=True, check=False).stdout
+        here = os.path.realpath(where)  # a process started in a folder reports its physical path
+        _, _, _, lines = self.start_one("normal", cwd=where)
+        self.assertTrue(lines[0].endswith("INFO started shape.sh (process " + re.search(r"\(process (\d+)\)", lines[0]).group(1) + ")"))
+        self.assertTrue(lines[1].endswith(f"INFO user {user} on host {host}"), lines[1])
+        self.assertTrue(lines[2].endswith(f"INFO directory {here}, script {self.imported}"), lines[2])
+        self.assertTrue(lines[3].endswith("INFO options none (1 other arguments)"), lines[3])  # the mode, "normal"
+
+    def test_options_are_recorded_by_name_and_no_value_is_ever_written(self):
+        done, logs, path, lines = self.start_one("--keep-days", "5", "--token=SECRET1", "-pSECRET2", "--token", "SECRET3", "--",
+                                                 "positional")
+        self.assertTrue(lines[3].endswith("INFO options --keep-days --token -p --token -- (3 other arguments)"), lines[3])
+        everything = "\n".join(lines) + done.stdout + done.stderr
+        for secret in ("SECRET1", "SECRET2", "SECRET3", "positional"):
+            self.assertNotIn(secret, everything)
 
     def test_the_log_ends_with_the_finish_line_and_stderr_says_where_the_log_is(self):
         for mode, status in (("normal", 0), ("die", 2), ("fail", 1)):

@@ -58,7 +58,7 @@ def requires_after(text: str, removed: list) -> str:
     kept = []
     for command in match.group(1).split():
         used = re.search(r"(?<![\w-])" + re.escape(command) + r"(?![\w-])", strip_comments(own)) is not None
-        if used or command not in ("date", "mktemp", "rm"):
+        if used or command not in ("date", "id", "mktemp", "mv", "rm"):
             kept.append(command)
     listed = " ".join(kept) or "none"
     text = text[: match.start()] + "# Requires: " + listed + text[match.end():]
@@ -96,7 +96,8 @@ def convert(text: str):
     text = "\n".join(kept)
     if SCRIPT_NAME_LINE not in text:
         return None, "no SCRIPT_NAME constant"
-    text = text.replace(SCRIPT_NAME_LINE, SCRIPT_NAME_LINE + "\n" + SCRIPT_DIR_LINE + "\n\n" + IMPORT_LINE, 1)
+    text = text.replace(SCRIPT_NAME_LINE, SCRIPT_NAME_LINE + "\n" + SCRIPT_DIR_LINE, 1)
+    text = import_after_constants(text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return requires_after(text, removed), removed
 
@@ -118,6 +119,10 @@ def current_blocks() -> dict:
 
 # A function that a refreshed function now calls: put just before it when the file does not have it yet.
 COMPANIONS = {"cleanup": ("end_run_log",)}
+# Commands a refreshed function now runs, to be added to `# Requires:` and the `require_commands` call that repeats it.
+ADDED_COMMANDS = {"start_run_log": ("id", "mv")}
+# The call to start_run_log, which passes the script's arguments from decision 024 on.
+START_CALL = re.compile(r"^(\s*)start_run_log$", re.M)
 
 
 def older_forms(name: str) -> set:
@@ -141,12 +146,38 @@ def refresh(text: str, path: str, current: dict = None):
         if match is not None and tuple(code_of(match.group(0))) in older_forms(name) - {lines}:
             added = "".join(current[c][1] + "\n" for c in COMPANIONS.get(name, ()) if not defines(text, c))
             text = text[: match.start()] + added + reference + text[match.end():]
+            text = add_commands(text, ADDED_COMMANDS.get(name, ()))
             refreshed.append(name)
+    called = START_CALL.sub(r'\1start_run_log "$@"', text)
+    if called != text:
+        text, refreshed = called, refreshed + ["start_run_log call"]
     return text, refreshed
+
+
+def add_commands(text: str, commands: tuple) -> str:
+    """`# Requires:` and the `require_commands` call with these commands added, in alphabetical (byte) order."""
+    match = re.search(r"^# Requires: (.*)$", text, re.M)
+    if match is None or not commands:
+        return text
+    listed = sorted(set(match.group(1).split()) | set(commands) - {"none"})
+    if listed == match.group(1).split():
+        return text
+    text = text[: match.start()] + "# Requires: " + " ".join(listed) + text[match.end():]
+    return re.sub(r"^(  require_commands)[^\n]*$", lambda m: m.group(1) + " " + " ".join(listed), text, flags=re.M)
 
 
 def defines(text: str, name: str) -> bool:
     return re.search(r"^" + name + r"\(\) \{", text, re.M) is not None
+
+
+def import_after_constants(text: str) -> str:
+    """The text with the import line after the run of constants that starts at `SCRIPT_NAME` (STX-001), after a blank line."""
+    lines = text.split("\n")
+    at = lines.index(SCRIPT_NAME_LINE)
+    end = at + 1
+    while end < len(lines) and lines[end].startswith(("readonly ", "declare ")):
+        end += 1
+    return "\n".join(lines[:end] + ["", IMPORT_LINE] + lines[end:])
 
 
 def main(argv: list) -> int:

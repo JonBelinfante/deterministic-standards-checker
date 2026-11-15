@@ -2,7 +2,7 @@
 # script-kind: executable
 # Purpose: Run the comfort corpus and check its exit codes and key output, on any platform.
 # Usage: run-corpus.sh [-h | --help]
-# Requires: cat date find mkdir mktemp rm touch tr wc
+# Requires: cat find mkdir rm touch tr wc
 # Exit codes: 0 all checks passed, 1 a check failed, 2 usage or configuration error
 set -Eeuo pipefail
 
@@ -19,59 +19,12 @@ shopt -s inherit_errexit
 readonly PATH="${PATH:-}"
 readonly WORK_DIR="${WORK_DIR:-}"
 readonly CORPUS_DIR="${CORPUS_DIR:-}"
-readonly RUN_LOG_DIR="${RUN_LOG_DIR:-${TMPDIR:-/tmp}}"
 
 readonly SCRIPT_NAME="${0##*/}"
+readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"
 readonly RESULTS_FILE="${WORK_DIR}/results.txt"
-declare RUN_LOG=''
-declare -a CLEANUP_PATHS=()
 
-# Append a line to the run log and, for WARN and ERROR, to standard error.
-log() {
-  local level="${1:?level required}"
-  local message="${2:?message required}"
-  local now="${EPOCHREALTIME}"
-  local fraction="${now#*[.,]}"
-  local stamp
-  local line
-
-  TZ=UTC printf -v stamp '%(%Y-%m-%dT%H:%M:%S)T' "${now%%[.,]*}"
-  line="${stamp}.${fraction:0:3}Z ${level} ${message}"
-  if [[ -n "${RUN_LOG}" ]]; then
-    printf '%s\n' "${line}" >> "${RUN_LOG}"
-  fi
-  if [[ "${level}" != 'INFO' ]]; then
-    printf '%s: %s\n' "${SCRIPT_NAME}" "${line}" >&2
-  fi
-}
-
-# Log an error, then exit with the given status.
-die() {
-  local status="${1:?status required}"
-  local message="${2:?message required}"
-
-  log ERROR "${message}"
-  exit "${status}"
-}
-
-# Log where a command failed: its line, the function it was in, and the command itself.
-on_error() {
-  local status="${?}"
-  local line_no="${1:?line required}"
-  local command_text="${2:?command required}"
-  local where="${FUNCNAME[1]:-main}"
-
-  log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
-}
-
-# Fail early if a required command is missing.
-require_commands() {
-  local cmd
-
-  for cmd in "$@"; do
-    command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
-  done
-}
+source "${SCRIPT_DIR}runtime.sh"
 
 # Print how to run this script.
 usage() {
@@ -102,41 +55,6 @@ check_environment() {
   if [[ -z "${CORPUS_DIR}" ]]; then
     die 2 'CORPUS_DIR must be set'
   fi
-}
-
-# Create this run's log file in RUN_LOG_DIR and record the start.
-start_run_log() {
-  local stamp
-  local cmd
-
-  for cmd in date mktemp; do
-    command -v "${cmd}" > /dev/null || die 1 "missing required command: ${cmd}"
-  done
-  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  RUN_LOG="$(mktemp "${RUN_LOG_DIR}/${SCRIPT_NAME}-${stamp}.XXXXXX")"
-  log INFO "started ${SCRIPT_NAME}"
-}
-
-# Remove the temporary paths of the run, write the last log line, and say where the log is.
-end_run_log() {
-  local status="${1:?status required}"
-
-  if (( ${#CLEANUP_PATHS[@]} > 0 )); then
-    if ! rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"; then
-      log WARN 'some temporary paths could not be removed'
-    fi
-  fi
-  if [[ -n "${RUN_LOG}" ]]; then
-    log INFO "finished with status ${status} after ${SECONDS} seconds"
-    printf 'log: %s\n' "${RUN_LOG}" >&2
-  fi
-}
-
-# Record how the run ended: the EXIT handler.
-cleanup() {
-  local status="${?}"
-
-  end_run_log "${status}"
 }
 
 # Record and show one result. WANT is EXIT:TEXT, the exit code and the text the output must hold.
@@ -359,7 +277,7 @@ summarise_results() {
 
 # Script entry point.
 main() {
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in
@@ -382,7 +300,7 @@ main() {
 
   (( $# == 0 )) || die 2 "unexpected argument: ${1} (try --help)"
   check_environment
-  require_commands cat date find mkdir mktemp rm touch tr wc
+  require_commands cat find mkdir rm touch tr wc
   print_platform
   prepare_workspace
   exercise_hello

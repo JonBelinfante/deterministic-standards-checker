@@ -18,7 +18,7 @@ The checker judges how code is written, never whether it works. The tests follow
 
 1. The PRD says a file conforms **only if no rule has a violation** (section 11).
 2. So the verdict on a whole script is fully decided by the 168 rule results. There is nothing else to test at that level.
-3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,279 clauses at present; `tools/clause_report.py` lists them.
+3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,281 clauses at present; `tools/clause_report.py` lists them.
 4. Each clause has a **positive case** (a script that satisfies it, so the rule reports nothing) and a **negative case** (a script that breaks it, so the rule reports the exact line and column).
 5. If every clause of every rule is proved this way, and the rules are independent and all run on every file, then the whole-script verdict is correct by construction.
 6. Whole-file tests then check the argument itself: complete compliant scripts must pass, and the full run must agree with each rule on its own.
@@ -339,7 +339,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 ### 8.5 Testing the run log and signals (decision 024: planned)
 
-*Status: specified on 15 November 2026; the tests are written in the commits that build each part, so that every commit leaves the suite green. Built so far: the guard (`tests/test_docs_current.py`), the migration tests (`tests/test_use_runtime.py`) and the end-of-run tests in `tests/test_runtime_library.py` (the finish line, the path line, a path that cannot be removed, and no log started). The file, trace and signal tests come with the commits that build them.*
+*Status: specified on 15 November 2026; the tests are written in the commits that build each part, so that every commit leaves the suite green. Built so far: the guard (`tests/test_docs_current.py`), the migration tests (`tests/test_use_runtime.py`) and the end-of-run tests in `tests/test_runtime_library.py` (the finish line, the path line, a path that cannot be removed, and no log started). The file, mode and trace tests (name `shape.sh-STAMP-PID.log`, mode 600, user, host, directory, script, option names, no value ever written) are built too. The signal tests come with the commit that builds them.*
 
 **Intent.** The checker can only check the text of `runtime.sh` and the call in each script (PRD F9). What the log holds when a script really runs is shown by running real scripts, with the same method as section 8.4: a small script that imports `runtime.sh`, run under Bash 5.0 or later.
 

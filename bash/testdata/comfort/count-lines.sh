@@ -53,7 +53,7 @@ count_lines() {
 
 # Script entry point.
 main() {
-  start_run_log
+  start_run_log "$@"
 
   while (( $# > 0 )); do
     case "${1}" in
