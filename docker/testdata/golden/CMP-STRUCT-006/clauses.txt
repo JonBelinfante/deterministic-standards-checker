@@ -1,0 +1,4 @@
+STRUCT-006.c1	A file with neither `include:` nor `extends:` passes.	no-include-or-extends	top-level-include
+STRUCT-006.c2	A top-level `include:` is reported, and the included file is not read.	no-include-or-extends	top-level-include
+STRUCT-006.c3	An `extends:` in a service is reported, and the file it names is not read.	no-include-or-extends	service-extends
+STRUCT-006.c4	The word `extends` as a value or label is not reported.	extends-as-a-label-value	service-extends

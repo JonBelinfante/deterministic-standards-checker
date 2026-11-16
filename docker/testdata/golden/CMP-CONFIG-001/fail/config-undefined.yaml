@@ -1,0 +1,10 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    configs:
+      - app-config
+      - source: nginx-config
+        target: /etc/nginx
+configs:
+  other: {file: ./o}

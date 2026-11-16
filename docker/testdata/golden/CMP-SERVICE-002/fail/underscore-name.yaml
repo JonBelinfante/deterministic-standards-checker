@@ -1,0 +1,4 @@
+# compose-kind: complete
+services:
+  db_primary:
+    image: nginx

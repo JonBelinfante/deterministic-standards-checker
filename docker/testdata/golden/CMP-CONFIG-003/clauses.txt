@@ -1,0 +1,5 @@
+CONFIG-003.c1	A config with `file` only passes.	config-file	config-two-sources
+CONFIG-003.c2	A config with `environment` only passes.	config-environment	config-two-sources
+CONFIG-003.c3	A config with `content` only passes.	config-content	config-two-sources
+CONFIG-003.c4	A config with two of the three is reported.	config-file	config-two-sources
+CONFIG-003.c5	A config with none is reported.	config-file	config-no-source

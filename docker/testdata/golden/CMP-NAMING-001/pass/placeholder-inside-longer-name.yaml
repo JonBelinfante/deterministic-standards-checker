@@ -1,0 +1,6 @@
+# compose-kind: complete
+services:
+  test-runner:
+    image: nginx
+volumes:
+  foo-cache: {}

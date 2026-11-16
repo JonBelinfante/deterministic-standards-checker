@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+networks:
+  net:
+    labels:
+      com.docker.composer.x: y

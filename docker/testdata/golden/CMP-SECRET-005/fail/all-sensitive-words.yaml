@@ -1,0 +1,13 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    environment:
+      PASSWORD: a
+      PASSWD: b
+      SECRET: c
+      TOKEN: d
+      API_KEY: e
+      CREDENTIAL: f
+      CREDENTIALS: g
+      SSH_PRIVATE_KEY: h

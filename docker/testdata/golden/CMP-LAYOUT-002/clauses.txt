@@ -1,0 +1,6 @@
+LAYOUT-002.c1	A service whose keys follow the listed order passes.	service-keys-in-order	environment-before-networks
+LAYOUT-002.c2	A key out of order is reported at its line.	service-keys-in-order	environment-before-networks
+LAYOUT-002.c3	`restart` before `depends_on` is reported.	service-keys-in-order	restart-before-depends-on
+LAYOUT-002.c4	Keys that are absent are skipped.	service-few-keys	environment-before-networks
+LAYOUT-002.c5	A key not in the list may appear anywhere.	unlisted-key-anywhere	environment-before-networks
+LAYOUT-002.c6	Every service is judged on its own.	two-services-in-order	second-service-out-of-order

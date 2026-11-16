@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    volumes:
+      - type: bind
+        source: /home/user/data
+        target: /var/data

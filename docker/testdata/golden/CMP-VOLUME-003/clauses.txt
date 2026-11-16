@@ -1,0 +1,2 @@
+VOLUME-003.c1	A volume label outside the reserved prefix passes.	volume-label-own	volume-label-reserved
+VOLUME-003.c2	A volume label starting `com.docker.compose.` is reported.	volume-label-own	volume-label-reserved

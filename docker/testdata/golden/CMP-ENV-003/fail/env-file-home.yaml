@@ -1,0 +1,5 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    env_file: ~/app.env

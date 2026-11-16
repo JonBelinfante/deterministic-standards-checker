@@ -1,0 +1,2 @@
+CONFIG-002.c1	Config names that are DNS label names pass.	config-names-valid	config-underscore
+CONFIG-002.c2	A capital letter, underscore or dot in a top-level config name is reported.	config-names-valid	config-uppercase

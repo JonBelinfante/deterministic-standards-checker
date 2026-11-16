@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0 (not yet released)
+
+The first release of the Docker Compose checker: standard version 1, 41 rules in 9 families, constitution version 1.
+
+- Judges one file at a time, complete files and components (`# compose-kind:` on line 1).
+- Rules: STRUCT (7), LAYOUT (2), SERVICE (6), NETWORK (3), VOLUME (5), SECRET (6), CONFIG (4), NAMING (3), ENV (5).
+- STRUCT-002 validates against the pinned Compose Specification schema, commit
+  `3a4a6995e4a971f6173dff9130cb3e38e6738651`, SHA-256 `d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64`
+  (decisions 002 and 003). The verdict header names both.
+- Own YAML subset parser; anchors, aliases, merge keys and a second document are reported (STRUCT-007), never resolved.
+- Output: text and JSON. Exit codes 0, 1, 2 and 3.
+- Single-file deliverable `composecheck.pyz`, reproducible, with its SHA-256.
+- Claude plugin `compose-standard` (decision 012): two skills (write to the standard; check and fix in stage order), a wrapper that verifies the checker before running it, and an optional hook that is off by default. Built by `make plugin-build`; not committed.
+- Decisions taken for this version: 001 (independent of Bash), 002 (built-in schema), 003 (one pinned schema),
+  004 (no configuration), 005 (mechanical definitions), 006 (Docker also enforces), 007 (env file input),
+  008 (no anchors, aliases or merge keys), 009 (nesting limit 64), 010 (env file named relative to the root),
+  011 (scalar typing and bare references).
+
+Test: 339 tests; line coverage of the package is 100 per cent (`make py-coverage`); branch coverage is 100 per cent (`make py-branch`, an approximation: if, for and while arcs; not the parts of a boolean expression or exception paths). The schema validator's reference results: 30 invalid files give the same failing paths as the official JSON Schema validator (`testdata/reference/`).
+
+Known limits: the schema check is the pinned schema's, not Docker's; the checker does not combine files; a file
+that is valid but wrong for the application is not judged (PRD section 6).

@@ -1,6 +1,7 @@
 name: release
 
 # Runs when a tag such as v1.2.3 is pushed (tools/release.sh pushes it), and by hand for an existing tag.
+# This is the Bash checker's release. Compose tags are compose-vX.Y.Z and do not match this pattern.
 # It rebuilds the checker on a clean runner. If a GitHub Release for the tag already exists (made by
 # tools/release.sh), it checks that the published checksum equals this build: the build is reproducible
 # (decision 013), so a second builder must get the same bytes. If there is no Release after a wait, it creates one.

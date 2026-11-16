@@ -1,0 +1,4 @@
+SERVICE-004.c1	A relative `build.context` passes.	relative-context	absolute-context
+SERVICE-004.c2	An absolute `build.context` is reported.	relative-context	absolute-context
+SERVICE-004.c3	The short form `build: ./app` is judged the same way.	short-form-relative	short-form-absolute
+SERVICE-004.c4	A `~` path is reported.	relative-context	home-context

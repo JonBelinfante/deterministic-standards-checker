@@ -1,0 +1,11 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    depends_on:
+      a:
+        condition: service_started
+      b:
+        condition: service_healthy
+      c:
+        condition: service_completed_successfully

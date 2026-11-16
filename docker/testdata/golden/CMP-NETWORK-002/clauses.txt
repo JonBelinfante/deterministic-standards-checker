@@ -1,0 +1,3 @@
+NETWORK-002.c1	Network names that are DNS label names pass.	network-names-valid	network-uppercase
+NETWORK-002.c2	A capital letter, underscore or dot in a top-level network name is reported.	network-names-valid	network-underscore
+NETWORK-002.c3	A name of 64 characters is reported.	network-names-valid	network-name-64

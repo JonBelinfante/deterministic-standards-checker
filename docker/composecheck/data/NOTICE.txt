@@ -1,0 +1,9 @@
+compose-spec.json
+
+The file is the Compose Specification schema (https://github.com/compose-spec/compose-spec, schema/compose-spec.json),
+copied unchanged at commit 3a4a6995e4a971f6173dff9130cb3e38e6738651 (23 October 2026). SHA-256:
+d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64.
+
+Licence: Apache License 2.0. The full text is in LICENSE-2.0.txt beside this notice, copied unchanged from
+https://www.apache.org/licenses/LICENSE-2.0.txt (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30).
+Both files travel in the single-file build (decision 002).

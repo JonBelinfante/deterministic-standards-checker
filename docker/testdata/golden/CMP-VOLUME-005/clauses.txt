@@ -1,0 +1,7 @@
+VOLUME-005.c1	A source starting `./` passes.	bind-dot-slash	bind-absolute
+VOLUME-005.c2	A source starting `../` passes.	bind-dot-dot-slash	bind-absolute
+VOLUME-005.c3	A source starting `/` is reported.	bind-dot-slash	bind-absolute
+VOLUME-005.c4	A source starting `~` is reported.	bind-dot-slash	bind-home
+VOLUME-005.c5	A source that is a bare `.` (not `./`) is reported.	bind-dot-slash	bind-bare-dot
+VOLUME-005.c6	A long-syntax `type: bind` mount is judged by its `source`.	long-bind-relative	long-bind-absolute
+VOLUME-005.c7	A named volume is not a bind mount: the rule is not applicable.	named-volume-only	bind-absolute

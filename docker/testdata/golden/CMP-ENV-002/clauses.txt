@@ -1,0 +1,5 @@
+ENV-002.c1	A host, name or version variable set to a `${VAR}` passes.	env-injected	env-host-literal
+ENV-002.c2	A variable whose name ends `_HOST` or `_HOSTNAME` with a literal host that is not a service in the file is reported.	env-injected	env-host-literal
+ENV-002.c3	A `_HOST` set to the name of another service in the same file passes.	env-host-is-a-service	env-host-literal
+ENV-002.c4	A variable ending `_NAME`, `_URL` or `_VERSION` with a literal value is reported.	env-injected	env-name-url-version-literal
+ENV-002.c5	A value such as `LOG_LEVEL: debug` is not environment-specific configuration.	plain-settings	env-host-literal

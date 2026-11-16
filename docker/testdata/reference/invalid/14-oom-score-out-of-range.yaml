@@ -1,0 +1,5 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    oom_score_adj: 5000

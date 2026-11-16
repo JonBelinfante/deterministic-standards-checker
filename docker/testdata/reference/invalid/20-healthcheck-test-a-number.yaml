@@ -1,0 +1,6 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    healthcheck:
+      test: 5

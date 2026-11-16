@@ -1,0 +1,11 @@
+ENV-005.c1	A short-syntax port with two bare references passes when the env file holds integers.	ports-injected	ports-literal
+ENV-005.c2	A literal host port is reported.	ports-injected	port-literal-host
+ENV-005.c3	A literal container port is reported.	ports-injected	port-literal-container
+ENV-005.c4	A default (`${VAR:-8080}`) is reported.	ports-injected	port-with-default
+ENV-005.c5	Long syntax: `target` and `published` are judged the same way.	ports-long-injected	ports-long-literal
+ENV-005.c6	`expose:` entries are judged the same way.	expose-injected	expose-literal
+ENV-005.c7	An `environment` key ending `_PORT` is judged the same way (mapping and list forms).	env-port-injected	env-port-literal
+ENV-005.c8	An env-file value that is not a whole number is reported.	ports-injected	port-value-not-integer
+ENV-005.c9	A value of 0 or 65536 is reported; 1 and 65535 pass.	port-values-at-the-limits	port-value-out-of-range
+ENV-005.c10	A variable with no value in the env file is reported.	ports-injected	port-variable-missing
+ENV-005.c11	A file with no ports, no `expose` and no `_PORT` variable: the rule is not applicable.	no-ports	port-literal-host

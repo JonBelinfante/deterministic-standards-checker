@@ -1,0 +1,5 @@
+SERVICE-001.c1	In a complete file, a service with `image` passes.	image-only	no-image-or-build
+SERVICE-001.c2	A service with `build` and no `image` passes.	build-only	no-image-or-build
+SERVICE-001.c3	A service with both passes.	image-and-build	no-image-or-build
+SERVICE-001.c4	A service with neither is reported.	image-only	no-image-or-build
+SERVICE-001.c5	A component may leave both to the file it is combined with.	component-without-image	no-image-or-build

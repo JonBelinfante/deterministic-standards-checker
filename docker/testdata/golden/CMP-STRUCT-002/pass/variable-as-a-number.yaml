@@ -1,0 +1,9 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    networks:
+      net:
+        priority: ${PRIORITY}
+networks:
+  net: {}

@@ -1,0 +1,2 @@
+SECRET-002.c1	Secret names that are DNS label names pass.	secret-names-valid	secret-underscore
+SECRET-002.c2	A capital letter, underscore or dot in a top-level secret name is reported.	secret-names-valid	secret-uppercase

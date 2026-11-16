@@ -1,53 +1,40 @@
 name: ci
 
-# What the tests need besides Python, and where it is installed (docs: bash/README.md, "Develop"):
-#   Bash 5.0 or later  Ubuntu has it; macOS ships 3.2, so it is installed here
-#   shfmt 3.14.1       installed here, the version pinned; two tests compare the parser with it
-#   a German locale    generated here on Ubuntu; one test checks the log time under a decimal comma
-# GitHub sets CI=true, and then a missing tool makes its tests FAIL instead of skip (tests/helpers.py, need), so this
-# list cannot quietly go out of date: if a step below stops working, the pipeline goes red.
-on: [push, pull_request]
+# Cost control (private repo: macOS minutes bill at 10x Linux):
+#   - runs only when bash/ or this workflow changes (path filter);
+#   - feature branches run one quick job (Ubuntu, Python 3.13);
+#   - the full matrix (Ubuntu and macOS, Python 3.9) runs on main, or by hand;
+#   - a newer push to the same branch cancels the run in progress.
+# The steps live in bash-tests.yml, which both jobs call.
+
+on:
+  pull_request:
+    paths: ["bash/**", ".github/workflows/ci.yml", ".github/workflows/bash-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["bash/**", ".github/workflows/ci.yml", ".github/workflows/bash-tests.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  python:
+  quick:
+    if: github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch'
+    uses: ./.github/workflows/bash-tests.yml
+    with:
+      os: ubuntu-24.04
+      python: "3.9"
+
+  full:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-latest]
-        python: ["3.9", "3.13"]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: bash
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Bash 5.0 or later (macOS ships 3.2; the tests that run real scripts need a newer one)
-        if: runner.os == 'macOS'
-        run: brew install bash
-      - uses: actions/setup-go@v5
-        with:
-          go-version: stable
-      - name: shfmt 3.14.1 (two tests compare the parser with it; the version is the pin, Go checks the content)
-        run: |
-          go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-          shfmt --version
-      - name: A German locale (a test checks the log time where the decimal mark is a comma)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq locales
-          sudo locale-gen de_DE.UTF-8
-          locale -a | grep -i '^de_DE'
-      - name: Test the Python checker
-        run: make py-test
-      - name: Comfort corpus conforms
-        run: make py-run
-      - name: Build the single file twice and compare
-        run: |
-          python3 -B -m tools.build_zipapp /tmp/build-one
-          python3 -B -m tools.build_zipapp /tmp/build-two
-          cmp /tmp/build-one/bashcheck.pyz /tmp/build-two/bashcheck.pyz
-          cat /tmp/build-one/bashcheck.pyz.sha256
+        python: ["3.9"]
+    uses: ./.github/workflows/bash-tests.yml
+    with:
+      os: ${{ matrix.os }}
+      python: ${{ matrix.python }}

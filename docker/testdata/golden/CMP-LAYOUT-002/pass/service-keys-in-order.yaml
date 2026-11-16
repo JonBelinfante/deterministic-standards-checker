@@ -1,0 +1,13 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    ports:
+      - "80:80"
+    networks:
+      - net
+    environment:
+      A: b
+    depends_on:
+      - db
+    restart: always

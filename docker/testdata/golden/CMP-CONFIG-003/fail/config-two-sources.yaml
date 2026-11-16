@@ -1,0 +1,9 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+configs:
+  app-config:
+    file: ./config/app.yaml
+    content: |
+      a: 1

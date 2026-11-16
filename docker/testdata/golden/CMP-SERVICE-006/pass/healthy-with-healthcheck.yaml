@@ -1,0 +1,11 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres
+    healthcheck:
+      test: ["CMD", "pg_isready"]

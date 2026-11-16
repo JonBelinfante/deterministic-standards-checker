@@ -1,0 +1,5 @@
+VOLUME-001.c1	In a complete file, a named volume defined at the top level passes.	volume-defined	volume-undefined
+VOLUME-001.c2	A named volume that is not defined is reported (short and long syntax).	volume-defined	volume-undefined
+VOLUME-001.c3	A volume marked `external: true` passes.	volume-external	volume-undefined
+VOLUME-001.c4	A bind mount is not a named volume and is not reported by this rule.	bind-mount-only	volume-undefined
+VOLUME-001.c5	A component may refer to a volume another file defines.	component-volume-elsewhere	volume-undefined

@@ -1,0 +1,8 @@
+SERVICE-006.c1	A long-form `depends_on` with a legal condition passes.	long-form-started	short-list-form
+SERVICE-006.c2	The short list form is reported.	long-form-started	short-list-form
+SERVICE-006.c3	Each of `service_started`, `service_healthy` and `service_completed_successfully` passes.	all-three-conditions	condition-started
+SERVICE-006.c4	Any other condition value is reported.	all-three-conditions	condition-started
+SERVICE-006.c5	An entry with no `condition` is reported.	long-form-started	entry-without-condition
+SERVICE-006.c6	A `service_healthy` dependency defined in the same file with a `healthcheck` passes.	healthy-with-healthcheck	healthy-without-healthcheck
+SERVICE-006.c7	A `service_healthy` dependency defined in the same file with no `healthcheck` is reported.	healthy-with-healthcheck	healthy-without-healthcheck
+SERVICE-006.c8	A `service_healthy` dependency not defined in this file is not judged for a healthcheck.	healthy-defined-elsewhere	healthy-without-healthcheck

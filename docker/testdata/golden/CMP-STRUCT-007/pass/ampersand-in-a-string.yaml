@@ -1,0 +1,6 @@
+# compose-kind: complete
+services:
+  web:
+    image: "nginx" # &x *y
+    environment:
+      NOTE: "&a *b"

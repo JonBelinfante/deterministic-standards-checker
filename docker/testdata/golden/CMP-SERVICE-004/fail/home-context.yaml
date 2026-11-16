@@ -1,0 +1,5 @@
+# compose-kind: complete
+services:
+  web:
+    build:
+      context: ~/app

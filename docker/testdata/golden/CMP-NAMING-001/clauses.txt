@@ -1,0 +1,5 @@
+NAMING-001.c1	A descriptive name passes.	descriptive-names	single-character-name
+NAMING-001.c2	A one-character name is reported.	descriptive-names	single-character-name
+NAMING-001.c3	Each of foo, bar, baz, test, tmp, temp, thing, stuff, misc, example and sample is reported.	descriptive-names	placeholder-words
+NAMING-001.c4	A placeholder word inside a longer name (`foo-cache`, `test-runner`) is not reported.	placeholder-inside-longer-name	placeholder-words
+NAMING-001.c5	The rule applies to services, networks, volumes, secrets and configs.	descriptive-names	placeholder-in-every-section

@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    container_name: web
+    deploy:
+      replicas: 3

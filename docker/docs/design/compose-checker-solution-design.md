@@ -1,0 +1,371 @@
+# Docker Compose checker: solution design
+
+Version 1.0, revised 16 November 2026 (implemented; the design of sections 4 to 8a is built as written, with the changes listed in section 10). Owner and approver: Jon Belinfante.
+
+The rules are in [compose-standard.md](../compose-standard.md) and `composecheck/data/rules.json`. This document says how the checker is built. It follows the pattern of the Bash checker; it does not share code with it (decision 001).
+
+## 1. Goal
+
+A deterministic checker that judges whether a Docker Compose file is written to a house standard, so that Compose files are consistent, readable and predictable the first time they are written. It never runs containers and never judges whether the application works (PRD section 6).
+
+## 2. Decisions taken
+
+| Decision | Detail |
+|---|---|
+| Independent of Bash | Its own copy of every module; no import of `bashcheck`; the Bash code does not change. Only the specification is shared: constitution, PRD, verdict contract, exit codes, shape of `rules.json`. Decision 001. |
+| Schema built in | STRUCT-002 validates every file against a pinned copy of the Compose Specification schema, with the checker's own validator. Docker is not used. The PRD is unchanged. Decision 002. |
+| One schema version | Pinned in the checker; the header names its commit and SHA-256. Updating it is a checker release. Decision 003. |
+| One file at a time | No cross-file checks (PRD section 6). The checker never combines files. |
+| Complete files and components | A file declares `# compose-kind: complete` or `# compose-kind: component` on its first line (STRUCT-005). Rules that need the whole project apply to complete files only. The checker never infers the kind (F7). |
+| Every rule runs on every file | As in Bash. The caller cannot select, skip or add rules. A rule with nothing to check returns `applicable=False` (no finding, listed under `rulesNotApplicable`). |
+| No configuration | No `--config`, no thresholds. The rule takes the parsed file and nothing else. Decision 004. |
+| Own YAML parser | Standard library only (Bash decision 008, the accepted interpreter). A separate module with no knowledge of Compose, so it can be reused. Keeps line, column and comments. Reads block and flow mappings and sequences, plain and quoted scalars, `\|` and `>` blocks and comments. Recognises anchors, aliases, merge keys and extra documents only to report them under STRUCT-007; it never resolves or expands them (PRD section 14). Fails under STRUCT-001 on anything else. Has a nesting limit of 64 (decision 009) and the per-file time limit. |
+| Schema checked on the checker's own tree | The validator reads the same tree as every other rule, so every finding has a line and column. It applies to complete files and components. A bare `${VAR}` is accepted wherever the schema expects a number, integer or boolean. |
+| Same exit codes as Bash | 0 conforms, 1 does not, 2 usage or input error, 3 the checker did not run. |
+| Checker did not run | An internal error or the 5-second limit: one plain line on standard error giving the reason, exit 3, no report, no claim about the file. Never pass, fail or "cannot determine". |
+| Shared helpers | Where rules share a definition it lives once in a helper module, `names.py` (`dns_label_problem`, `NameRule`) for the DNS-name rules. |
+| Names | A name must be a DNS label name (RFC 1123 section 2.1, RFC 1035 section 2.3.1; lowercase is a house rule). |
+| Rule tests | Decision 005 gives each judgement a mechanical test. |
+| PRD section 14 | STRUCT-007 bans anchors, aliases, merge keys and extra documents; LAYOUT-001 and LAYOUT-002 impose the canonical order. 41 rules in 9 families. Decision 008. |
+
+## 3. Scope (phase 1)
+
+In: one Compose file per judgement, complete or component; the rules of the standard; text and JSON output; `check`, `rules`, `explain` and `version` commands.
+
+Out: combining files, `extends` and `include` handling, checking that a combination is valid, deployment, image-specific rules (phase 2), the optional trail (later, as in Bash decision 017).
+
+## 4. Modular design and interfaces
+
+The Compose checker keeps the module design of the Bash checker (`bash/docs/design/bash-checker-solution-design.md`, sections 6.1, 6.2 and 6.9), and applies the SOLID principles to it. Each module has one job; modules depend on interfaces, not on each other's internals; the layers form a one-way staircase, which `tests/test_architecture.py` enforces.
+
+### 4.1 Components and their single responsibility
+
+| Component | Module | Its one job | It must not |
+|---|---|---|---|
+| Parser | `yaml/` (`cursor`, `scalars`, `block`, `flow`, `marks`, `errors`, `parser`, `tree`) | Turn bytes into a tree with positions; report anchors, aliases, merge keys and extra documents as marks | Know about Compose; resolve or expand a reference |
+| Source | `sources.py` | Hold one file's bytes, text, lines, kind and (once) its tree; the only module that reads the input files | Judge anything |
+| Env file | `values.py` | Give the values of the env file given with `--env-file` | Read `env_file:` contents |
+| Schema | `schema/` | Check a tree against the pinned schema and report each failure with the tree node it is at | Know any rule; read the network |
+| Shared facts | `interpolation.py`, `definitions.py`, `services.py`, `names.py`, `standard.py` | Answer one question each (see 4.4) | Judge anything |
+| Rule | `rules/<family>.py` | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
+| Registry | `rules/registry.py` | List the rule classes | Hold any rule logic |
+| Catalogue | `catalogue.py` | Hold each rule's text, why, fix, principles and stage from `rules.json` | Run anything |
+| Deadline | `deadline.py` | The per-file 5-second limit; the only clock (decision 015 of Bash, as here) | Anything else |
+| Orchestrator | `orchestrator.py` | Run every rule on every file, join findings to the catalogue, order them | Do input or output |
+| Verdict | `verdict.py` | Hold the result and render it as text or JSON | Know how a finding was found |
+| CLI | `cli.py`, `__main__.py` | Arguments, output, exit codes; the composition root that builds the objects above | Anything else |
+
+`standard.py` holds the lists the rule texts quote (reserved prefix, sensitive words, user-name words, placeholder words, the layout orders, the port range). A test fails if a list and its rule text disagree.
+
+### 4.2 The rule interface
+
+Every rule is a class with an `id` and one of three hooks. The base class owns `check`, so a rule cannot override it.
+
+| Base | A rule writes | The base supplies |
+|---|---|---|
+| `Rule` | `check_source(source) -> Outcome` | Nothing. For byte and text rules (STRUCT-004, STRUCT-005). |
+| `TreeRule` | `check_tree(tree, source) -> Outcome` | The parse guard (not applicable when the file does not parse) and the scope guard (`complete_only`: not applicable to a component). |
+| `ServiceRule` | `check_service(name, service, source) -> Outcome` | `TreeRule`'s guards, and the walk over `services:`; applicable when at least one service exists. |
+
+`Outcome(applicable, findings)` and `Finding(line, column, detail)` are the only values a rule returns. A rule's `check` never sees another rule, the catalogue, the clock or the environment.
+
+### 4.3 SOLID, applied
+
+- **Single responsibility.** One module per concern (4.1). A parser file is one construct (`block`, `flow`, `scalars`); a schema keyword is one class.
+- **Open/closed.** A new rule is a new class in its family module and one line in the registry. A new schema keyword is one `Keyword` subclass in `schema/keywords/` and one entry in the keyword registry; the validator is not edited.
+- **Liskov substitution.** Every rule base keeps the `check` contract (4.2), so the orchestrator treats all rules alike. Every `Keyword` returns the same `Problem` list for any instance.
+- **Interface segregation.** A `ServiceRule` gets one service, not the whole tree. The validator is given a read-only tree and the schema, not the source object. `values.py` is given to the rules that judge ports and secrets only.
+- **Dependency inversion.** The orchestrator takes the catalogue, the list of rules and a deadline factory as arguments. The CLI builds them (the composition root). Rules depend on the `Rule` base and the shared facts, not on `sources.py` or `cli.py`.
+
+### 4.4 Shared facts, and the layering
+
+Several rule families ask the same question. Each answer is computed once, in one module, and judges nothing:
+
+| Module | The question it answers | Used by |
+|---|---|---|
+| `interpolation` | What does `${NAME:op word}` say? Is it bare, does it have a default, is it required? | ENV-001, ENV-005, SECRET-005, SECRET-006, schema (bare references) |
+| `definitions` | Which networks, volumes, secrets and configs are defined or external at the top level, and which does each service refer to? | NETWORK-001, VOLUME-001, SECRET-001, CONFIG-001 |
+| `services` | The services in the file, their `depends_on`, `healthcheck`, `container_name` and `deploy.replicas` | SERVICE-001 to 006, LAYOUT-002 |
+| `names` | Is this a DNS label name, and why not? | SERVICE-002, NETWORK-002, VOLUME-002, SECRET-002, CONFIG-002 |
+| `values` | What value does the env file give a variable? | ENV-005 |
+| `standard` | The house lists quoted in rule texts | NAMING, SECRET, LAYOUT, ENV-005 |
+
+The layering, from the bottom up:
+
+1. **Foundation:** `yaml/`, `names`, `interpolation`, `standard`. Import nothing of the checker.
+2. **Input:** `sources`, `values`, `catalogue`, `deadline`, `schema`. Import the foundation.
+3. **Shared facts:** `definitions`, `services`. Import the foundation and `yaml`.
+4. **Rule base and rules:** `rules/base`, `rules/<family>`, `rules/registry`. A rule imports the base and the facts only, never another rule.
+5. **Run:** `orchestrator`, `verdict`.
+6. **Interface:** `cli`, `__main__`. The only composition root.
+
+`tests/test_architecture.py` holds this as an explicit table of allowed imports (as in Bash) and fails on any other import.
+
+### 4.5 Class shape
+
+```mermaid
+classDiagram
+    class Rule { +id +check_source(source) Outcome }
+    class TreeRule { +complete_only +check_tree(tree, source) Outcome }
+    class ServiceRule { +check_service(name, service, source) Outcome }
+    class Keyword { +name +check(value, schema, at, ctx) Problems }
+    class Outcome { +applicable +findings }
+    class Finding { +line +column +detail }
+    class Orchestrator { +check(sources) Verdict }
+    class Catalogue { +rule(id) RuleInfo +has(id) }
+    class Verdict
+    Rule <|-- TreeRule
+    TreeRule <|-- ServiceRule
+    Rule ..> Outcome : returns
+    Outcome o-- Finding
+    Orchestrator o-- Rule : runs in ID order
+    Orchestrator --> Catalogue : joins reason and fix
+    Orchestrator --> Verdict : builds
+```
+
+### 4.6 How the components interact for one file
+
+```mermaid
+sequenceDiagram
+    participant CLI as cli
+    participant Src as sources
+    participant Val as values
+    participant Orch as orchestrator
+    participant Rule as rule (each, in ID order)
+    participant Cat as catalogue
+    participant Ver as verdict
+    CLI->>Src: load(root, files, env_file)
+    Src-->>CLI: sorted SourceFile list, env values
+    CLI->>Val: values(env_file)
+    CLI->>Orch: check(sources, values)
+    loop each file
+        loop each rule
+            Orch->>Cat: rule(id): stage
+            Orch->>Rule: check(source) (hook chosen by base)
+            alt not applicable
+                Rule-->>Orch: Outcome(applicable=False)
+                Orch->>Orch: record in rulesNotApplicable
+            else
+                Rule-->>Orch: Outcome(applicable, findings)
+                Orch->>Cat: why, fix, principles
+                Orch->>Orch: build complete findings
+            end
+        end
+        Orch->>Orch: sort by stage, line, column, rule
+    end
+    Orch->>Ver: finalise header and findings
+    Ver-->>CLI: render text or JSON
+```
+
+### 4.7 Separation of concerns
+
+- **Where versus why.** A rule reports a line, a column and a detail. The reason, fix and principles come only from the catalogue, joined by the orchestrator, so wording can change without touching logic.
+- **Order versus judgement.** Rules run in ID order and findings are sorted by the orchestrator. No rule affects another rule's result.
+- **Applicability is explicit.** `Outcome(applicable=False)` means nothing to check. It cannot fail a file.
+- **Faults are loud.** An exception inside a rule becomes an internal error (exit 3), never a pass.
+- **The orchestrator is small.** It holds no rule logic and does no input or output.
+- **Input is in one place.** Only `sources.py`, `values.py` and `catalogue.py` open files, and only the files they are given.
+
+### 4.8 The parser's components
+
+```mermaid
+flowchart TD
+    Bytes[bytes] --> Parser[parser.py: the only entry point]
+    Parser --> Cursor[cursor.py: position, line, column]
+    Parser --> Block[block.py: mappings, sequences]
+    Parser --> Flow[flow.py: { } and [ ]]
+    Block --> Scalars[scalars.py: plain, quoted, block scalars]
+    Flow --> Scalars
+    Block --> Errors[errors.py: ParseError]
+    Flow --> Errors
+    Parser --> Marks[marks.py: anchors, aliases, merge keys, extra documents]
+    Parser --> Tree[tree.py: Mapping, Sequence, Scalar]
+```
+
+Each module has one construct. `marks.py` only records; it never resolves. The parser is the one place the nesting limit (64) is counted.
+
+### 4.9 Workflow of a rule against the tree
+
+```mermaid
+sequenceDiagram
+    participant Orch as orchestrator
+    participant Rule as TreeRule or ServiceRule
+    participant Src as source
+    participant Shared as shared fact (e.g. services, definitions)
+    Orch->>Rule: check(source)
+    Rule->>Src: tree? (None if the file does not parse)
+    alt no tree
+        Rule-->>Orch: Outcome(applicable=False)
+    else complete_only and component
+        Rule-->>Orch: Outcome(applicable=False)
+    else
+        Rule->>Shared: question (e.g. "defined networks")
+        Shared-->>Rule: answer, with positions
+        Rule-->>Orch: Outcome(True, findings)
+    end
+```
+
+The guard lives in the base class (`TreeRule`, `ServiceRule`), so a rule author cannot forget it.
+
+### 4.10 Shared facts and the layering
+
+```mermaid
+flowchart BT
+    subgraph foundation["Foundation: imports nothing of the checker"]
+        yaml[yaml/]
+        names[names]
+        interp[interpolation]
+        standard[standard]
+    end
+    subgraph input["Input"]
+        sources[sources]
+        values[values]
+        catalogue[catalogue]
+        deadline[deadline]
+        schema[schema/]
+    end
+    subgraph facts["Shared facts"]
+        services[services]
+        definitions[definitions]
+    end
+    subgraph rules["Rule base and rules"]
+        base[rules/base]
+        family[rules/family]
+        registry[rules/registry]
+    end
+    subgraph run["Run"]
+        orch[orchestrator]
+        verdict[verdict]
+    end
+    subgraph iface["Interface"]
+        cli[cli, __main__]
+    end
+    input --> foundation
+    facts --> foundation
+    base --> facts
+    base --> input
+    family --> base
+    family --> facts
+    registry --> family
+    orch --> base
+    orch --> catalogue
+    orch --> deadline
+    verdict --> orch
+    cli --> orch
+    cli --> registry
+    cli --> input
+```
+
+A rule imports the base and the facts, never another rule. `tests/test_architecture.py` fails on any other import.
+
+### 4.11 Class shape of the schema validator
+
+```mermaid
+classDiagram
+    class Keyword { <<abstract>> +name +check(value, schema, at, ctx) Problems }
+    class KeywordRegistry { +register(keyword) +get(name) Keyword }
+    class Validator { +validate(tree, schema) Problems }
+    class Problem { +path +message }
+    class Locator { +locate(path) Position }
+    Keyword <|-- PropertiesKeyword
+    Keyword <|-- RequiredKeyword
+    Keyword <|-- TypeKeyword
+    Keyword <|-- AllOfKeyword
+    Keyword <|-- RefKeyword
+    Validator o-- KeywordRegistry : dispatches
+    Validator ..> Problem : returns
+    Locator ..> Problem : positions
+```
+
+## 5. The flow for one file
+
+1. `sources.load` reads the declared files (paths relative to the root, `/` separators, sorted by path in byte order, repeated paths read once) and the env file given with `--env-file`. An unreadable file, a file outside the root, or a missing env file is exit 2.
+2. The orchestrator takes each file in turn, with its own time limit.
+3. Byte-level rules run on the raw bytes (STRUCT-004, STRUCT-005).
+4. The YAML parser builds the tree. If it fails, the file fails STRUCT-001 and every tree rule is not applicable.
+5. The schema validator checks the tree (STRUCT-002), for a complete file or a component.
+6. The other rules run on the tree and the declared kind. ENV-005 reads values from the env file.
+7. Findings are joined to the catalogue, ordered, and rendered.
+
+## 6. The verdict
+
+A rule reports where and what. The orchestrator adds the reason and the fix from the catalogue:
+
+```
+docker/bad.yaml:4:5  CMP-SECRET-005  (P1, P2, P7 ...)
+  Found: `DATABASE_PASSWORD` has a literal value
+  Why: A secret in a compose file is in version control and in every copy of it. ...
+  Fix: Move the value to .env, or to a Docker secret read from a file.
+```
+
+In JSON the same finding carries `rule`, `principles`, `location` (line and column), `detail`, `reason`, `fix` and `result`. The header records the checker, standard and constitution versions, the parser, the schema pin, `rulesInStandard`, `rulesChecked` and the inputs. Every finding from every failing sample must have all these fields (test strategy, section 1).
+
+
+The overall wording is "conforms to the Compose standard, version 1", never "this file is good".
+
+## 7. Exit codes and failure modes
+
+| Situation | Outcome |
+|---|---|
+| The file does not parse | Fails STRUCT-001 at the error's line and column; exit 1. Tree rules are not applicable. |
+| Bytes are not LF-terminated UTF-8 without a byte-order mark | Fails STRUCT-004; exit 1. |
+| No kind declaration | Fails STRUCT-005; exit 1. |
+| A file does not conform to the schema | Fails STRUCT-002 at the offending key or value; exit 1. |
+| A file uses `include:` or `extends:` | Fails STRUCT-006; the checker follows neither; exit 1. |
+| A file is outside the root, unreadable or missing, or the env file is missing | No report; exit 2 and a message on standard error. |
+| A rule raises, or the 5-second limit is reached | Exit 3, the rule or file named. |
+| The file nests more than the limit | Fails STRUCT-001; exit 1. |
+
+## 8. Determinism
+
+Same standard, inputs (files and env file) and checker version give byte-identical output. No environment, locale, hostname or network. The only clock is the per-file time limit. Files are sorted by path.
+
+## 8a. Hostile and large input
+
+The checker reads files it did not write.
+
+| Threat | Defence | Proved by |
+|---|---|---|
+| The file is run, sourced or evaluated | Nothing is executed. No process, `eval`, `exec` or network module may be imported. Interpolation is read, never expanded. | `tests/test_architecture.py`; `tests/test_safety.py` |
+| The file names a path outside the inputs (`include:`, `extends:`, `env_file:`) | None of them is read; `include:` and `extends:` fail STRUCT-006 | `tests/test_safety.py` |
+| Deep nesting | More than 64 levels fails STRUCT-001 (decision 009) | `tests/test_limits.py`, at and beyond the limit |
+| A very large or slow file | Each file may take 5 seconds, then exit 3 (decision 015 of Bash, as here) | `tests/test_limits.py`, with a clock the test controls |
+| Bytes that are not text | Byte-order mark, CRLF and invalid UTF-8 are reported by STRUCT-004 | `tests/test_encoding.py` |
+| A rule with a defect | A rule that raises is exit 3, never a pass | `tests/test_orchestrator.py` |
+| Output that differs by machine | No environment, locale, host or network; sorted files and findings; paths relative to the root | `tests/test_determinism.py` |
+| Anchors and aliases that multiply a file's size | Not resolved (STRUCT-007 fails them), so no expansion can happen | `tests/test_limits.py` |
+
+What the checker does not defend against: a file that is valid but wrong for the application (outside scope, PRD section 6), and a very large file that fits in the time limit but uses a lot of memory.
+
+## 9. Open points
+
+| Point | Resolution | Where |
+|---|---|---|
+| Docker dependency and PRD amendment | Dropped. The schema is built in; the PRD is unchanged. Agreed. | Decision 002 |
+| Compose version policy | Replaced by one pinned schema version. Agreed. | Decision 003 |
+| Configuration | None. Agreed. | Decision 004 |
+| Rules that cannot be judged | Mechanical tests. Agreed. | Decision 005 |
+| Rules Docker also enforces | No longer applies. | Decision 006 |
+| Files read by the checker | `include:` and `extends:` forbidden and not followed; `env_file:` never read; the env file is the one declared input. | Decision 007 |
+| The YAML subset | No anchors, aliases, merge keys or extra documents (PRD section 14); banned by STRUCT-007, never resolved. Agreed. | Decision 008 |
+| Canonical layout (PRD section 14) | LAYOUT-001 (top-level order) and LAYOUT-002 (service key order). Agreed. | Decision 008 |
+
+No point is open. Decisions 007 (`--env-file` required) and 009 (AC9 and AC12 apply; nesting limit 64) are agreed.
+
+## 10. Built, and where the build differs from this design
+
+Built: every module of section 4.1, the parser (4.8), the rule interface (4.2), the schema validator (4.11), the layering (4.4, enforced by `tests/test_architecture.py`), the verdict (6), the exit codes (7) and the hostile-input defences (8a). All 41 rules are in the registry, with golden samples for every clause.
+
+Differences from the design text, each recorded where it was decided:
+
+| Design says | Built | Why and where |
+|---|---|---|
+| `schema.py` (section 10, step 2) | a package, `schema/`, one class per keyword (4.11) | section 4.11 specifies one class per keyword, in the `schema/keywords/` package |
+| `Source` holds the tree once the parser is built | `sources.load` parses each file: `tree`, `parse_error`, `marks`, and the env values (`env`) | phase 1 and phase 3 plan (P2-1, P3-6) |
+| the env file is a path relative to the current directory | a path relative to `--root`, inside it | decision 010 |
+| `ServiceRule` built with the services fact (F-5, F-7) | built in phase 4, with `services.py` | delivery plan F-5, F-7 |
+| env-file values read by `values.py` (F-4) | built in phase 8; each `SourceFile` carries the values | delivery plan F-4 |
+| scalar typing of the schema (not stated) | YAML 1.2 core typing; a bare `${NAME}` accepted where a string, number, integer or boolean is expected | decision 011 (proposed) |
+| the time limit checked per file | checked before and after each rule, not inside one rule | delivery plan P2-7 |
+
+Not built: nothing in the design. Coverage: line coverage 100 per cent (`make py-coverage`) and branch coverage 100 per cent on the if, for and while arcs (`make py-branch`). The reference results for the schema validator are recorded (test strategy, section 4).

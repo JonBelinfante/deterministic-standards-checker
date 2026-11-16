@@ -1,0 +1,5 @@
+LAYOUT-001.c1	Sections in the order services, networks, volumes, configs, secrets pass.	sections-in-order	networks-before-services
+LAYOUT-001.c2	A section out of order is reported at its line.	sections-in-order	networks-before-services
+LAYOUT-001.c3	Sections that are absent are skipped: `services` then `secrets` passes.	sections-skipping-some	secrets-before-volumes
+LAYOUT-001.c4	Keys starting `x-` before `services` pass; after `services` they are reported.	extension-key-first	extension-key-last
+LAYOUT-001.c5	A component is judged the same way.	component-in-order	component-out-of-order

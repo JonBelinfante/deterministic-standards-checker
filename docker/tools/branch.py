@@ -1,0 +1,152 @@
+"""Branch (arc) coverage of the package, with the standard library only: python3 -B -m tools.branch
+
+The possible arcs come from the AST: from each `if`, `for` and `while` to its body, to its else (or to the next
+statement), and each loop body back to its header. The taken arcs come from a line trace of the test suite, run in this
+process. The tool fails (exit 1) below 100 per cent, and lists each arc not taken. It does not count the parts of a
+boolean expression or the paths of an exception; coverage tools that do, report slightly differently.
+"""
+import ast
+import glob
+import os
+import sys
+import types
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PACKAGE = os.path.join(ROOT, "composecheck")
+
+
+def statement_starts(tree) -> dict:
+    """Each line to the first line of the statement it belongs to: CPython may attribute a line of a multi-line
+    statement (such as a dict literal) to a line inside it."""
+    starts = {}
+    statements = [n for n in ast.walk(tree) if isinstance(n, ast.stmt)]
+    for node in sorted(statements, key=lambda n: -(n.end_lineno - n.lineno)):
+        for line in range(node.lineno, node.end_lineno + 1):
+            starts[line] = node.lineno
+    return starts
+
+
+def continue_targets(tree) -> dict:
+    """A `continue` emits no line event of its own; the next line run is the loop's header."""
+    targets = {}
+
+    def resumes_at(loop):
+        forever = isinstance(loop, ast.While) and isinstance(loop.test, ast.Constant) and loop.test.value is True
+        return loop.body[0].lineno if forever else loop.lineno
+
+    def walk(node, loop):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.Continue) and loop is not None:
+                targets[child.lineno] = resumes_at(loop)
+            elif isinstance(child, (ast.For, ast.While)):
+                walk(child, child)
+            else:
+                walk(child, loop)
+
+    walk(tree, None)
+    return targets
+
+
+def possible_arcs(path: str) -> set:
+    """The arcs of the file. CPython gives `while True:` no line event, and it has no decision, so its header is
+    not a node: an arc into it goes to the first line of its body, and an arc out of it is not counted."""
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    arcs = set()
+    unconditional = {}  # the header of `while True:` -> the first line of its body
+    continues = continue_targets(tree)
+
+    def add(source, target):
+        if source in unconditional:
+            return
+        target = continues.get(target, target)
+        arcs.add((source, unconditional.get(target, target)))
+
+    def block(statements, after):
+        for index, statement in enumerate(statements):
+            following = statements[index + 1].lineno if index + 1 < len(statements) else after
+            if isinstance(statement, ast.While) and isinstance(statement.test, ast.Constant) and statement.test.value is True:
+                unconditional[statement.lineno] = statement.body[0].lineno
+            if isinstance(statement, (ast.If, ast.For, ast.While)):
+                if statement.body:
+                    add(statement.lineno, statement.body[0].lineno)
+                if isinstance(statement, ast.If) and statement.orelse:
+                    add(statement.lineno, statement.orelse[0].lineno)
+                    block(statement.orelse, following)
+                elif following is not None:
+                    add(statement.lineno, following)
+                if isinstance(statement, ast.If):
+                    block(statement.body, following)
+                else:
+                    block(statement.body, statement.lineno)
+            elif isinstance(statement, (ast.FunctionDef, ast.ClassDef)):
+                block(statement.body, None)
+            elif isinstance(statement, ast.Try):
+                block(statement.body, following)
+                for handler in statement.handlers:
+                    block(handler.body, following)
+            elif isinstance(statement, ast.With):
+                block(statement.body, following)
+
+    block(tree.body, None)
+    return arcs
+
+
+def main() -> int:
+    taken = set()
+    last = {}
+    starts, continues = {}, {}
+    for path in glob.glob(os.path.join(PACKAGE, "**", "*.py"), recursive=True):
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        starts[path] = statement_starts(tree)
+        continues[path] = continue_targets(tree)
+
+    def tracer(frame, event, arg):
+        path = frame.f_code.co_filename
+        if not path.startswith(PACKAGE):
+            return None
+        if event == "line":
+            line = starts[path].get(frame.f_lineno, frame.f_lineno)
+            previous = last.get(id(frame))
+            if line in continues[path]:
+                # a `continue` may or may not emit its own line event: the arc is to the loop header either way
+                header = continues[path][line]
+                if previous is not None and previous != line:
+                    taken.add((path, previous, header))
+                line = header
+            elif previous is not None and previous != line:
+                taken.add((path, previous, line))
+            last[id(frame)] = line
+        elif event == "return":
+            last.pop(id(frame), None)
+        return tracer
+
+    os.chdir(ROOT)
+    sys.path.insert(0, ROOT)
+    sys.settrace(tracer)
+    try:
+        suite = unittest.defaultTestLoader.discover("tests", top_level_dir=".")
+        result = unittest.TextTestRunner(stream=open(os.devnull, "w")).run(suite)
+    finally:
+        sys.settrace(None)
+    if not result.wasSuccessful():
+        print(f"the tests failed: {len(result.failures)} failures, {len(result.errors)} errors")
+        return 1
+    total = missed = 0
+    for path in sorted(glob.glob(os.path.join(PACKAGE, "**", "*.py"), recursive=True)):
+        arcs = possible_arcs(path)
+        got = {(a, b) for p, a, b in taken if p == path}
+        gone = sorted(arcs - got)
+        total += len(arcs)
+        missed += len(gone)
+        for source, target in gone:
+            print(f"{os.path.relpath(path, ROOT)}:{source} -> {target}")
+    percent = 100.0 * (total - missed) / total
+    print(f"{total} possible branch arcs, {missed} not taken: {percent:.1f}% branch coverage")
+    return 0 if missed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

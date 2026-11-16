@@ -1,0 +1,6 @@
+STRUCT-005.c1	A first line `# compose-kind: complete` passes.	kind-complete	no-kind-line
+STRUCT-005.c2	A first line `# compose-kind: component` passes.	kind-component	no-kind-line
+STRUCT-005.c3	A file with no kind line is reported.	kind-complete	no-kind-line
+STRUCT-005.c4	A kind other than complete or component is reported.	kind-complete	kind-unknown-value
+STRUCT-005.c5	A kind line that is not the first line (a blank line or another comment before it) is reported.	kind-complete	kind-on-second-line
+STRUCT-005.c6	The kind is never inferred from the content.	kind-component	complete-looking-without-kind

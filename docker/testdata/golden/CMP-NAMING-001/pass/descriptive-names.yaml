@@ -1,0 +1,12 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+networks:
+  front-tier: {}
+volumes:
+  db-data: {}
+secrets:
+  db-password: {file: ./p}
+configs:
+  nginx-config: {file: ./n}

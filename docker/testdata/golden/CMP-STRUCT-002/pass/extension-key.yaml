@@ -1,0 +1,6 @@
+# compose-kind: complete
+x-shared:
+  level: 1
+services:
+  web:
+    image: nginx

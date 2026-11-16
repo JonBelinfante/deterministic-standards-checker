@@ -1,0 +1,6 @@
+SECRET-006.c1	`USER`, `USERNAME`, `*_USER` and `*_USERNAME` with a bare `${VAR}` pass.	user-injected	user-literal
+SECRET-006.c2	A literal value is reported (mapping and list forms).	user-injected	user-literal
+SECRET-006.c3	A default `${VAR:-admin}` is reported.	user-injected	user-with-default
+SECRET-006.c4	`${VAR:?message}` passes.	user-required-message	user-literal
+SECRET-006.c5	A variable listed with no value passes.	user-listed-without-value	user-literal
+SECRET-006.c6	A name that only contains `USER` (`USERID`, `SUPERUSERS`) is not covered.	lookalike-names	user-literal

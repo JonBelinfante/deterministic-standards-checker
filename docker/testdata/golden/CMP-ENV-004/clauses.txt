@@ -1,0 +1,2 @@
+ENV-004.c1	`environment:` as a mapping passes.	environment-mapping	environment-list
+ENV-004.c2	`environment:` as a list is reported.	environment-mapping	environment-list

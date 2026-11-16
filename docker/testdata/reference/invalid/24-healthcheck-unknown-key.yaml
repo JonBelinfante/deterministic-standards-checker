@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    healthcheck:
+      test: [CMD, x]
+      bogus: 1

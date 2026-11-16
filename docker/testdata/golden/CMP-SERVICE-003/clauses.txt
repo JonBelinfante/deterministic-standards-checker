@@ -1,0 +1,5 @@
+SERVICE-003.c1	A `container_name` with no replicas passes.	container-name-no-replicas	container-name-with-replicas
+SERVICE-003.c2	A `container_name` with `deploy.replicas` greater than 1 is reported.	container-name-replicas-one	container-name-with-replicas
+SERVICE-003.c3	`deploy.replicas: 1` with a `container_name` passes.	container-name-replicas-one	container-name-with-replicas
+SERVICE-003.c4	Many replicas with no `container_name` pass.	replicas-no-container-name	container-name-with-replicas
+SERVICE-003.c5	A `container_name` that does not start with a letter or digit, or has a character other than letters, digits, `_`, `.` and `-`, is reported.	container-name-no-replicas	container-name-bad-characters

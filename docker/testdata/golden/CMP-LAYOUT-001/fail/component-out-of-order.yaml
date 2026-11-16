@@ -1,0 +1,6 @@
+# compose-kind: component
+networks:
+  net: {}
+services:
+  web:
+    image: nginx

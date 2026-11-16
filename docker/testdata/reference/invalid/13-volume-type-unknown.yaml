@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    volumes:
+      - type: bogus
+        target: /x

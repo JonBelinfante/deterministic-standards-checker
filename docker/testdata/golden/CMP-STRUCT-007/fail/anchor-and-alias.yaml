@@ -1,0 +1,7 @@
+# compose-kind: complete
+x-base: &base
+  restart: always
+services:
+  web:
+    <<: *base
+    image: nginx

@@ -1,0 +1,87 @@
+"""Top-level definitions and the names services refer to (F-6; design 4.4): networks, volumes, secrets and configs.
+A shared fact. It reads the tree and judges nothing."""
+from typing import Dict, List, Optional, Tuple
+
+from .services import service_entries
+from .yaml.tree import Mapping, Scalar, Sequence
+
+SECTIONS = ("networks", "volumes", "secrets", "configs")
+PATH_STARTS = ("/", "~", ".")
+DEFAULT_NETWORK = "default"  # Compose always provides it; it need not be defined
+
+
+def attribute(node, name: str):
+    return node.get(name) if isinstance(node, Mapping) else None
+
+
+def key_node(node, name: str) -> Optional[Scalar]:
+    if isinstance(node, Mapping):
+        for key, _ in node.entries:
+            if key.value == name:
+                return key
+    return None
+
+
+def defined(tree, section: str) -> Dict[str, Tuple[Scalar, object]]:
+    """The top-level entries of `section`: name to (key, value). Empty when there are none."""
+    if not isinstance(tree, Mapping):
+        return {}
+    value = tree.get(section)
+    if not isinstance(value, Mapping):
+        return {}
+    return {key.value: (key, node) for key, node in value.entries}
+
+
+def is_external(node) -> bool:
+    value = attribute(node, "external")
+    return isinstance(value, Scalar) and value.value == "true"
+
+
+def is_path(text: str) -> bool:
+    return text.startswith(PATH_STARTS)
+
+
+def labels(node) -> List[Tuple[str, Scalar]]:
+    """The label names of a top-level definition, in map or list form, each with the node where it is written."""
+    value = attribute(node, "labels")
+    if isinstance(value, Mapping):
+        return [(key.value, key) for key, _ in value.entries]
+    if isinstance(value, Sequence):
+        return [(item.value.split("=", 1)[0], item) for item in value.items if isinstance(item, Scalar)]
+    return []
+
+
+def references(tree, section: str) -> List[Tuple[str, object]]:
+    """The names each service refers to in `section`, with the node where each is written.
+
+    Short and long syntax. An anonymous volume and a bind mount are not names; a volume of type volume is.
+    """
+    found = []
+    for _, service in service_entries(tree):
+        items = attribute(service, section)
+        if isinstance(items, Mapping):
+            if section == "networks":
+                found += [(key.value, key) for key, _ in items.entries]
+            continue
+        if not isinstance(items, Sequence):
+            continue
+        for item in items.items:
+            found += _names_in(section, item)
+    return found
+
+
+def _names_in(section: str, item) -> List[Tuple[str, object]]:
+    if section == "volumes":
+        if isinstance(item, Scalar):
+            if ":" not in item.value:
+                return []
+            source = item.value.split(":", 1)[0]
+            return [] if not source or is_path(source) else [(source, item)]
+        kind, source = attribute(item, "type"), attribute(item, "source")
+        if isinstance(kind, Scalar) and kind.value == "volume" and isinstance(source, Scalar) and source.value:
+            return [(source.value, source)]
+        return []
+    if isinstance(item, Scalar):
+        return [(item.value, item)]
+    source = attribute(item, "source")
+    return [(source.value, source)] if isinstance(source, Scalar) else []

@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+volumes:
+  db-data:
+    labels:
+      com.docker.compose.custom: gold

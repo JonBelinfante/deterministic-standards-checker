@@ -1,0 +1,67 @@
+PYTHON ?= python3
+LOGS ?= logs
+
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
+.PHONY: py-test py-test-log py-coverage py-branch py-run py-docs py-clauses py-snapshot py-build py-reference release-check plugin-build py-release
+
+# Every test.
+py-test:
+	$(PYTHON) -B -m unittest discover -s tests -t .
+
+# Every test, each named, with the output also kept in logs/ (not in git).
+py-test-log:
+	mkdir -p $(LOGS)
+	$(PYTHON) -B -m unittest discover -s tests -t . -v 2>&1 | tee $(LOGS)/py-test-$$(date -u +%Y%m%dT%H%M%SZ).log
+
+# Line coverage of the package must be 100 per cent (stdlib only; see tools/coverage.py).
+py-coverage:
+	$(PYTHON) -B -m tools.coverage
+
+# Branch (arc) coverage of the package must be 100 per cent (stdlib only; see tools/branch.py for what it counts).
+py-branch:
+	$(PYTHON) -B -m tools.branch
+
+# The comfort corpus (the standard's examples) must report no findings.
+py-run:
+	$(PYTHON) -B -m composecheck check --root testdata/comfort --env-file .env.example $$(cd testdata/comfort && ls *.yaml)
+
+# Regenerate the rule tables of the standard from composecheck/data/rules.json.
+py-docs:
+	$(PYTHON) -B -m tools.standard_docs
+
+# Regenerate the clause manifests (testdata/golden/CMP-*/clauses.txt) from tools/clauses/.
+py-clauses:
+	$(PYTHON) -B -m tools.make_clauses
+
+# Record the verdict on the comfort corpus as the expected output. Read the diff before committing it.
+py-snapshot:
+	$(PYTHON) -B -m composecheck check --root testdata/comfort --env-file .env.example --format json $$(cd testdata/comfort && ls *.yaml) > testdata/comfort/expected.json
+
+# The single-file deliverable: dist/composecheck.pyz and its checksum (reproducible; the same bytes every build).
+py-build:
+	$(PYTHON) -B -m tools.build_zipapp dist
+
+# The reference run for the schema validator (test strategy, section 4). Makes .refvenv/ (git-ignored) with the pinned
+# third-party validator, reruns the official validator on testdata/reference/, rewrites the recorded results, and runs
+# the reference test. The checker and the suite do not use these packages; this target is the only place they are used.
+REFVENV := .refvenv
+py-reference:
+	test -x $(REFVENV)/bin/python || $(PYTHON) -m venv $(REFVENV)
+	$(REFVENV)/bin/pip install -q "jsonschema==4.23.0" "PyYAML==6.0.2"
+	$(REFVENV)/bin/python tools/reference_run.py
+	$(PYTHON) -B -m unittest tests.test_reference
+
+# The release check for the single file: two identical builds, and the file runs alone on the corpus.
+release-check:
+	$(PYTHON) -B -m tools.release_check
+
+# The Claude plugin (decision 012): dist/plugin/ is a marketplace holding compose-standard, with the checker built in.
+plugin-build:
+	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# The whole test pyramid, in order, as the release gate (test strategy, section 13). Stops at the first failure.
+# Not covered here: other platforms and Python versions (section 13, gap 1), and the owner's review.
+py-release: py-test py-coverage py-branch py-run py-build release-check plugin-build py-reference
+	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms and Python versions (test strategy, section 13)."

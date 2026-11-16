@@ -1,0 +1,5 @@
+SECRET-003.c1	A secret with `file` only passes.	secret-file	secret-both-sources
+SECRET-003.c2	A secret with `environment` only passes.	secret-environment	secret-both-sources
+SECRET-003.c3	A secret with both `file` and `environment` is reported.	secret-file	secret-both-sources
+SECRET-003.c4	A secret with neither is reported.	secret-file	secret-no-source
+SECRET-003.c5	A secret with `content` is reported.	secret-file	secret-content

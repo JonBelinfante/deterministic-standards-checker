@@ -1,0 +1,11 @@
+# compose-kind: component
+services:
+  api:
+    build:
+      context: ./api
+    ports:
+      - "${API_DEBUG_PORT}:${API_DEBUG_CONTAINER_PORT}"
+    volumes:
+      - ./api/src:/app/src
+    environment:
+      LOG_LEVEL: debug

@@ -1,0 +1,100 @@
+{
+ "failingPaths": {
+  "01-unknown-top-level-key.yaml": [
+   ""
+  ],
+  "02-unknown-service-key.yaml": [
+   "/services/web"
+  ],
+  "03-ports-as-a-number.yaml": [
+   "/services/web/ports"
+  ],
+  "04-depends-on-as-a-string.yaml": [
+   "/services/web/depends_on"
+  ],
+  "05-network-priority-a-word.yaml": [
+   "/services/web/networks"
+  ],
+  "06-boolean-as-a-word.yaml": [
+   "/services/web/use_api_socket"
+  ],
+  "07-container-name-one-character.yaml": [
+   "/services/web/container_name"
+  ],
+  "08-pull-policy-unknown.yaml": [
+   "/services/web/pull_policy"
+  ],
+  "09-cgroup-unknown.yaml": [
+   "/services/web/cgroup"
+  ],
+  "10-condition-unknown.yaml": [
+   "/services/web/depends_on"
+  ],
+  "11-duplicate-ports.yaml": [
+   "/services/web/ports"
+  ],
+  "12-duplicate-cap-add.yaml": [
+   "/services/web/cap_add"
+  ],
+  "13-volume-type-unknown.yaml": [
+   "/services/web/volumes/0"
+  ],
+  "14-oom-score-out-of-range.yaml": [
+   "/services/web/oom_score_adj"
+  ],
+  "15-secrets-as-a-number.yaml": [
+   "/secrets"
+  ],
+  "16-networks-as-a-list.yaml": [
+   "/networks"
+  ],
+  "17-configs-as-a-word.yaml": [
+   "/configs"
+  ],
+  "18-service-not-a-mapping.yaml": [
+   "/services/web"
+  ],
+  "19-services-as-a-list.yaml": [
+   "/services"
+  ],
+  "20-healthcheck-test-a-number.yaml": [
+   "/services/web/healthcheck/test"
+  ],
+  "21-build-context-a-number.yaml": [
+   "/services/web/build"
+  ],
+  "22-labels-as-a-number.yaml": [
+   "/services/web/labels"
+  ],
+  "23-environment-as-a-number.yaml": [
+   "/services/web/environment"
+  ],
+  "24-healthcheck-unknown-key.yaml": [
+   "/services/web/healthcheck"
+  ],
+  "25-expose-item-an-object.yaml": [
+   "/services/web/expose/0"
+  ],
+  "26-extends-as-a-number.yaml": [
+   "/services/web/extends"
+  ],
+  "27-logging-driver-a-number.yaml": [
+   "/services/web/logging/driver"
+  ],
+  "28-ulimits-as-a-list.yaml": [
+   "/services/web/ulimits"
+  ],
+  "29-restart-policy-object.yaml": [
+   "/services/web/deploy/replicas"
+  ],
+  "30-unknown-network-config-key.yaml": [
+   "/services/web/networks"
+  ]
+ },
+ "versions": {
+  "PyYAML": "6.0.2",
+  "jsonschema": "4.23.0",
+  "schemaSha256": "d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64",
+  "validator": "jsonschema Draft202012Validator"
+ }
+}

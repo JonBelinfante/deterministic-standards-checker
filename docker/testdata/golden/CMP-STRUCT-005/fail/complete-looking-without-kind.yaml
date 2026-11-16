@@ -1,0 +1,4 @@
+# Web service
+services:
+  web:
+    image: nginx

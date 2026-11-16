@@ -1,0 +1,4 @@
+CONFIG-001.c1	In a complete file, a config defined at the top level passes.	config-defined	config-undefined
+CONFIG-001.c2	A service config that is not defined is reported (short and long syntax).	config-defined	config-undefined
+CONFIG-001.c3	A config marked `external: true` passes.	config-external	config-undefined
+CONFIG-001.c4	A component may refer to a config another file defines.	component-config-elsewhere	config-undefined

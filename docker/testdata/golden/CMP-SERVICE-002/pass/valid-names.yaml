@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+  2fa-web:
+    image: nginx
+  api-gateway:
+    image: nginx

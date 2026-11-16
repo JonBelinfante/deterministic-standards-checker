@@ -1,0 +1,7 @@
+STRUCT-007.c1	A file with no anchor, alias, merge key or second document passes.	services-written-out	anchor-and-alias
+STRUCT-007.c2	An anchor (`&name`) is reported at its line and column.	services-written-out	anchor-and-alias
+STRUCT-007.c3	An alias (`*name`) is reported.	services-written-out	alias-only
+STRUCT-007.c4	A merge key (`<<`) is reported.	services-written-out	merge-key
+STRUCT-007.c5	A second YAML document (`---` after content) is reported.	services-written-out	second-document
+STRUCT-007.c6	An `&` or `*` inside a quoted string or a comment is not an anchor or alias.	ampersand-in-a-string	anchor-and-alias
+STRUCT-007.c7	Nothing is resolved: the checker judges the file as written.	services-written-out	merge-key

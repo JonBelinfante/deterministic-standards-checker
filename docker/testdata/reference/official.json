@@ -1,0 +1,325 @@
+{
+ "files": {
+  "01-unknown-top-level-key.yaml": [
+   {
+    "keyword": "additionalProperties",
+    "message": "'bogus' does not match any of the regexes: '^x-'",
+    "path": "/"
+   }
+  ],
+  "02-unknown-service-key.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('imag' was unexpected)",
+    "path": "/services/web"
+   }
+  ],
+  "03-ports-as-a-number.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('ports' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "type",
+    "message": "8080 is not of type 'array'",
+    "path": "/services/web/ports"
+   }
+  ],
+  "04-depends-on-as-a-string.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('depends_on' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "'db' is not valid under any of the given schemas",
+    "path": "/services/web/depends_on"
+   }
+  ],
+  "05-network-priority-a-word.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'networks' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "{'net': {'priority': 'many'}} is not valid under any of the given schemas",
+    "path": "/services/web/networks"
+   }
+  ],
+  "06-boolean-as-a-word.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'use_api_socket' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "type",
+    "message": "'maybe' is not of type 'boolean'",
+    "path": "/services/web/use_api_socket"
+   }
+  ],
+  "07-container-name-one-character.yaml": [
+   {
+    "keyword": "pattern",
+    "message": "'a' does not match '[a-zA-Z0-9][a-zA-Z0-9_.-]+'",
+    "path": "/services/web/container_name"
+   }
+  ],
+  "08-pull-policy-unknown.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'pull_policy' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "pattern",
+    "message": "'sometimes' does not match '^(always|never|build|if_not_present|missing|refresh|daily|weekly|every_([0-9]+[wdhms])+)$'",
+    "path": "/services/web/pull_policy"
+   }
+  ],
+  "09-cgroup-unknown.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('cgroup', 'image' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "enum",
+    "message": "'maybe' is not one of ['host', 'private']",
+    "path": "/services/web/cgroup"
+   }
+  ],
+  "10-condition-unknown.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('depends_on' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "{'db': {'condition': 'maybe'}} is not valid under any of the given schemas",
+    "path": "/services/web/depends_on"
+   }
+  ],
+  "11-duplicate-ports.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('ports' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "uniqueItems",
+    "message": "['80:80', '80:80'] has non-unique elements",
+    "path": "/services/web/ports"
+   }
+  ],
+  "12-duplicate-cap-add.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('cap_add', 'image' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "uniqueItems",
+    "message": "['NET_ADMIN', 'NET_ADMIN'] has non-unique elements",
+    "path": "/services/web/cap_add"
+   }
+  ],
+  "13-volume-type-unknown.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'volumes' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "{'type': 'bogus', 'target': '/x'} is not valid under any of the given schemas",
+    "path": "/services/web/volumes/0"
+   }
+  ],
+  "14-oom-score-out-of-range.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'oom_score_adj' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "5000 is not valid under any of the given schemas",
+    "path": "/services/web/oom_score_adj"
+   }
+  ],
+  "15-secrets-as-a-number.yaml": [
+   {
+    "keyword": "type",
+    "message": "5 is not of type 'object'",
+    "path": "/secrets"
+   }
+  ],
+  "16-networks-as-a-list.yaml": [
+   {
+    "keyword": "type",
+    "message": "['net'] is not of type 'object'",
+    "path": "/networks"
+   }
+  ],
+  "17-configs-as-a-word.yaml": [
+   {
+    "keyword": "type",
+    "message": "'x' is not of type 'object'",
+    "path": "/configs"
+   }
+  ],
+  "18-service-not-a-mapping.yaml": [
+   {
+    "keyword": "type",
+    "message": "'nginx' is not of type 'object'",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "type",
+    "message": "'nginx' is not of type 'object'",
+    "path": "/services/web"
+   }
+  ],
+  "19-services-as-a-list.yaml": [
+   {
+    "keyword": "type",
+    "message": "['web'] is not of type 'object'",
+    "path": "/services"
+   }
+  ],
+  "20-healthcheck-test-a-number.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('healthcheck' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "5 is not valid under any of the given schemas",
+    "path": "/services/web/healthcheck/test"
+   }
+  ],
+  "21-build-context-a-number.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('build' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "{'context': 5} is not valid under any of the given schemas",
+    "path": "/services/web/build"
+   }
+  ],
+  "22-labels-as-a-number.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'labels' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "5 is not valid under any of the given schemas",
+    "path": "/services/web/labels"
+   }
+  ],
+  "23-environment-as-a-number.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('environment', 'image' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "5 is not valid under any of the given schemas",
+    "path": "/services/web/environment"
+   }
+  ],
+  "24-healthcheck-unknown-key.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('healthcheck' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "additionalProperties",
+    "message": "'bogus' does not match any of the regexes: '^x-'",
+    "path": "/services/web/healthcheck"
+   }
+  ],
+  "25-expose-item-an-object.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('expose' was unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "type",
+    "message": "{'a': 1} is not of type 'string', 'number'",
+    "path": "/services/web/expose/0"
+   }
+  ],
+  "26-extends-as-a-number.yaml": [
+   {
+    "keyword": "oneOf",
+    "message": "5 is not valid under any of the given schemas",
+    "path": "/services/web/extends"
+   }
+  ],
+  "27-logging-driver-a-number.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'logging' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "type",
+    "message": "1 is not of type 'string'",
+    "path": "/services/web/logging/driver"
+   }
+  ],
+  "28-ulimits-as-a-list.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'ulimits' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "type",
+    "message": "[5] is not of type 'object'",
+    "path": "/services/web/ulimits"
+   }
+  ],
+  "29-restart-policy-object.yaml": [
+   {
+    "keyword": "type",
+    "message": "[1] is not of type 'integer', 'string'",
+    "path": "/services/web/deploy/replicas"
+   }
+  ],
+  "30-unknown-network-config-key.yaml": [
+   {
+    "keyword": "unevaluatedProperties",
+    "message": "Unevaluated properties are not allowed ('image', 'networks' were unexpected)",
+    "path": "/services/web"
+   },
+   {
+    "keyword": "oneOf",
+    "message": "{'net': {'bogus': 1}} is not valid under any of the given schemas",
+    "path": "/services/web/networks"
+   }
+  ]
+ },
+ "versions": {
+  "PyYAML": "6.0.2",
+  "jsonschema": "4.23.0",
+  "schemaSha256": "d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64",
+  "validator": "jsonschema Draft202012Validator"
+ }
+}

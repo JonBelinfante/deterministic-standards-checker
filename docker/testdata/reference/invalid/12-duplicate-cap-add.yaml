@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    cap_add:
+      - NET_ADMIN
+      - NET_ADMIN

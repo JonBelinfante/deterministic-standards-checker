@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    volumes:
+      - db-data:/var/lib/data
+volumes:
+  db-data: {}

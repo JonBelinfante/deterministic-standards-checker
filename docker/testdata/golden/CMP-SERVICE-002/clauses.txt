@@ -1,0 +1,7 @@
+SERVICE-002.c1	A lowercase name with digits and hyphens passes, including one that starts with a digit.	valid-names	uppercase-name
+SERVICE-002.c2	A capital letter is reported.	valid-names	uppercase-name
+SERVICE-002.c3	An underscore is reported.	valid-names	underscore-name
+SERVICE-002.c4	A dot is reported.	valid-names	dot-name
+SERVICE-002.c5	A name that starts or ends with a hyphen is reported.	valid-names	hyphen-at-the-edge
+SERVICE-002.c6	A name of 63 characters passes; 64 is reported.	name-of-63-characters	name-of-64-characters
+SERVICE-002.c7	A name written as a quoted or non-string key (a number, `yes`) is judged by its text.	valid-names	boolean-looking-name

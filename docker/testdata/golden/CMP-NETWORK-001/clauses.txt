@@ -1,0 +1,5 @@
+NETWORK-001.c1	In a complete file, a service network defined at the top level passes.	network-defined	network-undefined
+NETWORK-001.c2	A service network that is not defined is reported (list and mapping forms).	network-defined	network-undefined
+NETWORK-001.c3	A network marked `external: true` passes.	network-external	network-undefined
+NETWORK-001.c4	A component may refer to a network another file defines.	component-network-elsewhere	network-undefined
+NETWORK-001.c5	A network with aliases in the mapping form is judged the same way.	network-with-aliases	network-aliases-undefined

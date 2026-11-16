@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    ports:
+      - target: ${WEB_CONTAINER_PORT}
+        published: ${WEB_PORT}

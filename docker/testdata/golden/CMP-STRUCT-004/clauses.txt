@@ -1,0 +1,6 @@
+STRUCT-004.c1	UTF-8, LF line endings, no byte-order mark and a final newline pass.	clean-bytes	byte-order-mark
+STRUCT-004.c2	A byte-order mark is reported.	clean-bytes	byte-order-mark
+STRUCT-004.c3	CRLF line endings are reported.	clean-bytes	crlf-endings
+STRUCT-004.c4	A lone CR is reported.	clean-bytes	lone-carriage-return
+STRUCT-004.c5	A missing final newline is reported.	clean-bytes	no-final-newline
+STRUCT-004.c6	Bytes that are not valid UTF-8 are reported without a crash.	clean-bytes	invalid-utf8

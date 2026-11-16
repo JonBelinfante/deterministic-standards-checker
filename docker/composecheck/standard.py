@@ -1,0 +1,19 @@
+"""The house lists that rule texts quote (design 4.1, F-1). A test checks that each list appears in its rule's text
+in rules.json, so the code and the standard cannot drift apart. Only the lists the rules use are here."""
+
+EXTENSION_PREFIX = "x-"
+TOP_LEVEL_ORDER = ("services", "networks", "volumes", "configs", "secrets")
+SERVICE_ORDER = (
+    "image", "build", "container_name", "command", "entrypoint", "ports", "expose", "networks", "volumes",
+    "configs", "secrets", "env_file", "environment", "labels", "healthcheck", "deploy", "logging", "depends_on",
+    "restart",
+)
+NAME_SECTIONS = ("services", "networks", "volumes", "secrets", "configs")
+PLACEHOLDER_WORDS = ("foo", "bar", "baz", "test", "tmp", "temp", "thing", "stuff", "misc", "example", "sample")
+RESERVED_PREFIX = "com.docker.compose."
+ENVIRONMENT_HOST_SUFFIXES = ("_HOST", "_HOSTNAME")
+ENVIRONMENT_NAME_SUFFIXES = ("_HOST", "_HOSTNAME", "_NAME", "_URL", "_VERSION")
+PORT_SUFFIX = "_PORT"
+SENSITIVE_WORDS = ("PASSWORD", "PASSWD", "SECRET", "TOKEN", "KEY", "CREDENTIAL", "CREDENTIALS", "PRIVATE")
+USER_NAMES = ("USER", "USERNAME")
+PORT_RANGE = (1, 65535)

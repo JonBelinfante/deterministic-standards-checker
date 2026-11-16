@@ -1,0 +1,7 @@
+NAMING-002.c1	A label key with four reverse-DNS parts passes.	label-reverse-dns	label-one-part
+NAMING-002.c2	A one-part key (`tier`) is reported.	label-reverse-dns	label-one-part
+NAMING-002.c3	A two-part key (`app.tier`) is reported.	label-reverse-dns	label-two-parts
+NAMING-002.c4	A three-part key passes.	label-three-parts	label-two-parts
+NAMING-002.c5	A part with a capital letter or underscore is reported.	label-reverse-dns	label-bad-part
+NAMING-002.c6	Labels in list form (`- key=value`) are judged by their key.	label-list-form	label-list-one-part
+NAMING-002.c7	Network and volume labels are judged the same way.	label-reverse-dns	network-volume-label-one-part

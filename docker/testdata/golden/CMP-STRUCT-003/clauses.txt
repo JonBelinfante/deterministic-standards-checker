@@ -1,0 +1,4 @@
+STRUCT-003.c1	A complete file with at least one service passes.	one-service	no-services-key
+STRUCT-003.c2	A complete file with no `services:` key is reported.	one-service	no-services-key
+STRUCT-003.c3	A complete file whose `services:` is empty is reported.	one-service	empty-services
+STRUCT-003.c4	A component with no `services:` is not applicable.	component-without-services	no-services-key

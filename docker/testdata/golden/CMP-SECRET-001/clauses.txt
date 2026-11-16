@@ -1,0 +1,4 @@
+SECRET-001.c1	In a complete file, a secret defined at the top level passes.	secret-defined	secret-undefined
+SECRET-001.c2	A service secret that is not defined is reported (short and long syntax).	secret-defined	secret-undefined
+SECRET-001.c3	A secret marked `external: true` passes.	secret-external	secret-undefined
+SECRET-001.c4	A component may refer to a secret another file defines.	component-secret-elsewhere	secret-undefined

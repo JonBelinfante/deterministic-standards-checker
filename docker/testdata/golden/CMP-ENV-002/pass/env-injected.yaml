@@ -1,0 +1,9 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    environment:
+      DB_HOST: ${DB_HOST}
+      APP_NAME: ${APP_NAME}
+      API_URL: ${API_URL}
+      IMAGE_VERSION: ${IMAGE_VERSION}

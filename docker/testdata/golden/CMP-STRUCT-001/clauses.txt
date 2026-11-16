@@ -1,0 +1,7 @@
+STRUCT-001.c1	A well-formed YAML file parses.	minimal-service	unclosed-quote
+STRUCT-001.c2	A quotation mark that is never closed is reported at its line and column.	minimal-service	unclosed-quote
+STRUCT-001.c3	Tab indentation is reported.	minimal-service	tab-indentation
+STRUCT-001.c4	A mapping line indented inconsistently is reported.	minimal-service	inconsistent-indent
+STRUCT-001.c5	A feature outside the supported YAML subset (an explicit tag such as `!!str`, a second document) is reported.	minimal-service	explicit-tag
+STRUCT-001.c6	A file nested deeper than the limit is reported.	nested-at-the-limit	nested-over-the-limit
+STRUCT-001.c7	When the file does not parse, the tree rules are not applicable and report nothing.	minimal-service	unclosed-quote

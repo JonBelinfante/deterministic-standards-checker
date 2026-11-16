@@ -1,0 +1,76 @@
+# compose-kind: complete
+# Shop: web front end, API and database.
+# Settings come from .env (see .env.example). Secrets are files under ./secrets, never committed.
+services:
+  web:
+    image: example/shop-web:${SHOP_VERSION:?SHOP_VERSION must be set}
+    ports:
+      - "${WEB_PORT}:${WEB_CONTAINER_PORT}"
+    networks:
+      - front-tier
+    environment:
+      API_HOST: ${API_HOST}
+      API_PORT: ${API_PORT}
+    labels:
+      com.example.shop.tier: frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    image: example/shop-api:${SHOP_VERSION:?SHOP_VERSION must be set}
+    networks:
+      - front-tier
+      - back-tier
+    secrets:
+      - db-password
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD_FILE: /run/secrets/db-password
+    labels:
+      com.example.shop.tier: backend
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:${API_PORT}/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16.4
+    networks:
+      - back-tier
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    secrets:
+      - db-password
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db-password
+    labels:
+      com.example.shop.tier: data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  front-tier:
+  back-tier:
+    internal: true
+
+volumes:
+  db-data:
+
+secrets:
+  db-password:
+    file: ./secrets/db-password.txt

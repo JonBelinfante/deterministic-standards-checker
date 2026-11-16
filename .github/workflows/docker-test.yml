@@ -1,0 +1,74 @@
+name: docker-test
+
+# The Docker Compose checker (docker/). Runs when docker/ or this file changes, on pull requests and on pushes to main.
+# Cost control (see ci.yml): one Ubuntu job on Python 3.9; the clean-machine job is short and runs on a fresh runner.
+#   test   the tests, the comfort corpus, the standard's tables, and the single-file build (checksum published)
+#   clean  the built file, run with only the interpreter (python3 -I) on a fresh runner (AC15)
+
+on:
+  pull_request:
+    paths: ["docker/**", ".github/workflows/docker-test.yml"]
+  push:
+    branches: [main]
+    paths: ["docker/**", ".github/workflows/docker-test.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: docker-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: docker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: Test the Compose checker
+        run: make py-test
+      - name: Line coverage of the package is 100 per cent
+        run: make py-coverage
+      - name: Branch coverage of the package is 100 per cent
+        run: make py-branch
+      - name: The comfort corpus conforms
+        run: make py-run
+      - name: The standard's tables match rules.json (make py-docs leaves the file unchanged)
+        run: |
+          make py-docs
+          git diff --exit-code -- docs/compose-standard.md
+      - name: Build the single file and check it is reproducible
+        run: |
+          make py-build
+          make py-build
+          sha256sum -c dist/composecheck.pyz.sha256
+      - name: Stage the file and the comfort corpus for the clean job
+        run: |
+          mkdir -p artifact
+          cp dist/composecheck.pyz dist/composecheck.pyz.sha256 artifact/
+          cp -r testdata/comfort/. artifact/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: composecheck
+          path: docker/artifact/
+          include-hidden-files: true
+          if-no-files-found: error
+
+  clean:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: composecheck
+          path: artifact
+      - name: "Only the interpreter: the file's checksum, then a run from this folder"
+        working-directory: artifact
+        run: |
+          python3 --version
+          sha256sum -c composecheck.pyz.sha256
+          python3 -I composecheck.pyz check --root . --env-file .env.example \
+            small.yaml medium.yaml large.yaml compose.override.yaml compose.prod.yaml

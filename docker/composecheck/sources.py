@@ -1,0 +1,104 @@
+"""The input files: each declared file read once, with its path relative to the root, sorted in byte order, and its
+kind taken from line 1 (PRD section 10; Compose design section 5).
+
+This module and catalogue.py are the only ones that read files. Nothing in a file is executed, sourced or followed
+(PRD F9). A file outside the root, a missing file and an unreadable file are input errors (exit 2).
+"""
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional, Sequence, Tuple
+
+from .exits import InputError
+from .values import parse as parse_env
+from .yaml.errors import ParseError
+from .yaml.parser import parse
+
+KIND_LINE = re.compile(rb"# compose-kind: (complete|component)")
+
+
+@dataclass(frozen=True)
+class SourceFile:
+    path: str  # relative to the root, with '/' separators
+    raw: bytes  # the bytes as read
+    kind: Optional[str]  # "complete", "component", or None when line 1 declares neither
+    tree: Any = None  # the parsed tree; None when the file does not parse
+    parse_error: Optional[ParseError] = None  # why the file does not parse (STRUCT-001)
+    marks: Tuple = ()  # anchors, aliases, merge keys and a second document (STRUCT-007)
+    env: dict = field(default_factory=dict)  # the values of the env file given with --env-file
+
+    @property
+    def text(self) -> Optional[str]:
+        """The text, or None when the bytes are not UTF-8."""
+        try:
+            return self.raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+
+
+def _parsed(raw: bytes) -> Tuple[Any, Optional[ParseError], Tuple]:
+    try:
+        document = parse(raw)
+    except ParseError as error:
+        return None, error, ()
+    return document.tree, None, document.marks
+
+
+def kind_of(raw: bytes) -> Optional[str]:
+    """The kind declared on line 1 only. A CRLF line, or a declaration on any other line, declares nothing."""
+    first = raw.split(b"\n", 1)[0]
+    match = KIND_LINE.fullmatch(first)
+    return match.group(1).decode("ascii") if match else None
+
+
+def resolve(root: Path, name: str) -> Tuple[str, Path]:
+    """The root-relative path of `name` and its resolved location. A name outside the root is an input error."""
+    base = root.resolve()
+    target = (base / name).resolve()
+    try:
+        relative = target.relative_to(base)
+    except ValueError:
+        raise InputError(f"{name} is outside the root")
+    return relative.as_posix(), target
+
+
+def load(root: Path, names: Sequence[str], env: Optional[dict] = None) -> list:
+    """Read the named files, which are relative to `root`. A name given twice is read once.
+
+    The result is sorted by path in byte order, so the same files give the same order on every machine.
+    """
+    found = {}
+    for name in names:
+        path, target = resolve(root, name)
+        if path in found:
+            continue
+        if not target.is_file():
+            raise InputError(f"{name} is missing or is not a file")
+        try:
+            raw = target.read_bytes()
+        except OSError:
+            raise InputError(f"{name} cannot be read")
+        tree, error, marks = _parsed(raw)
+        found[path] = SourceFile(path, raw, kind_of(raw), tree, error, marks, dict(env or {}))
+    return [found[path] for path in sorted(found, key=lambda path: path.encode("utf-8"))]
+
+
+def load_env(root: Path, name: str) -> Tuple[str, dict]:
+    """The env file given with --env-file: its root-relative path and its values."""
+    path = require_env_file(root, name)
+    _, target = resolve(root, path)
+    return path, parse_env(target.read_bytes())
+
+
+def require_env_file(root: Path, name: str) -> str:
+    """The env file given with --env-file: inside the root, and readable (decision 007). Returns its root-relative
+    path. Its values are read by values.py when ENV-005 is built; nothing else reads it."""
+    path, target = resolve(root, name)
+    if not target.is_file():
+        raise InputError(f"the env file {name} is missing")
+    try:
+        with target.open("rb"):
+            pass
+    except OSError:
+        raise InputError(f"the env file {name} cannot be read")
+    return path

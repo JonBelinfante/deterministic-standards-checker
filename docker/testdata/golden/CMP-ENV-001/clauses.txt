@@ -1,0 +1,5 @@
+ENV-001.c1	`${VAR}`, `${VAR:-default}`, `${VAR:?error}` and `${VAR:+replacement}` pass.	all-valid-forms	unknown-operator
+ENV-001.c2	An unknown operator (`${VAR:unknown}`) is reported.	all-valid-forms	unknown-operator
+ENV-001.c3	A bare `$VAR` is reported.	all-valid-forms	bare-dollar-name
+ENV-001.c4	An unclosed `${VAR` is reported.	all-valid-forms	unclosed-brace
+ENV-001.c5	`$$` (an escaped dollar) is not a reference and passes.	escaped-dollar	bare-dollar-name

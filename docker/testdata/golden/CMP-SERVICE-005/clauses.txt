@@ -1,0 +1,3 @@
+SERVICE-005.c1	A build with `dockerfile` alone passes.	dockerfile-only	both-dockerfile-and-inline
+SERVICE-005.c2	A build with `dockerfile_inline` alone passes.	inline-only	both-dockerfile-and-inline
+SERVICE-005.c3	A build with both is reported.	dockerfile-only	both-dockerfile-and-inline

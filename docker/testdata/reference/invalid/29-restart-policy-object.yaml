@@ -1,0 +1,6 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    deploy:
+      replicas: [1]

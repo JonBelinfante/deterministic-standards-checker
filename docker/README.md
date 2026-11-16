@@ -1,0 +1,78 @@
+# Docker Compose checker
+
+Checks a Docker Compose file against the Compose standard (`docs/compose-standard.md`). It never runs containers and
+never judges whether the application works. Pass or fail only: there is no warning tier.
+
+## Use
+
+Python 3.9 or later. No other tool is needed at run time.
+
+```
+python3 -I composecheck.pyz check --root DIR --env-file .env FILE...
+python3 -I composecheck.pyz check --root DIR --env-file .env --format json FILE...
+python3 -I composecheck.pyz rules
+python3 -I composecheck.pyz explain STRUCT-005
+python3 -I composecheck.pyz version
+```
+
+- `--root` is the directory that the file names are relative to. Each file is judged on its own; a file outside the root is an error.
+- `--env-file` is required. Its values are used only for the port rule (ENV-005). It must be inside the root (decision 010).
+- The first line of each file declares its kind: `# compose-kind: complete` (runs by itself) or `# compose-kind: component` (combined with other files). The checker never infers the kind.
+
+Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checker did not run (an internal fault or the 5-second limit per file). Exit 3 gives no verdict.
+
+The single file is built with `make py-build` into `dist/composecheck.pyz`, with its checksum in `dist/composecheck.pyz.sha256`. The same source gives the same bytes.
+
+## Claude plugin
+
+`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012): the skills, the wrapper `bin/check.py` (it verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker), the standard and the comfort examples. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. Installing the plugin into Claude Code is by hand, as for the Bash plugin; it has not yet been run live.
+
+## Develop
+
+Run from this folder. Use Python 3.9, which CI also uses.
+
+| Command | What it does |
+|---|---|
+| `make py-test` | every test |
+| `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
+| `make py-coverage` | line coverage of the package must be 100 per cent (stdlib only; `tools/coverage.py`) |
+| `make py-branch` | branch coverage of the package must be 100 per cent (stdlib only; `tools/branch.py`) |
+| `make py-run` | the comfort corpus (the standard's examples) must report no findings |
+| `make py-docs` | regenerate the rule tables of the standard from `composecheck/data/rules.json` |
+| `make py-clauses` | regenerate `testdata/golden/CMP-*/clauses.txt` from `tools/clauses/` |
+| `make py-snapshot` | record the verdict on the comfort corpus (read the diff before committing it) |
+| `make py-clauses` | regenerate the clause manifests (also listed above) |
+| `make py-build` | build `dist/composecheck.pyz` and its checksum |
+| `make py-reference` | rerun the schema reference run (makes `docker/.refvenv/`, git-ignored, with the pinned validator) |
+| `make release-check` | the file is reproducible and runs alone with the interpreter on the corpus |
+| `make py-release` | the whole test pyramid, in order, as the release gate (test strategy, section 13) |
+
+The layout is in `docs/design/compose-checker-solution-design.md` (section 4). The rules are one class each in
+`composecheck/rules/`. The rule text, reason and fix live in `composecheck/data/rules.json`, not in the code.
+
+## Add a rule
+
+A rule is not done until all of these exist:
+
+1. A class in the right module of `composecheck/rules/`, with one hook (`check_source`, `check_tree` or `check_service`).
+2. The rule's entry in `composecheck/data/rules.json` (text, why, fix, principles), then `make py-docs`.
+3. A clause list in `tools/clauses/`, and the samples it names: `testdata/golden/CMP-<ID>/pass/<name>.yaml` and `fail/<name>.yaml`. A sample's env file, if it needs one, is `<name>.env` beside it.
+4. The class in `composecheck/rules/registry.py`, and its module in the architecture table (`tests/test_architecture.py`).
+5. `make py-clauses`, then `make py-test`.
+
+Any change to a golden result needs a `CHANGELOG.md` entry.
+
+The schema validator's reference results (`testdata/reference/`) were recorded by `tools/reference_run.py`, which needs jsonschema and PyYAML. Those are not used by the checker or the suite. Run it only when the schema changes.
+
+## Tools each test needs
+
+Python 3.9 or later, and nothing else. The tests use only the standard library. CI runs `make py-test`, `make py-coverage` and `make py-branch` (100 per cent each),
+`make py-run`, `make py-docs` (the file must not change), and the build (reproducible, checksum checked), then runs the
+built file on a fresh runner with only the interpreter.
+
+## Where things are
+
+- `docs/compose-standard.md`: the standard, for people who write Compose files
+- `docs/design/`: solution design, test strategy, delivery plan
+- `docs/decisions/`: one short note per decision
+- `CHANGELOG.md`: what changed in each version

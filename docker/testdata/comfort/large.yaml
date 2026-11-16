@@ -1,0 +1,205 @@
+# compose-kind: complete
+# Shop platform: reverse proxy, web, API, background worker, one-off migration, database and cache.
+# Settings come from .env (see .env.example). Secrets are files under ./secrets, never committed.
+services:
+  proxy:
+    image: nginx:1.27
+    ports:
+      - "${PROXY_PORT}:${PROXY_CONTAINER_PORT}"
+    networks:
+      - public-tier
+      - app-tier
+    configs:
+      - source: proxy-config
+        target: /etc/nginx/conf.d/default.conf
+    labels:
+      com.example.shop.tier: edge
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: example/shop-web:${SHOP_VERSION:?SHOP_VERSION must be set}
+    networks:
+      - app-tier
+    environment:
+      API_HOST: api
+      API_PORT: ${API_PORT}
+    labels:
+      com.example.shop.tier: frontend
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:${WEB_CONTAINER_PORT}/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    image: example/shop-api:${SHOP_VERSION:?SHOP_VERSION must be set}
+    networks:
+      - app-tier
+      - data-tier
+    volumes:
+      - upload-store:/var/lib/shop/uploads
+    secrets:
+      - db-password
+      - api-signing-key
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD_FILE: /run/secrets/db-password
+      CACHE_HOST: cache
+      SIGNING_KEY_FILE: /run/secrets/api-signing-key
+    labels:
+      com.example.shop.tier: backend
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:${API_PORT}/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: example/shop-worker:${SHOP_VERSION:?SHOP_VERSION must be set}
+    networks:
+      - data-tier
+    secrets:
+      - db-password
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD_FILE: /run/secrets/db-password
+      CACHE_HOST: cache
+    labels:
+      com.example.shop.tier: backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    image: example/shop-api:${SHOP_VERSION:?SHOP_VERSION must be set}
+    command: ["shop-migrate", "--apply"]
+    networks:
+      - data-tier
+    secrets:
+      - db-password
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD_FILE: /run/secrets/db-password
+    labels:
+      com.example.shop.tier: backend
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  db:
+    image: postgres:16.4
+    networks:
+      - data-tier
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    secrets:
+      - db-password
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db-password
+    labels:
+      com.example.shop.tier: data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  cache:
+    image: redis:7.4
+    networks:
+      - data-tier
+    volumes:
+      - cache-data:/data
+    labels:
+      com.example.shop.tier: data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+networks:
+  public-tier:
+  app-tier:
+    internal: true
+  data-tier:
+    internal: true
+
+volumes:
+  db-data:
+  cache-data:
+  upload-store:
+
+configs:
+  proxy-config:
+    file: ./config/proxy.conf
+
+secrets:
+  db-password:
+    file: ./secrets/db-password.txt
+  api-signing-key:
+    file: ./secrets/api-signing-key.txt

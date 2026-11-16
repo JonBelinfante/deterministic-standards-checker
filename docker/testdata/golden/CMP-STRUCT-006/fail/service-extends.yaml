@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    extends:
+      file: base.yaml
+      service: app
+    image: nginx

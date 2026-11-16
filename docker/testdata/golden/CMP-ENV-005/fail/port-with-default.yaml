@@ -1,0 +1,6 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    ports:
+      - "${WEB_PORT:-8080}:${WEB_CONTAINER_PORT}"

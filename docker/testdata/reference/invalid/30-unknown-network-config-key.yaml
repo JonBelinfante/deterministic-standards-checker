@@ -1,0 +1,9 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    networks:
+      net:
+        bogus: 1
+networks:
+  net: {}

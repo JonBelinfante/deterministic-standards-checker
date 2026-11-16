@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx:1.27
+    ports:
+      - "${WEB_PORT}:${WEB_CONTAINER_PORT}"
+    restart: unless-stopped

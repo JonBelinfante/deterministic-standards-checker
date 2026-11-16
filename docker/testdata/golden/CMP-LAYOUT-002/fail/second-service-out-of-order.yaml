@@ -1,0 +1,12 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    networks:
+      - net
+  db:
+    image: postgres
+    environment:
+      A: b
+    networks:
+      - net

@@ -1,0 +1,5 @@
+# compose-kind: component
+services:
+  web:
+    ports:
+      - "80:80"

@@ -1,0 +1,6 @@
+# compose-kind: complete
+include:
+  - other.yaml
+services:
+  web:
+    image: nginx

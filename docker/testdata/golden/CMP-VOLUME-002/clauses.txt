@@ -1,0 +1,2 @@
+VOLUME-002.c1	Volume names that are DNS label names pass.	volume-names-valid	volume-underscore
+VOLUME-002.c2	A capital letter, underscore or dot in a top-level volume name is reported.	volume-names-valid	volume-uppercase

@@ -1,0 +1,9 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+volumes:
+  db-data:
+    external: true
+    driver_opts:
+      type: nfs

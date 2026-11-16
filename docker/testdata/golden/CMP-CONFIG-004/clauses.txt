@@ -1,0 +1,2 @@
+CONFIG-004.c1	A relative `file:` path passes.	config-file-relative	config-file-absolute
+CONFIG-004.c2	An absolute `file:` path is reported.	config-file-relative	config-file-absolute

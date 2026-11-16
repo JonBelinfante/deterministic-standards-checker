@@ -1,0 +1,4 @@
+# compose-kind: complete
+services:
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:
+    image: nginx

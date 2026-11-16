@@ -1,0 +1,5 @@
+VOLUME-004.c1	An external volume with only `external` and `name` passes.	external-name-only	external-with-driver
+VOLUME-004.c2	An external volume with `driver` is reported.	external-name-only	external-with-driver
+VOLUME-004.c3	An external volume with `driver_opts` is reported.	external-name-only	external-with-driver-opts
+VOLUME-004.c4	An external volume with `labels` is reported.	external-name-only	external-with-labels
+VOLUME-004.c5	A volume that is not external may carry `driver`.	internal-with-driver	external-with-driver

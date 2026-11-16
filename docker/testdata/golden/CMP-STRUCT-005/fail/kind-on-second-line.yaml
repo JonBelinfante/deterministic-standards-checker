@@ -1,0 +1,5 @@
+# A comment
+# compose-kind: complete
+services:
+  web:
+    image: nginx

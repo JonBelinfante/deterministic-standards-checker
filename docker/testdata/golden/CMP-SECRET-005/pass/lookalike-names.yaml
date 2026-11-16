@@ -1,0 +1,7 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    environment:
+      KEYCLOAK_URL: https://auth.example.com
+      MONKEY: banana

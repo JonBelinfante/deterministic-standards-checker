@@ -1,0 +1,9 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    volumes:
+      - cache:/var/cache
+      - type: volume
+        source: store
+        target: /var/store

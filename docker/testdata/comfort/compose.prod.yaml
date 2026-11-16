@@ -1,0 +1,11 @@
+# compose-kind: component
+services:
+  api:
+    environment:
+      LOG_LEVEL: info
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M

@@ -1,0 +1,6 @@
+# compose-kind: component
+services:
+  web:
+    image: nginx
+    volumes:
+      - db-data:/var/lib/data

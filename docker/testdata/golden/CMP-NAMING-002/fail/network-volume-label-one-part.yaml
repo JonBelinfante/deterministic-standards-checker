@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+networks:
+  front:
+    labels:
+      tier: frontend

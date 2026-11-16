@@ -1,0 +1,8 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    environment:
+      DB_HOST: db
+  db:
+    image: postgres
