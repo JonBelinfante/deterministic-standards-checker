@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Run the bundled Docker Compose checker on files, after checking the file's SHA-256 (decision 012, as decision 019).
 
-    check.py --env-file FILE [--root DIR] [--plan] FILE...   JSON verdict (or, with --plan, findings grouped by stage and rule)
+    check.py [--root DIR] [--env-file FILE] [--plan] FILE...   JSON verdict (or, with --plan, findings grouped by stage and rule)
     check.py --hook                                          read a tool-call record on stdin; check a written .yaml or .yml
-                                                             file when COMPOSECHECK_HOOK=1, with the .env or .env.example
-                                                             beside it
+                                                             file when COMPOSECHECK_HOOK=1
     check.py --verify SHA256                                 compare composecheck.pyz with the checksum published in the
                                                              GitHub Release notes
 
@@ -40,8 +39,11 @@ def checker_is_intact() -> bool:
     return actual == beside == EXPECTED_SHA256
 
 
-def run_checker(root: str, env_file: str, files: list, form: str):
-    command = [sys.executable, "-B", CHECKER, "check", "--root", root, "--env-file", env_file, "--format", form] + files
+def run_checker(root: str, env_file, files: list, form: str):
+    command = [sys.executable, "-B", CHECKER, "check", "--root", root, "--format", form]
+    if env_file is not None:
+        command += ["--env-file", env_file]
+    command += files
     return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
@@ -92,11 +94,7 @@ def hook() -> int:
         return 0
     if not path.endswith((".yaml", ".yml")) or not os.path.isfile(path):
         return 0
-    folder = os.path.dirname(path)
-    env_file = next((name for name in (".env", ".env.example") if os.path.isfile(os.path.join(folder, name))), None)
-    if env_file is None:
-        return 0  # without an env file the port rule cannot be judged; the hook says nothing rather than guess
-    result = run_checker(folder, env_file, [os.path.basename(path)], "text")
+    result = run_checker(os.path.dirname(path), None, [os.path.basename(path)], "text")
     if result.returncode == 0:
         return 0
     sys.stderr.write(result.stdout or result.stderr)
@@ -122,8 +120,8 @@ def main(argv: list) -> int:
             show_plan = True
         else:
             files.append(arg)
-    if not files or not root or not env_file:
-        sys.stderr.write("usage: check.py --env-file FILE [--root DIR] [--plan] FILE...\n")
+    if not files or not root:
+        sys.stderr.write("usage: check.py [--root DIR] [--env-file FILE] [--plan] FILE...\n")
         return 2
     result = run_checker(root, env_file, files, "json")
     if show_plan and result.returncode in (0, 1):

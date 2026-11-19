@@ -111,10 +111,14 @@ class TheWrapper(unittest.TestCase):
         self.assertIn("Stage 1 (Input) CMP-STRUCT-002: 1 finding(s)", result.stdout)
         self.assertIn("reference/invalid/02-unknown-service-key.yaml:5:5", result.stdout)
 
-    def test_an_env_file_is_required(self):
+    def test_the_env_file_is_optional_and_without_one_the_port_rule_says_so(self):
         result = self.run_wrapper("--root", str(COMFORT), "small.yaml")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("usage", result.stderr)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("has no value", result.stdout)
+
+    def test_a_file_outside_the_root_is_an_input_error(self):
+        result = self.run_wrapper("small.yaml")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
 
     def test_a_damaged_checker_is_exit_three(self):
         checker = self.out / "compose-standard" / "bin" / "composecheck.pyz"
@@ -138,13 +142,15 @@ class TheWrapper(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("CMP-STRUCT-002", result.stderr)
 
-    def test_the_hook_says_nothing_without_an_env_file(self):
+    def test_the_hook_finds_the_env_file_beside_the_file(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "compose.yaml"
-            target.write_text("services:\n  web:\n    imag: nginx\n", encoding="utf-8")
+            target.write_text("# compose-kind: complete\nservices:\n  web:\n    image: nginx\n"
+                              "    ports:\n      - \"${WEB_PORT}:${WEB_CONTAINER_PORT}\"\n", encoding="utf-8")
+            (Path(folder) / ".env").write_text("WEB_PORT=8080\nWEB_CONTAINER_PORT=80\n", encoding="utf-8")
             payload = json.dumps({"tool_input": {"file_path": str(target)}})
             result = self.run_wrapper("--hook", stdin=payload, env={"COMPOSECHECK_HOOK": "1"})
-        self.assertEqual((result.returncode, result.stdout), (0, ""))
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
 
     def test_verify_compares_the_checker_with_a_published_checksum(self):
         digest = (self.out / "compose-standard" / "bin" / "composecheck.pyz.sha256").read_text().split()[0]

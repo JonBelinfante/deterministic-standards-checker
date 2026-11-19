@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
+from dataclasses import replace
+from pathlib import Path, PurePosixPath
 from typing import Optional, Sequence, TextIO
 
 from . import sources, verdict
@@ -33,7 +34,8 @@ def _parser() -> argparse.ArgumentParser:
 
     check = commands.add_parser("check", help="check files against the Compose standard")
     check.add_argument("--root", required=True, help="the directory that the file names are relative to")
-    check.add_argument("--env-file", required=True, dest="env_file", help="the env file, relative to the root")
+    check.add_argument("--env-file", dest="env_file", default=None,
+                       help="an env file for every file, relative to the root (default: .env, then default.env, beside each file)")
     check.add_argument("--format", choices=("text", "json"), default="text", help="the output format (default text)")
     check.add_argument("files", nargs="+", metavar="FILE", help="a file to check, relative to the root")
 
@@ -74,8 +76,17 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
     root = Path(args.root)
     if not root.is_dir():
         raise InputError(f"--root {args.root} is not a directory")
-    env_file, env_values = sources.load_env(root, args.env_file)
-    declared = sources.load(root, args.files, env=env_values)
+    declared = sources.load(root, args.files)
+    used, cache, prepared = set(), {}, []
+    for source in declared:
+        folder = str(PurePosixPath(source.path).parent)
+        if folder not in cache or args.env_file is not None:
+            cache[folder] = sources.environment_for(root, source.path, args.env_file)
+        env_path, values = cache[folder]
+        if env_path is not None:
+            used.add(env_path)
+        prepared.append(replace(source, env=values))
+    declared = prepared
     rules = [cls() for cls in rule_classes]
     results = Orchestrator(catalogue, rules, deadline_factory(clock)).check(declared)
     result = verdict.build(
@@ -84,7 +95,7 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
         rules_checked=len(rules),
         checker_version=__version__,
         inputs=[source.path for source in declared],
-        env_file=env_file,
+        env_files=sorted(used),
         extra_header={"schemaCommit": COMMIT, "schemaSha256": SHA256},
     )
     out.write(verdict.render_json(result) if args.format == "json" else verdict.render_text(result))

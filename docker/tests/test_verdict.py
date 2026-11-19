@@ -21,7 +21,7 @@ class TheVerdict(unittest.TestCase):
 
     def build(self, *files):
         return verdict.build(self.cat, list(files), rules_checked=2, checker_version="9.9.9",
-                             inputs=["a.yaml", "b.yaml"], env_file=".env")
+                             inputs=["a.yaml", "b.yaml"], env_files=[".env"])
 
     def test_text_output_is_exact(self):
         text = verdict.render_text(self.build(self.clean, self.broken))
@@ -51,7 +51,7 @@ class TheVerdict(unittest.TestCase):
             "rulesInStandard": 2,
             "rulesChecked": 2,
             "inputs": ["a.yaml", "b.yaml"],
-            "envFile": ".env",
+            "envFiles": [".env"],
         })
         self.assertEqual(data["result"], "does-not-conform")
         clean, broken = data["files"]

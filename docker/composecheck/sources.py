@@ -6,7 +6,7 @@ This module and catalogue.py are the only ones that read files. Nothing in a fil
 """
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Optional, Sequence, Tuple
 
 from .exits import InputError
@@ -81,6 +81,21 @@ def load(root: Path, names: Sequence[str], env: Optional[dict] = None) -> list:
         tree, error, marks = _parsed(raw)
         found[path] = SourceFile(path, raw, kind_of(raw), tree, error, marks, dict(env or {}))
     return [found[path] for path in sorted(found, key=lambda path: path.encode("utf-8"))]
+
+
+def environment_for(root: Path, path: str, override: Optional[str]) -> Tuple[Optional[str], dict]:
+    """The env file a checked file uses, and its values (decision 013): the override if given, else .env beside the
+    file, else default.env beside it, else none (no values). Returns the root-relative path, or None."""
+    if override is not None:
+        return load_env(root, override)
+    parent = str(PurePosixPath(path).parent)
+    folder = "" if parent == "." else parent
+    for name in (".env", "default.env"):
+        candidate = f"{folder}/{name}" if folder else name
+        _, target = resolve(root, candidate)
+        if target.is_file():
+            return load_env(root, candidate)
+    return None, {}
 
 
 def load_env(root: Path, name: str) -> Tuple[str, dict]:

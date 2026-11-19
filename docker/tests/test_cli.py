@@ -69,7 +69,7 @@ class TheCommandLine(unittest.TestCase):
         self.assertEqual(code, EXIT_DOES_NOT_CONFORM)
         self.assertEqual(data["result"], "does-not-conform")
         self.assertEqual(data["files"][0]["findings"][0]["rule"], "CMP-STRUCT-004")
-        self.assertEqual(data["header"]["envFile"], ".env")
+        self.assertEqual(data["header"]["envFiles"], [".env"])
 
     def test_a_missing_file_exits_two_with_no_report(self):
         code, out, err = self.run_cli(*self.check_args("missing.yaml"))

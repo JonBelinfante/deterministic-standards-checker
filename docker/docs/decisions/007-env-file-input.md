@@ -17,3 +17,5 @@ If optional, a file that uses port variables would pass ENV-005 without its inte
 ## Scope
 
 Required for every file, including components and files with no port variables: one rule for the command line.
+
+Amended by decision 013 (19 November 2026): `--env-file` is optional, and the env file is found beside each file.

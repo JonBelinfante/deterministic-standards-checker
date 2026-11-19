@@ -2,6 +2,8 @@
 
 ## 0.1.0 (not yet released)
 
+- The env file is found beside each checked file: `.env`, else `default.env`, else none. `--env-file` is optional and overrides it (decision 013). The verdict header lists the env files used as `envFiles`.
+
 The first release of the Docker Compose checker: standard version 1, 41 rules in 9 families, constitution version 1.
 
 - Judges one file at a time, complete files and components (`# compose-kind:` on line 1).

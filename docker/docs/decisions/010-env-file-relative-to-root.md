@@ -14,3 +14,5 @@ Decision 007 required the env file but did not say where it is named. A path rel
 ## Consequence
 
 A user who keeps the env file outside the Compose project must move or copy it into the root.
+
+Amended by decision 013 (19 November 2026): the env file is found beside each file, and `--env-file` overrides it. The path is still relative to the root and inside it.

@@ -42,7 +42,7 @@ The name of a service, network, volume, secret or config must be a **DNS label n
 - only the lowercase letters `a` to `z`, the digits `0` to `9` and the hyphen `-`;
 - the first and last character is a letter or a digit.
 
-As a pattern: `^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`. Examples that pass: `web`, `api-gateway`, `db-2`, `2fa`. Examples that fail: `Web`, `api_gateway`, `db.primary`, `-cache`, `cache-`.
+As a pattern: one lowercase letter or digit, then up to 61 lowercase letters, digits or hyphens, ending in a letter or digit. Examples that pass: `web`, `api-gateway`, `db-2`, `2fa`. Examples that fail: `Web`, `api_gateway`, `db.primary`, `-cache`, `cache-`.
 
 Where each part comes from:
 

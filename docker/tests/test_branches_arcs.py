@@ -77,7 +77,7 @@ class TheArcs(unittest.TestCase):
 
     def test_verdict_71_to_91_a_run_with_no_files_renders(self):
         cat = catalogue(entry("CMP-TEST-001"))
-        built = verdict.build(cat, [], rules_checked=1, checker_version="x", inputs=[], env_file="")
+        built = verdict.build(cat, [], rules_checked=1, checker_version="x", inputs=[], env_files=[])
         self.assertEqual(json.loads(verdict.render_json(built))["files"], [])
 
     def test_scalars_107_to_116_a_flow_plain_that_runs_to_the_end_of_the_file(self):

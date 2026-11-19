@@ -8,15 +8,15 @@ never judges whether the application works. Pass or fail only: there is no warni
 Python 3.9 or later. No other tool is needed at run time.
 
 ```
-python3 -I composecheck.pyz check --root DIR --env-file .env FILE...
-python3 -I composecheck.pyz check --root DIR --env-file .env --format json FILE...
+python3 -I composecheck.pyz check --root DIR FILE...
+python3 -I composecheck.pyz check --root DIR --env-file SHARED.env --format json FILE...
 python3 -I composecheck.pyz rules
 python3 -I composecheck.pyz explain STRUCT-005
 python3 -I composecheck.pyz version
 ```
 
 - `--root` is the directory that the file names are relative to. Each file is judged on its own; a file outside the root is an error.
-- `--env-file` is required. Its values are used only for the port rule (ENV-005). It must be inside the root (decision 010).
+- Each file uses the `.env` beside it, else `default.env` beside it, else no values (decision 013). `--env-file` overrides this for every file; its path is relative to `--root` and must be inside the root. The values are used only for the port rule (ENV-005).
 - The first line of each file declares its kind: `# compose-kind: complete` (runs by itself) or `# compose-kind: component` (combined with other files). The checker never infers the kind.
 
 Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checker did not run (an internal fault or the 5-second limit per file). Exit 3 gives no verdict.

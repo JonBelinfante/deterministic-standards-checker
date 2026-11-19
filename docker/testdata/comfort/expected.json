@@ -14,7 +14,9 @@
       "medium.yaml",
       "small.yaml"
     ],
-    "envFile": ".env.example",
+    "envFiles": [
+      ".env.example"
+    ],
     "schemaCommit": "3a4a6995e4a971f6173dff9130cb3e38e6738651",
     "schemaSha256": "d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64"
   },

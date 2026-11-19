@@ -10,14 +10,14 @@ The checker is a single file, `bin/composecheck.pyz`, run through a wrapper that
 ## Run it
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --env-file .env --plan compose.yaml [more.yaml ...]
+python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan compose.yaml [more.yaml ...]
 ```
 
-- `--env-file` is required. Its path is relative to `--root`; use `.env.example` when `.env` is not present. The values in it are read only for the port rule.
+- Each file uses the `.env` beside it, else `default.env` beside it. Pass `--env-file FILE` (relative to `--root`) to use one file for every file instead. The values are read only for the port rule.
 - Run from the directory that holds the files, or pass `--root DIR`. Every file must be inside the root.
 - You choose the files. For a project, pass each Compose file; each is judged on its own, and the checker never combines them.
 - Drop `--plan` to get the full JSON verdict: file, line, column, rule, principle, what was found, why, how to fix.
-- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file or env file). 3: the checker did not run, or the checker file is damaged. Stop and report that.
+- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or an env file outside the root). 3: the checker did not run, or the checker file is damaged. Stop and report that.
 
 ## Fix in this order
 

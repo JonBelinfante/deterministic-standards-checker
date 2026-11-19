@@ -44,7 +44,7 @@ jobs:
         run: |
           make py-build
           make py-build
-          sha256sum -c dist/composecheck.pyz.sha256
+          (cd dist && sha256sum -c composecheck.pyz.sha256)
       - name: Stage the file and the comfort corpus for the clean job
         run: |
           mkdir -p artifact

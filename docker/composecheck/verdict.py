@@ -26,7 +26,7 @@ class Verdict:
 
 
 def build(catalogue: Catalogue, results: Sequence[FileResult], *, rules_checked: int, checker_version: str,
-          inputs: Sequence[str], env_file: str, extra_header: Optional[dict] = None) -> Verdict:
+          inputs: Sequence[str], env_files: Sequence[str], extra_header: Optional[dict] = None) -> Verdict:
     header = {
         "checker": CHECKER,
         "checkerVersion": checker_version,
@@ -36,7 +36,7 @@ def build(catalogue: Catalogue, results: Sequence[FileResult], *, rules_checked:
         "rulesInStandard": len(catalogue.rules),
         "rulesChecked": rules_checked,
         "inputs": list(inputs),
-        "envFile": env_file,
+        "envFiles": list(env_files),
     }
     header.update(extra_header or {})
     return Verdict(header, list(results))
