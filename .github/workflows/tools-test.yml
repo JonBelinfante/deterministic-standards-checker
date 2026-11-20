@@ -1,0 +1,26 @@
+name: tools-test
+
+# The repository-level tools (tools/): edit_text, t and ship. Runs when tools/ or this file changes, on pull requests and on
+# pushes to main. One Ubuntu job on Python 3.9; the tests use fakes, so no git remote or GitHub login is needed.
+on:
+  pull_request:
+    paths: ["tools/**", ".github/workflows/tools-test.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/**", ".github/workflows/tools-test.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: tools-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: Test the tools
+        run: python3 -B -m unittest tools.test_tools

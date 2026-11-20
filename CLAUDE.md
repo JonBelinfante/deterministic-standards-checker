@@ -23,6 +23,7 @@ A local, deterministic checker that judges whether code is **written to a house 
 ```
 CLAUDE.md, README.md        project instructions and the introduction
 docs/                       shared by every flavour: the PRD, the constitution, the product brief, the proposal
+tools/                      repeated work as Python tools (edit_text.py, t.py, ship.py): see tools/README.md
 bash/                       the Bash flavour
   bashcheck/                the product: parser, rules, orchestrator, verdict, command line; data/rules.json
   tests/                    unit, golden, determinism, safety, architecture and portability tests
@@ -56,6 +57,8 @@ python3 -B -m tools.make_clauses       rebuild testdata/golden/*/clauses.txt fro
 python3 -B -m tools.clause_report      regenerate bash/docs/design/clause-coverage.md
 python3 -B -m tools.snapshot           refresh the snapshots (read the diff)
 ```
+
+**Use `tools/` first** for repeated work instead of writing it again: `tools/edit_text.py` (exact text replacement that refuses when ambiguous), `tools/t.py bash|docker [--coverage]` (tests, failures only) and `tools/ship.py -m TITLE [--all] [--merge]` (commit, push, PR, wait for checks, merge); the index is `tools/README.md`.
 
 Run modules as `python3 -B -m ...`. Keep the repository on a local disk: in a cloud-synced folder the suite ran about ten times slower and a stale sync once broke it.
 
