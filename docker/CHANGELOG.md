@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not yet released)
+## 0.1.0 (20 November 2026)
 
 - The env file is found beside each checked file: `.env`, else `default.env`, else none. `--env-file` is optional and overrides it (decision 013). The verdict header lists the env files used as `envFiles`.
 
