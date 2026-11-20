@@ -14,7 +14,7 @@ from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
 from tests.helpers import needs, TESTDATA
-from tests.test_release_script import BASH
+from tests.helpers import BASH
 
 LIBRARY = """# script-kind: library
 # Purpose: Build the greeting that scripts print.

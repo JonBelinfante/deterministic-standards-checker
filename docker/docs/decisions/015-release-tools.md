@@ -22,3 +22,5 @@ Makefile targets: `bump VERSION=`, `versions`, `release TAG= [DRY=--dry-run]`, `
 - The plugin archive is `compose-standard-plugin-X.Y.Z.tar.gz`; a release carries the checker, its checksum, the archive, the pack and the trail.
 - Nothing changes under `bash/`. The two workflows have separate tag patterns, so neither runs for the other's tag.
 - The tools are tested (`tests/test_release_tools.py`) against fakes; they are outside the package whose coverage is held at 100 per cent.
+
+Update, 20 November 2026: the Bash flavour adopted the same Python tools (Bash decision 026), so both flavours release the same way.

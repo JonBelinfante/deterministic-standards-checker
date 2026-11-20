@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 from tests.helpers import needs, TESTDATA
-from tests.test_release_script import BASH
+from tests.helpers import BASH
 
 SCRIPT = """#!/usr/bin/env bash
 # script-kind: executable

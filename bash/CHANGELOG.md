@@ -4,7 +4,7 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
-Nothing yet.
+- **Release tools are Python** (Bash decision 026), as for the Compose flavour: `tools/release.py` and `tools/plugin_install.py` replace `tools/release.sh`, `tools/plugin-installer.sh` and `tools/runtime.sh`. `make release TAG=vX.Y.Z [DRY=--dry-run]` and `make plugin-install` run them; `--install-plugin` replaces `INSTALL_PLUGIN=yes`. No change to the checker, the standard or any golden result.
 
 ## 0.8.0 (20 November 2026)
 

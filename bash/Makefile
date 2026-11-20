@@ -3,7 +3,7 @@ PYTHON ?= python3
 
 LOGS ?= logs
 
-.PHONY: py-test py-test-log py-run py-docs py-build plugin-build plugin-install bump versions
+.PHONY: py-test py-test-log py-run py-docs py-build plugin-build plugin-install release bump versions
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -30,9 +30,14 @@ py-build:
 plugin-build:
 	$(PYTHON) -B -m tools.build_plugin dist/plugin
 
-# The same, written to $(PLUGIN_DIR) (default: $$HOME/.claude/local-marketplaces/bashcheck). Then add it in Claude Code.
+# Install the plugin into Claude Code (marketplace under $$HOME/.claude/local-marketplaces/bashcheck) and verify it
+# (decision 026). By hand instead: python3 -B -m tools.build_plugin --install [DIR], then add the marketplace in Claude Code.
 plugin-install:
-	$(PYTHON) -B -m tools.build_plugin --install $(PLUGIN_DIR)
+	$(PYTHON) -B -m tools.plugin_install
+
+# Check, build, tag and publish a release: make release TAG=v0.9.0 (add DRY=--dry-run to stop before the tag).
+release:
+	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
 
 # Raise the version everywhere, roll the CHANGELOG and write the release record: make bump VERSION=0.4.0 (decision 022).
 bump:

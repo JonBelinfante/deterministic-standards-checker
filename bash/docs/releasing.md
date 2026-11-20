@@ -4,7 +4,7 @@ How a version of the checker is made, in order. Every step is a command, and eac
 
 ## The steps
 
-`tools/release.sh` and `tools/plugin-installer.sh` import the standard's runtime library, `tools/runtime.sh`, which must stay beside them (decision 024); a script started through a link or by a bare name from `PATH` would not find it. A test holds that file to the standard's text. Each run of either script writes a log file (the path is printed at the end), and the script's own refusals appear in it.
+The release tools are Python (`tools/release.py`, `tools/plugin_install.py`; Bash decision 026), the same as for the Compose flavour. They need Python 3.9 or later, `git`, `make` and `gh` (logged in).
 
 1. **Finish the work and commit it.** Everything that is in the release is committed and pushed, and CI is green. The `CHANGELOG.md` has the changes under `## Unreleased`.
 2. **Choose the version** (see the table below) and raise it:
@@ -15,12 +15,12 @@ How a version of the checker is made, in order. Every step is a command, and eac
 3. **Commit and push the bump** (for example "release version 0.4.0") and wait for CI to go green. `make versions` says at any time whether every place agrees; a test fails if they do not.
 4. **Release:**
    ```
-   tools/release.sh --tag v0.4.0 --dry-run     # every check, test and build; no tag, no push, no release
-   tools/release.sh --tag v0.4.0
+   make release TAG=v0.4.0 DRY=--dry-run       # every check, test and build; no tag, no push, no release
+   make release TAG=v0.4.0
    ```
-   It checks the tag against the version files, that you are on `main` and level with `origin/main` with nothing uncommitted, and that the tag is not used. It runs the tests, builds the checker and the plugin, builds the release pack, pushes an annotated tag and creates the GitHub Release with the five files below. It needs Bash 5.0 or later and `gh` (logged in).
+   It checks the tag against the version files, that you are on `main` and level with `origin/main` with nothing uncommitted, and that the tag is not used. It runs the tests, builds the checker and the plugin, builds the release pack, pushes an annotated tag and creates the GitHub Release with the five files below. It needs `gh` (logged in). `--install-plugin` on `python3 -B -m tools.release` also installs the plugin.
 5. **CI checks the release.** The tag push starts `release.yml` (it installs the same test tools as `ci.yml`: shfmt 3.14.1 and, on Ubuntu, a German locale; without them its tests would fail, see `bash/README.md`, "Develop"). It rebuilds on a clean runner and checks that the checksum in the Release equals its own. Look at the run (`gh run list --workflow release.yml`).
-6. **Install it** where you use it: `tools/plugin-installer.sh`, then `/reload-plugins`.
+6. **Install it** where you use it: `make plugin-install`, then `/reload-plugins`.
 
 ## Choosing the version
 
@@ -53,6 +53,6 @@ In git, forever: `docs/releases/X.Y.Z.md`, the release record written by the bum
 
 ## If something goes wrong
 
-- `tools/release.sh` refuses before it tags when a check, a test or the build fails; fix it and run it again.
-- If the tag was pushed but the Release was not created, finish with `gh release create` by hand (the five files are in `dist/`), or delete the tag on `origin` and here and run the script again. Never move a tag: a fix is a new version.
+- `tools/release.py` refuses before it tags when a check, a test or the build fails; fix it and run it again.
+- If the tag was pushed but the Release was not created, finish with `gh release create` by hand (the five files are in `dist/`), or delete the tag on `origin` and here and run the release again. Never move a tag: a fix is a new version.
 - If `release.yml` reports different checksums, the build on the clean runner differs from yours. Do not publish; find out why first.

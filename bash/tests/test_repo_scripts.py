@@ -96,18 +96,5 @@ class ThePortabilityHarnessIsWrittenToTheStandard(unittest.TestCase):
         self.assertEqual(verdict.files[0].tier, "large")
 
 
-class TheToolScriptsAreWrittenToTheStandard(unittest.TestCase):
-    """The Bash scripts in tools/ belong to this repository, so each is held to every rule (decision 019)."""
-
-    def test_no_rule_finds_anything(self):
-        for name in ("release.sh", "plugin-installer.sh"):
-            with open(os.path.join(ROOT, "tools", name), "rb") as f:
-                source = SourceFile(name, f.read())
-            verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check([source])
-            with self.subTest(script=name):
-                self.assertEqual([(x.rule, x.line, x.detail) for x in verdict.files[0].findings], [])
-                self.assertEqual(verdict.result, "pass")
-
-
 if __name__ == "__main__":
     unittest.main()

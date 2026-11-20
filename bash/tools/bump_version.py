@@ -5,7 +5,7 @@
     python3 -B -m tools.bump_version --check                                  say whether every place holds the current version
 
 Run from the bash/ folder, on a clean tree. Nothing is written unless every place matches exactly as expected, so a
-half-finished bump cannot happen. The tool never commits and never tags: review the diff, then use tools/release.sh.
+half-finished bump cannot happen. The tool never commits and never tags: review the diff, then use tools/release.py.
 """
 import argparse
 import datetime
@@ -134,7 +134,7 @@ def record(new: str, iso: str, previous: str, body: str, numbers: dict, decision
               f"`comfort-trail-{new}.jsonl` (what every rule did on the five reference scripts). They are on the GitHub Release, "
               "not in git: the checksums depend on the build.", "",
               "## How it is checked", "",
-              "`tools/release.sh` runs the tests and the reference scripts, builds the checker and the plugin, tags, and creates the "
+              "`tools/release.py` runs the tests and the reference scripts, builds the checker and the plugin, tags, and creates the "
               "Release. `release.yml` then rebuilds on a clean runner and checks that the checksum in the Release equals its own. "
               "See `docs/releasing.md`.", ""]
     return "\n".join(lines)

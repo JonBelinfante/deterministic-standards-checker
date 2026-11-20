@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import unittest
 from typing import NamedTuple, Optional, Type
 
@@ -93,3 +95,24 @@ def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
 def read(path: str) -> str:
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+
+CANDIDATES = ("/opt/homebrew/bin/bash", "/usr/local/bin/bash", "/usr/bin/bash", "/bin/bash")
+
+
+def is_bash_5_or_later(path):
+    """The runtime library needs Bash 5.0 (the baseline of the standard); macOS ships 3.2, so `bash` alone may be too old."""
+    probe = subprocess.run([path, "-c", "echo $(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] ))"],
+                           capture_output=True, text=True, check=False)
+    return probe.returncode == 0 and probe.stdout.strip().isdigit() and int(probe.stdout) >= 500
+
+
+def find_bash():
+    found = shutil.which("bash")
+    for path in (found,) + CANDIDATES:
+        if path and os.path.isfile(path) and is_bash_5_or_later(path):
+            return path
+    return None
+
+
+BASH = find_bash()

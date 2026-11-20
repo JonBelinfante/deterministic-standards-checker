@@ -28,7 +28,7 @@ bash/                       the Bash flavour
   tests/                    unit, golden, determinism, safety, architecture and portability tests
   testdata/                 golden/BSH-<ID>/{pass,fail}/ samples and clauses.txt; comfort/ reference scripts
   plugin/                   source of the Claude plugin (skills, hook, check.py wrapper); built by tools/build_plugin.py
-  tools/                    standard generator, clause tools, snapshots, single-file build, plugin build, release.sh
+  tools/                    standard generator, clause tools, snapshots, single-file build, plugin build, release.py, plugin_install.py
   docs/                     the standard, design notes, decisions (one short note per choice)
   Makefile, CHANGELOG.md
 docker/                     the Docker Compose flavour (built and released as compose-v0.1.0; see docker/README.md)
@@ -48,9 +48,9 @@ make py-run       check the reference scripts; must report no findings
 make py-docs      rewrite the rule tables of the standard from bashcheck/data/rules.json
 make py-build     dist/bashcheck.pyz and its checksum
 make plugin-build dist/plugin/, the Claude plugin with the checker built in (make plugin-install: into $HOME)
-tools/release.sh --tag vX.Y.Z [--dry-run]   check, test, build, tag and publish a release (Bash 5.0+, gh logged in)
+make release TAG=vX.Y.Z [DRY=--dry-run]   check, test, build, tag and publish a release (tools/release.py; gh logged in)
 make bump VERSION=X.Y.Z   raise the version in every place, roll the CHANGELOG, write docs/releases/X.Y.Z.md (no commit); make versions checks (docs/releasing.md)
-tools/plugin-installer.sh   build the plugin, add the marketplace, install it, and verify it (Bash 5.0+, claude on PATH)
+make plugin-install   build the plugin, add the marketplace, install it, and verify it (tools/plugin_install.py; claude on PATH)
 python3 -B -m tools.use_runtime [--refresh] FILE...   convert scripts that carry the standard's blocks to import runtime.sh, or bring older blocks up to date (Bash decisions 023, 024; judges nothing)
 python3 -B -m tools.make_clauses       rebuild testdata/golden/*/clauses.txt from tools/clauses/
 python3 -B -m tools.clause_report      regenerate bash/docs/design/clause-coverage.md

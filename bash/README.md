@@ -58,29 +58,29 @@ make plugin-build
 claude --plugin-dir dist/plugin/bash-standard
 ```
 
-**Deploy to `$HOME` with one command.** `claude` must be on your PATH (for the macOS command-line install, see the Claude Code documentation), and Bash 5.0 or later. From this folder:
-
-```
-tools/plugin-installer.sh
-```
-
-It builds the plugin and its marketplace into `$HOME/.claude/local-marketplaces/bashcheck` (`MARKETPLACE_ROOT` changes the base folder), adds the marketplace (or refreshes it if it is already added), installs the plugin (replacing an installed copy), then checks the result: it runs the installed `check.py` on a reference script, which must report that it conforms, and it reads `claude plugin list --json`, where the plugin must be listed and enabled. Any failed step is exit 1 and says which. It is safe to run again. Then run `/reload-plugins` in any session that is already open. The script is written to the Bash standard (a test keeps it so); its early refusals are tested, and the full install was run only against a stand-in `claude` and a scratch folder.
-
-**Deploy to `$HOME` by hand.** This builds the plugin into `$HOME/.claude/local-marketplaces/bashcheck` (change it with `make plugin-install PLUGIN_DIR=/some/folder`), then you add it once in Claude Code:
+**Deploy to `$HOME` with one command.** `claude` must be on your PATH (for the macOS command-line install, see the Claude Code documentation). From this folder:
 
 ```
 make plugin-install
+```
+
+It builds the plugin and its marketplace into `$HOME/.claude/local-marketplaces/bashcheck` (`MARKETPLACE_ROOT` changes the base folder), adds the marketplace (or refreshes it if it is already added), installs the plugin (replacing an installed copy), then checks the result: it runs the installed `check.py` on a reference script, which must report that it conforms, and it reads `claude plugin list --json`, where the plugin must be listed and enabled. Any failed step is exit 1 and says which. It is safe to run again. Then run `/reload-plugins` in any session that is already open. It is `tools/plugin_install.py` (Python, standard library; Bash decision 026).
+
+**Deploy to `$HOME` by hand.** This builds the plugin into `$HOME/.claude/local-marketplaces/bashcheck` (or the folder you name), then you add it once in Claude Code:
+
+```
+python3 -B -m tools.build_plugin --install
 claude plugin marketplace add "$HOME/.claude/local-marketplaces/bashcheck"
 claude plugin install bash-standard@bashcheck
 ```
 
 Inside a session the same steps are `/plugin marketplace add ...` and `/plugin install bash-standard@bashcheck`. The skills appear as `/bash-standard:bash-standard` and `/bash-standard:bash-check`, and Claude uses them when you write or check Bash.
 
-**Update.** Run `tools/plugin-installer.sh` again and then `/reload-plugins` (or start a new session). Claude Code installs a copy of the plugin under `~/.claude/plugins/cache/`, so rebuilding the marketplace folder alone does not change the installed plugin: the script uninstalls and installs again. Bump `version` in `plugin/.claude-plugin/plugin.json` (and `bashcheck/version.py`) at each release.
+**Update.** Run `make plugin-install` again and then `/reload-plugins` (or start a new session). Claude Code installs a copy of the plugin under `~/.claude/plugins/cache/`, so rebuilding the marketplace folder alone does not change the installed plugin: the script uninstalls and installs again. Bump `version` in `plugin/.claude-plugin/plugin.json` (and `bashcheck/version.py`) at each release.
 
 **Remove.** `claude plugin marketplace remove bashcheck` (this also uninstalls the plugin), then delete the folder.
 
-**Install the GitHub CLI.** `gh` is a dependency of `tools/release.sh` only. The checker, the plugin and the tests do not need it. Install it once, then log in once:
+**Install the GitHub CLI.** `gh` is a dependency of `tools/release.py` only. The checker, the plugin and the tests do not need it. Install it once, then log in once:
 
 ```
 brew install gh                  # macOS (Homebrew)
@@ -90,14 +90,14 @@ gh auth login                    # choose GitHub.com, HTTPS, and log in with the
 gh auth status                   # must say you are logged in to github.com
 ```
 
-The login needs permission to create releases on the repository (the default `repo` scope is enough). The script stops with `missing required command: gh` if it is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
+The login needs permission to create releases on the repository (the default `repo` scope is enough). The tool stops if `gh` is not installed. Without a login, `gh release create` fails after the tag is pushed (see the notes below), so run `gh auth status` before the real run.
 
-**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. The whole process, in order, is in [docs/releasing.md](docs/releasing.md): raise the version with `make bump VERSION=X.Y.Z` (every place that states it, the CHANGELOG and a release record, all or nothing; it does not commit), commit and push, then `tools/release.sh` publishes it. Each release carries a pack, `release-pack-X.Y.Z.md` and `comfort-trail-X.Y.Z.jsonl`, besides the checker and the plugin. It needs Bash 5.0 or later (macOS ships 3.2: `brew install bash`, and make sure it comes first in your `PATH`), `git`, `make`, `tar` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised by `make bump` (every place that states it must equal the tag without its `v`; `make versions` checks):
+**Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git: they are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. The whole process, in order, is in [docs/releasing.md](docs/releasing.md): raise the version with `make bump VERSION=X.Y.Z` (every place that states it, the CHANGELOG and a release record, all or nothing; it does not commit), commit and push, then `make release` publishes it. Each release carries a pack, `release-pack-X.Y.Z.md` and `comfort-trail-X.Y.Z.jsonl`, besides the checker and the plugin. It needs Python 3.9 or later, `git`, `make` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised by `make bump` (every place that states it must equal the tag without its `v`; `make versions` checks):
 
 ```
-tools/release.sh --tag vX.Y.Z --dry-run     # every check, test and build; no tag, no push, no release
-tools/release.sh --tag vX.Y.Z               # the same, then tag, push the tag and create the GitHub Release
-INSTALL_PLUGIN=yes tools/release.sh --tag vX.Y.Z    # and also install the plugin into $HOME
+make release TAG=vX.Y.Z DRY=--dry-run       # every check, test and build; no tag, no push, no release
+make release TAG=vX.Y.Z                     # the same, then tag, push the tag and create the GitHub Release
+python3 -B -m tools.release --tag vX.Y.Z --install-plugin    # and also install the plugin into $HOME
 ```
 
 What it does, in order, stopping at the first failure: checks the tag is `v` and three numbers; checks every place that states the version agrees with it; checks you are on `main`, with nothing uncommitted, level with `origin/main`, and that the tag exists neither here nor on `origin`; runs `make py-test` and `make py-run`; runs `make py-build` and `make plugin-build`; packs `dist/bash-standard-plugin-0.2.0.tar.gz`; creates an annotated tag and pushes it; creates the Release with `bashcheck.pyz`, its checksum file and the plugin archive, and the checksum in the notes. `RELEASE_BRANCH` and `RELEASE_REMOTE` change the branch and remote (defaults `main` and `origin`). Exit codes: 0 done, 1 a check or step failed, 2 usage error.

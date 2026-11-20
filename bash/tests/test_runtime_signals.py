@@ -14,7 +14,7 @@ import time
 import unittest
 
 from tests.helpers import needs
-from tests.test_release_script import BASH
+from tests.helpers import BASH
 from tests.test_runtime_library import runtime_text
 
 SCRIPT = """#!/usr/bin/env bash
