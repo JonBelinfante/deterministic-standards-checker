@@ -25,7 +25,7 @@ The single file is built with `make py-build` into `dist/composecheck.pyz`, with
 
 ## Claude plugin
 
-`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012): the skills, the wrapper `bin/check.py` (it verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker), the standard and the comfort examples. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. Installing the plugin into Claude Code is by hand, as for the Bash plugin; it has not yet been run live.
+`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012): the skills, the wrapper `bin/check.py` (it verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker), the standard and the comfort examples. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. `make plugin-install` builds the marketplace under `~/.claude/local-marketplaces/composecheck`, installs the plugin into Claude Code and checks it works (decision 015).
 
 ## Develop
 
@@ -45,6 +45,10 @@ Run from this folder. Use Python 3.9, which CI also uses.
 | `make py-build` | build `dist/composecheck.pyz` and its checksum |
 | `make py-reference` | rerun the schema reference run (makes `docker/.refvenv/`, git-ignored, with the pinned validator) |
 | `make release-check` | the file is reproducible and runs alone with the interpreter on the corpus |
+| `make bump VERSION=X.Y.Z` | raise the version everywhere, roll the CHANGELOG, write `docs/releases/X.Y.Z.md` (decision 015) |
+| `make versions` | say whether every place that states the version agrees |
+| `make release TAG=compose-vX.Y.Z [DRY=--dry-run]` | check, test, build, tag and publish a release |
+| `make plugin-install` | install the plugin into Claude Code and verify it |
 | `make py-release` | the whole test pyramid, in order, as the release gate (test strategy, section 13) |
 
 The layout is in `docs/design/compose-checker-solution-design.md` (section 4). The rules are one class each in

@@ -1,11 +1,13 @@
 # Releasing the Docker Compose checker
 
-Owner: Jon Belinfante. Nothing here runs until he asks for a release.
+Owner: Jon Belinfante. Nothing here runs until he asks for a release. Decision 015.
 
-1. Check the tree is clean and on `main` (after the feature branch is merged).
-2. Update `composecheck/version.py` to the new version and `CHANGELOG.md` (move "not yet released" to the date).
-3. `make py-release`. It runs the whole test pyramid in order and stops at the first failure: the tests, line and branch coverage (100 per cent each), the comfort corpus, the single-file build and its release check, and the reference run. See the test strategy, section 13. It does not cover other platforms or Python versions (section 13, gap 1): run the suite there by hand before the tag.
-4. The checksum is in `dist/composecheck.pyz.sha256` (made by `make py-release`). The plugin is in `dist/plugin/` (also made by `make py-release`): install it by hand and run it once in Claude Code before the tag.
-5. Run the file with only the interpreter from another folder: `python3 -I dist/composecheck.pyz version`.
-6. Tag `compose-vX.Y.Z` and push the tag. The prefix matters: the Bash release workflow runs on `v*.*.*` tags, and must not run for a Compose release. The CI workflow builds and checks the file again on a fresh runner.
-7. Publish the release with the file and its checksum. Only when Jon asks (B-6).
+1. **Write the CHANGELOG** under `## Unreleased` as you work.
+2. **Bump**, on a clean tree on `main`: `make bump VERSION=X.Y.Z`. It raises the version in `composecheck/version.py`, the plugin manifest and the comfort snapshot, rolls `## Unreleased` into `## X.Y.Z (date)` and writes `docs/releases/X.Y.Z.md`. Run `make py-snapshot`, review the diff, commit and push (through a pull request). `make versions` says whether every place agrees.
+3. **Release**: `make release TAG=compose-vX.Y.Z DRY=--dry-run` first. It checks the tag and version places, that you are on a clean, pushed `main` and that the tag is free; runs `make py-release` (the whole test pyramid: tests, line and branch coverage at 100 per cent, the comfort corpus, the single-file build and its release check, the reference run); builds the plugin archive and the release pack. It does not cover other platforms or Python versions (test strategy, section 13, gap 1): run the suite there by hand first.
+4. Without `DRY`, the same command then tags (`compose-vX.Y.Z`, annotated), pushes the tag and creates the GitHub Release with `composecheck.pyz`, `composecheck.pyz.sha256`, `compose-standard-plugin-X.Y.Z.tar.gz`, `release-pack-X.Y.Z.md` and `comfort-trail-X.Y.Z.json`. The prefix matters: the Bash release workflow runs on `v*.*.*` tags and must not run for a Compose release.
+5. **`docker-release.yml`** runs on the tag: it rebuilds the checker on a fresh runner and checks that the checksum in the Release equals its own. Watch it: `gh run watch`.
+6. **Install the plugin** on your machine: `make plugin-install` (needs `claude` on PATH). It builds the marketplace under `~/.claude/local-marketplaces/composecheck`, adds or refreshes it, reinstalls `compose-standard@composecheck`, runs the installed `check.py` on a reference file and confirms the plugin is enabled. Then `/reload-plugins` in any open Claude Code session.
+7. Check a download: `python3 -I composecheck.pyz version` from another folder, and `sha256sum -c composecheck.pyz.sha256`.
+
+Only when Jon asks (B-6).

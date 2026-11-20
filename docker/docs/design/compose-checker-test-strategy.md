@@ -164,7 +164,7 @@ Done: the golden samples, the clause manifests, the comfort corpus, the referenc
 
 Left before the first release:
 1. Branch coverage is an approximation (`tools/branch.py`): the arcs of each if, for and while, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
-2. The release itself (tag `compose-v0.1.0`, publish), only when Jon asks (`docs/releasing.md`, step 6).
+2. The release itself (`make release`, `docs/releasing.md`), only when Jon asks. The release tools are tested in `tests/test_release_tools.py` (decision 015).
 
 ## 12. Coverage: lines and branches
 

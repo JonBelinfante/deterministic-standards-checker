@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Release tooling, as the Bash flavour has (decision 015): `make bump`, `make versions`, `make release`, `make plugin-install`, the release pack, and the workflow `docker-release.yml` on `compose-v*.*.*` tags. The skills `compose-standard` and `compose-check` teach the single secrets pattern and common fixes; a test runs their example through every rule.
+
 ## 0.1.0 (20 November 2026)
 
 - The env file is found beside each checked file: `.env`, else `default.env`, else none. `--env-file` is optional and overrides it (decision 013). The verdict header lists the env files used as `envFiles`.

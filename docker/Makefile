@@ -4,7 +4,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-run py-docs py-clauses py-snapshot py-build py-reference release-check plugin-build py-release
+.PHONY: py-test py-test-log py-coverage py-branch py-run py-docs py-clauses py-snapshot py-build py-reference release-check plugin-build plugin-install bump versions release py-release
 
 # Every test.
 py-test:
@@ -65,3 +65,19 @@ plugin-build:
 # Not covered here: other platforms and Python versions (section 13, gap 1), and the owner's review.
 py-release: py-test py-coverage py-branch py-run py-build release-check plugin-build py-reference
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms and Python versions (test strategy, section 13)."
+
+# Install the plugin into Claude Code (marketplace under $$HOME/.claude/local-marketplaces/composecheck) and verify it.
+plugin-install:
+	$(PYTHON) -B -m tools.plugin_install
+
+# Raise the version everywhere, roll the CHANGELOG and write the release record: make bump VERSION=0.2.0 (decision 015).
+bump:
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION)
+
+# Say whether every place that states the version agrees with composecheck/version.py.
+versions:
+	$(PYTHON) -B -m tools.bump_version --check
+
+# Check, build, tag and publish a release: make release TAG=compose-v0.2.0 (add DRY=--dry-run to stop before the tag).
+release:
+	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
