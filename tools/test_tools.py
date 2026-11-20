@@ -61,6 +61,18 @@ class TheTestSummary(unittest.TestCase):
 
 
 class TheShip(unittest.TestCase):
+    def test_it_waits_while_no_check_is_reported_then_reports_none(self):
+        empty = subprocess.CompletedProcess([], 1, "", "no checks reported")
+        with mock.patch.object(ship.subprocess, "run", return_value=empty), mock.patch.object(ship.time, "sleep") as sleep:
+            with self.assertRaisesRegex(ship.Problem, "no checks were reported"):
+                ship.wait_for_checks("b", attempts=3, pause=1)
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_it_returns_once_a_check_is_reported(self):
+        answers = iter([subprocess.CompletedProcess([], 1, "", ""), subprocess.CompletedProcess([], 0, "test\tpass\n", "")])
+        with mock.patch.object(ship.subprocess, "run", lambda *a, **k: next(answers)), mock.patch.object(ship.time, "sleep"):
+            self.assertEqual(ship.wait_for_checks("b", attempts=3, pause=1).returncode, 0)
+
     def test_it_refuses_to_run_on_main(self):
         with mock.patch.object(ship, "run", return_value="main"):
             with self.assertRaises(ship.Problem):

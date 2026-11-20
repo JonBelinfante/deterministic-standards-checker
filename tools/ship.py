@@ -9,6 +9,7 @@ branch once every check has passed, then returns to main and pulls. Needs git an
 import argparse
 import subprocess
 import sys
+import time
 
 COMMIT_TRAILER = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 PR_TRAILER = "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
@@ -23,6 +24,17 @@ def run(command: list, capture: bool = True, check: bool = True) -> str:
     if check and done.returncode != 0:
         raise Problem(f"{' '.join(command[:3])} failed:\n{done.stdout}{done.stderr}")
     return done.stdout.strip() if capture else ""
+
+
+def wait_for_checks(branch: str, attempts: int = 6, pause: int = 10):
+    """`gh pr checks --watch`, retried while GitHub has not yet registered any check for the new push."""
+    for attempt in range(attempts):
+        watched = subprocess.run(["gh", "pr", "checks", branch, "--watch"], capture_output=True, text=True, check=False)
+        if watched.stdout.strip():
+            return watched
+        if attempt < attempts - 1:
+            time.sleep(pause)
+    raise Problem("no checks were reported for the pull request: not merging")
 
 
 def ship(title: str, body: str, stage_all: bool, merge: bool) -> None:
@@ -44,8 +56,8 @@ def ship(title: str, body: str, stage_all: bool, merge: bool) -> None:
         print("pull request: " + run(["gh", "pr", "create", "--base", "main", "--head", branch, "--title", title,
                                       "--body", f"{body}\n\n{PR_TRAILER}"]).splitlines()[-1])
     print("waiting for the checks")
-    watched = subprocess.run(["gh", "pr", "checks", branch, "--watch"], capture_output=True, text=True, check=False)
-    print(watched.stdout.strip().splitlines()[-1] if watched.stdout.strip() else "no checks reported")
+    watched = wait_for_checks(branch)
+    print(watched.stdout.strip().splitlines()[-1])
     if watched.returncode != 0:
         raise Problem("a check failed or did not finish: not merging")
     if merge:
