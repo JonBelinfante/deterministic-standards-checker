@@ -215,6 +215,7 @@ Every phase is built, one commit per phase (the per-phase rule in section 1 was 
 | 6 services | `33dabac` | SERVICE-001, 003, 004, 005, 006 |
 | 7 networks, volumes, secrets, configs | `1e5051e` | 12 rules; F-6 |
 | 8 naming and environment | `80e8936` | 9 rules; F-4; all 41 rules |
+| 11 secrets management | `367a5f5` | SECRET-005 tightened, SECRET-007, SECRET-008; `sensitive`, `variables`, `rules/opaque`; 43 rules |
 | 9 acceptance | `56be3fc` | comfort corpus, coverage test, snapshot |
 | 10 build, CI, documents | `d41aaa1`, `2684243` | single file, CI, README, CHANGELOG, licence text |
 

@@ -1,0 +1,5 @@
+# compose-kind: complete
+services:
+  web:
+    image: nginx
+    entrypoint: ["run", "API_KEY=abc"]

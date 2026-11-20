@@ -1,6 +1,6 @@
 ---
 name: compose-standard
-description: Write a Docker Compose file that conforms to the house Compose standard (41 rules, checked by a deterministic checker). Use whenever you create, edit or review a docker-compose.yaml, compose.yaml or override file, before writing it, and when asked what the Compose standard requires.
+description: Write a Docker Compose file that conforms to the house Compose standard (43 rules, checked by a deterministic checker). Use whenever you create, edit or review a docker-compose.yaml, compose.yaml or override file, before writing it, and when asked what the Compose standard requires.
 ---
 
 # Writing a Compose file to the standard
@@ -20,6 +20,6 @@ The standard is in `references/standard.md`. Read the section you need, not all 
 - Services: `image` or `build` (complete files); a valid name; `container_name` only with one replica; relative build contexts; one Dockerfile source; `depends_on` in the long form with `service_started`, `service_healthy` or `service_completed_successfully`, and a `healthcheck` on any service waited on as healthy.
 - Networks, volumes, secrets, configs: every name a service uses is defined at the top level (or is external); names are lowercase DNS labels; a secret or config has one source; paths are relative; bind mounts start with `./` or `../`.
 - Naming: no single-character or placeholder names (`test`, `tmp`, `foo`); labels are reverse-DNS (three or more parts); no `com.docker.compose.` prefix in service labels.
-- Environment: `${VAR}` interpolation only, with no unknown operators; hosts, names, URLs and versions are references; `environment:` is a mapping; ports are references whose values in the env file are whole numbers from 1 to 65535; a sensitive variable (PASSWORD, SECRET, TOKEN, KEY, ...) and a user variable have no literal value.
+- Environment: `${VAR}` interpolation only, with no unknown operators; hosts, names, URLs and versions are references; `environment:` is a mapping; ports are references whose values in the env file are whole numbers from 1 to 65535; a sensitive variable (PASSWORD, SECRET, TOKEN, KEY, ...) has a path under `/run/secrets/` as its value (`POSTGRES_PASSWORD_FILE: /run/secrets/pg-password`) and that secret is listed under the same service's `secrets:`; never a literal, `${VAR}` or no value; no secret in a build argument, a `NAME=value` command word or a label; a user variable is `${VAR}` with no literal or default.
 
 Do not invent other rules. If you are unsure of one, read its text in `references/standard.md` under its family.

@@ -273,9 +273,9 @@
       "table": "SECRET",
       "stage": 4,
       "principles": ["P1", "P2", "P7"],
-      "text": "A variable in `environment:` whose name has the word PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE as one of its `_`-separated parts (for example `DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`), in any letter case, gets no literal value. Its value is a bare `${VAR}` or `${VAR:?message}` with no default, or a path under `/run/secrets/`, or it is listed without a value. The name is only how the checker decides the variable is sensitive; the verdict is on the value. The file named by `env_file:` is not read.",
-      "why": "A secret in a compose file is in version control and in every copy of it. Judging the value, not the name, lets the usual `_FILE` pattern (`POSTGRES_PASSWORD_FILE: /run/secrets/db-password`) pass while `DB_PASSWORD: hunter2` fails.",
-      "fix": "Move the value to the `.env` file or to a Docker secret read from a file. Reference it as `${DB_PASSWORD}`, or point the `_FILE` variable at `/run/secrets/NAME`.",
+      "text": "A variable in `environment:` whose name has the word PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE as one of its `_`-separated parts (for example `DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`), in any letter case, has as its value a path under `/run/secrets/` (for example `POSTGRES_PASSWORD_FILE: /run/secrets/db-password`). A literal, any `${VAR}` reference and a variable listed without a value are reported. The name is only how the checker decides the variable is sensitive; the verdict is on the value. The file named by `env_file:` is not read.",
+      "why": "A secret in a compose file is in version control; a secret in `.env` or the host environment is inherited by every process and shown by `docker inspect`. A file under `/run/secrets/` is mounted read-only into that container only.",
+      "fix": "Define a top-level `secrets:` entry with `file:`, list it under the service's `secrets:`, and point the `_FILE` variable at `/run/secrets/NAME`.",
       "profile": "F",
       "tiers": "all"
     },
@@ -288,6 +288,30 @@
       "text": "A variable in `environment:` whose name is `USER`, `USERNAME` or ends in `_USER` or `_USERNAME` (for example `POSTGRES_USER`) gets a bare `${VAR}` or `${VAR:?message}` with no default, or is listed without a value.",
       "why": "A user name is configuration that differs between environments, and a hardcoded one is a hint to an attacker. It is injected, like a password.",
       "fix": "Change `POSTGRES_USER: admin` to `POSTGRES_USER: ${DB_USER}` and set `DB_USER` in `.env`.",
+      "profile": "F",
+      "tiers": "all"
+    },
+    {
+      "id": "CMP-SECRET-007",
+      "family": "SECRET",
+      "table": "SECRET",
+      "stage": 4,
+      "principles": ["P1", "P7"],
+      "text": "A secret is not passed by `build.args` (a sensitive name, whatever its value), by a `NAME=value` or `--name=value` word of `command`, `entrypoint` or `healthcheck.test` whose name is sensitive and whose value is not a path under `/run/secrets/`, or by a label key. A name whose last `_`, `-` or `.` part is FILE, PATH or DIR says where something is and is not judged. A value in a separate word is not judged.",
+      "why": "A build argument is kept in the image history, a command line is shown by `ps` and `docker inspect`, and a label is shown to anyone who can list containers.",
+      "fix": "Mount a secret and pass its path (`--password-file=/run/secrets/db-password`), or have the program read the file itself. For a build, use a build secret.",
+      "profile": "F",
+      "tiers": "all"
+    },
+    {
+      "id": "CMP-SECRET-008",
+      "family": "SECRET",
+      "table": "SECRET",
+      "stage": 3,
+      "principles": ["P1", "P2"],
+      "text": "In a complete file, an `environment:` value that is a path under `/run/secrets/` is mounted by the same service's `secrets:`: by its short name, by `source` in the long form, or by `target` (a relative target is under `/run/secrets/`; an absolute one is used as written).",
+      "why": "A path to a secret the service does not mount points at nothing, and the service fails when it starts.",
+      "fix": "Add the secret to the service's `secrets:`, or correct the path.",
       "profile": "F",
       "tiers": "all"
     },

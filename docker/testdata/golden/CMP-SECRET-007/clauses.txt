@@ -1,0 +1,10 @@
+SECRET-007.c1	A build argument with a plain name passes.	build-args-plain	build-arg-password
+SECRET-007.c2	A build argument with a sensitive name is reported, whatever its value (mapping and list forms).	build-args-plain	build-arg-password
+SECRET-007.c3	A build argument with a sensitive name is reported in the list form.	build-args-plain	build-arg-token-list
+SECRET-007.c4	A `NAME=value` or `--name=value` word in `command` with a sensitive name and a literal is reported.	command-password-file	command-password-literal
+SECRET-007.c5	A value that is a path under `/run/secrets/` passes.	command-password-file	command-password-literal
+SECRET-007.c6	A name ending FILE, PATH or DIR is a location and passes.	command-password-location	command-password-literal
+SECRET-007.c7	A sensitive word in `entrypoint` is reported.	command-password-file	entrypoint-api-key-literal
+SECRET-007.c8	A sensitive word in `healthcheck.test` is reported.	healthcheck-clean	healthcheck-pgpassword
+SECRET-007.c9	A sensitive label key is reported; a plain one passes.	label-plain	label-token
+SECRET-007.c10	A value in a separate word (`--password x`) is not judged.	command-separate-word	command-password-literal

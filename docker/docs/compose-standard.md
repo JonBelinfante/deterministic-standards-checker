@@ -1,6 +1,6 @@
 # Docker Compose standard
 
-Status: **version 1**, implemented (the checker builds all 41 rules, 16 November 2026; decisions 002 to 011 agreed). Owner and approver: Jon Belinfante. Not yet approved.
+Status: **version 1**, implemented (the checker builds all 43 rules, 20 November 2026; decisions 002 to 014 agreed). Owner and approver: Jon Belinfante. Not yet approved.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -22,7 +22,8 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Write every `depends_on` in the long form with a `condition` of `service_started`, `service_healthy` or `service_completed_successfully` | SERVICE-006 |
 | Use service names, network names, and volume names that are DNS label names (lowercase letters, digits and hyphens, 63 characters at most, starting and ending with a letter or digit; see Definitions) | SERVICE-002, NETWORK-002, VOLUME-002, SECRET-002, CONFIG-002 |
 | A complete file: reference only networks, volumes, configs and secrets that are defined in the top-level sections OR marked as `external: true` | NETWORK-001, VOLUME-001, CONFIG-001, SECRET-001 |
-| Give no literal value to a password, key, token or credential variable, or to a user name variable: inject it as `${VAR}` from `.env`, or point a `_FILE` variable at `/run/secrets/` | SECRET-005, SECRET-006 |
+| Give a password, key, token or credential variable a path under `/run/secrets/` as its value (a `_FILE` variable), mount that secret in the same service, and never pass a secret by a build argument, a command line or a label | SECRET-005, SECRET-007, SECRET-008 |
+| Inject a user name variable as `${VAR}` from `.env`, with no literal or default | SECRET-006 |
 | Name nothing `x` or `foo`, and use reverse-DNS label keys, never the reserved `com.docker.compose.*` prefix | NAMING-001, NAMING-002, NAMING-003 |
 | Use `${VAR}` interpolation syntax for variable references; never hardcode environment-specific values | ENV-001, ENV-002 |
 | Inject every port number, host and container side, as `${VAR}` with no default; each injected value is an integer from 1 to 65535 | ENV-005 |
@@ -528,11 +529,13 @@ Ensure secrets are used for sensitive data and never hardcoded.
 | SECRET-002 | Secret names must be DNS label names (1 to 63 characters, only lowercase letters a to z, digits and hyphen, starting and ending with a letter or digit). | Consistency and predictability. | Rename: db-password, api-key (not db_password, API_KEY). | P3, P4 |
 | SECRET-003 | Exactly one of `file` or `environment` must be specified for a secret (no `content` for secrets). | A secret comes from one source only. | Remove conflicting attributes. | P1 |
 | SECRET-004 | If `file:` is specified, the path must be relative. | Portability. Absolute paths break when moving files. | Change /etc/secret to ./secrets/db-password. | P6 |
-| SECRET-005 | A variable in `environment:` whose name has the word PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE as one of its `_`-separated parts (for example `DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`), in any letter case, gets no literal value. Its value is a bare `${VAR}` or `${VAR:?message}` with no default, or a path under `/run/secrets/`, or it is listed without a value. The name is only how the checker decides the variable is sensitive; the verdict is on the value. The file named by `env_file:` is not read. | A secret in a compose file is in version control and in every copy of it. Judging the value, not the name, lets the usual `_FILE` pattern (`POSTGRES_PASSWORD_FILE: /run/secrets/db-password`) pass while `DB_PASSWORD: hunter2` fails. | Move the value to the `.env` file or to a Docker secret read from a file. Reference it as `${DB_PASSWORD}`, or point the `_FILE` variable at `/run/secrets/NAME`. | P1, P2, P7 |
+| SECRET-005 | A variable in `environment:` whose name has the word PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE as one of its `_`-separated parts (for example `DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`), in any letter case, has as its value a path under `/run/secrets/` (for example `POSTGRES_PASSWORD_FILE: /run/secrets/db-password`). A literal, any `${VAR}` reference and a variable listed without a value are reported. The name is only how the checker decides the variable is sensitive; the verdict is on the value. The file named by `env_file:` is not read. | A secret in a compose file is in version control; a secret in `.env` or the host environment is inherited by every process and shown by `docker inspect`. A file under `/run/secrets/` is mounted read-only into that container only. | Define a top-level `secrets:` entry with `file:`, list it under the service's `secrets:`, and point the `_FILE` variable at `/run/secrets/NAME`. | P1, P2, P7 |
 | SECRET-006 | A variable in `environment:` whose name is `USER`, `USERNAME` or ends in `_USER` or `_USERNAME` (for example `POSTGRES_USER`) gets a bare `${VAR}` or `${VAR:?message}` with no default, or is listed without a value. | A user name is configuration that differs between environments, and a hardcoded one is a hint to an attacker. It is injected, like a password. | Change `POSTGRES_USER: admin` to `POSTGRES_USER: ${DB_USER}` and set `DB_USER` in `.env`. | P2, P7 |
+| SECRET-007 | A secret is not passed by `build.args` (a sensitive name, whatever its value), by a `NAME=value` or `--name=value` word of `command`, `entrypoint` or `healthcheck.test` whose name is sensitive and whose value is not a path under `/run/secrets/`, or by a label key. A name whose last `_`, `-` or `.` part is FILE, PATH or DIR says where something is and is not judged. A value in a separate word is not judged. | A build argument is kept in the image history, a command line is shown by `ps` and `docker inspect`, and a label is shown to anyone who can list containers. | Mount a secret and pass its path (`--password-file=/run/secrets/db-password`), or have the program read the file itself. For a build, use a build secret. | P1, P7 |
+| SECRET-008 | In a complete file, an `environment:` value that is a path under `/run/secrets/` is mounted by the same service's `secrets:`: by its short name, by `source` in the long form, or by `target` (a relative target is under `/run/secrets/`; an absolute one is used as written). | A path to a secret the service does not mount points at nothing, and the service fails when it starts. | Add the secret to the service's `secrets:`, or correct the path. | P1, P2 |
 <!-- rules:end SECRET -->
 
-Worked examples for SECRET-005 and SECRET-006. The checker decides a variable is sensitive from its name and judges its value.
+Worked examples for SECRET-005 to SECRET-008. The checker decides a variable is sensitive from its name and judges its value.
 
 **Example FAIL:**
 ```yaml
@@ -542,6 +545,9 @@ services:
       DATABASE_PASSWORD: super_secret_123      # SECRET-005: literal value
       API_KEY: ${API_KEY:-sk-1234567890}       # SECRET-005: a default is a literal
       POSTGRES_USER: admin                     # SECRET-006: literal user name
+      DB_PASSWORD: ${DB_PASSWORD}              # SECRET-005: a reference is not a secret file
+      TOKEN_FILE: /run/secrets/token           # SECRET-008: the service does not mount `token`
+    command: ["app", "--api-key=abc"]          # SECRET-007: secret on the command line
 ```
 
 **Example PASS:**
@@ -549,7 +555,6 @@ services:
 services:
   db:
     environment:
-      DATABASE_PASSWORD: ${DB_PASSWORD}        # injected from .env
       POSTGRES_PASSWORD_FILE: /run/secrets/db-password   # a path under /run/secrets/
       POSTGRES_USER: ${DB_USER}                # injected from .env
     secrets:
@@ -628,7 +633,8 @@ Each rule is grounded in one or more of the eight principles:
 
 ## Version history
 
-- **Version 1** (draft, 17 November 2026): Initial standard. 41 rules in 9 families: STRUCT (7), LAYOUT (2), SERVICE (6), NETWORK (3), VOLUME (5), SECRET (6), CONFIG (4), NAMING (3), ENV (5). Baseline: Docker Compose v2.0+, Compose Specification. Security-first: SECRET-005 is priority. Each file is judged on its own, as a complete file or a component. Shared verdict contract with Bash checker. Needs only the interpreter: the Compose Specification schema is built into the checker.
+- **Secrets management** (20 November 2026, before the first release; decision 014): SECRET-005 now requires a path under `/run/secrets/` (a bare `${VAR}`, `${VAR:?msg}` or no value is reported); new SECRET-007 (no secret by build argument, command line or label) and SECRET-008 (a `/run/secrets/` path is mounted by the same service). 43 rules in 9 families: SECRET is now 8. Alias and merge-key sections are reported by the rules that would read them.
+- **Version 1** (draft, 17 November 2026): Initial standard. 41 rules (43 after the secrets management revision below) in 9 families: STRUCT (7), LAYOUT (2), SERVICE (6), NETWORK (3), VOLUME (5), SECRET (6), CONFIG (4), NAMING (3), ENV (5). Baseline: Docker Compose v2.0+, Compose Specification. Security-first: SECRET-005 is priority. Each file is judged on its own, as a complete file or a component. Shared verdict contract with Bash checker. Needs only the interpreter: the Compose Specification schema is built into the checker.
 - **Revision of version 1** (15 November 2026, draft): NAMING-002 and NAMING-003 given mechanical tests; NAMING-003 limited to service labels; SECRET-005 ignores letter case; VOLUME-005 defines a bind mount; ENV-005 reads its values from the env file given to the checker; STRUCT-002 validates against the pinned Compose Specification schema, not Docker (decision 002). Decisions 002 to 007 in `docs/decisions/`.
 - **Implementation** (16 November 2026): the checker implements all 41 rules; the comfort corpus (the examples of section 1) passes every rule; the checker's line coverage is 100 per cent. No change to the rule texts.
 - **Fourth revision** (15 November 2026, draft): to meet PRD section 14, STRUCT-007 bans anchors, aliases, merge keys and extra documents (the large example is written out in full), and LAYOUT-001 and LAYOUT-002 fix the order of top-level sections and of service keys. 41 rules in 9 families.

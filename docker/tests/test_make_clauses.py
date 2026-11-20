@@ -23,7 +23,7 @@ class TheManifests(unittest.TestCase):
 
     def test_every_rule_has_a_manifest_and_every_clause_has_two_samples(self):
         manifests, _ = make_clauses.render()
-        self.assertEqual(len(manifests), 41)
+        self.assertEqual(len(manifests), 43)
         for text in manifests.values():
             for line in text.splitlines():
                 self.assertEqual(len(line.split("\t")), 4)

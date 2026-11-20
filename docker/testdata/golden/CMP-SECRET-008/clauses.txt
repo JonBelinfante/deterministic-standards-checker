@@ -1,0 +1,5 @@
+SECRET-008.c1	A `/run/secrets/NAME` value is accepted when the service mounts `NAME` (short form).	secret-mounted	secret-not-mounted
+SECRET-008.c2	The long form is read by `source`.	secret-mounted-long	secret-not-mounted
+SECRET-008.c3	The long form is read by `target` when there is one.	secret-mounted-target	secret-wrong-target
+SECRET-008.c4	A secret that is not mounted by the service is reported.	secret-mounted	secret-not-mounted
+SECRET-008.c5	A component file is not judged (the secrets may be elsewhere).	component-secret-elsewhere	secret-not-mounted

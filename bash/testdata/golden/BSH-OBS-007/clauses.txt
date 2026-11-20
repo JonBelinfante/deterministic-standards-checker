@@ -7,3 +7,4 @@ OBS-007.c6	Commands other than `log` and `die` are not log messages.	other-comma
 OBS-007.c7	`passwd`, `secret`, `credential`, `private_key` and `apikey` in a name are reported.	safe-message	other-secret-names
 OBS-007.c8	Any form of expansion counts, such as `${secret:-none}`.	safe-message	default-form
 OBS-007.c9	A secret-like name expanded inside a command substitution in the message is not reported: the substitution is its own command.	command-substitution-is-its-own-command	default-form
+OBS-007.c10	A log message may expand a name ending in `_file`, `_path` or `_dir`.	location-names	secret-in-log

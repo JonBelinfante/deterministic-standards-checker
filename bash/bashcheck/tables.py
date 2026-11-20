@@ -5,8 +5,14 @@ from __future__ import annotations
 SECRET_WORDS = ("password", "passwd", "secret", "token", "apikey", "api_key", "credential", "private_key")
 
 
+# Version 8: a name that ends in one of these says where something is, not what it is (`DB_PASSWORD_FILE`).
+LOCATION_ENDINGS = ("_file", "_path", "_dir")
+
+
 def secret_like(name: str) -> bool:
     lowered = name.lower()
+    if lowered.endswith(LOCATION_ENDINGS):
+        return False
     return any(word in lowered for word in SECRET_WORDS)
 
 # The builtins of Bash 5.0 (REQ-002, REQ-003, SEC-005, PLT-005): a command word that is one of these, or a

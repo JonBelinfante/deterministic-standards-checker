@@ -13,3 +13,4 @@ SEC-005.c12	A command run through `sudo` and `env` is checked as the command.	en
 SEC-005.c13	A here-string is standard input and is accepted.	here-string	plain-argument
 SEC-005.c14	A secret inside a command substitution is not followed (a stated limit of the rule).	command-substitution-is-not-followed	plain-argument
 SEC-005.c15	A name that merely contains a secret word, such as `token_count`, is reported, as in CFG-001.	unrelated-names	name-containing-the-word
+SEC-005.c16	A name ending in `_file`, `_path` or `_dir` may be an argument of an external command.	location-names	plain-argument

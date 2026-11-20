@@ -1,5 +1,5 @@
 {
-  "standard": {"name": "Bash standard", "version": 7},
+  "standard": {"name": "Bash standard", "version": 8},
   "constitutionVersion": 1,
   "principles": [
     {"id": "P1", "name": "Fail predictably"},
@@ -546,7 +546,7 @@
       "table": "OBS",
       "stage": 3,
       "principles": ["P8", "P7"],
-      "text": "Log messages never expand a secret-like variable: the arguments of `log` and `die` do not expand a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key` (any case).",
+      "text": "Log messages never expand a secret-like variable: the arguments of `log` and `die` do not expand a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key` (any case). A name ending in `_file`, `_path` or `_dir` (any case) is a location, not a secret, and is not covered.",
       "why": "Logs are kept, copied and shared far more widely than the environment a script runs in.",
       "fix": "Remove the secret from the message. Log its name, or whether it was set, instead.",
       "profile": "A",
@@ -570,7 +570,7 @@
       "table": "CFG",
       "stage": 4,
       "principles": ["P7"],
-      "text": "No literal value assigned to a secret-like name (a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key`, case-insensitive). A non-empty literal, or a non-empty literal default (`${API_KEY:-abc}`), fails; an empty value does not.",
+      "text": "No literal value assigned to a secret-like name (a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key`, case-insensitive). A non-empty literal, or a non-empty literal default (`${API_KEY:-abc}`), fails; an empty value does not. A name ending in `_file`, `_path` or `_dir` (any case) is a location, not a secret, and is not covered.",
       "why": "A secret written into a script ends up in version control, logs and every copy of the file. It should arrive from the environment.",
       "fix": "Remove the literal and import the value with `readonly NAME=\"${NAME:?NAME must be set}\"`.",
       "profile": "A",
@@ -714,7 +714,7 @@
       "table": "SEC",
       "stage": 4,
       "principles": ["P7", "P1"],
-      "text": "A secret-like variable (the CFG-001 names, case-insensitive) is not expanded as an argument of an external command, alone or inside a larger string (`\"Bearer ${token}\"`). Pass it on standard input, in a file or in the environment (`TOKEN=\"${token}\" cmd`). The length `${#name}` is not the secret and is not reported. Builtins, functions, assignments and copies to another variable are not covered; the rule does not follow copies, nor a secret placed inside a command substitution.",
+      "text": "A secret-like variable (the CFG-001 names, case-insensitive) is not expanded as an argument of an external command, alone or inside a larger string (`\"Bearer ${token}\"`). Pass it on standard input, in a file or in the environment (`TOKEN=\"${token}\" cmd`). The length `${#name}` is not the secret and is not reported. Builtins, functions, assignments and copies to another variable are not covered; the rule does not follow copies, nor a secret placed inside a command substitution. A name ending in `_file`, `_path` or `_dir` (any case) is a location, not a secret, and is not covered.",
       "why": "Command-line arguments are visible to other users in process listings.",
       "fix": "Pass the secret on standard input, or in a file with restricted permissions, instead of as an argument.",
       "profile": "A",
@@ -741,6 +741,18 @@
       "text": "`ssh` and `scp` do not turn off host-key checking: no argument contains `StrictHostKeyChecking=no` or `UserKnownHostsFile=/dev/null` (any case, quoted or joined to `-o`).",
       "why": "It removes the check that you are talking to the machine you meant to.",
       "fix": "Remove the option, and add the host to the known hosts properly.",
+      "profile": "A",
+      "tiers": "all"
+    },
+    {
+      "id": "BSH-SEC-008",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": ["P7", "P1"],
+      "text": "A command that redirects its standard output to a file (`>`, `>>`, `>|`) does not expand a secret-like variable (the CFG-001 names, case-insensitive, location names excepted) unless an earlier `umask` in the script sets the group and other bits to 7 (for example `077`; both digits must be 7). The length `${#name}` is not reported. The rule does not follow copies, here-document bodies or `tee`.",
+      "why": "A file created with the default umask is readable by other users, and a secret written into it is exposed before anyone restricts it.",
+      "fix": "Run `umask 077` before the file is created, or create it with `install -m 600` and write to it afterwards.",
       "profile": "A",
       "tiers": "all"
     },

@@ -6,3 +6,4 @@ CFG-001.c5	A secret-like name is recognised in any letter case and inside a long
 CFG-001.c6	The rule applies inside a function as well as at the top level.	from-environment	in-a-function
 CFG-001.c7	`passwd`, `token`, `apikey`, `api_key`, `credential` and `private_key` in a name are reported.	from-environment	the-other-secret-names
 CFG-001.c8	`export` and `declare` with a literal are reported as well as `readonly` and `local`.	from-environment	export-and-declare
+CFG-001.c9	A literal assigned to a name ending in `_file`, `_path` or `_dir` is a location and is accepted.	location-names	literal-password

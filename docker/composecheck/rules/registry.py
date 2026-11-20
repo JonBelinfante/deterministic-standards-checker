@@ -6,6 +6,7 @@ from .resources import (
     Volume004, Volume005,
 )
 from .names import Config002, Naming001, Naming002, Naming003, Network002, Secret002, Service002, Volume002
+from .secrets import Secret007, Secret008
 from .service import Service001, Service003, Service004, Service005, Service006
 from .struct import Struct001, Struct002, Struct003, Struct004, Struct005, Struct006, Struct007
 
@@ -15,4 +16,5 @@ RULES = [
     Network001, Network002, Network003, Volume001, Volume002, Volume003, Volume004, Volume005,
     Secret001, Secret002, Secret003, Secret004, Config001, Config002, Config003, Config004, Naming001,
     Naming002, Naming003, Env001, Env002, Env003, Env004, Env005, Secret005, Secret006,
+    Secret007, Secret008,
 ]

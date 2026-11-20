@@ -7,11 +7,14 @@ from typing import Optional
 from ..definitions import attribute, defined, labels
 from ..interpolation import references, whole_reference
 from ..services import service_entries
+from ..sensitive import is_sensitive
 from ..standard import (
-    ENVIRONMENT_HOST_SUFFIXES, ENVIRONMENT_NAME_SUFFIXES, PORT_RANGE, PORT_SUFFIX, SENSITIVE_WORDS, USER_NAMES,
+    ENVIRONMENT_HOST_SUFFIXES, ENVIRONMENT_NAME_SUFFIXES, PORT_RANGE, PORT_SUFFIX, SECRETS_DIR, USER_NAMES,
 )
+from ..variables import environment_entries
 from ..yaml.tree import Mapping, Scalar, Sequence
 from .base import Finding, Outcome, ServiceRule, TreeRule
+from .opaque import opaque_findings
 
 DEFAULT_OPERATORS = ("-", ":-", "+", ":+")
 WHOLE_NUMBER = re.compile(r"[0-9]+")
@@ -29,25 +32,9 @@ def walk_values(node):
             yield from walk_values(item)
 
 
-def environment_entries(service):
-    """The environment of a service, in either form: (name, value text or None when no value, node where it is written).
-    A non-scalar value gives the empty text, which is a literal."""
-    env = attribute(service, "environment")
-    out = []
-    if isinstance(env, Mapping):
-        for key, value in env.entries:
-            if isinstance(value, Scalar) and value.style == "empty":
-                out.append((key.value, None, key))
-            elif isinstance(value, Scalar):
-                out.append((key.value, value.value, value))
-            else:
-                out.append((key.value, "", value))
-    elif isinstance(env, Sequence):
-        for item in env.items:
-            if isinstance(item, Scalar):
-                name, separator, value = item.value.partition("=")
-                out.append((name, value if separator else None, item))
-    return out
+def opaque_environment_findings(service):
+    """The environment of a service when it is an alias or has a merge key (see rules/opaque.py)."""
+    return opaque_findings(service, "environment")
 
 
 def split_outside_braces(text: str, separator: str) -> list:
@@ -65,22 +52,16 @@ def split_outside_braces(text: str, separator: str) -> list:
     return parts + [current]
 
 
-def _sensitive(name: str) -> bool:
-    return any(part in SENSITIVE_WORDS for part in name.upper().split("_"))
-
-
 def _is_user(name: str) -> bool:
     upper = name.upper()
     return upper in USER_NAMES or upper.endswith(tuple("_" + word for word in USER_NAMES))
 
 
-def _no_literal(value: Optional[str], allow_secret_path: bool) -> bool:
+def _no_literal(value: Optional[str]) -> bool:
     if value is None:
         return True
     reference = whole_reference(value)
-    if reference is not None:
-        return reference.operator not in DEFAULT_OPERATORS
-    return allow_secret_path and value.startswith("/run/secrets/")
+    return reference is not None and reference.operator not in DEFAULT_OPERATORS
 
 
 def _judge_port(text: str, node, env: dict, label: str):
@@ -136,7 +117,7 @@ class Env002(ServiceRule):
 
     def check_service(self, name, service, source):
         services = {key.value for key, _ in service_entries(source.tree)}
-        found = []
+        found = opaque_environment_findings(service)
         for variable, value, node in environment_entries(service):
             if not variable.endswith(ENVIRONMENT_NAME_SUFFIXES):
                 continue
@@ -174,7 +155,7 @@ class Env004(ServiceRule):
         env = attribute(service, "environment")
         if isinstance(env, Sequence):
             return Outcome(True, [Finding(env.line, env.column, "`environment:` must be a mapping, not a list")])
-        return Outcome(True)
+        return Outcome(True, opaque_environment_findings(service))
 
 
 class Env005(ServiceRule):
@@ -189,9 +170,9 @@ class Env005(ServiceRule):
         expose = attribute(service, "expose")
         port_variables = [(variable, value, node) for variable, value, node in environment_entries(service)
                           if variable.upper().endswith(PORT_SUFFIX)]
+        found = opaque_environment_findings(service)
         if ports is None and expose is None and not port_variables:
-            return Outcome()
-        found = []
+            return Outcome(True, found) if found else Outcome()
         if isinstance(ports, Sequence):
             for item in ports.items:
                 if isinstance(item, Scalar):
@@ -214,16 +195,18 @@ class Env005(ServiceRule):
 
 
 class Secret005(ServiceRule):
-    """A sensitive variable (a word such as PASSWORD or KEY as one part of its name) has no literal value. The value
-    is a bare reference with no default, or a path under /run/secrets/, or it is listed without a value."""
+    """A sensitive variable (a word such as PASSWORD or KEY as one part of its name) has as its value a path under
+    /run/secrets/. A literal, a reference to the host environment, or no value is reported."""
 
     id = "CMP-SECRET-005"
 
     def check_service(self, name, service, source):
-        found = []
+        found = opaque_environment_findings(service)
         for variable, value, node in environment_entries(service):
-            if _sensitive(variable) and not _no_literal(value, allow_secret_path=True):
-                found.append(Finding(node.line, node.column, f"`{variable}` must not have a literal value"))
+            if is_sensitive(variable) and not (value is not None and value.startswith(SECRETS_DIR)):
+                found.append(Finding(node.line, node.column,
+                                     f"`{variable}` must be a path under {SECRETS_DIR}, not a literal, a reference "
+                                     f"or no value"))
         return Outcome(True, found)
 
 
@@ -233,8 +216,8 @@ class Secret006(ServiceRule):
     id = "CMP-SECRET-006"
 
     def check_service(self, name, service, source):
-        found = []
+        found = opaque_environment_findings(service)
         for variable, value, node in environment_entries(service):
-            if _is_user(variable) and not _no_literal(value, allow_secret_path=False):
+            if _is_user(variable) and not _no_literal(value):
                 found.append(Finding(node.line, node.column, f"`{variable}` must not have a literal value"))
         return Outcome(True, found)

@@ -10,7 +10,7 @@ Test names use the rule IDs of `composecheck/data/rules.json` (`CMP-SECRET-005`)
 
 ## 1. Golden tests (the specification)
 
-**What:** each of the 41 rules has passing and failing samples, one pair per clause. The clauses are listed in `docker/tools/clauses/` (203 clauses, v1_01 to v1_06), in the Bash format: rule, clause text, pass case, fail case. `tests/test_clauses.py` checks that every rule has clauses. `tools/make_clauses.py` (`make py-clauses`) writes `clauses.txt` per rule and stops if a named sample does not exist.
+**What:** each of the 43 rules has passing and failing samples, one pair per clause. The clauses are listed in `docker/tools/clauses/` (219 clauses, v1_01 to v1_06), in the Bash format: rule, clause text, pass case, fail case. `tests/test_clauses.py` checks that every rule has clauses. `tools/make_clauses.py` (`make py-clauses`) writes `clauses.txt` per rule and stops if a named sample does not exist.
 
 ```
 docker/testdata/golden/CMP-SECRET-005/
@@ -40,6 +40,11 @@ Every golden sample is checked with `--env-file` pointing at a sample env file, 
 | `com.docker.compose.custom: value` in service labels | NAMING-003 | fail |
 | `com.example.app.tier: frontend` | NAMING-002, NAMING-003 | pass |
 | `DB_PASSWORD: ${DB_PASSWORD:-changeme}` | SECRET-005 | fail (a default is a literal) |
+| `DB_PASSWORD: ${DB_PASSWORD}` | SECRET-005 | fail (a reference is not a secret file) |
+| `args: {API_TOKEN: x}` under `build` | SECRET-007 | fail |
+| `command: ["app", "--password=hunter2"]` | SECRET-007 | fail |
+| `command: ["app", "DB_PASSWORD_FILE=/etc/pw"]` | SECRET-007 | pass (a location) |
+| `DB_PASSWORD_FILE: /run/secrets/x` with no `secrets: [x]` on the service | SECRET-008 | fail |
 | `db_password: hunter2` | SECRET-005 | fail (case ignored) |
 | `POSTGRES_PASSWORD_FILE: /run/secrets/db-password` | SECRET-005 | pass |
 | `volumes: ["/srv/data:/data"]` | VOLUME-005 | fail |
@@ -198,9 +203,9 @@ The checker is tested in layers, from the many small tests at the base to the fe
 | Level | What it proves | Where | Tests | Status |
 |---|---|---|---|---|
 | Unit | Each module does its job on small inputs; every error branch gives its message | `test_parser`, `test_schema`, `test_interpolation`, `test_sources`, `test_definitions`, `test_names`, `test_branches_yaml`, `test_branches_core`, `test_branches_last` | 215 | Done; 100 per cent line and branch |
-| Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails | `test_golden`, `test_make_clauses`, `test_coverage`, `test_clauses`; `testdata/golden/` | 41 rules, 203 clauses, 224 sample files; 16 tests | Done |
+| Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails | `test_golden`, `test_make_clauses`, `test_coverage`, `test_clauses`; `testdata/golden/` | 43 rules, 219 clauses, 244 sample files; 16 tests | Done |
 | Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_standard_docs`, `test_cli`, `test_branches_arcs` | 61 | Done |
-| System | The whole program, as a user runs it: encodings, limits, determinism, safety, the comfort corpus, the built file, the plugin's wrapper | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_comfort`, `test_build`, `test_reference`, `test_plugin` | 41 | Done; the built file is run from another folder with the interpreter alone; the plugin's wrapper runs in its own process, as Claude Code runs it |
+| System | The whole program, as a user runs it: encodings, limits, determinism, safety, the comfort corpus, the built file, the plugin's wrapper | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_comfort`, `test_build`, `test_reference`, `test_plugin` | 43 | Done; the built file is run from another folder with the interpreter alone; the plugin's wrapper runs in its own process, as Claude Code runs it |
 | Architecture and quality gates | The layering holds; line and branch coverage are 100 per cent; the standard's tables match the data | `test_architecture`; `make py-coverage`; `make py-branch`; `make py-docs` | 6, plus three gates | Done |
 | Reference | The schema validator reports the same failing paths as the official JSON Schema validator | `test_reference` (in the system row above); `make py-reference` (the official run is repeated on demand) | 30 files | Done; rerun when the schema changes |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested | CI `clean` job; `docs/releasing.md` | 1 job | Clean job done for Ubuntu; see the gaps below |

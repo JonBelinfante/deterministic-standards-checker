@@ -1,12 +1,13 @@
-SECRET-005.c1	A sensitive name with a bare `${VAR}` passes.	password-injected	password-literal
-SECRET-005.c2	A sensitive name with a literal value is reported (mapping form).	password-injected	password-literal
-SECRET-005.c3	A sensitive name with a literal value is reported (list form `- NAME=value`).	password-injected-list	password-literal-list
-SECRET-005.c4	`${VAR:?message}` with no default passes.	password-required-message	password-literal
-SECRET-005.c5	`${VAR:-default}` is a literal and is reported.	password-injected	password-with-default
-SECRET-005.c6	A path under `/run/secrets/` passes.	password-file-path	password-literal
-SECRET-005.c7	A `_FILE` variable pointing outside `/run/secrets/` is reported.	password-file-path	password-file-elsewhere
-SECRET-005.c8	A variable listed with no value passes.	password-listed-without-value	password-literal
-SECRET-005.c9	Each of PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS and PRIVATE as a `_` part is recognised: `DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`.	password-injected	all-sensitive-words
-SECRET-005.c10	The name match ignores letter case.	password-injected	lowercase-name
-SECRET-005.c11	A word that only contains a sensitive word (`KEYCLOAK_URL`, `MONKEY`) is not sensitive.	lookalike-names	all-sensitive-words
-SECRET-005.c12	The contents of a file named by `env_file:` are not read.	env-file-named	password-literal
+SECRET-005.c1	A sensitive name whose value is a path under `/run/secrets/` passes.	sensitive-name-secret-path	password-literal
+SECRET-005.c2	A sensitive name with a literal value is reported (mapping form).	password-file-path	password-literal
+SECRET-005.c3	A sensitive name with a literal value is reported (list form `- NAME=value`).	password-file-path-list	password-literal-list
+SECRET-005.c4	A bare `${VAR}` is reported: the value comes from the host environment, not a secret file.	password-file-path	password-reference
+SECRET-005.c5	A bare `${VAR}` is reported in the list form.	password-file-path-list	password-reference-list
+SECRET-005.c6	`${VAR:?message}` is reported.	password-file-path	password-reference-required
+SECRET-005.c7	`${VAR:-default}` is a literal and is reported.	password-file-path	password-with-default
+SECRET-005.c8	A `_FILE` variable pointing outside `/run/secrets/` is reported.	password-file-path	password-file-elsewhere
+SECRET-005.c9	A variable listed with no value is reported.	password-file-path	password-listed-without-value
+SECRET-005.c10	Each of PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS and PRIVATE as a `_` part is recognised: `DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`.	password-file-path	all-sensitive-words
+SECRET-005.c11	The name match ignores letter case.	password-file-path	lowercase-name
+SECRET-005.c12	A word that only contains a sensitive word (`KEYCLOAK_URL`, `MONKEY`) is not sensitive.	lookalike-names	all-sensitive-words
+SECRET-005.c13	The contents of a file named by `env_file:` are not read.	env-file-named	password-literal

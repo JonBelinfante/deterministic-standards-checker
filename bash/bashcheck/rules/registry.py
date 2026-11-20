@@ -29,7 +29,7 @@ from .lib import Lib001, Lib002, Lib003, Lib004, Lib005
 from .lay import Lay001, Lay002, Lay003, Lay004, Lay005, Lay006, Lay007, Lay008, Lay009, Lay010, Lay011
 from .quo import Quo001, Quo002, Quo003, Quo004, Quo005
 from .req import Req001, Req002, Req003, Req004
-from .sec import Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007
+from .sec import Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007, Sec008
 from .stx import Stx001, Stx002, Stx003, Stx004, Stx005, Stx101, Stx102, Stx103
 from .sub import Sub001, Sub002, Sub003, Sub004, Sub005
 from .plt import Plt001, Plt002, Plt003, Plt004, Plt005
@@ -56,7 +56,7 @@ RULE_CLASSES = [
     Err001, Err002, Err003, Err004, Err005, Err006, Err007,
     Obs001, Obs002, Obs003, Obs004, Obs005, Obs006, Obs007, Obs008,
     Cfg001, Cfg002, Cfg003, Cfg004, Cfg005, Cfg006, Cfg007, Cfg008,
-    Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007,
+    Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007, Sec008,
     Flo001, Flo002, Flo003, Flo004, Flo005, Flo006, Flo007, Flo008, Flo009, Flo010,
     Pip001, Pip002, Pip004, Pip005, Pip006,
     Fmt001, Fmt002, Fmt003, Fmt004, Fmt005, Fmt006, Fmt007, Fmt008,

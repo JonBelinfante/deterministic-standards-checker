@@ -2,6 +2,17 @@
 
 Every change to a golden result is recorded here with what changed and why (PRD AC18). Versions follow the checker version in `bashcheck/version.py`. Changes after the baseline below are listed above it, newest first.
 
+## Unreleased
+
+Nothing yet.
+
+## 0.8.0 (20 November 2026)
+
+**The Bash standard is now version 8, with 170 rules: secrets are handled as files, not as visible text** (decision 025). Neither the constitution nor the PRD changes.
+
+- **CFG-001, OBS-007 and SEC-005: a name ending in `_file`, `_path` or `_dir` (any case) is a location, not a secret.** `DB_PASSWORD_FILE="/run/secrets/db-password"` is no longer reported as a literal secret, and `log INFO "reading ${password_file}"` or `cat "${password_file}"` are no longer reported. Found by a false positive on a real script that followed the `*_FILE` convention. Golden change: pass samples `location-names` added to the three rules (clauses added to the v2 tables).
+- **SEC-008 is new.** A command that redirects standard output to a file does not expand a secret-like variable unless an earlier `umask` leaves the group and other bits at 7. Golden samples: pass `after-umask`, `no-secret`, `location-name`, `not-a-file`, `length-only`; fail `no-umask`, `umask-after`, `weak-umask`.
+
 ## 0.7.1 (16 November 2026)
 
 **Plugin skill enhancement only.** No changes to checker code or golden results. The `bash-standard` skill in the Claude plugin was updated to provide more explicit guidance on commonly-missed rules (HDR-005, QUO-004, REQ-002/004, UNU-001/002, ERR-005, OBS-003/006, CFG-005), helping lower-level models write conforming scripts on first attempt by making expectations clearer.

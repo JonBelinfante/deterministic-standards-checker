@@ -61,7 +61,7 @@ class ThePluginBuild(unittest.TestCase):
 
     def test_the_stage_table_names_every_rule_with_a_stage(self):
         stages = json.loads((self.plugin / "data" / "stages.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(stages), 41)
+        self.assertEqual(len(stages), 43)
         self.assertTrue(set(stages.values()) <= {1, 2, 3, 4})
 
     def test_the_plugin_version_is_the_checker_version_family(self):

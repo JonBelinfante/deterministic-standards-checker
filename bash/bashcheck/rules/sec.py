@@ -1,4 +1,4 @@
-"""SEC: security (SEC-001 to SEC-007)."""
+"""SEC: security (SEC-001 to SEC-008)."""
 from __future__ import annotations
 
 import re
@@ -238,3 +238,25 @@ class Sec007(CommandRule):
             text = (word.static_value() or word.text).lower().replace('"', "").replace("'", "")
             if any(bad in text for bad in self.UNSAFE):
                 yield Finding(word.line, word.col, f"`{name}` is told not to check the host key")
+
+
+class Sec008(TreeRule):
+    """A secret-like variable is not written to a file unless `umask 077` (or stricter) comes earlier in the script."""
+
+    id = "BSH-SEC-008"
+    MASK = re.compile(r"^0?[0-7]77$")
+
+    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+        outcome = Outcome()
+        restricted = [n.line for n in calls(tree)
+                      if effective_command(n)[0] == "umask" and any(self.MASK.match(literal(a) or "") for a in effective_command(n)[1])]
+        for node in calls(tree):
+            if not any(r.op in (">", ">>", ">|") and (r.fd in (None, "", "1")) for r in node.redirs):
+                continue
+            outcome.applicable = True
+            for word in node.words_[1:]:
+                for part in expansions(word):
+                    name = param_name(part)
+                    if name and secret_like(name) and not part.text.startswith("${#") and not any(line < node.line for line in restricted):
+                        outcome.findings.append(Finding(part.line, part.col, f"`{name}` is written to a file before `umask 077`"))
+        return outcome

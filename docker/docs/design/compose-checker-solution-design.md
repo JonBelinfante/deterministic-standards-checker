@@ -26,7 +26,7 @@ A deterministic checker that judges whether a Docker Compose file is written to 
 | Shared helpers | Where rules share a definition it lives once in a helper module, `names.py` (`dns_label_problem`, `NameRule`) for the DNS-name rules. |
 | Names | A name must be a DNS label name (RFC 1123 section 2.1, RFC 1035 section 2.3.1; lowercase is a house rule). |
 | Rule tests | Decision 005 gives each judgement a mechanical test. |
-| PRD section 14 | STRUCT-007 bans anchors, aliases, merge keys and extra documents; LAYOUT-001 and LAYOUT-002 impose the canonical order. 41 rules in 9 families. Decision 008. |
+| PRD section 14 | STRUCT-007 bans anchors, aliases, merge keys and extra documents; LAYOUT-001 and LAYOUT-002 impose the canonical order. 43 rules in 9 families. Decision 008. |
 
 ## 3. Scope (phase 1)
 
@@ -83,7 +83,9 @@ Several rule families ask the same question. Each answer is computed once, in on
 
 | Module | The question it answers | Used by |
 |---|---|---|
-| `interpolation` | What does `${NAME:op word}` say? Is it bare, does it have a default, is it required? | ENV-001, ENV-005, SECRET-005, SECRET-006, schema (bare references) |
+| `interpolation` | What does `${NAME:op word}` say? Is it bare, does it have a default, is it required? | ENV-001, ENV-005, SECRET-006, schema (bare references) |
+| `sensitive` | Is a name sensitive (a whole `_`, `.` or `-` part is PASSWORD, KEY, ...)? Does it name a location (ends FILE, PATH, DIR)? Which `/run/secrets/` paths does a service mount? What are the words of a command? | SECRET-005, SECRET-007, SECRET-008 |
+| `variables` | The variables of a service's `environment:`, in mapping or list form | ENV-002, ENV-004, ENV-005, SECRET-005, SECRET-006, SECRET-008 |
 | `definitions` | Which networks, volumes, secrets and configs are defined or external at the top level, and which does each service refer to? | NETWORK-001, VOLUME-001, SECRET-001, CONFIG-001 |
 | `services` | The services in the file, their `depends_on`, `healthcheck`, `container_name` and `deploy.replicas` | SERVICE-001 to 006, LAYOUT-002 |
 | `names` | Is this a DNS label name, and why not? | SERVICE-002, NETWORK-002, VOLUME-002, SECRET-002, CONFIG-002 |
@@ -354,7 +356,7 @@ No point is open. Decisions 007 (`--env-file` required) and 009 (AC9 and AC12 ap
 
 ## 10. Built, and where the build differs from this design
 
-Built: every module of section 4.1, the parser (4.8), the rule interface (4.2), the schema validator (4.11), the layering (4.4, enforced by `tests/test_architecture.py`), the verdict (6), the exit codes (7) and the hostile-input defences (8a). All 41 rules are in the registry, with golden samples for every clause.
+Built: every module of section 4.1, the parser (4.8), the rule interface (4.2), the schema validator (4.11), the layering (4.4, enforced by `tests/test_architecture.py`), the verdict (6), the exit codes (7) and the hostile-input defences (8a). All 43 rules are in the registry, with golden samples for every clause. Secrets management (decision 014) adds `sensitive`, `variables`, the helper `rules/opaque` (an alias or merge key in a section a rule reads is reported, not passed) and `rules/secrets` (SECRET-007, SECRET-008).
 
 Differences from the design text, each recorded where it was decided:
 

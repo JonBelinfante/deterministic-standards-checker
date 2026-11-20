@@ -205,9 +205,10 @@ class TheResourceBranches(unittest.TestCase):
 
 
 class TheEnvironmentBranches(unittest.TestCase):
-    def test_an_environment_value_with_no_text_is_no_value(self):
+    def test_an_environment_value_with_no_text_is_no_value_and_is_reported(self):
         text = "services:\n  web:\n    environment:\n      DB_PASSWORD:\n"
-        self.assertEqual(run_rule(Secret005(), text).findings, [])
+        [finding] = run_rule(Secret005(), text).findings
+        self.assertIn("path under /run/secrets/", finding.detail)
 
     def test_a_non_scalar_environment_value_is_a_literal(self):
         text = "services:\n  web:\n    environment:\n      DB_PASSWORD:\n        a: 1\n"

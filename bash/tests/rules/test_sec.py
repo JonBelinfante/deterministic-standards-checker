@@ -1,7 +1,7 @@
-"""Tests for SEC-001 to SEC-007 (bashcheck/rules/sec.py)."""
+"""Tests for SEC-001 to SEC-008 (bashcheck/rules/sec.py)."""
 import unittest
 
-from bashcheck.rules.sec import Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007
+from bashcheck.rules.sec import Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, Sec007, Sec008
 from tests.helpers import run_rule
 
 
@@ -126,3 +126,25 @@ class Sec007Rule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Sec008Rule(unittest.TestCase):
+    def test_no_redirect_to_a_file_is_not_applicable(self):
+        self.assertEqual(seen(Sec008, 'echo "${db_password}"\n'), (False, []))
+
+    def test_a_secret_before_any_umask_is_reported_in_both_append_and_clobber_forms(self):
+        self.assertEqual(seen(Sec008, 'echo "${db_password}" >> f\n'), (True, [(1, 7)]))
+        self.assertEqual(seen(Sec008, 'echo "${db_password}" >| f\n'), (True, [(1, 7)]))
+
+    def test_an_earlier_strict_umask_restricts_it(self):
+        self.assertEqual(seen(Sec008, 'umask 077\necho "${db_password}" > f\n'), (True, []))
+        self.assertEqual(seen(Sec008, 'umask 0077\necho "${db_password}" > f\n'), (True, []))
+
+    def test_a_loose_or_later_umask_does_not(self):
+        self.assertEqual(seen(Sec008, 'umask 027\necho "${db_password}" > f\n'), (True, [(2, 7)]))
+        self.assertEqual(seen(Sec008, 'echo "${db_password}" > f\numask 077\n'), (True, [(1, 7)]))
+
+    def test_error_redirects_and_lengths_and_locations_are_not_secrets_to_a_file(self):
+        self.assertEqual(seen(Sec008, 'echo "${db_password}" 2> f\n'), (False, []))
+        self.assertEqual(seen(Sec008, 'echo "${#db_password}" > f\n'), (True, []))
+        self.assertEqual(seen(Sec008, 'echo "${password_file}" > f\n'), (True, []))
