@@ -14,6 +14,7 @@ from unittest import mock
 from tools import build_plugin, bump_version, plugin_install, release, release_pack
 
 DOCKER = Path(bump_version.DOCKER_DIR)
+CURRENT = bump_version.current_version(str(DOCKER))
 
 
 def make_root(directory: Path) -> Path:
@@ -27,7 +28,7 @@ def make_root(directory: Path) -> Path:
     golden = directory / "testdata/golden/CMP-ENV-001"
     golden.mkdir(parents=True)
     (golden / "clauses.txt").write_text("a\tb\tc\td\n\ne\tf\tg\th\n", encoding="utf-8")
-    (directory / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\n- Something changed.\n\n## 0.1.0 (1 January 2026)\n\nOld.\n",
+    (directory / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\n- Something changed.\n\n## " + CURRENT + " (1 January 2026)\n\nOld.\n",
                                            encoding="utf-8")
     return directory
 
@@ -45,13 +46,13 @@ class TheBump(unittest.TestCase):
 
     def test_a_place_that_disagrees_is_named(self):
         path = self.root / "plugin/.claude-plugin/plugin.json"
-        path.write_text(path.read_text().replace("0.1.0", "0.0.9"), encoding="utf-8")
+        path.write_text(path.read_text().replace(CURRENT, "0.0.9"), encoding="utf-8")
         [problem] = bump_version.check(str(self.root))
-        self.assertIn("says 0.0.9, not 0.1.0", problem)
+        self.assertIn(f"says 0.0.9, not {CURRENT}", problem)
 
     def test_a_missing_changelog_heading_is_named(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
-        self.assertIn("no heading for 0.1.0", bump_version.check(str(self.root))[0])
+        self.assertIn(f"no heading for {CURRENT}", bump_version.check(str(self.root))[0])
 
     def test_the_plan_changes_every_place_and_rolls_the_changelog(self):
         changes = bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 7, "")
@@ -65,12 +66,12 @@ class TheBump(unittest.TestCase):
         self.assertIn("- None.", record)
 
     def test_a_version_that_is_not_higher_or_not_three_numbers_is_refused(self):
-        for bad in ("0.1.0", "0.0.9", "1.0", "x"):
+        for bad in (CURRENT, "0.0.9", "1.0", "x"):
             with self.assertRaises(bump_version.Problem, msg=bad):
                 bump_version.plan(str(self.root), bad, "2026-12-01", 1, "")
 
     def test_an_empty_unreleased_section_is_refused(self):
-        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## 0.1.0 (x)\n", encoding="utf-8")
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## " + CURRENT + " (x)\n", encoding="utf-8")
         with self.assertRaises(bump_version.Problem):
             bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 1, "")
 
@@ -88,7 +89,7 @@ class TheBump(unittest.TestCase):
 
     def test_disagreeing_places_stop_the_plan(self):
         path = self.root / "composecheck/version.py"
-        path.write_text('__version__ = "0.1.0"\n# again: __version__ = "0.1.0"\n', encoding="utf-8")
+        path.write_text(f'__version__ = "{CURRENT}"\n# again: __version__ = "{CURRENT}"\n', encoding="utf-8")
         with self.assertRaises(bump_version.Problem):
             bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 1, "")
 
@@ -111,8 +112,8 @@ class TheBump(unittest.TestCase):
 
     def test_the_command_line_checks_and_dry_runs(self):
         done = subprocess.run([sys.executable, "-B", "-m", "tools.bump_version", "--check"], cwd=DOCKER, capture_output=True, text=True)
-        self.assertEqual((done.returncode, done.stdout.strip()), (0, "every place states 0.1.0"))
-        done = subprocess.run([sys.executable, "-B", "-m", "tools.bump_version", "--version", "0.1.0", "--dry-run"], cwd=DOCKER,
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, f"every place states {bump_version.current_version(str(DOCKER))}"))
+        done = subprocess.run([sys.executable, "-B", "-m", "tools.bump_version", "--version", "0.0.1", "--dry-run"], cwd=DOCKER,
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 1)
         self.assertIn("not higher", done.stderr)
@@ -185,14 +186,14 @@ class TheReleaseSteps(unittest.TestCase):
                 release.version_of(bad)
 
     def test_the_tag_and_the_version_files_must_agree(self):
-        release.check_versions("compose-v0.1.0")
+        release.check_versions("compose-v" + CURRENT)
         with self.assertRaises(release.Problem):
-            release.check_versions("compose-v0.2.0")
+            release.check_versions("compose-v9.9.9")
 
     def test_disagreeing_places_are_named_before_the_tag_is_compared(self):
-        with mock.patch.object(release.bump_version, "check", return_value=["somewhere: says 9, not 0.1.0"]):
+        with mock.patch.object(release.bump_version, "check", return_value=["somewhere: says 9, not 1"]):
             with self.assertRaises(release.Problem) as caught:
-                release.check_versions("compose-v0.1.0")
+                release.check_versions("compose-v" + CURRENT)
         self.assertIn("somewhere", str(caught.exception))
 
     def test_a_failing_command_raises_with_its_output(self):
