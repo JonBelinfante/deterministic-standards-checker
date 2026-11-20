@@ -33,6 +33,16 @@ def make_root(directory: Path) -> Path:
     return directory
 
 
+class TheRootReadme(unittest.TestCase):
+    """The root README states the Compose version in three places; the bump does not edit it (it is outside docker/), so this
+    test fails until it is raised by hand with the release (docs/releasing.md, step 2)."""
+
+    def test_it_names_the_current_compose_release_and_example_output(self):
+        text = (DOCKER.parent / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"`compose-v{CURRENT}`", text)
+        self.assertIn(f"composecheck {CURRENT};", text)
+
+
 class TheBump(unittest.TestCase):
     def setUp(self):
         self._dir = tempfile.TemporaryDirectory()

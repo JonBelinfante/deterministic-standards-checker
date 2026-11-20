@@ -150,7 +150,7 @@ class TheBump(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         with open(path, "w", encoding="utf-8") as f:
-            f.write(re.sub(r"Built\. Version \d+\.\d+\.\d+,", "Built.", text))
+            f.write(re.sub(r"\| Latest release \| `v\d+\.\d+\.\d+`", "| Latest release | none", text))
         with self.assertRaises(bump.Problem):
             self.plan()
 

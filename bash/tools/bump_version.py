@@ -27,7 +27,7 @@ PLACES = [
     ("bash/bashcheck/version.py", r'(VERSION = ")' + VERSION + '(")', 1),
     ("bash/plugin/.claude-plugin/plugin.json", r'("version": ")' + VERSION + '(")', 1),
     ("README.md", r"(bash-check )" + VERSION + r"( \|)", 1),
-    ("README.md", r"(Built\. Version )" + VERSION + "(,)", 1),
+    ("README.md", r"(\| Latest release \| `v)" + VERSION + "(`)", 1),
     ("CLAUDE.md", r"(Version )" + VERSION + "(, Bash standard version)", 1),
     ("bash/README.md", r"(?m)^(Version )" + VERSION + "( ·)", 1),
     ("bash/docs/design/bash-checker-solution-design.md", r"(bash-check )" + VERSION + r"( \|)", 1),
