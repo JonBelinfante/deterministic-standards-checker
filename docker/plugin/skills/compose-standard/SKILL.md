@@ -14,6 +14,29 @@ The standard is in `references/standard.md`. Read the section you need, not all 
 3. Write each service out in full. No anchors (`&`), aliases (`*`), merge keys (`<<`) or second documents: nothing is resolved by reference.
 4. Keys in a service follow the standard's order (LAYOUT-002); the top-level sections follow theirs (LAYOUT-001).
 
+## Secrets: the one pattern (SECRET-005, SECRET-007, SECRET-008)
+
+A password, key or token is a file, never text in the Compose file, `.env` or the environment:
+
+```yaml
+services:
+  db:
+    image: postgres:16
+    secrets:
+      - db-password                                      # mount it in THIS service (SECRET-008)
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db-password   # the variable holds a path (SECRET-005)
+secrets:
+  db-password:
+    file: ./secrets/db-password.txt                      # relative path, git-ignored (SECRET-004)
+```
+
+- The variable must be a `*_FILE` name (or any sensitive name) whose value starts with `/run/secrets/`. The image must read the file: official images do (`POSTGRES_PASSWORD_FILE`, `MYSQL_ROOT_PASSWORD_FILE`); for your own code, read the path in the variable.
+- `${DB_PASSWORD}`, `${DB_PASSWORD:?msg}`, a literal and a bare name are all reported. So is a secret in `build.args`, in a `--password=x` or `NAME=x` word of `command`, `entrypoint` or `healthcheck.test`, or in a label key. Pass the path instead (`--password-file=/run/secrets/db-password`).
+- A short name `db-password` is mounted at `/run/secrets/db-password`; with `target: pw` it is `/run/secrets/pw`.
+- User names are not secrets: `POSTGRES_USER: ${DB_USER}` from `.env` (SECRET-006).
+- Add `secrets/*` to `.gitignore`.
+
 ## The rules by family
 
 - Structure: `services:` present and not empty in a complete file; no `include:` or `extends:`; the file matches the Compose Specification schema.

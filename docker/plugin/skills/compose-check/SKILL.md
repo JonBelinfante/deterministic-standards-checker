@@ -30,6 +30,17 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan compose.yaml [more.yaml ...]
 
 Fix one group, run the check again, and only then move on. A fix can clear or create findings further down, so do not batch edits across stages. Each finding states the fix; follow it rather than inventing another.
 
+## Common fixes
+
+| Finding | Fix |
+|---|---|
+| SECRET-005 on `POSTGRES_PASSWORD: ${PG_PASSWORD}` | Rename to `POSTGRES_PASSWORD_FILE: /run/secrets/pg-password`, add `secrets: [pg-password]` to the service and a top-level `secrets:` entry with `file: ./secrets/pg-password.txt`. Move the value out of `.env` into that file. Ask first: it changes how the password is supplied. |
+| SECRET-008 | The service uses `/run/secrets/NAME` but does not list `NAME` (or its `target`) under its own `secrets:`. Add it. |
+| SECRET-007 | Remove the secret from `build.args`, the command line or the label; give the program a file path under `/run/secrets/` instead. |
+| ENV-005 `has no value` | The port's variable is missing from the `.env` beside the file; add it there. |
+| STRUCT-007 | Write the anchored or merged values out in full in each service. |
+| LAYOUT-002 | Reorder the service's keys as the standard lists them. |
+
 ## Rules for fixing
 
 - Change the file. There are no waivers, so never add a comment to silence a rule.
