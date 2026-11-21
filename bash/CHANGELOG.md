@@ -4,6 +4,8 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+- **Wording only: the fragment profile is reserved.** Three sentences of `docs/bash-standard.md` said the Dockerfile checker would apply the Bash rules to shell in a `RUN`. The Dockerfile checker does not (PRD v1.6, Dockerfile decision 002): it judges simple shell with its own rules, and anything more is a script that this standard checks. No rule, profile value or verdict changed.
+- **Test: no secret is printed back.** `tests/test_no_secret_in_output.py` plants a marker in every kind of value position of a script (and in an unparseable one) and requires that it appears in no output. It passed without a change to the checker. No golden result changed.
 - **Release tools are Python** (Bash decision 026), as for the Compose flavour: `tools/release.py` and `tools/plugin_install.py` replace `tools/release.sh`, `tools/plugin-installer.sh` and `tools/runtime.sh`. `make release TAG=vX.Y.Z [DRY=--dry-run]` and `make plugin-install` run them; `--install-plugin` replaces `INSTALL_PLUGIN=yes`. No change to the checker, the standard or any golden result.
 
 ## 0.8.0 (20 November 2026)

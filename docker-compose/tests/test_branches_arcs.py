@@ -42,7 +42,7 @@ class TheArcs(unittest.TestCase):
         text = "services:\n  web:\n    ports:\n      - published:\n          a: 1\n        target: 80\n"
         self.assertEqual(
             [f.detail for f in Env005().check(source_of(text)).findings],
-            ["the target `80` must be a bare ${VAR} reference, not a literal"])
+            ["the target must be a bare ${VAR} reference, not a literal"])
 
     def test_environment_206_to_205_an_expose_item_that_is_not_text(self):
         text = "services:\n  web:\n    expose:\n      - a: 1\n"

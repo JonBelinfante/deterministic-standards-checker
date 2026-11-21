@@ -19,6 +19,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The tests only read the repository (security review, 21 November 2026).
+permissions:
+  contents: read
+
 jobs:
   quick:
     if: github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch'

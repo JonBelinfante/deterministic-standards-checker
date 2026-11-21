@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **No value is printed back in a finding** (security review). ENV-005 no longer quotes the port text, the default or the value from the env file; ENV-001 no longer quotes the invalid expression; VOLUME-005 no longer quotes the bind-mount source. The findings name the variable or key and the position only; the rule, the position and the result are unchanged, so no golden result changed. New test `tests/test_no_secret_in_output.py` plants a marker in every kind of value position and requires that it appears in no output.
 Nothing yet.
 
 ## 0.1.1 (20 November 2026)

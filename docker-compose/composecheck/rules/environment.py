@@ -68,16 +68,16 @@ def _judge_port(text: str, node, env: dict, label: str):
     """One port field must be a bare reference with no default, and its value in the env file a whole number in range."""
     reference = whole_reference(text)
     if reference is None:
-        return [Finding(node.line, node.column, f"the {label} `{text}` must be a bare ${{VAR}} reference, not a literal")]
+        return [Finding(node.line, node.column, f"the {label} must be a bare ${{VAR}} reference, not a literal")]
     if reference.operator in DEFAULT_OPERATORS:
-        return [Finding(node.line, node.column, f"the {label} `{text}` has a default, which is not allowed")]
+        return [Finding(node.line, node.column, f"the {label} has a default, which is not allowed")]
     if reference.name not in env:
         return [Finding(node.line, node.column, f"`{reference.name}` has no value in the env file")]
     value = env[reference.name]
     low, high = PORT_RANGE
     if not WHOLE_NUMBER.fullmatch(value) or not low <= int(value) <= high:
         return [Finding(node.line, node.column,
-                        f"`{reference.name}` must be a whole number from {low} to {high}, not `{value}`")]
+                        f"`{reference.name}` must be a whole number from {low} to {high}")]
     return []
 
 
@@ -106,7 +106,7 @@ class Env001(TreeRule):
                 if not reference.valid or not reference.braced:
                     text = value.value[reference.start:reference.end]
                     found.append(Finding(value.line, value.column,
-                                         f"`{text}` is not valid interpolation; write it as ${{NAME}}"))
+                                         "this value is not valid interpolation; write it as ${NAME}"))
         return Outcome(True, found)
 
 

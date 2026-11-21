@@ -445,7 +445,7 @@ services:
       - "${API_PORT:-3000}:3000"        # ENV-005: a default hardcodes the port; container port hardcoded
     environment:
       - DB_PASSWORD=hunter2             # SECRET-005: password in the compose file
-      - API_KEY=sk-live-51Hxxxxxxxx     # SECRET-005: key in the compose file
+      - API_KEY=EXAMPLE-NOT-A-REAL-KEY     # SECRET-005: key in the compose file
       - POSTGRES_USER=admin             # SECRET-006: literal user name
     depends_on:
       foo:

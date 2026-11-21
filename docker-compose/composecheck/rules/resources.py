@@ -91,7 +91,7 @@ def bind_findings(tree):
                 continue
             if not (source.startswith("./") or source.startswith("../")):
                 found.append(Finding(where.line, where.column,
-                                     f"the bind mount source `{source}` must start with `./` or `../`"))
+                                     "a bind mount source must start with `./` or `../`"))
     return found
 
 

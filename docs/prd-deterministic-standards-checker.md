@@ -1,6 +1,8 @@
 # Product Requirements: Deterministic Standards Checker
 
-Version 1.5 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12) · Author: Jon Belinfante
+Version 1.6 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21) · Author: Jon Belinfante
+
+Amended 2026-11-21 (v1.6): embedded shell in a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules, not by a shared Bash rule library; more than simple shell is a script checked by the Bash checker. Changes: section 7 (UC3), section 8 (shared library removed), section 10 (nested location unused), section 11 (header), section 13 (fragment profile unused), section 14 (Dockerfile), section 16 (AC19 amended, AC20 not applicable) and section 18 (three decisions). See docker/docs/decisions/002-embedded-shell-and-prd-amendment.md.
 
 Amended 2026-11-06 (v1.1): fix advice added to F10, section 11, AC5 and AC9. See docs/decisions/003-strict-with-coaching.md.
 
@@ -86,7 +88,7 @@ A developer's pre-commit hook runs the checker on changed scripts. A failure blo
 **Justification:** consistent enforcement without reviewer variance.
 
 ### UC3. Dockerfile with inline shell
-A Dockerfile contains a long chained `RUN`. The Dockerfile checker holds the embedded shell to the full bash construct rules, and the chain fails. The developer moves the logic into a standalone bash script, which passes the file profile, leaving a one-line `RUN`. A simple pinned install with cleanup passes with no fuss.
+A Dockerfile contains a long chained `RUN`. The Dockerfile checker holds the embedded shell to the Dockerfile standard's simple-shell rules (a short chain, no branches or loops, no pipe into a shell), and the chain fails. The developer moves the logic into a standalone bash script, which the Bash checker holds to the full standard, leaving a one-line `RUN`. A simple pinned install with cleanup passes with no fuss.
 **Justification:** the rules make long inline shell expensive, so simplicity and readability follow without a separate "keep RUN thin" rule.
 
 ### UC4. The standard evolves from a failure
@@ -137,7 +139,7 @@ The constitution is a versioned document. Its version is a plain incrementing in
 - **Terms.** In this document "binary" means the checker as delivered: one file with one checksum. For a compiled flavour it is an executable. For a Python flavour it is a single archive that runs on a supported Python interpreter installed on the target machine. The interpreter is the only thing the target needs.
 - **Five independent binaries:** Bash, Dockerfile, Compose, Python, Java. Each has its own version, hash, release cycle and golden tests.
 - **Shared constitution:** a document, not shared runtime code.
-- **Shared bash rule library:** compiled into both the Bash and Dockerfile checkers (shell inside `RUN` is held to the full bash construct rules).
+- **No shared rule library:** each binary carries its own rules. Shell inside a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules. Shell that is more than simple is a script held outside the Dockerfile and checked by the Bash checker as its own file (Dockerfile decision 002).
 - **Shared verdict contract:** all binaries emit the same structure, so one plugin, CI job or agent loop can drive all five.
 - **Dispatch:** the caller chooses the binary. The tool never guesses file type.
 - **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime.
@@ -179,7 +181,7 @@ The one thing that must stay stable across all five binaries. Each finding carri
 
 - Rule ID
 - Principle served
-- Location (file, line, column; **nested** location for embedded shell, for example Dockerfile line plus position inside the `RUN`)
+- Location (file, line, column; a **nested** location stays available in the contract for any binary that judges code embedded in another format, and is not used by version 1 of any binary)
 - Plain-language reason
 - How to fix, where a fix applies. Fixed text from the rule, built only from the rule and the finding's own details. It never changes the result.
 - Result (pass/fail)
@@ -190,7 +192,7 @@ Every rule is checked on every file, and a failure in one rule never stops anoth
 
 **Optional trail.** When the caller asks for it, the checker also writes a trail: one record for every rule on every file, in a fixed order, saying whether the rule applied and was clean, applied and found faults (how many and where), or did not apply and why (outside the file's tier, the file does not parse, or nothing to check). It also records the lineage of the result: the SHA-256 and size of each input file, a hash of the rule catalogue, the checker, standard, constitution and parser versions, the thresholds, and a hash of the verdict. The trail is a rendering of the same verdict, so it cannot disagree with it. It is written only after a complete run: a run that ends in an internal error or a usage error writes none. It never changes the verdict or the exit code, except that a trail that cannot be written is a usage error. Without the request the checker writes nothing.
 
-Header carries: checker name, checker version, constitution version, input list. A Dockerfile verdict also carries the version of the bash rule library embedded in it. Wording of overall result: "conforms to standard X, version Y", never "this script is good".
+Header carries: checker name, checker version, constitution version, input list. Wording of overall result: "conforms to standard X, version Y", never "this script is good".
 
 ## 12. Standard, configuration, versioning and failure resolution
 
@@ -212,7 +214,7 @@ Shape of the code only: constructs used or banned, structure and layout, naming,
 
 ### Two profiles
 - **File profile:** construct rules plus whole-script structure.
-- **Fragment profile:** construct rules only, for shell embedded elsewhere (Dockerfile `RUN`).
+- **Fragment profile:** construct rules only, for shell embedded elsewhere. It stays defined in the rule catalogue; the Dockerfile checker does not use it (Dockerfile decision 002).
 
 ### Whole-script structure (house structure)
 One canonical structure for executable scripts. Candidate elements, to be finalised: header, declared script kind, strict mode before any command, constants, functions, a single entry point that runs last, defined placement for traps and cleanup, usage block.
@@ -224,12 +226,12 @@ Strict mode, quoting, error handling, banned constructs (for example `eval`), na
 
 ### Dockerfile
 
-- Shell inside `RUN` is in scope and held to the **full bash construct rules** (fragment profile). File-level structure rules do not apply to fragments.
-- The Dockerfile skeleton is about ordered sequence (base image, dependencies, application code, user, entrypoint, healthcheck).
-- Each `RUN` starts a fresh shell, so strict mode takes a Dockerfile-specific form: one `SHELL` instruction per build stage, carrying the shell and its strict flags for every `RUN` after it. The checker verifies this instruction once per stage (present, names the required shell, carries the strict flags). Individual `RUN` lines then stay clean.
-- The shell must be bash. The `SHELL` instruction names it, and images that do not ship bash must install it. There is no separate POSIX rule set.
+- Shell inside `RUN` is in scope. It is judged by the Dockerfile standard's own **simple-shell rules**: a short chain of commands, no branches, loops, here-documents, `eval`, `sudo` or `cd`, no pipe into a shell, and a pipe only under `pipefail`. Shell that is more than simple is a standalone script, checked by the Bash checker on its own.
+- The Dockerfile standard is about pinned base images, ordered layers (dependencies before sources), a non-root user, exec-form commands and secrets kept out of the image.
+- Each `RUN` starts a fresh shell. A strict-mode declaration per stage is not required; `pipefail` is required through a `SHELL` instruction only where a `RUN` has a pipe (RUN-009).
+- The shell is judged only when it is `/bin/sh` or bash; a `SHELL` that names another shell is not judged. There is no separate POSIX rule set.
 - Dockerfile-specific hazards: shell form vs exec form, custom `SHELL`, `&&` chains across continuations, heredocs, variable expansion at two layers.
-- **Design intent:** the full construct rules deliberately make long inline shell expensive, pushing logic into standalone checked bash scripts. This is welcome as it improves readability and simplicity.
+- **Design intent:** the simple-shell rules deliberately make long inline shell expensive, pushing logic into standalone checked bash scripts. This is welcome as it improves readability and simplicity.
 - **Comfort requirement:** simple, common `RUN` lines (for example a pinned install with cleanup) must pass without ceremony.
 
 ### Compose
@@ -283,8 +285,8 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 - AC18. A release that changes any golden result is blocked unless the changelog lists the change and the reason.
 
 ### Dockerfile checker (when built)
-- AC19. Shell inside `RUN` produces the same findings as the same shell checked by the Bash checker under the fragment profile.
-- AC20. Findings inside embedded shell report a nested location.
+- AC19. A `RUN` beyond the simple limits is reported by the Dockerfile standard's rules, and the fix says to move it to a script. The call to a script is judged (an absolute path, no `sh -c` wrapper); the contents of a script never are.
+- AC20. Not applicable to the Dockerfile checker: version 1 judges no code embedded in another format, so it reports no nested location.
 - AC21. A comfort corpus of everyday Dockerfiles passes, including a simple pinned install with cleanup.
 
 ## 17. Success measure
@@ -312,11 +314,11 @@ These show the checker itself behaves correctly. They are covered by the accepta
 | Two verdict results only | Pass or fail. No "cannot determine". Unparseable input fails under its own rule. Nothing is executed, so nothing is unknowable. |
 | Closed world for referenced files | Sourced or included files are not followed. The way a `source` statement is written can still be a rule. |
 | Compose `build:` references | Out of scope for v1. Each checker sees only the files it is given. |
-| Dockerfile verdict cites two versions | Its own checker version and the version of the embedded bash rule library. |
+| Dockerfile verdict | Its own checker version only; there is no embedded rule library. |
 | Configuration boundary | Numeric thresholds only. Never enables, disables or reshapes rules or structure. Parameter list defined with the rules. |
 | Verdict storage | Not a product concern. Verdicts are plain files; the caller decides where they live and for how long. The optional trail (decision 017) is the one file the checker writes, and only the one the caller names. |
-| Strict mode in Dockerfiles | One `SHELL` instruction per build stage, not a declaration in each `RUN`. Serves the comfort requirement and is checked once. Assumes the shell setting resets at each `FROM`, to be verified. |
-| Shell in Dockerfiles | Bash is required. No POSIX subset, which would be a second rule set. Images without bash install it. |
+| Strict mode in Dockerfiles | `pipefail` is required, through a `SHELL` instruction, where a `RUN` has a pipe; no other strict-mode declaration is required. Replaces one `SHELL` with strict flags per build stage. |
+| Shell in Dockerfiles | Simple shell only, judged by the Dockerfile standard; anything more is a script checked by the Bash checker. No shared library and no fragment profile. Replaces "Bash is required". |
 | YAML hazards in Compose | Anchors and aliases, merge keys and multi-document files are all banned. Simple over clever; every service is read where it is spelled out. |
 | Constitution versioning | The constitution has its own incrementing integer version, stamped in every verdict beside the binary version. Binaries may lag. |
 | Success measure | A yes or no per file. No baseline, trend tracking, targets, report step or review cadence. |

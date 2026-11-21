@@ -409,7 +409,7 @@ IDs are `BSH-<family>-<number>`, where the family is a three-letter code. The ta
 
 **The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `bashcheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `bash/`); a test fails if the tables are edited by hand.
 
-**Profile** column: **F** = file profile only, **A** = file and fragment profile (applies to shell embedded in a Dockerfile `RUN`).
+**Profile** column: **F** = file profile only, **A** = file and fragment profile (reserved for shell embedded in another format; the Dockerfile checker does not use it, because it judges simple shell in a `RUN` with its own rules and expects anything more to be a script checked by this standard, Dockerfile decision 002).
 
 **Every rule runs on every file.** A failure in one rule never stops another from being checked. The file's result is pass only if no rule has a violation.
 
@@ -859,7 +859,7 @@ These complete the layout rules. Together with LAY-001, LAY-003, LAY-011 and the
 | FMT-008 | One space between a command and its first argument, and between arguments. None before `;`. No space before `)` in a `case` pattern, and one space either side of `\|` in a pattern list (`-h \| --help)`). In a C-style `for` header: one space after `;` and `,`, none before `;`, and one space either side of `=`, `+=`, `+`, `-`, `*`, `/`, `%` and `^`. | Consistent spacing means no gap carries meaning, and arguments are easy to count. | Use one space between arguments and none before `;`. | P4 | A |
 <!-- rules:end FMT -->
 
-In a Dockerfile `RUN`, continuation lines follow the Dockerfile rules (to be set when that checker is designed), so FMT-004 and FMT-006 may be adapted for the fragment profile.
+A script called from a Dockerfile `RUN` is an ordinary file and is checked by this standard as a whole; shell written inside a `RUN` is judged by the Dockerfile standard and not by these rules (Dockerfile decision 002).
 
 ### WSP: unnecessary whitespace
 
@@ -1030,7 +1030,7 @@ What the results show:
 - FUN-004 and NAM-006/007 judge only what the shell shows and the words they are given. An external program is opaque: a function named `check_round_trip` that inserts a row through `psql`, or one that runs `docker rm`, is not reported. Writing a file (`>`, `mv`, `cp`, `touch`, `mkdir`) is not an effect yet, because it is ambiguous for a verb such as `scan` that writes its own temporary file. Whether a well-formed name is the right name is a judgement the checker does not make.
 
 - Interactive scripts (prompts, `[[ -t 0 ]]`, colour output) are not covered.
-- Which of these rules apply inside a Dockerfile `RUN` fragment is only roughly set by the Profile column. The Dockerfile checker needs its own pass.
+- The Profile column marks which rules could apply to shell embedded in another format. No checker uses it today: the Dockerfile checker judges simple shell with its own rules and sends anything more to a script that this standard checks (Dockerfile decision 002).
 - The post-5.0 table (VER-001) was checked against the Bash NEWS file for 5.0 to 5.3 on 12 and 13 November 2026, and the builtin list (REQ-002) matches `compgen -b` exactly in Bash 4.4 (earlier check) and in Bash 5.3.20 (13 November), so also in 5.0. The wrapper list (`sudo`, `doas`, `env`, `command`, `exec`, `builtin`, `nohup`, `nice`, `time`) is a short, deliberate list, not a checked one: a command run behind any other wrapper (for example `setsid`, `stdbuf`, `ionice` or `flock`) is not seen by the rules that look through wrappers.
 - FLO-008 accepts a `break` inside a subshell (`while true; do (break); done`) as a way out of the loop, but a `break` in a subshell does not leave the loop. Rare in real scripts; not fixed.
 - Output from native Windows programs under Git Bash can carry a trailing carriage return when captured with `$(...)`. No rule yet.
