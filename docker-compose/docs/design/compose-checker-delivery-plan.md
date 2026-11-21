@@ -174,10 +174,10 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 | ID | Commit | Depends on | Done when |
 |---|---|---|---|
 | B-1 | Single-file build: `make py-build` writes `dist/composecheck.pyz` and `.sha256` | P2-9 | Runs on a clean directory with only the interpreter |
-| B-2 | CI workflow `.github/workflows/docker-test.yml`: Ubuntu with Python 3.9 and 3.13, macOS with 3.13; `make py-test` and `make py-docs --check` | P0-1 | Workflow green on a branch push |
+| B-2 | CI workflow `.github/workflows/docker-compose-test.yml`: Ubuntu with Python 3.9 and 3.13, macOS with 3.13; `make py-test` and `make py-docs --check` | P0-1 | Workflow green on a branch push |
 | B-3 | Clean-machine job (AC15): the built file is run with only the interpreter on a fresh runner | B-1, B-2 | Job green; the checksum is printed |
-| B-4 | `docker/README.md`: how to use, develop and add a rule; the tools each test needs and that CI installs them | P2-10 | README reviewed by Jon |
-| B-5 | `docker/CHANGELOG.md`: version 0.1.0 entry; `docker/docs/releasing.md` describing the steps | all | Entry reviewed by Jon |
+| B-4 | `docker-compose/README.md`: how to use, develop and add a rule; the tools each test needs and that CI installs them | P2-10 | README reviewed by Jon |
+| B-5 | `docker-compose/CHANGELOG.md`: version 0.1.0 entry; `docker-compose/docs/releasing.md` describing the steps | all | Entry reviewed by Jon |
 | B-6 | Tag and release v0.1.0 | B-5 | Only when Jon asks |
 
 ## 4. Milestones

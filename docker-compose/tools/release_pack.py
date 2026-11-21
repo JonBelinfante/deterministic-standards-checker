@@ -7,7 +7,7 @@ plugin archive). Writes, in DIR:
     release-pack-X.Y.Z.md       the release record with the checksums, the commit, the tag and the machine that built it
     comfort-trail-X.Y.Z.json    the verdict (JSON) on the reference Compose files
 
-The binaries are not kept in git; this pack is how a release is told apart from the next. Run from the docker/ folder.
+The binaries are not kept in git; this pack is how a release is told apart from the next. Run from the docker-compose/ folder.
 """
 import argparse
 import hashlib
@@ -53,7 +53,7 @@ def pack_text(record: str, version: str, facts: dict) -> str:
             f"- Built with Python {facts['python']} on {facts['platform']}\n\n"
             "| File | SHA-256 |\n|---|---|\n" + rows + "\n\n"
             "Only `composecheck.pyz` is reproducible: another machine must get the same checksum, and "
-            "`docker-release.yml` checks that on a clean runner. The plugin archive is not byte-reproducible; its checksum "
+            "`docker-compose-release.yml` checks that on a clean runner. The plugin archive is not byte-reproducible; its checksum "
             "says which file this record describes. Check a download with `check.py --verify SHA256`.\n")
 
 

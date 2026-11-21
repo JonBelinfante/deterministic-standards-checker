@@ -6,7 +6,7 @@ rule can be left out of the document (PRD AC5).
 
 Usage:  python3 -B -m tools.standard_docs [--check] [DOCUMENT]     (default docs/compose-standard.md)
 
-Run from docker/. This is the Compose checker's own copy of the pattern (docs/decisions/001-independent-of-bash.md).
+Run from docker-compose/. This is the Compose checker's own copy of the pattern (docs/decisions/001-independent-of-bash.md).
 """
 import sys
 

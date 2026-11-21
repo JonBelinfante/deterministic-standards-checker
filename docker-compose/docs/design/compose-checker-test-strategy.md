@@ -1,6 +1,6 @@
 # Docker Compose checker: test strategy
 
-Version 1.0, revised 16 November 2026 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9. Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
+Version 1.0, revised 16 November 2026 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9. Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker-compose/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
 
 ## Overview
 
@@ -10,10 +10,10 @@ Test names use the rule IDs of `composecheck/data/rules.json` (`CMP-SECRET-005`)
 
 ## 1. Golden tests (the specification)
 
-**What:** each of the 43 rules has passing and failing samples, one pair per clause. The clauses are listed in `docker/tools/clauses/` (219 clauses, v1_01 to v1_06), in the Bash format: rule, clause text, pass case, fail case. `tests/test_clauses.py` checks that every rule has clauses. `tools/make_clauses.py` (`make py-clauses`) writes `clauses.txt` per rule and stops if a named sample does not exist.
+**What:** each of the 43 rules has passing and failing samples, one pair per clause. The clauses are listed in `docker-compose/tools/clauses/` (219 clauses, v1_01 to v1_06), in the Bash format: rule, clause text, pass case, fail case. `tests/test_clauses.py` checks that every rule has clauses. `tools/make_clauses.py` (`make py-clauses`) writes `clauses.txt` per rule and stops if a named sample does not exist.
 
 ```
-docker/testdata/golden/CMP-SECRET-005/
+docker-compose/testdata/golden/CMP-SECRET-005/
   pass/
     env-injected.yaml          # DATABASE_PASSWORD: ${DB_PASSWORD}
     clauses.txt                # one clause per line
@@ -92,7 +92,7 @@ Every golden sample is checked with `--env-file` pointing at a sample env file, 
 
 ## 6. Comfort corpus
 
-`docker/testdata/comfort/` holds the reference files of section 1 of the standard, exactly as written there:
+`docker-compose/testdata/comfort/` holds the reference files of section 1 of the standard, exactly as written there:
 
 - `small.yaml`, `medium.yaml`, `large.yaml`: complete files, checked with `.env.example` as the env file;
 - `compose.override.yaml`, `compose.prod.yaml`: components, each checked on its own.
@@ -147,11 +147,11 @@ Status as of 16 November 2026. "Done" means the test exists and passes in `make 
 | F10 | Rule text from data only | `test_standard_docs.py`, `test_registry.py`, `test_coverage.py` | Done |
 | (coverage) | Line coverage 100 per cent | `make py-coverage` (`tools/coverage.py`), CI `test` job | Done |
 
-Section 4, reference results: done. The official JSON Schema validator (jsonschema 4.23.0, draft 2020-12) was run once on 30 invalid files against the pinned schema, outside the suite (`docker/tools/reference_run.py`). The checker reports the same failing paths for all 30 (`tests/test_reference.py`). The two normalisations are in the tool's docstring: where an unknown key or a duplicate item is reported, and an `unevaluatedProperties` error the official validator adds when a key inside a service is wrong.
+Section 4, reference results: done. The official JSON Schema validator (jsonschema 4.23.0, draft 2020-12) was run once on 30 invalid files against the pinned schema, outside the suite (`docker-compose/tools/reference_run.py`). The checker reports the same failing paths for all 30 (`tests/test_reference.py`). The two normalisations are in the tool's docstring: where an unknown key or a duplicate item is reported, and an `unevaluatedProperties` error the official validator adds when a key inside a service is wrong.
 
 ## 10. CI
 
-`.github/workflows/docker-test.yml`, on pull requests and pushes to `main` when `docker/` changes:
+`.github/workflows/docker-compose-test.yml`, on pull requests and pushes to `main` when `docker-compose/` changes:
 
 1. Job `test` (Ubuntu, Python 3.9): `make py-test`; `make py-coverage` (100 per cent); `make py-run` (the comfort corpus); `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged); `make py-build` twice, with the checksum checked (reproducible). The file and the corpus are uploaded as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): the artifact's checksum is checked, and the built file runs with `python3 -I` on the comfort corpus (AC15).
@@ -219,10 +219,10 @@ What is still needed before a release, and why:
 5. **Licence.** The checker's own code has no licence yet; the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
 6. **The release itself.** The tag, the publication and the release notes, only when Jon asks (`docs/releasing.md`, step 6).
 
-Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-coverage` and `make py-branch` (the gates), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker/.refvenv`). `make plugin-build` builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover; the reference run must be current; and gaps 2 to 6 must be closed or accepted by Jon.
+Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-coverage` and `make py-branch` (the gates), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker-compose/.refvenv`). `make plugin-build` builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover; the reference run must be current; and gaps 2 to 6 must be closed or accepted by Jon.
 
 ## References
 
 - Bash test strategy: `bash/docs/design/bash-checker-test-strategy.md`
 - Compose Specification: https://github.com/compose-spec/compose-spec
-- Standard: `docker/docs/compose-standard.md`; decisions: `docker/docs/decisions/`
+- Standard: `docker-compose/docs/compose-standard.md`; decisions: `docker-compose/docs/decisions/`

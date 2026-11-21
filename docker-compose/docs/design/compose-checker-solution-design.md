@@ -294,7 +294,7 @@ classDiagram
 A rule reports where and what. The orchestrator adds the reason and the fix from the catalogue:
 
 ```
-docker/bad.yaml:4:5  CMP-SECRET-005  (P1, P2, P7 ...)
+docker-compose/bad.yaml:4:5  CMP-SECRET-005  (P1, P2, P7 ...)
   Found: `DATABASE_PASSWORD` has a literal value
   Why: A secret in a compose file is in version control and in every copy of it. ...
   Fix: Move the value to .env, or to a Docker secret read from a file.

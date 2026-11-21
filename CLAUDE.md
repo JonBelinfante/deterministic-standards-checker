@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Decision numbers are per flavour.** "Bash decision N" is in `bash/docs/decisions/`; "Compose decision N" is in `docker/docs/decisions/`. Release tags differ too: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`.
+> **Decision numbers are per flavour.** "Bash decision N" is in `bash/docs/decisions/`; "Compose decision N" is in `docker-compose/docs/decisions/`. Release tags differ too: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`.
 
 > **Starting a session, or resuming after the conversation was compacted?** Read this file, then [bash/README.md](bash/README.md) (how to use, develop and extend the checker). Decisions already taken are in `bash/docs/decisions/`.
 
@@ -12,10 +12,11 @@ A local, deterministic checker that judges whether code is **written to a house 
 
 - **Bash flavour: built and released.** Python package `bashcheck/` in `bash/`, standard library only (Bash decision 008). **Version 0.8.0, Bash standard version 8** is the latest release: `v0.8.0` (20 November 2026; Bash decision 025: names ending `_file`, `_path` or `_dir` are locations, not secrets, and the new BSH-SEC-008). Release tools are Python since Bash decision 026 (`tools/release.py`, `tools/plugin_install.py`; after `v0.8.0`, unreleased). Before it: `v0.7.1` (16 November 2026; plugin skill enhancement), `v0.7.0` (15 November 2026, with the release pack of Bash decision 022; Bash decision 024: the traceable run log; there is no 0.6.0). 170 rules in 29 families, one class each, all implemented. Earlier releases: `v0.5.0` (14 November 2026, Bash standard version 6, with the release pack of Bash decision 022), `v0.4.1`, `v0.4.0`, `v0.3.0` and `v0.2.0`. Baseline Bash 5.0 (Bash decision 020), constitution version 1.
 - **Proved.** 1,304 clauses, each with a passing and a failing golden sample. 1,441 tests. Five complete reference scripts and the `runtime.sh` library in `bash/testdata/comfort/` (small, medium and large; four import `runtime.sh`) pass all 170 rules. The portability corpus (33 checks) and a signal check passed for 0.7.0 on macOS, Bash 5.0.18, Debian 13 and Alpine 3.24 (15 November). CI (`.github/workflows/ci.yml`) runs the suite on Ubuntu and macOS with Python 3.9 and 3.13, with shfmt 3.14.1, Bash 5 and (Ubuntu) a German locale installed, so no test is skipped there; `release.yml` installs the same tools, rebuilds each release on a clean runner and compares the checksum. `v0.7.0` was checked this way: the published checksum, the rebuilt one and the one in the installed plugin are the same. The 3.10 to 3.12 runs of Bash decision 013 were made on 12 November and not repeated.
-- **Docker Compose flavour: built and released.** Latest `compose-v0.1.1` (20 November 2026; plugin skills and release tooling) on `compose-v0.1.0` (the checker with secrets management, Compose decision 014). Standard version 1, 43 rules in 9 families, 418 tests, 100 per cent line and branch coverage, the single file `composecheck.pyz`, the CI workflows `docker-test.yml` and `docker-release.yml`, and the Claude plugin `compose-standard`. Independent of Bash (Compose decision 001). Documents: `docker/docs/compose-standard.md` (not yet approved); `docker/docs/design/compose-checker-solution-design.md` (design, and where the build differs, section 10); `docker/docs/design/compose-checker-test-strategy.md` (test strategy; requirement status in section 9; the 219 clauses in `docker/tools/clauses/`); `docker/docs/design/compose-checker-delivery-plan.md` (phases and commits, section 6); Compose decisions 001 to 015 in `docker/docs/decisions/` (all agreed; 013 amends 007 and 010: the env file is found beside each file; 015: the release tools); `docker/docs/releasing.md`; `docker/README.md` (use and develop).
+- **Docker Compose flavour: built and released.** Latest `compose-v0.1.1` (20 November 2026; plugin skills and release tooling) on `compose-v0.1.0` (the checker with secrets management, Compose decision 014). Standard version 1, 43 rules in 9 families, 418 tests, 100 per cent line and branch coverage, the single file `composecheck.pyz`, the CI workflows `docker-compose-test.yml` and `docker-compose-release.yml`, and the Claude plugin `compose-standard`. Independent of Bash (Compose decision 001). Documents: `docker-compose/docs/compose-standard.md` (not yet approved); `docker-compose/docs/design/compose-checker-solution-design.md` (design, and where the build differs, section 10); `docker-compose/docs/design/compose-checker-test-strategy.md` (test strategy; requirement status in section 9; the 219 clauses in `docker-compose/tools/clauses/`); `docker-compose/docs/design/compose-checker-delivery-plan.md` (phases and commits, section 6); Compose decisions 001 to 015 in `docker-compose/docs/decisions/` (all agreed; 013 amends 007 and 010: the env file is found beside each file; 015: the release tools); `docker-compose/docs/releasing.md`; `docker-compose/README.md` (use and develop).
 - **What the standard is, in short.** Versions 3 to 7: function names (Bash decision 018); the Bash 5.0 baseline and millisecond log time (020); library imports by one `source` line in three forms (021: LIB-001, LIB-002); the standard's own functions held once in a reserved library `runtime.sh`, imported only as `source "${SCRIPT_DIR}runtime.sh"` by medium and large scripts, with small scripts keeping their own copies, `# Depends:` for libraries calling libraries, `start_run_log` first and `require_commands` after the argument loop in large scripts, temporary directories removed by clean-up, and a narrower BAN-013 (023: LIB-003 to LIB-005). Version 7 (024): the run log of a medium or large script is a private `SCRIPT-UTCSTAMP-PID.log` file (`start_run_log "$@"`) whose first lines record the process, user, host, directory, script path and option names (never values); `end_run_log` removes the temporary paths, writes the last line and prints `log: PATH`; `trap_signals` ends the log with the true status on SIGTERM, SIGINT and SIGHUP (OBS-008). `bash/tools/use_runtime.py` converts scripts that carry the blocks, and `--refresh` brings an earlier version up to date. Also built: the parser split, a nesting limit of 64 (016) and a time limit of 5 seconds per file (015), the optional per-rule trail `--trail FILE` (017), the Claude plugin (019: `bash/plugin/`, `make plugin-build`, `make plugin-install`, the checker built into it and pinned by digest), `bash/tools/release.sh`, `bash/tools/plugin-installer.sh`, `bash/tools/bump_version.py` and the release pack (022).
 - **Reviewed.** The owner has reviewed every rule's clause list (eight rounds; the behaviour it settled is in the baseline of `bash/CHANGELOG.md`). All code-quality proposals are done (`bash/docs/design/code-quality-review.md`). The owner accepted Bash decision 023 on 14 November (a change request reviewed against the constitution and the PRD; neither changed).
 - **Not done (Bash).** The Claude plugin (AC16) is built and installed on the owner's machine (reloaded after the 0.8.0 install, 20 November); it was run live on 13 and 14 November (the skill loads, the installed `check.py` conforms a reference script, the hook delivered findings to the model). The byte comparison with a plain pre-commit hook is not done. The path of `release.yml` that creates a Release itself is unproven. Git Bash is covered by reasoning, which the owner accepted.
+- **Dockerfile flavour: planned, not started.** The plan, in strict phases A to D (corpus, standard, design and test strategy, build), is in "Dockerfile flavour: the plan" below. Nothing exists yet but that plan.
 - **Record keeping.** AC14 (the checker meets its own standard) is recorded as not applicable: Python is outside the Bash standard. Each requirement is mapped to its test in `bash/docs/design/bash-checker-test-strategy.md`. AC14 is also not applicable to Docker Compose (the compose spec is not a shell standard).
 
 ## Repository layout
@@ -32,12 +33,13 @@ bash/                       the Bash flavour
   tools/                    standard generator, clause tools, snapshots, single-file build, plugin build, release.py, plugin_install.py
   docs/                     the standard, design notes, decisions (one short note per choice)
   Makefile, CHANGELOG.md
-docker/                     the Docker Compose flavour (built and released, latest compose-v0.1.1; see docker/README.md)
+docker-compose/                     the Docker Compose flavour (built and released, latest compose-v0.1.1; see docker-compose/README.md)
   docs/                     design, decisions, test strategy
   testdata/                 golden samples; comfort/ reference Compose files
+docker/                 the Dockerfile flavour (planned; phase A, the corpus, not started: see "Dockerfile flavour: the plan")
 ```
 
-Most commands are run from `bash/`. Docker Compose commands are run from `docker/` (see `docker/README.md`); the same targets exist there (`make py-test`, `py-coverage`, `py-branch`, `py-run`, `py-build`, `plugin-build`, `plugin-install`, `bump`, `versions`, `release`, `py-release` for the whole test pyramid) and run `python3 -m composecheck check --root DIR --env-file FILE FILE...`.
+Most commands are run from `bash/`. Docker Compose commands are run from `docker-compose/` (see `docker-compose/README.md`); the same targets exist there (`make py-test`, `py-coverage`, `py-branch`, `py-run`, `py-build`, `plugin-build`, `plugin-install`, `bump`, `versions`, `release`, `py-release` for the whole test pyramid) and run `python3 -m composecheck check --root DIR --env-file FILE FILE...`.
 
 ## Commands
 
@@ -58,7 +60,7 @@ python3 -B -m tools.clause_report      regenerate bash/docs/design/clause-covera
 python3 -B -m tools.snapshot           refresh the snapshots (read the diff)
 ```
 
-**Use `tools/` first** for repeated work instead of writing it again: `tools/edit_text.py` (exact text replacement that refuses when ambiguous), `tools/t.py bash|docker [--coverage]` (tests, failures only) and `tools/ship.py -m TITLE [--all] [--merge]` (commit, push, PR, wait for checks, merge); the index is `tools/README.md`.
+**Use `tools/` first** for repeated work instead of writing it again: `tools/edit_text.py` (exact text replacement that refuses when ambiguous), `tools/t.py bash|docker-compose [--coverage]` (tests, failures only) and `tools/ship.py -m TITLE [--all] [--merge]` (commit, push, PR, wait for checks, merge); the index is `tools/README.md`.
 
 Run modules as `python3 -B -m ...`. Keep the repository on a local disk: in a cloud-synced folder the suite ran about ten times slower and a stale sync once broke it.
 
@@ -71,7 +73,7 @@ Run modules as `python3 -B -m ...`. Keep the repository on a local disk: in a cl
 
 ## How the code is organised (Docker Compose flavour)
 
-One class per rule, its own copy of the Bash pattern (Compose decision 001), its own standard-library YAML parser, no configuration (Compose decision 004). STRUCT-002 validates against a pinned Compose Specification schema built into the checker, with its own validator; Docker is not used and the PRD is unchanged (Compose decisions 002, 003). Design: `docker/docs/design/compose-checker-solution-design.md`; the build as it stands is in its section 10. Test strategy: `docker/docs/design/compose-checker-test-strategy.md`; delivery plan: `docker/docs/design/compose-checker-delivery-plan.md`.
+One class per rule, its own copy of the Bash pattern (Compose decision 001), its own standard-library YAML parser, no configuration (Compose decision 004). STRUCT-002 validates against a pinned Compose Specification schema built into the checker, with its own validator; Docker is not used and the PRD is unchanged (Compose decisions 002, 003). Design: `docker-compose/docs/design/compose-checker-solution-design.md`; the build as it stands is in its section 10. Test strategy: `docker-compose/docs/design/compose-checker-test-strategy.md`; delivery plan: `docker-compose/docs/design/compose-checker-delivery-plan.md`.
 
 ## Source of truth
 
@@ -112,16 +114,70 @@ These shape every design choice. Treat a violation as a defect.
 - Keep design notes short and in the repo (for example `bash/docs/decisions/NNN-title.md`), one decision per file.
 - Pin every dependency. There are none at runtime; the checker uses the Python standard library only.
 - Do not add configuration knobs, rule switches or escape hatches. If a rule is wrong, the fix is a tool release (PRD section 12), not a setting.
-- The Compose flavour is independent of the Bash flavour (`docker/docs/decisions/001-independent-of-bash.md`). It has its own copy of any module it needs and never imports `bashcheck`. Do not change anything under `bash/` for the Compose work.
+- The Compose flavour is independent of the Bash flavour (`docker-compose/docs/decisions/001-independent-of-bash.md`). It has its own copy of any module it needs and never imports `bashcheck`. Do not change anything under `bash/` for the Compose work.
 - Do not commit until Jon asks. Do not recreate an archive or legacy folder; history is in `bash/CHANGELOG.md` and the decision notes.
 - Use British English in docs and user-facing text, matching the PRD.
 
 ## What comes next
 
-0. **Docker Compose flavour.** Released (`compose-v0.1.1`). Later releases: `docker/docs/releasing.md` (`make bump`, `make release`), only when Jon asks. Coverage: lines and branches at 100 per cent (`make py-coverage`, `make py-branch`). Work only on the Compose flavour when asked for it; do not change anything under `bash/`. Open: Compose standard approval; the plugin installed on a machine and run live; other platforms and Python versions (test strategy, section 13).
+0. **Docker Compose flavour.** Released (`compose-v0.1.1`). Later releases: `docker-compose/docs/releasing.md` (`make bump`, `make release`), only when Jon asks. Coverage: lines and branches at 100 per cent (`make py-coverage`, `make py-branch`). Work only on the Compose flavour when asked for it; do not change anything under `bash/`. Open: Compose standard approval; the plugin installed on a machine and run live; other platforms and Python versions (test strategy, section 13).
 1. **Bash open items.** Byte comparison of the plugin route with a plain pre-commit hook on the corpus; the path of `release.yml` that creates a Release itself is unproven; Git Bash is covered by reasoning.
-2. **Further flavours (Dockerfile, Python, Java) only when asked.** Keep the verdict contract shared and the Bash rule library separable (file profile and fragment profile), so the Dockerfile flavour can reuse it. Shell reset per build stage in Dockerfiles needs a real build to test.
+2. **Dockerfile flavour (in progress: phase A).** Work in the strict order of phases A to D below. A phase is finished only when Jon has approved its deliverables in writing; do not start the next phase before that. Python and Java are further flavours, only when asked.
 3. **Windows (Git Bash) portability.** Run `tests/portability/run-corpus.sh` on Git Bash if a Windows machine becomes available.
+
+## Dockerfile flavour: the plan (strict order)
+
+The Dockerfile checker judges whether a `Dockerfile` is **written to a house standard**, as the Bash and Compose checkers do for their inputs. It never builds an image, never runs `docker`, and never judges whether the image works. The constraints in "Non-negotiable constraints" apply unchanged; the shared verdict contract (item 8) is the same. The old idea of reusing the Bash rule library for embedded shell is replaced by the decision under "Open decisions" (item 1).
+
+**Naming (agreed pattern, confirm in phase C).** Folder `docker/` (the Compose flavour is in `docker-compose/`, renamed from `docker/` on 21 November 2026 to free the name); package `dockerfilecheck`; rule IDs `DKF-<FAMILY>-<NNN>`; single file `dockerfilecheck.pyz`; tags `dockerfile-vX.Y.Z`; decisions in `docker/docs/decisions/` ("Dockerfile decision N"); CI workflows `dockerfile-test.yml` and `dockerfile-release.yml`; Claude plugin `dockerfile-standard`. Independent of Bash and Compose (a decision like Compose decision 001 is written in phase C): its own copy of any module it needs, and it never imports `bashcheck` or `composecheck`. Do not change anything under `bash/` or `docker-compose/` for this work.
+
+### Phase A. The corpus of sample Dockerfiles
+
+Goal: a set of real and realistic Dockerfiles to define the standard against, before any rule is written.
+
+- Collect a spread, not a pile: small (single stage, a few instructions), medium (multi-stage build, a non-root user, a healthcheck), and large (several stages, build arguments, many `RUN` steps, `COPY --from`, heredocs); and several languages and base images (a compiled language, a scripting language, a static site, a database image). Include deliberately poor files (`latest` tags, `ADD` of a URL, `curl | sh`, root user, secrets in `ARG` or `ENV`, no `.dockerignore`) so the rules have something to catch.
+- Sources: Jon's own Dockerfiles first; then public ones whose licence allows keeping a copy (record the source URL, the commit and the licence beside each file). Do not generate sets of whole files (Testing standards): a file is added only when it is real or Jon asks for it.
+- Keep them in `docker/corpus/` with a `SOURCES.md` index (file, origin, licence, size class, what it is good for, known problems), and a `NOTES.md` of observed patterns: instructions used, constructs that are hard to parse (line continuations, heredocs, parser directives, `ONBUILD`, `SHELL`, variable expansion in `FROM`), and what the Bash rules would say about the embedded shell.
+- Exit criteria (Jon approves): at least 30 files across the size classes; every file indexed; the patterns found are listed in `NOTES.md`.
+
+### Phase B. The Dockerfile standard
+
+Goal: the rules, written as a standard in the same form as the Bash and Compose standards.
+
+- `docker/docs/dockerfile-standard.md`: version 1, "what every Dockerfile must do" on one page, families of rules, each rule with an ID, a principle link (P1 to P8), the text, the reason and the fix, worked PASS and FAIL examples, and a version history. Write the rule table in `data/rules.json` form from the start so it can be generated (`make py-docs`).
+- Draw the rules from the corpus, one rule per observed problem, not from a general list of best practice. Expected families (to be confirmed against the corpus): structure and parser directives; base images (pinned tag or digest, no `latest`, no mutable tags); stages and ordering; `COPY` and `ADD`; `RUN` hygiene (package lists, cache cleanup, one concern per layer, no `curl | sh`); users and privileges (non-root, explicit `USER`); secrets (no secret in `ARG`, `ENV` or a layer; build secrets by mount); `ENV` and `ARG`; `HEALTHCHECK`; `ENTRYPOINT` and `CMD` (exec form); `EXPOSE`; labels; layout, naming and comments.
+- Each rule must be mechanical and decidable from the file alone (no cross-file checks, no network, no registry lookups). A rule that needs a judgement is either dropped or reduced to the part that can be decided, with the reduction stated in its text.
+- Exit criteria (Jon approves): every rule text agreed, the corpus is run through it on paper (which file breaks which rule), and no rule contradicts the constitution or the PRD. A rule's text or behaviour changes only with Jon's approval and a changelog entry.
+
+### Phase C. Solution design and test strategy
+
+Goal: the design and the test plan, in line with the patterns already set, before code.
+
+- `docker/docs/design/dockerfile-checker-solution-design.md`: same sections as the Compose design (goal, decisions, scope, modular design with the component table and the layering of shared facts, the rule interface and class shape, the flow for one file, the verdict, exit codes and failure modes, determinism, hostile and large input, open points). The component structure is the one in use: parser (here a Dockerfile instruction parser with line continuations, heredocs and parser directives), source and encoding handling, catalogue (`rules.json`), orchestrator, rules (one class per rule, registry), verdict, command line, deadline, single-file build, plugin. `tests/test_architecture.py` enforces what may import what.
+- `docker/docs/design/dockerfile-checker-test-strategy.md`: same form as the Compose strategy: the test pyramid (unit, golden per clause, determinism, safety, system, release gate), the requirement-to-test table (AC1 to AC22, with the ones that do not apply stated), the golden-sample layout (`testdata/golden/DKF-<ID>/{pass,fail}/`), the comfort corpus (reference Dockerfiles that must pass every rule), 100 per cent line and branch coverage, and the CI gaps.
+- `docker/docs/design/dockerfile-checker-delivery-plan.md`: phases and tasks, one commit and push per phase.
+- Decisions, one note each, all agreed by Jon before phase D: independence from Bash and Compose; no configuration (as Compose decision 004); how embedded shell in `RUN` is judged (decided: simple shell inline under Dockerfile rules; complex shell in scripts outside, checked by the Bash checker; see "Open decisions"); the parser's supported subset and what is reported rather than resolved (variable expansion, heredocs, `ONBUILD`, `SHELL`); the verdict header for this flavour.
+- Exit criteria (Jon approves): design, test strategy and delivery plan agreed; each requirement of the PRD mapped to a test or marked not applicable with a reason.
+
+### Phase D. Build the solution and its tests
+
+Goal: the checker, built to the design, with the same module structure as Bash and Compose.
+
+- Order of work follows the delivery plan: parser; source and verdict; orchestrator and command line; catalogue and registry; rules family by family; golden samples and clause tables for every rule (`tools/clauses/`, `make py-clauses`); comfort corpus and snapshot; single-file build and release check; plugin; CI workflows; release tooling as Compose decision 015 (`bump_version`, `release_pack`, `release`, `plugin_install`).
+- Every rule is done only with a class, a catalogue entry, golden cases (pass and fail, one pair per clause) and a test class. A change to any golden result needs a changelog entry.
+- Gates before any step is called done: the full suite; line and branch coverage at 100 per cent; the comfort corpus reports no findings; the build is reproducible; determinism, encoding, unparseable-input, hostile-input and no-side-effect tests pass. Use `tools/t.py dockerfile` (add the flavour to it in this phase) and `make py-release`.
+- Commit and push once per delivery-plan phase on a feature branch; squash into `main` through a pull request (`tools/ship.py`). Tag and release (`dockerfile-vX.Y.Z`) only when Jon asks.
+- Exit criteria: the Definition of done (Dockerfile flavour) below.
+
+### Open decisions (Jon's to take)
+
+1. **Embedded shell. DECIDED by Jon, 21 November 2026.** A `RUN` may hold only simple shell, and the Dockerfile standard states the rules for it itself (for example: one concern per `RUN`, `&&` chains of a stated length, no `curl | sh`, no pipes into a shell, package-manager hygiene, no `eval`; the exact limits are set in phase B from the corpus). Anything with complexity (branches, loops, functions, variables built up, more than the limit of commands) is not written inside the Dockerfile: it is a script held outside it (`COPY`ed in) that is **checked by the Bash checker** (`bashcheck`, the Bash standard), and the Dockerfile only executes it (`RUN /scripts/setup.sh`). The Dockerfile rules therefore (a) judge simple inline shell with Dockerfile-specific rules, (b) report a `RUN` that exceeds the simple limits and say to move it to a script, and (c) judge the *call* to a script (absolute path, exec bit set by `COPY --chmod` or a prior `RUN chmod`, no `sh -c` wrapper), never its contents. The Dockerfile checker does **not** import or run `bashcheck` (flavours stay independent, Compose decision 001 pattern): the script is checked by running the Bash checker on it as a separate file, which the caller chooses (rule 9). Phase B defines "simple" precisely and writes it into the standard; Jon approves that definition.
+2. **Dockerfile dialects.** Plain Dockerfile syntax only, or also BuildKit syntax (`# syntax=`, heredocs, `RUN --mount`)? Recommendation: parse BuildKit syntax (it is in the corpus) and judge only what the standard names.
+3. **Files other than `Dockerfile`.** `.dockerignore` and `*.Dockerfile` naming: in scope for version 1, or later? Recommendation: judge one named file at a time (the caller chooses, rule 9); a `.dockerignore` rule is a later version because it is a cross-file check.
+
+## Definition of done (Dockerfile flavour)
+
+All of AC1 to AC4, AC6 to AC11, AC13, AC15, AC17 and AC18 hold, each backed by an automated test or a documented verification; AC9 and AC12 apply (shared verdict contract; the Dockerfile is never built or run, and a test proves inputs with side effects are inert). AC5, AC14, AC16 and AC22 follow the Compose pattern (state each as applicable or not in the test strategy). Phases A to C are approved by Jon; phase D passes its gates; documents (README, CHANGELOG, root README and this file) are current.
 
 ## Definition of done (Bash release)
 
@@ -129,4 +185,4 @@ All of AC1–AC18 hold and each is backed by an automated test or a documented v
 
 ## Definition of done (Docker Compose flavour)
 
-All of AC1–AC4, AC6–AC11, AC13, AC15, AC17–AC18 must hold and each be backed by an automated test or documented verification. AC9 and AC12 apply (the verdict contract is shared; Docker interpolates the input, so AC12 needs a test). AC15 and AC17 hold with no PRD change (the deliverable needs only the interpreter). AC5, AC14, AC16, AC22 do not apply; AC8 is kept by Compose decision 004 (no configuration). The test strategy document `docker/docs/design/compose-checker-test-strategy.md` maps each requirement to its test (section 9).
+All of AC1–AC4, AC6–AC11, AC13, AC15, AC17–AC18 must hold and each be backed by an automated test or documented verification. AC9 and AC12 apply (the verdict contract is shared; Docker interpolates the input, so AC12 needs a test). AC15 and AC17 hold with no PRD change (the deliverable needs only the interpreter). AC5, AC14, AC16, AC22 do not apply; AC8 is kept by Compose decision 004 (no configuration). The test strategy document `docker-compose/docs/design/compose-checker-test-strategy.md` maps each requirement to its test (section 9).

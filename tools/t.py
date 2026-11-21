@@ -1,8 +1,8 @@
 """Run a flavour's tests and print only what matters: the failing tests, the first line of each failure, and the summary.
 
-    python3 tools/t.py bash|docker [--coverage]
+    python3 tools/t.py bash|docker-compose [--coverage]
 
---coverage (docker only) then runs the line and branch coverage gates and prints their last line. Exit 0 all passed, 1 a
+--coverage (docker-compose only) then runs the line and branch coverage gates and prints their last line. Exit 0 all passed, 1 a
 failure, 2 usage error.
 """
 import os
@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FLAVOURS = {"bash": "bash", "docker": "docker"}
+FLAVOURS = {"bash": "bash", "docker-compose": "docker-compose"}
 
 
 def summarise(output: str) -> list:
@@ -32,8 +32,8 @@ def summarise(output: str) -> list:
 
 
 def run(flavour: str, coverage: bool) -> int:
-    if coverage and flavour != "docker":
-        print("t: --coverage is for docker only", file=sys.stderr)
+    if coverage and flavour != "docker-compose":
+        print("t: --coverage is for docker-compose only", file=sys.stderr)
         return 2
     folder = os.path.join(ROOT, FLAVOURS[flavour])
     done = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=folder,
@@ -50,7 +50,7 @@ def run(flavour: str, coverage: bool) -> int:
 
 def main(argv: list) -> int:
     if not argv or argv[0] not in FLAVOURS:
-        print(__doc__.strip().splitlines()[0] + "\nusage: t.py bash|docker [--coverage]", file=sys.stderr)
+        print(__doc__.strip().splitlines()[0] + "\nusage: t.py bash|docker-compose [--coverage]", file=sys.stderr)
         return 2
     return run(argv[0], "--coverage" in argv[1:])
 

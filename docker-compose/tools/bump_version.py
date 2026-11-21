@@ -5,7 +5,7 @@
     python3 -B -m tools.bump_version --version X.Y.Z --dry-run                show what would change, change nothing
     python3 -B -m tools.bump_version --check                                  say whether every place holds the current version
 
-Run from the docker/ folder, on a clean tree. Nothing is written unless every place matches exactly as expected. The tool
+Run from the docker-compose/ folder, on a clean tree. Nothing is written unless every place matches exactly as expected. The tool
 never commits and never tags: review the diff, then use tools/release.py.
 """
 import argparse
@@ -21,7 +21,7 @@ VERSION = r"(\d+\.\d+\.\d+)"
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
           "December")
 
-# Every place that states the current version: (file relative to docker/, pattern whose second group is the version,
+# Every place that states the current version: (file relative to docker-compose/, pattern whose second group is the version,
 # how many matches). A statement about a past release does not belong here.
 PLACES = [
     ("composecheck/version.py", r'(__version__ = ")' + VERSION + '(")', 1),
@@ -133,7 +133,7 @@ def record(new: str, iso: str, previous: str, body: str, numbers: dict, decision
               "not in git: the checksums depend on the build.", "",
               "## How it is checked", "",
               "`tools/release.py` runs the whole test pyramid (`make py-release`), builds the checker and the plugin, tags, and "
-              "creates the Release. `docker-release.yml` then rebuilds on a clean runner and checks that the checksum in the "
+              "creates the Release. `docker-compose-release.yml` then rebuilds on a clean runner and checks that the checksum in the "
               "Release equals its own. See `docs/releasing.md`.", ""]
     return "\n".join(lines)
 

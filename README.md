@@ -11,8 +11,8 @@ Two flavours are built, tested and released: **Bash** and **Docker Compose**. Ea
 | | Bash | Docker Compose |
 |---|---|---|
 | Judges | Bash scripts (`.sh`) | Compose files (`compose.yaml`, `docker-compose.yml`, overrides) |
-| Folder | [bash/](bash/README.md) | [docker/](docker/README.md) |
-| Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker/docs/compose-standard.md): 43 rules in 9 families |
+| Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) |
+| Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families |
 | Latest release | `v0.8.0` (Bash standard version 8) | `compose-v0.1.1` (Compose standard version 1) |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` |
@@ -35,7 +35,7 @@ bash-check 0.8.0 | Bash standard version 8 | constitution version 1 | rules chec
 hello.sh conforms to the Bash standard, version 8.
 ```
 
-**Docker Compose**, from `docker/`:
+**Docker Compose**, from `docker-compose/`:
 
 ```
 python3 -m composecheck check --root testdata/comfort --env-file .env.example small.yaml
@@ -74,7 +74,7 @@ Every rule in both standards traces to one or more of eight principles in the [c
 
 **Bash** (170 rules, 29 families). Safe, readable scripts: quoting, error handling, logging and a traceable run log, configuration kept out of code, security (no secret on a command line or in a log, no unsafe temporary file), banned constructs, control flow, functions and their names, layout and whitespace, portability to Bash 5.0, and the library imports of the standard's own runtime library. The [Bash standard](bash/docs/bash-standard.md) holds a complete reference script, the dictionary of rule families, and every rule with its reason and its fix.
 
-**Docker Compose** (43 rules, 9 families). Predictable, secure Compose files: structure and a fixed key order (STRUCT, LAYOUT), services and their dependencies (SERVICE), networks, volumes, secrets and configs defined and named properly (NETWORK, VOLUME, SECRET, CONFIG), reverse-DNS labels and meaningful names (NAMING), and environment values as `${VAR}` references with ports checked against the env file (ENV). Secrets management is the priority: a sensitive variable points at a file under `/run/secrets/` that the service mounts, and no secret goes in a build argument, a command line or a label. The [Compose standard](docker/docs/compose-standard.md) has a one-page "what every file must do", worked examples, and every rule with its reason and its fix.
+**Docker Compose** (43 rules, 9 families). Predictable, secure Compose files: structure and a fixed key order (STRUCT, LAYOUT), services and their dependencies (SERVICE), networks, volumes, secrets and configs defined and named properly (NETWORK, VOLUME, SECRET, CONFIG), reverse-DNS labels and meaningful names (NAMING), and environment values as `${VAR}` references with ports checked against the env file (ENV). Secrets management is the priority: a sensitive variable points at a file under `/run/secrets/` that the service mounts, and no secret goes in a build argument, a command line or a label. The [Compose standard](docker-compose/docs/compose-standard.md) has a one-page "what every file must do", worked examples, and every rule with its reason and its fix.
 
 ## How it is built
 
@@ -104,17 +104,17 @@ Both flavours: every clause of every rule text has a passing and a failing sampl
 | Flavour | Latest release | Claude plugin |
 |---|---|---|
 | Bash | `v0.8.0` (20 November 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Run live in Claude Code on 13 and 14 November 2026 |
-| Docker Compose | `compose-v0.1.1` (20 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker/docs/decisions/012-compose-claude-plugin.md)): the same shape for Compose files. Installed in Claude Code on 20 November 2026 |
+| Docker Compose | `compose-v0.1.1` (20 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)): the same shape for Compose files. Installed in Claude Code on 20 November 2026 |
 | Dockerfile, Python, Java | Not started. Each will get its own folder, reusing the verdict format | |
 
-Both flavours release the same way (`make bump`, `make release`, `make plugin-install`; [Bash](bash/docs/releasing.md), [Compose](docker/docs/releasing.md)). Tags differ so neither release workflow runs for the other: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`.
+Both flavours release the same way (`make bump`, `make release`, `make plugin-install`; [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md)). Tags differ so neither release workflow runs for the other: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`.
 
 ## Where things are
 
 | Where | What |
 |---|---|
 | [bash/](bash/README.md) | The Bash flavour: the checker, its tests, the standard, the design and the decisions |
-| [docker/](docker/README.md) | The Docker Compose flavour: the checker, its tests, the standard, the design and the decisions |
+| [docker-compose/](docker-compose/README.md) | The Docker Compose flavour: the checker, its tests, the standard, the design and the decisions |
 | [docs/](docs/) | Shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md) (PRD), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md) |
 | [CLAUDE.md](CLAUDE.md) | Instructions and current state for Claude Code sessions on this repository |
 
@@ -122,9 +122,9 @@ Both flavours release the same way (`make bump`, `make release`, `make plugin-in
 
 | | Bash | Docker Compose |
 |---|---|---|
-| To use it | [bash/README.md](bash/README.md) | [docker/README.md](docker/README.md) |
-| To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker/docs/compose-standard.md) |
-| To change it | [solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md) | [solution design](docker/docs/design/compose-checker-solution-design.md), [test strategy](docker/docs/design/compose-checker-test-strategy.md), [delivery plan](docker/docs/design/compose-checker-delivery-plan.md) |
-| The decisions taken | [bash/docs/decisions/](bash/docs/decisions/) | [docker/docs/decisions/](docker/docs/decisions/) |
+| To use it | [bash/README.md](bash/README.md) | [docker-compose/README.md](docker-compose/README.md) |
+| To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker-compose/docs/compose-standard.md) |
+| To change it | [solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md) | [solution design](docker-compose/docs/design/compose-checker-solution-design.md), [test strategy](docker-compose/docs/design/compose-checker-test-strategy.md), [delivery plan](docker-compose/docs/design/compose-checker-delivery-plan.md) |
+| The decisions taken | [bash/docs/decisions/](bash/docs/decisions/) | [docker-compose/docs/decisions/](docker-compose/docs/decisions/) |
 
 Both start from the [constitution](docs/deterministic-standards-constitution.md). To see why the project exists and what it must do, read the [product brief](docs/product-brief.md) and the [requirements](docs/prd-deterministic-standards-checker.md).

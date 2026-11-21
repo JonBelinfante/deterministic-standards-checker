@@ -12,7 +12,7 @@ The Compose flavour gets the release tooling the Bash flavour has, as its own co
 | `tools/release_pack.py` | `tools/release_pack.py` | Writes `release-pack-X.Y.Z.md` (record, checksums, commit, machine) and `comfort-trail-X.Y.Z.json` |
 | `tools/release.sh` | `tools/release.py` | Checks versions and git state, runs `make py-release`, builds the plugin archive and pack, tags `compose-vX.Y.Z`, pushes, creates the GitHub Release |
 | `tools/plugin-installer.sh` | `tools/plugin_install.py` | Builds the marketplace, adds it to Claude Code, installs the plugin, runs the installed `check.py`, confirms it is enabled |
-| `release.yml` (`v*.*.*`) | `docker-release.yml` (`compose-v*.*.*`) | Rebuilds on a clean runner and compares the published checksum |
+| `release.yml` (`v*.*.*`) | `docker-compose-release.yml` (`compose-v*.*.*`) | Rebuilds on a clean runner and compares the published checksum |
 
 Makefile targets: `bump VERSION=`, `versions`, `release TAG= [DRY=--dry-run]`, `plugin-install`.
 

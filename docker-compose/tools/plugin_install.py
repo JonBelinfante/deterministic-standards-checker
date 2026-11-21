@@ -4,7 +4,7 @@
 
 Builds the marketplace into ~/.claude/local-marketplaces/composecheck (or $MARKETPLACE_ROOT/.claude/local-marketplaces/composecheck),
 adds or refreshes it, reinstalls compose-standard@composecheck, runs the installed check.py on a reference file (it must say
-the file conforms) and confirms `claude plugin list` shows the plugin enabled. Needs `claude` on PATH. Run from docker/.
+the file conforms) and confirms `claude plugin list` shows the plugin enabled. Needs `claude` on PATH. Run from docker-compose/.
 """
 import json
 import os

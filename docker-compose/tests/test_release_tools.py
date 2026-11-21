@@ -18,7 +18,7 @@ CURRENT = bump_version.current_version(str(DOCKER))
 
 
 def make_root(directory: Path) -> Path:
-    """A small copy of docker/ holding what the bump reads and writes."""
+    """A small copy of docker-compose/ holding what the bump reads and writes."""
     for relative, _, _ in bump_version.PLACES:
         target = directory / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ def make_root(directory: Path) -> Path:
 
 
 class TheRootReadme(unittest.TestCase):
-    """The root README states the Compose version in three places; the bump does not edit it (it is outside docker/), so this
+    """The root README states the Compose version in three places; the bump does not edit it (it is outside docker-compose/), so this
     test fails until it is raised by hand with the release (docs/releasing.md, step 2)."""
 
     def test_it_names_the_current_compose_release_and_example_output(self):

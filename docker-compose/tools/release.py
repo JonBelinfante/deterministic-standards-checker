@@ -2,9 +2,9 @@
 
     python3 -B -m tools.release --tag compose-vX.Y.Z [--dry-run]
 
-Run from the docker/ folder, on main, clean and pushed. It checks the version places agree, runs `make py-release` (the whole
+Run from the docker-compose/ folder, on main, clean and pushed. It checks the version places agree, runs `make py-release` (the whole
 test pyramid), builds the plugin archive and the release pack, and, unless --dry-run, tags, pushes the tag and creates the
-GitHub Release with `gh`. Needs git, gh (logged in), make and python3. docker-release.yml then rebuilds the checker on a clean
+GitHub Release with `gh`. Needs git, gh (logged in), make and python3. docker-compose-release.yml then rebuilds the checker on a clean
 runner and compares the checksum.
 """
 import argparse
@@ -81,7 +81,7 @@ def archive_plugin(version: str, out: str = "dist") -> str:
 def release(tag: str, dry_run: bool) -> None:
     version = version_of(tag)
     if not os.path.isfile(os.path.join(DOCKER_DIR, "composecheck", "version.py")):
-        raise Problem("run this from the docker/ folder")
+        raise Problem("run this from the docker-compose/ folder")
     print(f"checking that the versions say {version}")
     check_versions(tag)
     print(f"checking the git state on {BRANCH}")

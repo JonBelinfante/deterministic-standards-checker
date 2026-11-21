@@ -22,4 +22,4 @@ P1 (fail predictably): a rule that cannot be applied the same way on every run i
 
 - Golden samples are needed for each changed rule, one pass and one fail (AC6).
 - The overlap between NAMING-003 and NETWORK-003 / VOLUME-003 is removed by scope, not by renumbering, so the gap-free IDs in each family stay.
-- Changes are listed in the standard's version history. A `docker/CHANGELOG.md` starts with the first release (decision 010 and AC18).
+- Changes are listed in the standard's version history. A `docker-compose/CHANGELOG.md` starts with the first release (decision 010 and AC18).

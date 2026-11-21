@@ -2,7 +2,7 @@
 recorded in testdata/reference/ and tests/test_reference.py compares the checker with them.
 
 It needs two third-party packages, which the checker does not use and the suite does not import. Run it with
-    make py-reference        (makes docker/.refvenv/, git-ignored, and runs this script and the reference test)
+    make py-reference        (makes docker-compose/.refvenv/, git-ignored, and runs this script and the reference test)
 
 It applies the official JSON Schema validator (draft 2020-12) to the pinned Compose schema, to each file in
 testdata/reference/invalid/, and writes:

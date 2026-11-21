@@ -27,7 +27,7 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Name nothing `x` or `foo`, and use reverse-DNS label keys, never the reserved `com.docker.compose.*` prefix | NAMING-001, NAMING-002, NAMING-003 |
 | Use `${VAR}` interpolation syntax for variable references; never hardcode environment-specific values | ENV-001, ENV-002 |
 | Inject every port number, host and container side, as `${VAR}` with no default; each injected value is an integer from 1 to 65535 | ENV-005 |
-**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `composecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker/`); a test fails if the tables are edited by hand.
+**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `composecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker-compose/`); a test fails if the tables are edited by hand.
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding.
 
@@ -69,7 +69,7 @@ A rule that needs the whole project says "in a complete file" and does not apply
 
 ## 1. What good looks like
 
-Every example in this section passes every rule. They are the first candidates for the comfort corpus (`docker/testdata/comfort/`). Settings that vary between machines or environments (ports, hosts, names, versions) are `${VAR}` references; the values live in a `.env` file kept outside version control. Passwords and keys are never in the compose file or in `.env`: they are Docker secrets read from files.
+Every example in this section passes every rule. They are the first candidates for the comfort corpus (`docker-compose/testdata/comfort/`). Settings that vary between machines or environments (ports, hosts, names, versions) are `${VAR}` references; the values live in a `.env` file kept outside version control. Passwords and keys are never in the compose file or in `.env`: they are Docker secrets read from files.
 
 ### 1.1 Small: one service
 

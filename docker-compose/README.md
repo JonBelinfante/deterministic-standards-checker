@@ -43,7 +43,7 @@ Run from this folder. Use Python 3.9, which CI also uses.
 | `make py-snapshot` | record the verdict on the comfort corpus (read the diff before committing it) |
 | `make py-clauses` | regenerate the clause manifests (also listed above) |
 | `make py-build` | build `dist/composecheck.pyz` and its checksum |
-| `make py-reference` | rerun the schema reference run (makes `docker/.refvenv/`, git-ignored, with the pinned validator) |
+| `make py-reference` | rerun the schema reference run (makes `docker-compose/.refvenv/`, git-ignored, with the pinned validator) |
 | `make release-check` | the file is reproducible and runs alone with the interpreter on the corpus |
 | `make bump VERSION=X.Y.Z` | raise the version everywhere, roll the CHANGELOG, write `docs/releases/X.Y.Z.md` (decision 015) |
 | `make versions` | say whether every place that states the version agrees |

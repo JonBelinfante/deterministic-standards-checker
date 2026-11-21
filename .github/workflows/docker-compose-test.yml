@@ -1,20 +1,20 @@
-name: docker-test
+name: docker-compose-test
 
-# The Docker Compose checker (docker/). Runs when docker/ or this file changes, on pull requests and on pushes to main.
+# The Docker Compose checker (docker-compose/). Runs when docker-compose/ or this file changes, on pull requests and on pushes to main.
 # Cost control (see ci.yml): one Ubuntu job on Python 3.9; the clean-machine job is short and runs on a fresh runner.
 #   test   the tests, the comfort corpus, the standard's tables, and the single-file build (checksum published)
 #   clean  the built file, run with only the interpreter (python3 -I) on a fresh runner (AC15)
 
 on:
   pull_request:
-    paths: ["docker/**", ".github/workflows/docker-test.yml"]
+    paths: ["docker-compose/**", ".github/workflows/docker-compose-test.yml"]
   push:
     branches: [main]
-    paths: ["docker/**", ".github/workflows/docker-test.yml"]
+    paths: ["docker-compose/**", ".github/workflows/docker-compose-test.yml"]
   workflow_dispatch:
 
 concurrency:
-  group: docker-test-${{ github.ref }}
+  group: docker-compose-test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: docker
+        working-directory: docker-compose
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: composecheck
-          path: docker/artifact/
+          path: docker-compose/artifact/
           include-hidden-files: true
           if-no-files-found: error
 

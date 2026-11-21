@@ -1,4 +1,4 @@
-name: docker-release
+name: docker-compose-release
 
 # Runs when a tag such as compose-v1.2.3 is pushed (tools/release.py pushes it), and by hand for an existing tag.
 # This is the Compose checker's release. Bash tags are vX.Y.Z and do not match this pattern.
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: docker
+        working-directory: docker-compose
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
