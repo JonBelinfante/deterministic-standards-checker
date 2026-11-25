@@ -1,0 +1,5 @@
+STAGE-002.c1	COPY --from names a stage defined earlier	from-stage-name	from-unknown-name
+STAGE-002.c2	COPY --from may name an earlier stage by number	from-stage-number	from-number-out-of-range
+STAGE-002.c3	COPY --from may name an image reference	from-image-reference	from-unknown-name
+STAGE-002.c4	A stage defined later is not defined yet	from-earlier-stage	from-later-stage
+STAGE-002.c5	A COPY without --from is not judged	copy-without-from	from-unknown-name

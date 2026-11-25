@@ -4,10 +4,10 @@ Status: **agreed by Jon, 21 November 2026.** Follows Jon's decision on 21 Novemb
 
 ## Decision
 
-1. Every rule declares the **targets** it applies to. Version 1 has two values: `linux` and `any`. A rule marked `linux` is **not applicable** to a Windows file: it produces no finding, cannot fail the file, and is listed under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver: nothing a file says selects the target.
-2. The target of a file is **read from the file**, not chosen by the caller and not guessed: `windows` if any `FROM` reference starts `mcr.microsoft.com/windows` or the `escape` directive is a backtick; otherwise `linux`. The verdict records the target of each file.
+1. Every rule declares the **targets** it applies to. Version 1 has two values: `linux` and `any`. A rule marked `linux` is **not applicable** to a Windows file. It produces no finding and cannot fail the file. It is listed under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver: nothing a file says selects the target.
+2. The checker **reads the target from the file**. It does not take it from the caller or guess it. The target is `windows` if any `FROM` reference starts `mcr.microsoft.com/windows` or the `escape` directive is a backtick. Otherwise, it is `linux`. The verdict records the target of each file.
 3. The generic rules (`any`) judge every file: STRUCT-001 to STRUCT-004 and STRUCT-007. STRUCT-007 fails a Windows file as **unsupported by this version**, with that wording in its reason.
-4. A Windows profile (`dockerfile-windows`: for example .NET Framework on `servercore` and IIS) is planned. It adds rules whose target is `windows`, with its own corpus, and needs no change to the architecture. It is built only when Jon asks.
+4. A Windows profile (`dockerfile-windows`), for example .NET Framework on `servercore` and Internet Information Services (IIS), is planned. It adds rules whose target is `windows`, with its own corpus, and needs no change to the architecture. It is built only when Jon asks.
 
 ## Why
 

@@ -1,5 +1,5 @@
 # corpus: Scala service built with sbt (cached dependency layer), JRE runtime; size: large; origin: authored for this corpus
-FROM sbtscala/scala-sbt:eclipse-temurin-jammy-21.0.3_9_1.10.0_3.4.2 AS deps
+FROM sbtscala/scala-sbt:eclipse-temurin-21.0.12_8_1.13.0_3.3.8 AS deps
 
 WORKDIR /build
 COPY build.sbt ./

@@ -1,0 +1,4 @@
+BASE-003.c1	A tag with major.minor passes	major-minor	major-only
+BASE-003.c2	A channel tag with no version fails	version-with-variant	channel-tag
+BASE-003.c3	A digest passes	digest-pinned	major-only-with-variant
+BASE-003.c4	A date stamp counts as a version	date-stamp	channel-slim

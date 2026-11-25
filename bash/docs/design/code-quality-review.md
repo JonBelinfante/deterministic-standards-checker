@@ -2,13 +2,13 @@
 
 11 November 2026 · for Jon Belinfante · measured on `bashcheck/` (57 files, 8,741 lines, 202 classes, 499 functions)
 
-Proposals 1 to 5 were approved and done on 12 November 2026 (section 8). Proposals 6 and 7 are open. The numbers come from a script that reads the syntax tree; the complexity score counts each `if`, loop, `and`/`or`, comprehension, `with` and `except` once, so it runs slightly higher than the textbook figure. Read it as a ranking, not as an exact measure.
+Proposals 1 to 5 were approved and done on 12 November 2026 (section 8). Proposals 6 and 7 are open. The numbers come from a script that reads the syntax tree. The complexity score counts each `if`, loop, `and`/`or`, comprehension, `with` and `except` once. So it runs slightly higher than the textbook figure. Read it as a ranking, not as an exact measure.
 
 ## 1. Observability (constitution P8)
 
-P8 says that for the checker itself, observability means every finding names its rule, principle, exact location and reason, and that the checker writes no run log of its own, because a log carries a time and determinism forbids that. So a rule class has **no logging by design**, and adding any would break the determinism constraint.
+P8 says that, for the checker itself, observability means every finding names its rule, principle, exact location and reason. It also says that the checker writes no run log of its own. The reason is that a log carries a time, and determinism forbids that. So a rule class has **no logging by design**, and adding any would break the determinism constraint.
 
-What I checked instead: all 12,620 findings the failing samples produce. Every one carries the rule ID, principle, line, column, a detail text, the reason and the fix. There are 681 distinct detail texts, so the detail says what is wrong at that place, not just which rule fired. **Result: meets P8.**
+What I checked instead: all 12,620 findings the failing samples produce. Every one carries the rule identifier (ID), principle, line, column, a detail text, the reason and the fix. There are 681 distinct detail texts, so the detail says what is wrong at that place, not just which rule fired. **Result: meets P8.**
 
 ## 2. Comments and documentation
 
@@ -19,7 +19,7 @@ What I checked instead: all 12,620 findings the failing samples produce. Every o
 | Other classes without a docstring | 21 of 42 (small data classes and exceptions) |
 | Functions with a docstring | 131 of 499 |
 | Functions with a return type | 444 of 499 (89%) |
-| Methods in rule classes without a docstring | 211 of 226; 141 of them are `check`, which the class docstring covers |
+| Methods in rule classes without a docstring | 211 of 226. Of these, 141 are `check`, which the class docstring covers. |
 
 The weak point is the **private helpers of the complex rules**. Of the 27 rule methods scoring above 15, 22 have no docstring (for example `Unu001.check`, `Arr001._mapfile`, `Sec001.check`, `Cfg008.check`, `Plt002.check`, `Wsp005.faults`, `Cli005.check`, `Wsp006._row`, `Ver001.check`). Those are where a maintainer needs the words. **Proposal 1:** give every method scoring above 10 (65 in rule classes, 60 of them without a docstring) a one-line docstring saying what it decides.
 
@@ -63,13 +63,13 @@ No two function bodies in the package are identical, so there is no copy-and-pas
 
 ## 5. Modern and idiomatic Python
 
-Good: `from __future__ import annotations` in every file that has annotations (the other five are empty or one-line modules); frozen dataclasses for `Finding`, `RuleInfo`, `Principle`; f-strings throughout (173); no bare `except`, no mutable default arguments, no `.format`; slots on the hot classes; `pathlib` for the one path the catalogue needs.
+Good: `from __future__ import annotations` is in every file that has annotations (the other five are empty or one-line modules). Frozen dataclasses are used for `Finding`, `RuleInfo` and `Principle`. F-strings are used throughout (173), and there is no bare `except`, no mutable default arguments and no `.format`. The hot classes have slots, and `pathlib` handles the one path the catalogue needs.
 
 Small things: 37 imports of `List`, `Dict`, `Optional`, `Tuple`, `Set` from `typing` could be the built-in forms (`list[str]`, `str | None` once Python 3.10 is the floor; `list[str]` already works on 3.9 with the future import). The four `%` uses are building regular expressions, which is fine. **Proposal 6 (optional):** change to built-in generics for `List`, `Dict`, `Tuple` and `Set`; leave `Optional` until 3.10 is the minimum. Cosmetic, no result changes.
 
 ## 6. Keeping to "parse, don't grep" (constraint 4)
 
-Eleven rule modules read the lines of the file, not only the tree: `wsp`, `fmt`, `lay`, `hdr`, `stx`, `pip`, `prs`, `hdc`, `nam`, `req` and `opt`. Most of this is right: layout rules are about text, comments are not in the tree, and PRS-002 is about bytes. Three places decide something meaningful from text, and a comment could fool them:
+Eleven rule modules read the lines of the file, not only the tree: `wsp`, `fmt`, `lay`, `hdr`, `stx`, `pip`, `prs`, `hdc`, `nam`, `req` and `opt`. Most of this is right. Layout rules are about text, comments are not in the tree, and PRS-002 is about bytes. Three places decide something meaningful from text, and a comment could fool them:
 
 - `opt.py:17` and `stx.py:37`: an `if` is taken as the version guard if the text of its lines contains `BASH_VERSINFO`.
 - `stx.py:39`: the configuration-file line is recognised by comparing the joined text of an `andor` node to one string.
@@ -78,7 +78,7 @@ Eleven rule modules read the lines of the file, not only the tree: `wsp`, `fmt`,
 
 ## 7. Order I would take them in
 
-1. Proposals 1 and 2 (docstrings; splitting) together, because the tests already pin the behaviour.
+1. Proposals 1 and 2 (docstrings and splitting) go together, because the tests already pin the behaviour.
 2. Proposals 3 and 4 (the two base classes), then re-run the tests; they remove the most code.
 3. Proposal 5 after your answer on empty executables.
 4. Proposals 6 and 7 when convenient.
@@ -87,7 +87,7 @@ None of this changes a rule's behaviour except possibly 5. The full suite and th
 
 ## 8. Done on 12 November 2026
 
-Jon approved proposals 1 to 5. After each step the full suite passed and the checker's verdict on 1,486 sample scripts was byte-for-byte the same as before, so no result changed.
+Jon approved proposals 1 to 5. After each step, the full suite passed. The checker's verdict on 1,486 sample scripts was byte-for-byte the same as before, so no result changed.
 
 | Proposal | Result |
 |---|---|

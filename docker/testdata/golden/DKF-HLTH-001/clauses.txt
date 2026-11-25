@@ -1,0 +1,4 @@
+HLTH-001.c1	A HEALTHCHECK does not end in || true	healthcheck-curl	healthcheck-or-true
+HLTH-001.c2	A HEALTHCHECK does not end in || exit 0	healthcheck-none	healthcheck-or-exit-zero
+HLTH-001.c3	The exec form is judged	healthcheck-exec	healthcheck-exec-or-true
+HLTH-001.c4	|| true that is not the last command is not the end	or-true-not-last	healthcheck-or-true

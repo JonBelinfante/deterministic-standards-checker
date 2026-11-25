@@ -1,0 +1,3 @@
+CMD-002.c1	The exec form of CMD does not start with sh -c	exec-direct	sh-dash-c
+CMD-002.c2	bash -c is the same, with or without a path	exec-with-script	bash-dash-c
+CMD-002.c3	The exec form of ENTRYPOINT does not start with sh -c	entrypoint-direct	entrypoint-sh-dash-c

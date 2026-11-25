@@ -8,7 +8,7 @@ Target platforms: Linux, macOS, Windows (Git Bash), and containers (Docker). Bas
 
 ## What every executable must do
 
-If you read nothing else, read this. Each line is a requirement and the rules that check it. How much of the template a script carries depends on its size (see *Script tiers* below); a requirement marked *medium and up* is not asked of a small script.
+If you read nothing else, read this. Each line is a requirement and the rules that check it. How much of the template a script carries depends on its size (see *Script tiers* below). A requirement marked *medium and up* is not asked of a small script.
 
 | An executable must | Rules |
 |---|---|
@@ -18,7 +18,7 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Define a `main`, and make `main "$@"` the last line | STX-003 |
 | Answer `-h` and `--help` by printing `usage` and doing nothing else; reject an unknown option or argument with exit code 2 | CLI-001, CLI-003, TIR-004 |
 | Exit 0 on success, 1 on failure, 2 for wrong usage or configuration; call `exit` only inside `die` | CLI-005, CLI-007 |
-| Send results to standard output and diagnostics to standard error, always through `log` and `die`, with a UTC time to the millisecond on every log line | CLI-006, OBS-003 |
+| Send results to standard output and diagnostics to standard error, always through `log` and `die`, with a time in Coordinated Universal Time (UTC) to the millisecond on every log line | CLI-006, OBS-003 |
 | Install the signal traps with the call `trap_signals`, after the two traps and before `main`, so a signal ends the log with `interrupted by SIGNAME` and the true status | OBS-008 |
 | Write one log file per run, including for `--help`: in a medium or large script a file ending in `.log`, named from the script, the UTC start time and the process, whose first lines say who ran it (`start_run_log "$@"`) | OBS-001 (medium and up), TIR-003 (small) |
 | Record the line that failed, record the final status, and delete its temporary files on exit | OBS-004, OBS-005, ERR-004, ERR-007 (medium and up) |
@@ -335,7 +335,7 @@ trap_signals
 main "$@"
 ```
 
-**Checked for real.** The example passes `bash -n` and ShellCheck (run with `-e SC1090`). The whole corpus passes a 33-check portability harness (`tests/portability/`): on macOS 27.0.1 with Bash 5.3.20 and the system's own tools, on Alpine with BusyBox and Bash 5.2.37, and on Alpine with Bash 4.4.23, the baseline. The checks cover the normal path, every error path, the failure trace, run logs, cleanup and the configuration file route. Under macOS's system Bash 3.2 the scripts stop at the version guard with a clear message. They have not been run on Linux with GNU tools or in Git Bash.
+**Checked for real.** The example passes `bash -n` and ShellCheck (run with `-e SC1090`). The whole corpus passes a 33-check portability harness (`tests/portability/`). It passes on macOS 27.0.1 with Bash 5.3.20 and the system's own tools, on Alpine with BusyBox and Bash 5.2.37, and on Alpine with Bash 4.4.23, the baseline. The checks cover the normal path, every error path, the failure trace, run logs, cleanup and the configuration file route. Under macOS's system Bash 3.2 the scripts stop at the version guard with a clear message. They have not been run on Linux with GNU tools or in Git Bash.
 
 ### The shape at a glance
 
@@ -389,7 +389,7 @@ The example is also a permanent golden case. Every release must pass it with zer
 
 ### Rules satisfied by absence
 
-Many rules are prohibitions, so a compliant script shows nothing for them: PLT (no GNU-only flags, no absolute command paths, no platform branching needed here), SEC (no `curl`, `chmod`, `sudo`, secrets in arguments), BAN, background jobs (SUB-003), and `exec` (SUB-005). Their golden cases live in the test suite, not the example.
+Many rules are prohibitions, so a compliant script shows nothing for them. These are PLT (no GNU-only flags, no absolute command paths, no platform branching needed here), SEC (no `curl`, `chmod`, `sudo`, secrets in arguments), BAN, background jobs (SUB-003) and `exec` (SUB-005). Their golden cases live in the test suite, not the example.
 
 A sourced library has the same discipline but no strict mode, no `main`, and nothing that executes on load.
 
@@ -397,23 +397,23 @@ A sourced library has the same discipline but no strict mode, no `main`, and not
 
 A rule that can't say why it exists doesn't belong in the standard. Each rule below has a **Why** in plain words: what goes wrong without it, or what it protects. A rule is not admitted until its Why is written and you accept it.
 
-**The tool is strict and it coaches.** The verdict is pass or fail, with no leniency: no warning tier, no "good enough". But a failure that only says "no" leaves the writer guessing, so each rule also carries **How to fix**: a short, concrete instruction for putting the code right. Coaching never changes the result. It is the same text every time, built only from the rule and the finding's own details (names, positions, the expected line for format rules), and it never suggests switching a rule off. For threshold rules (line, function, nesting length) it tells the writer to restructure, not to raise the limit.
+**The tool is strict and it coaches.** The verdict is pass or fail, with no leniency: no warning tier, no "good enough". But a failure that only says "no" leaves the writer guessing, so each rule also carries **How to fix**: a short, concrete instruction for putting the code right. Coaching never changes the result. It is the same text every time. It is built only from the rule and the finding's own details (names, positions, the expected line for format rules), and it never suggests switching a rule off. For threshold rules (line, function, nesting length) it tells the writer to restructure, not to raise the limit.
 
-The Why and the How to fix are held in the checker's rule data with the rule ID and principle (F10, AC5), and both appear in every finding (PRD section 11). Where no fix applies, the field is left out. The fixes themselves must pass this standard.
+The Why and the How to fix are held in the checker's rule data with the rule identifier (ID) and principle (F10, AC5). Both appear in every finding (see section 11 of the Product Requirements Document (PRD)). Where no fix applies, the field is left out. The fixes themselves must pass this standard.
 
 The wording of every Why and How to fix was agreed on 6 November 2026. Challenge any Why that doesn't convince you and any fix that wouldn't help a writer who is stuck.
 
 ## 3. Rule families and IDs
 
-IDs are `BSH-<family>-<number>`, where the family is a three-letter code. The table below lists every code. RUN is not a code of its own: it is the heading that groups VER, OPT and LOC.
+Identifiers (IDs) are `BSH-<family>-<number>`, where the family is a three-letter code. The table below lists every code. RUN is not a code of its own: it is the heading that groups VER, OPT and LOC.
 
-**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `bashcheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `bash/`); a test fails if the tables are edited by hand.
+**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `bashcheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `bash/`). A test fails if the tables are edited by hand.
 
-**Profile** column: **F** = file profile only, **A** = file and fragment profile (reserved for shell embedded in another format; the Dockerfile checker does not use it, because it judges simple shell in a `RUN` with its own rules and expects anything more to be a script checked by this standard, Dockerfile decision 002).
+**Profile** column: **F** = file profile only, **A** = file and fragment profile. The A profile is reserved for shell embedded in another format. The Dockerfile checker does not use it, because it judges simple shell in a `RUN` with its own rules. It expects anything more to be a script that this standard checks (Dockerfile decision 002).
 
 **Every rule runs on every file.** A failure in one rule never stops another from being checked. The file's result is pass only if no rule has a violation.
 
-**Applicability.** A rule applies only where the file has something for it to check. A script with no `case` gives FLO-004 nothing to look at, so that rule is *not applicable*: it produces no finding and cannot fail the file. This is not a waiver. Nothing a script says can switch a rule off (F5); the rule simply has no lines to apply to. Two consequences:
+**Applicability.** A rule applies only where the file has something for it to check. A script with no `case` gives FLO-004 nothing to look at, so that rule is *not applicable*. It produces no finding and cannot fail the file. This is not a waiver. Nothing a script says can switch a rule off (F5); the rule simply has no lines to apply to. Two consequences:
 
 - Rules that require something to be present (a `main`, a `Requires:` line, the version guard) apply to every file of the kind they cover, so a missing element is a failure.
 - If a file doesn't parse, PRS-001 fails and the rules that need a syntax tree have nothing to apply to. Rules that work on raw text (line endings, trailing whitespace, line length) still run.
@@ -422,7 +422,7 @@ IDs are `BSH-<family>-<number>`, where the family is a three-letter code. The ta
 
 | Code | Family | What it covers |
 |---|---|---|
-| PRS | Input | Whether the file can be read at all: it parses, is UTF-8 with LF line endings, and ends with a newline. |
+| PRS | Input | Whether the file can be read at all: it parses, is 8-bit Unicode Transformation Format (UTF-8) with line feed (LF) line endings, and ends with a newline. |
 | HDR | Header | The shebang and the header comment block: script kind, purpose, usage and the other declared fields. |
 | TIR | Script tiers | Small, medium or large, worked out from the script's own size and features, and the boilerplate each tier must carry. |
 | REQ | Requirements | The `# Requires:` list of external commands: sorted, complete, every name used, and checked at the start of `main`. |
@@ -463,7 +463,7 @@ IDs are `BSH-<family>-<number>`, where the family is a three-letter code. The ta
 
 Format comes second because it is the cheapest to fix. An agent or person can clear it first, then look at the deeper findings.
 
-**Canonical blocks.** Some pieces of boilerplate must match the standard's own text exactly, ignoring comments, so every script handles the same things the same way: the version guard, `log`, `die`, `on_error`, `require_commands`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal`, `trap_signals`, and the two `trap` lines. The example above is the reference text.
+**Canonical blocks.** Some pieces of boilerplate must match the standard's own text exactly, ignoring comments. That keeps every script handling the same things the same way. The canonical blocks are the version guard, `log`, `die`, `on_error`, `require_commands`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal`, `trap_signals`, and the two `trap` lines. The example above is the reference text.
 
 ### Script tiers
 
@@ -542,7 +542,7 @@ An "external command" is anything that isn't a Bash builtin or keyword, or a fun
 
 ### RUN: the runtime baseline (VER, OPT, LOC)
 
-Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer Bash (Homebrew gives 5.x). Git Bash and WSL ship 5.x. Debian 10 and Ubuntu 20.04 and later ship 5.0 or later; RHEL 8 (Bash 4.4) is below the baseline.
+Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer Bash (Homebrew gives 5.x). Git Bash and Windows Subsystem for Linux (WSL) ship 5.x. Debian 10 and Ubuntu 20.04 and later ship 5.0 or later. Red Hat Enterprise Linux (RHEL) 8 (Bash 4.4) is below the baseline.
 
 <!-- rules:begin RUN -->
 | ID | Rule | Why | How to fix | Principle | Profile |
@@ -572,11 +572,11 @@ Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer 
 
 ### OBS: observability (P8)
 
-**How a run starts (decision 024).** In a medium or large script `main` begins with `start_run_log "$@"`. `mktemp` creates `SCRIPT-UTCSTAMP-PID.XXXXXX` in `RUN_LOG_DIR` (private, mode 600) and `mv` renames it to `SCRIPT-UTCSTAMP-PID.log`, for example `rotate-logs.sh-20261115T094358Z-4321.log`, so the name ends in `.log` and says which process made it. The first lines say which execution it is: `started SCRIPT (process PID)`, `user USER on host HOST`, `directory DIR, script PATH-AS-STARTED` and `options NAME NAME (N other arguments)`. Only the **names** of options are written (a word starting `--` up to any `=`, or the first two characters of a short option). The word after an option, and every positional argument, are counted and never written, so `--token SECRET` is recorded as `--token` and a secret cannot reach the log (OBS-007). A `$$` in the template given to `mktemp` is allowed (SEC-001): `mktemp` adds the random part.
+**How a run starts (decision 024).** In a medium or large script `main` begins with `start_run_log "$@"`. `mktemp` creates `SCRIPT-UTCSTAMP-PID.XXXXXX` in `RUN_LOG_DIR` (private, mode 600). `mv` renames it to `SCRIPT-UTCSTAMP-PID.log`, for example `rotate-logs.sh-20261115T094358Z-4321.log`. The name ends in `.log` and says which process made it. The first lines say which execution it is: `started SCRIPT (process PID)`, `user USER on host HOST`, `directory DIR, script PATH-AS-STARTED` and `options NAME NAME (N other arguments)`. Only the **names** of options are written (a word starting `--` up to any `=`, or the first two characters of a short option). The word after an option, and every positional argument, are counted and never written. So `--token SECRET` is recorded as `--token`, and a secret cannot reach the log (OBS-007). A `$$` in the template given to `mktemp` is allowed (SEC-001): `mktemp` adds the random part.
 
-**How a signal ends a run (decision 024).** A medium or large script calls `trap_signals` after its two traps. It installs traps for INT, TERM and HUP. A signal then logs `interrupted by SIGTERM` (or `SIGINT`, `SIGHUP`) as an ERROR and ends the run with 128 plus the signal number (143, 130, 129), so the EXIT path runs: the temporary files are removed and the log ends with `finished with status 143 after S seconds`, not with a wrong status 0. Two limits. SIGKILL cannot be caught by any script, so a log with no `finished` line means the script was killed that way, or the machine stopped. And Bash runs a trap when it is not waiting for a command: if only the script is sent the signal while it waits for an external command such as `sleep 30`, the trap runs when that command ends; Ctrl-C reaches the command and the script together and is prompt.
+**How a signal ends a run (decision 024).** A medium or large script calls `trap_signals` after its two traps. It installs traps for INT, TERM and HUP. A signal then logs `interrupted by SIGTERM` (or `SIGINT`, `SIGHUP`) as an ERROR. It ends the run with 128 plus the signal number (143, 130, 129), so the EXIT path runs. The temporary files are removed, and the log ends with `finished with status 143 after S seconds`, not with a wrong status 0. Two limits. SIGKILL cannot be caught by any script. A log with no `finished` line means the script was killed that way, or the machine stopped. Bash runs a trap when it is not waiting for a command. If only the script is sent the signal while it waits for an external command such as `sleep 30`, the trap runs when that command ends. Ctrl-C reaches the command and the script together and is prompt.
 
-**How a run ends (decision 024).** In a medium or large script the EXIT trap, `cleanup`, hands the exit status to `end_run_log`. That function first removes every temporary path of the run (a failure is logged as a WARN and does not stop it), then writes the last line of the log, `finished with status N after S seconds`, and then prints `log: PATH` on standard error, so the whole record can be shown with `cat`. The log is kept; only the temporary files are removed. If no log was started, only the temporary files are removed. A log with no `finished` line means the script was killed in a way no script can handle (SIGKILL) or the machine stopped.
+**How a run ends (decision 024).** In a medium or large script the EXIT trap, `cleanup`, hands the exit status to `end_run_log`. That function first removes every temporary path of the run. A failure is logged as a WARN and does not stop it. Then it writes the last line of the log, `finished with status N after S seconds`. It then prints `log: PATH` on standard error, so the whole record can be shown with `cat`. The log is kept; only the temporary files are removed. If no log was started, only the temporary files are removed. A log with no `finished` line means the script was killed in a way no script can handle (SIGKILL) or the machine stopped.
 
 <!-- rules:begin OBS -->
 | ID | Rule | Why | How to fix | Principle | Profile |
@@ -612,29 +612,29 @@ Configuration route (decided): environment variables first, with one optional so
 
 ### LIB: library imports
 
-Shared code lives in libraries, and an executable imports one by a single line instead of carrying a copy. A library is a file that declares `# script-kind: library` and is named like any script (`name.sh`, NAM-005); its functions are named `name::function` (STX-101 to STX-103). What makes it a library is its header, not its name.
+Shared code lives in libraries, and an executable imports one by a single line instead of carrying a copy. A library is a file that declares `# script-kind: library`. It is named like any script (`name.sh`, NAM-005), and its functions are named `name::function` (STX-101 to STX-103). What makes it a library is its header, not its name.
 
 An import is `source "PATH"` at the top level, after the other constants (STX-001), in one of three forms:
 
 | Relative to | Written | Notes |
 |---|---|---|
 | The current directory | `source './common/text-tools.sh'` | Starts `./` or `../`. Single quotes, because there is no expansion (QUO-004). A bare name is searched in `PATH`, so it is not allowed. Works only if the script is started from the right folder. |
-| The script | `source "${SCRIPT_DIR}../common/text-tools.sh"` | `SCRIPT_DIR` is declared once (LIB-002). It ends in `/`, or is empty when the script was started by its bare name, so no `/` follows it. Works from any working directory. |
+| The script | `source "${SCRIPT_DIR}../common/text-tools.sh"` | `SCRIPT_DIR` is declared once (LIB-002). It ends in `/`. It is empty when the script was started by its bare name, so no `/` follows it. Works from any working directory. |
 | A directory the environment names | `source "${LIB_DIR}/text-tools.sh"` | The variable's name ends in `_DIR` and is imported as `readonly LIB_DIR="${LIB_DIR:-default}"` (CFG-002). A `/` follows it. |
 
-The checker never follows an import (F9): it judges how the line is written, and treats `name::function` (the library's file name without `.sh`, hyphens as underscores) as a call into the imported library, not as an external command (REQ-002). It cannot tell whether the imported file really is a library, or what its functions do; that is outside what it can see, as with any external program (section 6). Leave a blank line before the imports, as with any group of statements (LAY-002).
+The checker never follows an import (F9). It judges how the line is written, and it treats `name::function` (the library's file name without `.sh`, hyphens as underscores) as a call into the imported library, not as an external command (REQ-002). It cannot tell whether the imported file really is a library, or what its functions do; that is outside what it can see, as with any external program (section 6). Leave a blank line before the imports, as with any group of statements (LAY-002).
 
-**A library may call another library (LIB-003).** A library cannot import, so it lists the stems of the libraries whose functions it calls in a header line `# Depends: other_lib another_lib`, after `# Requires:`, in alphabetical order. The calls need no `# Requires:` entry. The checker checks the line against the calls; it cannot check that the file exists. The importing script imports both libraries.
+**A library may call another library (LIB-003).** A library cannot import, so it lists the stems of the libraries whose functions it calls. It does so in a header line `# Depends: other_lib another_lib`, after `# Requires:`, in alphabetical order. The calls need no `# Requires:` entry. The checker checks the line against the calls; it cannot check that the file exists. The importing script imports both libraries.
 
-**The runtime library, `runtime.sh` (LIB-004, LIB-005).** The standard's own functions (`log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal` and `trap_signals`) and the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`) are held once, in a library named `runtime.sh`. The reference copy is `standard/bash/canonical/runtime.sh` (without its first comment line); copy it unchanged into the folder of the scripts that import it. A medium or large script imports it and does not define or declare any of those; importing it makes a script at least medium. A small script keeps its own `log` and `die` (the constitution gives the smallest scripts a one-file log, and the larger ones a new file for each run) and does not import it. A script that does not import it may still carry the blocks itself, copied exactly.
+**The runtime library, `runtime.sh` (LIB-004, LIB-005).** The standard's own functions (`log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal` and `trap_signals`) and the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`) are held once, in a library named `runtime.sh`. The reference copy is `standard/bash/canonical/runtime.sh` (without its first comment line). Copy it unchanged into the folder of the scripts that import it. A medium or large script imports it and does not define or declare any of those; importing it makes a script at least medium. A small script keeps its own `log` and `die`, and does not import it. The constitution gives the smallest scripts a one-file log, and the larger ones a new file for each run. A script that does not import it may still carry the blocks itself, copied exactly.
 
-- It is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once, as the first import. Soft links are not resolved: the file must be beside the path the script is started by, and a missing file stops the script at the import line with Bash's own message and status 1, before any log exists.
-- The checker compares the file named `runtime.sh` with the standard's text, word for word, comments and blank lines aside. It checks each script's import line as written. It does not open the imported file from a script (F9), so a passing script means "the import is correct", not "`log` behaves correctly". The project makes sure `runtime.sh` is in the repository and is passed to the checker in the same run as the scripts that import it.
+- It is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once, as the first import. Soft links are not resolved: the file must be beside the path the script is started by. A missing file stops the script at the import line with Bash's own message and status 1, before any log exists.
+- The checker compares the file named `runtime.sh` with the standard's text, word for word, comments and blank lines aside. It checks each script's import line as written. It does not open the imported file from a script (F9), so a passing script means "the import is correct", not "`log` produces the correct output". The project makes sure `runtime.sh` is in the repository. It also passes the file to the checker in the same run as the scripts that import it.
 - The library reads `SCRIPT_NAME`, which the importing script declares before the import. It is the one contract a script and `runtime.sh` share.
-- `ShellCheck` cannot follow `source "${SCRIPT_DIR}..."`. Put `# shellcheck source=./runtime.sh` above the import and set `source-path=SCRIPTDIR` in the project's ShellCheck configuration; HDR-005 forbids only `shellcheck disable`.
+- `ShellCheck` cannot follow `source "${SCRIPT_DIR}..."`. Put `# shellcheck source=./runtime.sh` above the import. Set `source-path=SCRIPTDIR` in the project's ShellCheck configuration. HDR-005 forbids only `shellcheck disable`.
 - `SCRIPT_DIR` has one form. Command substitution is not allowed in top-level constants (ERR-003), so `dirname` and `cd ... && pwd` are rejected.
-- A library may call `log`, `die` and the other runtime functions without listing them in `# Requires:`; the importing script supplies them, and the checker cannot verify that.
-- A script that imports it does not define those functions again and does not declare `RUN_LOG_DIR`, `INTEGER_PATTERN`, `RUN_LOG` or `CLEANUP_PATHS`: the library makes the first two read-only, and a second `readonly` would stop the script (LIB-005, OBS-002, ERR-007).
+- A library may call `log`, `die` and the other runtime functions without listing them in `# Requires:`. The importing script supplies them, and the checker cannot verify that.
+- A script that imports it does not define those functions again, and it does not declare `RUN_LOG_DIR`, `INTEGER_PATTERN`, `RUN_LOG` or `CLEANUP_PATHS`. The library makes the first two read-only, and a second `readonly` would stop the script (LIB-005, OBS-002, ERR-007).
 
 <!-- rules:begin LIB -->
 | ID | Rule | Why | How to fix | Principle | Profile |
@@ -680,7 +680,7 @@ The checker never runs scripts, so "clean on Linux, macOS, Git Bash and Alpine" 
 | Platform | Bash | Userland | Established by |
 |---|---|---|---|
 | Linux (glibc) | 5.0 or later on current distributions. Older releases such as RHEL 8 (Bash 4.4) are below the baseline. | GNU coreutils and findutils | Reasoning only. The example uses options GNU supports. |
-| macOS 27 or later | The system Bash is 3.2, so install 5.0 or later (for example with Homebrew). The version guard stops older shells with a clear message (tested on the system Bash 3.2.57). | BSD | The corpus ran natively on macOS 27.0.1 with Bash 5.3.20 and the system's own tools only: 27 of 27 checks passed. That includes `find -exec ... {} +` with and without matches, `mktemp` with a template, `date -u`, `df -P`, `sort`, `awk`, `wc`, `gzip`, `mv` and `rm` with `--`. |
+| macOS 27 or later | The system Bash is 3.2, so install 5.0 or later (for example with Homebrew). The version guard stops older shells with a clear message (tested on the system Bash 3.2.57). | Berkeley Software Distribution (BSD) | The corpus ran natively on macOS 27.0.1 with Bash 5.3.20 and the system's own tools only: 27 of 27 checks passed. That includes `find -exec ... {} +` with and without matches, `mktemp` with a template, `date -u`, `df -P`, `sort`, `awk`, `wc`, `gzip`, `mv` and `rm` with `--`. |
 | Windows, Git Bash | 5.x from MSYS2 | GNU, via MSYS2 | Reasoning only. Known quirks: path conversion of arguments starting with `/` (PLT-004), symlinks (PLT-005), slow process creation, and a possible locale and encoding problem (LOC-001). |
 | Alpine (containers) | Install `bash`. Tested with 5.2.37 (and earlier with 4.4.23, before the baseline moved to 5.0). | BusyBox and musl | The corpus ran on Alpine with BusyBox under both versions: 27 of 27 checks passed each time. |
 
@@ -815,11 +815,11 @@ Whitespace inside here-document bodies is data and is never flagged by the white
 | NAM-007 | A function name has none of these vague words: `stuff`, `thing`, `things`, `foo`, `bar`, `baz`, `qux`, `misc`, `util`, `utils`, `helper`, `helpers`, `func`, `fn`, `stub`, `hack`. | A word like `stuff` or `helper` fills the name without saying what the function does. | Replace the vague word with what the function works on, for example `format_report` instead of `format_stuff`. | P3, P2 | A |
 <!-- rules:end NAM -->
 
-**How function names are judged (NAM-006, NAM-007, FUN-004).** A name is split at its underscores into words, and each word is looked up in a short list fixed in the checker: no dictionary, no language model, so the same file gives the same verdict on every machine. The lists are the ones printed in the rule texts above.
+**How function names are judged (NAM-006, NAM-007, FUN-004).** A name is split at its underscores into words. Each word is looked up in a short list fixed in the checker. There is no dictionary and no language model, so the same file gives the same verdict on every machine. The lists are the ones printed in the rule texts above.
 
-- A word has at least three letters, or is one of the fifteen short words (`db`, `id`, `ip`, `of`, `in`, `to` and so on). So `x1`, `hr`, `do_it`, `get_xq` and `_ts` fail, and `get_db_id`, `read_config` and `hash_sha256` pass.
+- A word has at least three letters, or is one of the fifteen short words (`at`, `as`, `by`, `db`, `id`, `in`, `ip`, `is`, `no`, `of`, `ok`, `on`, `or`, `to` and `up`). So `x1`, `hr`, `do_it`, `get_xq` and `_ts` fail, and `get_db_id`, `read_config` and `hash_sha256` pass.
 - A name has no vague word. `stuff`, `thing`, `foo`, `helper`, `util` and the others fill a name without saying anything. `tmp` and `temp` are fine: they name something real.
-- A name that starts with a read verb (`check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate`, `verify`) is a promise that the function only looks. FUN-004 holds it to that for what the shell shows: no deleting, no stopping a process, no running of code the checker cannot see, in the function or in any function of the file that it calls.
+- A name that starts with a read verb (`check`, `count`, `find`, `get`, `has`, `is`, `list`, `print`, `read`, `report`, `show`, `validate`, `verify`) is a promise that the function only looks. FUN-004 holds it to that for what the shell shows. It forbids deleting, stopping a process and running code the checker cannot see, in the function or in any function of the file that it calls.
 - A noun-first helper such as `largest_files`, `extension_of` or `sql_in_recovery` is allowed. The standard does not require a verb first.
 
 What the checker cannot judge is whether a well-formed name is the *right* one (`get_total` for something that returns a count of files), or what an external program does (see section 6).
@@ -859,7 +859,7 @@ These complete the layout rules. Together with LAY-001, LAY-003, LAY-011 and the
 | FMT-008 | One space between a command and its first argument, and between arguments. None before `;`. No space before `)` in a `case` pattern, and one space either side of `\|` in a pattern list (`-h \| --help)`). In a C-style `for` header: one space after `;` and `,`, none before `;`, and one space either side of `=`, `+=`, `+`, `-`, `*`, `/`, `%` and `^`. | Consistent spacing means no gap carries meaning, and arguments are easy to count. | Use one space between arguments and none before `;`. | P4 | A |
 <!-- rules:end FMT -->
 
-A script called from a Dockerfile `RUN` is an ordinary file and is checked by this standard as a whole; shell written inside a `RUN` is judged by the Dockerfile standard and not by these rules (Dockerfile decision 002).
+A script called from a Dockerfile `RUN` is an ordinary file, and this standard checks it as a whole. The Dockerfile standard judges shell written inside a `RUN`, not these rules (Dockerfile decision 002).
 
 ### WSP: unnecessary whitespace
 
@@ -937,7 +937,7 @@ Proposed defaults. These are the full list of knobs. Nothing else is configurabl
 
 ## Appendix A. Portability table
 
-The supported macOS is 27 or later (the version tested). On that baseline `sha256sum`, `md5sum` and `realpath` are allowed: all three are native on macOS 27.0.1 and in BusyBox on Alpine, and gave identical output on both. Git Bash has them through MSYS2, which is reasoning, not a test. They are not in the table below.
+The supported macOS is 27 or later (the version tested). On that baseline `sha256sum`, `md5sum` and `realpath` are allowed. All three are native on macOS 27.0.1 and in BusyBox on Alpine, and they gave identical output on both. Git Bash has them through MSYS2, which is reasoning, not a test. They are not in the table below.
 
 Banned under PLT-001. The full list is pinned in the checker and grows by release, with a changelog entry each time. **Checked on 12 November 2026** by running each command: on macOS 27.0.1 using only the system's own tools (`/usr/bin`, `/bin`), on Debian 13 (Bash 5.2.37, GNU coreutils, sed, grep and findutils, glibc 2.41) and on Alpine (BusyBox 1.37). Git Bash (MSYS2) has not been run. "fails" means the command exited with an error or was not found. The results are below the table.
 
@@ -989,7 +989,8 @@ Banned under PLT-001. The full list is pinned in the checker and grows by releas
 
 What the results show:
 
-- Confirmed as differing: `sed -i` (BSD needs a suffix argument, GNU and BusyBox do not accept `-i ''`), `date -d` and `date -v`, `grep -P`, `find -printf` and `-regextype`, `stat` (the flags are different on BSD), `base64 -w` and `base64 -D`, and `timeout`, `tac`, `shuf`, `nproc` and `numfmt` (absent from macOS; `numfmt` is also absent from Alpine).
+- Confirmed as differing: `sed -i` (BSD needs a suffix argument, GNU and BusyBox do not accept `-i ''`), `date -d` and `date -v`, `grep -P`, `find -printf` and `-regextype`, `stat` (the flags are different on BSD), and `base64 -w` and `base64 -D`.
+- Also confirmed as differing: `timeout`, `tac`, `shuf`, `nproc` and `numfmt`. They are absent from macOS, and `numfmt` is also absent from Alpine.
 - Removed from the table on 12 November 2026, on the standard owner's decision: `sort -V` and `readlink -f` work on all three platforms tested, so PLT-001 no longer reports them. (`readlink -f` was thought to be missing before macOS 12.3; the supported baseline is macOS 27 or later.)
 - `mktemp` with no template and `xargs -r` work on all three. `mktemp` is SEC-001's, `xargs` is PIP-004's.
 
@@ -1006,7 +1007,7 @@ What the results show:
 - **Configuration: environment variables first, a sourced file second** (CFG-008).
 - **Two mutable top-level variables**: `RUN_LOG` (OBS-002) and `CLEANUP_PATHS` (ERR-007).
 - **Why and How to fix wording** is agreed for every rule. Wording changed since then is flagged in the status line.
-- **Boilerplate in proportion to size and need**: small (up to 20 lines of own code), medium (up to 99) and large (100 or more). Size is the script's own code, outside the template. The small tier keeps a single appended log file. The tier is inferred from the script's content by the checker (TIR-001, TIR-002). Nothing is declared.
+- **Boilerplate in proportion to size and need**: small (up to 20 lines of own code), medium (up to 99) and large (100 or more). Size is the script's own code, outside the template. The small tier keeps a single appended log file. The checker infers the tier from the script's content (TIR-001, TIR-002). Nothing is declared.
 
 ### Decided (Jon Belinfante, 12 November 2026)
 
@@ -1016,10 +1017,10 @@ What the results show:
 
 ### Decided (Jon Belinfante, 13 and 14 November 2026)
 
-- **Version 4:** the baseline is Bash 5.0 and every log line carries a UTC time to the millisecond; no rule is added (decision 020).
-- **Version 5:** an executable may import a library by one fixed `source` line; a library is named `name.sh`; 165 rules (decision 021).
-- **Version 7:** the run log of a medium or large script is traceable and always ends neatly, also when a signal ends the run (decision 024); 170 rules; see section 7.
-- **Version 6:** the standard's own functions are held once in the reserved library `runtime.sh`, imported only as `source "${SCRIPT_DIR}runtime.sh"` by medium and large scripts; small scripts keep their own copies; a library may call another library if it lists it in `# Depends:`; in a large script `require_commands` comes after the argument loop so `--help` works when a tool is missing; clean-up also removes temporary directories (`rm -rf`); BAN-013 reports `-c` only as an option of the shell; 168 rules (LIB-003 to LIB-005 are new; OBS-001, REQ-002, REQ-004, ERR-004, ERR-005, HDR-004, BAN-013, TIR-002, STX-004, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006 changed) (decision 023).
+- **Version 4:** The baseline is Bash 5.0, and every log line carries a UTC time to the millisecond. No rule is added (decision 020).
+- **Version 5:** An executable may import a library by one fixed `source` line. A library is named `name.sh`. The version has 165 rules (decision 021).
+- **Version 7:** The run log of a medium or large script is traceable, and it always ends neatly, also when a signal ends the run (decision 024). The version has 170 rules. See section 7.
+- **Version 6:** The standard's own functions are held once in the reserved library `runtime.sh`. Medium and large scripts import it only as `source "${SCRIPT_DIR}runtime.sh"`, and small scripts keep their own copies. A library may call another library if it lists that library in `# Depends:`. In a large script, `require_commands` comes after the argument loop, so `--help` works when a tool is missing. Clean-up also removes temporary directories (`rm -rf`), and BAN-013 reports `-c` only as an option of the shell. The version has 168 rules (decision 023). LIB-003 to LIB-005 are new. These rules changed: OBS-001, REQ-002, REQ-004, ERR-004, ERR-005, HDR-004, BAN-013, TIR-002, STX-004, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006.
 
 ### Still open
 
@@ -1030,21 +1031,21 @@ What the results show:
 - FUN-004 and NAM-006/007 judge only what the shell shows and the words they are given. An external program is opaque: a function named `check_round_trip` that inserts a row through `psql`, or one that runs `docker rm`, is not reported. Writing a file (`>`, `mv`, `cp`, `touch`, `mkdir`) is not an effect yet, because it is ambiguous for a verb such as `scan` that writes its own temporary file. Whether a well-formed name is the right name is a judgement the checker does not make.
 
 - Interactive scripts (prompts, `[[ -t 0 ]]`, colour output) are not covered.
-- The Profile column marks which rules could apply to shell embedded in another format. No checker uses it today: the Dockerfile checker judges simple shell with its own rules and sends anything more to a script that this standard checks (Dockerfile decision 002).
-- The post-5.0 table (VER-001) was checked against the Bash NEWS file for 5.0 to 5.3 on 12 and 13 November 2026, and the builtin list (REQ-002) matches `compgen -b` exactly in Bash 4.4 (earlier check) and in Bash 5.3.20 (13 November), so also in 5.0. The wrapper list (`sudo`, `doas`, `env`, `command`, `exec`, `builtin`, `nohup`, `nice`, `time`) is a short, deliberate list, not a checked one: a command run behind any other wrapper (for example `setsid`, `stdbuf`, `ionice` or `flock`) is not seen by the rules that look through wrappers.
+- The Profile column marks which rules could apply to shell embedded in another format. No checker uses it today. The Dockerfile checker judges simple shell with its own rules, and it sends anything more to a script that this standard checks (Dockerfile decision 002).
+- The post-5.0 table (VER-001) was checked against the Bash NEWS file for 5.0 to 5.3 on 12 and 13 November 2026. The builtin list (REQ-002) matches `compgen -b` exactly in Bash 4.4 (earlier check) and in Bash 5.3.20 (13 November), so it also matches in 5.0. The wrapper list (`sudo`, `doas`, `env`, `command`, `exec`, `builtin`, `nohup`, `nice`, `time`) is a short, deliberate list, not a checked one. A command run behind any other wrapper (for example `setsid`, `stdbuf`, `ionice` or `flock`) is not seen by the rules that look through wrappers.
 - FLO-008 accepts a `break` inside a subshell (`while true; do (break); done`) as a way out of the loop, but a `break` in a subshell does not leave the loop. Rare in real scripts; not fixed.
 - Output from native Windows programs under Git Bash can carry a trailing carriage return when captured with `$(...)`. No rule yet.
 - Signals: SIGINT, SIGTERM and SIGHUP end a medium or large script's log neatly (OBS-008, tested with real signals). SIGKILL cannot be handled, and a trap waits for a foreground command (see the OBS section). A small script has no signal trap.
 - An error while sourcing the configuration file (for example a missing file) happens before logging exists. It prints Bash's own message and exits 1, not 2. The same holds for a missing `runtime.sh`: the script stops at the import line with status 1 and no log.
 - The content of a configuration file is not checked by this checker. Treating config files as a third file kind is possible later.
 - Linux with GNU tools (glibc) was run on 12 November 2026 (Debian 13, Bash 5.2.37: the 27 portability checks pass). Git Bash is covered by reasoning, not execution; it cannot be run from the macOS and Linux machines used so far. The portability harness (`tests/portability/`) is ready to run on it.
-- Paths from the environment may be Windows-style under Git Bash (`C:\\...`). Callers should supply POSIX-style paths. No rule can enforce that.
+- Paths from the environment may be Windows-style under Git Bash (`C:\\...`). Callers should supply paths in Portable Operating System Interface (POSIX) style. No rule can enforce that.
 - Whether these rules hold up on everyday scripts is only as well known as the comfort corpus is large. It has five entries in `testdata/comfort/` (one small, three medium, one large), and the checker passes all five.
 
 ## 7. Version history
 
-Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. `start_run_log "$@"` creates `SCRIPT-UTCSTAMP-PID.log` and records who and what ran, by option names only (OBS-001); `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (OBS-005, CLI-006); `trap_signals` and `on_signal` end the log with the true status when a signal ends the run (OBS-008); SEC-001 lets a `mktemp` template contain `$$`; STX-004 and LIB-004 name the new functions. 170 rules, 1,304 clauses. Breaking for medium and large scripts: the README ("Upgrading from 0.5.0") says how to move them with `tools/use_runtime.py --refresh`.
+Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. `start_run_log "$@"` creates `SCRIPT-UTCSTAMP-PID.log` and records who and what ran, by option names only (OBS-001); `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (OBS-005, CLI-006); `trap_signals` and `on_signal` end the log with the true status when a signal ends the run (OBS-008). SEC-001 lets a `mktemp` template contain `$$`. STX-004 and LIB-004 name the new functions. 170 rules, 1,304 clauses. Breaking for medium and large scripts: the README ("Upgrading from 0.5.0") says how to move them with `tools/use_runtime.py --refresh`.
 
-Version 6 (14 November 2026) was an amendment on Jon Belinfante's instruction (a change request, reviewed against the constitution and the PRD, neither of which changed): the standard's own functions are held once in a reserved library `runtime.sh` ([decision 023](decisions/023-runtime-library.md)); 168 rules, 1,278 clauses.
+Version 6 (14 November 2026) was an amendment on Jon Belinfante's instruction. It was a change request, reviewed against the constitution and the PRD, neither of which changed. The standard's own functions were held once in a reserved library `runtime.sh` ([decision 023](decisions/023-runtime-library.md)). The version had 168 rules and 1,278 clauses.
 
-Version 5, amended 14 November 2026, on Jon Belinfante's instruction: an executable may import shared code from a library by one fixed `source` line, so common functions are kept once and not copied into every script ([decision 021](decisions/021-library-imports.md): LIB-001 and LIB-002 are new; CFG-008, STX-001, STX-002, REQ-002, NAM-005, STX-103 and BAN-005 each changed; a library is named `name.sh` like any script; 165 rules, 1,236 clauses). Version 4 (13 November 2026) was an earlier amendment, on the same instruction: the baseline is Bash 5.0, and every log line carries a UTC time to the millisecond ([decision 020](decisions/020-bash-5-baseline-and-millisecond-log-time.md): VER-001, the canonical version guard and `log`, and CFG-005; 163 rules, 1,205 clauses). Version 3 (12 November 2026) was an earlier amendment, on the same instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md): NAM-006, NAM-007 and FUN-004, 163 rules in all). Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.
+Version 5, amended 14 November 2026, on Jon Belinfante's instruction: an executable may import shared code from a library by one fixed `source` line, so common functions are kept once and not copied into every script ([decision 021](decisions/021-library-imports.md)). LIB-001 and LIB-002 are new. CFG-008, STX-001, STX-002, REQ-002, NAM-005, STX-103 and BAN-005 each changed. A library is named `name.sh` like any script. The version has 165 rules and 1,236 clauses. Version 4 (13 November 2026) was an earlier amendment, on the same instruction: the baseline is Bash 5.0, and every log line carries a UTC time to the millisecond ([decision 020](decisions/020-bash-5-baseline-and-millisecond-log-time.md)). The rules affected were VER-001, the canonical version guard and `log`, and CFG-005. The version had 163 rules and 1,205 clauses. Version 3 (12 November 2026) was an earlier amendment, on the same instruction: function names must say something, and a name that promises only to read must not delete ([decision 018](decisions/018-function-names-and-their-promises.md)). The rules affected were NAM-006, NAM-007 and FUN-004. The version had 163 rules in all. Version 2 (11 November 2026) made every rule text state what the checker does ([decision 011](decisions/011-standard-version-2.md)). Version 1 was approved on 6 November 2026 and verified against the constitution (version 1) that day. Approval taken from Jon Belinfante's instruction on 6 November 2026 to start the technical solution design. The Why and How to fix wording of every rule was agreed on 6 November 2026. `xargs` is banned (PIP-004). The 21 earlier candidate rules were approved on the same day.

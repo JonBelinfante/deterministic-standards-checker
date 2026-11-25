@@ -1,27 +1,115 @@
 # Deterministic standards checker
 
-A local checker that tells you whether code is **written to a house standard**. It answers pass or fail, names the rule behind every failure, and says how to fix it. It never runs the code and never judges whether the code works.
+A local checker that tells you whether code is **written to a house standard**. It answers pass or fail. It names the rule behind every failure and says how to fix it. It never runs the code, and it never judges whether the code works.
 
-The same rules, settings, files and version always give byte-identical output, on any machine. There is no model in the verdict and no network. The only clock is a 5-second limit per file, which stops the run with an error and never changes a verdict. That makes it safe to use in a pre-commit hook, in CI, or inside an AI agent's own edit loop, where "is this compliant?" has to have one answer.
+## Why it exists
 
-Two flavours are built, tested and released: **Bash** and **Docker Compose**. Each is independent of the other, with its own standard, rules, checker file, tests and release tags, and both share one constitution and one verdict format. Dockerfile, Python and Java are planned and have not been started.
+Code now arrives from people and from Artificial Intelligence (AI) agents, in volume. Three weak methods still decide whether it meets your standard.
+
+- **Convention and review.** The standard lives in a document and in people's heads. One reviewer accepts the code and another rejects it. Reviewers spend their attention on style instead of design.
+- **Linters.** Each linter has its own vocabulary and defaults. None is organised around principles you chose. A failure says what was flagged, not why it matters to you, so a team ends up with several unrelated rule sets.
+- **Asking a language model.** The answer changes on a second run. It depends on a remote service and sends your source off the machine. It also spends expensive model capacity on checks that are mechanical.
+
+What is missing is one authority for the question "is this written to our standard?". That authority must give the **same answer every time**. It must run anywhere without a network, and it must explain every failure by a principle. An agent must be able to use it in its own edit loop, as readily as a person can. This project is that authority.
+
+## Where the idea came from
+
+The project began when Jon Belinfante reviewed shell scripts and Docker Compose files that an AI agent had written. They worked, but he was not satisfied with how they were put together. The structure, the layout and the habits all fell short.
+
+On reflection, the fault was not only the agent's. Nobody had ever defined what **good** looks like for an automatically written shell script or Dockerfile. If the definition is not written down, nobody can expect an agent or a junior engineer to know it.
+
+A second frustration followed. Reaching "good" by asking the model again and again burned tokens. The result was also not repeatable, because the same request gave a different answer, and a different idea of good, on the next run.
+
+The tool therefore has two jobs, and both use the same rules.
+
+- **A guide to writing.** The standard, with the reason behind every rule and the way to comply, is a skill. An agent or a person reads it before writing.
+- **A deterministic check.** A program runs the same rules and gives the same pass or fail every time. "Good" stops being an opinion, and it stops costing tokens to find.
+
+The last realisation was that this is a pattern, not a one-off. Writing a script, a Compose file or a Dockerfile to a standard follows a family of rules. Each rule is kept with an explanation of **why it is there** and **how to comply**. The result can then be reused, with the same constitution, the same verdict format and the same shape of checker for each new language. That is why there are three flavours today, and why Python and Java are planned.
+
+## What it is
+
+Each language gets one local program, called a "flavour". A flavour is one file with one checksum. It needs only Python 3.9 or later, with no packages, no network and no account.
+
+The same rules, files and version give byte-identical output on any machine, today and next year. The verdict contains no model. The only clock is a limit of 5 seconds per file. That limit stops the run with an error and never changes a verdict.
+
+The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
+
+Three flavours are built and tested. **Bash** and **Docker Compose** are released. **Dockerfile** is built, and its first release, `dockerfile-v0.1.0`, is in preparation. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All three share one constitution and one verdict format. Python and Java are planned and have not been started.
+
+**What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
+
+## What problems it solves
+
+| Concern | What changes |
+|---|---|
+| **Review time** | Mechanical conformance is settled before a human looks. Reviewers spend their time on design. |
+| **AI-generated code** | An agent runs the checker in its own loop and iterates to zero failures. It never declares its own work compliant. |
+| **Model cost** | Style checks stop consuming frontier-model capacity. A small local model can write code, gated by the checker. The model's size and origin then stop being a question of trust. |
+| **Confidential code** | Nothing leaves the machine. There is no account, interface, quota or uptime to depend on. |
+| **Audit and drift** | A pinned, checksum-verified file gives the same verdict for the same version. A remote model can change without notice. |
+| **Onboarding** | The standard is explicit, versioned and explained. Every rule has a reason and a fix, so there is less tribal knowledge to absorb. |
+| **Lock-in** | The checker does not depend on Claude or on any vendor. A plugin is a thin wrapper, so changing the agent or the model does not move the standard. |
+
+The Product Requirements Document (PRD) has the full use cases in [section 5](docs/prd-deterministic-standards-checker.md). Four examples follow.
+
+- An agent writes a script and the plugin runs the checker. Three failures come back, each with a rule, a principle and a reason. The agent fixes them and runs the check again until the verdict is clean.
+- A pre-commit hook blocks a commit and gives a readable reason. It gives the same result on every colleague's machine.
+- A Dockerfile has a long chained `RUN` instruction, and the checker fails it. The developer moves the logic into a script. The Bash checker holds that script to the full standard, and the Dockerfile keeps a one-line `RUN`.
+- A rule keeps failing a legitimate pattern. The team fixes the rule, not the code. The changelog of the new release records which results changed and why.
+
+## The foundation: the constitution
+
+Every rule in every standard traces to one or more of eight principles. The [constitution](docs/deterministic-standards-constitution.md) defines them. It is at version 1 and applies to every language. The principles describe **how code is written**, not what it does when run.
+
+| | Principle | In short |
+|---|---|---|
+| P1 | Fail predictably | Stop loudly and early. Never carry on in an unknown state. |
+| P2 | Explicit over implicit | Declare kinds, scope, quoting and intent. Do not lean on defaults. |
+| P3 | Readable by the next person | A stranger can follow the code without the author. |
+| P4 | Consistent across the codebase | There is one way to write each thing, so a deviation is visible. |
+| P5 | Simple over clever | Use the plain construct that a newcomer recognises. |
+| P6 | Local and self-contained | Do not fetch and run unseen code, and keep no hidden dependencies. |
+| P7 | Separate configuration from code | Environment detail and secrets live outside the code. The code imports them at one declared point. |
+| P8 | Observable: every run leaves a trail | Someone who was not there can tell what happened, where and why. |
+
+A rule enters the standard only when it meets five tests. It cites its principle. It states **why** in plain words, and it says **how to fix** the failure in a form that itself complies. It can be decided from the syntax tree, with no execution and no guessing at intent. An everyday script can meet it without contortion. A rule that cannot justify itself is not admitted.
+
+## What it must do: the requirements
+
+The [requirements](docs/prd-deterministic-standards-checker.md) (PRD, version 1.6) and the [product brief](docs/product-brief.md) fix what every flavour guarantees. These are constraints, not aims. Automated tests back most of them. A few are kept by discipline, such as the changelog entry for every changed golden result.
+
+- **Deterministic.** The same rules, files and version give byte-identical output. The verdict reads no environment, locale, hostname, network or clock. Ordering is stable, and paths are relative to a declared root.
+- **Pass or fail only.** There is no warning tier and no "cannot determine". A file that cannot be parsed fails under its own rule.
+- **Rules live in the program.** Each rule's identifier (ID), principle, reason and fix are compiled in. Settings can never switch a rule on or off. Nothing inside a file can waive a rule.
+- **Parse, do not search for text patterns.** A parser builds a syntax tree, and each rule reads the tree.
+- **Never executes the input.** The checker runs, sources, follows and fetches nothing. It reads only the named files.
+- **One verdict contract across flavours.** The verdict gives the rule ID, the principle, the location, a plain reason and pass or fail. A header names the checker and its version, the constitution version and the input list. The wording is "conforms to standard X, version Y", never "this code is good". One pipeline step or plugin can therefore drive every flavour.
+- **One file to ship.** The checker is one file with a verifiable checksum. It needs only a supported interpreter.
+- **The standard improves from failure.** A wrong rule is fixed in a new tool release, never by a setting. Every changed golden result needs a changelog entry that says why.
+
+Some things are out of scope by design. The checker does not judge correctness, behaviour or intent. It uses no model-based or probabilistic decision. It makes no cross-file checks.
+
+---
+
+# How it works
 
 ## The flavours
 
-| | Bash | Docker Compose |
-|---|---|---|
-| Judges | Bash scripts (`.sh`) | Compose files (`compose.yaml`, `docker-compose.yml`, overrides) |
-| Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) |
-| Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families |
-| Latest release | `v0.8.0` (Bash standard version 8) | `compose-v0.1.1` (Compose standard version 1) |
-| Checker file | `bashcheck.pyz` | `composecheck.pyz` |
-| Claude plugin | `bash-standard` | `compose-standard` |
-| Tests | 1,441; 1,304 clauses, each with a passing and a failing sample | 418; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
-| Settings | eleven numeric limits (line length and so on), nothing else | none |
+| | Bash | Docker Compose | Dockerfile |
+|---|---|---|---|
+| Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. |
+| Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) |
+| Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families |
+| Latest release | `v0.8.0` (Bash standard version 8) | `compose-v0.1.1` (Compose standard version 1) | None yet. `dockerfile-v0.1.0` is in preparation (Dockerfile standard version 1). |
+| Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` |
+| Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` (built, not yet installed or run live) |
+| Tests | 1,441; 1,304 clauses, each with a passing and a failing sample | 418; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 475; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
+| Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. |
 
 ## Try it
 
-You need Python 3.9 or later and nothing else (the checkers use only the standard library).
+You need Python 3.9 or later and nothing else. The checkers use only the standard library.
 
 **Bash**, from `bash/`:
 
@@ -46,7 +134,18 @@ small.yaml: conforms to the Compose standard, version 1
 composecheck 0.1.1; constitution 1; 43 of 43 rules checked
 ```
 
-A file that does not conform gets one entry per finding, with the line and column, the rule, the principle, the reason and the fix. This is Bash; the Compose output has the same shape:
+**Dockerfile**, from `docker/`:
+
+```
+python3 -m dockerfilecheck check --root testdata/comfort small.Dockerfile
+```
+
+```
+small.Dockerfile: conforms to the Dockerfile standard, version 1
+dockerfilecheck 0.1.0; constitution 1; 52 of 52 rules checked
+```
+
+A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose and Dockerfile output have the same shape.
 
 ```
 f.sh:3:6  BSH-QUO-001  (P2 Explicit over implicit)
@@ -55,76 +154,94 @@ f.sh:3:6  BSH-QUO-001  (P2 Explicit over implicit)
   Fix: Wrap the expansion in double quotes: `"${name}"`.
 ```
 
-Both checkers use the same exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` the checker did not run (an internal fault or the time limit; no verdict). `--format json` gives the same verdict in a machine-readable form, and `rules` and `explain RULE-ID` list and describe the rules.
+All three checkers use the same exit codes.
+
+- `0`: every file conforms.
+- `1`: at least one file does not conform.
+- `2`: a usage or input error.
+- `3`: the checker did not run, because of an internal fault or the time limit. There is no verdict.
+
+The option `--format json` gives the same verdict in a machine-readable form (JavaScript Object Notation, JSON). The commands `rules` and `explain RULE-ID` list and describe the rules.
 
 ## What it enforces
 
-Every rule in both standards traces to one or more of eight principles in the [constitution](docs/deterministic-standards-constitution.md):
+Every rule in the three standards cites its principle (P1 to P8, above). Each flavour covers the following.
 
-| | Principle |
-|---|---|
-| P1 | Fail predictably |
-| P2 | Explicit over implicit |
-| P3 | Readable by the next person |
-| P4 | Consistent across the codebase |
-| P5 | Simple over clever |
-| P6 | Local and self-contained |
-| P7 | Separate configuration from code |
-| P8 | Observable: every run leaves a trail |
+**Bash** (170 rules, 29 families). The rules cover safe, readable scripts. They address quoting, error handling, logging and a traceable run log. They also address configuration kept out of code, security, banned constructs, control flow, functions and their names, layout and whitespace, and portability to Bash 5.0. The standard's own runtime library has rules for its imports. The [Bash standard](bash/docs/bash-standard.md) holds a complete reference script, the dictionary of rule families, and every rule with its reason and its fix.
 
-**Bash** (170 rules, 29 families). Safe, readable scripts: quoting, error handling, logging and a traceable run log, configuration kept out of code, security (no secret on a command line or in a log, no unsafe temporary file), banned constructs, control flow, functions and their names, layout and whitespace, portability to Bash 5.0, and the library imports of the standard's own runtime library. The [Bash standard](bash/docs/bash-standard.md) holds a complete reference script, the dictionary of rule families, and every rule with its reason and its fix.
+**Docker Compose** (43 rules, 9 families). The rules cover predictable, secure Compose files. They address structure and a fixed key order (STRUCT, LAYOUT), services and their dependencies (SERVICE), and networks, volumes, secrets and configs (NETWORK, VOLUME, SECRET, CONFIG). They also address reverse-DNS labels and meaningful names (NAMING), and environment values written as `${VAR}` references with ports checked against the env file (ENV). Secrets management is the priority. A sensitive variable points at a file under `/run/secrets/` that the service mounts. No secret goes in a build argument, a command line or a label. The [Compose standard](docker-compose/docs/compose-standard.md) has a one-page "what every file must do", worked examples, and every rule with its reason and its fix.
 
-**Docker Compose** (43 rules, 9 families). Predictable, secure Compose files: structure and a fixed key order (STRUCT, LAYOUT), services and their dependencies (SERVICE), networks, volumes, secrets and configs defined and named properly (NETWORK, VOLUME, SECRET, CONFIG), reverse-DNS labels and meaningful names (NAMING), and environment values as `${VAR}` references with ports checked against the env file (ENV). Secrets management is the priority: a sensitive variable points at a file under `/run/secrets/` that the service mounts, and no secret goes in a build argument, a command line or a label. The [Compose standard](docker-compose/docs/compose-standard.md) has a one-page "what every file must do", worked examples, and every rule with its reason and its fix.
+**Dockerfile** (52 rules, fifteen families). The rules cover reproducible, small, non-root images that carry no secret. They address structure and a readable file (STRUCT), pinned base images (BASE), stages (STAGE), a non-root user (USER) and exec-form commands (CMD). They also address package installs (PKG), `COPY` over `ADD` (COPY), layer order for the build cache (LAYER), simple shell in `RUN` (RUN) and secrets (SEC). The remaining families cover health checks, labels, environment, file modes, working directory and ports. Secrets management is the priority here too, and a finding never prints a value back. A `RUN` instruction holds only simple shell, with at most five commands and no branches or loops. Anything more is a script outside the Dockerfile, and the Bash checker checks it. Version 1 judges Linux images. The [Dockerfile standard](docker/docs/dockerfile-standard.md) has a one-page "what every Dockerfile must do", worked examples, and every rule with its reason and its fix.
 
 ## How it is built
 
-Shared by both flavours:
+All flavours share the following design.
 
-- **Parse, don't grep.** A parser turns the input into a syntax tree, and each rule is a small class that reads the tree.
+- **Parse, do not search for text patterns.** A parser turns the input into a syntax tree. Each rule is a small class that reads the tree.
 - **Rules live in the program.** Each rule's ID, principle, reason and fix are compiled in. Settings can never switch a rule on or off, and an input cannot waive a rule.
 - **Pass or fail only.** There is no warning level. A file that cannot be parsed fails under its own rule.
-- **Never executes the input.** Nothing is run, sourced, followed or fetched, no network is used, and only the named files are read.
-- **Safe on hostile input.** Deep nesting (more than 64 levels) fails under its own rule, and a file that takes more than 5 seconds to check stops the run with an error and no verdict.
-- **One file to ship.** `make py-build` produces the checker and its SHA-256. The build is reproducible: the same source gives the same bytes on macOS and Linux, and a clean CI runner rebuilds each release and compares the checksum.
+- **Never executes the input.** The checker runs, sources, follows and fetches nothing. It uses no network and reads only the named files.
+- **Safe on hostile input.** Nesting deeper than 64 levels fails under its own rule. A file that takes more than 5 seconds to check stops the run with an error and no verdict.
+- **One file to ship.** The command `make py-build` produces the checker and its checksum, using the Secure Hash Algorithm 256-bit (SHA-256). The build is reproducible, so the same source gives the same bytes on macOS and Linux. A clean CI runner rebuilds each release and compares the checksum.
 
-Specific to each:
+Each flavour adds its own parts.
 
-- **Bash.** A Bash parser. Settings tune eleven numeric limits only. A function name is judged by fixed word lists, not by a language model. `--trail FILE` writes a record of every rule execution, with the hash of each input, for audit.
-- **Docker Compose.** Its own YAML parser. A Compose Specification schema is pinned by commit and checksum and built into the checker with its own validator (STRUCT-002), so Docker is not needed. Anchors, aliases and merge keys are reported, never resolved. Each file declares on line 1 whether it is a complete file or a component. Each file is judged on its own, using the `.env` beside it for the port rule.
+- **Bash.** It has a Bash parser. Settings tune eleven numeric limits only. Fixed word lists judge a function name, not a language model. The option `--trail FILE` writes a record of every rule execution, with the hash of each input, for audit.
+- **Dockerfile.** It has its own instruction parser. The parser reads continuations, parser directives, here-documents, and exec and shell form. A small tokeniser handles the shell in `RUN`. It splits and recognises words but never expands or runs them. The file itself shows the target, Linux or Windows. A Windows file is reported as unsupported, not as wrong. No setting exists at all.
+- **Docker Compose.** It has its own parser for the YAML data format (YAML Ain't Markup Language). A Compose Specification schema is pinned by commit and checksum. It is built into the checker with its own validator (STRUCT-002), so Docker is not needed. Anchors, aliases and merge keys are reported, never resolved. Each file declares on line 1 whether it is a complete file or a component. Each file is judged on its own, and the `.env` file beside it supplies the port rule.
 
 ## How well it is tested
 
-Both flavours: every clause of every rule text has a passing and a failing sample; the reference files conform to every rule; determinism, line endings and encodings, unparseable input, inputs that would do damage if run, and the time and nesting limits are tested; CI runs on every change.
+Every flavour has the following tests.
 
-- **Bash.** 1,441 tests and 1,304 clauses. Five complete reference scripts (small, medium and large; four import the standard's `runtime.sh`) conform to all 170 rules and run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. The Python 3.9 to 3.14 matrix with an identical verdict on 1,672 sample scripts was run on 12 November, before the parser split, the limits and the trail, and has not been repeated in full. Git Bash (Windows) is covered by reasoning, not execution.
-- **Docker Compose.** 418 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files (small, medium, large, and two components) conform to all 43 rules. The schema validator was compared with the official JSON Schema validator on 30 invalid files and gives the same failing paths. `make py-release` runs the whole test pyramid as the release gate. Other platforms and Python versions are not covered by CI.
+- Every clause of every rule text has a passing and a failing sample.
+- The reference files conform to every rule.
+- Tests cover determinism, line endings and encodings, and unparseable input.
+- Tests cover inputs that would do damage if run, and the time and nesting limits.
+- CI runs on every change.
+
+The results for each flavour follow.
+
+- **Bash.** There are 1,441 tests and 1,304 clauses. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. A matrix of Python 3.9 to 3.14 gave an identical verdict on 1,672 sample scripts. It ran on 12 November, before the parser split, the limits and the trail, and nobody has repeated it in full. Git Bash on Windows is covered by reasoning, not execution.
+- **Dockerfile.** There are 475 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. The checker has not been released and has not been run on real public Dockerfiles. It was cross-checked with `docker buildx build --check` on 23 November 2026.
+- **Docker Compose.** There are 418 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator was compared with the official JSON Schema validator on 30 invalid files. It gave the same failing paths. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 
 ## Releases and plugins
 
 | Flavour | Latest release | Claude plugin |
 |---|---|---|
-| Bash | `v0.8.0` (20 November 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)): two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. Run live in Claude Code on 13 and 14 November 2026 |
-| Docker Compose | `compose-v0.1.1` (20 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)): the same shape for Compose files. Installed in Claude Code on 20 November 2026 |
-| Dockerfile, Python, Java | Not started. Each will get its own folder, reusing the verdict format | |
+| Bash | `v0.8.0` (20 November 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)). It has two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. It ran live in Claude Code on 13 and 14 November 2026. |
+| Docker Compose | `compose-v0.1.1` (20 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)). It has the same shape for Compose files. It was installed in Claude Code on 20 November 2026. |
+| Dockerfile | None yet. `dockerfile-v0.1.0` (the checker, its checksum, the plugin and a release pack) is in preparation. It is made when Jon asks. | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. It is built and tested, and not yet installed in Claude Code. |
+| Python, Java | Not started. Each will get its own folder and reuse the verdict format. | |
 
-Both flavours release the same way (`make bump`, `make release`, `make plugin-install`; [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md)). Tags differ so neither release workflow runs for the other: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`.
+The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md) and [Dockerfile](docker/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, and Dockerfile uses `dockerfile-vX.Y.Z`.
+
+## Licence
+
+The checkers are open source under the [Apache License 2.0](LICENSE). Anyone may use, modify and redistribute them, including commercially, under the terms of the licence. Each release carries the licence and the [NOTICE](NOTICE) file. The project does not accept outside changes; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Third-party material keeps its own licence. The Compose checker bundles the Compose Specification schema under the Apache License 2.0, and its notice sits beside it. [NOTICE](NOTICE) lists it.
 
 ## Where things are
 
 | Where | What |
 |---|---|
-| [bash/](bash/README.md) | The Bash flavour: the checker, its tests, the standard, the design and the decisions |
-| [docker-compose/](docker-compose/README.md) | The Docker Compose flavour: the checker, its tests, the standard, the design and the decisions |
-| [docs/](docs/) | Shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md) (PRD), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md) |
-| [CLAUDE.md](CLAUDE.md) | Instructions and current state for Claude Code sessions on this repository |
+| [bash/](bash/README.md) | The Bash flavour: the checker, its tests, the standard, the design and the decisions. |
+| [docker-compose/](docker-compose/README.md) | The Docker Compose flavour: the checker, its tests, the standard, the design and the decisions. |
+| [docker/](docker/README.md) | The Dockerfile flavour: the checker, its tests, the standard, the sample corpus, the design and the decisions. |
+| [docs/](docs/) | The documents shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md). |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Why outside changes are not accepted, and how to raise a concern about a rule. |
+| [LICENSE](LICENSE) and [NOTICE](NOTICE) | The Apache License 2.0 for the checkers, and the notice of their authorship and third-party material. |
+| [CLAUDE.md](CLAUDE.md) | Instructions and current state for Claude Code sessions on this repository. |
 
 ## Where to read next
 
-| | Bash | Docker Compose |
-|---|---|---|
-| To use it | [bash/README.md](bash/README.md) | [docker-compose/README.md](docker-compose/README.md) |
-| To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker-compose/docs/compose-standard.md) |
-| To change it | [solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md) | [solution design](docker-compose/docs/design/compose-checker-solution-design.md), [test strategy](docker-compose/docs/design/compose-checker-test-strategy.md), [delivery plan](docker-compose/docs/design/compose-checker-delivery-plan.md) |
-| The decisions taken | [bash/docs/decisions/](bash/docs/decisions/) | [docker-compose/docs/decisions/](docker-compose/docs/decisions/) |
+| | Bash | Docker Compose | Dockerfile |
+|---|---|---|---|
+| To use it | [bash/README.md](bash/README.md) | [docker-compose/README.md](docker-compose/README.md) | [docker/README.md](docker/README.md) |
+| To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker-compose/docs/compose-standard.md) | [Dockerfile standard](docker/docs/dockerfile-standard.md) |
+| To change it | [Solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md). | [Solution design](docker-compose/docs/design/compose-checker-solution-design.md), [test strategy](docker-compose/docs/design/compose-checker-test-strategy.md) and [delivery plan](docker-compose/docs/design/compose-checker-delivery-plan.md). | [Solution design](docker/docs/design/dockerfile-checker-solution-design.md), [test strategy](docker/docs/design/dockerfile-checker-test-strategy.md) and [delivery plan](docker/docs/design/dockerfile-checker-delivery-plan.md). |
+| The decisions taken | [bash/docs/decisions/](bash/docs/decisions/) | [docker-compose/docs/decisions/](docker-compose/docs/decisions/) | [docker/docs/decisions/](docker/docs/decisions/) |
 
-Both start from the [constitution](docs/deterministic-standards-constitution.md). To see why the project exists and what it must do, read the [product brief](docs/product-brief.md) and the [requirements](docs/prd-deterministic-standards-checker.md).
+All start from the [constitution](docs/deterministic-standards-constitution.md). To see why the project exists and what it must do, read the [product brief](docs/product-brief.md) and the [requirements](docs/prd-deterministic-standards-checker.md).

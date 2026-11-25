@@ -1,6 +1,6 @@
 # Dockerfile standard
 
-Status: **version 1**, rules approved by Jon Belinfante on 21 November 2026 (52 rules in 15 families: the first 49, and RUN-009, SEC-005 and SEC-006 added the same day after the security review); not yet implemented. Owner and approver: Jon Belinfante. What changed in each version, and why, is in the [version history](#version-history).
+Status: **version 1**. Jon Belinfante approved the rules on 21 November 2026. There are 52 rules in 15 families: the first 49 and three more. RUN-009, SEC-005 and SEC-006 were added the same day, after the security review. The checker `dockerfilecheck` implements them. Owner and approver: Jon Belinfante. What changed in each version, and why, is in the [version history](#version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -12,29 +12,29 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 
 | A Dockerfile must | Rules |
 |---|---|
-| Parse, be UTF-8 with LF line endings and a final newline, start with `FROM` (or `ARG`), and use upper-case instruction keywords | STRUCT-001 to STRUCT-004 |
+| Parse, be Unicode Transformation Format 8-bit (UTF-8) with line feed (LF) line endings and a final newline, start with `FROM` (or `ARG`), and use upper-case instruction keywords | STRUCT-001 to STRUCT-004 |
 | State `# syntax=docker/dockerfile:1` on line 1 when it uses BuildKit-only syntax | STRUCT-005 |
 | Not use `ONBUILD`, and not be a Windows image (version 1 judges Linux images only) | STRUCT-006, STRUCT-007 |
-| Pin every base image to a version of at least major.minor, or to a digest; never `latest` or untagged; give an `ARG` that feeds `FROM` a default | BASE-001 to BASE-004 |
+| Pin every base image to a version of at least major.minor, or to a digest. Never use `latest` or an untagged image. Give an `ARG` that feeds `FROM` a default. | BASE-001 to BASE-004 |
 | Name each stage once, and copy only from stages or images that exist | STAGE-001, STAGE-002 |
 | Set a non-root `USER` in the final stage | USER-001, USER-002 |
 | Use exec form for `CMD` and `ENTRYPOINT`, with no `sh -c` wrapper, once each per stage | CMD-001 to CMD-003 |
 | Install packages carefully: no recommends, clean up and update in the same layer, pinned versions, installs from the lockfile | PKG-001 to PKG-007 |
-| Use `COPY` rather than `ADD`, never `ADD` a URL, and never copy the whole build context into the final image | COPY-001 to COPY-003 |
+| Use `COPY` rather than `ADD`, never `ADD` a uniform resource locator (URL), and never copy the whole build context into the final image | COPY-001 to COPY-003 |
 | Copy dependency manifests and install before copying sources | LAYER-001 |
-| Keep `RUN` simple: at most five commands, no branches, loops, here-documents, `eval`, `sudo` or `cd`; never pipe into a shell; use a pipe only under `pipefail`; verify what is downloaded. Anything more complex is a script held outside the Dockerfile and checked by the Bash checker | RUN-001 to RUN-009 |
+| Keep `RUN` simple. It has at most five commands, and none of: branches, loops, here-documents, `eval`, `sudo` or `cd`. Never pipe into a shell. Use a pipe only under `pipefail`. Verify what is downloaded. Anything more complex is a script held outside the Dockerfile and checked by the Bash checker. | RUN-001 to RUN-009 |
 | Keep secrets out of the image: none in `ENV` or `ARG`, none in a URL or on a command line, no secrets files copied in, no password set; and never switch off certificate, signature or host-key verification | SEC-001 to SEC-006 |
 | Not define a `HEALTHCHECK` that always passes | HLTH-001 |
 | Namespace label keys, write `ENV KEY=value`, and declare an `ARG` in the stage that uses it | LABEL-001, ENV-001, ENV-002 |
 | Not make anything world-writable, use an absolute `WORKDIR`, set `WORKDIR` before relative paths, and not expose an administration port | MODE-001, MISC-001 to MISC-003 |
 
-**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers will be written from `dockerfilecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker/`); a test will fail if the tables are edited by hand. Until the checker exists (phase D) the tables below are edited by hand.
+**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `dockerfilecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker/`); a test fails if a table is edited by hand. While the checker is being built (phase D), the tables of families not yet built are edited by hand. Each such family moves to `rules.json` with its rules (delivery plan, section 3).
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding.
 
-**Applicability.** A rule applies only where the file has something for it to check. A rule about `apt-get` has nothing to check in a file that never runs it. Such a rule is *not applicable*: it produces no finding, cannot fail the file, and is listed in the result under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver. Nothing a file says can switch a rule off (F5).
+**Applicability.** A rule applies only where the file has something for it to check. A rule about `apt-get` has nothing to check in a file that never runs it. Such a rule is *not applicable*. It produces no finding and cannot fail the file. The result lists it under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver. Nothing a file says can switch a rule off (F5).
 
-**No dependence on the registry or the build.** Every rule is decided from the one file alone: no image is pulled, built or run, no registry is read, no other file is opened, and nothing is assumed about what a base image contains. The checker does not do what `docker buildx build --check` does (it has no Docker); where a rule overlaps a Docker build check, the check is named in the rule's "Why" column. Those names are from memory and are to be verified against the current Docker documentation before they are relied on; after the checker is built, `docker buildx build --check` is run over the sample corpus as a cross-check (not a dependency).
+**No dependence on the registry or the build.** Every rule is decided from the one file alone. No image is pulled, built or run, no registry is read, and no other file is opened. Nothing is assumed about what a base image contains. The checker does not do what `docker buildx build --check` does, because it has no Docker. Where a rule overlaps a Docker build check, the rule's "Why" column names the check. Those names are from memory. They must be verified against the current Docker documentation before they are relied on. After the checker is built, `docker buildx build --check` is run over the sample corpus as a cross-check, not a dependency.
 
 ## Definitions
 
@@ -44,13 +44,13 @@ The last stage of the file: the instructions after the last `FROM`. It is the im
 
 ### Simple shell
 
-The shell in a `RUN` is judged only when the effective shell is `/bin/sh` or bash (no `SHELL` instruction, or one naming them). A `RUN` is *simple* when it has at most **five commands** joined by `&&`, `;` or `|`, and contains no `if`, `for`, `while`, `until`, `case`, function, here-document, `eval`, `sudo` or `cd`. A pipe into `sha256sum`, `gpg` or `tar` is allowed, but only after a `SHELL` instruction that sets `pipefail` (RUN-009); a pipe into a shell (`sh`, `bash`, `zsh`, `dash`) never is.
+The checker judges the shell in a `RUN` only when the effective shell is `/bin/sh` or bash (no `SHELL` instruction, or one naming them). A `RUN` is *simple* when it has at most **five commands** joined by `&&`, `;` or `|`, and contains no `if`, `for`, `while`, `until`, `case`, function, here-document, `eval`, `sudo` or `cd`. A pipe into `sha256sum`, `gpg` or `tar` is allowed only after a `SHELL` instruction that sets `pipefail` (RUN-009). A pipe into a shell (`sh`, `bash`, `zsh`, `dash`) is never allowed.
 
-Anything that is not simple does not belong in the Dockerfile. It is written as a script, copied in with `COPY`, and run (`RUN /opt/jobs/setup.sh`, or as the `ENTRYPOINT`). The script is a separate file, checked by the Bash checker against the Bash standard; the Dockerfile checker judges only the call (an absolute path, no `sh -c` wrapper), never the script's contents. The two checkers do not call each other: the caller runs each on its own file.
+Anything that is not simple does not belong in the Dockerfile. It is written as a script, copied in with `COPY`, and run (`RUN /opt/jobs/setup.sh`, or as the `ENTRYPOINT`). The script is a separate file, checked by the Bash checker against the Bash standard. The Dockerfile checker judges only the call (an absolute path, no `sh -c` wrapper), never the script's contents. The two checkers do not call each other: the caller runs each on its own file.
 
 ### Sensitive name
 
-A name (of an `ENV` or `ARG`) is sensitive when one of its `_`-separated parts is PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE, in any letter case (`DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`). `KEYCLOAK_URL` and `MONKEY` are not. A name whose last part is FILE, PATH, DIR, SHA256, SHA512, CHECKSUM or DIGEST says where something is or what it hashes, and is not sensitive (`REPO_KEY_SHA256`, `TLS_KEY_PATH`). The name is only how the checker decides; the verdict is on how the value is held.
+A name (of an `ENV` or `ARG`) is sensitive when one of its `_`-separated parts is PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE, in any letter case (`DB_PASSWORD`, `API_KEY`, `SSH_PRIVATE_KEY`). `KEYCLOAK_URL` and `MONKEY` are not. A name whose last part is FILE, PATH, DIR, SHA256, SHA512, CHECKSUM or DIGEST says where something is or what it hashes, and is not sensitive (`REPO_KEY_SHA256`, `TLS_KEY_PATH`). The name only tells the checker how to decide; the verdict judges how the value is held.
 
 ### Pinned base image
 
@@ -128,7 +128,7 @@ CMD ["--port", "8080"]
 ### 1.3 Large: three stages, labels, a user and a health check
 
 ```dockerfile
-FROM sbtscala/scala-sbt:eclipse-temurin-jammy-21.0.3_9_1.10.0_3.4.2 AS deps
+FROM sbtscala/scala-sbt:eclipse-temurin-21.0.12_8_1.13.0_3.3.8 AS deps
 
 WORKDIR /build
 COPY build.sbt ./
@@ -197,7 +197,7 @@ CMD ["--keep-days", "14"]
 
 ### 1.5 What bad looks like
 
-One file that breaks a rule on most lines. The comments above each line name the rule it fails (they are for this document; the checker reports findings itself). A comment inside the file cannot be placed after an instruction, because everything after the instruction is part of it.
+This file breaks a rule on most lines. The comments above each line name the rule it fails (they are for this document; the checker reports findings itself). A comment inside the file cannot be placed after an instruction, because everything after the instruction is part of it.
 
 ```dockerfile
 # BASE-001: no tag, so this is "latest"
@@ -301,7 +301,7 @@ Ensure packages are installed in a way that is small, repeatable and cached corr
 | PKG-002 | A `RUN` that runs `apt-get install` also removes `/var/lib/apt/lists/*` in the same `RUN`. | A later `RUN` cannot shrink an earlier layer. | Chain `&& rm -rf /var/lib/apt/lists/*` onto the install. | P5 |
 | PKG-003 | `apt-get update` is in the same `RUN` as the `apt-get install` that follows it. | A cached `update` layer goes stale and the install then fails or installs old packages. | Chain `update` and `install` in one `RUN`. | P1 |
 | PKG-004 | `pip install` of a named package pins it with `==` (an install from `-r FILE` is not judged). | An unpinned package is a different package next month. | Write `package==1.2.3`. | P1, P2 |
-| PKG-005 | Node packages are installed with `npm ci`, not `npm install`. | `npm ci` installs exactly what the lockfile says. | Use `npm ci`. | P1 |
+| PKG-005 | A project's Node packages are installed with `npm ci`, not `npm install`. An install that names a package (`npm install -g tool`) is not judged. | `npm ci` installs exactly what the lockfile says. | Use `npm ci`. | P1 |
 | PKG-006 | `apk add` uses `--no-cache`. | It keeps the package index out of the layer. | Add `--no-cache`. | P5 |
 | PKG-007 | `go install` names a version (`pkg@v1.2.3`), never `@latest` or none, and `go get` is not used in a build. | An unpinned tool is a different tool next month, and `go get` changes the module file during the build. | Write `go install pkg@v1.2.3`; add the dependency to `go.mod` and use `go mod download`. | P1, P2 |
 <!-- rules:end PKG -->
@@ -330,7 +330,7 @@ Ensure the build cache is used the way it is meant to be.
 
 ## 10. Shell in RUN (RUN rules)
 
-Ensure the shell in a `RUN` stays simple (see *Simple shell*, above). A `RUN` that breaks one of these gets the same fix: move it to a script, copy the script in, and run it; check the script with the Bash checker.
+Ensure the shell in a `RUN` stays simple (see *Simple shell*, above). A `RUN` that breaks one of these gets the same fix. Move it to a script, copy the script in, and run it. Then check the script with the Bash checker.
 
 <!-- rules:begin RUN -->
 | ID | Rule | Why | How to fix | Principle |
@@ -402,7 +402,7 @@ USER node
 | HLTH-001 | A `HEALTHCHECK` does not end in `\|\| true` or `\|\| exit 0`. | A check that cannot fail tells the orchestrator nothing. | Let the command's exit code decide. | P8, P1 |
 <!-- rules:end HLTH -->
 
-A health check is not required. A `scratch` or distroless image has no shell to run one, an orchestrator has its own probes, and a one-shot job has nothing to probe; a file cannot tell which applies.
+A health check is not required. A `scratch` or distroless image has no shell to run one. An orchestrator has its own probes, and a one-shot job has nothing to probe. A file cannot tell which applies.
 
 ## 13. Labels (LABEL rules)
 
@@ -458,4 +458,4 @@ Each rule is grounded in one or more of the eight principles:
 
 ## Version history
 
-- **Version 1** (21 November 2026): the initial standard, 52 rules in 15 families, drawn from the sample corpus (`docker/corpus/`, 124 Dockerfiles) and run over it on paper; the rules approved by Jon the same day. Three rules were added on the same day after the security review: RUN-009 (a pipe needs `pipefail`, replacing the PRD's strict-mode requirement), SEC-005 (no secret on a command line) and SEC-006 (no verification switched off); a rule against plain `http://` downloads was considered and not made a rule for version 1. The decisions behind it: a `RUN` may hold only simple shell (at most five commands, none of the listed constructs), and anything more is a script held outside the Dockerfile and checked by the Bash checker; a health check is not required; `USER` must be explicit; Windows images are unsupported by version 1 and planned as a separate profile. Not yet implemented. The working record of the drafts (0.1 to 0.3), the conflicts the paper audit found and how each was settled is in `docker/corpus/NOTES.md` and `docker/corpus/FAILURES.md`.
+- **Version 1** (21 November 2026): the initial standard, 52 rules in 15 families. The rules were drawn from the sample corpus (`docker/corpus/`, 132 Dockerfiles) and run over it on paper, and Jon approved them the same day. Three rules were added on the same day after the security review: RUN-009 (a pipe needs `pipefail`, replacing the strict-mode requirement of the Product Requirements Document (PRD)), SEC-005 (no secret on a command line) and SEC-006 (no verification switched off). A rule against plain `http://` downloads was considered and not made a rule for version 1. The decisions behind it are these. A `RUN` may hold only simple shell (at most five commands, none of the listed constructs), and anything more is a script held outside the Dockerfile and checked by the Bash checker. A health check is not required. `USER` must be explicit. Windows images are unsupported by version 1 and planned as a separate profile. PKG-005 was narrowed before the first release (23 November 2026, approved by Jon). It judges an `npm install` that names no package, so `npm install -g tool` is not reported. The working record of the drafts (0.1 to 0.3), and the conflicts the paper audit found and how each was settled, is in `docker/corpus/NOTES.md` and `docker/corpus/FAILURES.md`.

@@ -1,0 +1,2 @@
+STAGE-001.c1	Stage names are unique	unique-names	duplicate-names
+STAGE-001.c2	Names are compared without regard to case	names-differ	duplicate-different-case

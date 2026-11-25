@@ -1,0 +1,7 @@
+Deterministic Standards Checker
+Copyright 2026 Jon Belinfante
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material:
+- docker-compose/composecheck/data/compose-spec.json: the Compose Specification schema, Apache License 2.0. Its notice is docker-compose/composecheck/data/NOTICE.txt, and the licence text is docker-compose/composecheck/data/LICENSE-2.0.txt.

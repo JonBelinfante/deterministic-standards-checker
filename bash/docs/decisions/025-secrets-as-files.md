@@ -9,8 +9,8 @@ Status: **agreed by Jon, 20 November 2026** (Bash decision 010 approval of the r
 
 ## Why
 
-The Compose standard (Compose decision 014) now moves secrets to files read through `*_FILE` variables. A Bash script that follows the same convention (`REPLICATION_PASSWORD_FILE`) was reported by OBS-007 and SEC-005 because the name contains `password`. A secret written to a file with the default umask is readable by other users until someone restricts it.
+The Compose standard (Compose decision 014) now moves secrets to files read through `*_FILE` variables. OBS-007 and SEC-005 reported a Bash script that follows the same convention (`REPLICATION_PASSWORD_FILE`), because the name contains `password`. A secret written to a file with the default umask is readable by other users until someone restricts it.
 
 ## Limits
 
-SEC-008 does not follow copies, here-document bodies or `tee`; the position of `umask` is by line, not by control flow.
+SEC-008 does not follow copies, here-document bodies or `tee`. It judges the position of `umask` by line, not by control flow.

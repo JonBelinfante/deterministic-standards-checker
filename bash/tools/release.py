@@ -76,6 +76,8 @@ def archive_plugin(version: str, out: str = "dist") -> str:
             for name in sorted(names):
                 full = os.path.join(folder, name)
                 tar.add(full, arcname=os.path.relpath(full, source), recursive=False)
+        tar.add(os.path.join(BASH_DIR, os.pardir, "LICENSE"), arcname="LICENSE")
+        tar.add(os.path.join(BASH_DIR, os.pardir, "NOTICE"), arcname="NOTICE")
     return path
 
 
@@ -107,7 +109,7 @@ def release(tag: str, dry_run: bool, install: bool) -> None:
         run(["git", "push", REMOTE, tag])
         run(["gh", "release", "create", tag, "--title", version, "--notes", f"bashcheck.pyz SHA-256: {digest}",
              "dist/bashcheck.pyz", "dist/bashcheck.pyz.sha256", archive, f"dist/release-pack-{version}.md",
-             f"dist/comfort-trail-{version}.jsonl"])
+             f"dist/comfort-trail-{version}.jsonl", os.path.join("..", "LICENSE"), os.path.join("..", "NOTICE")])
     if install:
         plugin_install.install()
 

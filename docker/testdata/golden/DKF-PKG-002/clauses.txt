@@ -1,0 +1,3 @@
+PKG-002.c1	The same RUN removes /var/lib/apt/lists	remove-chained	lists-not-removed
+PKG-002.c2	A later RUN does not count	install-with-rm-first	remove-in-later-run
+PKG-002.c3	The lists directory itself may be removed	remove-directory	remove-other-path

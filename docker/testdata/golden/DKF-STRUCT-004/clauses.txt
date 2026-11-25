@@ -1,0 +1,3 @@
+STRUCT-004.c1	Keywords are upper case	upper-case	lower-case
+STRUCT-004.c2	A keyword in mixed case is not upper case	mixed-case-absent	mixed-case
+STRUCT-004.c3	The instruction after ONBUILD is judged too	onbuild-trigger-upper-case	onbuild-trigger-lower-case

@@ -14,8 +14,8 @@ FROM node:20.14.0-bookworm-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 
-COPY --link --from=deps --chown=node:node /app/node_modules ./node_modules
-COPY --link --chown=node:node src/ ./src/
+COPY --link --from=deps --chown=1000:1000 /app/node_modules ./node_modules
+COPY --link --chown=1000:1000 src/ ./src/
 
 USER node
 CMD ["node", "src/index.js"]

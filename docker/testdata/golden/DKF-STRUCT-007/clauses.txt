@@ -1,0 +1,4 @@
+STRUCT-007.c1	A Linux base image	linux-base	windows-servercore
+STRUCT-007.c2	The escape directive is not a backtick	backslash-escape	backtick-escape
+STRUCT-007.c3	A Windows image named through an ARG default is found	dotnet-linux-via-arg	windows-via-arg
+STRUCT-007.c4	A Windows image in a later stage is found	linux-two-stages	windows-second-stage

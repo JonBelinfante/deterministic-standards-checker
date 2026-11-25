@@ -1,0 +1,21 @@
+# Changelog (Dockerfile checker)
+
+Each entry says what changed and why. A change to a golden result needs an entry (PRD AC18). Dates are written in words.
+
+## Unreleased
+
+Nothing yet.
+
+## 0.1.0 (in preparation; the date is set when Jon asks for the release)
+
+The first release of the Dockerfile checker. Standard version 1, constitution version 1.
+
+- **The standard.** 52 rules in 15 families (PKG-005 judges only an `npm install` that names no package, so `npm install -g tool` passes; approved by Jon on 23 November 2026), drawn from the sample corpus and approved on 21 November 2026 (`docs/dockerfile-standard.md`, Dockerfile decision 001). The rule tables of the standard are generated from `dockerfilecheck/data/rules.json`.
+- **The checker.** A Python package using the standard library only: a Dockerfile parser (continuations, directives, the eighteen instructions, exec and shell form, here-documents, a shell tokeniser for `RUN`), the shared facts, 52 rule classes and the shared verdict contract. It never builds, runs or fetches anything, and a finding never prints a value back (Dockerfile decision 002 and the security review of 21 November 2026).
+- **Embedded shell.** A `RUN` may hold only simple shell: at most five commands, no branches, loops, functions, here-documents, `eval`, `sudo` or `cd`, and no pipe into a shell. Anything more is a script outside the Dockerfile, checked by the Bash checker (Dockerfile decision 002; PRD version 1.6).
+- **Targets.** Version 1 judges Linux images. A Windows file fails STRUCT-007 as unsupported, and the Linux rules are not applicable to it (Dockerfile decision 006).
+- **No configuration.** No option names a rule or a limit (Dockerfile decision 004).
+- **Proved.** One passing and one failing golden sample for every clause (223 clauses); the four reference Dockerfiles of the standard pass every rule; the 132 sample Dockerfiles behave as `corpus/expected.json` says; determinism, safety, encoding and limits tests; line and branch coverage at 100 per cent.
+- **Built.** The single file `dockerfilecheck.pyz` (reproducible, with a SHA-256), and release tools as the Compose flavour has (`make bump`, `make release`; Dockerfile decision 007).
+- **Claude plugin.** `dockerfile-standard` (Dockerfile decision 008): two skills, a wrapper that verifies the checker's checksum, and an optional hook; `make plugin-build`, `make plugin-install`. The skills' examples are tested against all 52 rules.
+- **Cross-checked with Docker.** `docker buildx build --check` over the 136 files; the agreement and every difference are recorded (`docs/design/dockerfile-checker-docker-cross-check.md`). Two corpus and example faults it found were fixed.

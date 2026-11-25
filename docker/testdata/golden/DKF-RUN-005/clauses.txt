@@ -1,0 +1,2 @@
+RUN-005.c1	No eval	no-eval	eval
+RUN-005.c2	eval inside $(...) is found; the word in quotes is not	word-eval-in-quotes	eval-in-substitution

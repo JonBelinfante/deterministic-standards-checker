@@ -1,0 +1,4 @@
+MISC-002.c1	A relative COPY destination comes after a WORKDIR	workdir-then-copy	copy-before-workdir
+MISC-002.c2	An absolute destination needs none	absolute-destination	no-workdir
+MISC-002.c3	A WORKDIR of the stage it is built from counts	base-stage-workdir	workdir-in-another-stage
+MISC-002.c4	ADD is judged as COPY is; a variable destination is not relative	variable-destination	add-before-workdir

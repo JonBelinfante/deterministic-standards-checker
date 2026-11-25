@@ -1,0 +1,2 @@
+COPY-002.c1	No ADD of a URL	add-local-archive-only	add-url
+COPY-002.c2	http as well as https	copy-only	add-http-url

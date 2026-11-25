@@ -1,0 +1,188 @@
+"""The command line end to end (P2-9; design section 6): exit codes 0, 1, 2 and 3, the output formats, and the
+`rules`, `explain` and `version` commands. Each test writes into its own temporary directory."""
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from dockerfilecheck import cli
+from dockerfilecheck.exits import EXIT_CONFORMS, EXIT_DID_NOT_RUN, EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR
+from dockerfilecheck.rules.base import Finding, Outcome, Rule
+from dockerfilecheck.version import __version__
+from tests.fakes import catalogue, entry
+
+CLEAN = b"FROM python:3.12.4\nUSER app\n"
+
+
+class Flags(Rule):
+    """A rule that reports line 2 of any file."""
+    id = "DKF-TEST-001"
+
+    def check_source(self, source):
+        return Outcome(True, [Finding(2, 1, "the second line is wrong")])
+
+
+class Quiet(Rule):
+    id = "DKF-TEST-001"
+
+    def check_source(self, source):
+        return Outcome(True)
+
+
+class Defect(Rule):
+    id = "DKF-TEST-001"
+
+    def check_source(self, source):
+        raise RuntimeError("boom")
+
+
+CATALOGUE = catalogue(entry("DKF-TEST-001", principles=("P1", "P2")), entry("DKF-TEST-002"))
+
+
+class TheCommandLine(unittest.TestCase):
+    def setUp(self):
+        self._dir = tempfile.TemporaryDirectory()
+        self.root = Path(self._dir.name)
+        self.out = io.StringIO()
+        self.err = io.StringIO()
+
+    def tearDown(self):
+        self._dir.cleanup()
+
+    def write(self, name, data=CLEAN):
+        (self.root / name).write_bytes(data)
+        return name
+
+    def run_cli(self, *args, **options):
+        options.setdefault("catalogue", CATALOGUE)
+        code = cli.main(list(args), out=self.out, err=self.err, **options)
+        return code, self.out.getvalue(), self.err.getvalue()
+
+    def check_args(self, *files, fmt=None):
+        args = ["check", "--root", str(self.root)]
+        if fmt:
+            args += ["--format", fmt]
+        return args + list(files)
+
+    def test_a_conforming_file_exits_zero(self):
+        self.write("ok.Dockerfile")
+        code, out, err = self.run_cli(*self.check_args("ok.Dockerfile"), rule_classes=[Quiet])
+        self.assertEqual(code, EXIT_CONFORMS)
+        self.assertIn("ok.Dockerfile: conforms to the Test standard, version 1", out)
+        self.assertEqual(err, "")
+
+    def test_a_file_that_breaks_a_rule_exits_one_with_the_rule_named(self):
+        self.write("bad.Dockerfile")
+        code, out, _ = self.run_cli(*self.check_args("bad.Dockerfile"), rule_classes=[Flags])
+        self.assertEqual(code, EXIT_DOES_NOT_CONFORM)
+        self.assertIn("bad.Dockerfile:2:1  DKF-TEST-001  (P1, P2)", out)
+        self.assertIn("Found: the second line is wrong", out)
+        self.assertIn("Why: Why DKF-TEST-001.", out)
+        self.assertIn("Fix: Fix DKF-TEST-001.", out)
+
+    def test_json_output_names_the_same_finding(self):
+        self.write("bad.Dockerfile")
+        code, out, _ = self.run_cli(*self.check_args("bad.Dockerfile", fmt="json"), rule_classes=[Flags])
+        data = json.loads(out)
+        self.assertEqual(code, EXIT_DOES_NOT_CONFORM)
+        self.assertEqual(data["result"], "does-not-conform")
+        self.assertEqual(data["files"][0]["findings"][0]["rule"], "DKF-TEST-001")
+        self.assertEqual(data["files"][0]["target"], "linux")
+        self.assertEqual(data["header"]["inputs"], ["bad.Dockerfile"])
+
+    def test_several_files_are_judged_in_path_order(self):
+        self.write("b.Dockerfile")
+        self.write("a.Dockerfile")
+        _, out, _ = self.run_cli(*self.check_args("b.Dockerfile", "a.Dockerfile"), rule_classes=[Quiet])
+        self.assertLess(out.index("a.Dockerfile: "), out.index("b.Dockerfile: "))
+
+    def test_a_file_that_does_not_parse_still_gets_a_verdict_from_the_rules(self):
+        self.write("odd.Dockerfile", b"RUM x\n")
+        code, _, _ = self.run_cli(*self.check_args("odd.Dockerfile"), rule_classes=[Quiet])
+        self.assertEqual(code, EXIT_CONFORMS)
+
+    def test_a_missing_file_exits_two_with_no_report(self):
+        code, out, err = self.run_cli(*self.check_args("missing.Dockerfile"), rule_classes=[Quiet])
+        self.assertEqual(code, EXIT_INPUT_ERROR)
+        self.assertEqual(out, "")
+        self.assertIn("missing.Dockerfile is missing", err)
+
+    def test_a_root_that_is_not_a_directory_exits_two(self):
+        code, _, err = self.run_cli("check", "--root", str(self.root / "nope"), "a.Dockerfile")
+        self.assertEqual(code, EXIT_INPUT_ERROR)
+        self.assertIn("is not a directory", err)
+
+    def test_a_missing_option_is_a_usage_error_with_exit_two(self):
+        code, _, _ = self.run_cli("check", "ok.Dockerfile")
+        self.assertEqual(code, EXIT_INPUT_ERROR)
+
+    def test_help_exits_zero(self):
+        code, _, _ = self.run_cli("--help")
+        self.assertEqual(code, 0)
+
+    def test_a_rule_that_raises_exits_three_with_no_verdict(self):
+        self.write("ok.Dockerfile")
+        code, out, err = self.run_cli(*self.check_args("ok.Dockerfile"), rule_classes=[Defect])
+        self.assertEqual(code, EXIT_DID_NOT_RUN)
+        self.assertEqual(out, "")
+        self.assertIn("did not run", err)
+        self.assertIn("DKF-TEST-001", err)
+
+    def test_the_time_limit_exits_three(self):
+        self.write("ok.Dockerfile")
+        ticks = iter(range(0, 10 ** 12, 6_000_000_000))
+        code, out, err = self.run_cli(*self.check_args("ok.Dockerfile"), rule_classes=[Quiet], clock=lambda: next(ticks))
+        self.assertEqual(code, EXIT_DID_NOT_RUN)
+        self.assertEqual(out, "")
+        self.assertIn("time limit", err)
+
+    def test_rules_lists_every_rule_of_the_standard(self):
+        code, out, _ = self.run_cli("rules")
+        self.assertEqual(code, EXIT_CONFORMS)
+        self.assertEqual([line.split("  ")[0] for line in out.splitlines()], ["DKF-TEST-001", "DKF-TEST-002"])
+
+    def test_explain_shows_the_text_reason_fix_and_principles(self):
+        code, out, _ = self.run_cli("explain", "TEST-001")
+        self.assertEqual(code, EXIT_CONFORMS)
+        self.assertEqual(out, ("DKF-TEST-001\nRule: Text of DKF-TEST-001.\nWhy: Why DKF-TEST-001.\n"
+                               "Fix: Fix DKF-TEST-001.\nPrinciples: P1 Fail predictably; P2 Explicit over implicit\n"))
+
+    def test_explain_an_unknown_rule_is_a_usage_error(self):
+        code, _, err = self.run_cli("explain", "TEST-999")
+        self.assertEqual(code, EXIT_INPUT_ERROR)
+        self.assertIn("there is no rule", err)
+
+    def test_version_prints_the_checker_version(self):
+        code, out, _ = self.run_cli("version")
+        self.assertEqual(code, EXIT_CONFORMS)
+        self.assertEqual(out, f"dockerfilecheck {__version__}\n")
+
+    def test_the_packaged_catalogue_and_registry_are_the_defaults(self):
+        self.write("ok.Dockerfile")
+        out, err = io.StringIO(), io.StringIO()
+        code = cli.main(self.check_args("ok.Dockerfile"), out=out, err=err)
+        self.assertEqual(code, EXIT_CONFORMS)
+        from dockerfilecheck.catalogue import Catalogue
+        from dockerfilecheck.rules.registry import RULES
+        self.assertIn(f"{len(RULES)} of {len(Catalogue.load().rules)} rules checked", out.getvalue())
+
+    def test_no_option_names_a_rule_or_a_limit(self):
+        parser = cli._parser()
+        options = {a.dest for action in parser._subparsers._group_actions for p in action.choices.values() for a in p._actions}
+        self.assertEqual(options - {"help"}, {"root", "format", "files", "rule"})
+
+
+class TheModuleEntryPoint(unittest.TestCase):
+    def test_python_dash_m_runs_the_command_line_and_exits_with_its_code(self):
+        import runpy
+        import sys
+        from unittest import mock
+        with mock.patch.object(sys, "argv", ["dockerfilecheck", "version"]), mock.patch.object(sys, "stdout", io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                runpy.run_module("dockerfilecheck", run_name="__main__")
+        self.assertEqual(caught.exception.code, EXIT_CONFORMS)
+
+
+if __name__ == "__main__":
+    unittest.main()

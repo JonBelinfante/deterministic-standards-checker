@@ -4,7 +4,7 @@ Status: **version 1**, implemented (the checker builds all 43 rules, 20 November
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
-Target platforms: Linux, macOS, Windows. Baseline: Docker Compose v2.0+ (CLI tool, Compose Specification).
+Target platforms: Linux, macOS, Windows. Baseline: Docker Compose v2.0+ (Command Line Interface (CLI) tool, Compose Specification).
 
 ## What every compose file must do
 
@@ -16,28 +16,28 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Not use `include:` or `extends:`; the caller combines files | STRUCT-006 |
 | Contain no anchors, aliases, merge keys or second document; write each service out in full | STRUCT-007 |
 | Put the top-level sections and each service's keys in the standard order | LAYOUT-001, LAYOUT-002 |
-| Be saved as UTF-8 with no byte-order mark, LF line endings and a final newline | STRUCT-004 |
+| Be saved as UTF-8 with no byte-order mark, line feed (LF) line endings and a final newline | STRUCT-004 |
 | Conform to the Compose Specification schema (a pinned version, named in the verdict); a complete file also defines `services` | STRUCT-002, STRUCT-003 |
 | A complete file: have each service define either `image` OR `build` (or both) | SERVICE-001 |
 | Write every `depends_on` in the long form with a `condition` of `service_started`, `service_healthy` or `service_completed_successfully` | SERVICE-006 |
-| Use service names, network names, and volume names that are DNS label names (lowercase letters, digits and hyphens, 63 characters at most, starting and ending with a letter or digit; see Definitions) | SERVICE-002, NETWORK-002, VOLUME-002, SECRET-002, CONFIG-002 |
+| Use service names, network names, and volume names that are Domain Name System (DNS) label names (lowercase letters, digits and hyphens, 63 characters at most, starting and ending with a letter or digit; see Definitions) | SERVICE-002, NETWORK-002, VOLUME-002, SECRET-002, CONFIG-002 |
 | A complete file: reference only networks, volumes, configs and secrets that are defined in the top-level sections OR marked as `external: true` | NETWORK-001, VOLUME-001, CONFIG-001, SECRET-001 |
 | Give a password, key, token or credential variable a path under `/run/secrets/` as its value (a `_FILE` variable), mount that secret in the same service, and never pass a secret by a build argument, a command line or a label | SECRET-005, SECRET-007, SECRET-008 |
 | Inject a user name variable as `${VAR}` from `.env`, with no literal or default | SECRET-006 |
 | Name nothing `x` or `foo`, and use reverse-DNS label keys, never the reserved `com.docker.compose.*` prefix | NAMING-001, NAMING-002, NAMING-003 |
 | Use `${VAR}` interpolation syntax for variable references; never hardcode environment-specific values | ENV-001, ENV-002 |
 | Inject every port number, host and container side, as `${VAR}` with no default; each injected value is an integer from 1 to 65535 | ENV-005 |
-**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `composecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker-compose/`); a test fails if the tables are edited by hand.
+**The rule tables are generated.** `make py-docs` (run from `docker-compose/`) writes each table between the `rules:begin` and `rules:end` markers from `composecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs`. A test fails if the tables are edited by hand.
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding.
 
-**Applicability.** A rule applies only where the file has something for it to check. A rule about `ports` has nothing to check in a file with no ports. A rule marked "in a complete file" has nothing to check in a component. Such a rule is *not applicable*: it produces no finding, cannot fail the file, and is listed in the result under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver. Nothing a file says can switch a rule off (F5); the only thing a file declares is what kind of file it is (STRUCT-005), and the rules that follow from that are written into the standard.
+**Applicability.** A rule applies only where the file has something for it to check. A rule about `ports` has nothing to check in a file with no ports. A rule marked "in a complete file" has nothing to check in a component. Such a rule is *not applicable*. It produces no finding and cannot fail the file. The result lists it under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver. Nothing a file says can switch a rule off (F5). The only thing a file declares is what kind of file it is (STRUCT-005). The standard states the rules that follow from that kind.
 
 ## Definitions
 
 ### DNS label name
 
-The name of a service, network, volume, secret or config must be a **DNS label name**, exactly:
+The name of a service, network, volume, secret or config must be a **DNS label name**, exactly as follows.
 
 - 1 to 63 characters;
 - only the lowercase letters `a` to `z`, the digits `0` to `9` and the hyphen `-`;
@@ -49,23 +49,23 @@ Where each part comes from:
 
 | Part | Source |
 |---|---|
-| Letters, digits and hyphen only; a digit may start the name | [RFC 1123, section 2.1](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) (which relaxes [RFC 952](https://www.rfc-editor.org/rfc/rfc952)'s rule that a name starts with a letter) |
+| Letters, digits and hyphen only; a digit may start the name | [Request for Comments (RFC) 1123, section 2.1](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) (which relaxes [RFC 952](https://www.rfc-editor.org/rfc/rfc952)'s rule that a name starts with a letter) |
 | No hyphen at the start or the end | RFC 952, kept by RFC 1123 section 2.1 |
 | At most 63 characters | [RFC 1035, section 2.3.1](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1) (a label is 63 octets or fewer) |
 | No underscore | Not allowed in a host name by RFC 952 and RFC 1123 |
-| No dot | A dot separates labels in a DNS name, so a name with a dot is several labels, not one |
-| Lowercase only | **House rule, not in the RFCs.** DNS compares names without regard to case ([RFC 4343](https://www.rfc-editor.org/rfc/rfc4343)), so `Web` and `web` are one host. One spelling means one name for one thing (P4) |
+| No dot | A dot separates labels in a DNS name, so a name with a dot is several labels, not one. |
+| Lowercase only | **House rule, not in the RFCs.** DNS compares names without regard to case ([RFC 4343](https://www.rfc-editor.org/rfc/rfc4343)), so `Web` and `web` are one host. One spelling means one name for one thing (P4). |
 
-The standard is stricter than Compose on purpose: Compose accepts more (such as underscores and capital letters). A service name is used as a host name on the network, so the host name rules apply.
+The standard is stricter than Compose on purpose: Compose accepts more (such as underscores and capital letters). Compose uses a service name as a host name on the network, so the host name rules apply.
 
 ### Complete file and component
 
-The checker judges one file at a time and never reads another (PRD section 6: no cross-file checks). Some Compose files are not meant to stand alone, such as a development override. So a file says what it is, on its first line (STRUCT-005):
+The checker judges one file at a time and never reads another (Product Requirements Document (PRD) section 6: no cross-file checks). Some Compose files are not meant to stand alone, such as a development override. So a file says what it is, on its first line (STRUCT-005).
 
 - `# compose-kind: complete`: a file that can be run by itself.
 - `# compose-kind: component`: a file meant to be combined with other files when the project is run. It may leave out an `image`, or refer to networks, volumes, secrets and configs that another file defines.
 
-A rule that needs the whole project says "in a complete file" and does not apply to a component. Every other rule (names, paths, ports, environment values, secrets, labels, `depends_on` conditions) applies to both. Docker combines the files when the project is run; the checker does not combine them and does not check the result. The checker never infers the kind (F7).
+A rule that needs the whole project says "in a complete file" and does not apply to a component. Every other rule (names, paths, ports, environment values, secrets, labels, `depends_on` conditions) applies to both. Docker combines the files when the project is run. The checker does not combine them, and it does not check the result. The checker never infers the kind (F7).
 
 ## 1. What good looks like
 
@@ -378,7 +378,7 @@ secrets:
 
 ### 1.4 Components: development and production overrides
 
-The base file is the medium example above (`compose.yaml`, a complete file). The two files below are components: each declares `# compose-kind: component`, and neither repeats the `image` of `api`, because the base file gives it. Docker combines them when the project is run (`docker compose -f compose.yaml -f compose.prod.yaml up`; development loads `compose.override.yaml` automatically). The checker judges each file on its own and does not check the combination.
+The base file is the medium example above (`compose.yaml`, a complete file). The two files below are components. Each declares `# compose-kind: component`. Neither repeats the `image` of `api`, because the base file gives it. Docker combines them when the project is run (`docker compose -f compose.yaml -f compose.prod.yaml up`; development loads `compose.override.yaml` automatically). The checker judges each file on its own and does not check the combination.
 
 `compose.override.yaml` (development):
 
@@ -412,7 +412,7 @@ services:
           memory: 512M
 ```
 
-`.env.example` (committed; copy to `.env`, which is not committed):
+`.env.example` (committed). Copy it to `.env`, which is not committed:
 
 ```
 SHOP_VERSION=1.4.0
@@ -618,7 +618,7 @@ One canonical order, so every file reads the same way (PRD section 14: the house
 
 ## Principles
 
-Each rule is grounded in one or more of the eight principles:
+Each rule is grounded in one or more of the eight principles.
 
 - **P1:** Fail predictably — clear pass/fail, no ambiguity
 - **P2:** Explicit over implicit — spell out what you mean
@@ -633,10 +633,10 @@ Each rule is grounded in one or more of the eight principles:
 
 ## Version history
 
-- **Secrets management** (20 November 2026, before the first release; decision 014): SECRET-005 now requires a path under `/run/secrets/` (a bare `${VAR}`, `${VAR:?msg}` or no value is reported); new SECRET-007 (no secret by build argument, command line or label) and SECRET-008 (a `/run/secrets/` path is mounted by the same service). 43 rules in 9 families: SECRET is now 8. Alias and merge-key sections are reported by the rules that would read them.
+- **Secrets management** (20 November 2026, before the first release; decision 014): SECRET-005 now requires a path under `/run/secrets/`. The checker reports a bare `${VAR}`, `${VAR:?msg}` or no value. New SECRET-007 bans a secret passed by build argument, command line or label. New SECRET-008 requires that a `/run/secrets/` path is mounted by the same service. 43 rules in 9 families: SECRET is now 8. The rules that would read alias and merge-key sections report them.
 - **Version 1** (draft, 17 November 2026): Initial standard. 41 rules (43 after the secrets management revision below) in 9 families: STRUCT (7), LAYOUT (2), SERVICE (6), NETWORK (3), VOLUME (5), SECRET (6), CONFIG (4), NAMING (3), ENV (5). Baseline: Docker Compose v2.0+, Compose Specification. Security-first: SECRET-005 is priority. Each file is judged on its own, as a complete file or a component. Shared verdict contract with Bash checker. Needs only the interpreter: the Compose Specification schema is built into the checker.
-- **Revision of version 1** (15 November 2026, draft): NAMING-002 and NAMING-003 given mechanical tests; NAMING-003 limited to service labels; SECRET-005 ignores letter case; VOLUME-005 defines a bind mount; ENV-005 reads its values from the env file given to the checker; STRUCT-002 validates against the pinned Compose Specification schema, not Docker (decision 002). Decisions 002 to 007 in `docs/decisions/`.
-- **Implementation** (16 November 2026): the checker implements all 41 rules; the comfort corpus (the examples of section 1) passes every rule; the checker's line coverage is 100 per cent. No change to the rule texts.
+- **Revision of version 1** (15 November 2026, draft): NAMING-002 and NAMING-003 were given mechanical tests. NAMING-003 is limited to service labels. SECRET-005 ignores letter case. VOLUME-005 defines a bind mount. ENV-005 reads its values from the env file given to the checker. STRUCT-002 validates against the pinned Compose Specification schema, not Docker (decision 002). Decisions 002 to 007 are in `docs/decisions/`.
+- **Implementation** (16 November 2026): the checker implements all 41 rules. The comfort corpus (the examples of section 1) passes every rule. The checker's line coverage is 100 per cent. No change to the rule texts.
 - **Fourth revision** (15 November 2026, draft): to meet PRD section 14, STRUCT-007 bans anchors, aliases, merge keys and extra documents (the large example is written out in full), and LAYOUT-001 and LAYOUT-002 fix the order of top-level sections and of service keys. 41 rules in 9 families.
-- **Third revision** (15 November 2026, draft): ENV-002 limited to `environment` variables with a defined list of name endings (image versions dropped); SERVICE-003 defines a container name; ENV-004 is a rule, not a preference.
-- **Second revision** (15 November 2026, draft): the Docker dependency is dropped (decisions 002, 003); STRUCT-002 validates every file against a pinned copy of the Compose Specification schema built into the checker, so it now applies to components too.
+- **Third revision** (15 November 2026, draft): ENV-002 is limited to `environment` variables with a defined list of name endings, and image versions are dropped. SERVICE-003 defines a container name. ENV-004 is a rule, not a preference.
+- **Second revision** (15 November 2026, draft): the Docker dependency is dropped (decisions 002, 003). STRUCT-002 validates every file against a pinned copy of the Compose Specification schema built into the checker. It now applies to components too.

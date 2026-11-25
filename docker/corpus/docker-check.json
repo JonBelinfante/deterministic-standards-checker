@@ -1,0 +1,731 @@
+{
+  "files": {
+    "corpus/01-python-web.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/02-python-multistage.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/03-node-service.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/04-go-static.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/05-java-spring.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/06-dotnet-service.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/07-rust-binary.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/08-ruby-rails.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/09-php-fpm.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/10-c-program.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/11-cpp-service.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/12-scala-sbt.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/20-bash-runner-small.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/21-bash-runner-medium.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/22-bash-runner-with-library.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/30-spa-nginx.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/31-nginx-proxy.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/32-haproxy.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/33-celery-worker.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/34-batch-job.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/35-cli-terraform.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/36-cli-aws.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/37-ci-build-image.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/40-postgres-extension.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/41-redis-config.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/42-metrics-exporter.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/50-multiarch-go.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/51-build-secret.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/52-heredoc-copy.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/53-test-stage.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/56-shell-pipefail.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/57-comments-in-continuation.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/59-dev-and-prod-targets.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/60-go-dev.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/61-go-cgo.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/62-go-private-modules.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/63-go-test-and-healthcheck.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/90-poor-bash-inline-complex.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/91-poor-bash-runner-root.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/92-poor-nginx-latest.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/93-poor-ci-image.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended",
+        "LegacyKeyValueFormat",
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/94-poor-secret-in-arg.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended",
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/95-poor-heredoc-script.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/failures/F-BASE-01-base-image-tag-is-latest.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-BASE-02-base-image-has-no-tag.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-BASE-03-base-image-pinned-to-a-major-version-onl.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-BASE-04-arg-default-that-feeds-from-is-latest.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-BASE-05-arg-that-feeds-from-has-no-default.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": [
+        "InvalidDefaultArgInFrom"
+      ]
+    },
+    "corpus/failures/F-CMD-01-shell-form-cmd.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/failures/F-CMD-02-shell-form-entrypoint.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/failures/F-CMD-03-sh-c-wrapper-in-cmd.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-CMD-04-no-cmd-and-no-entrypoint.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-CMD-05-two-cmd-instructions-in-one-stage.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "MultipleInstructionsDisallowed"
+      ]
+    },
+    "corpus/failures/F-COPY-01-add-of-a-local-file.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-COPY-02-add-of-a-url.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-COPY-03-whole-build-context-copied-into-the-runt.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-ENV-01-legacy-env-key-value-form.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "LegacyKeyValueFormat"
+      ]
+    },
+    "corpus/failures/F-ENV-02-arg-used-in-a-stage-that-does-not-declar.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-HLTH-01-server-image-expose-with-no-healthcheck.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-HLTH-02-healthcheck-that-always-succeeds-true.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-LAYER-01-sources-copied-before-dependencies-are-i.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-LAYER-02-apt-install-and-cleanup-in-separate-laye.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-LAYER-03-go-sources-copied-before-go-mod-download.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-LBL-01-labels-that-are-not-namespaced.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-MISC-01-expose-22-ssh.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-MISC-02-relative-workdir.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "WorkdirRelativePath"
+      ]
+    },
+    "corpus/failures/F-MISC-03-no-workdir-files-land-in.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-MISC-04-cd-inside-run-instead-of-workdir.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-MODE-01-chmod-777.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PARSE-01-instructions-in-lower-case.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PARSE-02-a-misspelt-instruction-rum.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-PARSE-03-first-instruction-is-not-from.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-PARSE-04-crlf-line-endings.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PARSE-05-utf-8-byte-order-mark.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PARSE-06-no-final-newline.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-01-apt-get-install-without-no-install-recom.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-02-apt-lists-not-removed-in-the-same-layer.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-03-apt-get-update-in-its-own-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-04-package-installed-without-a-version.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-05-npm-install-instead-of-npm-ci.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-06-apk-add-without-no-cache.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-PKG-07-go-install-of-a-tool-at-latest.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-01-remote-script-piped-into-a-shell.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-02-six-commands-chained-in-one-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-03-a-for-loop-in-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-04-an-if-branch-in-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-05-eval-in-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-06-sudo-in-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-RUN-07-a-pipe-in-run-with-no-pipefail.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-01-secret-in-env.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/failures/F-SEC-02-secret-as-an-arg-default.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-03-token-inside-a-url-in-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-04-env-file-copied-into-the-image.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-05-registry-token-passed-as-arg-instead-of-.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/failures/F-SEC-06-private-module-token-passed-as-an-arg-an.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-07-a-password-attached-to-mysql-p-in-run.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-08-broker-password-literal-in-cmd.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-09-a-literal-bearer-token-in-a-header-argum.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-10-curl-insecure.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-11-env-git-ssl-no-verify-1.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-SEC-12-pip-install-trusted-host.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-STAGE-01-build-tools-and-sources-left-in-the-runt.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-STAGE-02-copy-from-names-a-stage-that-does-not-ex.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-STAGE-03-a-stage-that-nothing-uses.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-STAGE-04-two-stages-with-the-same-name.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": [
+        "DuplicateStageName"
+      ]
+    },
+    "corpus/failures/F-STRUCT-05-buildkit-only-syntax-with-no-syntax-dire.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-STRUCT-06-onbuild-base.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-STRUCT-07-windows-base-image.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-USER-01-no-user-instruction-runs-as-root.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-USER-02-user-root.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/failures/F-USER-03-user-0-0-root-by-number.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/failures/F-USER-04-switches-back-to-root-after-the-service-.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/legacy/L-01-python-flask-tutorial.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/legacy/L-02-node-express-tutorial.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended",
+        "LegacyKeyValueFormat"
+      ]
+    },
+    "corpus/legacy/L-03-tomcat-war.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/legacy/L-04-php-apache-wordpress.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/legacy/L-05-golang-single-stage.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/legacy/L-06-ubuntu-with-ssh.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/legacy/L-07-ruby-sinatra.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/legacy/L-08-cron-in-container.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "JSONArgsRecommended"
+      ]
+    },
+    "corpus/near-miss/N-01-checksum-download.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-02-heredoc-text-looks-like-shell.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-03-five-command-chain.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-04-lookalike-secret-names.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-05-secret-file-path.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-06-latest-in-comment-and-label.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-07-pipe-words-in-comment.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-08-add-local-archive.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-09-from-scratch.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "corpus/near-miss/N-10-digest-pinned.Dockerfile": {
+      "error": true,
+      "exit": 1,
+      "warnings": []
+    },
+    "corpus/near-miss/N-11-checksum-and-location-arg-names.Dockerfile": {
+      "error": false,
+      "exit": 1,
+      "warnings": [
+        "SecretsUsedInArgOrEnv"
+      ]
+    },
+    "corpus/near-miss/N-12-secret-by-reference-and-flags.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "testdata/comfort/bash-runner.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "testdata/comfort/large.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "testdata/comfort/medium.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    },
+    "testdata/comfort/small.Dockerfile": {
+      "error": false,
+      "exit": 0,
+      "warnings": []
+    }
+  },
+  "tool": "github.com/docker/buildx v0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5"
+}

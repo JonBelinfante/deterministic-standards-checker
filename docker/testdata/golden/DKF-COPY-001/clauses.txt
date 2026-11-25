@@ -1,0 +1,4 @@
+COPY-001.c1	A local file is copied with COPY	copy-local-file	add-local-file
+COPY-001.c2	ADD of a local archive is allowed	add-local-archive	add-local-directory
+COPY-001.c3	Each archive suffix is allowed and nothing else	add-tar-gz	add-zip
+COPY-001.c4	An ADD of a URL is COPY-002's, not COPY-001's	add-url	add-local-file

@@ -1,0 +1,4 @@
+COPY-003.c1	The final stage copies named directories	copy-named-dirs	copy-whole-context
+COPY-003.c2	Only the final stage is judged	copy-whole-in-build-stage	copy-whole-final-stage-of-two
+COPY-003.c3	COPY --from is not affected	copy-from-stage-dot	copy-whole-context
+COPY-003.c4	./ is the whole context too	copy-src-dir	copy-dot-slash

@@ -1,0 +1,3 @@
+RUN-004.c1	A pipe into sha256sum is allowed; into sh it is not	pipe-into-sha256sum	curl-pipe-sh
+RUN-004.c2	A pipe into tar is allowed; into bash it is not	pipe-into-tar	wget-pipe-bash
+RUN-004.c3	A shell is recognised with its path; a pipe in quotes is not a pipe	pipe-in-quotes	pipe-into-sh-with-path

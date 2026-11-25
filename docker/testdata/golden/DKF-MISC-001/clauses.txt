@@ -1,0 +1,2 @@
+MISC-001.c1	WORKDIR is an absolute path	absolute-workdir	relative-workdir
+MISC-001.c2	A variable may hold an absolute path; ./app is relative	variable-workdir	dot-workdir

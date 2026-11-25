@@ -4,7 +4,7 @@ Status: **agreed by Jon, 21 November 2026.** Decision numbers are per flavour; t
 
 ## How the rules were made
 
-They were drawn from the sample corpus (`docker/corpus/`), then run over it on paper (`docker/corpus/paper_audit.py`). Every conflict between a draft rule and a good corpus file was either a change to the rule or a fix to the file; the audit now reports none on the good files and none on the near-misses, and every failing file maps to a rule except the three whose rules were dropped.
+They were drawn from the sample corpus (`docker/corpus/`), then run over it on paper (`docker/corpus/paper_audit.py`). Every conflict between a draft rule and a good corpus file was either a change to the rule or a fix to the file. The audit now reports none on the good files and none on the near-misses. Every failing file maps to a rule, except the three whose rules were dropped.
 
 ## Decisions
 
@@ -22,7 +22,7 @@ They were drawn from the sample corpus (`docker/corpus/`), then run over it on p
 | 10 | **Secret names ending in a location or checksum word are not secrets** (`FILE`, `PATH`, `DIR`, `SHA256`, `SHA512`, `CHECKSUM`, `DIGEST`). | Found when a good file used `REPO_KEY_SHA256`; the same idea as Bash decision 025. |
 | 11 | **`go install` is pinned and `go get` is not used in a build** (PKG-007). | Found when the Go corpus group was added. |
 
-| 12 | **A pipe needs `pipefail`** (RUN-009), set by a `SHELL` instruction in the stage or the stage it is built from. | The PRD's strict-mode requirement would have covered a hidden failure on the left of a pipe; dropping it (decision 002) left that gap. Added after the security review. |
+| 12 | **A pipe needs `pipefail`** (RUN-009), set by a `SHELL` instruction in the stage or the stage it is built from. | The strict-mode requirement of the Product Requirements Document (PRD) would have covered a hidden failure on the left of a pipe; dropping it (decision 002) left that gap. Added after the security review. |
 | 13 | **No secret on a command line** (SEC-005): a literal `NAME=value` or `--name=value` with a sensitive name, a literal token in an `Authorization:`, `X-Api-Key:` or `X-Auth-Token:` header, or `mysql -pSECRET`. A reference (`$VAR`), a `/run/secrets/` path and a flag value (`1`, `true`) are not secrets. | Compose has the same rule (SECRET-007). The flag-value exemption came from Rails' `SECRET_KEY_BASE_DUMMY=1`, found by the paper audit. |
 | 14 | **Verification is never switched off** (SEC-006): `curl -k`, `wget --no-check-certificate`, `pip --trusted-host`, `GIT_SSL_NO_VERIFY` and the like. | It defeats the integrity guarantee that downloads and packages rely on. |
 
@@ -35,10 +35,10 @@ They were drawn from the sample corpus (`docker/corpus/`), then run over it on p
 | A health check on every server image | Decision 2. |
 | `CMD` or `ENTRYPOINT` required | Decision 4. |
 | A CGO binary must not go into `scratch` | Needs to know what the binary links, which the file does not say. |
-| Plain `http://` downloads (a proposed rule C) | A checksum (RUN-008) and SEC-006 already cover the risk, and a rule would flag legitimate checksummed fetches from HTTP-only mirrors. Skipped for version 1 (Jon, 21 November 2026). |
+| Plain `http://` downloads (a proposed rule C) | A checksum (RUN-008) and SEC-006 already cover the risk, and a rule would flag legitimate checksummed fetches from mirrors that serve only Hypertext Transfer Protocol (HTTP). Skipped for version 1 (Jon, 21 November 2026). |
 | Pin by digest only | Too strict; a version tag is readable and repeatable enough. |
 | `STOPSIGNAL`, `LABEL` content, image size, `.dockerignore` | Not decidable from one file, or a cross-file check (a later version). |
 
 ## Overlap with Docker's own checks
 
-`docker buildx build --check` overlaps eight rules (STRUCT-004, CMD-001, CMD-003, ENV-001, ENV-002, STAGE-001, MISC-001, SEC-001). They are kept: this checker is deterministic, needs only Python, passes or fails and has no waivers. The Docker rule names are from memory and to be verified. After the build, Docker's check is run over the corpus as a cross-check.
+`docker buildx build --check` overlaps eight rules (STRUCT-004, CMD-001, CMD-003, ENV-001, ENV-002, STAGE-001, MISC-001, SEC-001). They are kept. This checker is deterministic and needs only Python. It passes or fails, and it has no waivers. The Docker rule names are from memory and to be verified. After the build, Docker's check is run over the corpus as a cross-check.

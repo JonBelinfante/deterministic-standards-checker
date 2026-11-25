@@ -1,0 +1,5 @@
+RUN-008.c1	A download is checked with sha256sum in the same RUN	curl-and-sha256sum	curl-without-check
+RUN-008.c2	sha512sum counts too	curl-and-sha512sum	curl-without-check
+RUN-008.c3	gpg --verify counts; gpg alone does not	wget-and-gpg-verify	gpg-without-verify
+RUN-008.c4	wget is a fetch	wget-and-gpg-verify	wget-without-check
+RUN-008.c5	A package named curl is not a fetch	package-named-curl	curl-without-check

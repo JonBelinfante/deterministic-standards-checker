@@ -1,0 +1,5 @@
+LABEL-001.c1	A label key has at least three parts	oci-labels	short-keys
+LABEL-001.c2	Two parts are not enough	label-per-line	two-parts
+LABEL-001.c3	Each part is a lower-case DNS label	label-per-line	upper-case-key
+LABEL-001.c4	Every key is judged	oci-labels	one-bad-of-two
+LABEL-001.c5	An empty part is not a DNS label; the legacy form is judged too	label-legacy-namespaced	empty-part

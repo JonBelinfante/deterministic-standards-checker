@@ -1,0 +1,2 @@
+PKG-006.c1	apk add has --no-cache	apk-no-cache	apk-cache
+PKG-006.c2	The flag may come before add; each apk add is judged	apk-no-cache-before-add	apk-add-two-commands

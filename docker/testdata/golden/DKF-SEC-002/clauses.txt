@@ -1,0 +1,5 @@
+SEC-002.c1	No user and password in a URL	url-without-credentials	url-with-password
+SEC-002.c2	A password that is a variable reference is not a literal	url-with-variable-password	url-with-password
+SEC-002.c3	A user with no password is not a credential	url-user-only	url-with-password
+SEC-002.c4	Every instruction is judged: ENV	url-without-credentials	env-url-with-password
+SEC-002.c5	Every instruction is judged: ADD	url-without-credentials	add-url-with-password

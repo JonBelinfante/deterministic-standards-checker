@@ -1,6 +1,6 @@
 # Constitution
 
-**Version 1.** Approved by Jon Belinfante, 6 November 2026. The version is a plain integer (PRD section 7). Any change to a principle makes version 2.
+**Version 1.** Approved by Jon Belinfante, 6 November 2026. The version is a plain integer (section 7 of the Product Requirements Document (PRD)). Any change to a principle makes version 2.
 
 These principles apply to every language flavour. Each rule in each checker cites the principle (or principles) it serves. They are about **how code is written**, not what it does when run.
 
@@ -51,14 +51,14 @@ This serves four ends:
 
 Logs never record secrets (P7). The log is how the script reports on itself. It doesn't replace a clear message to the person running it.
 
-For the checker itself, observability means every finding names its rule, principle, exact location and reason. The checker writes no run log of its own into the verdict, because determinism forbids anything time-dependent there. The caller decides where verdicts are kept (PRD section 18). When the caller asks, the checker also writes a trail of every rule execution to one named file: which rules ran on which file, what each found or why it did not apply, and the hashes that tie the result to the exact input and rules. The trail holds no times, so it is the same on every run and can be compared and audited (PRD section 11, decision 017).
+For the checker itself, observability means every finding names its rule, principle, exact location and reason. The checker writes no run log of its own into the verdict, because determinism forbids anything time-dependent there. The caller decides where verdicts are kept (PRD section 18). When the caller asks, the checker also writes a trail of every rule execution to one named file. The trail records which rules ran on which file and what each found or why it did not apply. It also records the hashes that tie the result to the exact input and rules. The trail holds no times, so it is the same on every run and can be compared and audited (PRD section 11, decision 017).
 
 ## Rule of thumb for adding a rule
 
 A rule belongs in the standard only if all five hold:
 
 1. It cites the principle it serves.
-2. It states **why** in plain words: what goes wrong without it, or what it protects. A rule that can't justify itself isn't admitted, because a standard is only just if its rules explain themselves. This reason is shown to the user in every failure.
+2. It states **why** in plain words: what goes wrong without it, or what it protects. A rule that can't justify itself isn't admitted, because a standard is only just if its rules explain themselves. The checker shows this reason to the user in every failure.
 3. Where a fix exists, it says **how to fix**, in a concrete form that itself complies with the standard. The standard is strict, never lenient, but it coaches.
 4. It can be decided from the syntax tree, with no execution and no guessing at intent.
 5. A legitimate, everyday script can comply without contortion.

@@ -1,0 +1,2 @@
+SEC-004.c1	No chpasswd	no-password	chpasswd
+SEC-004.c2	No passwd command; the word in quotes is not one	passwd-in-quotes	passwd-command

@@ -8,7 +8,7 @@ The approved definition of LAY-002 (decision 007, item 6) names the groups of to
 
 ## Decision
 
-A top-level `readonly NAME="${NAME:-...}"` (or `${NAME:?...}`) is the environment block. Any other `readonly`, such as `readonly EXIT_NOT_FOUND=3`, is an "other constant" and belongs to a separate group, so one blank line separates the two. The line that reads a configuration file, and any statement that is not a named command, sit with the environment block. This is what the Python checker does.
+A top-level `readonly NAME="${NAME:-...}"` (or `${NAME:?...}`) is the environment block. Any other `readonly`, such as `readonly EXIT_NOT_FOUND=3`, is an "other constant". It belongs to a separate group, so one blank line separates the two. The line that reads a configuration file, and any statement that is not a named command, sit with the environment block. This is what the Python checker does.
 
 ## Consequences
 

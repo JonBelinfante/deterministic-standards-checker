@@ -1,0 +1,2 @@
+RUN-006.c1	No sudo	no-sudo	sudo
+RUN-006.c2	sudo after && is found; the word in quotes is not	sudo-in-quotes	sudo-after-and

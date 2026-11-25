@@ -15,21 +15,21 @@ python3 -I composecheck.pyz explain STRUCT-005
 python3 -I composecheck.pyz version
 ```
 
-- `--root` is the directory that the file names are relative to. Each file is judged on its own; a file outside the root is an error.
-- Each file uses the `.env` beside it, else `default.env` beside it, else no values (decision 013). `--env-file` overrides this for every file; its path is relative to `--root` and must be inside the root. The values are used only for the port rule (ENV-005).
+- `--root` is the directory that the file names are relative to. The checker judges each file on its own; a file outside the root is an error.
+- Each file uses the `.env` beside it, else `default.env` beside it, else no values (decision 013). `--env-file` overrides this for every file. Its path is relative to `--root` and must be inside the root. The checker uses the values only for the port rule (ENV-005).
 - The first line of each file declares its kind: `# compose-kind: complete` (runs by itself) or `# compose-kind: component` (combined with other files). The checker never infers the kind.
 
 Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checker did not run (an internal fault or the 5-second limit per file). Exit 3 gives no verdict.
 
-The single file is built with `make py-build` into `dist/composecheck.pyz`, with its checksum in `dist/composecheck.pyz.sha256`. The same source gives the same bytes.
+`make py-build` builds the single file into `dist/composecheck.pyz`, with its checksum in `dist/composecheck.pyz.sha256`. The same source gives the same bytes.
 
 ## Claude plugin
 
-`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012): the skills, the wrapper `bin/check.py` (it verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker), the standard and the comfort examples. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. `make plugin-install` builds the marketplace under `~/.claude/local-marketplaces/composecheck`, installs the plugin into Claude Code and checks it works (decision 015).
+`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012). The marketplace holds the skills, the wrapper `bin/check.py`, the standard and the comfort examples. The wrapper verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. `make plugin-install` builds the marketplace under `~/.claude/local-marketplaces/composecheck`, installs the plugin into Claude Code and checks it works (decision 015).
 
 ## Develop
 
-Run from this folder. Use Python 3.9, which CI also uses.
+Run from this folder. Use Python 3.9, which continuous integration (CI) also uses.
 
 | Command | What it does |
 |---|---|
@@ -56,7 +56,7 @@ The layout is in `docs/design/compose-checker-solution-design.md` (section 4). T
 
 ## Add a rule
 
-A rule is not done until all of these exist:
+A rule is not done until all of these exist.
 
 1. A class in the right module of `composecheck/rules/`, with one hook (`check_source`, `check_tree` or `check_service`).
 2. The rule's entry in `composecheck/data/rules.json` (text, why, fix, principles), then `make py-docs`.

@@ -1,0 +1,6 @@
+STRUCT-001.c1	Every line is a known instruction	known-instructions	unknown-instruction
+STRUCT-001.c2	A continuation has a line to continue onto	continuation-complete	continuation-at-end
+STRUCT-001.c3	The escape directive is a backslash or a backtick	escape-directive-backslash	escape-directive-invalid
+STRUCT-001.c4	Command substitution nests at most 64 levels	nested-at-the-limit	nested-over-the-limit
+STRUCT-001.c5	A here-document is closed by its delimiter	here-document-closed	here-document-unclosed
+STRUCT-001.c6	An instruction has its argument	run-with-argument	run-without-argument

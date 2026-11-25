@@ -1,0 +1,6 @@
+BASE-001.c1	A FROM names a tag	tagged	untagged
+BASE-001.c2	A digest counts as a pin	digest-only	untagged
+BASE-001.c3	Every FROM is judged, not only the first	two-stages-tagged	second-stage-untagged
+BASE-001.c4	scratch is exempt	scratch	untagged
+BASE-001.c5	A reference to an earlier stage is exempt	earlier-stage	untagged
+BASE-001.c6	An ARG default that feeds FROM is used	arg-default-tagged	arg-default-untagged

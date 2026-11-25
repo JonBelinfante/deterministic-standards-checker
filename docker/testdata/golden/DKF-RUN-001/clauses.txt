@@ -1,0 +1,4 @@
+RUN-001.c1	At most five commands	five-commands	six-commands
+RUN-001.c2	&&, ||, ; and | all count	five-with-pipe-and-semicolon	six-with-pipe-and-semicolon
+RUN-001.c3	A command inside $(...) counts	substitution-within-limit	substitution-over-limit
+RUN-001.c4	The exec form is one command	exec-form	six-commands

@@ -1,0 +1,6 @@
+RUN-002.c1	No if	no-branches	if-branch
+RUN-002.c2	No for	keyword-in-quotes	for-loop
+RUN-002.c3	No while	keyword-as-argument	while-loop
+RUN-002.c4	No until	no-branches	until-loop
+RUN-002.c5	No case	no-branches	case-branch
+RUN-002.c6	No function definition	no-branches	function-definition

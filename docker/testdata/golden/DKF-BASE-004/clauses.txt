@@ -1,0 +1,3 @@
+BASE-004.c1	An ARG that feeds FROM has a default	arg-with-default	arg-without-default
+BASE-004.c2	A fallback written in the reference is a default	fallback-in-reference	variable-not-declared
+BASE-004.c3	Every variable of the reference needs a default	default-used-in-tag	one-of-two-has-no-default

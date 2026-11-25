@@ -1,0 +1,79 @@
+name: dockerfile-release
+
+# Runs when a tag such as dockerfile-v1.2.3 is pushed (tools/release.py pushes it), and by hand for an existing tag.
+# This is the Dockerfile checker's release. Bash tags are vX.Y.Z and Compose tags compose-vX.Y.Z; neither matches this pattern.
+# It rebuilds the checker on a clean runner. If a GitHub Release for the tag already exists (made by tools/release.py),
+# it checks that the published checksum equals this build: the build is reproducible, so a second builder must get the
+# same bytes. If there is no Release after a wait, it creates one.
+on:
+  push:
+    tags: ["dockerfile-v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "An existing tag to rebuild and check, for example dockerfile-v1.2.3"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: docker
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.9"
+      - name: The tag is dockerfile-v and the version, and every version place says it
+        run: |
+          version="${TAG#dockerfile-v}"
+          checker="$(python3 -B -c 'from dockerfilecheck.version import __version__; print(__version__)')"
+          echo "tag ${TAG}, checker ${checker}"
+          test "${checker}" = "${version}"
+          python3 -B -m tools.bump_version --check
+      - name: Tests, coverage and the reference files
+        run: |
+          make py-test
+          make py-coverage
+          make py-branch
+          make py-run
+      - name: Build the checker and the plugin
+        run: |
+          make py-build
+          make plugin-build
+          tar -czf "dist/dockerfile-standard-plugin-${TAG#dockerfile-v}.tar.gz" -C dist/plugin .
+          cat dist/dockerfilecheck.pyz.sha256
+      - name: Build the release pack (releases that have a record in docs/releases/)
+        run: |
+          if test -f "docs/releases/${TAG#dockerfile-v}.md"; then
+            python3 -B -m tools.release_pack --version "${TAG#dockerfile-v}"
+          fi
+      - name: Create the Release, or check the one that exists
+        run: |
+          digest="$(cut -d' ' -f1 dist/dockerfilecheck.pyz.sha256)"
+          files=(dist/dockerfilecheck.pyz dist/dockerfilecheck.pyz.sha256 "dist/dockerfile-standard-plugin-${TAG#dockerfile-v}.tar.gz")
+          for extra in "dist/release-pack-${TAG#dockerfile-v}.md" "dist/comfort-trail-${TAG#dockerfile-v}.json"; do
+            if test -f "${extra}"; then files+=("${extra}"); fi
+          done
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if gh release view "${TAG}" > /dev/null 2>&1; then
+              published="$(gh release view "${TAG}" --json body --jq .body | grep -o '[0-9a-f]\{64\}' | head -n 1)"
+              echo "published ${published}"
+              echo "built     ${digest}"
+              test "${published}" = "${digest}"
+              echo "The Release for ${TAG} holds the checksum of this build."
+              exit 0
+            fi
+            echo "No Release for ${TAG} yet (attempt ${attempt} of 8); waiting for tools/release.py to make it."
+            sleep 15
+          done
+          gh release create "${TAG}" --title "Dockerfile checker ${TAG#dockerfile-v}" --notes "dockerfilecheck.pyz SHA-256: ${digest}" "${files[@]}"

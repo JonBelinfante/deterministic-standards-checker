@@ -1,0 +1,2 @@
+USER-001.c1	The final stage has a USER	user-in-final	no-user
+USER-001.c2	A USER in a build stage does not count	user-in-both	user-only-in-build-stage

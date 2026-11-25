@@ -1,0 +1,2 @@
+RUN-007.c1	No cd in a RUN	no-cd	cd-in-run
+RUN-007.c2	WORKDIR is used instead; cd after && is found	workdir-instead	cd-after-and

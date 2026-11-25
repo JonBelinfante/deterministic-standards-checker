@@ -1,0 +1,323 @@
+{
+  "90-poor-bash-inline-complex.Dockerfile": [
+    "DKF-BASE-002",
+    "DKF-CMD-001",
+    "DKF-MODE-001",
+    "DKF-PKG-001",
+    "DKF-PKG-002",
+    "DKF-RUN-001",
+    "DKF-USER-001"
+  ],
+  "91-poor-bash-runner-root.Dockerfile": [
+    "DKF-BASE-001",
+    "DKF-CMD-002",
+    "DKF-COPY-002",
+    "DKF-MODE-001",
+    "DKF-RUN-004",
+    "DKF-RUN-008",
+    "DKF-RUN-009",
+    "DKF-SEC-001",
+    "DKF-USER-001"
+  ],
+  "92-poor-nginx-latest.Dockerfile": [
+    "DKF-BASE-001",
+    "DKF-COPY-003",
+    "DKF-MODE-001",
+    "DKF-USER-001"
+  ],
+  "93-poor-ci-image.Dockerfile": [
+    "DKF-BASE-002",
+    "DKF-CMD-001",
+    "DKF-COPY-002",
+    "DKF-ENV-001",
+    "DKF-PKG-001",
+    "DKF-PKG-002",
+    "DKF-PKG-004",
+    "DKF-RUN-001",
+    "DKF-RUN-002",
+    "DKF-RUN-004",
+    "DKF-RUN-007",
+    "DKF-RUN-008",
+    "DKF-RUN-009",
+    "DKF-SEC-001",
+    "DKF-USER-001"
+  ],
+  "94-poor-secret-in-arg.Dockerfile": [
+    "DKF-BASE-001",
+    "DKF-CMD-001",
+    "DKF-COPY-003",
+    "DKF-LAYER-001",
+    "DKF-PKG-005",
+    "DKF-SEC-001",
+    "DKF-USER-001"
+  ],
+  "95-poor-heredoc-script.Dockerfile": [
+    "DKF-BASE-003",
+    "DKF-CMD-001",
+    "DKF-COPY-003",
+    "DKF-RUN-003",
+    "DKF-USER-001"
+  ],
+  "failures/F-BASE-01-base-image-tag-is-latest.Dockerfile": [
+    "DKF-BASE-002"
+  ],
+  "failures/F-BASE-02-base-image-has-no-tag.Dockerfile": [
+    "DKF-BASE-001"
+  ],
+  "failures/F-BASE-03-base-image-pinned-to-a-major-version-onl.Dockerfile": [
+    "DKF-BASE-003"
+  ],
+  "failures/F-BASE-04-arg-default-that-feeds-from-is-latest.Dockerfile": [
+    "DKF-BASE-002"
+  ],
+  "failures/F-BASE-05-arg-that-feeds-from-has-no-default.Dockerfile": [
+    "DKF-BASE-004"
+  ],
+  "failures/F-CMD-01-shell-form-cmd.Dockerfile": [
+    "DKF-CMD-001"
+  ],
+  "failures/F-CMD-02-shell-form-entrypoint.Dockerfile": [
+    "DKF-CMD-001"
+  ],
+  "failures/F-CMD-03-sh-c-wrapper-in-cmd.Dockerfile": [
+    "DKF-CMD-002"
+  ],
+  "failures/F-CMD-05-two-cmd-instructions-in-one-stage.Dockerfile": [
+    "DKF-CMD-003"
+  ],
+  "failures/F-COPY-01-add-of-a-local-file.Dockerfile": [
+    "DKF-COPY-001"
+  ],
+  "failures/F-COPY-02-add-of-a-url.Dockerfile": [
+    "DKF-COPY-002"
+  ],
+  "failures/F-COPY-03-whole-build-context-copied-into-the-runt.Dockerfile": [
+    "DKF-COPY-003"
+  ],
+  "failures/F-ENV-01-legacy-env-key-value-form.Dockerfile": [
+    "DKF-ENV-001"
+  ],
+  "failures/F-ENV-02-arg-used-in-a-stage-that-does-not-declar.Dockerfile": [
+    "DKF-ENV-002"
+  ],
+  "failures/F-HLTH-02-healthcheck-that-always-succeeds-true.Dockerfile": [
+    "DKF-HLTH-001"
+  ],
+  "failures/F-LAYER-01-sources-copied-before-dependencies-are-i.Dockerfile": [
+    "DKF-COPY-003",
+    "DKF-LAYER-001"
+  ],
+  "failures/F-LAYER-02-apt-install-and-cleanup-in-separate-laye.Dockerfile": [
+    "DKF-PKG-002"
+  ],
+  "failures/F-LAYER-03-go-sources-copied-before-go-mod-download.Dockerfile": [
+    "DKF-LAYER-001"
+  ],
+  "failures/F-LBL-01-labels-that-are-not-namespaced.Dockerfile": [
+    "DKF-LABEL-001"
+  ],
+  "failures/F-MISC-01-expose-22-ssh.Dockerfile": [
+    "DKF-MISC-003"
+  ],
+  "failures/F-MISC-02-relative-workdir.Dockerfile": [
+    "DKF-MISC-001"
+  ],
+  "failures/F-MISC-03-no-workdir-files-land-in.Dockerfile": [
+    "DKF-MISC-002"
+  ],
+  "failures/F-MISC-04-cd-inside-run-instead-of-workdir.Dockerfile": [
+    "DKF-RUN-007"
+  ],
+  "failures/F-MODE-01-chmod-777.Dockerfile": [
+    "DKF-MODE-001"
+  ],
+  "failures/F-PARSE-01-instructions-in-lower-case.Dockerfile": [
+    "DKF-STRUCT-004"
+  ],
+  "failures/F-PARSE-02-a-misspelt-instruction-rum.Dockerfile": [
+    "DKF-STRUCT-001"
+  ],
+  "failures/F-PARSE-03-first-instruction-is-not-from.Dockerfile": [
+    "DKF-STRUCT-003"
+  ],
+  "failures/F-PARSE-04-crlf-line-endings.Dockerfile": [
+    "DKF-STRUCT-002"
+  ],
+  "failures/F-PARSE-05-utf-8-byte-order-mark.Dockerfile": [
+    "DKF-STRUCT-002"
+  ],
+  "failures/F-PARSE-06-no-final-newline.Dockerfile": [
+    "DKF-STRUCT-002"
+  ],
+  "failures/F-PKG-01-apt-get-install-without-no-install-recom.Dockerfile": [
+    "DKF-PKG-001"
+  ],
+  "failures/F-PKG-02-apt-lists-not-removed-in-the-same-layer.Dockerfile": [
+    "DKF-PKG-002"
+  ],
+  "failures/F-PKG-03-apt-get-update-in-its-own-run.Dockerfile": [
+    "DKF-PKG-003"
+  ],
+  "failures/F-PKG-04-package-installed-without-a-version.Dockerfile": [
+    "DKF-PKG-004"
+  ],
+  "failures/F-PKG-05-npm-install-instead-of-npm-ci.Dockerfile": [
+    "DKF-PKG-005"
+  ],
+  "failures/F-PKG-06-apk-add-without-no-cache.Dockerfile": [
+    "DKF-PKG-006"
+  ],
+  "failures/F-PKG-07-go-install-of-a-tool-at-latest.Dockerfile": [
+    "DKF-PKG-007"
+  ],
+  "failures/F-RUN-01-remote-script-piped-into-a-shell.Dockerfile": [
+    "DKF-RUN-004",
+    "DKF-RUN-008",
+    "DKF-RUN-009"
+  ],
+  "failures/F-RUN-02-six-commands-chained-in-one-run.Dockerfile": [
+    "DKF-RUN-001"
+  ],
+  "failures/F-RUN-03-a-for-loop-in-run.Dockerfile": [
+    "DKF-RUN-002"
+  ],
+  "failures/F-RUN-04-an-if-branch-in-run.Dockerfile": [
+    "DKF-RUN-002"
+  ],
+  "failures/F-RUN-05-eval-in-run.Dockerfile": [
+    "DKF-RUN-005"
+  ],
+  "failures/F-RUN-06-sudo-in-run.Dockerfile": [
+    "DKF-RUN-006"
+  ],
+  "failures/F-RUN-07-a-pipe-in-run-with-no-pipefail.Dockerfile": [
+    "DKF-RUN-009"
+  ],
+  "failures/F-SEC-01-secret-in-env.Dockerfile": [
+    "DKF-SEC-001"
+  ],
+  "failures/F-SEC-02-secret-as-an-arg-default.Dockerfile": [
+    "DKF-SEC-001"
+  ],
+  "failures/F-SEC-03-token-inside-a-url-in-run.Dockerfile": [
+    "DKF-SEC-002"
+  ],
+  "failures/F-SEC-04-env-file-copied-into-the-image.Dockerfile": [
+    "DKF-SEC-003"
+  ],
+  "failures/F-SEC-05-registry-token-passed-as-arg-instead-of-.Dockerfile": [
+    "DKF-SEC-001"
+  ],
+  "failures/F-SEC-06-private-module-token-passed-as-an-arg-an.Dockerfile": [
+    "DKF-SEC-001"
+  ],
+  "failures/F-SEC-07-a-password-attached-to-mysql-p-in-run.Dockerfile": [
+    "DKF-SEC-005"
+  ],
+  "failures/F-SEC-08-broker-password-literal-in-cmd.Dockerfile": [
+    "DKF-SEC-005"
+  ],
+  "failures/F-SEC-09-a-literal-bearer-token-in-a-header-argum.Dockerfile": [
+    "DKF-RUN-008",
+    "DKF-SEC-005"
+  ],
+  "failures/F-SEC-10-curl-insecure.Dockerfile": [
+    "DKF-RUN-008",
+    "DKF-SEC-006"
+  ],
+  "failures/F-SEC-11-env-git-ssl-no-verify-1.Dockerfile": [
+    "DKF-SEC-006"
+  ],
+  "failures/F-SEC-12-pip-install-trusted-host.Dockerfile": [
+    "DKF-SEC-006"
+  ],
+  "failures/F-STAGE-01-build-tools-and-sources-left-in-the-runt.Dockerfile": [
+    "DKF-COPY-003",
+    "DKF-USER-001"
+  ],
+  "failures/F-STAGE-02-copy-from-names-a-stage-that-does-not-ex.Dockerfile": [
+    "DKF-STAGE-002"
+  ],
+  "failures/F-STAGE-04-two-stages-with-the-same-name.Dockerfile": [
+    "DKF-STAGE-001"
+  ],
+  "failures/F-STRUCT-05-buildkit-only-syntax-with-no-syntax-dire.Dockerfile": [
+    "DKF-STRUCT-005"
+  ],
+  "failures/F-STRUCT-06-onbuild-base.Dockerfile": [
+    "DKF-STRUCT-006"
+  ],
+  "failures/F-STRUCT-07-windows-base-image.Dockerfile": [
+    "DKF-STRUCT-007"
+  ],
+  "failures/F-USER-01-no-user-instruction-runs-as-root.Dockerfile": [
+    "DKF-USER-001"
+  ],
+  "failures/F-USER-02-user-root.Dockerfile": [
+    "DKF-USER-002"
+  ],
+  "failures/F-USER-03-user-0-0-root-by-number.Dockerfile": [
+    "DKF-USER-002"
+  ],
+  "failures/F-USER-04-switches-back-to-root-after-the-service-.Dockerfile": [
+    "DKF-USER-002"
+  ],
+  "legacy/L-01-python-flask-tutorial.Dockerfile": [
+    "DKF-BASE-003",
+    "DKF-CMD-001",
+    "DKF-COPY-003",
+    "DKF-LAYER-001",
+    "DKF-USER-001"
+  ],
+  "legacy/L-02-node-express-tutorial.Dockerfile": [
+    "DKF-BASE-002",
+    "DKF-CMD-001",
+    "DKF-COPY-003",
+    "DKF-ENV-001",
+    "DKF-LAYER-001",
+    "DKF-PKG-005",
+    "DKF-USER-001"
+  ],
+  "legacy/L-03-tomcat-war.Dockerfile": [
+    "DKF-BASE-003",
+    "DKF-COPY-001",
+    "DKF-MODE-001",
+    "DKF-USER-001"
+  ],
+  "legacy/L-04-php-apache-wordpress.Dockerfile": [
+    "DKF-BASE-003",
+    "DKF-COPY-003",
+    "DKF-MODE-001",
+    "DKF-PKG-001",
+    "DKF-PKG-002",
+    "DKF-SEC-001",
+    "DKF-USER-001"
+  ],
+  "legacy/L-05-golang-single-stage.Dockerfile": [
+    "DKF-CMD-001",
+    "DKF-COPY-003",
+    "DKF-PKG-007",
+    "DKF-USER-001"
+  ],
+  "legacy/L-06-ubuntu-with-ssh.Dockerfile": [
+    "DKF-MISC-003",
+    "DKF-PKG-001",
+    "DKF-PKG-002",
+    "DKF-RUN-009",
+    "DKF-SEC-004",
+    "DKF-USER-001"
+  ],
+  "legacy/L-07-ruby-sinatra.Dockerfile": [
+    "DKF-COPY-003",
+    "DKF-PKG-001",
+    "DKF-PKG-002",
+    "DKF-USER-001"
+  ],
+  "legacy/L-08-cron-in-container.Dockerfile": [
+    "DKF-BASE-001",
+    "DKF-CMD-001",
+    "DKF-PKG-001",
+    "DKF-PKG-002",
+    "DKF-USER-001"
+  ]
+}

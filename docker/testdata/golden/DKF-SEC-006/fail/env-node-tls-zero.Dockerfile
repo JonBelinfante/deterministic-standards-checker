@@ -1,0 +1,2 @@
+FROM python:3.12.4-slim-bookworm
+ENV NODE_TLS_REJECT_UNAUTHORIZED=0

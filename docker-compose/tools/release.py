@@ -75,6 +75,8 @@ def archive_plugin(version: str, out: str = "dist") -> str:
             for name in sorted(names):
                 full = os.path.join(folder, name)
                 tar.add(full, arcname=os.path.relpath(full, source), recursive=False)
+        tar.add(os.path.join(DOCKER_DIR, os.pardir, "LICENSE"), arcname="LICENSE")
+        tar.add(os.path.join(DOCKER_DIR, os.pardir, "NOTICE"), arcname="NOTICE")
     return path
 
 
@@ -102,7 +104,7 @@ def release(tag: str, dry_run: bool) -> None:
     run(["git", "push", REMOTE, tag])
     run(["gh", "release", "create", tag, "--title", f"Compose checker {version}",
          "--notes", f"composecheck.pyz SHA-256: {digest}", "dist/composecheck.pyz", "dist/composecheck.pyz.sha256", archive,
-         f"dist/release-pack-{version}.md", f"dist/comfort-trail-{version}.json"])
+         f"dist/release-pack-{version}.md", f"dist/comfort-trail-{version}.json", os.path.join("..", "LICENSE"), os.path.join("..", "NOTICE")])
 
 
 def main(argv: list) -> int:

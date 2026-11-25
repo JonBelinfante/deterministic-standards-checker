@@ -1,0 +1,2 @@
+ENV-001.c1	ENV uses KEY=value	env-key-value	env-legacy
+ENV-001.c2	Several pairs in one ENV are the right form	env-several	env-legacy-several-words

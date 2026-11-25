@@ -1,0 +1,5 @@
+RUN-009.c1	A pipe comes after a SHELL with -o pipefail	pipe-with-pipefail-shell	pipe-without-pipefail
+RUN-009.c2	The SHELL of the stage it is built from counts	pipefail-from-base-stage	shell-without-pipefail
+RUN-009.c3	A RUN with no pipe needs no SHELL	no-pipe	pipe-without-pipefail
+RUN-009.c4	The SHELL must come before the RUN	shell-before-run	shell-after-run
+RUN-009.c5	A SHELL in an unrelated stage does not count	shell-before-run	pipefail-in-another-stage

@@ -1,0 +1,5 @@
+PKG-004.c1	A named pip package is pinned with ==	pinned	unpinned
+PKG-004.c2	An install from a requirements file is not judged	requirements-file	unpinned-with-requirements-option
+PKG-004.c3	Extras do not hide the pin	pinned-with-extras	minimum-version-only
+PKG-004.c4	python -m pip is pip	python-m-pip-pinned	python-m-pip-unpinned
+PKG-004.c5	A local project path is not a named package	local-project	unpinned

@@ -2,7 +2,7 @@
 
 `run-corpus.sh` runs every script in `testdata/comfort/` and checks exit codes and key output: the normal path, every error path, the failure trace, run logs, cleanup, and the configuration file route (33 checks).
 
-The harness imports the standard's runtime library, so `runtime.sh` (a copy of `testdata/comfort/runtime.sh`) sits beside it in this folder; keep the two together when you copy the harness to another machine.
+The harness imports the standard's runtime library. So `runtime.sh` (a copy of `testdata/comfort/runtime.sh`) sits beside it in this folder. Keep the two together when you copy the harness to another machine.
 
 Run it on each supported platform with that platform's own tools. Results (12 November 2026 unless a row says otherwise, 33 checks; the first three were 27 checks on 6 November before `whole-script-proof.sh` was added):
 
@@ -24,9 +24,9 @@ Run it on each supported platform with that platform's own tools. Results (12 No
 | Bash 5.0, the baseline (Docker `bash:5.0`; 15 November 2026, standard version 7, run log) | 5.0.18 | 33 passed |
 | Linux with GNU tools (Debian 13, Docker, aarch64; 15 November 2026, standard version 7, run log) | 5.2.37 | 33 passed |
 | Alpine 3.24 (Docker, aarch64, BusyBox, musl; 15 November 2026, standard version 7, run log) | 5.3.9 | 33 passed |
-| Windows, Git Bash | | not run. Accepted by Jon Belinfante on 12 November 2026 as covered by reasoning: it cannot be reached from the machines used so far |
+| Windows, Git Bash | | not run. Accepted by Jon Belinfante on 12 November 2026 as covered by reasoning: it cannot be reached from the machines used so far. |
 
-**Signals and the log file (15 November 2026, decision 024).** The 33 checks start and end the run log of every medium and large script, with `id`, `mv` and `mktemp` on each platform's own tools (BusyBox on Alpine). They do not send signals, which behave differently by platform, so a short script was also run on each of the four platforms above: it imports `runtime.sh`, is started in the background with `--demo value`, and is sent SIGTERM and then (in a second run) SIGHUP once it says it is ready. On all four: SIGTERM gave exit 143 and SIGHUP exit 129; the log's last lines were `ERROR interrupted by SIGNAME` and `finished with status 143` (or 129); the log was named `sig.sh-UTCSTAMP-PID.log`; no work folder was left behind; and the option value `value` appeared nowhere in the log. SIGINT is not sent from a background job (a shell starts those with SIGINT ignored, which Bash cannot trap); `tests/test_runtime_signals.py` covers it with real signals on the machines that run the suite.
+**Signals and the log file (15 November 2026, decision 024).** The 33 checks start and end the run log of every medium and large script, with `id`, `mv` and `mktemp` on each platform's own tools (BusyBox on Alpine). They do not send signals, because signals behave differently by platform. A short script was therefore also run on each of the four platforms above. It imports `runtime.sh`, is started in the background with `--demo value`, and is sent SIGTERM and then (in a second run) SIGHUP once it says it is ready. On all four platforms, SIGTERM gave exit 143 and SIGHUP gave exit 129. The log's last lines were `ERROR interrupted by SIGNAME` and `finished with status 143` (or 129). The log was named `sig.sh-UTCSTAMP-PID.log`. No work folder was left behind, and the option value `value` appeared nowhere in the log. SIGINT is not sent from a background job, because a shell starts those with SIGINT ignored. Bash cannot trap an ignored signal. `tests/test_runtime_signals.py` covers SIGINT with real signals on the machines that run the suite.
 
 ```
 WORK_DIR=/tmp/corpus-work CORPUS_DIR=$PWD/testdata/comfort bash tests/portability/run-corpus.sh

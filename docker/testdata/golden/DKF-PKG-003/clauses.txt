@@ -1,0 +1,2 @@
+PKG-003.c1	apt-get update is in the same RUN as the install	update-and-install	update-alone
+PKG-003.c2	A semicolon joins them as well as &&	update-and-install-semicolon	update-then-install-runs

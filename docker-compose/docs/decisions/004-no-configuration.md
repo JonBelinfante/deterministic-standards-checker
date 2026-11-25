@@ -1,6 +1,6 @@
 # 004. No configuration file or option for the Compose checker
 
-Status: **agreed by Jon, 15 November 2026** (follows PRD F10 and AC8 and the constraint "no configuration knobs" in CLAUDE.md). Recorded 15 November 2026.
+Status: **agreed by Jon, 15 November 2026** (follows the Product Requirements Document (PRD) functional requirement F10 and acceptance criterion AC8 and the constraint "no configuration knobs" in CLAUDE.md). Recorded 15 November 2026.
 
 ## Decision
 
@@ -12,5 +12,5 @@ Configuration can only tune a number (PRD F10, section 12). The Compose standard
 
 ## Consequences
 
-- `composecheck/rules/*.py` and `composecheck/rules/base.py` stop importing `Thresholds` and take `check(source)`. The current scaffold passes `config` and imports `..config`, which does not exist; it is changed when the rules are built, not in this step.
+- `composecheck/rules/*.py` and `composecheck/rules/base.py` stop importing `Thresholds` and take `check(source)`. The current scaffold passes `config` and imports `..config`, which does not exist. We change it when the rules are built, not in this step.
 - If a rule ever needs a number that differs between projects, that is a new standard version and a checker release (PRD section 12), not an option.

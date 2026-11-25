@@ -6,37 +6,37 @@ The rules are in [compose-standard.md](../compose-standard.md) and `composecheck
 
 ## 1. Goal
 
-A deterministic checker that judges whether a Docker Compose file is written to a house standard, so that Compose files are consistent, readable and predictable the first time they are written. It never runs containers and never judges whether the application works (PRD section 6).
+A deterministic checker judges whether a Docker Compose file is written to a house standard. Its purpose is to make Compose files consistent, readable and predictable when they are first written. It never runs containers. It never judges whether the application works; section 6 of the Product Requirements (PRD) puts that out of scope.
 
 ## 2. Decisions taken
 
 | Decision | Detail |
 |---|---|
-| Independent of Bash | Its own copy of every module; no import of `bashcheck`; the Bash code does not change. Only the specification is shared: constitution, PRD, verdict contract, exit codes, shape of `rules.json`. Decision 001. |
+| Independent of Bash | It has its own copy of every module and imports nothing from `bashcheck`. The Bash code does not change. Only the specification is shared: constitution, PRD, verdict contract, exit codes and the shape of `rules.json`. Decision 001. |
 | Schema built in | STRUCT-002 validates every file against a pinned copy of the Compose Specification schema, with the checker's own validator. Docker is not used. The PRD is unchanged. Decision 002. |
-| One schema version | Pinned in the checker; the header names its commit and SHA-256. Updating it is a checker release. Decision 003. |
+| One schema version | The checker pins one schema version. The header names its commit and SHA-256. Updating the schema is a checker release. Decision 003. |
 | One file at a time | No cross-file checks (PRD section 6). The checker never combines files. |
 | Complete files and components | A file declares `# compose-kind: complete` or `# compose-kind: component` on its first line (STRUCT-005). Rules that need the whole project apply to complete files only. The checker never infers the kind (F7). |
 | Every rule runs on every file | As in Bash. The caller cannot select, skip or add rules. A rule with nothing to check returns `applicable=False` (no finding, listed under `rulesNotApplicable`). |
 | No configuration | No `--config`, no thresholds. The rule takes the parsed file and nothing else. Decision 004. |
-| Own YAML parser | Standard library only (Bash decision 008, the accepted interpreter). A separate module with no knowledge of Compose, so it can be reused. Keeps line, column and comments. Reads block and flow mappings and sequences, plain and quoted scalars, `\|` and `>` blocks and comments. Recognises anchors, aliases, merge keys and extra documents only to report them under STRUCT-007; it never resolves or expands them (PRD section 14). Fails under STRUCT-001 on anything else. Has a nesting limit of 64 (decision 009) and the per-file time limit. |
-| Schema checked on the checker's own tree | The validator reads the same tree as every other rule, so every finding has a line and column. It applies to complete files and components. A bare `${VAR}` is accepted wherever the schema expects a number, integer or boolean. |
+| Own YAML parser | Standard library only (Bash decision 008, the accepted interpreter). It is a separate module with no knowledge of Compose, so it can be reused. It keeps line, column and comments. It reads block and flow mappings and sequences, plain and quoted scalars, `\|` and `>` blocks and comments. It recognises anchors, aliases, merge keys and extra documents only to report them under STRUCT-007. It never resolves or expands them (PRD section 14). It fails under STRUCT-001 on anything else. It has a nesting limit of 64 (decision 009) and the per-file time limit. |
+| Schema checked on the checker's own tree | The validator reads the same tree as every other rule, so every finding has a line and column. It applies to complete files and components. The validator accepts a bare `${VAR}` wherever the schema expects a number, integer or boolean. |
 | Same exit codes as Bash | 0 conforms, 1 does not, 2 usage or input error, 3 the checker did not run. |
 | Checker did not run | An internal error or the 5-second limit: one plain line on standard error giving the reason, exit 3, no report, no claim about the file. Never pass, fail or "cannot determine". |
-| Shared helpers | Where rules share a definition it lives once in a helper module, `names.py` (`dns_label_problem`, `NameRule`) for the DNS-name rules. |
-| Names | A name must be a DNS label name (RFC 1123 section 2.1, RFC 1035 section 2.3.1; lowercase is a house rule). |
+| Shared helpers | Where rules share a definition, it lives once in a helper module, `names.py` (`dns_label_problem`, `NameRule`), for the Domain Name System (DNS) name rules. |
+| Names | A name must be a DNS label name under Request for Comments (RFC) 1123, section 2.1, and RFC 1035, section 2.3.1. Lowercase is a house rule. |
 | Rule tests | Decision 005 gives each judgement a mechanical test. |
 | PRD section 14 | STRUCT-007 bans anchors, aliases, merge keys and extra documents; LAYOUT-001 and LAYOUT-002 impose the canonical order. 43 rules in 9 families. Decision 008. |
 
 ## 3. Scope (phase 1)
 
-In: one Compose file per judgement, complete or component; the rules of the standard; text and JSON output; `check`, `rules`, `explain` and `version` commands.
+In: one Compose file per judgement, complete or component. Also in: the rules of the standard, text and JavaScript Object Notation (JSON) output, and the `check`, `rules`, `explain` and `version` commands.
 
 Out: combining files, `extends` and `include` handling, checking that a combination is valid, deployment, image-specific rules (phase 2), the optional trail (later, as in Bash decision 017).
 
 ## 4. Modular design and interfaces
 
-The Compose checker keeps the module design of the Bash checker (`bash/docs/design/bash-checker-solution-design.md`, sections 6.1, 6.2 and 6.9), and applies the SOLID principles to it. Each module has one job; modules depend on interfaces, not on each other's internals; the layers form a one-way staircase, which `tests/test_architecture.py` enforces.
+The Compose checker keeps the module design of the Bash checker (`bash/docs/design/bash-checker-solution-design.md`, sections 6.1, 6.2 and 6.9). It applies the Single responsibility, Open/closed, Liskov substitution, Interface segregation and Dependency inversion principles (SOLID) to that design. Each module has one job. Modules depend on interfaces, not on each other's internals. The layers form a one-way staircase, which `tests/test_architecture.py` enforces.
 
 ### 4.1 Components and their single responsibility
 
@@ -53,7 +53,7 @@ The Compose checker keeps the module design of the Bash checker (`bash/docs/desi
 | Deadline | `deadline.py` | The per-file 5-second limit; the only clock (decision 015 of Bash, as here) | Anything else |
 | Orchestrator | `orchestrator.py` | Run every rule on every file, join findings to the catalogue, order them | Do input or output |
 | Verdict | `verdict.py` | Hold the result and render it as text or JSON | Know how a finding was found |
-| CLI | `cli.py`, `__main__.py` | Arguments, output, exit codes; the composition root that builds the objects above | Anything else |
+| Command line interface (CLI) | `cli.py`, `__main__.py` | Arguments, output, exit codes; the composition root that builds the objects above | Anything else |
 
 `standard.py` holds the lists the rule texts quote (reserved prefix, sensitive words, user-name words, placeholder words, the layout orders, the port range). A test fails if a list and its rule text disagree.
 
@@ -74,12 +74,12 @@ Every rule is a class with an `id` and one of three hooks. The base class owns `
 - **Single responsibility.** One module per concern (4.1). A parser file is one construct (`block`, `flow`, `scalars`); a schema keyword is one class.
 - **Open/closed.** A new rule is a new class in its family module and one line in the registry. A new schema keyword is one `Keyword` subclass in `schema/keywords/` and one entry in the keyword registry; the validator is not edited.
 - **Liskov substitution.** Every rule base keeps the `check` contract (4.2), so the orchestrator treats all rules alike. Every `Keyword` returns the same `Problem` list for any instance.
-- **Interface segregation.** A `ServiceRule` gets one service, not the whole tree. The validator is given a read-only tree and the schema, not the source object. `values.py` is given to the rules that judge ports and secrets only.
+- **Interface segregation.** A `ServiceRule` gets one service, not the whole tree. The validator takes a read-only tree and the schema, not the source object. Only the rules that judge ports and secrets receive `values.py`.
 - **Dependency inversion.** The orchestrator takes the catalogue, the list of rules and a deadline factory as arguments. The CLI builds them (the composition root). Rules depend on the `Rule` base and the shared facts, not on `sources.py` or `cli.py`.
 
 ### 4.4 Shared facts, and the layering
 
-Several rule families ask the same question. Each answer is computed once, in one module, and judges nothing:
+Several rule families ask the same question. The checker computes each answer once, in one module that judges nothing:
 
 | Module | The question it answers | Used by |
 |---|---|---|
@@ -162,7 +162,7 @@ sequenceDiagram
 ### 4.7 Separation of concerns
 
 - **Where versus why.** A rule reports a line, a column and a detail. The reason, fix and principles come only from the catalogue, joined by the orchestrator, so wording can change without touching logic.
-- **Order versus judgement.** Rules run in ID order and findings are sorted by the orchestrator. No rule affects another rule's result.
+- **Order versus judgement.** Rules run in rule identifier (ID) order, and the orchestrator sorts findings. No rule affects another rule's result.
 - **Applicability is explicit.** `Outcome(applicable=False)` means nothing to check. It cannot fail a file.
 - **Faults are loud.** An exception inside a rule becomes an internal error (exit 3), never a pass.
 - **The orchestrator is small.** It holds no rule logic and does no input or output.
@@ -287,7 +287,7 @@ classDiagram
 4. The YAML parser builds the tree. If it fails, the file fails STRUCT-001 and every tree rule is not applicable.
 5. The schema validator checks the tree (STRUCT-002), for a complete file or a component.
 6. The other rules run on the tree and the declared kind. ENV-005 reads values from the env file.
-7. Findings are joined to the catalogue, ordered, and rendered.
+7. The orchestrator joins findings to the catalogue and orders them. The verdict renders them.
 
 ## 6. The verdict
 
@@ -309,14 +309,14 @@ The overall wording is "conforms to the Compose standard, version 1", never "thi
 
 | Situation | Outcome |
 |---|---|
-| The file does not parse | Fails STRUCT-001 at the error's line and column; exit 1. Tree rules are not applicable. |
-| Bytes are not LF-terminated UTF-8 without a byte-order mark | Fails STRUCT-004; exit 1. |
+| The file does not parse. | Fails STRUCT-001 at the error's line and column; exit 1. Tree rules are not applicable. |
+| Bytes are not line feed (LF) terminated 8-bit Unicode Transformation Format (UTF-8) without a byte-order mark. | Fails STRUCT-004; exit 1. |
 | No kind declaration | Fails STRUCT-005; exit 1. |
-| A file does not conform to the schema | Fails STRUCT-002 at the offending key or value; exit 1. |
-| A file uses `include:` or `extends:` | Fails STRUCT-006; the checker follows neither; exit 1. |
-| A file is outside the root, unreadable or missing, or the env file is missing | No report; exit 2 and a message on standard error. |
-| A rule raises, or the 5-second limit is reached | Exit 3, the rule or file named. |
-| The file nests more than the limit | Fails STRUCT-001; exit 1. |
+| A file does not conform to the schema. | Fails STRUCT-002 at the offending key or value; exit 1. |
+| A file uses `include:` or `extends:`. | Fails STRUCT-006; the checker follows neither; exit 1. |
+| A file is outside the root, unreadable or missing, or the env file is missing. | No report; exit 2 and a message on standard error. |
+| A rule raises, or the 5-second limit is reached. | Exit 3, the rule or file named. |
+| The file nests more than the limit. | Fails STRUCT-001; exit 1. |
 
 ## 8. Determinism
 
@@ -328,16 +328,16 @@ The checker reads files it did not write.
 
 | Threat | Defence | Proved by |
 |---|---|---|
-| The file is run, sourced or evaluated | Nothing is executed. No process, `eval`, `exec` or network module may be imported. Interpolation is read, never expanded. | `tests/test_architecture.py`; `tests/test_safety.py` |
-| The file names a path outside the inputs (`include:`, `extends:`, `env_file:`) | None of them is read; `include:` and `extends:` fail STRUCT-006 | `tests/test_safety.py` |
+| The file is run, sourced or evaluated. | The checker executes nothing. No process, `eval`, `exec` or network module may be imported. The checker reads interpolation but never expands it. | `tests/test_architecture.py`; `tests/test_safety.py` |
+| The file names a path outside the inputs (`include:`, `extends:`, `env_file:`). | The checker reads none of them. `include:` and `extends:` fail STRUCT-006. | `tests/test_safety.py` |
 | Deep nesting | More than 64 levels fails STRUCT-001 (decision 009) | `tests/test_limits.py`, at and beyond the limit |
-| A very large or slow file | Each file may take 5 seconds, then exit 3 (decision 015 of Bash, as here) | `tests/test_limits.py`, with a clock the test controls |
-| Bytes that are not text | Byte-order mark, CRLF and invalid UTF-8 are reported by STRUCT-004 | `tests/test_encoding.py` |
-| A rule with a defect | A rule that raises is exit 3, never a pass | `tests/test_orchestrator.py` |
+| A very large or slow file | Each file may take 5 seconds, then exit 3 (decision 015 of Bash, as here). | `tests/test_limits.py`, with a clock the test controls |
+| Bytes that are not text | Byte-order mark, carriage return and line feed (CRLF) and invalid UTF-8 are reported by STRUCT-004. | `tests/test_encoding.py` |
+| A rule with a defect | A rule that raises gives exit 3, never a pass. | `tests/test_orchestrator.py` |
 | Output that differs by machine | No environment, locale, host or network; sorted files and findings; paths relative to the root | `tests/test_determinism.py` |
-| Anchors and aliases that multiply a file's size | Not resolved (STRUCT-007 fails them), so no expansion can happen | `tests/test_limits.py` |
+| Anchors and aliases that multiply a file's size | The checker does not resolve them (STRUCT-007 fails them), so no expansion can happen. | `tests/test_limits.py` |
 
-What the checker does not defend against: a file that is valid but wrong for the application (outside scope, PRD section 6), and a very large file that fits in the time limit but uses a lot of memory.
+The checker does not defend against two things. A file can be valid but wrong for the application (outside scope, PRD section 6). A very large file can fit in the time limit yet use a lot of memory.
 
 ## 9. Open points
 
@@ -352,7 +352,7 @@ What the checker does not defend against: a file that is valid but wrong for the
 | The YAML subset | No anchors, aliases, merge keys or extra documents (PRD section 14); banned by STRUCT-007, never resolved. Agreed. | Decision 008 |
 | Canonical layout (PRD section 14) | LAYOUT-001 (top-level order) and LAYOUT-002 (service key order). Agreed. | Decision 008 |
 
-No point is open. Decisions 007 (`--env-file` required) and 009 (AC9 and AC12 apply; nesting limit 64) are agreed.
+No point is open. Decisions 007 (`--env-file` required) and 009 are agreed. Under decision 009, acceptance criteria (AC) AC9 and AC12 apply, and the nesting limit is 64.
 
 ## 10. Built, and where the build differs from this design
 
@@ -362,12 +362,12 @@ Differences from the design text, each recorded where it was decided:
 
 | Design says | Built | Why and where |
 |---|---|---|
-| `schema.py` (section 10, step 2) | a package, `schema/`, one class per keyword (4.11) | section 4.11 specifies one class per keyword, in the `schema/keywords/` package |
-| `Source` holds the tree once the parser is built | `sources.load` parses each file: `tree`, `parse_error`, `marks`, and the env values (`env`) | phase 1 and phase 3 plan (P2-1, P3-6) |
+| `schema.py` (section 10, step 2) | a package, `schema/`, one class per keyword (4.11) | section 4.11 specifies one class per keyword, in the `schema/keywords/` package. |
+| `Source` holds the tree once the parser is built | `sources.load` parses each file: `tree`, `parse_error`, `marks`, and the env values (`env`). | phase 1 and phase 3 plan (P2-1, P3-6) |
 | the env file is a path relative to the current directory | a path relative to `--root`, inside it | decision 010 |
 | `ServiceRule` built with the services fact (F-5, F-7) | built in phase 4, with `services.py` | delivery plan F-5, F-7 |
 | env-file values read by `values.py` (F-4) | built in phase 8; each `SourceFile` carries the values | delivery plan F-4 |
 | scalar typing of the schema (not stated) | YAML 1.2 core typing; a bare `${NAME}` accepted where a string, number, integer or boolean is expected | decision 011 (proposed) |
 | the time limit checked per file | checked before and after each rule, not inside one rule | delivery plan P2-7 |
 
-Not built: nothing in the design. Coverage: line coverage 100 per cent (`make py-coverage`) and branch coverage 100 per cent on the if, for and while arcs (`make py-branch`). The reference results for the schema validator are recorded (test strategy, section 4).
+Not built: nothing in the design. Coverage: line coverage 100 per cent (`make py-coverage`) and branch coverage 100 per cent on the if, for and while arcs (`make py-branch`). The test strategy, section 4, records the reference results for the schema validator.

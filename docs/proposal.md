@@ -4,7 +4,7 @@
 
 > Status note: the requirements are approved (v1.0) but the product is not yet built. Everything below describes what the Bash release is specified to do and the tests that will prove it. Items in [square brackets] are to be completed before this goes to a client.
 >
-> Update 12 November 2026: the Bash release is built, in Python (standard library only), and delivered as one checksum-verified file that needs a supported Python. Read "binary" below as that file (PRD v1.3, decision 008).
+> Update 12 November 2026: the Bash release is built, in Python (standard library only), and delivered as one checksum-verified file that needs a supported Python. Read "binary" below as that file (Product Requirements Document (PRD) v1.3, decision 008).
 
 ---
 
@@ -14,9 +14,9 @@ Consistency of style and structure matters for readability and maintenance. It i
 
 - **Convention and review.** The standard lives in documents and people's heads. One reviewer accepts what another rejects.
 - **Existing linters.** They check many mechanical things, but each has its own vocabulary and defaults. None is organised around your principles, so a failure says what was flagged, not why it matters. A team ends up with several unrelated rule sets.
-- **Asking a language model to review.** The answer isn't repeatable, it depends on a remote service, source code leaves the machine, and model capacity is spent on checks that are mechanical.
+- **Asking a language model to review.** The answer isn't repeatable. It depends on a remote service, source code leaves the machine, and model capacity is spent on checks that are mechanical.
 
-AI agents now write code in volume, which makes all three worse.
+Artificial intelligence (AI) agents now write code in volume, which makes all three worse.
 
 ## 2. The proposal
 
@@ -63,7 +63,7 @@ The same discipline applies to how the answer is produced.
 
 ### How we test it
 
-Determinism is a tested property, not a claim. The Bash release is accepted only when output is byte-identical across at least two operating systems, with files supplied in different orders, and under different locales, working directories, environments, hostnames and times of day. Network-blocked and file-access-traced runs confirm nothing outside the declared inputs is touched. Any determinism violation is a release blocker.
+Determinism is a tested property, not a claim. The Bash release is accepted only when output is byte-identical across at least two operating systems, with files supplied in different orders. Output must also be identical under different locales, working directories, environments, hostnames and times of day. Network-blocked and file-access-traced runs confirm nothing outside the declared inputs is touched. Any determinism violation is a release blocker.
 
 ### What determinism does not mean
 
@@ -72,13 +72,13 @@ Determinism means the answer is repeatable. It doesn't mean the answer is correc
 ## 4. Benefits
 
 ### Consistent decisions, with reasons
-Every failure cites a rule ID, the principle it serves and a plain explanation. Reviewers stop arguing about style, and new joiners can learn why a rule exists instead of absorbing it by osmosis.
+Every failure cites a rule identifier (ID), the principle it serves and a plain explanation. Reviewers stop arguing about style, and new joiners can learn why a rule exists instead of absorbing it by osmosis.
 
 ### A usable gate for AI agents
 An agent runs the checker after writing a file, reads the structured verdict and fixes failures until it reaches zero. Compliance is a measurable state, not an agent's opinion of its own work.
 
 ### Less spend on frontier models
-Quoting, strict mode, banned constructs and script structure are checked by a program at negligible marginal cost. Frontier models keep the judgment work: design, naming quality and trade-offs. A small local model can write code and be gated by the checker, so model size stops being a trust question.
+A program checks quoting, strict mode, banned constructs and script structure at negligible marginal cost. Frontier models keep the judgment work: design, naming quality and trade-offs. A small local model can write code that the checker gates, so model size stops being a trust question.
 
 ### Source stays on your machine
 Nothing is sent anywhere. That matters for confidential, client and regulated code, and for network-restricted environments.
@@ -87,7 +87,7 @@ Nothing is sent anywhere. That matters for confidential, client and regulated co
 A checksum-verified binary gives the same verdict next year as today. Upgrades are deliberate: you pin a version and move it on purpose.
 
 ### No lock-in
-The contract is "run a command, read a structured verdict". Any editor, hook, CI system or agent framework can do that. Changing agent, model or vendor changes nothing about what is acceptable.
+The contract is "run a command, read a structured verdict". Any editor, hook, continuous integration (CI) system or agent framework can do that. Changing agent, model or vendor changes nothing about what is acceptable.
 
 ## 5. Features
 
@@ -114,6 +114,7 @@ The contract is "run a command, read a structured verdict". Any editor, hook, CI
 ### Delivery
 
 - Standalone binary per language. Runs from a terminal, pre-commit hook or CI.
+- Open source under the Apache License 2.0: the source, the binaries, the plugin and the documentation. Each release carries the licence (LICENSE) and the notice (NOTICE).
 - Checksum published with each release, so "same tool" can be verified.
 - Optional Claude plugin that runs the binary after a file is written or edited and returns the verdict. It carries no rules of its own, and replacing it with a plain pre-commit hook gives identical verdicts.
 
@@ -156,13 +157,13 @@ If the same rule keeps being configured around, that is treated as evidence the 
 
 **Not a fit:** teams who want per-project dialects or inline exceptions, or who expect a tool to judge correctness, security outcomes or intent. The checker deliberately doesn't.
 
-## 10. Commercials and engagement
+## 10. Terms and engagement
 
-- **Pricing model:** [to be decided]
-- **Pilot:** [suggested scope, e.g. a defined set of scripts, one enforcement point, a fixed period]
-- **You own** the verdict files, your configuration and your pinned binaries. [Licence terms to be added.]
-- **What we need from your team:** sign-off on the principles, a sample of everyday scripts, and a named person to decide when a failure should change the tool.
+- **Pricing model:** Free. The checker is open source under the Apache License 2.0, so you may use, change and share it at no charge.
+- **Licence:** Apache License 2.0. You may use, modify and redistribute the checker, including commercially, under the terms of the licence. Each release carries the licence and a notice. The project does not accept outside changes (see CONTRIBUTING.md); you may fork it.
+- **Trial:** No pilot or agreement is needed. Try the checker on your own scripts, Dockerfiles and Compose files.
+- **Your files:** You own the verdict files and your own configuration.
 
 ## 11. Next step
 
-Book a 20-minute call. We'll walk through the principles and the first rule set, and tell you honestly whether it fits your estate. We'll reply within one working day. [contact details to add]
+Read the rules, and try the checker on your own scripts, Dockerfiles and Compose files. If a rule does not apply to your organisation, tell us the concern and the case it does not fit. We will reply within one working day. [contact details to add]

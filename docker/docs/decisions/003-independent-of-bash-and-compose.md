@@ -5,9 +5,9 @@ Status: **agreed by Jon, 21 November 2026.** The same decision as Compose decisi
 ## Decision
 
 1. The Dockerfile checker (`docker/`, package `dockerfilecheck`) has its own copy of every module it needs: the orchestrator, verdict, catalogue, deadline, source reader and command line follow the pattern of the Bash and Compose checkers, but the code is its own. It never imports `bashcheck` or `composecheck`, and nothing under `bash/` or `docker-compose/` changes for it.
-2. What is shared is the specification only: the constitution, the PRD, the verdict contract (rule ID, principle, location, reason, fix, result), the exit codes (0, 1, 2, 3), the per-file time limit, and the shape of `rules.json`.
+2. What is shared is the specification only: the constitution, the Product Requirements Document (PRD), the verdict contract (rule ID, principle, location, reason, fix, result), the exit codes (0, 1, 2, 3), the per-file time limit, and the shape of `rules.json`.
 3. A test (`test_architecture.py`) fails on any import of another flavour's package.
-4. Its tags are `dockerfile-vX.Y.Z`, its decisions are in `docker/docs/decisions/`, and its workflows are `dockerfile-test.yml` and `dockerfile-release.yml`, so no release or test run is started by another flavour's change.
+4. Its tags are `dockerfile-vX.Y.Z`. Its decisions are in `docker/docs/decisions/`, and its workflows are `dockerfile-test.yml` and `dockerfile-release.yml`. Another flavour's change therefore starts no release or test run.
 
 ## Why
 

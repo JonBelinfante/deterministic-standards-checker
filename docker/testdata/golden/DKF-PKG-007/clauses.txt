@@ -1,0 +1,5 @@
+PKG-007.c1	go install names a version	go-install-versioned	go-install-latest
+PKG-007.c2	go install with no version fails	go-install-versioned	go-install-no-version
+PKG-007.c3	A local package path needs no version	go-install-local	go-install-no-version
+PKG-007.c4	go get is not used in a build	go-mod-download	go-get
+PKG-007.c5	An option's value is not a package	go-install-with-tags	go-install-with-tags-latest

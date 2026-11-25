@@ -1,0 +1,2 @@
+STRUCT-006.c1	No ONBUILD instruction	no-onbuild	onbuild-run
+STRUCT-006.c2	ONBUILD is not allowed for any instruction	onbuild-only-in-comment	onbuild-copy

@@ -1,0 +1,5 @@
+USER-002.c1	The last USER is not root	non-root	user-root
+USER-002.c2	A numeric user other than 0 passes; 0 fails	numeric-user	user-zero
+USER-002.c3	A user and group pass unless the user is 0	uid-gid	user-zero-gid
+USER-002.c4	Only the last USER counts	root-then-app	app-then-root
+USER-002.c5	root with a group is still root	app-group	user-root-group

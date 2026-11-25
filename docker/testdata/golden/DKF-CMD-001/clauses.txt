@@ -1,0 +1,2 @@
+CMD-001.c1	CMD uses exec form	cmd-exec	cmd-shell
+CMD-001.c2	ENTRYPOINT uses exec form	entrypoint-exec	entrypoint-shell

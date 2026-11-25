@@ -1,0 +1,9 @@
+SEC-001.c1	An ENV with a sensitive name is reported	env-plain	env-password
+SEC-001.c2	An ARG with a sensitive name is reported, with no value	arg-plain	arg-token-no-value
+SEC-001.c3	An ARG with a sensitive name is reported, with a default	arg-plain	arg-secret-default
+SEC-001.c4	An ENV whose value is a path under /run/secrets/ is not reported	env-secret-path	env-password
+SEC-001.c5	A name is sensitive by a whole part (KEY), not a lookalike	lookalike-names	env-api-key
+SEC-001.c6	A location or checksum ending says it is not the secret	location-and-checksum-names	env-private-key
+SEC-001.c7	An ARG before the first FROM is judged	global-arg-plain	global-arg-token
+SEC-001.c8	One sensitive name among several in an ENV is found	env-plain	env-several-one-secret
+SEC-001.c9	The legacy ENV KEY value form is judged	env-plain	env-legacy-form-secret

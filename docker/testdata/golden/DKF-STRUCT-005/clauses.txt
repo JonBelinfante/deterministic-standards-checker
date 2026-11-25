@@ -1,0 +1,7 @@
+STRUCT-005.c1	RUN --mount needs the syntax directive	mount-with-directive	mount-without-directive
+STRUCT-005.c2	A RUN here-document needs the syntax directive	run-heredoc-with-directive	run-heredoc-without-directive
+STRUCT-005.c3	A COPY here-document needs the syntax directive	copy-heredoc-with-directive	copy-heredoc-without-directive
+STRUCT-005.c4	COPY --link needs the syntax directive	copy-link-with-directive	copy-link-without-directive
+STRUCT-005.c5	ADD --checksum needs the syntax directive	add-checksum-with-directive	add-checksum-without-directive
+STRUCT-005.c6	The directive names docker/dockerfile:1	directive-exact-value	directive-other-version
+STRUCT-005.c7	The directive is line 1	directive-first-line	directive-after-comment

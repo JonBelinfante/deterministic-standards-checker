@@ -1,0 +1,6 @@
+LAYER-001.c1	pip: the manifest and install come before the sources	manifest-install-then-source	source-then-pip-install
+LAYER-001.c2	npm: package.json and npm ci come before the sources	package-json-then-npm-ci	source-then-npm-ci
+LAYER-001.c3	go: go.mod and go mod download come before the sources	go-mod-download-first	source-then-go-mod-download
+LAYER-001.c4	Installing the project itself after the copy is fine	pip-install-project-after-copy	source-then-pip-install
+LAYER-001.c5	Each stage is judged	two-stages-ordered	second-stage-wrong-order
+LAYER-001.c6	An install before the copy primes the cache	install-before-and-after-copy	source-then-pip-install

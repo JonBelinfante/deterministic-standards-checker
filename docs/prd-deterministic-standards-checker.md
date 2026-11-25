@@ -2,7 +2,7 @@
 
 Version 1.6 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21) · Author: Jon Belinfante
 
-Amended 2026-11-21 (v1.6): embedded shell in a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules, not by a shared Bash rule library; more than simple shell is a script checked by the Bash checker. Changes: section 7 (UC3), section 8 (shared library removed), section 10 (nested location unused), section 11 (header), section 13 (fragment profile unused), section 14 (Dockerfile), section 16 (AC19 amended, AC20 not applicable) and section 18 (three decisions). See docker/docs/decisions/002-embedded-shell-and-prd-amendment.md.
+Amended 2026-11-21 (v1.6): embedded shell in a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules, not by a shared Bash rule library. Shell that is more than simple belongs in a script, which the Bash checker checks. Changes: section 7 (UC3), section 8 (shared library removed), section 10 (nested location unused), section 11 (header), section 13 (fragment profile unused), section 14 (Dockerfile), section 16 (AC19 amended, AC20 not applicable) and section 18 (three decisions). See docker/docs/decisions/002-embedded-shell-and-prd-amendment.md.
 
 Amended 2026-11-06 (v1.1): fix advice added to F10, section 11, AC5 and AC9. See docs/decisions/003-strict-with-coaching.md.
 
@@ -12,7 +12,7 @@ Amended 2026-11-12 (v1.5): an optional trail of every rule execution, written to
 
 Amended 2026-11-12 (v1.4): section 10 allows one clock reading, the per-file time limit of five seconds. A file over the limit ends the run with an internal error and no verdict, so no verdict can depend on the clock. See docs/decisions/015-time-limit-per-file.md.
 
-Amended 2026-11-10 (v1.3): a supported interpreter on the target machine is accepted, so the checker is delivered as a single program that needs one, not a compiled binary with no runtime. Changes: terms in section 8, sections 4.1, 4.3, 6, 10 and 15, AC1, AC15 and AC17, and sections 18 and 19. See docs/decisions/008-python-runtime-accepted.md.
+Amended 2026-11-10 (v1.3): a supported interpreter on the target machine is accepted. The checker is therefore delivered as a single program that needs one, not as a compiled binary with no runtime. Changes: terms in section 8, sections 4.1, 4.3, 6, 10 and 15, AC1, AC15 and AC17, and sections 18 and 19. See docs/decisions/008-python-runtime-accepted.md.
 
 ## 1. Purpose
 
@@ -22,13 +22,13 @@ First release: **Bash**. Later flavours: Dockerfile, Docker Compose, Python, Jav
 
 ## 2. Background and problem
 
-Code is now written by humans and by AI agents, often in volume. Consistency of style and structure matters for readability and maintenance, but it is usually enforced in one of three weak ways:
+Code is now written by humans and by artificial intelligence (AI) agents, often in volume. Consistency of style and structure matters for readability and maintenance, but it is usually enforced in one of three weak ways:
 
 - **Convention and review.** Standards live in documents and people's heads. Compliance depends on reviewers noticing, and the same code can be accepted by one reviewer and rejected by another.
 - **Existing linters.** They check many mechanical things, but each has its own rule vocabulary and defaults, and none is organised around a stated set of principles. A failure says what the tool flagged, not why it matters to your standard. Linters also vary by language, so a team ends up with several unrelated rule sets.
-- **Asking a language model to review.** A model can judge style, but the answer is not repeatable, depends on a remote service, sends source code off the machine, and spends model capacity on checks that are mechanical.
+- **Asking a language model to review.** A model can judge style, but the answer is not repeatable. It depends on a remote service, sends source code off the machine and spends model capacity on checks that are mechanical.
 
-What is missing is a single authority for "is this written to our standard?" that gives the same answer every time, runs anywhere without a network, explains every failure by a principle, and can be used by an agent in its own loop as readily as by a person.
+What is missing is a single authority for "is this written to our standard?" It gives the same answer every time, runs anywhere without a network and explains every failure by a principle. An agent can use it in its own loop as readily as a person can.
 
 ## 3. Beneficiaries
 
@@ -48,7 +48,7 @@ What is missing is a single authority for "is this written to our standard?" tha
 The checker is a resource you own and run, not a service you rent.
 
 - **Source stays local.** Nothing is sent anywhere. That matters for confidential, client or regulated code.
-- **No dependency on anyone's availability.** It runs offline, in a pre-commit hook, in CI, or inside an agent loop with no API, account, quota or uptime to depend on.
+- **No dependency on anyone's availability.** It runs offline, in a pre-commit hook, in continuous integration (CI), or inside an agent loop with no application programming interface (API), account, quota or uptime to depend on.
 - **No drift under you.** A remote model can change behaviour without notice. A pinned, checksum-verified program cannot. The same version gives the same verdict next year as today.
 - **Auditable.** The standard is the program, versioned, with golden tests as its specification. Anyone can reproduce a verdict.
 - **Sovereignty as a principle of the standard itself:** acceptability is decided locally, by rules you can read and release yourself.
@@ -57,10 +57,10 @@ The checker is a resource you own and run, not a service you rent.
 
 Style and structure conformance is mechanical, so it should not consume model capacity.
 
-- **Take the mechanical work away from the model.** Quoting, strict mode, banned constructs and script structure are checked by a program at negligible marginal cost, instead of being reviewed by a large model.
+- **Take the mechanical work away from the model.** A program checks quoting, strict mode, banned constructs and script structure at negligible marginal cost, instead of a large model reviewing them.
 - **Cheaper loops.** An agent runs the checker locally and fixes failures itself, instead of asking a frontier model to critique its output and then re-reading the critique.
 - **Frontier models keep the judgment work.** Design, naming quality, intent and tradeoffs stay with models and people, where they add value.
-- **Enables smaller local models.** A small local model can write code and be gated by the deterministic checker. The checker, not the model, decides acceptability, so model size and provenance stop being a trust question.
+- **Enables smaller local models.** A small local model can write code, which the deterministic checker then gates. The checker, not the model, decides acceptability, so model size and provenance stop being a trust question.
 - **Repeatable.** The same check never needs to be paid for twice, and never yields a different answer on a second run.
 
 ### 4.3 Plugin and portability
@@ -80,7 +80,7 @@ Determinism makes the checker an authority rather than an opinion. Compliance is
 ## 5. Example use cases
 
 ### UC1. Agent writes a bash script
-An agent is asked to produce an operations script. After writing the file, the plugin runs the Bash checker. The verdict lists three failures: missing strict mode, an unquoted variable, no single entry point. Each cites a rule ID, the principle it serves and a plain reason. The agent fixes them and re-runs until the verdict is clean. The agent never declares its own work compliant.
+An agent is asked to produce an operations script. After writing the file, the plugin runs the Bash checker. The verdict lists three failures: missing strict mode, an unquoted variable, no single entry point. Each cites a rule identifier (ID), the principle it serves and a plain reason. The agent fixes them and re-runs until the verdict is clean. The agent never declares its own work compliant.
 **Justification:** objective feedback in the agent's own loop, with no frontier-model review and no source leaving the machine.
 
 ### UC2. Developer commits from a terminal
@@ -88,7 +88,7 @@ A developer's pre-commit hook runs the checker on changed scripts. A failure blo
 **Justification:** consistent enforcement without reviewer variance.
 
 ### UC3. Dockerfile with inline shell
-A Dockerfile contains a long chained `RUN`. The Dockerfile checker holds the embedded shell to the Dockerfile standard's simple-shell rules (a short chain, no branches or loops, no pipe into a shell), and the chain fails. The developer moves the logic into a standalone bash script, which the Bash checker holds to the full standard, leaving a one-line `RUN`. A simple pinned install with cleanup passes with no fuss.
+A Dockerfile contains a long chained `RUN`. The Dockerfile checker holds the embedded shell to the Dockerfile standard's simple-shell rules (a short chain, no branches or loops, no pipe into a shell), and the chain fails. The developer moves the logic into a standalone bash script, leaving a one-line `RUN`. The Bash checker holds the script to the full standard. A simple pinned install with cleanup passes with no fuss.
 **Justification:** the rules make long inline shell expensive, so simplicity and readability follow without a separate "keep RUN thin" rule.
 
 ### UC4. The standard evolves from a failure
@@ -156,7 +156,7 @@ The constitution is a versioned document. Its version is a plain incrementing in
 | F6 | Check both scopes: **construct-level** rules and **file-level** (whole-script structure) rules. |
 | F7 | Require a file to declare its own kind (for example executable vs sourced library) rather than infer it. |
 | F8 | Report the checker version and constitution version in every verdict. |
-| F9 | Never execute, source or evaluate the input. Referenced files such as sourced scripts are not followed. How a `source` statement is written is shape, and may be checked by a rule. |
+| F9 | Never execute, source or evaluate the input. The checker does not follow referenced files such as sourced scripts. How a `source` statement is written is shape, and may be checked by a rule. |
 | F10 | Each rule carries its own ID, principle link, rationale and, where a fix applies, fix advice inside the binary, so the binary can describe itself. |
 | F11 | On request, write a trail of every rule execution on every file (section 11) to the one file the caller names. Without the request, write nothing. |
 
@@ -181,7 +181,7 @@ The one thing that must stay stable across all five binaries. Each finding carri
 
 - Rule ID
 - Principle served
-- Location (file, line, column; a **nested** location stays available in the contract for any binary that judges code embedded in another format, and is not used by version 1 of any binary)
+- Location (file, line, column). A **nested** location stays available in the contract for any binary that judges code embedded in another format. No version 1 binary uses it.
 - Plain-language reason
 - How to fix, where a fix applies. Fixed text from the rule, built only from the rule and the finding's own details. It never changes the result.
 - Result (pass/fail)
@@ -190,7 +190,7 @@ Result is always pass or fail. The verdict is strict: there is no leniency, and 
 
 Every rule is checked on every file, and a failure in one rule never stops another from being checked. A file passes only if no rule has a violation. A rule applies only where the file has something for it to check. A rule with nothing to apply to is *not applicable*: it produces no finding and cannot fail the file. Not applicable is not a waiver (F5): nothing inside a script can switch a rule off. Rules that require an element to be present apply to every file of the kind they cover, so a missing element fails. For a file that cannot be parsed, the rules that need a syntax tree have nothing to apply to, and rules that work on raw text still run.
 
-**Optional trail.** When the caller asks for it, the checker also writes a trail: one record for every rule on every file, in a fixed order, saying whether the rule applied and was clean, applied and found faults (how many and where), or did not apply and why (outside the file's tier, the file does not parse, or nothing to check). It also records the lineage of the result: the SHA-256 and size of each input file, a hash of the rule catalogue, the checker, standard, constitution and parser versions, the thresholds, and a hash of the verdict. The trail is a rendering of the same verdict, so it cannot disagree with it. It is written only after a complete run: a run that ends in an internal error or a usage error writes none. It never changes the verdict or the exit code, except that a trail that cannot be written is a usage error. Without the request the checker writes nothing.
+**Optional trail.** When the caller asks for it, the checker also writes a trail. The trail holds one record for every rule on every file, in a fixed order. Each record says whether the rule applied and was clean, applied and found faults (how many and where), or did not apply and why (outside the file's tier, the file does not parse, or nothing to check). It also records the lineage of the result: the Secure Hash Algorithm 256 (SHA-256) and size of each input file, a hash of the rule catalogue, the checker, standard, constitution and parser versions, the thresholds, and a hash of the verdict. The trail is a rendering of the same verdict, so it cannot disagree with it. The checker writes the trail only after a complete run: a run that ends in an internal error or a usage error writes none. It never changes the verdict or the exit code, except that a trail that cannot be written is a usage error. Without the request the checker writes nothing.
 
 Header carries: checker name, checker version, constitution version, input list. Wording of overall result: "conforms to standard X, version Y", never "this script is good".
 
@@ -226,17 +226,17 @@ Strict mode, quoting, error handling, banned constructs (for example `eval`), na
 
 ### Dockerfile
 
-- Shell inside `RUN` is in scope. It is judged by the Dockerfile standard's own **simple-shell rules**: a short chain of commands, no branches, loops, here-documents, `eval`, `sudo` or `cd`, no pipe into a shell, and a pipe only under `pipefail`. Shell that is more than simple is a standalone script, checked by the Bash checker on its own.
+- Shell inside `RUN` is in scope. The Dockerfile standard's own **simple-shell rules** judge it: a short chain of commands, no branches, loops, here-documents, `eval`, `sudo` or `cd`, no pipe into a shell, and a pipe only under `pipefail`. Shell that is more than simple is a standalone script, checked by the Bash checker on its own.
 - The Dockerfile standard is about pinned base images, ordered layers (dependencies before sources), a non-root user, exec-form commands and secrets kept out of the image.
 - Each `RUN` starts a fresh shell. A strict-mode declaration per stage is not required; `pipefail` is required through a `SHELL` instruction only where a `RUN` has a pipe (RUN-009).
-- The shell is judged only when it is `/bin/sh` or bash; a `SHELL` that names another shell is not judged. There is no separate POSIX rule set.
+- The shell is judged only when it is `/bin/sh` or bash; a `SHELL` that names another shell is not judged. There is no separate Portable Operating System Interface (POSIX) rule set.
 - Dockerfile-specific hazards: shell form vs exec form, custom `SHELL`, `&&` chains across continuations, heredocs, variable expansion at two layers.
 - **Design intent:** the simple-shell rules deliberately make long inline shell expensive, pushing logic into standalone checked bash scripts. This is welcome as it improves readability and simplicity.
 - **Comfort requirement:** simple, common `RUN` lines (for example a pinned install with cleanup) must pass without ceremony.
 
 ### Compose
 
-- A Compose file is one YAML document describing one project.
+- A Compose file is one document in YAML Ain't Markup Language (YAML), describing one project.
 - **Banned:** anchors and aliases, merge keys, and multi-document files. Every service is read where it is spelled out, and the checker never resolves references. The cost is repetition, for example the same healthcheck or logging block written in each service.
 - Order does not matter to Docker, so the house structure is a canonical layout imposed for consistency.
 - Consistency with the Dockerfile that a `build:` key points to is out of scope for v1.
@@ -252,13 +252,13 @@ Strict mode, quoting, error handling, banned constructs (for example `eval`), na
 The first release (Bash) is accepted when all of the following hold. Each criterion is testable.
 
 ### Determinism
-- AC1. Running the same binary on the same input and configuration produces byte-identical output, repeated on at least two operating systems, on every supported interpreter version, and with files supplied in different orders.
+- AC1. Running the same binary on the same input and configuration produces byte-identical output. The run is repeated on at least two operating systems, on every supported interpreter version and with files supplied in different orders.
 - AC2. Output is unchanged when run under different locales, working directories (for the same declared root), environment variables, hostnames and times of day.
-- AC3. The binary makes no network calls and opens no files outside its declared inputs and, when the caller asks for a trail, the one file named for it, which is the only file it ever writes. Verified by running it with network access blocked and with file access traced.
-- AC4. Files with different line endings or encodings are handled by a documented, tested rule, not by accident.
+- AC3. The binary makes no network calls and opens no files outside its declared inputs. When the caller asks for a trail, the one file the caller names for it is the only file the binary ever writes. Verified by running it with network access blocked and with file access traced.
+- AC4. The checker handles files with different line endings or encodings by a documented, tested rule, not by accident.
 
 ### Standard and rules
-- AC5. Every rule has an ID, a principle link and a rationale compiled into the binary, together with fix advice where a fix applies, and the binary can list them.
+- AC5. Every rule has an ID, a principle link and a rationale compiled into the binary, together with fix advice where a fix applies. The binary can list them.
 - AC6. Every rule has at least one passing and one failing golden case.
 - AC7. Both construct-level and whole-script structure rules are enforced, and a script that omits a required structural element fails with the correct rule.
 - AC8. There is no way to suppress a rule from inside a script, and configuration cannot disable a rule or lower its severity.
@@ -267,7 +267,7 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 - AC9. Every finding contains rule ID, principle, location, reason, how to fix (where a fix applies) and result, in a documented machine-readable format and a human-readable rendering of the same findings.
 - AC10. Every verdict states checker version and constitution version.
 - AC11. Overall result wording says "conforms to standard X, version Y" and makes no claim about correctness.
-- AC22. The optional trail has one record for every rule on every file, agrees with the verdict, holds nothing that varies between machines or runs, and never changes the verdict. Without the request the checker writes no file.
+- AC22. The optional trail has one record for every rule on every file, and it agrees with the verdict. It holds nothing that varies between machines or runs, and it never changes the verdict. Without the request the checker writes no file.
 
 ### Safety of the tool
 - AC12. The checker never executes, sources or evaluates input. Verified with inputs that would have side effects if run.
@@ -297,7 +297,7 @@ There is no baseline, trend tracking, target-setting or reporting. The benefits 
 
 ### Product integrity checks
 
-These show the checker itself behaves correctly. They are covered by the acceptance criteria in section 16.
+These show that the checker itself meets its requirements. Section 16 covers them through its acceptance criteria.
 
 | Check | How verified | Required |
 |---|---|---|
@@ -327,4 +327,4 @@ These show the checker itself behaves correctly. They are covered by the accepta
 ## 19. Open questions
 
 1. **Implementation language per flavour.** For the Bash checker, Python with the standard library only is accepted (decision 008). Other flavours are still open and each states its runtime.
-2. **Shell reset per build stage.** The `SHELL` decision assumes the shell setting resets at each `FROM`. Docker's reference says each `FROM` clears state created by previous instructions but does not name `SHELL` explicitly, so this is inferred. To be tested with a real build.
+2. **Shell reset per build stage.** The `SHELL` decision assumes the shell setting resets at each `FROM`. Docker's reference says that each `FROM` clears state from previous instructions. It does not name `SHELL` explicitly, so this is inferred. To be tested with a real build.

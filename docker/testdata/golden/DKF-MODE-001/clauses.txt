@@ -1,0 +1,8 @@
+MODE-001.c1	chmod 777	chmod-755	chmod-777
+MODE-001.c2	chmod o+w	chmod-u-plus-w	chmod-o-plus-w
+MODE-001.c3	chmod a+w	chmod-a-plus-x	chmod-a-plus-w
+MODE-001.c4	Any mode with the world-write bit, with options before it	chmod-recursive-644	chmod-666
+MODE-001.c5	A mode that removes world-write is fine; ugo+rwx adds it	chmod-removes-world-write	chmod-ugo-plus-rwx
+MODE-001.c6	COPY --chmod with a world-write bit	copy-chmod-755	copy-chmod-777
+MODE-001.c7	ADD --chmod with a world-write bit	copy-chmod-755	add-chmod-o-plus-w
+MODE-001.c8	The exec form of RUN is judged	chmod-755	chmod-exec-form

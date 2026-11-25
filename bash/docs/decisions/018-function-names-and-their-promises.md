@@ -6,7 +6,7 @@ Date: 12 November 2026. Accepted by Jon Belinfante, who agreed the direction and
 
 The standard already rejects some bad function names: a single letter (NAM-004), anything that is not lower snake case (NAM-001), and a name that hides a builtin or a command, such as `read()` or `cat()` (FUN-003). A name such as `x1()`, `hr()` or `_ts()` still passed, and nothing checked that a function named for reading does only reading.
 
-Real natural-language processing was ruled out: it is statistical, needs models and dependencies, and its output can change between versions, against the PRD (no model or probabilistic logic in the verdict) and the standard-library-only, byte-reproducible design. The rules use pinned word lists and a fixed grammar instead. A prototype was run first on the reference corpus, the converted `pg-replication` scripts and their originals: it caught `q`, `hr`, `_ts`, `_log_footer` and `_stamp_and_tee`, and showed that a rule demanding a verb first would wrongly flag good names such as `extension_of`, `used_percent`, `largest_files` and `sql_in_recovery`.
+Real natural-language processing was ruled out. It is statistical, needs models and dependencies, and its output can change between versions. It also conflicts with the Product Requirements Document (PRD), which rules out model or probabilistic logic in the verdict. It also conflicts with the standard-library-only, byte-reproducible design. The rules use pinned word lists and a fixed grammar instead. A prototype was run first on the reference corpus, the converted `pg-replication` scripts and their originals: it caught `q`, `hr`, `_ts`, `_log_footer` and `_stamp_and_tee`, and showed that a rule demanding a verb first would wrongly flag good names such as `extension_of`, `used_percent`, `largest_files` and `sql_in_recovery`.
 
 ## Decision
 
@@ -19,7 +19,7 @@ Three new rules, all stage 4, profile A (they apply to embedded shell too), ever
 | FUN-004 | A function whose name starts with a read verb (`check count find get has is list print read report show validate verify`) does not delete, stop a process, or run code it cannot see. The same holds for any function it calls in the same file. | P2, P1 |
 
 **What counts as an effect in FUN-004** (only what is unambiguous):
-- Deleting: `rm`, `rmdir`, `unlink`, `shred`, `truncate`; `find` with `-delete`; `find` with `-exec`, `-execdir`, `-ok` or `-okdir` followed by one of those.
+- Deleting: `rm`, `rmdir`, `unlink`, `shred` and `truncate`. `find` with `-delete` also counts. `find` with `-exec`, `-execdir`, `-ok` or `-okdir` counts when followed by one of those.
 - Stopping a process: `kill`, `pkill`, `killall`.
 - Running code the checker cannot see: `eval`, `source`, `.`, and a command word that is not plain text (`"${cmd[@]}"`, `$tool`).
 - `command -v` (a lookup), `log` and `die` are not effects. Wrappers such as `sudo` and `env` are looked through.
@@ -35,9 +35,9 @@ Three new rules, all stage 4, profile A (they apply to embedded shell too), ever
 ## Consequences
 
 - `bashcheck/data/rules.json` carries the three rules and standard version 3. `docs/bash-standard.md` is regenerated from it, and its prose, the design, the test strategy and the READMEs are updated.
-- The verdict header and `rules` output say "Bash standard version 3". The shared verdict sample files in `testdata/verdict/` are not changed: they are hand-made numbers for the verdict contract and do not describe the real standard.
+- The verdict header and `rules` output say "Bash standard version 3". The shared verdict sample files in `testdata/verdict/` are not changed. They are hand-made numbers for the verdict contract, and they do not describe the real standard.
 - A script written to version 2 is judged by version 3. The reference corpus and the converted `pg-replication` scripts were checked and still conform.
 - Shared facts live in two new modules, `bashcheck/names.py` (the word lists) and `bashcheck/effects.py` (what a function visibly does), so the rules hold no lists of their own.
 - Every part of each text is a clause with a passing and a failing golden sample (decision 010): 7 for NAM-006, 5 for NAM-007 and 11 for FUN-004, 23 in all. The standard has 1,202 clauses.
 - A test keeps the word lists in the code equal to the words printed in the rule texts, so the standard and the checker cannot disagree.
-- `kill -0` and `kill -l` are not effects: they test for a process and list signals, and `is_running` is the usual read-only name for the first. This was found while writing the rule.
+- `kill -0` and `kill -l` are not effects. They test for a process and list signals. `is_running` is the usual read-only name for the first of them. This was found while writing the rule.

@@ -1,0 +1,12 @@
+SEC-006.c1	curl --insecure	curl-verified	curl-insecure
+SEC-006.c2	curl -k	curl-option-with-k-in-value	curl-k
+SEC-006.c3	curl -sk (short options together)	curl-verified	curl-sk
+SEC-006.c4	wget --no-check-certificate	wget-verified	wget-no-check
+SEC-006.c5	pip --trusted-host	pip-verified	pip-trusted-host
+SEC-006.c6	git -c http.sslVerify=false	git-verified	git-ssl-verify-false
+SEC-006.c7	npm config set strict-ssl false	npm-verified	npm-strict-ssl-false
+SEC-006.c8	apt-get --allow-unauthenticated	apt-verified	apt-allow-unauthenticated
+SEC-006.c9	ssh -o StrictHostKeyChecking=no	ssh-verified	ssh-host-key-no
+SEC-006.c10	ENV GIT_SSL_NO_VERIFY	git-verified	env-git-ssl-no-verify
+SEC-006.c11	ENV NODE_TLS_REJECT_UNAUTHORIZED=0 (1 is fine)	node-tls-enabled	env-node-tls-zero
+SEC-006.c12	A RUN that sets PYTHONHTTPSVERIFY=0	git-verified	run-python-https-verify-zero

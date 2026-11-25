@@ -10,17 +10,17 @@ The Docker Compose checker shares no code with the Bash checker and does not imp
 
 Only the specification, so the two checkers behave the same to a user:
 
-- the constitution and the PRD;
-- the verdict contract (rule ID, principle, location, plain reason, pass or fail; header with checker name, checker version, constitution version and inputs);
+- the constitution and the Product Requirements Document (PRD);
+- the verdict contract (rule identifier (ID), principle, location, plain reason, pass or fail; header with checker name, checker version, constitution version and inputs);
 - the exit codes (0 conforms, 1 does not, 2 usage or input error, 3 the checker did not run);
 - the shape of `rules.json` (the same ten fields per rule), so a reader of one catalogue can read the other.
 
 ## Why
 
-Each flavour is its own single self-contained file (PRD AC15, AC17; constraint 7). Coupling would let a Compose change break a released, proven Bash checker. A copy costs a little duplication; a shared module costs the freedom to change either one.
+Each flavour is its own single self-contained file (PRD acceptance criteria AC15, AC17; constraint 7). Coupling would let a Compose change break a released, proven Bash checker. A copy costs a little duplication; a shared module costs the freedom to change either one.
 
 ## Consequences
 
-- A fix to a pattern that both flavours use is made twice, on purpose.
-- Extracting a shared module is possible later only by a new decision, and only if the Bash checker is left byte-identical in behaviour.
+- Fix a pattern that both flavours use in both places, on purpose.
+- Extracting a shared module is possible later only by a new decision, and only if the Bash checker stays byte-identical in behaviour.
 - The Compose flavour is released, versioned and tested on its own.

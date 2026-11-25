@@ -1,0 +1,3 @@
+PKG-005.c1	Node packages are installed with npm ci	npm-ci	npm-install
+PKG-005.c2	npm ci with options passes and npm i fails	npm-ci-omit-dev	npm-i
+PKG-005.c3	An install that names a package is not judged	npm-install-global-tool	npm-install-project-with-option

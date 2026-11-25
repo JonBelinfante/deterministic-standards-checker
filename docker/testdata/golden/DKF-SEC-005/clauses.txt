@@ -1,0 +1,10 @@
+SEC-005.c1	NAME=value with a sensitive name and a literal value	command-reference	command-literal-token
+SEC-005.c2	--name=value with a sensitive name and a literal value	flag-reference	flag-literal-password
+SEC-005.c3	CMD is judged, and a secrets path value is not a literal	cmd-secret-file-flag	cmd-literal-password
+SEC-005.c4	ENTRYPOINT is judged	cmd-secret-file-flag	entrypoint-literal-secret
+SEC-005.c5	A literal token in an Authorization header	header-reference	header-literal-token
+SEC-005.c6	A literal token in an X-Api-Key header	header-reference	api-key-header-literal
+SEC-005.c7	mysql -pPASSWORD; -p alone prompts and is fine	mysql-prompt	mysql-literal-password
+SEC-005.c8	A flag value (1, true, empty) is not a secret	flag-value-exempt	command-literal-token
+SEC-005.c9	A secrets path value is not a literal	secrets-path-value	flag-literal-password
+SEC-005.c10	HEALTHCHECK is judged	flag-reference	healthcheck-literal-token

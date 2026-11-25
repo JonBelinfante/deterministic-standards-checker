@@ -1,0 +1,750 @@
+{
+  "standard": {
+    "name": "Dockerfile standard",
+    "version": 1
+  },
+  "constitutionVersion": 1,
+  "principles": [
+    {
+      "id": "P1",
+      "name": "Fail predictably"
+    },
+    {
+      "id": "P2",
+      "name": "Explicit over implicit"
+    },
+    {
+      "id": "P3",
+      "name": "Readable by the next person"
+    },
+    {
+      "id": "P4",
+      "name": "Consistent across the codebase"
+    },
+    {
+      "id": "P5",
+      "name": "Simple over clever"
+    },
+    {
+      "id": "P6",
+      "name": "Local and self-contained"
+    },
+    {
+      "id": "P7",
+      "name": "Separate configuration from code"
+    },
+    {
+      "id": "P8",
+      "name": "Observable: every run leaves a trail"
+    }
+  ],
+  "rules": [
+    {
+      "id": "DKF-BASE-001",
+      "family": "BASE",
+      "table": "BASE",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "Every `FROM` names a tag or a digest. Exempt: `scratch` and a reference to an earlier stage.",
+      "why": "An untagged image means `latest`, which changes without notice.",
+      "fix": "Add a version tag, for example `python:3.12.4-slim-bookworm`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-BASE-002",
+      "family": "BASE",
+      "table": "BASE",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "The tag is not `latest`, including when the reference comes from an `ARG` default used in `FROM`.",
+      "why": "`latest` is whatever was published last; the same file builds different images on different days.",
+      "fix": "Name a version.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-BASE-003",
+      "family": "BASE",
+      "table": "BASE",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "The tag contains a version of at least major.minor (`1.27.0-alpine`, `24.04`, `bookworm-20240612-slim`), or the reference is a digest (`@sha256:...`). A channel tag with no version (`nonroot`, `stable`, `slim`) or a major-only tag fails.",
+      "why": "A major-only or channel tag moves to a newer release under you.",
+      "fix": "Use a full version tag, or pin the digest.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-BASE-004",
+      "family": "BASE",
+      "table": "BASE",
+      "stage": 3,
+      "principles": [
+        "P2"
+      ],
+      "text": "An `ARG` that feeds `FROM` has a default value.",
+      "why": "The file is judged as written; with no default the base image is unknown.",
+      "fix": "Give the `ARG` a pinned default.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-CMD-001",
+      "family": "CMD",
+      "table": "CMD",
+      "stage": 3,
+      "principles": [
+        "P1"
+      ],
+      "text": "`CMD` and `ENTRYPOINT` use exec form (a JSON array). (Docker build check: `JSONArgsRecommended`.)",
+      "why": "Shell form wraps the command in `/bin/sh -c`, which does not pass signals, so the container is killed rather than stopped.",
+      "fix": "Write `CMD [\"program\", \"arg\"]`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-CMD-002",
+      "family": "CMD",
+      "table": "CMD",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P5"
+      ],
+      "text": "The exec form does not start with `sh -c` or `bash -c`.",
+      "why": "The wrapper has the same signal problem as shell form.",
+      "fix": "Name the program directly, or move the logic into a script and run that.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-CMD-003",
+      "family": "CMD",
+      "table": "CMD",
+      "stage": 3,
+      "principles": [
+        "P3"
+      ],
+      "text": "A stage has at most one `CMD` and at most one `ENTRYPOINT`. (Docker build check: `MultipleInstructionsDisallowed`.)",
+      "why": "Only the last counts; the others are dead lines that mislead.",
+      "fix": "Keep one.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-COPY-001",
+      "family": "COPY",
+      "table": "COPY",
+      "stage": 3,
+      "principles": [
+        "P2",
+        "P5"
+      ],
+      "text": "`ADD` is used only for a local archive that should be unpacked (a source ending `.tar`, `.tar.gz`, `.tgz`, `.tar.xz`, `.tar.bz2`); everything else is `COPY`.",
+      "why": "`ADD` does more than copy, which hides what it does.",
+      "fix": "Use `COPY`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-COPY-002",
+      "family": "COPY",
+      "table": "COPY",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "No `ADD` of a URL.",
+      "why": "The content is not pinned or verified.",
+      "fix": "Download with `curl` in a `RUN` and verify the checksum (RUN-008).",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-COPY-003",
+      "family": "COPY",
+      "table": "COPY",
+      "stage": 3,
+      "principles": [
+        "P5",
+        "P7"
+      ],
+      "text": "The final stage does not copy the whole build context: no `COPY . <dest>` (a `COPY` with `--from` is not affected).",
+      "why": "The whole context carries tests, history and secrets into the shipped image.",
+      "fix": "Copy the named directories.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-ENV-001",
+      "family": "ENV",
+      "table": "ENV",
+      "stage": 2,
+      "principles": [
+        "P3",
+        "P4"
+      ],
+      "text": "`ENV` uses `KEY=value`, not the legacy `ENV KEY value`. (Docker build check: `LegacyKeyValueFormat`.)",
+      "why": "The legacy form takes everything after the first space and breaks with several values.",
+      "fix": "Write `ENV KEY=value`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-ENV-002",
+      "family": "ENV",
+      "table": "ENV",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "An `ARG` declared before the first `FROM` and used in a stage is declared again (`ARG NAME`) in that stage. (Docker build checks: `UndefinedArgInFrom`, `UndefinedVar`.)",
+      "why": "A global `ARG` is visible only to `FROM`; in a stage it is empty.",
+      "fix": "Add `ARG NAME` in the stage.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-HLTH-001",
+      "family": "HLTH",
+      "table": "HLTH",
+      "stage": 4,
+      "principles": [
+        "P8",
+        "P1"
+      ],
+      "text": "A `HEALTHCHECK` does not end in `|| true` or `|| exit 0`.",
+      "why": "A check that cannot fail tells the orchestrator nothing.",
+      "fix": "Let the command's exit code decide.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-LABEL-001",
+      "family": "LABEL",
+      "table": "LABEL",
+      "stage": 2,
+      "principles": [
+        "P4",
+        "P6"
+      ],
+      "text": "Every label key has at least three dot-separated parts, each a DNS label name (`org.opencontainers.image.title`). `maintainer` and `version` fail.",
+      "why": "Namespaced keys do not collide, as for Compose labels (NAMING-002).",
+      "fix": "Use a reverse-DNS key.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-LAYER-001",
+      "family": "LAYER",
+      "table": "LAYER",
+      "stage": 3,
+      "principles": [
+        "P5"
+      ],
+      "text": "In a stage, the `COPY` of a dependency manifest (`requirements.txt`, `package.json`, `package-lock.json`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`) and its install command come before a `COPY` of the whole source (`COPY . ...`).",
+      "why": "Copying sources first re-installs every dependency on each code change.",
+      "fix": "Copy the manifest, install, then copy the sources.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-MISC-001",
+      "family": "MISC",
+      "table": "MISC",
+      "stage": 3,
+      "principles": [
+        "P2"
+      ],
+      "text": "`WORKDIR` is an absolute path. (Docker build check: `WorkdirRelativePath`.)",
+      "why": "A relative `WORKDIR` depends on the previous one.",
+      "fix": "Write the full path.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-MISC-002",
+      "family": "MISC",
+      "table": "MISC",
+      "stage": 3,
+      "principles": [
+        "P2",
+        "P3"
+      ],
+      "text": "A `COPY` or `ADD` to a relative destination comes after a `WORKDIR` in the same stage (or in the named stage it is built from).",
+      "why": "Files land in `/`, mixed with the system.",
+      "fix": "Set `WORKDIR` first.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-MISC-003",
+      "family": "MISC",
+      "table": "MISC",
+      "stage": 3,
+      "principles": [
+        "P1"
+      ],
+      "text": "No `EXPOSE` of 22, 23 or 3389.",
+      "why": "An administration port does not belong in an application image.",
+      "fix": "Remove it.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-MODE-001",
+      "family": "MODE",
+      "table": "MODE",
+      "stage": 4,
+      "principles": [
+        "P1"
+      ],
+      "text": "Nothing is made world-writable: no `chmod` with `777`, `o+w` or `a+w`, and no `COPY --chmod` with a world-write bit.",
+      "why": "Any user in the container can then change it.",
+      "fix": "Use `755` or `644`, with the right owner.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-001",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P5"
+      ],
+      "text": "`apt-get install` uses `--no-install-recommends`.",
+      "why": "Recommended packages bloat the image and widen the attack surface.",
+      "fix": "Add the flag and list what you need.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-002",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P5"
+      ],
+      "text": "A `RUN` that runs `apt-get install` also removes `/var/lib/apt/lists/*` in the same `RUN`.",
+      "why": "A later `RUN` cannot shrink an earlier layer.",
+      "fix": "Chain `&& rm -rf /var/lib/apt/lists/*` onto the install.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-003",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P1"
+      ],
+      "text": "`apt-get update` is in the same `RUN` as the `apt-get install` that follows it.",
+      "why": "A cached `update` layer goes stale and the install then fails or installs old packages.",
+      "fix": "Chain `update` and `install` in one `RUN`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-004",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "`pip install` of a named package pins it with `==` (an install from `-r FILE` is not judged).",
+      "why": "An unpinned package is a different package next month.",
+      "fix": "Write `package==1.2.3`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-005",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P1"
+      ],
+      "text": "A project's Node packages are installed with `npm ci`, not `npm install`. An install that names a package (`npm install -g tool`) is not judged.",
+      "why": "`npm ci` installs exactly what the lockfile says.",
+      "fix": "Use `npm ci`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-006",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P5"
+      ],
+      "text": "`apk add` uses `--no-cache`.",
+      "why": "It keeps the package index out of the layer.",
+      "fix": "Add `--no-cache`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-PKG-007",
+      "family": "PKG",
+      "table": "PKG",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "`go install` names a version (`pkg@v1.2.3`), never `@latest` or none, and `go get` is not used in a build.",
+      "why": "An unpinned tool is a different tool next month, and `go get` changes the module file during the build.",
+      "fix": "Write `go install pkg@v1.2.3`; add the dependency to `go.mod` and use `go mod download`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-001",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P3",
+        "P5"
+      ],
+      "text": "A `RUN` chains at most five commands (joined by `&&`, `;` or `|`).",
+      "why": "A long chain is a script written as one line.",
+      "fix": "Move it to a script.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-002",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P5"
+      ],
+      "text": "No `if`, `for`, `while`, `until`, `case` or function definition in a `RUN`.",
+      "why": "Branches and loops are logic; logic belongs in a script that can be checked.",
+      "fix": "Move it to a script.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-003",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P5"
+      ],
+      "text": "No here-document in a `RUN` (a `COPY` here-document is data and is not affected).",
+      "why": "A `RUN` here-document is a script written inside the Dockerfile.",
+      "fix": "Move it to a script, or use `COPY <<EOF` for a file.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-004",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "No pipe into a shell (`| sh`, `| bash`, `| zsh`, `| dash`). A pipe into `sha256sum`, `gpg` or `tar` is allowed.",
+      "why": "Running whatever a server sends is remote code execution.",
+      "fix": "Download, verify the checksum, then run.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-005",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P5"
+      ],
+      "text": "No `eval`.",
+      "why": "`eval` runs text built at build time that nobody can read.",
+      "fix": "Remove it.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-006",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P1"
+      ],
+      "text": "No `sudo`.",
+      "why": "A build runs as root already, and `sudo` shows the file does not know who it runs as.",
+      "fix": "Remove it, or set `USER`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-007",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P3",
+        "P5"
+      ],
+      "text": "No `cd` in a `RUN`; use `WORKDIR`.",
+      "why": "`cd` is lost after the `RUN` and hides where later steps run.",
+      "fix": "Use `WORKDIR`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-008",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "A `RUN` that fetches with `curl` or `wget` verifies what it fetched in the same `RUN` (`sha256sum`, `sha512sum` or `gpg --verify`). The words are matched where a command runs, not in a package list.",
+      "why": "An unverified download is whatever the server sends today.",
+      "fix": "Add `echo \"<digest>  file\" | sha256sum --check --strict`.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-RUN-009",
+      "family": "RUN",
+      "table": "RUN",
+      "stage": 4,
+      "principles": [
+        "P1"
+      ],
+      "text": "A `RUN` that has a pipe (a `|` between commands, outside quotes) comes after a `SHELL` instruction that names a shell with `-o pipefail` (for example `SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]`), in the same stage or in the named stage it is built from.",
+      "why": "Without `pipefail` a pipeline reports only its last command's status, so `curl ... | tar -x` succeeds when `curl` fails.",
+      "fix": "Add the `SHELL` instruction before the first `RUN` that has a pipe.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-SEC-001",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "An `ENV` or `ARG` with a sensitive name (see *Sensitive name*) is reported, unless it is an `ENV` whose value is a path under `/run/secrets/`. An `ARG` with a sensitive name is always reported, with or without a value. (Docker build check: `SecretsUsedInArgOrEnv`.)",
+      "why": "An `ENV` or `ARG` value is kept in the image history, which anyone with the image can read.",
+      "fix": "Use `RUN --mount=type=secret` at build time, and a `*_FILE` variable pointing at `/run/secrets/NAME` at run time.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-SEC-002",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": [
+        "P7"
+      ],
+      "text": "No credential in a URL (`://user:password@host`).",
+      "why": "The URL is stored in the layer and the history.",
+      "fix": "Use a build secret or a credential helper.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-SEC-003",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": [
+        "P7"
+      ],
+      "text": "No secrets file is copied in, in any stage: `.env`, `*.pem`, `*.key`, `id_rsa*`, `.npmrc`, `.netrc`.",
+      "why": "A copied file stays in a layer even if a later step deletes it.",
+      "fix": "Mount it as a build secret.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-SEC-004",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "No password is set (`chpasswd`, `passwd`).",
+      "why": "A password in the image is known to everyone with the image.",
+      "fix": "Remove it; use keys or the orchestrator's secrets.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-SEC-005",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "In a `RUN`, `CMD`, `ENTRYPOINT` or `HEALTHCHECK`, a command word `NAME=value` or `--name=value` whose name is sensitive (see *Sensitive name*) and whose value is a literal is reported. A value is not a literal when it starts with `$` (a reference), is a path under `/run/secrets/`, or is a flag (`0`, `1`, `true`, `false`, `yes`, `no` or empty): `SECRET_KEY_BASE_DUMMY=1`, which Rails uses for asset builds, is not a secret. Two other forms are reported: a literal token in an `Authorization:`, `X-Api-Key:` or `X-Auth-Token:` header argument, and a password attached to the `-p` option of `mysql`, `mysqladmin` or `mysqldump` (`-pSECRET`).",
+      "why": "A secret on a command line is kept in the image history and shown by `ps`. It is the same rule as Compose SECRET-007.",
+      "fix": "Pass the path of a secret file (`--password-file=/run/secrets/db-password`), read the secret from a build-secret mount, or have the program read the file itself.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-SEC-006",
+      "family": "SEC",
+      "table": "SEC",
+      "stage": 4,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "Nothing turns off verification of a certificate, a signature or a host key in a `RUN`: `curl -k` or `--insecure`, `wget --no-check-certificate`, `pip --trusted-host`, `git -c http.sslVerify=false`, `npm config set strict-ssl false`, `apt-get --allow-unauthenticated`, `ssh -o StrictHostKeyChecking=no`. Nor does an `ENV` or a `RUN` set `GIT_SSL_NO_VERIFY`, `NODE_TLS_REJECT_UNAUTHORIZED=0` or `PYTHONHTTPSVERIFY=0`.",
+      "why": "Turning off verification defeats the integrity guarantee a download or a package relies on, and the checksum rule (RUN-008) does not cover a package manager.",
+      "fix": "Fix the certificate or the source, or add the CA certificate to the image; do not switch verification off.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-STAGE-001",
+      "family": "STAGE",
+      "table": "STAGE",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P3"
+      ],
+      "text": "Stage names are unique. (Docker build check: `DuplicateStageName`.)",
+      "why": "A repeated name makes `COPY --from` ambiguous.",
+      "fix": "Rename one stage.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-STAGE-002",
+      "family": "STAGE",
+      "table": "STAGE",
+      "stage": 3,
+      "principles": [
+        "P1"
+      ],
+      "text": "`COPY --from=NAME` names a stage defined earlier in the file, a stage number, or an image reference (one containing a `/` or a `:`).",
+      "why": "A misspelt stage name is read as an image to pull, which fails or pulls the wrong thing.",
+      "fix": "Correct the stage name.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-STRUCT-001",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 1,
+      "principles": [
+        "P1"
+      ],
+      "text": "The file parses as a Dockerfile: every line is a known instruction, a comment, a blank line or a continuation. An unknown instruction or a broken continuation fails under this rule.",
+      "why": "A file the parser cannot read cannot be judged, and Docker would reject it too.",
+      "fix": "Correct the instruction or the continuation at the reported line.",
+      "targets": "any"
+    },
+    {
+      "id": "DKF-STRUCT-002",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 1,
+      "principles": [
+        "P1",
+        "P4"
+      ],
+      "text": "The file is UTF-8 with no byte-order mark, uses LF line endings and ends with a newline.",
+      "why": "CRLF and a byte-order mark break parsing on some builders and make byte-identical output impossible.",
+      "fix": "Save the file as UTF-8 without a byte-order mark, with LF endings and a final newline.",
+      "targets": "any"
+    },
+    {
+      "id": "DKF-STRUCT-003",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 1,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "The first instruction is `FROM` or `ARG`; only parser directives, comments and blank lines may come before it.",
+      "why": "Anything else first is invalid and hides which base the build starts from.",
+      "fix": "Start the file with `FROM` (after any `ARG` that feeds it).",
+      "targets": "any"
+    },
+    {
+      "id": "DKF-STRUCT-004",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 2,
+      "principles": [
+        "P3",
+        "P4"
+      ],
+      "text": "Instruction keywords are upper case.",
+      "why": "Lower case is valid but inconsistent; one form is easier to read. (Docker build check: `ConsistentInstructionCasing`.)",
+      "fix": "Write `FROM`, `RUN`, `COPY` and so on in capitals.",
+      "targets": "any"
+    },
+    {
+      "id": "DKF-STRUCT-005",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 2,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "A file that uses BuildKit-only syntax (`RUN --mount`, a `RUN` or `COPY` here-document, `COPY --link`, `ADD --checksum`) has `# syntax=docker/dockerfile:1` as its first line.",
+      "why": "Without the directive the syntax available depends on the builder's default, so the same file can build on one machine and fail on another.",
+      "fix": "Add `# syntax=docker/dockerfile:1` as line 1.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-STRUCT-006",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 3,
+      "principles": [
+        "P2",
+        "P5"
+      ],
+      "text": "No `ONBUILD` instruction.",
+      "why": "`ONBUILD` runs instructions in a later, child build, so the file does not show what will happen.",
+      "fix": "Put the steps in the child Dockerfile.",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-STRUCT-007",
+      "family": "STRUCT",
+      "table": "STRUCT",
+      "stage": 2,
+      "principles": [
+        "P1"
+      ],
+      "text": "The base image is not a Windows image (a `FROM` reference starting `mcr.microsoft.com/windows`, or the `# escape=` directive set to a backtick). Version 1 has no Windows rules; a Windows file fails here as **unsupported by this version**, not as wrong.",
+      "why": "Windows images use a different shell, paths and user model, so the Linux rules would give wrong answers. A Windows profile is planned.",
+      "fix": "Check the file with the Windows profile when it exists, or with another tool.",
+      "targets": "any"
+    },
+    {
+      "id": "DKF-USER-001",
+      "family": "USER",
+      "table": "USER",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P2"
+      ],
+      "text": "The final stage contains a `USER` instruction.",
+      "why": "With no `USER` the process runs as root, and nothing in the file says so. A base image may already run as another user, but the file cannot know, so it says it.",
+      "fix": "Create a user and set `USER` (a number is safest).",
+      "targets": "linux"
+    },
+    {
+      "id": "DKF-USER-002",
+      "family": "USER",
+      "table": "USER",
+      "stage": 3,
+      "principles": [
+        "P1",
+        "P7"
+      ],
+      "text": "The last `USER` of the final stage is not `root`, `0`, or `0:...`.",
+      "why": "A root process in the container is root on any escape.",
+      "fix": "Set a non-root user last.",
+      "targets": "linux"
+    }
+  ]
+}

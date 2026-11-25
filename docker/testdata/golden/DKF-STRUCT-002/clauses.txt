@@ -1,0 +1,4 @@
+STRUCT-002.c1	No byte-order mark	utf-8-no-bom	byte-order-mark
+STRUCT-002.c2	The text is valid UTF-8	utf-8-text	invalid-utf-8
+STRUCT-002.c3	LF line endings	lf-endings	crlf-endings
+STRUCT-002.c4	The file ends with a newline	final-newline	no-final-newline

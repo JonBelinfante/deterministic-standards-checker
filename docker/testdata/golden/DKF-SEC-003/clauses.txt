@@ -1,0 +1,9 @@
+SEC-003.c1	.env is not copied	copy-source-file	copy-env-file
+SEC-003.c2	.env.example is another file	copy-env-example	copy-env-file
+SEC-003.c3	*.pem is not copied	copy-certs-dir	copy-pem
+SEC-003.c4	*.key is not copied	copy-source-file	copy-key
+SEC-003.c5	id_rsa* is not copied	copy-source-file	copy-id-rsa
+SEC-003.c6	.npmrc is not copied	copy-source-file	copy-npmrc
+SEC-003.c7	.netrc is not copied	copy-source-file	copy-netrc
+SEC-003.c8	COPY --from is not the build context and is not judged	copy-from-stage-env	copy-env-file
+SEC-003.c9	Every stage is judged, not only the final one	copy-source-file	copy-env-in-build-stage

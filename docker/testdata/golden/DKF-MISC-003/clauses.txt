@@ -1,0 +1,5 @@
+MISC-003.c1	No EXPOSE of 22	expose-8080	expose-22
+MISC-003.c2	No EXPOSE of 23 among other ports	expose-2222	expose-23
+MISC-003.c3	No EXPOSE of 3389 (with a protocol)	expose-8080	expose-3389
+MISC-003.c4	A protocol suffix does not hide the port	expose-8080	expose-22-tcp
+MISC-003.c5	A range that holds an administration port	expose-range-outside	expose-range-with-22

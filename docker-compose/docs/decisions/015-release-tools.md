@@ -4,7 +4,7 @@ Status: **agreed by Jon, 20 November 2026** (asked to replicate what the Bash fl
 
 ## Decision
 
-The Compose flavour gets the release tooling the Bash flavour has, as its own copy (decision 001), written in Python with the standard library, because the flavour is Python and the Bash standard does not apply to it:
+The Compose flavour gets the release tooling the Bash flavour has, as its own copy (decision 001). The tools are written in Python with the standard library, because the flavour is Python and the Bash standard does not apply to it.
 
 | Bash | Compose | What it does |
 |---|---|---|
@@ -21,6 +21,6 @@ Makefile targets: `bump VERSION=`, `versions`, `release TAG= [DRY=--dry-run]`, `
 - The CHANGELOG has a `## Unreleased` section; a release is made by `make bump` then a commit then `make release`.
 - The plugin archive is `compose-standard-plugin-X.Y.Z.tar.gz`; a release carries the checker, its checksum, the archive, the pack and the trail.
 - Nothing changes under `bash/`. The two workflows have separate tag patterns, so neither runs for the other's tag.
-- The tools are tested (`tests/test_release_tools.py`) against fakes; they are outside the package whose coverage is held at 100 per cent.
+- The tools are tested against fakes (`tests/test_release_tools.py`). They are outside the package, whose coverage is held at 100 per cent.
 
 Update, 20 November 2026: the Bash flavour adopted the same Python tools (Bash decision 026), so both flavours release the same way.

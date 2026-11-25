@@ -1,0 +1,4 @@
+BASE-002.c1	The tag is not latest	versioned	latest
+BASE-002.c2	latest through an ARG default is found	arg-default-versioned	arg-default-latest
+BASE-002.c3	Every FROM is judged, not only the first	two-stages-versioned	second-stage-latest
+BASE-002.c4	Only the tag is judged, not the image name	latest-in-image-name	latest
