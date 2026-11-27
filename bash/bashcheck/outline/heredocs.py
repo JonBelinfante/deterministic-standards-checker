@@ -46,9 +46,15 @@ class HeredocReader:
             h = r.heredoc
             body_start = cur.i
             lines = []
+            indented = None  # the first line that is the delimiter with spaces or tabs before it: (lines before, start, end)
             while True:
                 if cur.i >= cur.n:
-                    raise ParseError(r.line, r.col, f"unclosed here-document `{h['delimiter']}`")
+                    if indented is None:
+                        raise ParseError(r.line, r.col, f"unclosed here-document `{h['delimiter']}`")
+                    # No closer at column 1 anywhere: read the indented line as the closer, so that HDC-002 can say so.
+                    del lines[indented[0]:]
+                    line_start, cur.i = indented[1], indented[2]
+                    break
                 line_start = cur.i
                 j = s.find("\n", cur.i)
                 end = cur.n if j < 0 else j
@@ -57,6 +63,8 @@ class HeredocReader:
                 check = line.lstrip("\t") if h["strip_tabs"] else line
                 if check == h["delimiter"]:
                     break
+                if indented is None and line.lstrip(" \t") == h["delimiter"]:
+                    indented = (len(lines), line_start, cur.i)
                 lines.append(line)
             h["body"] = "\n".join(lines) + ("\n" if lines else "")
             tabs = len(s[line_start:cur.i]) - len(s[line_start:cur.i].lstrip("\t")) if h["strip_tabs"] else 0

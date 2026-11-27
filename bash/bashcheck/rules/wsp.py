@@ -79,6 +79,8 @@ class Wsp002(Rule):
             elif number < len(lines) and number + 1 in closers:
                 detail = "a blank line directly before a closer"
             else:
+                detail = None  # an ordinary blank line between two lines of code
+            if detail is None:
                 continue
             outcome.findings.append(Finding(number, 1, detail))
         return outcome
@@ -237,9 +239,7 @@ class Wsp003(_Gaps):
                 continue
             if self._is_operator(a) or self._is_operator(b) or a[3].endswith("="):
                 continue
-            offset = self.fault_offset(a[2], gap, " ")
-            if offset is not None:
-                yield offset, "use a single space between words; do not pad or align"
+            yield self.fault_offset(a[2], gap, " "), "use a single space between words; do not pad or align"
         yield from self._grouping_parentheses(source)
         yield from ((o, d) for r, o, d in header_faults(source) if r == "WSP-003")
 
@@ -267,7 +267,8 @@ class Wsp003(_Gaps):
                     inside = True
                 elif a[0] == "word" and a[3] == "]]":
                     inside = False
-                if not inside or "\n" in text[a[2]:b[1]]:
+                skip = not inside or "\n" in text[a[2]:b[1]]
+                if skip:
                     continue
                 gap = text[a[2]:b[1]]
                 if gap and ((a[0] == "op" and a[3] == "(") or (b[0] == "op" and b[3] == ")" and b[1] > a[2])):
@@ -334,7 +335,8 @@ class Wsp006(_Gaps):
             for m in self.ARITHMETIC_OPERATOR.finditer(masked):
                 before = masked[:m.start()]
                 after = masked[m.end():]
-                if before.strip() == "" or after.strip() == "":
+                blank_side = before.strip() == "" or after.strip() == ""
+                if blank_side:
                     continue
                 gap_before = before[len(before.rstrip(" \t")):]
                 gap_after = after[: len(after) - len(after.lstrip(" \t"))]
@@ -363,8 +365,7 @@ class Wsp006(_Gaps):
         for index, token in enumerate(tokens):
             if token[0] != "op":
                 offset = self._assignment_fault(source, tokens, index)
-                if offset is not None:
-                    yield offset, "no space around `=` in an assignment"
+                yield from [(offset, "no space around `=` in an assignment")] * (offset is not None)
                 continue
             text, operator = token[3], _operator(token[3])
             if operator in LIST_OPERATORS:
@@ -376,13 +377,14 @@ class Wsp006(_Gaps):
             elif operator in TIGHT_REDIRECTS:
                 before, after = " ", ""
             else:
+                before = after = None
+            if before is None:
                 continue
             previous = tokens[index - 1] if index else None
-            following = tokens[index + 1] if index + 1 < len(tokens) else None
+            following = tokens[index + 1]
             if previous is not None and previous[3] not in OWNED_ELSEWHERE - {")"} | {"[[", "{"}:
                 yield from self._gap(source, previous[2], token[1], before)
-            if following is not None and following[3] not in OWNED_ELSEWHERE - {"("} | {"]]", "}"}:
-                yield from self._gap(source, token[2], following[1], after)
+            yield from self._gap(source, token[2], following[1], after)
 
     def _gap(self, source, start, end, wanted):
         gap = source.text[start:end]
@@ -399,10 +401,9 @@ class Wsp006(_Gaps):
         for node in source.outline.walk():
             if node.kind == "case":
                 for branch in node.branches:
-                    if branch.paren_pos is not None:
-                        low = source.offset_of(branch.line, branch.col)
-                        high = source.offset_of(*branch.paren_pos)
-                        bars.update(t[1] for t in source.outline.tokens if t[0] == "op" and t[3] == "|" and low <= t[1] < high)
+                    low = source.offset_of(branch.line, branch.col)
+                    high = source.offset_of(*branch.paren_pos)
+                    bars.update(t[1] for t in source.outline.tokens if t[0] == "op" and t[3] == "|" and low <= t[1] < high)
         return bars
 
 
@@ -449,10 +450,9 @@ class Wsp005(_Gaps):
     def _inside(self, text, start, end, wanted, detail, trailing_wanted=None):
         """The gap just inside an opener, and the gap just inside its closer. `start` is the offset after the
         opener; `end` is the offset of the closer (or, for a part, of its last character)."""
-        if start > end:
-            return
-        inner = text[start:end]
-        if "\n" in inner or not inner.strip():
+        inner = text[start:end]  # empty if the closer comes before the opener
+        blank = "\n" in inner or not inner.strip()
+        if blank:
             return
         leading = inner[: len(inner) - len(inner.lstrip(" \t"))]
         trailing = inner[len(inner.rstrip(" \t")):]
@@ -465,9 +465,8 @@ class Wsp005(_Gaps):
     def _function_head(self, source, node, detail):
         line = source.lines[node.line - 1]
         start = len(line.encode("utf-8")[: node.col - 1].decode("utf-8")) + len(node.name)
+        # The parser accepts only `name`, `(`, `)` on one line, so the head always matches here.
         m = re.match(r"^([ \t]*)\(([ \t]*)\)([ \t]*)(\{?)", line[start:])
-        if not m:
-            return
         base = source.line_starts[node.line - 1] + start
         wanted = ("", "", " ")
         positions = (base, base + len(m.group(1)) + 1, base + len(m.group(1)) + 1 + len(m.group(2)) + 1)

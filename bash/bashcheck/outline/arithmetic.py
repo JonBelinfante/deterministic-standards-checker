@@ -27,8 +27,7 @@ class ArithmeticReader:
         if end is None:
             return None
         text = cur.s[t.start + 2:end - 2]
-        if cur.tokens and cur.tokens[-1][1] == cur.src.file_offset(t.start):
-            cur.tokens.pop()  # the "(" that was peeked is part of "((", not a token of its own
+        cur.tokens.pop()  # the "(" that was peeked is part of "((", not a token of its own
         parts = self.nesting.fragment_parts(text, t.start + 2)
         st.lexer.jump(end)
         return text, parts

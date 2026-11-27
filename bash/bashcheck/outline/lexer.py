@@ -10,7 +10,7 @@ from typing import Callable, Optional
 
 from .cursor import Cursor
 from .heredocs import HeredocReader
-from .tokens import OPS, REDIR_OPS, Tok
+from .tokens import OPS, Tok
 from .words import WordReader
 
 
@@ -56,33 +56,35 @@ class Lexer:
         a newline also reads the here-document bodies waiting for it."""
         cur = self.cur
         s, n = cur.s, cur.n
-        while True:
+        skipping = True
+        while skipping:
             i = cur.i
             if i >= n:
                 return Tok("eof", "", n, n)
             c = s[i]
             if c in " \t":
                 cur.i += 1
-            elif c == "\\" and s.startswith("\n", i + 1):
+                continue
+            if c == "\\" and s.startswith("\n", i + 1):
                 cur.i += 2
-            elif c == "#":
+                continue
+            if c == "#":
                 cur.i = cur.take_comment(i)
-            elif c == "\n":
+                continue
+            if c == "\n":
                 cur.i += 1
                 self.heredocs.read_bodies()
                 return Tok("nl", "\n", i, i + 1)
-            else:
-                break
+            skipping = False
         # redirection with a file descriptor prefix: 2>&1, 3<file
         j = i
         while j < n and s[j].isdigit():
             j += 1
         if j > i and j < n and s[j] in "<>" and not s.startswith("(", j + 1):
-            op = self._match_op(j)
-            if op in REDIR_OPS:
-                cur.i = j + len(op)
-                cur.record("op", i, cur.i, s[i:cur.i])
-                return Tok("op", op, i, cur.i, fd=s[i:j])
+            op = self._match_op(j)  # always a redirection: `<(` and `>(` were left out above
+            cur.i = j + len(op)
+            cur.record("op", i, cur.i, s[i:cur.i])
+            return Tok("op", op, i, cur.i, fd=s[i:j])
         if c in "<>" and s.startswith("(", i + 1):
             return self.word_token()
         op = self._match_op(i)

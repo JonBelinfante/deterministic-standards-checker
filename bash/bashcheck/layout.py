@@ -89,8 +89,7 @@ class IndentPlan:
             self._expect("FMT-001", s.line, s.col, self.expected(opener_line) + 2, what)
 
     def _closer(self, pos, opener_line: int, word: str) -> None:
-        if pos is not None:
-            self._expect("FMT-002", pos[0], pos[1], self.expected(opener_line), f"`{word}`")
+        self._expect("FMT-002", pos[0], pos[1], self.expected(opener_line), f"`{word}`")
 
     def _indentation(self) -> None:
         """FMT-001 and FMT-002: where every top-level command, and the body and closer of each block, branch, loop
@@ -151,7 +150,7 @@ class IndentPlan:
             p = node.parent
             if p is not None and p.kind in ("andor", "pipeline"):
                 items = chain_items(p)
-                i = next(k for k, x in enumerate(items) if x is node)
+                i = [x is node for x in items].index(True)
                 if i > 0 and node.line > items[i - 1].end_line and self.first_on_line(node.line, node.col):
                     return node.line
                 node = p
@@ -159,10 +158,9 @@ class IndentPlan:
             return node.line
 
     def _continuation_line(self, line: int, col: int, anchor: int) -> None:
-        if self.first_on_line(line, col):
-            want = self.expected(anchor) + 2
-            self.exp[line] = want
-            self.expectations.append(Expectation("FMT-004", line, want, "a continuation line"))
+        want = self.expected(anchor) + 2
+        self.exp[line] = want
+        self.expectations.append(Expectation("FMT-004", line, want, "a continuation line"))
 
     def _continuations(self) -> None:
         """FMT-004: where each continuation line should start, for and-or lists, pipelines, simple commands and
@@ -198,9 +196,7 @@ class IndentPlan:
         self.exp[op_line] = want
         if op_line - 1 not in self._operator_lines:
             before = self.lines[op_line - 2] if op_line >= 2 else ""
-            content = before.rstrip(" \t")
-            if content.endswith("\\"):
-                content = content[:-1].rstrip(" \t")
+            content = before.rstrip(" \t").removesuffix("\\").rstrip(" \t")
             self.operator_events.append((op_line - 1, len(content.encode("utf-8")) + 1))
         got = self.leading(op_line)
         if "\t" not in got and got != " " * want:

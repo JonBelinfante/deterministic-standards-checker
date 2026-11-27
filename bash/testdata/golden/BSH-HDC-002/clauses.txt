@@ -1,3 +1,4 @@
 HDC-002.c1	A plain `<<` here-document is accepted.	plain	strip-tabs
 HDC-002.c2	`<<-` is reported.	plain	strip-tabs
 HDC-002.c3	Indented text inside the body is data and is accepted.	indented-body-text-is-data	strip-tabs
+HDC-002.c4	A closing delimiter that does not start at column 1 is reported.	plain	indented-closer

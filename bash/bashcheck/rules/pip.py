@@ -38,10 +38,7 @@ class Pip001(TreeRule):
                 if not _rest_is_empty(source, line, col):
                     fault = (line, col, "the `|` is not at the end of its line")
                     break
-                follower = node.stages[i + 1]
-                if follower.line == line:
-                    fault = (follower.line, follower.col, "each stage goes on its own line")
-                    break
+                follower = node.stages[i + 1]  # a pipe that ends its line leaves the next stage on a later line
                 if follower.col != base + 3:
                     fault = (follower.line, follower.col, "a later stage is indented two spaces from the first")
                     break

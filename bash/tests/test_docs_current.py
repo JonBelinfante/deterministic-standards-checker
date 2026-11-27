@@ -45,6 +45,7 @@ HISTORY = (
     "The version has 168 rules (decision 023).",     # standard: version 6 history bullet
     "The version had 168 rules and 1,278 clauses.",  # standard: version 6 history paragraph, reworded in the writing pass
     "1,278 clauses)",                                # standard: version 6 history entry
+    "170 rules, 1,304 clauses. Breaking",            # standard: version 7 history entry (1,306 clauses now, in the status line)
     "the 1,672 sample scripts",
     "(14 November 2026, Bash standard version 6, with the release pack",  # CLAUDE.md: what release 0.5.0 was
     "168 rules (LIB-003 to LIB-005 are new;",          # standard: the version 6 bullet of section 5

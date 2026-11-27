@@ -72,13 +72,11 @@ class Sec001(TreeRule):
     @staticmethod
     def _template_tail(template: Word) -> str:
         """The literal text the template ends with, looking inside a final double-quoted part."""
-        tail = template.parts[-1] if template.parts else None
-        if tail is None:
-            return ""
-        if tail.kind == "lit":
-            return tail.text
-        if tail.kind == "dq" and tail.inner and tail.inner[-1].kind == "lit":
-            return tail.inner[-1].text
+        for tail in template.parts[-1:]:
+            if tail.kind == "lit":
+                return tail.text
+            if tail.kind == "dq" and tail.inner and tail.inner[-1].kind == "lit":
+                return tail.inner[-1].text
         return ""
 
     def _guessable_names(self, tree: Outline, templates: set):

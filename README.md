@@ -104,7 +104,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 | Latest release | `v0.8.0` (Bash standard version 8) | `compose-v0.1.1` (Compose standard version 1) | None yet. `dockerfile-v0.1.0` is in preparation (Dockerfile standard version 1). |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` (built, not yet installed or run live) |
-| Tests | 1,441; 1,304 clauses, each with a passing and a failing sample | 418; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 475; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
+| Tests | 1,468; 1,307 clauses, each with a passing and a failing sample | 418; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 475; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
 | Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. |
 
 ## Try it
@@ -202,7 +202,7 @@ Every flavour has the following tests.
 
 The results for each flavour follow.
 
-- **Bash.** There are 1,441 tests and 1,304 clauses. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. A matrix of Python 3.9 to 3.14 gave an identical verdict on 1,672 sample scripts. It ran on 12 November, before the parser split, the limits and the trail, and nobody has repeated it in full. Git Bash on Windows is covered by reasoning, not execution.
+- **Bash.** There are 1,468 tests and 1,307 clauses. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. A matrix of Python 3.9 to 3.14 gave an identical verdict on 1,672 sample scripts. It ran on 12 November, before the parser split, the limits and the trail, and nobody has repeated it in full. Git Bash on Windows is covered by reasoning, not execution.
 - **Dockerfile.** There are 475 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. The checker has not been released and has not been run on real public Dockerfiles. It was cross-checked with `docker buildx build --check` on 23 November 2026.
 - **Docker Compose.** There are 418 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator was compared with the official JSON Schema validator on 30 invalid files. It gave the same failing paths. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 

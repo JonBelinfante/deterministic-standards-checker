@@ -90,7 +90,7 @@ class Lay002(Rule):
         if variant == "readonly":
             if not name:
                 return "environment"
-            text = next((w.text for w in node.words_[1:] if w.text.startswith(name)), "")
+            text = [w.text for w in node.words_[1:] if w.text.startswith(name)][0]  # `name` came from one of them
             shaped = re.match(re.escape(name) + r'\+?=["]?\$\{' + re.escape(name) + r":[-?]", text)
             return "environment" if shaped else "constants"
         if variant == "export":
@@ -130,7 +130,8 @@ class Lay002(Rule):
         tree, start = source.outline, line
         while start > 1:
             above = source.lines[start - 2]
-            if not above.strip().startswith("#") or (tree is not None and tree.in_data(source.line_starts[start - 2])):
+            is_comment = above.strip().startswith("#") and not (tree is not None and tree.in_data(source.line_starts[start - 2]))
+            if not is_comment:
                 break
             start -= 1
         return start

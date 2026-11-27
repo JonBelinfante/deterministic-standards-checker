@@ -73,10 +73,8 @@ def header_of(source: SourceFile) -> Header:
         text = lines[number - 1].strip()
         if text.startswith("#"):
             block.append(number)
-        elif not text:
-            if block:
-                break
-        else:
+            continue
+        if text or block:
             break
     fields = []
     for number in block:

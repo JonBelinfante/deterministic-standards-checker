@@ -10,7 +10,7 @@ import re
 from typing import Optional
 
 from ..config import Thresholds
-from ..cstylefor import header_faults
+from ..cstylefor import first_difference, header_faults
 from ..outline import Node, Part, Word
 from ..sources import SourceFile
 from .base import Finding, Outcome, Rule
@@ -194,7 +194,8 @@ class Fmt007(_NeedsTree):
                 continue
             for w in n.assigns + n.words_:
                 for p in w.parts:
-                    if p.kind != "array" or p.end_line != p.line or p.line in found:
+                    skip = p.kind != "array" or p.end_line != p.line or p.line in found
+                    if skip:
                         continue
                     offset = self._first_wrong_space(p)
                     if offset is not None:
@@ -256,7 +257,8 @@ class Fmt008(_NeedsTree):
             if n.kind != "case":
                 continue
             for b in n.branches:
-                if b.paren_pos is None or b.paren_pos[0] != b.line:
+                misplaced = b.paren_pos is None or b.paren_pos[0] != b.line
+                if misplaced:
                     continue
                 raw = lines[b.line - 1].encode("utf-8")
                 start = len(raw[: b.col - 1].decode("utf-8"))
@@ -264,7 +266,7 @@ class Fmt008(_NeedsTree):
                 actual = lines[b.line - 1][start:end]
                 canonical = " | ".join(p.text for p in b.patterns) + ")"
                 if actual != canonical:
-                    k = next((i for i, (a, c) in enumerate(zip(actual, canonical)) if a != c), min(len(actual), len(canonical)))
+                    k = first_difference(actual, canonical)
                     add(b.line, byte_column(b.line, start + k), "a case pattern list is `a | b)`: no space before `)`, one space either side of `|`")
         for rule, offset, detail in header_faults(source):
             if rule == "FMT-008":

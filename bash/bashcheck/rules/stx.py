@@ -183,7 +183,7 @@ class Stx102(Rule):
         for top in tree.script.body:
             if top.kind == "function":
                 continue
-            for node in top.walk():
+            for node in top.walk_outside_functions():
                 if node.kind == "function":
                     continue
                 if node.kind == "simple" and effective_command(node)[0] in ("set", "exit", "trap"):

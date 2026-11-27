@@ -198,6 +198,7 @@ CLAUSES = [
     ("HDC-002", 0, "A plain `<<` here-document is accepted.", "plain", "strip-tabs"),
     ("HDC-002", 0, "`<<-` is reported.", "plain", "strip-tabs"),
     ("HDC-002", 0, "Indented text inside the body is data and is accepted.", "indented-body-text-is-data", "strip-tabs"),
+    ("HDC-002", 0, "A closing delimiter that does not start at column 1 is reported.", "plain", "indented-closer"),
     # HDC-003: the delimiter names the content in UPPER_SNAKE_CASE.
     ("HDC-003", 0, "A delimiter that names the content, such as `USAGE`, is accepted.", "names-the-content", "eof"),
     ("HDC-003", 0, "`EOF` is reported.", "names-the-content", "eof"),

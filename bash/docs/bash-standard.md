@@ -1,6 +1,6 @@
 # Bash standard
 
-Status: **version 7**, amended 15 November 2026 (170 rules, 1,304 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
+Status: **version 7**, amended 15 November 2026 (170 rules, 1,307 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 

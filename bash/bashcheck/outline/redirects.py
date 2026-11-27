@@ -38,7 +38,6 @@ class RedirectParser:
         """Redirections after a compound command belong to it."""
         while True:
             t = self.st.peek()
-            if t.kind == "op" and t.value in REDIR_OPS:
-                node.redirs.append(self.parse())
-            else:
+            if not (t.kind == "op" and t.value in REDIR_OPS):
                 break
+            node.redirs.append(self.parse())

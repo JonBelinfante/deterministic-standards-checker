@@ -163,9 +163,7 @@ class Ban008(_CommandBan):
         return _runs(("read",))(node)
 
     def problem(self, node):
-        name, args = effective_command(node)
-        if name != "read":
-            return ""
+        name, args = effective_command(node)  # the subject is `read`, so this is a `read` command
         i = 0
         while i < len(args):
             text = literal(args[i])

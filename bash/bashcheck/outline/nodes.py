@@ -74,15 +74,22 @@ class Word:
         """The word's value if it has no expansions, else None."""
         out = []
         for p in self.parts:
-            if p.kind == "lit":
-                out.append(_unescape(p.text))
-            elif p.kind == "sq":
-                out.append(p.text[1:-1])
-            elif p.kind == "dq" and all(q.kind == "lit" for q in p.inner):
-                out.append("".join(_unescape(q.text) for q in p.inner))
-            else:
+            text = self._plain_text(p)
+            if text is None:
                 return None
+            out.append(text)
         return "".join(out)
+
+    @staticmethod
+    def _plain_text(part) -> Optional[str]:
+        """The unescaped text of one plain part (literal or quoted literal), or None if it has an expansion."""
+        if part.kind == "lit":
+            return _unescape(part.text)
+        if part.kind == "sq":
+            return part.text[1:-1]
+        if part.kind == "dq" and all(q.kind == "lit" for q in part.inner):
+            return "".join(_unescape(q.text) for q in part.inner)
+        return None
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"Word({self.text!r})"
@@ -176,8 +183,7 @@ class Node:
         elif k == "arith":
             yield Word(self.parts, 0, 0, self.text, self.line, self.col)
         for r in self.redirs:
-            if r.target is not None:
-                yield r.target
+            yield r.target
 
     def substitutions(self) -> Iterator[list["Node"]]:
         """Statement lists inside this node's own words and here-document bodies."""
@@ -186,6 +192,18 @@ class Node:
         for r in self.redirs:
             if r.heredoc is not None and r.heredoc.get("parts"):
                 yield from _word_subs(r.heredoc["parts"])
+
+    def walk_outside_functions(self) -> Iterator["Node"]:
+        """This node and its descendants, but not the body of a function: a function node is yielded, not entered
+        (its body is code inside a function, which the rules that read the top level do not judge)."""
+        yield self
+        if self.kind == "function":
+            return
+        for c in self.children():
+            yield from c.walk_outside_functions()
+        for lst in self.substitutions():
+            for n in lst:
+                yield from n.walk_outside_functions()
 
     def walk(self, into_substitutions: bool = True) -> Iterator["Node"]:
         yield self

@@ -372,7 +372,9 @@ class AgreesWithShfmt(unittest.TestCase):
         for top in ("testdata", "standard"):
             paths += glob.glob(os.path.join(root, top, "**", "*.sh"), recursive=True)
         # `coproc cmd` is a keyword to shfmt; the outline sees an ordinary command called coproc, which is all SUB-003 needs
-        paths = [p for p in paths if not p.endswith(os.path.join("BSH-SUB-003", "fail", "coproc.sh"))]
+        # an indented closing delimiter leaves the here-document open for shfmt; the outline reads it as the closer (HDC-002)
+        paths = [p for p in paths if not p.endswith(os.path.join("BSH-SUB-003", "fail", "coproc.sh"))
+                 and not p.endswith(os.path.join("BSH-HDC-002", "fail", "indented-closer.sh"))]
         self.check(sorted(paths))
 
 

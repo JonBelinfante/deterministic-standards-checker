@@ -158,9 +158,7 @@ class Flo006(TreeRule):
         exempt = set()
         for name, fn in functions(source).items():
             if name in handlers:
-                body = function_body(fn)
-                if body:
-                    exempt.update(id(n) for n in body[0].walk())
+                exempt.update(id(n) for n in function_body(fn)[0].walk())
         outcome = Outcome()
         for node in tree.walk():
             if id(node) in exempt:

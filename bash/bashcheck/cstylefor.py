@@ -176,9 +176,13 @@ def header_faults(source: SourceFile) -> list[tuple[str, int, str]]:
     """(rule short ID, offset in the text, detail) for the first fault in each C-style for header on one line."""
     found = []
     for node in source.outline.walk():
-        if node.kind != "for" or not node.arith or not node.arith_parts or "\n" in node.arith:
+        # Each test is kept in its own variable: a compound condition made of `or` and `and` can compile so that the
+        # `continue` below leaves no line event of its own, and the line measure cannot see it run.
+        skip = node.kind != "for" or not node.arith or not node.arith_parts or "\n" in node.arith
+        if skip:
             continue
-        if node.do_pos is not None and node.do_pos[0] != node.line:
+        misplaced_do = node.do_pos is not None and node.do_pos[0] != node.line
+        if misplaced_do:
             continue  # a misplaced `do` is reported by LAY-003 and nothing else on such a header
         start = node.arith_parts[0].file_start
         header = list(node.arith)

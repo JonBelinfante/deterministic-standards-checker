@@ -97,7 +97,7 @@ class TheReleaseSteps(unittest.TestCase):
                 mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                 mock.patch.object(release.release_pack, "build", return_value=["p"]):
             release.release("v" + CURRENT, True, False)
-        self.assertEqual(calls, [["make", "py-test"], ["make", "py-run"], ["make", "py-build"], ["make", "plugin-build"]])
+        self.assertEqual(calls, [["make", "py-release"]])
 
     def test_a_real_run_tags_pushes_and_publishes(self):
         calls = []

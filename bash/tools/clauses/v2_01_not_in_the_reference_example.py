@@ -178,6 +178,7 @@ CLAUSES = [
     ("STX-102", 0, "`set` and `trap` at the top level of a library are reported.", "no-set-exit-trap", "set-and-trap"),
     ("STX-102", 0, "`exit` inside a branch at the top level of a library is reported.", "no-set-exit-trap", "exit-in-a-top-level-branch"),
     ("STX-102", 0, "The same commands inside a function are accepted.", "set-inside-a-function", "set-and-trap"),
+    ("STX-102", 0, "`exit` inside a function nested in a top-level `if` is accepted.", "nested-function-is-not-top-level", "exit-in-a-top-level-branch"),
     ("STX-102", 0, "An executable is not checked by this rule.", "executables-are-exempt", "set-and-trap"),
     # STX-103: library functions carry the namespace prefix `lib_name::`.
     ("STX-103", 0, "A library function with no prefix is reported.", "string-utils", "no-prefix"),

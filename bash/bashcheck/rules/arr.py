@@ -114,7 +114,8 @@ class Arr001(TreeRule):
         if not any(o.startswith("-") and not o.startswith("--") and "t" in o[1:] for o in options):
             outcome.findings.append(Finding(node.line, node.col, "`mapfile` needs `-t`"))
         for r in node.redirs:
-            if r.op != "<<<" or r.target is None:
+            skip = r.op != "<<<" or r.target is None
+            if skip:
                 continue
             if any(p.kind in ("cmdsub", "backtick") for p in iter_parts(r.target.parts)):
                 outcome.findings.append(Finding(node.line, node.col, "capture the output first, then `mapfile` it"))
@@ -169,7 +170,9 @@ class Arr002(TreeRule):
                     continue
                 why = f"`{part.text}` must be in double quotes"
             else:
-                continue  # one element, by index
+                why = None  # one element, by index
+            if why is None:
+                continue
             outcome.findings.append(Finding(part.line, part.col, why))
         return outcome
 

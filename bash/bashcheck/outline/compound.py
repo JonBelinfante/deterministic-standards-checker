@@ -168,7 +168,8 @@ class CaseParser(Compound):
             st.next()
         first = st.peek()
         patterns = []
-        while True:
+        more = True
+        while more:
             w = st.next()
             if w.kind != "word":
                 raise st.err(w.start, "expected a case pattern")
@@ -176,7 +177,7 @@ class CaseParser(Compound):
             if st.is_op(st.peek(), "|"):
                 st.next()
                 continue
-            break
+            more = False
         close = st.next()
         if not (close.kind == "op" and close.value == ")"):
             raise st.err(close.start, "expected ')' after case pattern")

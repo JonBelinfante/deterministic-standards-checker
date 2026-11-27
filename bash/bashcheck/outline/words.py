@@ -231,12 +231,14 @@ class WordReader:
             c = s[cur.i]
             if c in " \t\n":
                 cur.i += 1
-            elif c == "\\" and s.startswith("\n", cur.i + 1):
+                continue
+            if c == "\\" and s.startswith("\n", cur.i + 1):
                 cur.i += 2
-            elif c == "#":
+                continue
+            if c == "#":
                 cur.i = cur.take_comment(cur.i)
-            else:
-                return True
+                continue
+            return True
         return False
 
     def _read_dollar(self, i: int, in_dq: bool) -> Optional[Part]:

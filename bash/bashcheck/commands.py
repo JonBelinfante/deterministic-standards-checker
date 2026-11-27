@@ -15,21 +15,28 @@ WRAPPERS = {"sudo", "doas", "env", "command", "exec", "builtin", "nohup", "nice"
 SHELLS = {"sh", "bash", "dash", "zsh", "ksh", "ash"}
 
 
+def _plain_text(part) -> Optional[str]:
+    """The text of one part that is plain (literal text or quoted literal text), or None if it has an expansion."""
+    if part.kind == "lit":
+        return part.text
+    if part.kind == "sq":
+        return part.text[1:-1]
+    if part.kind == "ansic":
+        return part.text[2:-1]
+    if part.kind == "dq" and all(q.kind == "lit" for q in part.inner):
+        return "".join(q.text for q in part.inner)
+    return None
+
+
 def literal(word: Word) -> Optional[str]:
     """The text of a word made only of literal text and quotes around literal text, such as `read` or `'read'`;
     None if the word contains an expansion."""
     out = []
     for p in word.parts:
-        if p.kind == "lit":
-            out.append(p.text)
-        elif p.kind == "sq":
-            out.append(p.text[1:-1])
-        elif p.kind == "ansic":
-            out.append(p.text[2:-1])
-        elif p.kind == "dq" and all(q.kind == "lit" for q in p.inner):
-            out.append("".join(q.text for q in p.inner))
-        else:
+        text = _plain_text(p)
+        if text is None:
             return None
+        out.append(text)
     return "".join(out)
 
 
@@ -68,14 +75,11 @@ def _unwrapped(node: Node) -> list[Word]:
         words = words[1:]
         while words:
             option = literal(words[0])
-            if option is None:
+            if option is None or not (option.startswith("-") or (wrapper == "env" and "=" in option)):
                 break
-            if option.startswith("-") or (wrapper == "env" and "=" in option):
-                words = words[1:]
-                if wrapper in ("sudo", "doas") and option in ("-u", "-g") and words:
-                    words = words[1:]  # the option's value
-                continue
-            break
+            words = words[1:]
+            if wrapper in ("sudo", "doas") and option in ("-u", "-g") and words:
+                words = words[1:]  # the option's value
     return words
 
 
@@ -114,12 +118,11 @@ def command_chain(node: Node) -> list[str]:
         words = words[1:]
         while words:
             option = literal(words[0])
-            if option is not None and (option.startswith("-") or (text == "env" and "=" in option)):
+            if option is None or not (option.startswith("-") or (text == "env" and "=" in option)):
+                break
+            words = words[1:]
+            if text in ("sudo", "doas") and option in ("-u", "-g") and words:
                 words = words[1:]
-                if text in ("sudo", "doas") and option in ("-u", "-g") and words:
-                    words = words[1:]
-                continue
-            break
     return chain
 
 

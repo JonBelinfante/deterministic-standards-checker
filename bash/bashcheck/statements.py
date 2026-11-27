@@ -80,10 +80,8 @@ def sibling_list(node: Node) -> list[Node]:
 
 def next_statement(node: Node) -> Optional[Node]:
     lst = sibling_list(node)
-    for i, item in enumerate(lst):
-        if item is node:
-            return lst[i + 1] if i + 1 < len(lst) else None
-    return None
+    index = [item is node for item in lst].index(True)  # sibling_list always holds the node
+    return lst[index + 1] if index + 1 < len(lst) else None
 
 
 def function_body(fn: Node) -> list[Node]:
@@ -140,9 +138,7 @@ def writes(node: Node) -> list[Write]:
     out: list[Write] = []
     prefix = bool(node.words_)
     for w in node.assigns:
-        name = assigned_name(w)
-        if name:
-            out.append(Write(name, w.line, w.col, "prefix" if prefix else "assign"))
+        out.append(Write(assigned_name(w), w.line, w.col, "prefix" if prefix else "assign"))
     if node.words_:
         out += _command_writes(literal(node.words_[0]) or "", node.words_[1:])
     return out
@@ -194,8 +190,7 @@ def _read_writes(args: list[Word]) -> list[Write]:
                 skip = True
             elif text[1:] and text[-1] in _READ_VALUE_OPTIONS:
                 skip = True
-            continue
-        if _NAME.match(text):
+        elif _NAME.match(text):
             out.append(Write(text, w.line, w.col, "read"))
     return out
 

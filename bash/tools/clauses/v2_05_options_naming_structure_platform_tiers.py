@@ -122,6 +122,7 @@ CLAUSES = [
     ("NAM-002", 0, "`readonly` with a lower-case name is reported.", "constants-and-state", "readonly-with-lower-case-name"),
     ("NAM-002", 0, "Another mutable top-level variable is reported.", "constants-and-state", "mutable-extra"),
     ("NAM-002", 0, "An assignment inside a top-level `if` is still top level.", "constants-and-state", "assignment-inside-a-top-level-if"),
+    ("NAM-002", 0, "An assignment inside a function nested in a top-level `if` is not top level.", "nested-function-is-not-top-level", "assignment-inside-a-top-level-if"),
     ("NAM-002", 0, "Assignments inside functions are not top level.", "assignments-inside-functions-are-not-top-level", "lower-case"),
     ("NAM-002", 0, "A value given to one command (`IFS=, cmd`) is not a variable.", "prefix-assignment-is-not-a-variable", "lower-case"),
     # NAM-003: variables in functions are local and lower snake case.

@@ -45,7 +45,7 @@ class Nam002(TreeRule):
         for top in tree.script.body:
             if top.kind == "function":
                 continue
-            for node in top.walk():
+            for node in top.walk_outside_functions():
                 if node.kind == "function":
                     continue
                 for w in writes(node):
@@ -79,8 +79,8 @@ class Nam003(TreeRule):
                     outcome.applicable = True
                     if w.how == "local":
                         declared.add(w.name)
-                        if not LOWER_SNAKE.match(w.name) and w.name != "_":
-                            outcome.findings.append(Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case"))
+                        misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
+                        outcome.findings += [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")] * misnamed
                         continue
                     if w.name == "CLEANUP_PATHS" or (w.name == "RUN_LOG" and fn.name == "start_run_log"):
                         continue

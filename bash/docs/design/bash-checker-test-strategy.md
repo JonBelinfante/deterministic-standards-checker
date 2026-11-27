@@ -18,7 +18,7 @@ The checker judges how code is written, never whether it works. The tests follow
 
 1. The PRD says a file conforms **only if no rule has a violation** (section 11).
 2. So the verdict on a whole script is fully decided by the 170 rule results. There is nothing else to test at that level.
-3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,304 clauses at present; `tools/clause_report.py` lists them.
+3. Each rule's text is split into **clauses**: single, separately checkable statements. There are 1,307 clauses at present; `tools/clause_report.py` lists them.
 4. Each clause has a **positive case** and a **negative case**. The positive case is a script that satisfies the clause, so the rule reports nothing. The negative case is a script that breaks it, so the rule reports the exact line and column.
 5. The rules are independent and all run on every file. If every clause of every rule is proved this way, the whole-script verdict is correct by construction.
 6. Whole-file tests then check the argument itself: complete compliant scripts must pass, and the full run must agree with each rule on its own.

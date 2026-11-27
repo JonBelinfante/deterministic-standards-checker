@@ -22,11 +22,6 @@ ALLOWED_PATHS = ("/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr", "/tmp"
 INTEGER_SUFFIXES = ("_days", "_count", "_seconds", "_port", "_size", "_limit", "_max", "_min", "_percent")
 
 
-def value_of(word: Word) -> str:
-    """The text of an assignment word after the `=`."""
-    return word.text.split("=", 1)[1] if "=" in word.text else ""
-
-
 def literal_defaults(word: Word) -> list[str]:
     """The fixed text a value can take: the whole value when it has no expansion, and the default of each
     `${name:-default}` that is plain text."""
@@ -225,8 +220,7 @@ class Cfg004(TreeRule):
                         self._check_word(assigned[word.text], outcome)
             else:
                 for word in node.assigns:
-                    if assigned_name(word):
-                        assigned[assigned_name(word)] = word
+                    assigned[assigned_name(word)] = word
         return outcome
 
     @staticmethod

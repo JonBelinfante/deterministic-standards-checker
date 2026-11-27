@@ -2,8 +2,8 @@
 
     python3 -B -m tools.release --tag vX.Y.Z [--dry-run] [--install-plugin]
 
-Run from the bash/ folder, on main, clean and pushed. It checks the version places agree, runs `make py-test` and `make py-run`,
-builds the checker and the plugin, packs the plugin archive and the release pack, and, unless --dry-run, tags, pushes the tag
+Run from the bash/ folder, on main, clean and pushed. It checks the version places agree, runs `make py-release` (the whole gate:
+tests, line and branch coverage at 100 per cent, the reference scripts, the build and the release check), builds the checker and the plugin, packs the plugin archive and the release pack, and, unless --dry-run, tags, pushes the tag
 and creates the GitHub Release with `gh`. --install-plugin also installs the plugin into Claude Code afterwards. Needs git, gh
 (logged in), make and python3. release.yml then rebuilds the checker on a clean runner and compares the checksum.
 """
@@ -89,12 +89,9 @@ def release(tag: str, dry_run: bool, install: bool) -> None:
     check_versions(tag)
     print(f"checking the git state on {BRANCH}")
     check_git_state(tag)
-    print("running the tests and the reference scripts")
-    run(["make", "py-test"])
-    run(["make", "py-run"])
-    print("building the checker and the plugin")
-    run(["make", "py-build"])
-    run(["make", "plugin-build"])
+    print("running the whole gate (make py-release)")
+    run(["make", "py-release"])
+
     archive = archive_plugin(version)
     print("building the release pack")
     for path in release_pack.build(BASH_DIR, version, os.path.join(BASH_DIR, "dist")):

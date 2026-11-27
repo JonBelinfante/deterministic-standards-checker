@@ -3,7 +3,7 @@ PYTHON ?= python3
 
 LOGS ?= logs
 
-.PHONY: py-test py-test-log py-run py-docs py-build plugin-build plugin-install release bump versions
+.PHONY: py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-release plugin-build plugin-install release bump versions
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -22,9 +22,25 @@ py-docs:
 py-run:
 	$(PYTHON) -B -m bashcheck check --root testdata/comfort testdata/comfort/*.sh
 
+# Line coverage of the package must be 100 per cent (stdlib only; tools/coverage.py, tools/traced.py).
+py-coverage:
+	$(PYTHON) -B -m tools.coverage
+
+# Line and branch coverage of the package must both be 100 per cent, from one traced run (stdlib only; tools/branch.py).
+py-branch:
+	$(PYTHON) -B -m tools.branch
+
 # The single-file deliverable: dist/bashcheck.pyz and dist/bashcheck.pyz.sha256 (reproducible; decision 013).
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
+
+# The release check for the single file: built twice (same bytes), and it runs alone on the reference scripts.
+release-check:
+	$(PYTHON) -B -m tools.release_check
+
+# The whole test pyramid, in order, as the release gate (as for Compose and Dockerfile).
+py-release: py-test py-branch py-run py-build release-check plugin-build
+	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms and Python versions (test strategy, section 13)."
 
 # The Claude plugin (decision 019): dist/plugin/ is a marketplace holding the plugin, with the checker built into it.
 plugin-build:

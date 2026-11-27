@@ -38,6 +38,7 @@ class Statements:
             node = self.parse_and_or()
             out.append(node)
             t = st.peek()
+            ends = t.kind == "eof" or st.kw(t) in stop_words  # a named test keeps the `break` below visible to the line measure
             if t.kind == "op" and t.value in (";", "&"):
                 if t.value == "&":
                     node.background = True
@@ -47,12 +48,9 @@ class Statements:
             elif t.kind == "nl":
                 st.next()
             elif t.kind == "op" and t.value in stop_ops:
-                pass
-            elif t.kind == "eof" or st.kw(t) in stop_words:
-                pass
-            elif t.kind == "op" and t.value in (";;", ";&", ";;&", ")"):
-                if t.value not in stop_ops:
-                    raise st.err(t.start, f"unexpected {t.value!r}")
+                break  # the loop's own test at its top would stop here too
+            elif ends:
+                break
             else:
                 raise st.err(t.start, f"unexpected {t.value!r}")
         st.cursor.leave()
