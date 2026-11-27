@@ -6,7 +6,7 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 Nothing yet.
 
-## 0.1.0 (in preparation; the date is set when Jon asks for the release)
+## 0.1.0 (27 November 2026)
 
 The first release of the Dockerfile checker. Standard version 1, constitution version 1.
 
