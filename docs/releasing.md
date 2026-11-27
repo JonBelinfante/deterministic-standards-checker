@@ -35,7 +35,7 @@ Before the repository is made public, check the history for anything that must n
 | Release workflow | `release.yml` | `docker-compose-release.yml` | `dockerfile-release.yml` |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` |
 | Plugin archive | `bash-standard-plugin-X.Y.Z.tar.gz` | `compose-standard-plugin-X.Y.Z.tar.gz` | `dockerfile-standard-plugin-X.Y.Z.tar.gz` |
-| Release gate | `make release` runs the checks and tests. | `make py-release` | `make py-release` |
+| Release gate | `make release` requires a passed CI run on the commit (coverage included), then runs `make py-gate`. `make py-release` is the whole gate. | `make py-release` | `make py-release` |
 | Run from | `bash/` | `docker-compose/` | `docker/` |
 | Steps | [bash/docs/releasing.md](../bash/docs/releasing.md) | [docker-compose/docs/releasing.md](../docker-compose/docs/releasing.md) | [docker/docs/releasing.md](../docker/docs/releasing.md) |
 

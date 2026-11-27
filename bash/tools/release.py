@@ -2,12 +2,13 @@
 
     python3 -B -m tools.release --tag vX.Y.Z [--dry-run] [--install-plugin]
 
-Run from the bash/ folder, on main, clean and pushed. It checks the version places agree, runs `make py-release` (the whole gate:
-tests, line and branch coverage at 100 per cent, the reference scripts, the build and the release check), builds the checker and the plugin, packs the plugin archive and the release pack, and, unless --dry-run, tags, pushes the tag
+Run from the bash/ folder, on main, clean and pushed. It checks the version places agree, requires a passed CI run on this commit (it ran line and branch coverage at 100 per cent), runs `make py-gate` (tests, the
+reference scripts, the build and the release check), builds the checker and the plugin, packs the plugin archive and the release pack, and, unless --dry-run, tags, pushes the tag
 and creates the GitHub Release with `gh`. --install-plugin also installs the plugin into Claude Code afterwards. Needs git, gh
 (logged in), make and python3. release.yml then rebuilds the checker on a clean runner and compares the checksum.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -66,6 +67,16 @@ def check_git_state(tag: str) -> None:
         raise Problem(f"the tag {tag} already exists on {REMOTE}")
 
 
+def check_ci_proof() -> None:
+    """Coverage is not run again here: the CI run on main for this commit must have passed, and it ran line and branch
+    coverage at 100 per cent (Bash decision 027, item 9)."""
+    head = run(["git", "rev-parse", "HEAD"], capture=True)
+    runs = json.loads(run(["gh", "run", "list", "--workflow", "ci.yml", "--branch", BRANCH, "--commit", head,
+                           "--event", "push", "--json", "status,conclusion", "--limit", "5"], capture=True) or "[]")
+    if not any(r["status"] == "completed" and r["conclusion"] == "success" for r in runs):
+        raise Problem(f"no passed CI run on {BRANCH} for commit {head[:10]}: wait for it, or run `make py-release` here")
+
+
 def archive_plugin(version: str, out: str = "dist") -> str:
     """The plugin marketplace (dist/plugin) as a tar.gz with a fixed order of members."""
     path = os.path.join(out, f"bash-standard-plugin-{version}.tar.gz")
@@ -89,8 +100,10 @@ def release(tag: str, dry_run: bool, install: bool) -> None:
     check_versions(tag)
     print(f"checking the git state on {BRANCH}")
     check_git_state(tag)
-    print("running the whole gate (make py-release)")
-    run(["make", "py-release"])
+    print("checking that CI passed on this commit, coverage included")
+    check_ci_proof()
+    print("running the gate without coverage (make py-gate)")
+    run(["make", "py-gate"])
 
     archive = archive_plugin(version)
     print("building the release pack")

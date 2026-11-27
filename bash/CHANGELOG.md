@@ -4,7 +4,7 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
-Nothing yet.
+- **Release tooling only: a release no longer runs coverage again** (Bash decision 027, item 9). `tools/release.py` requires a passed CI run on main for the commit, then runs `make py-gate`. `make py-release` still runs everything. No change to the checker, the standard or any golden result.
 
 ## 0.8.1 (27 November 2026)
 

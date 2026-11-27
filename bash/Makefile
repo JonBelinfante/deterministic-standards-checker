@@ -3,7 +3,7 @@ PYTHON ?= python3
 
 LOGS ?= logs
 
-.PHONY: py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-release plugin-build plugin-install release bump versions
+.PHONY: py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-gate py-release plugin-build plugin-install release bump versions
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -39,6 +39,10 @@ release-check:
 	$(PYTHON) -B -m tools.release_check
 
 # The whole test pyramid, in order, as the release gate (as for Compose and Dockerfile).
+# Everything except coverage: what a release runs here. Coverage is proved by the CI run on main (tools/release.py).
+py-gate: py-test py-run py-build release-check plugin-build
+
+# The whole gate, coverage included (about 12 to 20 minutes, almost all of it the traced run).
 py-release: py-test py-branch py-run py-build release-check plugin-build
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms and Python versions (test strategy, section 13)."
 
