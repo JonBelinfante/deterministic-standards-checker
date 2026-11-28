@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.3 (28 November 2026)
+
 - **Internal refactor only: every function is at most 8 in cyclomatic complexity** (Repository decision 003). The functions of `composecheck/` over 8 (the YAML reader, the rules, the catalogue) were split into small helpers; a ratchet test fails any new function over 8. Behaviour is unchanged: the JSON verdict over every sample file is byte-identical before and after, the suite passes, and the coverage gate is unchanged. No change to the standard, to any rule or to any golden result.
 - **Release tooling only: `make ship-release`, `--first`, the bump edits the root README, and `make py-reference` reruns only when needed** (Repository decision 002). `make ship-release VERSION=X.Y.Z` chains the bump, the pull request and merge, `make release`, the release workflow and the plugin install, and stops before the tag on any failure. `make bump` also raises the root README, and `FIRST=--first` is for a first release. The recorded official-validator results now state a digest of their inputs; `make py-reference` reruns the official validator (which needs the pinned packages from PyPI) only when the digest differs, and a test fails if the record is stale. No change to the checker, the standard or any golden result.
 
