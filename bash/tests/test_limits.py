@@ -3,6 +3,7 @@
 Nesting: the parser refuses more than 64 levels, at a fixed number, so every machine agrees. The file then fails under
 PRS-001. The time limit: one file may take five seconds. A file over it gets no verdict and exit 3, never a pass or a fail.
 """
+import functools
 import io
 import os
 import unittest
@@ -42,24 +43,15 @@ def deepest_accepted(make):
         n += 1
 
 
+@functools.lru_cache(maxsize=None)
+def deepest(name):
+    """The deepest level of the construct that parses, found once for the construct."""
+    return deepest_accepted(NESTED[name])
+
+
 class NestingIsBounded(unittest.TestCase):
     def test_the_limit_is_a_fixed_number(self):
         self.assertEqual(MAX_NESTING, 64)
-
-    def test_every_construct_has_a_depth_that_parses_and_one_that_does_not(self):
-        for name, make in NESTED.items():
-            with self.subTest(construct=name):
-                depth = deepest_accepted(make)
-                self.assertGreaterEqual(depth, 20)  # real scripts use far fewer levels
-                with self.assertRaises(outline.ParseError) as ctx:
-                    outline.parse(make(depth + 1))
-                self.assertIn(f"nested more than {MAX_NESTING} levels deep", str(ctx.exception))
-
-    def test_a_file_far_beyond_the_limit_is_refused_and_does_not_crash(self):
-        for name, make in NESTED.items():
-            with self.subTest(construct=name):
-                with self.assertRaises(outline.ParseError):
-                    outline.parse(make(5000))
 
     def test_the_limit_does_not_depend_on_python_recursion_limit(self):
         import sys
@@ -77,24 +69,75 @@ class NestingIsBounded(unittest.TestCase):
         with self.assertRaises(outline.ParseError):
             outline.parse(deep)
 
+
+class _NestedConstruct:
+    """The limit for one construct. Each construct is its own test class, so the traced coverage run (tools/traced.py) can
+    give each to a different worker."""
+    construct = ""
+
+    def test_it_has_a_depth_that_parses_and_one_that_does_not(self):
+        make = NESTED[self.construct]
+        depth = deepest(self.construct)
+        self.assertGreaterEqual(depth, 20)  # real scripts use far fewer levels
+        with self.assertRaises(outline.ParseError) as ctx:
+            outline.parse(make(depth + 1))
+        self.assertIn(f"nested more than {MAX_NESTING} levels deep", str(ctx.exception))
+
+    def test_a_file_far_beyond_the_limit_is_refused_and_does_not_crash(self):
+        with self.assertRaises(outline.ParseError):
+            outline.parse(NESTED[self.construct](5000))
+
     def test_the_whole_checker_reports_prs_001_and_never_a_traceback(self):
-        for name, make in NESTED.items():
-            with self.subTest(construct=name):
-                out, err = io.StringIO(), io.StringIO()
-                text = "#!/usr/bin/env bash\n" + make(3000)
-                code = main(["check", "--root", "r", "r/deep.sh"], out, err, reader=lambda path: text.encode())
-                self.assertEqual((code, err.getvalue()), (1, ""))
-                self.assertIn("BSH-PRS-001", out.getvalue())
-                self.assertIn("nested more than 64 levels deep", out.getvalue())
+        out, err = io.StringIO(), io.StringIO()
+        text = "#!/usr/bin/env bash\n" + NESTED[self.construct](3000)
+        code = main(["check", "--root", "r", "r/deep.sh"], out, err, reader=lambda path: text.encode())
+        self.assertEqual((code, err.getvalue()), (1, ""))
+        self.assertIn("BSH-PRS-001", out.getvalue())
+        self.assertIn("nested more than 64 levels deep", out.getvalue())
 
     def test_every_rule_survives_a_file_at_the_limit(self):
         orchestrator = Orchestrator(Catalogue.load(), all_rules(), Thresholds())
-        for name, make in NESTED.items():
-            with self.subTest(construct=name):
-                depth = deepest_accepted(make)
-                source = SourceFile("deep.sh", ("#!/usr/bin/env bash\n" + make(depth)).encode())
-                verdict = orchestrator.check([source])  # a RecursionError here would be the failure
-                self.assertEqual(len(verdict.files), 1)
+        source = SourceFile("deep.sh", ("#!/usr/bin/env bash\n" + NESTED[self.construct](deepest(self.construct))).encode())
+        verdict = orchestrator.check([source])  # a RecursionError here would be the failure
+        self.assertEqual(len(verdict.files), 1)
+
+
+class NestedCommandSubstitution(_NestedConstruct, unittest.TestCase):
+    construct = "command substitution"
+
+
+class NestedProcessSubstitution(_NestedConstruct, unittest.TestCase):
+    construct = "process substitution"
+
+
+class NestedBraces(_NestedConstruct, unittest.TestCase):
+    construct = "braces"
+
+
+class NestedIf(_NestedConstruct, unittest.TestCase):
+    construct = "if"
+
+
+class NestedCase(_NestedConstruct, unittest.TestCase):
+    construct = "case"
+
+
+class NestedDefaultValue(_NestedConstruct, unittest.TestCase):
+    construct = "default value"
+
+
+class NestedArithmetic(_NestedConstruct, unittest.TestCase):
+    construct = "arithmetic"
+
+
+class NestedQuotedSubstitution(_NestedConstruct, unittest.TestCase):
+    construct = "quoted substitution"
+
+
+class EveryConstructIsTested(unittest.TestCase):
+    def test_each_construct_has_its_own_class(self):
+        tested = {cls.construct for cls in _NestedConstruct.__subclasses__()}
+        self.assertEqual(tested, set(NESTED))
 
 
 class FakeClock:

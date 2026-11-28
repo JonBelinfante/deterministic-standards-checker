@@ -10,14 +10,45 @@ from tests.helpers import DATA
 from tools.snapshot import FAMILIES, SETS, snapshot
 
 
+class _OneSet:
+    """One set of awkward files gives the recorded verdicts. Each set is its own test class, so the traced coverage run
+    (tools/traced.py) can give each to a different worker."""
+    name = ""
+
+    def test_the_set_gives_the_recorded_verdicts(self):
+        folder = os.path.join(DATA, self.name)
+        with open(os.path.join(folder, "verdicts.txt"), encoding="utf-8") as f:
+            recorded = f.read()
+        self.assertEqual(snapshot(folder), recorded)
+
+
+class TheLayoutSet(_OneSet, unittest.TestCase):
+    name = "layout"
+
+
+class TheCasesSet(_OneSet, unittest.TestCase):
+    name = "cases"
+
+
+class TheQuotingSet(_OneSet, unittest.TestCase):
+    name = "quoting"
+
+
+class TheSecondQuotingSet(_OneSet, unittest.TestCase):
+    name = "quoting2"
+
+
+class TheBansSet(_OneSet, unittest.TestCase):
+    name = "bans"
+
+
+class TheWhitespaceSet(_OneSet, unittest.TestCase):
+    name = "whitespace"
+
+
 class Snapshots(unittest.TestCase):
-    def test_each_set_gives_the_recorded_verdicts(self):
-        for name in SETS:
-            folder = os.path.join(DATA, name)
-            with open(os.path.join(folder, "verdicts.txt"), encoding="utf-8") as f:
-                recorded = f.read()
-            with self.subTest(set=name):
-                self.assertEqual(snapshot(folder), recorded)
+    def test_every_set_has_its_own_class(self):
+        self.assertEqual(sorted(cls.name for cls in _OneSet.__subclasses__()), sorted(SETS))
 
     def test_the_sets_are_not_empty(self):
         total = 0

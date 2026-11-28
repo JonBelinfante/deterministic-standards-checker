@@ -21,6 +21,10 @@ def defined_functions(tree: Outline) -> set[str]:
 
 def external_commands(tree: Outline) -> list[tuple[Node, str, list[Word]]]:
     """(statement, command name, arguments) for each external command, in source order."""
+    return tree.memo("external_commands", lambda: _external_commands(tree))
+
+
+def _external_commands(tree: Outline) -> list[tuple[Node, str, list[Word]]]:
     functions = defined_functions(tree) | (set(RUNTIME_FUNCTIONS) if imports_runtime(tree) else set())
     stems = library_stems(tree)
     in_library = is_library_tree(tree)

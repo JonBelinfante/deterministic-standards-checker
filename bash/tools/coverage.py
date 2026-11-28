@@ -58,18 +58,11 @@ def executable_lines(code: types.CodeType, out: set) -> set:
     return out
 
 
-def main() -> int:
-    run = {}
-
-    def tracer(frame, event, arg):
-        path = frame.f_code.co_filename
-        if not path.startswith(PACKAGE):
-            return None
-        if event == "line":
-            run.setdefault(path, set()).add(frame.f_lineno)
-        return tracer
-
-    problems = traced.run_traced(tracer)
+def main(argv: list = None) -> int:
+    given = traced.options(argv)
+    if given.shard:
+        return traced.work(lambda: traced.LineTracer(PACKAGE), given.shard, given.out)
+    _, run, problems = traced.collect("tools.coverage", lambda: traced.LineTracer(PACKAGE), given.jobs, given.record)
     if problems:
         print("\n".join(problems))
         print(f"the tests failed: {len(problems)} tests fail with and without the trace")

@@ -85,32 +85,53 @@ class EveryRuleSafety(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.dir.name)), self.before)
 
 
-class EveryRuleEncodings(unittest.TestCase):
-    """AC4: CRLF, a byte order mark, no final newline and invalid UTF-8 are failures under PRS-002 (and PRS-001), never crashes."""
+class _EncodingVariant:
+    """AC4: one variant of every sample is a failure under PRS-002 (and PRS-001), never a crash. Each variant is its own test
+    class, so the traced coverage run (tools/traced.py) can give each to a different worker."""
+    variant = ""
+    in_other_order = False  # the same bytes in another order are proved once, by the first variant: the order does not depend on the bytes
 
-    def test_each_variant_of_each_sample(self):
+    def test_each_sample_in_this_variant(self):
+        change = VARIANTS[self.variant]
         with tempfile.TemporaryDirectory() as root:
-            expected = {}
-            for variant, change in VARIANTS.items():
-                for name, data in SAMPLES:
-                    rel = f"{variant}/{name}.sh"
-                    path = os.path.join(root, rel)
-                    os.makedirs(os.path.dirname(path), exist_ok=True)
-                    with open(path, "wb") as f:
-                        f.write(change(data))
-                    expected[rel] = variant
+            expected = set()
+            for name, data in SAMPLES:
+                rel = f"{self.variant}/{name}.sh"
+                path = os.path.join(root, rel)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as f:
+                    f.write(change(data))
+                expected.add(rel)
             paths = [os.path.join(root, rel) for rel in sorted(expected)]
             code, out, err = run(root, paths)
             self.assertEqual((code, err), (1, ""))
-            self.assertEqual(run(root, list(reversed(paths))), (code, out, err))  # and the same bytes in another order
+            if self.in_other_order:
+                self.assertEqual(run(root, list(reversed(paths))), (code, out, err))  # and the same bytes in another order
             report = json.loads(out)
         seen = {entry["path"]: {f["rule"] for f in entry["findings"]} for entry in report["files"]}
-        self.assertEqual(set(seen), set(expected))
-        for rel, variant in expected.items():
+        self.assertEqual(set(seen), expected)
+        for rel in sorted(expected):
             with self.subTest(file=rel):
                 self.assertIn("BSH-PRS-002", seen[rel])
-                if variant == "invalid-utf8":
+                if self.variant == "invalid-utf8":
                     self.assertIn("BSH-PRS-001", seen[rel])
+
+
+class EveryRuleWithCrlf(_EncodingVariant, unittest.TestCase):
+    variant = "crlf"
+    in_other_order = True
+
+
+class EveryRuleWithAByteOrderMark(_EncodingVariant, unittest.TestCase):
+    variant = "bom"
+
+
+class EveryRuleWithNoFinalNewline(_EncodingVariant, unittest.TestCase):
+    variant = "no-final-newline"
+
+
+class EveryRuleWithInvalidUtf8(_EncodingVariant, unittest.TestCase):
+    variant = "invalid-utf8"
 
 
 if __name__ == "__main__":

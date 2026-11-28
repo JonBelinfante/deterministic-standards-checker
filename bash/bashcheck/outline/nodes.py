@@ -221,14 +221,27 @@ class Node:
             for n in lst:
                 yield from n.walk_outside_functions()
 
+    def memo(self, key: str, build):
+        """A fact about this subtree that several rules need, worked out once: `build()` runs the first time `key` is asked for."""
+        cache = self.__dict__.setdefault("_memo", {})
+        if key not in cache:
+            cache[key] = build()
+        return cache[key]
+
     def walk(self, into_substitutions: bool = True) -> Iterator["Node"]:
-        yield self
+        """This node and every descendant, depth first, in source order (the nodes of the substitutions after the children)."""
+        found: list["Node"] = []
+        self._collect(found, into_substitutions)
+        return iter(found)
+
+    def _collect(self, found: list, into_substitutions: bool) -> None:
+        found.append(self)
         for c in self.children():
-            yield from c.walk(into_substitutions)
+            c._collect(found, into_substitutions)
         if into_substitutions:
             for lst in self.substitutions():
                 for n in lst:
-                    yield from n.walk(into_substitutions)
+                    n._collect(found, into_substitutions)
 
     @property
     def depth_in_function(self) -> int:
@@ -294,9 +307,21 @@ class Outline:
         self.tokens: list[tuple[str, int, int, str]] = tokens or []  # kind, start, end, text; offsets in the file
         self.semicolons: list[tuple[int, int]] = semicolons or []  # line, col of every ';' separator
         self._data_index: Optional[tuple[list[int], list[int]]] = None  # starts and ends of the data spans, merged
+        self._nodes: Optional[list[Node]] = None
+        self._memo: dict = {}
 
     def walk(self) -> Iterator[Node]:
-        return self.script.walk()
+        """Every node of the file in source order. The tree is not changed once it is parsed, so it is walked once and the
+        list is kept for every rule that asks."""
+        if self._nodes is None:
+            self._nodes = list(self.script.walk())
+        return iter(self._nodes)
+
+    def memo(self, key: str, build):
+        """A fact about this file that several rules need, worked out once: `build()` runs the first time `key` is asked for."""
+        if key not in self._memo:
+            self._memo[key] = build()
+        return self._memo[key]
 
     def token_rows(self) -> list[list[tuple[str, int, int, str]]]:
         """The tokens in lists of siblings. A token inside another (a command inside `$( )` or backticks) is in

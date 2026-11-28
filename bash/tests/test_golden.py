@@ -60,23 +60,6 @@ class EveryCaseGivesTheRecordedResult(unittest.TestCase):
             with self.subTest(case=os.path.basename(path)):
                 self.assertEqual(got, expected_positions(path))
 
-    def test_the_whole_run_agrees_with_every_rule_for_a_rule_of_every_tier(self):
-        # Every pass and fail sample, through the whole checker. A rule limited to the medium or large tier is
-        # left out: its samples are fragments too small to select that tier (see docs/design/bash-checker-test-strategy.md).
-        catalogue = Catalogue.load()
-        orchestrator = Orchestrator(catalogue, all_rules(), Thresholds())
-        checked = 0
-        for rule in all_rules():
-            if catalogue.rule(rule.id).tiers != "all":
-                continue
-            for path in sorted(glob.glob(os.path.join(GOLDEN, rule.id, "*", "*.sh"))):
-                verdict = orchestrator.check(load(os.path.dirname(path), [path]))
-                got = [(f.line, f.column) for f in verdict.files[0].findings if f.rule == rule.id]
-                checked += 1
-                with self.subTest(case=os.path.relpath(path, GOLDEN)):
-                    self.assertEqual(got, expected_positions(path))
-        self.assertGreaterEqual(checked, 900)
-
 
 class ComfortCorpus(unittest.TestCase):
     def test_everyday_compliant_scripts_pass_every_rule(self):  # AC13
@@ -120,14 +103,69 @@ class ReformattedCorpus(unittest.TestCase):
 
 
 
-class EveryFindingIsComplete(unittest.TestCase):
-    """PRD section 11, AC9 and section 17: no finding may be unexplained."""
+SHARDS = 4  # the whole-checker runs below are the slowest tests: each is split in four classes, so the traced coverage run
+#             (tools/traced.py) can give them to different workers
+
+
+class _WholeRunAgrees:
+    """Every pass and fail sample of every rule that applies to all tiers, through the whole checker. A rule limited to the
+    medium or large tier is left out: its samples are fragments too small to select that tier (see
+    docs/design/bash-checker-test-strategy.md). This class runs the rules whose place in the list leaves `shard` when divided by 4."""
+    shard = 0
+
+    def test_the_whole_run_agrees_with_every_rule_for_a_rule_of_every_tier(self):
+        catalogue = Catalogue.load()
+        orchestrator = Orchestrator(catalogue, all_rules(), Thresholds())
+        checked = 0
+        for number, rule in enumerate(all_rules()):
+            if number % SHARDS != self.shard or catalogue.rule(rule.id).tiers != "all":
+                continue
+            for path in sorted(glob.glob(os.path.join(GOLDEN, rule.id, "*", "*.sh"))):
+                verdict = orchestrator.check(load(os.path.dirname(path), [path]))
+                got = [(f.line, f.column) for f in verdict.files[0].findings if f.rule == rule.id]
+                checked += 1
+                with self.subTest(case=os.path.relpath(path, GOLDEN)):
+                    self.assertEqual(got, expected_positions(path))
+        self.assertGreater(checked, 0)
+
+
+class TheWholeRunAgreesPartOne(_WholeRunAgrees, unittest.TestCase):
+    shard = 0
+
+
+class TheWholeRunAgreesPartTwo(_WholeRunAgrees, unittest.TestCase):
+    shard = 1
+
+
+class TheWholeRunAgreesPartThree(_WholeRunAgrees, unittest.TestCase):
+    shard = 2
+
+
+class TheWholeRunAgreesPartFour(_WholeRunAgrees, unittest.TestCase):
+    shard = 3
+
+
+class TheWholeRunIsGivenEverySample(unittest.TestCase):
+    def test_the_parts_leave_no_sample_out(self):
+        catalogue = Catalogue.load()
+        samples = sum(len(glob.glob(os.path.join(GOLDEN, rule.id, "*", "*.sh")))
+                      for rule in all_rules() if catalogue.rule(rule.id).tiers == "all")
+        self.assertGreaterEqual(samples, 900)  # a floor, so no case is silently skipped
+        self.assertEqual([cls.shard for cls in _WholeRunAgrees.__subclasses__()], list(range(SHARDS)))
+
+
+class _FindingsAreComplete:
+    """PRD section 11, AC9 and section 17: no finding may be unexplained. This class takes the failing samples whose place in
+    the list leaves `shard` when divided by 4."""
+    shard = 0
 
     def test_every_finding_from_every_failing_sample_has_every_field(self):
         catalogue = Catalogue.load()
         orchestrator = Orchestrator(catalogue, all_rules(), Thresholds())
         seen = 0
-        for path in sorted(glob.glob(os.path.join(GOLDEN, "*", "fail", "*.sh"))):
+        for number, path in enumerate(sorted(glob.glob(os.path.join(GOLDEN, "*", "fail", "*.sh")))):
+            if number % SHARDS != self.shard:
+                continue
             verdict = orchestrator.check(load(os.path.dirname(path), [path]))
             for found in verdict.files[0].findings:
                 seen += 1
@@ -139,7 +177,30 @@ class EveryFindingIsComplete(unittest.TestCase):
                     self.assertTrue(found.detail.strip())
                     self.assertEqual(found.reason, info.why)
                     self.assertEqual(found.fix, info.fix)
-        self.assertGreaterEqual(seen, 600)  # a floor, so the loop cannot silently find nothing
+        self.assertGreater(seen, 0)
+
+
+class EveryFindingIsCompletePartOne(_FindingsAreComplete, unittest.TestCase):
+    shard = 0
+
+
+class EveryFindingIsCompletePartTwo(_FindingsAreComplete, unittest.TestCase):
+    shard = 1
+
+
+class EveryFindingIsCompletePartThree(_FindingsAreComplete, unittest.TestCase):
+    shard = 2
+
+
+class EveryFindingIsCompletePartFour(_FindingsAreComplete, unittest.TestCase):
+    shard = 3
+
+
+class EveryFailingSampleIsGivenToTheParts(unittest.TestCase):
+    def test_the_parts_leave_no_sample_out(self):
+        samples = glob.glob(os.path.join(GOLDEN, "*", "fail", "*.sh"))
+        self.assertGreaterEqual(len(samples), 500)  # a floor, so no case is silently skipped
+        self.assertEqual([cls.shard for cls in _FindingsAreComplete.__subclasses__()], list(range(SHARDS)))
 
 
 if __name__ == "__main__":

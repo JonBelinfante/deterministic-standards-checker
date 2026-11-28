@@ -57,7 +57,7 @@ def is_let(node: Node) -> bool:
 
 def calls(tree: Outline) -> list[Node]:
     """Every simple command in the file, in source order, apart from declarations and `let`."""
-    return [n for n in tree.walk() if n.kind == "simple" and not is_declaration(n) and not is_let(n)]
+    return tree.memo("calls", lambda: [n for n in tree.walk() if n.kind == "simple" and not is_declaration(n) and not is_let(n)])
 
 
 def command_name(node: Node) -> str:

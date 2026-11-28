@@ -356,16 +356,21 @@ class Rejection(unittest.TestCase):
 
 
 @needs(shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)")
-class AgreesWithShfmt(unittest.TestCase):
-    """Independent check: shfmt's parse and the outline report the same facts."""
+class _ShfmtAgreement:
+    """Independent check: shfmt's parse and the outline report the same facts. Each check is its own test class, so the traced
+    coverage run (tools/traced.py) can give each to a different worker."""
 
     def check(self, paths):
         self.assertTrue(paths)
         self.assertEqual(compare_shfmt.main(paths), 0)
 
+
+class AgreesWithShfmtOnAwkwardFiles(_ShfmtAgreement, unittest.TestCase):
     def test_awkward_and_broken_files(self):
         self.check(sorted(glob.glob(os.path.join(DATA, "*", "*.sh"))))
 
+
+class AgreesWithShfmt(_ShfmtAgreement, unittest.TestCase):
     def test_every_shell_file_in_the_project(self):
         root = ROOT
         paths = []

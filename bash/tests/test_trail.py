@@ -552,8 +552,18 @@ def _ungated():
 UNGATED = _ungated()
 
 
+_TRAILS: dict = {}
+
+
 def one_rule_trail(rule, path):
-    """The trail of one rule on one golden case, through the real orchestrator and the real trail renderer."""
+    """The trail of one rule on one golden case, through the real orchestrator and the real trail renderer. Each case is
+    run once for all the tests that read it."""
+    if (rule.id, path) not in _TRAILS:
+        _TRAILS[(rule.id, path)] = _one_rule_trail(rule, path)
+    return _TRAILS[(rule.id, path)]
+
+
+def _one_rule_trail(rule, path):
     verdict = Orchestrator(UNGATED, [rule], Thresholds()).check([SourceFile(os.path.basename(path), read_bytes(path))])
     return [json.loads(line) for line in render(verdict).splitlines() if '"record":"rule"' in line][0]
 

@@ -167,17 +167,19 @@ def _report(taken: set) -> tuple:
     return total, missed
 
 
-def main() -> int:
-    tracer = _ArcTracer()
-    problems = traced.run_traced(tracer)
+def main(argv: list = None) -> int:
+    given = traced.options(argv)
+    if given.shard:
+        return traced.work(_ArcTracer, given.shard, given.out)
+    taken, run, problems = traced.collect("tools.branch", _ArcTracer, given.jobs, given.record)
     if problems:
         print("\n".join(problems))
         print(f"the tests failed: {len(problems)} tests fail with and without the trace")
         return 1
-    total, missed = _report(tracer.taken)
+    total, missed = _report(taken)
     percent = 100.0 * (total - missed) / total if total else 100.0  # no decision yet: nothing to take
     print(f"{total} possible branch arcs, {missed} not taken: {percent:.1f}% branch coverage")
-    return 0 if coverage.report(tracer.run) == 0 and missed == 0 else 1
+    return 0 if coverage.report(run) == 0 and missed == 0 else 1
 
 
 if __name__ == "__main__":

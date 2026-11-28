@@ -292,8 +292,8 @@ class WordReader:
         """`$((...))` arithmetic or `$(...)` command substitution."""
         cur = self.cur
         s = cur.s
-        if s.startswith("((", i + 1) and arith_end(s, i + 1) is not None:
-            end = arith_end(s, i + 1)
+        end = arith_end(s, i + 1) if s.startswith("((", i + 1) else None
+        if end is not None:
             cur.i = end
             return cur.part("arith", i, end, s[i:end], self.nesting.fragment_parts(s[i + 3:end - 2], i + 3))
         cur.i = i + 2
