@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0.0 (28 November 2026)
+
 - **Internal only: the coverage tool is the shared `covtrace`** (Repository decision 004). `tools/coverage.py` and `tools/branch.py` are replaced by the vendored copy in `vendor/python_code_coverage_check/`. One traced run gives lines and arcs, so `make py-release` and the workflows run the suite once for coverage, not twice. The figures are unchanged (855 arcs and 2,604 lines, all covered).
 
 ## 0.1.3 (28 November 2026)
