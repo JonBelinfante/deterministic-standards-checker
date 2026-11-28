@@ -99,14 +99,20 @@ class Pkg007(RunRule):
         goes = calls(instruction, "go")
         judged = [(command, args) for command, args in goes if args[:1] in (("install",), ("get",))]
         for command, args in judged:
-            if args[0] == "get":
-                found.append(at(command, "go get is used in a build"))
-                continue
-            for word in operands(args[1:], GO_VALUE_OPTIONS):
-                if word.startswith((".", "/")):
-                    continue
-                version = word.partition("@")[2]
-                if not version or version in UNPINNED_GO_VERSIONS:
-                    found.append(at(command, "go install names no version, or latest"))
-                    break
+            finding = self._finding(command, args)
+            if finding is not None:
+                found.append(finding)
         return Outcome(bool(judged), found)
+
+    @staticmethod
+    def _finding(command, args):
+        """`go get`, or a `go install` of a module with no version or with `latest`; a path is the project itself."""
+        if args[0] == "get":
+            return at(command, "go get is used in a build")
+        for word in operands(args[1:], GO_VALUE_OPTIONS):
+            if word.startswith((".", "/")):
+                continue
+            version = word.partition("@")[2]
+            if not version or version in UNPINNED_GO_VERSIONS:
+                return at(command, "go install names no version, or latest")
+        return None

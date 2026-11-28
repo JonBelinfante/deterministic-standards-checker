@@ -38,18 +38,29 @@ def render(golden: str = GOLDEN, clauses_dir: str = CLAUSES_DIR) -> Tuple[Dict[s
         folder = os.path.join(golden, "CMP-" + short)
         lines = []
         for number, text, positive, negative in clauses:
-            for kind, name in (("pass", positive), ("fail", negative)):
-                if not os.path.exists(os.path.join(folder, kind, name + ".yaml")):
-                    problems.append(f"{short}.c{number}: no {kind} sample called {name}")
+            problems += _missing_samples(folder, short, number, positive, negative)
             lines.append(f"{short}.c{number}\t{text}\t{positive}\t{negative}")
         manifests[os.path.join(folder, "clauses.txt")] = "\n".join(lines) + "\n"
-        used = {(kind, name) for _, _, positive, negative in clauses
-                for kind, name in (("pass", positive), ("fail", negative))}
-        for kind in ("pass", "fail"):
-            for path in sorted(glob.glob(os.path.join(folder, kind, "*.yaml"))):
-                if (kind, os.path.basename(path)[:-5]) not in used:
-                    problems.append(f"{short}: the {kind} sample {os.path.basename(path)[:-5]} proves no clause")
+        problems += _unused_samples(folder, short, clauses)
     return manifests, problems
+
+
+def _missing_samples(folder: str, short: str, number: int, positive: str, negative: str) -> List[str]:
+    """A clause names a passing and a failing sample; each must exist."""
+    return [f"{short}.c{number}: no {kind} sample called {name}" for kind, name in (("pass", positive), ("fail", negative))
+            if not os.path.exists(os.path.join(folder, kind, name + ".yaml"))]
+
+
+def _unused_samples(folder: str, short: str, clauses: list) -> List[str]:
+    """A sample that no clause names proves nothing."""
+    used = {(kind, name) for _, _, positive, negative in clauses for kind, name in (("pass", positive), ("fail", negative))}
+    found = []
+    for kind in ("pass", "fail"):
+        for path in sorted(glob.glob(os.path.join(folder, kind, "*.yaml"))):
+            name = os.path.basename(path)[:-len(".yaml")]
+            if (kind, name) not in used:
+                found.append(f"{short}: the {kind} sample {name} proves no clause")
+    return found
 
 
 def main() -> int:

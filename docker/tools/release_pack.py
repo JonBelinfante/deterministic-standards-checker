@@ -57,15 +57,21 @@ def pack_text(record: str, version: str, facts: dict) -> str:
             "says which file this record describes. Check a download with `check.py --verify SHA256`.\n")
 
 
-def build(root: str, version: str, out: str, records: str = "") -> list:
-    record_path = os.path.join(records or os.path.join(root, "docs", "releases"), f"{version}.md")
-    if not os.path.isfile(record_path):
-        raise Problem(f"{record_path} is missing: run tools.bump_version first")
+def _built_files(out: str, version: str) -> list:
+    """The checker, its checksum and the plugin archive, which must be built before the pack is."""
     needed = [os.path.join(out, name) for name in ("dockerfilecheck.pyz", "dockerfilecheck.pyz.sha256",
                                                     f"dockerfile-standard-plugin-{version}.tar.gz")]
     missing = [p for p in needed if not os.path.isfile(p)]
     if missing:
         raise Problem("not built yet: " + ", ".join(missing))
+    return needed
+
+
+def build(root: str, version: str, out: str, records: str = "") -> list:
+    record_path = os.path.join(records or os.path.join(root, "docs", "releases"), f"{version}.md")
+    if not os.path.isfile(record_path):
+        raise Problem(f"{record_path} is missing: run tools.bump_version first")
+    needed = _built_files(out, version)
     with open(record_path, encoding="utf-8") as f:
         record = f.read()
     files = [(os.path.basename(p), sha256_of(p)) for p in needed if not p.endswith(".sha256")]

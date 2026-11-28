@@ -26,35 +26,40 @@ class Statements:
         while True:
             st.skip_newlines()
             t = st.peek()
-            if t.kind == "eof":
-                break
-            if t.kind == "op" and t.value in stop_ops:
+            if self._stops_before(t, stop_words, stop_ops):
                 break
             kw = st.kw(t)
-            if kw in stop_words:
-                break
             if kw in CLOSERS:
                 raise st.err(t.start, f"unexpected {kw!r}")
             node = self.parse_and_or()
             out.append(node)
-            t = st.peek()
-            ends = t.kind == "eof" or st.kw(t) in stop_words  # a named test keeps the `break` below visible to the line measure
-            if t.kind == "op" and t.value in (";", "&"):
-                if t.value == "&":
-                    node.background = True
-                else:
-                    node.semicolon = st.pos(t.start)
-                st.next()
-            elif t.kind == "nl":
-                st.next()
-            elif t.kind == "op" and t.value in stop_ops:
-                break  # the loop's own test at its top would stop here too
-            elif ends:
+            if self._ends_list_after(node, stop_words, stop_ops):
                 break
-            else:
-                raise st.err(t.start, f"unexpected {t.value!r}")
         st.cursor.leave()
         return out
+
+    def _stops_before(self, t, stop_words, stop_ops) -> bool:
+        """The list ends before this token: the end of the text, a stop operator or a stop word."""
+        stops = t.kind == "eof" or (t.kind == "op" and t.value in stop_ops)
+        return stops or self.st.kw(t) in stop_words
+
+    def _ends_list_after(self, node: Node, stop_words, stop_ops) -> bool:
+        """Consume what ends the statement (`;`, `&` or a newline); True when the list ends here instead."""
+        st = self.st
+        t = st.peek()
+        if t.kind == "op" and t.value in (";", "&"):
+            if t.value == "&":
+                node.background = True
+            else:
+                node.semicolon = st.pos(t.start)
+            st.next()
+            return False
+        if t.kind == "nl":
+            st.next()
+            return False
+        if self._stops_before(t, stop_words, stop_ops):
+            return True
+        raise st.err(t.start, f"unexpected {t.value!r}")
 
     def parse_and_or(self) -> Node:
         st = self.st
@@ -76,7 +81,7 @@ class Statements:
     def parse_pipeline(self) -> Node:
         st = self.st
         t = st.peek()
-        if t.kind == "word" and t.word.is_plain() and t.value == "time":
+        if self._is_time(t):
             return self._parse_time()
         negated = False
         start = t.start
@@ -85,17 +90,25 @@ class Statements:
             negated = True
         first = self.parse_command()
         t = st.peek()
-        if not negated and not (t.kind == "op" and t.value in ("|", "|&")):
+        if not negated and not self._is_pipe(t):
             return first
         node = st.node("pipeline", start)
         node.stages, node.negated, node.op_pos = [first], negated, []
-        while t.kind == "op" and t.value in ("|", "|&"):
+        while self._is_pipe(t):
             st.next()
             node.op_pos.append(st.pos(t.start))
             self._needs_command_after(t)
             node.stages.append(self.parse_command())
             t = st.peek()
         return st.finish(node)
+
+    @staticmethod
+    def _is_time(t) -> bool:
+        return t.kind == "word" and t.word.is_plain() and t.value == "time"
+
+    @staticmethod
+    def _is_pipe(t) -> bool:
+        return t.kind == "op" and t.value in ("|", "|&")
 
     def _parse_time(self) -> Node:
         """`time [-p] pipeline`: a keyword that wraps the command after it."""

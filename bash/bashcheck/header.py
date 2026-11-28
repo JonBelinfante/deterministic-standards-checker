@@ -67,21 +67,26 @@ def first_statement_line(source: SourceFile) -> int:
 def header_of(source: SourceFile) -> Header:
     lines = source.lines
     shebang = lines[0] if lines and lines[0].startswith("#!") else None
-    limit = first_statement_line(source)
-    block: list[int] = []
-    for number in range(2 if shebang is not None else 1, limit):
-        text = lines[number - 1].strip()
-        if text.startswith("#"):
-            block.append(number)
-            continue
-        if text or block:
-            break
+    block = _comment_block(lines, 2 if shebang is not None else 1, first_statement_line(source))
     fields = []
     for number in block:
         m = _FIELD.match(lines[number - 1].strip())
         if m:
             fields.append(Field(m.group(1), m.group(2), number))
     return Header(shebang, block, fields)
+
+
+def _comment_block(lines: list, start: int, limit: int) -> list[int]:
+    """The numbers of the comment lines that open the file, from `start` until the first line that is not one."""
+    block: list[int] = []
+    for number in range(start, limit):
+        text = lines[number - 1].strip()
+        if text.startswith("#"):
+            block.append(number)
+            continue
+        if text or block:
+            break
+    return block
 
 
 def executable_tree(source: SourceFile):

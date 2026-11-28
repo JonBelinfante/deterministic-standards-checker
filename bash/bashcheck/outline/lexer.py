@@ -54,6 +54,29 @@ class Lexer:
     def _lex(self) -> Tok:
         """Return the next token. Blanks, line continuations and comments are skipped (comments are recorded), and
         a newline also reads the here-document bodies waiting for it."""
+        token = self._skip_blanks()
+        if token is not None:
+            return token
+        cur = self.cur
+        s = cur.s
+        i = cur.i
+        token = self._fd_redirect(i)
+        if token is not None:
+            return token
+        if s[i] in "<>" and s.startswith("(", i + 1):
+            return self.word_token()
+        op = self._match_op(i)
+        if op:
+            cur.i = i + len(op)
+            if op == ";":
+                cur.semis.append(cur.pos(i))
+            cur.record("op", i, cur.i, op)
+            return Tok("op", op, i, cur.i)
+        return self.word_token()
+
+    def _skip_blanks(self) -> Optional[Tok]:
+        """Skip blanks, line continuations and comments. Returns the end-of-file or newline token, or None when a token
+        starts at the cursor."""
         cur = self.cur
         s, n = cur.s, cur.n
         skipping = True
@@ -76,7 +99,12 @@ class Lexer:
                 self.heredocs.read_bodies()
                 return Tok("nl", "\n", i, i + 1)
             skipping = False
-        # redirection with a file descriptor prefix: 2>&1, 3<file
+        return None
+
+    def _fd_redirect(self, i: int) -> Optional[Tok]:
+        """A redirection with a file descriptor prefix: `2>&1`, `3<file`; None when there is none at `i`."""
+        cur = self.cur
+        s, n = cur.s, cur.n
         j = i
         while j < n and s[j].isdigit():
             j += 1
@@ -85,16 +113,7 @@ class Lexer:
             cur.i = j + len(op)
             cur.record("op", i, cur.i, s[i:cur.i])
             return Tok("op", op, i, cur.i, fd=s[i:j])
-        if c in "<>" and s.startswith("(", i + 1):
-            return self.word_token()
-        op = self._match_op(i)
-        if op:
-            cur.i = i + len(op)
-            if op == ";":
-                cur.semis.append(cur.pos(i))
-            cur.record("op", i, cur.i, op)
-            return Tok("op", op, i, cur.i)
-        return self.word_token()
+        return None
 
     def _match_op(self, i: int) -> Optional[str]:
         for op in OPS:

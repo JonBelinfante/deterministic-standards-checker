@@ -66,12 +66,16 @@ class Tir003(Rule):
         if tree is None or tier_of(source, config.max_small_lines, config.max_medium_lines) != "small":
             return Outcome()
         findings = []
-        if not any(n.kind == "simple" and not n.assigns and words_of(n) == SMALL_RUN_LOG for n in tree.script.body):
+        if not self._has_run_log(tree):
             findings.append(Finding(1, 1, 'a small script has `readonly RUN_LOG="${RUN_LOG_DIR}/${SCRIPT_NAME}.log"`'))
         log = functions(source).get("log")
         if log is not None and not matches(source, log, "log.small"):
             findings.append(Finding(log.line, log.col, "`log` is not the small form"))
         return Outcome(True, findings)
+
+    @staticmethod
+    def _has_run_log(tree) -> bool:
+        return any(n.kind == "simple" and not n.assigns and words_of(n) == SMALL_RUN_LOG for n in tree.script.body)
 
 
 class Tir004(Rule):
@@ -85,19 +89,35 @@ class Tir004(Rule):
         main = functions(source).get("main")
         if main is None or tier_of(source, config.max_small_lines, config.max_medium_lines) != "small":
             return Outcome()
-        body = list(main.body_node.body) if main.body_node is not None and main.body_node.kind == "group" else []
+        finding = self._shape_finding(main)
+        return Outcome(True, [finding] if finding is not None else [])
+
+    @staticmethod
+    def _shape_finding(main):
+        """The first way a small `main` departs from the one `case` with three branches, or None."""
+        body = Tir004._main_body(main)
         if len(body) != 1 or body[0].kind != "case" or body[0].subject.text != '"${1:-}"':
-            return Outcome(True, [Finding(main.line, main.col, 'a small `main` is one `case "${1:-}" in` and nothing else')])
+            return Finding(main.line, main.col, 'a small `main` is one `case "${1:-}" in` and nothing else')
         case = body[0]
-        shapes = [[p.text for p in b.patterns] for b in case.branches]
-        if shapes != [["-h", "--help"], ["-*"], ["*"]]:
-            return Outcome(True, [Finding(case.line, case.col, "a small `main` has three branches: `-h | --help`, `-*` and `*`")])
-        help_branch, unknown, default = case.branches
+        if [[p.text for p in b.patterns] for b in case.branches] != [["-h", "--help"], ["-*"], ["*"]]:
+            return Finding(case.line, case.col, "a small `main` has three branches: `-h | --help`, `-*` and `*`")
+        return Tir004._branch_finding(*case.branches)
+
+    @staticmethod
+    def _main_body(main) -> list:
+        return list(main.body_node.body) if main.body_node is not None and main.body_node.kind == "group" else []
+
+    @staticmethod
+    def _branch_finding(help_branch, unknown, default):
         if [words_of(s) for s in help_branch.body] != [["usage"]]:
-            return Outcome(True, [Finding(help_branch.line, help_branch.col, "the `-h | --help` branch is `usage` alone")])
-        if len(unknown.body) != 1 or unknown.body[0].kind != "simple" or [w.text for w in unknown.body[0].words_] != [
-                "die", "2", SMALL_MAIN_MESSAGE]:
-            return Outcome(True, [Finding(unknown.line, unknown.col, 'the `-*` branch is `die 2 "unknown option: ${1} (try --help)"`')])
+            return Finding(help_branch.line, help_branch.col, "the `-h | --help` branch is `usage` alone")
+        if not Tir004._dies_with_message(unknown):
+            return Finding(unknown.line, unknown.col, 'the `-*` branch is `die 2 "unknown option: ${1} (try --help)"`')
         if not default.body:
-            return Outcome(True, [Finding(default.line, default.col, "the `*` branch runs the script")])
-        return Outcome(True)
+            return Finding(default.line, default.col, "the `*` branch runs the script")
+        return None
+
+    @staticmethod
+    def _dies_with_message(unknown) -> bool:
+        return (len(unknown.body) == 1 and unknown.body[0].kind == "simple"
+                and [w.text for w in unknown.body[0].words_] == ["die", "2", SMALL_MAIN_MESSAGE])

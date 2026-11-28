@@ -26,16 +26,21 @@ class Req001(Rule):
         field = header_of(source).field("Requires")
         if field is None:
             return Outcome(True, [Finding(1, 1, "the header has no `# Requires:` line")])
-        words = field.value.split()
+        problem = self._problem(field.value.split())
+        return Outcome(True, [Finding(field.line, 1, problem)] if problem is not None else [])
+
+    @staticmethod
+    def _problem(words: list):
+        """What is wrong with the words of a `# Requires:` line, or None."""
         if not words:
-            return Outcome(True, [Finding(field.line, 1, "the `# Requires:` line is empty; write `none` if nothing is needed")])
+            return "the `# Requires:` line is empty; write `none` if nothing is needed"
         if words == ["none"]:
-            return Outcome(True)
+            return None
         if "none" in words or not all(NAME.match(w) for w in words):
-            return Outcome(True, [Finding(field.line, 1, "`# Requires:` is command names separated by spaces, or `none`")])
+            return "`# Requires:` is command names separated by spaces, or `none`"
         if words != sorted(set(words)):
-            return Outcome(True, [Finding(field.line, 1, "the commands in `# Requires:` are not in alphabetical order, without repeats")])
-        return Outcome(True)
+            return "the commands in `# Requires:` are not in alphabetical order, without repeats"
+        return None
 
 
 def used_names(tree) -> set[str]:
@@ -45,14 +50,22 @@ def used_names(tree) -> set[str]:
         name, args = effective_command(node)
         texts = [literal(a) for a in args]
         if name == "find":
-            for i, t in enumerate(texts):
-                if t in ("-exec", "-execdir", "-ok", "-okdir") and i + 1 < len(texts) and texts[i + 1]:
-                    names.add(texts[i + 1])
+            names |= _exec_names(texts)
         elif name == "xargs":
-            rest = [t for t in texts if t is not None and not t.startswith("-")]
-            if rest:
-                names.add(rest[0])
+            names |= _xargs_names(texts)
     return names
+
+
+def _exec_names(texts: list) -> set[str]:
+    """The command named after `-exec`, `-execdir`, `-ok` or `-okdir`."""
+    return {texts[i + 1] for i, t in enumerate(texts)
+            if t in ("-exec", "-execdir", "-ok", "-okdir") and i + 1 < len(texts) and texts[i + 1]}
+
+
+def _xargs_names(texts: list) -> set[str]:
+    """The command `xargs` runs: its first word that is not an option."""
+    rest = [t for t in texts if t is not None and not t.startswith("-")]
+    return set(rest[:1])
 
 
 class Req002(Rule):
@@ -101,20 +114,33 @@ class Req004(Rule):
         main = functions(source).get("main")
         if main is None:
             return Outcome()
-        listed = header_of(source).requires
         statements = after_locals(function_body(main))
+        first = self._first_after_checks(self._after_loop(statements))
+        if self._calls_with_list(first, header_of(source).requires):
+            return Outcome(True)
+        where = first or next((s for s in statements if _calls(s, "require_commands")), None) or main
+        return Outcome(True, [Finding(where.line, where.col, "`main` does not call `require_commands` with the `# Requires:` list straight after the argument loop")])
+
+    @staticmethod
+    def _after_loop(statements: list) -> list:
+        """The statements after the argument loop, or none when `main` has no loop."""
         loop = next((i for i, s in enumerate(statements) if s.kind in ("while", "until")), None)
-        after = statements[loop + 1:] if loop is not None else []
+        return statements[loop + 1:] if loop is not None else []
+
+    @staticmethod
+    def _first_after_checks(after: list):
+        """The first statement that is neither a check of the arguments (an and-or list) nor `check_environment`."""
         index = 0
         while index < len(after) and (after[index].kind == "andor" or _calls(after[index], "check_environment")):
             index += 1
-        first = after[index] if index < len(after) else None
-        if first is not None and _calls(first, "require_commands"):
-            given = [w.static_value() for w in first.words_[1:]]
-            if listed is not None and given == listed:
-                return Outcome(True)
-        where = first or next((s for s in statements if _calls(s, "require_commands")), None) or main
-        return Outcome(True, [Finding(where.line, where.col, "`main` does not call `require_commands` with the `# Requires:` list straight after the argument loop")])
+        return after[index] if index < len(after) else None
+
+    @staticmethod
+    def _calls_with_list(first, listed) -> bool:
+        """`require_commands` with exactly the `# Requires:` list."""
+        if first is None or not _calls(first, "require_commands") or listed is None:
+            return False
+        return [w.static_value() for w in first.words_[1:]] == listed
 
 
 def _calls(node, name: str) -> bool:

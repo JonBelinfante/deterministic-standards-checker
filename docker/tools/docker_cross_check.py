@@ -79,18 +79,20 @@ def compare(data: dict, expected: dict) -> dict:
         only_docker, only_ours, both = [], [], []
         for name, result in sorted(data["files"].items()):
             key = name[len("corpus/"):] if name.startswith("corpus/") else None
-            if key is None:
-                continue
-            docker_says = docker_rule in result["warnings"]
-            we_say = any(rule in expected.get(key, []) for rule in ours)
-            if docker_says and we_say:
-                both.append(key)
-            elif docker_says:
-                only_docker.append(key)
-            elif we_say:
-                only_ours.append(key)
+            if key is not None:
+                kind = _agreement(docker_rule in result["warnings"], any(rule in expected.get(key, []) for rule in ours))
+                {"both": both, "only_docker": only_docker, "only_ours": only_ours}.get(kind, []).append(key)
         report[docker_rule] = {"ours": ours, "both": both, "only_docker": only_docker, "only_ours": only_ours}
     return report
+
+
+def _agreement(docker_says: bool, we_say: bool) -> str:
+    """`both`, `only_docker`, `only_ours`, or `none`: who reported the defect."""
+    if docker_says and we_say:
+        return "both"
+    if docker_says:
+        return "only_docker"
+    return "only_ours" if we_say else "none"
 
 
 def print_report() -> int:

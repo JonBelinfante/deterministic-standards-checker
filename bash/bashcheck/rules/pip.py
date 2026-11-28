@@ -91,10 +91,17 @@ class Pip005(TreeRule):
                 continue
             outcome.applicable = True
             first = node.stages[0]
-            if first.kind == "simple" and not first.redirs and effective_command(first)[0] == "cat" \
-                    and len(effective_command(first)[1]) == 1 and not (literal(effective_command(first)[1][0]) or "").startswith("-"):
+            if self._is_cat_of_one_file(first):
                 outcome.findings.append(Finding(first.line, first.col, "`cat file | cmd` is `cmd < file`"))
         return outcome
+
+    @staticmethod
+    def _is_cat_of_one_file(first) -> bool:
+        """`cat file` with one argument that is not an option and no redirection."""
+        if first.kind != "simple" or first.redirs:
+            return False
+        name, args = effective_command(first)
+        return name == "cat" and len(args) == 1 and not (literal(args[0]) or "").startswith("-")
 
 
 class Pip006(TreeRule):

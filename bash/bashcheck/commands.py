@@ -72,15 +72,24 @@ def _unwrapped(node: Node) -> list[Word]:
         wrapper = literal(words[0])
         if wrapper is None or wrapper not in WRAPPERS:
             break
-        words = words[1:]
-        while words:
-            option = literal(words[0])
-            if option is None or not (option.startswith("-") or (wrapper == "env" and "=" in option)):
-                break
-            words = words[1:]
-            if wrapper in ("sudo", "doas") and option in ("-u", "-g") and words:
-                words = words[1:]  # the option's value
+        words = _skip_options(words[1:], wrapper)
     return words
+
+
+def _skip_options(words: list[Word], wrapper: str) -> list[Word]:
+    """The words after the options of a wrapper: `-u` and `-g` of `sudo` and `doas` take a value, and `env` takes `NAME=value`."""
+    while words:
+        option = literal(words[0])
+        if option is None or not _is_wrapper_option(option, wrapper):
+            break
+        words = words[1:]
+        if wrapper in ("sudo", "doas") and option in ("-u", "-g") and words:
+            words = words[1:]  # the option's value
+    return words
+
+
+def _is_wrapper_option(option: str, wrapper: str) -> bool:
+    return option.startswith("-") or (wrapper == "env" and "=" in option)
 
 
 def effective_command(node: Node) -> tuple[str, list[Word]]:
@@ -115,14 +124,7 @@ def command_chain(node: Node) -> list[str]:
         chain.append(text)
         if text not in WRAPPERS:
             break
-        words = words[1:]
-        while words:
-            option = literal(words[0])
-            if option is None or not (option.startswith("-") or (text == "env" and "=" in option)):
-                break
-            words = words[1:]
-            if text in ("sudo", "doas") and option in ("-u", "-g") and words:
-                words = words[1:]
+        words = _skip_options(words[1:], text)
     return chain
 
 

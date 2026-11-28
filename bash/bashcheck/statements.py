@@ -183,16 +183,22 @@ def _read_writes(args: list[Word]) -> list[Write]:
             continue
         if text is None:
             continue
-        if text.startswith("-") and text != "-":
-            name_word = _array_name_after_a(text, w, args)
-            if name_word is not None:
-                out.append(Write(literal(name_word), name_word.line, name_word.col, "read"))
-                skip = True
-            elif text[1:] and text[-1] in _READ_VALUE_OPTIONS:
-                skip = True
-        elif _NAME.match(text):
-            out.append(Write(text, w.line, w.col, "read"))
+        write, skip = _read_item(text, w, args)
+        if write is not None:
+            out.append(write)
     return out
+
+
+def _read_item(text: str, w: Word, args: list[Word]) -> tuple:
+    """(the variable this `read` argument sets, or None; whether the next argument is an option's value)."""
+    if text.startswith("-") and text != "-":
+        name_word = _array_name_after_a(text, w, args)
+        if name_word is not None:
+            return Write(literal(name_word), name_word.line, name_word.col, "read"), True
+        return None, bool(text[1:] and text[-1] in _READ_VALUE_OPTIONS)
+    if _NAME.match(text):
+        return Write(text, w.line, w.col, "read"), False
+    return None, False
 
 
 def _array_name_after_a(option: str, word: Word, args: list[Word]) -> Optional[Word]:

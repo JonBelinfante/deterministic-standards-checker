@@ -19,7 +19,7 @@ CURRENT = bump_version.current_version(str(DOCKER))
 
 def make_root(directory: Path) -> Path:
     """A small copy of docker/ holding what the bump reads and writes."""
-    for relative, _, _ in bump_version.PLACES:
+    for relative, _, _ in bump_version.PLACES + bump_version.README_PLACES:
         target = directory / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCKER / relative, target)
@@ -34,8 +34,8 @@ def make_root(directory: Path) -> Path:
 
 
 class TheRootReadme(unittest.TestCase):
-    """The root README states the Dockerfile version in three places; the bump does not edit it (it is outside docker/), so this
-    test fails until it is raised by hand with the release (docs/releasing.md, step 2)."""
+    """The root README states the Dockerfile version in three places. The bump raises them (they are places of its own, and the
+    plan test above proves it), so this test fails if a place is missing or out of date."""
 
     def test_it_names_the_current_compose_release_and_example_output(self):
         text = (DOCKER.parent / "README.md").read_text(encoding="utf-8")
@@ -46,10 +46,34 @@ class TheRootReadme(unittest.TestCase):
 class TheBump(unittest.TestCase):
     def setUp(self):
         self._dir = tempfile.TemporaryDirectory()
-        self.root = make_root(Path(self._dir.name))
+        self.root = make_root(Path(self._dir.name) / "flavour")  # beside a copy of the root README
 
     def tearDown(self):
         self._dir.cleanup()
+
+    def test_the_plan_raises_the_root_readme_and_the_date_of_its_release_row(self):
+        readme = bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 7, "")["../README.md"]
+        self.assertIn("`dockerfile-v0.2.0` (1 December 2026)", readme)
+        self.assertIn("dockerfilecheck 0.2.0;", readme)
+        self.assertIn("`dockerfile-v0.2.0` (Dockerfile standard version", readme)
+
+    def test_a_first_release_dates_its_heading_and_keeps_the_version(self):
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## " + CURRENT
+                                                + " (in preparation; the date is set later)\n\nFirst.\n", encoding="utf-8")
+        changes = bump_version.plan(str(self.root), CURRENT, "2026-12-01", 7, "", first=True)
+        self.assertEqual(sorted(changes), ["CHANGELOG.md", f"docs/releases/{CURRENT}.md"])
+        self.assertIn(f"## {CURRENT} (1 December 2026)\n\nFirst.", changes["CHANGELOG.md"])
+        self.assertIn("Previous release: none", changes[f"docs/releases/{CURRENT}.md"])
+
+    def test_a_first_release_is_refused_after_an_earlier_one_or_with_another_version(self):
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## " + CURRENT + " (in preparation)\n\nFirst.\n", encoding="utf-8")
+        for version, tag in ((CURRENT, "dockerfile-v0.0.1"), ("0.2.0", "")):
+            with self.assertRaises(bump_version.Problem, msg=(version, tag)):
+                bump_version.plan(str(self.root), version, "2026-12-01", 7, tag, first=True)
+
+    def test_a_first_release_needs_its_in_preparation_heading(self):
+        with self.assertRaises(bump_version.Problem):
+            bump_version.plan(str(self.root), CURRENT, "2026-12-01", 7, "", first=True)
 
     def test_the_real_places_agree(self):
         self.assertEqual(bump_version.check(str(DOCKER)), [])

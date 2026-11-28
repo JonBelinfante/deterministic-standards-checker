@@ -16,21 +16,36 @@ def trap_actions(tree: Outline) -> list[tuple[Node, list[str]]]:
         name, args = effective_command(node)
         if name != "trap":
             continue
-        operands = [a for a in args if not (literal(a) or "").startswith("-") or literal(a) == "-"]
-        if len(operands) < 2:
-            continue
-        text = operands[0].static_value()
-        if text is None and operands[0].text.startswith('"') and operands[0].text.endswith('"'):
-            text = operands[0].text[1:-1]  # "on_signal ${name}": the action still calls on_signal
-        if not text:
-            continue
-        try:
-            inner = parse(text)
-        except ParseError:
-            continue
-        names = [command_name(n) for n in calls(inner)]
-        found.append((node, [n for n in names if n]))
+        names = _action_names(args)
+        if names is not None:
+            found.append((node, names))
     return found
+
+
+def _action_names(args: list):
+    """The names of the commands that the action of a `trap` calls, or None when it has no action or does not parse."""
+    operands = [a for a in args if not (literal(a) or "").startswith("-") or literal(a) == "-"]
+    if len(operands) < 2:
+        return None
+    text = _action_text(operands[0])
+    return _names_called(text) if text else None
+
+
+def _names_called(text: str):
+    try:
+        inner = parse(text)
+    except ParseError:
+        return None
+    return [n for n in (command_name(c) for c in calls(inner)) if n]
+
+
+def _action_text(word):
+    """The text of a trap's action: its value, or the inside of a double-quoted word (`"on_signal ${name}"` still calls
+    `on_signal`)."""
+    text = word.static_value()
+    if text is None and word.text.startswith('"') and word.text.endswith('"'):
+        return word.text[1:-1]
+    return text
 
 
 def trap_handlers(tree: Outline) -> set[str]:

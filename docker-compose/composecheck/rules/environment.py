@@ -173,25 +173,42 @@ class Env005(ServiceRule):
         found = opaque_environment_findings(service)
         if ports is None and expose is None and not port_variables:
             return Outcome(True, found) if found else Outcome()
-        if isinstance(ports, Sequence):
-            for item in ports.items:
-                if isinstance(item, Scalar):
-                    found += _short_port(item, env)
-                elif isinstance(item, Mapping):
-                    for field in ("published", "target"):
-                        value = attribute(item, field)
-                        if isinstance(value, Scalar):
-                            found += _judge_port(value.value, value, env, field)
-        if isinstance(expose, Sequence):
-            for item in expose.items:
-                if isinstance(item, Scalar):
-                    found += _judge_port(item.value.split("/", 1)[0], item, env, "expose entry")
+        found += self._ports_findings(ports, env) + self._expose_findings(expose, env)
         for variable, value, node in port_variables:
-            if value is None:
-                found.append(Finding(node.line, node.column, f"`{variable}` has no value"))
-            else:
-                found += _judge_port(value, node, env, f"`{variable}`")
+            found += self._variable_findings(variable, value, node, env)
         return Outcome(True, found)
+
+    @staticmethod
+    def _expose_findings(expose, env) -> list:
+        """Each exposed port, with any `/tcp` or `/udp` protocol taken off."""
+        if not isinstance(expose, Sequence):
+            return []
+        return [f for item in expose.items if isinstance(item, Scalar)
+                for f in _judge_port(item.value.split("/", 1)[0], item, env, "expose entry")]
+
+    @staticmethod
+    def _ports_findings(ports, env) -> list:
+        """The short form (`8080:80`) and the `published` and `target` of the long form."""
+        if not isinstance(ports, Sequence):
+            return []
+        found = []
+        for item in ports.items:
+            if isinstance(item, Scalar):
+                found += _short_port(item, env)
+            elif isinstance(item, Mapping):
+                found += Env005._long_port(item, env)
+        return found
+
+    @staticmethod
+    def _long_port(item, env) -> list:
+        values = [(field, attribute(item, field)) for field in ("published", "target")]
+        return [f for field, value in values if isinstance(value, Scalar) for f in _judge_port(value.value, value, env, field)]
+
+    @staticmethod
+    def _variable_findings(variable, value, node, env) -> list:
+        if value is None:
+            return [Finding(node.line, node.column, f"`{variable}` has no value")]
+        return _judge_port(value, node, env, f"`{variable}`")
 
 
 class Secret005(ServiceRule):

@@ -74,25 +74,32 @@ class Env002(StageRule):
         for instruction in stage.instructions:
             if instruction.name in ("ARG", "ENV"):
                 known.update(name for name, _ in declarations(instruction))
-            for name, _ in variables(instruction.args):
-                if name in globals_ and name not in known and name not in reported:
-                    reported.add(name)
-                    found.append(at(instruction, f"{instruction.name} uses ${{{name}}}, a global ARG that stage {stage.index + 1} does not declare"))
+            for name in self._undeclared_uses(instruction, globals_, known, reported):
+                reported.add(name)
+                found.append(at(instruction, f"{instruction.name} uses ${{{name}}}, a global ARG that stage {stage.index + 1} does not declare"))
         return Outcome(True, found)
+
+    @staticmethod
+    def _undeclared_uses(instruction, globals_, known: set, reported: set) -> list:
+        """The global ARG names an instruction uses that the stage has not declared and that are not yet reported."""
+        names = [name for name, _ in variables(instruction.args) if name in globals_ and name not in known and name not in reported]
+        return list(dict.fromkeys(names))
 
 
 def world_writable(mode: str) -> bool:
     """A numeric mode whose last digit has the write bit, or a symbolic one that adds write for `o` or `a`."""
     if mode.isdigit():
         return all(c in "01234567" for c in mode) and int(mode[-1]) & 2 != 0
-    for clause in mode.split(","):
-        position = next((i for i, c in enumerate(clause) if c in "+-="), -1)
-        if position < 0 or clause[position] == "-":
-            continue
-        who, permissions = clause[:position], clause[position + 1:]
-        if "w" in permissions and ("o" in who or "a" in who):
-            return True
-    return False
+    return any(_adds_write_for_others(clause) for clause in mode.split(","))
+
+
+def _adds_write_for_others(clause: str) -> bool:
+    """A symbolic clause such as `o+w` or `a=rw` that gives write to others or to all."""
+    position = next((i for i, c in enumerate(clause) if c in "+-="), -1)
+    if position < 0 or clause[position] == "-":
+        return False
+    who, permissions = clause[:position], clause[position + 1:]
+    return "w" in permissions and ("o" in who or "a" in who)
 
 
 class Mode001(TreeRule):
@@ -101,22 +108,33 @@ class Mode001(TreeRule):
     def check_tree(self, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         found: List[Finding] = []
         judged = False
+        judges = {"COPY": self._flag_findings, "ADD": self._flag_findings, "RUN": self._chmod_findings}
         for instruction in dockerfile.instructions:
-            if instruction.name in ("COPY", "ADD"):
-                for flag in instruction.flags:
-                    if flag.name == "chmod":
-                        judged = True
-                        if flag.value is not None and world_writable(flag.value):
-                            found.append(Finding(flag.line, flag.column, f"{instruction.name} --chmod makes a file world-writable"))
-            elif instruction.name == "RUN":
-                for command in commands(instruction):
-                    program, arguments = call(command)
-                    if program == "chmod":
-                        judged = True
-                        modes = [a for a in arguments if not a.startswith("-")]
-                        if modes and world_writable(modes[0]):
-                            found.append(Finding(command.line, command.column, "chmod makes a file world-writable"))
+            if instruction.name in judges:
+                applies, more = judges[instruction.name](instruction)
+                judged = judged or applies
+                found += more
         return Outcome(judged, found)
+
+    @staticmethod
+    def _flag_findings(instruction) -> tuple:
+        """(whether a `--chmod` flag is present, a finding for each that is world-writable)."""
+        flags = [flag for flag in instruction.flags if flag.name == "chmod"]
+        return bool(flags), [Finding(flag.line, flag.column, f"{instruction.name} --chmod makes a file world-writable")
+                             for flag in flags if flag.value is not None and world_writable(flag.value)]
+
+    @staticmethod
+    def _chmod_findings(instruction) -> tuple:
+        """(whether a `chmod` command is present, a finding for each whose mode is world-writable)."""
+        found, judged = [], False
+        for command in commands(instruction):
+            program, arguments = call(command)
+            if program == "chmod":
+                judged = True
+                modes = [a for a in arguments if not a.startswith("-")]
+                if modes and world_writable(modes[0]):
+                    found.append(Finding(command.line, command.column, "chmod makes a file world-writable"))
+        return judged, found
 
 
 class Misc001(InstructionRule):

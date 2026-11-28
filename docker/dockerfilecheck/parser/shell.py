@@ -18,6 +18,40 @@ CLOSING_WORDS = ("fi", "done", "esac", "}")
 WHOLE_CONSTRUCTS = ("for", "case", "function")
 
 
+class _Words:
+    """The words of the command being read, and where it started."""
+
+    def __init__(self, scanner: "_Scanner", depth: int) -> None:
+        self.scanner = scanner
+        self.depth = depth
+        self.words: List[str] = []
+        self.parts: List[str] = []
+        self.in_word = False
+        self.command_start = -1
+        self.separator = ""
+
+    def add(self, piece: str, offset: int) -> None:
+        if not self.in_word:
+            self.in_word = True
+            if not self.words:
+                self.command_start = offset
+        self.parts.append(piece)
+
+    def end_word(self) -> None:
+        if self.in_word:
+            self.words.append("".join(self.parts))
+            self.parts.clear()
+            self.in_word = False
+
+    def end_command(self, next_separator: str) -> None:
+        self.end_word()
+        if self.words:
+            self.scanner.checkpoint()
+            self.scanner.emit(self.words, self.command_start, self.separator, self.depth)
+            self.words.clear()
+        self.separator = next_separator
+
+
 class _Scanner:
     def __init__(self, text: str, position: Callable[[int], Tuple[int, int]], checkpoint: Callable[[], None]) -> None:
         self.text = text
@@ -35,103 +69,120 @@ class _Scanner:
         """Scan from `start` until `closer` (or the end). Returns the index just after the closer."""
         text = self.text
         n = len(text)
-        words: List[str] = []
-        parts: List[str] = []
-        in_word = False
-        word_start = 0
-        command_start = -1
-        separator = ""
-
-        def add(piece: str, offset: int) -> None:
-            nonlocal in_word, word_start, command_start
-            if not in_word:
-                in_word = True
-                word_start = offset
-                if not words:
-                    command_start = offset
-            parts.append(piece)
-
-        def end_word() -> None:
-            nonlocal in_word
-            if in_word:
-                words.append("".join(parts))
-                parts.clear()
-                in_word = False
-
-        def end_command(next_separator: str) -> None:
-            nonlocal separator, command_start
-            end_word()
-            if words:
-                self.checkpoint()
-                self.emit(words, command_start, separator, depth)
-                words.clear()
-            separator = next_separator
-
+        words = _Words(self, depth)
         i = start
         while i < n:
             c = text[i]
             if c == closer:
-                end_command("")
+                words.end_command("")
                 return i + 1
-            if c == "\\":
-                if i + 1 < n:
-                    add(text[i + 1], i)
-                i += 2
-            elif c in SPACE:
-                end_word()
-                i += 1
-            elif c == "#" and not in_word:
-                while i < n and text[i] != "\n":
-                    i += 1
-            elif c == "'":
-                end = text.find("'", i + 1)
-                end = n if end < 0 else end
-                add(text[i + 1:end], i)
-                i = end + 1
-            elif c == '"':
-                add("", i)
-                i = self.double_quoted(i + 1, depth, parts)
-            elif c == "$" and text.startswith("$((", i):
-                i = self.arithmetic(i, add)
-            elif c == "$" and text.startswith("$(", i):
-                i = self.substitute(i, i + 2, depth, ")", add)
-            elif c == "`":
-                i = self.substitute(i, i + 1, depth, "`", add)
-            elif c in "<>" and text.startswith("(", i + 1):
-                i = self.substitute(i, i + 2, depth, ")", add)
-            elif c == "<" and text.startswith("<<<", i):
-                add("<<<", i)
-                i += 3
-            elif c == "<" and text.startswith("<<", i):
-                i = self.heredoc_marker(i, depth)
-            elif c == "&" and in_word and i > 0 and text[i - 1] in "<>":
-                add(c, i)
-                i += 1
-            elif c == "&" and text.startswith("&&", i):
-                end_command("&&")
-                i += 2
-            elif c == "|" and text.startswith("||", i):
-                end_command("||")
-                i += 2
-            elif c == "|":
-                end_command("|")
-                i += 2 if text.startswith("|&", i) else 1
-            elif c in OPERATOR_STARTS:
-                end_command(c)
-                i += 1
-            elif c == "(" and text.startswith(")", i + 1) and (in_word or words):
-                end_word()
-                self.construct("definition", command_start)
-                words.clear()
-                i += 2
-            elif c in "()":
-                end_word()
-                i += 1
-            else:
-                add(c, i)
-                i += 1
-        end_command("")
+            i = self.step(c, i, depth, words)
+        words.end_command("")
         return n
+
+    def step(self, c: str, i: int, depth: int, words: "_Words") -> int:
+        """Read what starts with the character `c` at `i`; returns the index after it. Each reader answers None when `c`
+        is not what it reads, and the order is the order the shell reads in."""
+        for read in (self.blank, self.comment, self.quote, self.expansion, self.redirection, self.descriptor,
+                     self.list_operator, self.separator, self.parenthesis):
+            after = read(c, i, depth, words)
+            if after is not None:
+                return after
+        words.add(c, i)
+        return i + 1
+
+    def blank(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """A backslash (it takes the next character) or a space (it ends the word)."""
+        if c == "\\":
+            if i + 1 < len(self.text):
+                words.add(self.text[i + 1], i)
+            return i + 2
+        if c in SPACE:
+            words.end_word()
+            return i + 1
+        return None
+
+    def comment(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """A `#` that starts a word comments out the rest of the line."""
+        if c == "#" and not words.in_word:
+            n = len(self.text)
+            while i < n and self.text[i] != "\n":
+                i += 1
+            return i
+        return None
+
+    def quote(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """A single-quoted or a double-quoted string, one piece of a word."""
+        if c == "'":
+            end = self.text.find("'", i + 1)
+            end = len(self.text) if end < 0 else end
+            words.add(self.text[i + 1:end], i)
+            return end + 1
+        if c == '"':
+            words.add("", i)
+            return self.double_quoted(i + 1, depth, words.parts)
+        return None
+
+    def expansion(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """`$(( ))`, `$( )`, backticks and process substitution, which are scanned as commands of their own."""
+        text = self.text
+        if c == "$" and text.startswith("$((", i):
+            return self.arithmetic(i, words.add)
+        if c == "$" and text.startswith("$(", i):
+            return self.substitute(i, i + 2, depth, ")", words.add)
+        if c == "`":
+            return self.substitute(i, i + 1, depth, "`", words.add)
+        if c in "<>" and text.startswith("(", i + 1):
+            return self.substitute(i, i + 2, depth, ")", words.add)
+        return None
+
+    def redirection(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """`<<<` (a word) and `<<` (a here-document opener)."""
+        if c == "<" and self.text.startswith("<<<", i):
+            words.add("<<<", i)
+            return i + 3
+        if c == "<" and self.text.startswith("<<", i):
+            return self.heredoc_marker(i, depth)
+        return None
+
+    def descriptor(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """The `&` of `2>&1` or `<&3`, inside a word after `<` or `>`."""
+        if c == "&" and words.in_word and i > 0 and self.text[i - 1] in "<>":
+            words.add(c, i)
+            return i + 1
+        return None
+
+    def list_operator(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """`&&` and `||`."""
+        if c == "&" and self.text.startswith("&&", i):
+            words.end_command("&&")
+            return i + 2
+        if c == "|" and self.text.startswith("||", i):
+            words.end_command("||")
+            return i + 2
+        return None
+
+    def separator(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """`|` and `|&`, then `;`, `&` and a newline."""
+        if c == "|":
+            words.end_command("|")
+            return i + (2 if self.text.startswith("|&", i) else 1)
+        if c in OPERATOR_STARTS:
+            words.end_command(c)
+            return i + 1
+        return None
+
+    def parenthesis(self, c: str, i: int, depth: int, words: "_Words") -> Optional[int]:
+        """`name()` is a function definition; any other `(` or `)` ends the word."""
+        if c == "(" and self.text.startswith(")", i + 1) and (words.in_word or words.words):
+            words.end_word()
+            self.construct("definition", words.command_start)
+            words.words.clear()
+            return i + 2
+        if c in "()":
+            words.end_word()
+            return i + 1
+        return None
 
     def double_quoted(self, start: int, depth: int, parts: List[str]) -> int:
         """Read a double-quoted string, nested substitutions included. Returns the index after the closing quote."""
@@ -142,19 +193,27 @@ class _Scanner:
             c = text[i]
             if c == '"':
                 return i + 1
-            if c == "\\" and i + 1 < n:
-                parts.append(text[i + 1])
-                i += 2
-            elif c == "$" and text.startswith("$((", i):
-                i = self.arithmetic(i, lambda piece, offset: parts.append(piece))
-            elif c == "$" and text.startswith("$(", i):
-                i = self.substitute(i, i + 2, depth, ")", lambda piece, offset: parts.append(piece))
-            elif c == "`":
-                i = self.substitute(i, i + 1, depth, "`", lambda piece, offset: parts.append(piece))
-            else:
-                parts.append(c)
-                i += 1
+            i = self.quoted_step(c, i, depth, parts)
         return n
+
+    def quoted_step(self, c: str, i: int, depth: int, parts: List[str]) -> int:
+        """One character inside double quotes: an escape, a substitution, or itself."""
+        text = self.text
+
+        def add(piece: str, offset: int) -> None:
+            parts.append(piece)
+
+        if c == "\\" and i + 1 < len(text):
+            parts.append(text[i + 1])
+            return i + 2
+        if c == "$" and text.startswith("$((", i):
+            return self.arithmetic(i, add)
+        if c == "$" and text.startswith("$(", i):
+            return self.substitute(i, i + 2, depth, ")", add)
+        if c == "`":
+            return self.substitute(i, i + 1, depth, "`", add)
+        parts.append(c)
+        return i + 1
 
     def arithmetic(self, start: int, add: Callable[[str, int], None]) -> int:
         """Skip `$(( ... ))` as one word: arithmetic is not a command."""
@@ -194,21 +253,29 @@ class _Scanner:
             i += 1
         while i < n and text[i] in SPACE:
             i += 1
-        quoted = i < n and text[i] in "'\""
-        if quoted:
-            end = text.find(text[i], i + 1)
-            if end < 0:
-                return n
-            delimiter, i = text[i + 1:end], end + 1
-        else:
-            end = i
-            while end < n and text[end] not in SPACE + OPERATOR_STARTS + "()<>":
-                end += 1
-            delimiter, i = text[i:end], end
+        read = self.delimiter(i)
+        if read is None:
+            return n
+        delimiter, i, quoted = read
         if delimiter and depth == 0:
             line, column = self.position(start)
             self.markers.append(Marker(delimiter, quoted, strip_tabs, line, column))
         return i
+
+    def delimiter(self, i: int) -> Optional[Tuple[str, int, bool]]:
+        """(the delimiter, the index after it, whether it was quoted), or None when a quote is never closed."""
+        text = self.text
+        n = len(text)
+        quoted = i < n and text[i] in "'\""
+        if quoted:
+            end = text.find(text[i], i + 1)
+            if end < 0:
+                return None
+            return text[i + 1:end], end + 1, True
+        end = i
+        while end < n and text[end] not in SPACE + OPERATOR_STARTS + "()<>":
+            end += 1
+        return text[i:end], end, False
 
     def emit(self, words: List[str], start: int, separator: str, depth: int) -> None:
         line, column = self.position(start)
@@ -252,21 +319,8 @@ def split_words(text: str) -> List[str]:
             word.append(text[i + 1])
             started = True
             i += 2
-        elif c == "'":
-            end = text.find("'", i + 1)
-            end = n if end < 0 else end
-            word.append(text[i + 1:end])
-            started = True
-            i = end + 1
-        elif c == '"':
-            started = True
-            i += 1
-            while i < n and text[i] != '"':
-                if text[i] == "\\" and i + 1 < n:
-                    i += 1
-                word.append(text[i])
-                i += 1
-            i += 1
+        elif c in "'\"":
+            i, started = _quoted(text, i, word), True
         else:
             word.append(c)
             started = True
@@ -274,3 +328,27 @@ def split_words(text: str) -> List[str]:
     if started:
         words.append("".join(word))
     return words
+
+
+def _quoted(text: str, i: int, word: List[str]) -> int:
+    """Add the quoted text that starts at `i`; returns the index after its closing quote."""
+    return _single_quoted(text, i, word) if text[i] == "'" else _double_quoted_text(text, i + 1, word)
+
+
+def _single_quoted(text: str, i: int, word: List[str]) -> int:
+    """Add what is inside single quotes to the word; returns the index after the closing quote."""
+    end = text.find("'", i + 1)
+    end = len(text) if end < 0 else end
+    word.append(text[i + 1:end])
+    return end + 1
+
+
+def _double_quoted_text(text: str, i: int, word: List[str]) -> int:
+    """Add what is inside double quotes (a backslash takes the next character); `i` is just after the opening quote."""
+    n = len(text)
+    while i < n and text[i] != '"':
+        if text[i] == "\\" and i + 1 < n:
+            i += 1
+        word.append(text[i])
+        i += 1
+    return i + 1

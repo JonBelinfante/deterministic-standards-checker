@@ -4,7 +4,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-run py-docs py-clauses py-snapshot py-build py-reference release-check plugin-build plugin-install bump versions release py-release
+.PHONY: ship-release py-test py-test-log py-coverage py-branch py-run py-docs py-clauses py-snapshot py-build py-reference release-check plugin-build plugin-install bump versions release py-release
 
 # Every test.
 py-test:
@@ -47,10 +47,16 @@ py-build:
 # third-party validator, reruns the official validator on testdata/reference/, rewrites the recorded results, and runs
 # the reference test. The checker and the suite do not use these packages; this target is the only place they are used.
 REFVENV := .refvenv
+# The official validator is rerun only when its inputs changed (tools/reference_run.py --current says so, with the standard
+# library alone). The same inputs and the pinned packages give the same results, so on a machine that cannot reach the
+# package index (an old OpenSSL, for example) an up-to-date record needs no install.
 py-reference:
-	test -x $(REFVENV)/bin/python || $(PYTHON) -m venv $(REFVENV)
-	$(REFVENV)/bin/pip install -q "jsonschema==4.23.0" "PyYAML==6.0.2"
-	$(REFVENV)/bin/python tools/reference_run.py
+	@$(PYTHON) tools/reference_run.py --current || { \
+	  test -x $(REFVENV)/bin/python || $(PYTHON) -m venv $(REFVENV); \
+	  $(REFVENV)/bin/pip install -q "jsonschema==4.23.0" "PyYAML==6.0.2" || { \
+	    echo "py-reference: the recorded results are out of date and pip cannot install the pinned packages here."; \
+	    echo "Install jsonschema==4.23.0 and PyYAML==6.0.2 into $(REFVENV), then run make py-reference again."; exit 1; }; \
+	  $(REFVENV)/bin/python tools/reference_run.py; }
 	$(PYTHON) -B -m unittest tests.test_reference
 
 # The release check for the single file: two identical builds, and the file runs alone on the corpus.
@@ -72,7 +78,7 @@ plugin-install:
 
 # Raise the version everywhere, roll the CHANGELOG and write the release record: make bump VERSION=0.2.0 (decision 015).
 bump:
-	$(PYTHON) -B -m tools.bump_version --version $(VERSION)
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
 
 # Say whether every place that states the version agrees with composecheck/version.py.
 versions:
@@ -81,3 +87,8 @@ versions:
 # Check, build, tag and publish a release: make release TAG=compose-v0.2.0 (add DRY=--dry-run to stop before the tag).
 release:
 	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
+
+# The whole release in one command, stopping before the tag if anything fails (tools/ship_release.py, Repository decision 002):
+# make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour docker-compose --version $(VERSION) $(FLAGS)

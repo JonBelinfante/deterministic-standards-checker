@@ -1,13 +1,15 @@
 name: tools-test
 
-# The repository-level tools (tools/): edit_text, t and ship. Runs when tools/ or this file changes, on pull requests and on
-# pushes to main. One Ubuntu job on Python 3.9; the tests use fakes, so no git remote or GitHub login is needed.
+# The repository-level tools (tools/): edit_text, t, ship and ship_release, the drift test, which compares the three
+# flavours' copies of their tools, and the complexity ratchet. Runs when a package, any tools/
+# folder or this file changes, on pull requests and on pushes to main.
+# One Ubuntu job on Python 3.9; the tests use fakes, so no git remote or GitHub login is needed.
 on:
   pull_request:
-    paths: ["tools/**", ".github/workflows/tools-test.yml"]
+    paths: ["tools/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", ".github/workflows/tools-test.yml"]
   push:
     branches: [main]
-    paths: ["tools/**", ".github/workflows/tools-test.yml"]
+    paths: ["tools/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", ".github/workflows/tools-test.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -27,4 +29,4 @@ jobs:
         with:
           python-version: "3.9"
       - name: Test the tools
-        run: python3 -B -m unittest tools.test_tools
+        run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity

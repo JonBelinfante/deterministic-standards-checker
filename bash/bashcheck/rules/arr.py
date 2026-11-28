@@ -26,9 +26,18 @@ def declared_as_array(node: Node) -> set[str]:
     """Names a declaration command declares as arrays (`local -a x`, `declare -A y=()`)."""
     if node.kind != "simple" or command_name(node) not in DECLARERS:
         return set()
-    flags = [literal(w) or "" for w in node.words_[1:] if (literal(w) or "").startswith("-")]
-    if not any(set(f[1:]) & {"a", "A"} for f in flags):
+    if not _has_array_flag(node):
         return set()
+    return _declared_names(node)
+
+
+def _has_array_flag(node: Node) -> bool:
+    flags = [literal(w) or "" for w in node.words_[1:] if (literal(w) or "").startswith("-")]
+    return any(set(f[1:]) & {"a", "A"} for f in flags)
+
+
+def _declared_names(node: Node) -> set[str]:
+    """The names a declaration command declares, each without its `=value`."""
     names = set()
     for w in node.words_[1:]:
         t = literal(w) if "=" not in w.text else w.text
@@ -44,19 +53,32 @@ def array_names(tree) -> set[str]:
         if node.kind != "simple":
             continue
         names |= declared_as_array(node)
-        for w in array_words(node):
-            names.add(assigned_name(w))
-        name = command_name(node)
-        if name in ("mapfile", "readarray"):
-            plain = [w for w in node.words_[1:] if re.fullmatch(r"[A-Za-z_]\w*", literal(w) or "")]
-            if plain:
-                names.add(literal(plain[-1]))
-        elif name == "read":
-            args = node.words_[1:]
-            for i, w in enumerate(args):
-                if literal(w) and literal(w).startswith("-") and "a" in literal(w)[1:] and i + 1 < len(args):
-                    names.add(literal(args[i + 1]) or "")
+        names |= {assigned_name(w) for w in array_words(node)}
+        names |= _filled_names(node)
     return {n for n in names if n}
+
+
+def mapfile_target(node: Node) -> Optional[Word]:
+    """The array a `mapfile` or `readarray` call fills: its last plain-name argument, or None."""
+    plain = [w for w in node.words_[1:] if re.fullmatch(r"[A-Za-z_]\w*", literal(w) or "")]
+    return plain[-1] if plain else None
+
+
+def _filled_names(node: Node) -> set:
+    """The arrays a `mapfile`, `readarray` or `read -a` call fills."""
+    name = command_name(node)
+    if name in ("mapfile", "readarray"):
+        target = mapfile_target(node)
+        return {literal(target)} if target is not None else set()
+    if name == "read":
+        return _read_array_targets(node)
+    return set()
+
+
+def _read_array_targets(node: Node) -> set:
+    args = node.words_[1:]
+    return {literal(args[i + 1]) or "" for i, w in enumerate(args)
+            if literal(w) and literal(w).startswith("-") and "a" in literal(w)[1:] and i + 1 < len(args)}
 
 
 class _Text:
@@ -83,17 +105,23 @@ class Arr001(TreeRule):
                 continue
             for word in array_words(node):
                 outcome.applicable = True
-                for part in word.parts:
-                    if part.kind != "array":
-                        continue
-                    for element in part.inner:
-                        why = self._unsafe(element)
-                        if why:
-                            outcome.findings.append(Finding(element.line, element.col, why))
+                outcome.findings += self._element_findings(word)
             if command_name(node) in ("mapfile", "readarray"):
                 outcome.applicable = True
                 self._mapfile(node, outcome)
         return outcome
+
+    @staticmethod
+    def _element_findings(word: Word) -> list[Finding]:
+        found = []
+        for part in word.parts:
+            if part.kind != "array":
+                continue
+            for element in part.inner:
+                why = Arr001._unsafe(element)
+                if why:
+                    found.append(Finding(element.line, element.col, why))
+        return found
 
     @staticmethod
     def _unsafe(element: Word) -> Optional[str]:
@@ -110,32 +138,44 @@ class Arr001(TreeRule):
     def _mapfile(node: Node, outcome: Outcome) -> None:
         """Check one `mapfile` call: it needs `-t`, it must not read a command substitution directly, and when it
         reads a variable it should run only if that variable is tested non-empty."""
-        options = [literal(w) or "" for w in node.words_[1:] if (literal(w) or "").startswith("-")]
-        if not any(o.startswith("-") and not o.startswith("--") and "t" in o[1:] for o in options):
+        if not Arr001._has_t(node):
             outcome.findings.append(Finding(node.line, node.col, "`mapfile` needs `-t`"))
         for r in node.redirs:
-            skip = r.op != "<<<" or r.target is None
-            if skip:
-                continue
-            if any(p.kind in ("cmdsub", "backtick") for p in iter_parts(r.target.parts)):
-                outcome.findings.append(Finding(node.line, node.col, "capture the output first, then `mapfile` it"))
-                continue
-            names = [param_name(p) for p in expansions(r.target)]
-            if names and not Arr001._guarded_by_nonempty_test(node, names):
-                outcome.findings.append(Finding(node.line, node.col, "`mapfile` should run only when the captured output is not empty"))
+            why = Arr001._herestring_problem(node, r)
+            if why:
+                outcome.findings.append(Finding(node.line, node.col, why))
+
+    @staticmethod
+    def _has_t(node: Node) -> bool:
+        options = [literal(w) or "" for w in node.words_[1:] if (literal(w) or "").startswith("-")]
+        return any(o.startswith("-") and not o.startswith("--") and "t" in o[1:] for o in options)
+
+    @staticmethod
+    def _herestring_problem(node: Node, r) -> Optional[str]:
+        """What is wrong with a `<<<` that feeds `mapfile`: a command substitution, or a variable not tested non-empty."""
+        if r.op != "<<<" or r.target is None:
+            return None
+        if any(p.kind in ("cmdsub", "backtick") for p in iter_parts(r.target.parts)):
+            return "capture the output first, then `mapfile` it"
+        names = [param_name(p) for p in expansions(r.target)]
+        if names and not Arr001._guarded_by_nonempty_test(node, names):
+            return "`mapfile` should run only when the captured output is not empty"
+        return None
 
     @staticmethod
     def _guarded_by_nonempty_test(node: Node, names: list[str]) -> bool:
         """Whether an enclosing `if` tests one of the variables with `-n`."""
         p = node.parent
         while p is not None:
-            if p.kind == "if":
-                for branch in p.branches:
-                    text = " ".join(getattr(i, "text", "") for c in branch.cond for i in getattr(c, "items", []))
-                    if "-n" in text and any(n and n in text for n in names):
-                        return True
+            if p.kind == "if" and any(Arr001._tests_nonempty(branch, names) for branch in p.branches):
+                return True
             p = p.parent
         return False
+
+    @staticmethod
+    def _tests_nonempty(branch, names: list[str]) -> bool:
+        text = " ".join(getattr(i, "text", "") for c in branch.cond for i in getattr(c, "items", []))
+        return "-n" in text and any(n and n in text for n in names)
 
 
 class Arr002(TreeRule):
@@ -151,30 +191,30 @@ class Arr002(TreeRule):
             return Outcome()
         outcome = Outcome(True)
         for part, quoted in tree.parts():
-            if part.kind != "param":
-                continue
-            m = SUBSCRIPTED.match(part.text)
-            if not m or m.group(2) not in names:
-                continue
-            prefix, name, subscript = (m.group(1) or "{")[1:], m.group(2), m.group(4)
-            if subscript is None:
-                if prefix == "!":
-                    continue  # `${!name}` is an indirect reference, not the array
-                why = f"`{part.text}` gives only the first element of `{name}`"
-            elif subscript == "*":
-                if prefix == "#":
-                    continue
-                why = f"`{part.text}` joins the elements of `{name}`; use `\"${{{name}[@]}}\"`"
-            elif subscript == "@":
-                if prefix in ("#", "!") or quoted:
-                    continue
-                why = f"`{part.text}` must be in double quotes"
-            else:
-                why = None  # one element, by index
-            if why is None:
-                continue
-            outcome.findings.append(Finding(part.line, part.col, why))
+            why = self._why(part, quoted, names)
+            if why is not None:
+                outcome.findings.append(Finding(part.line, part.col, why))
         return outcome
+
+    @staticmethod
+    def _why(part, quoted: bool, names: set[str]) -> Optional[str]:
+        if part.kind != "param":
+            return None
+        m = SUBSCRIPTED.match(part.text)
+        if not m or m.group(2) not in names:
+            return None
+        return Arr002._problem((m.group(1) or "{")[1:], m.group(2), m.group(4), part.text, quoted)
+
+    @staticmethod
+    def _problem(prefix: str, name: str, subscript: Optional[str], text: str, quoted: bool) -> Optional[str]:
+        """What is wrong with one expansion of an array, by its subscript; an indexed element is fine."""
+        if subscript is None:  # `${!name}` is an indirect reference, not the array
+            return None if prefix == "!" else f"`{text}` gives only the first element of `{name}`"
+        if subscript == "*":
+            return None if prefix == "#" else f"`{text}` joins the elements of `{name}`; use `\"${{{name}[@]}}\"`"
+        if subscript == "@":
+            return None if prefix in ("#", "!") or quoted else f"`{text}` must be in double quotes"
+        return None
 
 
 class Arr003(TreeRule):
@@ -185,6 +225,13 @@ class Arr003(TreeRule):
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         """Collect where arrays are declared (by scope) and where each is used or filled, then report a use with no
         earlier declaration in its own function or at the top level."""
+        declared, uses = self._collect(tree)
+        supplied = set(RUNTIME_STATE) if imports_runtime(tree) else set()  # declared in runtime.sh
+        return Outcome(bool(uses) or bool(declared), self._undeclared(uses, declared, supplied))
+
+    @staticmethod
+    def _collect(tree: Outline) -> tuple:
+        """Where arrays are declared, by scope, and every place one is used or filled."""
         declared: dict[str, list[tuple[int, int, set[str]]]] = {}
         uses: list[tuple[Node, str, int, int]] = []
         for node in tree.walk():
@@ -193,23 +240,34 @@ class Arr003(TreeRule):
             scope = enclosing_function(node) or ""
             for name in declared_as_array(node):
                 declared.setdefault(scope, []).append((node.line, node.col, {name}))
-            if command_name(node) not in DECLARERS or not declared_as_array(node):
-                for w in array_words(node):
-                    uses.append((node, assigned_name(w), w.line, w.col))
-            if command_name(node) in ("mapfile", "readarray"):
-                plain = [w for w in node.words_[1:] if re.fullmatch(r"[A-Za-z_]\w*", literal(w) or "")]
-                if plain:
-                    uses.append((node, literal(plain[-1]), plain[-1].line, plain[-1].col))
-        supplied = set(RUNTIME_STATE) if imports_runtime(tree) else set()  # declared in runtime.sh
-        outcome = Outcome(bool(uses) or bool(declared))
+            uses += Arr003._uses_in(node)
+        return declared, uses
+
+    @staticmethod
+    def _uses_in(node: Node) -> list:
+        uses = []
+        if command_name(node) not in DECLARERS or not declared_as_array(node):
+            uses += [(node, assigned_name(w), w.line, w.col) for w in array_words(node)]
+        if command_name(node) in ("mapfile", "readarray"):
+            target = mapfile_target(node)
+            if target is not None:
+                uses.append((node, literal(target), target.line, target.col))
+        return uses
+
+    @staticmethod
+    def _undeclared(uses: list, declared: dict, supplied: set) -> list[Finding]:
+        found = []
         for node, name, line, col in uses:
             if name in supplied:
                 continue
-            scope = enclosing_function(node) or ""
-            earlier = [d for s in {scope, ""} for d in declared.get(s, []) if name in d[2] and (d[0], d[1]) < (line, col)]
-            if not earlier:
-                outcome.findings.append(Finding(line, col, f"`{name}` is an array but is not declared with `-a` or `-A`"))
-        return outcome
+            if not Arr003._declared_before(declared, enclosing_function(node) or "", name, (line, col)):
+                found.append(Finding(line, col, f"`{name}` is an array but is not declared with `-a` or `-A`"))
+        return found
+
+    @staticmethod
+    def _declared_before(declared: dict, scope: str, name: str, at: tuple) -> bool:
+        """Whether `name` is declared as an array earlier, in its own function or at the top level."""
+        return any(name in d[2] and (d[0], d[1]) < at for s in {scope, ""} for d in declared.get(s, []))
 
 
 class Arr004(TreeRule):
@@ -224,21 +282,31 @@ class Arr004(TreeRule):
         for node in tree.walk():
             if node.kind != "simple":
                 continue
-            words = array_words(node) or ([w for w in node.words_[1:]] if declared_as_array(node) else [])
-            if not words:
+            if not (array_words(node) or declared_as_array(node)):
                 continue
-            command = command_name(node)
-            in_function = enclosing_function(node) is not None
-            names = declared_as_array(node) or {assigned_name(w) for w in array_words(node)}
             outcome.applicable = True
-            if in_function:
-                if command in ("declare", "typeset", "readonly", "export"):
-                    outcome.findings.append(Finding(node.line, node.col, f"an array inside a function is `local -a`, not `{command}`"))
-            else:
-                names = {n for n in names if n != "CLEANUP_PATHS"}
-                if names and not (command == "readonly" and declared_as_array(node)):
-                    outcome.findings.append(Finding(node.line, node.col, "a top-level array is a constant: `readonly -a NAME=(...)`"))
+            finding = self._finding(node)
+            if finding is not None:
+                outcome.findings.append(finding)
         return outcome
+
+    @staticmethod
+    def _finding(node: Node) -> Optional[Finding]:
+        command = command_name(node)
+        if enclosing_function(node) is not None:
+            if command in ("declare", "typeset", "readonly", "export"):
+                return Finding(node.line, node.col, f"an array inside a function is `local -a`, not `{command}`")
+            return None
+        names = declared_as_array(node) or {assigned_name(w) for w in array_words(node)}
+        return Arr004._top_level_finding(node, command, names)
+
+    @staticmethod
+    def _top_level_finding(node: Node, command: str, names: set) -> Optional[Finding]:
+        """A top-level array is `readonly -a`; CLEANUP_PATHS is exempt."""
+        names = {n for n in names if n != "CLEANUP_PATHS"}
+        if names and not (command == "readonly" and declared_as_array(node)):
+            return Finding(node.line, node.col, "a top-level array is a constant: `readonly -a NAME=(...)`")
+        return None
 
 
 class Arr005(TreeRule):

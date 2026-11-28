@@ -35,7 +35,7 @@ Before the repository is made public, check the history for anything that must n
 | Release workflow | `release.yml` | `docker-compose-release.yml` | `dockerfile-release.yml` |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` |
 | Plugin archive | `bash-standard-plugin-X.Y.Z.tar.gz` | `compose-standard-plugin-X.Y.Z.tar.gz` | `dockerfile-standard-plugin-X.Y.Z.tar.gz` |
-| Release gate | `make release` requires a passed CI run on the commit (coverage included), then runs `make py-gate`. `make py-release` is the whole gate. | `make py-release` | `make py-release` |
+| Release gate | `make py-release`, run by `make release` (12 to 20 minutes: coverage is not run in CI) | `make py-release` | `make py-release` |
 | Run from | `bash/` | `docker-compose/` | `docker/` |
 | Steps | [bash/docs/releasing.md](../bash/docs/releasing.md) | [docker-compose/docs/releasing.md](../docker-compose/docs/releasing.md) | [docker/docs/releasing.md](../docker/docs/releasing.md) |
 
@@ -44,12 +44,16 @@ The prefixes matter. The Bash workflow runs on `v*.*.*`. The Compose one runs on
 ## The sequence, for every flavour
 
 1. **Write the changelog** under `## Unreleased` as the work is done.
-2. **Bump** on a clean tree: `make bump VERSION=X.Y.Z`. It raises the version in every place, rolls `## Unreleased` into `## X.Y.Z (date)`, and writes `docs/releases/X.Y.Z.md` in the flavour's folder. It does not commit. `make versions` says whether every place agrees, and a test fails if they do not. The root [README](../README.md) states each flavour's released version and example output. The bump does not edit it, because it sits outside the flavour's folder. Raise it by hand in the same commit.
+2. **Bump** on a clean tree: `make bump VERSION=X.Y.Z`. It raises the version in every place, rolls `## Unreleased` into `## X.Y.Z (date)`, and writes `docs/releases/X.Y.Z.md` in the flavour's folder. It does not commit. `make versions` says whether every place agrees, and a test fails if they do not. The bump also raises the version, the example output and the dated release row in the root [README](../README.md). A first release (`make bump VERSION=X.Y.Z FIRST=--first`) only dates the `in preparation` heading of the CHANGELOG, and its README text is written by hand once.
 3. **Commit and push the bump** through a pull request, and wait for CI to go green.
 4. **Dry run:** `make release TAG=<prefix>X.Y.Z DRY=--dry-run`. It does every check, test and build, and creates no tag, push or Release.
 5. **Release:** the same command without `DRY`. It checks the tag against the version files, that you are on a clean `main` level with `origin/main`, and that the tag is free. It runs the whole test gate and builds the checker, the plugin archive and the release pack. It then pushes an annotated tag and creates the GitHub Release. It needs `gh`, logged in.
 6. **CI checks the release.** The tag starts the flavour's release workflow, which rebuilds on a clean runner and compares checksums. Watch it with `gh run watch`.
 7. **Install the plugin** where it is used: `make plugin-install`, then `/reload-plugins`.
+
+## The whole sequence in one command
+
+`make ship-release VERSION=X.Y.Z` in the flavour's folder (add `FLAGS="--first"`, `--dry-run` or `--no-install`) does steps 2 to 7 up to the plugin reload: it bumps on a branch `release/<tag>`, merges the pull request, runs `make release`, watches the release workflow and installs the plugin. For Bash the gate includes the 12 to 20 minute coverage run, which CI does not run. It stops at the first failure and cannot reach the tag before the gate has passed. `/reload-plugins` stays a step you take. The tool is `tools/ship_release.py`, one copy for all three flavours ([Repository decision 002](decisions/002-ship-release-and-drift-test.md)).
 
 ## Choosing the version
 

@@ -27,10 +27,14 @@ def external_commands(tree: Outline) -> list[tuple[Node, str, list[Word]]]:
     found = []
     for node in calls(tree):
         name, args = effective_command(node)
-        library_call = is_library_call(name, stems) or (in_library and (library_function_name(name) or name in RUNTIME_FUNCTIONS))
-        if not name or name in BUILTINS or name in functions or library_call:
-            continue
-        if is_lookup(node):
-            continue
-        found.append((node, name, args))
+        if _is_external(node, name, functions, stems, in_library):
+            found.append((node, name, args))
     return found
+
+
+def _is_external(node: Node, name: str, functions: set, stems, in_library: bool) -> bool:
+    """A command that is not empty, a builtin, a function of the script, a library function or a lookup."""
+    if not name or name in BUILTINS or name in functions:
+        return False
+    library_call = is_library_call(name, stems) or (in_library and (library_function_name(name) or name in RUNTIME_FUNCTIONS))
+    return not library_call and not is_lookup(node)

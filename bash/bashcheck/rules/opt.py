@@ -70,13 +70,21 @@ class Opt003(Rule):
         body = tree.script.body
         guard = _guard_index(source, body)
         if guard is None:
-            has_it = any(words_of(n)[:3] == ["shopt", "-s", "inherit_errexit"] for n in calls(tree))
-            return Outcome(True, [] if has_it else [Finding(1, 1, "`shopt -s inherit_errexit` is missing")])
+            return Outcome(True, self._without_guard(tree))
+        return Outcome(True, self._after_guard(body, guard))
+
+    @staticmethod
+    def _without_guard(tree) -> list[Finding]:
+        has_it = any(words_of(n)[:3] == ["shopt", "-s", "inherit_errexit"] for n in calls(tree))
+        return [] if has_it else [Finding(1, 1, "`shopt -s inherit_errexit` is missing")]
+
+    @staticmethod
+    def _after_guard(body: list, guard: int) -> list[Finding]:
         following = body[guard + 1] if guard + 1 < len(body) else None
         if following is not None and words_of(following) == ["shopt", "-s", "inherit_errexit"]:
-            return Outcome(True)
+            return []
         where = following or body[guard]
-        return Outcome(True, [Finding(where.line, where.col, "`shopt -s inherit_errexit` does not follow the version guard")])
+        return [Finding(where.line, where.col, "`shopt -s inherit_errexit` does not follow the version guard")]
 
 
 class Opt004(TreeRule):

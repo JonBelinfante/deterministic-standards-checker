@@ -36,18 +36,23 @@ def source_findings(tree, section: str, allowed):
         return None
     found = []
     for name, (key, node) in entries.items():
-        if is_external(node):
-            continue
-        if not isinstance(node, Mapping):
-            found.append(Finding(key.line, key.column, f"`{name}` names no source"))
-            continue
-        if "content" in node and "content" not in allowed:
-            where = key_node(node, "content")
-            found.append(Finding(where.line, where.column, f"`{name}` cannot take `content`"))
-        present = [attr for attr in allowed if attribute(node, attr) is not None]
-        if len(present) != 1:
-            found.append(Finding(key.line, key.column,
-                                 f"`{name}` must give exactly one of {' or '.join(allowed)}"))
+        if not is_external(node):
+            found += _source_problems(name, key, node, allowed)
+    return found
+
+
+def _source_problems(name: str, key, node, allowed) -> list:
+    """What is wrong with one secret or config that is not external: no source, `content` where it is not allowed, or
+    not exactly one source."""
+    if not isinstance(node, Mapping):
+        return [Finding(key.line, key.column, f"`{name}` names no source")]
+    found = []
+    if "content" in node and "content" not in allowed:
+        where = key_node(node, "content")
+        found.append(Finding(where.line, where.column, f"`{name}` cannot take `content`"))
+    present = [attr for attr in allowed if attribute(node, attr) is not None]
+    if len(present) != 1:
+        found.append(Finding(key.line, key.column, f"`{name}` must give exactly one of {' or '.join(allowed)}"))
     return found
 
 
@@ -77,22 +82,23 @@ def bind_findings(tree):
     found = []
     for _, service in service_entries(tree):
         volumes = attribute(service, "volumes")
-        if not isinstance(volumes, Sequence):
-            continue
-        for item in volumes.items:
-            source, where = None, item
-            if isinstance(item, Scalar) and ":" in item.value:
-                source = item.value.split(":", 1)[0]
-            elif isinstance(item, Mapping):
-                kind, long_source = attribute(item, "type"), attribute(item, "source")
-                if isinstance(kind, Scalar) and kind.value == "bind" and isinstance(long_source, Scalar):
-                    source, where = long_source.value, long_source
-            if source is None or not is_path(source):
-                continue
-            if not (source.startswith("./") or source.startswith("../")):
-                found.append(Finding(where.line, where.column,
-                                     "a bind mount source must start with `./` or `../`"))
+        for item in volumes.items if isinstance(volumes, Sequence) else []:
+            source, where = _bind_source(item)
+            if source is not None and is_path(source) and not source.startswith(("./", "../")):
+                found.append(Finding(where.line, where.column, "a bind mount source must start with `./` or `../`"))
     return found
+
+
+def _bind_source(item) -> tuple:
+    """(the source text, the node to report at) of a volume item that can name a host path, else (None, item):
+    `source:target` in the short form, or `source` of a `type: bind` item in the long form."""
+    if isinstance(item, Scalar) and ":" in item.value:
+        return item.value.split(":", 1)[0], item
+    if isinstance(item, Mapping):
+        kind, long_source = attribute(item, "type"), attribute(item, "source")
+        if isinstance(kind, Scalar) and kind.value == "bind" and isinstance(long_source, Scalar):
+            return long_source.value, long_source
+    return None, item
 
 
 def _outcome(findings):

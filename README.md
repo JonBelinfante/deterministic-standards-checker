@@ -35,7 +35,7 @@ The same rules, files and version give byte-identical output on any machine, tod
 
 The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
 
-Three flavours are built and tested. **Bash** and **Docker Compose** are released. **Dockerfile** is built, and its first release, `dockerfile-v0.1.0`, is in preparation. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All three share one constitution and one verdict format. Python and Java are planned and have not been started.
+Three flavours are built and tested. **Bash** and **Docker Compose** are released. **Dockerfile** is released too (`dockerfile-v0.1.0`). Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All three share one constitution and one verdict format. Python and Java are planned and have not been started.
 
 **What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
 
@@ -103,7 +103,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 | Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families |
 | Latest release | `v0.8.1` (Bash standard version 8) | `compose-v0.1.2` (Compose standard version 1) | `dockerfile-v0.1.0` (Dockerfile standard version 1) | |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` |
-| Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` (built, not yet installed or run live) |
+| Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` |
 | Tests | 1,468; 1,307 clauses, each with a passing and a failing sample | 418; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 475; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
 | Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. |
 
@@ -203,8 +203,8 @@ Every flavour has the following tests.
 The results for each flavour follow.
 
 - **Bash.** There are 1,468 tests and 1,307 clauses. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. A matrix of Python 3.9 to 3.14 gave an identical verdict on 1,672 sample scripts. It ran on 12 November, before the parser split, the limits and the trail, and nobody has repeated it in full. Git Bash on Windows is covered by reasoning, not execution.
-- **Dockerfile.** There are 475 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. The checker has not been released and has not been run on real public Dockerfiles. It was cross-checked with `docker buildx build --check` on 23 November 2026.
-- **Docker Compose.** There are 418 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator was compared with the official JSON Schema validator on 30 invalid files. It gave the same failing paths. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
+- **Dockerfile.** There are 479 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. It has not been run on real public Dockerfiles. It was cross-checked with `docker buildx build --check` on 23 November 2026.
+- **Docker Compose.** There are 429 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator was compared with the official JSON Schema validator on 30 invalid files. It gave the same failing paths. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 
 ## Releases and plugins
 
@@ -212,7 +212,7 @@ The results for each flavour follow.
 |---|---|---|
 | Bash | `v0.8.1` (27 November 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)). It has two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. It ran live in Claude Code on 13 and 14 November 2026. |
 | Docker Compose | `compose-v0.1.2` (27 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)). It has the same shape for Compose files. It was installed in Claude Code on 20 November 2026. |
-| Dockerfile | None yet. `dockerfile-v0.1.0` (the checker, its checksum, the plugin and a release pack) is in preparation. It is made when Jon asks. | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. It is built and tested, and not yet installed in Claude Code. |
+| Dockerfile | `dockerfile-v0.1.0` (27 November 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. It was installed in Claude Code on 27 November 2026. |
 | Python, Java | Not started. Each will get its own folder and reuse the verdict format. | |
 
 The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md) and [Dockerfile](docker/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, and Dockerfile uses `dockerfile-vX.Y.Z`.

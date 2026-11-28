@@ -7,18 +7,21 @@ def environment_entries(service):
     """The environment of a service, in either form: (name, value text or None when no value, node where it is written).
     A non-scalar value gives the empty text, which is a literal."""
     env = attribute(service, "environment")
-    out = []
     if isinstance(env, Mapping):
-        for key, value in env.entries:
-            if isinstance(value, Scalar) and value.style == "empty":
-                out.append((key.value, None, key))
-            elif isinstance(value, Scalar):
-                out.append((key.value, value.value, value))
-            else:
-                out.append((key.value, "", value))
-    elif isinstance(env, Sequence):
-        for item in env.items:
-            if isinstance(item, Scalar):
-                name, separator, value = item.value.partition("=")
-                out.append((name, value if separator else None, item))
-    return out
+        return [_mapping_entry(key, value) for key, value in env.entries]
+    if isinstance(env, Sequence):
+        return [_list_entry(item) for item in env.items if isinstance(item, Scalar)]
+    return []
+
+
+def _mapping_entry(key, value) -> tuple:
+    if isinstance(value, Scalar) and value.style == "empty":
+        return key.value, None, key
+    if isinstance(value, Scalar):
+        return key.value, value.value, value
+    return key.value, "", value
+
+
+def _list_entry(item) -> tuple:
+    name, separator, value = item.value.partition("=")
+    return name, value if separator else None, item

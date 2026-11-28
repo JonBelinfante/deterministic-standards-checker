@@ -3,6 +3,7 @@
     python3 -B -m tools.bump_version --version X.Y.Z [--date YYYY-MM-DD]     make the change (no commit)
     python3 -B -m tools.bump_version --version X.Y.Z --dry-run                show what would change, change nothing
     python3 -B -m tools.bump_version --check                                  say whether every place holds the current version
+    python3 -B -m tools.bump_version --version X.Y.Z --first                  the first release: date the CHANGELOG heading, keep the version
 
 Run from the bash/ folder, on a clean tree. Nothing is written unless every place matches exactly as expected, so a
 half-finished bump cannot happen. The tool never commits and never tags: review the diff, then use tools/release.py.
@@ -34,6 +35,10 @@ PLACES = [
     ("bash/docs/design/bash-checker-solution-design.md", r'("checkerVersion": ")' + VERSION + '(")', 1),
     ("bash/docs/design/bash-checker-solution-design.md", r'("checkerVersion":")' + VERSION + '(")', 1),
 ]
+# The release table of the root README also states the date, in group 4 (group 3 is what comes before it, group 5 after).
+README_PLACES = [
+    ("README.md", r"(\| Bash \| `v)" + VERSION + r"(` \()(\d+ \w+ \d{4})(\))", 1),
+]
 CHANGELOG = "bash/CHANGELOG.md"
 RELEASES = "bash/docs/releases"
 
@@ -58,11 +63,12 @@ def current_version(root: str) -> str:
     return match.group(1)
 
 
-def check(root: str = REPO) -> list:
-    """Every place that does not state the current version, or the CHANGELOG heading that is missing."""
+def check(root: str = REPO, first: bool = False) -> list:
+    """Every place that does not state the current version, or the CHANGELOG heading that is missing. The root README's places
+    are skipped for a first release: its text is written by hand once (before it, the README says "in preparation")."""
     current = current_version(root)
     problems = []
-    for relative, pattern, count in PLACES:
+    for relative, pattern, count in PLACES + ([] if first else README_PLACES):
         found = [m.group(2) for m in re.finditer(pattern, read(root, relative))]
         if len(found) != count:
             problems.append(f"{relative}: expected {count} match(es) of {pattern!r}, found {len(found)}")
@@ -77,21 +83,46 @@ def long_date(iso: str) -> str:
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
+def rewrite(text: str, pattern: str, new: str, iso: str) -> str:
+    """The text with the version in every match of the pattern replaced; a dated place (five groups) gets the date too."""
+    def swap(match):
+        head = match.group(1) + new + match.group(3)
+        return head if match.lastindex == 3 else head + long_date(iso) + match.group(5)
+    return re.sub(pattern, swap, text)
+
+
+def date_first_heading(text: str, new: str, iso: str) -> tuple:
+    """The CHANGELOG with the heading of a first release dated, and the text under it (a first release has no Unreleased)."""
+    pattern = r"(?m)^## " + re.escape(new) + r" \(in preparation[^)]*\)$"
+    if len(re.findall(pattern, text)) != 1:
+        raise Problem(f"{CHANGELOG} needs exactly one '## {new} (in preparation ...)' heading for a first release")
+    rolled = re.sub(pattern, f"## {new} ({long_date(iso)})", text)
+    headings = list(re.finditer(r"(?m)^## .*$", rolled))
+    start = [h for h in headings if h.group(0).startswith(f"## {new} (")][0]
+    later = [h for h in headings if h.start() > start.start()]
+    return rolled, rolled[start.end(): later[0].start() if later else len(rolled)].strip("\n")
+
+
 def roll_changelog(text: str, new: str, iso: str) -> tuple:
     """The CHANGELOG with `## Unreleased` turned into the new release, and the text that was under it."""
     headings = list(re.finditer(r"(?m)^## .*$", text))
-    unreleased = [h for h in headings if h.group(0) == "## Unreleased"]
-    if len(unreleased) != 1:
-        raise Problem(f"{CHANGELOG} needs exactly one '## Unreleased' section, found {len(unreleased)}")
-    if any(re.match(r"## " + re.escape(new) + r"\b", h.group(0)) for h in headings):
-        raise Problem(f"{CHANGELOG} already has a heading for {new}")
-    start = unreleased[0]
+    start = _unreleased_heading(headings, new)
     following = [h for h in headings if h.start() > start.start()]
     body = text[start.end(): following[0].start() if following else len(text)].strip("\n")
     if not body.strip() or body.strip() == "Nothing yet.":
         raise Problem(f"{CHANGELOG} has nothing under '## Unreleased' to release")
     rolled = text[: start.start()] + f"## Unreleased\n\nNothing yet.\n\n## {new} ({long_date(iso)})" + text[start.end():]
     return rolled, body
+
+
+def _unreleased_heading(headings: list, new: str):
+    """The one `## Unreleased` heading; refused when there is not exactly one or the new version already has a heading."""
+    unreleased = [h for h in headings if h.group(0) == "## Unreleased"]
+    if len(unreleased) != 1:
+        raise Problem(f"{CHANGELOG} needs exactly one '## Unreleased' section, found {len(unreleased)}")
+    if any(re.match(r"## " + re.escape(new) + r"\b", h.group(0)) for h in headings):
+        raise Problem(f"{CHANGELOG} already has a heading for {new}")
+    return unreleased[0]
 
 
 def decisions_since(root: str, tag: str) -> list:
@@ -157,27 +188,49 @@ def previous_tag(root: str) -> str:
     return out.stdout.strip() if out.returncode == 0 else ""
 
 
-def plan(root: str, new: str, iso: str, tests: int, tag: str) -> dict:
-    """The new text of every file the bump changes, keyed by path; raises Problem if anything is not as expected."""
-    if not re.fullmatch(VERSION, new):
-        raise Problem(f"the version must be three numbers such as 0.4.0, got: {new}")
-    current = current_version(root)
-    if as_tuple(new) <= as_tuple(current):
-        raise Problem(f"{new} is not higher than the current version {current}")
-    problems = check(root)
-    if problems:
-        raise Problem("the places that state the version already disagree:\n  " + "\n  ".join(problems))
-    changes = {}
-    for relative, pattern, _ in PLACES:
-        text = changes.get(relative, read(root, relative))
-        changes[relative] = re.sub(pattern, lambda m: m.group(1) + new + m.group(3), text)
-    changes[CHANGELOG], body = roll_changelog(read(root, CHANGELOG), new, iso)
+def plan(root: str, new: str, iso: str, tests: int, tag: str, first: bool = False) -> dict:
+    """The new text of every file the bump changes, keyed by path; raises Problem if anything is not as expected.
+
+    A first release (first=True) keeps the version the files already state: it dates the CHANGELOG heading and writes the record."""
+    _validate(root, new, tag, first)
+    changes, body = _replacements(root, new, iso, first)
     path = f"{RELEASES}/{new}.md"
     if os.path.exists(os.path.join(root, path)):
         raise Problem(f"{path} already exists")
     numbers = dict(facts(root), tests=tests)
     changes[path] = record(new, iso, tag, body, numbers, decisions_since(root, tag))
     return changes
+
+
+def _validate(root: str, new: str, tag: str, first: bool) -> None:
+    """The version is three numbers, comes in the right order, and every place that states it agrees."""
+    if not re.fullmatch(VERSION, new):
+        raise Problem(f"the version must be three numbers such as 0.4.0, got: {new}")
+    _validate_order(new, current_version(root), tag, first)
+    problems = check(root, first)
+    if problems:
+        raise Problem("the places that state the version already disagree:\n  " + "\n  ".join(problems))
+
+
+def _validate_order(new: str, current: str, tag: str, first: bool) -> None:
+    if first and (new != current or tag):
+        raise Problem(f"--first is for the first release: the version must be the current {current}, and no earlier release may exist"
+                      + (f" (found {tag})" if tag else ""))
+    if not first and as_tuple(new) <= as_tuple(current):
+        raise Problem(f"{new} is not higher than the current version {current}")
+
+
+def _replacements(root: str, new: str, iso: str, first: bool) -> tuple:
+    """(the new text of the CHANGELOG and, unless this is a first release, of each place; the text released)."""
+    changes = {}
+    if first:
+        changes[CHANGELOG], body = date_first_heading(read(root, CHANGELOG), new, iso)
+        return changes, body
+    for relative, pattern, _ in PLACES + README_PLACES:
+        text = changes.get(relative, read(root, relative))
+        changes[relative] = rewrite(text, pattern, new, iso)
+    changes[CHANGELOG], body = roll_changelog(read(root, CHANGELOG), new, iso)
+    return changes, body
 
 
 def write_all(root: str, changes: dict) -> None:
@@ -209,17 +262,12 @@ def main(argv: list) -> int:
     parser.add_argument("--date", default=datetime.date.today().isoformat())
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--first", action="store_true", help="the first release: date the CHANGELOG heading, keep the version")
     args = parser.parse_args(argv)
     try:
         if args.check:
-            problems = check(REPO)
-            print("\n".join(problems) if problems else f"every place states {current_version(REPO)}")
-            return 1 if problems else 0
-        if not args.version:
-            parser.error("--version is required (or --check)")
-        if not args.dry_run and not clean_tree(REPO):
-            raise Problem("the working tree is not clean: commit or stash first, so the bump is a change of its own")
-        changes = plan(REPO, args.version, args.date, count_tests(REPO), previous_tag(REPO))
+            return _report_check(REPO)
+        changes = _planned_changes(parser, args, REPO)
     except Problem as problem:
         print(f"bump_version: {problem}", file=sys.stderr)
         return 1
@@ -232,6 +280,22 @@ def main(argv: list) -> int:
             print(f"bump_version: nothing was changed: {error}", file=sys.stderr)
             return 1
     return 0
+
+
+def _report_check(root: str) -> int:
+    """`--check`: say whether every place states the current version."""
+    problems = check(root)
+    print("\n".join(problems) if problems else f"every place states {current_version(root)}")
+    return 1 if problems else 0
+
+
+def _planned_changes(parser, args, root: str) -> dict:
+    """The changes the arguments ask for; the tree must be clean unless this is a dry run."""
+    if not args.version:
+        parser.error("--version is required (or --check)")
+    if not args.dry_run and not clean_tree(root):
+        raise Problem("the working tree is not clean: commit or stash first, so the bump is a change of its own")
+    return plan(root, args.version, args.date, count_tests(root), previous_tag(root), args.first)
 
 
 if __name__ == "__main__":

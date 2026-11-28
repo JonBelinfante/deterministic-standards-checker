@@ -77,24 +77,28 @@ class Orchestrator:
         staged: list[tuple[int, Finding]] = []
         for rule in self.rules:
             deadline.check()
-            info = self.catalogue.rule(rule.id)
-            if not self._applies_to_tier(info.tiers, tier):
-                file.rules_not_applicable.append(rule.id)
-                file.rule_records.append(RuleRecord(rule.id, info.stage, NOT_APPLICABLE, OUTSIDE_TIER))
-                continue
-            outcome = self._run(rule, source)
-            if not outcome.applicable:
-                file.rules_not_applicable.append(rule.id)
-                reason = NO_TREE if source.outline is None else NOTHING_TO_CHECK
-                file.rule_records.append(RuleRecord(rule.id, info.stage, NOT_APPLICABLE, reason))
-                continue
-            file.rules_applied.append(rule.id)
-            file.rule_records.append(RuleRecord(rule.id, info.stage, FINDINGS if outcome.findings else CLEAN,
-                                                at=[(f.line, f.column) for f in outcome.findings]))
-            staged += [(info.stage, self._finding(rule, f)) for f in outcome.findings]
+            staged += self._judge(rule, source, tier, file)
         staged.sort(key=lambda item: (item[0], item[1].line, item[1].column, item[1].rule))
         file.findings = [finding for _, finding in staged]
         return file
+
+    def _judge(self, rule, source: SourceFile, tier: str, file: FileVerdict) -> list:
+        """Run one rule if it applies to the tier, record what happened, and return its findings with their stage."""
+        info = self.catalogue.rule(rule.id)
+        if not self._applies_to_tier(info.tiers, tier):
+            file.rules_not_applicable.append(rule.id)
+            file.rule_records.append(RuleRecord(rule.id, info.stage, NOT_APPLICABLE, OUTSIDE_TIER))
+            return []
+        outcome = self._run(rule, source)
+        if not outcome.applicable:
+            file.rules_not_applicable.append(rule.id)
+            reason = NO_TREE if source.outline is None else NOTHING_TO_CHECK
+            file.rule_records.append(RuleRecord(rule.id, info.stage, NOT_APPLICABLE, reason))
+            return []
+        file.rules_applied.append(rule.id)
+        file.rule_records.append(RuleRecord(rule.id, info.stage, FINDINGS if outcome.findings else CLEAN,
+                                            at=[(f.line, f.column) for f in outcome.findings]))
+        return [(info.stage, self._finding(rule, f)) for f in outcome.findings]
 
     def _run(self, rule: Rule, source: SourceFile):
         try:

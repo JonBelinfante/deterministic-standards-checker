@@ -44,17 +44,23 @@ def parse(text: str) -> Thresholds:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        name, equals, value = line.partition("=")
-        name, value = name.strip(), value.strip()
-        if not equals:
-            raise ConfigError(f"config line {number}: want `name = integer`, got {line!r}")
-        if name not in NAMES:
-            raise ConfigError(f"config line {number}: {name!r} is not a threshold; configuration can only tune thresholds")
-        if name in values:
-            raise ConfigError(f"config line {number}: {name} is set twice")
-        if not value:
-            raise ConfigError(f"config line {number}: {name}: value is missing")
-        if not (value.isascii() and value.isdigit()):
-            raise ConfigError(f"config line {number}: {name}: {value!r} is not a non-negative whole number")
-        values[name] = int(value)
+        name, value = _parse_line(number, line, values)
+        values[name] = value
     return Thresholds(**values)
+
+
+def _parse_line(number: int, line: str, values: dict) -> tuple:
+    """(name, value) of one `name = integer` line, or a ConfigError that names the line."""
+    name, equals, value = line.partition("=")
+    name, value = name.strip(), value.strip()
+    if not equals:
+        raise ConfigError(f"config line {number}: want `name = integer`, got {line!r}")
+    if name not in NAMES:
+        raise ConfigError(f"config line {number}: {name!r} is not a threshold; configuration can only tune thresholds")
+    if name in values:
+        raise ConfigError(f"config line {number}: {name} is set twice")
+    if not value:
+        raise ConfigError(f"config line {number}: {name}: value is missing")
+    if not (value.isascii() and value.isdigit()):
+        raise ConfigError(f"config line {number}: {name}: {value!r} is not a non-negative whole number")
+    return name, int(value)

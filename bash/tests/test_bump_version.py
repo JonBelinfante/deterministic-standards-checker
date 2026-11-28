@@ -30,15 +30,15 @@ class TheBump(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.root = self.folder.name
-        files = {relative for relative, _, _ in bump.PLACES} | {bump.CHANGELOG, "bash/bashcheck/data/rules.json"}
+        files = {relative for relative, _, _ in bump.PLACES + bump.README_PLACES} | {bump.CHANGELOG, "bash/bashcheck/data/rules.json"}
         for relative in files:
             target = os.path.join(self.root, relative)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copyfile(os.path.join(REPO, relative), target)
-        for relative, pattern, _ in bump.PLACES:
+        for relative, pattern, _ in bump.PLACES + bump.README_PLACES:
             text = bump.read(self.root, relative)
             with open(os.path.join(self.root, relative), "w", encoding="utf-8") as f:
-                f.write(re.sub(pattern, lambda m: m.group(1) + self.OLD + m.group(3), text))
+                f.write(bump.rewrite(text, pattern, self.OLD, "2026-11-13"))
         os.makedirs(os.path.join(self.root, "bash/testdata/golden/BSH-X-001"))
         with open(os.path.join(self.root, "bash/testdata/golden/BSH-X-001/clauses.txt"), "w", encoding="utf-8") as f:
             f.write("a\nb\n")
@@ -65,6 +65,26 @@ class TheBump(unittest.TestCase):
         self.apply(self.plan())
         self.assertEqual(bump.current_version(self.root), self.NEW)
         self.assertEqual(bump.check(self.root), [])
+
+    def test_the_release_row_of_the_root_readme_gets_the_new_version_and_date(self):
+        self.assertIn(f"| Bash | `v{self.NEW}` (14 November 2026)", self.plan()["README.md"])
+
+    def test_a_first_release_dates_its_heading_and_keeps_the_version(self):
+        self.set_changelog(f"# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## {self.OLD} (in preparation; the date is set later)\n\nFirst.\n")
+        changes = bump.plan(self.root, self.OLD, "2026-11-14", 5, "", first=True)
+        self.assertEqual(sorted(changes), [bump.CHANGELOG, f"{bump.RELEASES}/{self.OLD}.md"])
+        self.assertIn(f"## {self.OLD} (14 November 2026)\n\nFirst.", changes[bump.CHANGELOG])
+        self.assertIn("Previous release: none", changes[f"{bump.RELEASES}/{self.OLD}.md"])
+
+    def test_a_first_release_is_refused_when_a_release_exists_or_the_version_differs(self):
+        self.set_changelog(f"# Changelog\n\n## {self.OLD} (in preparation)\n\nFirst.\n")
+        for version, tag in ((self.OLD, "v1.0.0"), (self.NEW, "")):
+            with self.assertRaises(bump.Problem, msg=(version, tag)):
+                bump.plan(self.root, version, "2026-11-14", 5, tag, first=True)
+
+    def test_a_first_release_needs_its_in_preparation_heading(self):
+        with self.assertRaises(bump.Problem):
+            bump.plan(self.root, self.OLD, "2026-11-14", 5, "", first=True)
 
     def test_the_changelog_is_rolled_and_keeps_what_was_under_unreleased(self):
         text = self.plan()[bump.CHANGELOG]

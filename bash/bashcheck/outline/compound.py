@@ -103,23 +103,7 @@ class ForParser(Compound):
         t0 = st.next()
         node = st.node(keyword, t0.start)
         node.var, node.items, node.arith, node.arith_parts = None, None, None, []
-        t = st.peek()
-        if t.kind == "op" and t.value == "(":
-            taken = self.arithmetic.take()
-            if taken is None:
-                raise st.err(t.start, "expected '((' after for")
-            node.arith, node.arith_parts = taken
-        else:
-            w = st.next()
-            if w.kind != "word":
-                raise st.err(w.start, "expected a loop variable")
-            node.var = w.value
-            st.skip_newlines()
-            if st.kw(st.peek()) == "in":
-                st.next()
-                node.items = []
-                while st.peek().kind == "word":
-                    node.items.append(st.next().word)
+        self._read_header(node, st.peek())
         t = st.peek()
         if t.kind == "op" and t.value == ";":
             st.next()
@@ -129,6 +113,26 @@ class ForParser(Compound):
         node.body = self._body(do, stop_words=("done",))
         node.close = st.pos(st.expect_kw("done", t0).start)
         return node
+
+    def _read_header(self, node: Node, t) -> None:
+        """The C-style `(( ... ))` header, or the loop variable and its `in` list."""
+        st = self.st
+        if t.kind == "op" and t.value == "(":
+            taken = self.arithmetic.take()
+            if taken is None:
+                raise st.err(t.start, "expected '((' after for")
+            node.arith, node.arith_parts = taken
+            return
+        w = st.next()
+        if w.kind != "word":
+            raise st.err(w.start, "expected a loop variable")
+        node.var = w.value
+        st.skip_newlines()
+        if st.kw(st.peek()) == "in":
+            st.next()
+            node.items = []
+            while st.peek().kind == "word":
+                node.items.append(st.next().word)
 
 
 class CaseParser(Compound):
@@ -167,6 +171,18 @@ class CaseParser(Compound):
         if st.is_op(st.peek(), "("):
             st.next()
         first = st.peek()
+        patterns = self._patterns()
+        close = st.next()
+        if not (close.kind == "op" and close.value == ")"):
+            raise st.err(close.start, "expected ')' after case pattern")
+        body = self.lists.parse_list(stop_words=("esac",), stop_ops=(";;", ";&", ";;&"))
+        term, term_pos = self._terminator()
+        line, col = st.pos(first.start)
+        return CaseBranch(patterns, body, term, line, col, term_pos, st.pos(close.start))
+
+    def _patterns(self) -> list:
+        """The patterns of a branch, separated by `|`."""
+        st = self.st
         patterns = []
         more = True
         while more:
@@ -178,17 +194,17 @@ class CaseParser(Compound):
                 st.next()
                 continue
             more = False
-        close = st.next()
-        if not (close.kind == "op" and close.value == ")"):
-            raise st.err(close.start, "expected ')' after case pattern")
-        body = self.lists.parse_list(stop_words=("esac",), stop_ops=(";;", ";&", ";;&"))
-        term, term_pos = None, None
+        return patterns
+
+    def _terminator(self) -> tuple:
+        """(`;;`, `;&` or `;;&`, its position), or (None, None) when the branch ends at `esac`."""
+        st = self.st
         t = st.peek()
         if t.kind == "op" and t.value in (";;", ";&", ";;&"):
-            term, term_pos = t.value, st.pos(t.start)
+            position = st.pos(t.start)
             st.next()
-        line, col = st.pos(first.start)
-        return CaseBranch(patterns, body, term, line, col, term_pos, st.pos(close.start))
+            return t.value, position
+        return None, None
 
 
 class GroupParser(Compound):

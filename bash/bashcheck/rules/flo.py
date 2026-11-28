@@ -66,23 +66,34 @@ class Flo002(TreeRule):
             return None
         node = cond[0]
         if node.kind == "andor":
-            if any(op != "||" for op in node.ops):
-                return None
-            names = {self._variable([item]) for item in node.items}
-            return names.pop() if len(names) == 1 else None
+            return self._alternatives(node)
         if node.kind == "arith":
             m = ARITH_COMPARISON.match(node.text)
             return m.group(1) if m else None
-        if node.kind != "test":
+        return self._test_variable(node) if node.kind == "test" else None
+
+    def _alternatives(self, node: Node) -> Optional[str]:
+        """`a == 1 || a == 2`: the one variable every alternative compares."""
+        if any(op != "||" for op in node.ops):
             return None
+        names = {self._variable([item]) for item in node.items}
+        return names.pop() if len(names) == 1 else None
+
+    @staticmethod
+    def _test_variable(node: Node) -> Optional[str]:
+        """`[[ $x == literal ]]` or `[ $x = literal ]`: the variable, when the literal has no glob character."""
         items = [getattr(i, "text", None) for i in node.items]
         words = node.items
-        if len(items) == 3 and items[1] in ("==", "=") and hasattr(words[2], "static_value"):
+        if Flo002._compares_to_a_literal(items, words):
             m = VARIABLE.match(items[0] or "")
             literal_value = words[2].static_value()
             if m and literal_value is not None and not GLOB.search(literal_value):
                 return m.group(1)
         return None
+
+    @staticmethod
+    def _compares_to_a_literal(items: list, words: list) -> bool:
+        return len(items) == 3 and items[1] in ("==", "=") and hasattr(words[2], "static_value")
 
 
 class Flo003(TreeRule):
@@ -125,23 +136,33 @@ class Flo005(TreeRule):
         Applicable to a file that has any of these constructs."""
         outcome = Outcome()
         for node in tree.walk():
-            bodies: list[list[Node]] = []
-            if node.kind == "if":
-                bodies = [b.body for b in node.branches] + ([node.else_body] if node.else_body is not None else [])
-            elif node.kind in ("while", "until", "for", "select", "group"):
-                bodies = [node.body]
-            elif node.kind == "case":
-                for branch in node.branches:
-                    outcome.applicable = True
-                    if not branch.body:
-                        outcome.findings.append(Finding(branch.line, branch.col, "this `case` branch does nothing"))
-                    elif len(branch.body) == 1 and _is_colon(branch.body[0]):
-                        outcome.findings.append(Finding(branch.body[0].line, branch.body[0].col, "this `case` branch is only `:`"))
-            for body in bodies:
+            if node.kind == "case":
+                outcome.applicable = outcome.applicable or bool(node.branches)
+                outcome.findings += self._case_findings(node)
+            for body in self._bodies(node):
                 outcome.applicable = True
                 if len(body) == 1 and _is_colon(body[0]):
                     outcome.findings.append(Finding(body[0].line, body[0].col, "this branch is only `:`; invert the condition"))
         return outcome
+
+    @staticmethod
+    def _bodies(node: Node) -> list[list[Node]]:
+        """The statement lists of an `if`, a loop or a group; a `case` is judged branch by branch."""
+        if node.kind == "if":
+            return [b.body for b in node.branches] + ([node.else_body] if node.else_body is not None else [])
+        if node.kind in ("while", "until", "for", "select", "group"):
+            return [node.body]
+        return []
+
+    @staticmethod
+    def _case_findings(node: Node) -> list[Finding]:
+        found = []
+        for branch in node.branches:
+            if not branch.body:
+                found.append(Finding(branch.line, branch.col, "this `case` branch does nothing"))
+            elif len(branch.body) == 1 and _is_colon(branch.body[0]):
+                found.append(Finding(branch.body[0].line, branch.body[0].col, "this `case` branch is only `:`"))
+        return found
 
 
 class Flo006(TreeRule):
@@ -163,12 +184,14 @@ class Flo006(TreeRule):
         for node in tree.walk():
             if id(node) in exempt:
                 continue
-            for word in node.words():
-                for p in iter_parts(word.parts):
-                    if p.kind == "param" and p.text in ("$?", "${?}"):
-                        outcome.applicable = True
-                        outcome.findings.append(Finding(p.line, p.col, "`$?` is tested; use `if cmd; then` or `cmd || handler`"))
+            for p in self._status_parts(node):
+                outcome.applicable = True
+                outcome.findings.append(Finding(p.line, p.col, "`$?` is tested; use `if cmd; then` or `cmd || handler`"))
         return outcome
+
+    @staticmethod
+    def _status_parts(node: Node) -> list:
+        return [p for word in node.words() for p in iter_parts(word.parts) if p.kind == "param" and p.text in ("$?", "${?}")]
 
 
 class Flo007(TreeRule):
@@ -187,12 +210,26 @@ class Flo007(TreeRule):
                 if cond.kind != "simple" or command_name(cond) != "read":
                     continue
                 outcome.applicable = True
-                options = [literal(w) for w in cond.words_[1:] if (literal(w) or "").startswith("-")]
-                names = [w for w in cond.words_[1:] if not (literal(w) or "-").startswith("-")]
-                has_empty_ifs = any(a.text in ("IFS=", "IFS=''", 'IFS=""') for a in cond.assigns)
-                if not (has_empty_ifs and options == ["-r"] and len(names) == 1):
+                if not self._canonical_read(cond):
                     outcome.findings.append(Finding(cond.line, cond.col, "a line-reading loop is `while IFS= read -r line`"))
         return outcome
+
+    @staticmethod
+    def _canonical_read(cond: Node) -> bool:
+        """`IFS= read -r name`: an empty `IFS`, the one option `-r`, and one variable."""
+        return Flo007._empty_ifs(cond) and Flo007._options(cond) == ["-r"] and len(Flo007._names(cond)) == 1
+
+    @staticmethod
+    def _options(cond: Node) -> list:
+        return [literal(w) for w in cond.words_[1:] if (literal(w) or "").startswith("-")]
+
+    @staticmethod
+    def _names(cond: Node) -> list:
+        return [w for w in cond.words_[1:] if not (literal(w) or "-").startswith("-")]
+
+    @staticmethod
+    def _empty_ifs(cond: Node) -> bool:
+        return any(a.text in ("IFS=", "IFS=''", 'IFS=""') for a in cond.assigns)
 
 
 class Flo008(TreeRule):
@@ -203,23 +240,33 @@ class Flo008(TreeRule):
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         outcome = Outcome()
         for loop in tree.walk():
-            if loop.kind not in ("while", "until") or len(loop.cond) != 1 or loop.cond[0].kind != "simple":
-                continue
-            words = words_of(loop.cond[0])
-            endless = (loop.kind == "while" and words in (["true"], [":"])) or (loop.kind == "until" and words == ["false"])
-            if not endless:
+            if not self._is_endless(loop):
                 continue
             outcome.applicable = True
             if not self._leaves(loop.body):
                 outcome.findings.append(Finding(loop.line, loop.col, "this loop never ends: it has no `break`, `return` or `exit`"))
         return outcome
 
+    @staticmethod
+    def _is_endless(loop: Node) -> bool:
+        """`while true`, `while :` or `until false`."""
+        if loop.kind not in ("while", "until") or len(loop.cond) != 1 or loop.cond[0].kind != "simple":
+            return False
+        words = words_of(loop.cond[0])
+        return (loop.kind == "while" and words in (["true"], [":"])) or (loop.kind == "until" and words == ["false"])
+
+    @staticmethod
+    def _exits(node: Node, nested: bool) -> bool:
+        """`return` or `exit`, or a `break` that is not inside a loop nested in the body."""
+        if node.kind != "simple":
+            return False
+        name = command_name(node)
+        return name in ("return", "exit") or (name == "break" and not nested)
+
     def _leaves(self, body: list[Node], nested: bool = False) -> bool:
         for node in body:
-            if node.kind == "simple":
-                name = command_name(node)
-                if name in ("return", "exit") or (name == "break" and not nested):
-                    return True
+            if self._exits(node, nested):
+                return True
             if node.kind == "function":
                 continue
             inside = nested or node.kind in ("while", "until", "for", "select")
@@ -257,15 +304,24 @@ class Flo010(TreeRule):
                          for state in self._nullglob_states(words_of(n)))
         outcome = Outcome()
         for loop in tree.walk():
-            if loop.kind != "for" or not loop.items:
-                continue
-            for word in loop.items:
-                if any(p.kind == "lit" and GLOB.search(p.text) for p in word.parts):
-                    outcome.applicable = True
-                    earlier = [on for line, col, on in changes if (line, col) < (loop.line, loop.col)]
-                    if not (earlier and earlier[-1]):
-                        outcome.findings.append(Finding(word.line, word.col, "a glob needs `shopt -s nullglob` earlier in the script"))
+            for word in self._glob_words(loop):
+                outcome.applicable = True
+                if not self._nullglob_on(changes, loop):
+                    outcome.findings.append(Finding(word.line, word.col, "a glob needs `shopt -s nullglob` earlier in the script"))
         return outcome
+
+    @staticmethod
+    def _glob_words(loop: Node) -> list:
+        """The words a `for` loop runs over that hold a glob character."""
+        if loop.kind != "for" or not loop.items:
+            return []
+        return [w for w in loop.items if any(p.kind == "lit" and GLOB.search(p.text) for p in w.parts)]
+
+    @staticmethod
+    def _nullglob_on(changes: list, loop: Node) -> bool:
+        """The latest `shopt` before the loop sets nullglob."""
+        earlier = [on for line, col, on in changes if (line, col) < (loop.line, loop.col)]
+        return bool(earlier and earlier[-1])
 
     @staticmethod
     def _nullglob_states(words: list[str]) -> list[bool]:

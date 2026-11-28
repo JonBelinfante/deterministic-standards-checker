@@ -52,19 +52,27 @@ def direct_effects(fn: Node) -> list[Effect]:
         word = command_word(node)
         if word is None or is_lookup(node):
             continue
-        name, args = effective_command(node)
-        if name == "":
-            found.append(Effect(node, RUNS_UNSEEN, word.text))
-        elif name in DELETERS:
-            found.append(Effect(node, DELETES, name))
-        elif name in STOPPERS:
-            if not (args and literal(args[0]) in TESTS_ONLY):
-                found.append(Effect(node, STOPS, name))
-        elif name in RUNNERS:
-            found.append(Effect(node, RUNS_UNSEEN, name))
-        elif name == "find":
-            found += _find_effects(node, args)
+        found += _effects_of(node, word)
     return found
+
+
+def _effects_of(node: Node, word) -> list[Effect]:
+    """What one command does that matters: delete, stop, or run code that cannot be seen."""
+    name, args = effective_command(node)
+    if name == "":
+        return [Effect(node, RUNS_UNSEEN, word.text)]
+    if name in DELETERS:
+        return [Effect(node, DELETES, name)]
+    if name in STOPPERS:
+        return _stop_effects(node, name, args)
+    if name in RUNNERS:
+        return [Effect(node, RUNS_UNSEEN, name)]
+    return _find_effects(node, args) if name == "find" else []
+
+
+def _stop_effects(node: Node, name: str, args: list) -> list[Effect]:
+    """A stopping command, unless it only tests (`exit --help`-style arguments)."""
+    return [] if args and literal(args[0]) in TESTS_ONLY else [Effect(node, STOPS, name)]
 
 
 def _find_effects(node: Node, args) -> list[Effect]:

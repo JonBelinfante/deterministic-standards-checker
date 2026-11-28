@@ -148,12 +148,8 @@ def check_trail_path(trail: str, files: list[str]) -> None:
         raise InputError(f"cannot write the trail {trail}: its folder does not exist")
 
 
-def load(root: str, files: list[str], reader: Reader = read_file) -> list[SourceFile]:
-    """Read the declared files. Paths are made relative to the root with `/` separators, repeated
-    paths are read once, and the result is sorted by path in byte order, so output never depends on
-    the order the files were given or on the file system (PRD section 10)."""
-    if not files:
-        raise InputError("no input files given")
+def _by_relative_path(root: str, files: list[str]) -> dict[str, str]:
+    """Each file by its path relative to the root, with `/` separators; a file outside the root, or the root itself, is refused."""
     by_path: dict[str, str] = {}
     for name in files:
         relative = os.path.relpath(name, root).replace(os.sep, "/")
@@ -162,6 +158,16 @@ def load(root: str, files: list[str], reader: Reader = read_file) -> list[Source
         if relative == ".":
             raise InputError(f"{name} is the root itself, not a file")
         by_path[relative] = name
+    return by_path
+
+
+def load(root: str, files: list[str], reader: Reader = read_file) -> list[SourceFile]:
+    """Read the declared files. Paths are made relative to the root with `/` separators, repeated
+    paths are read once, and the result is sorted by path in byte order, so output never depends on
+    the order the files were given or on the file system (PRD section 10)."""
+    if not files:
+        raise InputError("no input files given")
+    by_path = _by_relative_path(root, files)
     sources = []
     for relative in sorted(by_path, key=lambda p: p.encode("utf-8")):
         try:

@@ -44,20 +44,34 @@ def targets_in(node: Node) -> set[str]:
     for sub in node.walk():
         if sub.kind in ("for", "select") and sub.var:
             names.add(sub.var)
-        if sub.kind != "simple":
-            continue
-        cmd = command_name(sub)
-        if cmd in ("local", "declare", "typeset", "readonly"):
-            for w in sub.words_[1:]:
-                t = literal(w)
-                if t and not t.startswith("-"):
-                    names.add(t.split("=", 1)[0])
-        elif cmd in ("read", "mapfile", "readarray", "getopts"):
-            for w in sub.words_[1:]:
-                t = literal(w)
-                if t and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", t):
-                    names.add(t)
+        if sub.kind == "simple":
+            names |= _command_targets(sub)
     return names
+
+
+DECLARERS = ("local", "declare", "typeset", "readonly")
+READERS = ("read", "mapfile", "readarray", "getopts")
+NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _command_targets(sub: Node) -> set[str]:
+    """The names one simple command sets: what `local`/`declare` declare, or what `read`/`mapfile`/`getopts` fill."""
+    cmd = command_name(sub)
+    if cmd in DECLARERS:
+        return _declared_names(sub)
+    if cmd in READERS:
+        return _read_names(sub)
+    return set()
+
+
+def _declared_names(sub: Node) -> set[str]:
+    texts = [literal(w) for w in sub.words_[1:]]
+    return {t.split("=", 1)[0] for t in texts if t and not t.startswith("-")}
+
+
+def _read_names(sub: Node) -> set[str]:
+    texts = [literal(w) for w in sub.words_[1:]]
+    return {t for t in texts if t and NAME.fullmatch(t)}
 
 
 def top_level_declared(source: SourceFile) -> set[str]:
@@ -125,26 +139,43 @@ class Cfg002(Rule):
                 declared.add(node.name)
                 continue
             allowed = set(targets_in(node))
-            if any(n is node for n, _, _ in imports(source)):
+            if self._is_import(source, node):
                 allowed |= {param_name(p) for p in expansions(node.words_[1])}
-                default = IMPORT.match(node.words_[1].text).group(3)
-                if "$" in default and not re.fullmatch(r"\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^$`]*)?\}", default):
-                    findings.append(Finding(node.words_[1].line, node.words_[1].col,
-                                            "the default of an imported value is a literal or another environment value"))
-            for sub in node.walk():
-                if self._config_line(sub):
-                    continue
-                for w in sub.words():
-                    for part in expansions(w):
-                        name = param_name(part)
-                        if name and name not in declared and name not in allowed and not bash_provided(name):
-                            findings.append(Finding(part.line, part.col,
-                                                    f"`{name}` is read from the environment outside the import block"))
-            for sub in node.walk():
-                for w in assignment_words(sub):
-                    declared.add(assigned_name(w))
-            declared |= allowed
+                findings += self._default_findings(node)
+            findings += self._environment_reads(node, declared | allowed)
+            declared |= self._assigned_under(node) | allowed
         return Outcome(True, findings)
+
+    @staticmethod
+    def _is_import(source: SourceFile, node: Node) -> bool:
+        return any(n is node for n, _, _ in imports(source))
+
+    @staticmethod
+    def _assigned_under(node: Node) -> set[str]:
+        return {assigned_name(w) for sub in node.walk() for w in assignment_words(sub)}
+
+    @staticmethod
+    def _default_findings(node: Node) -> list[Finding]:
+        """An import whose default is neither a literal nor another environment value."""
+        default = IMPORT.match(node.words_[1].text).group(3)
+        if "$" in default and not re.fullmatch(r"\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^$`]*)?\}", default):
+            return [Finding(node.words_[1].line, node.words_[1].col,
+                            "the default of an imported value is a literal or another environment value")]
+        return []
+
+    def _environment_reads(self, node: Node, known: set[str]) -> list[Finding]:
+        """Each read, under one top-level statement, of a value that is not known and that Bash does not provide."""
+        findings = []
+        for sub in node.walk():
+            if self._config_line(sub):
+                continue
+            for w in sub.words():
+                for part in expansions(w):
+                    name = param_name(part)
+                    if name and name not in known and not bash_provided(name):
+                        findings.append(Finding(part.line, part.col,
+                                                f"`{name}` is read from the environment outside the import block"))
+        return findings
 
     @staticmethod
     def _config_line(node: Node) -> bool:
@@ -180,13 +211,25 @@ class Cfg003(TreeRule):
     def address_in(word: Word) -> Optional[str]:
         texts = [p.text for p in iter_parts(word.parts) if p.kind in ("lit", "sq")]
         for text in texts:
-            for m in URL.finditer(text):
-                host = m.group(2).strip("[]")
-                if host not in ALLOWED_HOSTS:
-                    return m.group(0)
-            for m in IPV4.finditer(text):
-                if m.group(1) not in ALLOWED_HOSTS:
-                    return m.group(1)
+            found = Cfg003._address_in_text(text)
+            if found:
+                return found
+        return Cfg003._hostname(word)
+
+    @staticmethod
+    def _address_in_text(text: str) -> Optional[str]:
+        """The first URL or IPv4 address in a piece of literal text whose host is not a local one."""
+        for m in URL.finditer(text):
+            if m.group(2).strip("[]") not in ALLOWED_HOSTS:
+                return m.group(0)
+        for m in IPV4.finditer(text):
+            if m.group(1) not in ALLOWED_HOSTS:
+                return m.group(1)
+        return None
+
+    @staticmethod
+    def _hostname(word: Word) -> Optional[str]:
+        """The hostname that a wholly literal word is, unless it is a local one."""
         static = word.static_value()
         if static is not None:
             m = HOSTNAME.match(static)
@@ -210,18 +253,22 @@ class Cfg004(TreeRule):
             if node.kind != "simple":
                 continue
             words = words_of(node)
-            if self._declares_constant(words):
-                for word in assignment_words(node):
-                    outcome.applicable = True
-                    self._check_word(word, outcome)
-                for word in node.words_[1:]:
-                    if words[0] == "readonly" and not assigned_name(word) and word.text in assigned:
-                        outcome.applicable = True
-                        self._check_word(assigned[word.text], outcome)
-            else:
+            if not self._declares_constant(words):
                 for word in node.assigns:
                     assigned[assigned_name(word)] = word
+                continue
+            for word in self._constant_values(node, words, assigned):
+                outcome.applicable = True
+                self._check_word(word, outcome)
         return outcome
+
+    @staticmethod
+    def _constant_values(node: Node, words: list[str], assigned: dict) -> list[Word]:
+        """The words that hold a constant's value: its own assignments, then for `readonly name` the earlier
+        `name=value`."""
+        return list(assignment_words(node)) + [
+            assigned[word.text] for word in node.words_[1:]
+            if words[0] == "readonly" and not assigned_name(word) and word.text in assigned]
 
     @staticmethod
     def _declares_constant(words: list[str]) -> bool:
@@ -255,19 +302,29 @@ class Cfg005(TreeRule):
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == "function"):
             outcome.applicable = True
-            mine = self.names_in(fn)
-            for node in fn.walk():
-                words = list(node.words()) + [Word(r.heredoc["parts"], 0, 0, "", r.line, r.col)
-                                              for r in node.redirs if r.heredoc is not None and r.heredoc.get("parts")]
-                for w in words:
-                    for part in expansions(w):
-                        name = param_name(part)
-                        if name and name not in mine and name not in top and not bash_provided(name):
-                            outcome.findings.append(Finding(part.line, part.col,
-                                                            f"`{name}` is read from the environment inside `{fn.name}`"))
+            outcome.findings += self._reads_in(fn, self.names_in(fn), top)
         outcome.findings = sorted(set((f.line, f.column, f.detail) for f in outcome.findings))
         outcome.findings = [Finding(*t) for t in outcome.findings]
         return outcome
+
+    @staticmethod
+    def _reads_in(fn: Node, mine: set[str], top: set[str]) -> list[Finding]:
+        """Each read, in one function, of a value it does not set, the top level does not declare, and Bash does not
+        provide."""
+        findings = []
+        for node in fn.walk():
+            for w in Cfg005._words_with_heredocs(node):
+                for part in expansions(w):
+                    name = param_name(part)
+                    if name and name not in mine and name not in top and not bash_provided(name):
+                        findings.append(Finding(part.line, part.col, f"`{name}` is read from the environment inside `{fn.name}`"))
+        return findings
+
+    @staticmethod
+    def _words_with_heredocs(node: Node) -> list[Word]:
+        """A node's words, and the body of each of its here-documents as one more word."""
+        return list(node.words()) + [Word(r.heredoc["parts"], 0, 0, "", r.line, r.col)
+                                     for r in node.redirs if r.heredoc is not None and r.heredoc.get("parts")]
 
     @staticmethod
     def names_in(fn: Node) -> set[str]:
@@ -326,30 +383,40 @@ class Cfg006(TreeRule):
             if node.kind != "case":
                 continue
             for branch in node.branches:
-                if not any(p.text.startswith("-") for p in branch.patterns):
-                    continue
-                for stmt in branch.body:
-                    for sub in stmt.walk():
-                        for w in assignment_words(sub):
-                            name = assigned_name(w)
-                            if name.lower().endswith(INTEGER_SUFFIXES) and re.search(r"\$\{?2\b", w.text):
-                                out.append((name, sub))
+                if any(p.text.startswith("-") for p in branch.patterns):
+                    out += Cfg006._numeric_assignments(branch)
+        return out
+
+    @staticmethod
+    def _numeric_assignments(branch) -> list:
+        """The (name, statement) pairs in one case branch that assign `$2` to a name that ends like a number."""
+        out = []
+        for stmt in branch.body:
+            for sub in stmt.walk():
+                for w in assignment_words(sub):
+                    name = assigned_name(w)
+                    if name.lower().endswith(INTEGER_SUFFIXES) and re.search(r"\$\{?2\b", w.text):
+                        out.append((name, sub))
         return out
 
     @staticmethod
     def _first_check(nodes: list, name: str) -> Optional[int]:
         """The first line where `name` is checked as an integer, by `require_integer` or by `[[ ... =~
         ${INTEGER_PATTERN} ]]`, or None if it never is. `nodes` are the nodes under the place it must be checked."""
-        lines = []
-        for node in nodes:
-            if node.kind == "simple" and command_name(node) == "require_integer" and len(node.words_) > 2 \
-                    and any(param_name(p) == name for p in expansions(node.words_[2])):
-                lines.append(node.line)
-            if node.kind == "test":
-                text = " ".join(getattr(i, "text", "") for i in node.items)
-                if "=~" in text and re.search(r"\$\{?%s\b" % re.escape(name), text) and "INTEGER_PATTERN" in text:
-                    lines.append(node.line)
+        lines = [node.line for node in nodes if Cfg006._requires_integer(node, name) or Cfg006._tested_as_integer(node, name)]
         return min(lines) if lines else None
+
+    @staticmethod
+    def _requires_integer(node: Node, name: str) -> bool:
+        return node.kind == "simple" and command_name(node) == "require_integer" and len(node.words_) > 2 \
+            and any(param_name(p) == name for p in expansions(node.words_[2]))
+
+    @staticmethod
+    def _tested_as_integer(node: Node, name: str) -> bool:
+        if node.kind != "test":
+            return False
+        text = " ".join(getattr(i, "text", "") for i in node.items)
+        return "=~" in text and bool(re.search(r"\$\{?%s\b" % re.escape(name), text)) and "INTEGER_PATTERN" in text
 
     @staticmethod
     def _uses(nodes: list, name: str, skip: Node):
@@ -391,16 +458,28 @@ class Cfg006(TreeRule):
         """Positions of `$name`, `${name}` and a bare `name` inside arithmetic, within one word."""
         found = []
         for p in iter_parts(word.parts):
-            in_arith = (node.kind == "arith" and p.kind == "lit") or p.kind == "arith"
-            bare = in_arith and re.search(r"(?<![\w${])%s\b" % re.escape(name), p.text)
-            if p.kind == "param" and param_name(p) == name:
-                found.append((p.line or node.line, p.col or node.col))
-            elif bare:
-                before = p.text[:bare.start()]
-                line = (p.line or node.line) + before.count("\n")
-                col = len(before.rsplit("\n", 1)[-1].encode("utf-8")) + ((p.col or node.col) if "\n" not in before else 1)
-                found.append((line, col))
+            found += Cfg006._uses_in_part(node, p, name)
         return found
+
+    @staticmethod
+    def _uses_in_part(node: Node, p, name: str) -> list:
+        """The position of `name` in one part of a word: the part is `${name}`, or `name` sits bare in arithmetic."""
+        if p.kind == "param" and param_name(p) == name:
+            return [(p.line or node.line, p.col or node.col)]
+        bare = Cfg006._in_arithmetic(node, p) and re.search(r"(?<![\w${])%s\b" % re.escape(name), p.text)
+        return [Cfg006._bare_position(node, p, p.text[:bare.start()])] if bare else []
+
+    @staticmethod
+    def _in_arithmetic(node: Node, p) -> bool:
+        """The part is arithmetic text: an `$(( ))`, or a literal inside an `(( ))` command."""
+        return (node.kind == "arith" and p.kind == "lit") or p.kind == "arith"
+
+    @staticmethod
+    def _bare_position(node: Node, p, before: str) -> tuple:
+        """The line and column of the text that follows `before` inside a part."""
+        line = (p.line or node.line) + before.count("\n")
+        col = len(before.rsplit("\n", 1)[-1].encode("utf-8")) + ((p.col or node.col) if "\n" not in before else 1)
+        return line, col
 
 
 class Cfg007(TreeRule):
@@ -412,33 +491,51 @@ class Cfg007(TreeRule):
         """Every required import (one with no default) must be checked by `check_environment`, and `main` must call
         it, after the arguments are read."""
         fns = functions(source)
-        required = [(n, name) for n, name, default in imports(source) if default == "" and name != "CONFIG_FILE"]
+        required = self._required(source)
         checker = fns.get("check_environment")
         if not required and checker is None:
             return Outcome()
-        findings = []
-        for node, name in required:
-            if checker is None or not self._checks(checker, name):
-                findings.append(Finding(node.line, node.col, f"`{name}` is required but `check_environment` does not check it"))
+        findings = self._unchecked(required, checker)
         main = fns.get("main")
         if main is not None and (required or checker is not None):
-            calls_at = [n for n in calls(main) if command_name(n) == "check_environment"]
-            loop = next((n for n in main.walk() if n.kind in ("while", "until")), None)
-            if not calls_at:
-                findings.append(Finding(main.line, main.col, "`main` does not call `check_environment`"))
-            elif loop is not None and (calls_at[0].line, calls_at[0].col) < (loop.line, loop.col):
-                findings.append(Finding(calls_at[0].line, calls_at[0].col,
-                                        "`check_environment` is called before the arguments are read"))
+            findings += self._main_findings(main)
         return Outcome(True, findings)
 
     @staticmethod
+    def _required(source: SourceFile) -> list:
+        """The (statement, name) of each import with no default, apart from CONFIG_FILE."""
+        return [(n, name) for n, name, default in imports(source) if default == "" and name != "CONFIG_FILE"]
+
+    @staticmethod
+    def _unchecked(required: list, checker: Optional[Node]) -> list[Finding]:
+        return [Finding(node.line, node.col, f"`{name}` is required but `check_environment` does not check it")
+                for node, name in required if checker is None or not Cfg007._checks(checker, name)]
+
+    @staticmethod
+    def _main_findings(main: Node) -> list[Finding]:
+        """`main` must call `check_environment`, and not before its argument loop."""
+        calls_at = [n for n in calls(main) if command_name(n) == "check_environment"]
+        loop = next((n for n in main.walk() if n.kind in ("while", "until")), None)
+        if not calls_at:
+            return [Finding(main.line, main.col, "`main` does not call `check_environment`")]
+        if loop is not None and (calls_at[0].line, calls_at[0].col) < (loop.line, loop.col):
+            return [Finding(calls_at[0].line, calls_at[0].col, "`check_environment` is called before the arguments are read")]
+        return []
+
+    @staticmethod
     def _checks(checker: Node, name: str) -> bool:
-        tested = any(n.kind == "test" and [getattr(i, "text", "") for i in n.items] == ["-z", '"${%s}"' % name]
-                     for n in checker.walk())
-        died = any(n.kind == "simple" and len(n.words_) == 3 and command_name(n) == "die"
+        return Cfg007._tested(checker, name) and Cfg007._dies(checker, name)
+
+    @staticmethod
+    def _tested(checker: Node, name: str) -> bool:
+        return any(n.kind == "test" and [getattr(i, "text", "") for i in n.items] == ["-z", '"${%s}"' % name]
+                   for n in checker.walk())
+
+    @staticmethod
+    def _dies(checker: Node, name: str) -> bool:
+        return any(n.kind == "simple" and len(n.words_) == 3 and command_name(n) == "die"
                    and n.words_[1].text == "2" and n.words_[2].static_value() == f"{name} must be set"
                    for n in checker.walk())
-        return tested and died
 
 
 class Cfg008(TreeRule):
@@ -449,10 +546,8 @@ class Cfg008(TreeRule):
 
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         body = tree.script.body
-        readers = [n for n in tree.walk() if n.kind == "simple" and command_name(n) in ("source", ".")
-                   and not is_import(n)]  # a correct library import is LIB-001's
-        declared = next((i for i, n in enumerate(body) if n.kind == "simple" and "CONFIG_FILE" in " ".join(
-            assigned_name(w) or "" for w in assignment_words(n))), None)
+        readers = self._readers(tree)
+        declared = self._declared_at(body)
         if not readers and declared is None:
             return Outcome()
         findings = []
@@ -464,19 +559,40 @@ class Cfg008(TreeRule):
         findings += self._stray_readers(body, declared, readers)
         return Outcome(True, findings)
 
+    @staticmethod
+    def _readers(tree: Outline) -> list:
+        """Every `source` or `.` that is not a correct library import (that is LIB-001's)."""
+        return [n for n in tree.walk() if n.kind == "simple" and command_name(n) in ("source", ".") and not is_import(n)]
+
+    @staticmethod
+    def _declared_at(body) -> Optional[int]:
+        """The index of the first top-level statement that assigns CONFIG_FILE, or None."""
+        return next((i for i, n in enumerate(body) if n.kind == "simple" and "CONFIG_FILE" in " ".join(
+            assigned_name(w) or "" for w in assignment_words(n))), None)
+
     def _declaration_findings(self, source: SourceFile, body, declared: int) -> list[Finding]:
         """What is wrong with the `CONFIG_FILE` declaration, the line after it, and where it sits among the imports."""
-        findings = []
         node = body[declared]
+        return self._shape(node) + self._load_follows(source, body, declared) + self._after_imports(source, node)
+
+    def _shape(self, node: Node) -> list[Finding]:
         if words_of(node) != self.DECLARATION or node.assigns:
-            findings.append(Finding(node.line, node.col, 'CONFIG_FILE is not declared as `readonly CONFIG_FILE="${CONFIG_FILE:-}"`'))
+            return [Finding(node.line, node.col, 'CONFIG_FILE is not declared as `readonly CONFIG_FILE="${CONFIG_FILE:-}"`')]
+        return []
+
+    @staticmethod
+    def _load_follows(source: SourceFile, body, declared: int) -> list[Finding]:
         following = body[declared + 1] if declared + 1 < len(body) else None
         if following is None or not is_config_load(source, following):
-            where = following or node
-            findings.append(Finding(where.line, where.col, "the configuration file line does not follow CONFIG_FILE"))
+            where = following or body[declared]
+            return [Finding(where.line, where.col, "the configuration file line does not follow CONFIG_FILE")]
+        return []
+
+    @staticmethod
+    def _after_imports(source: SourceFile, node: Node) -> list[Finding]:
         if [n for n, name, _ in imports(source) if name != "CONFIG_FILE" and n.line < node.line]:
-            findings.append(Finding(node.line, node.col, "CONFIG_FILE comes after other imported values"))
-        return findings
+            return [Finding(node.line, node.col, "CONFIG_FILE comes after other imported values")]
+        return []
 
     @staticmethod
     def _stray_readers(body, declared: Optional[int], readers) -> list[Finding]:

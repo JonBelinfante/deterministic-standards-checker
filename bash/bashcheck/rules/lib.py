@@ -29,17 +29,21 @@ class Lib001(Rule):
             return Outcome()
         top = {id(n) for n in tree.script.body}
         imported = imported_directory_variables(tree)
-        findings = []
-        for node in attempts:
-            variable = import_directory_variable(node)
-            if id(node) not in top:
-                findings.append(Finding(node.line, node.col, "a library is imported only by a top-level line, not inside a function or a block"))
-            elif not is_import(node):
-                findings.append(Finding(node.line, node.col, FORM))
-            elif variable is not None and variable not in imported:
-                findings.append(Finding(node.line, node.col,
-                                        f'`{variable}` is not imported as `readonly {variable}="${{{variable}:-}}"` in the environment block'))
-        return Outcome(True, findings)
+        findings = [self._finding(node, top, imported) for node in attempts]
+        return Outcome(True, [finding for finding in findings if finding is not None])
+
+    @staticmethod
+    def _finding(node, top: set, imported: set):
+        """What is wrong with one import attempt: not at the top level, not one of the forms, or its variable not imported."""
+        variable = import_directory_variable(node)
+        if id(node) not in top:
+            return Finding(node.line, node.col, "a library is imported only by a top-level line, not inside a function or a block")
+        if not is_import(node):
+            return Finding(node.line, node.col, FORM)
+        if variable is not None and variable not in imported:
+            return Finding(node.line, node.col,
+                           f'`{variable}` is not imported as `readonly {variable}="${{{variable}:-}}"` in the environment block')
+        return None
 
 
 class Lib002(Rule):
@@ -51,21 +55,35 @@ class Lib002(Rule):
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
-        users = [n for n in import_attempts(tree) if uses_script_dir(n)]
-        declarations = [n for n in tree.script.body if declares_script_dir(n)]
+        users = self._users(tree)
+        declarations = self._declarations(tree)
         if not users and not declarations:
             return Outcome()
         findings = []
         if users and not declarations:
             findings.append(Finding(users[0].line, users[0].col, "a library is imported from SCRIPT_DIR but SCRIPT_DIR is not declared"))
         for position, node in enumerate(declarations):
-            if words_of(node) != SCRIPT_DIR_DECLARATION or node.assigns:
-                findings.append(Finding(node.line, node.col, 'SCRIPT_DIR is not declared as `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"`'))
-            elif position > 0:
-                findings.append(Finding(node.line, node.col, "SCRIPT_DIR is declared more than once"))
-            if self._before_script_name(tree, node):
-                findings.append(Finding(node.line, node.col, "SCRIPT_DIR is declared before SCRIPT_NAME"))
+            findings += self._declaration_findings(tree, position, node)
         return Outcome(True, findings)
+
+    @staticmethod
+    def _users(tree) -> list:
+        return [n for n in import_attempts(tree) if uses_script_dir(n)]
+
+    @staticmethod
+    def _declarations(tree) -> list:
+        return [n for n in tree.script.body if declares_script_dir(n)]
+
+    def _declaration_findings(self, tree, position: int, node) -> list[Finding]:
+        """One `SCRIPT_DIR` declaration: its form, that it is the only one, and that it follows `SCRIPT_NAME`."""
+        found = []
+        if words_of(node) != SCRIPT_DIR_DECLARATION or node.assigns:
+            found.append(Finding(node.line, node.col, 'SCRIPT_DIR is not declared as `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"`'))
+        elif position > 0:
+            found.append(Finding(node.line, node.col, "SCRIPT_DIR is declared more than once"))
+        if self._before_script_name(tree, node):
+            found.append(Finding(node.line, node.col, "SCRIPT_DIR is declared before SCRIPT_NAME"))
+        return found
 
     @staticmethod
     def _before_script_name(tree, declaration) -> bool:
@@ -94,19 +112,27 @@ class Lib003(Rule):
         calls = foreign_stem_calls(tree, own)
         if field is None and not calls:
             return Outcome()
-        findings = []
+        return Outcome(True, self._library_findings(source, field, calls, own))
+
+    def _library_findings(self, source: SourceFile, field, calls: list, own: tuple) -> list[Finding]:
         listed = header_of(source).depends or []
         line = field.line if field is not None else 1
-        if field is not None:
-            findings += self._form_findings(listed, own, line)
-        called = []
+        findings = self._form_findings(listed, own, line) if field is not None else []
+        more, called = self._call_findings(calls, listed)
+        findings += more
+        findings += [Finding(line, 1, f"`{stem}` is listed in `# Depends:` but never called") for stem in listed if stem not in called]
+        return findings
+
+    @staticmethod
+    def _call_findings(calls: list, listed: list) -> tuple:
+        """(a finding for each stem called but not listed, the stems called, each once)."""
+        found, called = [], []
         for node, stem in calls:
             if stem not in called:
                 called.append(stem)
                 if stem not in listed:
-                    findings.append(Finding(node.line, node.col, f"`{stem}::` is called but `{stem}` is not listed in `# Depends:`"))
-        findings += [Finding(line, 1, f"`{stem}` is listed in `# Depends:` but never called") for stem in listed if stem not in called]
-        return Outcome(True, findings)
+                    found.append(Finding(node.line, node.col, f"`{stem}::` is called but `{stem}` is not listed in `# Depends:`"))
+        return found, called
 
     @staticmethod
     def _own_stems(path: str) -> tuple:
@@ -140,15 +166,20 @@ class Lib004(Rule):
             return Outcome()
         if header_of(source).kind != "library":
             return Outcome(True, [Finding(1, 1, "`runtime.sh` is a library: its header says `# script-kind: library`")])
+        finding = self._difference(source)
+        return Outcome(True, [finding] if finding is not None else [])
+
+    @staticmethod
+    def _difference(source: SourceFile):
         have = numbered_code_lines(source, 1, len(source.lines))
         want = canonical_lines("runtime")
         for index, expected in enumerate(want):
             if index >= len(have) or have[index][1] != expected:
                 line = have[index][0] if index < len(have) else len(source.lines)
-                return Outcome(True, [Finding(line, 1, f"`runtime.sh` differs from the standard's text; expected: {expected}")])
+                return Finding(line, 1, f"`runtime.sh` differs from the standard's text; expected: {expected}")
         if len(have) > len(want):
-            return Outcome(True, [Finding(have[len(want)][0], 1, "`runtime.sh` has code the standard's text does not have")])
-        return Outcome(True)
+            return Finding(have[len(want)][0], 1, "`runtime.sh` has code the standard's text does not have")
+        return None
 
 
 class Lib005(Rule):
@@ -163,17 +194,23 @@ class Lib005(Rule):
         runtime = runtime_imports(tree)
         if not runtime:
             return Outcome()
+        findings = self._import_findings(runtime)
+        first = import_attempts(tree)[0]
+        if first is not runtime[0]:
+            findings.append(Finding(first.line, first.col, "runtime.sh is the first library imported"))
+        findings += self._carried(tree)
+        return Outcome(True, findings)
+
+    @staticmethod
+    def _import_findings(runtime: list) -> list[Finding]:
+        """Each import of runtime.sh must be the one canonical line, and only one."""
         findings = []
         for position, node in enumerate(runtime):
             if [w.text for w in node.words_] != RUNTIME_IMPORT or node.redirs or node.assigns:
                 findings.append(Finding(node.line, node.col, 'runtime.sh is imported only as `source "${SCRIPT_DIR}runtime.sh"`'))
             elif position > 0:
                 findings.append(Finding(node.line, node.col, "runtime.sh is imported once"))
-        first = import_attempts(tree)[0]
-        if first is not runtime[0]:
-            findings.append(Finding(first.line, first.col, "runtime.sh is the first library imported"))
-        findings += self._carried(tree)
-        return Outcome(True, findings)
+        return findings
 
     @staticmethod
     def _carried(tree) -> list:

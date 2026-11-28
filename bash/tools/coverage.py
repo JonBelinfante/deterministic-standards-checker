@@ -22,15 +22,31 @@ def not_code(source: str) -> set:
     """The lines that hold a docstring or the body of an abstract hook: they are not executed, so they are not counted."""
     out = set()
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+        if _is_docstring(node):
             out.update(range(node.lineno, node.end_lineno + 1))
         if isinstance(node, ast.FunctionDef):
-            body = node.body[1:] if ast.get_docstring(node) is not None else node.body
-            if len(body) == 1 and isinstance(body[0], ast.Raise) and body[0].exc is not None:
-                exc = body[0].exc.func if isinstance(body[0].exc, ast.Call) else body[0].exc
-                if isinstance(exc, ast.Name) and exc.id == "NotImplementedError":
-                    out.update(range(body[0].lineno, body[0].end_lineno + 1))
+            out |= _abstract_body(node)
     return out
+
+
+def _is_docstring(node: ast.AST) -> bool:
+    return isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
+
+
+def _abstract_body(node: ast.FunctionDef) -> set:
+    """The lines of a body that is only `raise NotImplementedError`: every subclass overrides it."""
+    body = node.body[1:] if ast.get_docstring(node) is not None else node.body
+    if len(body) == 1 and isinstance(body[0], ast.Raise) and _raises_not_implemented(body[0]):
+        return set(range(body[0].lineno, body[0].end_lineno + 1))
+    return set()
+
+
+def _raises_not_implemented(statement: ast.Raise) -> bool:
+    exc = statement.exc
+    if exc is None:
+        return False
+    exc = exc.func if isinstance(exc, ast.Call) else exc
+    return isinstance(exc, ast.Name) and exc.id == "NotImplementedError"
 
 
 def executable_lines(code: types.CodeType, out: set) -> set:

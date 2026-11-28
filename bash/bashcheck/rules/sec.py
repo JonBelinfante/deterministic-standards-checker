@@ -96,18 +96,20 @@ class Sec001(TreeRule):
     def _name_built_from_guess(word: Word) -> bool:
         """Whether a word builds a file name from something guessable (`$$`, `$RANDOM` or `date`) next to a `/` or
         `.` of its own, so that it looks like a path."""
-        guess = False
-        for p in iter_parts(word.parts):
-            if p.kind == "param" and (p.text in ("$$", "${$}") or param_name(p) == "RANDOM"):
-                guess = True
-            elif p.kind in ("cmdsub", "backtick") and any(
-                    effective_command(n)[0] == "date" for lst in [p.inner] for top in lst for n in top.walk()
-                    if n.kind == "simple"):
-                guess = True
-        if not guess:
+        if not any(Sec001._is_guess(p) for p in iter_parts(word.parts)):
             return False
         outside = "".join(p.text for p in iter_parts(word.parts) if p.kind in ("lit", "sq"))
         return "/" in outside or "." in outside
+
+    @staticmethod
+    def _is_guess(p) -> bool:
+        """`$$`, `$RANDOM`, or a command substitution that runs `date`."""
+        if p.kind == "param":
+            return p.text in ("$$", "${$}") or param_name(p) == "RANDOM"
+        if p.kind in ("cmdsub", "backtick"):
+            return any(effective_command(n)[0] == "date" for lst in [p.inner] for top in lst for n in top.walk()
+                       if n.kind == "simple")
+        return False
 
 
 class Sec002(CommandRule):
@@ -121,25 +123,32 @@ class Sec002(CommandRule):
         """`curl` has `--fail` (or `--fail-with-body`) and `--max-time` and is never told to skip certificate
         checks. `wget` has `--timeout` and never `--no-check-certificate`."""
         seen = [o for o in (literal(a) for a in args) if o is not None]
-
-        def has(long, short):
-            return any(o == long or o.startswith(long + "=") for o in seen) or (
-                short and any(has_short_option(a, short) for a in args))
-
         if name == "curl":
-            if not has("--fail", "f") and "--fail-with-body" not in seen:
-                yield Finding(node.line, node.col, "`curl` has no `--fail`")
-            if not has("--max-time", "m"):
-                yield Finding(node.line, node.col, "`curl` has no `--max-time`")
-            for a in args:
-                if literal(a) == "--insecure" or has_short_option(a, "k"):
-                    yield Finding(a.line, a.col, "`curl` must not skip certificate checks")
+            yield from self._curl(node, args, seen)
         else:
-            if not has("--timeout", "T"):
-                yield Finding(node.line, node.col, "`wget` has no `--timeout`")
-            for a in args:
-                if literal(a) == "--no-check-certificate":
-                    yield Finding(a.line, a.col, "`wget` must not skip certificate checks")
+            yield from self._wget(node, args, seen)
+
+    @staticmethod
+    def _has(args, seen: list, long: str, short: str) -> bool:
+        """The long option (alone or as `--long=value`) or its short form is among the arguments."""
+        return any(o == long or o.startswith(long + "=") for o in seen) or (
+            short and any(has_short_option(a, short) for a in args))
+
+    def _curl(self, node, args, seen):
+        if not self._has(args, seen, "--fail", "f") and "--fail-with-body" not in seen:
+            yield Finding(node.line, node.col, "`curl` has no `--fail`")
+        if not self._has(args, seen, "--max-time", "m"):
+            yield Finding(node.line, node.col, "`curl` has no `--max-time`")
+        for a in args:
+            if literal(a) == "--insecure" or has_short_option(a, "k"):
+                yield Finding(a.line, a.col, "`curl` must not skip certificate checks")
+
+    def _wget(self, node, args, seen):
+        if not self._has(args, seen, "--timeout", "T"):
+            yield Finding(node.line, node.col, "`wget` has no `--timeout`")
+        for a in args:
+            if literal(a) == "--no-check-certificate":
+                yield Finding(a.line, a.col, "`wget` must not skip certificate checks")
 
 
 class Sec003(TreeRule):
@@ -246,15 +255,27 @@ class Sec008(TreeRule):
 
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         outcome = Outcome()
-        restricted = [n.line for n in calls(tree)
-                      if effective_command(n)[0] == "umask" and any(self.MASK.match(literal(a) or "") for a in effective_command(n)[1])]
+        restricted = self._restricted_lines(tree)
         for node in calls(tree):
             if not any(r.op in (">", ">>", ">|") and (r.fd in (None, "", "1")) for r in node.redirs):
                 continue
             outcome.applicable = True
-            for word in node.words_[1:]:
-                for part in expansions(word):
-                    name = param_name(part)
-                    if name and secret_like(name) and not part.text.startswith("${#") and not any(line < node.line for line in restricted):
-                        outcome.findings.append(Finding(part.line, part.col, f"`{name}` is written to a file before `umask 077`"))
+            if not any(line < node.line for line in restricted):
+                outcome.findings += self._secrets_written(node)
         return outcome
+
+    def _restricted_lines(self, tree: Outline) -> list[int]:
+        """The lines of each `umask` that is 077 or stricter."""
+        return [n.line for n in calls(tree)
+                if effective_command(n)[0] == "umask" and any(self.MASK.match(literal(a) or "") for a in effective_command(n)[1])]
+
+    @staticmethod
+    def _secrets_written(node) -> list[Finding]:
+        """Each secret-like variable among the arguments of a command that writes to a file."""
+        found = []
+        for word in node.words_[1:]:
+            for part in expansions(word):
+                name = param_name(part)
+                if name and secret_like(name) and not part.text.startswith("${#"):
+                    found.append(Finding(part.line, part.col, f"`{name}` is written to a file before `umask 077`"))
+        return found

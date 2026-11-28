@@ -21,31 +21,47 @@ POSITIONAL = re.compile(r"^\$\{?[#!]?([0-9]+)")
 def positional_uses(fn: Node) -> list[tuple[Part, Optional[int], bool]]:
     """(part, parameter number or None for `$#`/`$*`, inside the value of a `local name=` assignment) for each use of a
     positional parameter in a function, not counting functions nested inside it."""
-    found = []
-
-    def visit(node: Node, own: bool) -> None:
-        if node.kind == "function" and node is not fn:
-            return
-        local_values = set()
-        if node.kind == "simple" and command_name(node) == "local":
-            local_values = {id(w) for w in assignment_words(node)}
-        for word in node.words():
-            for part in iter_parts(word.parts):
-                if part.kind != "param":
-                    continue
-                m = POSITIONAL.match(part.text)
-                if m and m.group(1) != "0":
-                    found.append((part, int(m.group(1)), id(word) in local_values))
-                elif part.text in ("$#", "${#}", "$*", "${*}"):
-                    found.append((part, None, id(word) in local_values))
-        for child in node.children():
-            visit(child, own)
-        for statements in node.substitutions():
-            for inner in statements:
-                visit(inner, own)
-
-    visit(fn, True)
+    found: list = []
+    _collect_uses(fn, fn, found)
     return found
+
+
+def _collect_uses(node: Node, fn: Node, found: list) -> None:
+    """Add the positional uses of a node and of everything under it, leaving out functions nested inside `fn`."""
+    if node.kind == "function" and node is not fn:
+        return
+    found += _uses_in(node)
+    for child in node.children():
+        _collect_uses(child, fn, found)
+    for statements in node.substitutions():
+        for inner in statements:
+            _collect_uses(inner, fn, found)
+
+
+def _uses_in(node: Node) -> list:
+    """The positional parameters among the words of one node."""
+    local_values = set()
+    if node.kind == "simple" and command_name(node) == "local":
+        local_values = {id(w) for w in assignment_words(node)}
+    found = []
+    for word in node.words():
+        for part in iter_parts(word.parts):
+            number = _positional_number(part)
+            if number is not None:
+                found.append((part, number[0], id(word) in local_values))
+    return found
+
+
+def _positional_number(part: Part):
+    """(the parameter number, or None for `$#` and `$*`) when the part is a positional parameter; None otherwise."""
+    if part.kind != "param":
+        return None
+    m = POSITIONAL.match(part.text)
+    if m and m.group(1) != "0":
+        return (int(m.group(1)),)
+    if part.text in ("$#", "${#}", "$*", "${*}"):
+        return (None,)
+    return None
 
 
 class Fun001(TreeRule):
@@ -57,15 +73,18 @@ class Fun001(TreeRule):
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == "function"):
             outcome.applicable = True
-            if fn.name == "main":
-                continue
-            for part, _, in_local in positional_uses(fn):
-                if not in_local:
-                    outcome.findings.append(Finding(part.line, part.col, f"`{part.text}` is read outside a `local name=` assignment in `{fn.name}`"))
-            for node in calls(fn):
-                if command_name(node) == "shift":
-                    outcome.findings.append(Finding(node.line, node.col, f"`shift` is only for the argument loop in `main`, not `{fn.name}`"))
+            if fn.name != "main":
+                outcome.findings += self._function_findings(fn)
         return outcome
+
+    @staticmethod
+    def _function_findings(fn: Node) -> list[Finding]:
+        """A positional parameter read outside a `local name=` assignment, and any `shift`."""
+        found = [Finding(part.line, part.col, f"`{part.text}` is read outside a `local name=` assignment in `{fn.name}`")
+                 for part, _, in_local in positional_uses(fn) if not in_local]
+        found += [Finding(node.line, node.col, f"`shift` is only for the argument loop in `main`, not `{fn.name}`")
+                  for node in calls(fn) if command_name(node) == "shift"]
+        return found
 
 
 class Fun002(TreeRule):

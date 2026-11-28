@@ -37,14 +37,20 @@ def option_branches(main: Node) -> list[OptionBranch]:
         if node.kind != "case":
             continue
         for branch in node.branches:
-            patterns = [p.text for p in branch.patterns]
-            options = [p for p in patterns if p.startswith("-") and p not in STANDARD_PATTERNS]
-            if not options:
-                continue
-            text = branch_text(branch)
-            takes = bool(_SECOND.search(text)) or bool(re.search(r"\bshift 2\b", text))
-            found.append(OptionBranch(node, branch, options, takes))
+            option_branch = _option_branch(node, branch)
+            if option_branch is not None:
+                found.append(option_branch)
     return found
+
+
+def _option_branch(node: Node, branch) -> Optional[OptionBranch]:
+    """A `case` branch with option patterns (not `-h`, `--` and the like), and whether it takes a value."""
+    options = [p for p in (p.text for p in branch.patterns) if p.startswith("-") and p not in STANDARD_PATTERNS]
+    if not options:
+        return None
+    text = branch_text(branch)
+    takes = bool(_SECOND.search(text)) or bool(re.search(r"\bshift 2\b", text))
+    return OptionBranch(node, branch, options, takes)
 
 
 def argument_case(main: Node):

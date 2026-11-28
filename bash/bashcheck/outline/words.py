@@ -88,13 +88,15 @@ class WordReader:
             return c == "}", depth
         if mode == "regex":
             return self._ends_regex(c, depth)
+        return self._ends_plain(mode, c, i, run), depth
+
+    def _ends_plain(self, mode: str, c: str, i: int, run: _Run) -> bool:
+        """Whether a blank, an operator or a bracket ends a word or a test operand (not `(` inside a word, not `<(`)."""
         if c not in " \t\n|&;()<>":
-            return False, depth
+            return False
         if c == "(" and self._paren_in_word(run.parts, run.start, i):
-            return False, depth
-        if c in "<>" and self.cur.s.startswith("(", i + 1) and mode == "word":
-            return False, depth  # a process substitution
-        return True, depth
+            return False
+        return not (c in "<>" and self.cur.s.startswith("(", i + 1) and mode == "word")  # a process substitution
 
     @staticmethod
     def _ends_regex(c: str, depth: int) -> tuple[bool, int]:
@@ -114,21 +116,33 @@ class WordReader:
         quotes_allowed = mode not in ("dq", "heredoc")
         if c == "\\":
             self._read_backslash(i, run)
-        elif c == "'" and quotes_allowed:
-            self._read_single_quote(i, run)
-        elif c == '"' and quotes_allowed:
-            self._read_double_quote(i, run)
         elif c == "$":
             self._read_dollar_part(i, not quotes_allowed, run)
         elif c == "`":
             self._read_backtick(i, run)
-        elif c in "<>" and self.cur.s.startswith("(", i + 1) and mode in ("word", "test"):
-            self._read_process_substitution(i, run)
-        elif c == "(" and mode in ("word", "test"):
-            self._read_open_paren(i, run)
+        elif quotes_allowed and c in ("'", '"'):
+            self._read_quote(c, i, run)
+        elif mode in ("word", "test") and self._starts_group(c, i):
+            self._read_group(c, i, run)
         else:
             run.begin(i)
             self.cur.i = i + 1
+
+    def _read_quote(self, c: str, i: int, run: _Run) -> None:
+        if c == "'":
+            self._read_single_quote(i, run)
+        else:
+            self._read_double_quote(i, run)
+
+    def _starts_group(self, c: str, i: int) -> bool:
+        """`(`, or `<(` and `>(` (process substitution)."""
+        return c == "(" or (c in "<>" and self.cur.s.startswith("(", i + 1))
+
+    def _read_group(self, c: str, i: int, run: _Run) -> None:
+        if c == "(":
+            self._read_open_paren(i, run)
+        else:
+            self._read_process_substitution(i, run)
 
     def _read_backslash(self, i: int, run: _Run) -> None:
         cur = self.cur
@@ -244,26 +258,35 @@ class WordReader:
     def _read_dollar(self, i: int, in_dq: bool) -> Optional[Part]:
         """Read the expansion that starts with `$` at i, or None when the `$` starts nothing."""
         cur = self.cur
-        s = cur.s
-        nxt = s[i + 1] if i + 1 < cur.n else ""
-        if nxt == "(":
-            return self._read_dollar_paren(i)
-        if nxt == "[":
-            return self._read_old_arithmetic(i)
-        if nxt == "{":
-            return self._read_braced(i)
+        nxt = cur.s[i + 1] if i + 1 < cur.n else ""
+        reader = self._DOLLAR_STARTS.get(nxt)
+        if reader is not None:
+            return getattr(self, reader)(i)
         if nxt == "'" and not in_dq:
             return self._read_ansi_quote(i)
-        if nxt and (nxt.isalpha() or nxt == "_"):
-            j = i + 1
-            while j < cur.n and (s[j].isalnum() or s[j] == "_"):
-                j += 1
-            cur.i = j
-            return cur.part("param", i, j, s[i:j], [])
+        if self._starts_name(nxt):
+            return self._read_named_parameter(i)
         if nxt and nxt in SPECIAL_PARAMS:
             cur.i = i + 2
-            return cur.part("param", i, i + 2, s[i:i + 2], [])
+            return cur.part("param", i, i + 2, cur.s[i:i + 2], [])
         return None
+
+    # What `$` followed by one of these characters starts: the method that reads it.
+    _DOLLAR_STARTS = {"(": "_read_dollar_paren", "[": "_read_old_arithmetic", "{": "_read_braced"}
+
+    @staticmethod
+    def _starts_name(nxt: str) -> bool:
+        return bool(nxt) and (nxt.isalpha() or nxt == "_")
+
+    def _read_named_parameter(self, i: int) -> Part:
+        """`$name`: the letters, digits and underscores after the `$`."""
+        cur = self.cur
+        s = cur.s
+        j = i + 1
+        while j < cur.n and (s[j].isalnum() or s[j] == "_"):
+            j += 1
+        cur.i = j
+        return cur.part("param", i, j, s[i:j], [])
 
     def _read_dollar_paren(self, i: int) -> Part:
         """`$((...))` arithmetic or `$(...)` command substitution."""

@@ -71,35 +71,50 @@ def strip_comments(text: str) -> str:
 
 def convert(text: str):
     """(new text, list of what was removed), or (None, reason) when the script is not converted."""
-    if "script-kind: library" in text:
-        return None, "a library"
-    small = re.search(r"^log\(\) \{\n.*?^\}\n", text, re.S | re.M)
-    if small is not None and code_of(small.group(0)) == canonical_lines("log.small"):
-        return None, "a small script keeps its own log and die"
-    if "runtime.sh" in text:
-        return None, "already imports runtime.sh"
-    removed = []
-    for name in RUNTIME_FUNCTIONS:
-        changed = remove_function(text, name)
-        if changed is not None:
-            text = changed
-            removed.append(name)
+    reason = _not_converted(text)
+    if reason is not None:
+        return None, reason
+    text, removed = _remove_functions(text)
     if not removed:
         return None, "none of the standard's functions found"
-    lines = text.split("\n")
-    kept = []
-    for line in lines:
-        if line in DECLARATIONS:
-            removed.append(line)
-        else:
-            kept.append(line)
-    text = "\n".join(kept)
+    text, declared = _remove_declarations(text)
+    removed += declared
     if SCRIPT_NAME_LINE not in text:
         return None, "no SCRIPT_NAME constant"
     text = text.replace(SCRIPT_NAME_LINE, SCRIPT_NAME_LINE + "\n" + SCRIPT_DIR_LINE, 1)
     text = import_after_constants(text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return requires_after(text, removed), removed
+
+
+def _not_converted(text: str):
+    """Why a script is left as it is, or None."""
+    if "script-kind: library" in text:
+        return "a library"
+    small = re.search(r"^log\(\) \{\n.*?^\}\n", text, re.S | re.M)
+    if small is not None and code_of(small.group(0)) == canonical_lines("log.small"):
+        return "a small script keeps its own log and die"
+    if "runtime.sh" in text:
+        return "already imports runtime.sh"
+    return None
+
+
+def _remove_functions(text: str) -> tuple:
+    removed = []
+    for name in RUNTIME_FUNCTIONS:
+        changed = remove_function(text, name)
+        if changed is not None:
+            text = changed
+            removed.append(name)
+    return text, removed
+
+
+def _remove_declarations(text: str) -> tuple:
+    """(the text without the declarations the runtime library makes, the lines removed)."""
+    kept, removed = [], []
+    for line in text.split("\n"):
+        (removed if line in DECLARATIONS else kept).append(line)
+    return "\n".join(kept), removed
 
 
 CANONICAL_DIRECTORY = os.path.join(BASH_DIR, "standard", "bash", "canonical")
@@ -136,12 +151,22 @@ def refresh(text: str, path: str, current: dict = None):
     """(new text, names refreshed): each function that is exactly an earlier version's, and the whole file when it is a
     copy of runtime.sh that is exactly an earlier version's, replaced by the current text."""
     current = current if current is not None else current_blocks()
-    refreshed = []
     if os.path.basename(path) == "runtime.sh":
-        lines, reference = current["runtime"]
-        if tuple(code_of(text)) in older_forms("runtime") - {lines}:
-            return reference, ["runtime"]
-        return text, []
+        return _refresh_runtime(text, current)
+    text, refreshed = _refresh_functions(text, current)
+    return _add_late_parts(text, current, refreshed)
+
+
+def _refresh_runtime(text: str, current: dict):
+    lines, reference = current["runtime"]
+    if tuple(code_of(text)) in older_forms("runtime") - {lines}:
+        return reference, ["runtime"]
+    return text, []
+
+
+def _refresh_functions(text: str, current: dict):
+    """Each of the standard's functions that is exactly an earlier version's, replaced by the current one."""
+    refreshed = []
     for name in RUNTIME_FUNCTIONS:
         lines, reference = current[name]
         pattern = re.compile(r"(?:^#[^\n]*\n)*^" + name + r"\(\) \{\n.*?^\}\n", re.S | re.M)
@@ -151,6 +176,11 @@ def refresh(text: str, path: str, current: dict = None):
             text = text[: match.start()] + added + reference + text[match.end():]
             text = add_commands(text, ADDED_COMMANDS.get(name, ()))
             refreshed.append(name)
+    return text, refreshed
+
+
+def _add_late_parts(text: str, current: dict, refreshed: list):
+    """The `start_run_log` call, the signal functions and the `trap_signals` call that later versions added."""
     called = START_CALL.sub(r'\1start_run_log "$@"', text)
     if called != text:
         text, refreshed = called, refreshed + ["start_run_log call"]
@@ -213,29 +243,35 @@ def main(argv: list) -> int:
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("files", nargs="+")
     args = parser.parse_args(argv)
-    status = 0
     for path in args.files:
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        if args.refresh:
-            new, what = refresh(text, path)
-            if not what:
-                print(f"{path}: not changed (nothing of an earlier version found)")
-                continue
-            print(f"{path}: {'would refresh' if args.check else 'refreshed'} {', '.join(what)}")
-            if not args.check:
-                with open(path, "w", encoding="utf-8", newline="\n") as f:
-                    f.write(new)
-            continue
-        new, what = convert(text)
-        if new is None:
-            print(f"{path}: not changed ({what})")
-            continue
-        print(f"{path}: {'would remove' if args.check else 'removed'} {len(what)} blocks; run the checker on it")
-        if not args.check:
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(new)
-    return status
+        (_refresh_file if args.refresh else _convert_file)(path, text, args.check)
+    return 0
+
+
+def _refresh_file(path: str, text: str, check: bool) -> None:
+    new, what = refresh(text, path)
+    if not what:
+        print(f"{path}: not changed (nothing of an earlier version found)")
+        return
+    print(f"{path}: {'would refresh' if check else 'refreshed'} {', '.join(what)}")
+    _write(path, new, check)
+
+
+def _convert_file(path: str, text: str, check: bool) -> None:
+    new, what = convert(text)
+    if new is None:
+        print(f"{path}: not changed ({what})")
+        return
+    print(f"{path}: {'would remove' if check else 'removed'} {len(what)} blocks; run the checker on it")
+    _write(path, new, check)
+
+
+def _write(path: str, text: str, check: bool) -> None:
+    if not check:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
 
 
 if __name__ == "__main__":

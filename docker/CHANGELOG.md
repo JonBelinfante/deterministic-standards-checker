@@ -4,7 +4,8 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
-Nothing yet.
+- **Internal refactor only: every function is at most 8 in cyclomatic complexity** (Repository decision 003). The functions of `dockerfilecheck/` over 8 (the shell scanner, the instruction parser, the secret rules) were split into small helpers; a ratchet test fails any new function over 8. Behaviour is unchanged: the JSON verdict over every sample file is byte-identical before and after, the suite passes, and the coverage gate is unchanged. No change to the standard, to any rule or to any golden result.
+- **Release tooling only: `make ship-release`, `--first`, and the bump edits the root README** (Repository decision 002). `make ship-release VERSION=X.Y.Z` chains the bump, the pull request and merge, `make release`, the release workflow and the plugin install, and stops before the tag on any failure. `make bump` also raises the root README. `make bump FIRST=--first` is for a first release. No change to the checker, the standard or any golden result.
 
 ## 0.1.0 (27 November 2026)
 

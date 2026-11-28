@@ -95,18 +95,19 @@ class Service006(ServiceRule):
         defined = {key.value: value for key, value in service_entries(source.tree)}
         findings = []
         for key, entry in depends.entries:
-            condition = _get(entry, "condition")
-            if condition is None:
-                findings.append(Finding(key.line, key.column,
-                                        f"the dependency `{key.value}` has no `condition`"))
-                continue
-            if not (isinstance(condition, Scalar) and condition.value in CONDITIONS):
-                findings.append(Finding(condition.line, condition.column,
-                                        "the condition must be service_started, service_healthy or "
-                                        "service_completed_successfully"))
-                continue
-            if condition.value == "service_healthy" and key.value in defined \
-                    and "healthcheck" not in defined[key.value]:
-                findings.append(Finding(key.line, key.column,
-                                        f"`{key.value}` is waited on as healthy but defines no `healthcheck`"))
+            finding = self._dependency_finding(key, entry, defined)
+            if finding is not None:
+                findings.append(finding)
         return Outcome(True, findings)
+
+    @staticmethod
+    def _dependency_finding(key, entry, defined: dict):
+        condition = _get(entry, "condition")
+        if condition is None:
+            return Finding(key.line, key.column, f"the dependency `{key.value}` has no `condition`")
+        if not (isinstance(condition, Scalar) and condition.value in CONDITIONS):
+            return Finding(condition.line, condition.column,
+                           "the condition must be service_started, service_healthy or service_completed_successfully")
+        if condition.value == "service_healthy" and key.value in defined and "healthcheck" not in defined[key.value]:
+            return Finding(key.line, key.column, f"`{key.value}` is waited on as healthy but defines no `healthcheck`")
+        return None

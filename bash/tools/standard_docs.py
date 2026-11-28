@@ -39,25 +39,35 @@ def render(document: str, catalogue: Catalogue) -> str:
         line = lines[i]
         name = marker(line, BEGIN)
         if name is None:
-            if marker(line, END) is not None:
-                raise ValueError(f"line {i + 1}: end marker without a begin marker")
+            _reject_stray_end(lines, i)
             out.append(line)
             i += 1
-            continue
-        if name not in by_table:
-            raise ValueError(f"line {i + 1}: no rules belong to table {name}")
-        if name in done:
-            raise ValueError(f"line {i + 1}: table {name} appears twice")
-        done.add(name)
-        end = next((k for k in range(i + 1, len(lines)) if marker(lines[k], END) == name), None)
-        if end is None:
-            raise ValueError(f"line {i + 1}: table {name} is never closed")
-        out += [line] + table(by_table[name]) + [lines[end]]
-        i = end + 1
+        else:
+            if name not in by_table:
+                raise ValueError(f"line {i + 1}: no rules belong to table {name}")
+            if name in done:
+                raise ValueError(f"line {i + 1}: table {name} appears twice")
+            done.add(name)
+            end = _table_end(lines, i, name)
+            out += [line] + table(by_table[name]) + [lines[end]]
+            i = end + 1
     missing = sorted(set(by_table) - done)
     if missing:
         raise ValueError(f"tables with rules but no marker in the document: {missing}")
     return "\n".join(out)
+
+
+def _reject_stray_end(lines: list, i: int) -> None:
+    if marker(lines[i], END) is not None:
+        raise ValueError(f"line {i + 1}: end marker without a begin marker")
+
+
+def _table_end(lines: list, i: int, name: str) -> int:
+    """The line of the end marker of the table whose begin marker is on line `i`."""
+    end = next((k for k in range(i + 1, len(lines)) if marker(lines[k], END) == name), None)
+    if end is None:
+        raise ValueError(f"line {i + 1}: table {name} is never closed")
+    return end
 
 
 def main(argv: list[str]) -> int:

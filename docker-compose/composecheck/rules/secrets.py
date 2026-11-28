@@ -26,35 +26,38 @@ class Secret007(ServiceRule):
     id = "CMP-SECRET-007"
 
     def check_service(self, name, service, source):
-        found = []
-        build = attribute(service, "build")
-        if isinstance(build, Mapping):
-            found += opaque_findings(build, "args")
-            args = attribute(build, "args")
-            entries = []
-            if isinstance(args, Mapping):
-                entries = [(k.value, k) for k, _ in args.entries]
-            elif isinstance(args, Sequence):
-                entries = [(i.value.partition("=")[0], i) for i in args.items if isinstance(i, Scalar)]
-            for arg, node in entries:
-                if is_sensitive(arg) and not names_a_location(arg):
-                    found.append(Finding(node.line, node.column, f"build argument `{arg}` would put a secret in the image"))
+        found = self._build_findings(attribute(service, "build"))
         found += opaque_findings(service, "labels")
-        labels = attribute(service, "labels")
-        keys = []
-        if isinstance(labels, Mapping):
-            keys = [(k.value, k) for k, _ in labels.entries]
-        elif isinstance(labels, Sequence):
-            keys = [(i.value.partition("=")[0], i) for i in labels.items if isinstance(i, Scalar)]
-        for label, node in keys:
-            if is_sensitive(label) and not names_a_location(label):
-                found.append(Finding(node.line, node.column, f"label `{label}` would publish a secret"))
+        found += [Finding(node.line, node.column, f"label `{label}` would publish a secret")
+                  for label, node in self._sensitive_keys(attribute(service, "labels"))]
         for section in ("command", "entrypoint"):
             found += self._words(attribute(service, section), section)
         health = attribute(service, "healthcheck")
         if isinstance(health, Mapping):
             found += self._words(attribute(health, "test"), "healthcheck.test")
         return Outcome(True, found)
+
+    @staticmethod
+    def _keys(node) -> list:
+        """The (key, node) pairs of a mapping, or of the `KEY=value` items of a list; nothing for anything else."""
+        if isinstance(node, Mapping):
+            return [(k.value, k) for k, _ in node.entries]
+        if isinstance(node, Sequence):
+            return [(i.value.partition("=")[0], i) for i in node.items if isinstance(i, Scalar)]
+        return []
+
+    @staticmethod
+    def _sensitive_keys(node) -> list:
+        return [(key, at) for key, at in Secret007._keys(node) if is_sensitive(key) and not names_a_location(key)]
+
+    @staticmethod
+    def _build_findings(build) -> list:
+        """A secret-named build argument; `build` may be a short string, which has no arguments."""
+        if not isinstance(build, Mapping):
+            return []
+        found = opaque_findings(build, "args")
+        return found + [Finding(node.line, node.column, f"build argument `{arg}` would put a secret in the image")
+                        for arg, node in Secret007._sensitive_keys(attribute(build, "args"))]
 
     @staticmethod
     def _words(node, where):

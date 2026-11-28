@@ -127,13 +127,20 @@ class Ban006(_TreeBan):
         found = [Finding(p.line, p.col, "`$[ ]` is obsolete; use `$(( ))`") for p, _ in tree.parts()
                  if p.kind == "arith" and p.text.startswith("$[")]
         for node in tree.walk():
-            if node.kind != "simple":
-                continue
-            if first_word(node) == "let":
-                found.append(Finding(node.line, node.col, "`let` is not allowed; use `(( ))` or `$(( ))`"))
-            elif not is_declaration(node) and command_name(node) == "expr":
-                found.append(Finding(node.line, node.col, "`expr` is not allowed; use `(( ))` or `$(( ))`"))
+            finding = self._command_finding(node)
+            if finding is not None:
+                found.append(finding)
         return found
+
+    @staticmethod
+    def _command_finding(node):
+        if node.kind != "simple":
+            return None
+        if first_word(node) == "let":
+            return Finding(node.line, node.col, "`let` is not allowed; use `(( ))` or `$(( ))`")
+        if not is_declaration(node) and command_name(node) == "expr":
+            return Finding(node.line, node.col, "`expr` is not allowed; use `(( ))` or `$(( ))`")
+        return None
 
 
 class Ban007(_TreeBan):
@@ -208,12 +215,21 @@ class Ban010(_TreeBan):
     def find(self, tree):
         """Report `${!name}` (a variable read by name, not `${!array[@]}` or `${!prefix*}`) and the nameref options
         `-n` of `declare`, `local` and `typeset`."""
+        return self._indirect_reads(tree) + self._nameref_options(tree)
+
+    @staticmethod
+    def _indirect_reads(tree) -> list[Finding]:
         found = []
         for part, _ in tree.parts():
             if part.kind == "param":
                 m = INDIRECT.match(part.text)
                 if m and not re.match(r"^\[[@*]\]|^[*@]$", m.group(2)):
                     found.append(Finding(part.line, part.col, "`${!name}` reads a variable by name"))
+        return found
+
+    @staticmethod
+    def _nameref_options(tree) -> list[Finding]:
+        found = []
         for node in tree.walk():
             if node.kind == "simple" and is_declaration(node):
                 for word in node.words_[1:]:
@@ -277,10 +293,18 @@ def runs_command_string(arguments) -> bool:
             skip_value = False
             continue
         text = literal(word)
-        if text is None or text in ("-", "--") or text[:1] not in ("-", "+"):
+        if not _is_shell_option(text):
             return False
         if has_short_option(word, "c"):
             return True
-        if text in SHELL_OPTIONS_WITH_VALUE or (text[0] == "-" and text[1:2] != "-" and text[-1] in "oO"):
-            skip_value = True
+        skip_value = _takes_value(text)
     return False
+
+
+def _is_shell_option(text) -> bool:
+    return text is not None and text not in ("-", "--") and text[:1] in ("-", "+")
+
+
+def _takes_value(text: str) -> bool:
+    """An option such as `-o` whose value is the next word."""
+    return text in SHELL_OPTIONS_WITH_VALUE or (text[0] == "-" and text[1:2] != "-" and text[-1] in "oO")

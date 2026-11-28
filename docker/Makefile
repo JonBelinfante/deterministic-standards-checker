@@ -4,7 +4,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-docs py-run py-scripts py-snapshot py-build release-check plugin-build plugin-install py-release bump versions release
+.PHONY: ship-release py-test py-test-log py-coverage py-branch py-clauses py-docs py-run py-scripts py-snapshot py-build release-check plugin-build plugin-install py-release bump versions release
 
 # Every test.
 py-test:
@@ -60,7 +60,7 @@ py-release: py-test py-coverage py-branch py-run py-scripts py-build release-che
 
 # Raise the version everywhere, roll the CHANGELOG and write the release record: make bump VERSION=0.2.0 (decision 007).
 bump:
-	$(PYTHON) -B -m tools.bump_version --version $(VERSION)
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
 
 # Say whether every place that states the version agrees with dockerfilecheck/version.py.
 versions:
@@ -77,3 +77,8 @@ plugin-build:
 # Install the plugin into Claude Code (marketplace under $$HOME/.claude/local-marketplaces/dockerfilecheck) and verify it.
 plugin-install:
 	$(PYTHON) -B -m tools.plugin_install
+
+# The whole release in one command, stopping before the tag if anything fails (tools/ship_release.py, Repository decision 002):
+# make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour docker --version $(VERSION) $(FLAGS)

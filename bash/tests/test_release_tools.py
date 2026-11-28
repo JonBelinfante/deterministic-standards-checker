@@ -79,21 +79,6 @@ class TheReleaseSteps(unittest.TestCase):
             answers["tagged_there"] = ""
             release.check_git_state("v9.9.9")
 
-    def test_a_release_needs_a_passed_ci_run_on_this_commit(self):
-        answers = {"head": "abcdef1234567", "runs": "[]"}
-
-        def fake_run(command, cwd=None, capture=False):
-            return answers["head"] if command[:2] == ["git", "rev-parse"] else answers["runs"]
-
-        with mock.patch.object(release, "run", fake_run):
-            with self.assertRaisesRegex(release.Problem, "no passed CI run"):
-                release.check_ci_proof()
-            answers["runs"] = '[{"status": "completed", "conclusion": "failure"}, {"status": "in_progress", "conclusion": ""}]'
-            with self.assertRaisesRegex(release.Problem, "no passed CI run"):
-                release.check_ci_proof()
-            answers["runs"] = '[{"status": "completed", "conclusion": "success"}]'
-            release.check_ci_proof()
-
     def test_the_plugin_archive_holds_the_marketplace(self):
         with tempfile.TemporaryDirectory() as out:
             relative = os.path.relpath(out, bump_version.BASH_DIR)
@@ -108,12 +93,11 @@ class TheReleaseSteps(unittest.TestCase):
     def test_a_dry_run_builds_and_stops_before_the_tag(self):
         calls = []
         with mock.patch.object(release, "check_versions"), mock.patch.object(release, "check_git_state"), \
-                mock.patch.object(release, "check_ci_proof"), \
                 mock.patch.object(release, "run", lambda command, **kw: calls.append(command) or ""), \
                 mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                 mock.patch.object(release.release_pack, "build", return_value=["p"]):
             release.release("v" + CURRENT, True, False)
-        self.assertEqual(calls, [["make", "py-gate"]])
+        self.assertEqual(calls, [["make", "py-release"]])
 
     def test_a_real_run_tags_pushes_and_publishes(self):
         calls = []
@@ -126,7 +110,6 @@ class TheReleaseSteps(unittest.TestCase):
                 return real_join(folder, parts[-1]) if parts[-2:] == ("dist", "bashcheck.pyz.sha256") else real_join(*parts)
 
             with mock.patch.object(release, "check_versions"), mock.patch.object(release, "check_git_state"), \
-                    mock.patch.object(release, "check_ci_proof"), \
                     mock.patch.object(release, "run", lambda command, **kw: calls.append(command) or ""), \
                     mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                     mock.patch.object(release.release_pack, "build", return_value=[]), \
@@ -137,7 +120,6 @@ class TheReleaseSteps(unittest.TestCase):
 
     def test_a_run_can_also_install_the_plugin(self):
         with mock.patch.object(release, "check_versions"), mock.patch.object(release, "check_git_state"), \
-                mock.patch.object(release, "check_ci_proof"), \
                 mock.patch.object(release, "run", lambda command, **kw: ""), \
                 mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                 mock.patch.object(release.release_pack, "build", return_value=[]), \

@@ -82,10 +82,17 @@ class Sub003(TreeRule):
                 self._job(source, node, outcome)
         return outcome
 
+    @staticmethod
+    def _pid_word(follower):
+        """The `pid=$!` assignment that follows a background job, or None."""
+        if follower is not None and follower.kind == "simple" and len(follower.assigns) == 1 \
+                and not follower.words_ and follower.assigns[0].text.endswith("=$!"):
+            return follower.assigns[0]
+        return None
+
     def _job(self, source: SourceFile, job: Node, outcome: Outcome) -> None:
         follower = next_statement(job)
-        word = follower.assigns[0] if follower is not None and follower.kind == "simple" and len(follower.assigns) == 1 \
-            and not follower.words_ and follower.assigns[0].text.endswith("=$!") else None
+        word = self._pid_word(follower)
         if word is None:
             outcome.findings.append(Finding(job.line, job.col, "a background job must be followed by `pid=$!`"))
             return
@@ -116,20 +123,21 @@ class Sub003(TreeRule):
         """Whether `scope` waits for the background job whose process ID is in `name`, by `wait "${name}"` as a
         condition or on the left of `||` or `&&`."""
         target = f'"${{{name}}}"'
+        return any(Sub003._node_waits(n, target) for n in scope.walk(False))
 
-        def is_wait(n: Node) -> bool:
-            while n.kind == "pipeline" and len(n.stages) == 1:
-                n = n.stages[0]
-            return n.kind == "simple" and words_of(n)[:2] == ["wait", target]
+    @staticmethod
+    def _is_wait(n: Node, target: str) -> bool:
+        while n.kind == "pipeline" and len(n.stages) == 1:
+            n = n.stages[0]
+        return n.kind == "simple" and words_of(n)[:2] == ["wait", target]
 
-        for n in scope.walk(False):
-            if n.kind in ("if", "while", "until"):
-                conds = [b.cond for b in n.branches] if n.kind == "if" else [n.cond]
-                if any(is_wait(c) for cond in conds for c in cond):
-                    return True
-            if n.kind == "andor" and any(is_wait(item) for item in n.items[:-1]):
-                return True
-        return False
+    @staticmethod
+    def _node_waits(n: Node, target: str) -> bool:
+        """A condition of an `if`, `while` or `until` that is the `wait`, or a `wait` on the left of `||` or `&&`."""
+        if n.kind in ("if", "while", "until"):
+            conds = [b.cond for b in n.branches] if n.kind == "if" else [n.cond]
+            return any(Sub003._is_wait(c, target) for cond in conds for c in cond)
+        return n.kind == "andor" and any(Sub003._is_wait(item, target) for item in n.items[:-1])
 
 
 class Sub004(Rule):
@@ -144,9 +152,22 @@ class Sub004(Rule):
         if tree is None or not tree.script.body:
             return Outcome()
         body = tree.script.body
+        last_function, entry = self._bounds(body)
+        canonical = (canonical_lines("trap-err"), canonical_lines("trap-exit"))
+        findings, has_exit = self._trap_findings(source, tree, body, (last_function, entry), canonical)
+        if not has_exit:
+            findings.append(Finding(1, 1, "there is no `trap cleanup EXIT`"))
+        return Outcome(True, findings)
+
+    @staticmethod
+    def _bounds(body: list) -> tuple:
+        """(the index of the last function, the index of `main "$@"` or the end): the traps go between them."""
         last_function = max((i for i, n in enumerate(body) if n.kind == "function"), default=-1)
         entry = next((i for i in range(len(body) - 1, -1, -1) if words_of(body[i]) == ["main", '"$@"']), len(body))
-        canonical = (canonical_lines("trap-err"), canonical_lines("trap-exit"))
+        return last_function, entry
+
+    def _trap_findings(self, source: SourceFile, tree, body: list, bounds: tuple, canonical: tuple) -> tuple:
+        """(findings, whether the EXIT trap is among them) for every trap outside `trap_signals`, in order."""
         findings = []
         has_exit = False
         traps = (n for n in calls(tree) if effective_command(n)[0] == "trap" and enclosing_function(n) != "trap_signals")
@@ -156,12 +177,14 @@ class Sub004(Rule):
                 findings.append(Finding(node.line, node.col, "this trap is not one of the two canonical traps"))
                 continue
             has_exit = has_exit or text == canonical[1]
-            index = next((i for i, n in enumerate(body) if n is node), None)
-            if index is None or not (last_function < index < entry):
+            if not self._placed(body, node, bounds):
                 findings.append(Finding(node.line, node.col, "the traps go after the functions and before `main \"$@\"`"))
-        if not has_exit:
-            findings.append(Finding(1, 1, "there is no `trap cleanup EXIT`"))
-        return Outcome(True, findings)
+        return findings, has_exit
+
+    @staticmethod
+    def _placed(body: list, node, bounds: tuple) -> bool:
+        index = next((i for i, n in enumerate(body) if n is node), None)
+        return index is not None and bounds[0] < index < bounds[1]
 
 
 class Sub005(TreeRule):

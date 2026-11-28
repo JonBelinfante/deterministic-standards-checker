@@ -64,21 +64,37 @@ class Copy003(InstructionRule):
 def installs_dependencies(instruction: Instruction) -> bool:
     """A `RUN` that installs the project's dependencies (not the project itself): pip with a requirements file or named
     packages, npm or yarn install or ci, go mod download, bundle install, cargo fetch, a Maven dependency goal."""
-    if instruction.name != "RUN":
-        return False
-    for _, args in calls(instruction, "pip"):
-        if args[:1] == ("install",) and (any(a in ("-r", "--requirement") for a in args)
-                                         or any("/" not in w and not w.startswith(".") for w in operands(args[1:], PIP_VALUE_OPTIONS))):
-            return True
-    if any(args[:1] and args[0] in ("install", "i", "ci") for _, args in calls(instruction, "npm")):
-        return True
-    if any(args[:1] == ("install",) for _, args in calls(instruction, "yarn") + calls(instruction, "bundle")):
-        return True
-    if any(args[:2] == ("mod", "download") for _, args in calls(instruction, "go")):
-        return True
-    if any(args[:1] == ("fetch",) for _, args in calls(instruction, "cargo")):
-        return True
+    return instruction.name == "RUN" and any(check(instruction) for check in DEPENDENCY_INSTALLS)
+
+
+def _pip_installs(instruction: Instruction) -> bool:
+    """`pip install` with a requirements file or with named packages (a path or `.` is the project itself)."""
+    return any(args[:1] == ("install",) and (any(a in ("-r", "--requirement") for a in args)
+                                             or any("/" not in w and not w.startswith(".") for w in operands(args[1:], PIP_VALUE_OPTIONS)))
+               for _, args in calls(instruction, "pip"))
+
+
+def _npm_installs(instruction: Instruction) -> bool:
+    return any(args[:1] and args[0] in ("install", "i", "ci") for _, args in calls(instruction, "npm"))
+
+
+def _yarn_or_bundle_installs(instruction: Instruction) -> bool:
+    return any(args[:1] == ("install",) for _, args in calls(instruction, "yarn") + calls(instruction, "bundle"))
+
+
+def _go_downloads(instruction: Instruction) -> bool:
+    return any(args[:2] == ("mod", "download") for _, args in calls(instruction, "go"))
+
+
+def _cargo_fetches(instruction: Instruction) -> bool:
+    return any(args[:1] == ("fetch",) for _, args in calls(instruction, "cargo"))
+
+
+def _maven_resolves(instruction: Instruction) -> bool:
     return any(arg.startswith("dependency:") for _, args in calls(instruction, "mvn") for arg in args)
+
+
+DEPENDENCY_INSTALLS = (_pip_installs, _npm_installs, _yarn_or_bundle_installs, _go_downloads, _cargo_fetches, _maven_resolves)
 
 
 class Layer001(StageRule):

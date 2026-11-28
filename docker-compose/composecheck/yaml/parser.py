@@ -7,7 +7,7 @@ never resolved), and a second document (recorded; only the first is read). Not s
 complex keys, multi-line quoted or plain block scalars, the `...` end marker, and any nesting over 64 levels.
 """
 from dataclasses import dataclass
-from typing import Tuple, Union
+from typing import Optional, Tuple, Union
 
 from .block import read_node
 from .cursor import Cursor
@@ -44,26 +44,48 @@ def parse(data: Union[bytes, str]) -> Document:
     start = 1 if text.startswith("﻿") else 0  # a byte-order mark is STRUCT-004's to report; it is skipped here
     if cur.scan_from(start) is None:
         return _empty(cur)
+    early = _leading_marker(cur)
+    if early is not None:
+        return early
+    _reject_document_end(cur, text)
+    tree = read_node(cur, -1, 1, allow_compact=True)
+    _check_after_document(cur)
+    return Document(tree, tuple(cur.marks))
+
+
+def _leading_marker(cur: Cursor) -> Optional[Document]:
+    """A `---` marker is skipped; the document is empty when nothing follows it or a second document starts."""
+    if not cur.at_document_marker():
+        return None
+    cur.pos += 3
+    cur.end_of_value()
+    if cur.next_content_line() is None:
+        return _empty(cur)
     if cur.at_document_marker():
-        cur.pos += 3
-        cur.end_of_value()
-        if cur.next_content_line() is None:
-            return _empty(cur)
-        if cur.at_document_marker():
-            line, column = cur.where()
-            cur.marks.add("document", line, column, "a second YAML document; only the first is read")
-            return _empty(cur)
+        _note_second_document(cur)
+        return _empty(cur)
+    return None
+
+
+def _note_second_document(cur: Cursor) -> None:
+    line, column = cur.where()
+    cur.marks.add("document", line, column, "a second YAML document; only the first is read")
+
+
+def _reject_document_end(cur: Cursor, text: str) -> None:
     p = cur.pos
     starts_line = p == 0 or text[p - 1] == "\n"
     if starts_line and text.startswith("...", p) and (p + 3 >= len(text) or text[p + 3] in " \t\n"):
         cur.error("the document end marker `...` is not supported")
-    tree = read_node(cur, -1, 1, allow_compact=True)
-    if cur.next_content_line() is not None:
-        if cur.at_document_end():
-            cur.error("the document end marker `...` is not supported")
-        if cur.at_document_marker():
-            line, column = cur.where()
-            cur.marks.add("document", line, column, "a second YAML document; only the first is read")
-        else:
-            cur.error("unexpected text after the document")
-    return Document(tree, tuple(cur.marks))
+
+
+def _check_after_document(cur: Cursor) -> None:
+    """Only a second document marker may follow the first document, and it is noted, not read."""
+    if cur.next_content_line() is None:
+        return
+    if cur.at_document_end():
+        cur.error("the document end marker `...` is not supported")
+    if cur.at_document_marker():
+        _note_second_document(cur)
+    else:
+        cur.error("unexpected text after the document")

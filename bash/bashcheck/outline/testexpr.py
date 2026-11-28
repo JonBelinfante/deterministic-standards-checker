@@ -28,44 +28,64 @@ class DoubleBracketParser:
         s, n = cur.s, cur.n
         regex_next = False
         while True:
-            while cur.i < n and (s[cur.i] in " \t\n" or (s[cur.i] == "\\" and s.startswith("\n", cur.i + 1))):
-                cur.i += 2 if s[cur.i] == "\\" else 1
+            self._skip_blank_text()
             if cur.i >= n:
                 raise st.err(t0.start, "[[ is not closed")
-            c = s[cur.i]
-            start = cur.i
             if regex_next:
-                w = self.words.read_word("regex")
-                cur.record("word", w.start, w.end, w.text)
-                node.items.append(w)
+                self._read_regex(node)
                 regex_next = False
                 continue
-            if c in "()":
-                node.items.append(c)
-                cur.i += 1
-                cur.record("op", start, cur.i, c)
+            if self._read_operator(node, s[cur.i], cur.i):
                 continue
-            two = s[cur.i:cur.i + 2]
-            if two in ("&&", "||"):
-                node.items.append(two)
-                cur.i += 2
-                cur.record("op", start, cur.i, two)
-                continue
-            if c in "<>" and not s.startswith("(", cur.i + 1):
-                node.items.append(c)
-                cur.i += 1
-                cur.record("op", start, cur.i, c)
-                continue
-            w = self.words.read_word("test")
-            cur.record("word", w.start, w.end, w.text)
-            if w.is_plain() and w.text == "]]":
-                if not node.items:
-                    raise st.err(t0.start, "`[[` must contain an expression")
-                node.close = st.pos(w.start)
-                st.lexer.jump(cur.i)
+            done, regex_next = self._read_test_word(node, t0)
+            if done:
                 break
-            node.items.append(w)
-            if w.is_plain() and w.text == "=~":
-                regex_next = True
         st.lexer.drop_lookahead()
         return node
+
+    def _skip_blank_text(self) -> None:
+        """Skip spaces, tabs, newlines and line continuations."""
+        cur = self.st.cursor
+        s, n = cur.s, cur.n
+        while cur.i < n and (s[cur.i] in " \t\n" or (s[cur.i] == "\\" and s.startswith("\n", cur.i + 1))):
+            cur.i += 2 if s[cur.i] == "\\" else 1
+
+    def _read_regex(self, node: Node) -> None:
+        """The word after `=~` is read as a regular expression."""
+        cur = self.st.cursor
+        w = self.words.read_word("regex")
+        cur.record("word", w.start, w.end, w.text)
+        node.items.append(w)
+
+    def _read_operator(self, node: Node, c: str, start: int) -> bool:
+        """`(`, `)`, `&&`, `||`, `<` and `>` inside the test: one item. Returns whether one was read."""
+        cur = self.st.cursor
+        s = cur.s
+        two = s[cur.i:cur.i + 2]
+        if c in "()":
+            text = c
+        elif two in ("&&", "||"):
+            text = two
+        elif c in "<>" and not s.startswith("(", cur.i + 1):
+            text = c
+        else:
+            return False
+        node.items.append(text)
+        cur.i += len(text)
+        cur.record("op", start, cur.i, text)
+        return True
+
+    def _read_test_word(self, node: Node, t0) -> tuple:
+        """Read one word of the test. Returns (whether `]]` closed the test, whether the next word is a `=~` pattern)."""
+        st = self.st
+        cur = st.cursor
+        w = self.words.read_word("test")
+        cur.record("word", w.start, w.end, w.text)
+        if w.is_plain() and w.text == "]]":
+            if not node.items:
+                raise st.err(t0.start, "`[[` must contain an expression")
+            node.close = st.pos(w.start)
+            st.lexer.jump(cur.i)
+            return True, False
+        node.items.append(w)
+        return False, w.is_plain() and w.text == "=~"

@@ -73,9 +73,19 @@ class Sec004(RunRule):
 def literal_secret_word(word: str) -> str:
     """A description of what is wrong with a command word, or "" when nothing is: a `NAME=value` or `--name=value` with a
     sensitive name and a literal value, a literal token in a header, or `-pPASSWORD` attached to a mysql option."""
+    return _literal_assignment(word) or _literal_header(word)
+
+
+def _literal_assignment(word: str) -> str:
+    """`NAME=value` or `--name=value` with a sensitive name and a literal value."""
     name, equals, value = word.lstrip("-").partition("=")
     if equals and all(c.isalnum() or c in "_-." for c in name) and is_sensitive(name.replace("-", "_")) and is_literal(value):
         return f"{name} is set to a literal value on a command line"
+    return ""
+
+
+def _literal_header(word: str) -> str:
+    """A header with a literal token, such as `Authorization: Bearer abc`."""
     lowered = word.lower()
     for header in HEADERS:
         if lowered.startswith(header):
@@ -92,15 +102,17 @@ class Sec005(InstructionRule):
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
         found = []
         for command in commands(instruction):
-            for word in command.words:
-                problem = literal_secret_word(word)
-                if problem:
-                    found.append(Finding(command.line, command.column, problem))
+            found += [Finding(command.line, command.column, problem) for problem in map(literal_secret_word, command.words) if problem]
             program, arguments = call(command)
-            if program in MYSQL_PROGRAMS and any(a.startswith("-p") and len(a) > 2 and not a.startswith("--") and is_literal(a[2:])
-                                                 for a in arguments):
+            if mysql_literal_password(program, arguments):
                 found.append(Finding(command.line, command.column, f"{program} -p carries a literal password"))
         return Outcome(True, found)
+
+
+def mysql_literal_password(program: str, arguments) -> bool:
+    """A mysql program given `-pPASSWORD`, the password attached to the option."""
+    return program in MYSQL_PROGRAMS and any(a.startswith("-p") and len(a) > 2 and not a.startswith("--") and is_literal(a[2:])
+                                             for a in arguments)
 
 
 # SEC-006: what switches verification off. (program, a word among the arguments, what it is).
@@ -119,19 +131,39 @@ def is_short_cluster_with_k(argument: str) -> bool:
 
 
 def switched_off(program: str, arguments) -> str:
+    what = _long_switch(program, arguments)
+    if what:
+        return what
+    check = PROGRAM_SWITCHES.get(program)
+    return check(arguments, [a.lower() for a in arguments]) if check else ""
+
+
+def _long_switch(program: str, arguments) -> str:
     for name, words, what in SWITCHES:
         if program == name and any(a == w or a.startswith(w + "=") for a in arguments for w in words):
             return what
-    lowered = [a.lower() for a in arguments]
-    if program == "curl" and any(is_short_cluster_with_k(a) for a in arguments):
-        return "curl -k"
-    if program == "git" and "http.sslverify=false" in lowered:
-        return "git http.sslVerify=false"
-    if program == "npm" and ("strict-ssl=false" in lowered or any(a == "strict-ssl" and b == "false" for a, b in zip(lowered, lowered[1:]))):
-        return "npm strict-ssl false"
-    if program == "ssh" and any("stricthostkeychecking=no" in a for a in lowered):
-        return "ssh StrictHostKeyChecking=no"
     return ""
+
+
+def _curl_k(arguments, lowered) -> str:
+    return "curl -k" if any(is_short_cluster_with_k(a) for a in arguments) else ""
+
+
+def _git_no_verify(arguments, lowered) -> str:
+    return "git http.sslVerify=false" if "http.sslverify=false" in lowered else ""
+
+
+def _npm_no_strict_ssl(arguments, lowered) -> str:
+    pairs = zip(lowered, lowered[1:])
+    return "npm strict-ssl false" if "strict-ssl=false" in lowered or any(a == "strict-ssl" and b == "false" for a, b in pairs) else ""
+
+
+def _ssh_no_host_check(arguments, lowered) -> str:
+    return "ssh StrictHostKeyChecking=no" if any("stricthostkeychecking=no" in a for a in lowered) else ""
+
+
+# The programs with a switch of their own besides SWITCHES: program -> check(arguments, lowered arguments).
+PROGRAM_SWITCHES = {"curl": _curl_k, "git": _git_no_verify, "npm": _npm_no_strict_ssl, "ssh": _ssh_no_host_check}
 
 
 def environment_switch(name: str, value) -> str:
@@ -146,19 +178,24 @@ class Sec006(InstructionRule):
     keyword = ("RUN", "ENV")
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
-        found = []
         if instruction.name == "ENV":
-            for name, value in declarations(instruction):
-                if environment_switch(name, value):
-                    found.append(at_instruction(instruction, f"ENV {name} switches verification off"))
-            return Outcome(True, found)
+            return Outcome(True, [at_instruction(instruction, f"ENV {name} switches verification off")
+                                  for name, value in declarations(instruction) if environment_switch(name, value)])
+        found = []
         for command in commands(instruction):
-            for word in command.words:
-                name, equals, value = word.partition("=")
-                if equals and environment_switch(name, value):
-                    found.append(Finding(command.line, command.column, f"{name} switches verification off"))
-            program, arguments = call(command)
-            what = switched_off(program, arguments)
-            if what:
-                found.append(Finding(command.line, command.column, f"{what} switches verification off"))
+            found += self._command_findings(command)
         return Outcome(True, found)
+
+    @staticmethod
+    def _command_findings(command) -> list:
+        """A variable that switches verification off set on the command, then a switch among its arguments."""
+        found = []
+        for word in command.words:
+            name, equals, value = word.partition("=")
+            if equals and environment_switch(name, value):
+                found.append(Finding(command.line, command.column, f"{name} switches verification off"))
+        program, arguments = call(command)
+        what = switched_off(program, arguments)
+        if what:
+            found.append(Finding(command.line, command.column, f"{what} switches verification off"))
+        return found

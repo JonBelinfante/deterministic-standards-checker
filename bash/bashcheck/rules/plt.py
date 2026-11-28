@@ -29,6 +29,36 @@ def _flag(args, letters=(), longs=()):
     return None
 
 
+def _sed_problem(node, args: list):
+    problem = _flag(args, "i", ("--in-place",))
+    return problem if problem is not None else next((a for a in args if (literal(a) or "").startswith("-i")), None)
+
+
+def _find_problem(node, args: list):
+    return next((a for a in args if literal(a) in ("-printf", "-regextype")), None)
+
+
+def _command_word(node, args: list):
+    return node.words_[0]
+
+
+def _flag_problem(letters: str, longs: tuple):
+    return lambda node, args: _flag(args, letters, longs)
+
+
+# Tools whose options differ between GNU and BSD: name -> function(node, args) giving the word that differs, or None.
+TOOL_PROBLEMS = {"sed": _sed_problem, "date": _flag_problem("dv", ("--date",)), "grep": _flag_problem("P", ("--perl-regexp",)),
+                 "find": _find_problem, "stat": _command_word, "base64": _flag_problem("wD", ("--wrap",))}
+
+
+def _problem(node, name: str, args: list):
+    """The word that differs between systems in a call of a GNU or BSD tool, or None."""
+    check = TOOL_PROBLEMS.get(name)
+    if check is not None:
+        return check(node, args)
+    return node.words_[0] if name in ABSENT_ON_MACOS else None
+
+
 class Plt001(TreeRule):
     """No command or flag in the portability table (Appendix A)."""
 
@@ -40,23 +70,7 @@ class Plt001(TreeRule):
         outcome = Outcome()
         for node, name, args in external_commands(tree):
             outcome.applicable = True
-            problem = None
-            if name == "sed":
-                problem = _flag(args, "i", ("--in-place",))
-                if problem is None:
-                    problem = next((a for a in args if (literal(a) or "").startswith("-i")), None)
-            elif name == "date":
-                problem = _flag(args, "dv", ("--date",))
-            elif name == "grep":
-                problem = _flag(args, "P", ("--perl-regexp",))
-            elif name == "find":
-                problem = next((a for a in args if literal(a) in ("-printf", "-regextype")), None)
-            elif name == "stat":
-                problem = node.words_[0]
-            elif name == "base64":
-                problem = _flag(args, "wD", ("--wrap",))
-            elif name in ABSENT_ON_MACOS:
-                problem = node.words_[0]
+            problem = _problem(node, name, args)
             if problem is not None:
                 outcome.findings.append(Finding(problem.line, problem.col, f"`{name}` as used here differs between systems"))
         return outcome
@@ -78,7 +92,7 @@ class Plt002(TreeRule):
             if misplaced:
                 outcome.applicable = True
                 outcome.findings += misplaced
-            if node.kind == "test" and any(command_name(c) == "detect_platform" for c in calls(node)):
+            if self._branches_on_detector(node):
                 outcome.findings.append(Finding(node.line, node.col, "branch on the result of `detect_platform` with `case`"))
         if detector is not None:
             outcome.findings += self._wrong_output(detector)
@@ -98,6 +112,10 @@ class Plt002(TreeRule):
         return found
 
     @staticmethod
+    def _branches_on_detector(node: Node) -> bool:
+        return node.kind == "test" and any(command_name(c) == "detect_platform" for c in calls(node))
+
+    @staticmethod
     def _wrong_output(detector: Node) -> list[Finding]:
         """A `printf` or `echo` in `detect_platform` whose value is not one of the four platform names."""
         found = []
@@ -105,7 +123,7 @@ class Plt002(TreeRule):
             if effective_command(node)[0] in ("printf", "echo"):
                 args = [w for w in node.words_[1:] if not (literal(w) or "-").startswith("-")]
                 value = args[-1].static_value() if args else None
-                if value is None or value not in PLATFORMS:
+                if value not in PLATFORMS:
                     found.append(Finding(node.line, node.col, "`detect_platform` prints linux, macos, windows or unknown"))
         return found
 
@@ -118,19 +136,29 @@ class Plt003(TreeRule):
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "simple":
-                word = command_word(node)
-                text = literal(word) if word is not None else None
-                if text and text.startswith("/"):
-                    outcome.applicable = True
-                    outcome.findings.append(Finding(word.line, word.col, f"`{text}` is a fixed path to a command; use the name and let PATH find it"))
-            for word in node.words():
-                value = word.static_value()
-                if value is not None and SYSTEM_PATH.match(value):
-                    outcome.applicable = True
-                    outcome.findings.append(Finding(word.line, word.col, f"`{value}` exists on some systems only"))
+            found = self._command_path(node) + self._system_paths(node)
+            if found:
+                outcome.applicable = True
+                outcome.findings += found
         outcome.applicable = outcome.applicable or bool(calls(tree))
         return outcome
+
+    @staticmethod
+    def _command_path(node) -> list[Finding]:
+        """A command written as a fixed path, such as `/usr/bin/tar`."""
+        if node.kind != "simple":
+            return []
+        word = command_word(node)
+        text = literal(word) if word is not None else None
+        if text and text.startswith("/"):
+            return [Finding(word.line, word.col, f"`{text}` is a fixed path to a command; use the name and let PATH find it")]
+        return []
+
+    @staticmethod
+    def _system_paths(node) -> list[Finding]:
+        """A word that is a path which exists on some systems only."""
+        return [Finding(word.line, word.col, f"`{word.static_value()}` exists on some systems only")
+                for word in node.words() if word.static_value() is not None and SYSTEM_PATH.match(word.static_value())]
 
 
 class Plt004(CommandRule):

@@ -3,7 +3,7 @@ PYTHON ?= python3
 
 LOGS ?= logs
 
-.PHONY: py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-gate py-release plugin-build plugin-install release bump versions
+.PHONY: ship-release py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-release plugin-build plugin-install release bump versions
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -39,10 +39,7 @@ release-check:
 	$(PYTHON) -B -m tools.release_check
 
 # The whole test pyramid, in order, as the release gate (as for Compose and Dockerfile).
-# Everything except coverage: what a release runs here. Coverage is proved by the CI run on main (tools/release.py).
-py-gate: py-test py-run py-build release-check plugin-build
-
-# The whole gate, coverage included (about 12 to 20 minutes, almost all of it the traced run).
+# The whole gate, coverage included (about 12 to 20 minutes, almost all of it the traced run). CI does not run coverage.
 py-release: py-test py-branch py-run py-build release-check plugin-build
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms and Python versions (test strategy, section 13)."
 
@@ -61,8 +58,13 @@ release:
 
 # Raise the version everywhere, roll the CHANGELOG and write the release record: make bump VERSION=0.4.0 (decision 022).
 bump:
-	$(PYTHON) -B -m tools.bump_version --version $(VERSION)
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
 
 # Say whether every place that states the version agrees with bashcheck/version.py.
 versions:
 	$(PYTHON) -B -m tools.bump_version --check
+
+# The whole release in one command, stopping before the tag if anything fails (tools/ship_release.py, Repository decision 002):
+# make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour bash --version $(VERSION) $(FLAGS)

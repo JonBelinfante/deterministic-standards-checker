@@ -257,3 +257,19 @@ class TheLastBranches(unittest.TestCase):
         text = "f() {\n  local other\n  sleep 1 &\n  pid=$!\n  wait \"${pid}\"\n}\n"
         details = [f.detail for f in self.rule("BSH-SUB-003", text).findings]
         self.assertEqual(details[0], "`pid` is not declared `local` before the job starts")
+
+
+class TheMultiLineBrackets(unittest.TestCase):
+    """A bracket that spans lines has no one-line spacing to judge; the whitespace rules leave it alone (decision 027)."""
+
+    def test_a_gap_that_spans_a_continuation_inside_a_test_is_not_judged_by_wsp_003(self):
+        text = "[[ (a == b) && \\\n  (c == d) ]]\n"
+        self.assertEqual(run_rule(BY_ID["BSH-WSP-003"], text).findings, [])
+
+    def test_a_multi_line_arithmetic_command_is_not_judged_by_wsp_005(self):
+        text = "(( x = 1 +\n  2 ))\n"
+        self.assertEqual(run_rule(BY_ID["BSH-WSP-005"], text).findings, [])
+
+    def test_a_multi_line_test_is_not_judged_by_wsp_005(self):
+        text = "[[ -n x &&\n  -n y ]]\n"
+        self.assertEqual(run_rule(BY_ID["BSH-WSP-005"], text).findings, [])

@@ -22,6 +22,25 @@ def _command(node, name):
         and literal(node.words_[0]) == name
 
 
+def _first_statement(fn):
+    """The first statement of a function after its `local` lines, or None."""
+    statements = after_locals(function_body(fn))
+    return statements[0] if statements else None
+
+
+def _assignments(node, message: str) -> list:
+    """Each assignment of RUN_LOG in one node, as a finding with the message; a write already seen is not repeated."""
+    findings, seen = [], set()
+    for word in assignment_words(node):
+        if assigned_name(word) == "RUN_LOG":
+            seen.add((word.line, word.col))
+            findings.append(Finding(word.line, word.col, message))
+    for write in writes(node):
+        if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
+            findings.append(Finding(write.line, write.col, message))
+    return findings
+
+
 class Obs001(Rule):
     """`main` calls `start_run_log "$@"` first, and it is the canonical function."""
 
@@ -37,12 +56,16 @@ class Obs001(Rule):
         if starter is not None and not matches(source, starter, "start_run_log"):
             findings.append(Finding(starter.line, starter.col, "`start_run_log` is not the canonical text"))
         if main is not None:
-            statements = after_locals(function_body(main))
-            target = statements[0] if statements else None
-            if not (_command(target, "start_run_log") and [w.text for w in target.words_[1:]] == ['"$@"']):
-                where = target or main
-                findings.append(Finding(where.line, where.col, '`main` does not call `start_run_log "$@"` first'))
+            findings += self._start_findings(main)
         return Outcome(True, findings)
+
+    @staticmethod
+    def _start_findings(main) -> list[Finding]:
+        target = _first_statement(main)
+        if not (_command(target, "start_run_log") and [w.text for w in target.words_[1:]] == ['"$@"']):
+            where = target or main
+            return [Finding(where.line, where.col, '`main` does not call `start_run_log "$@"` first')]
+        return []
 
 
 class Obs002(Rule):
@@ -56,42 +79,34 @@ class Obs002(Rule):
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
-        findings = []
         if imports_runtime(tree):
             return self._imported(tree)
-        declaration = next((n for n in tree.script.body
-                            if any(assigned_name(w) == "RUN_LOG" for w in assignment_words(n))), None)
-        if declaration is None:
-            findings.append(Finding(1, 1, "RUN_LOG is not declared at the top level"))
-        elif words_of(declaration) != ["declare", "RUN_LOG=''"] or declaration.assigns:
-            findings.append(Finding(declaration.line, declaration.col, "RUN_LOG is not declared as `declare RUN_LOG=''`"))
+        declaration = self._declaration(tree)
+        findings = self._declaration_findings(declaration)
         for node in tree.walk():
             if node is declaration or enclosing_function(node) == "start_run_log":
                 continue
-            seen = set()
-            for word in assignment_words(node):
-                if assigned_name(word) == "RUN_LOG":
-                    seen.add((word.line, word.col))
-                    findings.append(Finding(word.line, word.col, "RUN_LOG is assigned outside `start_run_log`"))
-            for write in writes(node):
-                if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
-                    findings.append(Finding(write.line, write.col, "RUN_LOG is assigned outside `start_run_log`"))
+            findings += _assignments(node, "RUN_LOG is assigned outside `start_run_log`")
         return Outcome(True, findings)
 
+    @staticmethod
+    def _declaration(tree):
+        return next((n for n in tree.script.body if any(assigned_name(w) == "RUN_LOG" for w in assignment_words(n))), None)
+
+    @staticmethod
+    def _declaration_findings(declaration) -> list[Finding]:
+        if declaration is None:
+            return [Finding(1, 1, "RUN_LOG is not declared at the top level")]
+        if words_of(declaration) != ["declare", "RUN_LOG=''"] or declaration.assigns:
+            return [Finding(declaration.line, declaration.col, "RUN_LOG is not declared as `declare RUN_LOG=''`")]
+        return []
 
     @staticmethod
     def _imported(tree) -> Outcome:
         """A script that imports `runtime.sh` neither declares nor assigns `RUN_LOG`: that file owns it."""
         findings = []
         for node in tree.walk():
-            seen = set()
-            for word in assignment_words(node):
-                if assigned_name(word) == "RUN_LOG":
-                    seen.add((word.line, word.col))
-                    findings.append(Finding(word.line, word.col, "RUN_LOG belongs to runtime.sh; do not declare or assign it"))
-            for write in writes(node):
-                if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
-                    findings.append(Finding(write.line, write.col, "RUN_LOG belongs to runtime.sh; do not declare or assign it"))
+            findings += _assignments(node, "RUN_LOG belongs to runtime.sh; do not declare or assign it")
         return Outcome(True, findings)
 
 
@@ -105,22 +120,30 @@ class Obs003(TreeRule):
         nothing writes to `RUN_LOG` except `log` itself."""
         outcome = Outcome()
         for node in calls(tree):
-            name = command_name(node)
-            if name == "log":
-                outcome.applicable = True
-                level = literal(node.words_[1]) if len(node.words_) > 1 else None
-                if len(node.words_) != 3 or level not in LEVELS:
-                    outcome.findings.append(Finding(node.line, node.col,
-                                                    "`log` takes a literal level (INFO, WARN or ERROR) and one message"))
-            elif effective_command(node)[0] == "logger":
-                outcome.applicable = True
-                outcome.findings.append(Finding(node.line, node.col, "`logger` bypasses `log`"))
-            if enclosing_function(node) != "log":
-                for r in node.redirs:
-                    if r.target is not None and any(param_name(p) == "RUN_LOG" for p in expansions(r.target)):
-                        outcome.applicable = True
-                        outcome.findings.append(Finding(r.line, r.col, "writes to RUN_LOG directly instead of through `log`"))
+            applies, found = self._call_findings(node)
+            direct = self._run_log_writes(node)
+            outcome.applicable = outcome.applicable or applies or bool(direct)
+            outcome.findings += found + direct
         return outcome
+
+    @staticmethod
+    def _call_findings(node) -> tuple:
+        """(whether the call is a logging call, its findings): `log` with a literal level and one message, no `logger`."""
+        if command_name(node) == "log":
+            level = literal(node.words_[1]) if len(node.words_) > 1 else None
+            bad = len(node.words_) != 3 or level not in LEVELS
+            return True, [Finding(node.line, node.col, "`log` takes a literal level (INFO, WARN or ERROR) and one message")] if bad else []
+        if effective_command(node)[0] == "logger":
+            return True, [Finding(node.line, node.col, "`logger` bypasses `log`")]
+        return False, []
+
+    @staticmethod
+    def _run_log_writes(node) -> list[Finding]:
+        """A redirection into RUN_LOG anywhere but inside `log`."""
+        if enclosing_function(node) == "log":
+            return []
+        return [Finding(r.line, r.col, "writes to RUN_LOG directly instead of through `log`") for r in node.redirs
+                if r.target is not None and any(param_name(p) == "RUN_LOG" for p in expansions(r.target))]
 
 
 class Obs004(Rule):
@@ -132,17 +155,22 @@ class Obs004(Rule):
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
-        findings = []
-        traps = sorted((n for n in calls(tree) if effective_command(n)[0] == "trap" and enclosing_function(n) != "trap_signals"),
-                       key=lambda n: (n.line, n.col))
-        if not traps:
-            findings.append(Finding(1, 1, "there is no ERR trap"))
-        elif code_lines(source, traps[0].line, traps[0].end_line) != canonical_lines("trap-err"):
-            findings.append(Finding(traps[0].line, traps[0].col, "the first trap is not the canonical ERR trap"))
+        findings = self._trap_findings(source, tree)
         handler = functions(source).get("on_error")
         if handler is not None and not matches(source, handler, "on_error"):
             findings.append(Finding(handler.line, handler.col, "`on_error` is not the canonical text"))
         return Outcome(True, findings)
+
+    @staticmethod
+    def _trap_findings(source: SourceFile, tree) -> list[Finding]:
+        """The first trap (outside `trap_signals`) is the canonical ERR trap."""
+        traps = sorted((n for n in calls(tree) if effective_command(n)[0] == "trap" and enclosing_function(n) != "trap_signals"),
+                       key=lambda n: (n.line, n.col))
+        if not traps:
+            return [Finding(1, 1, "there is no ERR trap")]
+        if code_lines(source, traps[0].line, traps[0].end_line) != canonical_lines("trap-err"):
+            return [Finding(traps[0].line, traps[0].col, "the first trap is not the canonical ERR trap")]
+        return []
 
 
 class Obs005(Rule):
@@ -161,13 +189,16 @@ class Obs005(Rule):
         if ender is not None and not matches(source, ender, "end_run_log"):
             findings.append(Finding(ender.line, ender.col, "`end_run_log` is not the canonical text"))
         if cleanup is not None:
-            statements = after_locals(function_body(cleanup))
-            first = statements[0] if statements else None
-            ok = _command(first, "end_run_log") and [w.text for w in first.words_[1:]] == ['"${status}"']
-            if not ok:
-                where = first or cleanup
-                findings.append(Finding(where.line, where.col, '`cleanup` does not first call `end_run_log "${status}"`'))
+            findings += self._end_findings(cleanup)
         return Outcome(True, findings)
+
+    @staticmethod
+    def _end_findings(cleanup) -> list[Finding]:
+        first = _first_statement(cleanup)
+        if not (_command(first, "end_run_log") and [w.text for w in first.words_[1:]] == ['"${status}"']):
+            where = first or cleanup
+            return [Finding(where.line, where.col, '`cleanup` does not first call `end_run_log "${status}"`')]
+        return []
 
 
 class Obs006(Rule):
@@ -185,18 +216,26 @@ class Obs006(Rule):
         called = {command_name(n) for n in calls(main)}
         outcome = Outcome()
         for name, fn in fns.items():
-            if name == "main" or name not in called or name == "usage" or name in CANONICAL_FUNCTIONS \
-                    or name.startswith(("require_", "check_")):
+            if not self._is_work_function(name, called):
                 continue
             outcome.applicable = True
-            statements = after_locals(function_body(fn))
-            first = statements[0] if statements else None
-            ok = (_command(first, "log") and len(first.words_) == 3 and literal(first.words_[1]) == "INFO"
-                  and first.words_[2].static_value() is not None)
-            if not ok:
+            first = _first_statement(fn)
+            if not self._logs_info(first):
                 where = first or fn
                 outcome.findings.append(Finding(where.line, where.col, f"`{name}` does not log an INFO line when it starts"))
         return outcome
+
+    @staticmethod
+    def _is_work_function(name: str, called: set) -> bool:
+        """Called by `main`, and not `main`, `usage`, a canonical function, or a `require_*` or `check_*`."""
+        return not (name == "main" or name not in called or name == "usage" or name in CANONICAL_FUNCTIONS
+                    or name.startswith(("require_", "check_")))
+
+    @staticmethod
+    def _logs_info(first) -> bool:
+        """`log INFO "literal message"`."""
+        return (_command(first, "log") and len(first.words_) == 3 and literal(first.words_[1]) == "INFO"
+                and first.words_[2].static_value() is not None)
 
 
 class Obs007(TreeRule):
@@ -230,21 +269,42 @@ class Obs008(Rule):
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
+        findings = self._canonical_findings(source)
+        body = tree.script.body
+        entry = self._entry(body)
+        calls_at = self._indexes(body, lambda n: words_of(n) == ["trap_signals"])
+        if not calls_at:
+            findings.append(self._missing_call(body, entry))
+        return Outcome(True, findings + self._misplaced(body, calls_at, entry))
+
+    @staticmethod
+    def _entry(body):
+        """The index of the last top-level `main "$@"`, or None."""
+        return next((i for i in range(len(body) - 1, -1, -1) if words_of(body[i]) == ["main", '"$@"']), None)
+
+    @staticmethod
+    def _indexes(body, wanted) -> list[int]:
+        """The indexes of the top-level simple commands that `wanted` accepts."""
+        return [i for i, n in enumerate(body) if n.kind == "simple" and wanted(n)]
+
+    @staticmethod
+    def _canonical_findings(source: SourceFile) -> list[Finding]:
         findings = []
         for name in ("on_signal", "trap_signals"):
             node = functions(source).get(name)
             if node is not None and not matches(source, node, name):
                 findings.append(Finding(node.line, node.col, f"`{name}` is not the canonical text"))
-        body = tree.script.body
-        entry = next((i for i in range(len(body) - 1, -1, -1) if words_of(body[i]) == ["main", '"$@"']), None)
-        traps = [i for i, n in enumerate(body) if n.kind == "simple" and effective_command(n)[0] == "trap"]
-        calls_at = [i for i, n in enumerate(body) if n.kind == "simple" and words_of(n) == ["trap_signals"]]
-        if not calls_at:
-            where = body[entry] if entry is not None else None
-            findings.append(Finding(where.line if where else 1, where.col if where else 1,
-                                    "there is no `trap_signals` call before `main \"$@\"`"))
-        for i in calls_at:
-            if (traps and i < max(traps)) or (entry is not None and i > entry):
-                findings.append(Finding(body[i].line, body[i].col,
-                                        "`trap_signals` goes after the two traps and before `main \"$@\"`"))
-        return Outcome(True, findings)
+        return findings
+
+    @staticmethod
+    def _missing_call(body, entry) -> Finding:
+        """Reported at `main "$@"`, or at line 1 when there is none."""
+        where = body[entry] if entry is not None else None
+        return Finding(where.line if where else 1, where.col if where else 1, "there is no `trap_signals` call before `main \"$@\"`")
+
+    @staticmethod
+    def _misplaced(body, calls_at: list, entry) -> list[Finding]:
+        """A `trap_signals` call before the last top-level `trap`, or after `main "$@"`."""
+        traps = Obs008._indexes(body, lambda n: effective_command(n)[0] == "trap")
+        return [Finding(body[i].line, body[i].col, "`trap_signals` goes after the two traps and before `main \"$@\"`")
+                for i in calls_at if (traps and i < max(traps)) or (entry is not None and i > entry)]

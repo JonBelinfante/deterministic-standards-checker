@@ -66,7 +66,10 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
     if args.command == "explain":
         _explain(catalogue, args.rule, out)
         return EXIT_CONFORMS
+    return _check(args, catalogue, rule_classes, clock, out)
 
+
+def _check(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
     root = Path(args.root)
     if not root.is_dir():
         raise InputError(f"--root {args.root} is not a directory")
@@ -85,6 +88,14 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
     return EXIT_CONFORMS if result.conforms else EXIT_DOES_NOT_CONFORM
 
 
+def _parse(argv) -> tuple:
+    """(the arguments, 0), or (None, the exit code) when argparse has already written its usage message."""
+    try:
+        return _parser().parse_args(argv), EXIT_CONFORMS
+    except SystemExit as exit_request:
+        return None, exit_request.code if isinstance(exit_request.code, int) else EXIT_INPUT_ERROR
+
+
 def main(argv: Optional[Sequence[str]] = None, *, catalogue: Optional[Catalogue] = None, rule_classes=None,
          clock=None, out: Optional[TextIO] = None, err: Optional[TextIO] = None) -> int:
     """Run the command line and return the exit code. The arguments after the program name are `argv`.
@@ -93,10 +104,9 @@ def main(argv: Optional[Sequence[str]] = None, *, catalogue: Optional[Catalogue]
     """
     out = out if out is not None else sys.stdout
     err = err if err is not None else sys.stderr
-    try:
-        args = _parser().parse_args(argv)
-    except SystemExit as exit_request:  # argparse has written the usage message
-        return exit_request.code if isinstance(exit_request.code, int) else EXIT_INPUT_ERROR
+    args, code = _parse(argv)
+    if args is None:
+        return code
     try:
         return _run(
             args,

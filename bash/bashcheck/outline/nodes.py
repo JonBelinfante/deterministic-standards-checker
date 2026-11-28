@@ -134,11 +134,7 @@ class Node:
         if k in ("script", "group", "subshell"):
             yield self.body
         elif k == "if":
-            for b in self.branches:
-                yield b.cond
-                yield b.body
-            if self.else_body is not None:
-                yield self.else_body
+            yield from self._if_lists()
         elif k in ("while", "until"):
             yield self.cond
             yield self.body
@@ -147,7 +143,20 @@ class Node:
         elif k == "case":
             for b in self.branches:
                 yield b.body
-        elif k == "function":
+        else:
+            yield from self._other_lists()
+
+    def _if_lists(self) -> Iterator[list["Node"]]:
+        for b in self.branches:
+            yield b.cond
+            yield b.body
+        if self.else_body is not None:
+            yield self.else_body
+
+    def _other_lists(self) -> Iterator[list["Node"]]:
+        """The lists of a function, `time`, a pipeline or an and-or list."""
+        k = self.kind
+        if k == "function":
             yield [self.body_node]
         elif k == "time":
             if self.body_node is not None:
@@ -168,22 +177,29 @@ class Node:
             yield from self.assigns
             yield from self.words_
         elif k in ("for", "select"):
-            if self.items:
-                yield from self.items
-            if self.arith_parts:
-                yield Word(self.arith_parts, 0, 0, self.arith, self.line, self.col)
+            yield from self._loop_words()
         elif k == "case":
-            yield self.subject
-            for b in self.branches:
-                yield from b.patterns
+            yield from self._case_words()
         elif k == "test":
-            for item in self.items:
-                if isinstance(item, Word):
-                    yield item
+            yield from self._test_words()
         elif k == "arith":
             yield Word(self.parts, 0, 0, self.text, self.line, self.col)
         for r in self.redirs:
             yield r.target
+
+    def _test_words(self) -> Iterator[Word]:
+        yield from (item for item in self.items if isinstance(item, Word))
+
+    def _loop_words(self) -> Iterator[Word]:
+        if self.items:
+            yield from self.items
+        if self.arith_parts:
+            yield Word(self.arith_parts, 0, 0, self.arith, self.line, self.col)
+
+    def _case_words(self) -> Iterator[Word]:
+        yield self.subject
+        for b in self.branches:
+            yield from b.patterns
 
     def substitutions(self) -> Iterator[list["Node"]]:
         """Statement lists inside this node's own words and here-document bodies."""
@@ -369,17 +385,28 @@ def dump(node: Node, indent: int = 0) -> str:
         head += " " + " ".join(w.text for w in node.assigns + node.words_)
     lines = [head]
     if node.kind == "if":
-        for b in node.branches:
-            lines.append(f"{pad}  {b.kw} {b.line}:{b.col}")
-            lines += [dump(c, indent + 2) for c in b.cond + b.body]
-        if node.else_body is not None:
-            lines.append(f"{pad}  else {node.else_pos[0]}:{node.else_pos[1]}")
-            lines += [dump(c, indent + 2) for c in node.else_body]
+        lines += _dump_if(node, pad, indent)
     elif node.kind == "case":
-        for b in node.branches:
-            lines.append(f"{pad}  branch {b.line}:{b.col} " + " | ".join(p.text for p in b.patterns))
-            lines += [dump(c, indent + 2) for c in b.body]
+        lines += _dump_case(node, pad, indent)
     else:
-        for c in node.children():
-            lines.append(dump(c, indent + 1))
+        lines += [dump(c, indent + 1) for c in node.children()]
     return "\n".join(lines)
+
+
+def _dump_if(node: Node, pad: str, indent: int) -> list[str]:
+    lines = []
+    for b in node.branches:
+        lines.append(f"{pad}  {b.kw} {b.line}:{b.col}")
+        lines += [dump(c, indent + 2) for c in b.cond + b.body]
+    if node.else_body is not None:
+        lines.append(f"{pad}  else {node.else_pos[0]}:{node.else_pos[1]}")
+        lines += [dump(c, indent + 2) for c in node.else_body]
+    return lines
+
+
+def _dump_case(node: Node, pad: str, indent: int) -> list[str]:
+    lines = []
+    for b in node.branches:
+        lines.append(f"{pad}  branch {b.line}:{b.col} " + " | ".join(p.text for p in b.patterns))
+        lines += [dump(c, indent + 2) for c in b.body]
+    return lines

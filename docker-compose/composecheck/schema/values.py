@@ -26,7 +26,11 @@ def type_of(node) -> Tuple[str, Any]:
         return "null", None
     if node.style != "plain":
         return "string", node.value
-    text = node.value
+    return _plain_type(node.value)
+
+
+def _plain_type(text: str) -> Tuple[str, Any]:
+    """The type of a plain scalar, from its text."""
     if text == "" or text in NULL_WORDS:
         return "null", None
     if text in BOOLEAN_WORDS:

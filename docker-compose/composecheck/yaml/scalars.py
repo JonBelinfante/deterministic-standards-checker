@@ -3,7 +3,7 @@
 Each function reads from the cursor and leaves it at the end of what it read. Quoted scalars must close on the line
 they open on; a block scalar is read in full here.
 """
-from typing import Tuple
+from typing import Optional, Tuple
 
 from .cursor import Cursor
 
@@ -63,24 +63,36 @@ def read_double(cur: Cursor) -> str:
             out.append(c)
             i += 1
             continue
-        n = text[i + 1] if i + 1 < cur.size else ""
-        if n in ("", "\n"):
-            cur.error("unclosed quotation mark", start)  # a line break inside quotes is not supported
-        if n in HEX_LENGTH:
-            digits = text[i + 2:i + 2 + HEX_LENGTH[n]]
-            if len(digits) != HEX_LENGTH[n] or any(d not in HEX_DIGITS for d in digits):
-                cur.error("invalid escape in a double-quoted text", i)
-            code = int(digits, 16)
-            if code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
-                cur.error("invalid escape in a double-quoted text", i)
-            out.append(chr(code))
-            i += 2 + HEX_LENGTH[n]
-            continue
-        if n in ESCAPES:
-            out.append(ESCAPES[n])
-            i += 2
-            continue
-        cur.error("unknown escape in a double-quoted text", i)
+        piece, i = _escape(cur, i, start)
+        out.append(piece)
+
+
+def _escape(cur: Cursor, i: int, start: int) -> Tuple[str, int]:
+    """The escape that starts with the backslash at `i`: (its character, the index after it)."""
+    n = cur.text[i + 1] if i + 1 < cur.size else ""
+    if n in ("", "\n"):
+        cur.error("unclosed quotation mark", start)  # a line break inside quotes is not supported
+    if n in HEX_LENGTH:
+        return _hex_escape(cur, i, n)
+    if n in ESCAPES:
+        return ESCAPES[n], i + 2
+    return cur.error("unknown escape in a double-quoted text", i)
+
+
+def _hex_escape(cur: Cursor, i: int, n: str) -> Tuple[str, int]:
+    """`\\xNN`, `\\uNNNN` or `\\UNNNNNNNN`."""
+    digits = cur.text[i + 2:i + 2 + HEX_LENGTH[n]]
+    if len(digits) != HEX_LENGTH[n] or any(d not in HEX_DIGITS for d in digits):
+        cur.error("invalid escape in a double-quoted text", i)
+    code = int(digits, 16)
+    if code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
+        cur.error("invalid escape in a double-quoted text", i)
+    return chr(code), i + 2 + HEX_LENGTH[n]
+
+
+def read_quoted(cur: Cursor, quote: str) -> Tuple[str, str]:
+    """A quoted scalar that starts with `quote`: (its text, `single` or `double`)."""
+    return (read_single(cur), "single") if quote == "'" else (read_double(cur), "double")
 
 
 def read_plain_block(cur: Cursor) -> str:
@@ -103,16 +115,7 @@ def read_plain_flow(cur: Cursor) -> str:
     parts = []
     while True:
         start = cur.pos
-        i = start
-        while i < cur.size:
-            c = text[i]
-            if c in "\n" + FLOW_STOP:
-                break
-            if c == ":" and (i + 1 >= cur.size or text[i + 1] in " \t\n" + FLOW_STOP):
-                break
-            if c == "#" and i > start and text[i - 1] in " \t":
-                break
-            i += 1
+        i = _plain_flow_end(cur, start)
         piece = text[start:i].rstrip(" \t")
         if piece:
             parts.append(piece)
@@ -125,36 +128,77 @@ def read_plain_flow(cur: Cursor) -> str:
         return " ".join(parts)
 
 
+def _plain_flow_end(cur: Cursor, start: int) -> int:
+    """Where a plain scalar in flow context ends on this line."""
+    i = start
+    while i < cur.size:
+        if _plain_flow_stops(cur, i, start):
+            break
+        i += 1
+    return i
+
+
+def _plain_flow_stops(cur: Cursor, i: int, start: int) -> bool:
+    """A newline, a flow indicator, a `:` followed by a blank or an indicator, or a ` #` comment."""
+    text = cur.text
+    c = text[i]
+    if c in "\n" + FLOW_STOP:
+        return True
+    if c == ":":
+        return i + 1 >= cur.size or text[i + 1] in " \t\n" + FLOW_STOP
+    return c == "#" and i > start and text[i - 1] in " \t"
+
+
 def read_block_scalar(cur: Cursor, parent_indent: int) -> Tuple[str, str]:
     """A literal (`|`) or folded (`>`) scalar. The cursor is on the indicator. Returns the value and the style.
 
     The content indentation is the first content line's, or the parent's plus an explicit indicator. Chomping: clip
     (default), strip (`-`) or keep (`+`).
     """
-    text = cur.text
     style = "literal" if cur.char() == "|" else "folded"
+    chomp, explicit = _read_indicators(cur)
+    cur.end_of_value()
+    content_indent = max(parent_indent, 0) + explicit if explicit is not None else None
+    lines = _content_lines(cur, parent_indent, content_indent)  # the content lines, with None for a blank line
+    trailing = 0
+    while lines and lines[-1] is None:
+        lines.pop()
+        trailing += 1
+    if style == "literal":
+        body = "\n".join("" if line is None else line for line in lines)
+    else:
+        body = _fold(lines)
+    return _chomped(body, lines, trailing, chomp), style
+
+
+def _read_indicators(cur: Cursor) -> Tuple[str, Optional[int]]:
+    """The chomping and indentation indicators after `|` or `>`, in either order; leaves the cursor after them."""
+    text = cur.text
     i = cur.pos + 1
     chomp = None
     explicit = None
     while i < cur.size and text[i] in "+-0123456789":
-        c = text[i]
-        if c in "+-":
-            if chomp is not None:
-                cur.error("a block scalar has two chomping indicators", i)
-            chomp = "strip" if c == "-" else "keep"
-        else:
-            if explicit is not None or c == "0":
-                cur.error("a block scalar has an invalid indentation indicator", i)
-            explicit = int(c)
+        chomp, explicit = _indicator(cur, i, text[i], chomp, explicit)
         i += 1
-    chomp = chomp or "clip"
     cur.pos = i
-    cur.end_of_value()
+    return chomp or "clip", explicit
 
-    content_indent = None
-    if explicit is not None:
-        content_indent = max(parent_indent, 0) + explicit
-    lines = []  # the content lines, with None for a blank line
+
+def _indicator(cur: Cursor, i: int, c: str, chomp: Optional[str], explicit: Optional[int]) -> Tuple[Optional[str], Optional[int]]:
+    """One indicator character: a chomping one (`-` strip, `+` keep) or an indentation digit; each may appear once."""
+    if c in "+-":
+        if chomp is not None:
+            cur.error("a block scalar has two chomping indicators", i)
+        return ("strip" if c == "-" else "keep"), explicit
+    if explicit is not None or c == "0":
+        cur.error("a block scalar has an invalid indentation indicator", i)
+    return chomp, int(c)
+
+
+def _content_lines(cur: Cursor, parent_indent: int, content_indent: Optional[int]) -> list:
+    """The lines of a block scalar's content, with None for a blank line; leaves the cursor at the end of the last one."""
+    text = cur.text
+    lines = []
     p = cur.after_line(cur.pos)
     while p < cur.size:
         e = cur.eol(p)
@@ -174,24 +218,18 @@ def read_block_scalar(cur: Cursor, parent_indent: int) -> Tuple[str, str]:
         p = e + 1
     if p - 1 >= cur.pos:
         cur.pos = min(p - 1, cur.size)
+    return lines
 
-    trailing = 0
-    while lines and lines[-1] is None:
-        lines.pop()
-        trailing += 1
-    if style == "literal":
-        body = "\n".join("" if line is None else line for line in lines)
-    else:
-        body = _fold(lines)
+
+def _chomped(body: str, lines: list, trailing: int, chomp: str) -> str:
+    """The value of a block scalar after chomping: clip (one final newline), strip (none) or keep (all of them)."""
     if not lines:
-        value = "\n" * trailing if chomp == "keep" else ""
-    elif chomp == "strip":
-        value = body
-    elif chomp == "keep":
-        value = body + "\n" * (1 + trailing)
-    else:
-        value = body + "\n"
-    return value, style
+        return "\n" * trailing if chomp == "keep" else ""
+    if chomp == "strip":
+        return body
+    if chomp == "keep":
+        return body + "\n" * (1 + trailing)
+    return body + "\n"
 
 
 def _fold(lines) -> str:

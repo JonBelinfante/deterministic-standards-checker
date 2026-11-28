@@ -62,15 +62,24 @@ def lineage(dockerfile: Dockerfile, stage: Stage) -> List[Stage]:
     return chain
 
 
+def _from_flag(instruction: Instruction) -> Optional[str]:
+    return next((flag.value for flag in instruction.flags if flag.name == "from"), None)
+
+
+def _earlier_stage_named(dockerfile: Dockerfile, stage: Stage, value: str) -> Optional[Stage]:
+    return next((earlier for earlier in dockerfile.stages[: stage.index]
+                 if earlier.name is not None and earlier.name == value.lower()), None)
+
+
 def copy_source(dockerfile: Dockerfile, stage: Stage, instruction: Instruction) -> Tuple[str, Optional[Stage]]:
     """What `COPY --from=X` names: ("none", None) without the flag; ("stage", the earlier stage) for a name or a number of an
     earlier stage; ("image", None) for a reference holding `/` or `:`; ("unknown", None) otherwise."""
-    value = next((flag.value for flag in instruction.flags if flag.name == "from"), None)
+    value = _from_flag(instruction)
     if value is None:
         return "none", None
-    for earlier in dockerfile.stages[: stage.index]:
-        if earlier.name is not None and earlier.name == value.lower():
-            return "stage", earlier
+    earlier = _earlier_stage_named(dockerfile, stage, value)
+    if earlier is not None:
+        return "stage", earlier
     if value.isdigit() and int(value) < stage.index:
         return "stage", dockerfile.stages[int(value)]
     if "/" in value or ":" in value:

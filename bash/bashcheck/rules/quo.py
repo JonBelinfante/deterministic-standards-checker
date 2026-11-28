@@ -60,19 +60,22 @@ class Quo001(Rule):
         """The words of a statement where an unquoted expansion matters: a command's words (not those of `let` and
         `((`), the elements of an array literal, a `for` list, and redirection targets."""
         if node.kind == "simple":
-            for assign in node.assigns:  # a plain value is exempt; the elements of an array are not
-                yield from self._array_elements(assign)
-            words = node.words_
-            if words and words[0].static_value() in DECLARATION_COMMANDS:
-                for arg in words[1:]:
-                    yield from self._array_elements(arg)
-            elif not (words and words[0].static_value() in ARITHMETIC_COMMANDS):
-                yield from words
+            yield from self._simple_words(node)
         elif node.kind in ("for", "select") and node.items:
             yield from node.items
         for r in node.redirs:
             if r.heredoc is None and r.target is not None:
                 yield r.target
+
+    def _simple_words(self, node: Node) -> Iterator[Word]:
+        for assign in node.assigns:  # a plain value is exempt; the elements of an array are not
+            yield from self._array_elements(assign)
+        words = node.words_
+        if words and words[0].static_value() in DECLARATION_COMMANDS:
+            for arg in words[1:]:
+                yield from self._array_elements(arg)
+        elif not (words and words[0].static_value() in ARITHMETIC_COMMANDS):
+            yield from words
 
 
 # -- QUO-002 to QUO-005: the expansions and quotes anywhere in the file -------------------------------
@@ -151,12 +154,21 @@ class Quo004(TreeRule):
                 outcome.applicable = True
             elif part.kind == "dq":
                 outcome.applicable = True
-                if all(q.kind == "lit" for q in part.inner):
-                    text = "".join(q.text for q in part.inner)
-                    if "'" not in text and not DOUBLE_QUOTE_ESCAPE.search(text):
-                        outcome.findings.append(Finding(part.line, part.col, "this string has no expansion; use single quotes"))
+                finding = self._no_expansion(part)
+                if finding is not None:
+                    outcome.findings.append(finding)
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
+
+    @staticmethod
+    def _no_expansion(part):
+        """A double-quoted string with no expansion, no `'` and no escape needs no double quotes."""
+        if not all(q.kind == "lit" for q in part.inner):
+            return None
+        text = "".join(q.text for q in part.inner)
+        if "'" not in text and not DOUBLE_QUOTE_ESCAPE.search(text):
+            return Finding(part.line, part.col, "this string has no expansion; use single quotes")
+        return None
 
 
 CONSTANT_EXPANSION = re.compile(r"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$")
@@ -171,11 +183,7 @@ class Quo005(TreeRule):
     def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
         """The pattern after `=~` is an unquoted expansion of a `readonly` constant, such as `${INTEGER_PATTERN}`,
         so that the expression is visible and named."""
-        constants = set()
-        for statement in tree.script.body:
-            if first_word(statement) == "readonly":
-                name = next((w.text.split("=")[0] for w in statement.words_[1:] if not w.text.startswith("-")), "")
-                constants.add(name)
+        constants = self._readonly_constants(tree)
         outcome = Outcome()
         for node in tree.walk():
             if node.kind != "test":
@@ -183,12 +191,27 @@ class Quo005(TreeRule):
             for i, item in enumerate(node.items):
                 if isinstance(item, Word) and item.is_plain() and item.text == "=~":
                     outcome.applicable = True
-                    target = node.items[i + 1] if i + 1 < len(node.items) else None
-                    if not (isinstance(target, Word) and self._is_constant(target, constants)):
-                        where = target if isinstance(target, Word) else item
-                        outcome.findings.append(Finding(where.line, where.col, "the pattern after `=~` must be an unquoted expansion of a `readonly` constant, such as `${INTEGER_PATTERN}`"))
+                    finding = self._pattern_finding(node, i, item, constants)
+                    if finding is not None:
+                        outcome.findings.append(finding)
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
+
+    @staticmethod
+    def _readonly_constants(tree: Outline) -> set:
+        constants = set()
+        for statement in tree.script.body:
+            if first_word(statement) == "readonly":
+                constants.add(next((w.text.split("=")[0] for w in statement.words_[1:] if not w.text.startswith("-")), ""))
+        return constants
+
+    def _pattern_finding(self, node, i: int, item, constants: set):
+        """The pattern after `=~` must be an unquoted expansion of a readonly constant."""
+        target = node.items[i + 1] if i + 1 < len(node.items) else None
+        if isinstance(target, Word) and self._is_constant(target, constants):
+            return None
+        where = target if isinstance(target, Word) else item
+        return Finding(where.line, where.col, "the pattern after `=~` must be an unquoted expansion of a `readonly` constant, such as `${INTEGER_PATTERN}`")
 
     @staticmethod
     def _is_constant(word: Word, constants) -> bool:

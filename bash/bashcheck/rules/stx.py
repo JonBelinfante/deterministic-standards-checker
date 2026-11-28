@@ -33,23 +33,28 @@ def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
         return 4 if is_config_load(source, node) else None
     if node.kind != "simple":
         return None
-    words = words_of(node)
-    if words == ["set", "-Eeuo", "pipefail"]:
-        return 0
-    if words[:1] == ["shopt"]:
-        return 2
-    if words == ["export", "LC_COLLATE=C"]:
-        return 3
-    if words[:1] == ["trap"] or words == ["trap_signals"]:
-        return 9
-    if words == ["main", '"$@"']:
-        return 10
+    return _simple_stage(node, words_of(node), import_ids)
+
+
+# A top-level command that is exactly these words, or that starts with this word, and the stage it belongs to.
+EXACT_WORDS = {("set", "-Eeuo", "pipefail"): 0, ("export", "LC_COLLATE=C"): 3, ("trap_signals",): 9, ("main", '"$@"'): 10}
+FIRST_WORDS = {"shopt": 2, "trap": 9}
+
+
+def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
+    """The stage of a simple top-level command, from its words."""
+    fixed = EXACT_WORDS.get(tuple(words), FIRST_WORDS.get(words[0]) if words else None)
+    if fixed is not None:
+        return fixed
     if is_import(node):
         return 6
+    return _declaration_stage(node, words, import_ids)
+
+
+def _declaration_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
+    """The stage of a `readonly` or `declare` statement: constants and imported values, or the state declarations."""
     if words[:1] == ["readonly"]:
-        if id(node) in import_ids or words[1:2] == ['CONFIG_FILE="${CONFIG_FILE:-}"']:
-            return 4
-        return 5
+        return 4 if id(node) in import_ids or words[1:2] == ['CONFIG_FILE="${CONFIG_FILE:-}"'] else 5
     if words[:1] == ["declare"] and any(assigned_name(w) in ("RUN_LOG", "CLEANUP_PATHS") for w in assignment_words(node)):
         return 7
     return None
@@ -67,7 +72,6 @@ class Stx001(Rule):
         import_ids = {id(n) for n, _, _ in imports(source)}
         findings = []
         highest = -1
-        sort_sensitive = None  # whether any command depends on sort order: asked once, and only if there is a locale pin
         for node in tree.script.body:
             stage = stage_of(source, node, import_ids)
             if stage is None:
@@ -75,11 +79,14 @@ class Stx001(Rule):
             if stage < highest:
                 findings.append(Finding(node.line, node.col, f"the {STAGES[stage]} comes before the {STAGES[highest]}"))
             highest = max(highest, stage)
-            if stage == 3 and sort_sensitive is None:
-                sort_sensitive = any(name in SORT_SENSITIVE for _, name, _ in external_commands(tree))
-            if stage == 3 and not sort_sensitive:
+            if stage == 3 and not self._sort_sensitive(tree):  # asked only if there is a locale pin
                 findings.append(Finding(node.line, node.col, "the locale pin is left out when no command depends on sort order"))
         return Outcome(True, findings)
+
+    @staticmethod
+    def _sort_sensitive(tree) -> bool:
+        """Whether any command depends on sort order."""
+        return any(name in SORT_SENSITIVE for _, name, _ in external_commands(tree))
 
 
 class Stx002(Rule):
@@ -139,16 +146,25 @@ class Stx005(Rule):
         fns = functions(source)
         if tree is None or len(fns) < 2:
             return Outcome()
-        graph = call_graph(tree)
+        findings = self._defined_late(fns, call_graph(tree)) + self._main_not_last(fns)
+        return Outcome(True, sorted(findings, key=lambda f: (f.line, f.column)))
+
+    @staticmethod
+    def _defined_late(fns: dict, graph: dict) -> list[Finding]:
+        """A function defined after a function that calls it."""
         findings = []
         for name, fn in fns.items():
             callers = sorted(c for c, called in graph.items() if c in fns and c != name and name in called and fns[c].line < fn.line)
             if callers:
                 findings.append(Finding(fn.line, fn.col, f"`{name}` is defined after `{callers[0]}`, which calls it"))
+        return findings
+
+    @staticmethod
+    def _main_not_last(fns: dict) -> list[Finding]:
         last = max(fns.values(), key=lambda f: f.line)
         if "main" in fns and last is not fns["main"]:
-            findings.append(Finding(fns["main"].line, fns["main"].col, "`main` is not the last function"))
-        return Outcome(True, sorted(findings, key=lambda f: (f.line, f.column)))
+            return [Finding(fns["main"].line, fns["main"].col, "`main` is not the last function")]
+        return []
 
 
 def _library_tree(source: SourceFile):

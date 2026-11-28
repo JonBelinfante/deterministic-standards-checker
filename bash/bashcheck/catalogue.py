@@ -59,17 +59,20 @@ class Catalogue:
         for rule in self.rules:
             if rule.id in self._by_id:
                 raise CatalogueError(f"rule {rule.id} appears twice")
-            if rule.tiers not in TIERS:
-                raise CatalogueError(f"rule {rule.id}: tiers {rule.tiers!r} is not one of {TIERS}")
-            if rule.profile not in PROFILES:
-                raise CatalogueError(f"rule {rule.id}: profile {rule.profile!r} is not one of {PROFILES}")
-            for principle in rule.principles:
-                if principle not in self.principles:
-                    raise CatalogueError(f"rule {rule.id} cites unknown principle {principle}")
-            for field in ("text", "why", "fix"):
-                if not getattr(rule, field).strip():
-                    raise CatalogueError(f"rule {rule.id} has no {field}")
+            self._check_rule(rule)
             self._by_id[rule.id] = rule
+
+    def _check_rule(self, rule: "RuleInfo") -> None:
+        """Refuse a rule whose tiers, profile or principles are not known, or whose text, reason or fix is empty."""
+        for label, value, allowed in (("tiers", rule.tiers, TIERS), ("profile", rule.profile, PROFILES)):
+            if value not in allowed:
+                raise CatalogueError(f"rule {rule.id}: {label} {value!r} is not one of {allowed}")
+        for principle in rule.principles:
+            if principle not in self.principles:
+                raise CatalogueError(f"rule {rule.id} cites unknown principle {principle}")
+        for field in ("text", "why", "fix"):
+            if not getattr(rule, field).strip():
+                raise CatalogueError(f"rule {rule.id} has no {field}")
 
     @classmethod
     def load(cls, path: Optional[Path] = None) -> "Catalogue":

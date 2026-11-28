@@ -27,6 +27,14 @@ class Ver001(Rule):
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
+        findings = self._expansion_findings(tree) + self._assignment_findings(tree)
+        for node in (n for n in tree.walk() if n.kind == "simple" and n.words_):
+            findings += self._command_findings(node)
+        return Outcome(True, sorted(findings, key=lambda f: (f.line, f.column)))
+
+    @staticmethod
+    def _expansion_findings(tree) -> list[Finding]:
+        """A later variable or an `@` transform in an expansion."""
         findings = []
         for part, _ in tree.parts():
             if part.kind != "param":
@@ -37,21 +45,25 @@ class Ver001(Rule):
             m = TRANSFORM.match(part.text)
             if m and m.group(2) in POST50_TRANSFORMS:
                 findings.append(Finding(part.line, part.col, f"`@{m.group(2)}` needs a Bash newer than 5.0"))
-        for node in tree.walk():
-            for word in assignment_words(node):
-                if assigned_name(word) in POST50_VARIABLES:
-                    findings.append(Finding(word.line, word.col, f"`{assigned_name(word)}` needs a Bash newer than 5.0"))
-        for node in (n for n in tree.walk() if n.kind == "simple" and n.words_):
-            name, args = effective_command(node)
-            if name == "shopt":
-                for a in args:
-                    if literal(a) in POST50_SHOPT:
-                        findings.append(Finding(a.line, a.col, f"`shopt {literal(a)}` needs a Bash newer than 5.0"))
-            for letter in POST50_OPTIONS.get(name, ()):
-                for a in args:
-                    if has_short_option(a, letter):
-                        findings.append(Finding(a.line, a.col, f"`{name} -{letter}` needs a Bash newer than 5.0"))
-        return Outcome(True, sorted(findings, key=lambda f: (f.line, f.column)))
+        return findings
+
+    @staticmethod
+    def _assignment_findings(tree) -> list[Finding]:
+        return [Finding(word.line, word.col, f"`{assigned_name(word)}` needs a Bash newer than 5.0")
+                for node in tree.walk() for word in assignment_words(node) if assigned_name(word) in POST50_VARIABLES]
+
+    @staticmethod
+    def _command_findings(node) -> list[Finding]:
+        """A `shopt` name or a command option that needs a Bash newer than 5.0."""
+        findings = []
+        name, args = effective_command(node)
+        if name == "shopt":
+            findings += [Finding(a.line, a.col, f"`shopt {literal(a)}` needs a Bash newer than 5.0")
+                         for a in args if literal(a) in POST50_SHOPT]
+        for letter in POST50_OPTIONS.get(name, ()):
+            findings += [Finding(a.line, a.col, f"`{name} -{letter}` needs a Bash newer than 5.0")
+                         for a in args if has_short_option(a, letter)]
+        return findings
 
 
 class Ver002(Rule):
@@ -64,13 +76,23 @@ class Ver002(Rule):
         if tree is None or header_of(source).kind == "library":
             return Outcome()
         body = tree.script.body
-        index = next((i for i, n in enumerate(body) if n.kind == "simple" and not n.assigns
-                      and [w.text for w in n.words_] == STRICT_MODE), None)
+        index = self._strict_mode_index(body)
         if index is None:
             return Outcome()
+        return Outcome(True, self._guard_findings(source, body, index))
+
+    @staticmethod
+    def _strict_mode_index(body: list):
+        """The index of the top-level `set -Eeuo pipefail`, or None."""
+        return next((i for i, n in enumerate(body) if n.kind == "simple" and not n.assigns
+                     and [w.text for w in n.words_] == STRICT_MODE), None)
+
+    @staticmethod
+    def _guard_findings(source: SourceFile, body: list, index: int) -> list[Finding]:
+        """The statement after `set -Eeuo pipefail` must be the canonical version guard."""
         if index + 1 >= len(body):
-            return Outcome(True, [Finding(body[index].line, body[index].col, "the version guard does not follow `set -Eeuo pipefail`")])
+            return [Finding(body[index].line, body[index].col, "the version guard does not follow `set -Eeuo pipefail`")]
         following = body[index + 1]
         if not matches(source, following, "version-guard"):
-            return Outcome(True, [Finding(following.line, following.col, "this is not the canonical version guard")])
-        return Outcome(True)
+            return [Finding(following.line, following.col, "this is not the canonical version guard")]
+        return []

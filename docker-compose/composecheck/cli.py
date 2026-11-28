@@ -72,13 +72,13 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
     if args.command == "explain":
         _explain(catalogue, args.rule, out)
         return EXIT_CONFORMS
+    return _check(args, catalogue, rule_classes, clock, out)
 
-    root = Path(args.root)
-    if not root.is_dir():
-        raise InputError(f"--root {args.root} is not a directory")
-    declared = sources.load(root, args.files)
+
+def _with_environments(args, root: Path) -> tuple:
+    """(the declared files, each with its env file's values; the env files used, as paths)."""
     used, cache, prepared = set(), {}, []
-    for source in declared:
+    for source in sources.load(root, args.files):
         folder = str(PurePosixPath(source.path).parent)
         if folder not in cache or args.env_file is not None:
             cache[folder] = sources.environment_for(root, source.path, args.env_file)
@@ -86,7 +86,14 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
         if env_path is not None:
             used.add(env_path)
         prepared.append(replace(source, env=values))
-    declared = prepared
+    return prepared, used
+
+
+def _check(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        raise InputError(f"--root {args.root} is not a directory")
+    declared, used = _with_environments(args, root)
     rules = [cls() for cls in rule_classes]
     results = Orchestrator(catalogue, rules, deadline_factory(clock)).check(declared)
     result = verdict.build(
@@ -102,6 +109,14 @@ def _run(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
     return EXIT_CONFORMS if result.conforms else EXIT_DOES_NOT_CONFORM
 
 
+def _parse(argv) -> tuple:
+    """(the arguments, 0), or (None, the exit code) when argparse has already written its usage message."""
+    try:
+        return _parser().parse_args(argv), EXIT_CONFORMS
+    except SystemExit as exit_request:
+        return None, exit_request.code if isinstance(exit_request.code, int) else EXIT_INPUT_ERROR
+
+
 def main(argv: Optional[Sequence[str]] = None, *, catalogue: Optional[Catalogue] = None, rule_classes=None,
          clock=None, out: Optional[TextIO] = None, err: Optional[TextIO] = None) -> int:
     """Run the command line and return the exit code. The arguments after the program name are `argv`.
@@ -110,10 +125,9 @@ def main(argv: Optional[Sequence[str]] = None, *, catalogue: Optional[Catalogue]
     """
     out = out if out is not None else sys.stdout
     err = err if err is not None else sys.stderr
-    try:
-        args = _parser().parse_args(argv)
-    except SystemExit as exit_request:  # argparse has written the usage message
-        return exit_request.code if isinstance(exit_request.code, int) else EXIT_INPUT_ERROR
+    args, code = _parse(argv)
+    if args is None:
+        return code
     try:
         return _run(
             args,

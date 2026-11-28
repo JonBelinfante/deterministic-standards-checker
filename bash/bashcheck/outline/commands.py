@@ -52,9 +52,17 @@ class Commands:
             kw = "("
         parser = self.by_keyword.get(kw) if kw else None
         if parser is None:
-            if t.kind == "op" and t.value in REDIR_OPS or t.kind == "word":
+            if self._starts_simple(t):
                 return self.simple.parse()
-            raise st.err(t.start, f"unexpected {t.value!r}" if t.kind != "eof" else "unexpected end of file")
+            raise st.err(t.start, self._unexpected(t))
         node = parser.parse(kw)
         self.redirects.trailing(node)
         return st.finish(node)
+
+    @staticmethod
+    def _starts_simple(t) -> bool:
+        return t.kind == "op" and t.value in REDIR_OPS or t.kind == "word"
+
+    @staticmethod
+    def _unexpected(t) -> str:
+        return f"unexpected {t.value!r}" if t.kind != "eof" else "unexpected end of file"

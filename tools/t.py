@@ -21,14 +21,19 @@ def summarise(output: str) -> list:
     for i, line in enumerate(lines):
         if re.match(r"^(FAIL|ERROR): ", line):
             kept.append(line)
-            for later in lines[i + 1:]:
-                if re.match(r"^\w*(Error|Exception)\b.*", later) or later.startswith("AssertionError"):
-                    kept.append("    " + later[:200])
-                    break
-                if re.match(r"^(FAIL|ERROR): ", later):
-                    break
+            kept += _error_line(lines[i + 1:])
     kept += [line for line in lines if re.match(r"^(Ran \d+ tests?|OK|FAILED)\b", line)]
     return kept
+
+
+def _error_line(later_lines: list) -> list:
+    """The first error line after a failure header, indented, or nothing when the next failure comes first."""
+    for later in later_lines:
+        if re.match(r"^\w*(Error|Exception)\b.*", later) or later.startswith("AssertionError"):
+            return ["    " + later[:200]]
+        if re.match(r"^(FAIL|ERROR): ", later):
+            return []
+    return []
 
 
 def run(flavour: str, coverage: bool) -> int:
@@ -40,11 +45,16 @@ def run(flavour: str, coverage: bool) -> int:
                           capture_output=True, text=True, check=False)
     print("\n".join(summarise(done.stderr + done.stdout)))
     code = 0 if done.returncode == 0 else 1
-    if coverage and code == 0:
-        for target in ("py-coverage", "py-branch"):
-            gate = subprocess.run(["make", target], cwd=folder, capture_output=True, text=True, check=False)
-            print((gate.stdout.strip().splitlines() or [target])[-1])
-            code = code or (0 if gate.returncode == 0 else 1)
+    return _coverage(folder) if coverage and code == 0 else code
+
+
+def _coverage(folder: str) -> int:
+    """Run the line and branch coverage gates, print the last line of each, and return 1 if either failed."""
+    code = 0
+    for target in ("py-coverage", "py-branch"):
+        gate = subprocess.run(["make", target], cwd=folder, capture_output=True, text=True, check=False)
+        print((gate.stdout.strip().splitlines() or [target])[-1])
+        code = code or (0 if gate.returncode == 0 else 1)
     return code
 
 

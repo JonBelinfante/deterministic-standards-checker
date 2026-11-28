@@ -35,7 +35,11 @@ def is_template(source: SourceFile, node: Node) -> bool:
         return is_version_guard(node)
     if node.kind != "simple":
         return False
-    word = first_word(node)
+    return _is_template_command(source, node, first_word(node))
+
+
+def _is_template_command(source: SourceFile, node: Node, word: str) -> bool:
+    """True if a top-level simple command, by its first word, is part of the template."""
     if word in ("set", "shopt", "trap"):
         return True
     if word == "export":
@@ -43,23 +47,29 @@ def is_template(source: SourceFile, node: Node) -> bool:
     if word in ("readonly", "declare"):
         name = _declared_name(node)
         return name in TEMPLATE_CONSTANTS or (name == "SCRIPT_DIR" and imports_runtime(source.outline))
-    if word == "source":
-        return [w.text for w in node.words_] == RUNTIME_IMPORT
-    if word == "main":
-        return [w.text for w in node.words_] == ["main", '"$@"']
-    if word == "trap_signals":
-        return [w.text for w in node.words_] == ["trap_signals"]
-    return False
+    exact = _template_words().get(word)
+    return exact is not None and [w.text for w in node.words_] == exact
+
+
+def _template_words() -> dict:
+    """A top-level command that is the template's when it is exactly these words, by its first word."""
+    return {"source": RUNTIME_IMPORT, "main": ["main", '"$@"'], "trap_signals": ["trap_signals"]}
+
+
+def _template_lines(source: SourceFile) -> set[int]:
+    """The numbers of the lines that belong to the template's statements."""
+    template: set[int] = set()
+    for node in top_level(source):
+        if is_template(source, node):
+            template.update(range(node.line, node.end_line + 1))
+    return template
 
 
 def own_code_lines(source: SourceFile) -> int:
     tree = source.outline
     if tree is None:
         return 0
-    template: set[int] = set()
-    for node in top_level(source):
-        if is_template(source, node):
-            template.update(range(node.line, node.end_line + 1))
+    template = _template_lines(source)
     comments = {c.line for c in tree.comments if c.own_line}
     return sum(1 for number, text in source.real_lines
                if text.strip() and number not in comments and number not in template)

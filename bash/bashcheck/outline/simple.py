@@ -73,24 +73,40 @@ class SimpleParser:
         node.assigns, node.words_, node.redirs = [], [], []
         while True:
             t = st.peek()
-            if t.kind == "op" and t.value in REDIR_OPS:
+            if self._is_redirect(t):
                 node.redirs.append(self.redirects.parse())
                 continue
             if t.kind != "word":
                 break
-            if not node.words_ and ASSIGN.match(t.value) and t.word.parts[0].kind == "lit":
+            if self._is_assignment(node, t):
                 node.assigns.append(st.next().word)
                 continue
             node.words_.append(st.next().word)
-            nxt = st.peek()
-            if (len(node.words_) == 1 and not node.assigns and nxt.kind == "op" and nxt.value == "("
-                    and not st.cursor.s.startswith("(", nxt.end)):
+            if self._is_definition(node, st.peek()):
                 return self.functions.finish_definition(node)
         first = (node.assigns + node.words_)
         if first:
             node.line, node.col = first[0].line, first[0].col
+        self._reject_inline_arrays(node)
+        return st.finish(node)
+
+    @staticmethod
+    def _is_redirect(t) -> bool:
+        return t.kind == "op" and t.value in REDIR_OPS
+
+    @staticmethod
+    def _is_assignment(node: Node, t) -> bool:
+        """`name=value` before the command word."""
+        return not node.words_ and bool(ASSIGN.match(t.value)) and t.word.parts[0].kind == "lit"
+
+    def _is_definition(self, node: Node, nxt) -> bool:
+        """`name (` that is not `name ((`: the start of a function definition."""
+        return (len(node.words_) == 1 and not node.assigns and nxt.kind == "op" and nxt.value == "("
+                and not self.st.cursor.s.startswith("(", nxt.end))
+
+    @staticmethod
+    def _reject_inline_arrays(node: Node) -> None:
         if node.words_:
             for a in node.assigns:
                 if any(p.kind == "array" for p in a.parts):
                     raise ParseError(a.line, a.col, "inline variables cannot be arrays")
-        return st.finish(node)

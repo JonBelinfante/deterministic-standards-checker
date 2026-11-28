@@ -59,24 +59,38 @@ class Lay002(Rule):
         outcome = Outcome(applicable=True)
         for previous, current in zip(statements, statements[1:]):
             want = 0 if self._group(previous) == self._group(current) else 1
-            start = self._group_start(source, current.line)
-            got = sum(1 for n in range(_end_line(previous) + 1, start) if n <= len(source.real_lines) and not source.lines[n - 1].strip())
+            got = self._blank_lines(source, previous, current)
             if got != want:
                 outcome.findings.append(Finding(current.line, 1, f"expected {plural(want, 'blank line')} before this group, found {plural(got, 'blank line')}"))
         return outcome
+
+    def _blank_lines(self, source: SourceFile, previous: Node, current: Node) -> int:
+        """The blank lines between the end of one statement and the start of the group of the next."""
+        start = self._group_start(source, current.line)
+        return sum(1 for n in range(_end_line(previous) + 1, start) if n <= len(source.real_lines) and not source.lines[n - 1].strip())
 
     @staticmethod
     def _group(node: Node) -> str:
         """The top-level group a statement belongs to. A statement that is not a named command (an `if`, a `&&` list,
         `let`, a declaration with no name) sits with the environment block, like the line that reads a configuration file."""
-        if node.kind == "pipeline" and node.negated and len(node.stages) == 1:
-            node = node.stages[0]  # `! cmd` is the command it negates
+        node = Lay002._negated_command(node)
         if node.kind == "function":
             return "function " + node.name
         if node.kind == "if":
             return "guard" if is_version_guard(node) else "environment"
         if node.kind != "simple" or not node.words_:
             return "environment"
+        return Lay002._simple_group(node)
+
+    @staticmethod
+    def _negated_command(node: Node) -> Node:
+        """`! cmd` is the command it negates."""
+        if node.kind == "pipeline" and node.negated and len(node.stages) == 1:
+            return node.stages[0]
+        return node
+
+    @staticmethod
+    def _simple_group(node: Node) -> str:
         if is_declaration(node):
             return Lay002._declaration_group(node)
         if is_let(node):
@@ -88,16 +102,21 @@ class Lay002(Rule):
         """The group of `readonly`, `export`, `declare` and `local` statements."""
         variant, name = node.words_[0].text, Lay002._declared_name(node)
         if variant == "readonly":
-            if not name:
-                return "environment"
-            text = [w.text for w in node.words_[1:] if w.text.startswith(name)][0]  # `name` came from one of them
-            shaped = re.match(re.escape(name) + r'\+?=["]?\$\{' + re.escape(name) + r":[-?]", text)
-            return "environment" if shaped else "constants"
+            return Lay002._readonly_group(node, name)
         if variant == "export":
             return "runtime"
         if name in STATE_NAMES:
             return "constants"
         return "other" if name else "environment"
+
+    @staticmethod
+    def _readonly_group(node: Node, name: str) -> str:
+        """A `readonly NAME="${NAME:-default}"` is an imported value (the environment block); any other is a constant."""
+        if not name:
+            return "environment"
+        text = [w.text for w in node.words_[1:] if w.text.startswith(name)][0]  # `name` came from one of them
+        shaped = re.match(re.escape(name) + r'\+?=["]?\$\{' + re.escape(name) + r":[-?]", text)
+        return "environment" if shaped else "constants"
 
     @staticmethod
     def _command_group(node: Node) -> str:
@@ -166,34 +185,51 @@ class Lay004(TreeRule):
         """Each command is on its own line: none shares a line with the opener of its block or with the command
         before it, and none ends in `;` except a background `&`. One finding per line."""
         found: list[Finding] = []
-
-        def check(opener_line: Optional[int], statements: list[Node]) -> None:
-            previous_end = opener_line or 0
-            for s in statements:
-                if previous_end and s.line <= previous_end:
-                    found.append(Finding(s.line, s.col, "this command shares a line with another command; put each on its own line"))
-                if s.semicolon is not None and not s.background:
-                    found.append(Finding(s.semicolon[0], s.semicolon[1], "a `;` ends this command; put the next command on its own line instead"))
-                previous_end = _end_line(s)
-
-        check(None, tree.script.body)
-        for node in tree.walk():
-            if node.kind in ("group", "subshell"):
-                check(node.line, node.body)
-            elif node.kind == "if":
-                for b in node.branches:
-                    check(b.then_pos[0], b.body)
-                if node.else_body is not None:
-                    check(node.else_pos[0], node.else_body)
-            elif node.kind in ("while", "until", "for", "select"):
-                check(node.do_pos[0], node.body)
-            elif node.kind == "case":
-                for b in node.branches:
-                    check(None, b.body)  # the pattern line is LAY-011's
+        for opener_line, statements in self._lists(tree):
+            found += self._list_findings(opener_line, statements)
         first: dict[int, Finding] = {}
         for f in found:
             first.setdefault(f.line, f)  # a line that breaks the rule in two ways is reported once
         return Outcome(True, sorted(first.values(), key=lambda f: (f.line, f.column)))
+
+    @staticmethod
+    def _list_findings(opener_line: Optional[int], statements: list[Node]) -> list[Finding]:
+        """The statements of one list: none shares a line with the opener or the command before it, none ends in `;`."""
+        found = []
+        previous_end = opener_line or 0
+        for s in statements:
+            if previous_end and s.line <= previous_end:
+                found.append(Finding(s.line, s.col, "this command shares a line with another command; put each on its own line"))
+            if s.semicolon is not None and not s.background:
+                found.append(Finding(s.semicolon[0], s.semicolon[1], "a `;` ends this command; put the next command on its own line instead"))
+            previous_end = _end_line(s)
+        return found
+
+    @staticmethod
+    def _lists(tree: Outline):
+        """(the line of the opener or None, the statements) of the script and of every block, branch and loop in it."""
+        yield None, tree.script.body
+        for node in tree.walk():
+            yield from Lay004._node_lists(node)
+
+    @staticmethod
+    def _node_lists(node: Node):
+        if node.kind in ("group", "subshell"):
+            yield node.line, node.body
+        elif node.kind == "if":
+            yield from Lay004._if_lists(node)
+        elif node.kind in ("while", "until", "for", "select"):
+            yield node.do_pos[0], node.body
+        elif node.kind == "case":
+            for b in node.branches:
+                yield None, b.body  # the pattern line is LAY-011's
+
+    @staticmethod
+    def _if_lists(node: Node):
+        for b in node.branches:
+            yield b.then_pos[0], b.body
+        if node.else_body is not None:
+            yield node.else_pos[0], node.else_body
 
 
 class Lay005(Rule):

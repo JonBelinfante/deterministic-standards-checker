@@ -48,17 +48,27 @@ class Nam002(TreeRule):
             for node in top.walk_outside_functions():
                 if node.kind == "function":
                     continue
-                for w in writes(node):
-                    if w.how == "prefix" or (w.how == "export" and w.name == "LC_COLLATE"):
-                        continue  # a value given to one command, and the locale pin the template allows
+                for w in self._judged_writes(node):
                     outcome.applicable = True
-                    if w.name in MUTABLE_STATE:
-                        continue
-                    if not UPPER_SNAKE.match(w.name):
-                        outcome.findings.append(Finding(w.line, w.col, f"the top-level name `{w.name}` is not UPPER_SNAKE_CASE"))
-                    elif w.how != "readonly":
-                        outcome.findings.append(Finding(w.line, w.col, f"the top-level constant `{w.name}` is not declared `readonly`"))
+                    finding = self._write_finding(w)
+                    if finding is not None:
+                        outcome.findings.append(finding)
         return outcome
+
+    @staticmethod
+    def _judged_writes(node) -> list:
+        """The writes of a node, but not a value given to one command (a prefix) or the locale pin the template allows."""
+        return [w for w in writes(node) if not (w.how == "prefix" or (w.how == "export" and w.name == "LC_COLLATE"))]
+
+    @staticmethod
+    def _write_finding(w):
+        if w.name in MUTABLE_STATE:
+            return None
+        if not UPPER_SNAKE.match(w.name):
+            return Finding(w.line, w.col, f"the top-level name `{w.name}` is not UPPER_SNAKE_CASE")
+        if w.how != "readonly":
+            return Finding(w.line, w.col, f"the top-level constant `{w.name}` is not declared `readonly`")
+        return None
 
 
 class Nam003(TreeRule):
@@ -77,17 +87,22 @@ class Nam003(TreeRule):
                     if w.how == "prefix":
                         continue
                     outcome.applicable = True
-                    if w.how == "local":
-                        declared.add(w.name)
-                        misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
-                        outcome.findings += [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")] * misnamed
-                        continue
-                    if w.name == "CLEANUP_PATHS" or (w.name == "RUN_LOG" and fn.name == "start_run_log"):
-                        continue
-                    if w.name not in declared:
-                        outcome.findings.append(Finding(w.line, w.col, f"`{w.name}` is set in `{fn.name}` without being declared `local`"))
+                    outcome.findings += self._judge_write(fn, w, declared)
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
+
+    @staticmethod
+    def _judge_write(fn, w, declared: set) -> list[Finding]:
+        """A `local` declaration must be lower_snake_case; any other write must follow a `local` of the same name."""
+        if w.how == "local":
+            declared.add(w.name)
+            misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
+            return [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")] if misnamed else []
+        if w.name == "CLEANUP_PATHS" or (w.name == "RUN_LOG" and fn.name == "start_run_log"):
+            return []
+        if w.name not in declared:
+            return [Finding(w.line, w.col, f"`{w.name}` is set in `{fn.name}` without being declared `local`")]
+        return []
 
 
 class Nam004(TreeRule):
@@ -103,9 +118,13 @@ class Nam004(TreeRule):
                 outcome.findings.append(Finding(node.line, node.col, f"`{node.name}` is a single-letter function name"))
             for w in writes(node):
                 outcome.applicable = True
-                if len(w.name) == 1 and w.name != "_" and w.name not in LOOP_COUNTERS and w.how != "prefix":
+                if self._is_single_letter(w):
                     outcome.findings.append(Finding(w.line, w.col, f"`{w.name}` is a single-letter name; only i, j and k are allowed"))
         return outcome
+
+    @staticmethod
+    def _is_single_letter(w) -> bool:
+        return len(w.name) == 1 and w.name != "_" and w.name not in LOOP_COUNTERS and w.how != "prefix"
 
 
 class Nam005(Rule):
@@ -143,9 +162,17 @@ class Nam006(TreeRule):
         """Why the name does not say anything, or None. A single letter is NAM-004's."""
         if len(name) == 1:
             return None
+        return Nam006._underscore_problem(name) or Nam006._word_problem(name)
+
+    @staticmethod
+    def _underscore_problem(name: str):
         for part in name_parts(name):
             if part.startswith("_") or part.endswith("_"):
                 return "a function name does not start or end with an underscore"
+        return None
+
+    @staticmethod
+    def _word_problem(name: str):
         for word in name_words(name):
             if re.fullmatch(r"[A-Za-z]\d+|\d+", word):
                 return f"`{word}` is a letter with digits, or only digits, not a word"

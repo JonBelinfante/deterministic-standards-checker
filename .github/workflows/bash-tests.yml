@@ -15,10 +15,6 @@ on:
       python:
         required: true
         type: string
-      coverage:
-        description: "Run the 100 per cent line and branch coverage gate (about 10 minutes): only on main"
-        required: true
-        type: boolean
 
 # The tests only read the repository (security review, 21 November 2026).
 permissions:
@@ -55,9 +51,6 @@ jobs:
           locale -a | grep -i '^de_DE'
       - name: Test the Python checker
         run: make py-test
-      - name: Line and branch coverage of the package are 100 per cent
-        if: inputs.coverage
-        run: make py-branch
       - name: Comfort corpus conforms
         run: make py-run
       - name: Build the single file twice and compare

@@ -50,6 +50,26 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _parse(parser, argv: Optional[list[str]], stdout: TextIO, stderr: TextIO) -> tuple:
+    """(the arguments, 0), or (None, the exit code) when argparse stopped after writing its message."""
+    try:
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            return parser.parse_args(sys.argv[1:] if argv is None else argv), EXIT_CONFORMS
+    except SystemExit as stop:
+        return None, stop.code if isinstance(stop.code, int) else EXIT_USAGE
+
+
+def _dispatch(args, stdout: TextIO, stderr: TextIO, reader: Reader, writer: Writer, remover: Remover) -> int:
+    catalogue = Catalogue.load()
+    if args.command == "check":
+        return _check(args, catalogue, stdout, reader, writer, remover)
+    if args.command == "rules":
+        return _rules(args, catalogue, stdout)
+    if args.command == "explain":
+        return _explain(args, catalogue, stdout, stderr)
+    return _version(catalogue, stdout)
+
+
 def main(argv: Optional[list[str]] = None, stdout: Optional[TextIO] = None, stderr: Optional[TextIO] = None,
          reader: Reader = read_file, writer: Writer = write_file, remover: Remover = remove_file) -> int:
     """Run the command line and return the exit code. The streams and the file reader, writer and remover can be
@@ -57,23 +77,14 @@ def main(argv: Optional[list[str]] = None, stdout: Optional[TextIO] = None, stde
     stdout = stdout if stdout is not None else sys.stdout
     stderr = stderr if stderr is not None else sys.stderr
     parser = _parser()
-    try:
-        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    except SystemExit as stop:
-        return stop.code if isinstance(stop.code, int) else EXIT_USAGE
+    args, code = _parse(parser, argv, stdout, stderr)
+    if args is None:
+        return code
     if args.command is None:
         parser.print_usage(stderr)
         return EXIT_USAGE
     try:
-        catalogue = Catalogue.load()
-        if args.command == "check":
-            return _check(args, catalogue, stdout, reader, writer, remover)
-        if args.command == "rules":
-            return _rules(args, catalogue, stdout)
-        if args.command == "explain":
-            return _explain(args, catalogue, stdout, stderr)
-        return _version(catalogue, stdout)
+        return _dispatch(args, stdout, stderr, reader, writer, remover)
     except (InputError, config_module.ConfigError) as error:
         print(f"{version.NAME}: {error}", file=stderr)
         return EXIT_USAGE
@@ -91,21 +102,29 @@ def _read_config(path: str, reader: Reader) -> config_module.Thresholds:
         raise config_module.ConfigError(f"configuration {path} is not valid UTF-8") from error
 
 
+def _clear_trail(args, remover: Remover) -> None:
+    check_trail_path(args.trail, args.files)  # refused before any work is done
+    try:
+        remover(args.trail)  # a run that stops early must leave no trail, not an old one
+    except OSError as error:
+        raise InputError(f"cannot write the trail {args.trail}: {error.strerror or error}") from error
+
+
+def _keep_trail(path: str, verdict, writer: Writer) -> None:
+    try:
+        writer(path, trail.render(verdict).encode("utf-8"))
+    except OSError as error:
+        raise InputError(f"cannot write the trail {path}: {error.strerror or error}") from error
+
+
 def _check(args, catalogue: Catalogue, stdout: TextIO, reader: Reader, writer: Writer, remover: Remover) -> int:
     if args.trail:
-        check_trail_path(args.trail, args.files)  # refused before any work is done
-        try:
-            remover(args.trail)  # a run that stops early must leave no trail, not an old one
-        except OSError as error:
-            raise InputError(f"cannot write the trail {args.trail}: {error.strerror or error}") from error
+        _clear_trail(args, remover)
     thresholds = _read_config(args.config, reader) if args.config else config_module.Thresholds()
     sources = load(args.root, args.files, reader)
     verdict = Orchestrator(catalogue, all_rules(), thresholds).check(sources)
     if args.trail:  # only after a complete run, and before the verdict is printed: a trail that cannot be kept is an error
-        try:
-            writer(args.trail, trail.render(verdict).encode("utf-8"))
-        except OSError as error:
-            raise InputError(f"cannot write the trail {args.trail}: {error.strerror or error}") from error
+        _keep_trail(args.trail, verdict, writer)
     stdout.write(verdict.render_json() if args.format == "json" else verdict.render_text())
     return EXIT_CONFORMS if verdict.result == "pass" else EXIT_DOES_NOT
 

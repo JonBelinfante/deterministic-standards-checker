@@ -70,17 +70,25 @@ def references(tree, section: str) -> List[Tuple[str, object]]:
     return found
 
 
+def _volume_names(item) -> List[Tuple[str, object]]:
+    """The named volume a `volumes:` item mounts: `name:/path` in the short form, `type: volume` in the long form."""
+    if isinstance(item, Scalar):
+        if ":" not in item.value:
+            return []
+        source = item.value.split(":", 1)[0]
+        return [] if not source or is_path(source) else [(source, item)]
+    return _long_volume_name(item)
+
+
+def _long_volume_name(item) -> List[Tuple[str, object]]:
+    kind, source = attribute(item, "type"), attribute(item, "source")
+    named = isinstance(kind, Scalar) and kind.value == "volume" and isinstance(source, Scalar) and source.value
+    return [(source.value, source)] if named else []
+
+
 def _names_in(section: str, item) -> List[Tuple[str, object]]:
     if section == "volumes":
-        if isinstance(item, Scalar):
-            if ":" not in item.value:
-                return []
-            source = item.value.split(":", 1)[0]
-            return [] if not source or is_path(source) else [(source, item)]
-        kind, source = attribute(item, "type"), attribute(item, "source")
-        if isinstance(kind, Scalar) and kind.value == "volume" and isinstance(source, Scalar) and source.value:
-            return [(source.value, source)]
-        return []
+        return _volume_names(item)
     if isinstance(item, Scalar):
         return [(item.value, item)]
     source = attribute(item, "source")

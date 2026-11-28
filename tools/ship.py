@@ -7,6 +7,7 @@ first. The commit and the pull request end with the attribution lines the projec
 branch once every check has passed, then returns to main and pulls. Needs git and gh (logged in). Exit 0 done, 1 a step failed.
 """
 import argparse
+import json
 import subprocess
 import sys
 import time
@@ -37,6 +38,17 @@ def wait_for_checks(branch: str, attempts: int = 6, pause: int = 10):
     raise Problem("no checks were reported for the pull request: not merging")
 
 
+def check_state(branch: str) -> tuple:
+    """(passed, text) from `gh pr checks --json`: every check must have passed or been skipped, and at least one must have
+    passed. A skipped check (the `full` job on a pull request) does not block; a failed, cancelled or pending one does."""
+    rows = json.loads(run(["gh", "pr", "checks", branch, "--json", "name,bucket"], check=False) or "[]")
+    counts = {}
+    for row in rows:
+        counts[row["bucket"]] = counts.get(row["bucket"], 0) + 1
+    text = ", ".join(f"{n} {bucket}" for bucket, n in sorted(counts.items())) or "no checks"
+    return bool(counts.get("pass")) and set(counts) <= {"pass", "skipping"}, text
+
+
 def ship(title: str, body: str, stage_all: bool, merge: bool) -> None:
     branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
     if branch in ("main", "master"):
@@ -56,9 +68,10 @@ def ship(title: str, body: str, stage_all: bool, merge: bool) -> None:
         print("pull request: " + run(["gh", "pr", "create", "--base", "main", "--head", branch, "--title", title,
                                       "--body", f"{body}\n\n{PR_TRAILER}"]).splitlines()[-1])
     print("waiting for the checks")
-    watched = wait_for_checks(branch)
-    print(watched.stdout.strip().splitlines()[-1])
-    if watched.returncode != 0:
+    wait_for_checks(branch)
+    passed, text = check_state(branch)
+    print(f"checks: {text}")
+    if not passed:
         raise Problem("a check failed or did not finish: not merging")
     if merge:
         run(["gh", "pr", "merge", branch, "--squash", "--delete-branch", "--subject", title, "--body", COMMIT_TRAILER])

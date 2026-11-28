@@ -41,11 +41,9 @@ class Validator:
             target = target[part]
         return target
 
-    def evaluated(self, node: Mapping, schema: dict) -> set:
-        """The keys of `node` that the schema evaluates: named by properties or patternProperties, taken by
-        additionalProperties, or evaluated by a reference or a sub-schema that holds for the node. The keyword
-        unevaluatedProperties itself is not counted here; it is the one that uses this result."""
-        names = node.keys()
+    @staticmethod
+    def _declared_keys(names, schema: dict) -> set:
+        """The keys named by `properties` or `patternProperties`, or all of them when `additionalProperties` is present."""
         keys = set()
         properties = schema.get("properties", {})
         patterns = schema.get("patternProperties", {})
@@ -53,6 +51,13 @@ class Validator:
         keys.update(name for name in names if any(re.search(p, name) for p in patterns))
         if "additionalProperties" in schema:
             keys.update(names)
+        return keys
+
+    def evaluated(self, node: Mapping, schema: dict) -> set:
+        """The keys of `node` that the schema evaluates: named by properties or patternProperties, taken by
+        additionalProperties, or evaluated by a reference or a sub-schema that holds for the node. The keyword
+        unevaluatedProperties itself is not counted here; it is the one that uses this result."""
+        keys = self._declared_keys(node.keys(), schema)
         if "$ref" in schema:
             keys |= self.evaluated(node, self.resolve(schema["$ref"]))
         for sub in schema.get("allOf", []):

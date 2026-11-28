@@ -34,41 +34,62 @@ def tokenise(header: str) -> list[Token]:
         if c in " \t":
             i += 1
             continue
-        if c.isalnum() or c in "_X$#@":
-            j = i
-            while j < len(header) and (header[j].isalnum() or header[j] in "_X$#@"):
-                j += 1
+        if _is_operand_char(c):
+            j = _operand_end(header, i)
             tokens.append(("operand", header[i:j], i, j))
             i = j
             continue
         text = next((o for o in OPERATORS if header.startswith(o, i)), c)
-        previous = tokens[-1][0] if tokens else None
-        previous_text = tokens[-1][1] if tokens else None
-        start_like = previous in (None, "op", "unary", "prefix") or previous_text in ("(", ";", ",", "?", ":")
-        if text in ("++", "--"):
-            kind = "prefix" if start_like else "postfix"
-        elif text in ("+", "-", "!", "~") and start_like:
-            kind = "unary"
-        elif text in ("(", ")", ";", ","):
-            kind = text
-        else:
-            kind = "op"
-        tokens.append((kind, text, i, i + len(text)))
+        tokens.append((_operator_kind(text, _starts_expression(tokens)), text, i, i + len(text)))
         i += len(text)
     return tokens
 
 
+def _is_operand_char(c: str) -> bool:
+    return c.isalnum() or c in "_X$#@"
+
+
+def _operand_end(header: str, i: int) -> int:
+    j = i
+    while j < len(header) and _is_operand_char(header[j]):
+        j += 1
+    return j
+
+
+def _starts_expression(tokens: list) -> bool:
+    """Whether the next token begins an expression: it is the first, or follows an operator, an opening `(`, `;`, `,`,
+    `?` or `:`."""
+    if not tokens:
+        return True
+    return tokens[-1][0] in ("op", "unary", "prefix") or tokens[-1][1] in ("(", ";", ",", "?", ":")
+
+
+def _operator_kind(text: str, start_like: bool) -> str:
+    """`prefix` or `postfix` for `++` and `--`, `unary` for a sign at the start of an expression, the text itself for
+    `(`, `)`, `;` and `,`, and `op` for anything else."""
+    if text in ("++", "--"):
+        return "prefix" if start_like else "postfix"
+    if text in ("+", "-", "!", "~") and start_like:
+        return "unary"
+    return text if text in ("(", ")", ";", ",") else "op"
+
+
 def wanted_gap(left: Optional[Token], right: Optional[Token]) -> str:
     """The whitespace the canonical form puts between two tokens (None is the edge of the header)."""
-    if left is None:
-        return " " if right is not None and right[0] == ";" else ""
-    if right is None:
-        return " " if left[0] == ";" else ""
+    if left is None or right is None:
+        return _edge_gap(left, right)
     if left[0] == ";" and right[0] == ";":
         return " "  # an empty part is written `(( ; ; ))`
     if left[0] in ("(", "unary", "prefix") or right[0] in (")", ";", ",", "postfix"):
         return ""
     return " "
+
+
+def _edge_gap(left: Optional[Token], right: Optional[Token]) -> str:
+    """The gap at an edge of the header: none, except a space next to a `;` that opens or closes it."""
+    if left is None:
+        return " " if right is not None and right[0] == ";" else ""
+    return " " if left[0] == ";" else ""
 
 
 def first_difference(a: str, b: str) -> int:
@@ -176,30 +197,43 @@ def header_faults(source: SourceFile) -> list[tuple[str, int, str]]:
     """(rule short ID, offset in the text, detail) for the first fault in each C-style for header on one line."""
     found = []
     for node in source.outline.walk():
-        # Each test is kept in its own variable: a compound condition made of `or` and `and` can compile so that the
-        # `continue` below leaves no line event of its own, and the line measure cannot see it run.
-        skip = node.kind != "for" or not node.arith or not node.arith_parts or "\n" in node.arith
-        if skip:
-            continue
-        misplaced_do = node.do_pos is not None and node.do_pos[0] != node.line
-        if misplaced_do:
-            continue  # a misplaced `do` is reported by LAY-003 and nothing else on such a header
-        start = node.arith_parts[0].file_start
-        header = list(node.arith)
-        for part in node.arith_parts:
-            if part.kind != "lit":
-                for k in range(part.file_start - start, min(part.file_end - start, len(header))):
-                    header[k] = "X"
-        tokens = tokenise("".join(header))
-        if not tokens:
-            continue
-        line, column = source.position(start)
-        text = source.lines[line - 1]
-        first = column - 1 if text.isascii() else len(source.lines[line - 1].encode("utf-8")[: column - 1].decode("utf-8", errors="ignore"))
-        interior = node.arith
-        printed = text[:first] + canonical_header(interior, tokens) + text[first + len(interior):]
-        if printed == text:
-            continue
-        rule, index = inner_rule(text, printed)
-        found.append((rule, source.line_starts[line - 1] + index, DETAILS[rule]))
+        fault = _header_fault(source, node)
+        if fault is not None:
+            found.append(fault)
     return found
+
+
+def _is_judged_header(node) -> bool:
+    """A C-style `for` header on one line, with its `do` on the same line (a misplaced `do` is reported by LAY-003 and
+    nothing else on such a header)."""
+    one_line = node.kind == "for" and bool(node.arith) and bool(node.arith_parts) and "\n" not in node.arith
+    return one_line and not (node.do_pos is not None and node.do_pos[0] != node.line)
+
+
+def _masked_header(node, start: int) -> str:
+    """The header text with every expansion inside it replaced by `X`."""
+    header = list(node.arith)
+    for part in node.arith_parts:
+        if part.kind != "lit":
+            for k in range(part.file_start - start, min(part.file_end - start, len(header))):
+                header[k] = "X"
+    return "".join(header)
+
+
+def _header_fault(source: SourceFile, node) -> Optional[tuple[str, int, str]]:
+    """(rule short ID, offset, detail) for the first fault in one `for` header, or None."""
+    if not _is_judged_header(node):
+        return None
+    start = node.arith_parts[0].file_start
+    tokens = tokenise(_masked_header(node, start))
+    if not tokens:
+        return None
+    line, column = source.position(start)
+    text = source.lines[line - 1]
+    first = column - 1 if text.isascii() else len(text.encode("utf-8")[: column - 1].decode("utf-8", errors="ignore"))
+    interior = node.arith
+    printed = text[:first] + canonical_header(interior, tokens) + text[first + len(interior):]
+    if printed == text:
+        return None
+    rule, index = inner_rule(text, printed)
+    return rule, source.line_starts[line - 1] + index, DETAILS[rule]

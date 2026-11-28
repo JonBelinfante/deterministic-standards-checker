@@ -38,20 +38,29 @@ def _check_keywords(schema, supported, where: str) -> None:
     if not isinstance(schema, dict):
         raise DidNotRun(f"the schema has a non-object schema at {where}")
     for key, value in schema.items():
-        if key in SCHEMA_MAPS:
-            for name, sub in value.items():
-                _check_keywords(sub, supported, f"{where}/{key}/{name}")
-        elif key in SINGLE_SCHEMAS:
-            _check_keywords(value, supported, f"{where}/{key}")
-        elif key == "items":
-            if isinstance(value, list):
-                raise DidNotRun(f"the schema uses a tuple form of items at {where}, which is not supported")
-            _check_keywords(value, supported, f"{where}/items")
-        elif key in SCHEMA_LISTS:
-            for index, sub in enumerate(value):
-                _check_keywords(sub, supported, f"{where}/{key}[{index}]")
-        elif key not in supported:
-            raise DidNotRun(f"the schema uses the keyword {key!r} at {where}, which the checker does not support")
+        _check_key(key, value, supported, where)
+
+
+def _check_key(key: str, value, supported, where: str) -> None:
+    """One keyword of a schema: the sub-schemas it holds are checked, and a keyword that is not supported is refused."""
+    if key in SCHEMA_MAPS:
+        for name, sub in value.items():
+            _check_keywords(sub, supported, f"{where}/{key}/{name}")
+    elif key in SINGLE_SCHEMAS:
+        _check_keywords(value, supported, f"{where}/{key}")
+    elif key == "items":
+        _check_items(value, supported, where)
+    elif key in SCHEMA_LISTS:
+        for index, sub in enumerate(value):
+            _check_keywords(sub, supported, f"{where}/{key}[{index}]")
+    elif key not in supported:
+        raise DidNotRun(f"the schema uses the keyword {key!r} at {where}, which the checker does not support")
+
+
+def _check_items(value, supported, where: str) -> None:
+    if isinstance(value, list):
+        raise DidNotRun(f"the schema uses a tuple form of items at {where}, which is not supported")
+    _check_keywords(value, supported, f"{where}/items")
 
 
 def load() -> dict:

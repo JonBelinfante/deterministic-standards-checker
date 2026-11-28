@@ -57,6 +57,11 @@ class Unu001(TreeRule):
     @classmethod
     def _names_read(cls, tree: Outline) -> set[str]:
         """Every name the file reads: in an expansion, in arithmetic, or as the operand of `[[ -v name ]]`."""
+        return cls._part_names(tree) | cls._node_names(tree)
+
+    @staticmethod
+    def _part_names(tree: Outline) -> set[str]:
+        """The names read in an expansion (and in its subscript) and in `$(( ))`."""
         read: set[str] = set()
         for part, _ in tree.parts():
             if part.kind == "param":
@@ -67,6 +72,12 @@ class Unu001(TreeRule):
                         read.update(_WORDS.findall(inner))
             elif part.kind == "arith":
                 read.update(_WORDS.findall("".join(p.text for p in iter_parts(part.inner or []))))
+        return read
+
+    @classmethod
+    def _node_names(cls, tree: Outline) -> set[str]:
+        """The names read in `(( ))`, in a C-style `for` header, and by `[[ -v name ]]`."""
+        read: set[str] = set()
         for node in tree.walk():
             if node.kind == "arith":
                 read.update(_WORDS.findall(node.text))
@@ -88,6 +99,14 @@ class Unu002(Rule):
 
     id = "BSH-UNU-002"
 
+    @staticmethod
+    def _called(tree: Outline) -> set[str]:
+        """The functions called by another function, and those a `trap` names."""
+        called: set[str] = set(trap_handlers(tree))
+        for owner, names in call_graph(tree).items():
+            called |= {n for n in names if n != owner}
+        return called
+
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         tree = source.outline
         if tree is None or header_of(source).kind == "library":
@@ -95,10 +114,7 @@ class Unu002(Rule):
         fns = functions(source)
         if not fns:
             return Outcome()
-        graph = call_graph(tree)
-        called: set[str] = set(trap_handlers(tree))
-        for owner, names in graph.items():
-            called |= {n for n in names if n != owner}
+        called = self._called(tree)
         outcome = Outcome(True)
         for name, fn in fns.items():
             if name not in called:
@@ -117,11 +133,16 @@ class Unu003(TreeRule):
             for statements in node.body_lists():
                 if node.kind in ("pipeline", "andor"):
                     continue
-                for i, stmt in enumerate(statements):
-                    if stmt.kind == "simple" and not stmt.assigns and command_name(stmt) in TERMINATORS:
-                        outcome.applicable = True
-                        if i + 1 < len(statements):
-                            follower = statements[i + 1]
-                            outcome.findings.append(Finding(follower.line, follower.col,
-                                                            f"this can never run: it follows `{command_name(stmt)}`"))
+                applies, found = self._after_terminators(statements)
+                outcome.applicable = outcome.applicable or applies
+                outcome.findings += found
         return outcome
+
+    @staticmethod
+    def _after_terminators(statements: list) -> tuple:
+        """(whether the list has a terminator, a finding for each statement that follows one)."""
+        ends = [i for i, stmt in enumerate(statements)
+                if stmt.kind == "simple" and not stmt.assigns and command_name(stmt) in TERMINATORS]
+        return bool(ends), [Finding(statements[i + 1].line, statements[i + 1].col,
+                                    f"this can never run: it follows `{command_name(statements[i])}`")
+                            for i in ends if i + 1 < len(statements)]
