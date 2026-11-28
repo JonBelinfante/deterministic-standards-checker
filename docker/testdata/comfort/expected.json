@@ -1,7 +1,7 @@
 {
   "header": {
     "checker": "dockerfilecheck",
-    "checkerVersion": "0.1.0",
+    "checkerVersion": "0.1.1",
     "constitutionVersion": 1,
     "standard": "Dockerfile standard",
     "standardVersion": 1,

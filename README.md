@@ -101,7 +101,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 | Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. |
 | Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) |
 | Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families |
-| Latest release | `v0.8.1` (Bash standard version 8) | `compose-v0.1.3` (Compose standard version 1) | `dockerfile-v0.1.0` (Dockerfile standard version 1) | |
+| Latest release | `v0.8.1` (Bash standard version 8) | `compose-v0.1.3` (Compose standard version 1) | `dockerfile-v0.1.1` (Dockerfile standard version 1) | |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` |
 | Tests | 1,468; 1,307 clauses, each with a passing and a failing sample | 418; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 475; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
@@ -142,7 +142,7 @@ python3 -m dockerfilecheck check --root testdata/comfort small.Dockerfile
 
 ```
 small.Dockerfile: conforms to the Dockerfile standard, version 1
-dockerfilecheck 0.1.0; constitution 1; 52 of 52 rules checked
+dockerfilecheck 0.1.1; constitution 1; 52 of 52 rules checked
 ```
 
 A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose and Dockerfile output have the same shape.
@@ -212,7 +212,7 @@ The results for each flavour follow.
 |---|---|---|
 | Bash | `v0.8.1` (27 November 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)). It has two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. It ran live in Claude Code on 13 and 14 November 2026. |
 | Docker Compose | `compose-v0.1.3` (28 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)). It has the same shape for Compose files. It was installed in Claude Code on 20 November 2026. |
-| Dockerfile | `dockerfile-v0.1.0` (27 November 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. It was installed in Claude Code on 27 November 2026. |
+| Dockerfile | `dockerfile-v0.1.1` (28 November 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. It was installed in Claude Code on 27 November 2026. |
 | Python, Java | Not started. Each will get its own folder and reuse the verdict format. | |
 
 The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md) and [Dockerfile](docker/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, and Dockerfile uses `dockerfile-vX.Y.Z`.
