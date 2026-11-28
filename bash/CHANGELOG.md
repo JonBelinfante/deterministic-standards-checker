@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.8.2 (28 November 2026)
+
 - **Internal refactor only: every function is at most 8 in cyclomatic complexity** (Repository decision 003). About 230 functions of `bashcheck/` and its tools were split into small named helpers; `tools/complexity.py` and its ratchet test (`tools/test_complexity.py`) now fail any new function over 8. Behaviour is unchanged: the JSON verdict over every sample file is byte-identical before and after, the suite passes, and the coverage gate is unchanged. No change to the standard, to any rule or to any golden result.
 - **Release tooling only: `make ship-release`, and the bump edits the root README** (Repository decision 002). `make ship-release VERSION=X.Y.Z` chains the bump, the pull request and merge, `make release`, the release workflow and the plugin install, and stops before the tag on any failure. `make bump` also raises the root README (the version, the dated release row and the example output). `--first` is for a first release. No change to the checker, the standard or any golden result.
 - **Release tooling only: CI no longer runs coverage** (Bash decision 027, item 9, which replaces the 0.8.1 arrangement). The traced run takes 12 to 20 minutes of CPU, so it is out of CI. The release gate (`make py-release`, run by `tools/release.py`) runs it. No change to the checker, the standard or any golden result.
