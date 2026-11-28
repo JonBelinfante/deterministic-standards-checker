@@ -19,13 +19,10 @@ NAMES = re.compile(r"bashcheck|composecheck|dockerfilecheck|docker-compose|docke
 ENV_FILE = "Compose files need `--env-file .env.example` and the .yaml extension; Dockerfiles have neither."
 BASH_ROOT = "Bash tools run from bash/ and name paths from the repository root; Compose and Dockerfile run from their own folder."
 BASH_LAYOUT = "Bash has its own layout: shell scripts, a .jsonl trail, the runtime library and the repository-rooted paths."
-BASH_COVERAGE = ("Bash measures coverage in one traced run for lines and branches (Bash decision 027); Compose and Dockerfile "
-                 "run it twice and are far faster.")
 NOT_FIXED = "Found by this test and not changed with it (a behaviour change nobody asked for): bring the copies level, then remove this entry."
 
 # Compose against Dockerfile: (module, function) -> reason. Everything else shared must be identical.
 PAIR = {
-    ("branch.py", "main"): "Only the Dockerfile copy guards a total of zero in the percentage. " + NOT_FIXED,
     ("build_plugin.py", "build"): "The files the plugin copies: .yaml and .env.example for Compose, .Dockerfile for Dockerfile.",
     ("build_plugin.py", "marketplace"): "The plugin's description names its own file type.",
     ("plugin_install.py", "run_installed_check"): ENV_FILE,
@@ -37,7 +34,6 @@ PAIR = {
 
 # Bash against Compose: (module, function) -> reason.
 BASH = {
-    ("branch.py", "main"): BASH_COVERAGE,
     ("build_plugin.py", "build"): BASH_LAYOUT,
     ("build_plugin.py", "marketplace"): BASH_LAYOUT,
     ("build_zipapp.py", "build"): BASH_LAYOUT,
@@ -51,7 +47,6 @@ BASH = {
     ("bump_version.py", "main"): BASH_ROOT,
     ("bump_version.py", "previous_tag"): "Bash has no tag prefix to match: its tags are plain vX.Y.Z.",
     ("bump_version.py", "record"): BASH_LAYOUT,
-    ("coverage.py", "main"): BASH_COVERAGE,
     ("make_clauses.py", "main"): "Bash builds its clause tables from a family of files; the others from one table.",
     ("plugin_install.py", "run_installed_check"): BASH_LAYOUT,
     ("release.py", "check_versions"): BASH_ROOT,
@@ -64,7 +59,6 @@ BASH = {
     ("release_pack.py", "pack_text"): BASH_LAYOUT,
     ("release_pack.py", "write_trail"): BASH_LAYOUT,
     ("standard_docs.py", "table"): BASH_LAYOUT,
-    ("branch.py", "_ArcTracer"): BASH_COVERAGE,
     ("bump_version.py", "_validate"): "Bash's error message gives its own example version (0.4.0).",
     ("make_clauses.py", "_unused_samples"): "Bash builds its clause tables from a family of files; the others from one table.",
 }
@@ -73,11 +67,6 @@ BASH = {
 SOME = {
     ("build_plugin.py", "default_target"): (["bash"], BASH_LAYOUT),
     ("build_plugin.py", "version"): (["compose", "docker"], "Compose and Dockerfile read the version from their own package; Bash from its own."),
-    ("coverage.py", "not_code"): (["bash"], BASH_COVERAGE),
-    ("coverage.py", "_abstract_body"): (["bash"], BASH_COVERAGE),
-    ("coverage.py", "_is_docstring"): (["bash"], BASH_COVERAGE),
-    ("coverage.py", "_raises_not_implemented"): (["bash"], BASH_COVERAGE),
-    ("coverage.py", "report"): (["bash"], BASH_COVERAGE),
     ("make_clauses.py", "load_clauses"): (["compose", "docker"], "Bash builds its clause tables another way."),
     ("make_clauses.py", "_missing_samples"): (["compose", "docker"], "Bash builds its clause tables another way."),
     ("make_clauses.py", "_write_manifest"): (["bash"], "Bash builds its clause tables from a family of files; the others from one table."),

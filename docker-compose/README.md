@@ -35,8 +35,8 @@ Run from this folder. Use Python 3.9, which continuous integration (CI) also use
 |---|---|
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
-| `make py-coverage` | line coverage of the package must be 100 per cent (stdlib only; `tools/coverage.py`) |
-| `make py-branch` | branch coverage of the package must be 100 per cent (stdlib only; `tools/branch.py`) |
+| `make py-coverage` | line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`) |
+| `make py-branch` | branch coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`) |
 | `make py-run` | the comfort corpus (the standard's examples) must report no findings |
 | `make py-docs` | regenerate the rule tables of the standard from `composecheck/data/rules.json` |
 | `make py-clauses` | regenerate `testdata/golden/CMP-*/clauses.txt` from `tools/clauses/` |
@@ -70,7 +70,7 @@ The schema validator's reference results (`testdata/reference/`) were recorded b
 
 ## Tools each test needs
 
-Python 3.9 or later, and nothing else. The tests use only the standard library. CI runs `make py-test`, `make py-coverage` and `make py-branch` (100 per cent each),
+Python 3.9 or later, and nothing else. The tests use only the standard library. CI runs `make py-test` and `make py-branch` (line and branch coverage, 100 per cent each, from one run),
 `make py-run`, `make py-docs` (the file must not change), and the build (reproducible, checksum checked), then runs the
 built file on a fresh runner with only the interpreter.
 

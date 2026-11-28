@@ -7,10 +7,10 @@ name: docker-compose-test
 
 on:
   pull_request:
-    paths: ["docker-compose/**", ".github/workflows/docker-compose-test.yml"]
+    paths: ["docker-compose/**", "vendor/**", ".github/workflows/docker-compose-test.yml"]
   push:
     branches: [main]
-    paths: ["docker-compose/**", ".github/workflows/docker-compose-test.yml"]
+    paths: ["docker-compose/**", "vendor/**", ".github/workflows/docker-compose-test.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -34,9 +34,7 @@ jobs:
           python-version: "3.9"
       - name: Test the Compose checker
         run: make py-test
-      - name: Line coverage of the package is 100 per cent
-        run: make py-coverage
-      - name: Branch coverage of the package is 100 per cent
+      - name: Line and branch coverage of the package are 100 per cent
         run: make py-branch
       - name: The comfort corpus conforms
         run: make py-run

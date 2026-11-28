@@ -7,10 +7,10 @@ name: dockerfile-test
 
 on:
   pull_request:
-    paths: ["docker/**", ".github/workflows/dockerfile-test.yml"]
+    paths: ["docker/**", "vendor/**", ".github/workflows/dockerfile-test.yml"]
   push:
     branches: [main]
-    paths: ["docker/**", ".github/workflows/dockerfile-test.yml"]
+    paths: ["docker/**", "vendor/**", ".github/workflows/dockerfile-test.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -34,9 +34,7 @@ jobs:
           python-version: "3.9"
       - name: Test the Dockerfile checker
         run: make py-test
-      - name: Line coverage of the package is 100 per cent
-        run: make py-coverage
-      - name: Branch coverage of the package is 100 per cent
+      - name: Line and branch coverage of the package are 100 per cent
         run: make py-branch
       - name: The comfort corpus conforms
         run: make py-run

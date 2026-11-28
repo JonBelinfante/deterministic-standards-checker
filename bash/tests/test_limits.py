@@ -71,7 +71,7 @@ class NestingIsBounded(unittest.TestCase):
 
 
 class _NestedConstruct:
-    """The limit for one construct. Each construct is its own test class, so the traced coverage run (tools/traced.py) can
+    """The limit for one construct. Each construct is its own test class, so the coverage run (covtrace) can
     give each to a different worker."""
     construct = ""
 

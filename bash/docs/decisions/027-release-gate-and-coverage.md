@@ -5,7 +5,7 @@ Status: agreed by Jon, 25 November 2026 ("option 2" of the coverage choice).
 ## Decision
 
 1. **One release gate.** `make py-release` runs the whole test pyramid in order: `py-test`, `py-branch` (one traced run that reports both line and branch coverage; `py-coverage` measures lines alone), `py-run`, `py-build`, `release-check` and `plugin-build`. `tools/release.py` runs `make py-release` and nothing less, as the Compose and Dockerfile release tools do (Compose decision 015, Dockerfile decision 007).
-2. **Line and branch coverage of `bashcheck/` at 100 per cent**, measured by the standard library only: `tools/coverage.py` (lines) and `tools/branch.py` (arcs). Both run the suite under a line trace, through `tools/traced.py`.
+2. **Line and branch coverage of `bashcheck/` at 100 per cent**, measured by the standard library only, since 28 November 2026 by the shared `covtrace` (vendored in `vendor/python_code_coverage_check/`; Repository decision 004), which replaced `tools/coverage.py`, `tools/branch.py` and `tools/traced.py`. One run of the suite under a line trace gives lines and arcs.
 3. **A test that fails under the trace is run again without it.** A trace slows the code, and two tests of the time and nesting limits (`tests/test_limits.py`) exceed their own limits under it. Such a test passes without the trace, so the coverage tools report it as a note. A test that also fails without the trace stops the gate. The pass or fail of the suite is still judged by `make py-test`, which runs without a trace.
 4. **The release check** (`tools/release_check.py`, `make release-check`) builds the single file twice, requires the same bytes and checksum, and runs the first copy alone with `python3 -I` on the reference scripts.
 

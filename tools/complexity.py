@@ -24,7 +24,7 @@ LIMIT = 8
 BASELINE = os.path.join(ROOT, "tools", "complexity-baseline.json")
 # What is measured: each package and each tools folder. Tests are not measured.
 FOLDERS = ["bash/bashcheck", "bash/tools", "docker-compose/composecheck", "docker-compose/tools", "docker/dockerfilecheck",
-           "docker/tools", "tools"]
+           "docker/tools", "tools", "vendor/python_code_coverage_check/covtrace"]
 SKIP = {"__pycache__", "tests"}
 
 DECISIONS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp, ast.Assert)

@@ -1,6 +1,6 @@
 """The command line through `python3 -m bashcheck` (bashcheck/__main__.py), run in this process.
 
-Other tests start the checker in a child process, which the coverage trace does not follow (tools/coverage.py). This one runs
+Other tests start the checker in a child process, which the coverage trace does not follow (the coverage tool, covtrace). This one runs
 the same entry point in-process, so the lines of __main__.py are counted, and it checks the exit status and the verdict.
 """
 import contextlib

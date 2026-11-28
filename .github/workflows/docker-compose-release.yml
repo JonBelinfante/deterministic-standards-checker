@@ -43,7 +43,6 @@ jobs:
       - name: Tests, coverage and the reference files
         run: |
           make py-test
-          make py-coverage
           make py-branch
           make py-run
       - name: Build the checker and the plugin

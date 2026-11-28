@@ -145,7 +145,7 @@ Status as of 16 November 2026. "Done" means the test exists and passes in `make 
 | F2 | Rules parse, not grep | Rules read the parsed tree. There is no automated test. | By review only |
 | F5 | No inline waivers | `test_safety.py` (`TheNoWaivers`) | Done |
 | F10 | Rule text from data only | `test_standard_docs.py`, `test_registry.py`, `test_coverage.py` | Done |
-| (coverage) | Line coverage 100 per cent | `make py-coverage` (`tools/coverage.py`), CI `test` job | Done |
+| (coverage) | Line coverage 100 per cent | `make py-coverage` (the vendored `covtrace`), CI `test` job | Done |
 
 Section 4, reference results: done. The official JSON Schema validator (jsonschema 4.23.0, draft 2020-12) was run once on 30 invalid files against the pinned schema, outside the suite (`docker-compose/tools/reference_run.py`). The checker reports the same failing paths for all 30 (`tests/test_reference.py`). The two normalisations are in the tool's docstring. They cover where an unknown key or a duplicate item is reported, and an `unevaluatedProperties` error that the official validator adds when a key inside a service is wrong.
 
@@ -163,21 +163,21 @@ Acceptance: all golden tests pass. Determinism and safety tests pass, the comfor
 Done: the golden samples, the clause manifests, the comfort corpus, the reference results of section 4, every test in section 9, the CI job, the single-file build.
 
 Left before the first release:
-1. Branch coverage is an approximation (`tools/branch.py`): the arcs of each if, for and while, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
+1. Branch coverage is an approximation (the vendored `covtrace`): the arcs of each if, for and while, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
 2. The release itself (`make release`, `docs/releasing.md`), only when Jon asks. The release tools are tested in `tests/test_release_tools.py` (decision 015).
 
 ## 12. Coverage: lines and branches
 
-**Line coverage** asks whether each line of the checker's code ran during the suite. The `make py-coverage` command (`tools/coverage.py`) measures it with the standard library. The executable lines come from the compiled code, and the lines that ran come from a trace of the suite. It must be 100 per cent. Result: 2,387 executable lines, all run.
+**Line coverage** asks whether each line of the checker's code ran during the suite. The `make py-coverage` command (the vendored `covtrace`) measures it with the standard library. The executable lines come from the compiled code, and the lines that ran come from a trace of the suite. It must be 100 per cent. Result: 2,387 executable lines, all run.
 
-**Branch coverage** asks whether each outcome of each decision ran. An **arc** is a step the program can take from one line of code to the next. A decision (an `if`, a `for` or a `while`) has arcs to each place it can go. For example, `if x:` at line 10 with its body at line 11 and its `else` at line 14 has two arcs, 10 to 11 and 10 to 14. A loop has an arc into its body, an arc out when it ends, and an arc back from the end of its body to its header. A branch is covered when its arc has been taken. The `make py-branch` command (`tools/branch.py`) must report 100 per cent. Result: 833 arcs, all taken.
+**Branch coverage** asks whether each outcome of each decision ran. An **arc** is a step the program can take from one line of code to the next. A decision (an `if`, a `for` or a `while`) has arcs to each place it can go. For example, `if x:` at line 10 with its body at line 11 and its `else` at line 14 has two arcs, 10 to 11 and 10 to 14. A loop has an arc into its body, an arc out when it ends, and an arc back from the end of its body to its header. A branch is covered when its arc has been taken. The `make py-branch` command (the vendored `covtrace`) must report 100 per cent. Result: 833 arcs, all taken.
 
 What branch coverage tests, and what it does not:
 
 - It tests that every outcome of every `if`, `for` and `while` in `composecheck/` runs at least once. A line can run without its other side ever running. Branch coverage catches that; line coverage does not.
 - It does not test that the outcome is right. A branch can run with a wrong expectation. The golden tests and the unit tests judge the result; branch coverage only shows that the path was walked.
 - It does not count the parts of a boolean expression (each side of `and` or `or`), the paths of an exception, or the code run by a subprocess. The built file's subprocess run (`test_build.py`) runs the same code the in-process tests run.
-- The measure is an approximation (`tools/branch.py`). It takes the possible arcs from the syntax tree and the taken arcs from a line trace. It corrects three effects of how CPython reports lines. First, an `if` body continues after the whole `if`. Second, `while True:` has no line event of its own and is not a decision. Third, a multi-line statement and a `continue` report a line other than the one the arc is named by. A coverage tool that counts boolean parts and exception paths will report slightly differently.
+- The measure is an approximation (the vendored `covtrace`). It takes the possible arcs from the syntax tree and the taken arcs from a line trace. It corrects three effects of how CPython reports lines. First, an `if` body continues after the whole `if`. Second, `while True:` has no line event of its own and is not a decision. Third, a multi-line statement and a `continue` report a line other than the one the arc is named by. A coverage tool that counts boolean parts and exception paths will report slightly differently.
 
 Where the arcs are taken: the golden tests take most of them; `tests/test_branches_yaml.py`, `tests/test_branches_core.py`, `tests/test_branches_last.py` and `tests/test_branches_arcs.py` take the rest. Each test in those files names the arc it takes, as `file_line_to_line` or the file's own description. The gate runs in CI (`make py-branch`, the `test` job).
 

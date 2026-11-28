@@ -87,7 +87,7 @@ class EveryRuleSafety(unittest.TestCase):
 
 class _EncodingVariant:
     """AC4: one variant of every sample is a failure under PRS-002 (and PRS-001), never a crash. Each variant is its own test
-    class, so the traced coverage run (tools/traced.py) can give each to a different worker."""
+    class, so the coverage run (covtrace) can give each to a different worker."""
     variant = ""
     in_other_order = False  # the same bytes in another order are proved once, by the first variant: the order does not depend on the bytes
 

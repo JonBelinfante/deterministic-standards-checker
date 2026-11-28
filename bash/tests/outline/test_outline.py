@@ -357,8 +357,8 @@ class Rejection(unittest.TestCase):
 
 @needs(shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)")
 class _ShfmtAgreement:
-    """Independent check: shfmt's parse and the outline report the same facts. Each check is its own test class, so the traced
-    coverage run (tools/traced.py) can give each to a different worker."""
+    """Independent check: shfmt's parse and the outline report the same facts. Each check is its own test class, so the
+    coverage run (covtrace) can give each to a different worker."""
 
     def check(self, paths):
         self.assertTrue(paths)

@@ -175,6 +175,7 @@ The decisions are [023](docs/decisions/023-runtime-library.md) (the library, rel
 make py-test      # every Python test (about 30 seconds)
 make py-test-log  # the same, with each test named; the output is also kept in logs/py-test-<UTC time>.log (not in git)
 make py-run       # check the reference scripts: must report no findings
+make py-branch    # line and branch coverage must both be 100 per cent: one traced run in four worker processes, about 3 minutes (JOBS=1 for one process; RECORD=--record refreshes tools/class_seconds.json); by the vendored covtrace, Repository decision 004
 make py-docs      # rewrite the rule tables of docs/bash-standard.md from rules.json
 make py-build     # dist/bashcheck.pyz and its checksum
 make plugin-build # dist/plugin/, the Claude plugin with the checker built in (see The Claude plugin)

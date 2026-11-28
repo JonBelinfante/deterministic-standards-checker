@@ -36,8 +36,8 @@ Run from this folder. Use Python 3.9, which CI also uses.
 |---|---|
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
-| `make py-coverage` | Line coverage of the package must be 100 per cent (stdlib only; `tools/coverage.py`). |
-| `make py-branch` | Branch coverage of the package must be 100 per cent (stdlib only; `tools/branch.py`). |
+| `make py-coverage` | Line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |
+| `make py-branch` | Branch coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |
 | `make py-run` | The reference Dockerfiles (the standard's examples) must report no findings. |
 | `make py-scripts` | The Bash scripts the corpus Dockerfiles copy in conform to the Bash standard. The command runs the Bash checker as a separate process and needs `../bash`. |
 | `make py-docs` | regenerate the rule tables of the standard from `dockerfilecheck/data/rules.json` |
@@ -65,14 +65,14 @@ A rule is not done until all of these exist:
 3. A clause list in `tools/clauses/`, and the samples it names: `testdata/golden/DKF-<ID>/pass/<name>.Dockerfile` and `fail/<name>.Dockerfile`.
 4. The class in `dockerfilecheck/rules/registry.py`, and its module in the architecture table (`tests/test_architecture.py`).
 5. Its row in `corpus/expected.json` for every sample Dockerfile it should report, and a test class for positions and edge cases.
-6. `make py-clauses`, then `make py-test`, `make py-coverage` and `make py-branch`.
+6. `make py-clauses`, then `make py-test` and `make py-branch` (lines and arcs from one run).
 
 Any change to a golden result needs a `CHANGELOG.md` entry. A rule's text or behaviour changes only with Jon's approval.
 
 ## Tools each test needs
 
 Python 3.9 or later, and nothing else. The tests use only the standard library. CI (`.github/workflows/dockerfile-test.yml`) runs `make py-test`,
-`make py-coverage` and `make py-branch` (100 per cent each), `make py-run` and `make py-docs` (the file must not change). It also checks the build
+`make py-branch` (line and branch coverage, 100 per cent each), `make py-run` and `make py-docs` (the file must not change). It also checks the build
 for reproducibility and its checksum. Finally, it runs the built file on a fresh runner that has only the interpreter.
 
 ## Where things are

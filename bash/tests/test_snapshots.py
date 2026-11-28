@@ -11,8 +11,8 @@ from tools.snapshot import FAMILIES, SETS, snapshot
 
 
 class _OneSet:
-    """One set of awkward files gives the recorded verdicts. Each set is its own test class, so the traced coverage run
-    (tools/traced.py) can give each to a different worker."""
+    """One set of awkward files gives the recorded verdicts. Each set is its own test class, so the coverage run
+    (covtrace) can give each to a different worker."""
     name = ""
 
     def test_the_set_gives_the_recorded_verdicts(self):

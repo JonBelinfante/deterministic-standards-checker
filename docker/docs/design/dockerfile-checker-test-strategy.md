@@ -230,7 +230,7 @@ These are stated so that the claim "validated" is not larger than the evidence.
 
 ## 12. Coverage: lines and branches
 
-As for Compose (`docker-compose/docs/design/compose-checker-test-strategy.md`, section 12): `make py-coverage` (`tools/coverage.py`) must report 100 per cent of executable lines run by the suite, and `make py-branch` (`tools/branch.py`) 100 per cent of the arcs of each `if`, `for` and `while`. Branch coverage shows that a path was walked, not that the outcome is right. The golden and unit tests judge the result. The two tools are the flavour's own copies (decision 003).
+As for Compose (`docker-compose/docs/design/compose-checker-test-strategy.md`, section 12): `make py-coverage` (the vendored `covtrace`) must report 100 per cent of executable lines run by the suite, and `make py-branch` (the vendored `covtrace`) 100 per cent of the arcs of each `if`, `for` and `while`. Branch coverage shows that a path was walked, not that the outcome is right. The golden and unit tests judge the result. The two tools are the flavour's own copies (decision 003).
 
 ## 13. Test pyramid and release readiness
 

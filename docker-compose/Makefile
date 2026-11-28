@@ -1,5 +1,7 @@
 PYTHON ?= python3
 LOGS ?= logs
+# The coverage tool is kept in its own repository and vendored (vendor/python_code_coverage_check/SOURCE; Repository decision 004).
+COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package composecheck
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
@@ -15,13 +17,13 @@ py-test-log:
 	mkdir -p $(LOGS)
 	$(PYTHON) -B -m unittest discover -s tests -t . -v 2>&1 | tee $(LOGS)/py-test-$$(date -u +%Y%m%dT%H%M%SZ).log
 
-# Line coverage of the package must be 100 per cent (stdlib only; see tools/coverage.py).
+# Line coverage of the package must be 100 per cent (stdlib only; the vendored covtrace).
 py-coverage:
-	$(PYTHON) -B -m tools.coverage
+	$(COVTRACE) --report lines
 
-# Branch (arc) coverage of the package must be 100 per cent (stdlib only; see tools/branch.py for what it counts).
+# Line and branch (arc) coverage must both be 100 per cent, from one traced run (the vendored covtrace says what it counts).
 py-branch:
-	$(PYTHON) -B -m tools.branch
+	$(COVTRACE)
 
 # The comfort corpus (the standard's examples) must report no findings.
 py-run:
@@ -69,7 +71,7 @@ plugin-build:
 
 # The whole test pyramid, in order, as the release gate (test strategy, section 13). Stops at the first failure.
 # Not covered here: other platforms and Python versions (section 13, gap 1), and the owner's review.
-py-release: py-test py-coverage py-branch py-run py-build release-check plugin-build py-reference
+py-release: py-test py-branch py-run py-build release-check plugin-build py-reference
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms and Python versions (test strategy, section 13)."
 
 # Install the plugin into Claude Code (marketplace under $$HOME/.claude/local-marketplaces/composecheck) and verify it.

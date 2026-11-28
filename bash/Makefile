@@ -1,5 +1,8 @@
 # Developer tasks.
 PYTHON ?= python3
+# The coverage tool is kept in its own repository and vendored (vendor/python_code_coverage_check/SOURCE; Repository decision 004).
+COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package bashcheck \
+	--hook tools.covhook:raised_limit --exclude-abstract --timings tools/class_seconds.json
 
 LOGS ?= logs
 
@@ -22,13 +25,15 @@ py-docs:
 py-run:
 	$(PYTHON) -B -m bashcheck check --root testdata/comfort testdata/comfort/*.sh
 
-# Line coverage of the package must be 100 per cent (stdlib only; tools/coverage.py, tools/traced.py).
+# Line coverage of the package must be 100 per cent (stdlib only; the vendored covtrace).
 py-coverage:
-	$(PYTHON) -B -m tools.coverage
+	$(COVTRACE) --report lines
 
-# Line and branch coverage of the package must both be 100 per cent, from one traced run (stdlib only; tools/branch.py).
+# Line and branch coverage of the package must both be 100 per cent, from one traced run in four worker processes (JOBS=1 for one;
+# RECORD=--record refreshes tools/class_seconds.json).
+JOBS ?= 4
 py-branch:
-	$(PYTHON) -B -m tools.branch
+	$(COVTRACE) --jobs $(JOBS) $(RECORD)
 
 # The single-file deliverable: dist/bashcheck.pyz and dist/bashcheck.pyz.sha256 (reproducible; decision 013).
 py-build:

@@ -1,19 +1,13 @@
-"""Branch (arc) coverage of the package, with the standard library only: python3 -B -m tools.branch
+"""Branch (arc) coverage, from the same traced run as the line coverage.
 
-The possible arcs come from the AST: from each `if`, `for` and `while` to its body, to its else (or to the next
-statement), and each loop body back to its header. The taken arcs come from a line trace of the test suite, run in this
-process. The tool fails (exit 1) below 100 per cent, and lists each arc not taken. It does not count the parts of a
-boolean expression or the paths of an exception; coverage tools that do, report slightly differently.
+The possible arcs come from the AST: from each `if`, `for` and `while` to its body, to its else (or to the next statement),
+and each loop body back to its header. The taken arcs come from a line trace of the test suite. It does not count the parts
+of a boolean expression or the paths of an exception; coverage tools that do, report slightly differently.
 """
 import ast
-import glob
 import os
-import sys
-import types
-import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKAGE = os.path.join(ROOT, "dockerfilecheck")
+from covtrace import lines
 
 
 def statement_starts(tree) -> dict:
@@ -39,7 +33,7 @@ def continue_targets(tree) -> dict:
         for child in ast.iter_child_nodes(node):
             if isinstance(child, ast.Continue) and loop is not None:
                 targets[child.lineno] = resumes_at(loop)
-            elif isinstance(child, (ast.For, ast.While)):
+            elif isinstance(child, (ast.For, ast.AsyncFor, ast.While)):
                 walk(child, child)
             else:
                 walk(child, loop)
@@ -75,20 +69,34 @@ class _ArcCollector:
     def _statement(self, statement, following) -> None:
         if isinstance(statement, (ast.If, ast.For, ast.While)):
             self._branching(statement, following)
-        elif isinstance(statement, (ast.FunctionDef, ast.ClassDef)):
+        elif isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             self.block(statement.body, None)
+        elif isinstance(statement, ast.AsyncFor):
+            # CPython 3.9 reports a stray line event of the loop body when an `async for` ends, so the arcs out of its header
+            # are not counted; the branches inside it are.
+            self.block(statement.body, statement.lineno)
+            self.block(statement.orelse, following)
         elif isinstance(statement, ast.Try):
-            self.block(statement.body, following)
-            for handler in statement.handlers:
-                self.block(handler.body, following)
-        elif isinstance(statement, ast.With):
+            self._try(statement, following)
+        elif isinstance(statement, (ast.With, ast.AsyncWith)):
             self.block(statement.body, following)
 
+    def _try(self, statement, following) -> None:
+        """A `try`: each part runs on to the next part that exists (else, then finally), and finally runs on to `following`."""
+        after_finally = statement.finalbody[0].lineno if statement.finalbody else following
+        after_else = statement.orelse[0].lineno if statement.orelse else after_finally
+        self.block(statement.body, after_else)
+        for handler in statement.handlers:
+            self.block(handler.body, after_finally)
+        self.block(statement.orelse, after_finally)
+        self.block(statement.finalbody, following)
+
     def _branching(self, statement, following) -> None:
-        """An `if`, `for` or `while`: arcs to its body and to its else or the next statement."""
+        """An `if`, `for` or `while`: arcs to its body and to its else or the next statement. A loop's else runs when the
+        loop ends without a `break`, so the arc out of the header goes to it."""
         if statement.body:
             self.add(statement.lineno, statement.body[0].lineno)
-        if isinstance(statement, ast.If) and statement.orelse:
+        if statement.orelse:
             self.add(statement.lineno, statement.orelse[0].lineno)
             self.block(statement.orelse, following)
         elif following is not None:
@@ -109,15 +117,17 @@ def possible_arcs(path: str) -> set:
     return collector.arcs
 
 
-class _ArcTracer:
-    """A line trace of the package that records the arcs taken, as (file, from line, to line)."""
+class ArcTracer:
+    """A line trace of the packages that records the arcs taken, as (file, from line, to line), and the lines that ran."""
 
-    def __init__(self) -> None:
+    def __init__(self, packages: list) -> None:
+        self.packages = tuple(package.rstrip(os.sep) + os.sep for package in packages)  # `sample/` must not match `sample_x.py`
         self.taken: set = set()
+        self.run: dict = {}  # the lines that ran, for the line report, from the same trace
         self.last: dict = {}
         self.starts: dict = {}
         self.continues: dict = {}
-        for path in glob.glob(os.path.join(PACKAGE, "**", "*.py"), recursive=True):
+        for path in lines.python_files(packages):
             with open(path, encoding="utf-8") as f:
                 tree = ast.parse(f.read())
             self.starts[path] = statement_starts(tree)
@@ -125,7 +135,7 @@ class _ArcTracer:
 
     def __call__(self, frame, event, arg):
         path = frame.f_code.co_filename
-        if not path.startswith(PACKAGE):
+        if not path.startswith(self.packages):
             return None
         if event == "line":
             self._line(path, frame)
@@ -134,6 +144,7 @@ class _ArcTracer:
         return self
 
     def _line(self, path: str, frame) -> None:
+        self.run.setdefault(path, set()).add(frame.f_lineno)
         line = self.starts[path].get(frame.f_lineno, frame.f_lineno)
         previous = self.last.get(id(frame))
         if line in self.continues[path]:
@@ -147,38 +158,17 @@ class _ArcTracer:
         self.last[id(frame)] = line
 
 
-def _report(taken: set) -> tuple:
-    """(possible arcs, arcs not taken) over the package, listing each arc not taken."""
+def report(taken: set, packages: list, root: str) -> int:
+    """Print each arc not taken and the percentage; 0 if every possible arc was taken, else 1."""
     total = missed = 0
-    for path in sorted(glob.glob(os.path.join(PACKAGE, "**", "*.py"), recursive=True)):
+    for path in lines.python_files(packages):
         arcs = possible_arcs(path)
         got = {(a, b) for p, a, b in taken if p == path}
         gone = sorted(arcs - got)
         total += len(arcs)
         missed += len(gone)
         for source, target in gone:
-            print(f"{os.path.relpath(path, ROOT)}:{source} -> {target}")
-    return total, missed
-
-
-def main() -> int:
-    tracer = _ArcTracer()
-    os.chdir(ROOT)
-    sys.path.insert(0, ROOT)
-    sys.settrace(tracer)
-    try:
-        suite = unittest.defaultTestLoader.discover("tests", top_level_dir=".")
-        result = unittest.TextTestRunner(stream=open(os.devnull, "w")).run(suite)
-    finally:
-        sys.settrace(None)
-    if not result.wasSuccessful():
-        print(f"the tests failed: {len(result.failures)} failures, {len(result.errors)} errors")
-        return 1
-    total, missed = _report(tracer.taken)
+            print(f"{os.path.relpath(path, root)}:{source} -> {target}")
     percent = 100.0 * (total - missed) / total if total else 100.0  # no decision yet: nothing to take
     print(f"{total} possible branch arcs, {missed} not taken: {percent:.1f}% branch coverage")
     return 0 if missed == 0 else 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
