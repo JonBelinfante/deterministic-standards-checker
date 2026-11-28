@@ -61,20 +61,22 @@ def ship(title: str, body: str, stage_all: bool, merge: bool) -> None:
     elif run(["git", "status", "--porcelain"]):
         raise Problem("nothing is staged but there are changes: stage them or use --all")
     run(["git", "push", "-q", "-u", "origin", branch])
-    existing = run(["gh", "pr", "view", branch, "--json", "url", "-q", ".url"], check=False)
+    # only an open pull request is reused: an earlier one for the same branch name may be closed, with its old checks
+    existing = run(["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "url", "-q", ".[].url"], check=False)
     if existing:
-        print(f"pull request: {existing}")
+        pr = existing.splitlines()[0]
     else:
-        print("pull request: " + run(["gh", "pr", "create", "--base", "main", "--head", branch, "--title", title,
-                                      "--body", f"{body}\n\n{PR_TRAILER}"]).splitlines()[-1])
+        pr = run(["gh", "pr", "create", "--base", "main", "--head", branch, "--title", title,
+                  "--body", f"{body}\n\n{PR_TRAILER}"]).splitlines()[-1]
+    print(f"pull request: {pr}")
     print("waiting for the checks")
-    wait_for_checks(branch)
-    passed, text = check_state(branch)
+    wait_for_checks(pr)
+    passed, text = check_state(pr)
     print(f"checks: {text}")
     if not passed:
         raise Problem("a check failed or did not finish: not merging")
     if merge:
-        run(["gh", "pr", "merge", branch, "--squash", "--delete-branch", "--subject", title, "--body", COMMIT_TRAILER])
+        run(["gh", "pr", "merge", pr, "--squash", "--delete-branch", "--subject", title, "--body", COMMIT_TRAILER])
         run(["git", "checkout", "-q", "main"])
         run(["git", "pull", "-q"])
         print("merged; main is up to date: " + run(["git", "log", "--oneline", "-1"]))

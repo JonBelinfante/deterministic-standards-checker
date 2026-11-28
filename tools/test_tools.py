@@ -130,6 +130,40 @@ class TheShip(unittest.TestCase):
         self.assertTrue(any(c[:3] == ["gh", "pr", "merge"] for c in calls))
         self.assertTrue(any(c[:2] == ["git", "pull"] for c in calls))
 
+    def _ship_with_pull_requests(self, listed):
+        """Run a green ship; `listed` is what `gh pr list --state open` answers. Returns the commands that were run."""
+        calls = []
+
+        def fake_run(command, capture=True, check=True):
+            calls.append(command)
+            if command[:3] == ["gh", "pr", "list"]:
+                return listed
+            return checks_json("pass") if "checks" in command else \
+                {"rev-parse": "feature/x", "diff": "f"}.get(command[1], "https://example/pr/new")
+
+        passed = subprocess.CompletedProcess([], 0, "test\tpass\n", "")
+        with mock.patch.object(ship, "run", fake_run), mock.patch.object(ship.subprocess, "run", return_value=passed):
+            ship.ship("t", "", True, True)
+        return calls
+
+    def test_an_open_pull_request_is_reused_and_is_the_one_checked_and_merged(self):
+        calls = self._ship_with_pull_requests("https://example/pr/7")
+        self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in calls))
+        merge = next(c for c in calls if c[:3] == ["gh", "pr", "merge"])
+        self.assertEqual(merge[3], "https://example/pr/7")
+
+    def test_no_open_pull_request_makes_a_new_one_even_if_an_old_one_is_closed(self):
+        # a closed pull request for the same branch name must not be reused: its old failing checks would be read
+        calls = self._ship_with_pull_requests("")
+        self.assertTrue(any(c[:3] == ["gh", "pr", "create"] for c in calls))
+        merge = next(c for c in calls if c[:3] == ["gh", "pr", "merge"])
+        self.assertEqual(merge[3], "https://example/pr/new")
+
+    def test_only_open_pull_requests_are_looked_for(self):
+        calls = self._ship_with_pull_requests("")
+        listing = next(c for c in calls if c[:3] == ["gh", "pr", "list"])
+        self.assertIn("open", listing)
+
 
 class TheShipRelease(unittest.TestCase):
     """The release chain, with every command faked: what runs, in what order, and that a failure stops before the tag."""
