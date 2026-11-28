@@ -15,6 +15,7 @@ from tools import build_plugin, bump_version, plugin_install, release, release_p
 
 DOCKER = Path(bump_version.DOCKER_DIR)
 CURRENT = bump_version.current_version(str(DOCKER))
+NEXT = str(int(CURRENT.split(".")[0]) + 1) + ".0.0"  # a version above the current one, whatever it is
 
 
 def make_root(directory: Path) -> Path:
@@ -52,10 +53,10 @@ class TheBump(unittest.TestCase):
         self._dir.cleanup()
 
     def test_the_plan_raises_the_root_readme_and_the_date_of_its_release_row(self):
-        readme = bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 7, "")["../README.md"]
-        self.assertIn("`dockerfile-v0.2.0` (1 December 2026)", readme)
-        self.assertIn("dockerfilecheck 0.2.0;", readme)
-        self.assertIn("`dockerfile-v0.2.0` (Dockerfile standard version", readme)
+        readme = bump_version.plan(str(self.root), NEXT, "2026-12-01", 7, "")["../README.md"]
+        self.assertIn(f"`dockerfile-v{NEXT}` (1 December 2026)", readme)
+        self.assertIn(f"dockerfilecheck {NEXT};", readme)
+        self.assertIn(f"`dockerfile-v{NEXT}` (Dockerfile standard version", readme)
 
     def test_a_first_release_dates_its_heading_and_keeps_the_version(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## " + CURRENT
@@ -67,7 +68,7 @@ class TheBump(unittest.TestCase):
 
     def test_a_first_release_is_refused_after_an_earlier_one_or_with_another_version(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## " + CURRENT + " (in preparation)\n\nFirst.\n", encoding="utf-8")
-        for version, tag in ((CURRENT, "dockerfile-v0.0.1"), ("0.2.0", "")):
+        for version, tag in ((CURRENT, "dockerfile-v0.0.1"), (NEXT, "")):
             with self.assertRaises(bump_version.Problem, msg=(version, tag)):
                 bump_version.plan(str(self.root), version, "2026-12-01", 7, tag, first=True)
 
@@ -89,11 +90,11 @@ class TheBump(unittest.TestCase):
         self.assertIn(f"no heading for {CURRENT}", bump_version.check(str(self.root))[0])
 
     def test_the_plan_changes_every_place_and_rolls_the_changelog(self):
-        changes = bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 7, "")
+        changes = bump_version.plan(str(self.root), NEXT, "2026-12-01", 7, "")
         for relative, _, _ in bump_version.PLACES:
-            self.assertIn("0.2.0", changes[relative])
-        self.assertIn("## Unreleased\n\nNothing yet.\n\n## 0.2.0 (1 December 2026)", changes["CHANGELOG.md"])
-        record = changes["docs/releases/0.2.0.md"]
+            self.assertIn(NEXT, changes[relative])
+        self.assertIn(f"## Unreleased\n\nNothing yet.\n\n## {NEXT} (1 December 2026)", changes["CHANGELOG.md"])
+        record = changes[f"docs/releases/{NEXT}.md"]
         self.assertIn("Previous release: none", record)
         self.assertIn("- Something changed.", record)
         self.assertIn("52 rules · 2 clauses · 7 tests", record)
@@ -107,28 +108,28 @@ class TheBump(unittest.TestCase):
     def test_an_empty_unreleased_section_is_refused(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## " + CURRENT + " (x)\n", encoding="utf-8")
         with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 1, "")
+            bump_version.plan(str(self.root), NEXT, "2026-12-01", 1, "")
 
     def test_two_unreleased_sections_or_an_existing_heading_are_refused(self):
         with self.assertRaises(bump_version.Problem):
-            bump_version.roll_changelog("## Unreleased\n\nx\n\n## Unreleased\n\ny\n", "0.2.0", "2026-12-01")
+            bump_version.roll_changelog("## Unreleased\n\nx\n\n## Unreleased\n\ny\n", NEXT, "2026-12-01")
         with self.assertRaises(bump_version.Problem):
-            bump_version.roll_changelog("## Unreleased\n\nx\n\n## 0.2.0 (d)\n", "0.2.0", "2026-12-01")
+            bump_version.roll_changelog(f"## Unreleased\n\nx\n\n## {NEXT} (d)\n", NEXT, "2026-12-01")
 
     def test_an_existing_record_is_refused(self):
         (self.root / "docs/releases").mkdir(parents=True)
-        (self.root / "docs/releases/0.2.0.md").write_text("x", encoding="utf-8")
+        (self.root / f"docs/releases/{NEXT}.md").write_text("x", encoding="utf-8")
         with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 1, "")
+            bump_version.plan(str(self.root), NEXT, "2026-12-01", 1, "")
 
     def test_disagreeing_places_stop_the_plan(self):
         path = self.root / "dockerfilecheck/version.py"
         path.write_text(f'__version__ = "{CURRENT}"\n# again: __version__ = "{CURRENT}"\n', encoding="utf-8")
         with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), "0.2.0", "2026-12-01", 1, "")
+            bump_version.plan(str(self.root), NEXT, "2026-12-01", 1, "")
 
     def test_a_dev_version_is_not_a_release(self):
-        (self.root / "dockerfilecheck/version.py").write_text('__version__ = "0.2.0-dev"\n', encoding="utf-8")
+        (self.root / "dockerfilecheck/version.py").write_text(f'__version__ = "{NEXT}-dev"\n', encoding="utf-8")
         with self.assertRaises(bump_version.Problem):
             bump_version.current_version(str(self.root))
 

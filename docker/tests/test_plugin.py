@@ -67,7 +67,7 @@ class ThePluginBuild(unittest.TestCase):
         plugin = json.loads((self.plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         marketplace = json.loads((self.out / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
         self.assertEqual(plugin["version"], marketplace["plugins"][0]["version"])
-        self.assertTrue(__version__.startswith("0.1"))
+        self.assertTrue(plugin["version"].startswith(__version__.rsplit(".", 1)[0]))
 
     def test_each_skill_has_a_name_and_a_description(self):
         for skill in ("dockerfile-standard", "dockerfile-check"):
