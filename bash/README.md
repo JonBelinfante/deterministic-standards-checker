@@ -2,7 +2,7 @@
 
 The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 170 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 0.8.2 · Bash standard version 8 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 1.0.0 · Bash standard version 8 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 

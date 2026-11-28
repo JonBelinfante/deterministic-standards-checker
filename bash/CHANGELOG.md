@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0.0 (28 November 2026)
+
 - **Internal only: the coverage run is parallel, logged and faster** (Bash decision 027, item 9). `make py-branch` shares the test classes among up to four worker processes (`--jobs N`; `--jobs 1` is the old single run) and takes the union of what they trace, so the result is the same: 3,021 arcs and 8,073 lines, all covered. The shares are balanced by the seconds each class took, kept in `tools/class_seconds.json` (`--record` refreshes it). Every class is logged to standard error with a UTC time, its duration and the load average, a heartbeat shows progress, and a table at the end shows how each worker spent the run. The run takes about 4 minutes, not 12 to 20.
 - **Internal only: the checker walks the syntax tree once per file.** `Outline.walk` keeps its list, `Node.walk` collects without nested generators, and `calls` and `external_commands` are worked out once per file (`memo`). Checking the 1,412 golden samples takes 5.5 seconds instead of 9.5. No verdict changed: the JSON output is byte-identical on all 1,445 sample files.
 - **Tests only: two slow test classes are split so the workers can share them.** `EveryRuleEncodings` is now one class for each of its four variants, and `NestingIsBounded` has one class for each nested construct (the deepest accepted depth is found once per construct). The same checks run.
