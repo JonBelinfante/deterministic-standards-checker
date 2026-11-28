@@ -37,7 +37,7 @@ Run from this folder. Use Python 3.9, which CI also uses.
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
 | `make py-coverage` | Line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |
-| `make py-branch` | Branch coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |
+| `make py-branch` | Line and branch coverage of the package must both be 100 per cent, from one traced run (stdlib only; the vendored `covtrace`). `make py-coverage` reports lines only. |
 | `make py-run` | The reference Dockerfiles (the standard's examples) must report no findings. |
 | `make py-scripts` | The Bash scripts the corpus Dockerfiles copy in conform to the Bash standard. The command runs the Bash checker as a separate process and needs `../bash`. |
 | `make py-docs` | regenerate the rule tables of the standard from `dockerfilecheck/data/rules.json` |

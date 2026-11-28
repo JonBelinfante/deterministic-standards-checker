@@ -36,7 +36,7 @@ Run from this folder. Use Python 3.9, which continuous integration (CI) also use
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
 | `make py-coverage` | line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`) |
-| `make py-branch` | branch coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`) |
+| `make py-branch` | line and branch coverage of the package must both be 100 per cent, from one traced run (stdlib only; the vendored `covtrace`); `make py-coverage` reports lines only |
 | `make py-run` | the comfort corpus (the standard's examples) must report no findings |
 | `make py-docs` | regenerate the rule tables of the standard from `composecheck/data/rules.json` |
 | `make py-clauses` | regenerate `testdata/golden/CMP-*/clauses.txt` from `tools/clauses/` |
