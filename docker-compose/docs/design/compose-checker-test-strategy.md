@@ -236,7 +236,7 @@ The checker is tested in layers, from the many small tests at the base to the fe
 | Reference | The schema validator reports the same failing paths as the official JSON Schema validator. | `test_reference` (in the system row above); `make py-reference` (the official run is repeated on demand) | 30 files | Done; rerun when the schema changes |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested. | CI `clean` job; `docs/releasing.md` | 1 job | Clean job done for Ubuntu; see the gaps below. |
 
-What is still needed before a release, and why:
+What was needed before a release, and where it stands for version 1.0.0 ([Repository decision 005](../../../docs/decisions/005-version-1-0-0.md) records the decisions; Windows is out of scope):
 
 1. **Platforms.** The standard names Linux, macOS and Windows as targets. CI runs Ubuntu only. The README says Python 3.9 or later, but only 3.9 is run. Before a release, run the suite once on macOS and once on Python 3.13, by hand or in a single release job. Running macOS on every push costs 10 times the Linux rate on this private repo, so it is not run per push. Windows has no machine here; it is a stated limit until one is available.
 2. **Parser robustness.** Done: `tests/test_parser_fuzz.py` gives the parser seeded random bytes, random pieces of YAML, mutated real files, every cut of a real file, and deep and long input. Only a tree or a `ParseError` comes out; any other exception would become exit 3, which is a checker fault and not a finding.

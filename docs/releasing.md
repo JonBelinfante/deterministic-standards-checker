@@ -100,9 +100,10 @@ In git, for ever: `docs/releases/X.Y.Z.md` in the flavour's folder, with the ver
 
 CI runs the tests on the platforms in each flavour's workflow. It does not cover every platform or Python version, and some checks stay manual:
 
-- **Other platforms and Python versions** are run by hand before a release (each flavour's test strategy lists the gap). Bash is run on macOS, Debian, Alpine and Bash 5.0 with its portability corpus. Git Bash on Windows is covered by reasoning, not execution.
+- **Other platforms and Python versions** are not run regularly: macOS, Python 3.13 and the Python 3.9 to 3.14 matrix are deferred, and Windows is out of scope ([decision 005](decisions/005-version-1-0-0.md)). Bash is run on macOS, Debian, Alpine and Bash 5.0 with its portability corpus.
 - **The plugin installed on a real machine** is run by the owner (`make plugin-install`).
-- **The path of `release.yml` that creates a Release itself** has not been exercised.
+- **The path of `release.yml` that creates a Release itself** was exercised on 29 November 2026 and made a complete Release with the same checksum. Its title and its `LICENSE` and `NOTICE` attachments were then aligned with `release.py`; that step passes a syntax check and has not been run end to end.
+- **A release tag cannot be moved or deleted.** A repository rule ("Release tags are fixed") blocks updating or deleting `v*`, `compose-v*` and `dockerfile-v*` tags; creating a new tag is allowed. To correct a mistaken tag, switch the rule off in the repository's Settings, then Rules, make the change, and switch it on again.
 - **Real-world files** (Dockerfile validation on public Dockerfiles) are not part of the gate.
 
 ## Checking a release afterwards

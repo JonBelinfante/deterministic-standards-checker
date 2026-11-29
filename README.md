@@ -244,6 +244,8 @@ The results for each flavour follow.
 - **Dockerfile.** There are 479 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. It is cross-checked with `docker buildx build --check`. Validation on real public Dockerfiles is still to do.
 - **Docker Compose.** There are 436 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 
+Each flavour has a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md).
+
 ## Releases and plugins
 
 | Flavour | Latest release | Claude plugin |

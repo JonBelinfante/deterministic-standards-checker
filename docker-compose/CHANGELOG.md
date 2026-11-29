@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Internal only: `docker-compose-release.yml` attaches `LICENSE` and `NOTICE` when it creates the Release itself,** as `release.py` does.
+
 - **Tests only: the YAML parser is fed random input** (`tests/test_parser_fuzz.py`). About 2,800 seeded cases (random bytes, random pieces of YAML, mutated real files, every cut of a real file, deep and long input) give a tree or a `ParseError` and never another exception. Nothing in the checker changed.
 
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.

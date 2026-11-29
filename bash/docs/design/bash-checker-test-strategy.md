@@ -420,7 +420,7 @@ The Bash checker is validated when all of the following hold:
 2. `make py-run` reports every comfort script as conforming, with 170 of 170 rules checked.
 3. Every AC in section 6 is **A** or **D**, or has a recorded reason (AC14).
 4. The owner of the standard has reviewed the clause lists for all rules, and every change that came out of the review is in `CHANGELOG.md`.
-5. The gaps in section 9 are closed or accepted in writing.
+5. The gaps in section 9 are closed or accepted in writing. For version 1.0.0 that record is [Repository decision 005](../../../docs/decisions/005-version-1-0-0.md) and section 5 of [definition-of-done.md](../definition-of-done.md): the platform runs, the file-size growth test, more whole scripts and the fix-wording check are deferred, and Windows is out of scope.
 
 ## 11. Running the tests
 
