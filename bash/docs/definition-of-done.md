@@ -134,7 +134,7 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 | 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13 on Ubuntu and macOS. Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
 | 4 | **AC18** | Closed on 29 November 2026: the changelog check runs in CI. |
 | 5 | **The path of `release.yml` that creates a Release itself.** | Closed on 29 November 2026: run in a throwaway repository with no Release present, it created one with the same `bashcheck.pyz` checksum. It makes the title "1.0.0" (not "Bash checker 1.0.0") and attaches no `LICENSE` or `NOTICE`. |
-| 6 | **Fix wording** is not checked against the standard by machine. | A check that each fix passes the rules. |
+| 6 | **Fix wording** is not checked against the standard by machine. | Tried on 29 November 2026 and not built as a test: 123 of 170 Bash fix texts contain code, but most snippets are keywords or placeholders, and some show the wrong form on purpose. Of the 53 complete, recommended Bash snippets, put on one line of a conforming script, 41 drew findings, almost all for their context (an undefined variable, a command not listed in `Requires`, an unused variable, the position of a `source` or `trap`). A machine cannot tell these from a real conflict without a hand-written context for each snippet. The worked examples that the skills teach are already tested to conform. A curated list of snippets with their context would make it a real check. |
 | 7 | **Growth with file size** is not tested beyond a 2,000-line file. | Time a file and the same file doubled. |
 | 8 | **Few whole compliant scripts** (five). Generated scripts were declined. | The owner supplies more. |
 

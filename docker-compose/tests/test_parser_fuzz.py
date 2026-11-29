@@ -1,0 +1,79 @@
+"""Random input through the YAML parser (test strategy section 13, item 2). Any bytes or text give a tree or a ParseError and never
+another exception: any other exception would become exit 3, which is a checker fault and not a finding. The cases are seeded, so
+the run is the same every time."""
+import random
+import unittest
+from pathlib import Path
+
+from composecheck.yaml.errors import ParseError
+from composecheck.yaml.parser import parse
+
+TESTDATA = Path(__file__).resolve().parent.parent / "testdata"
+FILES = sorted(TESTDATA.glob("golden/**/*.yaml")) + sorted(TESTDATA.glob("comfort/*.yaml"))
+PIECES = [": ", "- ", "  ", "\n", "\t", "\r", "\r\n", "&a ", "*a", "<<: ", "---", "...", "|", ">", "|-", ">+", "'", '"', "#", "[", "]",
+          "{", "}", ",", "? ", "!tag ", "!!str ", "%YAML 1.2\n", "key:", "${VAR}", "$$", "${", "﻿", "\x00", "\x1b", "é", "🙂",
+          "services:\n  web:\n", "  image: x\n", "ports:\n", "- \"80:80\"\n", "environment:\n", "a: b\n", "\\", "~", "null", "0x1F"]
+
+
+CASES = 600  # seeded cases of each kind: enough to find a crash, few enough for the traced coverage run
+
+
+def attempt(data):
+    """Parse the input. A ParseError is a finding of the checker; any other exception is the failure this test looks for."""
+    try:
+        return parse(data)
+    except ParseError:
+        return None
+
+
+class TheSeeds(unittest.TestCase):
+    def test_there_are_files_to_mutate(self):
+        self.assertGreaterEqual(len(FILES), 100)
+
+
+class TheRandomInput(unittest.TestCase):
+    def test_random_bytes_give_a_tree_or_a_parse_error(self):
+        rng = random.Random(20261129)
+        for _ in range(CASES):
+            attempt(bytes(rng.randrange(256) for _ in range(rng.randrange(300))))
+
+    def test_random_pieces_of_yaml_give_a_tree_or_a_parse_error(self):
+        rng = random.Random(20261130)
+        for _ in range(CASES):
+            attempt("".join(rng.choice(PIECES) for _ in range(rng.randrange(60))))
+
+    def test_a_real_file_with_cuts_and_insertions_gives_a_tree_or_a_parse_error(self):
+        rng = random.Random(20261201)
+        seeds = [path.read_bytes().decode("utf-8", "replace") for path in FILES]  # some samples are invalid UTF-8 on purpose
+        for _ in range(CASES):
+            text = rng.choice(seeds)
+            for _ in range(rng.randrange(1, 6)):
+                cut = rng.randrange(len(text) + 1)
+                text = text[:cut] + rng.choice(PIECES) + text[cut + rng.randrange(8):]
+            attempt(text)
+
+    def test_a_real_file_cut_short_at_every_point_gives_a_tree_or_a_parse_error(self):
+        text = (TESTDATA / "comfort" / "small.yaml").read_text(encoding="utf-8")
+        for cut in range(len(text) + 1):
+            attempt(text[:cut])
+
+    def test_deep_and_long_input_gives_a_tree_or_a_parse_error(self):
+        for depth in (10, 63, 64, 65, 200):
+            attempt("".join("  " * level + "a:\n" for level in range(depth)))
+            attempt("[" * depth + "]" * depth)
+            attempt("{" + "a: {" * depth + "}" * (depth + 1))
+        attempt("a: " + "x" * 20000 + "\n")
+        attempt("- " * 5000)
+
+
+class TheSameInput(unittest.TestCase):
+    def test_the_same_input_gives_the_same_tree_twice(self):
+        rng = random.Random(20261202)
+        for _ in range(200):
+            text = "".join(rng.choice(PIECES) for _ in range(rng.randrange(40)))
+            first, second = attempt(text), attempt(text)
+            self.assertEqual(first, second)
+
+
+if __name__ == "__main__":
+    unittest.main()

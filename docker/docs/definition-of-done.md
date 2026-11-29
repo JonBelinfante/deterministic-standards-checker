@@ -136,7 +136,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 | 3 | **Platforms.** CI runs Ubuntu and Python 3.9 only. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13. |
 | 4 | **Windows images** are not judged in version 1 (decision 006). | Out of scope by Jon's decision of 29 November 2026: no Windows profile is planned. |
 | 5 | **Clause lists** (223 clauses, `tools/clauses/`) were written by the test author. | Closed: approved by Jon on 29 November 2026. |
-| 6 | **Fix wording** is not checked against the standard by machine. | A check that each fix passes the rules. |
+| 6 | **Fix wording** is not checked against the standard by machine. | Tried on 29 November 2026 and not built as a test: only 26 of 52 Dockerfile fix texts contain code, and most snippets are single instructions or values (`WORKDIR`, `python:3.12.4-slim-bookworm`) that need a hand-written context. The worked examples that the skills teach are already tested to conform to all 52 rules. A curated list of snippets with their context would make it a real check. |
 | 7 | **Mutation check** (optional). | Not planned. |
 | 8 | **Plugin run live** in Claude Code. | Closed: done, as Jon confirmed on 29 November 2026. |
 | 9 | **A pipe written inside a quoted string is not counted** by RUN-009 (the rule is name-and-keyword based). | Accepted as a limit of the rule. |

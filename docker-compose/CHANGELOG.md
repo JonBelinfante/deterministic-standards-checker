@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Tests only: the YAML parser is fed random input** (`tests/test_parser_fuzz.py`). About 2,800 seeded cases (random bytes, random pieces of YAML, mutated real files, every cut of a real file, deep and long input) give a tree or a `ParseError` and never another exception. Nothing in the checker changed.
+
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.
 
 - **The Compose standard is approved** by Jon Belinfante on 28 November 2026. The status line of `docs/compose-standard.md` and the test strategy now say so; no rule text changed. The `compose-v1.0.0` release carries the earlier "not yet approved" line, because the approval came after the tag.

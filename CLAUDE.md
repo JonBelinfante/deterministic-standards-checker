@@ -17,7 +17,7 @@ All three checkers are at **1.0.0** and are independent of each other (Compose d
 | Folder, package | `bash/`, `bashcheck` | `docker-compose/`, `composecheck` | `docker/`, `dockerfilecheck` |
 | Version, tag | 1.0.0, `v1.0.0` | 1.0.0, `compose-v1.0.0` | 1.0.0, `dockerfile-v1.0.0` |
 | Standard | version 8, 170 rules in 29 families | version 1, 43 rules in 9 families | version 1, 52 rules in fifteen families |
-| Clauses, tests | 1,307 clauses, 1,562 tests | 219 clauses, 429 tests | 223 clauses, 479 tests |
+| Clauses, tests | 1,307 clauses, 1,562 tests | 219 clauses, 436 tests | 223 clauses, 479 tests |
 | Coverage | 3,021 arcs, 8,073 lines | 855 arcs, 2,604 lines | 601 arcs, 2,134 lines |
 | Single file, plugin | `bashcheck.pyz`, `bash-standard` | `composecheck.pyz`, `compose-standard` | `dockerfilecheck.pyz`, `dockerfile-standard` |
 | Decisions | `bash/docs/decisions/` (001 to 027) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) |
@@ -141,7 +141,7 @@ These shape every design choice. Treat a violation as a defect.
 ## Open items
 
 - **Bash.** When `release.yml` has to create the Release itself, it titles it "X.Y.Z" and attaches no `LICENSE` or `NOTICE` (tested on 29 November 2026; `release.py` does both).
-- **Compose.** Other platforms and Python versions (test strategy, section 13), and a parser fuzz test.
+- **Compose.** Other platforms and Python versions (test strategy, section 13).
 - **Dockerfile.** Validation on real public Dockerfiles (P10-2, with the source URL, commit and licence recorded beside each; Jon has none at the moment).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Publication.** The repository is public under the Apache License 2.0 (`LICENSE`, `NOTICE`, `CITATION.cff`). Feedback and suggestions are welcome as issues and in Discussions; changes are not accepted (`CONTRIBUTING.md`), though anyone may clone and fork. `main` is protected against force pushes and deletion. Before a release, scan with `gitleaks git --no-banner .`: the four planted fake tokens of the Dockerfile corpus are listed in `.gitleaksignore`. The clean-runner rebuild of each release can be run on demand: `gh workflow run release.yml -f tag=v1.0.0` (`docker-compose-release.yml` and `dockerfile-release.yml` likewise).

@@ -145,7 +145,7 @@ Rule: The corpus files are copies of the standard's examples. A change to one is
 
 ## 9. Requirement mapping
 
-Status as of 29 November 2026 (429 tests). "Done" means the test exists and passes in `make py-test`.
+Status as of 29 November 2026 (436 tests). "Done" means the test exists and passes in `make py-test`.
 
 | AC / F | Requirement | Test | Status |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Done: the golden samples, the clause manifests, the comfort corpus, the referenc
 
 Still open (the full list is section 5 of [definition-of-done.md](../definition-of-done.md)):
 1. Branch coverage is an approximation (the vendored `covtrace`): the arcs of each if, for, while and try, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
-2. Platforms other than Ubuntu with Python 3.9, and a parser fuzz test (section 13).
+2. Platforms other than Ubuntu with Python 3.9 (section 13).
 
 ## 12. Coverage: lines and branches
 
@@ -231,7 +231,7 @@ The checker is tested in layers, from the many small tests at the base to the fe
 | Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser`, `test_schema`, `test_interpolation`, `test_sources`, `test_definitions`, `test_names`, `test_branches_yaml`, `test_branches_core`, `test_branches_last` | 215 | Done; 100 per cent line and branch |
 | Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails. | `test_golden`, `test_make_clauses`, `test_coverage`, `test_clauses`; `testdata/golden/` | 43 rules, 219 clauses, 244 sample files; 16 tests | Done |
 | Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_standard_docs`, `test_cli`, `test_branches_arcs` | 61 | Done |
-| System | The whole program, as a user runs it: encodings, limits, determinism, safety, the comfort corpus, the built file, the plugin's wrapper | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_comfort`, `test_build`, `test_reference`, `test_plugin` | 43 | Done. The built file is run from another folder with the interpreter alone. The plugin's wrapper runs in its own process, as Claude Code runs it. |
+| System | The whole program, as a user runs it: encodings, limits, determinism, safety, random input, the comfort corpus, the built file, the plugin's wrapper | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_parser_fuzz`, `test_comfort`, `test_build`, `test_reference`, `test_plugin` | 43 | Done. The built file is run from another folder with the interpreter alone. The plugin's wrapper runs in its own process, as Claude Code runs it. |
 | Architecture and quality gates | The layering holds; line and branch coverage are 100 per cent; the standard's tables match the data. | `test_architecture`, `make py-coverage`, `make py-branch` and `make py-docs` | 6, plus three gates | Done |
 | Reference | The schema validator reports the same failing paths as the official JSON Schema validator. | `test_reference` (in the system row above); `make py-reference` (the official run is repeated on demand) | 30 files | Done; rerun when the schema changes |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested. | CI `clean` job; `docs/releasing.md` | 1 job | Clean job done for Ubuntu; see the gaps below. |
@@ -239,7 +239,7 @@ The checker is tested in layers, from the many small tests at the base to the fe
 What is still needed before a release, and why:
 
 1. **Platforms.** The standard names Linux, macOS and Windows as targets. CI runs Ubuntu only. The README says Python 3.9 or later, but only 3.9 is run. Before a release, run the suite once on macOS and once on Python 3.13, by hand or in a single release job. Running macOS on every push costs 10 times the Linux rate on this private repo, so it is not run per push. Windows has no machine here; it is a stated limit until one is available.
-2. **Parser robustness.** No test feeds the parser arbitrary bytes. A fuzz test would check that it only ever raises `ParseError`. Any other exception would become exit 3, which is a checker fault, not a finding. Add a property test with seeded random input before release.
+2. **Parser robustness.** Done: `tests/test_parser_fuzz.py` gives the parser seeded random bytes, random pieces of YAML, mutated real files, every cut of a real file, and deep and long input. Only a tree or a `ParseError` comes out; any other exception would become exit 3, which is a checker fault and not a finding.
 3. **Mutation check (optional).** Break a rule on purpose and check that the golden tests fail. This shows the tests catch wrong rules, which coverage cannot show. Not done.
 4. **Owner's review.** The standard was approved by Jon on 28 November 2026; the rule texts and the standard's examples were his to accept. Decisions 010 and 011 were agreed by Jon on 16 November 2026.
 5. **Licence.** The checker is under the Apache License 2.0 (`LICENSE`, `NOTICE`); the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
