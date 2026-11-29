@@ -79,6 +79,7 @@ for reproducibility and its checksum. Finally, it runs the built file on a fresh
 
 - `docs/dockerfile-standard.md`: the standard, for people who write Dockerfiles
 - `docs/design/`: solution design, test strategy, delivery plan
+- `docs/definition-of-done.md`: every requirement checked against its evidence, with the open items and the owner's sign-off
 - `docs/decisions/`: one short note per decision
 - `corpus/`: the 132 sample Dockerfiles (`SOURCES.md`, `NOTES.md`, `FAILURES.md`, `expected.json`)
 - `testdata/golden/`: a passing and a failing sample for every clause

@@ -1,6 +1,6 @@
 # Dockerfile checker: test strategy
 
-Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026; phase C). Built; the status of each requirement is in section 9. Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`), the Compose test strategy (`docker-compose/docs/design/compose-checker-test-strategy.md`) and the decisions in `docker/docs/decisions/`. Pass or fail only: there are no warnings in the tests. It rests on the Product Requirements Document (PRD) amendment of decision 002 (approved; PRD v1.6, 21 November 2026); the rows that changed are marked in section 9.
+Version 1.0 (approved by Jon on 21 November 2026), released as 1.0.0. The status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`), the Compose test strategy (`docker-compose/docs/design/compose-checker-test-strategy.md`) and the decisions in `docker/docs/decisions/`. Pass or fail only: there are no warnings in the tests. It rests on the Product Requirements Document (PRD) amendment of decision 002 (approved; PRD v1.6, 21 November 2026); the rows that changed are marked in section 9.
 
 ## Overview
 
@@ -166,7 +166,7 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 
 ## 9. Requirement mapping
 
-"Done" means the test exists and passes in `make py-test` (475 tests, 23 November 2026).
+"Done" means the test exists and passes in `make py-test` (479 tests, 29 November 2026).
 
 | AC / F | Requirement | Test | Status |
 |---|---|---|---|
@@ -206,7 +206,7 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 
 `.github/workflows/dockerfile-test.yml`, on pull requests and pushes to `main` when `docker/` changes:
 
-1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-coverage` (100 per cent) and `make py-branch` (100 per cent). It runs `make py-run` (the comfort corpus). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
+1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-branch` (line and branch coverage, 100 per cent). It runs `make py-run` (the comfort corpus). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): the job checks the artifact's checksum and runs the built file with `python3 -I` on the comfort corpus (AC15).
 
 The release workflow `dockerfile-release.yml` rebuilds on a `dockerfile-v*.*.*` tag and compares the checksum, as the Bash and Compose workflows do.

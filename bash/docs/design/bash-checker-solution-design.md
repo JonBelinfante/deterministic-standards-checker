@@ -1,6 +1,6 @@
 # Bash checker: solution design
 
-Status: working draft for review · 12 November 2026 · Author: Claude, for Jon Belinfante
+Status: current for version 1.0.0 · 29 November 2026 · Owner: Jon Belinfante. Where the build differs from this design, the decisions in `bash/docs/decisions/` say so.
 
 Read with: the [Product Requirements Document (PRD) v1.5](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md), the [Bash standard](../bash-standard.md) and the [test strategy](bash-checker-test-strategy.md).
 

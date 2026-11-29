@@ -1,6 +1,6 @@
 # Dockerfile checker: delivery plan
 
-Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026, with the standard, decisions 002 to 006 and the Product Requirements Document (PRD) amendment v1.6). Phases 0 to 9 are built; status in section 6. The plan follows the Compose delivery plan (`docker-compose/docs/design/compose-checker-delivery-plan.md`) and the module design of the solution design, section 4.
+Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026, with the standard, decisions 002 to 006 and the Product Requirements Document (PRD) amendment v1.6). All phases are built except P10-2 (validation on real Dockerfiles); status in section 6. The plan follows the Compose delivery plan (`docker-compose/docs/design/compose-checker-delivery-plan.md`) and the module design of the solution design, section 4.
 
 ## 1. Rules for every commit
 

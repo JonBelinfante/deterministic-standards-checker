@@ -15,7 +15,7 @@ The Deterministic Standards Checker is a single local program that answers one q
 - Runs offline, in a pre-commit hook, in continuous integration (CI) or inside an agent's own loop.
 - Emits one structured verdict format, so one pipeline step can drive every language.
 
-First release is Bash. Dockerfile, Compose, Python and Java follow as separate binaries.
+Bash, Docker Compose and Dockerfile are released (version 1.0.0). Python and Java follow as separate binaries.
 
 ## Why it matters to you
 

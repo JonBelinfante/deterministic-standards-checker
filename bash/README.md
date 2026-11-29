@@ -203,7 +203,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 | `testdata/` | Golden samples (`golden/BSH-<ID>/pass`, `fail`, with `clauses.txt`) and the reference scripts (`comfort/`) |
 | `plugin/` | The hand-written source of the Claude plugin: manifest, two skills, hook, the `bin/check.py` wrapper. `tools/build_plugin.py` adds the built checker, the standard and the reference scripts. |
 | `tools/` | The standard document generator, the clause tools, snapshots, comparison with shfmt, the single-file build, the plugin build, the test log (`make py-test-log`) and `use_runtime.py`. `use_runtime.py` converts scripts that carry the standard's blocks to import `runtime.sh` (decision 023). With `--refresh`, it brings blocks of an earlier standard version up to date (decision 024; `tools/runtime_history.py` keeps the earlier texts). |
-| `docs/` | The standard, the [solution design](docs/design/bash-checker-solution-design.md), the [test strategy](docs/design/bash-checker-test-strategy.md), and the [decisions](docs/decisions/) (one short note per choice) |
+| `docs/` | The standard, the [solution design](docs/design/bash-checker-solution-design.md), the [test strategy](docs/design/bash-checker-test-strategy.md), the [definition of done](docs/definition-of-done.md) and the [decisions](docs/decisions/) (one short note per choice) |
 | `CHANGELOG.md` | Every change to a golden result, with the reason |
 
 ### How it is tested
@@ -226,4 +226,5 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 - The byte-for-byte comparison of the plugin route with a plain pre-commit hook is not done.
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
 - The Python 3.10 to 3.13 runs on Linux and the cross-system checksum comparison of 12 November (decision 013) were made before the parser split, the limits and the trail. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. `release.yml` rebuilt `v0.4.1` on a clean runner and compared the checksum. The full 3.9 to 3.14 matrix has not been repeated.
-- The release pack (the trail of the comfort corpus and the release record, decision 022) was built for `v0.4.1`. The path of `release.yml` that creates a Release itself is unproven: so far it has found the Release `tools/release.sh` made.
+- The path of `release.yml` that creates a Release itself is unproven: so far it has found the Release `tools/release.py` made.
+- The clean-runner rebuild of `v1.0.0` (`release.yml`) did not start, because GitHub refused the job for a billing hold. A local rebuild gave the published checksum. Re-run it with `gh run rerun` once billing is fixed.

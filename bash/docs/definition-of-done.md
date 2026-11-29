@@ -1,0 +1,133 @@
+# Bash checker: definition of done
+
+Version 1.0.0 (release `v1.0.0`, Bash standard version 8). Verified 29 November 2026. Owner and approver: Jon Belinfante.
+
+## Objective
+
+This document checks that the Bash checker delivers the **scope** that was expected, at the **quality** that was expected. It does that by walking the [requirements](../../docs/prd-deterministic-standards-checker.md) (PRD v1.6: F1 to F11 and AC1 to AC22) and the levels of the [test strategy](design/bash-checker-test-strategy.md), and for each one giving the evidence, the command that re-checks it and the result. A line is **Met** only when the evidence exists and passes. Anything else is named in "Open items", with what would close it. The checker is done when every line is Met or Not applicable (with its reason), and the owner has accepted each open item in writing.
+
+Re-check everything with `make py-release` from `bash/` (about 4 minutes), then the commands named below.
+
+## 1. Scope delivered
+
+| Expected | Delivered | Evidence |
+|---|---|---|
+| A Bash standard with rules grouped by family, each with an ID, principle, reason and fix | 170 rules in 29 families, one class per rule, all in `bashcheck/data/rules.json`; the tables of [bash-standard.md](bash-standard.md) are generated from it | `tests/test_catalogue.py`, `tests/test_registry.py`, `tests/test_standard_docs.py`; `make py-docs` leaves no diff |
+| Every rule proved on examples | 1,307 clauses, each with a passing and a failing golden sample (1,412 sample files) | `tests/test_golden.py`, `tests/test_clauses.py` |
+| Whole scripts that conform | Five reference scripts and the `runtime.sh` library pass all 170 rules | `make py-run` reports "rules checked 170 of 170" and every script conforming |
+| Awkward real-world shapes | Six sets of hand-written awkward files with reviewed verdicts | `tests/test_snapshots.py` (`tools/snapshot.py` refreshes them) |
+| A command line and verdict contract | `check`, `rules`, `explain`, `version`; text and JSON; exit codes 0, 1, 2, 3; optional `--trail FILE` | `tests/test_cli.py`, `tests/test_verdict.py`, `tests/test_trail.py` |
+| Safe on hostile input | A 5-second limit per file (exit 3, no verdict) and a nesting limit of 64 (fails under PRS-001) | `tests/test_limits.py` |
+| One file to ship, with a checksum | `bashcheck.pyz` and `bashcheck.pyz.sha256`, reproducible | `tests/test_build.py`; `make py-build` twice gives the same bytes |
+| A Claude plugin | `bash-standard`: two skills, an optional hook, the checker built in and pinned by digest; no rules of its own | `tests/test_plugin.py` |
+| A repeatable release | `make ship-release`, the release pack, the clean-runner rebuild | `tests/test_release_tools.py`, `tests/test_release_pack.py`, `tests/test_bump_version.py`; `.github/workflows/release.yml` |
+| The standard's own library | `runtime.sh` with a run log and signal handling; `use_runtime.py` converts scripts | `tests/test_runtime_library.py`, `tests/test_runtime_signals.py`, `tests/test_use_runtime.py` |
+
+## 2. Quality gates
+
+| Gate | Required | Result (29 November 2026) | Command |
+|---|---|---|---|
+| The whole suite | Every test passes, none skipped by the product's state | 1,562 tests pass | `make py-test` |
+| Line coverage of `bashcheck/` | 100 per cent | 8,073 of 8,073 lines | `make py-branch` |
+| Branch coverage of `bashcheck/` | 100 per cent | 3,021 of 3,021 arcs | `make py-branch` |
+| Comfort corpus | No findings | 170 of 170 rules checked, every script conforms | `make py-run` |
+| Verdict unchanged by a refactor | Byte-identical JSON on every sample | 1,445 sample files identical across the refactor of 27 to 28 November | `tools/refactor_check.py` |
+| Code complexity | No function over 8 | 0 of 1,895 functions over 8 | `python3 tools/complexity.py` |
+| Rule tables current | The standard matches the data | no diff | `make py-docs` |
+| Reproducible build | The same bytes twice | identical | `make py-build` |
+| Documents current | Counts and versions in the documents are right | pass | `tests/test_docs_current.py`, `make versions` |
+| Release gate | Every level, in order | passed for `v1.0.0` | `make py-release` |
+
+## 3. Requirements
+
+Status: **Met** (automated), **Met, by hand** (a documented check run by a person), **Discipline** (kept by a rule of work, not by a test), **N/A** (with the reason), **Open**.
+
+### Functional requirements
+
+| ID | Requirement | Evidence | Status |
+|---|---|---|---|
+| F1 | Accept declared input files and a configuration | `tests/test_cli.py`, `tests/test_config.py` | Met |
+| F2 | Rules read a syntax tree, not text | the parser in `bashcheck/outline/`; `tests/test_architecture.py` keeps rules pure (no file, clock, environment or other rule) but allows `re`, so text patterns are limited to the stated exceptions (layout, comments, byte-level input) by review | Met, by review |
+| F3 | A structured verdict and a human rendering of the same findings | `tests/test_verdict.py`, `tests/test_cli.py` | Met |
+| F4 | No warning tier; unparseable input fails under its own rule | `tests/test_parse_cases.py`, `tests/test_gaps_inputs.py` (PRS-001) | Met |
+| F5 | No inline waivers | `TheNoWaivers` in `tests/test_safety.py` (a disable comment, before or after the line, does not hide a finding) | Met |
+| F6 | Construct-level and file-level rules | rules in the families HDR, STX, TIR, REQ (structure) and the construct families | Met |
+| F7 | A file declares its own kind | `# script-kind:` rules (HDR); `tests/test_foundations.py` | Met |
+| F8 | Checker and constitution version in every verdict | `tests/test_verdict.py` | Met |
+| F9 | Never execute, source or evaluate input | `tests/test_safety.py` | Met |
+| F10 | Each rule carries its ID, principle, reason and fix in the binary | `tests/test_catalogue.py` | Met |
+| F11 | An optional trail, written only to the file the caller names | `tests/test_trail.py` | Met |
+
+### Acceptance criteria
+
+| ID | Criterion in brief | Evidence | Status |
+|---|---|---|---|
+| AC1 | Identical bytes on repeat, shuffled files, two systems and interpreters | `SameBytes` in `tests/test_determinism.py`; CI on Ubuntu and macOS with Python 3.9 and 3.13; the build compared twice | Met |
+| AC2 | Unchanged by locale, folder, environment, host and time | `tests/test_determinism.py` | Met |
+| AC3 | No network; no file outside the inputs and the one named trail file | `NothingIsRun` in `tests/test_safety.py`; `tests/test_architecture.py` bans the modules | Met |
+| AC4 | Line endings and encodings handled on purpose | `tests/test_determinism.py` (`LineEndingsAndEncodings`), `tests/test_every_rule_input.py` | Met |
+| AC5 | Every rule has an ID, principle, reason and fix, and can be listed | `tests/test_catalogue.py`, `tests/test_cli.py` (`rules`, `explain`) | Met |
+| AC6 | A passing and a failing case for every rule | `tests/test_golden.py` | Met |
+| AC7 | Construct and structure rules; a missing element fails | negative samples for HDR, STX, TIR, REQ | Met |
+| AC8 | No suppression from a script or the configuration | `tests/test_config.py` (`rule = off`, `disable = …` refused), `TheNoWaivers` in `tests/test_safety.py` | Met |
+| AC9 | Every finding complete, in two forms | `tests/test_golden.py` (`EveryFindingIsComplete…`), `tests/test_verdict.py` | Met |
+| AC10 | Versions in every verdict | `tests/test_verdict.py` | Met |
+| AC11 | "conforms to standard X, version Y", no correctness claim | `tests/test_verdict.py` | Met |
+| AC12 | Input is never run, sourced or evaluated | `tests/test_safety.py` (scripts that would write or connect if run) | Met |
+| AC13 | The comfort corpus passes in full | `tests/test_golden.py` (`ComfortCorpus`); `make py-run` | Met |
+| AC14 | The checker meets its own standard, or not applicable | Not applicable: Python is outside the Bash standard | N/A |
+| AC15 | Runs on a clean machine with only Python | the single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | Met, by hand |
+| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`: the build, the digest, the wrapper's bytes against the command line, the hook; run live in Claude Code | Open (the byte comparison with a plain pre-commit hook on the corpus) |
+| AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries `bashcheck.pyz.sha256` | Met |
+| AC18 | A changed golden result needs a changelog entry | by review at release; not automated | Discipline |
+| AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py` | Met |
+| Section 10 | A file over five seconds ends the run with exit 3 and no verdict | `tests/test_limits.py`; only `deadline.py` reads a clock | Met |
+| Decision 016 | More than 64 levels of nesting fails under PRS-001, never a traceback | `tests/test_limits.py` | Met |
+
+AC19, AC20 and AC21 belong to the Dockerfile checker.
+
+### Product integrity checks (PRD section 17)
+
+| Check | Required | Evidence | Result |
+|---|---|---|---|
+| Determinism violations | zero | AC1 and AC2 tests | zero |
+| Network or out-of-scope file access | zero | AC3 tests | zero |
+| Findings with no rule, principle or reason | zero | `EveryFindingIsComplete…` | zero |
+| Comfort corpus pass rate | 100% | AC13 | 100% |
+| A golden change with no changelog entry | zero | AC18 (discipline) | not measured by a test |
+
+## 4. The test strategy, level by level
+
+| Level of the [test strategy](design/bash-checker-test-strategy.md) | Planned | Done |
+|---|---|---|
+| Rule: a passing and a failing sample per clause (section 4) | every clause of 170 rules | 1,307 clauses, `test_golden`, `test_clauses` |
+| Whole script, compliant and not (section 5) | reference scripts and awkward files | five scripts and `runtime.sh`; six snapshot sets |
+| Acceptance criteria (section 6) | AC1 to AC18 and AC22 | the table above |
+| Constitution (section 7) | rules cite principles; five tests for admitting a rule | `test_catalogue.py`, `test_registry.py`; the owner reviewed every rule's clause list in eight rounds |
+| Limits, trail, names, runtime library, run log (section 8) | each with its own tests | `test_limits`, `test_trail`, `test_names_and_effects`, `test_runtime_library`, `test_runtime_signals` |
+| Architecture | layering and determinism by test | `test_architecture.py` |
+| Release | build, plugin, release tools, clean-runner rebuild | `test_build`, `test_plugin`, `test_release_tools`; `release.yml` |
+
+## 5. Open items and accepted gaps
+
+These are stated so that "done" is not larger than the evidence. Each needs the owner's decision at sign-off: accept, or close.
+
+| # | Item | What would close it |
+|---|---|---|
+| 1 | **AC16 byte comparison.** The plugin route has not been compared byte for byte with a plain pre-commit hook on the corpus. | Run both on the corpus and compare. |
+| 2 | **Clean-runner rebuild of `v1.0.0`.** `release.yml` did not start (GitHub billing hold). The checksum matched a local rebuild instead. | `gh run rerun 46188856040` once billing is fixed. |
+| 3 | **Platforms.** Git Bash on Windows has not been run (accepted by reasoning). Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13. | Run `tests/portability/run-corpus.sh` on Windows; re-run the matrix. |
+| 4 | **AC18** is kept by discipline. | Fail CI when `testdata/golden` changes and `CHANGELOG.md` does not. |
+| 5 | **The path of `release.yml` that creates a Release itself** is unproven. | Let it create one. |
+| 6 | **Fix wording** is not checked against the standard by machine. | A check that each fix passes the rules. |
+| 7 | **Growth with file size** is not tested beyond a 2,000-line file. | Time a file and the same file doubled. |
+| 8 | **Few whole compliant scripts** (five). Generated scripts were declined. | The owner supplies more. |
+
+## 6. Sign-off
+
+| | |
+|---|---|
+| Verified against | release `v1.0.0`, 29 November 2026 |
+| Result | every requirement is Met, Not applicable or Discipline, except AC16 (open item 1) |
+| Owner's decision on the open items | |
+| Signed | Jon Belinfante, date: |

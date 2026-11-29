@@ -9,14 +9,14 @@ The release tools are Python (`tools/release.py`, `tools/plugin_install.py`; Bas
 1. **Finish the work and commit it.** Everything that is in the release is committed and pushed, and continuous integration (CI) is green. The `CHANGELOG.md` has the changes under `## Unreleased`.
 2. **Choose the version** (see the table below) and raise it:
    ```
-   make bump VERSION=0.4.0        # or: python3 -B -m tools.bump_version --version 0.4.0 [--dry-run]
+   make bump VERSION=1.1.0        # or: python3 -B -m tools.bump_version --version 1.1.0 [--dry-run]
    ```
-   This needs a clean tree and a version higher than the current one. It changes `bashcheck/version.py`, `plugin/.claude-plugin/plugin.json` and the version statements in the READMEs, `CLAUDE.md` and the design document. It turns `## Unreleased` in the CHANGELOG into `## 0.4.0 (date)` and starts a new empty `## Unreleased`. It writes the release record `docs/releases/0.4.0.md`. It also raises the Bash version, and the date of the release row, in the root `README.md`. It does not commit. If any place is not as expected it writes nothing. Read the diff.
-3. **Commit and push the bump** (for example "release version 0.4.0") and wait for CI to go green. `make versions` says at any time whether every place agrees. A test fails if they do not.
+   This needs a clean tree and a version higher than the current one. It changes `bashcheck/version.py`, `plugin/.claude-plugin/plugin.json` and the version statements in the READMEs, `CLAUDE.md` and the design document. It turns `## Unreleased` in the CHANGELOG into `## 1.1.0 (date)` and starts a new empty `## Unreleased`. It writes the release record `docs/releases/1.1.0.md`. It also raises the Bash version, and the date of the release row, in the root `README.md`. It does not commit. If any place is not as expected it writes nothing. Read the diff.
+3. **Commit and push the bump** (for example "release version 1.1.0") and wait for CI to go green. `make versions` says at any time whether every place agrees. A test fails if they do not.
 4. **Release:**
    ```
-   make release TAG=v0.4.0 DRY=--dry-run       # every check, test and build; no tag, no push, no release
-   make release TAG=v0.4.0
+   make release TAG=v1.1.0 DRY=--dry-run       # every check, test and build; no tag, no push, no release
+   make release TAG=v1.1.0
    ```
    It checks the tag against the version files, that you are on `main` and level with `origin/main` with nothing uncommitted, and that the tag is not used. It runs the tests, and it builds the checker and the plugin. It builds the release pack. It pushes an annotated tag and creates the GitHub Release with the five files below. It needs `gh` (logged in). `--install-plugin` on `python3 -B -m tools.release` also installs the plugin.
 5. **CI checks the release.** The tag push starts `release.yml` (it installs the same test tools as `ci.yml`: shfmt 3.14.1 and, on Ubuntu, a German locale; without them its tests would fail, see `bash/README.md`, "Develop"). It rebuilds on a clean runner and checks that the checksum in the Release equals its own. Look at the run (`gh run list --workflow release.yml`).
@@ -24,15 +24,15 @@ The release tools are Python (`tools/release.py`, `tools/plugin_install.py`; Bas
 
 ## The whole release in one command
 
-Steps 2 to 6 are `make ship-release VERSION=0.4.0` (add `FLAGS="--dry-run"` to see what the bump would change, or `--no-install`). It bumps on a branch `release/v0.4.0`, merges the pull request, runs `make release TAG=v0.4.0` (the whole gate, coverage included, 12 to 20 minutes: CI does not run coverage), watches `release.yml` and installs the plugin. It stops at the first failure and never reaches the tag before the gate has passed (`tools/ship_release.py`, Repository decision 002). Run `/reload-plugins` afterwards.
+Steps 2 to 6 are `make ship-release VERSION=1.1.0` (add `FLAGS="--dry-run"` to see what the bump would change, or `--no-install`). It bumps on a branch `release/v1.1.0`, merges the pull request, runs `make release TAG=v1.1.0` (the whole gate, coverage included, 12 to 20 minutes: CI does not run coverage), watches `release.yml` and installs the plugin. It stops at the first failure and never reaches the tag before the gate has passed (`tools/ship_release.py`, Repository decision 002). Run `/reload-plugins` afterwards.
 
 ## Choosing the version
 
 | Change | Raise |
 |---|---|
-| The Bash standard changes: a rule is added, removed or changed, or the baseline moves (its version goes up by one). | the minor number (0.3.0 to 0.4.0) |
+| The Bash standard changes: a rule is added, removed or changed, or the baseline moves (its version goes up by one). | the minor number (0.3.0 to 1.1.0) |
 | A new feature of the command line or the plugin, with no change to the standard | the minor number |
-| A fix, or tooling, documents or tests, with no change to any verdict | the patch number (0.4.0 to 0.4.1) |
+| A fix, or tooling, documents or tests, with no change to any verdict | the patch number (1.1.0 to 0.4.1) |
 | An incompatible change to the command line, the verdict format or the exit codes (not used before 1.0) | the major number |
 
 This is the rule that has been followed so far. The owner can change it.

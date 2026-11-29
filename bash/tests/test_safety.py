@@ -105,5 +105,31 @@ class NothingIsRun(unittest.TestCase):
         self.assertIn(code, (0, 1))
 
 
+class TheNoWaivers(unittest.TestCase):
+    """F5 and AC8: a comment that says to disable a rule has no effect on a verdict."""
+
+    SCRIPT = b"echo $name\n"
+
+    def _check(self, text: bytes) -> str:
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.sh")
+            with open(path, "wb") as f:
+                f.write(text)
+            out = io.StringIO()
+            cli.main(["check", "--root", folder, "--format", "json", path], out, io.StringIO())
+        return out.getvalue()
+
+    def test_a_disable_comment_does_not_hide_a_finding(self):
+        plain = self._check(self.SCRIPT)
+        self.assertIn("BSH-QUO-001", plain)
+        for comment in (b"# bashcheck: disable=BSH-QUO-001\n", b"# bashcheck-disable BSH-QUO-001\n",
+                        b"# shellcheck disable=SC2086\n", b"# nolint\n"):
+            with self.subTest(comment=comment):
+                self.assertIn("BSH-QUO-001", self._check(comment + self.SCRIPT))
+
+    def test_a_trailing_disable_comment_does_not_hide_a_finding(self):
+        self.assertIn("BSH-QUO-001", self._check(b"echo $name  # bashcheck: disable=BSH-QUO-001\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

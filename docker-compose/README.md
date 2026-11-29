@@ -78,5 +78,6 @@ built file on a fresh runner with only the interpreter.
 
 - `docs/compose-standard.md`: the standard, for people who write Compose files
 - `docs/design/`: solution design, test strategy, delivery plan
+- `docs/definition-of-done.md`: every requirement checked against its evidence, with the open items and the owner's sign-off
 - `docs/decisions/`: one short note per decision
 - `CHANGELOG.md`: what changed in each version

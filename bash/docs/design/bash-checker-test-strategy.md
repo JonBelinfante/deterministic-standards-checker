@@ -1,6 +1,6 @@
 # Bash checker: test strategy
 
-Status: working draft for review · 12 November 2026 · Author: Claude, for Jon Belinfante
+Status: current for version 1.0.0 · 29 November 2026 · Owner: Jon Belinfante. The requirement-by-requirement verification, with the open items, is in [definition-of-done.md](../definition-of-done.md).
 
 Read with: the [solution design](bash-checker-solution-design.md), the [product requirements (PRD) v1.5](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md) and [decision 010](../decisions/010-contract-proof-and-rule-amendment.md).
 
@@ -137,9 +137,9 @@ Status: **A** automated, **D** documented check run by hand, **N** not yet.
 | AC13 | Comfort corpus passes in full. | `ComfortCorpus`; `make py-run` | A |
 | AC14 | The checker meets its own standard, or this is recorded as not applicable. | Recorded as not applicable (Python is outside the Bash standard) | D |
 | AC15 | Runs on a clean machine with only Python | The single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | D |
-| AC16 | Plugin adds no rules and gives the same verdict as a hook. | To test when built: run both routes on the corpus and compare bytes. | N |
+| AC16 | Plugin adds no rules and gives the same verdict as a hook. | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), and run live in Claude Code. Not done: both routes on the corpus, compared byte for byte. | A; the byte comparison is open (N) |
 | AC17 | Checksum a user can verify | `test_build.py`: identical bytes, a checksum file, sorted and dated entries | A |
-| AC18 | A changed golden result needs a changelog entry. | Release check by review today. To automate: fail CI when `testdata/golden` changes and `CHANGELOG.md` does not. | N |
+| AC18 | A changed golden result needs a changelog entry. | Release check by review. To automate: fail CI when `testdata/golden` changes and `CHANGELOG.md` does not. | N (discipline) |
 | AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict. | Section 8.2; `tests/test_trail.py` | A |
 | v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict. The limit never changes a verdict. | `tests/test_limits.py` (section 8.1); `test_architecture.py` allows only `deadline.py` to read a clock | A |
 | Decision 016 | More than 64 levels of nesting fails under PRS-001, and the checker never prints a traceback. | `tests/test_limits.py` (section 8.1) | A |
@@ -326,7 +326,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 |---|---|
 | Clause | A passing and a failing sample for every new and amended clause: LIB-003 (10 clauses), LIB-004 (1) and LIB-005 (8); and for the amended rules BAN-013 (4 new), OBS-001 (rewritten), REQ-002, REQ-004 (rewritten), ERR-004, ERR-005, HDR-004, STX-004, TIR-002, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006. Amended clauses are in the v2 tables (`tools/clauses/`); the new rules are in `v6_01_runtime_library.py`. |
 | Rule | `tests/rules/test_lib.py` has a class each for LIB-003, LIB-004 and LIB-005 and one for the other rules' view of an import. LIB-004 keys on the file name, which a golden sample shares. So the golden pair is the one `runtime.sh` in `pass/` and in `fail/`. Its other cases (another folder, comments and blank lines, another name, a changed line, a missing function, an extra line, the wrong kind, the exemptions in other rules) are rule tests with an explicit path. `tests/rules/test_ban.py`, `test_obs.py`, `test_req.py` and `test_err.py` cover BAN-013, OBS-001, REQ-004 and ERR-004. |
-| Whole file | `testdata/comfort/` holds `runtime.sh` and the five reference scripts: `hello.sh` (small) keeps its own `log` and `die`; the other four import `runtime.sh`. All pass every rule (`make py-run`), and `runtime.sh` is checked in the same run. The example in the standard stays self-contained and still passes. The repository's own scripts (`tools/release.sh`, `tests/portability/run-corpus.sh`) carry the blocks themselves and pass too. |
+| Whole file | `testdata/comfort/` holds `runtime.sh` and the five reference scripts: `hello.sh` (small) keeps its own `log` and `die`; the other four import `runtime.sh`. All pass every rule (`make py-run`), and `runtime.sh` is checked in the same run. The example in the standard stays self-contained and still passes. The repository's own scripts (`tools/release.py`, `tests/portability/run-corpus.sh`) carry the blocks themselves and pass too. |
 | Behaviour | `tests/test_runtime_library.py` (8 tests, needing Bash 5.0 or later) runs one small script twice: once importing `runtime.sh`, and once with its text pasted in. For a normal run, the two agree on exit status, standard error, standard output, the run log and what is left on disk. Times, line numbers and temporary names are replaced first, and the `mktemp -d` directory is removed. The two also agree for `die`, for `die` inside a command substitution and for a failing command inside a function. It also shows `--help` and a usage error working when a required tool is missing. A missing `runtime.sh` stops the script at the import with status 1 and no log. A script started through a soft link looks for the library beside the link. |
 | Product | The existing determinism, safety and every-rule-input suites run the new samples. The checker never opens an imported file (`test_library_import.py`, `test_safety.py`). |
 | Contract | The counts of rules (168), the standard version (6) and the generated tables are updated in the tests; snapshots were refreshed and read. |
@@ -383,7 +383,7 @@ These are stated so that the claim "validated" is not larger than the evidence.
 The Bash checker is validated when all of the following hold:
 
 1. `make py-test` passes with no failure and no unexplained skip.
-2. `make py-run` reports every comfort script as conforming, with 169 of 170 rules checked.
+2. `make py-run` reports every comfort script as conforming, with 170 of 170 rules checked.
 3. Every AC in section 6 is **A** or **D**, or has a recorded reason (AC14).
 4. The owner of the standard has reviewed the clause lists for all rules, and every change that came out of the review is in `CHANGELOG.md`.
 5. The gaps in section 9 are closed or accepted in writing.

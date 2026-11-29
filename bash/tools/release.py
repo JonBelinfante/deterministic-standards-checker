@@ -104,7 +104,7 @@ def release(tag: str, dry_run: bool, install: bool) -> None:
         print(f"tagging {tag} (bashcheck.pyz SHA-256 {digest})")
         run(["git", "tag", "-a", tag, "-m", f"Bash checker {version}"])
         run(["git", "push", REMOTE, tag])
-        run(["gh", "release", "create", tag, "--title", version, "--notes", f"bashcheck.pyz SHA-256: {digest}",
+        run(["gh", "release", "create", tag, "--title", f"Bash checker {version}", "--notes", f"bashcheck.pyz SHA-256: {digest}",
              "dist/bashcheck.pyz", "dist/bashcheck.pyz.sha256", archive, f"dist/release-pack-{version}.md",
              f"dist/comfort-trail-{version}.jsonl", os.path.join("..", "LICENSE"), os.path.join("..", "NOTICE")])
     if install:

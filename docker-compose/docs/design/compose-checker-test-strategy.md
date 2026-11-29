@@ -1,6 +1,6 @@
 # Docker Compose checker: test strategy
 
-Version 1.0, revised 16 November 2026 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9. This strategy follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker-compose/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
+Version 1.0, released as 1.0.0 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). This strategy follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker-compose/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
 
 ## Overview
 
@@ -124,7 +124,7 @@ Rule: The corpus files are copies of the standard's examples. A change to one is
 
 ## 9. Requirement mapping
 
-Status as of 16 November 2026. "Done" means the test exists and passes in `make py-test`.
+Status as of 29 November 2026 (429 tests). "Done" means the test exists and passes in `make py-test`.
 
 | AC / F | Requirement | Test | Status |
 |---|---|---|---|
@@ -132,20 +132,25 @@ Status as of 16 November 2026. "Done" means the test exists and passes in `make 
 | AC2 | Locale, working directory, environment do not change output | `test_determinism.py` (environment, locale, `HOME`, `PWD`) | Done |
 | AC3 | No network, no files outside inputs, no writes | `test_safety.py` (no side effects); `test_architecture.py` (no network or process module) | Done |
 | AC4 | Line endings and encodings handled and tested | `test_encoding.py`, `test_sources.py` (paths, `..`, symlinks), golden STRUCT-004 | Done |
+| AC5 | Every rule has an ID, principle, reason and fix, and can be listed | `test_registry.py`, `test_cli.py` (`rules`, `explain`) | Done |
 | AC6 | Every rule has a pass and a fail golden case | `test_golden.py` (every clause of every rule); `test_make_clauses.py` (manifests) | Done |
 | AC7 | Structure rules enforced | golden `CMP-STRUCT-*` samples | Done |
+| AC8 | No suppression from a file or the configuration | There is no configuration (decision 004); `test_safety.py` (`TheNoWaivers`) | Done |
 | AC9 | Verdict fields in text and JavaScript Object Notation (JSON) | `test_verdict.py` | Done |
 | AC10 | Checker and constitution version in every verdict | `test_verdict.py` (header), `test_cli.py` (version) | Done |
 | AC11 | "Conforms to standard X, version Y"; no correctness claim | `test_verdict.py` (wording) | Done |
 | AC12 | Never executes, sources or evaluates input | `test_safety.py` (nothing executed; env file and include target not read) | Done |
 | AC13 | Comfort corpus passes in full | `test_comfort.py`; `make py-run` | Done |
+| AC14 | The checker meets its own standard | Not applicable (the Compose spec is not a standard for Python) | Recorded |
 | AC15 | Runs with only the interpreter | `test_build.py` (from another folder, `python3 -I`); continuous integration (CI) job `clean` on a fresh runner | Done |
 | AC17 | Checksum of the checker file | `test_build.py` (checksum, reproducible); CI `test` and `clean` jobs | Done |
+| AC16 | The plugin adds no rules and gives the same verdict as a hook | `test_plugin.py`, `test_plugin_skills.py` (decision 012): the plugin carries the checker unchanged and verifies its checksum. The byte comparison with a plain hook is not done. | Done, except the byte comparison |
 | AC18 | Changelog entry for every golden change | discipline; `CHANGELOG.md` | Discipline (not tested) |
 | F2 | Rules parse, not grep | Rules read the parsed tree. There is no automated test. | By review only |
 | F5 | No inline waivers | `test_safety.py` (`TheNoWaivers`) | Done |
 | F10 | Rule text from data only | `test_standard_docs.py`, `test_registry.py`, `test_coverage.py` | Done |
-| (coverage) | Line coverage 100 per cent | `make py-coverage` (the vendored `covtrace`), CI `test` job | Done |
+| AC22 | The optional trail | Not built for Compose in version 1 | Not applicable |
+| (coverage) | Line and branch coverage 100 per cent | `make py-branch` (the vendored `covtrace`), CI `test` job | Done |
 
 Section 4, reference results: done. The official JSON Schema validator (jsonschema 4.23.0, draft 2020-12) was run once on 30 invalid files against the pinned schema, outside the suite (`docker-compose/tools/reference_run.py`). The checker reports the same failing paths for all 30 (`tests/test_reference.py`). The two normalisations are in the tool's docstring. They cover where an unknown key or a duplicate item is reported, and an `unevaluatedProperties` error that the official validator adds when a key inside a service is wrong.
 
@@ -153,18 +158,18 @@ Section 4, reference results: done. The official JSON Schema validator (jsonsche
 
 `.github/workflows/docker-compose-test.yml`, on pull requests and pushes to `main` when `docker-compose/` changes:
 
-1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`, `make py-coverage` (100 per cent) and `make py-run` (the comfort corpus). It then runs `make py-docs` followed by `git diff --exit-code`, which checks that the standard's tables are unchanged. `make py-build` runs twice, and the checksum is checked (reproducible). The job uploads the file and the corpus as an artifact.
+1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`, `make py-branch` (line and branch coverage, 100 per cent) and `make py-run` (the comfort corpus). It then runs `make py-docs` followed by `git diff --exit-code`, which checks that the standard's tables are unchanged. `make py-build` runs twice, and the checksum is checked (reproducible). The job uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): it checks the artifact's checksum, and it runs the built file with `python3 -I` on the comfort corpus (AC15).
 
 Acceptance: all golden tests pass. Determinism and safety tests pass, the comfort corpus passes 100%, and line coverage is 100 per cent. There are no file side effects or network calls, and a run takes under 5 seconds per file (the time limit).
 
-## 11. Next steps
+## 11. Status
 
-Done: the golden samples, the clause manifests, the comfort corpus, the reference results of section 4, every test in section 9, the CI job, the single-file build.
+Done: the golden samples, the clause manifests, the comfort corpus, the reference results of section 4, every test in section 9, the CI jobs, the single-file build, the plugin, the release tools and the release (`compose-v1.0.0`).
 
-Left before the first release:
-1. Branch coverage is an approximation (the vendored `covtrace`): the arcs of each if, for and while, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
-2. The release itself (`make release`, `docs/releasing.md`), only when Jon asks. The release tools are tested in `tests/test_release_tools.py` (decision 015).
+Still open (the full list is section 5 of [definition-of-done.md](../definition-of-done.md)):
+1. Branch coverage is an approximation (the vendored `covtrace`): the arcs of each if, for, while and try, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
+2. The byte comparison of the plugin route with a plain hook, platforms other than Ubuntu with Python 3.9, a parser fuzz test and the plugin run live (section 13).
 
 ## 12. Coverage: lines and branches
 
@@ -216,8 +221,8 @@ What is still needed before a release, and why:
 2. **Parser robustness.** No test feeds the parser arbitrary bytes. A fuzz test would check that it only ever raises `ParseError`. Any other exception would become exit 3, which is a checker fault, not a finding. Add a property test with seeded random input before release.
 3. **Mutation check (optional).** Break a rule on purpose and check that the golden tests fail. This shows the tests catch wrong rules, which coverage cannot show. Not done.
 4. **Owner's review.** The standard was approved by Jon on 28 November 2026; the rule texts and the standard's examples were his to accept. Decisions 010 and 011 were agreed by Jon on 16 November 2026.
-5. **Licence.** The checker's own code has no licence yet; the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
-6. **The release itself.** The tag, the publication and the release notes, only when Jon asks (`docs/releasing.md`, step 6).
+5. **Licence.** The checker is under the Apache License 2.0 (`LICENSE`, `NOTICE`); the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
+6. **Releases.** Made only when Jon asks (`docs/releasing.md`); `compose-v1.0.0` is the current one.
 
 Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-coverage` and `make py-branch` (the gates), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker-compose/.refvenv`). The `make plugin-build` command builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover. The reference run must be current, and gaps 2 to 6 must be closed or accepted by Jon.
 
