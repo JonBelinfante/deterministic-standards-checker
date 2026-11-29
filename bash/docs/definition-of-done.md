@@ -130,7 +130,7 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 | # | Item | What would close it |
 |---|---|---|
 | 1 | **AC16 byte comparison.** The plugin route has not been compared byte for byte with a plain pre-commit hook on the corpus. | Run both on the corpus and compare. |
-| 2 | **Clean-runner rebuild of `v1.0.0`.** `release.yml` did not start (GitHub billing hold). The checksum matched a local rebuild instead. | `gh run rerun 46188856040` once billing is fixed. |
+| 2 | **Clean-runner rebuild of `v1.0.0`.** Done: `release.yml` run on 29 November 2026 on a clean runner passed (`gh workflow run release.yml -f tag=v1.0.0`). | Closed. |
 | 3 | **Platforms.** Git Bash on Windows has not been run (accepted by reasoning). Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13. | Run `tests/portability/run-corpus.sh` on Windows; re-run the matrix. |
 | 4 | **AC18** is kept by discipline. | Fail CI when `testdata/golden` changes and `CHANGELOG.md` does not. |
 | 5 | **The path of `release.yml` that creates a Release itself** is unproven. | Let it create one. |

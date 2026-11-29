@@ -140,12 +140,11 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Billing hold on GitHub Actions.** The clean-runner rebuild of Bash `v1.0.0` (`release.yml`, run 46188856040) did not start because GitHub refused the job ("recent account payments have failed or your spending limit needs to be increased"). The checksum was compared by a local rebuild instead. When billing is fixed, run `gh run rerun 46188856040`, and re-run `ci` and `tools-test` on `main`.
 - **Bash.** The byte comparison of the plugin route with a plain pre-commit hook on the corpus; the path of `release.yml` that creates a Release itself (unproven); Git Bash portability (covered by reasoning; run `tests/portability/run-corpus.sh` on Windows if a machine becomes available).
 - **Compose.** The plugin run live, and other platforms and Python versions (test strategy, section 13).
 - **Dockerfile.** Validation on real public Dockerfiles (P10-2, with the source URL, commit and licence recorded beside each; Jon has none at the moment), and the plugin run live.
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
-- **Publication.** The checkers are open source under the Apache License 2.0 (`LICENSE`, `NOTICE`). The repository is private; making it public is Jon's step, after a check of its history for secrets and personal details (`docs/releasing.md`).
+- **Publication.** The repository is public under the Apache License 2.0 (`LICENSE`, `NOTICE`, `CITATION.cff`). Feedback and suggestions are welcome as issues; changes are not accepted (`CONTRIBUTING.md`), though anyone may clone and fork. `main` is protected against force pushes and deletion. Before a release, scan with `gitleaks git --no-banner .`: the four planted fake tokens of the Dockerfile corpus are listed in `.gitleaksignore`. The clean-runner rebuild of each release can be run on demand: `gh workflow run release.yml -f tag=v1.0.0` (`docker-compose-release.yml` and `dockerfile-release.yml` likewise).
 - **Further flavours.** Python and Java, only when Jon asks.
 - Later releases follow `docs/releasing.md` and are made only when Jon asks. Work only on the flavour asked for; a change to `bash/` is not part of work on Compose or Dockerfile.
 

@@ -240,4 +240,3 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 - Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
 - The Python 3.10 to 3.13 runs on Linux and the cross-system checksum comparison of 12 November (decision 013) were made before the parser split, the limits and the trail. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. `release.yml` rebuilt `v0.4.1` on a clean runner and compared the checksum. The full 3.9 to 3.14 matrix has not been repeated.
 - The path of `release.yml` that creates a Release itself is unproven: so far it has found the Release `tools/release.py` made.
-- The clean-runner rebuild of `v1.0.0` (`release.yml`) did not start, because GitHub refused the job for a billing hold. A local rebuild gave the published checksum. Re-run it with `gh run rerun` once billing is fixed.
