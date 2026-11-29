@@ -91,7 +91,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 | AC13 | The comfort corpus passes in full | `tests/test_comfort.py`; `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: the Compose spec is not a standard for Python | N/A |
 | AC15 | Runs on a clean machine with only Python | `tests/test_build.py` (from another folder, `python3 -I`); the CI `clean` job | Met |
-| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`, `tests/test_plugin_skills.py`: the plugin carries the checker unchanged and verifies its checksum; every example the skills teach conforms | Open (the byte comparison with a plain hook, as for Bash) |
+| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`, `tests/test_plugin_skills.py` (the plugin carries the checker unchanged and verifies its checksum; every example the skills teach conforms), and compared byte for byte on 29 November 2026: the installed plugin's `bin/check.py` against the checker file of the GitHub Release run as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the release file. 279 sample files in 88 runs, 599 KB of output, no difference in output or exit code | Met, by hand |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries the checksum | Met |
 | AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC22 | The optional trail | not built for Compose in version 1 | N/A |
@@ -125,7 +125,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 
 | # | Item | What would close it |
 |---|---|---|
-| 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Run both on the comfort corpus and compare. |
+| 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
 | 2 | **Platforms.** CI runs Ubuntu and Python 3.9 only; macOS and Python 3.13 are not run regularly. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13 by hand or in a release job. |
 | 3 | **Parser robustness.** No test feeds the parser arbitrary bytes. | A seeded random-input test that only `ParseError` can escape. |
 | 4 | **Mutation check** (optional): breaking a rule on purpose to see the golden tests fail. | Not planned. |
@@ -138,6 +138,6 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | | |
 |---|---|
 | Verified against | release `compose-v1.0.0`, 29 November 2026 |
-| Result | every requirement is Met or Not applicable, except AC16 (open item 1) |
+| Result | every requirement is Met or Not applicable |
 | Owner's decision on the open items | |
 | Signed | Jon Belinfante, date: |

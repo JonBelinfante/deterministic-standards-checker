@@ -92,7 +92,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | AC13 | The comfort corpus passes in full | `tests/test_golden.py` (`ComfortCorpus`); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: Python is outside the Bash standard | N/A |
 | AC15 | Runs on a clean machine with only Python | the single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | Met, by hand |
-| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`: the build, the digest, the wrapper's bytes against the command line, the hook; run live in Claude Code | Open (the byte comparison with a plain pre-commit hook on the corpus) |
+| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and compared byte for byte on 29 November 2026: the installed plugin's `bin/check.py` against the checker file of the GitHub Release run as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the release file. 1,445 sample files in 344 runs, 26.7 MB of output, no difference in output or exit code | Met, by hand |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries `bashcheck.pyz.sha256` | Met |
 | AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py` | Met |
@@ -129,7 +129,7 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 
 | # | Item | What would close it |
 |---|---|---|
-| 1 | **AC16 byte comparison.** The plugin route has not been compared byte for byte with a plain pre-commit hook on the corpus. | Run both on the corpus and compare. |
+| 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
 | 2 | **Clean-runner rebuild of `v1.0.0`.** Done: `release.yml` run on 29 November 2026 on a clean runner passed (`gh workflow run release.yml -f tag=v1.0.0`). | Closed. |
 | 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13 on Ubuntu and macOS. Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
 | 4 | **AC18** | Closed on 29 November 2026: the changelog check runs in CI. |
@@ -143,6 +143,6 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 | | |
 |---|---|
 | Verified against | release `v1.0.0`, 29 November 2026 |
-| Result | every requirement is Met or Not applicable, except AC16 (open item 1) |
+| Result | every requirement is Met or Not applicable |
 | Owner's decision on the open items | |
 | Signed | Jon Belinfante, date: |

@@ -140,7 +140,7 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Bash.** The byte comparison of the plugin route with a plain pre-commit hook on the corpus. When `release.yml` has to create the Release itself, it titles it "X.Y.Z" and attaches no `LICENSE` or `NOTICE` (tested on 29 November 2026; `release.py` does both).
+- **Bash.** When `release.yml` has to create the Release itself, it titles it "X.Y.Z" and attaches no `LICENSE` or `NOTICE` (tested on 29 November 2026; `release.py` does both).
 - **Compose.** Other platforms and Python versions (test strategy, section 13), and a parser fuzz test.
 - **Dockerfile.** Validation on real public Dockerfiles (P10-2, with the source URL, commit and licence recorded beside each; Jon has none at the moment).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
@@ -151,5 +151,5 @@ These shape every design choice. Treat a violation as a defect.
 ## Definition of done
 
 - **Every flavour.** AC1 to AC4, AC6 to AC11, AC13, AC15, AC17 and AC18 hold, each backed by an automated test or a documented verification. AC9 applies because the verdict contract is shared. AC12 applies because the input is never run, built or interpolated, and a test proves that inputs with side effects are inert. The gates are the full suite, line and branch coverage at 100 per cent (`make py-branch`), the comfort corpus with no findings, a reproducible build, and the determinism, encoding, unparseable-input, hostile-input and no-side-effect tests; `make py-release` runs them. README, CHANGELOG, root README and this file are current.
-- **Bash.** AC1 to AC18. AC16 (the plugin) is built, installed and run live; the byte comparison with a plain hook remains open. AC18 (a changelog entry for every golden change) is checked in CI for every flavour (`tools/changelog_check.py`, `changelog-check.yml`).
+- **Bash.** AC1 to AC18. AC16 (the plugin) is built, installed, run live and compared byte for byte with a plain hook. AC18 (a changelog entry for every golden change) is checked in CI for every flavour (`tools/changelog_check.py`, `changelog-check.yml`).
 - **Compose and Dockerfile.** AC5, AC14, AC16 and AC22 do not apply (no configuration, no Bash standard); AC8 is kept by Compose decision 004 and Dockerfile decision 004. The requirement-to-test table is in each flavour's test strategy.
