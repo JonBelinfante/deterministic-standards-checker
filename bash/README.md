@@ -1,5 +1,18 @@
 # Bash checker
 
+<!-- toc -->
+
+- [Use](#use)
+- [The Claude plugin](#the-claude-plugin)
+- [Sharing code between scripts](#sharing-code-between-scripts)
+- [Guarantees and limits](#guarantees-and-limits)
+- [Develop](#develop)
+  - [How it is tested](#how-it-is-tested)
+  - [Adding a rule](#adding-a-rule)
+- [What is not done](#what-is-not-done)
+
+<!-- tocstop -->
+
 The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 170 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
 Version 1.0.0 · Bash standard version 8 · constitution version 1 · Python 3.9 or later, standard library only.

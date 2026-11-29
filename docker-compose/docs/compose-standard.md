@@ -1,5 +1,31 @@
 # Docker Compose standard
 
+<!-- toc -->
+
+- [What every compose file must do](#what-every-compose-file-must-do)
+- [Definitions](#definitions)
+  - [DNS label name](#dns-label-name)
+  - [Complete file and component](#complete-file-and-component)
+- [1. What good looks like](#1-what-good-looks-like)
+  - [1.1 Small: one service](#11-small-one-service)
+  - [1.2 Medium: web, api and database](#12-medium-web-api-and-database)
+  - [1.3 Large: proxy, web, api, worker, migration job, database and cache](#13-large-proxy-web-api-worker-migration-job-database-and-cache)
+  - [1.4 Components: development and production overrides](#14-components-development-and-production-overrides)
+  - [1.5 What bad looks like](#15-what-bad-looks-like)
+- [2. Structure (STRUCT rules)](#2-structure-struct-rules)
+- [3. Service definitions (SERVICE rules)](#3-service-definitions-service-rules)
+- [4. Networks (NETWORK rules)](#4-networks-network-rules)
+- [5. Volumes (VOLUME rules)](#5-volumes-volume-rules)
+- [6. Secrets (SECRET rules) — PRIORITY](#6-secrets-secret-rules--priority)
+- [7. Naming conventions (NAMING rules)](#7-naming-conventions-naming-rules)
+- [8. Environment variables and injection (ENV rules)](#8-environment-variables-and-injection-env-rules)
+- [9. Configs (CONFIG rules)](#9-configs-config-rules)
+- [10. Layout (LAYOUT rules)](#10-layout-layout-rules)
+- [Principles](#principles)
+- [Version history](#version-history)
+
+<!-- tocstop -->
+
 Status: **version 1**, implemented (the checker builds all 43 rules, 20 November 2026; decisions 002 to 014 agreed). Owner and approver: Jon Belinfante. **Approved by Jon Belinfante on 28 November 2026.**
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.

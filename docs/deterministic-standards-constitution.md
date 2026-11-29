@@ -1,5 +1,19 @@
 # Constitution
 
+<!-- toc -->
+
+- [P1. Fail predictably](#p1-fail-predictably)
+- [P2. Explicit over implicit](#p2-explicit-over-implicit)
+- [P3. Readable by the next person](#p3-readable-by-the-next-person)
+- [P4. Consistent across the codebase](#p4-consistent-across-the-codebase)
+- [P5. Simple over clever](#p5-simple-over-clever)
+- [P6. Local and self-contained](#p6-local-and-self-contained)
+- [P7. Separate configuration from code](#p7-separate-configuration-from-code)
+- [P8. Observable: every run leaves a trail](#p8-observable-every-run-leaves-a-trail)
+- [Rule of thumb for adding a rule](#rule-of-thumb-for-adding-a-rule)
+
+<!-- tocstop -->
+
 **Version 1.** Approved by Jon Belinfante, 6 November 2026. The version is a plain integer (section 7 of the Product Requirements Document (PRD)). Any change to a principle makes version 2.
 
 These principles apply to every language flavour. Each rule in each checker cites the principle (or principles) it serves. They are about **how code is written**, not what it does when run.

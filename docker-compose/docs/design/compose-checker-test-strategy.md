@@ -1,5 +1,26 @@
 # Docker Compose checker: test strategy
 
+<!-- toc -->
+
+- [Overview](#overview)
+- [1. Golden tests (the specification)](#1-golden-tests-the-specification)
+- [2. Determinism tests](#2-determinism-tests)
+- [3. Safety tests](#3-safety-tests)
+- [4. Schema validator tests (tests/test_schema.py)](#4-schema-validator-tests-teststest_schemapy)
+- [5. Limits](#5-limits)
+- [6. Comfort corpus](#6-comfort-corpus)
+- [7. Architecture tests](#7-architecture-tests)
+- [7a. Interface tests (tests/test_registry.py)](#7a-interface-tests-teststest_registrypy)
+- [8. Determinism of the document](#8-determinism-of-the-document)
+- [9. Requirement mapping](#9-requirement-mapping)
+- [10. CI](#10-ci)
+- [11. Status](#11-status)
+- [12. Coverage: lines and branches](#12-coverage-lines-and-branches)
+- [13. Test pyramid and release readiness](#13-test-pyramid-and-release-readiness)
+- [References](#references)
+
+<!-- tocstop -->
+
 Version 1.0, released as 1.0.0 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). This strategy follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker-compose/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
 
 ## Overview

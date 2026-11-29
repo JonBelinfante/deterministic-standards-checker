@@ -1,5 +1,14 @@
 # 001. The Compose checker is independent of the Bash checker
 
+<!-- toc -->
+
+- [Decision](#decision)
+- [What is shared](#what-is-shared)
+- [Why](#why)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Decided: 17 November 2026, by Jon Belinfante.
 
 ## Decision

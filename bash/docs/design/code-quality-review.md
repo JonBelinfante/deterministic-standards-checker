@@ -1,5 +1,19 @@
 # Code review of the Python checker
 
+<!-- toc -->
+
+- [1. Observability (constitution P8)](#1-observability-constitution-p8)
+- [2. Comments and documentation](#2-comments-and-documentation)
+- [3. Complexity](#3-complexity)
+- [4. Where common code can be shared](#4-where-common-code-can-be-shared)
+- [5. Modern and idiomatic Python](#5-modern-and-idiomatic-python)
+- [6. Keeping to "parse, don't grep" (constraint 4)](#6-keeping-to-parse-dont-grep-constraint-4)
+- [7. Order I would take them in](#7-order-i-would-take-them-in)
+- [8. Done on 12 November 2026](#8-done-on-12-november-2026)
+- [9. Done on 12 November 2026 (proposals 6 and 7)](#9-done-on-12-november-2026-proposals-6-and-7)
+
+<!-- tocstop -->
+
 11 November 2026 · for Jon Belinfante · measured on `bashcheck/` (57 files, 8,741 lines, 202 classes, 499 functions)
 
 Proposals 1 to 5 were approved and done on 12 November 2026 (section 8). Proposals 6 and 7 are open. The numbers come from a script that reads the syntax tree. The complexity score counts each `if`, loop, `and`/`or`, comprehension, `with` and `except` once. So it runs slightly higher than the textbook figure. Read it as a ranking, not as an exact measure.

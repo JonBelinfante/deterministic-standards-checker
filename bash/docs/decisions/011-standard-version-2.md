@@ -1,5 +1,14 @@
 # 011. The Bash standard moves to version 2: every rule text states what the checker does
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Amended texts](#amended-texts)
+
+<!-- tocstop -->
+
 Status: accepted by Jon Belinfante, 11 November 2026. A standards decision, made under decision 010.
 
 ## Context

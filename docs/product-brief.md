@@ -1,5 +1,15 @@
 # Deterministic Standards Checker
 
+<!-- toc -->
+
+- [One standard, one answer, every time](#one-standard-one-answer-every-time)
+- [What it does](#what-it-does)
+- [Why it matters to you](#why-it-matters-to-you)
+- [How we keep it honest](#how-we-keep-it-honest)
+- [What it is not](#what-it-is-not)
+
+<!-- tocstop -->
+
 Status: Approved · 6 November 2026 · Jon Belinfante
 
 ## One standard, one answer, every time

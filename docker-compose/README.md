@@ -1,5 +1,16 @@
 # Docker Compose checker
 
+<!-- toc -->
+
+- [Use](#use)
+- [Claude plugin](#claude-plugin)
+- [Develop](#develop)
+- [Add a rule](#add-a-rule)
+- [Tools each test needs](#tools-each-test-needs)
+- [Where things are](#where-things-are)
+
+<!-- tocstop -->
+
 Checks a Docker Compose file against the Compose standard (`docs/compose-standard.md`). It never runs containers and
 never judges whether the application works. Pass or fail only: there is no warning tier.
 

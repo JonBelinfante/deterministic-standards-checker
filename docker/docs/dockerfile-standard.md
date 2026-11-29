@@ -1,5 +1,39 @@
 # Dockerfile standard
 
+<!-- toc -->
+
+- [What every Dockerfile must do](#what-every-dockerfile-must-do)
+- [Definitions](#definitions)
+  - [Final stage](#final-stage)
+  - [Simple shell](#simple-shell)
+  - [Sensitive name](#sensitive-name)
+  - [Pinned base image](#pinned-base-image)
+- [1. What good looks like](#1-what-good-looks-like)
+  - [1.1 Small: one stage](#11-small-one-stage)
+  - [1.2 Medium: a build stage and a runtime stage](#12-medium-a-build-stage-and-a-runtime-stage)
+  - [1.3 Large: three stages, labels, a user and a health check](#13-large-three-stages-labels-a-user-and-a-health-check)
+  - [1.4 A container that runs a Bash script](#14-a-container-that-runs-a-bash-script)
+  - [1.5 What bad looks like](#15-what-bad-looks-like)
+- [2. Structure (STRUCT rules)](#2-structure-struct-rules)
+- [3. Base images (BASE rules)](#3-base-images-base-rules)
+- [4. Stages (STAGE rules)](#4-stages-stage-rules)
+- [5. Users (USER rules)](#5-users-user-rules)
+- [6. Commands (CMD rules)](#6-commands-cmd-rules)
+- [7. Packages (PKG rules)](#7-packages-pkg-rules)
+- [8. Copying files (COPY rules)](#8-copying-files-copy-rules)
+- [9. Layer order (LAYER rules)](#9-layer-order-layer-rules)
+- [10. Shell in RUN (RUN rules)](#10-shell-in-run-run-rules)
+- [11. Secrets (SEC rules) — PRIORITY](#11-secrets-sec-rules--priority)
+- [12. Health checks (HLTH rules)](#12-health-checks-hlth-rules)
+- [13. Labels (LABEL rules)](#13-labels-label-rules)
+- [14. Environment and arguments (ENV rules)](#14-environment-and-arguments-env-rules)
+- [15. File modes (MODE rules)](#15-file-modes-mode-rules)
+- [16. Working directory and ports (MISC rules)](#16-working-directory-and-ports-misc-rules)
+- [Principles](#principles)
+- [Version history](#version-history)
+
+<!-- tocstop -->
+
 Status: **version 1**. Jon Belinfante approved the rules on 21 November 2026. There are 52 rules in 15 families: the first 49 and three more. RUN-009, SEC-005 and SEC-006 were added the same day, after the security review. The checker `dockerfilecheck` implements them. Owner and approver: Jon Belinfante. What changed in each version, and why, is in the [version history](#version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.

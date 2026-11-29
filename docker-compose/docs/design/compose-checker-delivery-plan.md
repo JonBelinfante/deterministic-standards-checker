@@ -1,5 +1,29 @@
 # Docker Compose checker: delivery plan
 
+<!-- toc -->
+
+- [1. Rules for every commit](#1-rules-for-every-commit)
+- [2. Dependency overview](#2-dependency-overview)
+- [3. Tasks](#3-tasks)
+  - [Phase 0. Tooling](#phase-0-tooling)
+  - [Phase 0b. Shared structure (solution design, section 4)](#phase-0b-shared-structure-solution-design-section-4)
+  - [Phase 1. Tree and parser (track A)](#phase-1-tree-and-parser-track-a)
+  - [Phase 2. Source, verdict, orchestrator, CLI](#phase-2-source-verdict-orchestrator-cli)
+  - [Phase 3. Schema validator (track B)](#phase-3-schema-validator-track-b)
+  - [Phase 4. Structure and layout](#phase-4-structure-and-layout)
+  - [Phase 5. Names (track C)](#phase-5-names-track-c)
+  - [Phase 6. Services](#phase-6-services)
+  - [Phase 7. Networks, volumes, secrets, configs](#phase-7-networks-volumes-secrets-configs)
+  - [Phase 8. Naming and environment](#phase-8-naming-and-environment)
+  - [Phase 9. Acceptance](#phase-9-acceptance)
+  - [Phase 10. Build, CI and release](#phase-10-build-ci-and-release)
+- [4. Milestones](#4-milestones)
+- [5. Open items](#5-open-items)
+- [6. Status (16 November 2026)](#6-status-16-november-2026)
+- [7. References](#7-references)
+
+<!-- tocstop -->
+
 Version 1.0, 16 November 2026 (all phases built; see section 7). Earlier, version 0.3, 15 November 2026 (fixes: no circular dependency, F-1 dependencies, schema header field, limit and encoding tests) added the shared-structure tasks F-1 to F-8 and the SOLID (Single responsibility, open-closed, Liskov substitution, interface segregation and dependency inversion) interfaces of the solution design, section 4. Owner and approver: Jon Belinfante. This is the build plan asked for after the design decisions were agreed (decisions 001 to 009). It lists the work as small commits with their dependencies. It does not repeat the design; see [compose-checker-solution-design.md](compose-checker-solution-design.md), [compose-checker-test-strategy.md](compose-checker-test-strategy.md) and [../compose-standard.md](../compose-standard.md).
 
 ## 1. Rules for every commit

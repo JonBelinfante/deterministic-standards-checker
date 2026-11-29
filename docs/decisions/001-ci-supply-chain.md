@@ -1,5 +1,14 @@
 # Repository decision 001. CI supply chain: read-only tokens, pinned actions, Dependabot
 
+<!-- toc -->
+
+- [Decision](#decision)
+- [Why](#why)
+- [What it does not do](#what-it-does-not-do)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Status: **agreed by Jon, 21 November 2026.** This is a decision for the whole repository, not for one flavour (the per-flavour decisions are in `bash/docs/decisions/`, `docker-compose/docs/decisions/` and `docker/docs/decisions/`). It came out of the security review of 21 November 2026.
 
 ## Decision

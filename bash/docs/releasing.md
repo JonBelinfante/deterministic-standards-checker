@@ -1,5 +1,16 @@
 # Releasing
 
+<!-- toc -->
+
+- [The steps](#the-steps)
+- [The whole release in one command](#the-whole-release-in-one-command)
+- [Choosing the version](#choosing-the-version)
+- [What a release carries](#what-a-release-carries)
+- [Checking a release afterwards](#checking-a-release-afterwards)
+- [If something goes wrong](#if-something-goes-wrong)
+
+<!-- tocstop -->
+
 How a version of the checker is made, in order. Every step is a command, and each command refuses to go on if something is wrong. The binaries are never kept in git: they live on the GitHub Release, with a **release pack** that says what each release is. (Decisions 013, 019, 020 and 022.)
 
 ## The steps

@@ -1,5 +1,14 @@
 # 013: The single-file build, and the Linux and second-Python proof
 
+<!-- toc -->
+
+- [Decision](#decision)
+- [Evidence (11 November 2026)](#evidence-11-november-2026)
+- [Update, 12 November 2026](#update-12-november-2026)
+- [Not covered](#not-covered)
+
+<!-- tocstop -->
+
 Date: 11 November 2026. Gates G4 and G5 of the replacement gate (design section 7). Accepted by Jon Belinfante.
 
 ## Decision

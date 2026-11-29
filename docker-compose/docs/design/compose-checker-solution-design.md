@@ -1,5 +1,32 @@
 # Docker Compose checker: solution design
 
+<!-- toc -->
+
+- [1. Goal](#1-goal)
+- [2. Decisions taken](#2-decisions-taken)
+- [3. Scope (phase 1)](#3-scope-phase-1)
+- [4. Modular design and interfaces](#4-modular-design-and-interfaces)
+  - [4.1 Components and their single responsibility](#41-components-and-their-single-responsibility)
+  - [4.2 The rule interface](#42-the-rule-interface)
+  - [4.3 SOLID, applied](#43-solid-applied)
+  - [4.4 Shared facts, and the layering](#44-shared-facts-and-the-layering)
+  - [4.5 Class shape](#45-class-shape)
+  - [4.6 How the components interact for one file](#46-how-the-components-interact-for-one-file)
+  - [4.7 Separation of concerns](#47-separation-of-concerns)
+  - [4.8 The parser's components](#48-the-parsers-components)
+  - [4.9 Workflow of a rule against the tree](#49-workflow-of-a-rule-against-the-tree)
+  - [4.10 Shared facts and the layering](#410-shared-facts-and-the-layering)
+  - [4.11 Class shape of the schema validator](#411-class-shape-of-the-schema-validator)
+- [5. The flow for one file](#5-the-flow-for-one-file)
+- [6. The verdict](#6-the-verdict)
+- [7. Exit codes and failure modes](#7-exit-codes-and-failure-modes)
+- [8. Determinism](#8-determinism)
+- [8a. Hostile and large input](#8a-hostile-and-large-input)
+- [9. Open points](#9-open-points)
+- [10. Built, and where the build differs from this design](#10-built-and-where-the-build-differs-from-this-design)
+
+<!-- tocstop -->
+
 Version 1.0, released as 1.0.0 (implemented; the design of sections 4 to 8a is built as written, with the changes listed in section 10). Owner and approver: Jon Belinfante.
 
 The rules are in [compose-standard.md](../compose-standard.md) and `composecheck/data/rules.json`. This document says how the checker is built. It follows the pattern of the Bash checker; it does not share code with it (decision 001).

@@ -1,5 +1,29 @@
 # Dockerfile checker: delivery plan
 
+<!-- toc -->
+
+- [1. Rules for every commit](#1-rules-for-every-commit)
+- [2. Dependency overview](#2-dependency-overview)
+- [3. Tasks](#3-tasks)
+  - [Phase 0. Tooling](#phase-0-tooling)
+  - [Phase 0b. Shared structure (solution design, section 4)](#phase-0b-shared-structure-solution-design-section-4)
+  - [Phase 1. Tree and parser (track A)](#phase-1-tree-and-parser-track-a)
+  - [Phase 2. Source, verdict, orchestrator, CLI](#phase-2-source-verdict-orchestrator-cli)
+  - [Phase 3. Structure (STRUCT, 7 rules)](#phase-3-structure-struct-7-rules)
+  - [Phase 4. Base images, stages, users, commands (BASE 4, STAGE 2, USER 2, CMD 3 = 11 rules)](#phase-4-base-images-stages-users-commands-base-4-stage-2-user-2-cmd-3--11-rules)
+  - [Phase 5. Packages, copying, layers (PKG 7, COPY 3, LAYER 1 = 11 rules)](#phase-5-packages-copying-layers-pkg-7-copy-3-layer-1--11-rules)
+  - [Phase 6. Shell in RUN (RUN, 9 rules)](#phase-6-shell-in-run-run-9-rules)
+  - [Phase 7. Secrets, health checks, labels, environment, modes, working directory (SEC 6, HLTH 1, LABEL 1, ENV 2, MODE 1, MISC 3 = 14 rules)](#phase-7-secrets-health-checks-labels-environment-modes-working-directory-sec-6-hlth-1-label-1-env-2-mode-1-misc-3--14-rules)
+  - [Phase 8. Acceptance](#phase-8-acceptance)
+  - [Phase 9. Build, CI and release](#phase-9-build-ci-and-release)
+  - [Phase 10. Plugin and validation](#phase-10-plugin-and-validation)
+- [4. Milestones](#4-milestones)
+- [5. Open items](#5-open-items)
+- [6. Status (21 November 2026)](#6-status-21-november-2026)
+- [7. References](#7-references)
+
+<!-- tocstop -->
+
 Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026, with the standard, decisions 002 to 006 and the Product Requirements Document (PRD) amendment v1.6). All phases are built except P10-2 (validation on real Dockerfiles); status in section 6. The plan follows the Compose delivery plan (`docker-compose/docs/design/compose-checker-delivery-plan.md`) and the module design of the solution design, section 4.
 
 ## 1. Rules for every commit

@@ -1,5 +1,14 @@
 # 015: A time limit of five seconds for each file
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [Why this keeps the verdict deterministic](#why-this-keeps-the-verdict-deterministic)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Date: 12 November 2026. Decided by Jon Belinfante, who was shown that a real time limit conflicts with the Product Requirements Document (PRD). He chose the time limit over a work bound with a test. It amends PRD section 10 (v1.4).
 
 ## Context

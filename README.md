@@ -1,5 +1,26 @@
 # Deterministic standards checker
 
+<!-- toc -->
+
+- [Why it exists](#why-it-exists)
+- [Where the idea came from](#where-the-idea-came-from)
+- [What it is](#what-it-is)
+- [What problems it solves](#what-problems-it-solves)
+- [The foundation: the constitution](#the-foundation-the-constitution)
+- [What it must do: the requirements](#what-it-must-do-the-requirements)
+- [The flavours](#the-flavours)
+- [Try it](#try-it)
+- [What it enforces](#what-it-enforces)
+- [How it is built](#how-it-is-built)
+- [How well it is tested](#how-well-it-is-tested)
+- [Releases and plugins](#releases-and-plugins)
+- [Questions, feedback and contributions](#questions-feedback-and-contributions)
+- [Licence](#licence)
+- [Where things are](#where-things-are)
+- [Where to read next](#where-to-read-next)
+
+<!-- tocstop -->
+
 A local checker that tells you whether code is **written to a house standard**. It answers pass or fail. It names the rule behind every failure and says how to fix it. It never runs the code, and it never judges whether the code works.
 
 ## Why it exists

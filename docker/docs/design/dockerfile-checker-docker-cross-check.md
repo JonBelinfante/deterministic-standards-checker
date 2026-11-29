@@ -1,5 +1,14 @@
 # Dockerfile checker: cross-check with Docker
 
+<!-- toc -->
+
+- [What was done](#what-was-done)
+- [Docker's checks, as named in the standard](#dockers-checks-as-named-in-the-standard)
+- [Agreement](#agreement)
+- [What the run found about the corpus and the standard's examples](#what-the-run-found-about-the-corpus-and-the-standards-examples)
+
+<!-- tocstop -->
+
 Version 1.0, 23 November 2026. Delivery plan task P10-3; test strategy sections 7 and 11 (gap 4).
 
 ## What was done

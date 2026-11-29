@@ -1,5 +1,14 @@
 # 004. Baseline decisions for the Bash standard
 
+<!-- toc -->
+
+- [Decisions](#decisions)
+- [Reasons given or recorded](#reasons-given-or-recorded)
+- [Notes](#notes)
+- [Still open](#still-open)
+
+<!-- tocstop -->
+
 Status: decided by Jon Belinfante, 6 November 2026. These are standards decisions. They are also listed in `docs/bash-standard.md`, section 5.
 
 ## Decisions

@@ -1,5 +1,14 @@
 # 022: The version is raised by one command, and every release carries a pack
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [What was deliberately not decided or built](#what-was-deliberately-not-decided-or-built)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Date: 14 November 2026. Accepted by Jon Belinfante. He asked for the version change to be scripted, "consistent, controlled and part of a documented release pack". He chose from the options: one command with one source of truth for the bump, and a pack of record plus trail. This is a delivery decision under the Product Requirements Document (PRD): F8, AC13 to AC18. No rule, golden result or verdict changes.
 
 ## Context

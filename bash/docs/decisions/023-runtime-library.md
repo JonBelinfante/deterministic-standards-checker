@@ -1,5 +1,18 @@
 # 023: The standard's own functions are imported from one reserved library
 
+<!-- toc -->
+
+- [Context](#context)
+- [Principle check (nothing in the constitution or the PRD changes)](#principle-check-nothing-in-the-constitution-or-the-prd-changes)
+- [Decision, change by change](#decision-change-by-change)
+- [What the project must do (the checker cannot)](#what-the-project-must-do-the-checker-cannot)
+- [Trade-offs accepted](#trade-offs-accepted)
+- [What was built, and where it differs from the proposal](#what-was-built-and-where-it-differs-from-the-proposal)
+- [Open points, as settled](#open-points-as-settled)
+- [Order of work](#order-of-work)
+
+<!-- tocstop -->
+
 Date: 14 November 2026. **Status: accepted by Jon Belinfante on 14 November 2026 ("accept all the changes") and built the same day** (Bash standard version 6, 168 rules, 1,278 clauses; released as 0.5.0 the same day). The change request (CR) `change-request-bash-standard.md` raised seven changes, CR-1 to CR-7. The change was reviewed against the constitution (version 1), the Product Requirements Document (PRD, v1.5), the design and the test strategy. **Neither the constitution nor the PRD changes.** The owner made these rulings. P6 is read as "no *unseen* code". A library in the repository that is checked is seen code. Small scripts keep their own copies. The clean-up list stays one list. `runtime.sh` is imported only in the `SCRIPT_DIR` form, and soft links are not resolved, as long as the files are visible before the checks. This is a standards decision under decision 010. It makes the Bash standard **version 6** and continues decision 021 (step 2). The design is in [the solution design](../design/bash-checker-solution-design.md), section 3.12. The tests are in [the test strategy](../design/bash-checker-test-strategy.md), section 8.4.
 
 ## Context

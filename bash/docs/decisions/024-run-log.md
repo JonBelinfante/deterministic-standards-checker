@@ -1,5 +1,18 @@
 # 024: The run log of a medium or large script is a traceable `.log` file that always ends neatly
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [What was deliberately not done](#what-was-deliberately-not-done)
+- [Trade-offs the owner accepted](#trade-offs-the-owner-accepted)
+- [Consequences](#consequences)
+- [Build status](#build-status)
+- [Released](#released)
+- [Order of work](#order-of-work)
+
+<!-- tocstop -->
+
 Date: 15 November 2026. **Status: accepted by Jon Belinfante on 15 November 2026.** It was built on the branch `run-log-0.7.0` in small commits, each tested in a clean checkout, and released as `v0.7.0` on 15 November 2026. This is a standards decision under decision 010. It makes the Bash standard **version 7** and is to be released as **0.7.0** (there is no 0.6.0). It refines decision 023 (the runtime library): the work is in `runtime.sh`. **Neither the constitution nor the Product Requirements Document (PRD) changes.** P8 already says that larger scripts "write a new file for each run, so runs can be told apart and compared"; this decision makes that file traceable and its ending reliable.
 
 ## Context
