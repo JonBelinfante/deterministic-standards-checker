@@ -1,7 +1,11 @@
 Deterministic Standards Checker
 Copyright 2026 Jon Belinfante
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Designed and directed by Jon Belinfante: the idea, the eight principles of the constitution, the requirements, the standards, and every rule and decision. The code was written by Claude (Anthropic) as a coding assistant, working to that design and under his review.
+
+Project: https://github.com/JonBelinfante/deterministic-standards-checker
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE). The attribution notices in this file are to be kept in any distribution of this work, or of a work derived from it (Apache License 2.0, section 4(d)).
 
 Third-party material:
 - docker-compose/composecheck/data/compose-spec.json: the Compose Specification schema, Apache License 2.0. Its notice is docker-compose/composecheck/data/NOTICE.txt, and the licence text is docker-compose/composecheck/data/LICENSE-2.0.txt.
