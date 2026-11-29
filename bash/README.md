@@ -236,6 +236,6 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 ## What is not done
 
-- Git Bash (Windows) has not been run; it is covered by reasoning. `tests/portability/run-corpus.sh` is ready to run there.
+- Windows (Git Bash) has not been run and is out of scope ([decision 005](../docs/decisions/005-version-1-0-0.md)). `tests/portability/run-corpus.sh` is ready to run there.
 - The Python 3.10 to 3.13 runs on Linux and the cross-system checksum comparison of 12 November (decision 013) were made before the parser split, the limits and the trail. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. `release.yml` rebuilt `v0.4.1` on a clean runner and compared the checksum. The full 3.9 to 3.14 matrix has not been repeated.
-- When `release.yml` has to create the Release itself, it gives the title "X.Y.Z" and attaches no `LICENSE` or `NOTICE`; `tools/release.py` does both. The checksum is the same.
+- `release.yml` creates the Release itself, with the same title and the same `LICENSE` and `NOTICE` attachments as `tools/release.py`, when none exists. That path passed a test run, and the change that aligned the title and the attachments has not been run end to end.

@@ -266,7 +266,7 @@ The checker is tested in layers, from the many small tests at the base to the fe
 | Validation (after the build) | The checker agrees with Docker on the overlapping rules and does not over-fire on real files. | by hand, section 5 and gap 2 |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested. | CI `clean` job; `docs/releasing.md` |
 
-Before a release, `make py-release` must pass. It runs every level in order. The platforms of gap 7 must be run by hand, the validation step must be done, and gaps 1 to 9 must be closed or accepted by Jon.
+Before a release, `make py-release` must pass. It runs every level in order. For version 1.0.0 the platform runs of gap 7, the validation on real files and the fix-wording check (gap 9) are deferred by Jon's decision of 29 November 2026, and Windows (gap 6) is out of scope; the clause lists (gap 1) are approved. The record is [Repository decision 005](../../../docs/decisions/005-version-1-0-0.md). Before this, the platforms of gap 7
 
 ## References
 

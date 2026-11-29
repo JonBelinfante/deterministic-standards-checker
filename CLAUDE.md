@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Decision numbers are per flavour.** Repository-wide decisions, on continuous integration (CI) and security, are in `docs/decisions/` ("Repository decision N"). "Bash decision N" is in `bash/docs/decisions/`; "Compose decision N" is in `docker-compose/docs/decisions/`. Release tags differ too: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`, Dockerfile `dockerfile-vX.Y.Z`.
+> **Decision numbers are per flavour.** Repository-wide decisions, on continuous integration (CI), security, tooling and version 1.0.0 (`docs/decisions/005-version-1-0-0.md`), are in `docs/decisions/` ("Repository decision N"). "Bash decision N" is in `bash/docs/decisions/`; "Compose decision N" is in `docker-compose/docs/decisions/`. Release tags differ too: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`, Dockerfile `dockerfile-vX.Y.Z`.
 
 > **Starting a session, or resuming after the conversation was compacted?** Read this file, then [bash/README.md](bash/README.md) (how to use, develop and extend the checker). Decisions already taken are in `bash/docs/decisions/`.
 
@@ -17,7 +17,7 @@ All three checkers are at **1.0.0** and are independent of each other (Compose d
 | Folder, package | `bash/`, `bashcheck` | `docker-compose/`, `composecheck` | `docker/`, `dockerfilecheck` |
 | Version, tag | 1.0.0, `v1.0.0` | 1.0.0, `compose-v1.0.0` | 1.0.0, `dockerfile-v1.0.0` |
 | Standard | version 8, 170 rules in 29 families | version 1, 43 rules in 9 families | version 1, 52 rules in fifteen families |
-| Clauses, tests | 1,307 clauses, 1,562 tests | 219 clauses, 429 tests | 223 clauses, 479 tests |
+| Clauses, tests | 1,307 clauses, 1,562 tests | 219 clauses, 436 tests | 223 clauses, 479 tests |
 | Coverage | 3,021 arcs, 8,073 lines | 855 arcs, 2,604 lines | 601 arcs, 2,134 lines |
 | Single file, plugin | `bashcheck.pyz`, `bash-standard` | `composecheck.pyz`, `compose-standard` | `dockerfilecheck.pyz`, `dockerfile-standard` |
 | Decisions | `bash/docs/decisions/` (001 to 027) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) |
@@ -140,11 +140,13 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Bash.** When `release.yml` has to create the Release itself, it titles it "X.Y.Z" and attaches no `LICENSE` or `NOTICE` (tested on 29 November 2026; `release.py` does both).
-- **Compose.** Other platforms and Python versions (test strategy, section 13), and a parser fuzz test.
+The open items below are deferred, not planned or out of scope by Jon's decision of 29 November 2026: see `docs/decisions/005-version-1-0-0.md`, which also lists what was accepted. Nothing here blocks version 1.0.0.
+
+- **Bash.** `release.yml` creates the Release itself, with the same title and `LICENSE` and `NOTICE` attachments as `release.py`, when none exists. That path passed a test run on 29 November 2026, and the change that aligned the title and attachments has not been run end to end.
+- **Compose.** Other platforms and Python versions (test strategy, section 13).
 - **Dockerfile.** Validation on real public Dockerfiles (P10-2, with the source URL, commit and licence recorded beside each; Jon has none at the moment).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
-- **Publication.** The repository is public under the Apache License 2.0 (`LICENSE`, `NOTICE`, `CITATION.cff`). Feedback and suggestions are welcome as issues and in Discussions; changes are not accepted (`CONTRIBUTING.md`), though anyone may clone and fork. `main` is protected against force pushes and deletion. Before a release, scan with `gitleaks git --no-banner .`: the four planted fake tokens of the Dockerfile corpus are listed in `.gitleaksignore`. The clean-runner rebuild of each release can be run on demand: `gh workflow run release.yml -f tag=v1.0.0` (`docker-compose-release.yml` and `dockerfile-release.yml` likewise).
+- **Publication.** The repository is public under the Apache License 2.0 (`LICENSE`, `NOTICE`, `CITATION.cff`). Feedback and suggestions are welcome as issues and in Discussions; changes are not accepted (`CONTRIBUTING.md`), though anyone may clone and fork. `main` is protected against force pushes and deletion, and a repository rule ("Release tags are fixed") stops release tags being updated or deleted; there is an issue form for a concern about a rule, and Discussions is on. Before a release, scan with `gitleaks git --no-banner .`: the four planted fake tokens of the Dockerfile corpus are listed in `.gitleaksignore`. The clean-runner rebuild of each release can be run on demand: `gh workflow run release.yml -f tag=v1.0.0` (`docker-compose-release.yml` and `dockerfile-release.yml` likewise).
 - **Further flavours.** Python and Java, only when Jon asks.
 - Later releases follow `docs/releasing.md` and are made only when Jon asks. Work only on the flavour asked for; a change to `bash/` is not part of work on Compose or Dockerfile.
 

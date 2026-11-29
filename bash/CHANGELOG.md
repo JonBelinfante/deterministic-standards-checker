@@ -4,6 +4,8 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+- **Internal only: `release.yml` titles the Release it creates "Bash checker X.Y.Z" and attaches `LICENSE` and `NOTICE`,** as `release.py` does. The release workflows of Compose and Dockerfile attach them too.
+
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.
 
 

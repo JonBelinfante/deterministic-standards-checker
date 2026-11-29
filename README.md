@@ -242,7 +242,9 @@ The results for each flavour follow.
 
 - **Bash.** There are 1,562 tests and 1,307 clauses, with 100 per cent line and branch coverage of the package. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9 and 3.13. Other Python versions and Git Bash on Windows are covered by reasoning, not by regular runs.
 - **Dockerfile.** There are 479 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. It is cross-checked with `docker buildx build --check`. Validation on real public Dockerfiles is still to do.
-- **Docker Compose.** There are 429 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
+- **Docker Compose.** There are 436 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
+
+Each flavour has a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md).
 
 ## Releases and plugins
 
@@ -257,7 +259,7 @@ The flavours release the same way, with `make bump`, `make release` and `make pl
 
 ## Questions, feedback and contributions
 
-Feedback and suggestions are welcome. Open an issue on GitHub. For a rule, say which rule, the case it does not fit and why. The maintainer reads every issue, and a change to a rule is the maintainer's decision.
+Feedback and suggestions are welcome. For a concern about a rule, open an issue (there is a form for it) and say which rule, the case it does not fit and why. For questions, ideas and general feedback, start a [discussion](https://github.com/JonBelinfante/deterministic-standards-checker/discussions). The maintainer reads both, and a change to a rule is the maintainer's decision.
 
 Changes are not accepted at this point. A pull request may be closed without comment. The project is under the Apache License 2.0, so anyone may clone it, fork it and change their copy. [CONTRIBUTING.md](CONTRIBUTING.md) says the same.
 

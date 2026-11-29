@@ -1,0 +1,45 @@
+name: A concern about a rule
+description: A rule that fails something legitimate, or is wrong, unclear or missing.
+title: "Rule concern: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A change to a rule is the maintainer's decision, and changes are not accepted as pull requests.
+        Questions, ideas and general feedback belong in Discussions. Please do not paste secrets or private code.
+  - type: dropdown
+    id: checker
+    attributes:
+      label: Which checker?
+      options:
+        - Bash
+        - Docker Compose
+        - Dockerfile
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: The rule
+      description: The rule ID, for example BSH-QUO-001, CMP-SECRET-005 or DKF-RUN-009.
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: The case it does not fit
+      description: A small file or a few lines that show it, and what the checker said.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Why the code is fine (or why the rule is wrong, unclear or missing).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Checker version
+      description: For example 1.0.0.
