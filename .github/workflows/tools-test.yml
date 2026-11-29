@@ -29,4 +29,4 @@ jobs:
         with:
           python-version: "3.9"
       - name: Test the tools
-        run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity tools.test_vendored
+        run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity tools.test_vendored tools.test_changelog_check

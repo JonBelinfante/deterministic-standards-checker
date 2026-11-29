@@ -54,7 +54,7 @@ Re-check everything with `make py-release` from `docker-compose/` (about 10 seco
 
 ## 3. Requirements
 
-Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a test), **N/A** (with the reason), **Open**.
+Status: **Met** (automated), **N/A** (with the reason), **Open**.
 
 ### Functional requirements
 
@@ -93,7 +93,7 @@ Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a te
 | AC15 | Runs on a clean machine with only Python | `tests/test_build.py` (from another folder, `python3 -I`); the CI `clean` job | Met |
 | AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`, `tests/test_plugin_skills.py`: the plugin carries the checker unchanged and verifies its checksum; every example the skills teach conforms | Open (the byte comparison with a plain hook, as for Bash) |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries the checksum | Met |
-| AC18 | A changed golden result needs a changelog entry | by review at release; not automated | Discipline |
+| AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC22 | The optional trail | not built for Compose in version 1 | N/A |
 | PRD section 10 | A file over five seconds ends the run with exit 3 and no verdict | `tests/test_limits.py` | Met |
 
@@ -107,7 +107,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `tests/test_verdict.py` | zero |
 | Comfort corpus pass rate | 100% | AC13 | 100% |
-| A golden change with no changelog entry | zero | AC18 (discipline) | not measured by a test |
+| A golden change with no changelog entry | zero | AC18 (the CI check) | zero, checked on every pull request |
 
 ## 4. The test strategy, level by level
 
@@ -126,11 +126,11 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | # | Item | What would close it |
 |---|---|---|
 | 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Run both on the comfort corpus and compare. |
-| 2 | **Platforms.** CI runs Ubuntu and Python 3.9 only; macOS, Windows and Python 3.13 are not run regularly. | One run on macOS and on Python 3.13 by hand or in a release job. |
+| 2 | **Platforms.** CI runs Ubuntu and Python 3.9 only; macOS and Python 3.13 are not run regularly. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13 by hand or in a release job. |
 | 3 | **Parser robustness.** No test feeds the parser arbitrary bytes. | A seeded random-input test that only `ParseError` can escape. |
 | 4 | **Mutation check** (optional): breaking a rule on purpose to see the golden tests fail. | Not planned. |
-| 5 | **The `compose-v1.0.0` release carries the earlier "not yet approved" line** in `compose-standard.md`. | The next release carries the approved text. |
-| 6 | **Plugin run live** in Claude Code. | A live session that loads the skill and checks a file. |
+| 5 | **The `compose-v1.0.0` plugin archive** was built before the standard was approved, so it probably carries the earlier "not yet approved" line (the repository text is approved). | Accepted by Jon on 29 November 2026; the next release carries the approved text. |
+| 6 | **Plugin run live** in Claude Code. | Closed: done, as Jon confirmed on 29 November 2026. |
 | 7 | **Branch coverage counts the arcs of each `if`, `for`, `while`, `try`** but not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
 
 ## 6. Sign-off
@@ -138,6 +138,6 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | | |
 |---|---|
 | Verified against | release `compose-v1.0.0`, 29 November 2026 |
-| Result | every requirement is Met, Not applicable or Discipline, except AC16 (open item 1) |
+| Result | every requirement is Met or Not applicable, except AC16 (open item 1) |
 | Owner's decision on the open items | |
 | Signed | Jon Belinfante, date: |

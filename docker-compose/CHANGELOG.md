@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.
+
 - **The Compose standard is approved** by Jon Belinfante on 28 November 2026. The status line of `docs/compose-standard.md` and the test strategy now say so; no rule text changed. The `compose-v1.0.0` release carries the earlier "not yet approved" line, because the approval came after the tag.
 
 ## 1.0.0 (28 November 2026)

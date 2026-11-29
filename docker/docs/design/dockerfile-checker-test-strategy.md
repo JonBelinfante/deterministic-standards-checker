@@ -45,7 +45,7 @@ Test names use the rule identifiers (IDs) of `dockerfilecheck/data/rules.json` (
 5. The whole-file verdict is correct by construction when two things hold. Every clause of every rule is proved this way. The rules are independent and all run on every file.
 6. Whole-file tests then check the argument itself. Complete compliant Dockerfiles pass. A whole bad Dockerfile reports every problem. The 132-file sample corpus gives the result that its manifest records.
 
-The weakest link is step 3, because a person decides what the clauses are. The owner of the standard reviews the clause lists (section 11, gap 1).
+The weakest link is step 3, because a person decides what the clauses are. The owner of the standard reviewed and approved the clause lists (section 11, gap 1).
 
 ## 2. Golden tests (the specification)
 
@@ -208,7 +208,7 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 | AC15 | Runs on a clean machine with only Python | `test_build.py`; the CI `clean` job | Done |
 | AC16 | Plugin adds no rules and gives the same verdict as a hook | `test_plugin.py` and `test_plugin_skills.py` (decision 008): the plugin carries the checker unchanged and verifies its checksum; every example the skills teach conforms to all 52 rules. The byte comparison with a plain hook is not done (as for Bash) | Done, except that comparison |
 | AC17 | Checksum a user can verify | `test_build.py` | Done |
-| AC18 | A changed golden result needs a changelog entry | Discipline; `CHANGELOG.md` | Discipline |
+| AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` | Done |
 | AC19 | **Amended by decision 002 (PRD v1.6):** A `RUN` beyond the simple limits is reported, and the fix points to a script. The call to a script is judged. Its contents are never judged. | Golden RUN-001 to RUN-008; `test_corpus.py` (corpus files 22, 90, 95, F-RUN-*); a test that the checker never opens a script | Done. **PRD text before the amendment:** "same findings as the Bash checker under the fragment profile" |
 | AC20 | **Not applicable under decision 002:** no nested location | The test `test_verdict.py` shows no finding has one. | Not applicable |
 | AC21 | A comfort corpus of everyday Dockerfiles passes, including a simple pinned install with cleanup | `test_comfort.py`, `test_corpus.py` (files 01 to 63 and the near-misses) | Done |
@@ -237,7 +237,7 @@ Acceptance: all golden tests pass. The corpus contract passes. Determinism and s
 
 These are stated so that the claim "validated" is not larger than the evidence.
 
-1. **Clause lists are written by the author of the tests.** Jon reviews them, as for Bash and Compose. The standard's rules are approved. The clause lists are written (223 clauses, `tools/clauses/`) and await Jon's review.
+1. **Clause lists are written by the author of the tests.** Jon reviewed and approved them on 29 November 2026 (223 clauses, `tools/clauses/`), as for Bash and Compose. Step 3 of the argument therefore rests on the owner's reading, not only on the author's.
 2. **The corpus is authored.** We wrote all 132 files for the corpus, so they carry our biases. The validation step after the build runs the finished checker over real public Dockerfiles, with their source, commit and licence recorded, and reviews each finding for a false positive or a miss. Rule changes that follow need Jon's approval.
 3. **Parser robustness.** Closed by the random-input test in `test_parser_corpus.py` (section 5).
 4. **Docker is not in the build environment or the suite.** The cross-check against `docker buildx build --check` was run by hand on 23 November 2026 over all 136 files (`docs/design/dockerfile-checker-docker-cross-check.md`). The test `tests/test_docker_cross_check.py` keeps the recorded agreement. A cross-check against a real build is not done.
