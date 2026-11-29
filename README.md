@@ -15,6 +15,7 @@
 - [How well it is tested](#how-well-it-is-tested)
 - [Releases and plugins](#releases-and-plugins)
 - [Questions, feedback and contributions](#questions-feedback-and-contributions)
+- [Authorship and citation](#authorship-and-citation)
 - [Licence](#licence)
 - [Where things are](#where-things-are)
 - [Where to read next](#where-to-read-next)
@@ -246,6 +247,12 @@ Changes are not accepted at this point. A pull request may be closed without com
 
 The history was scanned for secrets with gitleaks 8.30.1 on 29 November 2026 and no leaks were found. Four deliberately planted fake tokens in the Dockerfile sample corpus (`docker/corpus/`) are listed in [.gitleaksignore](.gitleaksignore): they are the samples that show the secret rules something to find.
 
+## Authorship and citation
+
+This project is designed and directed by Jon Belinfante. The idea, the principles, the requirements, the rules and every decision are his. The code is written by Claude (Anthropic) as a coding assistant, on purpose, working to that design and under his review. The git history is the record of who changed what and when, and each commit that Claude wrote carries a `Co-Authored-By` line.
+
+To cite the project, use [CITATION.cff](CITATION.cff). GitHub shows it as "Cite this repository".
+
 ## Licence
 
 The checkers are open source under the [Apache License 2.0](LICENSE). Anyone may use, modify and redistribute them, including commercially, under the terms of the licence. Each release carries the licence and the [NOTICE](NOTICE) file. The project does not accept outside changes; see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -262,6 +269,7 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 | [docs/](docs/) | The documents shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md). |
 | [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all three flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Why outside changes are not accepted, and how to raise a concern about a rule. |
+| [CITATION.cff](CITATION.cff) | How to cite the project. |
 | [LICENSE](LICENSE) and [NOTICE](NOTICE) | The Apache License 2.0 for the checkers, and the notice of their authorship and third-party material. |
 | [CLAUDE.md](CLAUDE.md) | Instructions and current state for Claude Code sessions on this repository. |
 

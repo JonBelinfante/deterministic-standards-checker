@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Deterministic standards checker"
+abstract: >-
+  Local, deterministic checkers that judge whether Bash scripts, Docker Compose
+  files and Dockerfiles are written to a house standard, grounded in eight
+  principles. They never run the code, and the same input always gives the same
+  answer. Designed and directed by Jon Belinfante; implemented with Claude
+  (Anthropic) as a coding assistant.
+authors:
+  - family-names: Belinfante
+    given-names: Jon
+license: Apache-2.0
+repository-code: "https://github.com/JonBelinfante/deterministic-standards-checker"
+keywords:
+  - code standards
+  - static analysis
+  - Bash
+  - Docker Compose
+  - Dockerfile
+  - deterministic
