@@ -138,6 +138,8 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 | 7 | **Growth with file size** is not tested beyond a 2,000-line file. | Time a file and the same file doubled. |
 | 8 | **Few whole compliant scripts** (five). Generated scripts were declined. | The owner supplies more. |
 
+Items 3, 6, 7 and 8 are deferred by Jon's decision of 29 November 2026 (see [Repository decision 005](../../docs/decisions/005-version-1-0-0.md)).
+
 ## 6. Sign-off
 
 | | |

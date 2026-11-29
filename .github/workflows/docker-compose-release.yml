@@ -59,7 +59,7 @@ jobs:
       - name: Create the Release, or check the one that exists
         run: |
           digest="$(cut -d' ' -f1 dist/composecheck.pyz.sha256)"
-          files=(dist/composecheck.pyz dist/composecheck.pyz.sha256 "dist/compose-standard-plugin-${TAG#compose-v}.tar.gz")
+          files=(dist/composecheck.pyz dist/composecheck.pyz.sha256 "dist/compose-standard-plugin-${TAG#compose-v}.tar.gz" ../LICENSE ../NOTICE)
           for extra in "dist/release-pack-${TAG#compose-v}.md" "dist/comfort-trail-${TAG#compose-v}.json"; do
             if test -f "${extra}"; then files+=("${extra}"); fi
           done

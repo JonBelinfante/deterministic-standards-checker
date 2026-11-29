@@ -257,7 +257,7 @@ The flavours release the same way, with `make bump`, `make release` and `make pl
 
 ## Questions, feedback and contributions
 
-Feedback and suggestions are welcome. Open an issue on GitHub. For a rule, say which rule, the case it does not fit and why. The maintainer reads every issue, and a change to a rule is the maintainer's decision.
+Feedback and suggestions are welcome. For a concern about a rule, open an issue (there is a form for it) and say which rule, the case it does not fit and why. For questions, ideas and general feedback, start a [discussion](https://github.com/JonBelinfante/deterministic-standards-checker/discussions). The maintainer reads both, and a change to a rule is the maintainer's decision.
 
 Changes are not accepted at this point. A pull request may be closed without comment. The project is under the Apache License 2.0, so anyone may clone it, fork it and change their copy. [CONTRIBUTING.md](CONTRIBUTING.md) says the same.
 

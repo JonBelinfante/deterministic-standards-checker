@@ -133,6 +133,8 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | 6 | **Plugin run live** in Claude Code. | Closed: done, as Jon confirmed on 29 November 2026. |
 | 7 | **Branch coverage counts the arcs of each `if`, `for`, `while`, `try`** but not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
 
+Items 2, 4 and 7 are deferred, not planned or accepted by Jon's decision of 29 November 2026 (see [Repository decision 005](../../docs/decisions/005-version-1-0-0.md)).
+
 ## 6. Sign-off
 
 | | |

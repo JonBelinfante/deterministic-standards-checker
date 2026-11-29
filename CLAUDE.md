@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Decision numbers are per flavour.** Repository-wide decisions, on continuous integration (CI) and security, are in `docs/decisions/` ("Repository decision N"). "Bash decision N" is in `bash/docs/decisions/`; "Compose decision N" is in `docker-compose/docs/decisions/`. Release tags differ too: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`, Dockerfile `dockerfile-vX.Y.Z`.
+> **Decision numbers are per flavour.** Repository-wide decisions, on continuous integration (CI), security, tooling and version 1.0.0 (`docs/decisions/005-version-1-0-0.md`), are in `docs/decisions/` ("Repository decision N"). "Bash decision N" is in `bash/docs/decisions/`; "Compose decision N" is in `docker-compose/docs/decisions/`. Release tags differ too: Bash `vX.Y.Z`, Compose `compose-vX.Y.Z`, Dockerfile `dockerfile-vX.Y.Z`.
 
 > **Starting a session, or resuming after the conversation was compacted?** Read this file, then [bash/README.md](bash/README.md) (how to use, develop and extend the checker). Decisions already taken are in `bash/docs/decisions/`.
 
