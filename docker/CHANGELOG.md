@@ -4,7 +4,8 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
-Nothing yet.
+- **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.
+
 
 ## 1.0.0 (28 November 2026)
 

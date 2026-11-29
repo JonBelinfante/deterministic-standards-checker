@@ -173,7 +173,7 @@ Status: **A** automated, **D** documented check run by hand, **N** not yet.
 | AC15 | Runs on a clean machine with only Python | The single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | D |
 | AC16 | Plugin adds no rules and gives the same verdict as a hook. | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), and run live in Claude Code. Not done: both routes on the corpus, compared byte for byte. | A; the byte comparison is open (N) |
 | AC17 | Checksum a user can verify | `test_build.py`: identical bytes, a checksum file, sorted and dated entries | A |
-| AC18 | A changed golden result needs a changelog entry. | Release check by review. To automate: fail CI when `testdata/golden` changes and `CHANGELOG.md` does not. | N (discipline) |
+| AC18 | A changed golden result needs a changelog entry. | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` (`tools/test_changelog_check.py`). | A |
 | AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict. | Section 8.2; `tests/test_trail.py` | A |
 | v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict. The limit never changes a verdict. | `tests/test_limits.py` (section 8.1); `test_architecture.py` allows only `deadline.py` to read a clock | A |
 | Decision 016 | More than 64 levels of nesting fails under PRS-001, and the checker never prints a traceback. | `tests/test_limits.py` (section 8.1) | A |

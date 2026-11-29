@@ -58,7 +58,7 @@ Re-check everything with `make py-release` from `docker/` (about 15 seconds), th
 
 ## 3. Requirements
 
-Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a test), **N/A** (with the reason), **Open**.
+Status: **Met** (automated), **N/A** (with the reason), **Open**.
 
 ### Functional requirements
 
@@ -98,7 +98,7 @@ Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a te
 | AC15 | Runs on a clean machine with only Python | `tests/test_build.py`; the CI `clean` job | Met |
 | AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`, `tests/test_plugin_skills.py`: the plugin carries the checker unchanged and verifies its checksum; every example the skills teach conforms to all 52 rules | Open (the byte comparison with a plain hook) |
 | AC17 | A checksum a user can verify | `tests/test_build.py` | Met |
-| AC18 | A changed golden result needs a changelog entry | by review at release; not automated | Discipline |
+| AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC19 | A `RUN` beyond the simple limits is reported and the fix points to a script; the call to a script is judged, its contents never | golden RUN-001 to RUN-009; `tests/test_corpus.py`; the checker never opens a script | Met |
 | AC20 | No nested location | no finding has one (`tests/test_verdict.py`) | N/A under decision 002 |
 | AC21 | A comfort corpus of everyday Dockerfiles passes, including a pinned install with cleanup | `tests/test_comfort.py`, `tests/test_corpus.py` | Met |
@@ -113,7 +113,7 @@ Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a te
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `tests/test_verdict.py` | zero |
 | Comfort corpus pass rate | 100% | AC13 and AC21 | 100% |
-| A golden change with no changelog entry | zero | AC18 (discipline) | not measured by a test |
+| A golden change with no changelog entry | zero | AC18 (the CI check) | zero, checked on every pull request |
 
 ## 4. The test strategy, level by level
 
@@ -133,12 +133,12 @@ Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a te
 |---|---|---|
 | 1 | **Validation on real public Dockerfiles** (step P10-2). The 132-file corpus is authored, so it carries its authors' biases. | Run the finished checker over real files, with each source, commit and licence recorded, and review each finding for a false positive or a miss. A rule change that follows needs Jon's approval. |
 | 2 | **AC16 byte comparison** of the plugin route with a plain hook. | Run both on the comfort corpus and compare. |
-| 3 | **Platforms.** CI runs Ubuntu and Python 3.9 only. | One run on macOS and on Python 3.13. |
-| 4 | **Windows images** are not judged in version 1 (decision 006). | A `dockerfile-windows` profile with its own rules and corpus; planned, not started. |
-| 5 | **Clause lists** were written by the test author. | Jon's review of the 223 clauses (`tools/clauses/`). |
+| 3 | **Platforms.** CI runs Ubuntu and Python 3.9 only. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13. |
+| 4 | **Windows images** are not judged in version 1 (decision 006). | Out of scope by Jon's decision of 29 November 2026: no Windows profile is planned. |
+| 5 | **Clause lists** (223 clauses, `tools/clauses/`) were written by the test author. | Closed: approved by Jon on 29 November 2026. |
 | 6 | **Fix wording** is not checked against the standard by machine. | A check that each fix passes the rules. |
 | 7 | **Mutation check** (optional). | Not planned. |
-| 8 | **Plugin run live** in Claude Code. | A live session that loads the skill and checks a Dockerfile. |
+| 8 | **Plugin run live** in Claude Code. | Closed: done, as Jon confirmed on 29 November 2026. |
 | 9 | **A pipe written inside a quoted string is not counted** by RUN-009 (the rule is name-and-keyword based). | Accepted as a limit of the rule. |
 
 ## 6. Sign-off
@@ -146,6 +146,6 @@ Status: **Met** (automated), **Discipline** (kept by a rule of work, not by a te
 | | |
 |---|---|
 | Verified against | release `dockerfile-v1.0.0`, 29 November 2026 |
-| Result | every requirement is Met, Not applicable or Discipline, except AC16 (open item 2); validation on real files (open item 1) is the one step of the plan not done |
+| Result | every requirement is Met or Not applicable, except AC16 (open item 2); validation on real files (open item 1) is the one step of the plan not done |
 | Owner's decision on the open items | |
 | Signed | Jon Belinfante, date: |

@@ -55,7 +55,7 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 
 ## 3. Requirements
 
-Status: **Met** (automated), **Met, by hand** (a documented check run by a person), **Discipline** (kept by a rule of work, not by a test), **N/A** (with the reason), **Open**.
+Status: **Met** (automated), **Met, by hand** (a documented check run by a person), **N/A** (with the reason), **Open**.
 
 ### Functional requirements
 
@@ -94,7 +94,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | AC15 | Runs on a clean machine with only Python | the single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | Met, by hand |
 | AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py`: the build, the digest, the wrapper's bytes against the command line, the hook; run live in Claude Code | Open (the byte comparison with a plain pre-commit hook on the corpus) |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries `bashcheck.pyz.sha256` | Met |
-| AC18 | A changed golden result needs a changelog entry | by review at release; not automated | Discipline |
+| AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py` | Met |
 | Section 10 | A file over five seconds ends the run with exit 3 and no verdict | `tests/test_limits.py`; only `deadline.py` reads a clock | Met |
 | Decision 016 | More than 64 levels of nesting fails under PRS-001, never a traceback | `tests/test_limits.py` | Met |
@@ -109,7 +109,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `EveryFindingIsComplete…` | zero |
 | Comfort corpus pass rate | 100% | AC13 | 100% |
-| A golden change with no changelog entry | zero | AC18 (discipline) | not measured by a test |
+| A golden change with no changelog entry | zero | AC18 (the CI check) | zero, checked on every pull request |
 
 ## 4. The test strategy, level by level
 
@@ -131,9 +131,9 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 |---|---|---|
 | 1 | **AC16 byte comparison.** The plugin route has not been compared byte for byte with a plain pre-commit hook on the corpus. | Run both on the corpus and compare. |
 | 2 | **Clean-runner rebuild of `v1.0.0`.** Done: `release.yml` run on 29 November 2026 on a clean runner passed (`gh workflow run release.yml -f tag=v1.0.0`). | Closed. |
-| 3 | **Platforms.** Git Bash on Windows has not been run (accepted by reasoning). Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13. | Run `tests/portability/run-corpus.sh` on Windows; re-run the matrix. |
-| 4 | **AC18** is kept by discipline. | Fail CI when `testdata/golden` changes and `CHANGELOG.md` does not. |
-| 5 | **The path of `release.yml` that creates a Release itself** is unproven. | Let it create one. |
+| 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13 on Ubuntu and macOS. Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
+| 4 | **AC18** | Closed on 29 November 2026: the changelog check runs in CI. |
+| 5 | **The path of `release.yml` that creates a Release itself.** | Closed on 29 November 2026: run in a throwaway repository with no Release present, it created one with the same `bashcheck.pyz` checksum. It makes the title "1.0.0" (not "Bash checker 1.0.0") and attaches no `LICENSE` or `NOTICE`. |
 | 6 | **Fix wording** is not checked against the standard by machine. | A check that each fix passes the rules. |
 | 7 | **Growth with file size** is not tested beyond a 2,000-line file. | Time a file and the same file doubled. |
 | 8 | **Few whole compliant scripts** (five). Generated scripts were declined. | The owner supplies more. |
@@ -143,6 +143,6 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 | | |
 |---|---|
 | Verified against | release `v1.0.0`, 29 November 2026 |
-| Result | every requirement is Met, Not applicable or Discipline, except AC16 (open item 1) |
+| Result | every requirement is Met or Not applicable, except AC16 (open item 1) |
 | Owner's decision on the open items | |
 | Signed | Jon Belinfante, date: |

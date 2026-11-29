@@ -166,7 +166,7 @@ Status as of 29 November 2026 (429 tests). "Done" means the test exists and pass
 | AC15 | Runs with only the interpreter | `test_build.py` (from another folder, `python3 -I`); continuous integration (CI) job `clean` on a fresh runner | Done |
 | AC17 | Checksum of the checker file | `test_build.py` (checksum, reproducible); CI `test` and `clean` jobs | Done |
 | AC16 | The plugin adds no rules and gives the same verdict as a hook | `test_plugin.py`, `test_plugin_skills.py` (decision 012): the plugin carries the checker unchanged and verifies its checksum. The byte comparison with a plain hook is not done. | Done, except the byte comparison |
-| AC18 | Changelog entry for every golden change | discipline; `CHANGELOG.md` | Discipline (not tested) |
+| AC18 | Changelog entry for every golden change | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` | Done |
 | F2 | Rules parse, not grep | Rules read the parsed tree. There is no automated test. | By review only |
 | F5 | No inline waivers | `test_safety.py` (`TheNoWaivers`) | Done |
 | F10 | Rule text from data only | `test_standard_docs.py`, `test_registry.py`, `test_coverage.py` | Done |
