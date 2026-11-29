@@ -217,6 +217,14 @@ The results for each flavour follow.
 
 The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md) and [Dockerfile](docker/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, and Dockerfile uses `dockerfile-vX.Y.Z`.
 
+## Questions, feedback and contributions
+
+Feedback and suggestions are welcome. Open an issue on GitHub. For a rule, say which rule, the case it does not fit and why. The maintainer reads every issue, and a change to a rule is the maintainer's decision.
+
+Changes are not accepted at this point. A pull request may be closed without comment. The project is under the Apache License 2.0, so anyone may clone it, fork it and change their copy. [CONTRIBUTING.md](CONTRIBUTING.md) says the same.
+
+The history was scanned for secrets with gitleaks 8.30.1 on 29 November 2026 and no leaks were found. Four deliberately planted fake tokens in the Dockerfile sample corpus (`docker/corpus/`) are listed in [.gitleaksignore](.gitleaksignore): they are the samples that show the secret rules something to find.
+
 ## Licence
 
 The checkers are open source under the [Apache License 2.0](LICENSE). Anyone may use, modify and redistribute them, including commercially, under the terms of the licence. Each release carries the licence and the [NOTICE](NOTICE) file. The project does not accept outside changes; see [CONTRIBUTING.md](CONTRIBUTING.md).
