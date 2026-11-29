@@ -378,4 +378,4 @@ These show that the checker itself meets its requirements. Section 16 covers the
 ## 19. Open questions
 
 1. **Implementation language per flavour.** For the Bash checker, Python with the standard library only is accepted (decision 008). Other flavours are still open and each states its runtime.
-2. **Shell reset per build stage.** The `SHELL` decision assumes the shell setting resets at each `FROM`. Docker's reference says that each `FROM` clears state from previous instructions. It does not name `SHELL` explicitly, so this is inferred. To be tested with a real build.
+2. **Shell reset per build stage.** Resolved on 29 November 2026 by a real build (Docker 29.9.2). A `SHELL` does not carry across a `FROM` of another image: a stage that starts from a fresh image runs its commands under `/bin/sh -c`, and its image config has no `Shell`. A stage built `FROM` an earlier stage inherits that stage's `SHELL`. This is what the Dockerfile checker models (`effective_shell`); the record is in `docker/docs/design/dockerfile-checker-docker-cross-check.md`.

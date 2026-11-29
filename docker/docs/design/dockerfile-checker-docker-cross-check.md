@@ -6,6 +6,7 @@
 - [Docker's checks, as named in the standard](#dockers-checks-as-named-in-the-standard)
 - [Agreement](#agreement)
 - [What the run found about the corpus and the standard's examples](#what-the-run-found-about-the-corpus-and-the-standards-examples)
+- [Does SHELL reset at each FROM? (PRD section 19, question 2)](#does-shell-reset-at-each-from-prd-section-19-question-2)
 
 <!-- tocstop -->
 
@@ -58,3 +59,27 @@ All five files were run through Docker again: no error, and the checks that fire
 - **`F-STAGE-02`, `F-STAGE-04`, `F-PARSE-02`, `F-PARSE-03`, `F-STRUCT-07`, `F-BASE-05`**: Docker stops on the very defect each file is meant to show (a stage name read as an image, a circular stage name, an unknown instruction, a first instruction that is not `FROM`, a Windows base that has no Linux manifest, a blank base name). That is agreement.
 
 This is the validation the plan describes as P10-3. The validation on real public Dockerfiles (P10-2) is not done, by Jon's decision of 23 November 2026, and remains open.
+
+## Does `SHELL` reset at each `FROM`? (PRD section 19, question 2)
+
+Run with a real build on 29 November 2026 (Docker 29.9.2, `debian:12-slim`, `--no-cache`). Each stage prints the shell that runs its commands, with `$0`:
+
+```dockerfile
+FROM debian:12-slim AS a
+SHELL ["/bin/bash", "-c"]
+RUN echo "stage a: $0"
+
+FROM debian:12-slim AS b
+RUN echo "stage b: $0"
+
+FROM a AS c
+RUN echo "stage c: $0"
+```
+
+| Stage | Starts from | Printed | Image config `Shell` |
+|---|---|---|---|
+| a | a fresh image, with a `SHELL` | `/bin/bash` | `["/bin/bash","-c"]` |
+| b | a fresh image, no `SHELL` | `/bin/sh` | none |
+| c | stage a | `/bin/bash` | `["/bin/bash","-c"]` |
+
+So a `SHELL` does not carry across a `FROM` of another image, and a stage built from an earlier stage inherits it. The checker's `effective_shell` (`dockerfilecheck/stages.py`) does the same: the last `SHELL` in the stage, or in the stages it is built from, else `/bin/sh -c`. `tests/test_facts.py` (`test_effective_shell`) covers both. No rule changed. BuildKit skips a stage that the final stage does not need, so stage b had to be built with `--target b`.

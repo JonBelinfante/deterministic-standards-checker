@@ -140,6 +140,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 | 7 | **Mutation check** (optional). | Not planned. |
 | 8 | **Plugin run live** in Claude Code. | Closed: done, as Jon confirmed on 29 November 2026. |
 | 9 | **A pipe written inside a quoted string is not counted** by RUN-009 (the rule is name-and-keyword based). | Accepted as a limit of the rule. |
+| 10 | **Does `SHELL` reset at each `FROM`?** (PRD section 19, question 2) | Closed on 29 November 2026 by a real build (Docker 29.9.2): it does not carry across a `FROM` of another image, and a stage built from an earlier stage inherits it, as `effective_shell` models. Record: `docs/design/dockerfile-checker-docker-cross-check.md`. |
 
 ## 6. Sign-off
 
