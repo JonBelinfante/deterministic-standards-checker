@@ -4,6 +4,8 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
+- **Internal only: `dockerfile-release.yml` attaches `LICENSE` and `NOTICE` when it creates the Release itself,** as `release.py` does.
+
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.
 
 

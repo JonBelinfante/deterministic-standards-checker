@@ -59,7 +59,7 @@ jobs:
       - name: Create the Release, or check the one that exists
         run: |
           digest="$(cut -d' ' -f1 dist/dockerfilecheck.pyz.sha256)"
-          files=(dist/dockerfilecheck.pyz dist/dockerfilecheck.pyz.sha256 "dist/dockerfile-standard-plugin-${TAG#dockerfile-v}.tar.gz")
+          files=(dist/dockerfilecheck.pyz dist/dockerfilecheck.pyz.sha256 "dist/dockerfile-standard-plugin-${TAG#dockerfile-v}.tar.gz" ../LICENSE ../NOTICE)
           for extra in "dist/release-pack-${TAG#dockerfile-v}.md" "dist/comfort-trail-${TAG#dockerfile-v}.json"; do
             if test -f "${extra}"; then files+=("${extra}"); fi
           done

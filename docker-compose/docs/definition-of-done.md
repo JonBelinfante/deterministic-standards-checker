@@ -42,7 +42,7 @@ Re-check everything with `make py-release` from `docker-compose/` (about 10 seco
 
 | Gate | Required | Result (29 November 2026) | Command |
 |---|---|---|---|
-| The whole suite | Every test passes | 429 tests pass | `make py-test` |
+| The whole suite | Every test passes | 436 tests pass | `make py-test` |
 | Line coverage of `composecheck/` | 100 per cent | 2,604 of 2,604 lines | `make py-branch` |
 | Branch coverage of `composecheck/` | 100 per cent | 855 of 855 arcs | `make py-branch` |
 | Comfort corpus | No findings | every reference file conforms | `make py-run` |
@@ -127,11 +127,13 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 |---|---|---|
 | 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
 | 2 | **Platforms.** CI runs Ubuntu and Python 3.9 only; macOS and Python 3.13 are not run regularly. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13 by hand or in a release job. |
-| 3 | **Parser robustness.** No test feeds the parser arbitrary bytes. | A seeded random-input test that only `ParseError` can escape. |
+| 3 | **Parser robustness.** | Closed on 29 November 2026: `tests/test_parser_fuzz.py` feeds the parser seeded random bytes, random pieces of YAML, mutated real files, every cut of a real file, and deep and long input (about 2,800 cases). Only a tree or a `ParseError` ever came out. |
 | 4 | **Mutation check** (optional): breaking a rule on purpose to see the golden tests fail. | Not planned. |
 | 5 | **The `compose-v1.0.0` plugin archive** was built before the standard was approved, so it probably carries the earlier "not yet approved" line (the repository text is approved). | Accepted by Jon on 29 November 2026; the next release carries the approved text. |
 | 6 | **Plugin run live** in Claude Code. | Closed: done, as Jon confirmed on 29 November 2026. |
 | 7 | **Branch coverage counts the arcs of each `if`, `for`, `while`, `try`** but not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
+
+Items 2, 4 and 7 are deferred, not planned or accepted by Jon's decision of 29 November 2026 (see [Repository decision 005](../../docs/decisions/005-version-1-0-0.md)).
 
 ## 6. Sign-off
 

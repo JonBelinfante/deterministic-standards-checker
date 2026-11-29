@@ -74,7 +74,7 @@ jobs:
       - name: Create the Release, or check the one that exists
         run: |
           digest="$(cut -d' ' -f1 dist/bashcheck.pyz.sha256)"
-          files=(dist/bashcheck.pyz dist/bashcheck.pyz.sha256 "dist/bash-standard-plugin-${TAG#v}.tar.gz")
+          files=(dist/bashcheck.pyz dist/bashcheck.pyz.sha256 "dist/bash-standard-plugin-${TAG#v}.tar.gz" ../LICENSE ../NOTICE)
           for extra in "dist/release-pack-${TAG#v}.md" "dist/comfort-trail-${TAG#v}.jsonl"; do
             if test -f "${extra}"; then files+=("${extra}"); fi
           done
@@ -90,4 +90,4 @@ jobs:
             echo "No Release for ${TAG} yet (attempt ${attempt} of 8); waiting for tools/release.sh to make it."
             sleep 15
           done
-          gh release create "${TAG}" --title "${TAG#v}" --notes "bashcheck.pyz SHA-256: ${digest}" "${files[@]}"
+          gh release create "${TAG}" --title "Bash checker ${TAG#v}" --notes "bashcheck.pyz SHA-256: ${digest}" "${files[@]}"
