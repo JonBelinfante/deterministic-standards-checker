@@ -215,7 +215,7 @@ What is still needed before a release, and why:
 1. **Platforms.** The standard names Linux, macOS and Windows as targets. CI runs Ubuntu only. The README says Python 3.9 or later, but only 3.9 is run. Before a release, run the suite once on macOS and once on Python 3.13, by hand or in a single release job. Running macOS on every push costs 10 times the Linux rate on this private repo, so it is not run per push. Windows has no machine here; it is a stated limit until one is available.
 2. **Parser robustness.** No test feeds the parser arbitrary bytes. A fuzz test would check that it only ever raises `ParseError`. Any other exception would become exit 3, which is a checker fault, not a finding. Add a property test with seeded random input before release.
 3. **Mutation check (optional).** Break a rule on purpose and check that the golden tests fail. This shows the tests catch wrong rules, which coverage cannot show. Not done.
-4. **Owner's review.** The standard is not yet approved; the rule texts and the standard's examples are Jon's to accept. Decisions 010 and 011 were agreed by Jon on 16 November 2026.
+4. **Owner's review.** The standard was approved by Jon on 28 November 2026; the rule texts and the standard's examples were his to accept. Decisions 010 and 011 were agreed by Jon on 16 November 2026.
 5. **Licence.** The checker's own code has no licence yet; the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
 6. **The release itself.** The tag, the publication and the release notes, only when Jon asks (`docs/releasing.md`, step 6).
 

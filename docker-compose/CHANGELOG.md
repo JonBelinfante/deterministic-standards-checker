@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- **The Compose standard is approved** by Jon Belinfante on 28 November 2026. The status line of `docs/compose-standard.md` and the test strategy now say so; no rule text changed. The `compose-v1.0.0` release carries the earlier "not yet approved" line, because the approval came after the tag.
 
 ## 1.0.0 (28 November 2026)
 

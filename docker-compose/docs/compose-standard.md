@@ -1,6 +1,6 @@
 # Docker Compose standard
 
-Status: **version 1**, implemented (the checker builds all 43 rules, 20 November 2026; decisions 002 to 014 agreed). Owner and approver: Jon Belinfante. Not yet approved.
+Status: **version 1**, implemented (the checker builds all 43 rules, 20 November 2026; decisions 002 to 014 agreed). Owner and approver: Jon Belinfante. **Approved by Jon Belinfante on 28 November 2026.**
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
