@@ -1,0 +1,7 @@
+# Findings that gitleaks reports and that are not secrets.
+# Each is a deliberately planted fake value in the Dockerfile corpus (docker/corpus/failures/ and the script that writes it,
+# docker/corpus/make_failures.py). The samples show the Dockerfile checker's secret rules (DKF-SEC-*) a token to find.
+765941647b86fe327b8c5f437dd48927e3a20eef:docker/corpus/failures/F-SEC-02-secret-as-an-arg-default.Dockerfile:generic-api-key:3
+765941647b86fe327b8c5f437dd48927e3a20eef:docker/corpus/failures/F-SEC-09-a-literal-bearer-token-in-a-header-argum.Dockerfile:curl-auth-header:5
+765941647b86fe327b8c5f437dd48927e3a20eef:docker/corpus/make_failures.py:curl-auth-header:54
+765941647b86fe327b8c5f437dd48927e3a20eef:docker/corpus/make_failures.py:generic-api-key:84
