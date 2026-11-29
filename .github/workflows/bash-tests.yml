@@ -34,7 +34,7 @@ jobs:
       - name: Bash 5.0 or later (macOS ships 3.2; the tests that run real scripts need a newer one)
         if: runner.os == 'macOS'
         run: brew install bash
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
       - name: shfmt 3.14.1 (two tests compare the parser with it; the version is the pin, Go checks the content)
