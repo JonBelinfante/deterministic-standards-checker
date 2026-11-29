@@ -1,5 +1,14 @@
 # 020: The baseline moves to Bash 5.0, and every log line carries the time to the millisecond
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [What was deliberately not decided or built](#what-was-deliberately-not-decided-or-built)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Date: 13 November 2026. Accepted by Jon Belinfante, who asked for finer log times ("most operations take sub second duration") and, when given the choice, chose to raise the baseline to Bash 5. This is a standards decision (what "compliant" means) made under decision 010. It moves the Bash standard to **version 4**. The rule count stays 163; the clause count goes from 1,202 to 1,205.
 
 ## Context

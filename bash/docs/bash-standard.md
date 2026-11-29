@@ -1,5 +1,57 @@
 # Bash standard
 
+<!-- toc -->
+
+- [What every executable must do](#what-every-executable-must-do)
+- [1. What good looks like](#1-what-good-looks-like)
+  - [The shape at a glance](#the-shape-at-a-glance)
+  - [This example is the reference format](#this-example-is-the-reference-format)
+  - [Where each rule family shows up](#where-each-rule-family-shows-up)
+  - [Rules satisfied by absence](#rules-satisfied-by-absence)
+- [2. Every rule carries its reason and its coaching](#2-every-rule-carries-its-reason-and-its-coaching)
+- [3. Rule families and IDs](#3-rule-families-and-ids)
+  - [Script tiers](#script-tiers)
+  - [PRS: input](#prs-input)
+  - [HDR: header and declared kind](#hdr-header-and-declared-kind)
+  - [TIR: script tiers](#tir-script-tiers)
+  - [REQ: declared dependencies](#req-declared-dependencies)
+  - [CLI: the command-line contract](#cli-the-command-line-contract)
+  - [RUN: the runtime baseline (VER, OPT, LOC)](#run-the-runtime-baseline-ver-opt-loc)
+  - [ERR: failure handling](#err-failure-handling)
+  - [OBS: observability (P8)](#obs-observability-p8)
+  - [CFG: configuration kept outside the code (P7)](#cfg-configuration-kept-outside-the-code-p7)
+  - [LIB: library imports](#lib-library-imports)
+  - [SEC: security shape](#sec-security-shape)
+  - [PLT: platforms (Linux, macOS, Git Bash, containers)](#plt-platforms-linux-macos-git-bash-containers)
+  - [Platform support](#platform-support)
+  - [QUO: quoting](#quo-quoting)
+  - [BAN: banned constructs](#ban-banned-constructs)
+  - [PIP: pipelines, chains and xargs](#pip-pipelines-chains-and-xargs)
+  - [FLO: if, case and loops](#flo-if-case-and-loops)
+  - [ARR: arrays and lists](#arr-arrays-and-lists)
+  - [FUN: functions](#fun-functions)
+  - [HDC: here-documents](#hdc-here-documents)
+  - [SUB: subshells, background jobs and signals](#sub-subshells-background-jobs-and-signals)
+  - [NAM: naming](#nam-naming)
+  - [LAY: layout](#lay-layout)
+  - [FMT: indentation and placement](#fmt-indentation-and-placement)
+  - [WSP: unnecessary whitespace](#wsp-unnecessary-whitespace)
+  - [UNU: unused code](#unu-unused-code)
+  - [STX: whole-script structure (executables)](#stx-whole-script-structure-executables)
+  - [STX: libraries](#stx-libraries)
+  - [DOC: documentation](#doc-documentation)
+- [4. Tunable thresholds (the only configuration)](#4-tunable-thresholds-the-only-configuration)
+- [Appendix A. Portability table](#appendix-a-portability-table)
+- [5. Decisions](#5-decisions)
+  - [Decided (Jon Belinfante, 6 November 2026)](#decided-jon-belinfante-6-november-2026)
+  - [Decided (Jon Belinfante, 12 November 2026)](#decided-jon-belinfante-12-november-2026)
+  - [Decided (Jon Belinfante, 13 and 14 November 2026)](#decided-jon-belinfante-13-and-14-november-2026)
+  - [Still open](#still-open)
+- [6. Known gaps](#6-known-gaps)
+- [7. Version history](#7-version-history)
+
+<!-- tocstop -->
+
 Status: **version 7**, amended 15 November 2026 (170 rules, 1,307 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.

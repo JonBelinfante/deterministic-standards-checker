@@ -1,5 +1,14 @@
 # Dockerfile decision 001. Phase B: the rule decisions
 
+<!-- toc -->
+
+- [How the rules were made](#how-the-rules-were-made)
+- [Decisions](#decisions)
+- [Considered and not made rules](#considered-and-not-made-rules)
+- [Overlap with Docker's own checks](#overlap-with-dockers-own-checks)
+
+<!-- tocstop -->
+
 Status: **agreed by Jon, 21 November 2026.** Decision numbers are per flavour; this is the first Dockerfile decision. It records the choices behind the rules in `docker/docs/dockerfile-standard.md` so the standard itself can stay a plain list of rules.
 
 ## How the rules were made

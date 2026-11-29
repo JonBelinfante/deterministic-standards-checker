@@ -1,5 +1,20 @@
 # Dockerfile checker: definition of done
 
+<!-- toc -->
+
+- [Objective](#objective)
+- [1. Scope delivered](#1-scope-delivered)
+- [2. Quality gates](#2-quality-gates)
+- [3. Requirements](#3-requirements)
+  - [Functional requirements](#functional-requirements)
+  - [Acceptance criteria](#acceptance-criteria)
+  - [Product integrity checks (PRD section 17)](#product-integrity-checks-prd-section-17)
+- [4. The test strategy, level by level](#4-the-test-strategy-level-by-level)
+- [5. Open items and accepted gaps](#5-open-items-and-accepted-gaps)
+- [6. Sign-off](#6-sign-off)
+
+<!-- tocstop -->
+
 Version 1.0.0 (release `dockerfile-v1.0.0`, Dockerfile standard version 1, Linux images). Verified 29 November 2026. Owner and approver: Jon Belinfante.
 
 ## Objective

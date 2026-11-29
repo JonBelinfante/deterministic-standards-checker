@@ -1,5 +1,16 @@
 # 021: An executable may import a library by one fixed `source` line
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision (step 1)](#decision-step-1)
+- [Trade-offs the owner accepted](#trade-offs-the-owner-accepted)
+- [What was deliberately not decided or built](#what-was-deliberately-not-decided-or-built)
+- [Consequences](#consequences)
+- [Step 2 (built in decision 023): the standard's own blocks in one shared library](#step-2-built-in-decision-023-the-standards-own-blocks-in-one-shared-library)
+
+<!-- tocstop -->
+
 Date: 14 November 2026. Accepted by Jon Belinfante, who said the standard must not make every script carry a copy of the same code ("it leads to code bloat"). He chose to do both: let scripts import project libraries (step 1), then move the standard's own blocks into one shared library (step 2). He then settled the form of the import. A library is named `.sh`, not `.lib.sh`. An import may be relative to the current directory or to a directory held in an environment variable, as well as relative to the script. This is a standards decision (what "compliant" means) made under decision 010. It moves the Bash standard to **version 5**, from 163 to 165 rules and from 1,205 to 1,236 clauses. **Only step 1 is built.** Step 2 is described at the end and needs its own approval.
 
 ## Context

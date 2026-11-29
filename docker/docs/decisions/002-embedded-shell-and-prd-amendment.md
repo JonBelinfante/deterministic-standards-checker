@@ -1,5 +1,14 @@
 # Dockerfile decision 002. Embedded shell, and the PRD amendment it needs
 
+<!-- toc -->
+
+- [The conflict](#the-conflict)
+- [Why](#why)
+- [Decided with it](#decided-with-it)
+- [Consequences if approved](#consequences-if-approved)
+
+<!-- tocstop -->
+
 Status: **agreed by Jon, 21 November 2026, and applied as the Product Requirements Document (PRD) v1.6** (the PRD changes are listed below).
 
 ## The conflict

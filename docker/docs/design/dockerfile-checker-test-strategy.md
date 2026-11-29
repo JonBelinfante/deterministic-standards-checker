@@ -1,5 +1,25 @@
 # Dockerfile checker: test strategy
 
+<!-- toc -->
+
+- [Overview](#overview)
+- [1. Argument in six steps](#1-argument-in-six-steps)
+- [2. Golden tests (the specification)](#2-golden-tests-the-specification)
+- [3. Determinism tests](#3-determinism-tests)
+- [4. Safety tests](#4-safety-tests)
+- [5. Parser tests (tests/test_parser*.py)](#5-parser-tests-teststest_parserpy)
+- [6. The sample corpus as a test](#6-the-sample-corpus-as-a-test)
+- [7. Schema and external reference tests](#7-schema-and-external-reference-tests)
+- [8. Limits](#8-limits)
+- [9. Requirement mapping](#9-requirement-mapping)
+- [10. CI](#10-ci)
+- [11. Known gaps](#11-known-gaps)
+- [12. Coverage: lines and branches](#12-coverage-lines-and-branches)
+- [13. Test pyramid and release readiness](#13-test-pyramid-and-release-readiness)
+- [References](#references)
+
+<!-- tocstop -->
+
 Version 1.0 (approved by Jon on 21 November 2026), released as 1.0.0. The status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`), the Compose test strategy (`docker-compose/docs/design/compose-checker-test-strategy.md`) and the decisions in `docker/docs/decisions/`. Pass or fail only: there are no warnings in the tests. It rests on the Product Requirements Document (PRD) amendment of decision 002 (approved; PRD v1.6, 21 November 2026); the rows that changed are marked in section 9.
 
 ## Overview

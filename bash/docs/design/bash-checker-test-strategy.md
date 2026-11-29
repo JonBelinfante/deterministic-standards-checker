@@ -1,5 +1,39 @@
 # Bash checker: test strategy
 
+<!-- toc -->
+
+- [1. Purpose](#1-purpose)
+- [2. The argument in six steps](#2-the-argument-in-six-steps)
+- [3. Levels of testing](#3-levels-of-testing)
+- [4. Testing one rule: positive and negative cases](#4-testing-one-rule-positive-and-negative-cases)
+  - [4.1 The principle](#41-the-principle)
+  - [4.2 How a rule is proved, step by step](#42-how-a-rule-is-proved-step-by-step)
+  - [4.3 What each kind of sample must show](#43-what-each-kind-of-sample-must-show)
+  - [4.4 What the suite enforces about the proof](#44-what-the-suite-enforces-about-the-proof)
+  - [4.5 Changing a rule](#45-changing-a-rule)
+- [5. From rules to the whole script](#5-from-rules-to-the-whole-script)
+  - [5.1 Why rule results add up to a script result](#51-why-rule-results-add-up-to-a-script-result)
+  - [5.2 Positive tests on whole files](#52-positive-tests-on-whole-files)
+  - [5.3 Negative tests on whole files](#53-negative-tests-on-whole-files)
+  - [5.4 What a whole-file test cannot show](#54-what-a-whole-file-test-cannot-show)
+- [6. Verifying the acceptance criteria](#6-verifying-the-acceptance-criteria)
+  - [Product integrity checks (PRD section 17)](#product-integrity-checks-prd-section-17)
+- [7. Verifying the constitution](#7-verifying-the-constitution)
+  - [7.1 Rules express the principles](#71-rules-express-the-principles)
+  - [7.2 The five conditions for admitting a rule](#72-the-five-conditions-for-admitting-a-rule)
+  - [7.3 The checker obeys the principles that apply to it](#73-the-checker-obeys-the-principles-that-apply-to-it)
+- [8. Other tests the strategy relies on](#8-other-tests-the-strategy-relies-on)
+  - [8.1 Why the limits are tested the way they are](#81-why-the-limits-are-tested-the-way-they-are)
+  - [8.2 Testing the optional trail](#82-testing-the-optional-trail)
+  - [8.3 Testing the rules that judge names and promises](#83-testing-the-rules-that-judge-names-and-promises)
+  - [8.4 Testing the runtime library (decision 023: built, standard version 6)](#84-testing-the-runtime-library-decision-023-built-standard-version-6)
+  - [8.5 Testing the run log and signals (decision 024)](#85-testing-the-run-log-and-signals-decision-024)
+- [9. Known gaps](#9-known-gaps)
+- [10. When the checker counts as validated](#10-when-the-checker-counts-as-validated)
+- [11. Running the tests](#11-running-the-tests)
+
+<!-- tocstop -->
+
 Status: current for version 1.0.0 · 29 November 2026 · Owner: Jon Belinfante. The requirement-by-requirement verification, with the open items, is in [definition-of-done.md](../definition-of-done.md).
 
 Read with: the [solution design](bash-checker-solution-design.md), the [product requirements (PRD) v1.5](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md) and [decision 010](../decisions/010-contract-proof-and-rule-amendment.md).

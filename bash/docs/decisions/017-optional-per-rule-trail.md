@@ -1,5 +1,15 @@
 # 017: An optional, durable trail of every rule execution
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [Amendments (approved and made 12 November 2026)](#amendments-approved-and-made-12-november-2026)
+- [What the build settled that the design left open](#what-the-build-settled-that-the-design-left-open)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Date: 12 November 2026. Approved by Jon Belinfante, who also approved every amendment below. It was **built** the same day, with its tests. The Product Requirements Document (PRD) and the constitution were amended on 12 November 2026 (PRD v1.5).
 
 ## Context

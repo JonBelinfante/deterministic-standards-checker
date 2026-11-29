@@ -1,5 +1,15 @@
 # Dockerfile checker
 
+<!-- toc -->
+
+- [Use](#use)
+- [Develop](#develop)
+- [Add a rule](#add-a-rule)
+- [Tools each test needs](#tools-each-test-needs)
+- [Where things are](#where-things-are)
+
+<!-- tocstop -->
+
 Checks a Dockerfile against the Dockerfile standard (`docs/dockerfile-standard.md`). It never builds an image, never runs
 `docker` and never judges whether the application works. Pass or fail only: there is no warning tier.
 

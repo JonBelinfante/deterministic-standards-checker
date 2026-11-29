@@ -1,5 +1,14 @@
 # 002. STRUCT-002 validates against a Compose schema built into the checker
 
+<!-- toc -->
+
+- [Decision](#decision)
+- [Why](#why)
+- [Pinned schema](#pinned-schema)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Status: **agreed by Jon, 15 November 2026.** Replaces the earlier proposal to depend on the Docker command-line interface (CLI). That proposal would have needed a Product Requirements Document (PRD) amendment (acceptance criteria AC15, AC17). The PRD is not changed.
 
 ## Decision

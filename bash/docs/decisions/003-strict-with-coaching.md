@@ -1,5 +1,15 @@
 # 003. Strict verdict, with coaching on how to fix
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [Rules for the advice](#rules-for-the-advice)
+- [Consequences](#consequences)
+- [Illustration](#illustration)
+
+<!-- tocstop -->
+
 Status: decided by Jon Belinfante, 6 November 2026. A product decision that extends the Product Requirements Document (PRD). The PRD was amended to v1.1 on the same day.
 
 ## Context

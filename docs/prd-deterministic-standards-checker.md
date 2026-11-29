@@ -1,5 +1,56 @@
 # Product Requirements: Deterministic Standards Checker
 
+<!-- toc -->
+
+- [1. Purpose](#1-purpose)
+- [2. Background and problem](#2-background-and-problem)
+- [3. Beneficiaries](#3-beneficiaries)
+- [4. Why this product](#4-why-this-product)
+  - [4.1 Local control](#41-local-control)
+  - [4.2 Reduced load on frontier models](#42-reduced-load-on-frontier-models)
+  - [4.3 Plugin and portability](#43-plugin-and-portability)
+  - [4.4 Why deterministic and not judgment-based](#44-why-deterministic-and-not-judgment-based)
+- [5. Example use cases](#5-example-use-cases)
+  - [UC1. Agent writes a bash script](#uc1-agent-writes-a-bash-script)
+  - [UC2. Developer commits from a terminal](#uc2-developer-commits-from-a-terminal)
+  - [UC3. Dockerfile with inline shell](#uc3-dockerfile-with-inline-shell)
+  - [UC4. The standard evolves from a failure](#uc4-the-standard-evolves-from-a-failure)
+  - [UC5. Restricted or offline environment](#uc5-restricted-or-offline-environment)
+  - [UC6. Small local model with a deterministic gate](#uc6-small-local-model-with-a-deterministic-gate)
+- [6. Goals and non-goals](#6-goals-and-non-goals)
+  - [Goals](#goals)
+  - [Non-goals](#non-goals)
+- [7. Principles (the constitution)](#7-principles-the-constitution)
+- [8. Product structure](#8-product-structure)
+- [9. Functional requirements](#9-functional-requirements)
+- [10. Determinism requirements](#10-determinism-requirements)
+- [11. Verdict contract](#11-verdict-contract)
+- [12. Standard, configuration, versioning and failure resolution](#12-standard-configuration-versioning-and-failure-resolution)
+- [13. Bash checker (first release)](#13-bash-checker-first-release)
+  - [Scope](#scope)
+  - [Two profiles](#two-profiles)
+  - [Whole-script structure (house structure)](#whole-script-structure-house-structure)
+  - [Rule families (to be defined)](#rule-families-to-be-defined)
+- [14. Dockerfile and Compose checker specifics](#14-dockerfile-and-compose-checker-specifics)
+  - [Dockerfile](#dockerfile)
+  - [Compose](#compose)
+- [15. Delivery](#15-delivery)
+- [16. Acceptance criteria](#16-acceptance-criteria)
+  - [Determinism](#determinism)
+  - [Standard and rules](#standard-and-rules)
+  - [Verdict](#verdict)
+  - [Safety of the tool](#safety-of-the-tool)
+  - [Comfort and quality](#comfort-and-quality)
+  - [Delivery](#delivery)
+  - [Release discipline](#release-discipline)
+  - [Dockerfile checker (when built)](#dockerfile-checker-when-built)
+- [17. Success measure](#17-success-measure)
+  - [Product integrity checks](#product-integrity-checks)
+- [18. Decisions taken](#18-decisions-taken)
+- [19. Open questions](#19-open-questions)
+
+<!-- tocstop -->
+
 Version 1.6 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21) · Author: Jon Belinfante
 
 Amended 2026-11-21 (v1.6): embedded shell in a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules, not by a shared Bash rule library. Shell that is more than simple belongs in a script, which the Bash checker checks. Changes: section 7 (UC3), section 8 (shared library removed), section 10 (nested location unused), section 11 (header), section 13 (fragment profile unused), section 14 (Dockerfile), section 16 (AC19 amended, AC20 not applicable) and section 18 (three decisions). See docker/docs/decisions/002-embedded-shell-and-prd-amendment.md.

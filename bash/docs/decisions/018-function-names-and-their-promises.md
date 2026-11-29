@@ -1,5 +1,14 @@
 # 018: Function names must say something, and a read-only name must not delete
 
+<!-- toc -->
+
+- [Context](#context)
+- [Decision](#decision)
+- [What was deliberately not decided or built](#what-was-deliberately-not-decided-or-built)
+- [Consequences](#consequences)
+
+<!-- tocstop -->
+
 Date: 12 November 2026. Accepted by Jon Belinfante, who agreed the direction and asked for the rules to be added. This is a standards decision (what "compliant" means) made under decision 010. It moves the Bash standard to **version 3** and the rule count from 160 to 163.
 
 ## Context

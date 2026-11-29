@@ -1,5 +1,34 @@
 # Proposal: A deterministic standard for the code you write and the code your agents write
 
+<!-- toc -->
+
+- [1. The problem](#1-the-problem)
+- [2. The proposal](#2-the-proposal)
+- [3. Deterministic by design](#3-deterministic-by-design)
+  - [How it is built in, not bolted on](#how-it-is-built-in-not-bolted-on)
+  - [What this gives you](#what-this-gives-you)
+  - [How we test it](#how-we-test-it)
+  - [What determinism does not mean](#what-determinism-does-not-mean)
+- [4. Benefits](#4-benefits)
+  - [Consistent decisions, with reasons](#consistent-decisions-with-reasons)
+  - [A usable gate for AI agents](#a-usable-gate-for-ai-agents)
+  - [Less spend on frontier models](#less-spend-on-frontier-models)
+  - [Source stays on your machine](#source-stays-on-your-machine)
+  - [No drift](#no-drift)
+  - [No lock-in](#no-lock-in)
+- [5. Features](#5-features)
+  - [The checker](#the-checker)
+  - [Safety](#safety)
+  - [Delivery](#delivery)
+- [6. Roadmap](#6-roadmap)
+- [7. How we prove it works](#7-how-we-prove-it-works)
+- [8. What happens when something goes wrong](#8-what-happens-when-something-goes-wrong)
+- [9. Who this is for, and who it isn't](#9-who-this-is-for-and-who-it-isnt)
+- [10. Terms and engagement](#10-terms-and-engagement)
+- [11. Next step](#11-next-step)
+
+<!-- tocstop -->
+
 **Deterministic Standards Checker** · Draft · 6 November 2026 · Prepared by Jon Belinfante
 
 > Status note: this is the proposal written before the build. The product is built: Bash, Docker Compose and Dockerfile are released at version 1.0.0, and each has a [definition of done](../bash/docs/definition-of-done.md) that checks its requirements. The text below describes what the Bash release was specified to do and the tests that prove it. Items in [square brackets] are to be completed before this goes to a client.

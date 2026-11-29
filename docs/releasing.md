@@ -1,5 +1,20 @@
 # Release strategy
 
+<!-- toc -->
+
+- [Licence and what is published](#licence-and-what-is-published)
+- [Principles](#principles)
+- [What differs and what is shared](#what-differs-and-what-is-shared)
+- [The sequence, for every flavour](#the-sequence-for-every-flavour)
+- [The whole sequence in one command](#the-whole-sequence-in-one-command)
+- [Choosing the version](#choosing-the-version)
+- [What a release carries](#what-a-release-carries)
+- [What the gate does not cover](#what-the-gate-does-not-cover)
+- [Checking a release afterwards](#checking-a-release-afterwards)
+- [If something goes wrong](#if-something-goes-wrong)
+
+<!-- tocstop -->
+
 How the three checkers are released, and why they are released the same way. This page covers what is common. The commands for each flavour are in its own page: [Bash](../bash/docs/releasing.md), [Docker Compose](../docker-compose/docs/releasing.md) and [Dockerfile](../docker/docs/releasing.md). The supply-chain rules for the continuous integration (CI) that does the releasing are in [Repository decision 001](decisions/001-ci-supply-chain.md).
 
 Owner and approver: Jon Belinfante. **A release is made only when he asks.** Nothing in this page runs on its own.
