@@ -12,6 +12,7 @@
 - [Try it](#try-it)
 - [What it enforces](#what-it-enforces)
 - [How it is built](#how-it-is-built)
+- [Is it safe to run?](#is-it-safe-to-run)
 - [How well it is tested](#how-well-it-is-tested)
 - [Releases and plugins](#releases-and-plugins)
 - [Questions, feedback and contributions](#questions-feedback-and-contributions)
@@ -212,6 +213,21 @@ Each flavour adds its own parts.
 - **Dockerfile.** It has its own instruction parser. The parser reads continuations, parser directives, here-documents, and exec and shell form. A small tokeniser handles the shell in `RUN`. It splits and recognises words but never expands or runs them. The file itself shows the target, Linux or Windows. A Windows file is reported as unsupported, not as wrong. No setting exists at all.
 - **Docker Compose.** It has its own parser for the YAML data format (YAML Ain't Markup Language). A Compose Specification schema is pinned by commit and checksum. It is built into the checker with its own validator (STRUCT-002), so Docker is not needed. Anchors, aliases and merge keys are reported, never resolved. Each file declares on line 1 whether it is a complete file or a component. Each file is judged on its own, and the `.env` file beside it supplies the port rule.
 
+## Is it safe to run?
+
+The checkers are designed and tested so that running one on a file is safe, but nobody should take that on trust. What they do, and what they do not do:
+
+- **They never run what they check.** A file is read as text and turned into a tree. Nothing is executed, sourced, built or fetched. Tests feed each checker files that would write files or open connections if they were run, and nothing happens.
+- **They make no network call and start no process.** Architecture tests ban the modules that could.
+- **They touch only the files you name.** The one file a checker writes is the trail file, and only if you ask for it with `--trail`.
+- **They use the Python standard library only**, so there are no third-party packages to be compromised.
+- **They are bounded against hostile input.** A file that takes more than 5 seconds stops the run with an error and no verdict, and nesting deeper than 64 levels fails under its own rule.
+- **They never print a secret back.** A planted value appears in no output.
+
+To check a download, compare it with the `.sha256` file beside it. The builds are reproducible, so you can also rebuild from the tag and get the same bytes.
+
+What is not claimed: there has been no independent security audit, memory use on a very large file is not tested, and the checksum is published in the same place as the file. To report a problem, see [SECURITY.md](SECURITY.md).
+
 ## How well it is tested
 
 Every flavour has the following tests.
@@ -269,6 +285,7 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 | [docs/](docs/) | The documents shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md). |
 | [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all three flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Why outside changes are not accepted, and how to raise a concern about a rule. |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability privately, what counts as one, and how to verify a download. |
 | [CITATION.cff](CITATION.cff) | How to cite the project. |
 | [LICENSE](LICENSE) and [NOTICE](NOTICE) | The Apache License 2.0 for the checkers, and the notice of their authorship and third-party material. |
 | [CLAUDE.md](CLAUDE.md) | Instructions and current state for Claude Code sessions on this repository. |
