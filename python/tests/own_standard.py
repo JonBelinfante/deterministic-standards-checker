@@ -2,14 +2,14 @@
 """The checker judged by its own standard (PRD AC14).
 
 `findings` runs every rule on the code of the checker, its tools and its
-tests. `python3.12 -B -m tests.own_standard` records the count of findings
-for each file and rule in `testdata/own_standard_baseline.json`. The test
-holds the code to that record: it may not get worse, and an improvement must
-be recorded, so the record shrinks to empty (delivery plan, task A-6).
+tests. `python3.12 -B -m tools.record own-standard` records the count of
+findings for each file and rule in `testdata/own_standard_baseline.json`.
+The test holds the code to that record: it may not get worse, and an
+improvement must be recorded, so the record shrinks to empty (delivery plan,
+task A-6).
 """
 
 import json
-import sys
 from pathlib import Path
 
 from pythoncheck import catalogue, deadline, sources
@@ -61,8 +61,3 @@ def record() -> None:
     """Write the baseline from the findings of now."""
     text = json.dumps(findings(), indent=2, sort_keys=True) + "\n"
     BASELINE.write_text(text, encoding="utf-8")
-
-
-if __name__ == "__main__":
-    record()
-    sys.exit(0)

@@ -263,7 +263,3 @@ class TheRealChecker(WithFolder):
                     runpy.run_module("pythoncheck", run_name="__main__")
         self.assertEqual(caught.exception.code, 0)
         self.assertIn("pythoncheck", out.getvalue())
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -268,7 +268,3 @@ class TheCommandLines(unittest.TestCase):
         self.assertEqual(self.run_docs(str(self.folder / "none.md")), 2)
         self.document.write_text("<!-- rules:end DOC -->\n", encoding="utf-8")
         self.assertEqual(self.run_docs(str(self.document)), 2)
-
-
-if __name__ == "__main__":
-    unittest.main()

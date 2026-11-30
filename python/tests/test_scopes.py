@@ -585,7 +585,3 @@ class TheCheckerItself(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(scopes.undefined(found), ())
         self.assertGreater(total, 1000)
-
-
-if __name__ == "__main__":
-    unittest.main()

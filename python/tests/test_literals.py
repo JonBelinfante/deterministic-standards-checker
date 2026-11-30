@@ -178,7 +178,3 @@ class TheRepeatedStrings(unittest.TestCase):
     def test_bytes_and_strings_are_different_literals(self):
         source = "a = b'x'\nb = 'x'\nc = 'x'\n"
         self.assertEqual(self.found(source), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -210,7 +210,3 @@ class TheTimeLimit(unittest.TestCase):
         found = run([self.slow(clock, 3_000_000_000)],
                     [source("a.py"), source("b.py")], clock)
         self.assertEqual(len(found), 2)
-
-
-if __name__ == "__main__":
-    unittest.main()

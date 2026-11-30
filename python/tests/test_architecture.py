@@ -248,7 +248,3 @@ class TheChecks(unittest.TestCase):
         self.assertEqual(self.check({"sources.py": "x = open('f')\n", "syntax/__init__.py": ""}), [])
         self.assertEqual(self.check({"standard.py": "x = open('f')\n"}), ["standard calls open"])
         self.assertEqual(self.check({"standard.py": "x = p.read_text()\n"}), ["standard uses read_text"])
-
-
-if __name__ == "__main__":
-    unittest.main()

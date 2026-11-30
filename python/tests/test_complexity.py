@@ -259,7 +259,3 @@ class TheSameAsThePrototype(unittest.TestCase):
                 self.assertEqual(sorted(ours), sorted(tool))
             compared += len(ours)
         self.assertGreater(compared, 50)
-
-
-if __name__ == "__main__":
-    unittest.main()

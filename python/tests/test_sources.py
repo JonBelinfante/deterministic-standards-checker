@@ -187,7 +187,3 @@ class TheSource(WithFolder):
         (source,) = sources.load(self.root, ["a.py"])
         with self.assertRaises(AttributeError):
             source.path = "b.py"
-
-
-if __name__ == "__main__":
-    unittest.main()

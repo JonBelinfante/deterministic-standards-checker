@@ -26,7 +26,3 @@ class TheCodes(unittest.TestCase):
     def test_did_not_run_is_an_exception(self):
         with self.assertRaises(exits.DidNotRun):
             raise exits.DidNotRun("x")
-
-
-if __name__ == "__main__":
-    unittest.main()

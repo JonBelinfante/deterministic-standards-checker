@@ -150,7 +150,3 @@ class TheRunnerItself(unittest.TestCase):
         path = self.root / ALongLine.id / "fail" / "two.py"
         self.assertEqual(expected(path), [(1, 1), (1, 14)])
         self.assertEqual(sample_problems(ALongLine(), "fail", path), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

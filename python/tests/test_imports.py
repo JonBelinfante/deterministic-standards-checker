@@ -77,7 +77,3 @@ class TheSortKey(unittest.TestCase):
         self.assertEqual(imports.sort_key("Foo.Bar"), "foo.bar")
         ordered = sorted(["b", "A", "c.d", "C"], key=imports.sort_key)
         self.assertEqual(ordered, ["A", "b", "C", "c.d"])
-
-
-if __name__ == "__main__":
-    unittest.main()

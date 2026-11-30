@@ -74,7 +74,3 @@ class TheFactory(unittest.TestCase):
             made = deadline.factory()()
             made.check("a.py")
         self.assertGreaterEqual(clock.call_count, 2)
-
-
-if __name__ == "__main__":
-    unittest.main()

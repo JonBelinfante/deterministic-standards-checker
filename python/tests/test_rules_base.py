@@ -245,7 +245,3 @@ class TheCombine(unittest.TestCase):
         outcome = base.combine([base.Outcome(), base.Outcome(True, (one,)),
                                 base.Outcome(True, (two,))])
         self.assertEqual(outcome, base.Outcome(True, (one, two)))
-
-
-if __name__ == "__main__":
-    unittest.main()

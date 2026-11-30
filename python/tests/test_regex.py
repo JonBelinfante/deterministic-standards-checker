@@ -227,7 +227,3 @@ class TheCatastrophicShapes(unittest.TestCase):
         self.assertFalse(regex.catastrophic("(a+)" * 20000))
         self.assertTrue(regex.catastrophic("(" * 3000 + "a+" + ")" * 3000
                                            + "+"))
-
-
-if __name__ == "__main__":
-    unittest.main()

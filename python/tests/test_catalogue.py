@@ -148,7 +148,3 @@ class TheRefusals(unittest.TestCase):
             path.write_text(json.dumps(DATA), encoding="utf-8")
             found = catalogue.Catalogue.load(path)
         self.assertEqual(len(found.rules), 1)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -91,7 +91,3 @@ class TheCatalogue(unittest.TestCase):
                         for name in ("check_source", "check_tokens",
                                      "check_tree", "check_node"))
                 )
-
-
-if __name__ == "__main__":
-    unittest.main()

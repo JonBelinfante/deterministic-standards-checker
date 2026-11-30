@@ -4,7 +4,7 @@
 The digest in testdata/syntax/digest.json is recorded on one Python and must
 be the same on Python 3.12, 3.13 and 3.14 (S-9; AC1). To record it again:
 
-    python3.12 -B -m tests.syntax_facts
+    python3.12 -B -m tools.record digest
 """
 import ast
 import hashlib
@@ -77,7 +77,9 @@ def digests():
             for path in sorted(FOLDER.glob("*.py"))}
 
 
-if __name__ == "__main__":
-    DIGEST.write_text(json.dumps(digests(), indent=1, sort_keys=True) + "\n",
+def record():
+    """Write the digest of each file, and say how many there are."""
+    found = digests()
+    DIGEST.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n",
                       encoding="utf-8")
-    print(f"{len(digests())} files recorded")
+    return len(found)

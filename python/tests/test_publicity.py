@@ -153,7 +153,3 @@ class TheDefinition(unittest.TestCase):
         tree = ast.parse("def f(): pass\n")
         (only,) = publicity.definitions(tree)
         self.assertIs(only.node, tree.body[0])
-
-
-if __name__ == "__main__":
-    unittest.main()

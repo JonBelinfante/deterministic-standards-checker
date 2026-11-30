@@ -154,7 +154,3 @@ class TheFrameworkFindsALeak(unittest.TestCase):
         for name, snippet in SNIPPETS.items():
             with self.subTest(snippet=name):
                 self.assertIn(MARKER, snippet)
-
-
-if __name__ == "__main__":
-    unittest.main()

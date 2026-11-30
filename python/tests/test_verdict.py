@@ -126,7 +126,3 @@ class TheConforming(unittest.TestCase):
         self.assertTrue(made(PASSING).conforms)
         self.assertTrue(made().conforms)
         self.assertFalse(made(PASSING, FAILING).conforms)
-
-
-if __name__ == "__main__":
-    unittest.main()

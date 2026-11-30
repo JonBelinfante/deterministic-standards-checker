@@ -55,7 +55,3 @@ class TheSensitiveNames(unittest.TestCase):
     def test_only_the_last_part_clears_the_name(self):
         self.assertTrue(sensitive.is_sensitive("KEY_FILE_NAME"))
         self.assertTrue(sensitive.is_sensitive("FILE_KEY"))
-
-
-if __name__ == "__main__":
-    unittest.main()

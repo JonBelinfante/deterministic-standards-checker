@@ -35,7 +35,3 @@ class EveryRuleHasClauses(unittest.TestCase):
         for short in make_clauses.load_clauses():
             with self.subTest(rule=short):
                 self.assertIn(short, built)
-
-
-if __name__ == "__main__":
-    unittest.main()
