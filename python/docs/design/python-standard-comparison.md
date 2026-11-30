@@ -59,7 +59,7 @@ Status: first comparison, 29 November 2026, of the draft in `python-standard-rul
 | CMT-003 coding line | UP009 | – | Keep |
 | CMT-004 comment spacing | E261, E262, E265 (preview) | 3.8.5 agrees | Keep |
 | FUNC-001 complexity 8 | C901 | – | Keep |
-| FUNC-002 statements | PLR0915 | About 40 lines, no hard limit [S] | Keep |
+| FUNC-002 lines | PLR0915 (statements) | About 40 lines, no hard limit | Keep, counted in lines (revised 30 November 2026) |
 | FUNC-003 arguments | PLR0913, PLR0917 | – | Keep |
 | FUNC-004 nesting | PLR1702 (preview) | – | Keep |
 | FUNC-005 mutable or call defaults | B006, B008 | 2.12.4 agrees, including calls | Keep |

@@ -21,7 +21,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 
 **Citations.** Letters and numbers such as A1, B1 or F8 refer to the decisions in `python-standard-decisions.md`. "Decision F4" is a decision. A bare F4 or F5 is a PRD requirement. There is no configuration, as in Compose and Dockerfile.
 
-**Proxy rules (A5).** A rule marked *Proxy* detects a recognisable form of a weaker choice. It is tested against a corpus and kept only if it flags no acceptable code.
+**Proxy rules (A5).** A proxy rule detects a recognisable form of a weaker choice, and is kept only if it flags no acceptable code. The nine proxies were tested on 30 November 2026 (`python-standard-proxy-test.md`): five stay, one is narrowed and four are dropped.
 
 ## Summary
 
@@ -62,6 +62,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 | STRUCT-005 | The file is at most 500 lines (G2). | all |
 | STRUCT-006 | A library declares `__all__` as a literal list or tuple of strings, each naming a definition in the file (C4). | L |
 | STRUCT-007 | Module order: docstring, then `from __future__` imports, then dunder assignments (`__all__`, `__version__`), then the other imports (PEP 8). | all |
+| STRUCT-008 | A script has no statements at module level other than imports, constants, definitions and the `__main__` guard (Google 3.17). | S |
 
 ## 2. Header (HDR)
 
@@ -70,7 +71,7 @@ The module docstring is the header, because it is what Python tools read.
 | ID | Draft rule | Profiles |
 |---|---|---|
 | HDR-001 | A script's first line is exactly `#!/usr/bin/env python3`. A library or test has no shebang. | all |
-| HDR-002 | The first statement is a module docstring. | all |
+| HDR-002 | The first statement is a module docstring. A test module is exempt (Google 3.8.2.1). | S, L |
 | HDR-003 | The docstring's first line is one sentence ending in a full stop, saying what the file is for. | all |
 | HDR-004 | A script's docstring has `Usage:` and `Exit codes:` sections, in that order after the summary, so that it can serve as the usage message (PEP 257). | S |
 | HDR-005 | No suppression comments for any tool, in any letter case: `noqa`, `type: ignore`, `pyright: ignore`, `mypy:`, `pylint: disable`, `nosec`, `fmt: off`, `fmt: skip`, `isort: skip`, `pragma: no cover` (A3, F5; matches Bash HDR-005). | all |
@@ -83,14 +84,15 @@ The module docstring is the header, because it is what Python tools read.
 | LAY-002 | Lines end in LF only. | all |
 | LAY-003 | Indentation is spaces only, in steps of four. | all |
 | LAY-004 | No trailing whitespace. The file ends with exactly one newline. | all |
-| LAY-005 | No line is longer than 79 characters, including an inline comment on it (B1, PEP 8). | all |
-| LAY-006 | No comment-only line and no docstring line is longer than 72 characters (B1, PEP 8). | all |
+| LAY-005 | No line is longer than 79 characters, including an inline comment on it (B1, PEP 8). A line whose only content is a URL or a single string literal with no whitespace is exempt (Google 3.2). | all |
+| LAY-006 | No comment-only line and no docstring line is longer than 72 characters (B1, PEP 8). A line whose only content is a URL is exempt (Google 3.2). | all |
 | LAY-007 | No bidirectional-override characters anywhere (Trojan Source). No control characters other than tab inside string literals. | all |
 | LAY-008 | No confusable Unicode characters (as listed by ruff RUF001 to RUF003) in strings, comments or names. | all |
 | LAY-009 | One statement per line: no semicolons, and no body on the same line as `if`, `for`, `while`, `with`, `try`, `def` or `class` (B4). | all |
 | LAY-010 | No backslash line continuation; use parentheses (B3). | all |
 | LAY-011 | Strings use double quotes, except where the string contains a double quote and no single quote. Docstrings and multi-line strings use `"""` (B2). | all |
 | LAY-012 | A single-element tuple has a trailing comma: `(x,)` (B5). | all |
+| LAY-013 | No redundant parentheses in `return`, `if`, `while` or `not` (`if (x):`, `return (x)`, `not(x)`), other than for a tuple or a line continuation (Google 3.3). | all |
 
 ## 4. Naming (NAME)
 
@@ -104,6 +106,9 @@ The module docstring is the header, because it is what Python tools read.
 | NAME-006 | The file is not named after a standard-library module (`json.py`, `random.py`), so it cannot shadow one on import. | all |
 | NAME-007 | Test functions start `test_`. Test files are named `test_*.py`. | T |
 | NAME-008 | The first parameter of a method is `self`, and of a class method is `cls`. | all |
+| NAME-009 | The file name is `lower_with_under.py`: lower-case letters, digits and underscores, with no dashes (Google 3.16). | all |
+| NAME-010 | No name of the form `__x__` other than the ones Python defines (Google 3.16). | all |
+| NAME-011 | No attribute or method name with a leading double underscore and no trailing one (name mangling) (Google 3.16). | all |
 
 ## 5. Imports (IMP)
 
@@ -124,11 +129,11 @@ Presence and form only. Whether the types are right is a correctness judgement, 
 
 | ID | Draft rule | Profiles |
 |---|---|---|
-| TYPE-001 | Every parameter of every function and method is annotated, except `self` and `cls`. This includes `*args`, `**kwargs` and keyword-only parameters (decision F8). | all |
-| TYPE-002 | Every function and method has a return annotation, including `-> None` on `__init__` and on test functions (decision F8). | all |
+| TYPE-001 | Every parameter of every public function and method is annotated, except `self` and `cls`. This includes `*args`, `**kwargs` and keyword-only parameters. A name starting `_` is not public, nor is anything inside a function. The test profile is exempt (decision F8, revised 30 November 2026). | S, L |
+| TYPE-002 | Every public function and method has a return annotation, including `-> None` on `__init__` of a public class. The test profile is exempt (decision F8, revised). | S, L |
 | TYPE-003 | No `Any` in the signature of a public function or method (decision F7). | all |
-| TYPE-004 | Built-in generics (`list[int]`), not `typing.List`. `X \| None`, not `Optional[X]` or `Union`. | all |
-| TYPE-005 | Type aliases use the `type` statement (PEP 695), and generics use type-parameter syntax. | all |
+| TYPE-004 | Built-in generics (`list[int]`), not `typing.List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` or `Text` (Google 3.19.11). `X \| None`, not `Optional[X]` or `Union`. | all |
+| TYPE-005 | A type alias is declared with the `type` statement (PEP 695) or annotated `TypeAlias`, never a bare assignment. Generics use type-parameter syntax (decision B6). | all |
 | TYPE-006 | No string annotations, except for a name defined later in the same file. | all |
 | TYPE-007 | No `# type:` comments. | all |
 | TYPE-008 | No implicit `Optional`: a parameter that defaults to `None` has `\| None` in its annotation. | all |
@@ -138,11 +143,14 @@ Presence and form only. Whether the types are right is a correctness judgement, 
 
 | ID | Draft rule | Profiles |
 |---|---|---|
-| DOC-001 | Every public function, class and method has a docstring. Names starting `_` need none, and nor do methods marked `@typing.override` (E3, E4). | all |
+| DOC-001 | Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules, test classes and `test_` functions need none (Google 3.8.2.1). | all |
 | DOC-002 | A docstring uses `"""`. Its summary is one sentence ending in a full stop. A one-line docstring closes on the same line (PEP 257). | all |
 | DOC-003 | A multi-line docstring has a blank line after the summary, and its closing `"""` is on its own line (PEP 257). | all |
 | DOC-004 | Sections use Google form: `Args:`, `Returns:`, `Yields:`, `Raises:`, in that order, each followed by indented entries (E1). | all |
 | DOC-005 | A generator's docstring has `Yields:`, not `Returns:`. | all |
+| DOC-006 | `Args:` names exactly the function's parameters, in order, with `*args` and `**kwargs` written so. Not `self` or `cls` (Google 3.8.3). | all |
+| DOC-007 | A function with a `return` that gives a value, or a `yield`, has `Returns:` or `Yields:` (Google 3.8.3). | all |
+| DOC-008 | A class with public instance attributes set in `__init__` has an `Attributes:` section naming them. Properties are not listed (Google 3.8.4). | all |
 
 ## 8. Comments (CMT)
 
@@ -160,7 +168,7 @@ Nothing judges whether a comment says something useful.
 | ID | Draft rule | Profiles |
 |---|---|---|
 | FUNC-001 | Cyclomatic complexity is at most 8 (G1, Repository decision 003). | all |
-| FUNC-002 | A body has at most 40 statements (G3). | all |
+| FUNC-002 | A function is at most 40 lines, from its `def` line to its last line (G3, revised). | all |
 | FUNC-003 | At most 5 parameters, not counting `self` and `cls`. More go after `*` as keyword-only (G4). | all |
 | FUNC-004 | Block nesting depth is at most 3 (`if`, `for`, `while`, `with`, `try`, `match`) (G5). | all |
 | FUNC-005 | No mutable defaults (`[]`, `{}`, `set()`) and no call as a default. | all |
@@ -194,10 +202,8 @@ Only what one file shows. A hierarchy that crosses files is out of scope.
 | ID | Draft rule | Profiles |
 |---|---|---|
 | DATA-001 | `typing.NamedTuple`, not `collections.namedtuple`. | all |
-| DATA-002 | *Proxy.* A class whose only method is `__init__`, which only assigns its parameters to `self`, is a `@dataclass`. | all |
+| DATA-002 | A class whose only method is `__init__`, which only assigns its parameters to `self`, is a `@dataclass`. | all |
 | DATA-003 | A function returns a tuple literal of at most 3 elements. More is a `NamedTuple` or dataclass. | all |
-| DATA-004 | *Proxy.* A dataclass that is never mutated in the file is `frozen=True`. | all |
-| DATA-005 | *Proxy.* Three or more related module-level constants with a shared prefix are an `Enum`. | all |
 | DATA-006 | No mutable dataclass field defaults; use `field(default_factory=...)`. | all |
 
 ## 12. Control flow (FLOW)
@@ -206,8 +212,8 @@ Only what one file shows. A hierarchy that crosses files is out of scope.
 |---|---|---|
 | FLOW-001 | A comprehension has one `for` clause and at most one `if` (decision F1, Google 2.7). | all |
 | FLOW-002 | No comprehension used for its side effects (an expression statement that is a comprehension). | all |
-| FLOW-003 | *Proxy.* A `for` loop whose body only appends to a list, optionally under one `if`, is a comprehension. | all |
-| FLOW-004 | *Proxy.* An `if`/`elif` chain of 4 or more branches comparing the same name to literals, or testing it with `isinstance`, is a `match`. | all |
+| FLOW-003 | A `for` loop whose body only appends to a list, optionally under one `if`, is a comprehension. | all |
+| FLOW-004 | An `if`/`elif` chain of 4 or more branches comparing the same name to literals, or testing it with `isinstance`, is a `match`. | all |
 | FLOW-005 | A `match` ends with `case _:`. | all |
 | FLOW-006 | No `else` after a branch that ends in `return`, `raise`, `break` or `continue`. | all |
 | FLOW-007 | No `for ... else` and no `while ... else`. | all |
@@ -242,6 +248,7 @@ A closed list. Each shape has one fix.
 | IDIOM-014 | `is` or `is not` with a literal other than `None`, `True` or `False` | `==` | all |
 | IDIOM-015 | `str()` or `repr()` inside an f-string field | `!s` or `!r` | all |
 | IDIOM-016 | `dict()`, `list()` or `tuple()` with no arguments | `{}`, `[]`, `()` | all |
+| IDIOM-017 | `for x in f.readlines()` | `for x in f` (Google 2.8) | all |
 
 ## 14. Magic values (NUM)
 
@@ -300,7 +307,9 @@ Banning these is what makes the scope and import rules sound.
 | DYN-003 | `getattr`, `setattr`, `hasattr` and `delattr` only with a string literal name. | all |
 | DYN-004 | No assignment to an attribute of an imported module or class (monkeypatching), except in tests. | L, S |
 | DYN-005 | No `globals()`, `locals()` or `vars()`. | all |
-| DYN-006 | *Proxy.* No metaclasses other than `abc.ABCMeta`, and no `__init_subclass__`. | all |
+| DYN-006 | No metaclasses other than `abc.ABCMeta`, and no `__init_subclass__`. | all |
+| DYN-007 | No change to `sys.path`, `sys.meta_path` or `sys.modules`, and no `sys._getframe` (Google 2.3, 2.19). | all |
+| DYN-008 | No `__get__`, `__set__`, `__delete__` or `__set_name__` defined in a class (Google 2.13). | all |
 
 ## 19. Input and output (IO)
 
@@ -320,10 +329,9 @@ Banning these is what makes the scope and import rules sound.
 | SEC-001 | No `verify=False` and no unverified SSL contexts. | all |
 | SEC-002 | No `hashlib.md5` or `sha1` unless `usedforsecurity=False`. | all |
 | SEC-003 | No `tempfile.mktemp`. | all |
-| SEC-004 | *Proxy.* No `random` for secrets or tokens; use `secrets` (judged by the name the result is assigned to). | all |
 | SEC-005 | No `yaml.load` without `Loader=SafeLoader`; use `yaml.safe_load`. | all |
 | SEC-006 | No string literal, other than the empty string, assigned to a name containing `password`, `secret`, `token` or `key`. | L, S |
-| SEC-007 | *Proxy.* No `xml.etree`, `xml.dom` or `xml.sax` parsing. | all |
+| SEC-007 | No call of a parsing function of `xml.etree`, `xml.dom` or `xml.sax` (`parse`, `fromstring`, `XML`, `iterparse`, `parseString`). Building or writing XML is allowed. | all |
 | SEC-008 | No `breakpoint()`, and no import of `pdb` or `ipdb`. | all |
 | SEC-009 | No SQL built by string formatting: an f-string, `%`, `.format()` or `+` whose literal part starts with `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `WITH` passed to `execute`. | all |
 | SEC-010 | No `"0.0.0.0"` literal. | all |
@@ -340,7 +348,6 @@ The hardest family, and the one with the most value.
 | SCOPE-003 | No undefined names: every name read is bound in the file, is a builtin, or is imported. | all |
 | SCOPE-004 | No name redefined in the same scope before it is used. | all |
 | SCOPE-005 | No closure in a loop that captures the loop variable by reference. | all |
-| SCOPE-006 | *Proxy.* No unused function parameters, except in a method that overrides one defined in the same file or a `Protocol`. | L |
 | SCOPE-007 | A `for` target is not reassigned in the loop body. | all |
 | SCOPE-008 | A loop variable that the body does not use is named `_`. | all |
 
@@ -363,6 +370,13 @@ Real performance is never judged. These shapes are always slower and no clearer.
 |---|---|---|
 | TEST-001 | `pytest.raises` names a specific exception class, not `Exception`, and passes `match=`. | T |
 
+## Dropped after the proxy test
+
+- **DATA-004** (a dataclass never mutated in the file is `frozen=True`). Other files may mutate it.
+- **DATA-005** (related constants become an `Enum`). It flagged `EXIT_*` codes and `ROUND_*` strings, where an `Enum` changes behaviour.
+- **SEC-004** (`random` used for secrets, judged by name). It flagged a MIME boundary token.
+- **SCOPE-006** (unused parameters). 246 hits in the house code, nearly all methods that override a base in another file.
+
 ## Deferred to a later version
 
 - **DOC `Raises:` required for each direct raise** (E5). Ruff has it only in preview, and Google narrows it.
@@ -371,7 +385,7 @@ Real performance is never judged. These shapes are always slower and no clearer.
 
 ## Size
 
-23 families and 181 draft rules. For comparison, Bash has 170 rules in 29 families, Compose 43 in 9 and Dockerfile 52 in 15. The proxy rules may still fall out after the corpus test.
+23 families and 188 draft rules. For comparison, Bash has 170 rules in 29 families, Compose 43 in 9 and Dockerfile 52 in 15. The proxy rules may still fall out after the corpus test.
 
 ## Next steps
 

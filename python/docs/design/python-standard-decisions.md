@@ -75,9 +75,9 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 | F5 | Return consistency (PEP 8) | Add; or not | **Add.** Either every `return` returns a value, or none does. |
 | F6 | Rich comparisons (PEP 8) | Add (all six, or `total_ordering`); or not | **Add.** |
 | F7 | `Any` | Ban in public signatures (draft); or allow (Google) | **Ban in public signatures only.** |
-| F8 | Every function annotated | All functions (draft); or public only (Google) | **All functions.** |
+| F8 | Every function annotated | All functions (draft); or public only (Google) | **All functions.** *Revised by Jon, 30 November 2026: public functions and methods only.* |
 
-**Decided by Jon on 29 November 2026: F1 to F8 as recommended.**
+**Decided by Jon on 29 November 2026: F1 to F8 as recommended. F8 revised on 30 November 2026 (see the table).**
 
 ## G. Numbers
 
@@ -87,7 +87,7 @@ All of these are fixed in the checker, with no configuration.
 |---|---|---|---|
 | G1 | Cyclomatic complexity | 8 | Repository decision 003 |
 | G2 | File length | 500 lines | house |
-| G3 | Statements per function | 40 | Google says about 40 lines |
+| G3 | Lines per function | 40 | Google says about 40 lines. *Revised by Jon, 30 November 2026: lines, not statements.* |
 | G4 | Parameters | 5 | pylint's default |
 | G5 | Block nesting | 3 | house |
 | G6 | `return` statements | 4 | house |
@@ -131,3 +131,14 @@ These come straight from PEP 8, ruff or Google. Each is decidable from one file 
 - No exception constructed and not raised.
 - No run-time import inside `if TYPE_CHECKING:`.
 - `pytest.raises` names a specific exception, in the test profile.
+
+## Revisions of 30 November 2026
+
+After a second reading of the Google guide, Jon decided:
+
+- **Tests.** A test module, test class and `test_` function need no docstring (HDR-002, DOC-001).
+- **Long lines.** A line holding only a URL, or one unbroken string literal, is exempt from LAY-005 and LAY-006.
+- **G3.** A function is at most 40 lines, not 40 statements.
+- **B6 (type aliases).** Either `type X = ...` or `X: TypeAlias = ...`.
+- **F8.** Annotations are required on public functions and methods only, and not at all in the test profile.
+- **Added from the Google guide (Jon, 30 November 2026):** STRUCT-008, LAY-013, NAME-009 to NAME-011, DOC-006 to DOC-008, IDIOM-017, DYN-007, DYN-008, and a wider TYPE-004. Module-level mutable state (Google 2.5) was not added; it is a proxy and needs the corpus test first.
