@@ -1,0 +1,5 @@
+CLS-007.c1	A method with `self` or `cls` is allowed.	no_static_methods	a_static_method
+CLS-007.c2	A static method fails.	no_static_methods	a_static_method
+CLS-007.c3	A static method with another decorator fails.	no_static_methods	with_another_decorator
+CLS-007.c4	A static method of a nested class fails.	no_static_methods	in_a_nested_class
+CLS-007.c5	A dotted decorator is read by its last name.	no_static_methods	a_dotted_decorator

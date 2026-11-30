@@ -62,16 +62,17 @@
     "PYT-TYPE-009": 1
   },
   "pythoncheck/nodes.py": {
-    "PYT-DOC-002": 16,
+    "PYT-DOC-002": 17,
     "PYT-DOC-006": 22,
     "PYT-DOC-007": 22,
     "PYT-FUNC-008": 2,
     "PYT-FUNC-009": 1,
-    "PYT-LAY-006": 7,
+    "PYT-LAY-006": 8,
     "PYT-NAME-005": 5,
     "PYT-TYPE-009": 5
   },
   "pythoncheck/orchestrator.py": {
+    "PYT-DATA-003": 1,
     "PYT-DOC-002": 3,
     "PYT-DOC-003": 4,
     "PYT-DOC-006": 5,
@@ -108,6 +109,7 @@
     "PYT-DOC-007": 22
   },
   "pythoncheck/rules/base.py": {
+    "PYT-CLS-009": 4,
     "PYT-DOC-002": 9,
     "PYT-DOC-006": 8,
     "PYT-DOC-007": 5,
@@ -216,6 +218,7 @@
     "PYT-TYPE-009": 3
   },
   "pythoncheck/scopes.py": {
+    "PYT-CLS-001": 2,
     "PYT-DOC-002": 10,
     "PYT-DOC-006": 55,
     "PYT-DOC-007": 19,
@@ -446,6 +449,7 @@
     "PYT-TYPE-009": 1
   },
   "tests/test_scopes.py": {
+    "PYT-CLS-001": 1,
     "PYT-DOC-001": 1,
     "PYT-DOC-006": 2,
     "PYT-DOC-007": 2,
@@ -477,6 +481,7 @@
     "PYT-NAME-005": 1
   },
   "tests/test_syntax_newer.py": {
+    "PYT-CLS-003": 2,
     "PYT-DOC-001": 3,
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 1,
@@ -486,6 +491,7 @@
     "PYT-DOC-001": 1
   },
   "tests/test_syntax_random.py": {
+    "PYT-DATA-003": 1,
     "PYT-DOC-001": 2,
     "PYT-DOC-006": 1,
     "PYT-DOC-007": 1,

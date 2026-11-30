@@ -1,0 +1,3 @@
+CLS-004.c1	`super()` takes no argument.	zero_argument_super	super_with_two_arguments
+CLS-004.c2	`super(Class)` fails.	zero_argument_super	super_with_one_argument
+CLS-004.c3	The name `super` alone is not a call.	super_as_a_name	super_with_two_arguments

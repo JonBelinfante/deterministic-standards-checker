@@ -11,7 +11,9 @@ __all__ = ["FAMILIES", "all_rules"]
 from pythoncheck.rules import (
     annotations,
     base,
+    classes,
     comments,
+    data,
     docstrings,
     functions,
     header,
@@ -29,7 +31,9 @@ from pythoncheck.rules import (
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple = (
     annotations,
+    classes,
     comments,
+    data,
     docstrings,
     functions,
     header,

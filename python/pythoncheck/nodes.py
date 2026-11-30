@@ -21,6 +21,7 @@ __all__ = [
     "is_exact_guard",
     "is_exit_statement",
     "is_literal",
+    "is_mutable",
     "is_main_call",
     "is_name",
     "is_sys_exit",
@@ -44,6 +45,9 @@ DEFINITIONS = (
     ast.TypeAlias,
 )
 IMPORTS = (ast.Import, ast.ImportFrom)
+MUTABLE_CALLS = frozenset(
+    {"list", "dict", "set", "bytearray", "deque", "defaultdict"}
+)
 TYPE_CHECKING = "TYPE_CHECKING"
 
 
@@ -135,6 +139,24 @@ def own_nodes(function: ast.AST) -> list[ast.AST]:
         if not isinstance(node, inner):
             pending.extend(ast.iter_child_nodes(node))
     return found
+
+
+def is_mutable(value: ast.AST) -> bool:
+    """Is a value a mutable display, or a call that makes a mutable value?
+
+    Args:
+        value: An expression.
+
+    Returns:
+        True for a list, dictionary or set display or comprehension, and
+        for a call of `list`, `dict`, `set` and the like.
+    """
+    displays = (ast.List, ast.Dict, ast.Set, ast.ListComp, ast.DictComp,
+                ast.SetComp)
+    if isinstance(value, displays):
+        return True
+    return isinstance(value, ast.Call) and (
+        call_name(value) in MUTABLE_CALLS)
 
 
 def is_text_constant(node: ast.AST) -> bool:

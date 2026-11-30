@@ -1,0 +1,14 @@
+DATA-002.c1	A data class is allowed.	a_data_class	an_init_that_stores
+DATA-002.c2	A class whose `__init__` only stores its parameters fails.	a_data_class	an_init_that_stores
+DATA-002.c3	A class with one parameter fails.	a_data_class	one_parameter
+DATA-002.c4	A class with docstrings fails.	a_data_class	with_docstrings
+DATA-002.c5	A class with a default parameter fails.	a_data_class	a_default_parameter
+DATA-002.c6	A class with a base fails.	a_data_class	with_a_base
+DATA-002.c7	A nested class is judged.	a_data_class	a_nested_class
+DATA-002.c8	An `__init__` with logic is allowed.	an_init_with_logic	an_init_that_stores
+DATA-002.c9	A class with another method is allowed.	an_init_and_another_method	an_init_that_stores
+DATA-002.c10	A class with no `__init__` is allowed.	no_init	an_init_that_stores
+DATA-002.c11	A value that is not a parameter is allowed.	a_value_that_is_not_a_parameter	an_init_that_stores
+DATA-002.c12	An extra statement is allowed.	an_extra_statement	an_init_that_stores
+DATA-002.c13	An empty `__init__` is allowed.	an_empty_init	an_init_that_stores
+DATA-002.c14	A method that is not `__init__` is not judged.	another_only_method	an_init_that_stores
