@@ -1,0 +1,31 @@
+# python-kind: library
+"""The list of rules: every rule class of every family, in one place.
+
+A family module ends with `RULES`, a tuple of its rule classes. A new family
+is one import and one name in `FAMILIES`. The rules are made once and sorted
+by identifier, so the order never depends on the order of the imports.
+"""
+
+from pythoncheck.rules import base
+
+__all__ = ["FAMILIES", "all_rules"]
+
+# The rule families, as modules that each end with `RULES`.
+FAMILIES: tuple = ()
+
+
+def all_rules() -> tuple[base.Rule, ...]:
+    """Make every rule.
+
+    Returns:
+        One instance of each rule class, sorted by identifier.
+
+    Raises:
+        ValueError: Two rules have the same identifier.
+    """
+    rules = [cls() for family in FAMILIES for cls in family.RULES]
+    rules.sort(key=lambda rule: rule.id)
+    for first, second in zip(rules, rules[1:]):
+        if first.id == second.id:
+            raise ValueError(f"rule {first.id} appears twice")
+    return tuple(rules)

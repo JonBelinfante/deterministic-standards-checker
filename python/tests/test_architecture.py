@@ -104,13 +104,15 @@ def classify(dotted: str, names: list, known: set) -> tuple:
     return ("own", inside)
 
 
-def allowed_modules(module: str) -> set:
-    """The checker modules a module may import: its row, or the rule-family row for a rule family."""
+def allowed_modules(module: str, known: set) -> set:
+    """The checker modules a module may import: its row, the rule-family row for a rule family, and every rule family for the registry."""
+    if module == "rules.registry":
+        return ALLOWED[module] | {name for name in known if family_module(name)}
     return FAMILY_MAY if family_module(module) else ALLOWED.get(module, set())
 
 
 def import_problems(module: str, tree: ast.AST, known: set) -> list:
-    allowed = allowed_modules(module)
+    allowed = allowed_modules(module, known)
     standard = DEFAULT_STANDARD_LIBRARY | EXTRA_STANDARD_LIBRARY.get(module, set())
     found = []
     for node in ast.walk(tree):
@@ -217,6 +219,13 @@ class TheChecks(unittest.TestCase):
         files = {"rules/__init__.py": "", "rules/base.py": "", "standard.py": "", "names.py": "",
                  "rules/doc.py": "from pythoncheck.rules import base\nfrom pythoncheck import names, standard\n"}
         self.assertEqual(self.check(files), [])
+
+    def test_the_registry_may_import_every_rule_family_and_nothing_else(self):
+        files = {"rules/__init__.py": "", "rules/base.py": "", "rules/doc.py": "",
+                 "rules/registry.py": "from pythoncheck.rules import base, doc\n", "names.py": ""}
+        self.assertEqual(self.check(files), [])
+        files["rules/registry.py"] = "from pythoncheck import names\n"
+        self.assertEqual(self.check(files), ["rules.registry imports names"])
 
     def test_a_rule_may_not_import_another_rule(self):
         files = {"rules/__init__.py": "", "rules/doc.py": "", "rules/type.py": "from pythoncheck.rules import doc\n"}

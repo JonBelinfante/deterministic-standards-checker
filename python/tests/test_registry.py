@@ -1,0 +1,97 @@
+# python-kind: test
+"""The list of rules, and its agreement with the catalogue (C-7)."""
+
+import types
+import unittest
+from unittest import mock
+
+from pythoncheck import catalogue
+from pythoncheck.rules import base, registry
+
+
+class Early(base.Rule):
+    id = "PYT-FAKE-001"
+
+
+class Late(base.Rule):
+    id = "PYT-FAKE-009"
+
+
+class Other(base.Rule):
+    id = "PYT-OTHER-002"
+
+
+def family(*classes) -> types.SimpleNamespace:
+    return types.SimpleNamespace(RULES=classes)
+
+
+class TheList(unittest.TestCase):
+    def test_it_lists_the_rules_that_are_built(self):
+        found = registry.all_rules()
+        self.assertTrue(all(isinstance(rule, base.Rule) for rule in found))
+
+    def test_the_rules_are_sorted_whatever_the_order_of_the_families(self):
+        for families in ((family(Late, Early), family(Other)),
+                         (family(Other), family(Early, Late))):
+            with mock.patch.object(registry, "FAMILIES", families):
+                ids = [rule.id for rule in registry.all_rules()]
+            self.assertEqual(ids, ["PYT-FAKE-001", "PYT-FAKE-009",
+                                   "PYT-OTHER-002"])
+
+    def test_each_rule_is_an_instance_of_its_class(self):
+        with mock.patch.object(registry, "FAMILIES", (family(Early),)):
+            (rule,) = registry.all_rules()
+        self.assertIsInstance(rule, Early)
+
+    def test_a_rule_listed_twice_is_refused(self):
+        with mock.patch.object(registry, "FAMILIES",
+                               (family(Early), family(Early))):
+            with self.assertRaises(ValueError):
+                registry.all_rules()
+
+    def test_no_families_give_no_rules(self):
+        with mock.patch.object(registry, "FAMILIES", ()):
+            self.assertEqual(registry.all_rules(), ())
+
+
+class TheCatalogue(unittest.TestCase):
+    """What the registry and `rules.json` must say alike."""
+
+    def setUp(self):
+        self.data = catalogue.Catalogue.load()
+        self.rules = registry.all_rules()
+
+    def test_every_rule_class_has_an_entry_in_the_catalogue(self):
+        for rule in self.rules:
+            with self.subTest(rule=rule.id):
+                self.assertTrue(self.data.has(rule.id))
+
+    def test_every_entry_in_the_catalogue_has_a_rule_class(self):
+        built = {rule.id for rule in self.rules}
+        for info in self.data.rules:
+            with self.subTest(rule=info.id):
+                self.assertIn(info.id, built)
+
+    def test_each_rule_applies_to_the_profiles_of_its_entry(self):
+        for rule in self.rules:
+            with self.subTest(rule=rule.id):
+                info = self.data.rule(rule.id)
+                self.assertEqual(rule.profiles, info.profiles)
+
+    def test_no_rule_overrides_check(self):
+        for rule in self.rules:
+            with self.subTest(rule=rule.id):
+                self.assertNotIn("check", vars(type(rule)))
+
+    def test_each_rule_has_one_hook_of_its_base(self):
+        for rule in self.rules:
+            with self.subTest(rule=rule.id):
+                self.assertTrue(
+                    any(name in vars(type(rule))
+                        for name in ("check_source", "check_tokens",
+                                     "check_tree", "check_node"))
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
