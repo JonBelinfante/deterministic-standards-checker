@@ -4,14 +4,14 @@ testdata/golden/ and does not change that flavour's CHANGELOG.md.
     python3 tools/changelog_check.py [--base origin/main]
 
 It compares the files changed between the base and the current commit (git diff --name-only BASE...HEAD). Each flavour has its own
-changelog: bash/, docker-compose/ and docker/. A change that only touches a CHANGELOG, or none of the golden folders, passes.
+changelog: bash/, docker-compose/, docker/ and python/. A change that only touches a CHANGELOG, or none of the golden folders, passes.
 Standard library only. Exit 0 passes, 1 a changelog is missing, 2 git failed.
 """
 import argparse
 import subprocess
 import sys
 
-FLAVOURS = ("bash", "docker-compose", "docker")
+FLAVOURS = ("bash", "docker-compose", "docker", "python")
 
 
 def problems(changed: list) -> list:

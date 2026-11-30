@@ -21,6 +21,11 @@ class TheRule(unittest.TestCase):
     def test_a_change_outside_the_golden_folders_needs_nothing(self):
         self.assertEqual(check.problems(["bash/bashcheck/cli.py", "bash/testdata/comfort/hello.sh", "README.md"]), [])
 
+    def test_the_python_flavour_has_its_own_changelog(self):
+        found = check.problems(["python/testdata/golden/PYT-DOC-001/fail/a.py", "bash/CHANGELOG.md"])
+        self.assertEqual([line.split(":")[0] for line in found], ["python"])
+        self.assertEqual(check.problems(["python/testdata/golden/PYT-DOC-001/fail/a.py", "python/CHANGELOG.md"]), [])
+
     def test_a_flavour_whose_name_starts_like_another_is_not_confused(self):
         self.assertEqual(check.problems(["docker-compose/testdata/golden/y", "docker-compose/CHANGELOG.md"]), [])
 
