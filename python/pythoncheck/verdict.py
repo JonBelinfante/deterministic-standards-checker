@@ -1,0 +1,200 @@
+# python-kind: library
+"""The verdict: the results of one run, as text or JSON (design 6).
+
+It holds no rule logic and does not know how a finding was found. The shape
+is the one shared by every checker (PRD section 11, AC9 to AC11). The words
+say that a file conforms to a standard, and never that it is good.
+"""
+
+import json
+from dataclasses import dataclass
+
+from pythoncheck import catalogue, version
+
+__all__ = [
+    "CHECKER",
+    "FileResult",
+    "Report",
+    "Verdict",
+    "build",
+    "render_json",
+    "render_text",
+]
+
+CHECKER = "pythoncheck"
+
+
+@dataclass(frozen=True)
+class Report:
+    """One finding, with the catalogue's reason and fix joined to it.
+
+    Attributes:
+        rule: The full identifier, such as `PYT-DOC-001`.
+        principles: The principles the rule serves.
+        line: The line, counted from 1.
+        column: The character column, counted from 1.
+        detail: What is wrong here.
+        reason: Why the rule exists.
+        fix: How to meet it.
+    """
+
+    rule: str
+    principles: tuple[str, ...]
+    line: int
+    column: int
+    detail: str
+    reason: str
+    fix: str
+
+
+@dataclass(frozen=True)
+class FileResult:
+    """What the rules found in one file.
+
+    Attributes:
+        path: The path relative to the root.
+        profile: `script`, `library` or `test`, or None when the file has no
+            valid declaration.
+        reports: The findings, in report order.
+        applied: The rules that were judged on the file.
+        not_applicable: The rules that had nothing to judge.
+    """
+
+    path: str
+    profile: str | None
+    reports: tuple[Report, ...]
+    applied: tuple[str, ...]
+    not_applicable: tuple[str, ...]
+
+    @property
+    def conforms(self) -> bool:
+        """True when no rule found anything."""
+        return not self.reports
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """The result of one run.
+
+    Attributes:
+        header: The checker, versions, counts and inputs.
+        files: The result for each file, in path order.
+    """
+
+    header: dict
+    files: tuple[FileResult, ...]
+
+    @property
+    def conforms(self) -> bool:
+        """True when every file conforms."""
+        return all(result.conforms for result in self.files)
+
+
+def build(
+    data: catalogue.Catalogue,
+    results: tuple[FileResult, ...],
+    rules_checked: int,
+    inputs: tuple[str, ...],
+) -> Verdict:
+    """Make the verdict of a run.
+
+    Args:
+        data: The catalogue, for the standard and its version.
+        results: The result for each file.
+        rules_checked: How many rules the checker ran on each file.
+        inputs: The paths of the files, relative to the root.
+
+    Returns:
+        The verdict.
+    """
+    header = {
+        "checker": CHECKER,
+        "checkerVersion": version.__version__,
+        "constitutionVersion": data.constitution_version,
+        "standard": data.standard_name,
+        "standardVersion": data.standard_version,
+        "rulesInStandard": len(data.rules),
+        "rulesChecked": rules_checked,
+        "inputs": list(inputs),
+    }
+    return Verdict(header, results)
+
+
+def wording(result: FileResult, header: dict) -> str:
+    """Say in one line whether a file conforms to the standard."""
+    verb = "conforms to" if result.conforms else "does not conform to"
+    return (
+        f"{result.path}: {verb} the {header['standard']}, "
+        f"version {header['standardVersion']}"
+    )
+
+
+def render_text(verdict: Verdict) -> str:
+    """Write the verdict for a person.
+
+    Args:
+        verdict: The result of a run.
+
+    Returns:
+        Each finding in four lines, a line for each file, and a last line
+        with the checker, the constitution and the rules checked.
+    """
+    header = verdict.header
+    lines = []
+    for result in verdict.files:
+        for report in result.reports:
+            where = f"{result.path}:{report.line}:{report.column}"
+            principles = ", ".join(report.principles)
+            lines.append(f"{where}  {report.rule}  ({principles})")
+            lines.append(f"  Found: {report.detail}")
+            lines.append(f"  Why: {report.reason}")
+            lines.append(f"  Fix: {report.fix}")
+    lines += [wording(result, header) for result in verdict.files]
+    lines.append(
+        f"{header['checker']} {header['checkerVersion']}; "
+        f"constitution {header['constitutionVersion']}; "
+        f"{header['rulesChecked']} of {header['rulesInStandard']} "
+        "rules checked"
+    )
+    return "\n".join(lines) + "\n"
+
+
+def file_data(result: FileResult) -> dict:
+    """Make the JSON object for one file."""
+    return {
+        "path": result.path,
+        "profile": result.profile,
+        "result": "conforms" if result.conforms else "does-not-conform",
+        "rulesApplied": list(result.applied),
+        "rulesNotApplicable": list(result.not_applicable),
+        "findings": [
+            {
+                "rule": report.rule,
+                "principles": list(report.principles),
+                "location": {"line": report.line, "column": report.column},
+                "detail": report.detail,
+                "reason": report.reason,
+                "fix": report.fix,
+                "result": "fail",
+            }
+            for report in result.reports
+        ],
+    }
+
+
+def render_json(verdict: Verdict) -> str:
+    """Write the verdict for a program.
+
+    Args:
+        verdict: The result of a run.
+
+    Returns:
+        JSON with a header, each file and the overall result, in one fixed
+        order.
+    """
+    data = {
+        "header": verdict.header,
+        "files": [file_data(result) for result in verdict.files],
+        "result": "conforms" if verdict.conforms else "does-not-conform",
+    }
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
