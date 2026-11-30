@@ -60,6 +60,11 @@ class TheTestSummary(unittest.TestCase):
         self.assertEqual(t.main(["java"]), 2)
         self.assertEqual(t.main(["bash", "--coverage"]), 2)
 
+    def test_the_python_flavour_runs_with_its_own_interpreter(self):
+        self.assertEqual(t.FLAVOURS["python"], "python")
+        self.assertEqual(t.INTERPRETERS, {"python": "python3.12"})
+        self.assertEqual(t.run("python", False), 0)
+
 
 def checks_json(*buckets):
     return json.dumps([{"name": f"job{i}", "bucket": bucket} for i, bucket in enumerate(buckets)])
