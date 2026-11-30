@@ -1,0 +1,12 @@
+IDIOM-009.c1	A file opened in a `with` is allowed.	open_in_a_with	open_by_itself
+IDIOM-009.c2	Two items in one `with` are allowed.	two_items	open_by_itself
+IDIOM-009.c3	A file wrapped in `closing` in a `with` is allowed.	closing	open_by_itself
+IDIOM-009.c4	An async `with` is allowed.	an_async_with	open_by_itself
+IDIOM-009.c5	A call that opens nothing is allowed.	another_call	open_by_itself
+IDIOM-009.c6	A file opened outside a `with` fails.	open_in_a_with	open_by_itself
+IDIOM-009.c7	A file opened and read in one expression fails.	open_in_a_with	open_in_a_read
+IDIOM-009.c8	A socket outside a `with` fails.	open_in_a_with	a_socket
+IDIOM-009.c9	A connection outside a `with` fails.	open_in_a_with	a_connection
+IDIOM-009.c10	A network connection outside a `with` fails.	open_in_a_with	a_network_connection
+IDIOM-009.c11	`path.open()` outside a `with` fails.	open_in_a_with	a_path_open
+IDIOM-009.c12	A call after the `with` fails.	open_in_a_with	a_call_after_the_with

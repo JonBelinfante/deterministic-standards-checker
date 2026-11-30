@@ -1,0 +1,10 @@
+IDIOM-013.c1	`startswith` is allowed.	startswith	a_start
+IDIOM-013.c2	A slice compared to a name is allowed.	a_slice_of_a_name	a_start
+IDIOM-013.c3	An index compared to a string is allowed.	an_index_and_text	a_start
+IDIOM-013.c4	A slice that is not compared is allowed.	a_slice_that_is_not_compared	a_start
+IDIOM-013.c5	An order comparison is allowed.	an_order_comparison	a_start
+IDIOM-013.c6	A slice of the start compared to a string fails.	startswith	a_start
+IDIOM-013.c7	A slice of the end compared to a string fails.	startswith	an_end
+IDIOM-013.c8	A slice with `!=` fails.	startswith	not_equal
+IDIOM-013.c9	A string compared to a slice fails.	startswith	text_first
+IDIOM-013.c10	A slice of the middle compared to a string fails.	startswith	a_middle_slice

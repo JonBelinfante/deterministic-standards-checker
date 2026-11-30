@@ -1,0 +1,8 @@
+IDIOM-001.c1	A loop over `enumerate` is allowed.	enumerate	a_loop
+IDIOM-001.c2	A loop over `range` of a number is allowed.	range_of_a_number	a_loop
+IDIOM-001.c3	A `range` with two arguments is allowed.	range_with_two_arguments	a_loop
+IDIOM-001.c4	A `range(len(x))` outside a loop is allowed.	len_outside_a_loop	a_loop
+IDIOM-001.c5	A `for` over `range(len(x))` fails.	enumerate	a_loop
+IDIOM-001.c6	An async `for` over `range(len(x))` fails.	enumerate	an_async_loop
+IDIOM-001.c7	A comprehension over `range(len(x))` fails.	enumerate	a_comprehension
+IDIOM-001.c8	A generator over `range(len(x))` fails.	enumerate	a_generator

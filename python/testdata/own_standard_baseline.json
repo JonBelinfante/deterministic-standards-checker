@@ -60,6 +60,7 @@
     "PYT-DOC-002": 8,
     "PYT-DOC-006": 7,
     "PYT-DOC-007": 7,
+    "PYT-IDIOM-012": 1,
     "PYT-LAY-006": 6,
     "PYT-TYPE-009": 1
   },
@@ -143,6 +144,9 @@
     "PYT-FLOW-001": 1,
     "PYT-FLOW-003": 2,
     "PYT-FUNC-004": 1
+  },
+  "pythoncheck/rules/flow.py": {
+    "PYT-IDIOM-004": 1
   },
   "pythoncheck/rules/functions.py": {
     "PYT-FLOW-001": 2,
@@ -397,6 +401,7 @@
     "PYT-TYPE-009": 3
   },
   "tests/test_make_clauses.py": {
+    "PYT-IDIOM-003": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 8,
     "PYT-LAY-006": 1
@@ -557,6 +562,7 @@
     "PYT-DOC-002": 1,
     "PYT-DOC-006": 6,
     "PYT-DOC-007": 6,
+    "PYT-IDIOM-003": 6,
     "PYT-LAY-005": 18,
     "PYT-LAY-006": 11,
     "PYT-NAME-005": 5,
@@ -580,6 +586,7 @@
     "PYT-DOC-007": 4,
     "PYT-FLOW-001": 1,
     "PYT-FLOW-003": 1,
+    "PYT-IDIOM-003": 12,
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 16,
     "PYT-LAY-006": 8,
@@ -595,6 +602,7 @@
     "PYT-DOC-007": 6,
     "PYT-FLOW-003": 1,
     "PYT-FUNC-002": 1,
+    "PYT-IDIOM-008": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
     "PYT-NAME-005": 1,

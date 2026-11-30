@@ -1,0 +1,8 @@
+IDIOM-007.c1	A test of the dict itself is allowed.	the_dict_itself	in_keys
+IDIOM-007.c2	A loop over the dict is allowed.	a_loop_over_the_dict	a_loop_over_keys
+IDIOM-007.c3	`.keys()` for a list is allowed.	keys_for_a_list	in_keys
+IDIOM-007.c4	`.keys()` with an argument is allowed.	keys_with_an_argument	in_keys
+IDIOM-007.c5	`in table.keys()` fails.	the_dict_itself	in_keys
+IDIOM-007.c6	`not in table.keys()` fails.	the_dict_itself	not_in_keys
+IDIOM-007.c7	A loop over `.keys()` fails.	the_dict_itself	a_loop_over_keys
+IDIOM-007.c8	A comprehension over `.keys()` fails.	the_dict_itself	a_comprehension_over_keys
