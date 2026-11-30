@@ -109,11 +109,11 @@ class TheParameters(unittest.TestCase):
             "a, b, c, d, e": 5,
             "a, b, c, d, e, f": 6,
             "a, /, b": 2,
-            "a, *, b": 2,
+            "a, *, b": 1,
             "*args": 1,
             "**kwargs": 1,
-            "a, b=1, *args, c, d=2, **kwargs": 6,
-            "*, a, b, c, d, e": 5,
+            "a, b=1, *args, c, d=2, **kwargs": 4,
+            "*, a, b, c, d, e": 0,
         }
         for signature, expected in cases.items():
             with self.subTest(signature=signature):
@@ -132,7 +132,7 @@ class TheParameters(unittest.TestCase):
 
     def test_self_is_not_special_in_any_other_place(self):
         self.assertEqual(self.count("a, self"), 2)
-        self.assertEqual(self.count("*, self"), 1)
+        self.assertEqual(self.count("*, self"), 0)
 
 
 class TheReturns(unittest.TestCase):

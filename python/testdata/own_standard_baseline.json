@@ -19,6 +19,8 @@
     "PYT-DOC-002": 1,
     "PYT-DOC-006": 5,
     "PYT-DOC-007": 5,
+    "PYT-FUNC-002": 1,
+    "PYT-FUNC-008": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 3,
     "PYT-NAME-005": 2,
@@ -63,6 +65,8 @@
     "PYT-DOC-002": 16,
     "PYT-DOC-006": 22,
     "PYT-DOC-007": 22,
+    "PYT-FUNC-008": 2,
+    "PYT-FUNC-009": 1,
     "PYT-LAY-006": 7,
     "PYT-NAME-005": 5,
     "PYT-TYPE-009": 5
@@ -82,6 +86,7 @@
     "PYT-DOC-002": 1,
     "PYT-DOC-006": 3,
     "PYT-DOC-007": 2,
+    "PYT-FUNC-009": 2,
     "PYT-LAY-006": 5,
     "PYT-TYPE-009": 1
   },
@@ -90,6 +95,8 @@
     "PYT-DOC-003": 1,
     "PYT-DOC-006": 12,
     "PYT-DOC-007": 12,
+    "PYT-FUNC-008": 1,
+    "PYT-FUNC-009": 7,
     "PYT-LAY-006": 13,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-009": 7
@@ -113,8 +120,12 @@
     "PYT-DOC-002": 4,
     "PYT-DOC-006": 13,
     "PYT-DOC-007": 13,
+    "PYT-FUNC-008": 1,
     "PYT-NAME-005": 1,
     "PYT-TYPE-009": 5
+  },
+  "pythoncheck/rules/docstrings.py": {
+    "PYT-FUNC-004": 1
   },
   "pythoncheck/rules/header.py": {
     "PYT-DOC-002": 2,
@@ -164,6 +175,7 @@
     "PYT-DOC-003": 2,
     "PYT-DOC-006": 13,
     "PYT-DOC-007": 13,
+    "PYT-FUNC-008": 1,
     "PYT-TYPE-009": 4
   },
   "pythoncheck/rules/naming_files.py": {
@@ -177,6 +189,7 @@
     "PYT-DOC-002": 1,
     "PYT-DOC-006": 9,
     "PYT-DOC-007": 8,
+    "PYT-FUNC-004": 1,
     "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/registry.py": {
@@ -188,6 +201,7 @@
     "PYT-DOC-003": 6,
     "PYT-DOC-006": 5,
     "PYT-DOC-007": 5,
+    "PYT-FUNC-009": 1,
     "PYT-LAY-006": 5,
     "PYT-NAME-006": 1
   },
@@ -196,6 +210,7 @@
     "PYT-DOC-003": 6,
     "PYT-DOC-006": 9,
     "PYT-DOC-007": 9,
+    "PYT-FUNC-009": 1,
     "PYT-LAY-006": 7,
     "PYT-NAME-005": 3,
     "PYT-TYPE-009": 3
@@ -205,6 +220,8 @@
     "PYT-DOC-006": 55,
     "PYT-DOC-007": 19,
     "PYT-DOC-008": 1,
+    "PYT-FUNC-004": 1,
+    "PYT-FUNC-009": 2,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 27,
     "PYT-NAME-001": 30,
@@ -297,6 +314,7 @@
     "PYT-DOC-001": 7,
     "PYT-DOC-006": 5,
     "PYT-DOC-007": 5,
+    "PYT-FUNC-001": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 45,
     "PYT-LAY-006": 9,
@@ -358,6 +376,7 @@
   },
   "tests/test_orchestrator.py": {
     "PYT-DOC-001": 5,
+    "PYT-FUNC-006": 1,
     "PYT-NAME-005": 2,
     "PYT-NAME-007": 1,
     "PYT-TYPE-009": 1
@@ -394,6 +413,7 @@
     "PYT-TYPE-009": 1
   },
   "tests/test_rules_importing.py": {
+    "PYT-FUNC-006": 1,
     "PYT-TYPE-009": 1
   },
   "tests/test_rules_layout_bytes.py": {
@@ -408,9 +428,11 @@
   },
   "tests/test_rules_naming.py": {
     "PYT-DOC-001": 1,
+    "PYT-FUNC-006": 1,
     "PYT-TYPE-009": 1
   },
   "tests/test_rules_naming_more.py": {
+    "PYT-FUNC-006": 1,
     "PYT-TYPE-009": 1
   },
   "tests/test_rules_struct.py": {
@@ -427,6 +449,7 @@
     "PYT-DOC-001": 1,
     "PYT-DOC-006": 2,
     "PYT-DOC-007": 2,
+    "PYT-FUNC-001": 1,
     "PYT-NAME-005": 16,
     "PYT-STRUCT-005": 1,
     "PYT-TYPE-009": 9
@@ -476,6 +499,7 @@
   },
   "tests/test_syntax_tree.py": {
     "PYT-DOC-001": 2,
+    "PYT-FUNC-006": 1,
     "PYT-LAY-006": 1
   },
   "tests/test_verdict.py": {
@@ -520,6 +544,7 @@
   "tools/standard_docs.py": {
     "PYT-DOC-006": 5,
     "PYT-DOC-007": 6,
+    "PYT-FUNC-002": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
     "PYT-NAME-005": 1,

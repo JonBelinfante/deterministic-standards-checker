@@ -29,6 +29,7 @@ __all__ = [
     "is_text_constant",
     "mentions_main",
     "names_only",
+    "own_nodes",
     "type_checking",
 ]
 
@@ -112,6 +113,28 @@ def call_name(node: ast.AST) -> str:
     if isinstance(node, ast.Name):
         return node.id
     return node.attr if isinstance(node, ast.Attribute) else ""
+
+
+def own_nodes(function: ast.AST) -> list[ast.AST]:
+    """List the nodes of a function, leaving out the code inside others.
+
+    Args:
+        function: A function definition.
+
+    Returns:
+        The nodes of its body. A function, a class or a lambda inside it
+        is one node, and what it holds is not listed.
+    """
+    found = []
+    pending = list(ast.iter_child_nodes(function))
+    while pending:
+        node = pending.pop()
+        found.append(node)
+        inner = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
+                 ast.Lambda)
+        if not isinstance(node, inner):
+            pending.extend(ast.iter_child_nodes(node))
+    return found
 
 
 def is_text_constant(node: ast.AST) -> bool:

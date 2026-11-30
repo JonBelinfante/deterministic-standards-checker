@@ -1,0 +1,10 @@
+FUNC-011.c1	Every return gives a value.	every_return_has_a_value	a_value_and_a_bare_return
+FUNC-011.c2	No return gives a value.	no_return_has_a_value	a_value_and_a_bare_return
+FUNC-011.c3	A bare return after a value fails.	every_return_has_a_value	a_bare_return_last
+FUNC-011.c4	`return None` is a value.	return_none_is_a_value	a_value_and_a_bare_return
+FUNC-011.c5	A generator may use a bare return.	a_generator_with_a_bare_return	a_value_and_a_bare_return
+FUNC-011.c6	A nested function is judged on its own.	a_nested_function_returns_on_its_own	a_value_and_a_bare_return
+FUNC-011.c7	A method is judged.	every_return_has_a_value	a_method
+FUNC-011.c8	An async function is judged.	every_return_has_a_value	an_async_function
+FUNC-011.c9	Every bare return is reported.	every_return_has_a_value	every_bare_return_is_reported
+FUNC-011.c10	A function with no return is allowed.	no_return	a_value_and_a_bare_return

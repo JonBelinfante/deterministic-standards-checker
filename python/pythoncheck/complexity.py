@@ -86,7 +86,10 @@ def lines(function: ast.AST) -> int:
 
 
 def parameters(function: ast.AST) -> int:
-    """Count the parameters, not counting a first `self` or `cls`.
+    """Count the parameters that are not keyword-only.
+
+    A first `self` or `cls` is not counted. More parameters go after a
+    `*`, where they are keyword-only and are not counted (FUNC-003).
 
     Args:
         function: A function definition.
@@ -96,7 +99,7 @@ def parameters(function: ast.AST) -> int:
     """
     arguments = function.args
     positional = arguments.posonlyargs + arguments.args
-    total = len(positional) + len(arguments.kwonlyargs)
+    total = len(positional)
     total += (arguments.vararg is not None) + (arguments.kwarg is not None)
     if positional and positional[0].arg in SELF_NAMES:
         total -= 1
