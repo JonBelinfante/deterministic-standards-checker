@@ -118,7 +118,11 @@ Imports are sorted by the full module path, ignoring case, in two groups: the st
 
 ### Pinned lists
 
-Three lists are part of the checker and never come from the running interpreter: the standard-library module names (IMP-004, NAME-006), the builtin names (NAME-004, SCOPE-003) and the confusable characters (LAY-008). They are fixed per version of the checker, so the output is the same on every supported interpreter.
+Three lists are part of the checker and never come from the running interpreter. They are fixed per version of the checker, so the output is the same on every supported interpreter (Python decision 006).
+
+- **Standard-library module names** (IMP-004, NAME-006): the Python 3.12 list.
+- **Builtin names:** NAME-004 uses the union of Python 3.12, 3.13 and 3.14 (159 names). SCOPE-003 uses the 3.12 list (157 names).
+- **Confusable characters** (LAY-008): the checker's own list of Cyrillic and Greek letters and typographic punctuation that look like ASCII.
 
 ### Thresholds
 
@@ -281,7 +285,7 @@ Bytes and tokens: encoding, line endings, indentation, line length and quotes. A
 | LAY-005 | No line is longer than 79 characters, including an inline comment on it (B1, PEP 8). A line whose only content is a URL or a single string literal with no whitespace is exempt (Google 3.2). | Long lines are cut off or wrapped by editors and review tools. | Break the line inside brackets. | P3, P4 | all |
 | LAY-006 | No comment-only line and no docstring line is longer than 72 characters (B1, PEP 8). A line whose only content is a URL is exempt (Google 3.2). | Prose is read in a narrower measure than code, and PEP 8 sets 72 for it. | Rewrap the comment or docstring. | P3, P4 | all |
 | LAY-007 | No bidirectional-override characters anywhere (Trojan Source). No control characters other than tab inside string literals. | Bidirectional-override characters and control characters make code read differently from how it runs (the Trojan Source attack). | Delete the character. | P1, P3 | all |
-| LAY-008 | No confusable Unicode characters (as listed by ruff RUF001 to RUF003) in strings, comments or names. | A character that looks like another, such as a Cyrillic "a", hides what a name or string is. | Replace it with the plain character. | P1, P3 | all |
+| LAY-008 | No confusable Unicode characters in strings, comments or names. The checker's own pinned list holds the Cyrillic and Greek letters and the typographic punctuation that look like ASCII. | A character that looks like another, such as a Cyrillic "a", hides what a name or string is. | Replace it with the plain character. | P1, P3 | all |
 | LAY-009 | One statement per line: no semicolons, and no body on the same line as `if`, `for`, `while`, `with`, `try`, `def` or `class` (B4). | One statement per line makes each step visible and each line numbered in a traceback. | Put each statement and each block body on its own line. | P3, P5 | all |
 | LAY-010 | No backslash line continuation; use parentheses (B3). | A backslash continuation breaks silently when a space follows it. | Put the expression inside parentheses. | P1, P3 | all |
 | LAY-011 | Strings use double quotes, except where the string contains a double quote and no single quote. Docstrings and multi-line strings use `"""` (B2). | One quote style means a reader never wonders whether the choice means something. | Use double quotes, or `"""` for a docstring or multi-line string. | P4 | all |
@@ -665,4 +669,4 @@ The proxy test (`python/docs/design/python-standard-proxy-test.md`) removed four
 
 ## Version history
 
-- **Version 1** (30 November 2026): the initial standard, 189 rules in 23 families, drawn from the design documents in `python/docs/design/` and approved by Jon the same day. The decisions behind it are in `python/docs/design/python-standard-decisions.md` and `python/docs/decisions/`. IMP-003, IDIOM-003, FLOW-009 and ERR-009 were recommended on the evidence of the house checkers and are confirmed by this approval.
+- **Version 1** (30 November 2026): the initial standard, 189 rules in 23 families, drawn from the design documents in `python/docs/design/` and approved by Jon the same day. The decisions behind it are in `python/docs/design/python-standard-decisions.md` and `python/docs/decisions/`. IMP-003, IDIOM-003, FLOW-009 and ERR-009 were recommended on the evidence of the house checkers and are confirmed by this approval. LAY-008 was reworded the same day, at Jon's approval, so that it names the checker's own pinned list and not another tool's (Python decision 006).

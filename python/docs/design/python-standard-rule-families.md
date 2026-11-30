@@ -88,7 +88,7 @@ The module docstring is the header, because it is what Python tools read.
 | LAY-005 | No line is longer than 79 characters, including an inline comment on it (B1, PEP 8). A line whose only content is a URL or a single string literal with no whitespace is exempt (Google 3.2). | all |
 | LAY-006 | No comment-only line and no docstring line is longer than 72 characters (B1, PEP 8). A line whose only content is a URL is exempt (Google 3.2). | all |
 | LAY-007 | No bidirectional-override characters anywhere (Trojan Source). No control characters other than tab inside string literals. | all |
-| LAY-008 | No confusable Unicode characters (as listed by ruff RUF001 to RUF003) in strings, comments or names. | all |
+| LAY-008 | No confusable Unicode characters in strings, comments or names. The checker's own pinned list holds the Cyrillic and Greek letters and the typographic punctuation that look like ASCII. | all |
 | LAY-009 | One statement per line: no semicolons, and no body on the same line as `if`, `for`, `while`, `with`, `try`, `def` or `class` (B4). | all |
 | LAY-010 | No backslash line continuation; use parentheses (B3). | all |
 | LAY-011 | Strings use double quotes, except where the string contains a double quote and no single quote. Docstrings and multi-line strings use `"""` (B2). | all |
