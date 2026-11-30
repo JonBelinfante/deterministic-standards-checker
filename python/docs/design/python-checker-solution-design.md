@@ -30,9 +30,9 @@
 
 <!-- tocstop -->
 
-Version 1.0, 30 November 2026, committed at Jon's request. This is the design stage: no checker code exists, and the standard it rests on is still a draft. Owner and approver: Jon Belinfante.
+Version 1.0, 30 November 2026, committed at Jon's request. This is the design stage: no checker code exists. The standard it rests on is version 1, approved on 30 November 2026. Owner and approver: Jon Belinfante.
 
-The rules are in [python-standard.md](../python-standard.md) (draft, 189 rules in 23 families). This document says how the checker will be built. It follows the pattern of the Bash, Compose and Dockerfile checkers, and it shares no code with them (as in Compose decision 001 and Dockerfile decision 003). It rests on the Product Requirements Document (PRD) in `docs/prd-deterministic-standards-checker.md`, version 1.6, and on the constitution in `docs/deterministic-standards-constitution.md`.
+The rules are in [python-standard.md](../python-standard.md) (version 1, 189 rules in 23 families). This document says how the checker will be built. It follows the pattern of the Bash, Compose and Dockerfile checkers, and it shares no code with them (as in Compose decision 001 and Dockerfile decision 003). It rests on the Product Requirements Document (PRD) in `docs/prd-deterministic-standards-checker.md`, version 1.7, and on the constitution in `docs/deterministic-standards-constitution.md`.
 
 ## 1. Goal
 
@@ -54,7 +54,7 @@ A deterministic checker judges whether a Python file is written to a house stand
 | Regular expression validity | RE-004 calls `re.compile` on a string literal. A pattern is data, not code. Python decision 002. |
 | Same exit codes | 0 conforms. 1 does not conform. 2 is a usage or input error. 3 means the checker did not run, because of an internal error or the five-second limit. |
 | Checker meets its own standard | Acceptance criterion AC14 applies to this flavour, because the checker is written in Python. See section 10. |
-| Names, proposed | Package `pythoncheck`, rule prefix `PYT-`, release tag `python-vX.Y.Z`, Claude plugin `python-standard`. These follow the pattern of the other flavours and are for Jon to approve with this design. |
+| Names | Package `pythoncheck`, rule prefix `PYT-`, release tag `python-vX.Y.Z`, Claude plugin `python-standard`. These follow the pattern of the other flavours. Agreed by Jon on 30 November 2026. |
 
 ## 3. Scope (version 1)
 
@@ -392,19 +392,19 @@ Acceptance criterion AC14 says a checker passes its own standard where the stand
 - The package modules are libraries and carry `# python-kind: library`. The `__main__` module is a script. The tests are tests.
 - A test runs the checker over its own source and fails on any finding.
 - Where a rule makes the checker's own code awkward, the answer is a change to the rule, through Jon, and never a suppression (PRD requirement F5).
-- The three older checkers are not held to the Python standard in version 1. They run on Python 3.9 and use syntax the standard bans, so bringing them in is a separate decision.
+- The three older checkers are not held to the Python standard in version 1. They run on Python 3.9 and use syntax the standard bans. Jon agreed this on 30 November 2026.
 
 ## 11. Decisions that this design depends on
 
 | Point | State | Where |
 |---|---|---|
-| The rules | Drafted, not approved. | `python-standard.md` |
+| The rules | Approved by Jon on 30 November 2026. | `python-standard.md`, Repository decision 006 |
 | The 3.12 floor | Agreed by Jon on 29 November 2026. | Python decision 001 |
 | `re.compile` on a literal | Agreed by Jon on 29 November 2026. | Python decision 002 |
 | The file declares its profile | Agreed by Jon on 30 November 2026. | Python decision 003 |
 | The three newer forms and the own scope walk | Agreed by Jon on 30 November 2026. | Standard decisions |
-| Names of the package, prefix, tag and plugin | Proposed in section 2. | This document |
-| The three older checkers are outside the Python standard | Proposed in section 10. | This document |
+| Names of the package, prefix, tag and plugin | Agreed by Jon on 30 November 2026. | Repository decision 006 |
+| The three older checkers are outside the Python standard | Agreed by Jon on 30 November 2026. | Repository decision 006 |
 
 ## 12. Status
 

@@ -45,7 +45,7 @@
 
 <!-- tocstop -->
 
-Status: **draft, not yet approved by Jon Belinfante.** There are 189 rules in 23 families. The rule texts are those of the draft in `python/docs/design/python-standard-rule-families.md`, as revised on 30 November 2026. The Why, How to fix and Principle columns were written when this document was drafted and have not been reviewed. Questions still needing Jon's decision are in [Open questions](#open-questions). Nothing in this document is checked by code yet: no checker exists. Owner and approver: Jon Belinfante.
+Status: **version 1**. Jon Belinfante approved the standard on 30 November 2026 (Repository decision 006). There are 189 rules in 23 families. Nothing in this document is checked by code yet, because no checker exists. What changed in each version, and why, is in the [version history](#version-history). Owner and approver: Jon Belinfante.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -633,7 +633,7 @@ Test-only shapes.
 
 ## Open questions
 
-None. Every question raised while drafting is settled, and the decisions are in `python/docs/design/python-standard-decisions.md`: STRUCT-002 names the three newer forms; IMP-004 has two groups; CMT-001 is narrowed; SEC-006 matches whole name parts; the file declares its profile (STRUCT-009); there is no run-log rule for scripts in version 1; and IMP-003, IDIOM-003, FLOW-009 and ERR-009 stand as drafted (recommended on the evidence there; Jon confirms when approving the standard). P8 is served by only 11 rules, P6 by 5 and P7 by 8 (see the table below), and will be revisited with a real script as evidence.
+None. Jon approved the standard on 30 November 2026, and every question raised while drafting is settled. The decisions are in `python/docs/design/python-standard-decisions.md`: STRUCT-002 names the three newer forms; IMP-004 has two groups; CMT-001 is narrowed; SEC-006 matches whole name parts; the file declares its profile (STRUCT-009); there is no run-log rule for scripts in version 1; and IMP-003, IDIOM-003, FLOW-009 and ERR-009 stand as drafted (recommended on the evidence there; Jon confirms when approving the standard). P8 is served by only 11 rules, P6 by 5 and P7 by 8 (see the table below), and will be revisited with a real script as evidence.
 
 ## Principles
 
@@ -665,4 +665,4 @@ The proxy test (`python/docs/design/python-standard-proxy-test.md`) removed four
 
 ## Version history
 
-- **Draft 1** (30 November 2026): 189 rules in 23 families, drawn from the design documents in `python/docs/design/`. Not approved.
+- **Version 1** (30 November 2026): the initial standard, 189 rules in 23 families, drawn from the design documents in `python/docs/design/` and approved by Jon the same day. The decisions behind it are in `python/docs/design/python-standard-decisions.md` and `python/docs/decisions/`. IMP-003, IDIOM-003, FLOW-009 and ERR-009 were recommended on the evidence of the house checkers and are confirmed by this approval.

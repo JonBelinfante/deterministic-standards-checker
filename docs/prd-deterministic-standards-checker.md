@@ -31,9 +31,10 @@
   - [Two profiles](#two-profiles)
   - [Whole-script structure (house structure)](#whole-script-structure-house-structure)
   - [Rule families (to be defined)](#rule-families-to-be-defined)
-- [14. Dockerfile and Compose checker specifics](#14-dockerfile-and-compose-checker-specifics)
+- [14. Dockerfile, Compose and Python checker specifics](#14-dockerfile-compose-and-python-checker-specifics)
   - [Dockerfile](#dockerfile)
   - [Compose](#compose)
+  - [Python](#python)
 - [15. Delivery](#15-delivery)
 - [16. Acceptance criteria](#16-acceptance-criteria)
   - [Determinism](#determinism)
@@ -43,6 +44,7 @@
   - [Comfort and quality](#comfort-and-quality)
   - [Delivery](#delivery)
   - [Release discipline](#release-discipline)
+  - [Python checker (when built)](#python-checker-when-built)
   - [Dockerfile checker (when built)](#dockerfile-checker-when-built)
 - [17. Success measure](#17-success-measure)
   - [Product integrity checks](#product-integrity-checks)
@@ -51,7 +53,9 @@
 
 <!-- tocstop -->
 
-Version 1.6 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21) · Author: Jon Belinfante
+Version 1.7 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21, v1.7 decided 2026-11-30) · Author: Jon Belinfante
+
+Amended 2026-11-30 (v1.7): the Python checker. The Python flavour needs Python 3.12 or later, a file declares its profile, and acceptance criterion AC14 applies to it. Changes: section 8 (runtime), section 14 (Python), section 16 (AC14 amended, AC23 and AC24 new) and section 18 (two decisions). See docs/decisions/006-python-flavour.md.
 
 Amended 2026-11-21 (v1.6): embedded shell in a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules, not by a shared Bash rule library. Shell that is more than simple belongs in a script, which the Bash checker checks. Changes: section 7 (UC3), section 8 (shared library removed), section 10 (nested location unused), section 11 (header), section 13 (fragment profile unused), section 14 (Dockerfile), section 16 (AC19 amended, AC20 not applicable) and section 18 (three decisions). See docker/docs/decisions/002-embedded-shell-and-prd-amendment.md.
 
@@ -193,7 +197,7 @@ The constitution is a versioned document. Its version is a plain incrementing in
 - **No shared rule library:** each binary carries its own rules. Shell inside a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules. Shell that is more than simple is a script held outside the Dockerfile and checked by the Bash checker as its own file (Dockerfile decision 002).
 - **Shared verdict contract:** all binaries emit the same structure, so one plugin, CI job or agent loop can drive all five.
 - **Dispatch:** the caller chooses the binary. The tool never guesses file type.
-- **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime.
+- **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime. The Python checker needs Python 3.12 or later and nothing else (decision 006).
 
 ## 9. Functional requirements
 
@@ -273,7 +277,7 @@ One canonical structure for executable scripts. Candidate elements, to be finali
 ### Rule families (to be defined)
 Strict mode, quoting, error handling, banned constructs (for example `eval`), naming, layout, structure.
 
-## 14. Dockerfile and Compose checker specifics
+## 14. Dockerfile, Compose and Python checker specifics
 
 ### Dockerfile
 
@@ -291,6 +295,15 @@ Strict mode, quoting, error handling, banned constructs (for example `eval`), na
 - **Banned:** anchors and aliases, merge keys, and multi-document files. Every service is read where it is spelled out, and the checker never resolves references. The cost is repetition, for example the same healthcheck or logging block written in each service.
 - Order does not matter to Docker, so the house structure is a canonical layout imposed for consistency.
 - Consistency with the Dockerfile that a `build:` key points to is out of scope for v1.
+
+### Python
+
+- **Baseline.** The checker runs on Python 3.12 or later and judges Python 3.12 source. Its output is identical on Python 3.12, 3.13 and 3.14. A file that uses syntax newer than 3.12 fails under its own rule on every interpreter, so a newer interpreter never gives a different verdict.
+- **Parser.** The checker parses with the standard library only (`ast` and `tokenize`). It never imports, runs or evaluates the file. The one value it reads out of a file's text is a literal regular expression, which it compiles to judge its validity (the pattern is data, not code).
+- **Profiles.** A file declares its own profile on its first line, or its second after a shebang: `# python-kind: script`, `library` or `test` (F7). The checker never infers it. A file without a valid declaration fails under its own rule, and only the rules for every profile are judged on it.
+- **Suppression comments are banned.** A comment that silences another tool (`noqa`, `type: ignore`, `pragma: no cover`) fails under its own rule (F5).
+- **The checker meets its own standard.** The checker is written in Python, so AC14 applies to it.
+- **The standard is the Python standard** in `python/docs/python-standard.md`. It judges how the code is written, not whether it works, and it leaves layout to a formatter set to a line length of 79.
 
 ## 15. Delivery
 
@@ -325,7 +338,7 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 
 ### Comfort and quality
 - AC13. A comfort corpus of everyday compliant scripts passes in full.
-- AC14. The checker passes its own standard where the standard applies to its implementation language (dogfooding), or this is recorded as not applicable.
+- AC14. The checker passes its own standard where the standard applies to its implementation language (dogfooding), or this is recorded as not applicable. It applies to the Python checker.
 
 ### Delivery
 - AC15. The binary runs on a clean target machine that has only a supported interpreter installed (Python 3.9 or later for the Bash checker), with no package installation, network access or other runtime.
@@ -334,6 +347,10 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 
 ### Release discipline
 - AC18. A release that changes any golden result is blocked unless the changelog lists the change and the reason.
+
+### Python checker (when built)
+- AC23. A file declares its own profile, and the checker never infers it. A file without a valid declaration fails under its own rule, and only the rules for every profile are judged on it.
+- AC24. A file that uses syntax newer than the baseline fails under the same rule, with the same result, on every supported interpreter version.
 
 ### Dockerfile checker (when built)
 - AC19. A `RUN` beyond the simple limits is reported by the Dockerfile standard's rules, and the fix says to move it to a script. The call to a script is judged (an absolute path, no `sh -c` wrapper); the contents of a script never are.
@@ -373,6 +390,8 @@ These show that the checker itself meets its requirements. Section 16 covers the
 | YAML hazards in Compose | Anchors and aliases, merge keys and multi-document files are all banned. Simple over clever; every service is read where it is spelled out. |
 | Constitution versioning | The constitution has its own incrementing integer version, stamped in every verdict beside the binary version. Binaries may lag. |
 | Success measure | A yes or no per file. No baseline, trend tracking, targets, report step or review cadence. |
+| Python checker | Needs Python 3.12 or later and judges Python 3.12 source (decision 006). A file declares its own profile with `# python-kind:` (F7), and the checker never infers it. Replaces the caller naming a profile. |
+| Python checker and its own standard | AC14 applies to the Python checker. The three older checkers stay on Python 3.9 and outside the Python standard. |
 | Runtime on the target machine | A supported interpreter is accepted (decision 008, 2026-11-10). The Bash checker needs Python 3.9 or later and nothing else. Supersedes the earlier "no runtime on the target" position. |
 
 ## 19. Open questions

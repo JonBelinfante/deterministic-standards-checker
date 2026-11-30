@@ -213,6 +213,8 @@ Acceptance criterion AC14 applies to this flavour (design, section 10). The test
 | AC19, AC20 | Dockerfile only. | Not applicable. | Not applicable |
 | AC21 | Dockerfile only. | Not applicable. | Not applicable |
 | AC22 | The optional trail. | Not applicable to version 1. | Not applicable |
+| AC23 | A file declares its own profile, and the checker never infers it. | Golden STRUCT-009 samples, `test_syntax.py` | Planned |
+| AC24 | Newer syntax fails the same way, with the same result, on every interpreter. | `test_syntax.py`, `test_determinism.py`, the CI matrix | Planned |
 | F2 | Rules parse and do not search text. | The architecture test bans `re` in `rules/`. | Planned |
 | F5 | No inline waivers. | `test_safety.py` | Planned |
 | F7 | A file declares its own kind. | Golden STRUCT-009 samples | Planned |
