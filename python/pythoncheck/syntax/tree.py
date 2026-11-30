@@ -109,10 +109,10 @@ def build(text: str) -> Tree:
             warnings.simplefilter("ignore")
             return Tree(ast.parse(text), None)
     except SyntaxError as error:
-        # The column of a syntax error differs between Python versions by up
-        # to two characters, so only the line is reported (Python decision
-        # 005). The column is 0.
-        return Tree(None, errors.ParseError(error.lineno or 1, 0, "syntax"))
+        # The line and column of a syntax error differ between Python
+        # versions, so a file that does not parse is reported at line 1,
+        # column 0 (Python decision 005).
+        return Tree(None, errors.ParseError(1, 0, "syntax"))
     except (RecursionError, MemoryError):
         return Tree(None, errors.ParseError(1, 0, "nesting"))
     except ValueError:

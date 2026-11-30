@@ -51,9 +51,9 @@ class TheFaults(unittest.TestCase):
         self.assertEqual(result.profile, "test")
         self.assertIsNone(result.module)
 
-    def test_a_syntax_error_has_a_line_and_no_tree(self):
+    def test_a_syntax_error_is_at_line_1_and_has_no_tree(self):
         result = read("a = 1\ndef f(:\n")
-        self.assertEqual(result.error, errors.ParseError(2, 0, "syntax"))
+        self.assertEqual(result.error, errors.ParseError(1, 0, "syntax"))
         self.assertIsNone(result.module)
 
     def test_the_profile_is_still_read_when_the_file_does_not_parse(self):

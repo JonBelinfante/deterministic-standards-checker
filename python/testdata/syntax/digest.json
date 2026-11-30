@@ -1,8 +1,8 @@
 {
  "bom.py": "c8fe647a85519e65",
- "broken_bracket.py": "93e4b9c0d69c5a6e",
- "broken_def.py": "93e4b9c0d69c5a6e",
- "broken_indent.py": "864c4d1be22dadae",
+ "broken_bracket.py": "cb93e0be3797beb5",
+ "broken_def.py": "cb93e0be3797beb5",
+ "broken_indent.py": "cb93e0be3797beb5",
  "crlf.py": "0a182599373cfc3a",
  "decorated.py": "422562a987c99578",
  "empty.py": "bcc518471972fc61",

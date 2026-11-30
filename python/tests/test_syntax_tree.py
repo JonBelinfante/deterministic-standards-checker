@@ -21,10 +21,10 @@ class TheTree(unittest.TestCase):
         self.assertIsNone(result.error)
         self.assertIsInstance(result.module, ast.Module)
 
-    def test_a_syntax_error_is_a_result_with_a_line_and_column_0(self):
+    def test_a_syntax_error_is_a_result_at_line_1_column_0(self):
         result = tree.build("a = 1\ndef f(:\n")
         self.assertIsNone(result.module)
-        self.assertEqual(result.error, errors.ParseError(2, 0, "syntax"))
+        self.assertEqual(result.error, errors.ParseError(1, 0, "syntax"))
 
     def test_the_column_is_0_wherever_python_puts_it(self):
         for text in ("x = (1,\n", "x = 1 +\n", "if x\n    y\n", "x = $\n"):
@@ -51,7 +51,7 @@ class TheTree(unittest.TestCase):
         with mock.patch("ast.parse", side_effect=ValueError):
             self.assertEqual(tree.build("x\n").error.kind, "syntax")
 
-    def test_a_syntax_error_with_no_position_has_line_1_column_0(self):
+    def test_a_syntax_error_with_no_position_is_at_line_1_column_0(self):
         fault = SyntaxError("odd")
         with mock.patch("ast.parse", side_effect=fault):
             self.assertEqual(tree.build("x\n").error,
