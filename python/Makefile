@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import
 
 # Every test.
 py-test:
@@ -33,3 +33,11 @@ py-clauses:
 # The functions over a complexity of 8 (Repository decision 003). None is allowed.
 py-complexity:
 	$(PYTHON) -B -m tools.complexity
+
+# Rewrite the rule tables of the standard from pythoncheck/data/rules.json. The standard must not change (PRD AC5).
+py-docs:
+	$(PYTHON) -B -m tools.standard_docs
+
+# Copy one family of rules from the standard into rules.json: make py-import FAMILY="STRUCT IMP".
+py-import:
+	$(PYTHON) -B -m tools.import_family $(FAMILY)

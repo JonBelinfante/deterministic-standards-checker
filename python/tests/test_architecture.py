@@ -59,7 +59,7 @@ EXTRA_STANDARD_LIBRARY = {
     "deadline": {"time"},
     "regex": {"re"},
     "sources": {"os", "pathlib"},
-    "catalogue": {"json", "pkgutil"},
+    "catalogue": {"json", "pathlib", "pkgutil"},
     "verdict": {"json"},
     "orchestrator": {"sys"},
     "cli": {"argparse", "sys"},

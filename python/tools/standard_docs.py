@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+# python-kind: script
+"""Write the rule tables of the standard from `pythoncheck/data/rules.json`.
+
+Only the text between `<!-- rules:begin FAMILY -->` and
+`<!-- rules:end FAMILY -->` is rewritten. A marker that is unclosed,
+repeated or unknown, or a family with rules and no marker, is an error, so no
+rule can be left out of the document (PRD AC5). A table whose family has no
+rules in the data is kept as written.
+
+Usage:
+    python3.12 -B -m tools.standard_docs [--check] [DOCUMENT]
+
+The default document is docs/python-standard.md. With --check the document
+is not written, and the exit code is 1 when it would change. Run from
+python/.
+
+Exit codes:
+    0  the document is written, or is already as it should be.
+    1  with --check, the document would change.
+    2  the document or the data is not valid.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+from pythoncheck import catalogue
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DOCUMENT = ROOT / "docs" / "python-standard.md"
+BEGIN = "<!-- rules:begin "
+END = "<!-- rules:end "
+CLOSE = " -->"
+HEADER = "| ID | Rule | Why | How to fix | Principle | Profiles |"
+RULER = "|---|---|---|---|---|---|"
+
+
+def marker(line: str, prefix: str) -> str | None:
+    """Give the name in a marker line, or None for any other line."""
+    if line.startswith(prefix) and line.endswith(CLOSE):
+        return line[len(prefix):-len(CLOSE)]
+    return None
+
+
+def profiles_text(letters: tuple[str, ...]) -> str:
+    """Write the profiles of a rule as the standard does."""
+    if letters == catalogue.PROFILE_LETTERS:
+        return "all"
+    return ", ".join(letters)
+
+
+def table(rules: list) -> list[str]:
+    """Make the lines of the table for a family."""
+    rows = [HEADER, RULER]
+    for rule in rules:
+        short = rule.id[len(catalogue.ID_PREFIX):]
+        cells = [short, rule.text, rule.why, rule.fix,
+                 ", ".join(rule.principles), profiles_text(rule.profiles)]
+        rows.append("| " + " | ".join(escape(c) for c in cells) + " |")
+    return rows
+
+
+def escape(cell: str) -> str:
+    """Escape the bars of a cell so that they are not column breaks."""
+    return cell.replace("|", "\\|")
+
+
+def table_end(lines: list[str], start: int, name: str) -> int:
+    """Find the line that closes the table opened at a line."""
+    for index in range(start + 1, len(lines)):
+        if marker(lines[index], BEGIN) is not None:
+            raise ValueError(f"line {index + 1}: table {name} is not closed")
+        if marker(lines[index], END) == name:
+            return index
+        if marker(lines[index], END) is not None:
+            raise ValueError(f"line {index + 1}: unexpected end marker")
+    raise ValueError(f"line {start + 1}: table {name} is not closed")
+
+
+def render(document: str, data: catalogue.Catalogue) -> str:
+    """Rewrite the tables of a document from the catalogue.
+
+    Args:
+        document: The text of the standard.
+        data: The catalogue.
+
+    Returns:
+        The document with each table that has rules written from the data.
+
+    Raises:
+        ValueError: A marker is wrong, or a family has no table.
+    """
+    by_family: dict[str, list] = {}
+    for rule in data.rules:
+        by_family.setdefault(rule.family, []).append(rule)
+    lines = document.split("\n")
+    out: list[str] = []
+    done: set[str] = set()
+    index = 0
+    while index < len(lines):
+        name = marker(lines[index], BEGIN)
+        if name is None:
+            if marker(lines[index], END) is not None:
+                raise ValueError(f"line {index + 1}: unexpected end marker")
+            out.append(lines[index])
+            index += 1
+            continue
+        end = table_end(lines, index, name)
+        if name in done:
+            raise ValueError(f"line {index + 1}: table {name} appears twice")
+        done.add(name)
+        if name in by_family:
+            out += [lines[index]] + table(by_family[name]) + [lines[end]]
+        else:
+            out += lines[index:end + 1]
+        index = end + 1
+    missing = sorted(set(by_family) - done)
+    if missing:
+        raise ValueError(f"families with rules but no table: {missing}")
+    return "\n".join(out)
+
+
+def main() -> int:
+    """Write the tables, or check them."""
+    parser = argparse.ArgumentParser(prog="standard_docs")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("document", nargs="?", default=str(DEFAULT_DOCUMENT))
+    args = parser.parse_args()
+    path = Path(args.document)
+    try:
+        before = path.read_text(encoding="utf-8")
+        after = render(before, catalogue.Catalogue.load())
+    except (OSError, ValueError, catalogue.CatalogueError) as error:
+        print(f"standard_docs: {error}", file=sys.stderr)
+        return 2
+    if after == before:
+        return 0
+    if args.check:
+        print(f"{path.name} would change", file=sys.stderr)
+        return 1
+    path.write_text(after, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,15 @@
+{
+  "standard": {"name": "Python standard", "version": 1},
+  "constitutionVersion": 1,
+  "principles": [
+    {"id": "P1", "name": "Fail predictably"},
+    {"id": "P2", "name": "Explicit over implicit"},
+    {"id": "P3", "name": "Readable by the next person"},
+    {"id": "P4", "name": "Consistent across the codebase"},
+    {"id": "P5", "name": "Simple over clever"},
+    {"id": "P6", "name": "Local and self-contained"},
+    {"id": "P7", "name": "Separate configuration from code"},
+    {"id": "P8", "name": "Observable: every run leaves a trail"}
+  ],
+  "rules": []
+}
