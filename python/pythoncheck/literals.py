@@ -1,0 +1,154 @@
+# python-kind: library
+"""Facts about literals: long exempt lines, raw strings and repeated strings.
+
+These answer LAY-005 (a line with only a URL), RE-002 (a raw string) and
+NUM-002 (a string that is written too often).
+"""
+
+import ast
+
+from pythoncheck import standard
+
+__all__ = [
+    "docstrings",
+    "is_raw",
+    "is_unbreakable",
+    "prefix",
+    "repeated",
+    "string_literals",
+]
+
+PREFIX_LETTERS = frozenset("rRbBuUfFtT")
+QUOTES = ("'", '"')
+SCOPES = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def is_unbreakable(line: str) -> bool:
+    """Is a line only a URL, or only a string literal with no whitespace?
+
+    A line comment marker, and one trailing comma, are not content.
+
+    Args:
+        line: One line of source, without its line ending.
+
+    Returns:
+        True when the line cannot be broken without changing its meaning.
+    """
+    text = line.strip()
+    if text.startswith("#"):
+        text = text[1:].strip()
+    if not text or any(character.isspace() for character in text):
+        return False
+    text = text[:-1] if text.endswith(",") else text
+    return is_url(text) or is_one_string(text)
+
+
+def is_url(text: str) -> bool:
+    """Does the text start with a scheme, `://` and something more?"""
+    scheme, separator, rest = text.partition("://")
+    return bool(separator and rest) and scheme.isalpha()
+
+
+def is_one_string(text: str) -> bool:
+    """Is the text one quoted string, with an optional prefix?"""
+    quote = text.lstrip("".join(PREFIX_LETTERS))[:1]
+    if quote not in QUOTES:
+        return False
+    body = text[text.index(quote):]
+    return len(body) >= 2 and body.endswith(quote)
+
+
+def prefix(literal: str) -> str:
+    """Give the prefix letters of a string literal, in lower case.
+
+    Args:
+        literal: The source text of a string token, such as `rb"x"`.
+
+    Returns:
+        The letters before the first quote, `rb` for `rb"x"`.
+    """
+    letters = []
+    for character in literal:
+        if character not in PREFIX_LETTERS:
+            break
+        letters.append(character.lower())
+    return "".join(letters)
+
+
+def is_raw(literal: str) -> bool:
+    """Is a string literal a raw string (RE-002)?
+
+    Args:
+        literal: The source text of a string token.
+
+    Returns:
+        True when its prefix has an `r`.
+    """
+    return "r" in prefix(literal)
+
+
+def docstrings(module: ast.Module) -> tuple:
+    """Find the docstring constants of a module, its classes and functions.
+
+    Args:
+        module: The syntax tree of a file.
+
+    Returns:
+        The constant nodes, in tree order.
+    """
+    found = []
+    for node in ast.walk(module):
+        if isinstance(node, SCOPES) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and is_text(first.value):
+                found.append(first.value)
+    return tuple(found)
+
+
+def is_text(node: ast.AST) -> bool:
+    """Is a node a constant string?"""
+    return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
+def string_literals(module: ast.Module) -> tuple:
+    """Find the string literals that are not docstrings or f-string parts.
+
+    Args:
+        module: The syntax tree of a file.
+
+    Returns:
+        The constant nodes, in source order.
+    """
+    skipped = {id(node) for node in docstrings(module)}
+    for node in ast.walk(module):
+        if isinstance(node, ast.JoinedStr):
+            skipped.update(id(part) for part in ast.walk(node))
+    found = [
+        node
+        for node in ast.walk(module)
+        if is_text(node) and id(node) not in skipped
+    ]
+    found.sort(key=lambda node: (node.lineno, node.col_offset))
+    return tuple(found)
+
+
+def repeated(module: ast.Module) -> tuple:
+    """Find the strings written more often than the limit (NUM-002).
+
+    The empty string and docstrings are left out.
+
+    Args:
+        module: The syntax tree of a file.
+
+    Returns:
+        One tuple of the nodes for each repeated string, in the order of
+        its first appearance.
+    """
+    groups: dict = {}
+    for node in string_literals(module):
+        if node.value:
+            groups.setdefault(node.value, []).append(node)
+    limit = standard.THRESHOLDS["repeated string"]
+    return tuple(
+        tuple(nodes) for nodes in groups.values() if len(nodes) > limit
+    )
