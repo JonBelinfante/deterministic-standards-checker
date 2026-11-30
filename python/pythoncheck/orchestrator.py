@@ -11,14 +11,14 @@ never a pass. The message names the rule, the file and the kind of fault,
 and never a value from the file.
 """
 
+__all__ = ["Orchestrator"]
+
 from collections.abc import Callable, Sequence
 
 from pythoncheck import catalogue, deadline, verdict
 from pythoncheck.exits import DidNotRun
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
-
-__all__ = ["Orchestrator"]
 
 
 class Orchestrator:

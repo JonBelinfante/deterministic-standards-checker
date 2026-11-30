@@ -6,8 +6,6 @@ never the running interpreter's (Python decision 003), so every interpreter
 gives the same answer.
 """
 
-from pythoncheck import standard
-
 __all__ = [
     "GROUPS",
     "group",
@@ -16,6 +14,8 @@ __all__ = [
     "sort_key",
     "top",
 ]
+
+from pythoncheck import standard
 
 GROUPS = ("standard", "other")
 

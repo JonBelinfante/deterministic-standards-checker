@@ -11,12 +11,6 @@ Lines and columns in a finding are counted from 1, and a column is a
 character column, not a byte offset.
 """
 
-import ast
-from dataclasses import dataclass
-
-from pythoncheck.sources import Source
-from pythoncheck.syntax import tokens as token_module
-
 __all__ = [
     "ALL_PROFILES",
     "Finding",
@@ -30,6 +24,12 @@ __all__ = [
     "combine",
     "walk",
 ]
+
+import ast
+from dataclasses import dataclass
+
+from pythoncheck.sources import Source
+from pythoncheck.syntax import tokens as token_module
 
 ALL_PROFILES = ("S", "L", "T")
 LETTERS = {"script": "S", "library": "L", "test": "T"}

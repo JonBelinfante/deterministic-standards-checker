@@ -1,0 +1,234 @@
+# python-kind: library
+"""Facts about syntax nodes: names, the main guard, docstrings and the
+statements that may stand at module level."""
+
+__all__ = [
+    "DEFINITIONS",
+    "IMPORTS",
+    "all_statements",
+    "allowed_at_top",
+    "assigned",
+    "defined_names",
+    "dunder_assignment",
+    "exits_with_main",
+    "is_docstring",
+    "is_exact_guard",
+    "is_exit_statement",
+    "is_main_call",
+    "is_name",
+    "is_sys_exit",
+    "is_system_exit",
+    "is_text",
+    "is_text_constant",
+    "mentions_main",
+    "names_only",
+    "type_checking",
+]
+
+import ast
+
+from pythoncheck import names
+
+DEFINITIONS = (
+    ast.FunctionDef,
+    ast.AsyncFunctionDef,
+    ast.ClassDef,
+    ast.TypeAlias,
+)
+IMPORTS = (ast.Import, ast.ImportFrom)
+TYPE_CHECKING = "TYPE_CHECKING"
+
+
+def is_name(node: ast.AST, name: str) -> bool:
+    """Is a node the plain name `name`?"""
+    return isinstance(node, ast.Name) and node.id == name
+
+
+def is_text(node: ast.AST, text: str) -> bool:
+    """Is a node the string constant `text`?"""
+    return isinstance(node, ast.Constant) and node.value == text
+
+
+def is_text_constant(node: ast.AST) -> bool:
+    """Is a node a string constant?"""
+    return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
+def mentions_main(statement: ast.AST) -> bool:
+    """Is a statement an `if` that compares `__name__` with `"__main__"`?
+
+    The comparison may be in either order and with any operator, so that a
+    guard written in an unusual way is still found.
+    """
+    if not isinstance(statement, ast.If):
+        return False
+    test = statement.test
+    if not isinstance(test, ast.Compare):
+        return False
+    parts = [test.left, *test.comparators]
+    return any(is_name(p, "__name__") for p in parts) and any(
+        is_text(p, "__main__") for p in parts
+    )
+
+
+def is_exact_guard(statement: ast.AST) -> bool:
+    """Is a statement exactly `if __name__ == "__main__":` with no `else`?"""
+    if not mentions_main(statement) or statement.orelse:
+        return False
+    test = statement.test
+    return (
+        len(test.ops) == 1
+        and isinstance(test.ops[0], ast.Eq)
+        and is_name(test.left, "__name__")
+        and is_text(test.comparators[0], "__main__")
+    )
+
+
+def is_main_call(node: ast.AST) -> bool:
+    """Is a node the call `main()` with no arguments?"""
+    return (
+        isinstance(node, ast.Call)
+        and is_name(node.func, "main")
+        and not node.args
+        and not node.keywords
+    )
+
+
+def is_exit_statement(statement: ast.AST) -> bool:
+    """Is a statement `sys.exit(main())` or `raise SystemExit(main())`?"""
+    if isinstance(statement, ast.Raise):
+        return is_system_exit(statement)
+    return isinstance(statement, ast.Expr) and is_sys_exit(statement.value)
+
+
+def is_system_exit(statement: ast.Raise) -> bool:
+    """Is a `raise` the statement `raise SystemExit(main())`?"""
+    call = statement.exc
+    if statement.cause is not None or not isinstance(call, ast.Call):
+        return False
+    return is_name(call.func, "SystemExit") and exits_with_main(call)
+
+
+def is_sys_exit(call: ast.AST) -> bool:
+    """Is a node the call `sys.exit(main())`?"""
+    if not isinstance(call, ast.Call):
+        return False
+    func = call.func
+    return (
+        isinstance(func, ast.Attribute)
+        and func.attr == "exit"
+        and is_name(func.value, "sys")
+        and exits_with_main(call)
+    )
+
+
+def exits_with_main(call: ast.Call) -> bool:
+    """Does a call take one argument, and is it `main()`?"""
+    return (
+        len(call.args) == 1
+        and not call.keywords
+        and is_main_call(call.args[0])
+    )
+
+
+def names_only(target: ast.AST) -> bool:
+    """Is a target a name, or names in a tuple or list, with a star?"""
+    if isinstance(target, ast.Name):
+        return True
+    if isinstance(target, ast.Starred):
+        return names_only(target.value)
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return all(names_only(item) for item in target.elts)
+    return False
+
+
+def type_checking(test: ast.AST) -> bool:
+    """Is a test `TYPE_CHECKING` or `typing.TYPE_CHECKING`?"""
+    if isinstance(test, ast.Attribute):
+        return test.attr == TYPE_CHECKING and is_name(test.value, "typing")
+    return is_name(test, TYPE_CHECKING)
+
+
+def is_docstring(statement: ast.AST) -> bool:
+    """Is a statement an expression that is a string constant?"""
+    if not isinstance(statement, ast.Expr):
+        return False
+    value = statement.value
+    return isinstance(value, ast.Constant) and isinstance(value.value, str)
+
+
+def dunder_assignment(statement: ast.AST) -> bool:
+    """Does a statement assign to a name like `__all__`?"""
+    if isinstance(statement, ast.Assign):
+        targets = statement.targets
+    elif isinstance(statement, (ast.AnnAssign, ast.AugAssign)):
+        targets = [statement.target]
+    else:
+        return False
+    return any(
+        isinstance(t, ast.Name) and names.is_dunder(t.id) for t in targets
+    )
+
+
+def assigned(target: ast.AST) -> str:
+    """Give the name that a target assigns, or an empty string."""
+    return target.id if isinstance(target, ast.Name) else ""
+
+
+def all_statements(tree: ast.Module) -> list:
+    """List the module-level statements that assign to `__all__`."""
+    found = []
+    for statement in tree.body:
+        if isinstance(statement, ast.Assign):
+            targets = statement.targets
+        elif isinstance(statement, (ast.AugAssign, ast.AnnAssign)):
+            targets = [statement.target]
+        else:
+            continue
+        if any(is_name(target, "__all__") for target in targets):
+            found.append(statement)
+    return found
+
+
+def defined_names(tree: ast.Module) -> set:
+    """Collect the names that the module defines at its top level.
+
+    A function, a class, a type alias and an assigned name are definitions.
+    An imported name is not.
+    """
+    found = set()
+    for statement in tree.body:
+        if isinstance(statement, DEFINITIONS):
+            found.add(statement.name.id if isinstance(
+                statement, ast.TypeAlias) else statement.name)
+        elif isinstance(statement, ast.Assign):
+            found.update(assigned(t) for t in statement.targets)
+        elif isinstance(statement, ast.AnnAssign):
+            found.add(assigned(statement.target))
+    return found
+
+
+def allowed_at_top(statement: ast.AST, first: bool) -> bool:
+    """May a statement stand at module level, outside any function?
+
+    Imports, definitions, assignments to names, the docstring and an
+    `if TYPE_CHECKING:` block may.
+
+    Args:
+        statement: A statement of the module body.
+        first: Whether it is the first statement, where a docstring goes.
+
+    Returns:
+        True when the statement runs no code of its own.
+    """
+    if isinstance(statement, IMPORTS + DEFINITIONS):
+        return True
+    if isinstance(statement, ast.Assign):
+        return all(names_only(t) for t in statement.targets)
+    if isinstance(statement, ast.AnnAssign):
+        return names_only(statement.target)
+    if isinstance(statement, ast.AugAssign):
+        return is_name(statement.target, "__all__")
+    if isinstance(statement, ast.If):
+        return type_checking(statement.test)
+    return first and is_docstring(statement)

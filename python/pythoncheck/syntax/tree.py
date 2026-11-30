@@ -7,14 +7,14 @@ So the checker has limits of its own, below the lowest of them, and it applies
 them to the tokens before it parses (Python decision 005).
 """
 
+__all__ = ["LIMITS", "Tree", "build", "limit_error"]
+
 import ast
 import sys
 import warnings
 from dataclasses import dataclass
 
 from pythoncheck.syntax import errors, tokens
-
-__all__ = ["LIMITS", "Tree", "build", "limit_error"]
 
 LIMITS = {
     "bracket depth": 100,

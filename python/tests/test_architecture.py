@@ -13,7 +13,7 @@ PACKAGE = Path(__file__).resolve().parent.parent / "pythoncheck"
 NAME = "pythoncheck"
 
 SYNTAX = {"syntax.errors", "syntax.decode", "syntax.kind", "syntax.tokens", "syntax.newer", "syntax.tree"}
-FACTS = {"names", "imports", "publicity", "complexity", "scopes", "sensitive", "literals", "regex"}
+FACTS = {"names", "nodes", "imports", "publicity", "complexity", "scopes", "sensitive", "literals", "regex"}
 FAMILY_MAY = {"rules.base", "sources", "standard", "syntax.errors"} | FACTS
 
 # Module -> the checker modules it may import. A package's __init__ is the package name.
@@ -35,6 +35,7 @@ ALLOWED = {
     "sources": {"syntax.parse", "syntax.errors", "deadline"},
     "names": {"standard"},
     "imports": {"standard"},
+    "nodes": {"names"},
     "publicity": set(),
     "complexity": set(),
     "scopes": {"standard"},

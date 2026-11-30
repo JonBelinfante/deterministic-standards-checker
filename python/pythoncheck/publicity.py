@@ -8,10 +8,10 @@ than `__init__`. This module is the one place that decides it, so the type
 rules and the documentation rules cannot disagree.
 """
 
+__all__ = ["Definition", "definitions"]
+
 import ast
 from dataclasses import dataclass
-
-__all__ = ["Definition", "definitions"]
 
 DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 CONTAINERS = (ast.stmt, ast.excepthandler, ast.match_case)

@@ -7,9 +7,9 @@ not sensitive and `CACHE_KEY` is. A name whose last part says where
 something is, or what it hashes, is not sensitive: `KEY_FILE` names a path.
 """
 
-from pythoncheck import standard
-
 __all__ = ["is_sensitive", "parts"]
+
+from pythoncheck import standard
 
 
 def parts(name: str) -> list:

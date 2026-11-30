@@ -7,14 +7,14 @@ that is missing and a file that cannot be read are input errors, and the
 command line gives them exit 2.
 """
 
+__all__ = ["InputError", "Source", "load"]
+
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from pythoncheck import deadline
 from pythoncheck.syntax import parse
-
-__all__ = ["InputError", "Source", "load"]
 
 
 class InputError(Exception):

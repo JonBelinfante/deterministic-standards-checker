@@ -1,10 +1,10 @@
 # python-kind: library
 """Turn the bytes of a file into text, and note what the byte rules judge."""
 
+__all__ = ["Decoded", "decode"]
+
 import codecs
 from dataclasses import dataclass
-
-__all__ = ["Decoded", "decode"]
 
 
 @dataclass(frozen=True)

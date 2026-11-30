@@ -1,13 +1,13 @@
 # python-kind: library
 """Split the text of a file into tokens, with character columns."""
 
+__all__ = ["Token", "Tokens", "tokenise"]
+
 import io
 import tokenize
 from dataclasses import dataclass
 
 from pythoncheck.syntax import errors
-
-__all__ = ["Token", "Tokens", "tokenise"]
 
 
 @dataclass(frozen=True)

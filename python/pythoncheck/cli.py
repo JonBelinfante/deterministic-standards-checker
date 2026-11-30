@@ -13,6 +13,8 @@ Exit codes: 0 every file conforms, 1 a file does not, 2 a usage or input
 error, 3 the checker did not run.
 """
 
+__all__ = ["main"]
+
 import argparse
 import sys
 from collections.abc import Callable, Sequence
@@ -29,8 +31,6 @@ from pythoncheck.exits import (
 )
 from pythoncheck.orchestrator import Orchestrator
 from pythoncheck.rules import base, registry
-
-__all__ = ["main"]
 
 PROGRAM = "pythoncheck"
 

@@ -6,11 +6,11 @@ from the tokens, before the parser runs, so that a file with one gets the same
 result on every interpreter (Python decision 005).
 """
 
+__all__ = ["FORMS", "NewerForm", "find"]
+
 from dataclasses import dataclass
 
 from pythoncheck.syntax import tokens
-
-__all__ = ["FORMS", "NewerForm", "find"]
 
 FORMS = ("type-parameter default", "template string", "except without brackets")
 

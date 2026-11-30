@@ -1,9 +1,9 @@
 # python-kind: library
 """The named errors of the syntax module, each with a line and a column."""
 
-from dataclasses import dataclass
-
 __all__ = ["KINDS", "ParseError", "describe"]
+
+from dataclasses import dataclass
 
 # Why a file could not be read as Python. Each kind has one fixed message,
 # so that no message ever quotes the file (design, section 6).

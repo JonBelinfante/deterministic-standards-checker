@@ -6,10 +6,10 @@ run with exit 3 and gives no verdict. It never changes a result. The limit
 is kept in whole nanoseconds, so no float is used.
 """
 
+__all__ = ["Deadline", "LIMIT_NANOSECONDS", "TimeLimit", "factory"]
+
 import time
 from collections.abc import Callable
-
-__all__ = ["Deadline", "LIMIT_NANOSECONDS", "TimeLimit", "factory"]
 
 LIMIT_NANOSECONDS = 5 * 1_000_000_000
 

@@ -15,10 +15,10 @@ A fuzz run of 230,000 random patterns found no other difference between 3.12,
 3.13 and 3.14 (Python decision 005).
 """
 
+__all__ = ["MAX_DEPTH", "catastrophic", "compiles", "max_depth"]
+
 import re
 import warnings
-
-__all__ = ["MAX_DEPTH", "catastrophic", "compiles", "max_depth"]
 
 MAX_DEPTH = 100
 NEWER_ESCAPES = frozenset("z")

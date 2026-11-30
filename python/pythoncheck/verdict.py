@@ -6,11 +6,6 @@ is the one shared by every checker (PRD section 11, AC9 to AC11). The words
 say that a file conforms to a standard, and never that it is good.
 """
 
-import json
-from dataclasses import dataclass
-
-from pythoncheck import catalogue, version
-
 __all__ = [
     "CHECKER",
     "FileResult",
@@ -20,6 +15,11 @@ __all__ = [
     "render_json",
     "render_text",
 ]
+
+import json
+from dataclasses import dataclass
+
+from pythoncheck import catalogue, version
 
 CHECKER = "pythoncheck"
 

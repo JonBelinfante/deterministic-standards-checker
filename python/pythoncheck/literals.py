@@ -5,10 +5,6 @@ These answer LAY-005 (a line with only a URL), RE-002 (a raw string) and
 NUM-002 (a string that is written too often).
 """
 
-import ast
-
-from pythoncheck import standard
-
 __all__ = [
     "docstrings",
     "is_raw",
@@ -17,6 +13,10 @@ __all__ = [
     "repeated",
     "string_literals",
 ]
+
+import ast
+
+from pythoncheck import standard
 
 PREFIX_LETTERS = frozenset("rRbBuUfFtT")
 QUOTES = ("'", '"')

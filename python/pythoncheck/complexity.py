@@ -6,9 +6,9 @@ A function or class defined inside another is counted on its own, so it adds
 nothing to the count of the one around it.
 """
 
-import ast
-
 __all__ = ["lines", "nesting", "parameters", "returns", "score"]
+
+import ast
 
 DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 DECISIONS = (

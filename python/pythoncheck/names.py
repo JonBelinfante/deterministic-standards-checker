@@ -1,10 +1,6 @@
 # python-kind: library
 """Facts about names: their case style, and whether they hide a builtin."""
 
-import string
-
-from pythoncheck import standard
-
 __all__ = [
     "is_dunder",
     "is_mangled",
@@ -14,6 +10,10 @@ __all__ = [
     "is_upper",
     "shadows_builtin",
 ]
+
+import string
+
+from pythoncheck import standard
 
 LOWER = frozenset(string.ascii_lowercase + string.digits)
 UPPER = frozenset(string.ascii_uppercase + string.digits)

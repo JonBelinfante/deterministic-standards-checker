@@ -8,12 +8,6 @@ joins the two. This is the Python checker's own copy of the pattern. It
 imports none of the other checkers.
 """
 
-import hashlib
-import json
-import pkgutil
-from dataclasses import dataclass
-from pathlib import Path
-
 __all__ = [
     "Catalogue",
     "CatalogueError",
@@ -23,6 +17,12 @@ __all__ = [
     "RuleInfo",
     "STAGES",
 ]
+
+import hashlib
+import json
+import pkgutil
+from dataclasses import dataclass
+from pathlib import Path
 
 ID_PREFIX = "PYT-"
 PROFILE_LETTERS = ("S", "L", "T")

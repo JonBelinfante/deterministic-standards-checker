@@ -9,14 +9,14 @@ improvement must be recorded, so the record shrinks to empty (delivery plan,
 task A-6).
 """
 
+__all__ = ["BASELINE", "FOLDERS", "findings", "judged", "record"]
+
 import json
 from pathlib import Path
 
 from pythoncheck import catalogue, deadline, sources
 from pythoncheck.orchestrator import Orchestrator
 from pythoncheck.rules import registry
-
-__all__ = ["BASELINE", "FOLDERS", "findings", "judged", "record"]
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "testdata" / "own_standard_baseline.json"

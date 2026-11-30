@@ -13,13 +13,6 @@ its own body. Names in string annotations count as uses and are never
 reported as undefined.
 """
 
-import ast
-import sys
-import warnings
-from dataclasses import dataclass, field
-
-from pythoncheck import standard
-
 __all__ = [
     "Analysis",
     "Binding",
@@ -37,6 +30,13 @@ __all__ = [
     "unused_locals",
     "unused_loop_variables",
 ]
+
+import ast
+import sys
+import warnings
+from dataclasses import dataclass, field
+
+from pythoncheck import standard
 
 RECURSION_LIMIT = 20000
 IMPLICIT = frozenset(

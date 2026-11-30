@@ -1,11 +1,11 @@
 # python-kind: library
 """The one entry point of the syntax module: bytes in, a result out."""
 
+__all__ = ["Parsed", "parse"]
+
 from dataclasses import dataclass
 
 from pythoncheck.syntax import decode, errors, kind, newer, tokens, tree
-
-__all__ = ["Parsed", "parse"]
 
 
 @dataclass(frozen=True)

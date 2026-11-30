@@ -1,1 +1,8 @@
-{}
+{
+  "pythoncheck/scopes.py": {
+    "PYT-STRUCT-005": 1
+  },
+  "tests/test_scopes.py": {
+    "PYT-STRUCT-005": 1
+  }
+}
