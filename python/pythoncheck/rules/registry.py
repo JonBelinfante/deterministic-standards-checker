@@ -6,12 +6,12 @@ is one import and one name in `FAMILIES`. The rules are made once and sorted
 by identifier, so the order never depends on the order of the imports.
 """
 
-from pythoncheck.rules import base
+from pythoncheck.rules import base, struct
 
 __all__ = ["FAMILIES", "all_rules"]
 
 # The rule families, as modules that each end with `RULES`.
-FAMILIES: tuple = ()
+FAMILIES: tuple = (struct,)
 
 
 def all_rules() -> tuple[base.Rule, ...]:

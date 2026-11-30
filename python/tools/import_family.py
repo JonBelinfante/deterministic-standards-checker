@@ -8,7 +8,9 @@ text and no other (PRD F10). The stage comes from section 4.9 of the solution
 design. Rules of the family that are already in the data are replaced.
 
 Usage:
-    python3.12 -B -m tools.import_family FAMILY [FAMILY...]
+    python3.12 -B -m tools.import_family NAME [NAME...]
+
+A name is a family such as `DOC`, or one rule such as `DOC-001`.
 
 Run from python/.
 
@@ -134,23 +136,29 @@ def family_order(document: str) -> list[str]:
     return names
 
 
-def merge(data: dict, document: str, families: list[str]) -> dict:
-    """Put the rules of some families into the data.
+def merge(data: dict, document: str, names: list[str]) -> dict:
+    """Put the rules of some families, or some rules, into the data.
 
     Args:
         data: The decoded `rules.json`.
         document: The text of the standard.
-        families: The families to copy.
+        names: Families such as `DOC`, or rules such as `DOC-001`.
 
     Returns:
-        The data, with the rules of the families replaced and every rule in
-        the order of the document.
+        The data, with those rules replaced and every rule in the order of
+        the document.
     """
     order = family_order(document)
-    kept = [r for r in data["rules"] if r["family"] not in families]
-    added = [r for name in families for r in rows_of(document, name)]
+    added = {}
+    for name in names:
+        family = name.split("-")[0]
+        for rule in rows_of(document, family):
+            if name in (family, rule["id"][len(catalogue.ID_PREFIX):]):
+                added[rule["id"]] = rule
+    kept = [r for r in data["rules"] if r["id"] not in added]
     rules = sorted(
-        kept + added, key=lambda r: (order.index(r["family"]), r["id"])
+        kept + list(added.values()),
+        key=lambda r: (order.index(r["family"]), r["id"]),
     )
     return {**data, "rules": rules}
 
@@ -177,14 +185,14 @@ def dump(data: dict) -> str:
 
 
 def main() -> int:
-    """Copy the families named on the command line."""
+    """Copy the families and rules named on the command line."""
     parser = argparse.ArgumentParser(prog="import_family")
-    parser.add_argument("families", nargs="+")
+    parser.add_argument("names", nargs="+")
     args = parser.parse_args()
     try:
         document = STANDARD.read_text(encoding="utf-8")
         data = json.loads(RULES.read_text(encoding="utf-8"))
-        merged = merge(data, document, args.families)
+        merged = merge(data, document, args.names)
         catalogue.Catalogue(merged)
     except (OSError, ValueError, catalogue.CatalogueError) as error:
         print(f"import_family: {error}", file=sys.stderr)

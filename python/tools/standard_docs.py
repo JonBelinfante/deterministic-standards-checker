@@ -50,15 +50,34 @@ def profiles_text(letters: tuple[str, ...]) -> str:
     return ", ".join(letters)
 
 
-def table(rules: list) -> list[str]:
-    """Make the lines of the table for a family."""
+def row(rule: catalogue.RuleInfo) -> str:
+    """Make the line of the table for one rule."""
+    short = rule.id[len(catalogue.ID_PREFIX):]
+    cells = [short, rule.text, rule.why, rule.fix,
+             ", ".join(rule.principles), profiles_text(rule.profiles)]
+    return "| " + " | ".join(escape(c) for c in cells) + " |"
+
+
+def table(rules: list, existing: list[str]) -> list[str]:
+    """Make the lines of the table for a family.
+
+    A row of the document whose rule is in the data is written from the
+    data. A row whose rule is not built yet is kept as written, so a family
+    that is built in parts keeps its whole table.
+
+    Args:
+        rules: The rules of the family that are in the data.
+        existing: The rows of the table as the document has them.
+
+    Returns:
+        The header, the ruler and one row for each rule.
+    """
+    made = {rule.id[len(catalogue.ID_PREFIX):]: row(rule) for rule in rules}
     rows = [HEADER, RULER]
-    for rule in rules:
-        short = rule.id[len(catalogue.ID_PREFIX):]
-        cells = [short, rule.text, rule.why, rule.fix,
-                 ", ".join(rule.principles), profiles_text(rule.profiles)]
-        rows.append("| " + " | ".join(escape(c) for c in cells) + " |")
-    return rows
+    for line in existing:
+        short = line.split("|")[1].strip()
+        rows.append(made.pop(short, line))
+    return rows + list(made.values())
 
 
 def escape(cell: str) -> str:
@@ -111,7 +130,8 @@ def render(document: str, data: catalogue.Catalogue) -> str:
             raise ValueError(f"line {index + 1}: table {name} appears twice")
         done.add(name)
         if name in by_family:
-            out += [lines[index]] + table(by_family[name]) + [lines[end]]
+            rows = table(by_family[name], lines[index + 3:end])
+            out += [lines[index]] + rows + [lines[end]]
         else:
             out += lines[index:end + 1]
         index = end + 1

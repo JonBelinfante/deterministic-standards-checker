@@ -14,7 +14,7 @@ NAME = "pythoncheck"
 
 SYNTAX = {"syntax.errors", "syntax.decode", "syntax.kind", "syntax.tokens", "syntax.newer", "syntax.tree"}
 FACTS = {"names", "imports", "publicity", "complexity", "scopes", "sensitive", "literals", "regex"}
-FAMILY_MAY = {"rules.base", "standard"} | FACTS
+FAMILY_MAY = {"rules.base", "sources", "standard", "syntax.errors"} | FACTS
 
 # Module -> the checker modules it may import. A package's __init__ is the package name.
 ALLOWED = {

@@ -107,6 +107,41 @@ class TheImport(unittest.TestCase):
         self.assertEqual(import_family.dump(EMPTY).count('"rules": []'), 1)
 
 
+class ThePartsOfAFamily(unittest.TestCase):
+    def test_one_rule_can_be_imported_by_its_identifier(self):
+        data = import_family.merge(EMPTY, DOCUMENT, ["DOC-002"])
+        self.assertEqual([r["id"] for r in data["rules"]], ["PYT-DOC-002"])
+
+    def test_a_rule_and_a_family_can_be_imported_together(self):
+        data = import_family.merge(EMPTY, DOCUMENT, ["DOC-002", "CMT"])
+        self.assertEqual([r["id"] for r in data["rules"]],
+                         ["PYT-DOC-002", "PYT-CMT-001"])
+
+    def test_a_rule_is_added_to_the_ones_already_there(self):
+        first = import_family.merge(EMPTY, DOCUMENT, ["DOC-002"])
+        both = import_family.merge(first, DOCUMENT, ["DOC-001"])
+        self.assertEqual([r["id"] for r in both["rules"]],
+                         ["PYT-DOC-001", "PYT-DOC-002"])
+
+    def test_a_family_built_in_parts_keeps_its_whole_table(self):
+        data = full_catalogue(DOCUMENT, ["DOC-002"])
+        self.assertEqual(standard_docs.render(DOCUMENT, data), DOCUMENT)
+
+    def test_a_built_rule_is_written_from_the_data_and_the_rest_is_kept(self):
+        data = full_catalogue(DOCUMENT.replace("Why two.", "Because."),
+                              ["DOC-002"])
+        after = standard_docs.render(DOCUMENT, data)
+        self.assertEqual(after, DOCUMENT.replace("Why two.", "Because."))
+        self.assertIn("Text with a \\| bar.", after)
+
+    def test_a_rule_the_table_does_not_have_is_added_at_the_end(self):
+        data = full_catalogue(DOCUMENT, ["DOC"])
+        shorter = DOCUMENT.replace(
+            "| DOC-002 | Second. | Why two. | Fix two. | P3 | all |\n", "")
+        after = standard_docs.render(shorter, data)
+        self.assertEqual(after, DOCUMENT)
+
+
 class TheTables(unittest.TestCase):
     def test_what_is_imported_is_written_back_unchanged(self):
         data = full_catalogue(DOCUMENT, ["DOC", "CMT"])

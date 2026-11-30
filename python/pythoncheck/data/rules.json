@@ -11,5 +11,9 @@
     {"id": "P7", "name": "Separate configuration from code"},
     {"id": "P8", "name": "Observable: every run leaves a trail"}
   ],
-  "rules": []
+  "rules": [
+    {"id": "PYT-STRUCT-001", "family": "STRUCT", "stage": 1, "principles": ["P1"], "text": "The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4).", "why": "A file the parser cannot read cannot be judged, and Python would reject it too.", "fix": "Correct the syntax at the reported line.", "profiles": ["S", "L", "T"]},
+    {"id": "PYT-STRUCT-002", "family": "STRUCT", "stage": 1, "principles": ["P1", "P4"], "text": "No syntax newer than 3.12, judged identically on every supported interpreter. The checker rejects three forms by name, found from the tokens and the tree: type-parameter defaults (`def f[T=int]()`), template strings (`t\"...\"`) and `except A, B:` without parentheses.", "why": "The same file must get the same verdict on every supported interpreter, and a newer interpreter accepts syntax that 3.12 rejects.", "fix": "Rewrite the construct in 3.12 syntax.", "profiles": ["S", "L", "T"]},
+    {"id": "PYT-STRUCT-009", "family": "STRUCT", "stage": 1, "principles": ["P2"], "text": "The first line of the file, or the second after a shebang, is `# python-kind: script`, `# python-kind: library` or `# python-kind: test`. The checker never infers the profile (F7). A file with no valid declaration fails here, and only the rules that apply to all profiles are judged on it.", "why": "Which rules apply depends on the kind of file, and a declaration lets the file say so instead of the checker guessing.", "fix": "Add `# python-kind: script`, `library` or `test` as the first line, or the second after a shebang.", "profiles": ["S", "L", "T"]}
+  ]
 }

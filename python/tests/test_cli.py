@@ -245,6 +245,7 @@ class TheRealChecker(WithFolder):
         self.assertEqual(done.stdout, f"pythoncheck {version.__version__}\n")
 
     def test_a_check_through_a_process(self):
+        (self.root / "a.py").write_text("# python-kind: library\nx = 1\n")
         done = self.run_module("check", "--root", ".", "a.py")
         self.assertEqual(done.returncode, 0)
         self.assertIn("a.py: conforms to the Python standard, version 1",
