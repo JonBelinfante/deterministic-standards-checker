@@ -37,7 +37,7 @@ ALLOWED = {
     "imports": {"standard"},
     "publicity": set(),
     "complexity": set(),
-    "scopes": set(),
+    "scopes": {"standard"},
     "sensitive": {"standard"},
     "literals": {"standard"},
     "regex": {"standard"},
@@ -55,6 +55,7 @@ DEFAULT_STANDARD_LIBRARY = {"__future__", "ast", "bisect", "collections", "datac
 EXTRA_STANDARD_LIBRARY = {
     "syntax.decode": {"codecs"},
     "syntax.tree": {"sys"},
+    "scopes": {"sys"},
     "deadline": {"time"},
     "regex": {"re"},
     "sources": {"os", "pathlib"},
