@@ -320,7 +320,21 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 
 ## 9. Status (30 November 2026)
 
-Build started on `feature/python-checker-delivery`, one commit for each task. Built: phase 0 (T0-1 to T0-8), phase 1 (S-1 to S-9), and phase 2 (F-1 to F-9, the shared facts). Next: phase 3, the core (C-1 to C-11). 361 tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. Four findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the position of syntax errors (it differs between versions), the tokens of a file with a newer form (they differ on 3.14), and the `\z` escape of regular expressions (3.14 only). A file the parser rejects is reported at line 1, column 0, so no difference remains.
+Build started on `feature/python-checker-delivery`, one commit for each task. Built: phases 0 to 3 (T0-1 to C-11), K-1 (the comfort files) and phase 4 (R4-1 to R4-4: STRUCT and HDR, 14 rules). Next: phase 5, layout and comments. The tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. The checker's own source has two findings, both STRUCT-005 (`scopes.py` and `tests/test_scopes.py` are over 500 lines), recorded in the baseline of `test_own_standard.py` and cleared at A-6.
+
+Four findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the position of syntax errors (it differs between versions), the tokens of a file with a newer form (they differ on 3.14), and the `\z` escape of regular expressions (3.14 only). A file the parser rejects is reported at line 1, column 0, so no difference remains.
+
+Differences from the plan, and readings of a rule text for Jon to confirm. A reading is not a change of text.
+
+- **Corpus files.** The failing corpus file and the near-misses of the rule template (item 5) are not written in the rule tasks. The corpus has no infrastructure yet, so they are written with K-5 to K-7 and A-2, and the golden samples stay the specification.
+- **New modules.** `nodes.py` holds the node facts that more than one family needs, and `rules/toplevel.py` holds STRUCT-003, 004, 006 and 008, so no file passes 500 lines. `tools/record.py` records the two baselines.
+- **Clause files** are one file for each rule (`tools/clauses/struct_001.py`), so no file grows long.
+- **STRUCT-001.** Token rules still run on a file that does not parse but tokenises. The standard says such a file "gets no other findings"; the design (4.7) says only the tree rules are not applicable. The code follows the design.
+- **STRUCT-004 and STRUCT-008.** A constant is any assignment to a name or names, whatever the value, so `logger = logging.getLogger(__name__)` is allowed. An `if TYPE_CHECKING:` block is allowed.
+- **STRUCT-006.** An imported name is not a definition of the file, so it may not be listed in `__all__`.
+- **HDR-003.** One sentence means a first line that ends in a full stop and holds no other full stop followed by white space.
+- **To settle at NAME-003.** `logger = ...` is assigned once and is not rebound, so NAME-003 would ask for `LOGGER`, while LOG-001 asks for `logger`.
+- **To settle at FUNC-003.** The parameter count includes keyword-only parameters now, and the rule text says more parameters go after `*` as keyword-only, so they may be left out of the count.
 
 Done before the build: the standard (version 1), the design and test strategy (version 1.0), the corpus plan (version 1.0), decisions 001 to 007, Repository decision 006 and PRD v1.7, the newer-syntax prototype and the tree comparison across Python 3.12 to 3.14, and the fix to `covtrace` that makes the coverage gate work on those versions.
 
