@@ -131,6 +131,12 @@
   "tests/test_regex.py": {
     "PYT-LAY-006": 1
   },
+  "tests/test_rules_struct.py": {
+    "PYT-LAY-011": 4
+  },
+  "tests/test_rules_toplevel.py": {
+    "PYT-LAY-011": 5
+  },
   "tests/test_scopes.py": {
     "PYT-STRUCT-005": 1
   },

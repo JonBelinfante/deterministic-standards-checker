@@ -13,13 +13,19 @@ from pythoncheck.rules import (
     header,
     layout_bytes,
     layout_lines,
+    layout_style,
     struct,
     toplevel,
 )
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple = (
-    header, layout_bytes, layout_lines, struct, toplevel
+    header,
+    layout_bytes,
+    layout_lines,
+    layout_style,
+    struct,
+    toplevel,
 )
 
 
