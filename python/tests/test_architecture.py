@@ -42,7 +42,7 @@ ALLOWED = {
     "literals": {"standard"},
     "regex": {"standard"},
     "rules": set(),
-    "rules.base": {"sources", "syntax.parse", "syntax.errors", "standard"},
+    "rules.base": {"sources", "syntax.parse", "syntax.errors", "syntax.tokens", "standard"},
     "rules.registry": {"rules.base"},
     "verdict": {"catalogue", "version", "standard"},
     "orchestrator": {"rules.base", "catalogue", "deadline", "verdict", "sources", "exits", "syntax.errors"},
