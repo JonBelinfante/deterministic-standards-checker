@@ -1,7 +1,8 @@
 # python-kind: test
 import unittest
+from unittest import mock
 
-from pythoncheck.syntax import tokens
+from pythoncheck.syntax import errors, tokens
 
 
 def kinds(text):
@@ -60,9 +61,7 @@ class TheFaults(unittest.TestCase):
         result = tokens.tokenise(text)
         self.assertEqual(result.tokens, ())
         self.assertEqual(result.error.kind, "tokens")
-        self.assertGreaterEqual(result.error.line, 1)
-        self.assertGreaterEqual(result.error.column, 0)
-        return result.error
+        self.assertEqual((result.error.line, result.error.column), (1, 0))
 
     def test_an_unclosed_bracket_is_an_error_and_not_an_exception(self):
         self.check("x = (1,\n")
@@ -76,6 +75,15 @@ class TheFaults(unittest.TestCase):
     def test_an_unterminated_string_is_an_error_or_an_error_token(self):
         result = tokens.tokenise("x = 'abc\n")
         self.assertTrue(result.error is not None or "ERRORTOKEN" in kinds("x = 'abc\n"))
+
+    def test_the_exceptions_of_the_tokenizer_become_the_same_error(self):
+        for fault in (SystemError, ValueError, SyntaxError, IndentationError):
+            with self.subTest(fault=fault.__name__):
+                with mock.patch("tokenize.generate_tokens", side_effect=fault):
+                    result = tokens.tokenise("x = 1\n")
+                self.assertEqual(result.tokens, ())
+                self.assertEqual(result.error,
+                                 errors.ParseError(1, 0, "tokens"))
 
     def test_a_character_python_cannot_use_is_handled(self):
         result = tokens.tokenise("x = $\n")

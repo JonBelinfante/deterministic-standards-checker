@@ -245,10 +245,11 @@ These are stated so that the claim "validated" is not larger than the evidence.
 1. **The clause lists are written by the author of the tests.** Jon reviews them before the build is called done, as for the other flavours.
 2. **The corpus is authored.** We write all of it, so it carries our biases. After the build, the checker is run over real public files, with the source, commit and licence recorded beside each. Each finding is reviewed for a false positive or a miss, and rule changes need Jon's approval.
 3. **Some rules have thin evidence.** The proxy test found no application samples for SEC-007 and DYN-006, and no real file for the rules it dropped (`python-standard-proxy-test.md`). The corpus must add samples for them.
-4. **Future interpreters.** The list of newer forms is complete for Python 3.14. Python 3.15 may add grammar. A release of the checker follows each new Python release, and until then a file with new grammar fails STRUCT-001 on that interpreter and may differ between interpreters.
-5. **Platforms.** CI covers Ubuntu and macOS. Windows has no machine here, and the other flavours make the same limit.
-6. **Fix wording is not machine-checked** against the standard, as for the other flavours.
-7. **Mutation check, optional.** Break a rule on purpose and check that the golden tests fail. Not planned.
+4. **The line of a parse error.** For a file that does not parse, the line can differ between interpreters in rare cases. A fuzz run of 1,312 broken files found one (Python 3.12 against 3.13 and 3.14), and Python decision 005 records it. The rule and the result are the same on every interpreter.
+5. **Future interpreters.** The list of newer forms is complete for Python 3.14. Python 3.15 may add grammar. A release of the checker follows each new Python release, and until then a file with new grammar fails STRUCT-001 on that interpreter and may differ between interpreters.
+6. **Platforms.** CI covers Ubuntu and macOS. Windows has no machine here, and the other flavours make the same limit.
+7. **Fix wording is not machine-checked** against the standard, as for the other flavours.
+8. **Mutation check, optional.** Break a rule on purpose and check that the golden tests fail. Not planned.
 
 ## 12. Coverage: lines and branches
 

@@ -28,7 +28,7 @@ ALLOWED = {
     "syntax.kind": {"syntax.errors"},
     "syntax.tokens": {"syntax.errors", "syntax.decode"},
     "syntax.newer": {"syntax.errors", "syntax.tokens"},
-    "syntax.tree": {"syntax.errors"},
+    "syntax.tree": {"syntax.errors", "syntax.tokens"},
     "syntax.parse": SYNTAX,
     "deadline": {"syntax.errors"},
     "catalogue": {"standard"},

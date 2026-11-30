@@ -55,23 +55,9 @@ def tokenise(text: str) -> Tokens:
         for item in tokenize.generate_tokens(io.StringIO(text).readline):
             kind = tokenize.tok_name[item.type]
             found.append(Token(kind, item.string, item.start, item.end))
-    except tokenize.TokenError as error:
-        return Tokens((), fault(error.args[1], "tokens"))
-    except SyntaxError as error:
-        where = (error.lineno or 1, max((error.offset or 1) - 1, 0))
-        return Tokens((), fault(where, "tokens"))
+    except (tokenize.TokenError, SyntaxError, SystemError, ValueError):
+        # Python 3.12 raises a SystemError for some broken files, and the
+        # positions of the others differ between versions by whole lines. So
+        # the position is not trusted: it is line 1, column 0.
+        return Tokens((), errors.ParseError(1, 0, "tokens"))
     return Tokens(tuple(found), None)
-
-
-def fault(where: tuple[int, int], kind: str) -> errors.ParseError:
-    """Make an error from a position that the tokenizer gave.
-
-    Args:
-        where: The (line, column) of the fault.
-        kind: One of the kinds of errors.
-
-    Returns:
-        The error, with a line of at least 1 and a column of at least 0.
-    """
-    line, column = where
-    return errors.ParseError(max(line, 1), max(column, 0), kind)

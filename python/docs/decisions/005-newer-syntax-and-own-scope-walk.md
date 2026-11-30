@@ -28,6 +28,15 @@ Status: **agreed by Jon, 30 November 2026.** Tested by a prototype on the same d
 
 PRD section 10 and AC1 require the same output on every supported interpreter. Without this decision a file with `t"..."` would fail STRUCT-001 on 3.12 and pass on 3.14.
 
+## Limits and error positions (added at task S-6)
+
+Measured on 30 November 2026 by breaking 400 standard-library files in 1,312 seeded ways and comparing Python 3.12.16, 3.13.18 and 3.14.10.
+
+- **Limits of the checker.** Python's own limits differ: a chain of additions parses to about 9,996 terms on 3.12 and 3.13, and to about 95,000 on 3.14. So the checker applies limits of its own, from the tokens, below the lowest of them: 100 brackets deep, 50 indents deep, 5,000 tokens in a logical line, 1,000 `elif` clauses and 4,000 digits in an integer. A file over a limit fails STRUCT-001 on every interpreter.
+- **Columns.** The column of a syntax error differed by one or two characters in 4 of the 1,312 cases, and tokenizer positions differed by whole lines. So a parse error is reported at its line and column 0.
+- **The tokenizer of 3.12.16** raised a `SystemError` for one broken file. The checker treats it as a tokenising error.
+- **Remaining difference.** After these changes one of the 1,312 broken files still gave a different line on 3.12 (line 962) and on 3.13 and 3.14 (line 261). The rule and the result are the same, and only the line differs. This is recorded as a known gap in the test strategy. If Jon wants no difference at all, STRUCT-001 can report line 1 for every file that does not parse.
+
 ## Known edge
 
 If a file has a tokenising error as well as a newer form, the scan returns nothing and STRUCT-001 reports the error. This is the same on every interpreter, and it has a test in the plan.
