@@ -316,11 +316,11 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 | The clause lists | Written with each family. Jon reviews them. | Jon |
 | Real public Python files | Jon names them. | Jon |
 | Merging `feature/python-standard` to `main` | A request | Jon |
-| Whether to commit per task or per phase | A choice. The default is per phase. | Jon |
+| Whether to commit per task or per phase | Decided by Jon on 30 November 2026: one commit for each task. | Jon |
 
 ## 9. Status (30 November 2026)
 
-Build started on `feature/python-checker-delivery`, one commit for each task. Built: phase 0 (T0-1 to T0-8), phase 1 (S-1 to S-9), and F-1 and F-2 of phase 2. Next: F-3 to F-9. 169 tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. Three findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the columns of syntax errors (they differ by up to two characters), and the tokens of a file with a newer form (they differ on 3.14). A file the parser rejects is reported at line 1, column 0, so no difference remains.
+Build started on `feature/python-checker-delivery`, one commit for each task. Built: phase 0 (T0-1 to T0-8), phase 1 (S-1 to S-9), and phase 2 (F-1 to F-9, the shared facts). Next: phase 3, the core (C-1 to C-11). 361 tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. Four findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the position of syntax errors (it differs between versions), the tokens of a file with a newer form (they differ on 3.14), and the `\z` escape of regular expressions (3.14 only). A file the parser rejects is reported at line 1, column 0, so no difference remains.
 
 Done before the build: the standard (version 1), the design and test strategy (version 1.0), the corpus plan (version 1.0), decisions 001 to 007, Repository decision 006 and PRD v1.7, the newer-syntax prototype and the tree comparison across Python 3.12 to 3.14, and the fix to `covtrace` that makes the coverage gate work on those versions.
 
