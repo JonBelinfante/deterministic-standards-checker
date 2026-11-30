@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from pythoncheck import sources
+from pythoncheck import deadline, sources
 
 
 class WithFolder(unittest.TestCase):
@@ -74,6 +74,34 @@ class TheLoading(WithFolder):
         (source,) = sources.load(self.root, ["a.py"])
         self.assertEqual(source.text, "")
         self.assertFalse(source.parsed.decoded.valid)
+
+
+class TheTimeLimit(WithFolder):
+    def test_a_file_that_parses_in_time_is_read(self):
+        self.write("a.py")
+        found = sources.load(self.root, ["a.py"],
+                             deadline.factory(lambda: 0))
+        self.assertEqual(len(found), 1)
+
+    def test_a_file_that_takes_too_long_to_parse_is_refused(self):
+        self.write("a.py")
+        ticks = iter([0, 5_000_000_001])
+        with self.assertRaises(deadline.TimeLimit):
+            sources.load(self.root, ["a.py"],
+                         deadline.factory(lambda: next(ticks)))
+
+    def test_each_file_has_its_own_deadline(self):
+        self.write("a.py")
+        self.write("b.py")
+        made = []
+
+        def clock() -> int:
+            made.append(1)
+            return 0
+
+        sources.load(self.root, ["a.py", "b.py", "a.py"],
+                     deadline.factory(clock))
+        self.assertEqual(len(made), 4)
 
 
 class TheInputErrors(WithFolder):

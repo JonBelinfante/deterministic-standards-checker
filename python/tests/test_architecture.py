@@ -46,7 +46,7 @@ ALLOWED = {
     "rules.registry": {"rules.base"},
     "verdict": {"catalogue", "version", "standard"},
     "orchestrator": {"rules.base", "catalogue", "deadline", "verdict", "sources", "exits", "syntax.errors"},
-    "cli": {"orchestrator", "rules.registry", "sources", "catalogue", "deadline", "verdict", "exits", "version", "syntax.errors"},
+    "cli": {"orchestrator", "rules.base", "rules.registry", "sources", "catalogue", "deadline", "verdict", "exits", "version", "syntax.errors"},
     "__main__": {"cli"},
 }
 
@@ -62,7 +62,7 @@ EXTRA_STANDARD_LIBRARY = {
     "catalogue": {"json", "pathlib", "pkgutil"},
     "verdict": {"json"},
     "orchestrator": {"sys"},
-    "cli": {"argparse", "sys"},
+    "cli": {"argparse", "pathlib", "sys"},
     "__main__": {"sys"},
 }
 

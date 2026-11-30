@@ -7,9 +7,11 @@ that is missing and a file that cannot be read are input errors, and the
 command line gives them exit 2.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from pythoncheck import deadline
 from pythoncheck.syntax import parse
 
 __all__ = ["InputError", "Source", "load"]
@@ -95,12 +97,18 @@ def read(name: str, target: Path) -> bytes:
         raise InputError(f"{name} cannot be read") from error
 
 
-def load(root: Path, names: list[str]) -> tuple[Source, ...]:
+def load(
+    root: Path,
+    names: list[str],
+    deadline_factory: Callable[[], deadline.Deadline] | None = None,
+) -> tuple[Source, ...]:
     """Read and parse the named files. A file named twice is read once.
 
     Args:
         root: The declared root. Every name is relative to it.
         names: The file names, in any order.
+        deadline_factory: Starts a deadline for each file. When it is
+            given, reading and parsing a file must take less than the limit.
 
     Returns:
         The sources, sorted by path in byte order, so the same files give
@@ -108,12 +116,16 @@ def load(root: Path, names: list[str]) -> tuple[Source, ...]:
 
     Raises:
         InputError: A name is outside the root, or its file cannot be used.
+        deadline.TimeLimit: A file took more than the limit to parse.
     """
     found: dict[str, Source] = {}
     for name in names:
         path, target = resolve(root, name)
         if path not in found:
+            limit = deadline_factory() if deadline_factory else None
             data = read(name, target)
             found[path] = Source(path, data, parse.parse(data))
+            if limit:
+                limit.check(path)
     order = sorted(found, key=lambda path: path.encode("utf-8"))
     return tuple(found[path] for path in order)
