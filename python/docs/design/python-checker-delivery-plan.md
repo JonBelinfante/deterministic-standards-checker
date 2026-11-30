@@ -320,7 +320,9 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 
 ## 9. Status (30 November 2026)
 
-Not started. Done so far: the standard (version 1), the design and test strategy (version 1.0), the corpus plan (version 1.0), decisions 001 to 007, Repository decision 006 and PRD v1.7, the newer-syntax prototype and the tree comparison across Python 3.12 to 3.14, and the fix to `covtrace` that makes the coverage gate work on those versions.
+Build started on `feature/python-checker-delivery`, one commit for each task. Built: phase 0 (T0-1 to T0-8), phase 1 (S-1 to S-9), and F-1 and F-2 of phase 2. Next: F-3 to F-9. 169 tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. Three findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the columns of syntax errors (they differ by up to two characters), and the tokens of a file with a newer form (they differ on 3.14). One difference remains and is recorded as a known gap: the line of a parse error differed in 1 of 1,312 broken files on 3.12.
+
+Done before the build: the standard (version 1), the design and test strategy (version 1.0), the corpus plan (version 1.0), decisions 001 to 007, Repository decision 006 and PRD v1.7, the newer-syntax prototype and the tree comparison across Python 3.12 to 3.14, and the fix to `covtrace` that makes the coverage gate work on those versions.
 
 ## 10. References
 
