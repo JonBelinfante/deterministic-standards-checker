@@ -1,0 +1,27 @@
+# Developer tasks. The Python checker needs Python 3.12 or later (Python decision 001).
+PYTHON ?= python3.12
+# The coverage tool is kept in its own repository and vendored (vendor/python_code_coverage_check/SOURCE; Repository decision 004).
+COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package pythoncheck
+LOGS ?= logs
+
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
+.PHONY: py-test py-test-log py-coverage py-branch
+
+# Every test.
+py-test:
+	$(PYTHON) -B -m unittest discover -s tests -t .
+
+# Every test, each named, with the output also kept in logs/ (not in git).
+py-test-log:
+	mkdir -p $(LOGS)
+	$(PYTHON) -B -m unittest discover -s tests -t . -v 2>&1 | tee $(LOGS)/py-test-$$(date -u +%Y%m%dT%H%M%SZ).log
+
+# Line coverage of the package must be 100 per cent (stdlib only; the vendored covtrace).
+py-coverage:
+	$(COVTRACE) --report lines
+
+# Line and branch (arc) coverage must both be 100 per cent, from one traced run (the vendored covtrace says what it counts).
+py-branch:
+	$(COVTRACE)
