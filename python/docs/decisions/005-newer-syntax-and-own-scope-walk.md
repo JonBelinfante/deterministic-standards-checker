@@ -37,6 +37,8 @@ Measured on 30 November 2026 by breaking 400 standard-library files in 1,312 see
 - **Position of a syntax error.** The column of a syntax error differed by one or two characters in 4 of the 1,312 cases, one line differed (962 on 3.12, 261 on 3.13 and 3.14), and tokenizer positions differed by whole lines. So a file that the parser rejects is reported at line 1, column 0 (Jon, 30 November 2026). The checker's own limit and null-byte errors keep their position, because the checker finds them itself and they are the same on every interpreter.
 - **The tokenizer of 3.12.16** raised a `SystemError` for one broken file. The checker treats it as a tokenising error.
 
+- **Regular expressions.** A fuzz run of 230,000 random patterns on 3.12, 3.13 and 3.14 found one difference: `\z` is an escape in 3.14 and an error before it. So `regex.compiles` treats `\z` as a pattern that does not compile, on every interpreter. The depth at which `re` runs out of stack also differs, so a pattern that nests parentheses more than 100 deep does not compile either.
+
 ## Known edge
 
 If a file has a tokenising error as well as a newer form, the scan returns nothing and STRUCT-001 reports the error. This is the same on every interpreter, and it has a test in the plan.
