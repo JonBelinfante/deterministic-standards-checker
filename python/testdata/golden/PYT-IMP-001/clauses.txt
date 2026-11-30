@@ -1,0 +1,4 @@
+IMP-001.c1	An import of named names is allowed.	named_imports	a_wildcard
+IMP-001.c2	A wildcard import fails.	named_imports	a_wildcard
+IMP-001.c3	A wildcard import from a package fails.	named_imports	a_wildcard_from_a_package
+IMP-001.c4	A relative wildcard import fails.	named_imports	a_relative_wildcard

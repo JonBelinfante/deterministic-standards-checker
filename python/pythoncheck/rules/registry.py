@@ -12,6 +12,7 @@ from pythoncheck.rules import (
     base,
     comments,
     header,
+    importing,
     layout_bytes,
     layout_lines,
     layout_style,
@@ -26,6 +27,7 @@ from pythoncheck.rules import (
 FAMILIES: tuple = (
     comments,
     header,
+    importing,
     layout_bytes,
     layout_lines,
     layout_style,

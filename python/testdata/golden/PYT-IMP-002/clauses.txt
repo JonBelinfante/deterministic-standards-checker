@@ -1,0 +1,5 @@
+IMP-002.c1	An absolute import is allowed.	absolute_imports	one_dot
+IMP-002.c2	An import with one dot fails.	absolute_imports	one_dot
+IMP-002.c3	An import with two dots fails.	absolute_imports	two_dots
+IMP-002.c4	An import of a module after the dot fails.	absolute_imports	a_module_after_the_dot
+IMP-002.c5	A relative import in a function fails.	absolute_imports	a_relative_import_in_a_function
