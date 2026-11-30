@@ -8,10 +8,13 @@ stand at module level.
 __all__ = [
     "DEFINITIONS",
     "IMPORTS",
+    "all_annotations",
     "all_statements",
     "allowed_at_top",
+    "annotation_roots",
     "assigned",
     "defined_names",
+    "call_name",
     "dunder_assignment",
     "exits_with_main",
     "is_docstring",
@@ -82,6 +85,33 @@ def is_literal(node: ast.AST) -> bool:
     """
     parts = literal_parts(node)
     return parts is not None and all(is_literal(part) for part in parts)
+
+
+def annotation_roots(node: ast.AST) -> list:
+    """Give the annotations that a node carries."""
+    if isinstance(node, ast.arg):
+        return [node.annotation] if node.annotation else []
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return [node.returns] if node.returns else []
+    if isinstance(node, ast.AnnAssign):
+        return [node.annotation]
+    return []
+
+
+def all_annotations(tree: ast.Module) -> list:
+    """List every annotation of a module, in the order of the tree."""
+    return [
+        root for node in ast.walk(tree) for root in annotation_roots(node)
+    ]
+
+
+def call_name(node: ast.AST) -> str:
+    """Give the name that a call or a reference uses, if it has one."""
+    if isinstance(node, ast.Call):
+        node = node.func
+    if isinstance(node, ast.Name):
+        return node.id
+    return node.attr if isinstance(node, ast.Attribute) else ""
 
 
 def is_text_constant(node: ast.AST) -> bool:

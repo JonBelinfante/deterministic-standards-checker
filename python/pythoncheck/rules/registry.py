@@ -9,6 +9,7 @@ by identifier, so the order never depends on the order of the imports.
 __all__ = ["FAMILIES", "all_rules"]
 
 from pythoncheck.rules import (
+    annotations,
     base,
     comments,
     header,
@@ -25,6 +26,7 @@ from pythoncheck.rules import (
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple = (
+    annotations,
     comments,
     header,
     importing,

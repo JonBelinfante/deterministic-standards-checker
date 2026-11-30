@@ -35,15 +35,6 @@ EXCEPTION_BASES = frozenset(
 EXCEPTION_ENDINGS = ("Error", "Exception", "Warning")
 
 
-def call_name(node: ast.AST) -> str:
-    """Give the name that a call or a reference uses, if it has one."""
-    if isinstance(node, ast.Call):
-        node = node.func
-    if isinstance(node, ast.Name):
-        return node.id
-    return node.attr if isinstance(node, ast.Attribute) else ""
-
-
 def is_type_binding(binding: scopes.Binding) -> bool:
     """Is a name assigned a type, a type variable or a class?
 
@@ -52,10 +43,10 @@ def is_type_binding(binding: scopes.Binding) -> bool:
     """
     statement = binding.statement
     if isinstance(statement, ast.AnnAssign):
-        if call_name(statement.annotation) == "TypeAlias":
+        if nodes.call_name(statement.annotation) == "TypeAlias":
             return True
     if isinstance(statement, (ast.Assign, ast.AnnAssign)):
-        return call_name(statement.value) in standard.TYPE_FACTORIES
+        return nodes.call_name(statement.value) in standard.TYPE_FACTORIES
     return False
 
 
@@ -100,7 +91,7 @@ class SnakeCase(base.TreeRule):
 
 def is_exception_class(node: ast.ClassDef, known: set) -> bool:
     """Does a class derive from an exception or from a known one?"""
-    bases = {call_name(parent) for parent in node.bases}
+    bases = {nodes.call_name(parent) for parent in node.bases}
     return any(
         name in EXCEPTION_BASES
         or name in known
@@ -122,7 +113,7 @@ def exception_fault(node: ast.ClassDef, known: set) -> str:
     """
     if not is_exception_class(node, known):
         return ""
-    bases = {call_name(parent) for parent in node.bases}
+    bases = {nodes.call_name(parent) for parent in node.bases}
     warning = any(name.endswith("Warning") for name in bases)
     ending = "Warning" if warning else "Error"
     if node.name.endswith(ending):
@@ -251,7 +242,7 @@ def is_type_variable(binding: scopes.Binding) -> bool:
         return True
     statement = binding.statement
     value = getattr(statement, "value", None)
-    return call_name(value) in ("TypeVar", "ParamSpec", "TypeVarTuple")
+    return nodes.call_name(value) in ("TypeVar", "ParamSpec", "TypeVarTuple")
 
 
 class NoSingleLetterNames(base.TreeRule):

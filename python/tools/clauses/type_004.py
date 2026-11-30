@@ -1,0 +1,133 @@
+# python-kind: library
+"""The clauses of TYPE-004, one for each statement."""
+
+__all__ = ["CLAUSES"]
+
+CLAUSES = [
+    (
+        "TYPE-004",
+        0,
+        "Built-in generics are allowed.",
+        "built_in_forms",
+        "list_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.List` fails.",
+        "built_in_forms",
+        "list_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.Dict` fails.",
+        "built_in_forms",
+        "dict_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.Set` fails.",
+        "built_in_forms",
+        "set_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.FrozenSet` fails.",
+        "built_in_forms",
+        "frozenset_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.Tuple` fails.",
+        "built_in_forms",
+        "tuple_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.Type` fails.",
+        "built_in_forms",
+        "type_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`typing.Text` fails.",
+        "built_in_forms",
+        "text_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`Optional[X]` fails.",
+        "built_in_forms",
+        "optional",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "`Union[X, Y]` fails.",
+        "built_in_forms",
+        "union",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A dotted `typing.List` fails.",
+        "built_in_forms",
+        "a_dotted_typing_name",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A return annotation is judged.",
+        "built_in_forms",
+        "in_a_return",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A variable annotation is judged.",
+        "built_in_forms",
+        "in_a_variable_annotation",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A type alias statement is judged.",
+        "built_in_forms",
+        "in_a_type_alias_statement",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A `TypeAlias` value is judged.",
+        "built_in_forms",
+        "in_a_type_alias_annotation",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A name inside a generic is judged.",
+        "built_in_forms",
+        "inside_a_generic",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "A typing name outside an annotation is not judged.",
+        "typing_names_outside_annotations",
+        "list_from_typing",
+    ),
+    (
+        "TYPE-004",
+        0,
+        "Other typing names are allowed.",
+        "other_typing_names",
+        "list_from_typing",
+    ),
+]

@@ -1,0 +1,126 @@
+# python-kind: library
+"""The clauses of TYPE-001, one for each statement."""
+
+__all__ = ["CLAUSES"]
+
+CLAUSES = [
+    (
+        "TYPE-001",
+        0,
+        "A parameter is annotated.",
+        "all_annotated",
+        "a_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "Every parameter is annotated, not only the first.",
+        "all_annotated",
+        "a_second_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A `*args` parameter is annotated.",
+        "all_annotated",
+        "a_vararg",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A `**kwargs` parameter is annotated.",
+        "all_annotated",
+        "a_keyword_arguments",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A keyword-only parameter is annotated.",
+        "all_annotated",
+        "a_keyword_only_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A positional-only parameter is annotated.",
+        "all_annotated",
+        "a_positional_only_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A method parameter is annotated.",
+        "self_and_cls_are_left_out",
+        "a_method_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "An `__init__` parameter is annotated.",
+        "self_and_cls_are_left_out",
+        "an_init_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A first `self` or `cls` is not annotated.",
+        "self_and_cls_are_left_out",
+        "a_method_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A `self` that is not first is annotated.",
+        "all_annotated",
+        "self_that_is_not_first",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "An async function is judged too.",
+        "all_annotated",
+        "an_async_function",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A private function is not judged.",
+        "a_private_function",
+        "a_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A method of a private class is not judged.",
+        "a_private_class",
+        "a_method_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A function inside a function is not judged.",
+        "a_function_inside_a_function",
+        "a_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A function with no parameters has nothing to annotate.",
+        "no_parameters",
+        "a_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "A test is exempt.",
+        "a_test_is_exempt",
+        "a_parameter",
+    ),
+    (
+        "TYPE-001",
+        0,
+        "Every parameter is reported.",
+        "all_annotated",
+        "every_parameter_is_reported",
+    ),
+]

@@ -7,6 +7,7 @@ NUM-002 (a string that is written too often).
 
 __all__ = [
     "docstrings",
+    "expression_names",
     "is_raw",
     "is_summary",
     "is_unbreakable",
@@ -16,6 +17,7 @@ __all__ = [
 ]
 
 import ast
+import warnings
 
 from pythoncheck import standard
 
@@ -57,6 +59,23 @@ def is_one_string(text: str) -> bool:
         return False
     body = text[text.index(quote):]
     return len(body) >= 2 and body.endswith(quote)
+
+
+def expression_names(text: str) -> list:
+    """List the names in a string that is read as an expression.
+
+    A string that is not an expression gives no names. Warnings are
+    discarded and nothing is run.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            tree = ast.parse(text.strip(), mode="eval")
+        except (SyntaxError, ValueError, RecursionError, MemoryError):
+            return []
+    return [
+        node.id for node in ast.walk(tree) if isinstance(node, ast.Name)
+    ]
 
 
 def is_summary(line: str) -> bool:

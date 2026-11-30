@@ -4,7 +4,7 @@
 import ast
 import unittest
 
-from pythoncheck import scopes
+from pythoncheck import nodes, scopes
 from pythoncheck.rules import naming
 from pythoncheck.sources import Source
 from pythoncheck.syntax import parse
@@ -50,7 +50,7 @@ class EveryNamingRule(unittest.TestCase):
 class TheHelpers(unittest.TestCase):
     def test_call_name_reads_a_call_a_name_and_an_attribute(self):
         def name_of(text: str) -> str:
-            return naming.call_name(ast.parse(text).body[0].value)
+            return nodes.call_name(ast.parse(text).body[0].value)
 
         self.assertEqual(name_of("TypeVar('T')"), "TypeVar")
         self.assertEqual(name_of("typing.TypeVar('T')"), "TypeVar")

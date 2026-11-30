@@ -224,24 +224,11 @@ class TypeCheckingBlock(base.TreeRule):
         return base.Outcome(True, tuple(found))
 
 
-def annotation_roots(node: ast.AST) -> list:
-    """Give the annotations that a node carries."""
-    if isinstance(node, ast.arg):
-        return [node.annotation] if node.annotation else []
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-        return [node.returns] if node.returns else []
-    if isinstance(node, ast.AnnAssign):
-        return [node.annotation]
-    return []
-
-
 def annotation_names(tree: ast.Module) -> set:
     """Collect the identity of every name that sits in an annotation."""
-    roots = [
-        root for node in ast.walk(tree) for root in annotation_roots(node)
-    ]
     return {
-        id(part) for root in roots for part in ast.walk(root)
+        id(part) for root in nodes.all_annotations(tree)
+        for part in ast.walk(root)
         if isinstance(part, ast.Name)
     }
 

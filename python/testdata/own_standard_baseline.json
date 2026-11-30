@@ -5,15 +5,19 @@
   },
   "pythoncheck/catalogue.py": {
     "PYT-IMP-004": 1,
-    "PYT-LAY-006": 6
+    "PYT-LAY-006": 6,
+    "PYT-TYPE-006": 1,
+    "PYT-TYPE-009": 2
   },
   "pythoncheck/cli.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 3,
-    "PYT-NAME-005": 2
+    "PYT-NAME-005": 2,
+    "PYT-TYPE-009": 1
   },
   "pythoncheck/complexity.py": {
-    "PYT-LAY-006": 5
+    "PYT-LAY-006": 5,
+    "PYT-TYPE-009": 2
   },
   "pythoncheck/deadline.py": {
     "PYT-IMP-004": 1,
@@ -27,48 +31,78 @@
     "PYT-LAY-006": 3
   },
   "pythoncheck/literals.py": {
-    "PYT-LAY-006": 8
+    "PYT-LAY-006": 8,
+    "PYT-TYPE-009": 5
   },
   "pythoncheck/names.py": {
-    "PYT-LAY-006": 6
+    "PYT-LAY-006": 6,
+    "PYT-TYPE-009": 1
   },
   "pythoncheck/nodes.py": {
     "PYT-LAY-006": 7,
-    "PYT-NAME-005": 5
+    "PYT-NAME-005": 5,
+    "PYT-TYPE-009": 5
   },
   "pythoncheck/orchestrator.py": {
     "PYT-LAY-005": 2,
     "PYT-LAY-006": 7,
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 1
   },
   "pythoncheck/publicity.py": {
-    "PYT-LAY-006": 5
+    "PYT-LAY-006": 5,
+    "PYT-TYPE-009": 1
   },
   "pythoncheck/regex.py": {
-    "PYT-LAY-006": 13
+    "PYT-LAY-006": 13,
+    "PYT-TYPE-002": 1,
+    "PYT-TYPE-009": 7
   },
   "pythoncheck/rules/base.py": {
     "PYT-LAY-006": 10,
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-002": 1,
+    "PYT-TYPE-009": 3
   },
   "pythoncheck/rules/comments.py": {
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 5
   },
   "pythoncheck/rules/header.py": {
-    "PYT-LAY-006": 9
+    "PYT-LAY-006": 9,
+    "PYT-TYPE-009": 1
+  },
+  "pythoncheck/rules/importing.py": {
+    "PYT-TYPE-002": 2,
+    "PYT-TYPE-009": 10
   },
   "pythoncheck/rules/layout_bytes.py": {
     "PYT-LAY-006": 5,
-    "PYT-NAME-005": 2
+    "PYT-NAME-005": 2,
+    "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/layout_lines.py": {
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 3
   },
   "pythoncheck/rules/layout_style.py": {
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-002": 1,
+    "PYT-TYPE-004": 1,
+    "PYT-TYPE-009": 17
+  },
+  "pythoncheck/rules/naming.py": {
+    "PYT-TYPE-009": 4
+  },
+  "pythoncheck/rules/naming_files.py": {
+    "PYT-TYPE-009": 2
+  },
+  "pythoncheck/rules/naming_members.py": {
+    "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/registry.py": {
-    "PYT-LAY-006": 2
+    "PYT-LAY-006": 2,
+    "PYT-TYPE-009": 1
   },
   "pythoncheck/rules/struct.py": {
     "PYT-LAY-006": 5,
@@ -76,17 +110,22 @@
   },
   "pythoncheck/rules/toplevel.py": {
     "PYT-LAY-006": 7,
-    "PYT-NAME-005": 3
+    "PYT-NAME-005": 3,
+    "PYT-TYPE-009": 3
   },
   "pythoncheck/scopes.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 27,
     "PYT-NAME-001": 30,
     "PYT-NAME-005": 8,
-    "PYT-STRUCT-005": 1
+    "PYT-STRUCT-005": 1,
+    "PYT-TYPE-002": 1,
+    "PYT-TYPE-006": 2,
+    "PYT-TYPE-009": 32
   },
   "pythoncheck/sensitive.py": {
-    "PYT-LAY-006": 4
+    "PYT-LAY-006": 4,
+    "PYT-TYPE-009": 1
   },
   "pythoncheck/sources.py": {
     "PYT-LAY-006": 8
@@ -109,10 +148,12 @@
   "pythoncheck/syntax/newer.py": {
     "PYT-LAY-005": 1,
     "PYT-LAY-006": 9,
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 8
   },
   "pythoncheck/syntax/parse.py": {
-    "PYT-LAY-006": 2
+    "PYT-LAY-006": 2,
+    "PYT-TYPE-002": 1
   },
   "pythoncheck/syntax/tokens.py": {
     "PYT-IMP-004": 1,
@@ -121,17 +162,20 @@
   "pythoncheck/syntax/tree.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 1,
-    "PYT-LAY-006": 4
+    "PYT-LAY-006": 4,
+    "PYT-TYPE-009": 2
   },
   "pythoncheck/verdict.py": {
     "PYT-IMP-004": 1,
-    "PYT-LAY-006": 5
+    "PYT-LAY-006": 5,
+    "PYT-TYPE-009": 3
   },
   "pythoncheck/version.py": {
     "PYT-LAY-006": 1
   },
   "tests/own_standard.py": {
-    "PYT-LAY-006": 3
+    "PYT-LAY-006": 3,
+    "PYT-TYPE-009": 3
   },
   "tests/syntax_facts.py": {
     "PYT-LAY-006": 3,
@@ -141,11 +185,13 @@
   "tests/test_architecture.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 45,
-    "PYT-LAY-006": 9
+    "PYT-LAY-006": 9,
+    "PYT-TYPE-009": 16
   },
   "tests/test_catalogue.py": {
     "PYT-IMP-004": 1,
-    "PYT-NAME-007": 1
+    "PYT-NAME-007": 1,
+    "PYT-TYPE-009": 2
   },
   "tests/test_clauses.py": {
     "PYT-IMP-004": 1,
@@ -161,7 +207,11 @@
   "tests/test_golden.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 4,
-    "PYT-NAME-005": 4
+    "PYT-NAME-005": 4,
+    "PYT-TYPE-009": 4
+  },
+  "tests/test_literals.py": {
+    "PYT-TYPE-009": 3
   },
   "tests/test_make_clauses.py": {
     "PYT-IMP-004": 1,
@@ -173,43 +223,74 @@
   },
   "tests/test_no_secret_in_output.py": {
     "PYT-IMP-004": 1,
-    "PYT-LAY-006": 5
+    "PYT-LAY-006": 5,
+    "PYT-TYPE-009": 1
   },
   "tests/test_orchestrator.py": {
     "PYT-NAME-005": 2,
-    "PYT-NAME-007": 1
+    "PYT-NAME-007": 1,
+    "PYT-TYPE-009": 1
   },
   "tests/test_own_standard.py": {
     "PYT-IMP-004": 1,
-    "PYT-LAY-006": 3
+    "PYT-LAY-006": 3,
+    "PYT-TYPE-009": 1
   },
   "tests/test_publicity.py": {
-    "PYT-NAME-005": 3
+    "PYT-NAME-005": 3,
+    "PYT-TYPE-009": 1
   },
   "tests/test_regex.py": {
     "PYT-IMP-004": 1,
-    "PYT-LAY-006": 1
+    "PYT-LAY-006": 1,
+    "PYT-TYPE-009": 1
   },
   "tests/test_rules_base.py": {
     "PYT-NAME-005": 5
   },
+  "tests/test_rules_comments.py": {
+    "PYT-TYPE-009": 1
+  },
   "tests/test_rules_header.py": {
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 1
+  },
+  "tests/test_rules_importing.py": {
+    "PYT-TYPE-009": 1
+  },
+  "tests/test_rules_layout_bytes.py": {
+    "PYT-TYPE-009": 1
+  },
+  "tests/test_rules_layout_lines.py": {
+    "PYT-TYPE-009": 1
+  },
+  "tests/test_rules_layout_style.py": {
+    "PYT-TYPE-009": 1
+  },
+  "tests/test_rules_naming.py": {
+    "PYT-TYPE-009": 1
+  },
+  "tests/test_rules_naming_more.py": {
+    "PYT-TYPE-009": 1
   },
   "tests/test_rules_struct.py": {
     "PYT-LAY-005": 1,
-    "PYT-LAY-011": 4
+    "PYT-LAY-011": 4,
+    "PYT-TYPE-009": 1
   },
   "tests/test_rules_toplevel.py": {
-    "PYT-LAY-011": 5
+    "PYT-LAY-011": 5,
+    "PYT-TYPE-009": 1
   },
   "tests/test_scopes.py": {
     "PYT-NAME-005": 16,
-    "PYT-STRUCT-005": 1
+    "PYT-STRUCT-005": 1,
+    "PYT-TYPE-009": 9
   },
   "tests/test_sources.py": {
     "PYT-IMP-004": 1,
-    "PYT-NAME-007": 1
+    "PYT-NAME-007": 1,
+    "PYT-TYPE-009": 3
   },
   "tests/test_standard.py": {
     "PYT-IMP-004": 1,
@@ -219,7 +300,8 @@
   },
   "tests/test_standard_docs.py": {
     "PYT-IMP-004": 1,
-    "PYT-NAME-005": 5
+    "PYT-NAME-005": 5,
+    "PYT-TYPE-009": 1
   },
   "tests/test_syntax_digest.py": {
     "PYT-NAME-005": 1
@@ -246,18 +328,22 @@
   "tools/complexity.py": {
     "PYT-LAY-005": 18,
     "PYT-LAY-006": 11,
-    "PYT-NAME-005": 5
+    "PYT-NAME-005": 5,
+    "PYT-TYPE-002": 1,
+    "PYT-TYPE-009": 2
   },
   "tools/import_family.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
-    "PYT-NAME-005": 2
+    "PYT-NAME-005": 2,
+    "PYT-TYPE-009": 5
   },
   "tools/make_clauses.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 16,
     "PYT-LAY-006": 8,
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 3
   },
   "tools/record.py": {
     "PYT-LAY-006": 1
@@ -265,6 +351,7 @@
   "tools/standard_docs.py": {
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-TYPE-009": 2
   }
 }

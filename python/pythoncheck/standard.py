@@ -19,6 +19,8 @@ __all__ = [
     "SUPPRESSIONS",
     "THRESHOLDS",
     "TYPE_FACTORIES",
+    "TYPING_NAMES",
+    "BARE_GENERICS",
     "UNITTEST_HOOKS",
     "ALLOWED_NUMBERS",
 ]
@@ -127,6 +129,19 @@ PYTHON_DUNDERS = frozenset(
 TYPE_FACTORIES = frozenset(
     {"TypeVar", "ParamSpec", "TypeVarTuple", "NewType", "NamedTuple",
      "namedtuple", "TypedDict"}
+)
+
+# Names of `typing` that the standard replaces with built-in forms
+# (TYPE-004).
+TYPING_NAMES = frozenset(
+    {"List", "Dict", "Set", "FrozenSet", "Tuple", "Type", "Text",
+     "Optional", "Union"}
+)
+
+# Generic types that are written with their parameters (TYPE-009).
+BARE_GENERICS = frozenset(
+    {"list", "dict", "set", "frozenset", "tuple", "type", "Sequence",
+     "Mapping", "Iterable", "Iterator", "Callable", "Generator"}
 )
 
 # Method names that the `unittest` module asks a test class to define.
