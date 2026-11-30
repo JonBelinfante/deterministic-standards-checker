@@ -13,7 +13,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 
 **Baseline (A1).** The files judged are Python 3.12. The Python checker runs on Python 3.12 or later, and its output is identical on 3.12, 3.13 and 3.14. The other three checkers stay at Python 3.9 or later.
 
-**Profiles (A2).** The caller names the profile: `script`, `library` or `test`. The checker never infers it (constraint 9, F7). The Profiles column says where a rule applies: S, L, T, or all.
+**Profiles (A2, revised 30 November 2026).** The file declares its profile (STRUCT-009): `script`, `library` or `test`. The checker never infers it (F7). The Profiles column says where a rule applies: S, L, T, or all.
 
 **Layout (A6).** A formatter owns blank lines, spacing, alignment, operator line breaks and bracket placement. The checker judges only what the verdict needs or a formatter does not settle. A formatter used with this standard must be set to a line length of 79 (B1).
 
@@ -47,7 +47,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 | 18 | Dynamism | DYN | Code built or changed at run time | tree |
 | 19 | Input and output | IO | Files, processes, network calls | tree |
 | 20 | Security | SEC | Known hazardous calls, arguments and literals | tree |
-| 21 | Scope | SCOPE | Unused, undefined and redefined names | tree, `symtable` |
+| 21 | Scope | SCOPE | Unused, undefined and redefined names | tree (the checker's own walk, never `symtable`) |
 | 22 | Waste | PERF | A closed list of wasteful shapes | tree |
 | 23 | Tests | TEST | Test-only shapes | tree |
 
@@ -56,13 +56,14 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 | ID | Draft rule | Profiles |
 |---|---|---|
 | STRUCT-001 | The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4). | all |
-| STRUCT-002 | No syntax newer than the baseline, judged identically on every supported interpreter. | all |
+| STRUCT-002 | No syntax newer than 3.12, judged identically on every supported interpreter. The checker rejects three forms by name, found from the tokens and the tree: type-parameter defaults (`def f[T=int]()`), template strings (`t"..."`) and `except A, B:` without parentheses. | all |
 | STRUCT-003 | A script has one `main()` function and ends with `if __name__ == "__main__":` calling `sys.exit(main())` or `raise SystemExit(main())`. | S |
 | STRUCT-004 | A library or test has no `if __name__ == "__main__":` block, and no statements at module level other than imports, constants, definitions and `__all__`. | L, T |
 | STRUCT-005 | The file is at most 500 lines (G2). | all |
 | STRUCT-006 | A library declares `__all__` as a literal list or tuple of strings, each naming a definition in the file (C4). | L |
 | STRUCT-007 | Module order: docstring, then `from __future__` imports, then dunder assignments (`__all__`, `__version__`), then the other imports (PEP 8). | all |
 | STRUCT-008 | A script has no statements at module level other than imports, constants, definitions and the `__main__` guard (Google 3.17). | S |
+| STRUCT-009 | The first line of the file, or the second after a shebang, is `# python-kind: script`, `# python-kind: library` or `# python-kind: test`. The checker never infers the profile (F7). A file with no valid declaration fails here, and only the rules that apply to all profiles are judged on it. | all |
 
 ## 2. Header (HDR)
 
@@ -117,7 +118,7 @@ The module docstring is the header, because it is what Python tools read.
 | IMP-001 | No wildcard imports (`from x import *`). | all |
 | IMP-002 | Absolute imports only. No relative imports (C2). | all |
 | IMP-003 | All imports at the top of the module, in the place STRUCT-007 gives. None inside functions, classes or `try`. | all |
-| IMP-004 | Imports are in three groups (standard library, third party, local), each sorted and separated by one blank line. The standard-library list is the checker's own pinned list, never the running interpreter's. | all |
+| IMP-004 | Imports are in two groups, the standard library and then everything else, each sorted by module path ignoring case and separated by one blank line. The standard-library list is the checker's own pinned list, never the running interpreter's. | all |
 | IMP-005 | One module per `import` statement. `from x import a, b` is allowed (C1). | all |
 | IMP-006 | No banned modules: `pickle`, `marshal`, `shelve`, `telnetlib`, `ftplib`. | all |
 | IMP-007 | An `if TYPE_CHECKING:` block holds imports only. | all |
@@ -158,7 +159,7 @@ Nothing judges whether a comment says something useful.
 
 | ID | Draft rule | Profiles |
 |---|---|---|
-| CMT-001 | No commented-out code: a comment whose text parses as a Python statement, other than a single word or a sentence, fails. | all |
+| CMT-001 | No commented-out code. A comment is code when its text parses as an assignment (including `+=` and an annotated assignment with a value), as a call `name(...)` with its brackets, or as a `def`, `class`, `if`, `for` or `while` header ending in `:`. | all |
 | CMT-002 | `TODO`, `FIXME` and `XXX` take the form `# TODO(ABC-123): text`, naming a ticket and never a person (E7). | all |
 | CMT-003 | No `# -*- coding` line, since LAY-001 fixes the encoding. | all |
 | CMT-004 | A comment starts with `# `. An inline comment has at least two spaces before the hash (PEP 8). | all |
@@ -330,7 +331,7 @@ Banning these is what makes the scope and import rules sound.
 | SEC-002 | No `hashlib.md5` or `sha1` unless `usedforsecurity=False`. | all |
 | SEC-003 | No `tempfile.mktemp`. | all |
 | SEC-005 | No `yaml.load` without `Loader=SafeLoader`; use `yaml.safe_load`. | all |
-| SEC-006 | No string literal, other than the empty string, assigned to a name containing `password`, `secret`, `token` or `key`. | L, S |
+| SEC-006 | No string literal, other than the empty string, assigned to a sensitive name: one with a `_`-separated part PASSWORD, PASSWD, SECRET, TOKEN, KEY, CREDENTIAL, CREDENTIALS or PRIVATE, in any letter case. A name whose last part is FILE, PATH, DIR, SHA256, SHA512, CHECKSUM or DIGEST is not sensitive. | L, S |
 | SEC-007 | No call of a parsing function of `xml.etree`, `xml.dom` or `xml.sax` (`parse`, `fromstring`, `XML`, `iterparse`, `parseString`). Building or writing XML is allowed. | all |
 | SEC-008 | No `breakpoint()`, and no import of `pdb` or `ipdb`. | all |
 | SEC-009 | No SQL built by string formatting: an f-string, `%`, `.format()` or `+` whose literal part starts with `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `WITH` passed to `execute`. | all |
@@ -385,7 +386,7 @@ Real performance is never judged. These shapes are always slower and no clearer.
 
 ## Size
 
-23 families and 188 draft rules. For comparison, Bash has 170 rules in 29 families, Compose 43 in 9 and Dockerfile 52 in 15. The proxy rules may still fall out after the corpus test.
+23 families and 189 draft rules. For comparison, Bash has 170 rules in 29 families, Compose 43 in 9 and Dockerfile 52 in 15. The proxy rules may still fall out after the corpus test.
 
 ## Next steps
 

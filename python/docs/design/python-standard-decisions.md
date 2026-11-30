@@ -142,3 +142,13 @@ After a second reading of the Google guide, Jon decided:
 - **B6 (type aliases).** Either `type X = ...` or `X: TypeAlias = ...`.
 - **F8.** Annotations are required on public functions and methods only, and not at all in the test profile.
 - **Added from the Google guide (Jon, 30 November 2026):** STRUCT-008, LAY-013, NAME-009 to NAME-011, DOC-006 to DOC-008, IDIOM-017, DYN-007, DYN-008, and a wider TYPE-004. Module-level mutable state (Google 2.5) was not added; it is a proxy and needs the corpus test first.
+
+Also decided on 30 November 2026, after the standard document was drafted:
+
+- **STRUCT-002.** Names three forms newer than 3.12: type-parameter defaults, template strings and `except A, B:` without parentheses. The golden tests run on 3.12, 3.13 and 3.14. The SCOPE rules use the checker's own walk of the tree and never `symtable`.
+- **IMP-004.** Two import groups: the standard library, then everything else.
+- **CMT-001.** Narrowed to an assignment, a call with brackets, or a `def`, `class`, `if`, `for` or `while` header.
+- **SEC-006.** Matches whole `_`-separated parts, as the Dockerfile "Sensitive name" does.
+- **Profile (A2).** The file declares it with `# python-kind:` (STRUCT-009, one new rule; the draft is now 189 rules). This follows F7 and the Bash and Compose precedent, and replaces the caller naming the profile.
+- **P8 for scripts.** No run-log rule in version 1. P8 is recorded as lightly covered (11 rules) and revisited with a real script as evidence.
+- **IMP-003, IDIOM-003, FLOW-009, ERR-009 stand as drafted** (recommended on 30 November 2026; Jon confirms when approving the standard). Checked on 183 files of the three house checkers and `tools/`: no `try: import`, no `assert` outside tests, three `global` or `nonlocal` uses (two lazy caches, which `functools.cache` replaces, and one closure counter), and 68 `os.path` calls, each with a `pathlib` form (`relative_to(walk_up=True)` covers `relpath` on 3.12). The only fix to the text is that FLOW-009 now names `functools.cache`. Optional dependencies are not needed, because the products have none at run time.
