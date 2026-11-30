@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses
 
 # Every test.
 py-test:
@@ -25,3 +25,7 @@ py-coverage:
 # Line and branch (arc) coverage must both be 100 per cent, from one traced run (the vendored covtrace says what it counts).
 py-branch:
 	$(COVTRACE)
+
+# Regenerate the clause manifests (testdata/golden/PYT-*/clauses.txt) from tools/clauses/.
+py-clauses:
+	$(PYTHON) -B -m tools.make_clauses
