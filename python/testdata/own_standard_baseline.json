@@ -51,6 +51,8 @@
     "PYT-DOC-002": 6,
     "PYT-DOC-006": 4,
     "PYT-DOC-007": 4,
+    "PYT-FLOW-003": 1,
+    "PYT-FLOW-015": 1,
     "PYT-LAY-006": 8,
     "PYT-TYPE-009": 5
   },
@@ -65,6 +67,7 @@
     "PYT-DOC-002": 17,
     "PYT-DOC-006": 22,
     "PYT-DOC-007": 22,
+    "PYT-FLOW-001": 1,
     "PYT-FUNC-008": 2,
     "PYT-FUNC-009": 1,
     "PYT-LAY-006": 8,
@@ -106,17 +109,24 @@
     "PYT-DOC-002": 6,
     "PYT-DOC-003": 2,
     "PYT-DOC-006": 22,
-    "PYT-DOC-007": 22
+    "PYT-DOC-007": 22,
+    "PYT-FLOW-001": 2,
+    "PYT-FLOW-011": 1,
+    "PYT-FLOW-015": 2
   },
   "pythoncheck/rules/base.py": {
     "PYT-CLS-009": 4,
     "PYT-DOC-002": 9,
     "PYT-DOC-006": 8,
     "PYT-DOC-007": 5,
+    "PYT-FLOW-001": 1,
     "PYT-LAY-006": 10,
     "PYT-NAME-005": 1,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-009": 3
+  },
+  "pythoncheck/rules/classes.py": {
+    "PYT-FLOW-001": 5
   },
   "pythoncheck/rules/comments.py": {
     "PYT-DOC-002": 4,
@@ -126,14 +136,24 @@
     "PYT-NAME-005": 1,
     "PYT-TYPE-009": 5
   },
+  "pythoncheck/rules/data.py": {
+    "PYT-FLOW-001": 1
+  },
   "pythoncheck/rules/docstrings.py": {
+    "PYT-FLOW-001": 1,
+    "PYT-FLOW-003": 2,
     "PYT-FUNC-004": 1
+  },
+  "pythoncheck/rules/functions.py": {
+    "PYT-FLOW-001": 2,
+    "PYT-FLOW-015": 1
   },
   "pythoncheck/rules/header.py": {
     "PYT-DOC-002": 2,
     "PYT-DOC-003": 2,
     "PYT-DOC-006": 9,
     "PYT-DOC-007": 9,
+    "PYT-FLOW-015": 1,
     "PYT-LAY-006": 9,
     "PYT-TYPE-009": 1
   },
@@ -142,6 +162,8 @@
     "PYT-DOC-003": 6,
     "PYT-DOC-006": 17,
     "PYT-DOC-007": 17,
+    "PYT-FLOW-001": 2,
+    "PYT-FLOW-015": 1,
     "PYT-TYPE-002": 2,
     "PYT-TYPE-009": 10
   },
@@ -159,6 +181,7 @@
     "PYT-DOC-003": 2,
     "PYT-DOC-006": 7,
     "PYT-DOC-007": 6,
+    "PYT-FLOW-003": 2,
     "PYT-NAME-005": 1,
     "PYT-TYPE-009": 3
   },
@@ -167,6 +190,7 @@
     "PYT-DOC-003": 4,
     "PYT-DOC-006": 19,
     "PYT-DOC-007": 19,
+    "PYT-FLOW-001": 1,
     "PYT-NAME-005": 1,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-004": 1,
@@ -177,6 +201,7 @@
     "PYT-DOC-003": 2,
     "PYT-DOC-006": 13,
     "PYT-DOC-007": 13,
+    "PYT-FLOW-011": 1,
     "PYT-FUNC-008": 1,
     "PYT-TYPE-009": 4
   },
@@ -185,6 +210,7 @@
     "PYT-DOC-003": 4,
     "PYT-DOC-006": 9,
     "PYT-DOC-007": 9,
+    "PYT-FLOW-003": 1,
     "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/naming_members.py": {
@@ -195,6 +221,8 @@
     "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/registry.py": {
+    "PYT-FLOW-001": 1,
+    "PYT-FLOW-015": 1,
     "PYT-LAY-006": 2,
     "PYT-TYPE-009": 1
   },
@@ -212,6 +240,8 @@
     "PYT-DOC-003": 6,
     "PYT-DOC-006": 9,
     "PYT-DOC-007": 9,
+    "PYT-FLOW-001": 1,
+    "PYT-FLOW-006": 1,
     "PYT-FUNC-009": 1,
     "PYT-LAY-006": 7,
     "PYT-NAME-005": 3,
@@ -223,6 +253,9 @@
     "PYT-DOC-006": 55,
     "PYT-DOC-007": 19,
     "PYT-DOC-008": 1,
+    "PYT-FLOW-001": 1,
+    "PYT-FLOW-011": 1,
+    "PYT-FLOW-015": 1,
     "PYT-FUNC-004": 1,
     "PYT-FUNC-009": 2,
     "PYT-IMP-004": 1,
@@ -303,6 +336,7 @@
   "tests/own_standard.py": {
     "PYT-DOC-006": 1,
     "PYT-DOC-007": 1,
+    "PYT-FLOW-003": 1,
     "PYT-LAY-006": 3,
     "PYT-TYPE-009": 3
   },
@@ -335,6 +369,7 @@
   },
   "tests/test_cli.py": {
     "PYT-DOC-001": 11,
+    "PYT-FLOW-013": 3,
     "PYT-IMP-004": 1,
     "PYT-NAME-005": 1
   },
@@ -373,6 +408,7 @@
     "PYT-DOC-001": 1,
     "PYT-DOC-006": 1,
     "PYT-DOC-007": 1,
+    "PYT-FLOW-003": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 5,
     "PYT-TYPE-009": 1
@@ -385,6 +421,7 @@
     "PYT-TYPE-009": 1
   },
   "tests/test_own_standard.py": {
+    "PYT-FLOW-013": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 3,
     "PYT-TYPE-009": 1
@@ -401,10 +438,12 @@
     "PYT-TYPE-009": 1
   },
   "tests/test_registry.py": {
-    "PYT-DOC-001": 4
+    "PYT-DOC-001": 4,
+    "PYT-FLOW-013": 1
   },
   "tests/test_rules_base.py": {
     "PYT-DOC-001": 13,
+    "PYT-FLOW-013": 1,
     "PYT-NAME-005": 5
   },
   "tests/test_rules_comments.py": {
@@ -473,6 +512,7 @@
   },
   "tests/test_standard_docs.py": {
     "PYT-DOC-001": 1,
+    "PYT-FLOW-013": 1,
     "PYT-IMP-004": 1,
     "PYT-NAME-005": 5,
     "PYT-TYPE-009": 1
@@ -527,6 +567,7 @@
     "PYT-DOC-002": 1,
     "PYT-DOC-006": 5,
     "PYT-DOC-007": 6,
+    "PYT-FLOW-003": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
     "PYT-NAME-005": 2,
@@ -537,6 +578,8 @@
     "PYT-DOC-002": 1,
     "PYT-DOC-006": 4,
     "PYT-DOC-007": 4,
+    "PYT-FLOW-001": 1,
+    "PYT-FLOW-003": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 16,
     "PYT-LAY-006": 8,
@@ -550,6 +593,7 @@
   "tools/standard_docs.py": {
     "PYT-DOC-006": 5,
     "PYT-DOC-007": 6,
+    "PYT-FLOW-003": 1,
     "PYT-FUNC-002": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,

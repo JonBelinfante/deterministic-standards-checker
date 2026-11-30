@@ -1,0 +1,15 @@
+FLOW-010.c1	A statement that does something is allowed.	statements_that_do_something	a_bare_name
+FLOW-010.c2	A bare name fails.	statements_that_do_something	a_bare_name
+FLOW-010.c3	A bare attribute fails.	statements_that_do_something	a_bare_attribute
+FLOW-010.c4	A bare number fails.	statements_that_do_something	a_bare_number
+FLOW-010.c5	A string after the docstring fails.	docstrings	a_bare_string_after_the_docstring
+FLOW-010.c6	A comparison fails.	statements_that_do_something	a_comparison
+FLOW-010.c7	A sum fails.	statements_that_do_something	a_sum
+FLOW-010.c8	A boolean operation fails.	statements_that_do_something	a_boolean_operation
+FLOW-010.c9	A tuple fails.	statements_that_do_something	a_tuple
+FLOW-010.c10	A list fails.	statements_that_do_something	a_list
+FLOW-010.c11	A bare name in a function fails.	statements_that_do_something	in_a_function
+FLOW-010.c12	A string in a function after the docstring fails.	docstrings	a_string_in_a_function_after_the_docstring
+FLOW-010.c13	A docstring is allowed.	docstrings	a_bare_string_after_the_docstring
+FLOW-010.c14	An ellipsis is allowed.	an_ellipsis	a_bare_name
+FLOW-010.c15	A call is allowed.	a_call	a_bare_name

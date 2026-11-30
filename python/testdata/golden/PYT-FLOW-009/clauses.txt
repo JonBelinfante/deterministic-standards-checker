@@ -1,0 +1,4 @@
+FLOW-009.c1	A file with no `global` is allowed.	no_globals	global
+FLOW-009.c2	A `global` statement fails.	no_globals	global
+FLOW-009.c3	A `nonlocal` statement fails.	no_globals	nonlocal
+FLOW-009.c4	A `global` at module level fails.	no_globals	global_at_module_level

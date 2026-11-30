@@ -1,0 +1,8 @@
+FLOW-011.c1	Joined tests are allowed.	joined_tests	an_if_in_an_if
+FLOW-011.c2	An `if` that holds only an `if` fails.	joined_tests	an_if_in_an_if
+FLOW-011.c3	Each outer `if` of three levels is reported.	joined_tests	three_levels
+FLOW-011.c4	An `if` in a loop is judged.	joined_tests	an_if_in_a_loop
+FLOW-011.c5	An inner `if` with an `else` is allowed.	an_inner_if_with_else	an_if_in_an_if
+FLOW-011.c6	An outer `if` with an `else` is allowed.	an_outer_if_with_else	an_if_in_an_if
+FLOW-011.c7	More than one statement is allowed.	more_than_one_statement	an_if_in_an_if
+FLOW-011.c8	An `elif` is allowed.	an_elif	an_if_in_an_if

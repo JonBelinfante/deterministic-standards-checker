@@ -1,0 +1,5 @@
+FLOW-007.c1	A loop with no `else` is allowed.	loops_without_else	for_else
+FLOW-007.c2	A `for` with an `else` fails.	loops_without_else	for_else
+FLOW-007.c3	A `while` with an `else` fails.	loops_without_else	while_else
+FLOW-007.c4	An async `for` with an `else` fails.	loops_without_else	an_async_for_else
+FLOW-007.c5	An `if` with an `else` is allowed.	an_if_else	for_else
