@@ -1,0 +1,14 @@
+LOG-001.c1	A module with its logger is allowed.	a_defined_logger	no_logger
+LOG-001.c2	A logger with an annotation is allowed.	an_annotated_logger	no_logger
+LOG-001.c3	A module that does not log is allowed.	a_module_that_does_not_log	no_logger
+LOG-001.c4	A method called `info` on another name is allowed.	a_method_called_info	no_logger
+LOG-001.c5	A logger of another name is not judged.	another_name	no_logger
+LOG-001.c6	A test is not judged.	a_test_with_no_logger	no_logger
+LOG-001.c7	A module that logs with no logger fails.	a_defined_logger	no_logger
+LOG-001.c8	A logger named by a string fails.	a_defined_logger	a_name_that_is_not_the_module
+LOG-001.c9	A logger made in a function fails.	a_defined_logger	a_logger_in_a_function
+LOG-001.c10	A logger from an imported `getLogger` fails.	a_defined_logger	a_logger_from_an_imported_name
+LOG-001.c11	A logger with two targets fails.	a_defined_logger	two_targets
+LOG-001.c12	A logger with a keyword fails.	a_defined_logger	a_logger_with_keywords
+LOG-001.c13	An annotation with no value fails.	a_defined_logger	an_annotation_with_no_value
+LOG-001.c14	Only the first call is reported.	a_defined_logger	only_the_first_call

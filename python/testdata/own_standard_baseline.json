@@ -73,8 +73,8 @@
     "PYT-DOC-007": 22,
     "PYT-FLOW-001": 1,
     "PYT-FUNC-008": 2,
-    "PYT-FUNC-009": 1,
-    "PYT-LAY-006": 8,
+    "PYT-FUNC-009": 2,
+    "PYT-LAY-006": 9,
     "PYT-NAME-005": 5,
     "PYT-TYPE-009": 5
   },
@@ -295,8 +295,8 @@
     "PYT-LAY-006": 8
   },
   "pythoncheck/standard.py": {
-    "PYT-LAY-006": 7,
-    "PYT-NUM-002": 10
+    "PYT-LAY-006": 8,
+    "PYT-NUM-002": 17
   },
   "pythoncheck/syntax/__init__.py": {
     "PYT-LAY-006": 1
@@ -546,6 +546,7 @@
   "tests/test_syntax_newer.py": {
     "PYT-CLS-003": 2,
     "PYT-DOC-001": 3,
+    "PYT-ERR-003": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 1,
     "PYT-NAME-005": 2

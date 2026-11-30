@@ -153,6 +153,53 @@ def loop_iterables(tree: ast.Module) -> list[ast.AST]:
     return found
 
 
+def walk_outside(
+    root: ast.AST, stops: tuple[type[ast.AST], ...]
+) -> list[ast.AST]:
+    """List what lies under a node, without entering some kinds of node.
+
+    Args:
+        root: The node to look under.
+        stops: The node classes that are listed but not entered.
+
+    Returns:
+        The descendants of `root`, in no fixed order.
+    """
+    found = []
+    pending = list(ast.iter_child_nodes(root))
+    while pending:
+        node = pending.pop()
+        found.append(node)
+        if not isinstance(node, stops):
+            pending.extend(ast.iter_child_nodes(node))
+    return found
+
+
+def inside_main(tree: ast.Module, guarded: bool) -> set[int]:
+    """Collect the identity of every node in `main()`.
+
+    Args:
+        tree: The syntax tree of a file.
+        guarded: Whether the `__main__` block counts as `main()`.
+
+    Returns:
+        The identities of the nodes of each function called `main`, and of
+        the body of each `__main__` block when `guarded` is true.
+    """
+    found: set[int] = set()
+    functions = (ast.FunctionDef, ast.AsyncFunctionDef)
+    for node in ast.walk(tree):
+        if isinstance(node, functions) and node.name == "main":
+            roots = [node]
+        elif guarded and mentions_main(node):
+            roots = node.body
+        else:
+            continue
+        for root in roots:
+            found.update(id(part) for part in ast.walk(root))
+    return found
+
+
 def own_nodes(function: ast.AST) -> list[ast.AST]:
     """List the nodes of a function, leaving out the code inside others.
 

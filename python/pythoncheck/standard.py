@@ -150,6 +150,19 @@ UNITTEST_HOOKS = frozenset(
      "asyncTearDown"}
 )
 
+# Exception classes that have no `Error`, `Exception` or `Warning` ending
+# (ERR-011).
+OTHER_EXCEPTIONS = frozenset(
+    {"KeyboardInterrupt", "StopIteration", "StopAsyncIteration",
+     "SystemExit", "GeneratorExit", "BaseExceptionGroup", "ExceptionGroup"}
+)
+
+# The methods of a logger that write a record (LOG-001 to LOG-006).
+LOG_METHODS = frozenset(
+    {"debug", "info", "warning", "warn", "error", "exception", "critical",
+     "fatal", "log"}
+)
+
 # Modules that are never imported (IMP-006).
 BANNED_MODULES = frozenset(
     {"pickle", "marshal", "shelve", "telnetlib", "ftplib"}

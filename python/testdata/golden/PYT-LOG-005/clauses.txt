@@ -1,0 +1,10 @@
+LOG-005.c1	A logger is allowed.	a_logger	print_in_a_function
+LOG-005.c2	Another function is allowed.	another_function	print_in_a_function
+LOG-005.c3	A method called `print` is allowed.	a_method_called_print	print_in_a_function
+LOG-005.c4	The name `print` with no call is allowed.	a_name_alone	print_in_a_function
+LOG-005.c5	A script may print.	a_script	print_in_a_function
+LOG-005.c6	A test may print.	a_test	print_in_a_function
+LOG-005.c7	`print` in a function fails.	a_logger	print_in_a_function
+LOG-005.c8	`print` at module level fails.	a_logger	print_at_module_level
+LOG-005.c9	`print` to a file fails.	a_logger	print_to_a_file
+LOG-005.c10	`print` in a method fails.	a_logger	print_in_a_method

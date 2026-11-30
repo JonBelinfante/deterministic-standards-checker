@@ -1,0 +1,16 @@
+ERR-008.c1	`sys.exit` in `main()` is allowed.	exit_in_main	exit_in_a_helper
+ERR-008.c2	`sys.exit` in the `__main__` block is allowed.	exit_in_the_guard	exit_in_a_helper
+ERR-008.c3	`raise SystemExit` in the `__main__` block is allowed.	system_exit_in_the_guard	system_exit_in_a_helper
+ERR-008.c4	An exit in a function in `main()` is allowed.	exit_in_a_function_in_main	exit_in_a_helper
+ERR-008.c5	An exit in a method called `main` is allowed.	exit_in_a_method_called_main	exit_in_a_method
+ERR-008.c6	An exit in an async `main()` is allowed.	exit_in_an_async_main	exit_in_a_helper
+ERR-008.c7	An `exit` method of another name is allowed.	another_exit	exit_in_a_helper
+ERR-008.c8	A raise of another exception is allowed.	another_exception	system_exit_in_a_helper
+ERR-008.c9	A bare `raise` is allowed.	a_bare_raise	system_exit_in_a_helper
+ERR-008.c10	`sys.exit` in a helper fails.	exit_in_main	exit_in_a_helper
+ERR-008.c11	`raise SystemExit` in a helper fails.	exit_in_main	system_exit_in_a_helper
+ERR-008.c12	`raise SystemExit(1)` in a helper fails.	exit_in_main	system_exit_with_a_code
+ERR-008.c13	`sys.exit` at module level fails.	exit_in_main	exit_at_module_level
+ERR-008.c14	`sys.exit` in a method fails.	exit_in_main	exit_in_a_method
+ERR-008.c15	`sys.exit` in the `else` of the guard fails.	exit_in_main	exit_in_the_else_of_the_guard
+ERR-008.c16	`sys.exit` in an expression fails.	exit_in_main	exit_in_an_expression

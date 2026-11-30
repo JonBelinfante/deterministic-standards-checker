@@ -1,0 +1,13 @@
+ERR-004.c1	A bare `raise` is allowed.	a_bare_raise	raise_with_no_from
+ERR-004.c2	`raise X from exc` is allowed.	raise_from_the_name	raise_with_no_from
+ERR-004.c3	`raise X from None` is allowed.	raise_from_none	raise_with_no_from
+ERR-004.c4	A raise of the caught name is allowed.	raise_the_caught_name	raise_with_no_from
+ERR-004.c5	A raise outside a handler is allowed.	a_raise_outside_a_handler	raise_with_no_from
+ERR-004.c6	A raise in an inner function is allowed.	a_raise_in_an_inner_function	raise_with_no_from
+ERR-004.c7	An inner handler is judged with its own name.	an_inner_handler_with_its_own_name	an_inner_handler_with_the_outer_name
+ERR-004.c8	A raise with no `from` fails.	raise_from_the_name	raise_with_no_from
+ERR-004.c9	A raise with no `from` after `as` fails.	raise_from_the_name	raise_with_no_from_and_a_name
+ERR-004.c10	A raise from another name fails.	raise_from_the_name	raise_from_another_name
+ERR-004.c11	A raise from a name the handler lacks fails.	raise_from_the_name	raise_from_a_name_the_handler_lacks
+ERR-004.c12	A raise in a nested block fails.	raise_from_the_name	a_raise_in_a_nested_block
+ERR-004.c13	A raise of a class with no call fails.	raise_from_the_name	an_exception_class_with_no_call

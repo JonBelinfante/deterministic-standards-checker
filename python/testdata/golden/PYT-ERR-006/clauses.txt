@@ -1,0 +1,7 @@
+ERR-006.c1	A body of five statements is allowed.	five_statements	six_statements
+ERR-006.c2	A body of one statement is allowed.	one_statement	six_statements
+ERR-006.c3	A long block inside one statement is allowed.	a_long_block_in_one_statement	six_statements
+ERR-006.c4	A body of six statements fails.	five_statements	six_statements
+ERR-006.c5	A body of six statements before `finally` fails.	five_statements	six_with_a_finally
+ERR-006.c6	A body of six statements before `except*` fails.	five_statements	six_in_try_star
+ERR-006.c7	An inner `try` is judged on its own.	five_statements	an_inner_try_is_judged_on_its_own

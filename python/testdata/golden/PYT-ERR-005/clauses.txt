@@ -1,0 +1,12 @@
+ERR-005.c1	A cleanup in `finally` is allowed.	a_cleanup	a_return_in_finally
+ERR-005.c2	A `return` in the body is allowed.	a_return_in_the_body	a_return_in_finally
+ERR-005.c3	A `return` in an inner function is allowed.	a_return_in_an_inner_function	a_return_in_finally
+ERR-005.c4	A `break` in a loop in `finally` is allowed.	a_break_in_a_loop_in_finally	a_break_in_finally
+ERR-005.c5	A `continue` in a loop in `finally` is allowed.	a_continue_in_a_loop_in_finally	a_continue_in_finally
+ERR-005.c6	A `try` with no `finally` is allowed.	no_finally	a_return_in_finally
+ERR-005.c7	A `return` in `finally` fails.	a_cleanup	a_return_in_finally
+ERR-005.c8	A `break` in `finally` fails.	a_cleanup	a_break_in_finally
+ERR-005.c9	A `continue` in `finally` fails.	a_cleanup	a_continue_in_finally
+ERR-005.c10	A `return` in a nested block fails.	a_cleanup	a_return_in_a_nested_block
+ERR-005.c11	A `return` in the `finally` of `try` with `except*` fails.	a_cleanup	a_return_in_try_star
+ERR-005.c12	A `return` in a nested `finally` has one finding.	a_cleanup	a_return_in_a_nested_finally

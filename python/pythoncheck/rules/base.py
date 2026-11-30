@@ -14,7 +14,10 @@ character column, not a byte offset.
 __all__ = [
     "ALL_PROFILES",
     "Finding",
+    "NOT_TESTS",
     "NodeRule",
+    "ONLY_LIBRARIES",
+    "ONLY_SCRIPTS",
     "Outcome",
     "Rule",
     "TokenRule",
@@ -22,6 +25,8 @@ __all__ = [
     "at_node",
     "at_token",
     "combine",
+    "find",
+    "report",
     "walk",
 ]
 
@@ -31,8 +36,14 @@ from dataclasses import dataclass
 from pythoncheck.sources import Source
 from pythoncheck.syntax import tokens as token_module
 
-ALL_PROFILES = ("S", "L", "T")
-LETTERS = {"script": "S", "library": "L", "test": "T"}
+SCRIPT = "S"
+LIBRARY = "L"
+TEST = "T"
+ALL_PROFILES = (SCRIPT, LIBRARY, TEST)
+NOT_TESTS = (SCRIPT, LIBRARY)
+ONLY_SCRIPTS = (SCRIPT,)
+ONLY_LIBRARIES = (LIBRARY,)
+LETTERS = {"script": SCRIPT, "library": LIBRARY, "test": TEST}
 
 
 @dataclass(frozen=True)
@@ -123,10 +134,12 @@ def report(
         detail: What is wrong at each node.
 
     Returns:
-        An outcome for a file that was judged.
+        An outcome for a file that was judged, with the findings in the
+        order of the file.
     """
+    ordered = sorted(items, key=lambda node: (node.lineno, node.col_offset))
     return Outcome(True, tuple(at_node(source, node, detail)
-                               for node in items))
+                               for node in ordered))
 
 
 def at_token(token: token_module.Token, detail: str) -> Finding:

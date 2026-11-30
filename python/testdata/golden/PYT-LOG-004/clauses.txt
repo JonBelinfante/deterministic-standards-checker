@@ -1,0 +1,12 @@
+LOG-004.c1	`basicConfig` in `main()` is allowed.	basic_config_in_main	basic_config_in_a_helper
+LOG-004.c2	A handler added in `main()` is allowed.	a_handler_in_main	a_handler_in_a_helper
+LOG-004.c3	A function inside `main()` is allowed.	a_function_in_main	basic_config_in_a_helper
+LOG-004.c4	An async `main()` is allowed.	an_async_main	basic_config_in_a_helper
+LOG-004.c5	Another call is allowed.	another_call	basic_config_in_a_helper
+LOG-004.c6	A library is not judged.	a_library	basic_config_at_module_level
+LOG-004.c7	`basicConfig` at module level fails.	basic_config_in_main	basic_config_at_module_level
+LOG-004.c8	`basicConfig` in a helper fails.	basic_config_in_main	basic_config_in_a_helper
+LOG-004.c9	A handler added in a helper fails.	basic_config_in_main	a_handler_in_a_helper
+LOG-004.c10	`dictConfig` at module level fails.	basic_config_in_main	dict_config_at_module_level
+LOG-004.c11	`fileConfig` in a helper fails.	basic_config_in_main	file_config_in_a_helper
+LOG-004.c12	`basicConfig` in the `__main__` block fails.	basic_config_in_main	basic_config_in_the_guard

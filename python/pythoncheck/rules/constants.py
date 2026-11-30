@@ -13,7 +13,6 @@ from pythoncheck.sources import Source
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 FIELD_BASES = frozenset(
     {"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag", "NamedTuple"})
-ALLOWED = (0, 1, 2)
 
 
 def _is_number(node: ast.AST) -> bool:
@@ -41,9 +40,8 @@ def _numbers(tree: ast.Module) -> list[ast.AST]:
 
 def _is_plain(node: ast.AST) -> bool:
     # Is a number one that needs no name: 0, 1, -1 or 2?
-    if _is_negative(node):
-        return node.operand.value == 1
-    return node.value in ALLOWED
+    value = -node.operand.value if _is_negative(node) else node.value
+    return value in standard.ALLOWED_NUMBERS
 
 
 def _is_constant_statement(statement: ast.AST) -> bool:
@@ -109,7 +107,7 @@ class NamedNumbers(base.TreeRule):
     """NUM-001: a number other than 0, 1, -1 and 2 has a name."""
 
     rule_id = "PYT-NUM-001"
-    profiles = ("S", "L")
+    profiles = base.NOT_TESTS
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
@@ -124,7 +122,7 @@ class RepeatedStrings(base.TreeRule):
     """NUM-002: the same string appears at most twice in a file."""
 
     rule_id = "PYT-NUM-002"
-    profiles = ("S", "L")
+    profiles = base.NOT_TESTS
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
