@@ -16,6 +16,8 @@ from pythoncheck.rules import (
     layout_lines,
     layout_style,
     naming,
+    naming_files,
+    naming_members,
     struct,
     toplevel,
 )
@@ -28,6 +30,8 @@ FAMILIES: tuple = (
     layout_lines,
     layout_style,
     naming,
+    naming_files,
+    naming_members,
     struct,
     toplevel,
 )

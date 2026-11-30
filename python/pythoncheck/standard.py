@@ -10,6 +10,7 @@ __all__ = [
     "BANNED_MODULES",
     "BIDI_CONTROLS",
     "CONFUSABLES",
+    "PYTHON_DUNDERS",
     "BUILTINS_3_12",
     "BUILTINS_UNION",
     "CHECKSUM_ENDINGS",
@@ -91,6 +92,35 @@ CONFUSABLES = {
     "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...",
     "\u2032": "'", "\u2033": '"',
 }
+
+# The names of the form `__x__` that Python defines, and the two that every
+# project uses by convention (NAME-010). The list is fixed here.
+PYTHON_DUNDERS = frozenset(
+    """
+    __abs__ __add__ __aenter__ __aexit__ __aiter__ __all__ __and__
+    __annotations__ __anext__ __await__ __bases__ __bool__ __buffer__
+    __builtins__ __bytes__ __cached__ __call__ __ceil__ __class__
+    __class_getitem__ __complex__ __contains__ __copy__ __debug__
+    __deepcopy__ __del__ __delattr__ __delete__ __delitem__ __dict__
+    __dir__ __divmod__ __doc__ __enter__ __eq__ __exit__ __file__
+    __firstlineno__ __float__ __floor__ __floordiv__ __format__ __fspath__
+    __ge__ __get__ __getattr__ __getattribute__ __getitem__ __getnewargs__
+    __getnewargs_ex__ __getstate__ __gt__ __hash__ __iadd__ __iand__
+    __ifloordiv__ __ilshift__ __imatmul__ __imod__ __imul__ __index__
+    __init__ __init_subclass__ __instancecheck__ __int__ __invert__ __ior__
+    __ipow__ __irshift__ __isub__ __iter__ __itruediv__ __ixor__ __le__
+    __len__ __length_hint__ __loader__ __lshift__ __lt__ __main__ __matmul__
+    __missing__ __mod__ __module__ __mro__ __mro_entries__ __mul__ __name__
+    __ne__ __neg__ __new__ __or__ __package__ __path__ __pos__ __pow__
+    __prepare__ __qualname__ __radd__ __rand__ __rdivmod__ __reduce__
+    __reduce_ex__ __release_buffer__ __repr__ __reversed__ __rfloordiv__
+    __rlshift__ __rmatmul__ __rmod__ __rmul__ __ror__ __round__ __rpow__
+    __rrshift__ __rshift__ __rsub__ __rtruediv__ __rxor__ __set__
+    __set_name__ __setattr__ __setitem__ __setstate__ __sizeof__ __slots__
+    __spec__ __static_attributes__ __str__ __sub__ __subclasscheck__
+    __subclasses__ __truediv__ __trunc__ __version__ __xor__ __replace__
+    """.split()
+)
 
 # Calls that make a type, a type variable or a class, so that the name they
 # are assigned to is written like a class (NAME-001, NAME-002).

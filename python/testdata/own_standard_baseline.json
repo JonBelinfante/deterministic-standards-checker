@@ -68,7 +68,8 @@
     "PYT-LAY-006": 2
   },
   "pythoncheck/rules/struct.py": {
-    "PYT-LAY-006": 5
+    "PYT-LAY-006": 5,
+    "PYT-NAME-006": 1
   },
   "pythoncheck/rules/toplevel.py": {
     "PYT-LAY-006": 7,
@@ -87,7 +88,7 @@
     "PYT-LAY-006": 8
   },
   "pythoncheck/standard.py": {
-    "PYT-LAY-006": 6
+    "PYT-LAY-006": 7
   },
   "pythoncheck/syntax/__init__.py": {
     "PYT-LAY-006": 1
@@ -127,11 +128,15 @@
   },
   "tests/syntax_facts.py": {
     "PYT-LAY-006": 3,
-    "PYT-NAME-005": 8
+    "PYT-NAME-005": 8,
+    "PYT-NAME-007": 1
   },
   "tests/test_architecture.py": {
     "PYT-LAY-005": 45,
     "PYT-LAY-006": 9
+  },
+  "tests/test_catalogue.py": {
+    "PYT-NAME-007": 1
   },
   "tests/test_clauses.py": {
     "PYT-LAY-005": 1
@@ -150,11 +155,15 @@
     "PYT-LAY-005": 8,
     "PYT-LAY-006": 1
   },
+  "tests/test_names.py": {
+    "PYT-NAME-007": 1
+  },
   "tests/test_no_secret_in_output.py": {
     "PYT-LAY-006": 5
   },
   "tests/test_orchestrator.py": {
-    "PYT-NAME-005": 2
+    "PYT-NAME-005": 2,
+    "PYT-NAME-007": 1
   },
   "tests/test_own_standard.py": {
     "PYT-LAY-006": 3
@@ -182,6 +191,9 @@
     "PYT-NAME-005": 16,
     "PYT-STRUCT-005": 1
   },
+  "tests/test_sources.py": {
+    "PYT-NAME-007": 1
+  },
   "tests/test_standard.py": {
     "PYT-LAY-005": 2,
     "PYT-LAY-006": 2,
@@ -202,7 +214,8 @@
   },
   "tests/test_syntax_tokens.py": {
     "PYT-LAY-005": 1,
-    "PYT-NAME-005": 3
+    "PYT-NAME-005": 3,
+    "PYT-NAME-007": 1
   },
   "tests/test_syntax_tree.py": {
     "PYT-LAY-006": 1
