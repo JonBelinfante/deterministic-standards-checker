@@ -13,14 +13,14 @@ LIB = "# python-kind: library\n"
 TEST = "# python-kind: test\n"
 
 
-def source_of(data: bytes | str) -> Source:
+def _source_of(data: bytes | str) -> Source:
     raw = data if isinstance(data, bytes) else data.encode("utf-8")
     return Source("a.py", raw, parse.parse(raw))
 
 
-def positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list:
     return [(item.line, item.column)
-            for item in rule.check(source_of(data)).findings]
+            for item in rule.check(_source_of(data)).findings]
 
 
 def binding_of(text: str, name: str) -> scopes.Binding:
@@ -31,12 +31,12 @@ def binding_of(text: str, name: str) -> scopes.Binding:
 class EveryNamingRule(unittest.TestCase):
     def test_a_file_that_does_not_parse_is_not_judged(self):
         for cls in naming.RULES:
-            outcome = cls().check(source_of(LIB + "def (:\n"))
+            outcome = cls().check(_source_of(LIB + "def (:\n"))
             self.assertFalse(outcome.applicable, cls.rule_id)
 
     def test_a_file_with_no_name_to_judge_has_no_finding(self):
         for cls in naming.RULES:
-            outcome = cls().check(source_of(LIB))
+            outcome = cls().check(_source_of(LIB))
             self.assertEqual((outcome.applicable, outcome.findings),
                              (True, ()), cls.rule_id)
 
@@ -84,17 +84,17 @@ class TheSnakeRule(unittest.TestCase):
     rule = naming.SnakeCase()
 
     def test_the_words_say_what_is_wrong(self):
-        (found,) = self.rule.check(source_of(LIB + "myVar = 1\n")).findings
+        (found,) = self.rule.check(_source_of(LIB + "myVar = 1\n")).findings
         self.assertEqual(found.detail, "a name that is not snake case")
 
     def test_a_hook_is_allowed_only_in_a_test(self):
         text = "class A:\n    def setUp(self):\n        pass\n"
-        self.assertEqual(positions(self.rule, TEST + text), [])
-        self.assertEqual(positions(self.rule, LIB + text), [(3, 5)])
+        self.assertEqual(_positions(self.rule, TEST + text), [])
+        self.assertEqual(_positions(self.rule, LIB + text), [(3, 5)])
 
     def test_the_column_counts_characters(self):
         text = LIB + 'text = "\u00e9"; myVar = 1\n'
-        self.assertEqual(positions(self.rule, text), [(2, 13)])
+        self.assertEqual(_positions(self.rule, text), [(2, 13)])
 
 
 class TheClassRule(unittest.TestCase):
@@ -103,7 +103,7 @@ class TheClassRule(unittest.TestCase):
     def test_the_words_say_which_fault(self):
         text = (LIB + "class bad:\n    pass\n\n\n"
                 "class Worse(Exception):\n    pass\n")
-        details = [item.detail for item in self.rule.check(source_of(text))
+        details = [item.detail for item in self.rule.check(_source_of(text))
                    .findings]
         self.assertEqual(details, [
             "a type name that is not Pascal case",
@@ -111,16 +111,16 @@ class TheClassRule(unittest.TestCase):
 
     def test_a_warning_wants_warning(self):
         text = LIB + "class Alert(Warning):\n    pass\n"
-        (found,) = self.rule.check(source_of(text)).findings
+        (found,) = self.rule.check(_source_of(text)).findings
         self.assertIn("`Warning`", found.detail)
 
     def test_a_base_with_brackets_is_read_by_its_name(self):
         text = LIB + "class Box(Generic[T]):\n    pass\n"
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_class_with_no_base_is_not_an_exception(self):
         text = LIB + "class Alert:\n    pass\n"
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
 
 class TheConstantRule(unittest.TestCase):
@@ -128,43 +128,43 @@ class TheConstantRule(unittest.TestCase):
 
     def test_a_name_assigned_a_literal_in_two_places_is_not_a_constant(self):
         text = LIB + "limit = 5\nif limit:\n    limit = 6\n"
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_name_that_is_also_a_function_is_not_a_constant(self):
         text = LIB + "limit = 5\n\n\ndef limit():\n    pass\n"
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_the_position_is_the_name(self):
         text = LIB + "x = 1\nlimit: int = 5\n"
-        self.assertEqual(positions(self.rule, text), [(2, 1), (3, 1)])
+        self.assertEqual(_positions(self.rule, text), [(2, 1), (3, 1)])
 
     def test_an_annotation_with_no_value_is_not_a_constant(self):
-        self.assertEqual(positions(self.rule, LIB + "limit: int\n"), [])
+        self.assertEqual(_positions(self.rule, LIB + "limit: int\n"), [])
 
 
 class TheBuiltinRule(unittest.TestCase):
     rule = naming.NoShadowedBuiltins()
 
     def test_the_words_do_not_name_the_builtin(self):
-        (found,) = self.rule.check(source_of(LIB + "input = 1\n")).findings
+        (found,) = self.rule.check(_source_of(LIB + "input = 1\n")).findings
         self.assertEqual(found.detail, "a name that hides a builtin")
 
     def test_a_name_in_a_test_is_judged_too(self):
-        self.assertEqual(positions(self.rule, TEST + "id = 1\n"), [(2, 1)])
+        self.assertEqual(_positions(self.rule, TEST + "id = 1\n"), [(2, 1)])
 
 
 class TheLetterRule(unittest.TestCase):
     rule = naming.NoSingleLetterNames()
 
     def test_the_words_say_what_is_wrong(self):
-        (found,) = self.rule.check(source_of(LIB + "n = 1\n")).findings
+        (found,) = self.rule.check(_source_of(LIB + "n = 1\n")).findings
         self.assertEqual(found.detail, "a name of one letter")
 
     def test_a_type_variable_made_by_a_call_in_a_class_is_allowed(self):
         text = LIB + "class Holder:\n    T = TypeVar('T')\n"
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_param_spec_and_a_tuple_variable_are_type_variables(self):
         text = (LIB + "P = ParamSpec('P')\nV = TypeVarTuple('V')\n"
                 "def func[*S, **R](x: S) -> R:\n    pass\n")
-        self.assertEqual(positions(self.rule, text), [(4, 19)])
+        self.assertEqual(_positions(self.rule, text), [(4, 19)])

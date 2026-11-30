@@ -1,0 +1,14 @@
+DOC-004.c1	The sections are `Args:`, `Returns:` and `Raises:`, in order.	sections_in_order	returns_before_args
+DOC-004.c2	`Yields:` is a section too.	a_generator_with_yields	yields_before_args
+DOC-004.c3	`Raises:` comes after `Returns:`.	sections_in_order	raises_before_returns
+DOC-004.c4	The title `Arguments:` fails.	sections_in_order	the_title_arguments
+DOC-004.c5	The title `Parameters:` fails.	sections_in_order	the_title_parameters
+DOC-004.c6	The title `Params:` fails.	sections_in_order	the_title_params
+DOC-004.c7	The title `Return:` fails.	sections_in_order	the_title_return
+DOC-004.c8	The title `Yield:` fails.	sections_in_order	the_title_yield
+DOC-004.c9	The title `Raise:` fails.	sections_in_order	the_title_raise
+DOC-004.c10	A section has indented entries.	sections_in_order	a_section_with_no_entries
+DOC-004.c11	An entry is indented below its title.	sections_in_order	a_section_followed_by_text_that_is_not_indented
+DOC-004.c12	An `Attributes:` section is allowed.	an_attributes_section	returns_before_args
+DOC-004.c13	A docstring with no sections is allowed.	no_sections	returns_before_args
+DOC-004.c14	A title inside a sentence is not a section.	a_section_title_in_a_sentence	returns_before_args

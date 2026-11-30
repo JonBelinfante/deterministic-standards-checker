@@ -12,6 +12,7 @@ from pythoncheck.rules import (
     annotations,
     base,
     comments,
+    docstrings,
     header,
     importing,
     layout_bytes,
@@ -28,6 +29,7 @@ from pythoncheck.rules import (
 FAMILIES: tuple = (
     annotations,
     comments,
+    docstrings,
     header,
     importing,
     layout_bytes,

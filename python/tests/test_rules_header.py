@@ -15,14 +15,14 @@ TEST = "# python-kind: test\n"
 SECRET = "q9z7-VALUE-4411"
 
 
-def source_of(data: bytes | str) -> Source:
+def _source_of(data: bytes | str) -> Source:
     raw = data if isinstance(data, bytes) else data.encode("utf-8")
     return Source("a.py", raw, parse.parse(raw))
 
 
-def positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list:
     return [(item.line, item.column)
-            for item in rule.check(source_of(data)).findings]
+            for item in rule.check(_source_of(data)).findings]
 
 
 class TheShebangRule(unittest.TestCase):
@@ -30,9 +30,9 @@ class TheShebangRule(unittest.TestCase):
 
     def test_each_profile_has_its_own_words(self):
         details = {
-            "script": self.rule.check(source_of("# python-kind: script\n")),
-            "library": self.rule.check(source_of(SHEBANG + LIB)),
-            "none": self.rule.check(source_of("#!/bin/sh\nx = 1\n")),
+            "script": self.rule.check(_source_of("# python-kind: script\n")),
+            "library": self.rule.check(_source_of(SHEBANG + LIB)),
+            "none": self.rule.check(_source_of("#!/bin/sh\nx = 1\n")),
         }
         self.assertEqual(
             {k: v.findings[0].detail for k, v in details.items()},
@@ -43,24 +43,24 @@ class TheShebangRule(unittest.TestCase):
         )
 
     def test_an_empty_file_is_judged_by_its_profile(self):
-        outcome = self.rule.check(source_of(b""))
+        outcome = self.rule.check(_source_of(b""))
         self.assertEqual(outcome, base.Outcome(True, ()))
 
     def test_a_file_with_a_byte_order_mark_is_judged_after_it(self):
         data = b"\xef\xbb\xbf" + (SCRIPT + "x = 1\n").encode("utf-8")
-        self.assertEqual(positions(self.rule, data), [])
+        self.assertEqual(_positions(self.rule, data), [])
 
     def test_a_file_with_carriage_returns_is_judged_without_them(self):
         text = (SCRIPT + "x = 1\n").replace("\n", "\r\n")
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_file_that_does_not_parse_is_still_judged(self):
-        self.assertEqual(positions(self.rule, LIB + "def (:\n"), [])
-        self.assertEqual(positions(self.rule, SHEBANG + LIB + "def (:\n"),
+        self.assertEqual(_positions(self.rule, LIB + "def (:\n"), [])
+        self.assertEqual(_positions(self.rule, SHEBANG + LIB + "def (:\n"),
                          [(1, 1)])
 
     def test_a_file_that_is_not_text_is_not_judged(self):
-        self.assertFalse(self.rule.check(source_of(b"\xff")).applicable)
+        self.assertFalse(self.rule.check(_source_of(b"\xff")).applicable)
 
 
 class TheFirstStatementRule(unittest.TestCase):
@@ -68,43 +68,43 @@ class TheFirstStatementRule(unittest.TestCase):
 
     def test_a_test_and_a_file_with_no_profile_are_not_judged(self):
         for head in (TEST, ""):
-            outcome = self.rule.check(source_of(head + "x = 1\n"))
+            outcome = self.rule.check(_source_of(head + "x = 1\n"))
             self.assertFalse(outcome.applicable)
 
     def test_a_file_that_does_not_parse_is_not_judged(self):
-        self.assertFalse(self.rule.check(source_of(LIB + "def (:\n"))
+        self.assertFalse(self.rule.check(_source_of(LIB + "def (:\n"))
                          .applicable)
 
     def test_the_position_is_the_first_statement(self):
         text = LIB + "# note\n\n  \nx = 1\n"
-        self.assertEqual(positions(self.rule, text), [(5, 1)])
+        self.assertEqual(_positions(self.rule, text), [(5, 1)])
 
     def test_a_multi_line_docstring_is_a_docstring(self):
         text = LIB + '"""Do a thing.\n\nMore.\n"""\n'
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_single_quoted_docstring_is_a_docstring(self):
-        self.assertEqual(positions(self.rule, LIB + "'Do a thing.'\n"), [])
+        self.assertEqual(_positions(self.rule, LIB + "'Do a thing.'\n"), [])
 
 
 class TheSummaryRule(unittest.TestCase):
     rule = header.SummarySentence()
 
     def test_no_docstring_is_not_applicable(self):
-        self.assertFalse(self.rule.check(source_of(LIB + "x = 1\n"))
+        self.assertFalse(self.rule.check(_source_of(LIB + "x = 1\n"))
                          .applicable)
 
     def test_a_file_that_does_not_parse_is_not_judged(self):
-        self.assertFalse(self.rule.check(source_of(LIB + "def (:\n"))
+        self.assertFalse(self.rule.check(_source_of(LIB + "def (:\n"))
                          .applicable)
 
     def test_the_words_do_not_quote_the_docstring(self):
         text = LIB + f'"""{SECRET}"""\n'
-        (found,) = self.rule.check(source_of(text)).findings
+        (found,) = self.rule.check(_source_of(text)).findings
         self.assertNotIn(SECRET, found.detail)
 
     def test_a_docstring_with_leading_space_is_judged_by_its_text(self):
-        self.assertEqual(positions(self.rule, LIB + '"""  Do a thing."""\n'),
+        self.assertEqual(_positions(self.rule, LIB + '"""  Do a thing."""\n'),
                          [])
 
 
@@ -115,11 +115,11 @@ class TheSectionsRule(unittest.TestCase):
     def test_sections_that_are_indented_are_cleaned_first(self):
         text = SCRIPT + '"""Do a thing.' + self.sections.replace(
             "\n", "\n    ") + '\n    """\n'
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_the_details_say_which_section_is_missing(self):
         text = SCRIPT + '"""Do a thing."""\n'
-        details = [item.detail for item in self.rule.check(source_of(text))
+        details = [item.detail for item in self.rule.check(_source_of(text))
                    .findings]
         self.assertEqual(details, ["the docstring has no `Usage:` section",
                                    "the docstring has no `Exit codes:` "
@@ -128,12 +128,12 @@ class TheSectionsRule(unittest.TestCase):
     def test_the_order_is_judged_only_when_both_are_there(self):
         text = SCRIPT + ('"""Do a thing.\n\nExit codes:\n    0  done.\n\n'
                          'Usage:\n    a\n"""\n')
-        (found,) = self.rule.check(source_of(text)).findings
+        (found,) = self.rule.check(_source_of(text)).findings
         self.assertEqual(found.detail,
                          "`Usage:` must come before `Exit codes:`")
 
     def test_a_file_that_does_not_parse_is_not_judged(self):
-        self.assertFalse(self.rule.check(source_of(SCRIPT + "def (:\n"))
+        self.assertFalse(self.rule.check(_source_of(SCRIPT + "def (:\n"))
                          .applicable)
 
 
@@ -142,32 +142,32 @@ class TheSuppressionRule(unittest.TestCase):
 
     def test_a_file_with_no_tokens_is_not_judged(self):
         for data in (b"\xff", (LIB + 'x = t"a"  # noqa\n').encode("utf-8")):
-            self.assertFalse(self.rule.check(source_of(data)).applicable)
+            self.assertFalse(self.rule.check(_source_of(data)).applicable)
 
     def test_a_file_that_does_not_parse_is_still_judged(self):
         text = LIB + "x = = 1  # noqa\n"
-        self.assertEqual(positions(self.rule, text), [(2, 10)])
+        self.assertEqual(_positions(self.rule, text), [(2, 10)])
 
     def test_the_column_is_a_character_column(self):
         text = LIB + 's = "éé"  # noqa\n'
-        self.assertEqual(positions(self.rule, text), [(2, 11)])
+        self.assertEqual(_positions(self.rule, text), [(2, 11)])
 
     def test_every_marker_of_the_standard_is_found(self):
         for marker in standard.SUPPRESSIONS:
             comment = "# " + marker.replace(":", ": ")
             with self.subTest(marker=marker):
                 self.assertEqual(
-                    positions(self.rule, LIB + f"x = 1  {comment}\n"),
+                    _positions(self.rule, LIB + f"x = 1  {comment}\n"),
                     [(2, 8)])
 
     def test_the_words_do_not_quote_the_comment(self):
         text = LIB + f"x = 1  # noqa {SECRET}\n"
-        (found,) = self.rule.check(source_of(text)).findings
+        (found,) = self.rule.check(_source_of(text)).findings
         self.assertNotIn(SECRET, found.detail)
 
     def test_a_docstring_is_not_a_comment(self):
         text = LIB + '"""Do a thing # noqa."""\n'
-        self.assertEqual(positions(self.rule, text), [])
+        self.assertEqual(_positions(self.rule, text), [])
 
 
 class TheSummaryFact(unittest.TestCase):
