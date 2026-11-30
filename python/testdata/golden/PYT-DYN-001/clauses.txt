@@ -1,0 +1,9 @@
+DYN-001.c1	Another call is allowed.	another_call	eval
+DYN-001.c2	`re.compile` is allowed.	re_compile	compile
+DYN-001.c3	A `compile` imported from `re` is allowed.	an_imported_compile	compile
+DYN-001.c4	A method called `eval` is allowed.	a_method_called_eval	eval
+DYN-001.c5	The name `eval` with no call is allowed.	a_name_alone	eval
+DYN-001.c6	`eval` fails.	another_call	eval
+DYN-001.c7	`exec` fails.	another_call	exec
+DYN-001.c8	`compile` fails.	another_call	compile
+DYN-001.c9	A call at module level fails.	another_call	at_module_level

@@ -1,0 +1,16 @@
+RE-001.c1	A literal is allowed.	a_literal	a_parameter
+RE-001.c2	A literal in a `match` is allowed.	a_literal_in_a_match	a_parameter
+RE-001.c3	A module-level constant is allowed.	a_module_constant	a_name_set_to_a_value
+RE-001.c4	A bytes literal is allowed.	a_bytes_literal	a_parameter
+RE-001.c5	A pattern given by keyword is allowed.	a_keyword_pattern	a_parameter
+RE-001.c6	A call with no pattern is not judged.	no_pattern	a_parameter
+RE-001.c7	A function that takes no pattern is not judged.	a_function_not_judged	a_parameter
+RE-001.c8	A method of a compiled pattern is not judged.	a_compiled_pattern_method	a_parameter
+RE-001.c9	A parameter fails.	a_literal	a_parameter
+RE-001.c10	An f-string fails.	a_literal	an_f_string
+RE-001.c11	A sum of strings fails.	a_literal	a_sum
+RE-001.c12	A call fails.	a_literal	a_call
+RE-001.c13	An attribute fails.	a_literal	an_attribute
+RE-001.c14	A constant set in a function fails.	a_literal	a_local_constant
+RE-001.c15	A name that is not a literal fails.	a_literal	a_name_set_to_a_value
+RE-001.c16	An imported function is judged.	a_literal	an_imported_function

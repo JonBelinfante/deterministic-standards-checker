@@ -1,0 +1,16 @@
+IO-002.c1	A list is allowed.	a_list	a_string
+IO-002.c2	A name is allowed.	a_name	a_string
+IO-002.c3	`shell=False` is allowed.	shell_false	shell_true
+IO-002.c4	A tuple is allowed.	a_tuple	a_string
+IO-002.c5	A sum of lists is allowed.	a_list_sum	a_string_sum
+IO-002.c6	A call of another module is allowed.	another_call	a_string
+IO-002.c7	A command as a string fails.	a_list	a_string
+IO-002.c8	`shell=True` fails.	a_list	shell_true
+IO-002.c9	A command as an f-string fails.	a_list	an_f_string
+IO-002.c10	A command as a sum of strings fails.	a_list	a_string_sum
+IO-002.c11	A command with `%` fails.	a_list	a_string_percent
+IO-002.c12	`getoutput` fails.	a_list	get_output
+IO-002.c13	`getstatusoutput` fails.	a_list	get_status_output
+IO-002.c14	`check_call` with a shell fails.	a_list	check_call_with_shell
+IO-002.c15	An imported `run` fails.	a_list	an_imported_run
+IO-002.c16	An alias of `subprocess` fails.	a_list	an_alias

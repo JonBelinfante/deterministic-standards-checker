@@ -1,0 +1,8 @@
+DYN-005.c1	A dict is allowed.	a_dict	globals
+DYN-005.c2	A method called `vars` is allowed.	a_method_called_vars	vars_of_a_name
+DYN-005.c3	The name `vars` with no call is allowed.	a_name_alone	vars_of_a_name
+DYN-005.c4	A call of another name is allowed.	another_name	globals
+DYN-005.c5	`globals()` fails.	a_dict	globals
+DYN-005.c6	`locals()` fails.	a_dict	locals
+DYN-005.c7	`vars(x)` fails.	a_dict	vars_of_a_name
+DYN-005.c8	`vars()` fails.	a_dict	vars_with_no_argument

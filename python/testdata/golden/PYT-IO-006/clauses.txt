@@ -1,0 +1,8 @@
+IO-006.c1	A parameter is allowed.	a_parameter	input_with_no_prompt
+IO-006.c2	The name `input` with no call is allowed.	the_name_alone	input_with_no_prompt
+IO-006.c3	A method called `input` is allowed.	a_method_called_input	input_with_no_prompt
+IO-006.c4	A script may call `input`.	a_script	input_with_no_prompt
+IO-006.c5	A test may call `input`.	a_test	input_with_no_prompt
+IO-006.c6	`input()` in a library fails.	a_parameter	input_with_no_prompt
+IO-006.c7	`input` with a prompt fails.	a_parameter	input_with_a_prompt
+IO-006.c8	`input` that is assigned fails.	a_parameter	input_assigned

@@ -10,6 +10,7 @@
     "PYT-DOC-006": 4,
     "PYT-DOC-007": 2,
     "PYT-DOC-008": 1,
+    "PYT-DYN-003": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
     "PYT-NUM-002": 1,
@@ -108,6 +109,8 @@
     "PYT-FUNC-009": 7,
     "PYT-LAY-006": 13,
     "PYT-NUM-002": 2,
+    "PYT-RE-001": 1,
+    "PYT-RE-003": 1,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-009": 7
   },
@@ -125,6 +128,7 @@
     "PYT-DOC-002": 9,
     "PYT-DOC-006": 8,
     "PYT-DOC-007": 5,
+    "PYT-DYN-006": 1,
     "PYT-FLOW-001": 1,
     "PYT-LAY-006": 10,
     "PYT-NAME-005": 1,
@@ -153,6 +157,9 @@
     "PYT-FUNC-004": 1,
     "PYT-NUM-001": 1,
     "PYT-NUM-002": 2
+  },
+  "pythoncheck/rules/flow.py": {
+    "PYT-DYN-003": 1
   },
   "pythoncheck/rules/functions.py": {
     "PYT-FLOW-001": 2,
@@ -393,6 +400,8 @@
     "PYT-DOC-001": 11,
     "PYT-FLOW-013": 3,
     "PYT-IMP-004": 1,
+    "PYT-IO-001": 1,
+    "PYT-IO-003": 1,
     "PYT-NAME-005": 1
   },
   "tests/test_complexity.py": {
@@ -446,6 +455,7 @@
   "tests/test_own_standard.py": {
     "PYT-FLOW-013": 1,
     "PYT-IMP-004": 1,
+    "PYT-IO-001": 2,
     "PYT-LAY-006": 3,
     "PYT-TYPE-009": 1
   },
@@ -458,10 +468,12 @@
     "PYT-DOC-001": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 1,
+    "PYT-RE-001": 1,
     "PYT-TYPE-009": 1
   },
   "tests/test_registry.py": {
     "PYT-DOC-001": 4,
+    "PYT-DYN-005": 2,
     "PYT-FLOW-013": 1
   },
   "tests/test_rules_base.py": {
@@ -537,6 +549,7 @@
     "PYT-DOC-001": 1,
     "PYT-FLOW-013": 1,
     "PYT-IMP-004": 1,
+    "PYT-IO-001": 4,
     "PYT-NAME-005": 5,
     "PYT-TYPE-009": 1
   },

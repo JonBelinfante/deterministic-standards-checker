@@ -1,0 +1,9 @@
+IO-003.c1	A call with both is allowed.	check_and_timeout	neither
+IO-003.c2	Keywords that are passed on are allowed.	hidden_keywords	neither
+IO-003.c3	Another `subprocess` function is allowed.	another_function	neither
+IO-003.c4	A `run` of another name is allowed.	another_run	neither
+IO-003.c5	A call with neither fails.	check_and_timeout	neither
+IO-003.c6	A call with no timeout fails.	check_and_timeout	no_timeout
+IO-003.c7	A call with no check fails.	check_and_timeout	no_check
+IO-003.c8	An imported `run` fails.	check_and_timeout	an_imported_run
+IO-003.c9	An alias of `subprocess` fails.	check_and_timeout	an_alias

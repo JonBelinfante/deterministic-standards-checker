@@ -1,6 +1,7 @@
 # python-kind: test
 """The import facts (F-3): groups, banned modules and the sort key."""
 
+import ast
 import unittest
 
 from pythoncheck import imports
@@ -77,3 +78,33 @@ class TheSortKey(unittest.TestCase):
         self.assertEqual(imports.sort_key("Foo.Bar"), "foo.bar")
         ordered = sorted(["b", "A", "c.d", "C"], key=imports.sort_key)
         self.assertEqual(ordered, ["A", "b", "C", "c.d"])
+
+
+class TheBoundNames(unittest.TestCase):
+    def test_what_each_form_of_import_binds(self):
+        tree = ast.parse(
+            "import os\nimport os.path\nimport numpy as np\n"
+            "import a.b as c\nfrom m import n\nfrom m import n as k\n"
+            "from . import local\nfrom .rel import other\nfrom m import *\n")
+        self.assertEqual(
+            imports.aliases(tree),
+            {"os": "os", "np": "numpy", "c": "a.b", "n": "m.n",
+             "k": "m.n"})
+
+    def test_a_chain_is_resolved_through_the_imports(self):
+        tree = ast.parse("import numpy as np\nnp.linalg.norm(x)\n")
+        known = imports.aliases(tree)
+        call = tree.body[1].value
+        self.assertEqual(imports.dotted(call.func, known),
+                         "numpy.linalg.norm")
+
+    def test_a_node_that_is_not_a_chain_has_no_path(self):
+        call = ast.parse("f().x").body[0].value
+        self.assertEqual(imports.dotted(call, {}), "")
+
+    def test_the_calls_of_given_paths_come_in_file_order(self):
+        tree = ast.parse(
+            "from os import system as run\nimport os\n"
+            "os.system(a)\nrun(b)\nother(c)\n")
+        found = imports.called(tree, frozenset({"os.system"}))
+        self.assertEqual([node.lineno for node in found], [3, 4])

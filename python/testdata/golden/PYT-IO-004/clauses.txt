@@ -1,0 +1,11 @@
+IO-004.c1	`subprocess` is allowed.	subprocess	system
+IO-004.c2	Another `os` function is allowed.	another_os_function	system
+IO-004.c3	A function of `os.path` is allowed.	a_path_function	system
+IO-004.c4	A method called `system` is allowed.	a_method_called_system	system
+IO-004.c5	`os.system` fails.	subprocess	system
+IO-004.c6	`os.popen` fails.	subprocess	popen
+IO-004.c7	`os.execv` fails.	subprocess	execv
+IO-004.c8	`os.execvp` fails.	subprocess	execvp
+IO-004.c9	`os.execl` fails.	subprocess	execl
+IO-004.c10	An imported `system` fails.	subprocess	an_imported_system
+IO-004.c11	An alias of `os` fails.	subprocess	an_alias

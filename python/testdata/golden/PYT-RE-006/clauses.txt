@@ -1,0 +1,14 @@
+RE-006.c1	A group that repeats is allowed.	a_plain_repeat	plus_plus
+RE-006.c2	A group with a repeat inside is allowed.	a_group_with_a_repeat	plus_plus
+RE-006.c3	Two repeats side by side are allowed.	two_repeats	plus_plus
+RE-006.c4	An optional group is allowed.	an_optional_group	plus_plus
+RE-006.c5	A repeat in a class is not a repeat.	a_class	plus_plus
+RE-006.c6	An escaped plus is not a repeat.	an_escaped_plus	plus_plus
+RE-006.c7	`(a+)+` fails.	a_plain_repeat	plus_plus
+RE-006.c8	`(a*)*` fails.	a_plain_repeat	star_star
+RE-006.c9	`(.*)*` fails.	a_plain_repeat	dot_star_star
+RE-006.c10	A non-capturing group fails.	a_plain_repeat	a_non_capturing_group
+RE-006.c11	An open range fails.	a_plain_repeat	an_open_range
+RE-006.c12	Two levels fail.	a_plain_repeat	two_levels
+RE-006.c13	A pattern in a `match` fails.	a_plain_repeat	in_a_match
+RE-006.c14	A constant fails.	a_plain_repeat	a_constant

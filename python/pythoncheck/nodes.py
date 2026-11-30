@@ -200,6 +200,34 @@ def inside_main(tree: ast.Module, guarded: bool) -> set[int]:
     return found
 
 
+def assignment_targets(statement: ast.AST) -> list[ast.AST]:
+    """List what a statement assigns to, with tuples and lists opened.
+
+    Args:
+        statement: Any node.
+
+    Returns:
+        The targets of an `Assign`, `AugAssign` or `AnnAssign`, and an
+        empty list for any other node.
+    """
+    if isinstance(statement, ast.Assign):
+        pending = list(statement.targets)
+    elif isinstance(statement, (ast.AugAssign, ast.AnnAssign)):
+        pending = [statement.target]
+    else:
+        return []
+    found = []
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (ast.Tuple, ast.List)):
+            pending.extend(item.elts)
+        elif isinstance(item, ast.Starred):
+            pending.append(item.value)
+        else:
+            found.append(item)
+    return found
+
+
 def own_nodes(function: ast.AST) -> list[ast.AST]:
     """List the nodes of a function, leaving out the code inside others.
 

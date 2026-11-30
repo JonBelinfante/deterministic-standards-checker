@@ -1,0 +1,11 @@
+RE-005.c1	A pattern of forty characters is allowed.	forty_characters	forty_one_characters
+RE-005.c2	A long pattern with `re.VERBOSE` is allowed.	a_long_verbose_pattern	forty_one_characters
+RE-005.c3	A long pattern with `re.X` is allowed.	a_long_verbose_pattern_with_x	forty_one_characters
+RE-005.c4	A long pattern with `flags=re.VERBOSE` is allowed.	a_long_verbose_keyword	a_long_match
+RE-005.c5	A short pattern is allowed.	a_short_pattern	forty_one_characters
+RE-005.c6	A long bytes pattern with `re.VERBOSE` is allowed.	a_long_bytes_pattern_in_verbose	a_long_bytes_pattern
+RE-005.c7	A pattern of forty-one characters fails.	forty_characters	forty_one_characters
+RE-005.c8	A long pattern in a `match` fails.	forty_characters	a_long_match
+RE-005.c9	A long constant fails.	forty_characters	a_long_constant
+RE-005.c10	Another flag does not make a pattern verbose.	forty_characters	another_flag
+RE-005.c11	A long bytes pattern fails.	forty_characters	a_long_bytes_pattern
