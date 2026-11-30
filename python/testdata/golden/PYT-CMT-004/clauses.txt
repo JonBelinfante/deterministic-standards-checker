@@ -1,0 +1,15 @@
+CMT-004.c1	A comment starts with a hash and a space.	a_block_comment	no_space_after_the_hash
+CMT-004.c2	A tab after the hash fails.	a_block_comment	a_tab_after_the_hash
+CMT-004.c3	Two hashes with no space fail.	a_block_comment	two_hashes_with_no_space
+CMT-004.c4	A banner of hashes fails.	a_block_comment	a_banner
+CMT-004.c5	A doc comment fails.	a_block_comment	a_doc_comment
+CMT-004.c6	An empty comment line is allowed.	an_empty_comment_line	no_space_after_the_hash
+CMT-004.c7	More than one space after the hash is allowed.	two_spaces_after_the_hash	no_space_after_the_hash
+CMT-004.c8	An inline comment has two spaces before the hash.	an_inline_comment_with_two_spaces	one_space_before_an_inline_comment
+CMT-004.c9	An inline comment with no space before it fails.	an_inline_comment_with_two_spaces	no_space_before_an_inline_comment
+CMT-004.c10	A tab before an inline comment fails.	an_inline_comment_with_two_spaces	a_tab_before_an_inline_comment
+CMT-004.c11	More than two spaces before an inline comment is allowed.	an_inline_comment_with_more_spaces	one_space_before_an_inline_comment
+CMT-004.c12	An inline comment starts with a hash and a space.	an_inline_comment_with_two_spaces	an_inline_comment_with_no_space_after_the_hash
+CMT-004.c13	An indented comment is judged like any other.	an_indented_comment	no_space_after_the_hash
+CMT-004.c14	A shebang on line 1 is allowed.	a_shebang	a_shebang_that_is_not_on_line_1
+CMT-004.c15	Every comment is reported.	a_block_comment	every_comment_is_reported

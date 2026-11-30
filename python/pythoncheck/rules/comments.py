@@ -1,0 +1,205 @@
+# python-kind: library
+"""The comment rules (CMT).
+
+They judge commented-out code, the form of a note that is left for
+later, the encoding line and the spacing of a comment.
+"""
+
+__all__ = [
+    "CommentSpacing",
+    "NoCodingLine",
+    "NoCommentedOutCode",
+    "RULES",
+    "TodoForm",
+]
+
+import ast
+import warnings
+
+from pythoncheck.rules import base
+from pythoncheck.sources import Source
+
+PARSE_FAULTS = (SyntaxError, ValueError, RecursionError, MemoryError)
+CODE_STATEMENTS = (ast.Assign, ast.AugAssign)
+HEADERS = (ast.FunctionDef, ast.ClassDef, ast.If, ast.For, ast.While)
+MARKERS = ("TODO", "FIXME", "XXX")
+CODING_WORD = "coding"
+
+
+def parse_text(text: str) -> list:
+    """Parse a piece of text as statements, or give none.
+
+    Warnings are discarded, and nothing is run.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            return ast.parse(text).body
+        except PARSE_FAULTS:
+            return []
+
+
+def is_code(text: str) -> bool:
+    """Does the text of a comment parse as code of the kinds that count?
+
+    The kinds are an assignment, a call `name(...)`, and the header of a
+    `def`, `class`, `if`, `for` or `while` that ends in a colon.
+    """
+    body = parse_text(text)
+    if len(body) == 1 and is_statement_of_code(body[0]):
+        return True
+    if text.endswith(":"):
+        header = parse_text(text + "\n    pass")
+        return len(header) == 1 and isinstance(header[0], HEADERS)
+    return False
+
+
+def is_statement_of_code(statement: ast.AST) -> bool:
+    """Is a statement an assignment or a call of a name?"""
+    if isinstance(statement, CODE_STATEMENTS):
+        return True
+    if isinstance(statement, ast.AnnAssign):
+        return statement.value is not None
+    if isinstance(statement, ast.Expr):
+        call = statement.value
+        return isinstance(call, ast.Call) and isinstance(
+            call.func, (ast.Name, ast.Attribute)
+        )
+    return False
+
+
+def comment_text(token: object) -> str:
+    """Give the text of a comment without its hashes and spaces."""
+    return token.text.lstrip("#").strip()
+
+
+class NoCommentedOutCode(base.TokenRule):
+    """CMT-001: no commented-out code."""
+
+    id = "PYT-CMT-001"
+
+    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
+        """Report each comment whose text is code."""
+        return base.Outcome(True, tuple(
+            base.at_token(token, "a comment that is code")
+            for token in found
+            if token.kind == "COMMENT" and is_code(comment_text(token))
+        ))
+
+
+def ticket_form(text: str) -> bool:
+    """Is the text `NAME-123`: capitals and digits, a hyphen, digits?"""
+    name, _, number = text.partition("-")
+    return (
+        bool(name)
+        and name[0].isalpha()
+        and all(c.isascii() and c.isalnum() and not c.islower() for c in name)
+        and number.isascii()
+        and number.isdigit()
+    )
+
+
+def leading_word(text: str) -> str:
+    """Give the letters and digits that a text starts with."""
+    size = 0
+    while size < len(text) and text[size].isalnum():
+        size += 1
+    return text[:size]
+
+
+def todo_fault(text: str) -> str:
+    """Say what is wrong with a note for later, or give nothing."""
+    word = leading_word(text)
+    if word.upper() not in MARKERS:
+        return ""
+    if word not in MARKERS:
+        return "the marker is not in capitals"
+    rest = text[len(word):]
+    ticket, closed, tail = rest[1:].partition(")")
+    if not rest.startswith("(") or not closed or not ticket_form(ticket):
+        return "the note does not name a ticket"
+    if not tail.startswith(": ") or not tail[2:].strip():
+        return "the note has no `: ` and text after the ticket"
+    return ""
+
+
+class TodoForm(base.TokenRule):
+    """CMT-002: a note for later names a ticket and never a person."""
+
+    id = "PYT-CMT-002"
+
+    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
+        """Report a note that is not of the form `TODO(ABC-123): text`.
+
+        The notes are the comments that start with TODO, FIXME or XXX.
+        """
+        findings = []
+        for token in found:
+            fault = todo_fault(comment_text(token)) if (
+                token.kind == "COMMENT") else ""
+            if fault:
+                findings.append(base.at_token(token, fault))
+        return base.Outcome(True, tuple(findings))
+
+
+def is_coding_line(token: object) -> bool:
+    """Is a comment a declaration of the encoding of the file?
+
+    The Emacs form `-*- coding` counts on any line. The form that Python
+    reads, `coding:` or `coding=`, counts on the first two lines.
+    """
+    text = comment_text(token)
+    if text.startswith("-*-") and CODING_WORD in text:
+        return True
+    reads = token.start[0] <= 2
+    return reads and any(CODING_WORD + mark in text for mark in ":=")
+
+
+class NoCodingLine(base.TokenRule):
+    """CMT-003: no line that declares the encoding."""
+
+    id = "PYT-CMT-003"
+
+    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
+        """Report each comment that declares the encoding."""
+        return base.Outcome(True, tuple(
+            base.at_token(token, "a line that declares the encoding")
+            for token in found
+            if token.kind == "COMMENT" and is_coding_line(token)
+        ))
+
+
+def spacing_fault(token: object, source: Source) -> str:
+    """Say what is wrong with the spacing of a comment."""
+    text = token.text
+    line, column = token.start
+    if line == 1 and text.startswith("#!"):
+        return ""
+    if text != "#" and not text.startswith("# "):
+        return "a comment does not start with `# `"
+    before = source.lines[line - 1][:column]
+    if before.strip() and not before.endswith("  "):
+        return "an inline comment has fewer than two spaces before it"
+    return ""
+
+
+class CommentSpacing(base.TokenRule):
+    """CMT-004: a comment starts with `# `.
+
+    An inline comment has two spaces before the hash.
+    """
+
+    id = "PYT-CMT-004"
+
+    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
+        """Report each comment with the wrong spacing."""
+        findings = []
+        for token in found:
+            fault = spacing_fault(token, source) if (
+                token.kind == "COMMENT") else ""
+            if fault:
+                findings.append(base.at_token(token, fault))
+        return base.Outcome(True, tuple(findings))
+
+
+RULES = (NoCommentedOutCode, TodoForm, NoCodingLine, CommentSpacing)

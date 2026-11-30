@@ -1,0 +1,133 @@
+# python-kind: library
+"""The clauses of CMT-002, one for each statement."""
+
+__all__ = ["CLAUSES"]
+
+CLAUSES = [
+    (
+        "CMT-002",
+        0,
+        "A TODO names a ticket.",
+        "a_ticket",
+        "todo_with_no_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A TODO never names a person.",
+        "a_ticket",
+        "todo_with_a_person",
+    ),
+    (
+        "CMT-002",
+        0,
+        "The ticket is in capitals.",
+        "a_ticket",
+        "todo_with_a_lower_case_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "The ticket has a number.",
+        "a_ticket",
+        "todo_with_a_ticket_with_no_number",
+    ),
+    (
+        "CMT-002",
+        0,
+        "The ticket is not empty.",
+        "a_ticket",
+        "todo_with_an_empty_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A colon follows the ticket.",
+        "a_ticket",
+        "todo_with_no_colon",
+    ),
+    (
+        "CMT-002",
+        0,
+        "Text follows the colon.",
+        "a_ticket",
+        "todo_with_no_text",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A space follows the colon.",
+        "a_ticket",
+        "todo_with_no_space_after_the_colon",
+    ),
+    (
+        "CMT-002",
+        0,
+        "The bracket of the ticket is closed.",
+        "a_ticket",
+        "todo_with_no_closing_bracket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A FIXME names a ticket.",
+        "a_ticket",
+        "fixme_with_no_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "An XXX names a ticket.",
+        "a_ticket",
+        "xxx_with_no_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "The marker is in capitals.",
+        "a_ticket",
+        "a_marker_in_lower_case",
+    ),
+    (
+        "CMT-002",
+        0,
+        "The marker is not in mixed case.",
+        "a_ticket",
+        "a_marker_in_mixed_case",
+    ),
+    (
+        "CMT-002",
+        0,
+        "An inline note is judged too.",
+        "a_ticket",
+        "an_inline_note",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A ticket has one hyphen.",
+        "a_ticket",
+        "a_ticket_with_two_hyphens",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A word that only starts like a marker is not a marker.",
+        "a_word_that_only_starts_like_a_marker",
+        "todo_with_no_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A marker inside a comment is not a note.",
+        "a_marker_inside_a_comment",
+        "todo_with_no_ticket",
+    ),
+    (
+        "CMT-002",
+        0,
+        "A comment with no marker is not judged.",
+        "no_marker",
+        "todo_with_no_ticket",
+    ),
+]

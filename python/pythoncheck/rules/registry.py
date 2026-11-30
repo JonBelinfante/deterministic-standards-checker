@@ -10,6 +10,7 @@ __all__ = ["FAMILIES", "all_rules"]
 
 from pythoncheck.rules import (
     base,
+    comments,
     header,
     layout_bytes,
     layout_lines,
@@ -20,6 +21,7 @@ from pythoncheck.rules import (
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple = (
+    comments,
     header,
     layout_bytes,
     layout_lines,
