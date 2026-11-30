@@ -1,0 +1,49 @@
+name: python-test
+
+# The Python checker (python/). Runs when python/ or this file changes, on pull requests and on pushes to main.
+# AC1 asks for the same output on every supported interpreter and on two operating systems, so the tests run on Ubuntu and macOS, each on
+# Python 3.12, 3.13 and 3.14. The coverage and complexity gates run once, on Ubuntu with Python 3.12 (the baseline).
+#   test   the tests on every cell of the matrix, and the gates on one cell
+# The compare job, the build and the clean-machine job are added by tasks B-1 and B-2 of the delivery plan.
+
+on:
+  pull_request:
+    paths: ["python/**", "vendor/**", ".github/workflows/python-test.yml"]
+  push:
+    branches: [main]
+    paths: ["python/**", "vendor/**", ".github/workflows/python-test.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: python-test-${{ github.ref }}
+  cancel-in-progress: true
+
+# The tests only read the repository (security review, 21 November 2026).
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        python: ["3.12", "3.13", "3.14"]
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test the Python checker
+        run: make py-test PYTHON=python3
+      - name: No function is over a complexity of 8
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: make py-complexity PYTHON=python3
+      - name: Line and branch coverage of the package are 100 per cent
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: make py-branch PYTHON=python3
