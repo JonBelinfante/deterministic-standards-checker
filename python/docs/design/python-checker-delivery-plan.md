@@ -320,7 +320,7 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 
 ## 9. Status (30 November 2026)
 
-Build started on `feature/python-checker-delivery`, one commit for each task. Built: phases 0 to 3 (T0-1 to C-11), K-1 (the comfort files), and phases 4 to 6 (R4-1 to R6-4: STRUCT, HDR, LAY, CMT, NAME and IMP, 50 of the 189 rules). Next: phase 7, typing and docstrings. The tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. The checker's own source has about 500 findings in 70 old files (long docstring lines, names of one letter, files over 500 lines, and the `visit_X` names of `scopes.py`), recorded in the baseline of `test_own_standard.py` and cleared at A-6. A new file must have none, and the gate refuses it otherwise.
+Build started on `feature/python-checker-delivery`, one commit for each task. Built: phases 0 to 3 (T0-1 to C-11), K-1 (the comfort files), phases 4 to 8 (STRUCT, HDR, LAY, CMT, NAME, IMP, TYPE, DOC, FUNC, CLS and DATA) and phase 9 (FLOW, IDIOM, NUM and PERF), 133 of the 189 rules. Next: phase 10, exceptions, logging, dynamism, input and output, and regular expressions. The tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. The checker's own source has about 500 findings in 70 old files (long docstring lines, names of one letter, files over 500 lines, and the `visit_X` names of `scopes.py`), recorded in the baseline of `test_own_standard.py` and cleared at A-6. A new file must have none, and the gate refuses it otherwise.
 
 Four findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the position of syntax errors (it differs between versions), the tokens of a file with a newer form (they differ on 3.14), and the `\z` escape of regular expressions (3.14 only). A file the parser rejects is reported at line 1, column 0, so no difference remains.
 
@@ -336,7 +336,20 @@ Differences from the plan, and readings of a rule text for Jon to confirm. A rea
 - **NAME-003.** A constant is a name assigned a literal once at module level. `logger = logging.getLogger(__name__)` is a call, so it is not a constant and LOG-001 and NAME-003 agree.
 - **NAME-001, NAME-004.** The hooks of `unittest` (`setUp`) are allowed in a test, a class attribute named `id` hides a builtin (so `Rule.id` became `Rule.rule_id`), and an exception ends in `Error` (so `DidNotRun` became `DidNotRunError`).
 - **NAME-007.** A test function is one that asserts or calls `self.assert...`, `self.fail` or `pytest.raises`. It must be named `test_...` unless it is private.
-- **To settle at FUNC-003.** The parameter count includes keyword-only parameters now, and the rule text says more parameters go after `*` as keyword-only, so they may be left out of the count.
+- **FUNC-003.** Keyword-only parameters are not counted, because the rule text says more parameters go after `*` as keyword-only.
+- **TYPE-001.** A first parameter named `self` or `cls` needs no annotation.
+- **TYPE-005.** `a | b` is a type only when its operands are builtin or Pascal-case names.
+- **DOC-001.** Test classes, `test...` functions and the hooks of a test file need no docstring.
+- **DOC-006 and DOC-007.** `Args:` is required for every documented function that has parameters, and `Returns:` for one that returns a value other than `None`.
+- **FUNC-006.** Only the locals of the direct enclosing function are judged.
+- **CLS-010.** `Protocol`, `ABC` and a name ending in `Mixin` are allowed as extra bases.
+- **IDIOM-009.** A lock is not judged: a constructor does not open a lock, and a lock is used with `with lock:`.
+- **IDIOM-014.** `is ...` and `is` with a negative number are judged as written: `...` is a singleton and so allowed, and `-1` is a literal and so not.
+- **NUM-001.** A number is judged by its value, so `0.0`, `1.0` and `2.0` are as plain as `0`, `1` and `2`. A slice bound is the bound itself, not an expression that holds one, and an index is not a bound.
+- **NUM-002.** One finding is made for each repeated string, at its first appearance over the limit.
+- **PERF-003.** Only `== 0` and `> 0` are judged, as the text names them, and not `!= 0`.
+- **PERF-005.** A generator expression is judged like a list comprehension, because the fix is the same.
+- **PERF-006.** A `+=` is a string when its value is a string, an f-string or `str()` or `repr()`, or when its target is a name that the same scope sets to a string.
 
 Done before the build: the standard (version 1), the design and test strategy (version 1.0), the corpus plan (version 1.0), decisions 001 to 007, Repository decision 006 and PRD v1.7, the newer-syntax prototype and the tree comparison across Python 3.12 to 3.14, and the fix to `covtrace` that makes the coverage gate work on those versions.
 
