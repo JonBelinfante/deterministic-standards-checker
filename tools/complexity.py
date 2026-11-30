@@ -22,7 +22,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIMIT = 8
 BASELINE = os.path.join(ROOT, "tools", "complexity-baseline.json")
-# What is measured: each package and each tools folder. Tests are not measured.
+# What is measured: each package and each tools folder. Tests are not measured. The Python checker (python/) needs Python 3.12 and has its own copy, python/tools/complexity.py.
 FOLDERS = ["bash/bashcheck", "bash/tools", "docker-compose/composecheck", "docker-compose/tools", "docker/dockerfilecheck",
            "docker/tools", "tools", "vendor/python_code_coverage_check/covtrace"]
 SKIP = {"__pycache__", "tests"}

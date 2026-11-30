@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity
 
 # Every test.
 py-test:
@@ -29,3 +29,7 @@ py-branch:
 # Regenerate the clause manifests (testdata/golden/PYT-*/clauses.txt) from tools/clauses/.
 py-clauses:
 	$(PYTHON) -B -m tools.make_clauses
+
+# The functions over a complexity of 8 (Repository decision 003). None is allowed.
+py-complexity:
+	$(PYTHON) -B -m tools.complexity
