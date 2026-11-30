@@ -1,0 +1,26 @@
+LAY-007.c1	Plain text has nothing to report.	plain_text	a_right_to_left_override
+LAY-007.c2	A right-to-left override fails.	plain_text	a_right_to_left_override
+LAY-007.c3	A left-to-right override fails.	plain_text	a_left_to_right_override
+LAY-007.c4	An embedding fails.	plain_text	a_left_to_right_embedding
+LAY-007.c5	The other embedding fails.	plain_text	a_right_to_left_embedding
+LAY-007.c6	A pop of a directional format fails.	plain_text	a_pop_directional_format
+LAY-007.c7	An isolate fails.	plain_text	a_left_to_right_isolate
+LAY-007.c8	The other isolates fail.	plain_text	a_right_to_left_isolate
+LAY-007.c9	A first-strong isolate fails.	plain_text	a_first_strong_isolate
+LAY-007.c10	A pop of an isolate fails.	plain_text	a_pop_directional_isolate
+LAY-007.c11	A left-to-right mark fails.	plain_text	a_left_to_right_mark
+LAY-007.c12	A right-to-left mark fails.	plain_text	a_right_to_left_mark
+LAY-007.c13	An Arabic letter mark fails.	plain_text	an_arabic_letter_mark
+LAY-007.c14	A bidirectional character in a comment fails.	plain_text	a_bidi_character_in_a_comment
+LAY-007.c15	A bidirectional character in a docstring fails.	plain_text	a_bidi_character_in_a_docstring
+LAY-007.c16	A control character in a string fails.	a_tab_in_a_string	a_control_character_in_a_string
+LAY-007.c17	A form feed in a string fails.	a_tab_in_a_string	a_form_feed_in_a_string
+LAY-007.c18	A delete character in a string fails.	a_tab_in_a_string	a_delete_in_a_string
+LAY-007.c19	A control character of the second block fails.	a_tab_in_a_string	a_c1_control_in_a_string
+LAY-007.c20	A control character in a single-quoted string fails.	a_tab_in_a_string	a_bell_in_a_single_quoted_string
+LAY-007.c21	A newline in a triple-quoted string is not a fault.	a_newline_in_a_triple_quoted_string	a_control_character_on_a_later_line_of_a_string
+LAY-007.c22	An escape sequence is text and not a character.	an_escape_sequence_is_text	a_control_character_in_a_string
+LAY-007.c23	A control character in a comment is judged by no rule here.	a_control_character_in_a_comment	a_control_character_in_a_string
+LAY-007.c24	Non-ASCII text is allowed.	non_ascii_text	a_control_character_in_a_string
+LAY-007.c25	The column counts characters.	plain_text	the_column_counts_characters
+LAY-007.c26	Every such character is reported.	plain_text	every_character_is_reported

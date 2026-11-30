@@ -8,6 +8,8 @@ never come from the running interpreter (Python decisions 005 and 006).
 
 __all__ = [
     "BANNED_MODULES",
+    "BIDI_CONTROLS",
+    "CONFUSABLES",
     "BUILTINS_3_12",
     "BUILTINS_UNION",
     "CHECKSUM_ENDINGS",
@@ -52,6 +54,41 @@ SUPPRESSIONS = (
     "noqa", "type:ignore", "pyright:ignore", "mypy:", "pylint:disable",
     "nosec", "fmt:off", "fmt:skip", "isort:skip", "pragma:nocover",
 )
+
+# The characters that change the direction of text (LAY-007): the marks, the
+# embeddings and overrides, and the isolates.
+BIDI_CONTROLS = frozenset(
+    "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
+    "\u2066\u2067\u2068\u2069"
+)
+
+# The Cyrillic and Greek letters and the typographic punctuation that look
+# like an ASCII character, with the character they look like (LAY-008).
+# The list is fixed here and never comes from the running interpreter.
+CONFUSABLES = {
+    # Cyrillic capital letters.
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K",
+    "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P",
+    "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0405": "S",
+    "\u0406": "I", "\u0408": "J", "\u04c0": "I",
+    # Cyrillic small letters.
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0455": "s",
+    "\u0456": "i", "\u0458": "j", "\u04cf": "l", "\u0501": "d",
+    "\u051b": "q", "\u051d": "w", "\u04bb": "h",
+    # Greek capital letters.
+    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z",
+    "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M",
+    "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T",
+    "\u03a5": "Y", "\u03a7": "X",
+    # Greek small letters.
+    "\u03b9": "i", "\u03bf": "o", "\u03bd": "v", "\u03c1": "p",
+    "\u03c5": "u", "\u03f2": "c", "\u03f3": "j",
+    # Typographic punctuation.
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+    "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...",
+    "\u2032": "'", "\u2033": '"',
+}
 
 # Modules that are never imported (IMP-006).
 BANNED_MODULES = frozenset(

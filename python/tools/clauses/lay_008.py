@@ -1,0 +1,178 @@
+# python-kind: library
+"""The clauses of LAY-008, one for each statement."""
+
+__all__ = ["CLAUSES"]
+
+CLAUSES = [
+    (
+        "LAY-008",
+        0,
+        "ASCII text has nothing to report.",
+        "ascii_only",
+        "a_cyrillic_a",
+    ),
+    (
+        "LAY-008",
+        0,
+        "Other non-ASCII text is allowed.",
+        "other_non_ascii_text",
+        "a_cyrillic_a",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Cyrillic letter that looks like `a` fails.",
+        "ascii_only",
+        "a_cyrillic_a",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Cyrillic capital that looks like `O` fails.",
+        "ascii_only",
+        "a_cyrillic_capital_o",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Cyrillic letter that looks like `e` fails.",
+        "ascii_only",
+        "a_cyrillic_e",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Cyrillic letter that looks like `p` fails.",
+        "ascii_only",
+        "a_cyrillic_p",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Greek omicron fails.",
+        "ascii_only",
+        "a_greek_omicron",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Greek capital alpha fails.",
+        "ascii_only",
+        "a_greek_capital_alpha",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A Greek capital beta fails.",
+        "ascii_only",
+        "a_greek_capital_beta",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A curly double quote fails.",
+        "ascii_only",
+        "a_curly_double_quote",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A closing curly double quote fails.",
+        "ascii_only",
+        "a_closing_curly_double_quote",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A curly single quote fails.",
+        "ascii_only",
+        "a_curly_single_quote",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A curly apostrophe fails.",
+        "ascii_only",
+        "a_curly_apostrophe",
+    ),
+    (
+        "LAY-008",
+        0,
+        "An en dash fails.",
+        "ascii_only",
+        "an_en_dash",
+    ),
+    (
+        "LAY-008",
+        0,
+        "An em dash fails.",
+        "ascii_only",
+        "an_em_dash",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A minus sign fails.",
+        "ascii_only",
+        "a_minus_sign",
+    ),
+    (
+        "LAY-008",
+        0,
+        "An ellipsis character fails.",
+        "ascii_only",
+        "an_ellipsis_character",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A prime fails.",
+        "ascii_only",
+        "a_prime",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A confusable character in a comment fails.",
+        "ascii_only",
+        "in_a_comment",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A confusable character in a docstring fails.",
+        "ascii_only",
+        "in_a_docstring",
+    ),
+    (
+        "LAY-008",
+        0,
+        "A confusable character in a name fails.",
+        "ascii_only",
+        "in_a_name",
+    ),
+    (
+        "LAY-008",
+        0,
+        "Two on one line are one finding.",
+        "ascii_only",
+        "two_on_one_line_are_one_finding",
+    ),
+    (
+        "LAY-008",
+        0,
+        "Each line with one is reported.",
+        "ascii_only",
+        "each_line_is_reported",
+    ),
+    (
+        "LAY-008",
+        0,
+        (
+            "A word in another script fails where its letters look "
+            "like ASCII."
+        ),
+        "other_non_ascii_text",
+        "a_russian_word",
+    ),
+]

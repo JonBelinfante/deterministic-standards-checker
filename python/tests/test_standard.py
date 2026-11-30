@@ -3,6 +3,7 @@
 import builtins
 import re
 import sys
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,45 @@ def rows():
         if match:
             found[match.group(1)] = match.group(2)
     return found
+
+
+class TheCharacterLists(unittest.TestCase):
+    def test_a_bidi_control_is_a_format_character(self):
+        for char in standard.BIDI_CONTROLS:
+            with self.subTest(char=hex(ord(char))):
+                self.assertIn(unicodedata.category(char), ("Cf",))
+
+    def test_the_bidi_controls_are_the_twelve_of_the_standard(self):
+        self.assertEqual(len(standard.BIDI_CONTROLS), 12)
+
+    def test_a_confusable_is_not_ascii_and_looks_like_ascii(self):
+        for char, like in standard.CONFUSABLES.items():
+            with self.subTest(char=hex(ord(char))):
+                self.assertGreater(ord(char), 127)
+                self.assertTrue(like.isascii() and like)
+
+    def test_a_confusable_is_a_cyrillic_or_greek_letter_or_punctuation(self):
+        for char in standard.CONFUSABLES:
+            name = unicodedata.name(char)
+            letter = name.startswith(("CYRILLIC", "GREEK"))
+            punctuation = unicodedata.category(char) in ("Pi", "Pf", "Pd",
+                                                         "Po", "Sm")
+            with self.subTest(name=name):
+                self.assertTrue(letter or punctuation)
+
+    def test_each_cyrillic_and_greek_letter_is_one_that_looks_like_its_match(
+        self,
+    ):
+        for char, like in standard.CONFUSABLES.items():
+            name = unicodedata.name(char)
+            if name.startswith(("CYRILLIC", "GREEK")) and len(like) == 1:
+                with self.subTest(name=name):
+                    self.assertEqual(like.isupper(), char.isupper())
+
+    def test_the_list_has_the_letters_and_the_punctuation(self):
+        found = {unicodedata.name(c).split()[0] for c in standard.CONFUSABLES}
+        self.assertLessEqual({"CYRILLIC", "GREEK"}, found)
+        self.assertIn("\u201c", standard.CONFUSABLES)
 
 
 class TheSuppressions(unittest.TestCase):
