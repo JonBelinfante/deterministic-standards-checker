@@ -83,6 +83,9 @@ class TheNewerForms(unittest.TestCase):
                 self.assertIsNone(result.error)
                 self.assertIsNone(result.module)
 
+    def test_a_file_with_a_newer_form_has_no_tokens_for_the_rules(self):
+        self.assertIsNone(read("x = t'a'\n").tokens)
+
     def test_the_profile_is_read_from_a_file_with_a_newer_form(self):
         result = read("# python-kind: library\nx = t'a'\n")
         self.assertEqual(result.profile, "library")

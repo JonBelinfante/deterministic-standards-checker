@@ -219,7 +219,7 @@ A function, method or class is public when its name does not start with `_` and 
 2. For each file, the orchestrator starts a deadline.
 3. The byte rules run on the raw bytes.
 4. `syntax.kind` reads the profile declaration from the first two lines. A missing or invalid declaration fails STRUCT-009, and only the rules for all profiles are judged.
-5. `syntax.newer` scans the tokens for the three forms newer than 3.12. A file with one fails STRUCT-002 and the tree rules are not applicable (see 8).
+5. `syntax.newer` scans the tokens for the three forms newer than 3.12. A file with one fails STRUCT-002, and the token rules and the tree rules are not applicable (see 8), because its tokens differ between interpreters.
 6. `syntax.tree` parses the file. A failure fails STRUCT-001 and the tree rules are not applicable.
 7. The token, tree and node rules run in identifier order.
 8. The orchestrator joins each finding to the catalogue, sorts by stage, line, column and rule, and passes the result to the verdict.

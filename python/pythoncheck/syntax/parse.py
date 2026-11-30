@@ -15,7 +15,9 @@ class Parsed:
     Attributes:
         decoded: The text and the faults of the bytes.
         profile: The profile the file declares, or None.
-        tokens: The tokens, or None when the text could not be read.
+        tokens: The tokens, or None when the text could not be read or has a
+            newer form. The tokens of such a file differ between Pythons, so
+            no rule reads them (Python decision 005).
         newer: The forms newer than Python 3.12 that the file uses.
         tree: The tree result, or None when no tree was tried.
         error: Why the file does not parse (STRUCT-001), or None.
@@ -60,7 +62,7 @@ def with_tokens(
     """Finish the result once the text has been split into tokens."""
     forms = newer.find(split.tokens)
     if forms:
-        return Parsed(decoded, profile, split, forms, None, None)
+        return Parsed(decoded, profile, None, forms, None, None)
     over = tree.limit_error(split.tokens)
     if over:
         return Parsed(decoded, profile, split, (), None, over)

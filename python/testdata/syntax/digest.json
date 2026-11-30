@@ -1,0 +1,17 @@
+{
+ "bom.py": "c8fe647a85519e65",
+ "broken_bracket.py": "93e4b9c0d69c5a6e",
+ "broken_def.py": "93e4b9c0d69c5a6e",
+ "broken_indent.py": "864c4d1be22dadae",
+ "crlf.py": "0a182599373cfc3a",
+ "decorated.py": "422562a987c99578",
+ "empty.py": "bcc518471972fc61",
+ "grammar.py": "4f214ad3146946d6",
+ "invalid_utf8.py": "d3a56e640f2a4ca0",
+ "newer_default.py": "9c8c663b6bc41133",
+ "newer_except.py": "f677f5c412e2411d",
+ "newer_template.py": "4ab51bf246bc03cc",
+ "no_final_newline.py": "99bf5e44bd7c7ac4",
+ "null_byte.py": "7b73fdad1880024b",
+ "small_test.py": "c522d74483ded7b6"
+}
