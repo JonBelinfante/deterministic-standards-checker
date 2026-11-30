@@ -42,7 +42,7 @@ Each file starts with its `# python-kind:` declaration and a header comment nami
 
 - `python/corpus/manifest.md` lists each file, its set, its profile and the rules it must trigger.
 - `python/corpus/make_failures.py` writes `expected.json` from the manifest, and `tests/test_corpus.py` runs the real checker and compares (test strategy, section 6).
-- A throwaway paper audit, `python/corpus/paper_audit.py`, applies a rough version of each rule with `ast` before the checker exists, as `docker/corpus/paper_audit.py` did. Each conflict between a rule and a good file is settled either by a change to the file, or by a proposal to change the rule. A rule change needs Jon's approval. The audit is deleted when `test_corpus.py` passes, so there is one source of truth.
+- The paper audit that this plan first proposed is dropped (delivery plan, change C2). The incremental oracle replaces it: `test_corpus.py` runs the good files and the near-misses against each rule as the rule is built. Each conflict between a rule and a good file is settled either by a change to the file, or by a proposal to change the rule. A rule change needs Jon's approval.
 - The test fails if a rule has no failing file, or if a failing file maps to no rule.
 
 ## 4. How the files are written
@@ -68,7 +68,7 @@ Jon has no public files chosen at the moment, as for Dockerfile. This item is de
 
 ## 6. Order of work
 
-1. Write the comfort reference files and the good files, and run the paper audit. Settle any conflict.
+1. Write the comfort reference files and the good files. Each rule task then checks them as the rule is built, and any conflict is settled.
 2. Write the near-misses, then the single-defect failures, family by family, in the order of the standard.
 3. Write the poor and legacy-style files from the failures that already exist.
 4. Write the manifest and `make_failures.py`.

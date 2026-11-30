@@ -77,7 +77,7 @@ The module design keeps that of the other checkers. It applies the SOLID princip
 |---|---|---|---|
 | Syntax | `syntax/` (`decode`, `kind`, `newer`, `tokens`, `tree`, `errors`, `parse`) | Turn bytes into a profile, a token list and a syntax tree, or into one named error | Know the standard, or run, import or evaluate anything |
 | Source | `sources.py` | Hold one file's bytes, text, lines, profile, tokens and tree. It is the only module that reads input files. | Judge anything |
-| Shared facts | `names.py`, `imports.py`, `publicity.py`, `complexity.py`, `scopes.py`, `sensitive.py`, `literals.py`, `standard.py` | Answer one question each (4.5) | Judge anything |
+| Shared facts | `names.py`, `imports.py`, `publicity.py`, `complexity.py`, `scopes.py`, `sensitive.py`, `literals.py`, `regex.py`, `standard.py` | Answer one question each (4.5) | Judge anything |
 | Rule | `rules/<family>.py` | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
 | Registry | `rules/registry.py` | List the rule classes | Hold any rule logic |
 | Catalogue | `catalogue.py` | Hold each rule's text, reason, fix, principles, stage and profiles, read from `rules.json` | Run anything |
@@ -147,6 +147,7 @@ Several families ask the same question. Each answer is computed once, in one mod
 | `scopes` | Which names does each scope bind, read and leave unused? The module walks the syntax tree itself and never uses `symtable` (see 8). | SCOPE |
 | `sensitive` | Is a name sensitive, by whole `_`-separated parts? | SEC-006 |
 | `literals` | Is a line a line that holds only a Uniform Resource Locator (URL)? Is a string a raw string? Which string literals repeat? | LAY-005, LAY-006, RE, NUM |
+| `regex` | Does a literal pattern compile? Does it have a catastrophic shape? It is the only module that imports `re`. | RE |
 | `standard` | The thresholds and the house lists quoted in rule texts. | all of the above |
 
 The layering, from the bottom up:
@@ -158,7 +159,7 @@ The layering, from the bottom up:
 5. **Run:** `orchestrator` and `verdict`.
 6. **Interface:** `cli` and `__main__`. This is the only composition root.
 
-`tests/test_architecture.py` will hold this as an explicit table of allowed imports and fail on any other import. It will also fail if any module imports `os.system`, `subprocess`, `socket`, `importlib`, `runpy` or `exec`-style calls, and if any module under `rules/` imports `re` (rules read the tree, not the text, as requirement F2 says).
+`tests/test_architecture.py` will hold this as an explicit table of allowed imports and fail on any other import. It will also fail if any module imports `os.system`, `subprocess`, `socket`, `importlib`, `runpy` or `exec`-style calls, and if any module other than `regex.py` imports `re` (rules read the tree, not the text, as requirement F2 says).
 
 ```mermaid
 flowchart BT
