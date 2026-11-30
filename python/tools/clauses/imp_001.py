@@ -3,33 +3,36 @@
 
 __all__ = ["CLAUSES"]
 
+IMP_001 = "IMP-001"
+NAMED_IMPORTS = "named_imports"
+
 CLAUSES = [
     (
-        "IMP-001",
+        IMP_001,
         0,
         "An import of named names is allowed.",
-        "named_imports",
+        NAMED_IMPORTS,
         "a_wildcard",
     ),
     (
-        "IMP-001",
+        IMP_001,
         0,
         "A wildcard import fails.",
-        "named_imports",
+        NAMED_IMPORTS,
         "a_wildcard",
     ),
     (
-        "IMP-001",
+        IMP_001,
         0,
         "A wildcard import from a package fails.",
-        "named_imports",
+        NAMED_IMPORTS,
         "a_wildcard_from_a_package",
     ),
     (
-        "IMP-001",
+        IMP_001,
         0,
         "A relative wildcard import fails.",
-        "named_imports",
+        NAMED_IMPORTS,
         "a_relative_wildcard",
     ),
 ]

@@ -3,54 +3,58 @@
 
 __all__ = ["CLAUSES"]
 
+FLOW_013 = "FLOW-013"
+ONE_WITH = "one_with"
+A_WITH_IN_A_WITH = "a_with_in_a_with"
+
 CLAUSES = [
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "One `with` for two contexts is allowed.",
-        "one_with",
-        "a_with_in_a_with",
+        ONE_WITH,
+        A_WITH_IN_A_WITH,
     ),
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "A `with` that holds only a `with` fails.",
-        "one_with",
-        "a_with_in_a_with",
+        ONE_WITH,
+        A_WITH_IN_A_WITH,
     ),
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "Every outer `with` of three is reported.",
-        "one_with",
+        ONE_WITH,
         "every_outer_with_is_reported",
     ),
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "An async `with` is judged.",
-        "one_with",
+        ONE_WITH,
         "an_async_with",
     ),
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "A `with` and an async `with` fail.",
-        "one_with",
+        ONE_WITH,
         "a_mixed_with",
     ),
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "A `with` with more to do is allowed.",
         "a_with_with_more_to_do",
-        "a_with_in_a_with",
+        A_WITH_IN_A_WITH,
     ),
     (
-        "FLOW-013",
+        FLOW_013,
         0,
         "A `with` in a loop in a `with` is allowed.",
         "a_with_in_a_loop",
-        "a_with_in_a_with",
+        A_WITH_IN_A_WITH,
     ),
 ]

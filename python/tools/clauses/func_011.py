@@ -3,75 +3,79 @@
 
 __all__ = ["CLAUSES"]
 
+FUNC_011 = "FUNC-011"
+EVERY_RETURN_HAS_A_VALUE = "every_return_has_a_value"
+A_VALUE_AND_A_BARE_RETURN = "a_value_and_a_bare_return"
+
 CLAUSES = [
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "Every return gives a value.",
-        "every_return_has_a_value",
-        "a_value_and_a_bare_return",
+        EVERY_RETURN_HAS_A_VALUE,
+        A_VALUE_AND_A_BARE_RETURN,
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "No return gives a value.",
         "no_return_has_a_value",
-        "a_value_and_a_bare_return",
+        A_VALUE_AND_A_BARE_RETURN,
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "A bare return after a value fails.",
-        "every_return_has_a_value",
+        EVERY_RETURN_HAS_A_VALUE,
         "a_bare_return_last",
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "`return None` is a value.",
         "return_none_is_a_value",
-        "a_value_and_a_bare_return",
+        A_VALUE_AND_A_BARE_RETURN,
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "A generator may use a bare return.",
         "a_generator_with_a_bare_return",
-        "a_value_and_a_bare_return",
+        A_VALUE_AND_A_BARE_RETURN,
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "A nested function is judged on its own.",
         "a_nested_function_returns_on_its_own",
-        "a_value_and_a_bare_return",
+        A_VALUE_AND_A_BARE_RETURN,
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "A method is judged.",
-        "every_return_has_a_value",
+        EVERY_RETURN_HAS_A_VALUE,
         "a_method",
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "An async function is judged.",
-        "every_return_has_a_value",
+        EVERY_RETURN_HAS_A_VALUE,
         "an_async_function",
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "Every bare return is reported.",
-        "every_return_has_a_value",
+        EVERY_RETURN_HAS_A_VALUE,
         "every_bare_return_is_reported",
     ),
     (
-        "FUNC-011",
+        FUNC_011,
         0,
         "A function with no return is allowed.",
         "no_return",
-        "a_value_and_a_bare_return",
+        A_VALUE_AND_A_BARE_RETURN,
     ),
 ]

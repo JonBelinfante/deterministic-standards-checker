@@ -3,68 +3,72 @@
 
 __all__ = ["CLAUSES"]
 
+IDIOM_003 = "IDIOM-003"
+PATHLIB = "pathlib"
+A_CALL = "a_call"
+
 CLAUSES = [
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "A `pathlib` path is allowed.",
-        "pathlib",
-        "a_call",
+        PATHLIB,
+        A_CALL,
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "Another `os` function is allowed.",
         "os_without_path",
-        "a_call",
+        A_CALL,
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "A `path` attribute of another name is allowed.",
         "a_path_attribute_of_another_name",
-        "a_call",
+        A_CALL,
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "An import of another `os` name is allowed.",
         "another_os_import",
         "from_os_import_path",
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "A call of `os.path.join` fails.",
-        "pathlib",
-        "a_call",
+        PATHLIB,
+        A_CALL,
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "`import os.path` fails.",
-        "pathlib",
+        PATHLIB,
         "import_os_path",
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "`from os.path import` fails.",
-        "pathlib",
+        PATHLIB,
         "from_os_path",
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "`from os import path` fails.",
-        "pathlib",
+        PATHLIB,
         "from_os_import_path",
     ),
     (
-        "IDIOM-003",
+        IDIOM_003,
         0,
         "A bare `os.path` fails.",
-        "pathlib",
+        PATHLIB,
         "a_name_that_is_not_called",
     ),
 ]

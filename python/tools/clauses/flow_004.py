@@ -3,85 +3,89 @@
 
 __all__ = ["CLAUSES"]
 
+FLOW_004 = "FLOW-004"
+THREE_BRANCHES = "three_branches"
+FOUR_BRANCHES = "four_branches"
+
 CLAUSES = [
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Three branches are allowed.",
-        "three_branches",
-        "four_branches",
+        THREE_BRANCHES,
+        FOUR_BRANCHES,
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Four branches on one name fail.",
-        "three_branches",
-        "four_branches",
+        THREE_BRANCHES,
+        FOUR_BRANCHES,
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Six branches on one name fail, once.",
-        "three_branches",
+        THREE_BRANCHES,
         "six_branches",
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Four `isinstance` branches fail.",
-        "three_branches",
+        THREE_BRANCHES,
         "four_isinstance_branches",
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Branches on a string literal fail.",
-        "three_branches",
+        THREE_BRANCHES,
         "string_literals",
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "A chain with an `else` fails.",
-        "three_branches",
+        THREE_BRANCHES,
         "with_an_else",
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Equality and `isinstance` on one name fail together.",
-        "three_branches",
+        THREE_BRANCHES,
         "a_mixed_chain_of_one_name",
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "A `match` is allowed.",
         "a_match",
-        "four_branches",
+        FOUR_BRANCHES,
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Branches on different names are allowed.",
         "different_names",
-        "four_branches",
+        FOUR_BRANCHES,
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         (
             "Comparisons with values that are not literals are "
             "allowed."
         ),
         "not_literals",
-        "four_branches",
+        FOUR_BRANCHES,
     ),
     (
-        "FLOW-004",
+        FLOW_004,
         0,
         "Other comparisons are allowed.",
         "other_comparisons",
-        "four_branches",
+        FOUR_BRANCHES,
     ),
 ]

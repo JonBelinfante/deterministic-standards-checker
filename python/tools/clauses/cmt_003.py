@@ -3,78 +3,82 @@
 
 __all__ = ["CLAUSES"]
 
+CMT_003 = "CMT-003"
+NO_DECLARATION = "no_declaration"
+EMACS_STYLE = "emacs_style"
+
 CLAUSES = [
     (
-        "CMT-003",
+        CMT_003,
         0,
         "A file with no encoding line is allowed.",
-        "no_declaration",
-        "emacs_style",
+        NO_DECLARATION,
+        EMACS_STYLE,
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "The Emacs form `-*- coding` fails.",
-        "no_declaration",
-        "emacs_style",
+        NO_DECLARATION,
+        EMACS_STYLE,
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "The form `coding:` on the first two lines fails.",
-        "no_declaration",
+        NO_DECLARATION,
         "plain_colon",
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "The form `coding=` on the first two lines fails.",
-        "no_declaration",
+        NO_DECLARATION,
         "plain_equals",
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "Another encoding fails too.",
-        "no_declaration",
+        NO_DECLARATION,
         "another_encoding",
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "An editor line with an encoding fails.",
         "an_editor_line_with_no_encoding",
         "an_editor_line_with_an_encoding",
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "The Emacs form fails on any line.",
-        "no_declaration",
+        NO_DECLARATION,
         "emacs_style_later_in_the_file",
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "The line after a shebang is read by Python.",
-        "no_declaration",
+        NO_DECLARATION,
         "after_a_shebang",
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         (
             "Text about coding, or a later `coding:` comment, is "
             "allowed."
         ),
         "coding_in_prose_later",
-        "emacs_style",
+        EMACS_STYLE,
     ),
     (
-        "CMT-003",
+        CMT_003,
         0,
         "An editor line with no encoding is allowed.",
         "an_editor_line_with_no_encoding",
-        "emacs_style",
+        EMACS_STYLE,
     ),
 ]

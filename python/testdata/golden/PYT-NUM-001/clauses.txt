@@ -1,0 +1,31 @@
+NUM-001.c1	A number in a module-level constant is allowed.	a_module_constant	a_number_in_code
+NUM-001.c2	Arithmetic in a constant is allowed.	arithmetic_in_a_constant	a_number_in_code
+NUM-001.c3	A constant with an annotation is allowed.	a_constant_with_an_annotation	a_lower_case_name
+NUM-001.c4	A constant with two names is allowed.	a_constant_with_two_names	a_lower_case_name
+NUM-001.c5	The numbers 0, 1, -1 and 2 are allowed.	plain_numbers	a_number_in_code
+NUM-001.c6	A float that equals one of them is allowed.	a_float_that_equals_a_plain_number	a_float
+NUM-001.c7	A boolean is not a number.	a_boolean	a_number_in_code
+NUM-001.c8	A parameter default is allowed.	a_parameter_default	a_keyword_argument
+NUM-001.c9	A default of a lambda is allowed.	a_default_of_a_lambda	a_keyword_argument
+NUM-001.c10	A default of an async function is allowed.	a_default_of_an_async_function	a_keyword_argument
+NUM-001.c11	A slice bound is allowed.	a_slice_bound	an_index
+NUM-001.c12	An `Enum` field is allowed.	an_enum_field	an_ordinary_class
+NUM-001.c13	A field of a qualified `Enum` is allowed.	a_qualified_enum_field	an_ordinary_class
+NUM-001.c14	A `NamedTuple` field is allowed.	a_named_tuple_field	an_ordinary_class
+NUM-001.c15	A test file is not judged.	a_test_file	a_number_in_code
+NUM-001.c16	A number in code fails.	a_module_constant	a_number_in_code
+NUM-001.c17	A float fails.	a_module_constant	a_float
+NUM-001.c18	A complex number fails.	a_module_constant	a_complex_number
+NUM-001.c19	A negative number other than -1 fails.	plain_numbers	a_negative_number
+NUM-001.c20	-2 fails.	plain_numbers	minus_two
+NUM-001.c21	A constant inside a function fails.	a_module_constant	a_local_constant
+NUM-001.c22	A lower-case name at module level fails.	a_module_constant	a_lower_case_name
+NUM-001.c23	A constant in a class that is not an `Enum` fails.	a_module_constant	a_class_constant
+NUM-001.c24	An index fails.	a_slice_bound	an_index
+NUM-001.c25	Arithmetic in a slice bound fails.	a_slice_bound	a_slice_with_arithmetic
+NUM-001.c26	A number as an argument fails.	a_module_constant	an_argument
+NUM-001.c27	A number as a keyword argument fails.	a_module_constant	a_keyword_argument
+NUM-001.c28	An augmented assignment fails.	a_module_constant	an_augmented_constant
+NUM-001.c29	A constant in a branch fails.	a_module_constant	a_constant_in_a_branch
+NUM-001.c30	A method of an `Enum` fails.	an_enum_field	a_value_of_an_enum_method
+NUM-001.c31	Each number is reported.	a_module_constant	two_numbers

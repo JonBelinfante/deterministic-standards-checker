@@ -3,75 +3,79 @@
 
 __all__ = ["CLAUSES"]
 
+TYPE_002 = "TYPE-002"
+ANNOTATED_RETURNS = "annotated_returns"
+NO_RETURN_ANNOTATION = "no_return_annotation"
+
 CLAUSES = [
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A public function has a return annotation.",
-        "annotated_returns",
-        "no_return_annotation",
+        ANNOTATED_RETURNS,
+        NO_RETURN_ANNOTATION,
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A public method has a return annotation.",
-        "annotated_returns",
+        ANNOTATED_RETURNS,
         "a_method_without_one",
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "`__init__` of a public class has `-> None`.",
-        "annotated_returns",
+        ANNOTATED_RETURNS,
         "an_init_without_none",
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "An async function has a return annotation.",
-        "annotated_returns",
+        ANNOTATED_RETURNS,
         "an_async_function",
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A property has a return annotation.",
-        "annotated_returns",
+        ANNOTATED_RETURNS,
         "a_property",
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A class method has a return annotation.",
-        "annotated_returns",
+        ANNOTATED_RETURNS,
         "a_class_method",
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A private function is not judged.",
         "a_private_function",
-        "no_return_annotation",
+        NO_RETURN_ANNOTATION,
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A private method and a dunder method are not judged.",
         "a_private_method",
         "a_method_without_one",
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A function inside a function is not judged.",
         "a_function_inside_a_function",
-        "no_return_annotation",
+        NO_RETURN_ANNOTATION,
     ),
     (
-        "TYPE-002",
+        TYPE_002,
         0,
         "A test is exempt.",
         "a_test_is_exempt",
-        "no_return_annotation",
+        NO_RETURN_ANNOTATION,
     ),
 ]

@@ -3,68 +3,72 @@
 
 __all__ = ["CLAUSES"]
 
+DATA_006 = "DATA-006"
+A_FIELD_WITH_A_FACTORY = "a_field_with_a_factory"
+A_LIST = "a_list"
+
 CLAUSES = [
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A field with a factory is allowed.",
-        "a_field_with_a_factory",
-        "a_list",
+        A_FIELD_WITH_A_FACTORY,
+        A_LIST,
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A list default fails.",
-        "a_field_with_a_factory",
-        "a_list",
+        A_FIELD_WITH_A_FACTORY,
+        A_LIST,
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A dict default fails.",
-        "a_field_with_a_factory",
+        A_FIELD_WITH_A_FACTORY,
         "a_dict",
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A `set()` default fails.",
-        "a_field_with_a_factory",
+        A_FIELD_WITH_A_FACTORY,
         "a_set_call",
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A default in a decorator with a call is judged.",
-        "a_field_with_a_factory",
+        A_FIELD_WITH_A_FACTORY,
         "a_decorator_with_a_call",
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A default in a dotted decorator is judged.",
-        "a_field_with_a_factory",
+        A_FIELD_WITH_A_FACTORY,
         "a_dotted_decorator",
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "An unannotated default is judged.",
-        "a_field_with_a_factory",
+        A_FIELD_WITH_A_FACTORY,
         "an_unannotated_default",
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "Immutable defaults are allowed.",
         "immutable_defaults",
-        "a_list",
+        A_LIST,
     ),
     (
-        "DATA-006",
+        DATA_006,
         0,
         "A class that is not a data class is judged by CLS-003.",
         "a_class_that_is_not_a_data_class",
-        "a_list",
+        A_LIST,
     ),
 ]

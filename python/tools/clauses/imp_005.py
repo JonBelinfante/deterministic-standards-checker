@@ -3,40 +3,44 @@
 
 __all__ = ["CLAUSES"]
 
+IMP_005 = "IMP-005"
+ONE_MODULE_EACH = "one_module_each"
+TWO_MODULES = "two_modules"
+
 CLAUSES = [
     (
-        "IMP-005",
+        IMP_005,
         0,
         "One module for each `import` is allowed.",
-        "one_module_each",
-        "two_modules",
+        ONE_MODULE_EACH,
+        TWO_MODULES,
     ),
     (
-        "IMP-005",
+        IMP_005,
         0,
         "An `import` of two modules fails.",
-        "one_module_each",
-        "two_modules",
+        ONE_MODULE_EACH,
+        TWO_MODULES,
     ),
     (
-        "IMP-005",
+        IMP_005,
         0,
         "An `import` of three modules fails.",
-        "one_module_each",
+        ONE_MODULE_EACH,
         "three_modules",
     ),
     (
-        "IMP-005",
+        IMP_005,
         0,
         "An `import` of two aliased modules fails.",
-        "one_module_each",
+        ONE_MODULE_EACH,
         "two_modules_with_aliases",
     ),
     (
-        "IMP-005",
+        IMP_005,
         0,
         "A `from` import of two names is allowed.",
-        "one_module_each",
-        "two_modules",
+        ONE_MODULE_EACH,
+        TWO_MODULES,
     ),
 ]

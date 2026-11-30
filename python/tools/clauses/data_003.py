@@ -3,75 +3,79 @@
 
 __all__ = ["CLAUSES"]
 
+DATA_003 = "DATA-003"
+THREE_ELEMENTS = "three_elements"
+FOUR_ELEMENTS = "four_elements"
+
 CLAUSES = [
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A returned tuple of 3 is allowed.",
-        "three_elements",
-        "four_elements",
+        THREE_ELEMENTS,
+        FOUR_ELEMENTS,
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A returned tuple of 4 fails.",
-        "three_elements",
-        "four_elements",
+        THREE_ELEMENTS,
+        FOUR_ELEMENTS,
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A tuple in brackets is judged too.",
-        "three_elements",
+        THREE_ELEMENTS,
         "brackets_and_five_elements",
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A method is judged.",
-        "three_elements",
+        THREE_ELEMENTS,
         "a_method",
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A return in a branch is judged.",
-        "three_elements",
+        THREE_ELEMENTS,
         "in_a_branch",
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "An async function is judged.",
-        "three_elements",
+        THREE_ELEMENTS,
         "an_async_function",
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A list is not a tuple.",
         "a_list_of_many",
-        "four_elements",
+        FOUR_ELEMENTS,
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A returned name is not judged.",
         "a_name",
-        "four_elements",
+        FOUR_ELEMENTS,
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A tuple that is not returned is not judged.",
         "a_tuple_that_is_not_returned",
-        "four_elements",
+        FOUR_ELEMENTS,
     ),
     (
-        "DATA-003",
+        DATA_003,
         0,
         "A tuple of 2 is allowed.",
         "two_elements",
-        "four_elements",
+        FOUR_ELEMENTS,
     ),
 ]

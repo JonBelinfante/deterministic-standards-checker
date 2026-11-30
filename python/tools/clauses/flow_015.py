@@ -3,54 +3,58 @@
 
 __all__ = ["CLAUSES"]
 
+FLOW_015 = "FLOW-015"
+ZIP_WITH_STRICT = "zip_with_strict"
+ZIP_WITH_NO_STRICT = "zip_with_no_strict"
+
 CLAUSES = [
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "A `zip` with `strict=` is allowed.",
-        "zip_with_strict",
-        "zip_with_no_strict",
+        ZIP_WITH_STRICT,
+        ZIP_WITH_NO_STRICT,
     ),
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "A `zip` with no `strict=` fails.",
-        "zip_with_strict",
-        "zip_with_no_strict",
+        ZIP_WITH_STRICT,
+        ZIP_WITH_NO_STRICT,
     ),
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "A `zip` of one iterable fails.",
-        "zip_with_strict",
+        ZIP_WITH_STRICT,
         "zip_with_one_argument",
     ),
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "A `zip` in a loop fails.",
-        "zip_with_strict",
+        ZIP_WITH_STRICT,
         "zip_in_a_loop",
     ),
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "Another keyword is not `strict=`.",
-        "zip_with_strict",
+        ZIP_WITH_STRICT,
         "zip_with_other_keywords",
     ),
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "Each call is judged.",
-        "zip_with_strict",
+        ZIP_WITH_STRICT,
         "two_calls",
     ),
     (
-        "FLOW-015",
+        FLOW_015,
         0,
         "A function that is not `zip` is allowed.",
         "another_function",
-        "zip_with_no_strict",
+        ZIP_WITH_NO_STRICT,
     ),
 ]

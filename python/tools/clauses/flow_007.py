@@ -3,40 +3,44 @@
 
 __all__ = ["CLAUSES"]
 
+FLOW_007 = "FLOW-007"
+LOOPS_WITHOUT_ELSE = "loops_without_else"
+FOR_ELSE = "for_else"
+
 CLAUSES = [
     (
-        "FLOW-007",
+        FLOW_007,
         0,
         "A loop with no `else` is allowed.",
-        "loops_without_else",
-        "for_else",
+        LOOPS_WITHOUT_ELSE,
+        FOR_ELSE,
     ),
     (
-        "FLOW-007",
+        FLOW_007,
         0,
         "A `for` with an `else` fails.",
-        "loops_without_else",
-        "for_else",
+        LOOPS_WITHOUT_ELSE,
+        FOR_ELSE,
     ),
     (
-        "FLOW-007",
+        FLOW_007,
         0,
         "A `while` with an `else` fails.",
-        "loops_without_else",
+        LOOPS_WITHOUT_ELSE,
         "while_else",
     ),
     (
-        "FLOW-007",
+        FLOW_007,
         0,
         "An async `for` with an `else` fails.",
-        "loops_without_else",
+        LOOPS_WITHOUT_ELSE,
         "an_async_for_else",
     ),
     (
-        "FLOW-007",
+        FLOW_007,
         0,
         "An `if` with an `else` is allowed.",
         "an_if_else",
-        "for_else",
+        FOR_ELSE,
     ),
 ]

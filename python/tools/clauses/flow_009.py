@@ -3,33 +3,36 @@
 
 __all__ = ["CLAUSES"]
 
+FLOW_009 = "FLOW-009"
+NO_GLOBALS = "no_globals"
+
 CLAUSES = [
     (
-        "FLOW-009",
+        FLOW_009,
         0,
         "A file with no `global` is allowed.",
-        "no_globals",
+        NO_GLOBALS,
         "global",
     ),
     (
-        "FLOW-009",
+        FLOW_009,
         0,
         "A `global` statement fails.",
-        "no_globals",
+        NO_GLOBALS,
         "global",
     ),
     (
-        "FLOW-009",
+        FLOW_009,
         0,
         "A `nonlocal` statement fails.",
-        "no_globals",
+        NO_GLOBALS,
         "nonlocal",
     ),
     (
-        "FLOW-009",
+        FLOW_009,
         0,
         "A `global` at module level fails.",
-        "no_globals",
+        NO_GLOBALS,
         "global_at_module_level",
     ),
 ]

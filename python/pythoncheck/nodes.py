@@ -56,6 +56,21 @@ def is_name(node: ast.AST, name: str) -> bool:
     return isinstance(node, ast.Name) and node.id == name
 
 
+def is_number(node: ast.AST, value: int) -> bool:
+    """Is a node the whole number `value`, and not a boolean?
+
+    Args:
+        node: The node to test.
+        value: The number to look for.
+
+    Returns:
+        True for an integer constant that equals `value`.
+    """
+    return (isinstance(node, ast.Constant)
+            and isinstance(node.value, int)
+            and not isinstance(node.value, bool) and node.value == value)
+
+
 def is_text(node: ast.AST, text: str) -> bool:
     """Is a node the string constant `text`?"""
     return isinstance(node, ast.Constant) and node.value == text
@@ -117,6 +132,25 @@ def call_name(node: ast.AST) -> str:
     if isinstance(node, ast.Name):
         return node.id
     return node.attr if isinstance(node, ast.Attribute) else ""
+
+
+def loop_iterables(tree: ast.Module) -> list[ast.AST]:
+    """List what each loop and each comprehension runs over.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The iterated expressions, loops first and then comprehensions.
+    """
+    found = [node.iter for node in ast.walk(tree)
+             if isinstance(node, (ast.For, ast.AsyncFor))]
+    comprehensions = (ast.ListComp, ast.SetComp, ast.DictComp,
+                      ast.GeneratorExp)
+    for node in ast.walk(tree):
+        if isinstance(node, comprehensions):
+            found.extend(item.iter for item in node.generators)
+    return found
 
 
 def own_nodes(function: ast.AST) -> list[ast.AST]:

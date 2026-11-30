@@ -3,61 +3,65 @@
 
 __all__ = ["CLAUSES"]
 
+IDIOM_007 = "IDIOM-007"
+THE_DICT_ITSELF = "the_dict_itself"
+IN_KEYS = "in_keys"
+
 CLAUSES = [
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "A test of the dict itself is allowed.",
-        "the_dict_itself",
-        "in_keys",
+        THE_DICT_ITSELF,
+        IN_KEYS,
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "A loop over the dict is allowed.",
         "a_loop_over_the_dict",
         "a_loop_over_keys",
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "`.keys()` for a list is allowed.",
         "keys_for_a_list",
-        "in_keys",
+        IN_KEYS,
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "`.keys()` with an argument is allowed.",
         "keys_with_an_argument",
-        "in_keys",
+        IN_KEYS,
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "`in table.keys()` fails.",
-        "the_dict_itself",
-        "in_keys",
+        THE_DICT_ITSELF,
+        IN_KEYS,
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "`not in table.keys()` fails.",
-        "the_dict_itself",
+        THE_DICT_ITSELF,
         "not_in_keys",
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "A loop over `.keys()` fails.",
-        "the_dict_itself",
+        THE_DICT_ITSELF,
         "a_loop_over_keys",
     ),
     (
-        "IDIOM-007",
+        IDIOM_007,
         0,
         "A comprehension over `.keys()` fails.",
-        "the_dict_itself",
+        THE_DICT_ITSELF,
         "a_comprehension_over_keys",
     ),
 ]

@@ -1,0 +1,12 @@
+NUM-002.c1	A string twice is allowed.	twice	three_times
+NUM-002.c2	The empty string is allowed any number of times.	the_empty_string	three_times
+NUM-002.c3	A docstring is not counted.	docstrings	three_times
+NUM-002.c4	A part of an f-string is not counted.	parts_of_f_strings	three_times
+NUM-002.c5	Different strings are allowed.	different_strings	three_times
+NUM-002.c6	Bytes are not strings.	bytes	three_times
+NUM-002.c7	A constant used often is allowed.	a_constant	three_times
+NUM-002.c8	A string three times fails at the third.	twice	three_times
+NUM-002.c9	A string four times has one finding.	twice	four_times
+NUM-002.c10	A string in three functions fails.	twice	in_functions
+NUM-002.c11	The kind of quote does not matter.	twice	with_other_quotes
+NUM-002.c12	Each repeated string has a finding.	twice	two_strings

@@ -3,47 +3,51 @@
 
 __all__ = ["CLAUSES"]
 
+FUNC_008 = "FUNC-008"
+FOUR_RETURNS = "four_returns"
+FIVE_RETURNS = "five_returns"
+
 CLAUSES = [
     (
-        "FUNC-008",
+        FUNC_008,
         0,
         "Four returns are allowed.",
-        "four_returns",
-        "five_returns",
+        FOUR_RETURNS,
+        FIVE_RETURNS,
     ),
     (
-        "FUNC-008",
+        FUNC_008,
         0,
         "Five returns fail.",
-        "four_returns",
-        "five_returns",
+        FOUR_RETURNS,
+        FIVE_RETURNS,
     ),
     (
-        "FUNC-008",
+        FUNC_008,
         0,
         "A method is judged.",
-        "four_returns",
+        FOUR_RETURNS,
         "a_method",
     ),
     (
-        "FUNC-008",
+        FUNC_008,
         0,
         "An async function is judged.",
-        "four_returns",
+        FOUR_RETURNS,
         "an_async_function",
     ),
     (
-        "FUNC-008",
+        FUNC_008,
         0,
         "A return in a nested function belongs to it.",
         "a_nested_function_has_its_own",
-        "five_returns",
+        FIVE_RETURNS,
     ),
     (
-        "FUNC-008",
+        FUNC_008,
         0,
         "One return is allowed.",
         "one_return",
-        "five_returns",
+        FIVE_RETURNS,
     ),
 ]

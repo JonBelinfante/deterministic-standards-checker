@@ -3,75 +3,79 @@
 
 __all__ = ["CLAUSES"]
 
+FUNC_009 = "FUNC-009"
+KEYWORD_ONLY_BOOLEANS = "keyword_only_booleans"
+A_BOOLEAN_ANNOTATION = "a_boolean_annotation"
+
 CLAUSES = [
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A boolean parameter is keyword-only.",
-        "keyword_only_booleans",
-        "a_boolean_annotation",
+        KEYWORD_ONLY_BOOLEANS,
+        A_BOOLEAN_ANNOTATION,
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A default of `True` is a boolean.",
-        "keyword_only_booleans",
+        KEYWORD_ONLY_BOOLEANS,
         "a_default_of_true",
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A default of `False` is a boolean.",
-        "keyword_only_booleans",
+        KEYWORD_ONLY_BOOLEANS,
         "a_default_of_false",
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A positional-only boolean fails.",
-        "keyword_only_booleans",
+        KEYWORD_ONLY_BOOLEANS,
         "a_positional_only_boolean",
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A method is judged.",
-        "keyword_only_booleans",
+        KEYWORD_ONLY_BOOLEANS,
         "a_method",
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "An async function is judged.",
-        "keyword_only_booleans",
+        KEYWORD_ONLY_BOOLEANS,
         "an_async_function",
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "Each parameter is judged.",
-        "keyword_only_booleans",
+        KEYWORD_ONLY_BOOLEANS,
         "the_second_parameter",
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "Parameters that are not booleans are allowed.",
         "no_booleans",
-        "a_boolean_annotation",
+        A_BOOLEAN_ANNOTATION,
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A union that holds `bool` is not judged.",
         "a_boolean_in_a_union_is_not_judged",
-        "a_boolean_annotation",
+        A_BOOLEAN_ANNOTATION,
     ),
     (
-        "FUNC-009",
+        FUNC_009,
         0,
         "A script is not judged.",
         "a_script_is_not_judged",
-        "a_boolean_annotation",
+        A_BOOLEAN_ANNOTATION,
     ),
 ]

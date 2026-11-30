@@ -13,6 +13,7 @@ from pythoncheck.rules import (
     base,
     classes,
     comments,
+    constants,
     data,
     docstrings,
     flow,
@@ -26,6 +27,7 @@ from pythoncheck.rules import (
     naming,
     naming_files,
     naming_members,
+    performance,
     struct,
     toplevel,
 )
@@ -35,6 +37,7 @@ FAMILIES: tuple = (
     annotations,
     classes,
     comments,
+    constants,
     data,
     docstrings,
     flow,
@@ -48,6 +51,7 @@ FAMILIES: tuple = (
     naming,
     naming_files,
     naming_members,
+    performance,
     struct,
     toplevel,
 )

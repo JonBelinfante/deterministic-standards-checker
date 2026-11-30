@@ -3,40 +3,44 @@
 
 __all__ = ["CLAUSES"]
 
+DATA_001 = "DATA-001"
+A_NAMED_TUPLE_CLASS = "a_named_tuple_class"
+A_NAMEDTUPLE_CALL = "a_namedtuple_call"
+
 CLAUSES = [
     (
-        "DATA-001",
+        DATA_001,
         0,
         "A `typing.NamedTuple` class is allowed.",
-        "a_named_tuple_class",
-        "a_namedtuple_call",
+        A_NAMED_TUPLE_CLASS,
+        A_NAMEDTUPLE_CALL,
     ),
     (
-        "DATA-001",
+        DATA_001,
         0,
         "A call of `namedtuple` fails.",
-        "a_named_tuple_class",
-        "a_namedtuple_call",
+        A_NAMED_TUPLE_CLASS,
+        A_NAMEDTUPLE_CALL,
     ),
     (
-        "DATA-001",
+        DATA_001,
         0,
         "A dotted `collections.namedtuple` fails.",
-        "a_named_tuple_class",
+        A_NAMED_TUPLE_CLASS,
         "a_dotted_call",
     ),
     (
-        "DATA-001",
+        DATA_001,
         0,
         "A call in a function fails.",
-        "a_named_tuple_class",
+        A_NAMED_TUPLE_CLASS,
         "in_a_function",
     ),
     (
-        "DATA-001",
+        DATA_001,
         0,
         "The functional `typing.NamedTuple` is allowed.",
         "the_functional_named_tuple",
-        "a_namedtuple_call",
+        A_NAMEDTUPLE_CALL,
     ),
 ]

@@ -3,47 +3,51 @@
 
 __all__ = ["CLAUSES"]
 
+CLS_002 = "CLS-002"
+TWO_LEVELS = "two_levels"
+THREE_LEVELS = "three_levels"
+
 CLAUSES = [
     (
-        "CLS-002",
+        CLS_002,
         0,
         "Two levels of inheritance are allowed.",
-        "two_levels",
-        "three_levels",
+        TWO_LEVELS,
+        THREE_LEVELS,
     ),
     (
-        "CLS-002",
+        CLS_002,
         0,
         "Three levels fail.",
-        "two_levels",
-        "three_levels",
+        TWO_LEVELS,
+        THREE_LEVELS,
     ),
     (
-        "CLS-002",
+        CLS_002,
         0,
         "A nested class is judged.",
-        "two_levels",
+        TWO_LEVELS,
         "a_nested_class",
     ),
     (
-        "CLS-002",
+        CLS_002,
         0,
         "Every deep class is reported.",
-        "two_levels",
+        TWO_LEVELS,
         "every_deep_class_is_reported",
     ),
     (
-        "CLS-002",
+        CLS_002,
         0,
         "A base outside the file does not count.",
         "bases_outside_the_file",
-        "three_levels",
+        THREE_LEVELS,
     ),
     (
-        "CLS-002",
+        CLS_002,
         0,
         "A class with no base is allowed.",
         "no_bases",
-        "three_levels",
+        THREE_LEVELS,
     ),
 ]

@@ -3,40 +3,43 @@
 
 __all__ = ["CLAUSES"]
 
+IMP_002 = "IMP-002"
+ABSOLUTE_IMPORTS = "absolute_imports"
+
 CLAUSES = [
     (
-        "IMP-002",
+        IMP_002,
         0,
         "An absolute import is allowed.",
-        "absolute_imports",
+        ABSOLUTE_IMPORTS,
         "one_dot",
     ),
     (
-        "IMP-002",
+        IMP_002,
         0,
         "An import with one dot fails.",
-        "absolute_imports",
+        ABSOLUTE_IMPORTS,
         "one_dot",
     ),
     (
-        "IMP-002",
+        IMP_002,
         0,
         "An import with two dots fails.",
-        "absolute_imports",
+        ABSOLUTE_IMPORTS,
         "two_dots",
     ),
     (
-        "IMP-002",
+        IMP_002,
         0,
         "An import of a module after the dot fails.",
-        "absolute_imports",
+        ABSOLUTE_IMPORTS,
         "a_module_after_the_dot",
     ),
     (
-        "IMP-002",
+        IMP_002,
         0,
         "A relative import in a function fails.",
-        "absolute_imports",
+        ABSOLUTE_IMPORTS,
         "a_relative_import_in_a_function",
     ),
 ]

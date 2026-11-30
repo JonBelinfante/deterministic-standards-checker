@@ -35,25 +35,10 @@ COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 EXITS = (ast.Return, ast.Raise, ast.Break, ast.Continue)
 LOOPS = (ast.For, ast.AsyncFor, ast.While)
+SWITCH_BRANCHES = 4
 WITHS = (ast.With, ast.AsyncWith)
 USELESS = (ast.Name, ast.Attribute, ast.Compare, ast.BinOp, ast.BoolOp,
            ast.Tuple, ast.List, ast.Set, ast.Dict)
-
-
-def _find(
-    tree: ast.Module, kinds: tuple[type[ast.AST], ...]
-) -> list[ast.AST]:
-    # List the nodes of the given kinds, in the order of the tree.
-    found = [node for node in ast.walk(tree) if isinstance(node, kinds)]
-    return sorted(found, key=lambda node: (node.lineno, node.col_offset))
-
-
-def _report(
-    nodes_: list[ast.AST], source: Source, detail: str
-) -> base.Outcome:
-    # Make an outcome that has a finding at each node.
-    return base.Outcome(True, tuple(
-        base.at_node(source, node, detail) for node in nodes_))
 
 
 class BoundedComprehensions(base.TreeRule):
@@ -63,8 +48,8 @@ class BoundedComprehensions(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, COMPREHENSIONS)
+        return base.report(
+            [node for node in base.find(tree, COMPREHENSIONS)
              if len(node.generators) > 1
              or sum(len(item.ifs) for item in node.generators) > 1],
             source, "a comprehension with more than one `for` or `if`")
@@ -77,8 +62,8 @@ class ComprehensionNotForEffects(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Expr,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Expr,))
              if isinstance(node.value, COMPREHENSIONS)],
             source, "a comprehension used for its side effects")
 
@@ -109,8 +94,8 @@ class LoopBecomesComprehension(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.For, ast.AsyncFor))
+        return base.report(
+            [node for node in base.find(tree, (ast.For, ast.AsyncFor))
              if not node.orelse and _only_appends(node)],
             source, "a loop that only appends to a list")
 
@@ -151,7 +136,7 @@ def _chain(node: ast.If) -> list[ast.If]:
 def _nested_branches(tree: ast.Module) -> set[int]:
     # Collect the identity of the `elif` branches, which are not chains.
     found: set[int] = set()
-    for node in _find(tree, (ast.If,)):
+    for node in base.find(tree, (ast.If,)):
         for item in _chain(node)[1:]:
             found.add(id(item))
     return found
@@ -161,7 +146,8 @@ def _is_switch(node: ast.If) -> bool:
     # Is a chain of four or more branches on one name?
     chain = _chain(node)
     names = {_compared_name(item.test) for item in chain}
-    return len(chain) >= 4 and len(names) == 1 and "" not in names
+    many = len(chain) >= SWITCH_BRANCHES
+    return many and len(names) == 1 and "" not in names
 
 
 class SwitchBecomesMatch(base.TreeRule):
@@ -172,8 +158,8 @@ class SwitchBecomesMatch(base.TreeRule):
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         nested = _nested_branches(tree)
-        return _report(
-            [node for node in _find(tree, (ast.If,))
+        return base.report(
+            [node for node in base.find(tree, (ast.If,))
              if id(node) not in nested and _is_switch(node)],
             source, "a chain of branches on one name")
 
@@ -192,8 +178,8 @@ class MatchEndsWithWildcard(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Match,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Match,))
              if not _is_wildcard(node.cases[-1])],
             source, "a `match` that does not end with `case _:`")
 
@@ -205,8 +191,8 @@ class NoElseAfterExit(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.If,))
+        return base.report(
+            [node for node in base.find(tree, (ast.If,))
              if node.orelse and isinstance(node.body[-1], EXITS)],
             source, "an `else` after a branch that leaves")
 
@@ -218,8 +204,8 @@ class NoLoopElse(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, LOOPS) if node.orelse],
+        return base.report(
+            [node for node in base.find(tree, LOOPS) if node.orelse],
             source, "a loop with an `else`")
 
 
@@ -237,8 +223,7 @@ def _breaks(loop: ast.AST) -> bool:
 
 def _is_true(test: ast.AST) -> bool:
     # Is a test the constant `True` or 1?
-    return isinstance(test, ast.Constant) and test.value in (True, 1) and (
-        test.value is not False)
+    return isinstance(test, ast.Constant) and test.value in (True, 1)
 
 
 class ForeverLoopsBreak(base.TreeRule):
@@ -248,8 +233,8 @@ class ForeverLoopsBreak(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.While,))
+        return base.report(
+            [node for node in base.find(tree, (ast.While,))
              if _is_true(node.test) and not _breaks(node)],
             source, "a `while True` with no `break`")
 
@@ -261,8 +246,8 @@ class NoGlobals(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            _find(tree, (ast.Global, ast.Nonlocal)), source,
+        return base.report(
+            base.find(tree, (ast.Global, ast.Nonlocal)), source,
             "a `global` or `nonlocal` statement")
 
 
@@ -290,8 +275,8 @@ class NoUselessStatements(base.TreeRule):
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         docstrings = _owners(tree)
-        return _report(
-            [node for node in _find(tree, (ast.Expr,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Expr,))
              if id(node) not in docstrings and _does_nothing(node.value)],
             source, "a statement that does nothing")
 
@@ -303,8 +288,8 @@ class JoinedConditions(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.If,))
+        return base.report(
+            [node for node in base.find(tree, (ast.If,))
              if not node.orelse and len(node.body) == 1
              and isinstance(node.body[0], ast.If)
              and not node.body[0].orelse],
@@ -361,7 +346,8 @@ class ReturnTheCondition(base.TreeRule):
                 ):
                     found.append(statement)
         found.sort(key=lambda node: (node.lineno, node.col_offset))
-        return _report(found, source, "a test returned as `True` or `False`")
+        return base.report(
+            found, source, "a test returned as `True` or `False`")
 
 
 class JoinedContexts(base.TreeRule):
@@ -371,8 +357,8 @@ class JoinedContexts(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, WITHS)
+        return base.report(
+            [node for node in base.find(tree, WITHS)
              if len(node.body) == 1 and isinstance(node.body[0], WITHS)],
             source, "a `with` whose only statement is a `with`")
 
@@ -394,15 +380,16 @@ class NoPointlessReturn(base.TreeRule):
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         found = []
-        for function in _find(tree, FUNCTIONS):
+        for function in base.find(tree, FUNCTIONS):
             returns = [node for node in nodes.own_nodes(function)
                        if isinstance(node, ast.Return)]
             valued = [node for node in returns if not _is_nothing(node)]
             last = function.body[-1]
             if not valued and _is_nothing(last):
                 found.append(last)
-        return _report(found, source, "a `return` at the end of a function "
-                       "that returns nothing")
+        return base.report(
+            found, source,
+            "a `return` at the end of a function that returns nothing")
 
 
 class StrictZip(base.TreeRule):
@@ -412,8 +399,8 @@ class StrictZip(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Call,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Call,))
              if nodes.is_name(node.func, "zip")
              and all(item.arg != "strict" for item in node.keywords)],
             source, "a `zip` with no `strict=`")

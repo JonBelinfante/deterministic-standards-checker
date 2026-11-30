@@ -3,26 +3,29 @@
 
 __all__ = ["CLAUSES"]
 
+CLS_008 = "CLS-008"
+NO_DEL = "no_del"
+
 CLAUSES = [
     (
-        "CLS-008",
+        CLS_008,
         0,
         "A class with no `__del__` is allowed.",
-        "no_del",
+        NO_DEL,
         "a_del_method",
     ),
     (
-        "CLS-008",
+        CLS_008,
         0,
         "A `__del__` method fails.",
-        "no_del",
+        NO_DEL,
         "a_del_method",
     ),
     (
-        "CLS-008",
+        CLS_008,
         0,
         "A `__del__` in a nested class fails.",
-        "no_del",
+        NO_DEL,
         "in_a_nested_class",
     ),
 ]

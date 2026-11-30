@@ -3,47 +3,50 @@
 
 __all__ = ["CLAUSES"]
 
+STRUCT_005 = "STRUCT-005"
+SAMPLE_500_LINES = "500_lines"
+
 CLAUSES = [
     (
-        "STRUCT-005",
+        STRUCT_005,
         0,
         (
             "A file of 500 lines passes and a file of 501 lines "
             "fails."
         ),
-        "500_lines",
+        SAMPLE_500_LINES,
         "501_lines",
     ),
     (
-        "STRUCT-005",
+        STRUCT_005,
         0,
         "A last line with no line ending counts as a line.",
         "500_lines_with_no_final_newline",
         "501_lines_with_no_final_newline",
     ),
     (
-        "STRUCT-005",
+        STRUCT_005,
         0,
         "Blank lines count.",
-        "500_lines",
+        SAMPLE_500_LINES,
         "blank_lines_count",
     ),
     (
-        "STRUCT-005",
+        STRUCT_005,
         0,
         "A test is judged like a library.",
-        "500_lines",
+        SAMPLE_500_LINES,
         "a_test_is_judged_too",
     ),
     (
-        "STRUCT-005",
+        STRUCT_005,
         0,
         "A script is judged like a library.",
-        "500_lines",
+        SAMPLE_500_LINES,
         "a_script_is_judged_too",
     ),
     (
-        "STRUCT-005",
+        STRUCT_005,
         0,
         (
             "Bytes that are not text are judged by LAY-001 and not "

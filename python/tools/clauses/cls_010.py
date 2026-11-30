@@ -3,82 +3,86 @@
 
 __all__ = ["CLAUSES"]
 
+CLS_010 = "CLS-010"
+ONE_BASE = "one_base"
+TWO_BASES = "two_bases"
+
 CLAUSES = [
     (
-        "CLS-010",
+        CLS_010,
         0,
         "A class has one base.",
-        "one_base",
-        "two_bases",
+        ONE_BASE,
+        TWO_BASES,
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "Three bases fail.",
-        "one_base",
+        ONE_BASE,
         "three_bases",
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "Two bases and a mixin fail.",
         "a_base_and_a_mixin",
         "two_bases_and_a_mixin",
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "Dotted bases are read by their last name.",
-        "one_base",
+        ONE_BASE,
         "dotted_bases",
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "A nested class is judged.",
-        "one_base",
+        ONE_BASE,
         "a_nested_class",
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "`ABC` may be a second base.",
         "a_base_and_abc",
-        "two_bases",
+        TWO_BASES,
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "`Protocol` may be a second base.",
         "a_base_and_a_protocol",
-        "two_bases",
+        TWO_BASES,
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "A mixin may be a second base.",
         "a_base_and_a_mixin",
-        "two_bases",
+        TWO_BASES,
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "Mixins only are allowed.",
         "two_mixins",
-        "two_bases",
+        TWO_BASES,
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "A keyword is not a base.",
         "a_keyword_is_not_a_base",
-        "two_bases",
+        TWO_BASES,
     ),
     (
-        "CLS-010",
+        CLS_010,
         0,
         "A class with no base is allowed.",
         "no_bases",
-        "two_bases",
+        TWO_BASES,
     ),
 ]

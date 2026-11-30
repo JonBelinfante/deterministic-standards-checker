@@ -3,68 +3,72 @@
 
 __all__ = ["CLAUSES"]
 
+CLS_011 = "CLS-011"
+ALL_FOUR = "all_four"
+ONLY_LT = "only_lt"
+
 CLAUSES = [
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A class with all four ordering methods is allowed.",
-        "all_four",
-        "only_lt",
+        ALL_FOUR,
+        ONLY_LT,
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A class with only `__lt__` fails.",
-        "all_four",
-        "only_lt",
+        ALL_FOUR,
+        ONLY_LT,
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A class with three of the four fails.",
-        "all_four",
+        ALL_FOUR,
         "three_of_four",
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A class with `__lt__` and `__gt__` fails.",
-        "all_four",
+        ALL_FOUR,
         "lt_and_gt",
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A nested class is judged.",
-        "all_four",
+        ALL_FOUR,
         "a_nested_class",
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "`total_ordering` stands for the other methods.",
         "total_ordering",
-        "only_lt",
+        ONLY_LT,
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A dotted `total_ordering` is read by its last name.",
         "a_dotted_total_ordering",
-        "only_lt",
+        ONLY_LT,
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "Another decorator does not stand for them.",
         "total_ordering",
         "a_decorator_that_is_not_total_ordering",
     ),
     (
-        "CLS-011",
+        CLS_011,
         0,
         "A class with none is not judged.",
         "none",
-        "only_lt",
+        ONLY_LT,
     ),
 ]

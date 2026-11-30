@@ -3,75 +3,79 @@
 
 __all__ = ["CLAUSES"]
 
+CLS_009 = "CLS-009"
+ABSTRACT_METHODS = "abstract_methods"
+A_BARE_NAME = "a_bare_name"
+
 CLAUSES = [
     (
-        "CLS-009",
+        CLS_009,
         0,
         "An abstract method is allowed.",
-        "abstract_methods",
-        "a_bare_name",
+        ABSTRACT_METHODS,
+        A_BARE_NAME,
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A bare `raise NotImplementedError` fails.",
-        "abstract_methods",
-        "a_bare_name",
+        ABSTRACT_METHODS,
+        A_BARE_NAME,
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A `NotImplementedError` with a message fails.",
-        "abstract_methods",
+        ABSTRACT_METHODS,
         "with_a_message",
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A function that raises it fails.",
-        "abstract_methods",
+        ABSTRACT_METHODS,
         "in_a_function",
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A branch that raises it fails.",
-        "abstract_methods",
+        ABSTRACT_METHODS,
         "in_a_branch",
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A dotted name fails.",
-        "abstract_methods",
+        ABSTRACT_METHODS,
         "a_dotted_name",
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "Another error is allowed.",
         "other_errors",
-        "a_bare_name",
+        A_BARE_NAME,
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A protocol is allowed.",
         "a_protocol",
-        "a_bare_name",
+        A_BARE_NAME,
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "Returning `NotImplemented` is allowed.",
         "returning_not_implemented",
-        "a_bare_name",
+        A_BARE_NAME,
     ),
     (
-        "CLS-009",
+        CLS_009,
         0,
         "A bare `raise` is allowed.",
         "a_bare_raise",
-        "a_bare_name",
+        A_BARE_NAME,
     ),
 ]

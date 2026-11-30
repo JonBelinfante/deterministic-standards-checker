@@ -3,51 +3,55 @@
 
 __all__ = ["CLAUSES"]
 
+FUNC_010 = "FUNC-010"
+A_LOOP = "a_loop"
+A_DOTTED_CALL = "a_dotted_call"
+
 CLAUSES = [
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "A loop is allowed.",
-        "a_loop",
-        "a_dotted_call",
+        A_LOOP,
+        A_DOTTED_CALL,
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "`functools.reduce` fails.",
-        "a_loop",
-        "a_dotted_call",
+        A_LOOP,
+        A_DOTTED_CALL,
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "An imported `reduce` fails.",
-        "a_loop",
+        A_LOOP,
         "an_imported_name",
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "A call in a function fails.",
-        "a_loop",
+        A_LOOP,
         "in_a_function",
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "Each call is reported.",
-        "a_loop",
+        A_LOOP,
         "two_calls",
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "A method named `reduce` of another object is allowed.",
         "another_reduce",
-        "a_dotted_call",
+        A_DOTTED_CALL,
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         (
             "A function named `reduce` that is not imported is "
@@ -57,10 +61,10 @@ CLAUSES = [
         "an_imported_name",
     ),
     (
-        "FUNC-010",
+        FUNC_010,
         0,
         "Other calls of `functools` are allowed.",
         "functools_other_calls",
-        "a_dotted_call",
+        A_DOTTED_CALL,
     ),
 ]

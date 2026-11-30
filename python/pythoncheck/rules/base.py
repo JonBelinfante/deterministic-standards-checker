@@ -96,6 +96,39 @@ def at_node(source: Source, node: ast.AST, detail: str) -> Finding:
     return Finding(node.lineno, column, detail)
 
 
+def find(
+    tree: ast.AST, kinds: tuple[type[ast.AST], ...]
+) -> list[ast.AST]:
+    """List the nodes of the given kinds, in the order of the file.
+
+    Args:
+        tree: The syntax tree of a file.
+        kinds: The node classes to look for.
+
+    Returns:
+        The nodes, sorted by line and then by column.
+    """
+    found = [node for node in ast.walk(tree) if isinstance(node, kinds)]
+    return sorted(found, key=lambda node: (node.lineno, node.col_offset))
+
+
+def report(
+    items: list[ast.AST], source: Source, detail: str
+) -> Outcome:
+    """Make an outcome that has a finding at each node.
+
+    Args:
+        items: The nodes at fault.
+        source: The file. Its text turns a byte offset into a column.
+        detail: What is wrong at each node.
+
+    Returns:
+        An outcome for a file that was judged.
+    """
+    return Outcome(True, tuple(at_node(source, node, detail)
+                               for node in items))
+
+
 def at_token(token: token_module.Token, detail: str) -> Finding:
     """Make a finding at the start of a token.
 

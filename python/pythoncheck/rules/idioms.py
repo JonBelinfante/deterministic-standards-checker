@@ -29,39 +29,14 @@ from pythoncheck import nodes
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
-LOOPS = (ast.For, ast.AsyncFor)
 OPENERS = frozenset({
     "open", "socket", "connect", "create_connection",
     "urlopen", "TemporaryFile", "NamedTemporaryFile"})
 
 
-def _find(
-    tree: ast.Module, kinds: tuple[type[ast.AST], ...]
-) -> list[ast.AST]:
-    # List the nodes of the given kinds, in the order of the tree.
-    found = [node for node in ast.walk(tree) if isinstance(node, kinds)]
-    return sorted(found, key=lambda node: (node.lineno, node.col_offset))
-
-
-def _report(items: list[ast.AST], source: Source, detail: str) -> base.Outcome:
-    # Make an outcome that has a finding at each node.
-    return base.Outcome(True, tuple(
-        base.at_node(source, node, detail) for node in items))
-
-
 def _is_call_of(node: ast.AST, name: str) -> bool:
     # Is a node a call of a plain name?
     return isinstance(node, ast.Call) and nodes.is_name(node.func, name)
-
-
-def _iterables(tree: ast.Module) -> list[ast.AST]:
-    # List what each loop and comprehension runs over.
-    found = [node.iter for node in _find(tree, LOOPS)]
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,
-                             ast.GeneratorExp)):
-            found.extend(item.iter for item in node.generators)
-    return found
 
 
 class RangeLen(base.TreeRule):
@@ -71,8 +46,8 @@ class RangeLen(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [item for item in _iterables(tree)
+        return base.report(
+            [item for item in nodes.loop_iterables(tree)
              if _is_call_of(item, "range") and len(item.args) == 1
              and _is_call_of(item.args[0], "len")],
             source, "a loop over `range(len(...))`")
@@ -95,8 +70,8 @@ class AvoidFormatting(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.BinOp, ast.Call))
+        return base.report(
+            [node for node in base.find(tree, (ast.BinOp, ast.Call))
              if _is_formatting(node)],
             source, "a string formatted with `%` or `.format()`")
 
@@ -125,7 +100,7 @@ class AvoidOsPath(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
+        return base.report(
             [node for node in ast.walk(tree) if _is_os_path(node)],
             source, "a use of `os.path`")
 
@@ -168,8 +143,8 @@ class ConstantComparisons(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Compare,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Compare,))
              if _compares_constant(node)],
             source, "a comparison with `None`, `True` or `False`")
 
@@ -181,8 +156,8 @@ class AvoidTypeComparison(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Compare,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Compare,))
              if any(isinstance(item, (ast.Eq, ast.NotEq))
                     for item in node.ops)
              and any(_is_call_of(item, "type") and len(item.args) == 1
@@ -197,8 +172,8 @@ class AvoidLambdaMap(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Call,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Call,))
              if (nodes.is_name(node.func, "map")
                  or nodes.is_name(node.func, "filter"))
              and node.args and isinstance(node.args[0], ast.Lambda)],
@@ -226,11 +201,11 @@ class AvoidDictKeys(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        found = [item for item in _iterables(tree) if _is_keys(item)]
-        found += [node for node in _find(tree, (ast.Compare,))
+        found = [item for item in nodes.loop_iterables(tree) if _is_keys(item)]
+        found += [node for node in base.find(tree, (ast.Compare,))
                   if _tests_keys(node)]
         found.sort(key=lambda node: (node.lineno, node.col_offset))
-        return _report(found, source, "`.keys()` in a loop or a test")
+        return base.report(found, source, "`.keys()` in a loop or a test")
 
 
 def _same(first: ast.AST, second: ast.AST) -> bool:
@@ -275,8 +250,8 @@ class GetWithDefault(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.If, ast.IfExp))
+        return base.report(
+            [node for node in base.find(tree, (ast.If, ast.IfExp))
              if _reads_with_default(node)],
             source, "a test of a key before reading it with a default")
 
@@ -299,8 +274,8 @@ class OpenInWith(base.TreeRule):
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         guarded = _in_with_items(tree)
-        return _report(
-            [node for node in _find(tree, (ast.Call,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Call,))
              if nodes.call_name(node) in OPENERS
              and id(node) not in guarded],
             source, "something opened outside a `with`")
@@ -327,8 +302,8 @@ class NaiveTime(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Call,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Call,))
              if _is_naive_now(node)],
             source, "a time with no time zone")
 
@@ -356,8 +331,9 @@ class ChainedComparison(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.BoolOp,)) if _is_chain(node)],
+        return base.report(
+            [node for node in base.find(tree, (ast.BoolOp,))
+             if _is_chain(node)],
             source, "two comparisons that make a chain")
 
 
@@ -368,8 +344,8 @@ class NegatedComparisons(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.UnaryOp,))
+        return base.report(
+            [node for node in base.find(tree, (ast.UnaryOp,))
              if isinstance(node.op, ast.Not)
              and isinstance(node.operand, ast.Compare)
              and len(node.operand.ops) == 1
@@ -395,8 +371,8 @@ class AvoidSliceComparison(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Compare,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Compare,))
              if _slice_against_text(node)],
             source, "a slice compared with a string")
 
@@ -427,8 +403,8 @@ class IsWithLiterals(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Compare,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Compare,))
              if _is_with_literal(node)],
             source, "`is` used with a literal")
 
@@ -440,8 +416,8 @@ class StrInFormat(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node.value for node in _find(tree, (ast.FormattedValue,))
+        return base.report(
+            [node.value for node in base.find(tree, (ast.FormattedValue,))
              if _is_call_of(node.value, "str")
              or _is_call_of(node.value, "repr")],
             source, "`str()` or `repr()` in an f-string field")
@@ -454,8 +430,8 @@ class AvoidEmptyConstructors(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [node for node in _find(tree, (ast.Call,))
+        return base.report(
+            [node for node in base.find(tree, (ast.Call,))
              if not node.args and not node.keywords
              and any(nodes.is_name(node.func, name)
                      for name in ("dict", "list", "tuple"))],
@@ -469,8 +445,8 @@ class AvoidReadlines(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        return _report(
-            [item for item in _iterables(tree)
+        return base.report(
+            [item for item in nodes.loop_iterables(tree)
              if isinstance(item, ast.Call)
              and isinstance(item.func, ast.Attribute)
              and item.func.attr == "readlines"],

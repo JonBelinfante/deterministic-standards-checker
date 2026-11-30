@@ -3,54 +3,57 @@
 
 __all__ = ["CLAUSES"]
 
+HDR_001 = "HDR-001"
+SCRIPT_WITH_THE_SHEBANG = "script_with_the_shebang"
+
 CLAUSES = [
     (
-        "HDR-001",
+        HDR_001,
         0,
         (
             "A script's first line is exactly `#!/usr/bin/env "
             "python3`."
         ),
-        "script_with_the_shebang",
+        SCRIPT_WITH_THE_SHEBANG,
         "script_with_another_interpreter",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         "A script cannot name `python` and not `python3`.",
-        "script_with_the_shebang",
+        SCRIPT_WITH_THE_SHEBANG,
         "script_with_env_python",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         "A script has a shebang.",
-        "script_with_the_shebang",
+        SCRIPT_WITH_THE_SHEBANG,
         "script_with_no_shebang",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         "The shebang has nothing after it.",
-        "script_with_the_shebang",
+        SCRIPT_WITH_THE_SHEBANG,
         "script_with_a_trailing_space",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         "A library has no shebang.",
         "library_without_one",
         "library_with_a_shebang",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         "A test has no shebang.",
         "test_without_one",
         "test_with_a_shebang",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         (
             "A file with no profile may have no shebang or the exact "
@@ -60,7 +63,7 @@ CLAUSES = [
         "no_profile_and_another_shebang",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         (
             "A file with no profile and no shebang is not judged "
@@ -70,7 +73,7 @@ CLAUSES = [
         "no_profile_and_another_shebang",
     ),
     (
-        "HDR-001",
+        HDR_001,
         0,
         (
             "Bytes that are not text are judged by LAY-001 and not "

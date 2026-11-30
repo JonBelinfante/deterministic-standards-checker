@@ -3,68 +3,72 @@
 
 __all__ = ["CLAUSES"]
 
+FUNC_003 = "FUNC-003"
+FIVE_PARAMETERS = "five_parameters"
+SIX_PARAMETERS = "six_parameters"
+
 CLAUSES = [
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "Five parameters are allowed.",
-        "five_parameters",
-        "six_parameters",
+        FIVE_PARAMETERS,
+        SIX_PARAMETERS,
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "Six parameters fail.",
-        "five_parameters",
-        "six_parameters",
+        FIVE_PARAMETERS,
+        SIX_PARAMETERS,
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "`*args` and `**kwargs` count.",
-        "five_parameters",
+        FIVE_PARAMETERS,
         "args_and_kwargs_count",
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "Positional-only parameters count.",
-        "five_parameters",
+        FIVE_PARAMETERS,
         "positional_only_parameters",
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "A first `self` is not counted.",
         "self_is_not_counted",
         "six_with_self",
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "A first `cls` is not counted.",
         "cls_is_not_counted",
-        "six_parameters",
+        SIX_PARAMETERS,
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "Keyword-only parameters are not counted.",
         "more_keyword_only_parameters",
-        "six_parameters",
+        SIX_PARAMETERS,
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "An async function is judged.",
-        "five_parameters",
+        FIVE_PARAMETERS,
         "an_async_function",
     ),
     (
-        "FUNC-003",
+        FUNC_003,
         0,
         "A function with no parameters is allowed.",
         "no_parameters",
-        "six_parameters",
+        SIX_PARAMETERS,
     ),
 ]

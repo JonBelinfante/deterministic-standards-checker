@@ -3,61 +3,65 @@
 
 __all__ = ["CLAUSES"]
 
+FLOW_006 = "FLOW-006"
+NO_ELSE = "no_else"
+ELSE_AFTER_RETURN = "else_after_return"
+
 CLAUSES = [
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `if` with no `else` is allowed.",
-        "no_else",
-        "else_after_return",
+        NO_ELSE,
+        ELSE_AFTER_RETURN,
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `else` after a `return` fails.",
-        "no_else",
-        "else_after_return",
+        NO_ELSE,
+        ELSE_AFTER_RETURN,
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `else` after a `raise` fails.",
-        "no_else",
+        NO_ELSE,
         "else_after_raise",
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `else` after a `break` fails.",
-        "no_else",
+        NO_ELSE,
         "else_after_break",
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `else` after a `continue` fails.",
-        "no_else",
+        NO_ELSE,
         "else_after_continue",
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `elif` after a `return` fails.",
-        "no_else",
+        NO_ELSE,
         "elif_after_return",
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "An `else` after a branch that does not leave is allowed.",
         "an_else_after_a_branch_that_does_not_leave",
-        "else_after_return",
+        ELSE_AFTER_RETURN,
     ),
     (
-        "FLOW-006",
+        FLOW_006,
         0,
         "Only the last statement of the branch counts.",
         "a_branch_that_leaves_in_the_middle",
-        "else_after_return",
+        ELSE_AFTER_RETURN,
     ),
 ]

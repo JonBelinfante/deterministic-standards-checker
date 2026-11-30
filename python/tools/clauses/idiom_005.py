@@ -3,61 +3,65 @@
 
 __all__ = ["CLAUSES"]
 
+IDIOM_005 = "IDIOM-005"
+ISINSTANCE = "isinstance"
+TYPE_EQUALS = "type_equals"
+
 CLAUSES = [
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "`isinstance` is allowed.",
-        "isinstance",
-        "type_equals",
+        ISINSTANCE,
+        TYPE_EQUALS,
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "`type(x) is T` is allowed.",
         "type_is",
-        "type_equals",
+        TYPE_EQUALS,
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "A three-argument `type` call is allowed.",
         "type_with_three_arguments",
-        "type_equals",
+        TYPE_EQUALS,
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "A comparison without `type` is allowed.",
         "a_name_called_type_later",
-        "type_equals",
+        TYPE_EQUALS,
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "`type(x) == T` fails.",
-        "isinstance",
-        "type_equals",
+        ISINSTANCE,
+        TYPE_EQUALS,
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "`type(x) != T` fails.",
-        "isinstance",
+        ISINSTANCE,
         "type_not_equal",
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "`T == type(x)` fails.",
-        "isinstance",
+        ISINSTANCE,
         "type_on_the_right",
     ),
     (
-        "IDIOM-005",
+        IDIOM_005,
         0,
         "`type(a) == type(b)` fails.",
-        "isinstance",
+        ISINSTANCE,
         "type_of_two_values",
     ),
 ]

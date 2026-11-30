@@ -3,61 +3,66 @@
 
 __all__ = ["CLAUSES"]
 
+IDIOM_002 = "IDIOM-002"
+AN_F_STRING = "an_f_string"
+PERCENT_FORMATTING = "percent_formatting"
+A_FORMAT_CALL = "a_format_call"
+
 CLAUSES = [
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "An f-string is allowed.",
-        "an_f_string",
-        "percent_formatting",
+        AN_F_STRING,
+        PERCENT_FORMATTING,
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "A `%` between numbers is allowed.",
         "a_modulo_of_numbers",
-        "percent_formatting",
+        PERCENT_FORMATTING,
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "A `.format()` on a name is allowed.",
         "format_of_a_name",
-        "a_format_call",
+        A_FORMAT_CALL,
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "The `format` function is allowed.",
         "a_format_function",
-        "a_format_call",
+        A_FORMAT_CALL,
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "A string formatted with `%` fails.",
-        "an_f_string",
-        "percent_formatting",
+        AN_F_STRING,
+        PERCENT_FORMATTING,
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "A string formatted with `%` and a tuple fails.",
-        "an_f_string",
+        AN_F_STRING,
         "percent_with_a_tuple",
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "A string literal with `.format()` fails.",
-        "an_f_string",
-        "a_format_call",
+        AN_F_STRING,
+        A_FORMAT_CALL,
     ),
     (
-        "IDIOM-002",
+        IDIOM_002,
         0,
         "A `.format()` with keywords fails.",
-        "an_f_string",
+        AN_F_STRING,
         "a_format_call_with_names",
     ),
 ]

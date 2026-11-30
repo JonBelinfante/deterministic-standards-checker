@@ -3,68 +3,73 @@
 
 __all__ = ["CLAUSES"]
 
+IDIOM_012 = "IDIOM-012"
+IS_NOT = "is_not"
+NOT_IS = "not_is"
+NOT_IN = "not_in"
+
 CLAUSES = [
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`is not` is allowed.",
-        "is_not",
-        "not_is",
+        IS_NOT,
+        NOT_IS,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`not in` is allowed.",
-        "not_in",
-        "not_in",
+        NOT_IN,
+        NOT_IN,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "A plain `not` is allowed.",
         "a_plain_not",
-        "not_is",
+        NOT_IS,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`not a == b` is allowed.",
         "not_of_an_equality",
-        "not_is",
+        NOT_IS,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`not` of a call is allowed.",
         "not_of_a_call",
-        "not_is",
+        NOT_IS,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`not x is y` fails.",
-        "is_not",
-        "not_is",
+        IS_NOT,
+        NOT_IS,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`not x in y` fails.",
-        "is_not",
-        "not_in",
+        IS_NOT,
+        NOT_IN,
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "`not (x is y)` fails.",
-        "is_not",
+        IS_NOT,
         "not_with_brackets",
     ),
     (
-        "IDIOM-012",
+        IDIOM_012,
         0,
         "A negated test in an `if` fails.",
-        "is_not",
+        IS_NOT,
         "in_an_if",
     ),
 ]

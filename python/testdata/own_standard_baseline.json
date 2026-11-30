@@ -12,6 +12,7 @@
     "PYT-DOC-008": 1,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
+    "PYT-NUM-002": 1,
     "PYT-TYPE-006": 1,
     "PYT-TYPE-009": 2
   },
@@ -62,10 +63,12 @@
     "PYT-DOC-007": 7,
     "PYT-IDIOM-012": 1,
     "PYT-LAY-006": 6,
+    "PYT-NUM-001": 1,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 1
   },
   "pythoncheck/nodes.py": {
-    "PYT-DOC-002": 17,
+    "PYT-DOC-002": 18,
     "PYT-DOC-006": 22,
     "PYT-DOC-007": 22,
     "PYT-FLOW-001": 1,
@@ -93,6 +96,7 @@
     "PYT-DOC-007": 2,
     "PYT-FUNC-009": 2,
     "PYT-LAY-006": 5,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 1
   },
   "pythoncheck/regex.py": {
@@ -103,6 +107,7 @@
     "PYT-FUNC-008": 1,
     "PYT-FUNC-009": 7,
     "PYT-LAY-006": 13,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-009": 7
   },
@@ -127,7 +132,8 @@
     "PYT-TYPE-009": 3
   },
   "pythoncheck/rules/classes.py": {
-    "PYT-FLOW-001": 5
+    "PYT-FLOW-001": 5,
+    "PYT-NUM-002": 1
   },
   "pythoncheck/rules/comments.py": {
     "PYT-DOC-002": 4,
@@ -135,6 +141,7 @@
     "PYT-DOC-007": 13,
     "PYT-FUNC-008": 1,
     "PYT-NAME-005": 1,
+    "PYT-NUM-002": 1,
     "PYT-TYPE-009": 5
   },
   "pythoncheck/rules/data.py": {
@@ -143,14 +150,14 @@
   "pythoncheck/rules/docstrings.py": {
     "PYT-FLOW-001": 1,
     "PYT-FLOW-003": 2,
-    "PYT-FUNC-004": 1
-  },
-  "pythoncheck/rules/flow.py": {
-    "PYT-IDIOM-004": 1
+    "PYT-FUNC-004": 1,
+    "PYT-NUM-001": 1,
+    "PYT-NUM-002": 2
   },
   "pythoncheck/rules/functions.py": {
     "PYT-FLOW-001": 2,
-    "PYT-FLOW-015": 1
+    "PYT-FLOW-015": 1,
+    "PYT-NUM-002": 1
   },
   "pythoncheck/rules/header.py": {
     "PYT-DOC-002": 2,
@@ -178,6 +185,7 @@
     "PYT-DOC-007": 9,
     "PYT-LAY-006": 5,
     "PYT-NAME-005": 2,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/layout_lines.py": {
@@ -196,6 +204,8 @@
     "PYT-DOC-007": 19,
     "PYT-FLOW-001": 1,
     "PYT-NAME-005": 1,
+    "PYT-NUM-001": 1,
+    "PYT-NUM-002": 1,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-004": 1,
     "PYT-TYPE-009": 17
@@ -207,6 +217,7 @@
     "PYT-DOC-007": 13,
     "PYT-FLOW-011": 1,
     "PYT-FUNC-008": 1,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 4
   },
   "pythoncheck/rules/naming_files.py": {
@@ -215,6 +226,7 @@
     "PYT-DOC-006": 9,
     "PYT-DOC-007": 9,
     "PYT-FLOW-003": 1,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 2
   },
   "pythoncheck/rules/naming_members.py": {
@@ -237,7 +249,8 @@
     "PYT-DOC-007": 5,
     "PYT-FUNC-009": 1,
     "PYT-LAY-006": 5,
-    "PYT-NAME-006": 1
+    "PYT-NAME-006": 1,
+    "PYT-NUM-001": 3
   },
   "pythoncheck/rules/toplevel.py": {
     "PYT-DOC-002": 3,
@@ -266,6 +279,7 @@
     "PYT-LAY-006": 27,
     "PYT-NAME-001": 30,
     "PYT-NAME-005": 8,
+    "PYT-NUM-002": 10,
     "PYT-STRUCT-005": 1,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-006": 2,
@@ -281,7 +295,8 @@
     "PYT-LAY-006": 8
   },
   "pythoncheck/standard.py": {
-    "PYT-LAY-006": 7
+    "PYT-LAY-006": 7,
+    "PYT-NUM-002": 10
   },
   "pythoncheck/syntax/__init__.py": {
     "PYT-LAY-006": 1
@@ -304,6 +319,7 @@
     "PYT-LAY-005": 1,
     "PYT-LAY-006": 9,
     "PYT-NAME-005": 1,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 8
   },
   "pythoncheck/syntax/parse.py": {
@@ -325,6 +341,7 @@
     "PYT-IMP-004": 1,
     "PYT-LAY-005": 1,
     "PYT-LAY-006": 4,
+    "PYT-NUM-002": 4,
     "PYT-TYPE-009": 2
   },
   "pythoncheck/verdict.py": {
@@ -332,6 +349,7 @@
     "PYT-DOC-007": 4,
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 5,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 3
   },
   "pythoncheck/version.py": {
@@ -577,6 +595,9 @@
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
     "PYT-NAME-005": 2,
+    "PYT-NUM-001": 6,
+    "PYT-NUM-002": 4,
+    "PYT-PERF-006": 1,
     "PYT-TYPE-009": 5
   },
   "tools/make_clauses.py": {
@@ -591,6 +612,8 @@
     "PYT-LAY-005": 16,
     "PYT-LAY-006": 8,
     "PYT-NAME-005": 1,
+    "PYT-NUM-001": 1,
+    "PYT-NUM-002": 2,
     "PYT-TYPE-009": 3
   },
   "tools/record.py": {
@@ -606,6 +629,7 @@
     "PYT-IMP-004": 1,
     "PYT-LAY-006": 6,
     "PYT-NAME-005": 1,
+    "PYT-NUM-001": 1,
     "PYT-TYPE-009": 2
   }
 }

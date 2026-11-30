@@ -3,75 +3,81 @@
 
 __all__ = ["CLAUSES"]
 
+CLS_001 = "CLS-001"
+FIFTEEN_METHODS = "fifteen_methods"
+SIXTEEN_METHODS = "sixteen_methods"
+TEN_PUBLIC_ATTRIBUTES = "ten_public_attributes"
+ELEVEN_PUBLIC_ATTRIBUTES = "eleven_public_attributes"
+
 CLAUSES = [
     (
-        "CLS-001",
+        CLS_001,
         0,
         "A class of 15 methods is allowed.",
-        "fifteen_methods",
-        "sixteen_methods",
+        FIFTEEN_METHODS,
+        SIXTEEN_METHODS,
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "A class of 16 methods fails.",
-        "fifteen_methods",
-        "sixteen_methods",
+        FIFTEEN_METHODS,
+        SIXTEEN_METHODS,
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "A class of 10 public attributes is allowed.",
-        "ten_public_attributes",
-        "eleven_public_attributes",
+        TEN_PUBLIC_ATTRIBUTES,
+        ELEVEN_PUBLIC_ATTRIBUTES,
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "A class of 11 public attributes fails.",
-        "ten_public_attributes",
-        "eleven_public_attributes",
+        TEN_PUBLIC_ATTRIBUTES,
+        ELEVEN_PUBLIC_ATTRIBUTES,
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "Attributes that `__init__` sets count.",
-        "ten_public_attributes",
+        TEN_PUBLIC_ATTRIBUTES,
         "attributes_set_on_self",
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "Async methods count.",
-        "fifteen_methods",
+        FIFTEEN_METHODS,
         "async_methods_count",
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "Annotated attributes count.",
-        "ten_public_attributes",
+        TEN_PUBLIC_ATTRIBUTES,
         "annotated_attributes_count",
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "Private attributes are not counted.",
         "private_attributes_are_not_counted",
-        "eleven_public_attributes",
+        ELEVEN_PUBLIC_ATTRIBUTES,
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "A nested class is counted on its own.",
         "a_nested_class_is_counted_on_its_own",
-        "sixteen_methods",
+        SIXTEEN_METHODS,
     ),
     (
-        "CLS-001",
+        CLS_001,
         0,
         "Both limits are reported.",
-        "fifteen_methods",
+        FIFTEEN_METHODS,
         "both_faults",
     ),
 ]

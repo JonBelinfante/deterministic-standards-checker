@@ -1,0 +1,16 @@
+PERF-003.c1	The value itself is allowed.	the_value_itself	in_an_if
+PERF-003.c2	`not x` is allowed.	not_the_value	equal_to_zero
+PERF-003.c3	A length compared with another number is allowed.	another_length	equal_to_zero
+PERF-003.c4	A length that is kept is allowed.	a_length_that_is_kept	a_bare_length
+PERF-003.c5	A length that is not equal to zero is allowed.	not_equal_to_zero	greater_than_zero
+PERF-003.c6	A `len` with two arguments is allowed.	two_arguments	a_bare_length
+PERF-003.c7	A call of another name is allowed.	another_call	a_bare_length
+PERF-003.c8	A length less than a number is allowed.	less_than	equal_to_zero
+PERF-003.c9	`len(x) == 0` fails.	the_value_itself	equal_to_zero
+PERF-003.c10	`len(x) > 0` fails.	the_value_itself	greater_than_zero
+PERF-003.c11	A length compared with zero in an `if` fails.	the_value_itself	in_an_if
+PERF-003.c12	`if len(x):` fails.	the_value_itself	a_bare_length
+PERF-003.c13	`while len(x):` fails.	the_value_itself	a_bare_length_in_a_loop
+PERF-003.c14	`not len(x)` fails.	the_value_itself	a_negated_length
+PERF-003.c15	A bare length in an `assert` fails.	the_value_itself	a_length_in_an_assert
+PERF-003.c16	A bare length in an `if` expression fails.	the_value_itself	a_length_in_an_if_expression

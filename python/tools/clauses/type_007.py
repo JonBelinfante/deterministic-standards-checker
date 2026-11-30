@@ -3,61 +3,65 @@
 
 __all__ = ["CLAUSES"]
 
+TYPE_007 = "TYPE-007"
+ORDINARY_COMMENTS = "ordinary_comments"
+AN_INLINE_TYPE_COMMENT = "an_inline_type_comment"
+
 CLAUSES = [
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "A comment that is a note is allowed.",
-        "ordinary_comments",
-        "an_inline_type_comment",
+        ORDINARY_COMMENTS,
+        AN_INLINE_TYPE_COMMENT,
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "An inline `# type:` comment fails.",
-        "ordinary_comments",
-        "an_inline_type_comment",
+        ORDINARY_COMMENTS,
+        AN_INLINE_TYPE_COMMENT,
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "A `# type:` comment on its own line fails.",
-        "ordinary_comments",
+        ORDINARY_COMMENTS,
         "an_own_line_type_comment",
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "A `# type: ignore` fails.",
-        "ordinary_comments",
+        ORDINARY_COMMENTS,
         "a_type_ignore",
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "A signature type comment fails.",
-        "ordinary_comments",
+        ORDINARY_COMMENTS,
         "a_signature_type_comment",
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "A type comment with no space after the hash fails.",
-        "ordinary_comments",
+        ORDINARY_COMMENTS,
         "no_space_after_the_hash",
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "A string that holds `# type:` is not a comment.",
         "type_in_a_string",
-        "an_inline_type_comment",
+        AN_INLINE_TYPE_COMMENT,
     ),
     (
-        "TYPE-007",
+        TYPE_007,
         0,
         "Every type comment is reported.",
-        "ordinary_comments",
+        ORDINARY_COMMENTS,
         "every_comment_is_reported",
     ),
 ]
