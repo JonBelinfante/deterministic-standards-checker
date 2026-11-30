@@ -19,10 +19,10 @@ class TheCodes(unittest.TestCase):
         self.assertEqual(codes, [0, 1, 2, 3])
 
     def test_did_not_run_keeps_its_reason(self):
-        error = exits.DidNotRun("a rule raised")
+        error = exits.DidNotRunError("a rule raised")
         self.assertEqual(error.reason, "a rule raised")
         self.assertEqual(str(error), "a rule raised")
 
     def test_did_not_run_is_an_exception(self):
-        with self.assertRaises(exits.DidNotRun):
-            raise exits.DidNotRun("x")
+        with self.assertRaises(exits.DidNotRunError):
+            raise exits.DidNotRunError("x")

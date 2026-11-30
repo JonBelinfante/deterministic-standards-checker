@@ -28,7 +28,7 @@ class Parses(base.Rule):
     or to a file with a newer form, which STRUCT-002 judges.
     """
 
-    id = "PYT-STRUCT-001"
+    rule_id = "PYT-STRUCT-001"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report the one fault that stopped the file from being read."""
@@ -50,7 +50,7 @@ class NoNewerSyntax(base.Rule):
     every interpreter (Python decision 005).
     """
 
-    id = "PYT-STRUCT-002"
+    rule_id = "PYT-STRUCT-002"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report each type-parameter default, template string and
@@ -70,7 +70,7 @@ class NoNewerSyntax(base.Rule):
 class FileLength(base.Rule):
     """STRUCT-005: the file is at most 500 lines."""
 
-    id = "PYT-STRUCT-005"
+    rule_id = "PYT-STRUCT-005"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report the first line over the limit."""
@@ -111,7 +111,7 @@ class ModuleOrder(base.TreeRule):
     """STRUCT-007: docstring, `__future__` imports, dunder assignments,
     then the other imports."""
 
-    id = "PYT-STRUCT-007"
+    rule_id = "PYT-STRUCT-007"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         """Report each statement that comes after one that should follow it.
@@ -138,7 +138,7 @@ class DeclaresItsProfile(base.Rule):
     """STRUCT-009: the first line, or the second after a shebang, declares
     the profile."""
 
-    id = "PYT-STRUCT-009"
+    rule_id = "PYT-STRUCT-009"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report a file that has no valid `# python-kind:` line."""

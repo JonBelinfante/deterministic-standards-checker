@@ -113,11 +113,11 @@ class Rule:
     """The base of every rule. Set `id` and `profiles`, write `check_source`.
 
     Attributes:
-        id: The full identifier, such as `PYT-LAY-001`.
+        rule_id: The full identifier, such as `PYT-LAY-001`.
         profiles: The profile letters the rule applies to.
     """
 
-    id: str = ""
+    rule_id: str = ""
     profiles: tuple[str, ...] = ALL_PROFILES
 
     def __init_subclass__(cls, **options: object) -> None:
@@ -129,7 +129,7 @@ class Rule:
     @property
     def short_id(self) -> str:
         """The identifier without the prefix, such as `LAY-001`."""
-        return self.id.split("-", 1)[-1]
+        return self.rule_id.split("-", 1)[-1]
 
     def applies_to(self, profile: str | None) -> bool:
         """Say whether the rule is judged on a file of this profile.
@@ -165,7 +165,7 @@ class Rule:
 
     def __repr__(self) -> str:
         """Name the class and the rule."""
-        return f"<{type(self).__name__} {self.id}>"
+        return f"<{type(self).__name__} {self.rule_id}>"
 
 
 class TokenRule(Rule):

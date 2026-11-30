@@ -39,9 +39,9 @@ def problems(rule: base.Rule, root: Path) -> list:
     """What is wrong with the samples of one rule, as sentences."""
     found = []
     for kind in KINDS:
-        paths = samples(root, rule.id, kind)
+        paths = samples(root, rule.rule_id, kind)
         if not paths:
-            found.append(f"{rule.id} has no {kind} sample")
+            found.append(f"{rule.rule_id} has no {kind} sample")
         for path in paths:
             found += sample_problems(rule, kind, path)
     return found
@@ -49,7 +49,7 @@ def problems(rule: base.Rule, root: Path) -> list:
 
 def sample_problems(rule: base.Rule, kind: str, path: Path) -> list:
     """What is wrong with one sample."""
-    name = f"{rule.id} {kind}/{path.name}"
+    name = f"{rule.rule_id} {kind}/{path.name}"
     if not path.with_suffix(".expected").exists():
         return [f"{name} has no expected file"]
     want = expected(path)
@@ -62,11 +62,11 @@ def sample_problems(rule: base.Rule, kind: str, path: Path) -> list:
 class EveryRuleGivesTheRecordedResult(unittest.TestCase):
     def test_each_rule_on_each_of_its_samples(self):
         for rule in registry.all_rules():
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 self.assertEqual(problems(rule, GOLDEN), [])
 
     def test_every_folder_of_samples_belongs_to_a_rule(self):
-        known = {rule.id for rule in registry.all_rules()}
+        known = {rule.rule_id for rule in registry.all_rules()}
         for folder in sorted(GOLDEN.glob("PYT-*")):
             with self.subTest(folder=folder.name):
                 self.assertIn(folder.name, known)
@@ -76,16 +76,16 @@ class EveryRuleGivesTheRecordedResult(unittest.TestCase):
         rules = registry.all_rules()
         orchestrator = Orchestrator(data, rules, deadline.factory())
         for rule in rules:
-            for path in samples(GOLDEN, rule.id, "fail"):
+            for path in samples(GOLDEN, rule.rule_id, "fail"):
                 (result,) = orchestrator.check([source_of(path)])
                 got = [(r.line, r.column) for r in result.reports
-                       if r.rule == rule.id]
-                with self.subTest(rule=rule.id, sample=path.name):
+                       if r.rule == rule.rule_id]
+                with self.subTest(rule=rule.rule_id, sample=path.name):
                     self.assertEqual(got, expected(path))
 
 
 class ALongLine(base.TokenRule):
-    id = "PYT-FAKE-001"
+    rule_id = "PYT-FAKE-001"
 
     def check_tokens(self, found, source):
         return base.Outcome(True, tuple(
@@ -101,7 +101,7 @@ class TheRunnerItself(unittest.TestCase):
         self.root = Path(folder.name)
 
     def sample(self, kind: str, name: str, text: str, want: str | None):
-        path = self.root / ALongLine.id / kind / f"{name}.py"
+        path = self.root / ALongLine.rule_id / kind / f"{name}.py"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         if want is not None:
@@ -147,6 +147,6 @@ class TheRunnerItself(unittest.TestCase):
 
     def test_several_positions_are_read_in_order(self):
         self.sample("fail", "two", "abcdefghij = abcdefghijk\n", "1:1 1:14")
-        path = self.root / ALongLine.id / "fail" / "two.py"
+        path = self.root / ALongLine.rule_id / "fail" / "two.py"
         self.assertEqual(expected(path), [(1, 1), (1, 14)])
         self.assertEqual(sample_problems(ALongLine(), "fail", path), [])

@@ -15,6 +15,7 @@ from pythoncheck.rules import (
     layout_bytes,
     layout_lines,
     layout_style,
+    naming,
     struct,
     toplevel,
 )
@@ -26,6 +27,7 @@ FAMILIES: tuple = (
     layout_bytes,
     layout_lines,
     layout_style,
+    naming,
     struct,
     toplevel,
 )
@@ -41,8 +43,8 @@ def all_rules() -> tuple[base.Rule, ...]:
         ValueError: Two rules have the same identifier.
     """
     rules = [cls() for family in FAMILIES for cls in family.RULES]
-    rules.sort(key=lambda rule: rule.id)
+    rules.sort(key=lambda rule: rule.rule_id)
     for first, second in zip(rules, rules[1:]):
-        if first.id == second.id:
-            raise ValueError(f"rule {first.id} appears twice")
+        if first.rule_id == second.rule_id:
+            raise ValueError(f"rule {first.rule_id} appears twice")
     return tuple(rules)

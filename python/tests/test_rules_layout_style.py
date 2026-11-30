@@ -16,7 +16,8 @@ def source_of(data: bytes | str) -> Source:
 
 
 def positions(rule, data: bytes | str) -> list:
-    return [(f.line, f.column) for f in rule.check(source_of(data)).findings]
+    return [(item.line, item.column)
+            for item in rule.check(source_of(data)).findings]
 
 
 class TheOneStatementRule(unittest.TestCase):
@@ -58,7 +59,7 @@ class TheOneStatementRule(unittest.TestCase):
 
     def test_the_words_say_which_fault(self):
         text = LIB + "x = 1; y = 2\nif x: pass\n"
-        details = [f.detail for f in self.rule.check(source_of(text))
+        details = [item.detail for item in self.rule.check(source_of(text))
                    .findings]
         self.assertEqual(details, ["a semicolon",
                                    "a body on the line of its header"])
@@ -107,7 +108,7 @@ class TheQuoteRule(unittest.TestCase):
 
     def test_the_words_say_which_fault(self):
         text = LIB + "x = 'a'\ny = '''b'''\n"
-        details = [f.detail for f in self.rule.check(source_of(text))
+        details = [item.detail for item in self.rule.check(source_of(text))
                    .findings]
         self.assertEqual(details, ["a string with single quotes",
                                    "a string with triple single quotes"])
@@ -190,5 +191,5 @@ class TheFamily(unittest.TestCase):
     def test_every_rule_applies_to_every_profile(self):
         for cls in layout_style.RULES:
             self.assertEqual(cls.profiles, ("S", "L", "T"))
-        self.assertEqual([cls.id[-3:] for cls in layout_style.RULES],
+        self.assertEqual([cls.rule_id[-3:] for cls in layout_style.RULES],
                          ["009", "010", "011", "012", "013"])

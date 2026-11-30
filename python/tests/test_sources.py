@@ -86,7 +86,7 @@ class TheTimeLimit(WithFolder):
     def test_a_file_that_takes_too_long_to_parse_is_refused(self):
         self.write("a.py")
         ticks = iter([0, 5_000_000_001])
-        with self.assertRaises(deadline.TimeLimit):
+        with self.assertRaises(deadline.TimeLimitError):
             sources.load(self.root, ["a.py"],
                          deadline.factory(lambda: next(ticks)))
 

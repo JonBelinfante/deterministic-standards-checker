@@ -17,7 +17,8 @@ def source_of(data: bytes | str) -> Source:
 
 
 def positions(rule, data: bytes | str) -> list:
-    return [(f.line, f.column) for f in rule.check(source_of(data)).findings]
+    return [(item.line, item.column)
+            for item in rule.check(source_of(data)).findings]
 
 
 class TheParseRule(unittest.TestCase):
@@ -89,7 +90,7 @@ class TheNewerSyntaxRule(unittest.TestCase):
     def test_each_form_is_named_by_its_own_words(self):
         text = (HEADER + "def f[T=int](x: T) -> T:\n    return x\n"
                 'y = t"a"\ntry:\n    pass\nexcept A, B:\n    pass\n')
-        details = [f.detail for f in self.rule.check(source_of(text)).findings]
+        details = [item.detail for item in self.rule.check(source_of(text)).findings]
         self.assertEqual(
             details,
             ["type-parameter default is newer than 3.12",
@@ -221,7 +222,7 @@ class TheOrderRule(unittest.TestCase):
 
 class TheFamily(unittest.TestCase):
     def test_the_rules_apply_to_the_profiles_of_the_standard(self):
-        profiles = {cls.id[-3:]: cls.profiles for cls in struct.RULES}
+        profiles = {cls.rule_id[-3:]: cls.profiles for cls in struct.RULES}
         self.assertEqual(
             profiles,
             {"001": ("S", "L", "T"), "002": ("S", "L", "T"),

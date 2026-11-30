@@ -23,7 +23,7 @@ from pythoncheck.sources import Source
 class ScriptEntryPoint(base.TreeRule):
     """STRUCT-003: a script has one `main()` and ends with the guard."""
 
-    id = "PYT-STRUCT-003"
+    rule_id = "PYT-STRUCT-003"
     profiles = ("S",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
@@ -106,7 +106,7 @@ def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list:
 class LibraryTopLevel(base.TreeRule):
     """STRUCT-004: a library or test runs nothing when it is imported."""
 
-    id = "PYT-STRUCT-004"
+    rule_id = "PYT-STRUCT-004"
     profiles = ("L", "T")
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
@@ -118,7 +118,7 @@ class LibraryTopLevel(base.TreeRule):
 class ScriptTopLevel(base.TreeRule):
     """STRUCT-008: a script runs nothing when it is imported, but its guard."""
 
-    id = "PYT-STRUCT-008"
+    rule_id = "PYT-STRUCT-008"
     profiles = ("S",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
@@ -131,7 +131,7 @@ class DeclaresItsExports(base.TreeRule):
     """STRUCT-006: a library declares `__all__` as a literal list or tuple
     of strings, each naming a definition of the file."""
 
-    id = "PYT-STRUCT-006"
+    rule_id = "PYT-STRUCT-006"
     profiles = ("L",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:

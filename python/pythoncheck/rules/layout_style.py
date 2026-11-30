@@ -83,7 +83,7 @@ def statement_findings(line: list) -> list[base.Finding]:
 class OneStatementPerLine(base.TokenRule):
     """LAY-009: one statement for each line."""
 
-    id = "PYT-LAY-009"
+    rule_id = "PYT-LAY-009"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each semicolon, and each body on its header's line."""
@@ -106,7 +106,7 @@ def lines_inside_strings(found: tuple) -> set:
 class NoBackslashContinuation(base.TokenRule):
     """LAY-010: no backslash line continuation."""
 
-    id = "PYT-LAY-010"
+    rule_id = "PYT-LAY-010"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each code line that ends with a backslash.
@@ -167,7 +167,7 @@ class QuoteStyle(base.TokenRule):
     """LAY-011: strings use double quotes, and triple double quotes when
     they run over lines."""
 
-    id = "PYT-LAY-011"
+    rule_id = "PYT-LAY-011"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each string with single quotes.
@@ -192,7 +192,7 @@ def starts_with_bracket(source: Source, node: ast.AST) -> bool:
 class SingleElementTuple(base.NodeRule):
     """LAY-012: a tuple of one element is written `(x,)`."""
 
-    id = "PYT-LAY-012"
+    rule_id = "PYT-LAY-012"
     node_types = (ast.Tuple,)
 
     def check_node(
@@ -260,7 +260,7 @@ class NoRedundantParentheses(base.NodeRule):
     """LAY-013: no brackets that mean nothing in `return`, `if`, `while`
     and `not`."""
 
-    id = "PYT-LAY-013"
+    rule_id = "PYT-LAY-013"
     node_types = (ast.Return, ast.If, ast.While, ast.UnaryOp)
 
     def check_node(

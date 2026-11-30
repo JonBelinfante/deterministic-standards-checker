@@ -16,38 +16,38 @@ def source(text: str, kind: str | None = "library") -> Source:
 
 
 class ByteRule(base.Rule):
-    id = "PYT-FAKE-001"
+    rule_id = "PYT-FAKE-001"
 
     def check_source(self, source):
         return base.Outcome(True, (base.Finding(1, 1, "bytes"),))
 
 
 class OnlyScripts(ByteRule):
-    id = "PYT-FAKE-002"
+    rule_id = "PYT-FAKE-002"
     profiles = ("S",)
 
 
 class ScriptsAndTests(ByteRule):
-    id = "PYT-FAKE-003"
+    rule_id = "PYT-FAKE-003"
     profiles = ("S", "T")
 
 
 class Tokens(base.TokenRule):
-    id = "PYT-FAKE-004"
+    rule_id = "PYT-FAKE-004"
 
     def check_tokens(self, found, source):
         return base.Outcome(True, (base.Finding(1, 1, f"{len(found)}"),))
 
 
 class Tree(base.TreeRule):
-    id = "PYT-FAKE-005"
+    rule_id = "PYT-FAKE-005"
 
     def check_tree(self, tree, source):
         return base.Outcome(True, (base.Finding(1, 1, type(tree).__name__),))
 
 
 class Functions(base.NodeRule):
-    id = "PYT-FAKE-006"
+    rule_id = "PYT-FAKE-006"
     node_types = (ast.FunctionDef,)
 
     def check_node(self, node, parents, source):
@@ -56,7 +56,7 @@ class Functions(base.NodeRule):
 
 
 class Silent(base.NodeRule):
-    id = "PYT-FAKE-007"
+    rule_id = "PYT-FAKE-007"
     node_types = (ast.ClassDef,)
 
     def check_node(self, node, parents, source):
@@ -179,7 +179,7 @@ class TheNodeRule(unittest.TestCase):
         seen = []
 
         class Probe(base.NodeRule):
-            id = "PYT-FAKE-008"
+            rule_id = "PYT-FAKE-008"
             node_types = (ast.Name,)
 
             def check_node(self, node, parents, source):

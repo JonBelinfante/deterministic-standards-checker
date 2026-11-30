@@ -36,7 +36,7 @@ class TheDeadline(unittest.TestCase):
         clock = Clock()
         limit = deadline.Deadline(clock)
         clock.now += 5 * SECOND + 1
-        with self.assertRaises(deadline.TimeLimit) as caught:
+        with self.assertRaises(deadline.TimeLimitError) as caught:
             limit.check("a.py")
         self.assertEqual(str(caught.exception),
                          "the time limit of 5 seconds was reached at a.py")
@@ -47,7 +47,7 @@ class TheDeadline(unittest.TestCase):
         clock.now += 10
         limit.check("x")
         clock.now += 1
-        with self.assertRaises(deadline.TimeLimit):
+        with self.assertRaises(deadline.TimeLimitError):
             limit.check("x")
 
     def test_the_clock_is_read_when_it_starts(self):
@@ -66,7 +66,7 @@ class TheFactory(unittest.TestCase):
         clock.now += 6 * SECOND
         second = make()
         second.check("b.py")
-        with self.assertRaises(deadline.TimeLimit):
+        with self.assertRaises(deadline.TimeLimitError):
             first.check("a.py")
 
     def test_the_default_clock_is_the_monotonic_clock(self):

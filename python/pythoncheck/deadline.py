@@ -6,7 +6,7 @@ run with exit 3 and gives no verdict. It never changes a result. The limit
 is kept in whole nanoseconds, so no float is used.
 """
 
-__all__ = ["Deadline", "LIMIT_NANOSECONDS", "TimeLimit", "factory"]
+__all__ = ["Deadline", "LIMIT_NANOSECONDS", "TimeLimitError", "factory"]
 
 import time
 from collections.abc import Callable
@@ -14,7 +14,7 @@ from collections.abc import Callable
 LIMIT_NANOSECONDS = 5 * 1_000_000_000
 
 
-class TimeLimit(Exception):
+class TimeLimitError(Exception):
     """A file took more than the limit. The message says where."""
 
 
@@ -39,17 +39,17 @@ class Deadline:
         self.start = clock()
 
     def check(self, where: str) -> None:
-        """Raise `TimeLimit` once more than the limit has passed.
+        """Raise `TimeLimitError` once more than the limit has passed.
 
         Args:
             where: What was being done, for the message.
 
         Raises:
-            TimeLimit: More than the limit has passed. Exactly the limit has
+            TimeLimitError: More than the limit has passed. Exactly the limit has
                 not.
         """
         if self.clock() - self.start > self.limit:
-            raise TimeLimit(f"the time limit of 5 seconds was reached "
+            raise TimeLimitError(f"the time limit of 5 seconds was reached "
                             f"at {where}")
 
 

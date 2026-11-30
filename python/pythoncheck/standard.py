@@ -17,6 +17,8 @@ __all__ = [
     "STANDARD_LIBRARY",
     "SUPPRESSIONS",
     "THRESHOLDS",
+    "TYPE_FACTORIES",
+    "UNITTEST_HOOKS",
     "ALLOWED_NUMBERS",
 ]
 
@@ -89,6 +91,19 @@ CONFUSABLES = {
     "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...",
     "\u2032": "'", "\u2033": '"',
 }
+
+# Calls that make a type, a type variable or a class, so that the name they
+# are assigned to is written like a class (NAME-001, NAME-002).
+TYPE_FACTORIES = frozenset(
+    {"TypeVar", "ParamSpec", "TypeVarTuple", "NewType", "NamedTuple",
+     "namedtuple", "TypedDict"}
+)
+
+# Method names that the `unittest` module asks a test class to define.
+UNITTEST_HOOKS = frozenset(
+    {"setUp", "tearDown", "setUpClass", "tearDownClass", "asyncSetUp",
+     "asyncTearDown"}
+)
 
 # Modules that are never imported (IMP-006).
 BANNED_MODULES = frozenset(

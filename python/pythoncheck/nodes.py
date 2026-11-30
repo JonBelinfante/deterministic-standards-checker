@@ -17,6 +17,7 @@ __all__ = [
     "is_docstring",
     "is_exact_guard",
     "is_exit_statement",
+    "is_literal",
     "is_main_call",
     "is_name",
     "is_sys_exit",
@@ -50,6 +51,37 @@ def is_name(node: ast.AST, name: str) -> bool:
 def is_text(node: ast.AST, text: str) -> bool:
     """Is a node the string constant `text`?"""
     return isinstance(node, ast.Constant) and node.value == text
+
+
+def literal_parts(node: ast.AST) -> list | None:
+    """Give the parts of a literal node, or None for a node that is not one.
+
+    A constant has no parts. A container has its items, and an operation
+    has its operands.
+    """
+    if isinstance(node, ast.Constant):
+        return []
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        return list(node.elts)
+    if isinstance(node, ast.Dict):
+        parts = [*node.keys, *node.values]
+        return None if None in parts else parts
+    if isinstance(node, ast.UnaryOp):
+        return [node.operand]
+    if isinstance(node, ast.BinOp):
+        return [node.left, node.right]
+    return None
+
+
+def is_literal(node: ast.AST) -> bool:
+    """Is a node a literal value, built only from literals?
+
+    A number, a string, a constant, a tuple, list, set or dictionary of
+    literals, and arithmetic on literals are literal. A name and a call
+    are not.
+    """
+    parts = literal_parts(node)
+    return parts is not None and all(is_literal(part) for part in parts)
 
 
 def is_text_constant(node: ast.AST) -> bool:

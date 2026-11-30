@@ -16,7 +16,8 @@ def source_of(data: bytes | str) -> Source:
 
 
 def positions(rule, data: bytes | str) -> list:
-    return [(f.line, f.column) for f in rule.check(source_of(data)).findings]
+    return [(item.line, item.column)
+            for item in rule.check(source_of(data)).findings]
 
 
 SCRIPT = "#!/usr/bin/env python3\n# python-kind: script\n"
@@ -82,7 +83,7 @@ class TheEntryPointRule(unittest.TestCase):
         self.assertEqual(positions(self.rule, text), [(6, 1)])
 
     def test_the_words_say_what_is_wrong(self):
-        details = [f.detail for f in self.rule.check(source_of(SCRIPT))
+        details = [item.detail for item in self.rule.check(source_of(SCRIPT))
                    .findings]
         self.assertEqual(details, ["the script has no `main` function",
                                    "the file has no `__main__` guard"])
@@ -232,7 +233,7 @@ class TheExportsRule(unittest.TestCase):
 
 class TheFamily(unittest.TestCase):
     def test_the_rules_apply_to_the_profiles_of_the_standard(self):
-        profiles = {cls.id[-3:]: cls.profiles for cls in toplevel.RULES}
+        profiles = {cls.rule_id[-3:]: cls.profiles for cls in toplevel.RULES}
         self.assertEqual(
             profiles,
             {"003": ("S",), "004": ("L", "T"), "006": ("L",),

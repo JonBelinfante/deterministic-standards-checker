@@ -24,7 +24,7 @@ INDENT_STEP = 4
 class NoByteOrderMark(base.Rule):
     """LAY-001: the file is UTF-8 with no byte order mark."""
 
-    id = "PYT-LAY-001"
+    rule_id = "PYT-LAY-001"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report a byte order mark, and the first byte that is not UTF-8."""
@@ -42,7 +42,7 @@ class NoByteOrderMark(base.Rule):
 class LineEndings(base.Rule):
     """LAY-002: lines end in LF only."""
 
-    id = "PYT-LAY-002"
+    rule_id = "PYT-LAY-002"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report the first carriage return."""
@@ -85,7 +85,7 @@ def leading(line: str) -> str:
 class Indentation(base.Rule):
     """LAY-003: indentation is spaces only, in steps of four."""
 
-    id = "PYT-LAY-003"
+    rule_id = "PYT-LAY-003"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report the first line indented with a tab, and each block that
@@ -130,7 +130,7 @@ class Indentation(base.Rule):
 class TrailingSpace(base.Rule):
     """LAY-004: no trailing white space, and one newline at the end."""
 
-    id = "PYT-LAY-004"
+    rule_id = "PYT-LAY-004"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report white space at the end of a line, a missing newline at the

@@ -5,7 +5,7 @@ import random
 import unittest
 
 from pythoncheck import catalogue, deadline, verdict
-from pythoncheck.exits import DidNotRun
+from pythoncheck.exits import DidNotRunError
 from pythoncheck.orchestrator import Orchestrator
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
@@ -32,7 +32,7 @@ DATA = catalogue.Catalogue({
 
 def fake(number: int, finds=(), applicable=True, raises=None, result=None):
     class Fake(base.Rule):
-        id = f"PYT-FAKE-{number:03d}"
+        rule_id = f"PYT-FAKE-{number:03d}"
 
         def check_source(self, source):
             if raises:
@@ -140,7 +140,7 @@ class TheOrder(unittest.TestCase):
 
 class TheFaults(unittest.TestCase):
     def refused(self, rules, files=None, clock=None) -> str:
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             run(rules, files or [source()], clock)
         return caught.exception.reason
 
@@ -169,7 +169,7 @@ class TheFaults(unittest.TestCase):
                     "applicable")
 
     def test_a_rule_that_stops_the_run_with_did_not_run_is_passed_on(self):
-        reason = self.refused([fake(1, raises=DidNotRun("because"))])
+        reason = self.refused([fake(1, raises=DidNotRunError("because"))])
         self.assertEqual(reason, "because")
 
     def test_a_rule_registered_twice_is_refused(self):
@@ -184,7 +184,7 @@ class TheFaults(unittest.TestCase):
 class TheTimeLimit(unittest.TestCase):
     def slow(self, clock, nanoseconds: int):
         class Slow(base.Rule):
-            id = "PYT-FAKE-001"
+            rule_id = "PYT-FAKE-001"
 
             def check_source(self, source):
                 clock.now += nanoseconds
@@ -199,7 +199,7 @@ class TheTimeLimit(unittest.TestCase):
 
     def test_a_rule_that_takes_longer_stops_the_run(self):
         clock = Clock()
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             run([self.slow(clock, 5_000_000_001)], [source("a.py")], clock)
         self.assertEqual(
             caught.exception.reason,

@@ -32,21 +32,21 @@ DATA = catalogue.Catalogue({
 
 
 class Quiet(base.Rule):
-    id = "PYT-FAKE-001"
+    rule_id = "PYT-FAKE-001"
 
     def check_source(self, source):
         return base.Outcome(True)
 
 
 class NoisyAtLineTwo(base.Rule):
-    id = "PYT-FAKE-002"
+    rule_id = "PYT-FAKE-002"
 
     def check_source(self, source):
         return base.Outcome(True, (base.Finding(2, 1, "a fake finding"),))
 
 
 class Raises(base.Rule):
-    id = "PYT-FAKE-002"
+    rule_id = "PYT-FAKE-002"
 
     def check_source(self, source):
         raise KeyError("password=hunter2")
@@ -175,7 +175,7 @@ class TheFaults(WithFolder):
 
     def test_a_rule_missing_from_the_catalogue_is_exit_3(self):
         class Unknown(base.Rule):
-            id = "PYT-FAKE-099"
+            rule_id = "PYT-FAKE-099"
 
         code, _, err = self.run_cli("check", "--root", str(self.root),
                                     "a.py", rules=[Unknown()])
@@ -245,7 +245,7 @@ class TheRealChecker(WithFolder):
         self.assertEqual(done.stdout, f"pythoncheck {version.__version__}\n")
 
     def test_a_check_through_a_process(self):
-        (self.root / "a.py").write_text("# python-kind: test\nx = 1\n")
+        (self.root / "a.py").write_text("# python-kind: test\nVALUE = 1\n")
         done = self.run_module("check", "--root", ".", "a.py")
         self.assertEqual(done.returncode, 0)
         self.assertIn("a.py: conforms to the Python standard, version 1",

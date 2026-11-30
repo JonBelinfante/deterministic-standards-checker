@@ -10,15 +10,15 @@ from pythoncheck.rules import base, registry
 
 
 class Early(base.Rule):
-    id = "PYT-FAKE-001"
+    rule_id = "PYT-FAKE-001"
 
 
 class Late(base.Rule):
-    id = "PYT-FAKE-009"
+    rule_id = "PYT-FAKE-009"
 
 
 class Other(base.Rule):
-    id = "PYT-OTHER-002"
+    rule_id = "PYT-OTHER-002"
 
 
 def family(*classes) -> types.SimpleNamespace:
@@ -34,7 +34,7 @@ class TheList(unittest.TestCase):
         for families in ((family(Late, Early), family(Other)),
                          (family(Other), family(Early, Late))):
             with mock.patch.object(registry, "FAMILIES", families):
-                ids = [rule.id for rule in registry.all_rules()]
+                ids = [rule.rule_id for rule in registry.all_rules()]
             self.assertEqual(ids, ["PYT-FAKE-001", "PYT-FAKE-009",
                                    "PYT-OTHER-002"])
 
@@ -63,29 +63,29 @@ class TheCatalogue(unittest.TestCase):
 
     def test_every_rule_class_has_an_entry_in_the_catalogue(self):
         for rule in self.rules:
-            with self.subTest(rule=rule.id):
-                self.assertTrue(self.data.has(rule.id))
+            with self.subTest(rule=rule.rule_id):
+                self.assertTrue(self.data.has(rule.rule_id))
 
     def test_every_entry_in_the_catalogue_has_a_rule_class(self):
-        built = {rule.id for rule in self.rules}
+        built = {rule.rule_id for rule in self.rules}
         for info in self.data.rules:
             with self.subTest(rule=info.id):
                 self.assertIn(info.id, built)
 
     def test_each_rule_applies_to_the_profiles_of_its_entry(self):
         for rule in self.rules:
-            with self.subTest(rule=rule.id):
-                info = self.data.rule(rule.id)
+            with self.subTest(rule=rule.rule_id):
+                info = self.data.rule(rule.rule_id)
                 self.assertEqual(rule.profiles, info.profiles)
 
     def test_no_rule_overrides_check(self):
         for rule in self.rules:
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 self.assertNotIn("check", vars(type(rule)))
 
     def test_each_rule_has_one_hook_of_its_base(self):
         for rule in self.rules:
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 self.assertTrue(
                     any(name in vars(type(rule))
                         for name in ("check_source", "check_tokens",

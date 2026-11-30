@@ -23,7 +23,7 @@ from typing import TextIO
 
 from pythoncheck import catalogue, deadline, sources, verdict, version
 from pythoncheck.exits import (
-    DidNotRun,
+    DidNotRunError,
     EXIT_CONFORMS,
     EXIT_DID_NOT_RUN,
     EXIT_DOES_NOT_CONFORM,
@@ -176,10 +176,10 @@ def main(
     except sources.InputError as error:
         err.write(f"{PROGRAM}: {error}\n")
         return EXIT_INPUT_ERROR
-    except DidNotRun as error:
+    except DidNotRunError as error:
         err.write(f"{PROGRAM}: did not run: {error.reason}\n")
         return EXIT_DID_NOT_RUN
-    except deadline.TimeLimit as error:
+    except deadline.TimeLimitError as error:
         err.write(f"{PROGRAM}: did not run: {error}\n")
         return EXIT_DID_NOT_RUN
     except (catalogue.CatalogueError, ValueError) as error:

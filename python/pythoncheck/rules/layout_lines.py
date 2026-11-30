@@ -26,7 +26,7 @@ STRING_KINDS = ("STRING", "FSTRING_MIDDLE")
 class LineLength(base.Rule):
     """LAY-005: no line is longer than 79 characters."""
 
-    id = "PYT-LAY-005"
+    rule_id = "PYT-LAY-005"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report each line over the limit.
@@ -74,7 +74,7 @@ def docstring_lines(source: Source) -> set:
 class CommentAndDocstringLength(base.Rule):
     """LAY-006: comment and docstring lines have at most 72 wide."""
 
-    id = "PYT-LAY-006"
+    rule_id = "PYT-LAY-006"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report each comment line and docstring line over the limit.
@@ -124,7 +124,7 @@ class TextDirection(base.Rule):
     """LAY-007: no bidirectional control character, and no control
     character in a string other than tab."""
 
-    id = "PYT-LAY-007"
+    rule_id = "PYT-LAY-007"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report direction characters and control characters."""
@@ -147,7 +147,7 @@ class TextDirection(base.Rule):
 class ConfusableCharacters(base.Rule):
     """LAY-008: no character that looks like an ASCII one."""
 
-    id = "PYT-LAY-008"
+    rule_id = "PYT-LAY-008"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report the first confusable character of each line."""

@@ -116,7 +116,7 @@ def load(
 
     Raises:
         InputError: A name is outside the root, or its file cannot be used.
-        deadline.TimeLimit: A file took more than the limit to parse.
+        deadline.TimeLimitError: A file took more than the limit to parse.
     """
     found: dict[str, Source] = {}
     for name in names:

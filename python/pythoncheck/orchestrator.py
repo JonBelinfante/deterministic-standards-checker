@@ -6,7 +6,7 @@ input or output (design 4.7). The catalogue, the rules and the deadline are
 given to it, not built here (dependency inversion, design 4.4).
 
 A rule that raises, returns something other than an `Outcome`, or reaches
-the time limit stops the run with `DidNotRun` (exit 3). An internal fault is
+the time limit stops the run with `DidNotRunError` (exit 3). An internal fault is
 never a pass. The message names the rule, the file and the kind of fault,
 and never a value from the file.
 """
@@ -16,7 +16,7 @@ __all__ = ["Orchestrator"]
 from collections.abc import Callable, Sequence
 
 from pythoncheck import catalogue, deadline, verdict
-from pythoncheck.exits import DidNotRun
+from pythoncheck.exits import DidNotRunError
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -38,16 +38,16 @@ class Orchestrator:
             deadline_factory: Starts a deadline for each file.
 
         Raises:
-            DidNotRun: A rule is listed twice, or is not in the catalogue.
+            DidNotRunError: A rule is listed twice, or is not in the catalogue.
         """
-        ids = [rule.id for rule in rules]
+        ids = [rule.rule_id for rule in rules]
         if len(set(ids)) != len(ids):
-            raise DidNotRun("a rule is registered twice")
+            raise DidNotRunError("a rule is registered twice")
         for rule_id in ids:
             if not data.has(rule_id):
-                raise DidNotRun(f"rule {rule_id} is not in the catalogue")
+                raise DidNotRunError(f"rule {rule_id} is not in the catalogue")
         self.catalogue = data
-        self.rules = sorted(rules, key=lambda rule: rule.id)
+        self.rules = sorted(rules, key=lambda rule: rule.rule_id)
         self.deadline_factory = deadline_factory
 
     def check(
@@ -62,7 +62,7 @@ class Orchestrator:
             The result for each file.
 
         Raises:
-            DidNotRun: A rule failed, or a file took too long.
+            DidNotRunError: A rule failed, or a file took too long.
         """
         ordered = sorted(sources, key=lambda s: s.path.encode("utf-8"))
         return tuple(self.check_file(source) for source in ordered)
@@ -76,10 +76,10 @@ class Orchestrator:
         for rule in self.rules:
             outcome = self.run(rule, source, limit)
             if outcome.applicable:
-                applied.append(rule.id)
+                applied.append(rule.rule_id)
                 staged += self.join(rule, outcome)
             else:
-                skipped.append(rule.id)
+                skipped.append(rule.rule_id)
         staged.sort(key=report_order)
         reports = tuple(report for _, report in staged)
         return verdict.FileResult(
@@ -95,14 +95,14 @@ class Orchestrator:
             limit.check(source.path)
             outcome = rule.check(source)
             limit.check(source.path)
-        except deadline.TimeLimit as error:
-            raise DidNotRun(str(error)) from error
-        except DidNotRun:
+        except deadline.TimeLimitError as error:
+            raise DidNotRunError(str(error)) from error
+        except DidNotRunError:
             raise
         except Exception as error:
             name = type(error).__name__
-            raise DidNotRun(
-                f"rule {rule.id} failed on {source.path} ({name})"
+            raise DidNotRunError(
+                f"rule {rule.rule_id} failed on {source.path} ({name})"
             ) from error
         return self.checked(rule, source, outcome)
 
@@ -112,12 +112,12 @@ class Orchestrator:
         """Refuse an answer that is not an outcome, or that contradicts
         itself."""
         if not isinstance(outcome, base.Outcome):
-            raise DidNotRun(
-                f"rule {rule.id} did not return an outcome for {source.path}"
+            raise DidNotRunError(
+                f"rule {rule.rule_id} did not return an outcome for {source.path}"
             )
         if outcome.findings and not outcome.applicable:
-            raise DidNotRun(
-                f"rule {rule.id} reported findings on {source.path} "
+            raise DidNotRunError(
+                f"rule {rule.rule_id} reported findings on {source.path} "
                 "but is not applicable"
             )
         return outcome
@@ -127,12 +127,12 @@ class Orchestrator:
     ) -> list[tuple[int, verdict.Report]]:
         """Add the principles, reason and fix of the catalogue to each
         finding, with the stage of the rule."""
-        info = self.catalogue.rule(rule.id)
+        info = self.catalogue.rule(rule.rule_id)
         return [
             (
                 info.stage,
                 verdict.Report(
-                    rule.id, info.principles, found.line, found.column,
+                    rule.rule_id, info.principles, found.line, found.column,
                     found.detail, info.why, info.fix,
                 ),
             )

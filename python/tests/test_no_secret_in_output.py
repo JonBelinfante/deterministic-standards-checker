@@ -115,7 +115,7 @@ class TheFrameworkFindsALeak(unittest.TestCase):
 
     def test_a_rule_that_quotes_a_value_is_caught(self):
         class Quotes(base.Rule):
-            id = "PYT-FAKE-001"
+            rule_id = "PYT-FAKE-001"
 
             def check_source(self, source):
                 text = source.text.splitlines()[1]
@@ -134,7 +134,7 @@ class TheFrameworkFindsALeak(unittest.TestCase):
 
     def test_a_rule_that_raises_with_a_value_is_caught_in_the_error(self):
         class Raises(base.Rule):
-            id = "PYT-FAKE-001"
+            rule_id = "PYT-FAKE-001"
 
             def check_source(self, source):
                 raise ValueError(source.text)

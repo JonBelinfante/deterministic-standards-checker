@@ -76,7 +76,7 @@ def comment_text(token: object) -> str:
 class NoCommentedOutCode(base.TokenRule):
     """CMT-001: no commented-out code."""
 
-    id = "PYT-CMT-001"
+    rule_id = "PYT-CMT-001"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each comment whose text is code."""
@@ -126,7 +126,7 @@ def todo_fault(text: str) -> str:
 class TodoForm(base.TokenRule):
     """CMT-002: a note for later names a ticket and never a person."""
 
-    id = "PYT-CMT-002"
+    rule_id = "PYT-CMT-002"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report a note that is not of the form `TODO(ABC-123): text`.
@@ -158,7 +158,7 @@ def is_coding_line(token: object) -> bool:
 class NoCodingLine(base.TokenRule):
     """CMT-003: no line that declares the encoding."""
 
-    id = "PYT-CMT-003"
+    rule_id = "PYT-CMT-003"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each comment that declares the encoding."""
@@ -189,7 +189,7 @@ class CommentSpacing(base.TokenRule):
     An inline comment has two spaces before the hash.
     """
 
-    id = "PYT-CMT-004"
+    rule_id = "PYT-CMT-004"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each comment with the wrong spacing."""

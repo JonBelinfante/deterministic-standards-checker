@@ -17,7 +17,8 @@ def source_of(data: bytes | str) -> Source:
 
 
 def positions(rule, data: bytes | str) -> list:
-    return [(f.line, f.column) for f in rule.check(source_of(data)).findings]
+    return [(item.line, item.column)
+            for item in rule.check(source_of(data)).findings]
 
 
 class TheEncodingRule(unittest.TestCase):
@@ -30,7 +31,7 @@ class TheEncodingRule(unittest.TestCase):
 
     def test_the_words_say_which_fault(self):
         data = b"\xef\xbb\xbf" + b"x = '\xff'\n"
-        details = [f.detail for f in self.rule.check(source_of(data))
+        details = [item.detail for item in self.rule.check(source_of(data))
                    .findings]
         self.assertEqual(details, ["the file has a byte order mark",
                                    "the bytes are not valid UTF-8"])
@@ -125,7 +126,7 @@ class TheTrailingSpaceRule(unittest.TestCase):
         self.assertEqual(positions(self.rule, "x"), [(1, 2)])
 
     def test_the_words_say_which_fault(self):
-        details = [f.detail for f in self.rule.check(source_of("x \n\n"))
+        details = [item.detail for item in self.rule.check(source_of("x \n\n"))
                    .findings]
         self.assertEqual(details, ["a line ends with white space",
                                    "the file ends with more than one "
@@ -139,5 +140,5 @@ class TheFamily(unittest.TestCase):
         for cls in layout_bytes.RULES:
             self.assertEqual(cls.profiles, ("S", "L", "T"))
         self.assertEqual(
-            [cls.id[-3:] for cls in layout_bytes.RULES],
+            [cls.rule_id[-3:] for cls in layout_bytes.RULES],
             ["001", "002", "003", "004"])

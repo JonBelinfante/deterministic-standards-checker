@@ -2,7 +2,7 @@
 """The exit codes (PRD section 11), the same as in the other checkers."""
 
 __all__ = [
-    "DidNotRun",
+    "DidNotRunError",
     "EXIT_CONFORMS",
     "EXIT_DID_NOT_RUN",
     "EXIT_DOES_NOT_CONFORM",
@@ -15,7 +15,7 @@ EXIT_INPUT_ERROR = 2
 EXIT_DID_NOT_RUN = 3
 
 
-class DidNotRun(Exception):
+class DidNotRunError(Exception):
     """The checker did not finish, so it gives no verdict (exit 3).
 
     The cause is a rule that raised, or the time limit.

@@ -17,7 +17,8 @@ def source_of(data: bytes | str) -> Source:
 
 
 def positions(rule, data: bytes | str) -> list:
-    return [(f.line, f.column) for f in rule.check(source_of(data)).findings]
+    return [(item.line, item.column)
+            for item in rule.check(source_of(data)).findings]
 
 
 class EveryCommentRule(unittest.TestCase):
@@ -25,7 +26,7 @@ class EveryCommentRule(unittest.TestCase):
         for rule in (comments.NoCommentedOutCode(), comments.TodoForm(),
                      comments.NoCodingLine(), comments.CommentSpacing()):
             for data in (b"\xff", (LIB + 't = t"a"  # x = 1\n').encode()):
-                with self.subTest(rule=rule.id):
+                with self.subTest(rule=rule.rule_id):
                     self.assertFalse(rule.check(source_of(data)).applicable)
 
     def test_a_file_with_no_comment_has_no_finding(self):
@@ -72,7 +73,7 @@ class TheTodoRule(unittest.TestCase):
 
     def test_the_words_say_which_fault(self):
         text = LIB + "# TODO: a\n# todo(ABC-1): a\n# TODO(ABC-1) a\n"
-        details = [f.detail for f in self.rule.check(source_of(text))
+        details = [item.detail for item in self.rule.check(source_of(text))
                    .findings]
         self.assertEqual(details, ["the note does not name a ticket",
                                    "the marker is not in capitals",
@@ -121,7 +122,7 @@ class TheSpacingRule(unittest.TestCase):
 
     def test_the_words_say_which_fault(self):
         text = LIB + "#a\nx = 1 # b\n"
-        details = [f.detail for f in self.rule.check(source_of(text))
+        details = [item.detail for item in self.rule.check(source_of(text))
                    .findings]
         self.assertEqual(
             details,
@@ -141,5 +142,5 @@ class TheFamily(unittest.TestCase):
     def test_every_rule_applies_to_every_profile(self):
         for cls in comments.RULES:
             self.assertEqual(cls.profiles, ("S", "L", "T"))
-        self.assertEqual([cls.id[-3:] for cls in comments.RULES],
+        self.assertEqual([cls.rule_id[-3:] for cls in comments.RULES],
                          ["001", "002", "003", "004"])

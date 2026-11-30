@@ -33,7 +33,7 @@ def module_docstring(tree: ast.Module) -> ast.Expr | None:
 class Shebang(base.Rule):
     """HDR-001: a script starts with the shebang, and nothing else does."""
 
-    id = "PYT-HDR-001"
+    rule_id = "PYT-HDR-001"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Judge the first line against the profile of the file.
@@ -63,7 +63,7 @@ class Shebang(base.Rule):
 class DocstringFirst(base.TreeRule):
     """HDR-002: the first statement is a module docstring."""
 
-    id = "PYT-HDR-002"
+    rule_id = "PYT-HDR-002"
     profiles = ("S", "L")
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
@@ -83,7 +83,7 @@ class SummarySentence(base.TreeRule):
     """HDR-003: the first line of the module docstring is one sentence that
     ends in a full stop."""
 
-    id = "PYT-HDR-003"
+    rule_id = "PYT-HDR-003"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         """Report a summary line that is not one sentence with a full stop.
@@ -108,7 +108,7 @@ class SummarySentence(base.TreeRule):
 class DocstringSections(base.TreeRule):
     """HDR-004: a script's docstring has `Usage:` then `Exit codes:`."""
 
-    id = "PYT-HDR-004"
+    rule_id = "PYT-HDR-004"
     profiles = ("S",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
@@ -136,7 +136,7 @@ class DocstringSections(base.TreeRule):
 class NoSuppressions(base.TokenRule):
     """HDR-005: no comment switches a tool off."""
 
-    id = "PYT-HDR-005"
+    rule_id = "PYT-HDR-005"
 
     def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
         """Report each comment that holds a suppression marker."""
