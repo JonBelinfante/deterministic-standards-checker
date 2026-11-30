@@ -1,6 +1,9 @@
 # python-kind: library
-"""Facts about syntax nodes: names, the main guard, docstrings and the
-statements that may stand at module level."""
+"""Facts about syntax nodes.
+
+They cover names, the main guard, docstrings and the statements that may
+stand at module level.
+"""
 
 __all__ = [
     "DEFINITIONS",

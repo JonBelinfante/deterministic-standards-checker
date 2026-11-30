@@ -13,6 +13,7 @@ __all__ = [
     "CHECKSUM_ENDINGS",
     "SENSITIVE_WORDS",
     "STANDARD_LIBRARY",
+    "SUPPRESSIONS",
     "THRESHOLDS",
     "ALLOWED_NUMBERS",
 ]
@@ -44,6 +45,12 @@ SENSITIVE_WORDS = frozenset(
 # A last part that says where something is or what it hashes (SEC-006).
 CHECKSUM_ENDINGS = frozenset(
     {"FILE", "PATH", "DIR", "SHA256", "SHA512", "CHECKSUM", "DIGEST"}
+)
+
+# Comments that switch a tool off (HDR-005), in lower case with no spaces.
+SUPPRESSIONS = (
+    "noqa", "type:ignore", "pyright:ignore", "mypy:", "pylint:disable",
+    "nosec", "fmt:off", "fmt:skip", "isort:skip", "pragma:nocover",
 )
 
 # Modules that are never imported (IMP-006).

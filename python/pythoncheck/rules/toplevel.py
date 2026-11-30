@@ -1,7 +1,9 @@
 # python-kind: library
-"""The structure rules about what a file does at module level (STRUCT): the
-entry point of a script, the exports of a library and the statements that
-may stand outside a function."""
+"""The structure rules (STRUCT) about module level.
+
+They judge the entry point of a script, the exports of a library and the
+statements that may stand outside a function.
+"""
 
 __all__ = [
     "DeclaresItsExports",

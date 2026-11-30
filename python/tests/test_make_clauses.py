@@ -1,6 +1,9 @@
 # python-kind: test
-"""The clause manifests (T0-5; test strategy, section 1): the committed clauses.txt files are what the tool writes, and the tool refuses
-a clause with a missing sample and a sample that proves no clause."""
+"""The committed clause manifests are what the tool writes (T0-5).
+
+The tool refuses a clause with a missing sample, and a sample that proves
+no clause (test strategy, section 1).
+"""
 import os
 import tempfile
 import unittest

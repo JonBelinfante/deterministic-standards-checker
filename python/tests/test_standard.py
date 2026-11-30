@@ -28,6 +28,23 @@ def rows():
     return found
 
 
+class TheSuppressions(unittest.TestCase):
+    def test_each_suppression_is_in_its_rule_text(self):
+        text = rows()["HDR-005"].lower().replace(" ", "")
+        for marker in standard.SUPPRESSIONS:
+            with self.subTest(marker=marker):
+                self.assertIn(marker.replace(":", ""), text.replace(":", ""))
+
+    def test_the_text_names_no_more_than_the_list(self):
+        text = rows()["HDR-005"].replace("`", "").lower()
+        named = text.split("tool, in any letter case:")[1].split("(")[0]
+        found = [m.strip().replace(" ", "") for m in named.split(",")]
+        self.assertEqual(
+            sorted(m.replace(":", "") for m in found if m),
+            sorted(m.replace(":", "") for m in standard.SUPPRESSIONS),
+        )
+
+
 class TheNumbers(unittest.TestCase):
     def test_each_number_is_in_its_rule_text(self):
         text = rows()

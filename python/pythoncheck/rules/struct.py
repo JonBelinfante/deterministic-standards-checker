@@ -1,6 +1,8 @@
 # python-kind: library
-"""The structure rules (STRUCT): whether the file parses, how long it is and
-how it opens."""
+"""The structure rules (STRUCT) about the file as a whole.
+
+They judge whether the file parses, how long it is and how it opens.
+"""
 
 __all__ = [
     "DeclaresItsProfile",

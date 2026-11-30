@@ -1,8 +1,8 @@
 # python-kind: library
-"""The rule catalogue: the text, reason, fix, principles and profiles of
-each rule.
+"""The rule catalogue of the checker.
 
-It is read from `pythoncheck/data/rules.json`, the single source of the rule
+It holds the text, reason, fix, principles and profiles of each rule. It is
+read from `pythoncheck/data/rules.json`, the single source of the rule
 texts (PRD F10, AC5). A rule class holds none of this, and the orchestrator
 joins the two. This is the Python checker's own copy of the pattern. It
 imports none of the other checkers.

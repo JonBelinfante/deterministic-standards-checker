@@ -8,10 +8,10 @@ by identifier, so the order never depends on the order of the imports.
 
 __all__ = ["FAMILIES", "all_rules"]
 
-from pythoncheck.rules import base, struct, toplevel
+from pythoncheck.rules import base, header, struct, toplevel
 
 # The rule families, as modules that each end with `RULES`.
-FAMILIES: tuple = (struct, toplevel)
+FAMILIES: tuple = (header, struct, toplevel)
 
 
 def all_rules() -> tuple[base.Rule, ...]:

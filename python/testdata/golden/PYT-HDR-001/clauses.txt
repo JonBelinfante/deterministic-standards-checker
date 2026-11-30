@@ -1,0 +1,9 @@
+HDR-001.c1	A script's first line is exactly `#!/usr/bin/env python3`.	script_with_the_shebang	script_with_another_interpreter
+HDR-001.c2	A script cannot name `python` and not `python3`.	script_with_the_shebang	script_with_env_python
+HDR-001.c3	A script has a shebang.	script_with_the_shebang	script_with_no_shebang
+HDR-001.c4	The shebang has nothing after it.	script_with_the_shebang	script_with_a_trailing_space
+HDR-001.c5	A library has no shebang.	library_without_one	library_with_a_shebang
+HDR-001.c6	A test has no shebang.	test_without_one	test_with_a_shebang
+HDR-001.c7	A file with no profile may have no shebang or the exact one.	no_profile_and_the_shebang	no_profile_and_another_shebang
+HDR-001.c8	A file with no profile and no shebang is not judged further.	no_profile_and_no_shebang	no_profile_and_another_shebang
+HDR-001.c9	Bytes that are not text are judged by LAY-001 and not here.	not_text	script_with_no_shebang

@@ -8,6 +8,7 @@ NUM-002 (a string that is written too often).
 __all__ = [
     "docstrings",
     "is_raw",
+    "is_summary",
     "is_unbreakable",
     "prefix",
     "repeated",
@@ -56,6 +57,29 @@ def is_one_string(text: str) -> bool:
         return False
     body = text[text.index(quote):]
     return len(body) >= 2 and body.endswith(quote)
+
+
+def is_summary(line: str) -> bool:
+    """Is a line one sentence that ends in a full stop?
+
+    A full stop that is followed by white space ends a sentence, so it may
+    only be the last character. A full stop inside a number or a name, as in
+    `1.2` and `os.path`, does not end one.
+
+    Args:
+        line: The first line of a docstring.
+
+    Returns:
+        True when the line has text, ends with a full stop and has no other
+        sentence in it.
+    """
+    text = line.strip()
+    if not text.endswith("."):
+        return False
+    return not any(
+        char == "." and following.isspace()
+        for char, following in zip(text, text[1:])
+    )
 
 
 def prefix(literal: str) -> str:
