@@ -1,0 +1,1675 @@
+{
+ "failures": {
+  "failures/f_cls_001_annotated_attributes_count.py": {
+   "breaks": [
+    "PYT-CLS-001"
+   ],
+   "target": "PYT-CLS-001"
+  },
+  "failures/f_cls_002_a_nested_class.py": {
+   "breaks": [
+    "PYT-CLS-002",
+    "PYT-NAME-005"
+   ],
+   "target": "PYT-CLS-002"
+  },
+  "failures/f_cls_003_a_dict.py": {
+   "breaks": [
+    "PYT-CLS-003"
+   ],
+   "target": "PYT-CLS-003"
+  },
+  "failures/f_cls_004_super_with_one_argument.py": {
+   "breaks": [
+    "PYT-CLS-004",
+    "PYT-SCOPE-003"
+   ],
+   "target": "PYT-CLS-004"
+  },
+  "failures/f_cls_005_eq_in_a_nested_class.py": {
+   "breaks": [
+    "PYT-CLS-005"
+   ],
+   "target": "PYT-CLS-005"
+  },
+  "failures/f_cls_006_a_longer_name.py": {
+   "breaks": [
+    "PYT-CLS-006"
+   ],
+   "target": "PYT-CLS-006"
+  },
+  "failures/f_cls_007_a_dotted_decorator.py": {
+   "breaks": [
+    "PYT-CLS-007",
+    "PYT-DOC-001"
+   ],
+   "target": "PYT-CLS-007"
+  },
+  "failures/f_cls_008_a_del_method.py": {
+   "breaks": [
+    "PYT-CLS-008"
+   ],
+   "target": "PYT-CLS-008"
+  },
+  "failures/f_cls_009_a_bare_name.py": {
+   "breaks": [
+    "PYT-CLS-009"
+   ],
+   "target": "PYT-CLS-009"
+  },
+  "failures/f_cls_010_a_nested_class.py": {
+   "breaks": [
+    "PYT-CLS-010",
+    "PYT-NAME-005",
+    "PYT-SCOPE-003"
+   ],
+   "target": "PYT-CLS-010"
+  },
+  "failures/f_cls_011_a_decorator_that_is_not_total_ordering.py": {
+   "breaks": [
+    "PYT-CLS-011"
+   ],
+   "target": "PYT-CLS-011"
+  },
+  "failures/f_cmt_001_every_line_is_reported.py": {
+   "breaks": [
+    "PYT-CMT-001"
+   ],
+   "target": "PYT-CMT-001"
+  },
+  "failures/f_cmt_002_a_marker_in_lower_case.py": {
+   "breaks": [
+    "PYT-CMT-002",
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-CMT-002"
+  },
+  "failures/f_cmt_003_another_encoding.py": {
+   "breaks": [
+    "PYT-CMT-003",
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-CMT-003"
+  },
+  "failures/f_cmt_004_a_banner.py": {
+   "breaks": [
+    "PYT-CMT-004"
+   ],
+   "target": "PYT-CMT-004"
+  },
+  "failures/f_data_001_a_dotted_call.py": {
+   "breaks": [
+    "PYT-DATA-001"
+   ],
+   "target": "PYT-DATA-001"
+  },
+  "failures/f_data_002_a_default_parameter.py": {
+   "breaks": [
+    "PYT-DATA-002",
+    "PYT-DOC-008"
+   ],
+   "target": "PYT-DATA-002"
+  },
+  "failures/f_data_003_a_method.py": {
+   "breaks": [
+    "PYT-DATA-003",
+    "PYT-NUM-001"
+   ],
+   "target": "PYT-DATA-003"
+  },
+  "failures/f_data_006_a_decorator_with_a_call.py": {
+   "breaks": [
+    "PYT-CLS-003",
+    "PYT-DATA-006"
+   ],
+   "target": "PYT-DATA-006"
+  },
+  "failures/f_doc_001_a_class.py": {
+   "breaks": [
+    "PYT-DOC-001"
+   ],
+   "target": "PYT-DOC-001"
+  },
+  "failures/f_doc_002_a_class_docstring.py": {
+   "breaks": [
+    "PYT-DOC-002"
+   ],
+   "target": "PYT-DOC-002"
+  },
+  "failures/f_doc_003_a_class_docstring.py": {
+   "breaks": [
+    "PYT-DOC-003"
+   ],
+   "target": "PYT-DOC-003"
+  },
+  "failures/f_doc_004_a_section_followed_by_text_that_is_not_indented.py": {
+   "breaks": [
+    "PYT-DOC-004",
+    "PYT-DOC-006"
+   ],
+   "target": "PYT-DOC-004"
+  },
+  "failures/f_doc_005_returns_for_an_async_generator.py": {
+   "breaks": [
+    "PYT-DOC-005",
+    "PYT-DOC-007"
+   ],
+   "target": "PYT-DOC-005"
+  },
+  "failures/f_doc_006_a_method_that_lists_self.py": {
+   "breaks": [
+    "PYT-DOC-006"
+   ],
+   "target": "PYT-DOC-006"
+  },
+  "failures/f_doc_007_a_method.py": {
+   "breaks": [
+    "PYT-DOC-007"
+   ],
+   "target": "PYT-DOC-007"
+  },
+  "failures/f_doc_008_a_changed_attribute.py": {
+   "breaks": [
+    "PYT-DOC-008"
+   ],
+   "target": "PYT-DOC-008"
+  },
+  "failures/f_dyn_001_at_module_level.py": {
+   "breaks": [
+    "PYT-DYN-001"
+   ],
+   "target": "PYT-DYN-001"
+  },
+  "failures/f_dyn_002_an_alias.py": {
+   "breaks": [
+    "PYT-DYN-002"
+   ],
+   "target": "PYT-DYN-002"
+  },
+  "failures/f_dyn_003_a_name.py": {
+   "breaks": [
+    "PYT-DYN-003"
+   ],
+   "target": "PYT-DYN-003"
+  },
+  "failures/f_dyn_004_in_a_function.py": {
+   "breaks": [
+    "PYT-DYN-004"
+   ],
+   "target": "PYT-DYN-004"
+  },
+  "failures/f_dyn_005_globals.py": {
+   "breaks": [
+    "PYT-DYN-005"
+   ],
+   "target": "PYT-DYN-005"
+  },
+  "failures/f_dyn_006_a_class_that_derives_from_type.py": {
+   "breaks": [
+    "PYT-DYN-006"
+   ],
+   "target": "PYT-DYN-006"
+  },
+  "failures/f_dyn_007_a_frame.py": {
+   "breaks": [
+    "PYT-DYN-007"
+   ],
+   "target": "PYT-DYN-007"
+  },
+  "failures/f_dyn_008_async_get.py": {
+   "breaks": [
+    "PYT-DYN-008"
+   ],
+   "target": "PYT-DYN-008"
+  },
+  "failures/f_err_001_a_bare_except.py": {
+   "breaks": [
+    "PYT-ERR-001",
+    "PYT-LOG-005"
+   ],
+   "target": "PYT-ERR-001"
+  },
+  "failures/f_err_002_a_raise_in_an_inner_handler.py": {
+   "breaks": [
+    "PYT-ERR-002"
+   ],
+   "target": "PYT-ERR-002"
+  },
+  "failures/f_err_003_a_handler_with_an_ellipsis.py": {
+   "breaks": [
+    "PYT-ERR-003"
+   ],
+   "target": "PYT-ERR-003"
+  },
+  "failures/f_err_004_a_raise_in_a_nested_block.py": {
+   "breaks": [
+    "PYT-ERR-004"
+   ],
+   "target": "PYT-ERR-004"
+  },
+  "failures/f_err_005_a_return_in_a_nested_block.py": {
+   "breaks": [
+    "PYT-ERR-005"
+   ],
+   "target": "PYT-ERR-005"
+  },
+  "failures/f_err_006_an_inner_try_is_judged_on_its_own.py": {
+   "breaks": [
+    "PYT-ERR-006",
+    "PYT-LOG-005"
+   ],
+   "target": "PYT-ERR-006"
+  },
+  "failures/f_err_007_a_nested_class.py": {
+   "breaks": [
+    "PYT-ERR-007"
+   ],
+   "target": "PYT-ERR-007"
+  },
+  "failures/f_err_008_exit_in_a_helper.py": {
+   "breaks": [
+    "PYT-ERR-008"
+   ],
+   "target": "PYT-ERR-008"
+  },
+  "failures/f_err_009_an_assert.py": {
+   "breaks": [
+    "PYT-ERR-009"
+   ],
+   "target": "PYT-ERR-009"
+  },
+  "failures/f_err_010_a_qualified_builtin.py": {
+   "breaks": [
+    "PYT-ERR-010"
+   ],
+   "target": "PYT-ERR-010"
+  },
+  "failures/f_err_011_a_built_error.py": {
+   "breaks": [
+    "PYT-ERR-011"
+   ],
+   "target": "PYT-ERR-011"
+  },
+  "failures/f_err_012_errno_equal.py": {
+   "breaks": [
+    "PYT-ERR-012"
+   ],
+   "target": "PYT-ERR-012"
+  },
+  "failures/f_flow_001_a_dict_with_two_for.py": {
+   "breaks": [
+    "PYT-FLOW-001",
+    "PYT-NUM-001"
+   ],
+   "target": "PYT-FLOW-001"
+  },
+  "failures/f_flow_002_in_a_function.py": {
+   "breaks": [
+    "PYT-FLOW-002",
+    "PYT-LOG-005",
+    "PYT-NUM-001"
+   ],
+   "target": "PYT-FLOW-002"
+  },
+  "failures/f_flow_003_an_async_loop.py": {
+   "breaks": [
+    "PYT-FLOW-003"
+   ],
+   "target": "PYT-FLOW-003"
+  },
+  "failures/f_flow_004_four_isinstance_branches.py": {
+   "breaks": [
+    "PYT-FLOW-004"
+   ],
+   "target": "PYT-FLOW-004"
+  },
+  "failures/f_flow_005_a_nested_match.py": {
+   "breaks": [
+    "PYT-FLOW-005"
+   ],
+   "target": "PYT-FLOW-005"
+  },
+  "failures/f_flow_006_elif_after_return.py": {
+   "breaks": [
+    "PYT-FLOW-006"
+   ],
+   "target": "PYT-FLOW-006"
+  },
+  "failures/f_flow_007_an_async_for_else.py": {
+   "breaks": [
+    "PYT-FLOW-007",
+    "PYT-SCOPE-008"
+   ],
+   "target": "PYT-FLOW-007"
+  },
+  "failures/f_flow_008_a_return_is_not_a_break.py": {
+   "breaks": [
+    "PYT-FLOW-008"
+   ],
+   "target": "PYT-FLOW-008"
+  },
+  "failures/f_flow_009_global.py": {
+   "breaks": [
+    "PYT-FLOW-009"
+   ],
+   "target": "PYT-FLOW-009"
+  },
+  "failures/f_flow_010_a_string_in_a_function_after_the_docstring.py": {
+   "breaks": [
+    "PYT-FLOW-010"
+   ],
+   "target": "PYT-FLOW-010"
+  },
+  "failures/f_flow_011_an_if_in_a_loop.py": {
+   "breaks": [
+    "PYT-FLOW-011"
+   ],
+   "target": "PYT-FLOW-011"
+  },
+  "failures/f_flow_012_false_then_true.py": {
+   "breaks": [
+    "PYT-FLOW-012"
+   ],
+   "target": "PYT-FLOW-012"
+  },
+  "failures/f_flow_013_a_mixed_with.py": {
+   "breaks": [
+    "PYT-FLOW-013"
+   ],
+   "target": "PYT-FLOW-013"
+  },
+  "failures/f_flow_014_only_a_return.py": {
+   "breaks": [
+    "PYT-FLOW-014"
+   ],
+   "target": "PYT-FLOW-014"
+  },
+  "failures/f_flow_015_two_calls.py": {
+   "breaks": [
+    "PYT-FLOW-015"
+   ],
+   "target": "PYT-FLOW-015"
+  },
+  "failures/f_func_001_an_async_function.py": {
+   "breaks": [
+    "PYT-FUNC-001"
+   ],
+   "target": "PYT-FUNC-001"
+  },
+  "failures/f_func_002_41_lines.py": {
+   "breaks": [
+    "PYT-FUNC-002"
+   ],
+   "target": "PYT-FUNC-002"
+  },
+  "failures/f_func_003_an_async_function.py": {
+   "breaks": [
+    "PYT-FUNC-003",
+    "PYT-LAY-005"
+   ],
+   "target": "PYT-FUNC-003"
+  },
+  "failures/f_func_004_depth_4.py": {
+   "breaks": [
+    "PYT-FUNC-004"
+   ],
+   "target": "PYT-FUNC-004"
+  },
+  "failures/f_func_005_a_dict.py": {
+   "breaks": [
+    "PYT-FUNC-005"
+   ],
+   "target": "PYT-FUNC-005"
+  },
+  "failures/f_func_006_an_async_inner_function.py": {
+   "breaks": [
+    "PYT-FUNC-006"
+   ],
+   "target": "PYT-FUNC-006"
+  },
+  "failures/f_func_007_a_lambda_in_a_class.py": {
+   "breaks": [
+    "PYT-FUNC-007"
+   ],
+   "target": "PYT-FUNC-007"
+  },
+  "failures/f_func_008_a_method.py": {
+   "breaks": [
+    "PYT-FUNC-008",
+    "PYT-NUM-001"
+   ],
+   "target": "PYT-FUNC-008"
+  },
+  "failures/f_func_009_a_boolean_annotation.py": {
+   "breaks": [
+    "PYT-FUNC-009"
+   ],
+   "target": "PYT-FUNC-009"
+  },
+  "failures/f_func_010_a_dotted_call.py": {
+   "breaks": [
+    "PYT-FUNC-010"
+   ],
+   "target": "PYT-FUNC-010"
+  },
+  "failures/f_func_011_a_bare_return_last.py": {
+   "breaks": [
+    "PYT-FUNC-011"
+   ],
+   "target": "PYT-FUNC-011"
+  },
+  "failures/f_hdr_001_test_with_a_shebang.py": {
+   "breaks": [
+    "PYT-HDR-001",
+    "PYT-NAME-007"
+   ],
+   "target": "PYT-HDR-001"
+  },
+  "failures/f_hdr_002_empty_library.py": {
+   "breaks": [
+    "PYT-HDR-002",
+    "PYT-STRUCT-006"
+   ],
+   "target": "PYT-HDR-002"
+  },
+  "failures/f_hdr_003_a_question.py": {
+   "breaks": [
+    "PYT-DOC-002",
+    "PYT-HDR-003",
+    "PYT-STRUCT-006"
+   ],
+   "target": "PYT-HDR-003"
+  },
+  "failures/f_hdr_004_no_colons.py": {
+   "breaks": [
+    "PYT-HDR-004",
+    "PYT-STRUCT-003"
+   ],
+   "target": "PYT-HDR-004"
+  },
+  "failures/f_hdr_005_fmt_off.py": {
+   "breaks": [
+    "PYT-HDR-005",
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-HDR-005"
+  },
+  "failures/f_idiom_001_a_comprehension.py": {
+   "breaks": [
+    "PYT-IDIOM-001"
+   ],
+   "target": "PYT-IDIOM-001"
+  },
+  "failures/f_idiom_002_a_format_call.py": {
+   "breaks": [
+    "PYT-IDIOM-002"
+   ],
+   "target": "PYT-IDIOM-002"
+  },
+  "failures/f_idiom_003_a_call.py": {
+   "breaks": [
+    "PYT-IDIOM-003"
+   ],
+   "target": "PYT-IDIOM-003"
+  },
+  "failures/f_idiom_004_equals_false.py": {
+   "breaks": [
+    "PYT-IDIOM-004"
+   ],
+   "target": "PYT-IDIOM-004"
+  },
+  "failures/f_idiom_005_type_equals.py": {
+   "breaks": [
+    "PYT-IDIOM-005"
+   ],
+   "target": "PYT-IDIOM-005"
+  },
+  "failures/f_idiom_006_filter_with_a_lambda.py": {
+   "breaks": [
+    "PYT-IDIOM-006"
+   ],
+   "target": "PYT-IDIOM-006"
+  },
+  "failures/f_idiom_007_a_comprehension_over_keys.py": {
+   "breaks": [
+    "PYT-IDIOM-007"
+   ],
+   "target": "PYT-IDIOM-007"
+  },
+  "failures/f_idiom_008_an_attribute_table.py": {
+   "breaks": [
+    "PYT-IDIOM-008"
+   ],
+   "target": "PYT-IDIOM-008"
+  },
+  "failures/f_idiom_009_a_connection.py": {
+   "breaks": [
+    "PYT-IDIOM-009"
+   ],
+   "target": "PYT-IDIOM-009"
+  },
+  "failures/f_idiom_010_now_with_no_zone.py": {
+   "breaks": [
+    "PYT-IDIOM-010"
+   ],
+   "target": "PYT-IDIOM-010"
+  },
+  "failures/f_idiom_011_an_expression_in_the_middle.py": {
+   "breaks": [
+    "PYT-IDIOM-011"
+   ],
+   "target": "PYT-IDIOM-011"
+  },
+  "failures/f_idiom_012_in_an_if.py": {
+   "breaks": [
+    "PYT-IDIOM-012"
+   ],
+   "target": "PYT-IDIOM-012"
+  },
+  "failures/f_idiom_013_a_middle_slice.py": {
+   "breaks": [
+    "PYT-IDIOM-013"
+   ],
+   "target": "PYT-IDIOM-013"
+  },
+  "failures/f_idiom_014_is_a_dict.py": {
+   "breaks": [
+    "PYT-IDIOM-014"
+   ],
+   "target": "PYT-IDIOM-014"
+  },
+  "failures/f_idiom_015_repr_in_a_field.py": {
+   "breaks": [
+    "PYT-IDIOM-015",
+    "PYT-LAY-011"
+   ],
+   "target": "PYT-IDIOM-015"
+  },
+  "failures/f_idiom_016_dict_with_no_argument.py": {
+   "breaks": [
+    "PYT-IDIOM-016"
+   ],
+   "target": "PYT-IDIOM-016"
+  },
+  "failures/f_idiom_017_a_comprehension.py": {
+   "breaks": [
+    "PYT-IDIOM-017"
+   ],
+   "target": "PYT-IDIOM-017"
+  },
+  "failures/f_imp_001_a_wildcard.py": {
+   "breaks": [
+    "PYT-IMP-001"
+   ],
+   "target": "PYT-IMP-001"
+  },
+  "failures/f_imp_002_a_module_after_the_dot.py": {
+   "breaks": [
+    "PYT-IMP-002",
+    "PYT-SCOPE-001"
+   ],
+   "target": "PYT-IMP-002"
+  },
+  "failures/f_imp_003_in_a_function.py": {
+   "breaks": [
+    "PYT-IMP-003"
+   ],
+   "target": "PYT-IMP-003"
+  },
+  "failures/f_imp_004_a_blank_line_inside_a_group.py": {
+   "breaks": [
+    "PYT-IMP-004",
+    "PYT-SCOPE-001"
+   ],
+   "target": "PYT-IMP-004"
+  },
+  "failures/f_imp_005_three_modules.py": {
+   "breaks": [
+    "PYT-IMP-005",
+    "PYT-SCOPE-001"
+   ],
+   "target": "PYT-IMP-005"
+  },
+  "failures/f_imp_006_a_banned_module_with_an_alias.py": {
+   "breaks": [
+    "PYT-IMP-006",
+    "PYT-SCOPE-001"
+   ],
+   "target": "PYT-IMP-006"
+  },
+  "failures/f_imp_007_a_function.py": {
+   "breaks": [
+    "PYT-IMP-007"
+   ],
+   "target": "PYT-IMP-007"
+  },
+  "failures/f_imp_008_a_from_import_that_is_called.py": {
+   "breaks": [
+    "PYT-IMP-008"
+   ],
+   "target": "PYT-IMP-008"
+  },
+  "failures/f_io_001_write_text_with_no_encoding.py": {
+   "breaks": [
+    "PYT-IO-001"
+   ],
+   "target": "PYT-IO-001"
+  },
+  "failures/f_io_002_a_string_sum.py": {
+   "breaks": [
+    "PYT-IO-002"
+   ],
+   "target": "PYT-IO-002"
+  },
+  "failures/f_io_003_an_alias.py": {
+   "breaks": [
+    "PYT-IO-003"
+   ],
+   "target": "PYT-IO-003"
+  },
+  "failures/f_io_004_an_imported_system.py": {
+   "breaks": [
+    "PYT-IO-004"
+   ],
+   "target": "PYT-IO-004"
+  },
+  "failures/f_io_005_an_alias.py": {
+   "breaks": [
+    "PYT-IO-005"
+   ],
+   "target": "PYT-IO-005"
+  },
+  "failures/f_io_006_input_with_a_prompt.py": {
+   "breaks": [
+    "PYT-IO-006"
+   ],
+   "target": "PYT-IO-006"
+  },
+  "failures/f_lay_001_byte_order_mark.py": {
+   "breaks": [
+    "PYT-HDR-002",
+    "PYT-LAY-001",
+    "PYT-STRUCT-006"
+   ],
+   "target": "PYT-LAY-001"
+  },
+  "failures/f_lay_002_lone_cr.py": {
+   "breaks": [
+    "PYT-LAY-002",
+    "PYT-NAME-003",
+    "PYT-NAME-005",
+    "PYT-STRUCT-009"
+   ],
+   "target": "PYT-LAY-002"
+  },
+  "failures/f_lay_003_a_tab_in_a_continuation_line.py": {
+   "breaks": [
+    "PYT-LAY-003",
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-LAY-003"
+  },
+  "failures/f_lay_004_only_newlines.py": {
+   "breaks": [
+    "PYT-LAY-004"
+   ],
+   "target": "PYT-LAY-004"
+  },
+  "failures/f_lay_005_a_string_with_spaces.py": {
+   "breaks": [
+    "PYT-LAY-005"
+   ],
+   "target": "PYT-LAY-005"
+  },
+  "failures/f_lay_006_a_test_comment.py": {
+   "breaks": [
+    "PYT-LAY-006"
+   ],
+   "target": "PYT-LAY-006"
+  },
+  "failures/f_lay_007_a_bidi_character_in_a_comment.py": {
+   "breaks": [
+    "PYT-LAY-007"
+   ],
+   "target": "PYT-LAY-007"
+  },
+  "failures/f_lay_008_each_line_is_reported.py": {
+   "breaks": [
+    "PYT-LAY-008"
+   ],
+   "target": "PYT-LAY-008"
+  },
+  "failures/f_lay_009_a_finally_with_a_body.py": {
+   "breaks": [
+    "PYT-LAY-009",
+    "PYT-STRUCT-004"
+   ],
+   "target": "PYT-LAY-009"
+  },
+  "failures/f_lay_010_a_continued_after_a_string.py": {
+   "breaks": [
+    "PYT-LAY-010",
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-LAY-010"
+  },
+  "failures/f_lay_011_a_bytes_with_single_quotes.py": {
+   "breaks": [
+    "PYT-LAY-011",
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-LAY-011"
+  },
+  "failures/f_lay_012_a_starred_target.py": {
+   "breaks": [
+    "PYT-LAY-012",
+    "PYT-SCOPE-003"
+   ],
+   "target": "PYT-LAY-012"
+  },
+  "failures/f_lay_013_a_return_of_a_name.py": {
+   "breaks": [
+    "PYT-LAY-013",
+    "PYT-NAME-005"
+   ],
+   "target": "PYT-LAY-013"
+  },
+  "failures/f_log_001_a_logger_from_an_imported_name.py": {
+   "breaks": [
+    "PYT-LOG-001"
+   ],
+   "target": "PYT-LOG-001"
+  },
+  "failures/f_log_002_critical_on_the_root.py": {
+   "breaks": [
+    "PYT-LOG-002"
+   ],
+   "target": "PYT-LOG-002"
+  },
+  "failures/f_log_003_a_long_concatenation.py": {
+   "breaks": [
+    "PYT-LOG-003"
+   ],
+   "target": "PYT-LOG-003"
+  },
+  "failures/f_log_004_a_handler_in_a_helper.py": {
+   "breaks": [
+    "PYT-HDR-001",
+    "PYT-HDR-004",
+    "PYT-LOG-004",
+    "PYT-STRUCT-003"
+   ],
+   "target": "PYT-LOG-004"
+  },
+  "failures/f_log_005_print_in_a_function.py": {
+   "breaks": [
+    "PYT-LOG-005"
+   ],
+   "target": "PYT-LOG-005"
+  },
+  "failures/f_log_006_an_inner_handler_is_judged_on_its_own.py": {
+   "breaks": [
+    "PYT-LOG-001",
+    "PYT-LOG-006"
+   ],
+   "target": "PYT-LOG-006"
+  },
+  "failures/f_name_001_a_camel_case_function.py": {
+   "breaks": [
+    "PYT-NAME-001"
+   ],
+   "target": "PYT-NAME-001"
+  },
+  "failures/f_name_002_a_camel_case_class.py": {
+   "breaks": [
+    "PYT-NAME-002"
+   ],
+   "target": "PYT-NAME-002"
+  },
+  "failures/f_name_003_a_boolean.py": {
+   "breaks": [
+    "PYT-NAME-003"
+   ],
+   "target": "PYT-NAME-003"
+  },
+  "failures/f_name_004_a_function.py": {
+   "breaks": [
+    "PYT-NAME-004"
+   ],
+   "target": "PYT-NAME-004"
+  },
+  "failures/f_name_005_a_class.py": {
+   "breaks": [
+    "PYT-NAME-005"
+   ],
+   "target": "PYT-NAME-005"
+  },
+  "failures/f_name_006/json.py": {
+   "breaks": [
+    "PYT-NAME-006"
+   ],
+   "target": "PYT-NAME-006"
+  },
+  "failures/f_name_007_checks.py": {
+   "breaks": [
+    "PYT-NAME-007"
+   ],
+   "target": "PYT-NAME-007"
+  },
+  "failures/f_name_008_a_class_getitem_without_cls.py": {
+   "breaks": [
+    "PYT-NAME-005",
+    "PYT-NAME-008"
+   ],
+   "target": "PYT-NAME-008"
+  },
+  "failures/f_name_009/bad-name.py": {
+   "breaks": [
+    "PYT-NAME-009"
+   ],
+   "target": "PYT-NAME-009"
+  },
+  "failures/f_name_010_a_convention_that_is_not_listed.py": {
+   "breaks": [
+    "PYT-NAME-010"
+   ],
+   "target": "PYT-NAME-010"
+  },
+  "failures/f_name_011_a_mangled_attribute_on_another_object.py": {
+   "breaks": [
+    "PYT-NAME-011"
+   ],
+   "target": "PYT-NAME-011"
+  },
+  "failures/f_num_001_a_class_constant.py": {
+   "breaks": [
+    "PYT-NUM-001"
+   ],
+   "target": "PYT-NUM-001"
+  },
+  "failures/f_num_002_in_functions.py": {
+   "breaks": [
+    "PYT-NUM-002"
+   ],
+   "target": "PYT-NUM-002"
+  },
+  "failures/f_perf_001_reversed_order.py": {
+   "breaks": [
+    "PYT-PERF-001"
+   ],
+   "target": "PYT-PERF-001"
+  },
+  "failures/f_perf_002_a_negative_member.py": {
+   "breaks": [
+    "PYT-PERF-002"
+   ],
+   "target": "PYT-PERF-002"
+  },
+  "failures/f_perf_003_a_bare_length.py": {
+   "breaks": [
+    "PYT-PERF-003"
+   ],
+   "target": "PYT-PERF-003"
+  },
+  "failures/f_perf_004_all_of_a_comprehension.py": {
+   "breaks": [
+    "PYT-PERF-004"
+   ],
+   "target": "PYT-PERF-004"
+  },
+  "failures/f_perf_005_a_comprehension_over_a_list.py": {
+   "breaks": [
+    "PYT-PERF-005"
+   ],
+   "target": "PYT-PERF-005"
+  },
+  "failures/f_perf_006_a_conversion_added.py": {
+   "breaks": [
+    "PYT-PERF-006"
+   ],
+   "target": "PYT-PERF-006"
+  },
+  "failures/f_re_001_a_call_in_the_handler.py": {
+   "breaks": [
+    "PYT-RE-001",
+    "PYT-RE-003"
+   ],
+   "target": "PYT-RE-001"
+  },
+  "failures/f_re_002_a_bytes_string.py": {
+   "breaks": [
+    "PYT-RE-002"
+   ],
+   "target": "PYT-RE-002"
+  },
+  "failures/f_re_003_a_compile_in_a_function.py": {
+   "breaks": [
+    "PYT-RE-003"
+   ],
+   "target": "PYT-RE-003"
+  },
+  "failures/f_re_004_a_bad_repeat.py": {
+   "breaks": [
+    "PYT-RE-004"
+   ],
+   "target": "PYT-RE-004"
+  },
+  "failures/f_re_005_a_long_bytes_pattern.py": {
+   "breaks": [
+    "PYT-RE-005"
+   ],
+   "target": "PYT-RE-005"
+  },
+  "failures/f_re_006_a_constant.py": {
+   "breaks": [
+    "PYT-RE-006"
+   ],
+   "target": "PYT-RE-006"
+  },
+  "failures/f_scope_001_an_unused_alias.py": {
+   "breaks": [
+    "PYT-SCOPE-001"
+   ],
+   "target": "PYT-SCOPE-001"
+  },
+  "failures/f_scope_002_an_unused_annotated_name.py": {
+   "breaks": [
+    "PYT-SCOPE-002"
+   ],
+   "target": "PYT-SCOPE-002"
+  },
+  "failures/f_scope_003_a_misspelt_name.py": {
+   "breaks": [
+    "PYT-SCOPE-003"
+   ],
+   "target": "PYT-SCOPE-003"
+  },
+  "failures/f_scope_004_a_function_twice.py": {
+   "breaks": [
+    "PYT-SCOPE-004"
+   ],
+   "target": "PYT-SCOPE-004"
+  },
+  "failures/f_scope_005_a_function_in_a_loop.py": {
+   "breaks": [
+    "PYT-SCOPE-005"
+   ],
+   "target": "PYT-SCOPE-005"
+  },
+  "failures/f_scope_007_a_part_of_a_tuple.py": {
+   "breaks": [
+    "PYT-LOG-005",
+    "PYT-SCOPE-007"
+   ],
+   "target": "PYT-SCOPE-007"
+  },
+  "failures/f_scope_008_an_unused_part.py": {
+   "breaks": [
+    "PYT-LOG-005",
+    "PYT-SCOPE-008"
+   ],
+   "target": "PYT-SCOPE-008"
+  },
+  "failures/f_sec_001_an_alias.py": {
+   "breaks": [
+    "PYT-SEC-001"
+   ],
+   "target": "PYT-SEC-001"
+  },
+  "failures/f_sec_002_an_imported_md5.py": {
+   "breaks": [
+    "PYT-SEC-002"
+   ],
+   "target": "PYT-SEC-002"
+  },
+  "failures/f_sec_003_an_imported_mktemp.py": {
+   "breaks": [
+    "PYT-SEC-003"
+   ],
+   "target": "PYT-SEC-003"
+  },
+  "failures/f_sec_005_a_positional_full_loader.py": {
+   "breaks": [
+    "PYT-SEC-005"
+   ],
+   "target": "PYT-SEC-005"
+  },
+  "failures/f_sec_006_a_cache_key.py": {
+   "breaks": [
+    "PYT-SEC-006"
+   ],
+   "target": "PYT-SEC-006"
+  },
+  "failures/f_sec_007_an_imported_function.py": {
+   "breaks": [
+    "PYT-SEC-007"
+   ],
+   "target": "PYT-SEC-007"
+  },
+  "failures/f_sec_008_a_breakpoint.py": {
+   "breaks": [
+    "PYT-SEC-008"
+   ],
+   "target": "PYT-SEC-008"
+  },
+  "failures/f_sec_009_a_long_sum.py": {
+   "breaks": [
+    "PYT-SEC-009"
+   ],
+   "target": "PYT-SEC-009"
+  },
+  "failures/f_sec_010_a_comparison.py": {
+   "breaks": [
+    "PYT-SEC-010"
+   ],
+   "target": "PYT-SEC-010"
+  },
+  "failures/f_sec_011_a_file_in_tmp.py": {
+   "breaks": [
+    "PYT-SEC-011"
+   ],
+   "target": "PYT-SEC-011"
+  },
+  "failures/f_struct_001_syntax_error.py": {
+   "breaks": [
+    "PYT-STRUCT-001"
+   ],
+   "target": "PYT-STRUCT-001"
+  },
+  "failures/f_struct_002_all_three_forms.py": {
+   "breaks": [
+    "PYT-STRUCT-002"
+   ],
+   "target": "PYT-STRUCT-002"
+  },
+  "failures/f_struct_003_exit_with_a_number.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-HDR-002",
+    "PYT-STRUCT-003"
+   ],
+   "target": "PYT-STRUCT-003"
+  },
+  "failures/f_struct_004_a_guard.py": {
+   "breaks": [
+    "PYT-STRUCT-004"
+   ],
+   "target": "PYT-STRUCT-004"
+  },
+  "failures/f_struct_005_501_lines.py": {
+   "breaks": [
+    "PYT-STRUCT-005"
+   ],
+   "target": "PYT-STRUCT-005"
+  },
+  "failures/f_struct_006_a_later_entry_is_not_defined.py": {
+   "breaks": [
+    "PYT-NAME-003",
+    "PYT-SCOPE-004",
+    "PYT-STRUCT-006"
+   ],
+   "target": "PYT-STRUCT-006"
+  },
+  "failures/f_struct_007_a_dunder_after_the_code.py": {
+   "breaks": [
+    "PYT-STRUCT-007"
+   ],
+   "target": "PYT-STRUCT-007"
+  },
+  "failures/f_struct_008_a_call.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-HDR-002",
+    "PYT-STRUCT-008"
+   ],
+   "target": "PYT-STRUCT-008"
+  },
+  "failures/f_struct_009_line_3.py": {
+   "breaks": [
+    "PYT-STRUCT-009"
+   ],
+   "target": "PYT-STRUCT-009"
+  },
+  "failures/f_type_001_a_keyword_arguments.py": {
+   "breaks": [
+    "PYT-TYPE-001"
+   ],
+   "target": "PYT-TYPE-001"
+  },
+  "failures/f_type_002_a_method_without_one.py": {
+   "breaks": [
+    "PYT-TYPE-002"
+   ],
+   "target": "PYT-TYPE-002"
+  },
+  "failures/f_type_003_typing_any.py": {
+   "breaks": [
+    "PYT-TYPE-003"
+   ],
+   "target": "PYT-TYPE-003"
+  },
+  "failures/f_type_004_a_dotted_typing_name.py": {
+   "breaks": [
+    "PYT-TYPE-004"
+   ],
+   "target": "PYT-TYPE-004"
+  },
+  "failures/f_type_005_a_dotted_type_variable.py": {
+   "breaks": [
+    "PYT-TYPE-005"
+   ],
+   "target": "PYT-TYPE-005"
+  },
+  "failures/f_type_006_a_later_name_and_an_unknown_one.py": {
+   "breaks": [
+    "PYT-TYPE-006"
+   ],
+   "target": "PYT-TYPE-006"
+  },
+  "failures/f_type_007_a_signature_type_comment.py": {
+   "breaks": [
+    "PYT-TYPE-007"
+   ],
+   "target": "PYT-TYPE-007"
+  },
+  "failures/f_type_008_a_generic.py": {
+   "breaks": [
+    "PYT-TYPE-008"
+   ],
+   "target": "PYT-TYPE-008"
+  },
+  "failures/f_type_009_a_bare_callable.py": {
+   "breaks": [
+    "PYT-TYPE-009"
+   ],
+   "target": "PYT-TYPE-009"
+  },
+  "failures/test_f_test_001_a_match_on_another_keyword.py": {
+   "breaks": [
+    "PYT-TEST-001"
+   ],
+   "target": "PYT-TEST-001"
+  }
+ },
+ "good": {
+  "good/l01_temperature.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l02_small_cache.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l03_slugs.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l04_retry_delays.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l05_tokens.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l06_money.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l07_handlers.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/l08_ranges.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s01_csv_totals.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s02_duplicate_lines.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s03_json_pretty.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s04_word_frequency.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s05_rename_plan.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s06_checksums.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s07_log_filter.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/s08_environment_report.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_handlers.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_money.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_ranges.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_retry_delays.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_slugs.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_small_cache.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_temperature.py": {
+   "breaks": [],
+   "target": null
+  },
+  "good/test_tokens.py": {
+   "breaks": [],
+   "target": null
+  }
+ },
+ "legacy": {
+  "legacy/legacy_01_percent.py": {
+   "breaks": [
+    "PYT-DOC-006",
+    "PYT-DOC-007",
+    "PYT-IDIOM-002",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "legacy/legacy_02_paths.py": {
+   "breaks": [
+    "PYT-DOC-006",
+    "PYT-DOC-007",
+    "PYT-FLOW-003",
+    "PYT-IDIOM-003",
+    "PYT-LAY-005",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "legacy/legacy_03_typing.py": {
+   "breaks": [
+    "PYT-DOC-006",
+    "PYT-DOC-007",
+    "PYT-LAY-005",
+    "PYT-TYPE-004",
+    "PYT-TYPE-008"
+   ],
+   "target": null
+  },
+  "legacy/legacy_04_object.py": {
+   "breaks": [
+    "PYT-DOC-008",
+    "PYT-IDIOM-002",
+    "PYT-NAME-005",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "legacy/legacy_05_files.py": {
+   "breaks": [
+    "PYT-DOC-006",
+    "PYT-DOC-007",
+    "PYT-IDIOM-009",
+    "PYT-IO-001",
+    "PYT-NAME-005",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "legacy/legacy_06_assert.py": {
+   "breaks": [
+    "PYT-DOC-006",
+    "PYT-DOC-007",
+    "PYT-ERR-009",
+    "PYT-IDIOM-005",
+    "PYT-NAME-005",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "legacy/legacy_07_main.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-HDR-004",
+    "PYT-IDIOM-002",
+    "PYT-STRUCT-003",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "legacy/legacy_08_class.py": {
+   "breaks": [
+    "PYT-CLS-003",
+    "PYT-DOC-006",
+    "PYT-DOC-007",
+    "PYT-ERR-010",
+    "PYT-PERF-003",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  }
+ },
+ "near-miss": {
+  "near-miss/near_cls_006_a_property_with_work.py": {
+   "breaks": [],
+   "target": "PYT-CLS-006"
+  },
+  "near-miss/near_data_001_a_named_tuple.py": {
+   "breaks": [],
+   "target": "PYT-DATA-001"
+  },
+  "near-miss/near_data_006_a_field_with_a_factory.py": {
+   "breaks": [],
+   "target": "PYT-DATA-006"
+  },
+  "near-miss/near_doc_005_a_generator_that_yields.py": {
+   "breaks": [],
+   "target": "PYT-DOC-005"
+  },
+  "near-miss/near_doc_008_a_class_with_attributes.py": {
+   "breaks": [],
+   "target": "PYT-DOC-008"
+  },
+  "near-miss/near_err_001_a_tuple_of_errors.py": {
+   "breaks": [],
+   "target": "PYT-ERR-001"
+  },
+  "near-miss/near_err_002_a_broad_catch_that_raises_again.py": {
+   "breaks": [],
+   "target": "PYT-ERR-002"
+  },
+  "near-miss/near_err_004_a_raise_from_none.py": {
+   "breaks": [],
+   "target": "PYT-ERR-004"
+  },
+  "near-miss/near_flow_004_three_branches_on_a_type.py": {
+   "breaks": [],
+   "target": "PYT-FLOW-004"
+  },
+  "near-miss/near_flow_009_a_loop_that_breaks.py": {
+   "breaks": [],
+   "target": "PYT-FLOW-009"
+  },
+  "near-miss/near_flow_013_two_contexts_in_one_with.py": {
+   "breaks": [],
+   "target": "PYT-FLOW-013"
+  },
+  "near-miss/near_func_005_a_default_of_none.py": {
+   "breaks": [],
+   "target": "PYT-FUNC-005"
+  },
+  "near-miss/near_func_009_a_flag_after_the_star.py": {
+   "breaks": [],
+   "target": "PYT-FUNC-009"
+  },
+  "near-miss/near_idiom_001_enumerate_for_the_index.py": {
+   "breaks": [],
+   "target": "PYT-IDIOM-001"
+  },
+  "near-miss/near_idiom_004_none_by_identity.py": {
+   "breaks": [],
+   "target": "PYT-IDIOM-004"
+  },
+  "near-miss/near_idiom_005_type_by_identity.py": {
+   "breaks": [],
+   "target": "PYT-IDIOM-005"
+  },
+  "near-miss/near_idiom_007_keys_for_a_copy.py": {
+   "breaks": [],
+   "target": "PYT-IDIOM-007"
+  },
+  "near-miss/near_idiom_010_a_time_with_a_zone.py": {
+   "breaks": [],
+   "target": "PYT-IDIOM-010"
+  },
+  "near-miss/near_io_001_a_binary_file_needs_no_encoding.py": {
+   "breaks": [],
+   "target": "PYT-IO-001"
+  },
+  "near-miss/near_io_002_a_process_with_a_list.py": {
+   "breaks": [],
+   "target": "PYT-IO-002"
+  },
+  "near-miss/near_lay_005_a_url_that_is_too_long.py": {
+   "breaks": [],
+   "target": "PYT-LAY-005"
+  },
+  "near-miss/near_log_005_a_print_in_a_script.py": {
+   "breaks": [],
+   "target": "PYT-LOG-005"
+  },
+  "near-miss/near_num_001_plain_numbers.py": {
+   "breaks": [],
+   "target": "PYT-NUM-001"
+  },
+  "near-miss/near_num_002_a_string_twice.py": {
+   "breaks": [],
+   "target": "PYT-NUM-002"
+  },
+  "near-miss/near_perf_002_a_tuple_for_membership.py": {
+   "breaks": [],
+   "target": "PYT-PERF-002"
+  },
+  "near-miss/near_perf_003_a_length_that_is_not_zero.py": {
+   "breaks": [],
+   "target": "PYT-PERF-003"
+  },
+  "near-miss/near_re_002_a_compiled_raw_pattern.py": {
+   "breaks": [],
+   "target": "PYT-RE-002"
+  },
+  "near-miss/near_re_005_a_long_pattern_that_is_verbose.py": {
+   "breaks": [],
+   "target": "PYT-RE-005"
+  },
+  "near-miss/near_scope_005_a_closure_with_a_default.py": {
+   "breaks": [],
+   "target": "PYT-SCOPE-005"
+  },
+  "near-miss/near_scope_008_a_loop_variable_named_underscore.py": {
+   "breaks": [],
+   "target": "PYT-SCOPE-008"
+  },
+  "near-miss/near_sec_002_a_checksum_not_for_security.py": {
+   "breaks": [],
+   "target": "PYT-SEC-002"
+  },
+  "near-miss/near_sec_005_a_safe_yaml_load.py": {
+   "breaks": [],
+   "target": "PYT-SEC-005"
+  },
+  "near-miss/near_sec_006_a_file_name_is_not_a_secret.py": {
+   "breaks": [],
+   "target": "PYT-SEC-006"
+  },
+  "near-miss/near_sec_006_a_word_that_holds_a_secret_word.py": {
+   "breaks": [],
+   "target": "PYT-SEC-006"
+  },
+  "near-miss/near_sec_006_an_empty_secret.py": {
+   "breaks": [],
+   "target": "PYT-SEC-006"
+  },
+  "near-miss/near_sec_010_an_address_that_is_not_all_interfaces.py": {
+   "breaks": [],
+   "target": "PYT-SEC-010"
+  },
+  "near-miss/near_type_004_an_optional_as_a_union.py": {
+   "breaks": [],
+   "target": "PYT-TYPE-004"
+  },
+  "near-miss/near_type_005_a_type_alias_statement.py": {
+   "breaks": [],
+   "target": "PYT-TYPE-005"
+  },
+  "near-miss/test_near_err_009_an_assert_in_a_test.py": {
+   "breaks": [],
+   "target": "PYT-ERR-009"
+  },
+  "near-miss/test_near_test_001_a_test_that_names_its_error.py": {
+   "breaks": [],
+   "target": "PYT-TEST-001"
+  }
+ },
+ "poor": {
+  "poor/poor_01_totals.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-IDIOM-001",
+    "PYT-IDIOM-004",
+    "PYT-IMP-005",
+    "PYT-LAY-009",
+    "PYT-NAME-005",
+    "PYT-SCOPE-001",
+    "PYT-STRUCT-009"
+   ],
+   "target": null
+  },
+  "poor/poor_02_report.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-FUNC-005",
+    "PYT-FUNC-009",
+    "PYT-HDR-002",
+    "PYT-IDIOM-002",
+    "PYT-IDIOM-004",
+    "PYT-IDIOM-007",
+    "PYT-IDIOM-009",
+    "PYT-IMP-005",
+    "PYT-IO-001",
+    "PYT-LOG-005",
+    "PYT-NAME-005",
+    "PYT-SCOPE-001",
+    "PYT-STRUCT-006",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "poor/poor_03_parser.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-DOC-002",
+    "PYT-DOC-008",
+    "PYT-ERR-001",
+    "PYT-ERR-003",
+    "PYT-HDR-003",
+    "PYT-NAME-002",
+    "PYT-RE-001",
+    "PYT-RE-003",
+    "PYT-STRUCT-006",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "poor/poor_04_server.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-HDR-002",
+    "PYT-IDIOM-009",
+    "PYT-IMP-005",
+    "PYT-IO-002",
+    "PYT-IO-003",
+    "PYT-NAME-005",
+    "PYT-NUM-001",
+    "PYT-SEC-002",
+    "PYT-SEC-006",
+    "PYT-SEC-010",
+    "PYT-STRUCT-003",
+    "PYT-STRUCT-008",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "poor/poor_05_helpers.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-DYN-001",
+    "PYT-FLOW-009",
+    "PYT-FLOW-011",
+    "PYT-FUNC-003",
+    "PYT-FUNC-004",
+    "PYT-FUNC-007",
+    "PYT-HDR-002",
+    "PYT-IDIOM-006",
+    "PYT-IMP-001",
+    "PYT-NAME-005",
+    "PYT-SCOPE-002",
+    "PYT-STRUCT-006",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "poor/poor_06_test_values.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-NAME-007",
+    "PYT-TEST-001"
+   ],
+   "target": null
+  },
+  "poor/poor_07_cache.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-HDR-002",
+    "PYT-IDIOM-007",
+    "PYT-NAME-003",
+    "PYT-NUM-001",
+    "PYT-STRUCT-006",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  },
+  "poor/poor_08_config.py": {
+   "breaks": [
+    "PYT-DOC-001",
+    "PYT-HDR-002",
+    "PYT-IDIOM-003",
+    "PYT-IDIOM-009",
+    "PYT-IMP-005",
+    "PYT-IMP-006",
+    "PYT-IO-001",
+    "PYT-SEC-003",
+    "PYT-SEC-005",
+    "PYT-SEC-011",
+    "PYT-STRUCT-006",
+    "PYT-TYPE-001",
+    "PYT-TYPE-002"
+   ],
+   "target": null
+  }
+ }
+}

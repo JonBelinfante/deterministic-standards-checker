@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus
 
 # Every test.
 py-test:
@@ -49,3 +49,7 @@ py-run:
 # Record the verdict on the comfort files. Read the diff.
 py-snapshot:
 	$(PYTHON) -B -m pythoncheck check --root testdata/comfort --format json inventory.py line_report.py test_text_stats.py text_stats.py > testdata/comfort/expected.json
+
+# Run the checker on the corpus and record what each file breaks. Read the diff.
+py-corpus:
+	$(PYTHON) -B -m tools.make_corpus
