@@ -1,0 +1,7 @@
+SCOPE-008.c1	A variable that is used is allowed.	a_used_variable	an_unused_variable
+SCOPE-008.c2	`_` is allowed.	an_underscore	an_unused_variable
+SCOPE-008.c3	A variable used after the loop is allowed.	a_variable_used_after_the_loop	an_unused_variable
+SCOPE-008.c4	A tuple with both parts used is allowed.	both_parts_used	an_unused_part
+SCOPE-008.c5	A variable that is not used fails.	a_used_variable	an_unused_variable
+SCOPE-008.c6	A part of a tuple that is not used fails.	a_used_variable	an_unused_part
+SCOPE-008.c7	A variable at module level that is not used fails.	a_used_variable	an_unused_variable_at_module_level

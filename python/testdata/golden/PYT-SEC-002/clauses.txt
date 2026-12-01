@@ -1,0 +1,9 @@
+SEC-002.c1	`sha256` is allowed.	sha256	md5
+SEC-002.c2	`md5` with `usedforsecurity=False` is allowed.	md5_not_for_security	md5
+SEC-002.c3	`sha1` with `usedforsecurity=False` is allowed.	sha1_not_for_security	sha1
+SEC-002.c4	An `md5` of another name is allowed.	another_md5	md5
+SEC-002.c5	`md5` fails.	sha256	md5
+SEC-002.c6	`sha1` fails.	sha256	sha1
+SEC-002.c7	`usedforsecurity=True` fails.	sha256	used_for_security
+SEC-002.c8	An imported `md5` fails.	sha256	an_imported_md5
+SEC-002.c9	An alias of `hashlib` fails.	sha256	an_alias

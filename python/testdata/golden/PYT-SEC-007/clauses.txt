@@ -1,0 +1,12 @@
+SEC-007.c1	Building an element is allowed.	an_element	parse
+SEC-007.c2	Writing XML is allowed.	tostring	parse
+SEC-007.c3	JSON is allowed.	json	parse
+SEC-007.c4	Building a sub-element is allowed.	a_sub_element	parse
+SEC-007.c5	A `parse` of another name is allowed.	a_parse_of_another_name	parse
+SEC-007.c6	`parse` fails.	an_element	parse
+SEC-007.c7	`fromstring` fails.	an_element	fromstring
+SEC-007.c8	`XML` fails.	an_element	xml
+SEC-007.c9	`iterparse` fails.	an_element	iterparse
+SEC-007.c10	`minidom.parseString` fails.	an_element	minidom
+SEC-007.c11	`xml.sax.parse` fails.	an_element	sax
+SEC-007.c12	An imported parser fails.	an_element	an_imported_function

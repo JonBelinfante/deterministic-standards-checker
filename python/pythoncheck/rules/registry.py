@@ -33,7 +33,10 @@ from pythoncheck.rules import (
     naming_members,
     patterns,
     performance,
+    scoping,
+    security,
     struct,
+    testing,
     toplevel,
 )
 
@@ -62,7 +65,10 @@ FAMILIES: tuple = (
     naming_members,
     patterns,
     performance,
+    scoping,
+    security,
     struct,
+    testing,
     toplevel,
 )
 

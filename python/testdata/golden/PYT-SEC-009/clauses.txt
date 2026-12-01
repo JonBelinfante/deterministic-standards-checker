@@ -1,0 +1,18 @@
+SEC-009.c1	A constant query with parameters is allowed.	a_constant_query	an_f_string
+SEC-009.c2	A name is allowed.	a_name	an_f_string
+SEC-009.c3	An f-string that starts with a value is allowed.	an_f_string_that_starts_with_a_value	an_f_string
+SEC-009.c4	A sum that does not start with SQL is allowed.	a_sum_that_does_not_start_with_sql	a_sum
+SEC-009.c5	A call of another method is allowed.	another_method	an_f_string
+SEC-009.c6	A word that only starts with `WITH` is allowed.	a_word_that_starts_with_with	with
+SEC-009.c7	A call with no argument is allowed.	no_argument	an_f_string
+SEC-009.c8	An f-string query fails.	a_constant_query	an_f_string
+SEC-009.c9	A query with `%` fails.	a_constant_query	percent
+SEC-009.c10	A query with `.format()` fails.	a_constant_query	format
+SEC-009.c11	A query with `+` fails.	a_constant_query	a_sum
+SEC-009.c12	A lower-case query fails.	a_constant_query	lower_case
+SEC-009.c13	`INSERT` fails.	a_constant_query	insert
+SEC-009.c14	`UPDATE` fails.	a_constant_query	update
+SEC-009.c15	`DELETE` fails.	a_constant_query	delete
+SEC-009.c16	`WITH` fails.	a_constant_query	with
+SEC-009.c17	A query with a leading space fails.	a_constant_query	leading_space
+SEC-009.c18	A long sum fails.	a_constant_query	a_long_sum

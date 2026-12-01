@@ -1,0 +1,13 @@
+SCOPE-003.c1	A defined name is allowed.	a_defined_name	an_undefined_name
+SCOPE-003.c2	A builtin is allowed.	a_builtin	an_undefined_name
+SCOPE-003.c3	An imported name is allowed.	an_imported_name	an_undefined_name
+SCOPE-003.c4	A name defined later and used in a function is allowed.	a_name_defined_later_and_used_in_a_function	an_undefined_name
+SCOPE-003.c5	The names of a module are allowed.	module_names	an_undefined_name
+SCOPE-003.c6	A wildcard import silences the rule.	a_wildcard_import	an_undefined_name
+SCOPE-003.c7	A parameter is allowed.	a_parameter	an_undefined_name
+SCOPE-003.c8	A name of a comprehension is allowed.	a_comprehension_name	in_a_comprehension
+SCOPE-003.c9	An undefined name fails.	a_defined_name	an_undefined_name
+SCOPE-003.c10	An undefined name at module level fails.	a_defined_name	an_undefined_name_at_module_level
+SCOPE-003.c11	An undefined call fails.	a_defined_name	an_undefined_call
+SCOPE-003.c12	A misspelt name fails.	a_defined_name	a_misspelt_name
+SCOPE-003.c13	An undefined name in a comprehension fails.	a_defined_name	in_a_comprehension

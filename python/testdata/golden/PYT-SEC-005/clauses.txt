@@ -1,0 +1,12 @@
+SEC-005.c1	`yaml.safe_load` is allowed.	safe_load	no_loader
+SEC-005.c2	`Loader=yaml.SafeLoader` is allowed.	a_safe_loader	no_loader
+SEC-005.c3	A positional `SafeLoader` is allowed.	a_positional_safe_loader	a_positional_full_loader
+SEC-005.c4	`CSafeLoader` is allowed.	a_c_safe_loader	no_loader
+SEC-005.c5	An imported `SafeLoader` is allowed.	an_imported_safe_loader	no_loader
+SEC-005.c6	A `load` of another name is allowed.	another_load	no_loader
+SEC-005.c7	`yaml.load` with no loader fails.	safe_load	no_loader
+SEC-005.c8	`yaml.Loader` fails.	safe_load	the_full_loader_class
+SEC-005.c9	`yaml.UnsafeLoader` fails.	safe_load	an_unsafe_loader
+SEC-005.c10	A positional `FullLoader` fails.	safe_load	a_positional_full_loader
+SEC-005.c11	An alias of `yaml` fails.	safe_load	an_alias
+SEC-005.c12	An imported `load` fails.	safe_load	an_imported_load

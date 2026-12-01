@@ -156,7 +156,8 @@
     "PYT-FLOW-003": 2,
     "PYT-FUNC-004": 1,
     "PYT-NUM-001": 1,
-    "PYT-NUM-002": 2
+    "PYT-NUM-002": 2,
+    "PYT-SCOPE-002": 1
   },
   "pythoncheck/rules/flow.py": {
     "PYT-DYN-003": 1
@@ -213,6 +214,7 @@
     "PYT-NAME-005": 1,
     "PYT-NUM-001": 1,
     "PYT-NUM-002": 1,
+    "PYT-SCOPE-001": 1,
     "PYT-TYPE-002": 1,
     "PYT-TYPE-004": 1,
     "PYT-TYPE-009": 17
@@ -349,6 +351,7 @@
     "PYT-LAY-005": 1,
     "PYT-LAY-006": 4,
     "PYT-NUM-002": 4,
+    "PYT-SCOPE-002": 1,
     "PYT-TYPE-009": 2
   },
   "pythoncheck/verdict.py": {
@@ -402,7 +405,8 @@
     "PYT-IMP-004": 1,
     "PYT-IO-001": 1,
     "PYT-IO-003": 1,
-    "PYT-NAME-005": 1
+    "PYT-NAME-005": 1,
+    "PYT-SCOPE-004": 1
   },
   "tests/test_complexity.py": {
     "PYT-DOC-001": 1,

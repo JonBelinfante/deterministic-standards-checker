@@ -1,0 +1,5 @@
+SEC-003.c1	`mkstemp` is allowed.	mkstemp	mktemp
+SEC-003.c2	`NamedTemporaryFile` is allowed.	a_named_file	mktemp
+SEC-003.c3	An `mktemp` of another name is allowed.	another_mktemp	mktemp
+SEC-003.c4	`tempfile.mktemp` fails.	mkstemp	mktemp
+SEC-003.c5	An imported `mktemp` fails.	mkstemp	an_imported_mktemp

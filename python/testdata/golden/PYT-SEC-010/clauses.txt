@@ -1,0 +1,9 @@
+SEC-010.c1	The loopback address is allowed.	the_loopback_address	a_constant
+SEC-010.c2	A similar address is allowed.	a_similar_address	a_constant
+SEC-010.c3	A longer address is allowed.	a_longer_address	a_constant
+SEC-010.c4	Bytes are not a string.	bytes	a_constant
+SEC-010.c5	A part of an f-string is not the address.	a_part_of_an_f_string	a_constant
+SEC-010.c6	The address as a constant fails.	the_loopback_address	a_constant
+SEC-010.c7	The address as a keyword fails.	the_loopback_address	a_keyword
+SEC-010.c8	The address in a comparison fails.	the_loopback_address	a_comparison
+SEC-010.c9	The address in a tuple fails.	the_loopback_address	a_tuple

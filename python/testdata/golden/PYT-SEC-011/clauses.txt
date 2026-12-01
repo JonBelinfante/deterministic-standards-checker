@@ -1,0 +1,11 @@
+SEC-011.c1	`tempfile` is allowed.	tempfile	tmp
+SEC-011.c2	A name that only starts the same is allowed.	a_name_that_starts_the_same	tmp
+SEC-011.c3	A relative path is allowed.	a_relative_path	tmp
+SEC-011.c4	A `/var/tmp` look-alike is allowed.	a_var_name_that_starts_the_same	var_tmp
+SEC-011.c5	Another path under `/var` is allowed.	another_var_path	var_tmp
+SEC-011.c6	Bytes are not a string.	bytes	tmp
+SEC-011.c7	`/tmp` fails.	tempfile	tmp
+SEC-011.c8	A file in `/tmp` fails.	tempfile	a_file_in_tmp
+SEC-011.c9	`/var/tmp` fails.	tempfile	var_tmp
+SEC-011.c10	A file in `/var/tmp` fails.	tempfile	a_file_in_var_tmp
+SEC-011.c11	A path given as an argument fails.	tempfile	an_argument

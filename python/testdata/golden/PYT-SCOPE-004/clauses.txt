@@ -1,0 +1,9 @@
+SCOPE-004.c1	A name used between two assignments is allowed.	used_between	assigned_twice
+SCOPE-004.c2	A name set in both branches of an `if` is allowed.	both_branches	assigned_twice
+SCOPE-004.c3	A name updated from its own value is allowed.	an_update	in_a_function
+SCOPE-004.c4	A name in another scope is allowed.	another_scope	assigned_twice
+SCOPE-004.c5	Two different names are allowed.	two_names	assigned_twice
+SCOPE-004.c6	A name assigned twice fails.	used_between	assigned_twice
+SCOPE-004.c7	A function defined twice fails.	used_between	a_function_twice
+SCOPE-004.c8	A name assigned twice in a function fails.	used_between	in_a_function
+SCOPE-004.c9	An import that is replaced fails.	used_between	an_import_replaced

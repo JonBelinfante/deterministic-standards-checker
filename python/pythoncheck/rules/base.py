@@ -18,6 +18,7 @@ __all__ = [
     "NodeRule",
     "ONLY_LIBRARIES",
     "ONLY_SCRIPTS",
+    "ONLY_TESTS",
     "Outcome",
     "Rule",
     "TokenRule",
@@ -43,6 +44,7 @@ ALL_PROFILES = (SCRIPT, LIBRARY, TEST)
 NOT_TESTS = (SCRIPT, LIBRARY)
 ONLY_SCRIPTS = (SCRIPT,)
 ONLY_LIBRARIES = (LIBRARY,)
+ONLY_TESTS = (TEST,)
 LETTERS = {"script": SCRIPT, "library": LIBRARY, "test": TEST}
 
 
