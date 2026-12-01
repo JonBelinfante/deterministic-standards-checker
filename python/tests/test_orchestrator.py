@@ -53,6 +53,11 @@ def _source(path: str = "a.py", text: str = "x = 1\n") -> Source:
     return Source(path, data, parse.parse(data))
 
 
+def _five_rules():
+    return [_fake(1, [(1, 1, "a")]), _fake(2, [(1, 1, "b")]),
+            _fake(3, [(1, 1, "c")]), _fake(4), _fake(5)]
+
+
 class _Clock:
     now = 0
 
@@ -119,13 +124,9 @@ class TheOrder(unittest.TestCase):
         )
 
     def test_the_order_of_the_rules_does_not_change_the_result(self):
-        def rules():
-            return [_fake(1, [(1, 1, "a")]), _fake(2, [(1, 1, "b")]),
-                    _fake(3, [(1, 1, "c")]), _fake(4), _fake(5)]
-
-        expected = _run(rules(), [_source()])
+        expected = _run(_five_rules(), [_source()])
         for seed in range(5):
-            shuffled = rules()
+            shuffled = _five_rules()
             random.Random(seed).shuffle(shuffled)
             self.assertEqual(_run(shuffled, [_source()]), expected)
 
@@ -143,47 +144,47 @@ class TheOrder(unittest.TestCase):
 
 
 class TheFaults(unittest.TestCase):
-    def refused(self, rules, files=None, clock=None) -> str:
+    def _refused(self, rules, files=None, clock=None) -> str:
         with self.assertRaises(DidNotRunError) as caught:
             _run(rules, files or [_source()], clock)
         return caught.exception.reason
 
     def test_a_rule_that_raises_stops_the_run(self):
-        reason = self.refused([_fake(1, raises=KeyError("secret value"))])
+        reason = self._refused([_fake(1, raises=KeyError("secret value"))])
         self.assertEqual(reason, "rule PYT-FAKE-001 failed on a.py (KeyError)")
 
     def test_what_a_rule_raised_is_never_printed(self):
-        reason = self.refused(
+        reason = self._refused(
             [_fake(1, raises=ValueError("password=hunter2"))]
         )
         self.assertNotIn("hunter2", reason)
 
     def test_a_deep_recursion_in_a_rule_stops_the_run(self):
-        reason = self.refused([_fake(1, raises=RecursionError("x"))])
+        reason = self._refused([_fake(1, raises=RecursionError("x"))])
         self.assertIn("RecursionError", reason)
 
     def test_a_rule_that_returns_something_else_stops_the_run(self):
-        reason = self.refused([_fake(1, result="pass")])
+        reason = self._refused([_fake(1, result="pass")])
         self.assertEqual(
             reason, "rule PYT-FAKE-001 did not return an outcome for a.py")
 
     def test_findings_on_a_rule_that_is_not_applicable_stop_the_run(self):
         outcome = base.Outcome(False, (base.Finding(1, 1, "x"),))
-        reason = self.refused([_fake(1, result=outcome)])
+        reason = self._refused([_fake(1, result=outcome)])
         self.assertEqual(
             reason, "rule PYT-FAKE-001 reported findings on a.py but is not "
                     "applicable")
 
     def test_a_rule_that_stops_the_run_with_did_not_run_is_passed_on(self):
-        reason = self.refused([_fake(1, raises=DidNotRunError("because"))])
+        reason = self._refused([_fake(1, raises=DidNotRunError("because"))])
         self.assertEqual(reason, "because")
 
     def test_a_rule_registered_twice_is_refused(self):
-        reason = self.refused([_fake(1), _fake(1)])
+        reason = self._refused([_fake(1), _fake(1)])
         self.assertEqual(reason, "a rule is registered twice")
 
     def test_a_rule_that_is_not_in_the_catalogue_is_refused(self):
-        reason = self.refused([_fake(99)])
+        reason = self._refused([_fake(99)])
         self.assertEqual(reason, "rule PYT-FAKE-099 is not in the catalogue")
 
 

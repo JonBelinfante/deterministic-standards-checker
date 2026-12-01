@@ -15,6 +15,11 @@ def _chain(terms, comment=""):
     return "x = " + " + ".join(["1"] * terms) + comment + "\n"
 
 
+def _nested(depth):
+    lines = [f"{'    ' * i}if x:" for i in range(depth)]
+    return "\n".join(lines + ["    " * depth + "pass", ""])
+
+
 class TheTree(unittest.TestCase):
     def test_a_file_gives_its_tree(self):
         result = tree.build("x = 1\n")
@@ -81,12 +86,8 @@ class TheLimits(unittest.TestCase):
         self.assertEqual(_limit(text).kind, "nesting")
 
     def test_indent_depth_50_is_allowed_and_51_is_not(self):
-        def nested(depth):
-            lines = [f"{'    ' * i}if x:" for i in range(depth)]
-            return "\n".join(lines + ["    " * depth + "pass", ""])
-
-        self.assertIsNone(_limit(nested(50)))
-        self.assertEqual(_limit(nested(51)).kind, "nesting")
+        self.assertIsNone(_limit(_nested(50)))
+        self.assertEqual(_limit(_nested(51)).kind, "nesting")
 
     def test_5000_tokens_in_a_logical_line_are_allowed_and_5001_are_not(self):
         self.assertIsNone(_limit(_chain(2499, "  # c")))

@@ -12,6 +12,7 @@ __all__ = ["FAMILIES", "all_rules"]
 import itertools
 
 from pythoncheck.rules import (
+    annotation_forms,
     annotations,
     base,
     classes,
@@ -45,6 +46,7 @@ from pythoncheck.rules import (
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple[object, ...] = (
+    annotation_forms,
     annotations,
     classes,
     comments,

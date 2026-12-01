@@ -15,9 +15,9 @@ __all__ = [
 ]
 
 import ast
+from collections.abc import Iterator
 import itertools
 
-from pythoncheck import nodes
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -64,7 +64,7 @@ def bracket_step(token: object) -> int:
     return (token.text in OPENING) - (token.text in CLOSING)
 
 
-def top_level(line: list[object]):
+def top_level(line: list[object]) -> Iterator[tuple[int, object]]:
     """Visit the operators of a statement outside any bracket.
 
     Args:
@@ -320,6 +320,7 @@ class SingleElementTuple(base.NodeRule):
             source, node, "a tuple of one element has no parentheses"),))
 
 
+ELIF = b"elif"
 KEYWORDS = {ast.Return: "return", ast.While: "while", ast.UnaryOp: "not"}
 NEEDED = (ast.Yield, ast.YieldFrom)
 
@@ -336,7 +337,8 @@ def keyword_of(node: ast.AST, source: Source) -> str:
     """
     if isinstance(node, ast.If):
         line = source.lines[node.lineno - 1].encode(ENCODING)
-        elif_ = line[node.col_offset:node.col_offset + 4] == b"elif"
+        end = node.col_offset + len(ELIF)
+        elif_ = line[node.col_offset:end] == ELIF
         return "elif" if elif_ else "if"
     return KEYWORDS[type(node)]
 

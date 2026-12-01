@@ -154,7 +154,7 @@ def build(text: str) -> Tree:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return Tree(ast.parse(text), None)
-    except SyntaxError as error:
+    except SyntaxError:
         # The line and column of a syntax error differ between Python
         # versions, so a file that does not parse is reported at line 1,
         # column 0 (Python decision 005).

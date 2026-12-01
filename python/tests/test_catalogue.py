@@ -85,52 +85,52 @@ class TheEntries(unittest.TestCase):
 
 
 class TheRefusals(unittest.TestCase):
-    def refused(self, data: dict[str, object]) -> str:
+    def _refused(self, data: dict[str, object]) -> str:
         with self.assertRaises(catalogue.CatalogueError) as caught:
             catalogue.Catalogue(data)
         return str(caught.exception)
 
     def test_an_identifier_that_does_not_match_its_family(self):
-        self.assertIn("does not match", self.refused(_data_with(id="PYT-X-1")))
+        self.assertIn("does not match", self._refused(_data_with(id="PYT-X-1")))
         self.assertIn("does not match",
-                      self.refused(_data_with(id="DOC-001")))
+                      self._refused(_data_with(id="DOC-001")))
 
     def test_a_repeated_identifier(self):
         data = _data_with()
         data["rules"].append(dict(RULE))
-        self.assertEqual(self.refused(data),
+        self.assertEqual(self._refused(data),
                          "rule PYT-DOC-001 appears twice")
 
     def test_a_stage_that_is_not_1_to_4(self):
         for stage in (0, 5, "3", None):
             with self.subTest(stage=stage):
-                self.assertIn("stage", self.refused(_data_with(stage=stage)))
+                self.assertIn("stage", self._refused(_data_with(stage=stage)))
 
     def test_an_unknown_principle(self):
         self.assertIn("unknown principle P9",
-                      self.refused(_data_with(principles=["P1", "P9"])))
+                      self._refused(_data_with(principles=["P1", "P9"])))
 
     def test_a_profile_that_is_not_s_l_or_t(self):
-        self.assertIn("profile 'X'", self.refused(_data_with(profiles=["X"])))
-        self.assertIn("no profile", self.refused(_data_with(profiles=[])))
+        self.assertIn("profile 'X'", self._refused(_data_with(profiles=["X"])))
+        self.assertIn("no profile", self._refused(_data_with(profiles=[])))
 
     def test_an_empty_text_reason_or_fix(self):
         for name in ("text", "why", "fix"):
             with self.subTest(name=name):
-                self.assertEqual(self.refused(_data_with(**{name: "  "})),
+                self.assertEqual(self._refused(_data_with(**{name: "  "})),
                                  f"rule PYT-DOC-001 has no {name}")
 
     def test_data_that_is_missing_a_key(self):
         broken = copy.deepcopy(DATA)
         del broken["standard"]
-        self.assertIn("malformed", self.refused(broken))
+        self.assertIn("malformed", self._refused(broken))
         broken = copy.deepcopy(DATA)
         del broken["rules"][0]["fix"]
-        self.assertIn("malformed", self.refused(broken))
+        self.assertIn("malformed", self._refused(broken))
 
     def test_data_of_the_wrong_type(self):
-        self.assertIn("malformed", self.refused({**DATA, "rules": 3}))
-        self.assertIn("malformed", self.refused({**DATA, "principles": [1]}))
+        self.assertIn("malformed", self._refused({**DATA, "rules": 3}))
+        self.assertIn("malformed", self._refused({**DATA, "principles": [1]}))
 
     def test_a_file_that_is_not_json(self):
         with tempfile.TemporaryDirectory() as folder:

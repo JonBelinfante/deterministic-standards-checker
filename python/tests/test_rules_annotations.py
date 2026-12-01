@@ -3,7 +3,7 @@
 
 import unittest
 
-from pythoncheck.rules import annotations
+from pythoncheck.rules import annotation_forms, annotations
 from pythoncheck.sources import Source
 from pythoncheck.syntax import parse
 
@@ -37,7 +37,8 @@ class EveryTypingRule(unittest.TestCase):
 
     def test_the_profiles_of_the_standard(self):
         profiles = {cls.rule_id[-3:]: cls.profiles
-                    for cls in annotations.RULES}
+                    for cls in (*annotations.RULES,
+                                *annotation_forms.RULES)}
         both = ("S", "L", "T")
         self.assertEqual(profiles, {
             "001": ("S", "L"), "002": ("S", "L"), "003": both,
@@ -73,25 +74,25 @@ class TheTypeForms(unittest.TestCase):
         text = (LIB + "def func(a: collections.abc.Sequence[int]) -> None:\n"
                 "    pass\n")
         self.assertEqual(
-            _positions(annotations.ParameterisedGenerics(), text), [])
+            _positions(annotation_forms.ParameterisedGenerics(), text), [])
 
     def test_a_dotted_type_variable_call_is_a_call_of_a_type_factory(self):
         text = LIB + "T = typing.TypeVar('T')\n"
         self.assertEqual(
-            _positions(annotations.TypeAliasSyntax(), text), [(2, 1)])
+            _positions(annotation_forms.TypeAliasSyntax(), text), [(2, 1)])
 
     def test_a_call_of_another_function_is_not_a_type_factory(self):
         text = LIB + "T = make('T')\nS = Other.TypeVar\n"
-        self.assertEqual(_positions(annotations.TypeAliasSyntax(), text), [])
+        self.assertEqual(_positions(annotation_forms.TypeAliasSyntax(), text), [])
 
     def test_a_nested_union_of_types_is_a_type(self):
         text = LIB + "Alias = int | str | None\n"
         self.assertEqual(
-            _positions(annotations.TypeAliasSyntax(), text), [(2, 1)])
+            _positions(annotation_forms.TypeAliasSyntax(), text), [(2, 1)])
 
     def test_a_union_of_a_value_and_a_type_is_not_a_type(self):
         text = LIB + "Alias = int | 1\nOther = call() | None\n"
-        self.assertEqual(_positions(annotations.TypeAliasSyntax(), text), [])
+        self.assertEqual(_positions(annotation_forms.TypeAliasSyntax(), text), [])
 
     def test_a_string_annotation_for_a_class_defined_later_in_a_class(self):
         text = (LIB + "class A:\n    def m(self) -> 'Later':\n"

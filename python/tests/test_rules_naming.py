@@ -47,17 +47,18 @@ class EveryNamingRule(unittest.TestCase):
                          ["001", "002", "003", "004", "005"])
 
 
+def _name_of(text: str) -> str:
+    return nodes.call_name(ast.parse(text).body[0].value)
+
+
 class TheHelpers(unittest.TestCase):
     def test_call_name_reads_a_call_a_name_and_an_attribute(self):
-        def name_of(text: str) -> str:
-            return nodes.call_name(ast.parse(text).body[0].value)
-
-        self.assertEqual(name_of("TypeVar('T')"), "TypeVar")
-        self.assertEqual(name_of("typing.TypeVar('T')"), "TypeVar")
-        self.assertEqual(name_of("Base"), "Base")
-        self.assertEqual(name_of("a.Base"), "Base")
-        self.assertEqual(name_of("Generic[T]"), "")
-        self.assertEqual(name_of("1"), "")
+        self.assertEqual(_name_of("TypeVar('T')"), "TypeVar")
+        self.assertEqual(_name_of("typing.TypeVar('T')"), "TypeVar")
+        self.assertEqual(_name_of("Base"), "Base")
+        self.assertEqual(_name_of("a.Base"), "Base")
+        self.assertEqual(_name_of("Generic[T]"), "")
+        self.assertEqual(_name_of("1"), "")
 
     def test_a_type_binding_is_found_by_its_call_or_its_annotation(self):
         self.assertTrue(naming.is_type_binding(

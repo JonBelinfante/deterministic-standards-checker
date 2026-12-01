@@ -15,6 +15,14 @@ def _forms(text):
     return [(item.line, item.column, item.form) for item in _scan(text)]
 
 
+def _read(path):
+    # Read a file as text, or give None when it cannot be read.
+    try:
+        return path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return None
+
+
 def _scan(text):
     return newer.find(tokens.tokenise(text).tokens)
 
@@ -122,9 +130,11 @@ class TheWholeFile(unittest.TestCase):
 
 
 class TheStandardLibrary(unittest.TestCase):
-    SKIPPED = {"site-packages", "test", "tests", "lib2to3"}
+    SKIPPED = frozenset({"site-packages", "test", "tests", "lib2to3"})
     # Python 3.14's own library uses the new syntax in three files.
-    ON_3_14 = {"annotationlib.py", "site.py", "string/templatelib.py"}
+    ON_3_14 = frozenset(
+        {"annotationlib.py", "site.py", "string/templatelib.py"}
+    )
 
     def hits(self):
         root = Path(sysconfig.get_paths()["stdlib"])
@@ -132,11 +142,8 @@ class TheStandardLibrary(unittest.TestCase):
         for path in sorted(root.rglob("*.py")):
             if self.SKIPPED & set(path.parts):
                 continue
-            try:
-                text = path.read_text(encoding="utf-8")
-            except (UnicodeDecodeError, OSError):
-                continue
-            if _scan(text):
+            text = _read(path)
+            if text is not None and _scan(text):
                 found.add(path.relative_to(root).as_posix())
         return found
 

@@ -106,7 +106,25 @@ class ScriptEntryPoint(base.TreeRule):
         )]
 
 
-def top_level_findings(tree: ast.Module, *, guard_allowed: bool) -> list[object]:
+def _top_level_detail(
+    statement: ast.AST, *, first: bool, guard_allowed: bool
+) -> str:
+    # Say what is wrong with a statement at module level, if anything.
+    if entrypoint.mentions_main(statement):
+        if guard_allowed:
+            return ""
+        return "a library or test has no `__main__` guard"
+    if nodes.allowed_at_top(statement, first=first):
+        return ""
+    return (
+        "a statement at module level that is not an import, a "
+        "constant, a definition or `__all__`"
+    )
+
+
+def top_level_findings(
+    tree: ast.Module, *, guard_allowed: bool
+) -> list[base.Finding]:
     """Report each module-level statement that runs code.
 
     Args:
@@ -119,20 +137,13 @@ def top_level_findings(tree: ast.Module, *, guard_allowed: bool) -> list[object]
     """
     found = []
     for index, statement in enumerate(tree.body):
-        if guard_allowed and entrypoint.mentions_main(statement):
-            continue
-        if entrypoint.mentions_main(statement):
-            detail = "a library or test has no `__main__` guard"
-        elif nodes.allowed_at_top(statement, first=index == 0):
-            continue
-        else:
-            detail = (
-                "a statement at module level that is not an import, a "
-                "constant, a definition or `__all__`"
-            )
-        found.append(
-            base.Finding(statement.lineno, statement.col_offset + 1, detail)
+        detail = _top_level_detail(
+            statement, first=index == 0, guard_allowed=guard_allowed
         )
+        if detail:
+            found.append(base.Finding(
+                statement.lineno, statement.col_offset + 1, detail
+            ))
     return found
 
 

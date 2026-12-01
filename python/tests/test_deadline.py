@@ -10,6 +10,12 @@ SECOND = 1_000_000_000
 
 
 class _Clock:
+    """A clock that the test sets.
+
+    Attributes:
+        now: The time it shows, in nanoseconds.
+    """
+
     def __init__(self) -> None:
         self.now = 1000
 

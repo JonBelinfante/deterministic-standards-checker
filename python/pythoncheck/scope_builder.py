@@ -22,7 +22,7 @@ from pythoncheck.scope_model import (
 COMPREHENSION = "comprehension"
 
 
-class StatementReader:
+class StatementMixin:
     """The reading of statements that bind a name."""
 
     def _visit_import(self, node: ast.Import) -> None:
@@ -104,7 +104,7 @@ class StatementReader:
         self.scope.declared_nonlocal.update(node.names)
 
 
-class DefinitionReader:
+class DefinitionMixin:
     """The reading of functions, classes and type parameters."""
 
     def _open_type_scope(self, node: ast.AST) -> None:
@@ -179,7 +179,7 @@ class DefinitionReader:
         self.scope = outer
 
 
-class ExpressionReader:
+class ExpressionMixin:
     """The reading of comprehensions and patterns."""
 
     def _comprehension(self, node: ast.AST, parts: list[object]) -> None:
@@ -227,7 +227,7 @@ class ExpressionReader:
         self._pattern(node, node.rest)
 
 
-class Builder(StatementReader, DefinitionReader, ExpressionReader):
+class Builder(StatementMixin, DefinitionMixin, ExpressionMixin):
     """Walk a module once and note its scopes, bindings and reads.
 
     Attributes:
@@ -237,6 +237,10 @@ class Builder(StatementReader, DefinitionReader, ExpressionReader):
         reads: Every read, in tree order.
         scope: The scope that is open.
         statement: The statement that is read now.
+        blocks: How many lists of statements have been numbered.
+        block: The number of the list of statements that is read now.
+        annotation: How deep inside an annotation the reading is.
+        wildcard: Whether a `from x import *` was found.
     """
 
     def __init__(self, module: ast.Module) -> None:

@@ -11,6 +11,7 @@ A-6.
 
 import contextlib
 import io
+import contextlib
 import json
 from pathlib import Path
 import tempfile
@@ -75,10 +76,13 @@ class TheRecordTool(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             standard = Path(folder) / "own.json"
             digest = Path(folder) / "digest.json"
-            with mock.patch.object(own_standard, "BASELINE", standard):
-                with mock.patch.object(syntax_facts, "DIGEST", digest):
-                    self.assertEqual(self.run_tool("own-standard")[0], 0)
-                    code, out, _ = self.run_tool("digest")
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(
+                    mock.patch.object(own_standard, "BASELINE", standard))
+                stack.enter_context(
+                    mock.patch.object(syntax_facts, "DIGEST", digest))
+                self.assertEqual(self.run_tool("own-standard")[0], 0)
+                code, out, _ = self.run_tool("digest")
             self.assertEqual(code, 0)
             self.assertEqual(out, "15 files recorded\n")
             self.assertEqual(json.loads(standard.read_text(encoding="utf-8")),

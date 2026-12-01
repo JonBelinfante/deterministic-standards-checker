@@ -61,5 +61,5 @@ def consistent(result):
 
 
 def _shape(result):
-    return (result.profile, result.error, result.newer,
-            result.module is not None)
+    return [result.profile, result.error, result.newer,
+            result.module is not None]

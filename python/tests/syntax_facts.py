@@ -1,4 +1,4 @@
-# python-kind: test
+# python-kind: library
 """The facts of the syntax module for the files of testdata/syntax.
 
 Hashed.

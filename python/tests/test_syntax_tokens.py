@@ -57,20 +57,20 @@ class TheTokens(unittest.TestCase):
 
 
 class TheFaults(unittest.TestCase):
-    def check(self, text):
+    def _check(self, text):
         result = tokens.tokenise(text)
         self.assertEqual(result.tokens, ())
         self.assertEqual(result.error.kind, "tokens")
         self.assertEqual((result.error.line, result.error.column), (1, 0))
 
     def test_an_unclosed_bracket_is_an_error_and_not_an_exception(self):
-        self.check("x = (1,\n")
+        self._check("x = (1,\n")
 
     def test_an_unterminated_triple_quote_is_an_error(self):
-        self.check('x = """abc\n')
+        self._check('x = """abc\n')
 
     def test_a_bad_dedent_is_an_error(self):
-        self.check("if x:\n        y = 1\n    z = 2\n")
+        self._check("if x:\n        y = 1\n    z = 2\n")
 
     def test_an_unterminated_string_is_an_error_or_an_error_token(self):
         result = tokens.tokenise("x = 'abc\n")

@@ -3,11 +3,6 @@
     "PYT-RE-001": 1,
     "PYT-RE-003": 1
   },
-  "pythoncheck/rules/annotations.py": {
-    "PYT-FUNC-001": 1,
-    "PYT-LAY-005": 1,
-    "PYT-STRUCT-005": 1
-  },
   "pythoncheck/rules/layout_bytes.py": {
     "PYT-LAY-006": 1
   },
@@ -83,6 +78,9 @@
   "tests/test_registry.py": {
     "PYT-DYN-005": 2,
     "PYT-FLOW-013": 1
+  },
+  "tests/test_rules_annotations.py": {
+    "PYT-LAY-005": 2
   },
   "tests/test_rules_base.py": {
     "PYT-FLOW-013": 1

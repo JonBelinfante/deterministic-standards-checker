@@ -111,9 +111,11 @@ class TheBase(unittest.TestCase):
 
     def test_every_base_leaves_its_hook_to_the_rule(self):
         for kind in (base.TokenRule, base.TreeRule, base.NodeRule):
-            with self.subTest(kind=kind.__name__):
-                with self.assertRaises(TypeError):
-                    kind()
+            with (
+                self.subTest(kind=kind.__name__),
+                self.assertRaises(TypeError),
+            ):
+                kind()
 
     def test_the_short_id_and_the_name(self):
         self.assertEqual(_ByteRule().short_id, "FAKE-001")

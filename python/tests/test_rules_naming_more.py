@@ -22,6 +22,10 @@ def _positions(rule, text: str, path: str = "a.py") -> list[object]:
     return [(item.line, item.column) for item in outcome.findings]
 
 
+def _expected(text: str) -> str:
+    return naming_members.expected_first(ast.parse(text).body[0])
+
+
 class TheFileNameRules(unittest.TestCase):
     def test_the_stem_is_the_name_without_the_folder_and_the_extension(self):
         self.assertEqual(naming_files.stem_of("a/b/json.py"), "json")
@@ -104,13 +108,10 @@ class TheMemberRules(unittest.TestCase):
         self.assertEqual(naming_members.decorator_names(function), set())
 
     def test_what_the_first_parameter_is_called(self):
-        def expected(text: str) -> str:
-            return naming_members.expected_first(ast.parse(text).body[0])
-
-        self.assertEqual(expected("def m(self): pass"), "self")
-        self.assertEqual(expected("@classmethod\ndef m(cls): pass"), "cls")
-        self.assertEqual(expected("@staticmethod\ndef m(): pass"), "")
-        self.assertEqual(expected("def __new__(cls): pass"), "cls")
+        self.assertEqual(_expected("def m(self): pass"), "self")
+        self.assertEqual(_expected("@classmethod\ndef m(cls): pass"), "cls")
+        self.assertEqual(_expected("@staticmethod\ndef m(): pass"), "")
+        self.assertEqual(_expected("def __new__(cls): pass"), "cls")
 
     def test_a_lambda_in_a_class_is_not_a_method(self):
         rule = naming_members.FirstParameter()

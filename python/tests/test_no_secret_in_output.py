@@ -83,9 +83,11 @@ def leaks(data: bytes, rules, catalogue_data) -> list[object]:
                  "a.py"],
                 data=catalogue_data, rules=rules, out=out, err=err)
         shown = (("output", out.getvalue()), ("error", err.getvalue()))
-        for name, text in shown:
-            if MARKER in text:
-                found.append(f"{output_format} {name}, exit {code}")
+        found.extend(
+            f"{output_format} {name}, exit {code}"
+            for name, text in shown
+            if MARKER in text
+        )
     return found
 
 

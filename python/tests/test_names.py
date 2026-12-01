@@ -5,7 +5,7 @@ from pythoncheck import names
 
 
 class TheCaseStyles(unittest.TestCase):
-    def check(self, function, good, bad):
+    def _check(self, function, good, bad):
         for name in good:
             with self.subTest(name=name, good=True):
                 self.assertTrue(function(name))
@@ -14,7 +14,7 @@ class TheCaseStyles(unittest.TestCase):
                 self.assertFalse(function(name))
 
     def test_snake_case(self):
-        self.check(
+        self._check(
             names.is_snake,
             ["x", "name", "file_name", "x1", "a_b_c", "_private", "class_",
              "_", "_x_", "path2", "a1_b2"],
@@ -23,14 +23,14 @@ class TheCaseStyles(unittest.TestCase):
         )
 
     def test_upper_case(self):
-        self.check(
+        self._check(
             names.is_upper,
             ["X", "MAX_SIZE", "A1", "_HIDDEN", "SHA_256", "KEY_"],
             ["max_size", "Max", "MAX__SIZE", "1X", "", "_", "MAX-SIZE"],
         )
 
     def test_pascal_case(self):
-        self.check(
+        self._check(
             names.is_pascal,
             ["Name", "HttpServer", "HTTPServer", "T", "_Hidden", "A1",
              "URL"],

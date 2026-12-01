@@ -53,10 +53,12 @@ class TheList(unittest.TestCase):
         self.assertIsInstance(rule, _Early)
 
     def test_a_rule_listed_twice_is_refused(self):
-        with mock.patch.object(registry, "FAMILIES",
-                               (_family(_Early), _family(_Early))):
-            with self.assertRaises(ValueError):
-                registry.all_rules()
+        twice = (_family(_Early), _family(_Early))
+        with (
+            mock.patch.object(registry, "FAMILIES", twice),
+            self.assertRaises(ValueError),
+        ):
+            registry.all_rules()
 
     def test_no_families_give_no_rules(self):
         with mock.patch.object(registry, "FAMILIES", ()):
@@ -90,13 +92,13 @@ class TheCatalogue(unittest.TestCase):
     def test_no_rule_overrides_check(self):
         for rule in self.rules:
             with self.subTest(rule=rule.rule_id):
-                self.assertNotIn("check", vars(type(rule)))
+                self.assertNotIn("check", type(rule).__dict__)
 
     def test_each_rule_has_one_hook_of_its_base(self):
         for rule in self.rules:
             with self.subTest(rule=rule.rule_id):
                 self.assertTrue(
-                    any(name in vars(type(rule))
+                    any(name in type(rule).__dict__
                         for name in ("check_source", "check_tokens",
                                      "check_tree", "check_node"))
                 )

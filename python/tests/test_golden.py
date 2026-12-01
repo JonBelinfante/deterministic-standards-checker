@@ -11,8 +11,8 @@ named rule alone. The other rules may report on the sample.
 
 from pathlib import Path
 import tempfile
-import unittest
 from typing import override
+import unittest
 
 from pythoncheck import catalogue, deadline
 from pythoncheck.orchestrator import Orchestrator

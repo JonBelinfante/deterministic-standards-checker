@@ -7,6 +7,8 @@ answer the SCOPE rules are in `scopes.py`; the reader is in
 `scope_builder.py`.
 """
 
+from __future__ import annotations
+
 __all__ = [
     "Analysis",
     "Binding",
@@ -69,7 +71,7 @@ class Scope:
 
     kind: str
     node: ast.AST
-    parent: "Scope | None"
+    parent: Scope | None
     bindings: dict[str, object] = field(default_factory=dict)
     declared_global: set[object] = field(default_factory=set)
     declared_nonlocal: set[object] = field(default_factory=set)
@@ -129,7 +131,7 @@ class Read:
     node: ast.AST
     scope: Scope
     strict: bool
-    home: "Scope | None" = None
+    home: Scope | None = None
     status: str = "undefined"
 
 

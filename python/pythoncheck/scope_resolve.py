@@ -19,7 +19,6 @@ from pythoncheck.scope_model import (
     RECURSION_LIMIT,
     Read,
     Scope,
-    place,
 )
 
 

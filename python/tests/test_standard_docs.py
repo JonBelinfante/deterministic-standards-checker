@@ -181,9 +181,8 @@ class TheTables(unittest.TestCase):
             "a table twice": DOCUMENT + DOCUMENT,
         }
         for name, document in cases.items():
-            with self.subTest(name=name):
-                with self.assertRaises(ValueError):
-                    standard_docs.render(document, data)
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                standard_docs.render(document, data)
 
 
 class TheStandardItself(unittest.TestCase):

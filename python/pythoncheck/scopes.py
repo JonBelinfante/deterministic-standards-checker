@@ -95,8 +95,6 @@ def unused_imports(facts: Analysis) -> tuple[object, ...]:
 def unused_locals(facts: Analysis) -> tuple[object, ...]:
     """Find the local variables of a function that are never read.
 
-    (SCOPE-002).
-
     Names that start with an underscore are left out.
 
     Args:
@@ -155,8 +153,6 @@ def read_between(facts: Analysis, first: Binding, second: Binding) -> bool:
 def redefined(facts: Analysis) -> tuple[object, ...]:
     """Find names bound twice in one block with no read between.
 
-    (SCOPE-004).
-
     Only two bindings of the same block are compared, so a name bound in
     both branches of an `if`, or in a `try` and its `except`, is not
     found.
@@ -171,12 +167,15 @@ def redefined(facts: Analysis) -> tuple[object, ...]:
     for binding in facts.bindings:
         key = (binding.scope, binding.name, binding.block)
         groups.setdefault(key, []).append(binding)
-    found = []
-    for group in groups.values():
-        for first, second in zip(group, group[1:], strict=False):
-            if {first.kind, second.kind} <= REDEFINED_KINDS:
-                if not read_between(facts, first, second):
-                    found.append(Redefinition(first, second))
+    pairs = itertools.chain.from_iterable(
+        zip(group, group[1:], strict=False) for group in groups.values()
+    )
+    found = [
+        Redefinition(first, second)
+        for first, second in pairs
+        if {first.kind, second.kind} <= REDEFINED_KINDS
+        and not read_between(facts, first, second)
+    ]
     found.sort(key=lambda item: item.second.position)
     return tuple(found)
 
@@ -253,8 +252,6 @@ def in_loop(binding: Binding, function: ast.AST) -> bool:
 
 def reassigned_targets(facts: Analysis) -> tuple[object, ...]:
     """Find loop variables bound again inside their own loop.
-
-    (SCOPE-007).
 
     Args:
         facts: The result of `analyse`.

@@ -41,15 +41,16 @@ class EveryImportRule(unittest.TestCase):
                           "008"])
 
 
+def _path(text: str) -> str:
+    return importing.path_of(ast.parse(text).body[0])
+
+
 class TheHelpers(unittest.TestCase):
     def test_the_path_of_an_import(self):
-        def path(text: str) -> str:
-            return importing.path_of(ast.parse(text).body[0])
-
-        self.assertEqual(path("import a.b"), "a.b")
-        self.assertEqual(path("from a.b import c"), "a.b")
-        self.assertEqual(path("from .a import c"), ".a")
-        self.assertEqual(path("from . import c"), ".")
+        self.assertEqual(_path("import a.b"), "a.b")
+        self.assertEqual(_path("from a.b import c"), "a.b")
+        self.assertEqual(_path("from .a import c"), ".a")
+        self.assertEqual(_path("from . import c"), ".")
 
     def test_the_leading_statements(self):
         tree = ast.parse(

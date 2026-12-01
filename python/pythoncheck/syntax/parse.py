@@ -3,6 +3,7 @@
 
 __all__ = ["Parsed", "parse"]
 
+import ast
 from dataclasses import dataclass
 
 from pythoncheck.syntax import decode, errors, kind, newer, tokens, tree
@@ -31,7 +32,7 @@ class Parsed:
     error: errors.ParseError | None
 
     @property
-    def module(self):
+    def module(self) -> ast.Module | None:
         """The syntax tree, or None when the tree rules do not apply.
 
         Returns:

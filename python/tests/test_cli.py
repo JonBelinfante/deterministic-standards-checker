@@ -1,6 +1,7 @@
 # python-kind: test
 """The command line, end to end (C-9)."""
 
+import contextlib
 import io
 import itertools
 import json
@@ -10,8 +11,8 @@ import runpy
 import subprocess
 import sys
 import tempfile
-import unittest
 from typing import override
+import unittest
 from unittest import mock
 
 from pythoncheck import catalogue, cli, version
@@ -101,8 +102,8 @@ class TheCheck(WithFolder):
 
     def test_several_files_are_reported_in_path_order(self):
         (self.root / "b.py").write_text("x = 1\n", encoding="utf-8")
-        _, out, _ = self.run_cli("check", "--root", str(self.root), "b.py",
-                                 "a.py", rules=[_Quiet()])
+        out = self.run_cli("check", "--root", str(self.root), "b.py",
+                           "a.py", rules=[_Quiet()])[1]
         self.assertLess(out.index("a.py:"), out.index("b.py:"))
 
     def test_the_same_run_gives_the_same_bytes(self):
@@ -139,9 +140,10 @@ class TheInputErrors(WithFolder):
                      ["check", "a.py"], ["nonsense"],
                      ["check", "--root", ".", "--format", "xml", "a.py"],
                      ["check", "--root", ".", "--config", "x", "a.py"]):
-            with self.subTest(argv=argv):
-                with mock.patch("sys.stderr", io.StringIO()):
-                    self.assertEqual(self.run_cli(*argv)[0], 2)
+            with self.subTest(argv=argv), mock.patch(
+                "sys.stderr", io.StringIO()
+            ):
+                self.assertEqual(self.run_cli(*argv)[0], 2)
 
     def test_help_is_exit_0(self):
         with mock.patch("sys.stdout", io.StringIO()):
@@ -254,7 +256,7 @@ class TheRealChecker(WithFolder):
         return subprocess.run(
             [sys.executable, "-B", "-m", "pythoncheck", *arguments],
             capture_output=True, text=True, env=env, cwd=str(self.root),
-            check=False)
+            check=False, timeout=120)
 
     def test_the_version_through_a_process(self):
         done = self._run_module("version")
@@ -275,9 +277,12 @@ class TheRealChecker(WithFolder):
         self.assertIn("usage:", done.stderr)
 
     def test_the_module_runs_as_a_script(self):
-        with mock.patch("sys.argv", ["pythoncheck", "version"]):
-            with mock.patch("sys.stdout", io.StringIO()) as out:
-                with self.assertRaises(SystemExit) as caught:
-                    runpy.run_module("pythoncheck", run_name="__main__")
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(
+                mock.patch("sys.argv", ["pythoncheck", "version"]))
+            out = stack.enter_context(
+                mock.patch("sys.stdout", io.StringIO()))
+            caught = stack.enter_context(self.assertRaises(SystemExit))
+            runpy.run_module("pythoncheck", run_name="__main__")
         self.assertEqual(caught.exception.code, 0)
         self.assertIn("pythoncheck", out.getvalue())

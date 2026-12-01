@@ -33,11 +33,14 @@ def judged(root: Path = ROOT) -> list[object]:
     Returns:
         The files of the checker, as paths relative to the root.
     """
-    found = []
+    found: list[str] = []
     for folder in FOLDERS:
-        for path in sorted((root / folder).rglob("*.py")):
-            if not SKIPPED & set(path.parts):
-                found.append(path.relative_to(root).as_posix())
+        paths = sorted((root / folder).rglob("*.py"))
+        found.extend(
+            path.relative_to(root).as_posix()
+            for path in paths
+            if not SKIPPED & set(path.parts)
+        )
     return found
 
 
