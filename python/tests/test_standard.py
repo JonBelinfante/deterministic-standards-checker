@@ -20,7 +20,7 @@ REMOVED_IN_3_13 = {
 REMOVED_IN_3_14 = {"_compression"}
 
 
-def rows():
+def _rows():
     found = {}
     for line in DOCUMENT.read_text(encoding="utf-8").splitlines():
         match = re.match(r"\| ([A-Z]+-\d{3}) \| (.*)$", line)
@@ -72,13 +72,13 @@ class TheCharacterLists(unittest.TestCase):
 
 class TheSuppressions(unittest.TestCase):
     def test_each_suppression_is_in_its_rule_text(self):
-        text = rows()["HDR-005"].lower().replace(" ", "")
+        text = _rows()["HDR-005"].lower().replace(" ", "")
         for marker in standard.SUPPRESSIONS:
             with self.subTest(marker=marker):
                 self.assertIn(marker.replace(":", ""), text.replace(":", ""))
 
     def test_the_text_names_no_more_than_the_list(self):
-        text = rows()["HDR-005"].replace("`", "").lower()
+        text = _rows()["HDR-005"].replace("`", "").lower()
         named = text.split("tool, in any letter case:")[1].split("(")[0]
         found = [part.strip().replace(" ", "") for part in named.split(",")]
         self.assertEqual(
@@ -89,7 +89,7 @@ class TheSuppressions(unittest.TestCase):
 
 class TheNumbers(unittest.TestCase):
     def test_each_number_is_in_its_rule_text(self):
-        text = rows()
+        text = _rows()
         expected = {
             "FUNC-001": ("at most 8", "complexity"),
             "STRUCT-005": ("at most 500 lines", "file lines"),
@@ -110,11 +110,11 @@ class TheNumbers(unittest.TestCase):
                 self.assertEqual(standard.THRESHOLDS[name], number)
 
     def test_the_numbers_that_need_no_name(self):
-        self.assertIn("`0`, `1`, `-1` and `2`", rows()["NUM-001"])
+        self.assertIn("`0`, `1`, `-1` and `2`", _rows()["NUM-001"])
         self.assertEqual(standard.ALLOWED_NUMBERS, (0, 1, -1, 2))
 
     def test_a_string_is_repeated_at_most_twice(self):
-        self.assertIn("at most twice", rows()["NUM-002"])
+        self.assertIn("at most twice", _rows()["NUM-002"])
         self.assertEqual(standard.THRESHOLDS["repeated string"], 2)
 
     def test_there_is_one_number_for_each_row_above(self):
@@ -125,10 +125,10 @@ class TheLists(unittest.TestCase):
     def test_the_banned_modules_are_in_their_rule(self):
         for module in standard.BANNED_MODULES:
             with self.subTest(module=module):
-                self.assertIn(f"`{module}`", rows()["IMP-006"])
+                self.assertIn(f"`{module}`", _rows()["IMP-006"])
 
     def test_the_sensitive_words_and_endings_are_in_the_definition(self):
-        text = DOCUMENT.read_text(encoding="utf-8") + rows()["SEC-006"]
+        text = DOCUMENT.read_text(encoding="utf-8") + _rows()["SEC-006"]
         for word in standard.SENSITIVE_WORDS | standard.CHECKSUM_ENDINGS:
             with self.subTest(word=word):
                 self.assertIn(word, text)

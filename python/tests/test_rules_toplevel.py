@@ -24,7 +24,7 @@ SCRIPT = "#!/usr/bin/env python3\n# python-kind: script\n"
 MAIN = "def main() -> int:\n    return 0\n"
 
 
-def script(guard: str, body: str = MAIN) -> str:
+def _script(guard: str, body: str = MAIN) -> str:
     return SCRIPT + "import sys\n\n\n" + body + "\n\n" + guard
 
 
@@ -43,12 +43,12 @@ class TheEntryPointRule(unittest.TestCase):
                          .applicable)
 
     def test_an_async_main_is_not_main(self):
-        text = script('if __name__ == "__main__":\n    sys.exit(main())\n',
+        text = _script('if __name__ == "__main__":\n    sys.exit(main())\n',
                       "async def main() -> int:\n    return 0\n")
         self.assertEqual(_positions(self.rule, text), [(1, 1)])
 
     def test_a_main_inside_a_class_is_not_main(self):
-        text = script('if __name__ == "__main__":\n    sys.exit(main())\n',
+        text = _script('if __name__ == "__main__":\n    sys.exit(main())\n',
                       "class A:\n    def main(self):\n        return 0\n")
         self.assertEqual(_positions(self.rule, text), [(1, 1)])
 
@@ -58,23 +58,23 @@ class TheEntryPointRule(unittest.TestCase):
                      "raise SystemExit", "sys.exit(main(), 1)",
                      "sys.exit(main()) or 1", "other.exit(main())",
                      "sys.exit(code=main())", "sys.exit(main(1))"):
-            text = script(f'if __name__ == "__main__":\n    {body}\n')
+            text = _script(f'if __name__ == "__main__":\n    {body}\n')
             with self.subTest(body=body):
                 self.assertEqual(len(_positions(self.rule, text)), 1)
 
     def test_a_comparison_with_other_names_is_not_a_guard(self):
-        text = script('if name == "__main__":\n    sys.exit(main())\n')
+        text = _script('if name == "__main__":\n    sys.exit(main())\n')
         self.assertEqual(_positions(self.rule, text), [(1, 1)])
-        text = script('if __name__ == "other":\n    sys.exit(main())\n')
+        text = _script('if __name__ == "other":\n    sys.exit(main())\n')
         self.assertEqual(_positions(self.rule, text), [(1, 1)])
-        text = script('if __name__:\n    sys.exit(main())\n')
+        text = _script("if __name__:\n    sys.exit(main())\n")
         self.assertEqual(_positions(self.rule, text), [(1, 1)])
 
     def test_a_chained_comparison_is_not_the_exact_guard(self):
-        text = script(
+        text = _script(
             'if __name__ == "__main__" == x:\n    sys.exit(main())\n')
         self.assertEqual(len(_positions(self.rule, text)), 1)
-        text = script('if __name__ != "__main__":\n    sys.exit(main())\n')
+        text = _script('if __name__ != "__main__":\n    sys.exit(main())\n')
         self.assertEqual(len(_positions(self.rule, text)), 1)
 
     def test_a_guard_that_is_first_is_reported_as_not_last(self):
@@ -183,11 +183,11 @@ class TheExportsRule(unittest.TestCase):
         self.assertEqual(_positions(self.rule, HEADER + "x = 1\n"), [(1, 1)])
 
     def test_each_kind_of_definition_may_be_listed(self):
-        text = (HEADER + 'from typing import TypeAlias\n'
+        text = (HEADER + "from typing import TypeAlias\n"
                 '__all__ = ["f", "g", "C", "A", "B", "X", "Y", "D"]\n'
-                'def f(): pass\nasync def g(): pass\nclass C: pass\n'
-                'type A = int\nB: TypeAlias = int\nX = 1\nY: int = 2\n'
-                'D = E = 3\n')
+                "def f(): pass\nasync def g(): pass\nclass C: pass\n"
+                "type A = int\nB: TypeAlias = int\nX = 1\nY: int = 2\n"
+                "D = E = 3\n")
         self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_name_that_is_imported_is_not_a_definition(self):

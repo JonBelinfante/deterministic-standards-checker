@@ -20,7 +20,7 @@ FOLDER = Path(__file__).resolve().parent.parent / "testdata" / "syntax"
 DIGEST = FOLDER / "digest.json"
 
 
-def node_facts(module):
+def _node_facts(module):
     nodes = sorted(
         (type(node).__name__, node.lineno, node.col_offset, node.end_lineno,
          node.end_col_offset)
@@ -39,10 +39,10 @@ def node_facts(module):
         if isinstance(number, (ast.Import, ast.ImportFrom))
     )
     return {"nodes": nodes, "constants": constants, "imports": imports,
-            "functions": function_facts(module)}
+            "functions": _function_facts(module)}
 
 
-def function_facts(module):
+def _function_facts(module):
     found = []
     for number in ast.walk(module):
         if isinstance(number, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -56,7 +56,7 @@ def function_facts(module):
     return sorted(found, key=repr)
 
 
-def facts(data):
+def _facts(data):
     result = parse.parse(data)
     split = result.tokens
     return {
@@ -75,16 +75,29 @@ def facts(data):
             [item.kind, item.text, item.start, item.end]
             for item in split.tokens
         ],
-        "tree": result.module and node_facts(result.module),
+        "tree": result.module and _node_facts(result.module),
     }
 
 
-def digest(data):
-    text = json.dumps(facts(data), sort_keys=True, default=repr)
+def digest(data: bytes) -> str:
+    """Give the digest of the facts of a file.
+
+    Args:
+        data: The bytes of the file.
+
+    Returns:
+        The SHA-256 digest of its recorded facts.
+    """
+    text = json.dumps(_facts(data), sort_keys=True, default=repr)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-def digests():
+def digests() -> dict[str, str]:
+    """Give the digest of every fixture file.
+
+    Returns:
+        The digest of each fixture, by its name.
+    """
     return {path.name: digest(path.read_bytes())
             for path in sorted(FOLDER.glob("*.py"))}
 

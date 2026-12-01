@@ -81,9 +81,9 @@ class TheRecordTool(unittest.TestCase):
                     code, out, _ = self.run_tool("digest")
             self.assertEqual(code, 0)
             self.assertEqual(out, "15 files recorded\n")
-            self.assertEqual(json.loads(standard.read_text()),
+            self.assertEqual(json.loads(standard.read_text(encoding="utf-8")),
                              own_standard.findings())
-            self.assertEqual(json.loads(digest.read_text()),
+            self.assertEqual(json.loads(digest.read_text(encoding="utf-8")),
                              syntax_facts.digests())
 
 

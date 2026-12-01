@@ -85,7 +85,7 @@ def all_rules() -> tuple[base.Rule, ...]:
     """
     rules = [cls() for family in FAMILIES for cls in family.RULES]
     rules.sort(key=lambda rule: rule.rule_id)
-    for first, second in zip(rules, rules[1:]):
+    for first, second in zip(rules, rules[1:], strict=False):
         if first.rule_id == second.rule_id:
             raise ValueError(f"rule {first.rule_id} appears twice")
     return tuple(rules)

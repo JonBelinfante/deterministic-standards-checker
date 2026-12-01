@@ -215,7 +215,7 @@ class ImportGroups(base.TreeRule):
         """
         block = import_block(tree)
         found = []
-        for first, second in zip(block, block[1:]):
+        for first, second in zip(block, block[1:], strict=False):
             fault = self.fault(source, first, second)
             if fault:
                 found.append(base.at_node(source, second, fault))

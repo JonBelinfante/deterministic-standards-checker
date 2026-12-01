@@ -200,7 +200,7 @@ def _positional_with_defaults(
     arguments = function.args
     positional = arguments.posonlyargs + arguments.args
     defaults = [None] * (len(positional) - len(arguments.defaults))
-    return list(zip(positional, defaults + list(arguments.defaults)))
+    return list(zip(positional, defaults + list(arguments.defaults), strict=False))
 
 
 class BooleanKeywordOnly(base.TreeRule):

@@ -9,19 +9,19 @@ from pythoncheck import catalogue
 from pythoncheck.rules import base, registry
 
 
-class Early(base.Rule):
+class _Early(base.Rule):
     rule_id = "PYT-FAKE-001"
 
 
-class Late(base.Rule):
+class _Late(base.Rule):
     rule_id = "PYT-FAKE-009"
 
 
-class Other(base.Rule):
+class _Other(base.Rule):
     rule_id = "PYT-OTHER-002"
 
 
-def family(*classes) -> types.SimpleNamespace:
+def _family(*classes) -> types.SimpleNamespace:
     return types.SimpleNamespace(RULES=classes)
 
 
@@ -31,21 +31,21 @@ class TheList(unittest.TestCase):
         self.assertTrue(all(isinstance(rule, base.Rule) for rule in found))
 
     def test_the_rules_are_sorted_whatever_the_order_of_the_families(self):
-        for families in ((family(Late, Early), family(Other)),
-                         (family(Other), family(Early, Late))):
+        for families in ((_family(_Late, _Early), _family(_Other)),
+                         (_family(_Other), _family(_Early, _Late))):
             with mock.patch.object(registry, "FAMILIES", families):
                 ids = [rule.rule_id for rule in registry.all_rules()]
             self.assertEqual(ids, ["PYT-FAKE-001", "PYT-FAKE-009",
                                    "PYT-OTHER-002"])
 
     def test_each_rule_is_an_instance_of_its_class(self):
-        with mock.patch.object(registry, "FAMILIES", (family(Early),)):
+        with mock.patch.object(registry, "FAMILIES", (_family(_Early),)):
             (rule,) = registry.all_rules()
-        self.assertIsInstance(rule, Early)
+        self.assertIsInstance(rule, _Early)
 
     def test_a_rule_listed_twice_is_refused(self):
         with mock.patch.object(registry, "FAMILIES",
-                               (family(Early), family(Early))):
+                               (_family(_Early), _family(_Early))):
             with self.assertRaises(ValueError):
                 registry.all_rules()
 

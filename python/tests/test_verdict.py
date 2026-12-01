@@ -27,14 +27,14 @@ FAILING = verdict.FileResult(
 PASSING = verdict.FileResult("b.py", None, (), ("PYT-DOC-001",), ())
 
 
-def made(*results) -> verdict.Verdict:
+def _made(*results) -> verdict.Verdict:
     paths = tuple(result.path for result in results)
     return verdict.build(DATA, tuple(results), 2, paths)
 
 
 class TheHeader(unittest.TestCase):
     def test_it_names_the_checker_the_standard_and_the_counts(self):
-        header = made(PASSING).header
+        header = _made(PASSING).header
         self.assertEqual(
             header,
             {"checker": "pythoncheck", "checkerVersion": version.__version__,
@@ -47,7 +47,7 @@ class TheHeader(unittest.TestCase):
 class TheText(unittest.TestCase):
     def test_a_conforming_run(self):
         self.assertEqual(
-            verdict.render_text(made(PASSING)),
+            verdict.render_text(_made(PASSING)),
             "b.py: conforms to the Python standard, version 1\n"
             f"pythoncheck {version.__version__}; constitution 1; "
             "2 of 2 rules checked\n",
@@ -55,7 +55,7 @@ class TheText(unittest.TestCase):
 
     def test_a_failing_run_says_where_what_why_and_how(self):
         self.assertEqual(
-            verdict.render_text(made(FAILING, PASSING)),
+            verdict.render_text(_made(FAILING, PASSING)),
             "src/a.py:12:5  PYT-DOC-001  (P2, P3)\n"
             "  Found: public function `parse` has no docstring\n"
             "  Why: A public name is used by others.\n"
@@ -67,18 +67,18 @@ class TheText(unittest.TestCase):
         )
 
     def test_the_words_never_say_that_a_file_is_good(self):
-        text = verdict.render_text(made(FAILING, PASSING)).lower()
+        text = verdict.render_text(_made(FAILING, PASSING)).lower()
         self.assertNotIn("good", text)
         self.assertNotIn("passed", text)
 
     def test_the_text_does_not_change_between_runs(self):
-        first = verdict.render_text(made(FAILING, PASSING))
-        self.assertEqual(first, verdict.render_text(made(FAILING, PASSING)))
+        first = verdict.render_text(_made(FAILING, PASSING))
+        self.assertEqual(first, verdict.render_text(_made(FAILING, PASSING)))
 
 
 class TheJson(unittest.TestCase):
     def test_the_shape(self):
-        data = json.loads(verdict.render_json(made(FAILING, PASSING)))
+        data = json.loads(verdict.render_json(_made(FAILING, PASSING)))
         self.assertEqual(list(data), ["header", "files", "result"])
         self.assertEqual(data["result"], "does-not-conform")
         first, second = data["files"]
@@ -99,22 +99,22 @@ class TheJson(unittest.TestCase):
         self.assertEqual(second["findings"], [])
 
     def test_a_conforming_run(self):
-        data = json.loads(verdict.render_json(made(PASSING)))
+        data = json.loads(verdict.render_json(_made(PASSING)))
         self.assertEqual(data["result"], "conforms")
 
     def test_the_output_is_indented_ends_in_a_newline_and_keeps_unicode(self):
         found = verdict.Report("PYT-DOC-001", ("P2",), 1, 1, "café",
                                "r", "f")
         result = verdict.FileResult("é.py", "test", (found,), (), ())
-        text = verdict.render_json(made(result))
+        text = verdict.render_json(_made(result))
         self.assertIn("\n  ", text)
         self.assertTrue(text.endswith("}\n"))
         self.assertIn("café", text)
         self.assertIn("é.py", text)
 
     def test_the_json_does_not_change_between_runs(self):
-        first = verdict.render_json(made(FAILING, PASSING))
-        self.assertEqual(first, verdict.render_json(made(FAILING, PASSING)))
+        first = verdict.render_json(_made(FAILING, PASSING))
+        self.assertEqual(first, verdict.render_json(_made(FAILING, PASSING)))
 
 
 class TheConforming(unittest.TestCase):
@@ -123,6 +123,6 @@ class TheConforming(unittest.TestCase):
         self.assertFalse(FAILING.conforms)
 
     def test_a_run_conforms_when_every_file_does(self):
-        self.assertTrue(made(PASSING).conforms)
-        self.assertTrue(made().conforms)
-        self.assertFalse(made(PASSING, FAILING).conforms)
+        self.assertTrue(_made(PASSING).conforms)
+        self.assertTrue(_made().conforms)
+        self.assertFalse(_made(PASSING, FAILING).conforms)

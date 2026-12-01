@@ -11,7 +11,7 @@ from pythoncheck import scopes
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "pythoncheck"
 
 
-def facts(source: str) -> scopes.Analysis:
+def _facts(source: str) -> scopes.Analysis:
     return scopes.analyse(ast.parse(source))
 
 
@@ -24,7 +24,7 @@ def kinds(source: str) -> list[object]:
     Returns:
         The result.
     """
-    return [(item.name, item.kind) for item in facts(source).bindings]
+    return [(item.name, item.kind) for item in _facts(source).bindings]
 
 
 def names(found) -> list[object]:
@@ -81,18 +81,18 @@ class TheBindings(unittest.TestCase):
                 self.assertEqual(kinds(source + "\n"), expected)
 
     def test_a_wildcard_import_binds_nothing_and_is_noted(self):
-        found = facts("from m import *\n")
+        found = _facts("from m import *\n")
         self.assertEqual(found.bindings, ())
         self.assertTrue(found.wildcard)
-        self.assertFalse(facts("from m import a\n").wildcard)
+        self.assertFalse(_facts("from m import a\n").wildcard)
 
     def test_an_attribute_or_subscript_target_binds_nothing(self):
-        found = facts("def f(a, i):\n    a.x = 1\n    a[i] = 2\n")
+        found = _facts("def f(a, i):\n    a.x = 1\n    a[i] = 2\n")
         self.assertEqual(names(found.bindings), ["f", "a", "i"])
         self.assertEqual(names(found.reads), ["a", "a", "i"])
 
     def test_a_bare_annotation_of_an_attribute_reads_its_target(self):
-        found = facts("def f(a):\n    a.x: int\n")
+        found = _facts("def f(a):\n    a.x: int\n")
         self.assertEqual(names(found.reads), ["int", "a"])
 
     def test_parameters_are_bound_in_the_function(self):
@@ -105,7 +105,7 @@ class TheBindings(unittest.TestCase):
         )
 
     def test_type_parameters_are_bound_in_their_own_scope(self):
-        found = facts("def f[T: int, *U, **V](x: T): pass\n")
+        found = _facts("def f[T: int, *U, **V](x: T): pass\n")
         self.assertEqual(
             [
                 (item.name, item.kind, item.scope.kind)
@@ -121,12 +121,12 @@ class TheBindings(unittest.TestCase):
         )
 
     def test_a_position_and_an_end_are_kept(self):
-        (binding,) = facts("\nx = (1,\n     2)\n").bindings
+        (binding,) = _facts("\nx = (1,\n     2)\n").bindings
         self.assertEqual(binding.position, (2, 0))
         self.assertEqual(binding.after, (3, 7))
 
     def test_the_blocks_of_statements_are_numbered(self):
-        found = facts("a = 1\nif a:\n    b = 1\nelse:\n    c = 1\n")
+        found = _facts("a = 1\nif a:\n    b = 1\nelse:\n    c = 1\n")
         blocks = {item.name: item.block for item in found.bindings}
         self.assertEqual(len({blocks["a"], blocks["b"], blocks["c"]}), 3)
 
@@ -137,7 +137,7 @@ class TheScopes(unittest.TestCase):
             "def f(): pass\nclass C: pass\nx = lambda: 1\n"
             "y = [i for i in z]\ntype A[T] = int\n"
         )
-        found = [item.kind for item in facts(source).scopes]
+        found = [item.kind for item in _facts(source).scopes]
         self.assertEqual(
             found,
             ["module", "function", "class", "lambda", "comprehension",
@@ -145,12 +145,12 @@ class TheScopes(unittest.TestCase):
         )
 
     def test_a_walrus_in_a_comprehension_binds_in_the_function(self):
-        found = facts("def f(z):\n    [y := i for i in z]\n")
+        found = _facts("def f(z):\n    [y := i for i in z]\n")
         walrus = [item for item in found.bindings if item.kind == "walrus"]
         self.assertEqual(walrus[0].scope.kind, "function")
 
     def test_a_global_name_is_bound_in_the_module(self):
-        found = facts("def f():\n    global g\n    g = 1\n")
+        found = _facts("def f():\n    global g\n    g = 1\n")
         (binding,) = [item for item in found.bindings if item.name == "g"]
         self.assertEqual((binding.kind, binding.scope.kind),
                          ("global", "module"))
@@ -160,7 +160,7 @@ class TheScopes(unittest.TestCase):
             "def f():\n    n = 0\n    def g():\n        nonlocal n\n"
             "        n += 1\n    return g\n"
         )
-        found = facts(source)
+        found = _facts(source)
         self.assertEqual(
             [item.name for item in found.bindings if item.name == "n"], ["n"]
         )
@@ -169,7 +169,7 @@ class TheScopes(unittest.TestCase):
 
 class TheLookup(unittest.TestCase):
     def status(self, source: str) -> list[object]:
-        return [(raw.name, raw.status) for raw in facts(source).reads]
+        return [(raw.name, raw.status) for raw in _facts(source).reads]
 
     def test_a_name_is_defined_wherever_its_scope_binds_it(self):
         source = "def f():\n    return g()\ndef g(): pass\n"
@@ -177,18 +177,18 @@ class TheLookup(unittest.TestCase):
 
     def test_a_forward_reference_in_an_annotation_is_defined(self):
         source = "def f(x: Later) -> Later: pass\nclass Later: pass\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
 
     def test_builtins_and_implicit_names_are_not_undefined(self):
         source = "print(len, __name__, __file__, PythonFinalizationError)\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
 
     def test_a_scope_name_hides_a_builtin(self):
         self.assertEqual(self.status("def f(list): return list\n"),
                          [("list", "scope")])
 
     def test_an_unknown_name_is_undefined(self):
-        found = facts("x = nothing\n")
+        found = _facts("x = nothing\n")
         self.assertEqual(names(scopes.undefined(found)), ["nothing"])
 
     def test_a_class_scope_is_seen_only_from_its_own_body(self):
@@ -197,7 +197,7 @@ class TheLookup(unittest.TestCase):
             "    def m(self):\n        return a\n"
             "    c = [a for _ in x]\n    d = [i for i in a]\n"
         )
-        found = facts(source)
+        found = _facts(source)
         self.assertEqual(names(scopes.undefined(found)), ["a", "x", "a"])
         self.assertEqual(
             [(raw.name, raw.status) for raw in found.reads if raw.name == "a"],
@@ -207,55 +207,55 @@ class TheLookup(unittest.TestCase):
 
     def test_a_method_signature_sees_the_class(self):
         source = "class C:\n    A = int\n    def m(self, x: A = A): pass\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
 
     def test_type_parameters_are_seen_by_the_signature_and_the_body(self):
         source = "def f[T](x: T) -> T:\n    y: T = x\n    return y\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
 
     def test_a_generic_method_sees_its_type_parameters_and_class_names(self):
         source = (
             "class C[T]:\n    A = int\n    def m[U](self, x: A, y: T) -> U:\n"
             "        return A\n"
         )
-        found = facts(source)
+        found = _facts(source)
         self.assertEqual(names(scopes.undefined(found)), ["A"])
 
     def test_a_type_alias_sees_its_type_parameters(self):
         self.assertEqual(
-            scopes.undefined(facts("type A[T] = list[T]\n")), ()
+            scopes.undefined(_facts("type A[T] = list[T]\n")), ()
         )
 
     def test_a_global_read_looks_in_the_module_only(self):
         source = "def f():\n    global g\n    return g\ng = 1\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
         source = "def f():\n    global g\n    return g\n"
-        self.assertEqual(names(scopes.undefined(facts(source))), ["g"])
+        self.assertEqual(names(scopes.undefined(_facts(source))), ["g"])
 
     def test_a_nonlocal_read_looks_in_the_scopes_around(self):
         source = (
             "def f():\n    n = 1\n    def g():\n        nonlocal n\n"
             "        return n\n"
         )
-        found = facts(source)
+        found = _facts(source)
         self.assertEqual(scopes.undefined(found), ())
         self.assertEqual(scopes.unused_locals(found), ())
 
     def test_a_comprehension_variable_does_not_leak(self):
-        found = facts("x = []\n[i for i in x]\ny = i\n")
+        found = _facts("x = []\n[i for i in x]\ny = i\n")
         self.assertEqual(names(scopes.undefined(found)), ["i"])
 
     def test_the_first_iterable_of_a_comprehension_is_read_outside(self):
         source = "def f(z):\n    return [i for i in z for j in i]\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
 
     def test_a_wildcard_import_silences_undefined(self):
         self.assertEqual(
-            scopes.undefined(facts("from m import *\nx = nothing\n")), ()
+            scopes.undefined(_facts("from m import *\nx = nothing\n")), ()
         )
 
     def test_a_deleted_name_counts_as_read(self):
-        found = facts("def f():\n    x = 1\n    del x\n")
+        found = _facts("def f():\n    x = 1\n    del x\n")
         self.assertEqual(scopes.unused_locals(found), ())
 
 
@@ -265,20 +265,20 @@ class TheStringAnnotations(unittest.TestCase):
             "import a\nimport b\n"
             "def f(x: 'a', y: list['b']) -> None: pass\n"
         )
-        self.assertEqual(scopes.unused_imports(facts(source)), ())
+        self.assertEqual(scopes.unused_imports(_facts(source)), ())
 
     def test_an_unknown_name_in_a_string_is_not_undefined(self):
         source = "from typing import Literal\nx: Literal['nothing'] = 1\n"
-        self.assertEqual(scopes.undefined(facts(source)), ())
+        self.assertEqual(scopes.undefined(_facts(source)), ())
 
     def test_a_string_outside_an_annotation_is_not_read(self):
         source = "import a\nx = 'a'\n"
-        self.assertEqual(names(scopes.unused_imports(facts(source))), ["a"])
+        self.assertEqual(names(scopes.unused_imports(_facts(source))), ["a"])
 
     def test_a_string_that_is_not_an_expression_gives_no_names(self):
         for text in ("not valid", "", "a b", "\\x00", "1 is 1", "(" * 5):
             with self.subTest(text=text):
-                found = facts(f"x: {text!r} = 1\n")
+                found = _facts(f"x: {text!r} = 1\n")
                 self.assertEqual(scopes.undefined(found), ())
 
     def test_a_string_with_a_null_byte_gives_no_names(self):
@@ -288,12 +288,12 @@ class TheStringAnnotations(unittest.TestCase):
 
     def test_a_very_long_integer_in_a_string_gives_no_names(self):
         text = "1" * 5000
-        self.assertEqual(scopes.undefined(facts(f"x: '{text}' = 1\n")), ())
+        self.assertEqual(scopes.undefined(_facts(f"x: '{text}' = 1\n")), ())
 
 
 class TheUnusedImports(unittest.TestCase):
     def names(self, source: str) -> list[object]:
-        return names(scopes.unused_imports(facts(source)))
+        return names(scopes.unused_imports(_facts(source)))
 
     def test_an_import_that_is_never_read_is_found(self):
         self.assertEqual(self.names("import a\nfrom b import c\n"),
@@ -343,7 +343,7 @@ class TheUnusedImports(unittest.TestCase):
 
 class TheUnusedLocals(unittest.TestCase):
     def names(self, source: str) -> list[object]:
-        return names(scopes.unused_locals(facts(source)))
+        return names(scopes.unused_locals(_facts(source)))
 
     def test_each_kind_of_local_is_found_when_unused(self):
         source = (
@@ -384,7 +384,7 @@ class TheRedefinitions(unittest.TestCase):
     def pairs(self, source: str) -> list[object]:
         return [
             (raw.first.name, raw.first.position[0], raw.second.position[0])
-            for raw in scopes.redefined(facts(source))
+            for raw in scopes.redefined(_facts(source))
         ]
 
     def test_a_name_bound_twice_with_no_read_between_is_found(self):
@@ -441,7 +441,7 @@ class TheLoopClosures(unittest.TestCase):
     def found(self, source: str) -> list[object]:
         return [
             (char.loop.name, char.function.lineno, char.read.name)
-            for char in scopes.loop_closures(facts(source))
+            for char in scopes.loop_closures(_facts(source))
         ]
 
     def test_a_function_in_a_for_loop_that_reads_the_variable(self):
@@ -498,7 +498,7 @@ class TheReassignedTargets(unittest.TestCase):
     def found(self, source: str) -> list[object]:
         return [
             (raw.loop.name, raw.again.position[0])
-            for raw in scopes.reassigned_targets(facts(source))
+            for raw in scopes.reassigned_targets(_facts(source))
         ]
 
     def test_each_way_of_binding_it_again_is_found(self):
@@ -531,7 +531,7 @@ class TheReassignedTargets(unittest.TestCase):
 
 class TheUnusedLoopVariables(unittest.TestCase):
     def names(self, source: str) -> list[object]:
-        return names(scopes.unused_loop_variables(facts(source)))
+        return names(scopes.unused_loop_variables(_facts(source)))
 
     def test_a_variable_the_body_does_not_read_is_found(self):
         self.assertEqual(self.names("for i in x:\n    pass\n"), ["i"])
@@ -563,16 +563,16 @@ class TheLimits(unittest.TestCase):
     def test_the_deepest_elif_chain_the_checker_accepts(self):
         lines = ["if a0:\n    pass\n"]
         lines += [f"elif a{number}:\n    pass\n" for number in range(1, 1000)]
-        found = facts("".join(lines))
+        found = _facts("".join(lines))
         self.assertEqual(len(found.reads), 1000)
 
     def test_the_longest_expression_the_checker_accepts(self):
-        found = facts("x = " + " + ".join(["a"] * 2400) + "\n")
+        found = _facts("x = " + " + ".join(["a"] * 2400) + "\n")
         self.assertEqual(len(found.reads), 2400)
 
     def test_the_recursion_limit_is_restored(self):
         before = sys.getrecursionlimit()
-        facts("x = 1\n")
+        _facts("x = 1\n")
         self.assertEqual(sys.getrecursionlimit(), before)
 
     def test_the_recursion_limit_is_restored_after_a_fault(self):

@@ -26,13 +26,13 @@ def function(source: str) -> ast.AST:
     raise AssertionError("no function")
 
 
-def body(*lines: str, head: str = "def f():") -> str:
+def _body(*lines: str, head: str = "def f():") -> str:
     return head + "\n" + "".join("    " + line + "\n" for line in lines)
 
 
 class TheScore(unittest.TestCase):
     def score(self, *lines: str) -> int:
-        return complexity.score(function(body(*lines)))
+        return complexity.score(function(_body(*lines)))
 
     def test_a_plain_function_scores_1(self):
         self.assertEqual(self.score("pass"), 1)
@@ -144,7 +144,7 @@ class TheParameters(unittest.TestCase):
 
 class TheReturns(unittest.TestCase):
     def count(self, *lines: str) -> int:
-        return complexity.returns(function(body(*lines)))
+        return complexity.returns(function(_body(*lines)))
 
     def test_the_count_at_the_limit_and_above(self):
         for count in (0, 1, 3, 4, 5):
@@ -171,7 +171,7 @@ class TheReturns(unittest.TestCase):
 
 class TheNesting(unittest.TestCase):
     def depth(self, *lines: str, head: str = "def f():") -> int:
-        return complexity.nesting(function(body(*lines, head=head)))
+        return complexity.nesting(function(_body(*lines, head=head)))
 
     def test_no_block_is_0(self):
         self.assertEqual(self.depth("x = 1", "return x"), 0)

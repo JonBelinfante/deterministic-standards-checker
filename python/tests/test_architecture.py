@@ -168,7 +168,7 @@ def module_name(path: Path, root: Path) -> str:
     return ".".join(parts)
 
 
-def known_modules(root: Path) -> set[object]:
+def _known_modules(root: Path) -> set[object]:
     return {module_name(path, root) for path in root.rglob("*.py")}
 
 
@@ -185,15 +185,15 @@ def imported(node: ast.AST, known: set[object]) -> list[object]:
         The result.
     """
     if isinstance(node, ast.Import):
-        return [classify(alias.name, [], known) for alias in node.names]
+        return [_classify(alias.name, [], known) for alias in node.names]
     if isinstance(node, ast.ImportFrom) and node.module:
         return [
-            classify(node.module, [alias.name for alias in node.names], known)
+            _classify(node.module, [alias.name for alias in node.names], known)
         ]
     return []
 
 
-def classify(dotted: str, names: list[object], known: set[object]) -> tuple[
+def _classify(dotted: str, names: list[object], known: set[object]) -> tuple[
     object, ...
 ]:
     if dotted != NAME and not dotted.startswith(NAME + "."):
@@ -226,7 +226,7 @@ def allowed_modules(module: str, known: set[object]) -> set[object]:
     return FAMILY_MAY if family_module(module) else ALLOWED.get(module, set())
 
 
-def import_problems(module: str, tree: ast.AST, known: set[object]) -> list[
+def _import_problems(module: str, tree: ast.AST, known: set[object]) -> list[
     object
 ]:
     allowed = allowed_modules(module, known)
@@ -243,17 +243,17 @@ def import_problems(module: str, tree: ast.AST, known: set[object]) -> list[
     return found
 
 
-def call_problems(module: str, tree: ast.AST) -> list[object]:
+def _call_problems(module: str, tree: ast.AST) -> list[object]:
     found = []
     for node in ast.walk(tree):
-        found += name_call_problems(module, node)
-        found += attribute_problems(module, node)
+        found += _name_call_problems(module, node)
+        found += _attribute_problems(module, node)
         if isinstance(node, ast.Constant) and isinstance(node.value, float):
             found.append(f"{module or NAME} has a float")
     return found
 
 
-def name_call_problems(module: str, node: ast.AST) -> list[object]:
+def _name_call_problems(module: str, node: ast.AST) -> list[object]:
     if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
         return []
     name = node.func.id
@@ -262,7 +262,7 @@ def name_call_problems(module: str, node: ast.AST) -> list[object]:
     return []
 
 
-def attribute_problems(module: str, node: ast.AST) -> list[object]:
+def _attribute_problems(module: str, node: ast.AST) -> list[object]:
     if isinstance(node, ast.Attribute) and (
         node.attr in BANNED_ATTRIBUTES or reads_input(node.attr, module)
     ):
@@ -285,8 +285,8 @@ def reads_input(name: str, module: str) -> bool:
     return name in INPUT_CALLS and module not in INPUT_MODULES
 
 
-def problems(root: Path) -> list[object]:
-    known = known_modules(root)
+def _problems(root: Path) -> list[object]:
+    known = _known_modules(root)
     found = []
     for path in sorted(root.rglob("*.py")):
         module = module_name(path, root)
@@ -294,8 +294,8 @@ def problems(root: Path) -> list[object]:
             found.append(f"{module} is not in the table of allowed imports")
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        found += import_problems(module, tree, known)
-        found += call_problems(module, tree)
+        found += _import_problems(module, tree, known)
+        found += _call_problems(module, tree)
     return found
 
 
@@ -317,7 +317,7 @@ def family_module(module: str) -> bool:
 
 class TheLayering(unittest.TestCase):
     def test_the_checker_follows_the_table_of_allowed_imports(self):
-        self.assertEqual(problems(PACKAGE), [])
+        self.assertEqual(_problems(PACKAGE), [])
 
     def test_every_row_names_modules_of_the_design(self):
         for module, allowed in ALLOWED.items():
@@ -335,7 +335,7 @@ class TheChecks(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-            return problems(root)
+            return _problems(root)
 
     def test_a_module_may_import_what_its_row_allows(self):
         self.assertEqual(

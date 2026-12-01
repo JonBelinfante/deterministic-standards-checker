@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from typing import override
 from unittest import mock
 
 from pythoncheck import catalogue, cli, version
@@ -31,23 +32,26 @@ DATA = catalogue.Catalogue({
 })
 
 
-class Quiet(base.Rule):
+class _Quiet(base.Rule):
     rule_id = "PYT-FAKE-001"
 
+    @override
     def check_source(self, source):
         return base.Outcome(True)
 
 
-class NoisyAtLineTwo(base.Rule):
+class _NoisyAtLineTwo(base.Rule):
     rule_id = "PYT-FAKE-002"
 
+    @override
     def check_source(self, source):
         return base.Outcome(True, (base.Finding(2, 1, "a fake finding"),))
 
 
-class Raises(base.Rule):
+class _Raises(base.Rule):
     rule_id = "PYT-FAKE-002"
 
+    @override
     def check_source(self, source):
         raise KeyError("password=hunter2")
 
@@ -67,16 +71,18 @@ class WithFolder(unittest.TestCase):
 
 
 class TheCheck(WithFolder):
+    """Tests of the check."""
+
     def test_a_file_that_conforms_is_exit_0(self):
         code, out, err = self.run_cli("check", "--root", str(self.root),
-                                      "a.py", rules=[Quiet()])
+                                      "a.py", rules=[_Quiet()])
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("a.py: conforms to the Python standard, version 1", out)
 
     def test_a_file_that_does_not_conform_is_exit_1(self):
         code, out, _ = self.run_cli("check", "--root", str(self.root), "a.py",
-                                    rules=[Quiet(), NoisyAtLineTwo()])
+                                    rules=[_Quiet(), _NoisyAtLineTwo()])
         self.assertEqual(code, 1)
         self.assertIn("a.py:2:1  PYT-FAKE-002  (P1)", out)
         self.assertIn("  Found: a fake finding", out)
@@ -85,7 +91,7 @@ class TheCheck(WithFolder):
     def test_the_format_json(self):
         code, out, _ = self.run_cli("check", "--root", str(self.root),
                                     "--format", "json", "a.py",
-                                    rules=[Quiet(), NoisyAtLineTwo()])
+                                    rules=[_Quiet(), _NoisyAtLineTwo()])
         data = json.loads(out)
         self.assertEqual(code, 1)
         self.assertEqual(data["result"], "does-not-conform")
@@ -95,17 +101,19 @@ class TheCheck(WithFolder):
     def test_several_files_are_reported_in_path_order(self):
         (self.root / "b.py").write_text("x = 1\n", encoding="utf-8")
         _, out, _ = self.run_cli("check", "--root", str(self.root), "b.py",
-                                 "a.py", rules=[Quiet()])
+                                 "a.py", rules=[_Quiet()])
         self.assertLess(out.index("a.py:"), out.index("b.py:"))
 
     def test_the_same_run_gives_the_same_bytes(self):
         arguments = ("check", "--root", str(self.root), "a.py")
-        first = self.run_cli(*arguments, rules=[NoisyAtLineTwo()])
-        second = self.run_cli(*arguments, rules=[NoisyAtLineTwo()])
+        first = self.run_cli(*arguments, rules=[_NoisyAtLineTwo()])
+        second = self.run_cli(*arguments, rules=[_NoisyAtLineTwo()])
         self.assertEqual(first, second)
 
 
 class TheInputErrors(WithFolder):
+    """Tests of the input errors."""
+
     def test_a_missing_file_is_exit_2(self):
         code, out, err = self.run_cli("check", "--root", str(self.root),
                                       "nope.py")
@@ -146,9 +154,11 @@ class TheInputErrors(WithFolder):
 
 
 class TheFaults(WithFolder):
+    """Tests of the faults."""
+
     def test_a_rule_that_raises_is_exit_3_and_hides_the_value(self):
         code, out, err = self.run_cli("check", "--root", str(self.root),
-                                      "a.py", rules=[Quiet(), Raises()])
+                                      "a.py", rules=[_Quiet(), _Raises()])
         self.assertEqual((code, out), (3, ""))
         self.assertEqual(
             err, "pythoncheck: did not run: rule PYT-FAKE-002 failed on "
@@ -158,7 +168,7 @@ class TheFaults(WithFolder):
     def test_the_time_limit_is_exit_3(self):
         ticks = itertools.chain([0, 0, 0], itertools.repeat(6_000_000_000))
         code, out, err = self.run_cli(
-            "check", "--root", str(self.root), "a.py", rules=[Quiet()],
+            "check", "--root", str(self.root), "a.py", rules=[_Quiet()],
             clock=lambda: next(ticks))
         self.assertEqual((code, out), (3, ""))
         self.assertIn("did not run: the time limit of 5 seconds", err)
@@ -166,7 +176,7 @@ class TheFaults(WithFolder):
     def test_a_file_that_takes_too_long_to_parse_is_exit_3(self):
         ticks = itertools.chain([0], itertools.repeat(6_000_000_000))
         code, out, err = self.run_cli(
-            "check", "--root", str(self.root), "a.py", rules=[Quiet()],
+            "check", "--root", str(self.root), "a.py", rules=[_Quiet()],
             clock=lambda: next(ticks))
         self.assertEqual((code, out), (3, ""))
         self.assertEqual(
@@ -231,7 +241,9 @@ class TheOtherCommands(unittest.TestCase):
 
 
 class TheRealChecker(WithFolder):
-    def run_module(self, *arguments: str) -> subprocess.CompletedProcess:
+    """Tests of the real checker."""
+
+    def _run_module(self, *arguments: str) -> subprocess.CompletedProcess:
         env = {"PATH": os.environ.get("PATH", ""),
                "PYTHONPATH": str(PYTHON_FOLDER)}
         return subprocess.run(
@@ -240,20 +252,20 @@ class TheRealChecker(WithFolder):
             check=False)
 
     def test_the_version_through_a_process(self):
-        done = self.run_module("version")
+        done = self._run_module("version")
         self.assertEqual(done.returncode, 0)
         self.assertEqual(done.stdout, f"pythoncheck {version.__version__}\n")
 
     def test_a_check_through_a_process(self):
         text = "# python-kind: test\nVALUE = 1\n"
-        (self.root / "test_a.py").write_text(text)
-        done = self.run_module("check", "--root", ".", "test_a.py")
+        (self.root / "test_a.py").write_text(text, encoding="utf-8")
+        done = self._run_module("check", "--root", ".", "test_a.py")
         self.assertEqual(done.returncode, 0)
         self.assertIn("test_a.py: conforms to the Python standard, version 1",
                       done.stdout)
 
     def test_a_usage_error_through_a_process(self):
-        done = self.run_module("check")
+        done = self._run_module("check")
         self.assertEqual(done.returncode, 2)
         self.assertIn("usage:", done.stderr)
 

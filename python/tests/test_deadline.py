@@ -9,7 +9,7 @@ from pythoncheck import deadline
 SECOND = 1_000_000_000
 
 
-class Clock:
+class _Clock:
     def __init__(self) -> None:
         self.now = 1000
 
@@ -23,17 +23,17 @@ class TheDeadline(unittest.TestCase):
         self.assertIsInstance(deadline.LIMIT_NANOSECONDS, int)
 
     def test_nothing_has_passed(self):
-        clock = Clock()
+        clock = _Clock()
         deadline.Deadline(clock).check("a.py")
 
     def test_exactly_five_seconds_passes(self):
-        clock = Clock()
+        clock = _Clock()
         limit = deadline.Deadline(clock)
         clock.now += 5 * SECOND
         limit.check("a.py")
 
     def test_one_nanosecond_over_does_not(self):
-        clock = Clock()
+        clock = _Clock()
         limit = deadline.Deadline(clock)
         clock.now += 5 * SECOND + 1
         with self.assertRaises(deadline.TimeLimitError) as caught:
@@ -42,7 +42,7 @@ class TheDeadline(unittest.TestCase):
                          "the time limit of 5 seconds was reached at a.py")
 
     def test_a_limit_of_its_own(self):
-        clock = Clock()
+        clock = _Clock()
         limit = deadline.Deadline(clock, 10)
         clock.now += 10
         limit.check("x")
@@ -51,7 +51,7 @@ class TheDeadline(unittest.TestCase):
             limit.check("x")
 
     def test_the_clock_is_read_when_it_starts(self):
-        clock = Clock()
+        clock = _Clock()
         clock.now = 7 * SECOND
         limit = deadline.Deadline(clock)
         clock.now += 4 * SECOND
@@ -60,7 +60,7 @@ class TheDeadline(unittest.TestCase):
 
 class TheFactory(unittest.TestCase):
     def test_each_file_gets_a_new_deadline(self):
-        clock = Clock()
+        clock = _Clock()
         make = deadline.factory(clock)
         first = make()
         clock.now += 6 * SECOND

@@ -56,7 +56,7 @@ SNIPPETS = {
 }
 
 
-def written(snippet: str, profile: str) -> bytes:
+def _written(snippet: str, profile: str) -> bytes:
     return f"# python-kind: {profile}\n{snippet}".encode("utf-8")
 
 
@@ -98,7 +98,7 @@ class NothingIsPrintedBack(unittest.TestCase):
         for name, snippet in SNIPPETS.items():
             for profile in PROFILES:
                 with self.subTest(snippet=name, profile=profile):
-                    found = leaks(written(snippet, profile), self.rules,
+                    found = leaks(_written(snippet, profile), self.rules,
                                   self.data)
                     self.assertEqual(found, [])
 
@@ -109,7 +109,7 @@ class NothingIsPrintedBack(unittest.TestCase):
                 self.assertEqual(found, [])
 
     def test_a_file_that_is_not_text_does_not_leak(self):
-        data = written(SNIPPETS["assigned to a sensitive name"], "script")
+        data = _written(SNIPPETS["assigned to a sensitive name"], "script")
         found = leaks(data + b"\xff\xfe", self.rules, self.data)
         self.assertEqual(found, [])
 
@@ -140,7 +140,7 @@ class TheFrameworkFindsALeak(unittest.TestCase):
                        "principles": ["P1"], "text": "t", "why": "w",
                        "fix": "f", "profiles": ["S", "L", "T"]}],
         })
-        found = leaks(written(SNIPPETS["a print"], "script"), [Quotes()], data)
+        found = leaks(_written(SNIPPETS["a print"], "script"), [Quotes()], data)
         self.assertEqual(found, ["text output, exit 1", "json output, exit 1"])
 
     def test_a_rule_that_raises_with_a_value_is_caught_in_the_error(self):
@@ -158,7 +158,7 @@ class TheFrameworkFindsALeak(unittest.TestCase):
                        "principles": ["P1"], "text": "t", "why": "w",
                        "fix": "f", "profiles": ["S", "L", "T"]}],
         })
-        found = leaks(written(SNIPPETS["a print"], "script"), [Raises()], data)
+        found = leaks(_written(SNIPPETS["a print"], "script"), [Raises()], data)
         self.assertEqual(found, [])
 
     def test_the_marker_is_in_every_snippet(self):

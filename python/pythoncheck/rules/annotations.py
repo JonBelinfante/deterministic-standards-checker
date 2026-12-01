@@ -440,8 +440,8 @@ def defaulted(
     """
     arguments = function.args
     positional = arguments.posonlyargs + arguments.args
-    pairs = list(zip(reversed(positional), reversed(arguments.defaults)))
-    return pairs + list(zip(arguments.kwonlyargs, arguments.kw_defaults))
+    pairs = list(zip(reversed(positional), reversed(arguments.defaults), strict=False))
+    return pairs + list(zip(arguments.kwonlyargs, arguments.kw_defaults, strict=False))
 
 
 class NoImplicitOptional(base.TreeRule):

@@ -7,7 +7,7 @@ import unittest
 from pythoncheck import literals
 
 
-def texts(nodes) -> list[object]:
+def _texts(nodes) -> list[object]:
     return [node.value for node in nodes]
 
 
@@ -101,7 +101,7 @@ class TheDocstrings(unittest.TestCase):
         )
         found = literals.docstrings(ast.parse(source))
         self.assertEqual(
-            sorted(texts(found)),
+            sorted(_texts(found)),
             ["Async.", "Class.", "Method.", "Module.", "Second."],
         )
 
@@ -118,7 +118,7 @@ class TheDocstrings(unittest.TestCase):
 
 class TheStringLiterals(unittest.TestCase):
     def found(self, source: str) -> list[object]:
-        return texts(literals.string_literals(ast.parse(source)))
+        return _texts(literals.string_literals(ast.parse(source)))
 
     def test_they_are_in_source_order(self):
         source = "def f():\n    a = 'x'\n    return ['y', 'z']\nb = 'w'\n"
@@ -141,7 +141,7 @@ class TheStringLiterals(unittest.TestCase):
 
 class TheRepeatedStrings(unittest.TestCase):
     def found(self, source: str) -> list[object]:
-        return [texts(group) for group in literals.repeated(ast.parse(source))]
+        return [_texts(group) for group in literals.repeated(ast.parse(source))]
 
     def test_twice_is_allowed_and_three_times_is_found(self):
         self.assertEqual(self.found("a = 'x'\nb = 'x'\n"), [])

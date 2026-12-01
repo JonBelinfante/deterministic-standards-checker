@@ -12,6 +12,7 @@ named rule alone. The other rules may report on the sample.
 from pathlib import Path
 import tempfile
 import unittest
+from typing import override
 
 from pythoncheck import catalogue, deadline
 from pythoncheck.orchestrator import Orchestrator
@@ -23,11 +24,11 @@ GOLDEN = Path(__file__).resolve().parent.parent / "testdata" / "golden"
 KINDS = ("pass", "fail")
 
 
-def samples(root: Path, rule_id: str, kind: str) -> list[object]:
+def _samples(root: Path, rule_id: str, kind: str) -> list[object]:
     return sorted((root / rule_id / kind).glob("*.py"))
 
 
-def expected(path: Path) -> list[object]:
+def _expected(path: Path) -> list[object]:
     text = path.with_suffix(".expected").read_text(encoding="utf-8")
     return [
         tuple(int(number) for number in word.split(":"))
@@ -35,7 +36,7 @@ def expected(path: Path) -> list[object]:
     ]
 
 
-def source_of(path: Path) -> Source:
+def _source_of(path: Path) -> Source:
     data = path.read_bytes()
     return Source(path.name, data, parse.parse(data))
 
@@ -52,7 +53,7 @@ def problems(rule: base.Rule, root: Path) -> list[object]:
     """
     found = []
     for kind in KINDS:
-        paths = samples(root, rule.rule_id, kind)
+        paths = _samples(root, rule.rule_id, kind)
         if not paths:
             found.append(f"{rule.rule_id} has no {kind} sample")
         for path in paths:
@@ -74,12 +75,12 @@ def sample_problems(rule: base.Rule, kind: str, path: Path) -> list[object]:
     name = f"{rule.rule_id} {kind}/{path.name}"
     if not path.with_suffix(".expected").exists():
         return [f"{name} has no expected file"]
-    want = expected(path)
+    want = _expected(path)
     if bool(want) != (kind == "fail"):
         return [f"{name} expects the wrong kind of result"]
     got = [
         (item.line, item.column)
-        for item in rule.check(source_of(path)).findings
+        for item in rule.check(_source_of(path)).findings
     ]
     return [] if got == want else [f"{name} gave {got}, not {want}"]
 
@@ -101,17 +102,18 @@ class EveryRuleGivesTheRecordedResult(unittest.TestCase):
         rules = registry.all_rules()
         orchestrator = Orchestrator(data, rules, deadline.factory())
         for rule in rules:
-            for path in samples(GOLDEN, rule.rule_id, "fail"):
-                (result,) = orchestrator.check([source_of(path)])
+            for path in _samples(GOLDEN, rule.rule_id, "fail"):
+                (result,) = orchestrator.check([_source_of(path)])
                 got = [(raw.line, raw.column) for raw in result.reports
                        if raw.rule == rule.rule_id]
                 with self.subTest(rule=rule.rule_id, sample=path.name):
-                    self.assertEqual(got, expected(path))
+                    self.assertEqual(got, _expected(path))
 
 
-class ALongLine(base.TokenRule):
+class _ALongLine(base.TokenRule):
     rule_id = "PYT-FAKE-001"
 
+    @override
     def check_tokens(self, found, source):
         return base.Outcome(
             True,
@@ -132,7 +134,7 @@ class TheRunnerItself(unittest.TestCase):
         self.root = Path(folder.name)
 
     def sample(self, kind: str, name: str, text: str, want: str | None):
-        path = self.root / ALongLine.rule_id / kind / f"{name}.py"
+        path = self.root / _ALongLine.rule_id / kind / f"{name}.py"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         if want is not None:
@@ -141,43 +143,43 @@ class TheRunnerItself(unittest.TestCase):
     def test_correct_samples_give_no_problem(self):
         self.sample("pass", "short", "x = 1\n", "")
         self.sample("fail", "long", "x = 1\nabcdefghij = 2\n", "2:1")
-        self.assertEqual(problems(ALongLine(), self.root), [])
+        self.assertEqual(problems(_ALongLine(), self.root), [])
 
     def test_a_missing_kind_is_found(self):
         self.sample("pass", "short", "x = 1\n", "")
-        self.assertEqual(problems(ALongLine(), self.root),
+        self.assertEqual(problems(_ALongLine(), self.root),
                          ["PYT-FAKE-001 has no fail sample"])
 
     def test_a_missing_expected_file_is_found(self):
         self.sample("pass", "short", "x = 1\n", None)
         self.sample("fail", "long", "abcdefghij = 2\n", "1:1")
-        self.assertEqual(problems(ALongLine(), self.root),
+        self.assertEqual(problems(_ALongLine(), self.root),
                          ["PYT-FAKE-001 pass/short.py has no expected file"])
 
     def test_a_pass_sample_that_expects_findings_is_found(self):
         self.sample("pass", "short", "x = 1\n", "1:1")
         self.sample("fail", "long", "abcdefghij = 2\n", "1:1")
         self.assertEqual(
-            problems(ALongLine(), self.root),
+            problems(_ALongLine(), self.root),
             ["PYT-FAKE-001 pass/short.py expects the wrong kind of result"])
 
     def test_a_fail_sample_that_expects_nothing_is_found(self):
         self.sample("pass", "short", "x = 1\n", "")
         self.sample("fail", "long", "abcdefghij = 2\n", "")
         self.assertEqual(
-            problems(ALongLine(), self.root),
+            problems(_ALongLine(), self.root),
             ["PYT-FAKE-001 fail/long.py expects the wrong kind of result"])
 
     def test_a_result_that_differs_from_the_expected_one_is_found(self):
         self.sample("pass", "short", "abcdefghij = 1\n", "")
         self.sample("fail", "long", "abcdefghij = 2\n", "1:3")
         self.assertEqual(
-            problems(ALongLine(), self.root),
+            problems(_ALongLine(), self.root),
             ["PYT-FAKE-001 pass/short.py gave [(1, 1)], not []",
              "PYT-FAKE-001 fail/long.py gave [(1, 1)], not [(1, 3)]"])
 
     def test_several_positions_are_read_in_order(self):
         self.sample("fail", "two", "abcdefghij = abcdefghijk\n", "1:1 1:14")
-        path = self.root / ALongLine.rule_id / "fail" / "two.py"
-        self.assertEqual(expected(path), [(1, 1), (1, 14)])
-        self.assertEqual(sample_problems(ALongLine(), "fail", path), [])
+        path = self.root / _ALongLine.rule_id / "fail" / "two.py"
+        self.assertEqual(_expected(path), [(1, 1), (1, 14)])
+        self.assertEqual(sample_problems(_ALongLine(), "fail", path), [])

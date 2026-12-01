@@ -182,7 +182,7 @@ class TheOrderRule(unittest.TestCase):
         self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_dunder_assignment_after_an_import_is_out_of_order(self):
-        text = HEADER + 'import os\n__all__ = []\n'
+        text = HEADER + "import os\n__all__ = []\n"
         self.assertEqual(_positions(self.rule, text), [(3, 1)])
 
     def test_every_late_statement_is_reported(self):
@@ -191,11 +191,11 @@ class TheOrderRule(unittest.TestCase):
         self.assertEqual(_positions(self.rule, text), [(3, 1), (4, 1), (6, 1)])
 
     def test_an_augmented_all_counts_as_a_dunder_assignment(self):
-        text = HEADER + 'import os\n__all__ += []\n'
+        text = HEADER + "import os\n__all__ += []\n"
         self.assertEqual(_positions(self.rule, text), [(3, 1)])
 
     def test_code_is_not_judged_and_a_late_import_is_imp_003(self):
-        text = HEADER + 'x = 1\nimport os\n'
+        text = HEADER + "x = 1\nimport os\n"
         self.assertEqual(_positions(self.rule, text), [])
         text = HEADER + 'import os\nx = 1\n__version__ = "1"\n'
         self.assertEqual(_positions(self.rule, text), [(4, 1)])
@@ -218,7 +218,7 @@ class TheOrderRule(unittest.TestCase):
             self.assertEqual(_positions(self.rule, text), [(3, 1)])
 
     def test_a_name_that_is_not_a_dunder_is_not_a_dunder_assignment(self):
-        text = HEADER + 'import os\n_private_ = 1\n__x = 2\n'
+        text = HEADER + "import os\n_private_ = 1\n__x = 2\n"
         self.assertEqual(_positions(self.rule, text), [])
 
 

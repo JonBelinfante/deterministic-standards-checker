@@ -989,7 +989,7 @@ def redefined(facts: Analysis) -> tuple[object, ...]:
         groups.setdefault(key, []).append(binding)
     found = []
     for group in groups.values():
-        for first, second in zip(group, group[1:]):
+        for first, second in zip(group, group[1:], strict=False):
             if {first.kind, second.kind} <= REDEFINED_KINDS:
                 if not read_between(facts, first, second):
                     found.append(Redefinition(first, second))

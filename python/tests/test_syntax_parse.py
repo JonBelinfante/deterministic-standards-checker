@@ -5,13 +5,13 @@ from unittest import mock
 from pythoncheck.syntax import errors, parse, tokens
 
 
-def read(text):
+def _read(text):
     return parse.parse(text.encode("utf-8"))
 
 
 class ThePlainFile(unittest.TestCase):
     def test_a_good_file_has_a_profile_tokens_and_a_tree(self):
-        result = read("# python-kind: library\nx = 1\n")
+        result = _read("# python-kind: library\nx = 1\n")
         self.assertEqual(result.profile, "library")
         self.assertIsNone(result.error)
         self.assertEqual(result.newer, ())
@@ -19,12 +19,12 @@ class ThePlainFile(unittest.TestCase):
         self.assertIsNotNone(result.module)
 
     def test_a_file_with_no_declaration_still_gets_a_tree(self):
-        result = read("x = 1\n")
+        result = _read("x = 1\n")
         self.assertIsNone(result.profile)
         self.assertIsNotNone(result.module)
 
     def test_an_empty_file_parses(self):
-        result = read("")
+        result = _read("")
         self.assertIsNone(result.error)
         self.assertIsNotNone(result.module)
 
@@ -52,17 +52,17 @@ class TheFaults(unittest.TestCase):
         self.assertIsNone(result.module)
 
     def test_a_syntax_error_is_at_line_1_and_has_no_tree(self):
-        result = read("a = 1\ndef f(:\n")
+        result = _read("a = 1\ndef f(:\n")
         self.assertEqual(result.error, errors.ParseError(1, 0, "syntax"))
         self.assertIsNone(result.module)
 
     def test_the_profile_is_still_read_when_the_file_does_not_parse(self):
-        result = read("# python-kind: script\ndef f(:\n")
+        result = _read("# python-kind: script\ndef f(:\n")
         self.assertEqual(result.profile, "script")
 
     def test_a_file_over_a_limit_fails_without_a_parse(self):
         text = "x = " + "(" * 101 + "1" + ")" * 101 + "\n"
-        result = read(text)
+        result = _read(text)
         self.assertEqual(result.error.kind, "nesting")
         self.assertIsNone(result.tree)
 
@@ -77,21 +77,21 @@ class TheNewerForms(unittest.TestCase):
         for text in ("def f[T=int](): pass\n", "x = t'a'\n",
                      "try:\n    pass\nexcept A, B:\n    pass\n"):
             with self.subTest(text=text):
-                result = read(text)
+                result = _read(text)
                 self.assertEqual(len(result.newer), 1)
                 self.assertIsNone(result.tree)
                 self.assertIsNone(result.error)
                 self.assertIsNone(result.module)
 
     def test_a_file_with_a_newer_form_has_no_tokens_for_the_rules(self):
-        self.assertIsNone(read("x = t'a'\n").tokens)
+        self.assertIsNone(_read("x = t'a'\n").tokens)
 
     def test_the_profile_is_read_from_a_file_with_a_newer_form(self):
-        result = read("# python-kind: library\nx = t'a'\n")
+        result = _read("# python-kind: library\nx = t'a'\n")
         self.assertEqual(result.profile, "library")
 
     def test_a_newer_form_in_a_file_that_cannot_be_split_is_not_seen(self):
-        result = read("x = (1,\nt'x'\n")
+        result = _read("x = (1,\nt'x'\n")
         self.assertEqual(result.newer, ())
         self.assertEqual(result.error.kind, "syntax")
 
@@ -101,12 +101,12 @@ class TheTwoFaultsAtOnce(unittest.TestCase):
         broken = tokens.Tokens((), errors.ParseError(1, 0, "tokens"))
         with mock.patch("pythoncheck.syntax.tokens.tokenise",
                         return_value=broken):
-            result = read("x = 1\n")
+            result = _read("x = 1\n")
         self.assertEqual(result.error, errors.ParseError(1, 0, "tokens"))
 
     def test_a_tree_error_wins_over_a_split_error(self):
         broken = tokens.Tokens((), errors.ParseError(1, 0, "tokens"))
         with mock.patch("pythoncheck.syntax.tokens.tokenise",
                         return_value=broken):
-            result = read("x = (\n")
+            result = _read("x = (\n")
         self.assertEqual(result.error.kind, "syntax")

@@ -39,7 +39,7 @@ EMPTY = {
 }
 
 
-def full_catalogue(document: str, families: list[object]) -> catalogue.Catalogue:
+def _full_catalogue(document: str, families: list[object]) -> catalogue.Catalogue:
     merged = import_family.merge(EMPTY, document, families)
     return catalogue.Catalogue(merged)
 
@@ -124,18 +124,18 @@ class ThePartsOfAFamily(unittest.TestCase):
                          ["PYT-DOC-001", "PYT-DOC-002"])
 
     def test_a_family_built_in_parts_keeps_its_whole_table(self):
-        data = full_catalogue(DOCUMENT, ["DOC-002"])
+        data = _full_catalogue(DOCUMENT, ["DOC-002"])
         self.assertEqual(standard_docs.render(DOCUMENT, data), DOCUMENT)
 
     def test_a_built_rule_is_written_from_the_data_and_the_rest_is_kept(self):
-        data = full_catalogue(DOCUMENT.replace("Why two.", "Because."),
+        data = _full_catalogue(DOCUMENT.replace("Why two.", "Because."),
                               ["DOC-002"])
         after = standard_docs.render(DOCUMENT, data)
         self.assertEqual(after, DOCUMENT.replace("Why two.", "Because."))
         self.assertIn("Text with a \\| bar.", after)
 
     def test_a_rule_the_table_does_not_have_is_added_at_the_end(self):
-        data = full_catalogue(DOCUMENT, ["DOC"])
+        data = _full_catalogue(DOCUMENT, ["DOC"])
         shorter = DOCUMENT.replace(
             "| DOC-002 | Second. | Why two. | Fix two. | P3 | all |\n", "")
         after = standard_docs.render(shorter, data)
@@ -144,31 +144,31 @@ class ThePartsOfAFamily(unittest.TestCase):
 
 class TheTables(unittest.TestCase):
     def test_what_is_imported_is_written_back_unchanged(self):
-        data = full_catalogue(DOCUMENT, ["DOC", "CMT"])
+        data = _full_catalogue(DOCUMENT, ["DOC", "CMT"])
         self.assertEqual(standard_docs.render(DOCUMENT, data), DOCUMENT)
 
     def test_a_changed_rule_changes_its_table_only(self):
-        data = full_catalogue(DOCUMENT.replace("Why two.", "Because."),
+        data = _full_catalogue(DOCUMENT.replace("Why two.", "Because."),
                               ["DOC", "CMT"])
         after = standard_docs.render(DOCUMENT, data)
         self.assertEqual(after, DOCUMENT.replace("Why two.", "Because."))
 
     def test_a_table_with_no_rules_in_the_data_is_kept(self):
-        data = full_catalogue(DOCUMENT, ["DOC"])
+        data = _full_catalogue(DOCUMENT, ["DOC"])
         self.assertEqual(standard_docs.render(DOCUMENT, data), DOCUMENT)
 
     def test_a_bar_is_escaped(self):
-        data = full_catalogue(DOCUMENT, ["DOC"])
+        data = _full_catalogue(DOCUMENT, ["DOC"])
         self.assertIn("Text with a \\| bar.",
                       standard_docs.render(DOCUMENT, data))
 
     def test_a_family_with_rules_and_no_table_is_refused(self):
-        data = full_catalogue(DOCUMENT, ["DOC", "CMT"])
+        data = _full_catalogue(DOCUMENT, ["DOC", "CMT"])
         with self.assertRaises(ValueError):
             standard_docs.render("No tables here.\n", data)
 
     def test_a_marker_that_is_wrong_is_refused(self):
-        data = full_catalogue(DOCUMENT, ["DOC"])
+        data = _full_catalogue(DOCUMENT, ["DOC"])
         cases = {
             "unclosed": "<!-- rules:begin DOC -->\n",
             "a second begin": "<!-- rules:begin DOC -->\n"
@@ -188,7 +188,7 @@ class TheStandardItself(unittest.TestCase):
     def test_every_family_of_the_standard_is_read_and_written_back(self):
         document = STANDARD.read_text(encoding="utf-8")
         families = import_family.family_order(document)
-        data = full_catalogue(document, families)
+        data = _full_catalogue(document, families)
         self.assertEqual(len(families), 23)
         self.assertEqual(len(data.rules), 189)
         self.assertEqual(standard_docs.render(document, data), document)
@@ -196,7 +196,7 @@ class TheStandardItself(unittest.TestCase):
     def test_every_rule_of_the_standard_has_text_reason_and_fix(self):
         document = STANDARD.read_text(encoding="utf-8")
         families = import_family.family_order(document)
-        for rule in full_catalogue(document, families).rules:
+        for rule in _full_catalogue(document, families).rules:
             with self.subTest(rule=rule.id):
                 self.assertTrue(rule.text and rule.why and rule.fix)
 
@@ -229,7 +229,7 @@ class TheCommandLines(unittest.TestCase):
             stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
             stack.enter_context(mock.patch.object(
                 catalogue.Catalogue, "load",
-                return_value=full_catalogue(DOCUMENT, ["DOC", "CMT"])))
+                return_value=_full_catalogue(DOCUMENT, ["DOC", "CMT"])))
             return standard_docs.main()
 
     def test_the_import_writes_the_data(self):
@@ -239,7 +239,7 @@ class TheCommandLines(unittest.TestCase):
 
     def test_the_import_of_an_unknown_family_is_exit_2(self):
         self.assertEqual(self.run_import("NOPE"), 2)
-        self.assertEqual(json.loads(self.rules.read_text())["rules"], [])
+        self.assertEqual(json.loads(self.rules.read_text(encoding="utf-8"))["rules"], [])
 
     def test_the_import_of_a_missing_document_is_exit_2(self):
         self.document.unlink()
@@ -247,19 +247,19 @@ class TheCommandLines(unittest.TestCase):
 
     def test_the_docs_are_unchanged_when_they_match(self):
         self.assertEqual(self.run_docs(str(self.document)), 0)
-        self.assertEqual(self.document.read_text(), DOCUMENT)
+        self.assertEqual(self.document.read_text(encoding="utf-8"), DOCUMENT)
 
     def test_the_docs_are_written_when_they_differ(self):
         edited = DOCUMENT.replace("Second.", "Edited by hand.")
         self.document.write_text(edited, encoding="utf-8")
         self.assertEqual(self.run_docs(str(self.document)), 0)
-        self.assertEqual(self.document.read_text(), DOCUMENT)
+        self.assertEqual(self.document.read_text(encoding="utf-8"), DOCUMENT)
 
     def test_check_does_not_write_and_gives_exit_1(self):
         edited = DOCUMENT.replace("Second.", "Edited by hand.")
         self.document.write_text(edited, encoding="utf-8")
         self.assertEqual(self.run_docs("--check", str(self.document)), 1)
-        self.assertEqual(self.document.read_text(), edited)
+        self.assertEqual(self.document.read_text(encoding="utf-8"), edited)
 
     def test_check_gives_0_when_they_match(self):
         self.assertEqual(self.run_docs("--check", str(self.document)), 0)

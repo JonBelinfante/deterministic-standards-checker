@@ -23,7 +23,7 @@ def _positions(rule, data: bytes | str) -> list[object]:
             for item in rule.check(_source_of(data)).findings]
 
 
-def binding_of(text: str, name: str) -> scopes.Binding:
+def _binding_of(text: str, name: str) -> scopes.Binding:
     facts = scopes.analyse(ast.parse(text))
     return next(item for item in facts.bindings if item.name == name)
 
@@ -61,16 +61,16 @@ class TheHelpers(unittest.TestCase):
 
     def test_a_type_binding_is_found_by_its_call_or_its_annotation(self):
         self.assertTrue(naming.is_type_binding(
-            binding_of("T = TypeVar('T')\n", "T")))
+            _binding_of("T = TypeVar('T')\n", "T")))
         self.assertTrue(naming.is_type_binding(
-            binding_of("T: TypeAlias = int\n", "T")))
+            _binding_of("T: TypeAlias = int\n", "T")))
         self.assertTrue(naming.is_type_binding(
-            binding_of("T: TypeVar = TypeVar('T')\n", "T")))
+            _binding_of("T: TypeVar = TypeVar('T')\n", "T")))
         self.assertFalse(naming.is_type_binding(
-            binding_of("T: int = 1\n", "T")))
-        self.assertFalse(naming.is_type_binding(binding_of("T = 1\n", "T")))
+            _binding_of("T: int = 1\n", "T")))
+        self.assertFalse(naming.is_type_binding(_binding_of("T = 1\n", "T")))
         self.assertFalse(naming.is_type_binding(
-            binding_of("for T in x:\n    pass\n", "T")))
+            _binding_of("for T in x:\n    pass\n", "T")))
 
     def test_the_exception_names_are_found_through_the_file(self):
         tree = ast.parse(

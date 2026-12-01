@@ -16,7 +16,7 @@ SNIPPETS = [
 ]
 
 
-def random_bytes(rnd):
+def _random_bytes(rnd):
     pieces = [rnd.choice(SNIPPETS) for _ in range(rnd.randrange(1, 8))]
     if rnd.random() < 0.3:
         pieces.append(
@@ -29,7 +29,7 @@ class TheRandomInput(unittest.TestCase):
     def test_any_bytes_give_a_result_and_never_an_exception(self):
         rnd = random.Random(SEED)
         for _ in range(CASES):
-            data = random_bytes(rnd)
+            data = _random_bytes(rnd)
             result = parse.parse(data)
             self.assertIsInstance(result, parse.Parsed, data)
             self.assertTrue(consistent(result), data)
@@ -37,9 +37,9 @@ class TheRandomInput(unittest.TestCase):
     def test_the_same_bytes_always_give_the_same_result(self):
         rnd = random.Random(SEED + 1)
         for _ in range(500):
-            data = random_bytes(rnd)
+            data = _random_bytes(rnd)
             self.assertEqual(
-                shape(parse.parse(data)), shape(parse.parse(data))
+                _shape(parse.parse(data)), _shape(parse.parse(data))
             )
 
 
@@ -59,6 +59,6 @@ def consistent(result):
     return result.module is not None or result.error is not None
 
 
-def shape(result):
+def _shape(result):
     return (result.profile, result.error, result.newer,
             result.module is not None)

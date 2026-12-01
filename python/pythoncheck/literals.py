@@ -122,7 +122,7 @@ def is_summary(line: str) -> bool:
         return False
     return not any(
         char == "." and following.isspace()
-        for char, following in zip(text, text[1:])
+        for char, following in zip(text, text[1:], strict=False)
     )
 
 

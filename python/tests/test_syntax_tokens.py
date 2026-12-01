@@ -5,7 +5,7 @@ from unittest import mock
 from pythoncheck.syntax import errors, tokens
 
 
-def kinds(text):
+def _kinds(text):
     return [token.kind for token in tokens.tokenise(text).tokens]
 
 
@@ -35,23 +35,23 @@ class TheTokens(unittest.TestCase):
         self.assertEqual(string.end, (1, 7))
 
     def test_comments_and_blank_lines_are_tokens(self):
-        found = kinds("# note\n\nx = 1\n")
+        found = _kinds("# note\n\nx = 1\n")
         self.assertIn("COMMENT", found)
         self.assertIn("NL", found)
 
     def test_a_file_without_a_final_newline_still_ends(self):
-        self.assertEqual(kinds("x = 1")[-1], "ENDMARKER")
+        self.assertEqual(_kinds("x = 1")[-1], "ENDMARKER")
 
     def test_an_empty_text_has_an_endmarker_only(self):
-        self.assertEqual(kinds(""), ["ENDMARKER"])
+        self.assertEqual(_kinds(""), ["ENDMARKER"])
 
     def test_an_f_string_is_split_on_this_python(self):
-        found = kinds('f"a{b}c"\n')
+        found = _kinds('f"a{b}c"\n')
         self.assertIn("NAME", found)
         self.assertEqual(found[-1], "ENDMARKER")
 
     def test_indentation_is_tokens(self):
-        found = kinds("if x:\n    y = 1\n")
+        found = _kinds("if x:\n    y = 1\n")
         self.assertIn("INDENT", found)
         self.assertIn("DEDENT", found)
 
@@ -75,7 +75,7 @@ class TheFaults(unittest.TestCase):
     def test_an_unterminated_string_is_an_error_or_an_error_token(self):
         result = tokens.tokenise("x = 'abc\n")
         self.assertTrue(
-            result.error is not None or "ERRORTOKEN" in kinds("x = 'abc\n")
+            result.error is not None or "ERRORTOKEN" in _kinds("x = 'abc\n")
         )
 
     def test_the_exceptions_of_the_tokenizer_become_the_same_error(self):

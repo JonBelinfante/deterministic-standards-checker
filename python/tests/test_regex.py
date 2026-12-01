@@ -9,7 +9,7 @@ import warnings
 from pythoncheck import regex
 
 
-def kinds(text: str, verbose: bool = False) -> list[object]:
+def _kinds(text: str, verbose: bool = False) -> list[object]:
     return list(regex.tokens(text, verbose))
 
 
@@ -34,7 +34,7 @@ INVALID = (
 class TheTokens(unittest.TestCase):
     def test_each_kind_of_token(self):
         self.assertEqual(
-            kinds(r"a\d[x](?:b)*"),
+            _kinds(r"a\d[x](?:b)*"),
             [("atom", ""), ("escape", "d"), ("class", ""), ("open", ""),
              ("atom", ""), ("atom", ""), ("close", ""), ("quant", True)],
         )
@@ -42,7 +42,7 @@ class TheTokens(unittest.TestCase):
     def test_a_group_prefix_is_not_a_repeat(self):
         for text in ("(?:a)", "(?=a)", "(?!a)", "(?P<n>a)", "(?i)"):
             with self.subTest(text=text):
-                self.assertNotIn(("quant", False), kinds(text))
+                self.assertNotIn(("quant", False), _kinds(text))
 
     def test_each_repeat_says_whether_it_has_no_upper_bound(self):
         cases = {
@@ -53,42 +53,42 @@ class TheTokens(unittest.TestCase):
         }
         for text, unbounded in cases.items():
             with self.subTest(text=text):
-                self.assertEqual(kinds(text)[-1], ("quant", unbounded))
-                self.assertEqual(len(kinds(text)), 2)
+                self.assertEqual(_kinds(text)[-1], ("quant", unbounded))
+                self.assertEqual(len(_kinds(text)), 2)
 
     def test_a_brace_that_is_not_a_repeat_is_a_plain_character(self):
         for text in ("a{", "a{}", "a{1", "a{x}", "a{1,2,3}", "a{ 1}",
                      "a{١}"):
             with self.subTest(text=text):
-                self.assertNotIn("quant", [k for k, _ in kinds(text)])
+                self.assertNotIn("quant", [k for k, _ in _kinds(text)])
 
     def test_a_class_hides_what_is_in_it(self):
         for text in ("[(a+)+]", "[\\]+]", "[]+]", "[^]+]", "[a+", "[\\"):
             with self.subTest(text=text):
-                self.assertEqual(kinds(text), [("class", "")])
+                self.assertEqual(_kinds(text), [("class", "")])
 
     def test_an_escape_hides_the_next_character(self):
-        self.assertEqual(kinds(r"\(\+\\"),
+        self.assertEqual(_kinds(r"\(\+\\"),
                          [("escape", "("), ("escape", "+"), ("escape", "\\")])
-        self.assertEqual(kinds("\\"), [("escape", "")])
+        self.assertEqual(_kinds("\\"), [("escape", "")])
 
     def test_a_comment_gives_nothing(self):
         self.assertEqual(
-            kinds("(?#a+)+)b"),
+            _kinds("(?#a+)+)b"),
             [("quant", True), ("close", ""), ("atom", "")],
         )
-        self.assertEqual(kinds("(?#unterminated"), [])
+        self.assertEqual(_kinds("(?#unterminated"), [])
 
     def test_a_verbose_comment_gives_nothing_only_in_verbose_mode(self):
-        self.assertEqual(kinds("a # (\nb", verbose=True),
+        self.assertEqual(_kinds("a # (\nb", verbose=True),
                          [("atom", ""), ("atom", "")])
-        self.assertEqual(kinds("a #(", verbose=True), [("atom", "")])
-        self.assertEqual(kinds(" \t\n\r\v\f", verbose=True), [])
-        self.assertEqual(len(kinds(" ", verbose=False)), 1)
-        self.assertIn(("open", ""), kinds("a #(", verbose=False))
+        self.assertEqual(_kinds("a #(", verbose=True), [("atom", "")])
+        self.assertEqual(_kinds(" \t\n\r\v\f", verbose=True), [])
+        self.assertEqual(len(_kinds(" ", verbose=False)), 1)
+        self.assertIn(("open", ""), _kinds("a #(", verbose=False))
 
     def test_a_hash_in_a_class_is_not_a_comment(self):
-        self.assertEqual(kinds("[#(]", verbose=True), [("class", "")])
+        self.assertEqual(_kinds("[#(]", verbose=True), [("class", "")])
 
 
 class TheDepth(unittest.TestCase):

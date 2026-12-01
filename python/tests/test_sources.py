@@ -26,6 +26,8 @@ class WithFolder(unittest.TestCase):
 
 
 class TheLoading(WithFolder):
+    """Tests of the loading."""
+
     def test_a_file_is_read_with_its_bytes_and_its_parse(self):
         self.write("a.py", b"# python-kind: script\nx = 1\n")
         (source,) = sources.load(self.root, ["a.py"])
@@ -77,6 +79,8 @@ class TheLoading(WithFolder):
 
 
 class TheTimeLimit(WithFolder):
+    """Tests of the time limit."""
+
     def test_a_file_that_parses_in_time_is_read(self):
         self.write("a.py")
         found = sources.load(self.root, ["a.py"],
@@ -105,28 +109,30 @@ class TheTimeLimit(WithFolder):
 
 
 class TheInputErrors(WithFolder):
-    def refused(self, name: str) -> str:
+    """Tests of the input errors."""
+
+    def _refused(self, name: str) -> str:
         with self.assertRaises(sources.InputError) as caught:
             sources.load(self.root, [name])
         return str(caught.exception)
 
     def test_a_missing_file(self):
-        self.assertEqual(self.refused("nope.py"),
+        self.assertEqual(self._refused("nope.py"),
                          "nope.py is missing or is not a file")
 
     def test_a_folder_is_not_a_file(self):
         (self.root / "dir").mkdir()
-        self.assertEqual(self.refused("dir"),
+        self.assertEqual(self._refused("dir"),
                          "dir is missing or is not a file")
-        self.assertEqual(self.refused(""), " is missing or is not a file")
+        self.assertEqual(self._refused(""), " is missing or is not a file")
 
     def test_a_name_outside_the_root(self):
         with tempfile.TemporaryDirectory() as other:
             outside = Path(other) / "x.py"
             outside.write_bytes(b"x = 1\n")
-            self.assertEqual(self.refused(str(outside)),
+            self.assertEqual(self._refused(str(outside)),
                              f"{outside} is outside the root")
-            self.assertEqual(self.refused("../" + outside.parent.name),
+            self.assertEqual(self._refused("../" + outside.parent.name),
                              f"../{outside.parent.name} is outside the root")
 
     def test_a_link_that_leaves_the_root(self):
@@ -134,7 +140,7 @@ class TheInputErrors(WithFolder):
             target = Path(other) / "x.py"
             target.write_bytes(b"x = 1\n")
             os.symlink(target, self.root / "link.py")
-            self.assertEqual(self.refused("link.py"),
+            self.assertEqual(self._refused("link.py"),
                              "link.py is outside the root")
 
     def test_a_link_inside_the_root_is_read_at_its_target(self):
@@ -143,13 +149,13 @@ class TheInputErrors(WithFolder):
         self.assertEqual(self.paths(["link.py"]), ["real.py"])
 
     def test_a_name_with_a_null_byte(self):
-        self.assertEqual(self.refused("a\x00.py"),
+        self.assertEqual(self._refused("a\x00.py"),
                          "a\x00.py is outside the root")
 
     def test_a_file_that_cannot_be_read(self):
         self.write("a.py")
         with mock.patch.object(Path, "read_bytes", side_effect=OSError):
-            self.assertEqual(self.refused("a.py"), "a.py cannot be read")
+            self.assertEqual(self._refused("a.py"), "a.py cannot be read")
 
     def test_one_bad_name_stops_the_load(self):
         self.write("a.py")
@@ -158,24 +164,26 @@ class TheInputErrors(WithFolder):
 
 
 class TheSource(WithFolder):
-    def lines(self, data: bytes) -> tuple[object, ...]:
+    """Tests of the source."""
+
+    def _lines(self, data: bytes) -> tuple[object, ...]:
         self.write("a.py", data)
         (source,) = sources.load(self.root, ["a.py"])
         return source.lines
 
     def test_the_lines_have_no_line_endings(self):
-        self.assertEqual(self.lines(b"a\nb\n"), ("a", "b"))
-        self.assertEqual(self.lines(b"a\r\nb\r\n"), ("a", "b"))
-        self.assertEqual(self.lines(b"a\rb"), ("a", "b"))
+        self.assertEqual(self._lines(b"a\nb\n"), ("a", "b"))
+        self.assertEqual(self._lines(b"a\r\nb\r\n"), ("a", "b"))
+        self.assertEqual(self._lines(b"a\rb"), ("a", "b"))
 
     def test_a_last_line_without_an_ending_is_a_line(self):
-        self.assertEqual(self.lines(b"a\nb"), ("a", "b"))
+        self.assertEqual(self._lines(b"a\nb"), ("a", "b"))
 
     def test_blank_lines_are_lines(self):
-        self.assertEqual(self.lines(b"a\n\nb\n\n"), ("a", "", "b", ""))
+        self.assertEqual(self._lines(b"a\n\nb\n\n"), ("a", "", "b", ""))
 
     def test_an_empty_file_has_no_lines(self):
-        self.assertEqual(self.lines(b""), ())
+        self.assertEqual(self._lines(b""), ())
 
     def test_the_profile_is_none_without_a_declaration(self):
         self.write("a.py", b"x = 1\n")

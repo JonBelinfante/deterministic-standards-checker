@@ -29,7 +29,7 @@ DATA = {
 }
 
 
-def data_with(**changes) -> dict[str, object]:
+def _data_with(**changes) -> dict[str, object]:
     rule = {**RULE, **changes}
     return {**copy.deepcopy(DATA), "rules": [rule]}
 
@@ -91,12 +91,12 @@ class TheRefusals(unittest.TestCase):
         return str(caught.exception)
 
     def test_an_identifier_that_does_not_match_its_family(self):
-        self.assertIn("does not match", self.refused(data_with(id="PYT-X-1")))
+        self.assertIn("does not match", self.refused(_data_with(id="PYT-X-1")))
         self.assertIn("does not match",
-                      self.refused(data_with(id="DOC-001")))
+                      self.refused(_data_with(id="DOC-001")))
 
     def test_a_repeated_identifier(self):
-        data = data_with()
+        data = _data_with()
         data["rules"].append(dict(RULE))
         self.assertEqual(self.refused(data),
                          "rule PYT-DOC-001 appears twice")
@@ -104,20 +104,20 @@ class TheRefusals(unittest.TestCase):
     def test_a_stage_that_is_not_1_to_4(self):
         for stage in (0, 5, "3", None):
             with self.subTest(stage=stage):
-                self.assertIn("stage", self.refused(data_with(stage=stage)))
+                self.assertIn("stage", self.refused(_data_with(stage=stage)))
 
     def test_an_unknown_principle(self):
         self.assertIn("unknown principle P9",
-                      self.refused(data_with(principles=["P1", "P9"])))
+                      self.refused(_data_with(principles=["P1", "P9"])))
 
     def test_a_profile_that_is_not_s_l_or_t(self):
-        self.assertIn("profile 'X'", self.refused(data_with(profiles=["X"])))
-        self.assertIn("no profile", self.refused(data_with(profiles=[])))
+        self.assertIn("profile 'X'", self.refused(_data_with(profiles=["X"])))
+        self.assertIn("no profile", self.refused(_data_with(profiles=[])))
 
     def test_an_empty_text_reason_or_fix(self):
         for name in ("text", "why", "fix"):
             with self.subTest(name=name):
-                self.assertEqual(self.refused(data_with(**{name: "  "})),
+                self.assertEqual(self.refused(_data_with(**{name: "  "})),
                                  f"rule PYT-DOC-001 has no {name}")
 
     def test_data_that_is_missing_a_key(self):

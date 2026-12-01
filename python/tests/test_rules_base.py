@@ -2,6 +2,7 @@
 """The rule bases and their guards (C-3), on fake rules."""
 
 import ast
+from typing import override
 import unittest
 
 from pythoncheck.rules import base
@@ -9,56 +10,61 @@ from pythoncheck.sources import Source
 from pythoncheck.syntax import parse
 
 
-def source(text: str, kind: str | None = "library") -> Source:
+def _source(text: str, kind: str | None = "library") -> Source:
     head = f"# python-kind: {kind}\n" if kind else ""
     data = (head + text).encode("utf-8")
     return Source("a.py", data, parse.parse(data))
 
 
-class ByteRule(base.Rule):
+class _ByteRule(base.Rule):
     rule_id = "PYT-FAKE-001"
 
+    @override
     def check_source(self, source):
         return base.Outcome(True, (base.Finding(1, 1, "bytes"),))
 
 
-class OnlyScripts(ByteRule):
+class _OnlyScripts(_ByteRule):
     rule_id = "PYT-FAKE-002"
     profiles = ("S",)
 
 
-class ScriptsAndTests(ByteRule):
+class _ScriptsAndTests(_ByteRule):
     rule_id = "PYT-FAKE-003"
     profiles = ("S", "T")
 
 
-class Tokens(base.TokenRule):
+class _Tokens(base.TokenRule):
     rule_id = "PYT-FAKE-004"
 
+    @override
     def check_tokens(self, found, source):
         return base.Outcome(True, (base.Finding(1, 1, f"{len(found)}"),))
 
 
-class Tree(base.TreeRule):
+class _Tree(base.TreeRule):
     rule_id = "PYT-FAKE-005"
 
+    @override
     def check_tree(self, tree, source):
         return base.Outcome(True, (base.Finding(1, 1, type(tree).__name__),))
 
 
-class Functions(base.NodeRule):
+class _Functions(base.NodeRule):
     rule_id = "PYT-FAKE-006"
     node_types = (ast.FunctionDef,)
 
+    @override
     def check_node(self, node, parents, source):
         found = (base.at_node(source, node, "function"),)
         return base.Outcome(True, found)
 
 
-class Silent(base.NodeRule):
+class _Silent(base.NodeRule):
     rule_id = "PYT-FAKE-007"
     node_types = (ast.ClassDef,)
 
+    @override
     def check_node(self, node, parents, source):
         return base.Outcome(True)
 
@@ -67,53 +73,53 @@ class TheProfileGuard(unittest.TestCase):
     def test_a_rule_for_all_profiles_judges_every_profile(self):
         for kind in ("script", "library", "test"):
             with self.subTest(kind=kind):
-                self.assertTrue(ByteRule().check(source("x = 1\n", kind))
+                self.assertTrue(_ByteRule().check(_source("x = 1\n", kind))
                                 .applicable)
 
     def test_a_rule_for_all_profiles_judges_a_file_with_no_declaration(self):
-        self.assertTrue(ByteRule().check(source("x = 1\n", None)).applicable)
+        self.assertTrue(_ByteRule().check(_source("x = 1\n", None)).applicable)
 
     def test_a_rule_for_one_profile_judges_only_that_profile(self):
-        rule = OnlyScripts()
-        self.assertTrue(rule.check(source("x = 1\n", "script")).applicable)
-        self.assertEqual(rule.check(source("x = 1\n", "library")),
+        rule = _OnlyScripts()
+        self.assertTrue(rule.check(_source("x = 1\n", "script")).applicable)
+        self.assertEqual(rule.check(_source("x = 1\n", "library")),
                          base.Outcome())
-        self.assertEqual(rule.check(source("x = 1\n", "test")),
+        self.assertEqual(rule.check(_source("x = 1\n", "test")),
                          base.Outcome())
 
     def test_a_file_with_no_declaration_gets_the_all_profile_rules_only(self):
-        self.assertEqual(OnlyScripts().check(source("x = 1\n", None)),
+        self.assertEqual(_OnlyScripts().check(_source("x = 1\n", None)),
                          base.Outcome())
-        self.assertEqual(ScriptsAndTests().check(source("x = 1\n", None)),
+        self.assertEqual(_ScriptsAndTests().check(_source("x = 1\n", None)),
                          base.Outcome())
 
     def test_two_profiles(self):
-        rule = ScriptsAndTests()
-        self.assertTrue(rule.check(source("x = 1\n", "test")).applicable)
-        self.assertFalse(rule.check(source("x = 1\n", "library")).applicable)
+        rule = _ScriptsAndTests()
+        self.assertTrue(rule.check(_source("x = 1\n", "test")).applicable)
+        self.assertFalse(rule.check(_source("x = 1\n", "library")).applicable)
 
     def test_an_unknown_declaration_is_no_declaration(self):
-        text = source("x = 1\n", "other")
-        self.assertFalse(OnlyScripts().check(text).applicable)
-        self.assertTrue(ByteRule().check(text).applicable)
+        text = _source("x = 1\n", "other")
+        self.assertFalse(_OnlyScripts().check(text).applicable)
+        self.assertTrue(_ByteRule().check(text).applicable)
 
 
 class TheBase(unittest.TestCase):
     def test_the_hook_is_not_written_by_the_base(self):
         with self.assertRaises(NotImplementedError):
-            base.Rule().check(source("x = 1\n"))
+            base.Rule().check(_source("x = 1\n"))
 
     def test_every_base_leaves_its_hook_to_the_rule(self):
         for kind in (base.TokenRule, base.TreeRule, base.Rule):
             with self.subTest(kind=kind.__name__):
                 with self.assertRaises(NotImplementedError):
-                    kind().check(source("x = 1\n"))
+                    kind().check(_source("x = 1\n"))
         with self.assertRaises(NotImplementedError):
             base.NodeRule.check_node(base.NodeRule(), None, (), None)
 
     def test_the_short_id_and_the_name(self):
-        self.assertEqual(ByteRule().short_id, "FAKE-001")
-        self.assertEqual(repr(ByteRule()), "<ByteRule PYT-FAKE-001>")
+        self.assertEqual(_ByteRule().short_id, "FAKE-001")
+        self.assertEqual(repr(_ByteRule()), "<_ByteRule PYT-FAKE-001>")
 
     def test_a_rule_cannot_override_check(self):
         with self.assertRaises(TypeError):
@@ -132,7 +138,7 @@ class TheBase(unittest.TestCase):
 
 class TheParseGuard(unittest.TestCase):
     def test_a_token_rule_gets_the_tokens(self):
-        outcome = Tokens().check(source("x = 1\n"))
+        outcome = _Tokens().check(_source("x = 1\n"))
         self.assertTrue(outcome.applicable)
         self.assertNotEqual(outcome.findings[0].detail, "0")
 
@@ -140,29 +146,29 @@ class TheParseGuard(unittest.TestCase):
         for text in (b"\xff\xfe", b"# python-kind: library\nx = t'a'\n"):
             with self.subTest(text=text):
                 found = Source("a.py", text, parse.parse(text))
-                self.assertEqual(Tokens().check(found), base.Outcome())
+                self.assertEqual(_Tokens().check(found), base.Outcome())
 
     def test_a_token_rule_still_runs_when_the_tree_does_not_parse(self):
-        self.assertTrue(Tokens().check(source("def f(:\n")).applicable)
+        self.assertTrue(_Tokens().check(_source("def f(:\n")).applicable)
 
     def test_a_tree_rule_gets_the_module(self):
-        outcome = Tree().check(source("x = 1\n"))
+        outcome = _Tree().check(_source("x = 1\n"))
         self.assertEqual(outcome.findings[0].detail, "Module")
 
     def test_a_tree_rule_is_not_applicable_when_the_file_does_not_parse(self):
-        self.assertEqual(Tree().check(source("def f(:\n")), base.Outcome())
-        self.assertEqual(Tree().check(source("x = t'a'\n")), base.Outcome())
+        self.assertEqual(_Tree().check(_source("def f(:\n")), base.Outcome())
+        self.assertEqual(_Tree().check(_source("x = t'a'\n")), base.Outcome())
 
     def test_the_profile_guard_comes_first(self):
         self.assertEqual(
             type("T", (base.TreeRule,), {"profiles": ("S",)})()
-            .check(source("def f(:\n", "library")), base.Outcome())
+            .check(_source("def f(:\n", "library")), base.Outcome())
 
 
 class TheNodeRule(unittest.TestCase):
     def test_each_node_of_the_wanted_types_is_judged(self):
         text = "def a(): pass\nclass C:\n    def b(self): pass\nx = 1\n"
-        outcome = Functions().check(source(text))
+        outcome = _Functions().check(_source(text))
         self.assertTrue(outcome.applicable)
         self.assertEqual(
             [(item.line, item.column) for item in outcome.findings],
@@ -170,11 +176,11 @@ class TheNodeRule(unittest.TestCase):
         )
 
     def test_a_file_with_no_such_node_is_not_applicable(self):
-        self.assertEqual(Functions().check(source("x = 1\n")),
+        self.assertEqual(_Functions().check(_source("x = 1\n")),
                          base.Outcome())
 
     def test_a_node_judged_with_no_finding_is_applicable(self):
-        outcome = Silent().check(source("class C: pass\n"))
+        outcome = _Silent().check(_source("class C: pass\n"))
         self.assertEqual(outcome, base.Outcome(True, ()))
 
     def test_the_parents_run_from_the_module_to_the_parent(self):
@@ -188,7 +194,7 @@ class TheNodeRule(unittest.TestCase):
                 seen.append([type(parent).__name__ for parent in parents])
                 return base.Outcome(True)
 
-        Probe().check(source("def f():\n    return x\n"))
+        Probe().check(_source("def f():\n    return x\n"))
         self.assertEqual(seen, [["Module", "FunctionDef", "Return"]])
 
 
@@ -215,26 +221,26 @@ class TheWalk(unittest.TestCase):
 
 class ThePositions(unittest.TestCase):
     def test_a_node_column_counts_characters_from_1(self):
-        found = source("x = 1\n  y = 2\n".replace("  y", "y"))
+        found = _source("x = 1\n  y = 2\n".replace("  y", "y"))
         tree = found.parsed.module
         self.assertEqual(base.at_node(found, tree.body[0], "d"),
                          base.Finding(2, 1, "d"))
 
     def test_a_multi_byte_character_is_one_column(self):
-        found = source("s = '\u00e9\u00e9\u20ac'; y = 1\n")
+        found = _source("s = '\u00e9\u00e9\u20ac'; y = 1\n")
         node = found.parsed.module.body[1]
         self.assertEqual(node.col_offset, 15)
         self.assertEqual(base.at_node(found, node, "d").column, 12)
 
     def test_a_token_position_counts_from_1(self):
-        found = source("x = 1\n")
+        found = _source("x = 1\n")
         (token,) = [
             item for item in found.parsed.tokens.tokens if item.text == "x"
         ]
         self.assertEqual(base.at_token(token, "d"), base.Finding(2, 1, "d"))
 
     def test_a_token_after_a_wide_character(self):
-        found = source("s = '\u20ac'; y = 1\n")
+        found = _source("s = '\u20ac'; y = 1\n")
         names = [
             item for item in found.parsed.tokens.tokens if item.text == "y"
         ]

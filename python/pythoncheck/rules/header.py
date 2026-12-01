@@ -167,7 +167,7 @@ class DocstringSections(base.TreeRule):
         at = [lines.index(name) if name in lines else -1 for name in SECTIONS]
         found = [
             self.finding(doc, f"the docstring has no `{name}` section")
-            for name, index in zip(SECTIONS, at)
+            for name, index in zip(SECTIONS, at, strict=False)
             if index < 0
         ]
         if min(at) >= 0 and at[0] > at[1]:

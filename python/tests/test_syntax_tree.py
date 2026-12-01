@@ -7,11 +7,11 @@ from unittest import mock
 from pythoncheck.syntax import errors, tokens, tree
 
 
-def limit(text):
+def _limit(text):
     return tree.limit_error(tokens.tokenise(text).tokens)
 
 
-def chain(terms, comment=""):
+def _chain(terms, comment=""):
     return "x = " + " + ".join(["1"] * terms) + comment + "\n"
 
 
@@ -67,50 +67,50 @@ class TheTree(unittest.TestCase):
 
 class TheLimits(unittest.TestCase):
     def test_a_file_within_every_limit_has_no_error(self):
-        self.assertIsNone(limit("x = 1\n"))
-        self.assertIsNone(limit(""))
+        self.assertIsNone(_limit("x = 1\n"))
+        self.assertIsNone(_limit(""))
 
     def test_bracket_depth_100_is_allowed_and_101_is_not(self):
         ok = "x = " + "(" * 100 + "1" + ")" * 100 + "\n"
         over = "x = " + "(" * 101 + "1" + ")" * 101 + "\n"
-        self.assertIsNone(limit(ok))
-        self.assertEqual(limit(over).kind, "nesting")
+        self.assertIsNone(_limit(ok))
+        self.assertEqual(_limit(over).kind, "nesting")
 
     def test_every_kind_of_bracket_counts(self):
         text = "x = " + "[{(" * 34 + "1" + ")}]" * 34 + "\n"
-        self.assertEqual(limit(text).kind, "nesting")
+        self.assertEqual(_limit(text).kind, "nesting")
 
     def test_indent_depth_50_is_allowed_and_51_is_not(self):
         def nested(depth):
             lines = [f"{'    ' * i}if x:" for i in range(depth)]
             return "\n".join(lines + ["    " * depth + "pass", ""])
 
-        self.assertIsNone(limit(nested(50)))
-        self.assertEqual(limit(nested(51)).kind, "nesting")
+        self.assertIsNone(_limit(nested(50)))
+        self.assertEqual(_limit(nested(51)).kind, "nesting")
 
     def test_5000_tokens_in_a_logical_line_are_allowed_and_5001_are_not(self):
-        self.assertIsNone(limit(chain(2499, "  # c")))
-        self.assertEqual(limit(chain(2500)).kind, "nesting")
+        self.assertIsNone(_limit(_chain(2499, "  # c")))
+        self.assertEqual(_limit(_chain(2500)).kind, "nesting")
 
     def test_the_count_starts_again_on_each_logical_line(self):
-        self.assertIsNone(limit(chain(2000) * 5))
+        self.assertIsNone(_limit(_chain(2000) * 5))
 
     def test_1000_elif_clauses_are_allowed_and_1001_are_not(self):
         head = "if x:\n    pass\n"
         body = "elif x:\n    pass\n"
-        self.assertIsNone(limit(head + body * 1000))
-        self.assertEqual(limit(head + body * 1001).kind, "nesting")
+        self.assertIsNone(_limit(head + body * 1000))
+        self.assertEqual(_limit(head + body * 1001).kind, "nesting")
 
     def test_4000_digits_are_allowed_and_4001_are_not(self):
-        self.assertIsNone(limit("x = " + "9" * 4000 + "\n"))
-        self.assertEqual(limit("x = " + "9" * 4001 + "\n").kind, "integer")
+        self.assertIsNone(_limit("x = " + "9" * 4000 + "\n"))
+        self.assertEqual(_limit("x = " + "9" * 4001 + "\n").kind, "integer")
 
     def test_a_hexadecimal_literal_counts_its_digits_too(self):
-        self.assertEqual(limit("x = 0x" + "f" * 4001 + "\n").kind, "integer")
+        self.assertEqual(_limit("x = 0x" + "f" * 4001 + "\n").kind, "integer")
 
     def test_the_error_is_at_the_token_that_passes_the_limit(self):
         text = "a = 1\nx = " + "(" * 101 + "1" + ")" * 101 + "\n"
-        error = limit(text)
+        error = _limit(text)
         self.assertEqual((error.line, error.column), (2, 4 + 100))
 
     def test_the_limits_are_below_those_of_every_python(self):
