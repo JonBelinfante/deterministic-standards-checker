@@ -320,7 +320,7 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 
 ## 9. Status (30 November 2026)
 
-Build started on `feature/python-checker-delivery`, one commit for each task. Built: phases 0 to 3 (T0-1 to C-11), K-1 (the comfort files), phases 4 to 8 (STRUCT, HDR, LAY, CMT, NAME, IMP, TYPE, DOC, FUNC, CLS and DATA) and phase 9 (FLOW, IDIOM, NUM and PERF), 133 of the 189 rules. Next: phase 10, exceptions, logging, dynamism, input and output, and regular expressions. The tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. The checker's own source has about 500 findings in 70 old files (long docstring lines, names of one letter, files over 500 lines, and the `visit_X` names of `scopes.py`), recorded in the baseline of `test_own_standard.py` and cleared at A-6. A new file must have none, and the gate refuses it otherwise.
+Build started on `feature/python-checker-delivery`, one commit for each task. Built: phases 0 to 3 (T0-1 to C-11), K-1 (the comfort files), phases 4 to 8 (STRUCT, HDR, LAY, CMT, NAME, IMP, TYPE, DOC, FUNC, CLS and DATA) and phases 9 to 11 (FLOW, IDIOM, NUM, PERF, ERR, LOG, DYN, IO, RE, SEC, SCOPE and TEST): all 189 rules. Next: the corpus files (K-2 to K-7), then acceptance (A-1 to A-8, including the clearing of the own-source baseline), build and release (B-1 to B-6), and the plugin (D-1 to D-3). The tests pass on Python 3.12, 3.13 and 3.14, and line and branch coverage of the package is 100 per cent. The checker's own source has about 500 findings in 70 old files (long docstring lines, names of one letter, files over 500 lines, and the `visit_X` names of `scopes.py`), recorded in the baseline of `test_own_standard.py` and cleared at A-6. A new file must have none, and the gate refuses it otherwise.
 
 Four findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the position of syntax errors (it differs between versions), the tokens of a file with a newer form (they differ on 3.14), and the `\z` escape of regular expressions (3.14 only). A file the parser rejects is reported at line 1, column 0, so no difference remains.
 
@@ -350,6 +350,19 @@ Differences from the plan, and readings of a rule text for Jon to confirm. A rea
 - **PERF-003.** Only `== 0` and `> 0` are judged, as the text names them, and not `!= 0`.
 - **PERF-005.** A generator expression is judged like a list comprehension, because the fix is the same.
 - **PERF-006.** A `+=` is a string when its value is a string, an f-string or `str()` or `repr()`, or when its target is a name that the same scope sets to a string.
+- **ERR-002.** Any `raise` in the handler counts as raising again, including a new exception with `from`.
+- **ERR-004.** `raise exc` of the caught name needs no `from`; any other `raise X` in a handler needs `from` the caught name or `None`.
+- **ERR-006.** The `try` body is counted in its direct statements.
+- **ERR-008.** Only the body of the `__main__` block counts as `main()`, not its `else`.
+- **DYN-004.** An imported name is any name an import binds, so a class imported from a module is judged like a module.
+- **DYN-006.** A class that derives from `type` makes a metaclass and is judged with the others.
+- **IO-001.** `.open(` is judged only on a receiver whose name ends in `path`; `read_text` and `write_text` are judged on any receiver. A mode that is not a literal is judged as text.
+- **IO-002.** A command is a string when it is a string literal, an f-string or a sum of strings. `shell=` is judged only as a constant.
+- **RE-002.** An implicit concatenation of strings is judged by its first piece.
+- **SEC-001.** `verify=False`, `ssl._create_unverified_context`, `check_hostname = False` and `verify_mode = ssl.CERT_NONE` are judged.
+- **SEC-005.** `CSafeLoader` counts as a safe loader, like `SafeLoader`.
+- **SEC-006.** A keyword argument that gives a string to a sensitive name is judged like an assignment. `SORT_KEY` is sensitive, because `KEY` is a whole part; the test strategy line that says it passes disagrees with the standard.
+- **SCOPE-008.** The name `_` is exempt, and the rule applies that, not the fact.
 
 Done before the build: the standard (version 1), the design and test strategy (version 1.0), the corpus plan (version 1.0), decisions 001 to 007, Repository decision 006 and PRD v1.7, the newer-syntax prototype and the tree comparison across Python 3.12 to 3.14, and the fix to `covtrace` that makes the coverage gate work on those versions.
 
