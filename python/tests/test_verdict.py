@@ -28,7 +28,7 @@ PASSING = verdict.FileResult("b.py", None, (), ("PYT-DOC-001",), ())
 
 
 def made(*results) -> verdict.Verdict:
-    paths = tuple(r.path for r in results)
+    paths = tuple(result.path for result in results)
     return verdict.build(DATA, tuple(results), 2, paths)
 
 

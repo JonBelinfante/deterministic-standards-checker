@@ -20,7 +20,7 @@ def _source_of(data: bytes | str) -> Source:
     return Source("a.py", raw, parse.parse(raw))
 
 
-def _positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list[object]:
     return [(item.line, item.column)
             for item in rule.check(_source_of(data)).findings]
 
@@ -35,7 +35,7 @@ class TheShebangRule(unittest.TestCase):
             "none": self.rule.check(_source_of("#!/bin/sh\nx = 1\n")),
         }
         self.assertEqual(
-            {k: v.findings[0].detail for k, v in details.items()},
+            {k: value.findings[0].detail for k, value in details.items()},
             {"script": "the first line of a script is not exactly "
                        "`#!/usr/bin/env python3`",
              "library": "a library or test has a shebang line",

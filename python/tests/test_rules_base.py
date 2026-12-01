@@ -164,8 +164,10 @@ class TheNodeRule(unittest.TestCase):
         text = "def a(): pass\nclass C:\n    def b(self): pass\nx = 1\n"
         outcome = Functions().check(source(text))
         self.assertTrue(outcome.applicable)
-        self.assertEqual([(f.line, f.column) for f in outcome.findings],
-                         [(2, 1), (4, 5)])
+        self.assertEqual(
+            [(item.line, item.column) for item in outcome.findings],
+            [(2, 1), (4, 5)],
+        )
 
     def test_a_file_with_no_such_node_is_not_applicable(self):
         self.assertEqual(Functions().check(source("x = 1\n")),
@@ -183,7 +185,7 @@ class TheNodeRule(unittest.TestCase):
             node_types = (ast.Name,)
 
             def check_node(self, node, parents, source):
-                seen.append([type(p).__name__ for p in parents])
+                seen.append([type(parent).__name__ for parent in parents])
                 return base.Outcome(True)
 
         Probe().check(source("def f():\n    return x\n"))
@@ -193,7 +195,7 @@ class TheNodeRule(unittest.TestCase):
 class TheWalk(unittest.TestCase):
     def test_a_node_comes_before_its_children_in_source_order(self):
         tree = ast.parse("a = b + c\nd = 1\n")
-        order = [type(n).__name__ for n, _ in base.walk(tree)]
+        order = [type(number).__name__ for number, _ in base.walk(tree)]
         self.assertEqual(
             order,
             ["Module", "Assign", "Name", "Store", "BinOp", "Name", "Load",
@@ -226,12 +228,16 @@ class ThePositions(unittest.TestCase):
 
     def test_a_token_position_counts_from_1(self):
         found = source("x = 1\n")
-        (token,) = [t for t in found.parsed.tokens.tokens if t.text == "x"]
+        (token,) = [
+            item for item in found.parsed.tokens.tokens if item.text == "x"
+        ]
         self.assertEqual(base.at_token(token, "d"), base.Finding(2, 1, "d"))
 
     def test_a_token_after_a_wide_character(self):
         found = source("s = '\u20ac'; y = 1\n")
-        names = [t for t in found.parsed.tokens.tokens if t.text == "y"]
+        names = [
+            item for item in found.parsed.tokens.tokens if item.text == "y"
+        ]
         self.assertEqual(base.at_token(names[0], "d").column, 10)
 
 

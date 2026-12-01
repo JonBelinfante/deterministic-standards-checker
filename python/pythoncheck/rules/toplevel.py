@@ -27,31 +27,55 @@ class ScriptEntryPoint(base.TreeRule):
     profiles = ("S",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report a missing or repeated `main`, and a wrong or misplaced
-        guard."""
+        """Report a missing or repeated `main`.
+
+        And a wrong or misplaced guard.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A missing or repeated `main`, and a wrong or misplaced
+            guard.
+        """
         found = self.main_findings(tree) + self.guard_findings(tree)
         return base.Outcome(True, tuple(found))
 
     def main_findings(self, tree: ast.Module) -> list[base.Finding]:
-        """Report a script with no `main`, or with a second one."""
+        """Report a script with no `main`, or with a second one.
+
+        Args:
+            tree: The syntax tree of a file.
+
+        Returns:
+            A script with no `main`, or with a second one.
+        """
         mains = [
-            s for s in tree.body
-            if isinstance(s, ast.FunctionDef) and s.name == "main"
+            item for item in tree.body
+            if isinstance(item, ast.FunctionDef) and item.name == "main"
         ]
         if not mains:
             return [base.Finding(1, 1, "the script has no `main` function")]
         return [
-            base.Finding(m.lineno, m.col_offset + 1,
+            base.Finding(main.lineno, main.col_offset + 1,
                          "`main` is defined more than once")
-            for m in mains[1:]
+            for main in mains[1:]
         ]
 
     def guard_findings(self, tree: ast.Module) -> list[base.Finding]:
-        """Report a file that does not end with the exact guard."""
+        """Report a file that does not end with the exact guard.
+
+        Args:
+            tree: The syntax tree of a file.
+
+        Returns:
+            A file that does not end with the exact guard.
+        """
         last = tree.body[-1] if tree.body else None
         if last is not None and nodes.mentions_main(last):
             return self.call_findings(last)
-        later = [s for s in tree.body if nodes.mentions_main(s)]
+        later = [item for item in tree.body if nodes.mentions_main(item)]
         if later:
             where = later[0]
             return [base.Finding(where.lineno, where.col_offset + 1,
@@ -59,7 +83,14 @@ class ScriptEntryPoint(base.TreeRule):
         return [base.Finding(1, 1, "the file has no `__main__` guard")]
 
     def call_findings(self, guard: ast.If) -> list[base.Finding]:
-        """Report a guard that is not exactly the one the rule asks for."""
+        """Report a guard that is not exactly the one the rule asks for.
+
+        Args:
+            guard: The guard.
+
+        Returns:
+            A guard that is not exactly the one the rule asks for.
+        """
         exact = (
             nodes.is_exact_guard(guard)
             and len(guard.body) == 1
@@ -74,7 +105,7 @@ class ScriptEntryPoint(base.TreeRule):
         )]
 
 
-def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list:
+def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list[object]:
     """Report each module-level statement that runs code.
 
     Args:
@@ -82,7 +113,8 @@ def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list:
         guard_allowed: Whether the `__main__` guard may stand there.
 
     Returns:
-        One finding for each statement that is not allowed, at its start.
+        One finding for each statement that is not allowed, at its
+        start.
     """
     found = []
     for index, statement in enumerate(tree.body):
@@ -104,39 +136,64 @@ def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list:
 
 
 class LibraryTopLevel(base.TreeRule):
-    """STRUCT-004: a library or test runs nothing when it is imported."""
+    """STRUCT-004: a library or test runs nothing."""
 
     rule_id = "PYT-STRUCT-004"
     profiles = ("L", "T")
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report the guard and each statement that runs code."""
+        """Report the guard and each statement that runs code.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            The guard and each statement that runs code.
+        """
         found = top_level_findings(tree, guard_allowed=False)
         return base.Outcome(True, tuple(found))
 
 
 class ScriptTopLevel(base.TreeRule):
-    """STRUCT-008: a script runs nothing when it is imported, but its guard."""
+    """STRUCT-008: a script runs nothing when it is imported."""
 
     rule_id = "PYT-STRUCT-008"
     profiles = ("S",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each statement that runs code, other than the guard."""
+        """Report each statement that runs code, other than the guard.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each statement that runs code, other than the guard.
+        """
         found = top_level_findings(tree, guard_allowed=True)
         return base.Outcome(True, tuple(found))
 
 
 class DeclaresItsExports(base.TreeRule):
-    """STRUCT-006: a library declares `__all__` as a literal list or tuple
-    of strings, each naming a definition of the file."""
+    """STRUCT-006: a library declares `__all__` as a literal list."""
 
     rule_id = "PYT-STRUCT-006"
     profiles = ("L",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report a missing `__all__`, a value that is not a literal, and a
-        name that the file does not define."""
+        """Report a missing `__all__`, a value that is not a literal.
+
+        And a name that the file does not define.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A missing `__all__`, a value that is not a literal, and a
+            name that the file does not define.
+        """
         statements = nodes.all_statements(tree)
         if not statements:
             found = [base.Finding(1, 1, "the library has no `__all__`")]
@@ -148,9 +205,17 @@ class DeclaresItsExports(base.TreeRule):
         return base.Outcome(True, tuple(found))
 
     def statement_findings(
-        self, statement: ast.AST, defined: set
+        self, statement: ast.AST, defined: set[object]
     ) -> list[base.Finding]:
-        """Judge the value of one assignment to `__all__`."""
+        """Judge the value of one assignment to `__all__`.
+
+        Args:
+            statement: The statement.
+            defined: The defined.
+
+        Returns:
+            The value of one assignment to `__all__`.
+        """
         value = statement.value
         if not isinstance(value, (ast.List, ast.Tuple)):
             return [base.Finding(
@@ -164,9 +229,17 @@ class DeclaresItsExports(base.TreeRule):
         ]
 
     def item_findings(
-        self, item: ast.AST, defined: set
+        self, item: ast.AST, defined: set[object]
     ) -> list[base.Finding]:
-        """Judge one entry of `__all__`."""
+        """Judge one entry of `__all__`.
+
+        Args:
+            item: The item.
+            defined: The defined.
+
+        Returns:
+            One entry of `__all__`.
+        """
         where = (item.lineno, item.col_offset + 1)
         if not nodes.is_text_constant(item):
             return [base.Finding(*where, "`__all__` holds something that is "

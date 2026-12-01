@@ -1,8 +1,8 @@
 # python-kind: test
+from pathlib import Path
 import sys
 import sysconfig
 import unittest
-from pathlib import Path
 
 from pythoncheck.syntax import newer, tokens
 
@@ -12,7 +12,7 @@ EXCEPT = "except without brackets"
 
 
 def forms(text):
-    return [(f.line, f.column, f.form) for f in scan(text)]
+    return [(item.line, item.column, item.form) for item in scan(text)]
 
 
 def scan(text):
@@ -43,7 +43,9 @@ class TheTypeParameterDefaults(unittest.TestCase):
                 self.assertEqual(forms(text), [])
 
     def test_an_ordinary_default_is_not_found(self):
-        self.assertEqual(forms("def f(x=1, y=[1, 2]) -> None:\n    pass\n"), [])
+        self.assertEqual(
+            forms("def f(x=1, y=[1, 2]) -> None:\n    pass\n"), []
+        )
 
     def test_an_assignment_to_a_subscript_is_not_found(self):
         text = "d = {}\nd[a] = 1\nclass K(Base[T], metaclass=M): pass\n"
@@ -160,7 +162,7 @@ class TheEdges(unittest.TestCase):
 
     def test_a_template_token_of_python_3_14_is_found_on_any_python(self):
         found = newer.find((token("TSTRING_START", 't"'),))
-        self.assertEqual([f.form for f in found], [TEMPLATE])
+        self.assertEqual([item.form for item in found], [TEMPLATE])
 
     def test_an_except_with_no_colon_before_the_line_ends_is_not_found(self):
         self.assertEqual(forms("try:\n    pass\nexcept A\n"), [])

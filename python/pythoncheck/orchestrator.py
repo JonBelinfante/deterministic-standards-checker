@@ -1,14 +1,15 @@
 # python-kind: library
 """The orchestrator: run every rule on every file and order the results.
 
-It joins each finding to the catalogue and holds no rule logic. It does no
-input or output (design 4.7). The catalogue, the rules and the deadline are
-given to it, not built here (dependency inversion, design 4.4).
+It joins each finding to the catalogue and holds no rule logic. It does
+no input or output (design 4.7). The catalogue, the rules and the
+deadline are given to it, not built here (dependency inversion, design
+4.4).
 
-A rule that raises, returns something other than an `Outcome`, or reaches
-the time limit stops the run with `DidNotRunError` (exit 3). An internal fault is
-never a pass. The message names the rule, the file and the kind of fault,
-and never a value from the file.
+A rule that raises, returns something other than an `Outcome`, or
+reaches the time limit stops the run with `DidNotRunError` (exit 3). An
+internal fault is never a pass. The message names the rule, the file and
+the kind of fault, and never a value from the file.
 """
 
 __all__ = ["Orchestrator"]
@@ -38,7 +39,8 @@ class Orchestrator:
             deadline_factory: Starts a deadline for each file.
 
         Raises:
-            DidNotRunError: A rule is listed twice, or is not in the catalogue.
+            DidNotRunError: A rule is listed twice, or is not in the
+                catalogue.
         """
         ids = [rule.rule_id for rule in rules]
         if len(set(ids)) != len(ids):
@@ -64,11 +66,18 @@ class Orchestrator:
         Raises:
             DidNotRunError: A rule failed, or a file took too long.
         """
-        ordered = sorted(sources, key=lambda s: s.path.encode("utf-8"))
+        ordered = sorted(sources, key=lambda item: item.path.encode("utf-8"))
         return tuple(self.check_file(source) for source in ordered)
 
     def check_file(self, source: Source) -> verdict.FileResult:
-        """Run every rule on one file, under one deadline."""
+        """Run every rule on one file, under one deadline.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The result.
+        """
         limit = self.deadline_factory()
         applied: list[str] = []
         skipped: list[str] = []
@@ -90,7 +99,18 @@ class Orchestrator:
     def run(
         self, rule: base.Rule, source: Source, limit: deadline.Deadline
     ) -> base.Outcome:
-        """Run one rule. A fault of any kind stops the run."""
+        """Run one rule.
+
+        A fault of any kind stops the run.
+
+        Args:
+            rule: The rule.
+            source: The file being judged.
+            limit: The limit.
+
+        Returns:
+            The result.
+        """
         try:
             limit.check(source.path)
             outcome = rule.check(source)
@@ -109,8 +129,18 @@ class Orchestrator:
     def checked(
         self, rule: base.Rule, source: Source, outcome: object
     ) -> base.Outcome:
-        """Refuse an answer that is not an outcome, or that contradicts
-        itself."""
+        """Refuse an answer that is not an outcome.
+
+        Or that contradicts itself.
+
+        Args:
+            rule: The rule.
+            source: The file being judged.
+            outcome: The outcome.
+
+        Returns:
+            The result.
+        """
         if not isinstance(outcome, base.Outcome):
             raise DidNotRunError(
                 f"rule {rule.rule_id} did not return an outcome for {source.path}"
@@ -125,8 +155,18 @@ class Orchestrator:
     def join(
         self, rule: base.Rule, outcome: base.Outcome
     ) -> list[tuple[int, verdict.Report]]:
-        """Add the principles, reason and fix of the catalogue to each
-        finding, with the stage of the rule."""
+        """Add the principles.
+
+        Reason and fix of the catalogue to each finding, with the stage
+        of the rule.
+
+        Args:
+            rule: The rule.
+            outcome: The outcome.
+
+        Returns:
+            The result.
+        """
         info = self.catalogue.rule(rule.rule_id)
         return [
             (
@@ -140,10 +180,18 @@ class Orchestrator:
         ]
 
 
-def report_order(staged: tuple[int, verdict.Report]) -> tuple:
-    """Give the key that orders findings: stage, line, column, rule, detail.
+def report_order(staged: tuple[int, verdict.Report]) -> tuple[object, ...]:
+    """Give the key that orders findings.
+
+    Stage, line, column, rule, detail.
 
     The detail is last, so two findings at one place have a fixed order.
+
+    Args:
+        staged: The staged.
+
+    Returns:
+        The key that orders findings: stage, line, column, rule, detail.
     """
     stage, report = staged
     return (stage, report.line, report.column, report.rule, report.detail)

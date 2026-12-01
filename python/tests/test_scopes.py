@@ -15,13 +15,27 @@ def facts(source: str) -> scopes.Analysis:
     return scopes.analyse(ast.parse(source))
 
 
-def kinds(source: str) -> list:
-    """The (name, kind) of every binding, in tree order."""
-    return [(b.name, b.kind) for b in facts(source).bindings]
+def kinds(source: str) -> list[object]:
+    """The (name, kind) of every binding, in tree order.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The result.
+    """
+    return [(item.name, item.kind) for item in facts(source).bindings]
 
 
-def names(found) -> list:
-    """The names of bindings or reads, in order."""
+def names(found) -> list[object]:
+    """The names of bindings or reads, in order.
+
+    Args:
+        found: The tokens of the file.
+
+    Returns:
+        The result.
+    """
     return [item.name for item in found]
 
 
@@ -93,10 +107,17 @@ class TheBindings(unittest.TestCase):
     def test_type_parameters_are_bound_in_their_own_scope(self):
         found = facts("def f[T: int, *U, **V](x: T): pass\n")
         self.assertEqual(
-            [(b.name, b.kind, b.scope.kind) for b in found.bindings],
-            [("f", "def", "module"), ("T", "typeparam", "type"),
-             ("U", "typeparam", "type"), ("V", "typeparam", "type"),
-             ("x", "param", "function")],
+            [
+                (item.name, item.kind, item.scope.kind)
+                for item in found.bindings
+            ],
+            [
+                ("f", "def", "module"),
+                ("T", "typeparam", "type"),
+                ("U", "typeparam", "type"),
+                ("V", "typeparam", "type"),
+                ("x", "param", "function"),
+            ],
         )
 
     def test_a_position_and_an_end_are_kept(self):
@@ -106,7 +127,7 @@ class TheBindings(unittest.TestCase):
 
     def test_the_blocks_of_statements_are_numbered(self):
         found = facts("a = 1\nif a:\n    b = 1\nelse:\n    c = 1\n")
-        blocks = {b.name: b.block for b in found.bindings}
+        blocks = {item.name: item.block for item in found.bindings}
         self.assertEqual(len({blocks["a"], blocks["b"], blocks["c"]}), 3)
 
 
@@ -116,7 +137,7 @@ class TheScopes(unittest.TestCase):
             "def f(): pass\nclass C: pass\nx = lambda: 1\n"
             "y = [i for i in z]\ntype A[T] = int\n"
         )
-        found = [s.kind for s in facts(source).scopes]
+        found = [item.kind for item in facts(source).scopes]
         self.assertEqual(
             found,
             ["module", "function", "class", "lambda", "comprehension",
@@ -125,12 +146,12 @@ class TheScopes(unittest.TestCase):
 
     def test_a_walrus_in_a_comprehension_binds_in_the_function(self):
         found = facts("def f(z):\n    [y := i for i in z]\n")
-        walrus = [b for b in found.bindings if b.kind == "walrus"]
+        walrus = [item for item in found.bindings if item.kind == "walrus"]
         self.assertEqual(walrus[0].scope.kind, "function")
 
     def test_a_global_name_is_bound_in_the_module(self):
         found = facts("def f():\n    global g\n    g = 1\n")
-        (binding,) = [b for b in found.bindings if b.name == "g"]
+        (binding,) = [item for item in found.bindings if item.name == "g"]
         self.assertEqual((binding.kind, binding.scope.kind),
                          ("global", "module"))
 
@@ -140,14 +161,15 @@ class TheScopes(unittest.TestCase):
             "        n += 1\n    return g\n"
         )
         found = facts(source)
-        self.assertEqual([b.name for b in found.bindings if b.name == "n"],
-                         ["n"])
+        self.assertEqual(
+            [item.name for item in found.bindings if item.name == "n"], ["n"]
+        )
         self.assertEqual(scopes.unused_locals(found), ())
 
 
 class TheLookup(unittest.TestCase):
-    def status(self, source: str) -> list:
-        return [(r.name, r.status) for r in facts(source).reads]
+    def status(self, source: str) -> list[object]:
+        return [(raw.name, raw.status) for raw in facts(source).reads]
 
     def test_a_name_is_defined_wherever_its_scope_binds_it(self):
         source = "def f():\n    return g()\ndef g(): pass\n"
@@ -178,7 +200,7 @@ class TheLookup(unittest.TestCase):
         found = facts(source)
         self.assertEqual(names(scopes.undefined(found)), ["a", "x", "a"])
         self.assertEqual(
-            [(r.name, r.status) for r in found.reads if r.name == "a"],
+            [(raw.name, raw.status) for raw in found.reads if raw.name == "a"],
             [("a", "scope"), ("a", "undefined"), ("a", "undefined"),
              ("a", "scope")],
         )
@@ -270,7 +292,7 @@ class TheStringAnnotations(unittest.TestCase):
 
 
 class TheUnusedImports(unittest.TestCase):
-    def names(self, source: str) -> list:
+    def names(self, source: str) -> list[object]:
         return names(scopes.unused_imports(facts(source)))
 
     def test_an_import_that_is_never_read_is_found(self):
@@ -320,7 +342,7 @@ class TheUnusedImports(unittest.TestCase):
 
 
 class TheUnusedLocals(unittest.TestCase):
-    def names(self, source: str) -> list:
+    def names(self, source: str) -> list[object]:
         return names(scopes.unused_locals(facts(source)))
 
     def test_each_kind_of_local_is_found_when_unused(self):
@@ -359,10 +381,10 @@ class TheUnusedLocals(unittest.TestCase):
 
 
 class TheRedefinitions(unittest.TestCase):
-    def pairs(self, source: str) -> list:
+    def pairs(self, source: str) -> list[object]:
         return [
-            (r.first.name, r.first.position[0], r.second.position[0])
-            for r in scopes.redefined(facts(source))
+            (raw.first.name, raw.first.position[0], raw.second.position[0])
+            for raw in scopes.redefined(facts(source))
         ]
 
     def test_a_name_bound_twice_with_no_read_between_is_found(self):
@@ -416,10 +438,10 @@ class TheRedefinitions(unittest.TestCase):
 
 
 class TheLoopClosures(unittest.TestCase):
-    def found(self, source: str) -> list:
+    def found(self, source: str) -> list[object]:
         return [
-            (c.loop.name, c.function.lineno, c.read.name)
-            for c in scopes.loop_closures(facts(source))
+            (char.loop.name, char.function.lineno, char.read.name)
+            for char in scopes.loop_closures(facts(source))
         ]
 
     def test_a_function_in_a_for_loop_that_reads_the_variable(self):
@@ -473,10 +495,10 @@ class TheLoopClosures(unittest.TestCase):
 
 
 class TheReassignedTargets(unittest.TestCase):
-    def found(self, source: str) -> list:
+    def found(self, source: str) -> list[object]:
         return [
-            (r.loop.name, r.again.position[0])
-            for r in scopes.reassigned_targets(facts(source))
+            (raw.loop.name, raw.again.position[0])
+            for raw in scopes.reassigned_targets(facts(source))
         ]
 
     def test_each_way_of_binding_it_again_is_found(self):
@@ -508,7 +530,7 @@ class TheReassignedTargets(unittest.TestCase):
 
 
 class TheUnusedLoopVariables(unittest.TestCase):
-    def names(self, source: str) -> list:
+    def names(self, source: str) -> list[object]:
         return names(scopes.unused_loop_variables(facts(source)))
 
     def test_a_variable_the_body_does_not_read_is_found(self):
@@ -540,7 +562,7 @@ class TheUnusedLoopVariables(unittest.TestCase):
 class TheLimits(unittest.TestCase):
     def test_the_deepest_elif_chain_the_checker_accepts(self):
         lines = ["if a0:\n    pass\n"]
-        lines += [f"elif a{n}:\n    pass\n" for n in range(1, 1000)]
+        lines += [f"elif a{number}:\n    pass\n" for number in range(1, 1000)]
         found = facts("".join(lines))
         self.assertEqual(len(found.reads), 1000)
 
@@ -568,12 +590,12 @@ class TheCheckerItself(unittest.TestCase):
         for path in sorted(PACKAGE.rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             found = scopes.analyse(tree)
-            targets = {b.position for b in found.bindings}
-            reads = {scopes.place(r.node) for r in found.reads}
+            targets = {item.position for item in found.bindings}
+            reads = {scopes.place(raw.node) for raw in found.reads}
             bare = {
-                id(n.target)
-                for n in ast.walk(tree)
-                if isinstance(n, ast.AnnAssign) and n.value is None
+                id(number.target)
+                for number in ast.walk(tree)
+                if isinstance(number, ast.AnnAssign) and number.value is None
             }
             for node in ast.walk(tree):
                 if not isinstance(node, ast.Name) or id(node) in bare:

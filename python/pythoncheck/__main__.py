@@ -21,7 +21,11 @@ from pythoncheck import cli
 
 
 def main() -> int:
-    """Run the command line on the arguments of the process."""
+    """Run the command line on the arguments of the process.
+
+    Returns:
+        The result.
+    """
     return cli.main(sys.argv[1:])
 
 

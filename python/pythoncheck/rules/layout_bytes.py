@@ -27,7 +27,16 @@ class NoByteOrderMark(base.Rule):
     rule_id = "PYT-LAY-001"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report a byte order mark, and the first byte that is not UTF-8."""
+        """Report a byte order mark.
+
+        And the first byte that is not UTF-8.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            A byte order mark, and the first byte that is not UTF-8.
+        """
         decoded = source.parsed.decoded
         found = []
         if decoded.bom:
@@ -45,14 +54,23 @@ class LineEndings(base.Rule):
     rule_id = "PYT-LAY-002"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report the first carriage return."""
+        """Report the first carriage return.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The first carriage return.
+        """
         decoded = source.parsed.decoded
         if not decoded.cr:
             return base.Outcome(True)
         data = source.data[BOM_BYTES:] if decoded.bom else source.data
         raw_lines = enumerate(data.splitlines(keepends=True), 1)
         number, raw = next(
-            (n, r) for n, r in raw_lines if r.endswith((b"\r\n", b"\r"))
+            (line_number, raw_line)
+            for line_number, raw_line in raw_lines
+            if raw_line.endswith((b"\r\n", b"\r"))
         )
         body = raw.rstrip(b"\r\n").decode("utf-8", "ignore")
         found = base.Finding(
@@ -63,14 +81,22 @@ class LineEndings(base.Rule):
         return base.Outcome(True, (found,))
 
 
-def string_lines(source: Source) -> set:
-    """Give the numbers of the lines that are inside a multi-line string.
+def string_lines(source: Source) -> set[object]:
+    """Give the numbers of the lines.
+
+    That are inside a multi-line string.
 
     The first line of a string is code, and the lines after it are text.
     Without tokens, no line is known to be inside one.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The numbers of the lines that are inside a multi-line string.
     """
     split = source.parsed.tokens
-    found: set = set()
+    found: set[object] = set()
     for token in split.tokens if split is not None else ():
         if token.kind in ("STRING", "FSTRING_MIDDLE"):
             found.update(range(token.start[0] + 1, token.end[0] + 1))
@@ -78,7 +104,14 @@ def string_lines(source: Source) -> set:
 
 
 def leading(line: str) -> str:
-    """Give the white space at the start of a line."""
+    """Give the white space at the start of a line.
+
+    Args:
+        line: The line.
+
+    Returns:
+        The white space at the start of a line.
+    """
     return line[:len(line) - len(line.lstrip(" \t"))]
 
 
@@ -88,15 +121,32 @@ class Indentation(base.Rule):
     rule_id = "PYT-LAY-003"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report the first line indented with a tab, and each block that
-        is not four spaces deeper than the block around it."""
+        """Report the first line indented with a tab.
+
+        And each block that is not four spaces deeper than the block
+        around it.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The first line indented with a tab, and each block that is
+            not four spaces deeper than the block around it.
+        """
         if not source.parsed.decoded.valid:
             return base.Outcome()
         found = self.tab_findings(source) + self.step_findings(source)
         return base.Outcome(True, tuple(found))
 
     def tab_findings(self, source: Source) -> list[base.Finding]:
-        """Report the first line that has a tab before its text."""
+        """Report the first line that has a tab before its text.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The first line that has a tab before its text.
+        """
         inside = string_lines(source)
         for number, line in enumerate(source.lines, 1):
             if number not in inside and "\t" in leading(line):
@@ -106,7 +156,14 @@ class Indentation(base.Rule):
         return []
 
     def step_findings(self, source: Source) -> list[base.Finding]:
-        """Report each block whose indent is not four more than its parent."""
+        """Report each block whose indent is not four more than its parent.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            Each block whose indent is not four more than its parent.
+        """
         split = source.parsed.tokens
         if split is None:
             return []
@@ -133,8 +190,17 @@ class TrailingSpace(base.Rule):
     rule_id = "PYT-LAY-004"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report white space at the end of a line, a missing newline at the
-        end of the file, and a blank line after the last newline."""
+        """Report white space at the end of a line.
+
+        A missing newline at the end of the file, and a blank line after
+        the last newline.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The result.
+        """
         if not source.parsed.decoded.valid:
             return base.Outcome()
         found = []
@@ -146,7 +212,14 @@ class TrailingSpace(base.Rule):
         return base.Outcome(True, tuple(found + self.end_findings(source)))
 
     def end_findings(self, source: Source) -> list[base.Finding]:
-        """Judge the end of the file."""
+        """Judge the end of the file.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The end of the file.
+        """
         text = source.text
         if not text:
             return []

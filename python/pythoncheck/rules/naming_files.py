@@ -24,7 +24,14 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def stem_of(path: str) -> str:
-    """Give the name of a file without its folder and its `.py`."""
+    """Give the name of a file without its folder and its `.py`.
+
+    Args:
+        path: The path.
+
+    Returns:
+        The name of a file without its folder and its `.py`.
+    """
     name = path.rsplit("/", 1)[-1]
     return name[:-3] if name.endswith(".py") else name
 
@@ -35,7 +42,14 @@ class NoModuleShadowing(base.Rule):
     rule_id = "PYT-NAME-006"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report a file named like a standard-library module."""
+        """Report a file named like a standard-library module.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            A file named like a standard-library module.
+        """
         if stem_of(source.path) not in standard.STANDARD_LIBRARY:
             return base.Outcome(True)
         found = base.Finding(
@@ -44,7 +58,15 @@ class NoModuleShadowing(base.Rule):
 
 
 def is_lower_with_under(stem: str) -> bool:
-    """Is a name made of lower-case letters, digits and underscores?"""
+    """Say whether a name is made of lower-case letters.
+
+    Args:
+        stem: The stem.
+
+    Returns:
+        True when a name is made of lower-case letters, digits and
+        underscores.
+    """
     if not stem or stem[0].isdigit():
         return False
     return all(
@@ -59,7 +81,14 @@ class FileNameForm(base.Rule):
     rule_id = "PYT-NAME-009"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report a file name that is not lower_with_under."""
+        """Report a file name that is not lower_with_under.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            A file name that is not lower_with_under.
+        """
         name = source.path.rsplit("/", 1)[-1]
         stem = name[:-3] if name.endswith(".py") else name
         if name.endswith(".py") and is_lower_with_under(stem):
@@ -70,9 +99,16 @@ class FileNameForm(base.Rule):
 
 
 def asserts(function: ast.AST) -> bool:
-    """Does a function check something, with `assert` or a test call?
+    """Say whether a function checks something.
 
     Functions defined inside it are not looked at.
+
+    Args:
+        function: The function definition.
+
+    Returns:
+        True when a function checks something, with `assert` or a test
+        call.
     """
     pending = list(ast.iter_child_nodes(function))
     while pending:
@@ -87,9 +123,16 @@ def asserts(function: ast.AST) -> bool:
 
 
 def is_assert_call(node: ast.AST) -> bool:
-    """Is a node a call that checks, such as `self.assertEqual(...)`?
+    """Say whether a node is a call that checks.
 
     A call of `self.fail(...)` and of `pytest.raises(...)` checks too.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        True when a node is a call that checks, such as
+        `self.assertEqual(...)`.
     """
     if not (isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)):
@@ -98,8 +141,15 @@ def is_assert_call(node: ast.AST) -> bool:
     return attr.startswith(ASSERT_METHODS) or attr == "raises"
 
 
-def top_functions(tree: ast.Module) -> list:
-    """List the functions of a module and the methods of its classes."""
+def top_functions(tree: ast.Module) -> list[object]:
+    """List the functions of a module and the methods of its classes.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The functions of a module and the methods of its classes.
+    """
     found = []
     for statement in tree.body:
         if isinstance(statement, ast.ClassDef):
@@ -112,8 +162,15 @@ def top_functions(tree: ast.Module) -> list:
     return found
 
 
-def untested_names(tree: ast.Module) -> list:
-    """List the functions that check but are not named `test_`."""
+def untested_names(tree: ast.Module) -> list[object]:
+    """List the functions that check but are not named `test_`.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The functions that check but are not named `test_`.
+    """
     return [
         function
         for function in top_functions(tree)
@@ -124,15 +181,24 @@ def untested_names(tree: ast.Module) -> list:
 
 
 class TestNames(base.Rule):
-    """NAME-007: test files are `test_*.py`, and test functions are
-    `test_*`."""
+    """NAME-007: test files are `test_*.py`."""
 
     rule_id = "PYT-NAME-007"
     profiles = ("T",)
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report a test file with another name, and each function that
-        checks something and is not named `test_...`."""
+        """Report a test file with another name.
+
+        And each function that checks something and is not named
+        `test_...`.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            A test file with another name, and each function that checks
+            something and is not named `test_...`.
+        """
         name = source.path.rsplit("/", 1)[-1]
         stem = stem_of(source.path)
         found = []

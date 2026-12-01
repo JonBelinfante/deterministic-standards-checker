@@ -1,11 +1,11 @@
 # python-kind: test
-"""The numbers and lists of standard.py agree with the standard (F-1)."""
+"""The numbers and lists of standard.py agree with the standard."""
 import builtins
+from pathlib import Path
 import re
 import sys
 import unicodedata
 import unittest
-from pathlib import Path
 
 from pythoncheck import standard
 
@@ -63,7 +63,9 @@ class TheCharacterLists(unittest.TestCase):
                     self.assertEqual(like.isupper(), char.isupper())
 
     def test_the_list_has_the_letters_and_the_punctuation(self):
-        found = {unicodedata.name(c).split()[0] for c in standard.CONFUSABLES}
+        found = {
+            unicodedata.name(char).split()[0] for char in standard.CONFUSABLES
+        }
         self.assertLessEqual({"CYRILLIC", "GREEK"}, found)
         self.assertIn("\u201c", standard.CONFUSABLES)
 
@@ -78,10 +80,10 @@ class TheSuppressions(unittest.TestCase):
     def test_the_text_names_no_more_than_the_list(self):
         text = rows()["HDR-005"].replace("`", "").lower()
         named = text.split("tool, in any letter case:")[1].split("(")[0]
-        found = [m.strip().replace(" ", "") for m in named.split(",")]
+        found = [part.strip().replace(" ", "") for part in named.split(",")]
         self.assertEqual(
-            sorted(m.replace(":", "") for m in found if m),
-            sorted(m.replace(":", "") for m in standard.SUPPRESSIONS),
+            sorted(name.replace(":", "") for name in found if name),
+            sorted(match.replace(":", "") for match in standard.SUPPRESSIONS),
         )
 
 
@@ -139,8 +141,10 @@ class ThePinnedLists(unittest.TestCase):
         if sys.version_info[:2] == (3, 12):
             self.assertEqual(ours, theirs)
         else:
-            self.assertTrue(REMOVED_IN_3_13 >= ours - theirs
-                            or REMOVED_IN_3_14 | REMOVED_IN_3_13 >= ours - theirs)
+            self.assertTrue(
+                REMOVED_IN_3_13 >= ours - theirs
+                or REMOVED_IN_3_14 | REMOVED_IN_3_13 >= ours - theirs
+            )
             self.assertLessEqual(len(theirs - ours), 20)
 
     def test_a_module_that_a_later_python_adds_is_not_standard_library(self):

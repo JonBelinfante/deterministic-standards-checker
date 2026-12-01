@@ -15,9 +15,9 @@ class Parsed:
     Attributes:
         decoded: The text and the faults of the bytes.
         profile: The profile the file declares, or None.
-        tokens: The tokens, or None when the text could not be read or has a
-            newer form. The tokens of such a file differ between Pythons, so
-            no rule reads them (Python decision 005).
+        tokens: The tokens, or None when the text could not be read or
+            has a newer form. The tokens of such a file differ between
+            Pythons, so no rule reads them (Python decision 005).
         newer: The forms newer than Python 3.12 that the file uses.
         tree: The tree result, or None when no tree was tried.
         error: Why the file does not parse (STRUCT-001), or None.
@@ -32,12 +32,18 @@ class Parsed:
 
     @property
     def module(self):
-        """The syntax tree, or None when the tree rules do not apply."""
+        """The syntax tree, or None when the tree rules do not apply.
+
+        Returns:
+            The result.
+        """
         return self.tree.module if self.tree else None
 
 
 def parse(data: bytes) -> Parsed:
-    """Read the syntax of a file. Nothing here raises for any bytes.
+    """Read the syntax of a file.
+
+    Nothing here raises for any bytes.
 
     Args:
         data: The bytes of the file.
@@ -59,7 +65,16 @@ def parse(data: bytes) -> Parsed:
 def with_tokens(
     decoded: decode.Decoded, profile: str | None, split: tokens.Tokens
 ) -> Parsed:
-    """Finish the result once the text has been split into tokens."""
+    """Finish the result once the text has been split into tokens.
+
+    Args:
+        decoded: The decoded.
+        profile: The profile.
+        split: The split.
+
+    Returns:
+        The result.
+    """
     forms = newer.find(split.tokens)
     if forms:
         return Parsed(decoded, profile, None, forms, None, None)

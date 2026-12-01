@@ -17,7 +17,7 @@ def _source_of(text: str) -> Source:
     return Source("a.py", raw, parse.parse(raw))
 
 
-def _positions(rule, text: str) -> list:
+def _positions(rule, text: str) -> list[object]:
     outcome = rule.check(_source_of(text))
     return [(item.line, item.column) for item in outcome.findings]
 

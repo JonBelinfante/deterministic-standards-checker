@@ -24,14 +24,21 @@ from pythoncheck.syntax import errors
 class Parses(base.Rule):
     """STRUCT-001: the file parses as Python 3.12.
 
-    It is not applicable to bytes that are not text, which LAY-001 judges,
-    or to a file with a newer form, which STRUCT-002 judges.
+    It is not applicable to bytes that are not text, which LAY-001
+    judges, or to a file with a newer form, which STRUCT-002 judges.
     """
 
     rule_id = "PYT-STRUCT-001"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report the one fault that stopped the file from being read."""
+        """Report the one fault that stopped the file from being read.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The one fault that stopped the file from being read.
+        """
         parsed = source.parsed
         if not parsed.decoded.valid or parsed.newer:
             return base.Outcome()
@@ -46,15 +53,24 @@ class Parses(base.Rule):
 class NoNewerSyntax(base.Rule):
     """STRUCT-002: no syntax newer than Python 3.12.
 
-    The three forms are found from the tokens, so the answer is the same on
-    every interpreter (Python decision 005).
+    The three forms are found from the tokens, so the answer is the same
+    on every interpreter (Python decision 005).
     """
 
     rule_id = "PYT-STRUCT-002"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report each type-parameter default, template string and
-        `except A, B:` that the file uses."""
+        """Report each type-parameter default.
+
+        Template string and `except A, B:` that the file uses.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            Each type-parameter default, template string and `except A,
+            B:` that the file uses.
+        """
         parsed = source.parsed
         if not parsed.decoded.valid:
             return base.Outcome()
@@ -73,7 +89,14 @@ class FileLength(base.Rule):
     rule_id = "PYT-STRUCT-005"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report the first line over the limit."""
+        """Report the first line over the limit.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The first line over the limit.
+        """
         if not source.parsed.decoded.valid:
             return base.Outcome()
         limit = standard.THRESHOLDS["file lines"]
@@ -108,15 +131,23 @@ def stage_of(statement: ast.AST, first: bool) -> int:
 
 
 class ModuleOrder(base.TreeRule):
-    """STRUCT-007: docstring, `__future__` imports, dunder assignments,
-    then the other imports."""
+    """STRUCT-007: docstring, `__future__` imports."""
 
     rule_id = "PYT-STRUCT-007"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each statement that comes after one that should follow it.
+        """Report each statement that comes after one.
+
+        That should follow it.
 
         Code is not judged here. An import after code is IMP-003's.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each statement that comes after one that should follow it.
         """
         found = []
         highest = 0
@@ -135,13 +166,19 @@ class ModuleOrder(base.TreeRule):
 
 
 class DeclaresItsProfile(base.Rule):
-    """STRUCT-009: the first line, or the second after a shebang, declares
-    the profile."""
+    """STRUCT-009: the first line, or the second after a shebang."""
 
     rule_id = "PYT-STRUCT-009"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report a file that has no valid `# python-kind:` line."""
+        """Report a file that has no valid `# python-kind:` line.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            A file that has no valid `# python-kind:` line.
+        """
         if source.profile is not None:
             return base.Outcome(True)
         found = base.Finding(

@@ -2,9 +2,9 @@
 """Reading the input files (C-1)."""
 
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from pythoncheck import deadline, sources
@@ -21,7 +21,7 @@ class WithFolder(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
 
-    def paths(self, names: list) -> list:
+    def paths(self, names: list[object]) -> list[object]:
         return [source.path for source in sources.load(self.root, names)]
 
 
@@ -158,7 +158,7 @@ class TheInputErrors(WithFolder):
 
 
 class TheSource(WithFolder):
-    def lines(self, data: bytes) -> tuple:
+    def lines(self, data: bytes) -> tuple[object, ...]:
         self.write("a.py", data)
         (source,) = sources.load(self.root, ["a.py"])
         return source.lines

@@ -2,10 +2,11 @@
 # python-kind: script
 """Copy one family of rules from the standard into `rules.json`.
 
-The rule text, reason, fix, principles and profiles are read from the table
-of the family in `docs/python-standard.md`, so the data holds the approved
-text and no other (PRD F10). The stage comes from section 4.9 of the solution
-design. Rules of the family that are already in the data are replaced.
+The rule text, reason, fix, principles and profiles are read from the
+table of the family in `docs/python-standard.md`, so the data holds the
+approved text and no other (PRD F10). The stage comes from section 4.9
+of the solution design. Rules of the family that are already in the data
+are replaced.
 
 Usage:
     python3.12 -B -m tools.import_family NAME [NAME...]
@@ -21,8 +22,8 @@ Exit codes:
 
 import argparse
 import json
-import sys
 from pathlib import Path
+import sys
 
 from pythoncheck import catalogue
 
@@ -61,7 +62,16 @@ def stage_of(short_id: str) -> int:
 
 
 def split_row(line: str) -> list[str]:
-    """Split a table row at its bars. `\\|` is a bar inside a cell."""
+    """Split a table row at its bars.
+
+    `\\|` is a bar inside a cell.
+
+    Args:
+        line: The line.
+
+    Returns:
+        A table row at its bars.
+    """
     cells = [""]
     index = 0
     while index < len(line):
@@ -78,13 +88,20 @@ def split_row(line: str) -> list[str]:
 
 
 def profiles_of(cell: str) -> list[str]:
-    """Read the profiles column: `all`, or letters such as `S, L`."""
+    """Read the profiles column: `all`, or letters such as `S, L`.
+
+    Args:
+        cell: The cell.
+
+    Returns:
+        The profiles column: `all`, or letters such as `S, L`.
+    """
     if cell == "all":
         return list(catalogue.PROFILE_LETTERS)
     return [letter.strip() for letter in cell.split(",")]
 
 
-def rows_of(document: str, family: str) -> list[dict]:
+def rows_of(document: str, family: str) -> list[dict[str, object]]:
     """Read the rules of one family from the standard.
 
     Args:
@@ -112,8 +129,16 @@ def rows_of(document: str, family: str) -> list[dict]:
     return found
 
 
-def entry(cells: list[str], family: str) -> dict:
-    """Make the entry of `rules.json` for the cells of one row."""
+def entry(cells: list[str], family: str) -> dict[str, object]:
+    """Make the entry of `rules.json` for the cells of one row.
+
+    Args:
+        cells: The cells.
+        family: The family.
+
+    Returns:
+        The entry of `rules.json` for the cells of one row.
+    """
     short = cells[0]
     return {
         "id": catalogue.ID_PREFIX + short,
@@ -128,7 +153,14 @@ def entry(cells: list[str], family: str) -> dict:
 
 
 def family_order(document: str) -> list[str]:
-    """List the families in the order of their tables in the document."""
+    """List the families in the order of their tables in the document.
+
+    Args:
+        document: The document.
+
+    Returns:
+        The families in the order of their tables in the document.
+    """
     names = []
     for line in document.split("\n"):
         if line.startswith(BEGIN) and line.endswith(CLOSE):
@@ -136,7 +168,9 @@ def family_order(document: str) -> list[str]:
     return names
 
 
-def merge(data: dict, document: str, names: list[str]) -> dict:
+def merge(data: dict[str, object], document: str, names: list[str]) -> dict[
+    str, object
+]:
     """Put the rules of some families, or some rules, into the data.
 
     Args:
@@ -145,8 +179,8 @@ def merge(data: dict, document: str, names: list[str]) -> dict:
         names: Families such as `DOC`, or rules such as `DOC-001`.
 
     Returns:
-        The data, with those rules replaced and every rule in the order of
-        the document.
+        The data, with those rules replaced and every rule in the order
+        of the document.
     """
     order = family_order(document)
     added = {}
@@ -155,16 +189,23 @@ def merge(data: dict, document: str, names: list[str]) -> dict:
         for rule in rows_of(document, family):
             if name in (family, rule["id"][len(catalogue.ID_PREFIX):]):
                 added[rule["id"]] = rule
-    kept = [r for r in data["rules"] if r["id"] not in added]
+    kept = [rule for rule in data["rules"] if rule["id"] not in added]
     rules = sorted(
         kept + list(added.values()),
-        key=lambda r: (order.index(r["family"]), r["id"]),
+        key=lambda raw: (order.index(raw["family"]), raw["id"]),
     )
     return {**data, "rules": rules}
 
 
-def dump(data: dict) -> str:
-    """Write the data in one fixed layout, with one rule on each line."""
+def dump(data: dict[str, object]) -> str:
+    """Write the data in one fixed layout, with one rule on each line.
+
+    Args:
+        data: The data.
+
+    Returns:
+        The result.
+    """
     principles = ",\n".join(
         "    " + json.dumps(item, ensure_ascii=False)
         for item in data["principles"]
@@ -185,7 +226,11 @@ def dump(data: dict) -> str:
 
 
 def main() -> int:
-    """Copy the families and rules named on the command line."""
+    """Copy the families and rules named on the command line.
+
+    Returns:
+        The result.
+    """
     parser = argparse.ArgumentParser(prog="import_family")
     parser.add_argument("names", nargs="+")
     args = parser.parse_args()

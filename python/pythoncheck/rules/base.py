@@ -3,9 +3,9 @@
 
 A rule is a class with an identifier, the profiles it applies to and one
 hook. The base class owns `check`, so a rule cannot override it, and the
-guards live here, so a rule author cannot forget them. A rule says where one
-file breaks it. It never reads files, sees other rules, or knows the reason
-or fix: those come from `pythoncheck/data/rules.json` (PRD F10).
+guards live here, so a rule author cannot forget them. A rule says where
+one file breaks it. It never reads files, sees other rules, or knows the
+reason or fix: those come from `pythoncheck/data/rules.json` (PRD F10).
 
 Lines and columns in a finding are counted from 1, and a column is a
 character column, not a byte offset.
@@ -69,8 +69,9 @@ class Outcome:
     """What a rule found in one file.
 
     Attributes:
-        applicable: False when the file has nothing for the rule to check.
-            The rule then gives no finding and cannot fail the file.
+        applicable: False when the file has nothing for the rule to
+            check. The rule then gives no finding and cannot fail the
+            file.
         findings: The places where the file breaks the rule.
     """
 
@@ -85,10 +86,10 @@ def combine(outcomes: list[Outcome]) -> Outcome:
         outcomes: One outcome for each node, token or part.
 
     Returns:
-        An outcome that is applicable when any part was, with every finding
-        in order.
+        An outcome that is applicable when any part was, with every
+        finding in order.
     """
-    found = tuple(f for outcome in outcomes for f in outcome.findings)
+    found = tuple(item for outcome in outcomes for item in outcome.findings)
     return Outcome(any(outcome.applicable for outcome in outcomes), found)
 
 
@@ -158,7 +159,9 @@ def at_token(token: token_module.Token, detail: str) -> Finding:
 
 
 class Rule:
-    """The base of every rule. Set `id` and `profiles`, write `check_source`.
+    """The base of every rule.
+
+    Set `id` and `profiles`, write `check_source`.
 
     Attributes:
         rule_id: The full identifier, such as `PYT-LAY-001`.
@@ -169,22 +172,30 @@ class Rule:
     profiles: tuple[str, ...] = ALL_PROFILES
 
     def __init_subclass__(cls, **options: object) -> None:
-        """Refuse a rule that overrides `check`, which the base owns."""
+        """Refuse a rule that overrides `check`, which the base owns.
+
+        Args:
+            **options: The options.
+        """
         super().__init_subclass__(**options)
         if "check" in cls.__dict__:
             raise TypeError(f"{cls.__name__} must not override check")
 
     @property
     def short_id(self) -> str:
-        """The identifier without the prefix, such as `LAY-001`."""
+        """The identifier without the prefix, such as `LAY-001`.
+
+        Returns:
+            The result.
+        """
         return self.rule_id.split("-", 1)[-1]
 
     def applies_to(self, profile: str | None) -> bool:
         """Say whether the rule is judged on a file of this profile.
 
         Args:
-            profile: `script`, `library` or `test`, or None for a file with
-                no valid declaration.
+            profile: `script`, `library` or `test`, or None for a file
+                with no valid declaration.
 
         Returns:
             True when the profile is one of the rule's. A file with no
@@ -195,74 +206,129 @@ class Rule:
         return LETTERS[profile] in self.profiles
 
     def check(self, source: Source) -> Outcome:
-        """Judge one file. Rules do not override this.
+        """Judge one file.
+
+        Rules do not override this.
 
         Args:
             source: The file.
 
         Returns:
-            Not applicable for another profile, or else what the hook gave.
+            Not applicable for another profile, or else what the hook
+            gave.
         """
         if not self.applies_to(source.profile):
             return Outcome()
         return self.check_source(source)
 
     def check_source(self, source: Source) -> Outcome:
-        """Judge the bytes and text of a file. A rule writes this."""
+        """Judge the bytes and text of a file.
+
+        A rule writes this.
+
+        Args:
+            source: The file being judged.
+        """
         raise NotImplementedError
 
     def __repr__(self) -> str:
-        """Name the class and the rule."""
+        """Name the class and the rule.
+
+        Returns:
+            The class and the rule.
+        """
         return f"<{type(self).__name__} {self.rule_id}>"
 
 
 class TokenRule(Rule):
-    """A rule that reads the tokens. Write `check_tokens`.
+    """A rule that reads the tokens.
 
-    It is not applicable to a file that has no tokens, which is one that is
-    not valid UTF-8 or that uses a form newer than Python 3.12.
+    Write `check_tokens`.
+
+    It is not applicable to a file that has no tokens, which is one that
+    is not valid UTF-8 or that uses a form newer than Python 3.12.
     """
 
     def check_source(self, source: Source) -> Outcome:
-        """Give the tokens to the hook, when there are any."""
+        """Give the tokens to the hook, when there are any.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The tokens to the hook, when there are any.
+        """
         split = source.parsed.tokens
         if split is None:
             return Outcome()
         return self.check_tokens(split.tokens, source)
 
-    def check_tokens(self, found: tuple, source: Source) -> Outcome:
-        """Judge the tokens of a file. A rule writes this."""
+    def check_tokens(self, found: tuple[object, ...], source: Source) -> Outcome:
+        """Judge the tokens of a file.
+
+        A rule writes this.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+        """
         raise NotImplementedError
 
 
 class TreeRule(Rule):
-    """A rule that reads the syntax tree. Write `check_tree`.
+    """A rule that reads the syntax tree.
+
+    Write `check_tree`.
 
     It is not applicable to a file that does not parse (STRUCT-001).
     """
 
     def check_source(self, source: Source) -> Outcome:
-        """Give the tree to the hook, when the file parses."""
+        """Give the tree to the hook, when the file parses.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The tree to the hook, when the file parses.
+        """
         module = source.parsed.module
         if module is None:
             return Outcome()
         return self.check_tree(module, source)
 
     def check_tree(self, tree: ast.Module, source: Source) -> Outcome:
-        """Judge the whole tree of a file. A rule writes this."""
+        """Judge the whole tree of a file.
+
+        A rule writes this.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+        """
         raise NotImplementedError
 
 
 class NodeRule(TreeRule):
-    """A rule about some kinds of node. Set `node_types`, write `check_node`.
+    """A rule about some kinds of node.
+
+    Set `node_types`, write `check_node`.
 
     It is applicable when the file has at least one node of those types.
     """
 
-    node_types: tuple[type, ...] = ()
+    node_types: tuple[type[object], ...] = ()
 
     def check_tree(self, tree: ast.Module, source: Source) -> Outcome:
-        """Judge each node of the wanted types, with its parents."""
+        """Judge each node of the wanted types, with its parents.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each node of the wanted types, with its parents.
+        """
         return combine(
             [
                 self.check_node(node, parents, source)
@@ -272,9 +338,17 @@ class NodeRule(TreeRule):
         )
 
     def check_node(
-        self, node: ast.AST, parents: tuple, source: Source
+        self, node: ast.AST, parents: tuple[object, ...], source: Source
     ) -> Outcome:
-        """Judge one node. `parents` runs from the module to its parent."""
+        """Judge one node.
+
+        `parents` runs from the module to its parent.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            source: The file being judged.
+        """
         raise NotImplementedError
 
 

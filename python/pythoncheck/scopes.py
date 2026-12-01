@@ -1,16 +1,18 @@
 # python-kind: library
-"""Facts about scopes: the names each scope binds, reads and leaves unused.
+"""Facts about scopes.
 
-The module walks the syntax tree itself and never uses `symtable`. On Python
-3.14 an annotation has its own scope, so a forward reference is not an
-undefined name there and is one on 3.12. Here a name is defined when any
-statement of its scope binds it, wherever the statement is, so every
-interpreter gives one answer (Python decision 005).
+The names each scope binds, reads and leaves unused.
 
-A name is looked up in its own scope, then in the enclosing function scopes
-and the module, and then among the builtins. A class scope is seen only from
-its own body. Names in string annotations count as uses and are never
-reported as undefined.
+The module walks the syntax tree itself and never uses `symtable`. On
+Python 3.14 an annotation has its own scope, so a forward reference is
+not an undefined name there and is one on 3.12. Here a name is defined
+when any statement of its scope binds it, wherever the statement is, so
+every interpreter gives one answer (Python decision 005).
+
+A name is looked up in its own scope, then in the enclosing function
+scopes and the module, and then among the builtins. A class scope is
+seen only from its own body. Names in string annotations count as uses
+and are never reported as undefined.
 """
 
 __all__ = [
@@ -32,9 +34,9 @@ __all__ = [
 ]
 
 import ast
+from dataclasses import dataclass, field
 import sys
 import warnings
-from dataclasses import dataclass, field
 
 from pythoncheck import standard
 
@@ -65,8 +67,9 @@ class Scope:
     """A place where names are bound.
 
     Attributes:
-        kind: "module", "class", "function", "lambda", "comprehension" or
-            "type" (the scope of the type parameters of a definition).
+        kind: "module", "class", "function", "lambda", "comprehension"
+            or "type" (the scope of the type parameters of a
+            definition).
         node: The syntax node that opens the scope.
         parent: The scope around it, or None for the module.
         bindings: The bindings by name, in the order they are made.
@@ -77,9 +80,9 @@ class Scope:
     kind: str
     node: ast.AST
     parent: "Scope | None"
-    bindings: dict = field(default_factory=dict)
-    declared_global: set = field(default_factory=set)
-    declared_nonlocal: set = field(default_factory=set)
+    bindings: dict[str, object] = field(default_factory=dict)
+    declared_global: set[object] = field(default_factory=set)
+    declared_nonlocal: set[object] = field(default_factory=set)
 
 
 @dataclass(frozen=True, eq=False)
@@ -88,16 +91,16 @@ class Binding:
 
     Attributes:
         name: The name.
-        kind: "import", "future", "param", "assign", "unpack", "annassign",
-            "augassign", "walrus", "for", "comprehension", "with",
-            "except", "match", "def", "class", "alias", "typeparam" or
-            "global".
+        kind: "import", "future", "param", "assign", "unpack",
+            "annassign", "augassign", "walrus", "for", "comprehension",
+            "with", "except", "match", "def", "class", "alias",
+            "typeparam" or "global".
         node: The node that carries the position of the binding.
         scope: The scope that holds the name.
         statement: The statement that makes the binding.
         block: The number of the list of statements it is in.
-        after: The line and column where the binding takes effect, the end
-            of its statement.
+        after: The line and column where the binding takes effect, the
+            end of its statement.
     """
 
     name: str
@@ -106,11 +109,15 @@ class Binding:
     scope: Scope
     statement: ast.AST
     block: int
-    after: tuple
+    after: tuple[object, ...]
 
     @property
-    def position(self) -> tuple:
-        """The line and column of the node."""
+    def position(self) -> tuple[object, ...]:
+        """The line and column of the node.
+
+        Returns:
+            The result.
+        """
         return place(self.node)
 
 
@@ -149,11 +156,11 @@ class Analysis:
         wildcard: Whether a `from x import *` was found.
     """
 
-    scopes: tuple
-    bindings: tuple
-    reads: tuple
-    uses: dict
-    exported: frozenset
+    scopes: tuple[object, ...]
+    bindings: tuple[object, ...]
+    reads: tuple[object, ...]
+    uses: dict[str, object]
+    exported: frozenset[object]
     wildcard: bool
 
 
@@ -198,18 +205,39 @@ class Reassignment:
     again: Binding
 
 
-def place(node: ast.AST) -> tuple:
-    """Give the line and column where a node starts."""
+def place(node: ast.AST) -> tuple[object, ...]:
+    """Give the line and column where a node starts.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The line and column where a node starts.
+    """
     return (node.lineno, node.col_offset)
 
 
-def finish(node: ast.AST) -> tuple:
-    """Give the line and column where a node ends."""
+def finish(node: ast.AST) -> tuple[object, ...]:
+    """Give the line and column where a node ends.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The line and column where a node ends.
+    """
     return (node.end_lineno, node.end_col_offset)
 
 
-def all_arguments(arguments: ast.arguments) -> list:
-    """List every parameter of a signature, in the order it is written."""
+def all_arguments(arguments: ast.arguments) -> list[object]:
+    """List every parameter of a signature, in the order it is written.
+
+    Args:
+        arguments: The arguments.
+
+    Returns:
+        Every parameter of a signature, in the order it is written.
+    """
     found = arguments.posonlyargs + arguments.args
     found = found + [arguments.vararg] + arguments.kwonlyargs
     return [item for item in found + [arguments.kwarg] if item is not None]
@@ -219,10 +247,14 @@ class Builder(ast.NodeVisitor):
     """Walk a module once and note its scopes, bindings and reads."""
 
     def __init__(self, module: ast.Module) -> None:
-        """Start with the module scope open."""
-        self.scopes: list = []
-        self.bindings: list = []
-        self.reads: list = []
+        """Start with the module scope open.
+
+        Args:
+            module: The syntax tree of a file.
+        """
+        self.scopes: list[object] = []
+        self.bindings: list[object] = []
+        self.reads: list[object] = []
         self.scope: Scope | None = None
         self.scope = self.enter("module", module)
         self.blocks = 0
@@ -232,18 +264,38 @@ class Builder(ast.NodeVisitor):
         self.wildcard = False
 
     def enter(self, kind: str, node: ast.AST) -> Scope:
-        """Open a scope inside the current one and make it current."""
+        """Open a scope inside the current one and make it current.
+
+        Args:
+            kind: The kind.
+            node: The syntax node.
+
+        Returns:
+            The result.
+        """
         scope = Scope(kind, node, self.scope)
         self.scopes.append(scope)
         self.scope = scope
         return scope
 
     def read(self, name: str, node: ast.AST, strict: bool = True) -> None:
-        """Note that a name is read here."""
+        """Note that a name is read here.
+
+        Args:
+            name: The name.
+            node: The syntax node.
+            strict: The strict.
+        """
         self.reads.append(Read(name, node, self.scope, strict))
 
     def bind(self, name: str, kind: str, node: ast.AST) -> None:
-        """Note that a name is bound here, in the scope that owns it."""
+        """Note that a name is bound here, in the scope that owns it.
+
+        Args:
+            name: The name.
+            kind: The kind.
+            node: The syntax node.
+        """
         scope = self.scope
         if name in scope.declared_nonlocal:
             return
@@ -259,7 +311,13 @@ class Builder(ast.NodeVisitor):
         self.bindings.append(binding)
 
     def bind_target(self, target: ast.AST, kind: str, nested: bool = False):
-        """Bind the names of an assignment target, or read what it uses."""
+        """Bind the names of an assignment target, or read what it uses.
+
+        Args:
+            target: The assignment target.
+            kind: The kind.
+            nested: The nested.
+        """
         if isinstance(target, ast.Name):
             plain = kind == "assign" and nested
             self.bind(target.id, "unpack" if plain else kind, target)
@@ -272,12 +330,20 @@ class Builder(ast.NodeVisitor):
             self.visit(target)
 
     def generic_visit(self, node: ast.AST) -> None:
-        """Visit every field of a node."""
+        """Visit every field of a node.
+
+        Args:
+            node: The syntax node.
+        """
         for _, value in ast.iter_fields(node):
             self.visit_value(value)
 
     def visit_value(self, value: object) -> None:
-        """Visit a node, or each item of a list."""
+        """Visit a node, or each item of a list.
+
+        Args:
+            value: The value.
+        """
         if isinstance(value, ast.AST):
             self.visit(value)
         elif isinstance(value, list) and value:
@@ -287,8 +353,12 @@ class Builder(ast.NodeVisitor):
                 for item in value:
                     self.visit_value(item)
 
-    def run_block(self, statements: list) -> None:
-        """Visit a list of statements as one numbered block."""
+    def run_block(self, statements: list[object]) -> None:
+        """Visit a list of statements as one numbered block.
+
+        Args:
+            statements: The statements.
+        """
         saved = (self.block, self.statement)
         self.blocks += 1
         self.block = self.blocks
@@ -298,17 +368,31 @@ class Builder(ast.NodeVisitor):
         self.block, self.statement = saved
 
     def visit_Name(self, node: ast.Name) -> None:
-        """A name is read here. Targets are bound by `bind_target`."""
+        """A name is read here.
+
+        Targets are bound by `bind_target`.
+
+        Args:
+            node: The syntax node.
+        """
         self.read(node.id, node)
 
     def visit_Import(self, node: ast.Import) -> None:
-        """Bind the first part of each dotted name, or its alias."""
+        """Bind the first part of each dotted name, or its alias.
+
+        Args:
+            node: The syntax node.
+        """
         for alias in node.names:
             name = alias.asname or alias.name.split(".")[0]
             self.bind(name, "import", alias)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        """Bind each imported name, or note a wildcard."""
+        """Bind each imported name, or note a wildcard.
+
+        Args:
+            node: The syntax node.
+        """
         kind = "future" if node.module == "__future__" else "import"
         for alias in node.names:
             if alias.name == "*":
@@ -317,13 +401,23 @@ class Builder(ast.NodeVisitor):
                 self.bind(alias.asname or alias.name, kind, alias)
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        """Read the value, then bind the targets."""
+        """Read the value, then bind the targets.
+
+        Args:
+            node: The syntax node.
+        """
         self.visit(node.value)
         for target in node.targets:
             self.bind_target(target, "assign")
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
-        """Bind a target that has a value. A bare annotation binds nothing."""
+        """Bind a target that has a value.
+
+        A bare annotation binds nothing.
+
+        Args:
+            node: The syntax node.
+        """
         self.annotate(node.annotation)
         if node.value is not None:
             self.visit(node.value)
@@ -332,19 +426,31 @@ class Builder(ast.NodeVisitor):
             self.visit(node.target)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:
-        """An augmented assignment reads its target and binds it again."""
+        """An augmented assignment reads its target and binds it again.
+
+        Args:
+            node: The syntax node.
+        """
         self.visit(node.value)
         if isinstance(node.target, ast.Name):
             self.read(node.target.id, node.target)
         self.bind_target(node.target, "augassign")
 
     def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
-        """Read the value, then bind the name."""
+        """Read the value, then bind the name.
+
+        Args:
+            node: The syntax node.
+        """
         self.visit(node.value)
         self.bind_target(node.target, "walrus")
 
     def visit_For(self, node: ast.For) -> None:
-        """Read the iterable, bind the target, then walk the bodies."""
+        """Read the iterable, bind the target, then walk the bodies.
+
+        Args:
+            node: The syntax node.
+        """
         self.visit(node.iter)
         self.bind_target(node.target, "for")
         self.visit_value(node.body)
@@ -353,7 +459,11 @@ class Builder(ast.NodeVisitor):
     visit_AsyncFor = visit_For
 
     def visit_With(self, node: ast.With) -> None:
-        """Read each context and bind its `as` target."""
+        """Read each context and bind its `as` target.
+
+        Args:
+            node: The syntax node.
+        """
         for item in node.items:
             self.visit(item.context_expr)
             if item.optional_vars is not None:
@@ -363,7 +473,11 @@ class Builder(ast.NodeVisitor):
     visit_AsyncWith = visit_With
 
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        """Read the exception type and bind the `as` name."""
+        """Read the exception type and bind the `as` name.
+
+        Args:
+            node: The syntax node.
+        """
         if node.type is not None:
             self.visit(node.type)
         if node.name:
@@ -371,34 +485,58 @@ class Builder(ast.NodeVisitor):
         self.visit_value(node.body)
 
     def visit_Global(self, node: ast.Global) -> None:
-        """Note the names that this scope shares with the module."""
+        """Note the names that this scope shares with the module.
+
+        Args:
+            node: The syntax node.
+        """
         self.scope.declared_global.update(node.names)
 
     def visit_Nonlocal(self, node: ast.Nonlocal) -> None:
-        """Note the names that this scope shares with a function around."""
+        """Note the names that this scope shares with a function around.
+
+        Args:
+            node: The syntax node.
+        """
         self.scope.declared_nonlocal.update(node.names)
 
     def annotate(self, node: ast.AST | None) -> None:
-        """Visit an annotation, where a string is read as an expression."""
+        """Visit an annotation, where a string is read as an expression.
+
+        Args:
+            node: The syntax node.
+        """
         if node is not None:
             self.annotation += 1
             self.visit(node)
             self.annotation -= 1
 
     def visit_Constant(self, node: ast.Constant) -> None:
-        """A string inside an annotation may name something."""
+        """A string inside an annotation may name something.
+
+        Args:
+            node: The syntax node.
+        """
         if self.annotation and isinstance(node.value, str):
             for name in string_names(node.value):
                 self.read(name, node, strict=False)
 
     def open_type_scope(self, node: ast.AST) -> None:
-        """Open the scope of the type parameters of a definition."""
+        """Open the scope of the type parameters of a definition.
+
+        Args:
+            node: The syntax node.
+        """
         if node.type_params:
             self.enter("type", node)
             self.visit_value(node.type_params)
 
     def visit_TypeVar(self, node: ast.TypeVar) -> None:
-        """Bind a type parameter, then read its bound and default."""
+        """Bind a type parameter, then read its bound and default.
+
+        Args:
+            node: The syntax node.
+        """
         self.bind(node.name, "typeparam", node)
         self.generic_visit(node)
 
@@ -406,7 +544,11 @@ class Builder(ast.NodeVisitor):
     visit_TypeVarTuple = visit_TypeVar
 
     def visit_TypeAlias(self, node: ast.TypeAlias) -> None:
-        """Bind the alias, and read its value with its type parameters."""
+        """Bind the alias, and read its value with its type parameters.
+
+        Args:
+            node: The syntax node.
+        """
         outer = self.scope
         self.bind_target(node.name, "alias")
         self.open_type_scope(node)
@@ -414,17 +556,29 @@ class Builder(ast.NodeVisitor):
         self.scope = outer
 
     def visit_defaults(self, arguments: ast.arguments) -> None:
-        """Read the defaults of a signature, in the scope around it."""
+        """Read the defaults of a signature, in the scope around it.
+
+        Args:
+            arguments: The arguments.
+        """
         for default in arguments.defaults + arguments.kw_defaults:
             self.visit_value(default)
 
     def bind_parameters(self, arguments: ast.arguments) -> None:
-        """Bind every parameter in the scope that is open."""
+        """Bind every parameter in the scope that is open.
+
+        Args:
+            arguments: The arguments.
+        """
         for item in all_arguments(arguments):
             self.bind(item.arg, "param", item)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        """Bind the name, read the signature, and walk the body."""
+        """Bind the name, read the signature, and walk the body.
+
+        Args:
+            node: The syntax node.
+        """
         outer = self.scope
         self.bind(node.name, "def", node)
         self.visit_value(node.decorator_list)
@@ -441,7 +595,11 @@ class Builder(ast.NodeVisitor):
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_Lambda(self, node: ast.Lambda) -> None:
-        """Read the defaults outside, then the body inside."""
+        """Read the defaults outside, then the body inside.
+
+        Args:
+            node: The syntax node.
+        """
         outer = self.scope
         self.visit_defaults(node.args)
         self.enter("lambda", node)
@@ -450,7 +608,11 @@ class Builder(ast.NodeVisitor):
         self.scope = outer
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
-        """Bind the name, read the bases, and walk the body."""
+        """Bind the name, read the bases, and walk the body.
+
+        Args:
+            node: The syntax node.
+        """
         outer = self.scope
         self.bind(node.name, "class", node)
         self.visit_value(node.decorator_list)
@@ -461,8 +623,15 @@ class Builder(ast.NodeVisitor):
         self.visit_value(node.body)
         self.scope = outer
 
-    def comprehension(self, node: ast.AST, parts: list) -> None:
-        """Walk a comprehension. Its first iterable is read outside it."""
+    def comprehension(self, node: ast.AST, parts: list[object]) -> None:
+        """Walk a comprehension.
+
+        Its first iterable is read outside it.
+
+        Args:
+            node: The syntax node.
+            parts: The parts.
+        """
         outer = self.scope
         self.visit(node.generators[0].iter)
         self.enter("comprehension", node)
@@ -476,40 +645,71 @@ class Builder(ast.NodeVisitor):
         self.scope = outer
 
     def visit_ListComp(self, node: ast.ListComp) -> None:
-        """Walk a list comprehension."""
+        """Walk a list comprehension.
+
+        Args:
+            node: The syntax node.
+        """
         self.comprehension(node, [node.elt])
 
     visit_SetComp = visit_ListComp
     visit_GeneratorExp = visit_ListComp
 
     def visit_DictComp(self, node: ast.DictComp) -> None:
-        """Walk a dictionary comprehension."""
+        """Walk a dictionary comprehension.
+
+        Args:
+            node: The syntax node.
+        """
         self.comprehension(node, [node.key, node.value])
 
     def pattern(self, node: ast.AST, name: str | None) -> None:
-        """Bind the name that a pattern captures, then walk the pattern."""
+        """Bind the name that a pattern captures, then walk the pattern.
+
+        Args:
+            node: The syntax node.
+            name: The name.
+        """
         if name:
             self.bind(name, "match", node)
         self.generic_visit(node)
 
     def visit_MatchAs(self, node: ast.MatchAs) -> None:
-        """Bind the name of an `as` pattern."""
+        """Bind the name of an `as` pattern.
+
+        Args:
+            node: The syntax node.
+        """
         self.pattern(node, node.name)
 
     def visit_MatchStar(self, node: ast.MatchStar) -> None:
-        """Bind the name of a star pattern."""
+        """Bind the name of a star pattern.
+
+        Args:
+            node: The syntax node.
+        """
         self.pattern(node, node.name)
 
     def visit_MatchMapping(self, node: ast.MatchMapping) -> None:
-        """Bind the rest name of a mapping pattern."""
+        """Bind the rest name of a mapping pattern.
+
+        Args:
+            node: The syntax node.
+        """
         self.pattern(node, node.rest)
 
 
-def string_names(text: str) -> list:
+def string_names(text: str) -> list[object]:
     """List the names in a string that is read as an expression.
 
     A string that is not an expression gives no names. Warnings are
     discarded.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The names in a string that is read as an expression.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -517,11 +717,21 @@ def string_names(text: str) -> list:
             tree = ast.parse(text.strip(), mode="eval")
         except PARSE_FAULTS:
             return []
-    return [n.id for n in ast.walk(tree) if isinstance(n, ast.Name)]
+    return [
+        number.id for number in ast.walk(tree) if isinstance(number, ast.Name)
+    ]
 
 
 def lookup(scope: Scope, name: str) -> Scope | None:
-    """Find the scope that binds a name for a read in a scope."""
+    """Find the scope that binds a name for a read in a scope.
+
+    Args:
+        scope: The scope.
+        name: The name.
+
+    Returns:
+        The scope that binds a name for a read in a scope.
+    """
     if name in scope.declared_global:
         root = scopes_root(scope)
         return root if name in root.bindings else None
@@ -535,17 +745,32 @@ def lookup(scope: Scope, name: str) -> Scope | None:
 
 
 def scopes_root(scope: Scope) -> Scope:
-    """Find the module scope."""
+    """Find the module scope.
+
+    Args:
+        scope: The scope.
+
+    Returns:
+        The module scope.
+    """
     while scope.parent is not None:
         scope = scope.parent
     return scope
 
 
 def sees(current: Scope, start: Scope, previous: Scope | None) -> bool:
-    """Can a read that starts in one scope see the names of another?
+    """Can a read that starts in one scope see the names of another?.
 
-    A class scope is seen from its own body, and from the scope of its type
-    parameters, and from nowhere else.
+    A class scope is seen from its own body, and from the scope of its
+    type parameters, and from nowhere else.
+
+    Args:
+        current: The current.
+        start: The place to start from.
+        previous: The previous.
+
+    Returns:
+        True when it is, and False when it is not.
     """
     if current.kind != "class" or current is start:
         return True
@@ -553,7 +778,11 @@ def sees(current: Scope, start: Scope, previous: Scope | None) -> bool:
 
 
 def resolve(read: Read) -> None:
-    """Find where a read's name is bound."""
+    """Find where a read's name is bound.
+
+    Args:
+        read: The read.
+    """
     read.home = lookup(read.scope, read.name)
     if read.home is not None:
         read.status = "scope"
@@ -561,8 +790,15 @@ def resolve(read: Read) -> None:
         read.status = "builtin"
 
 
-def exported(module: ast.Module) -> frozenset:
-    """Collect the names in the `__all__` of a module."""
+def exported(module: ast.Module) -> frozenset[object]:
+    """Collect the names in the `__all__` of a module.
+
+    Args:
+        module: The syntax tree of a file.
+
+    Returns:
+        The names in the `__all__` of a module.
+    """
     names = set()
     for statement in module.body:
         value = all_value(statement)
@@ -572,19 +808,37 @@ def exported(module: ast.Module) -> frozenset:
 
 
 def all_value(statement: ast.AST) -> ast.AST | None:
-    """Give the value assigned to `__all__` by a statement, if any."""
+    """Give the value assigned to `__all__` by a statement, if any.
+
+    Args:
+        statement: The statement.
+
+    Returns:
+        The value assigned to `__all__` by a statement, if any.
+    """
     if isinstance(statement, ast.Assign):
         targets = statement.targets
     elif isinstance(statement, (ast.AugAssign, ast.AnnAssign)):
         targets = [statement.target]
     else:
         return None
-    named = any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets)
+    named = any(
+        isinstance(target, ast.Name)
+        and target.id == "__all__"
+        for target in targets
+    )
     return statement.value if named else None
 
 
-def strings(items: list) -> list:
-    """List the text of the string constants among some nodes."""
+def strings(items: list[object]) -> list[object]:
+    """List the text of the string constants among some nodes.
+
+    Args:
+        items: The items.
+
+    Returns:
+        The text of the string constants among some nodes.
+    """
     return [
         item.value
         for item in items
@@ -608,7 +862,7 @@ def analyse(module: ast.Module) -> Analysis:
         builder.visit(module)
     finally:
         sys.setrecursionlimit(limit)
-    uses: dict = {}
+    uses: dict[str, object] = {}
     for read in builder.reads:
         resolve(read)
         if read.home is not None:
@@ -620,15 +874,24 @@ def analyse(module: ast.Module) -> Analysis:
 
 
 def is_used(facts: Analysis, binding: Binding) -> bool:
-    """Is the name of a binding read anywhere that resolves to its scope?"""
+    """Say whether the name is of a binding read anywhere that resolves.
+
+    Args:
+        facts: The result of `analyse`.
+        binding: The binding.
+
+    Returns:
+        True when the name is of a binding read anywhere that resolves
+        to its scope.
+    """
     return (binding.scope, binding.name) in facts.uses
 
 
-def unused_imports(facts: Analysis) -> tuple:
+def unused_imports(facts: Analysis) -> tuple[object, ...]:
     """Find the imports whose name is never read (SCOPE-001).
 
-    A name listed in `__all__` counts as read. `__future__` imports are left
-    out.
+    A name listed in `__all__` counts as read. `__future__` imports are
+    left out.
 
     Args:
         facts: The result of `analyse`.
@@ -637,16 +900,18 @@ def unused_imports(facts: Analysis) -> tuple:
         The bindings, in tree order.
     """
     return tuple(
-        b
-        for b in facts.bindings
-        if b.kind == "import"
-        and not is_used(facts, b)
-        and not (b.scope.kind == "module" and b.name in facts.exported)
+        fact
+        for fact in facts.bindings
+        if fact.kind == "import"
+        and not is_used(facts, fact)
+        and not (fact.scope.kind == "module" and fact.name in facts.exported)
     )
 
 
-def unused_locals(facts: Analysis) -> tuple:
-    """Find the local variables of a function that are never read (SCOPE-002).
+def unused_locals(facts: Analysis) -> tuple[object, ...]:
+    """Find the local variables of a function that are never read.
+
+    (SCOPE-002).
 
     Names that start with an underscore are left out.
 
@@ -657,16 +922,16 @@ def unused_locals(facts: Analysis) -> tuple:
         The bindings, in tree order.
     """
     return tuple(
-        b
-        for b in facts.bindings
-        if b.scope.kind == "function"
-        and b.kind in LOCAL_KINDS
-        and not b.name.startswith("_")
-        and not is_used(facts, b)
+        fact
+        for fact in facts.bindings
+        if fact.scope.kind == "function"
+        and fact.kind in LOCAL_KINDS
+        and not fact.name.startswith("_")
+        and not is_used(facts, fact)
     )
 
 
-def undefined(facts: Analysis) -> tuple:
+def undefined(facts: Analysis) -> tuple[object, ...]:
     """Find the reads of a name that nothing defines (SCOPE-003).
 
     With a wildcard import the names are unknown, so none is reported.
@@ -680,21 +945,37 @@ def undefined(facts: Analysis) -> tuple:
     if facts.wildcard:
         return ()
     return tuple(
-        r for r in facts.reads if r.status == "undefined" and r.strict
+        fact
+        for fact in facts.reads
+        if fact.status == "undefined"
+        and fact.strict
     )
 
 
 def read_between(facts: Analysis, first: Binding, second: Binding) -> bool:
-    """Is the name read after one binding takes effect and before the next?"""
+    """Say whether the name is read after one binding takes effect.
+
+    Args:
+        facts: The result of `analyse`.
+        first: The first one.
+        second: The second one.
+
+    Returns:
+        True when the name is read after one binding takes effect and
+        before the next.
+    """
     found = facts.uses.get((first.scope, first.name), [])
-    return any(first.after < place(r.node) < second.after for r in found)
+    return any(first.after < place(raw.node) < second.after for raw in found)
 
 
-def redefined(facts: Analysis) -> tuple:
-    """Find names bound twice in one block with no read between (SCOPE-004).
+def redefined(facts: Analysis) -> tuple[object, ...]:
+    """Find names bound twice in one block with no read between.
+
+    (SCOPE-004).
 
     Only two bindings of the same block are compared, so a name bound in
-    both branches of an `if`, or in a `try` and its `except`, is not found.
+    both branches of an `if`, or in a `try` and its `except`, is not
+    found.
 
     Args:
         facts: The result of `analyse`.
@@ -702,7 +983,7 @@ def redefined(facts: Analysis) -> tuple:
     Returns:
         The pairs, in tree order of the second binding.
     """
-    groups: dict = {}
+    groups: dict[str, object] = {}
     for binding in facts.bindings:
         key = (binding.scope, binding.name, binding.block)
         groups.setdefault(key, []).append(binding)
@@ -717,15 +998,23 @@ def redefined(facts: Analysis) -> tuple:
 
 
 def inside(outer: ast.AST, node: ast.AST) -> bool:
-    """Does a node start inside the span of another?"""
+    """Say whether a node starts inside the span of another.
+
+    Args:
+        outer: The outer.
+        node: The syntax node.
+
+    Returns:
+        True when a node starts inside the span of another.
+    """
     return place(outer) <= place(node) < finish(outer)
 
 
-def loop_closures(facts: Analysis) -> tuple:
+def loop_closures(facts: Analysis) -> tuple[object, ...]:
     """Find functions made in a loop that read its variable (SCOPE-005).
 
-    A parameter with the same name, as in `lambda i=i: i`, hides the loop
-    variable, so it is not found.
+    A parameter with the same name, as in `lambda i=i: i`, hides the
+    loop variable, so it is not found.
 
     Args:
         facts: The result of `analyse`.
@@ -733,7 +1022,7 @@ def loop_closures(facts: Analysis) -> tuple:
     Returns:
         One capture for each function and loop variable, in tree order.
     """
-    found: dict = {}
+    found: dict[str, object] = {}
     for read in facts.reads:
         capture = capture_of(read)
         if capture is not None:
@@ -742,7 +1031,14 @@ def loop_closures(facts: Analysis) -> tuple:
 
 
 def capture_of(read: Read) -> Capture | None:
-    """Say whether a read is of a loop variable from inside a closure."""
+    """Say whether a read is of a loop variable from inside a closure.
+
+    Args:
+        read: The read.
+
+    Returns:
+        True when a read is of a loop variable from inside a closure.
+    """
     home = read.home
     if read.scope.kind not in FUNCTIONS or home in (None, read.scope):
         return None
@@ -756,14 +1052,25 @@ def capture_of(read: Read) -> Capture | None:
 
 
 def in_loop(binding: Binding, function: ast.AST) -> bool:
-    """Is a function made inside the loop that binds a loop variable?"""
+    """Say whether a function is made inside the loop.
+
+    Args:
+        binding: The binding.
+        function: The function definition.
+
+    Returns:
+        True when a function is made inside the loop that binds a loop
+        variable.
+    """
     if binding.kind == "comprehension":
         return inside(binding.scope.node, function)
     return in_statement(binding.statement, function)
 
 
-def reassigned_targets(facts: Analysis) -> tuple:
-    """Find loop variables bound again inside their own loop (SCOPE-007).
+def reassigned_targets(facts: Analysis) -> tuple[object, ...]:
+    """Find loop variables bound again inside their own loop.
+
+    (SCOPE-007).
 
     Args:
         facts: The result of `analyse`.
@@ -781,11 +1088,20 @@ def reassigned_targets(facts: Analysis) -> tuple:
 
 
 def in_statement(loop: ast.AST, node: ast.AST) -> bool:
-    """Is a node inside the body or `else` of a loop statement?"""
+    """Say whether a node is inside the body or `else`.
+
+    Args:
+        loop: The loop.
+        node: The syntax node.
+
+    Returns:
+        True when a node is inside the body or `else` of a loop
+        statement.
+    """
     return any(inside(item, node) for item in loop.body + loop.orelse)
 
 
-def unused_loop_variables(facts: Analysis) -> tuple:
+def unused_loop_variables(facts: Analysis) -> tuple[object, ...]:
     """Find loop variables that are never read (SCOPE-008).
 
     A `for` variable counts as read when it is read after its target. A
@@ -798,15 +1114,24 @@ def unused_loop_variables(facts: Analysis) -> tuple:
         The bindings, in tree order.
     """
     return tuple(
-        b
-        for b in facts.bindings
-        if b.kind in LOOP_KINDS and not read_after(facts, b)
+        fact
+        for fact in facts.bindings
+        if fact.kind in LOOP_KINDS and not read_after(facts, fact)
     )
 
 
 def read_after(facts: Analysis, binding: Binding) -> bool:
-    """Is the name of a loop variable read where it can still be seen?"""
+    """Say whether the name is.
+
+    Args:
+        facts: The result of `analyse`.
+        binding: The binding.
+
+    Returns:
+        True when the name is of a loop variable read where it can still
+        be seen.
+    """
     found = facts.uses.get((binding.scope, binding.name), [])
     if binding.kind == "comprehension":
         return bool(found)
-    return any(place(r.node) > binding.position for r in found)
+    return any(place(raw.node) > binding.position for raw in found)

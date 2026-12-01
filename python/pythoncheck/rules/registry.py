@@ -1,9 +1,10 @@
 # python-kind: library
 """The list of rules: every rule class of every family, in one place.
 
-A family module ends with `RULES`, a tuple of its rule classes. A new family
-is one import and one name in `FAMILIES`. The rules are made once and sorted
-by identifier, so the order never depends on the order of the imports.
+A family module ends with `RULES`, a tuple of its rule classes. A new
+family is one import and one name in `FAMILIES`. The rules are made once
+and sorted by identifier, so the order never depends on the order of the
+imports.
 """
 
 __all__ = ["FAMILIES", "all_rules"]
@@ -41,7 +42,7 @@ from pythoncheck.rules import (
 )
 
 # The rule families, as modules that each end with `RULES`.
-FAMILIES: tuple = (
+FAMILIES: tuple[object, ...] = (
     annotations,
     classes,
     comments,

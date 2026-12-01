@@ -3,9 +3,9 @@
 
 __all__ = ["Token", "Tokens", "tokenise"]
 
+from dataclasses import dataclass
 import io
 import tokenize
-from dataclasses import dataclass
 
 from pythoncheck.syntax import errors
 
@@ -32,8 +32,8 @@ class Tokens:
     """The tokens of a file, or the one error that stopped the split.
 
     Attributes:
-        tokens: The tokens, in order. It is empty when there is an error, so
-            that the result is the same on every interpreter.
+        tokens: The tokens, in order. It is empty when there is an
+            error, so that the result is the same on every interpreter.
         error: The error, or None.
     """
 
@@ -42,7 +42,9 @@ class Tokens:
 
 
 def tokenise(text: str) -> Tokens:
-    """Split text into tokens. A fault is a result and never an exception.
+    """Split text into tokens.
+
+    A fault is a result and never an exception.
 
     Args:
         text: The text of the file, with LF line endings.

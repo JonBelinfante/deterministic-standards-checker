@@ -1,10 +1,10 @@
 # python-kind: library
 """The input files: each named file read once and parsed once.
 
-This module and the catalogue are the only ones that read files. Nothing in a
-file is run, imported or followed (PRD F9). A file outside the root, a file
-that is missing and a file that cannot be read are input errors, and the
-command line gives them exit 2.
+This module and the catalogue are the only ones that read files. Nothing
+in a file is run, imported or followed (PRD F9). A file outside the
+root, a file that is missing and a file that cannot be read are input
+errors, and the command line gives them exit 2.
 """
 
 __all__ = ["InputError", "Source", "load"]
@@ -18,7 +18,10 @@ from pythoncheck.syntax import parse
 
 
 class InputError(Exception):
-    """A named file cannot be used. The message names the file."""
+    """A named file cannot be used.
+
+    The message names the file.
+    """
 
 
 @dataclass(frozen=True)
@@ -37,12 +40,22 @@ class Source:
 
     @property
     def text(self) -> str:
-        """The text, with LF line endings. Empty when not valid UTF-8."""
+        """The text, with LF line endings.
+
+        Empty when not valid UTF-8.
+
+        Returns:
+            The result.
+        """
         return self.parsed.decoded.text
 
     @property
     def lines(self) -> tuple[str, ...]:
-        """The lines of the text, without line endings."""
+        """The lines of the text, without line endings.
+
+        Returns:
+            The result.
+        """
         found = self.text.split("\n")
         if found[-1] == "":
             found.pop()
@@ -50,7 +63,11 @@ class Source:
 
     @property
     def profile(self) -> str | None:
-        """The profile the file declares, or None."""
+        """The profile the file declares, or None.
+
+        Returns:
+            The result.
+        """
         return self.parsed.profile
 
 
@@ -87,7 +104,8 @@ def read(name: str, target: Path) -> bytes:
         The bytes.
 
     Raises:
-        InputError: The file is missing, is not a file or cannot be read.
+        InputError: The file is missing, is not a file or cannot be
+            read.
     """
     if not target.is_file():
         raise InputError(f"{name} is missing or is not a file")
@@ -102,21 +120,25 @@ def load(
     names: list[str],
     deadline_factory: Callable[[], deadline.Deadline] | None = None,
 ) -> tuple[Source, ...]:
-    """Read and parse the named files. A file named twice is read once.
+    """Read and parse the named files.
+
+    A file named twice is read once.
 
     Args:
         root: The declared root. Every name is relative to it.
         names: The file names, in any order.
         deadline_factory: Starts a deadline for each file. When it is
-            given, reading and parsing a file must take less than the limit.
+            given, reading and parsing a file must take less than the
+            limit.
 
     Returns:
-        The sources, sorted by path in byte order, so the same files give
-        the same order on every machine.
+        The sources, sorted by path in byte order, so the same files
+        give the same order on every machine.
 
     Raises:
-        InputError: A name is outside the root, or its file cannot be used.
-        deadline.TimeLimitError: A file took more than the limit to parse.
+        InputError: A name is outside the root, or its file cannot be
+            used. deadline.TimeLimitError: A file took more than the
+            limit to parse.
     """
     found: dict[str, Source] = {}
     for name in names:

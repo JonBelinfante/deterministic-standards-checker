@@ -31,9 +31,18 @@ class NoWildcards(base.NodeRule):
     node_types = (ast.ImportFrom,)
 
     def check_node(
-        self, node: ast.ImportFrom, parents: tuple, source: Source
+        self, node: ast.ImportFrom, parents: tuple[object, ...], source: Source
     ) -> base.Outcome:
-        """Report an import of every name."""
+        """Report an import of every name.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            source: The file being judged.
+
+        Returns:
+            An import of every name.
+        """
         if all(alias.name != "*" for alias in node.names):
             return base.Outcome(True)
         return base.Outcome(True, (base.at_node(
@@ -47,9 +56,18 @@ class AbsoluteImports(base.NodeRule):
     node_types = (ast.ImportFrom,)
 
     def check_node(
-        self, node: ast.ImportFrom, parents: tuple, source: Source
+        self, node: ast.ImportFrom, parents: tuple[object, ...], source: Source
     ) -> base.Outcome:
-        """Report a relative import."""
+        """Report a relative import.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            source: The file being judged.
+
+        Returns:
+            A relative import.
+        """
         if not node.level:
             return base.Outcome(True)
         return base.Outcome(True, (base.at_node(
@@ -61,6 +79,12 @@ def leading_count(tree: ast.Module) -> int:
 
     They are the docstring, imports, assignments to dunder names and an
     `if TYPE_CHECKING:` block.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The statements at the top that may come before an import.
     """
     count = 0
     for index, statement in enumerate(tree.body):
@@ -82,9 +106,18 @@ class ImportsAtTop(base.NodeRule):
     node_types = (ast.Import, ast.ImportFrom)
 
     def check_node(
-        self, node: ast.AST, parents: tuple, source: Source
+        self, node: ast.AST, parents: tuple[object, ...], source: Source
     ) -> base.Outcome:
-        """Report an import outside the top block of the module."""
+        """Report an import outside the top block of the module.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            source: The file being judged.
+
+        Returns:
+            An import outside the top block of the module.
+        """
         module = parents[0]
         if self.at_top(node, parents, module):
             return base.Outcome(True)
@@ -92,9 +125,20 @@ class ImportsAtTop(base.NodeRule):
             source, node, "an import that is not at the top of the module"),
         ))
 
-    def at_top(self, node: ast.AST, parents: tuple, module: ast.Module):
-        """Is an import in the block at the top, or in a type-checking
-        block there?"""
+    def at_top(
+        self, node: ast.AST, parents: tuple[object, ...], module: ast.Module
+    ):
+        """Say whether an import is in the block at the top.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            module: The syntax tree of a file.
+
+        Returns:
+            True when an import is in the block at the top, or in a
+            type-checking block there.
+        """
         holder = parents[1] if len(parents) > 1 else node
         direct = len(parents) == 1 or (
             len(parents) == 2 and isinstance(holder, ast.If)
@@ -105,8 +149,15 @@ class ImportsAtTop(base.NodeRule):
         return module.body.index(statement) < leading_count(module)
 
 
-def import_block(tree: ast.Module) -> list:
-    """List the plain imports of the top block, without `__future__`."""
+def import_block(tree: ast.Module) -> list[object]:
+    """List the plain imports of the top block, without `__future__`.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The plain imports of the top block, without `__future__`.
+    """
     found = []
     for statement in tree.body[:leading_count(tree)]:
         if isinstance(statement, ast.Import):
@@ -119,26 +170,49 @@ def import_block(tree: ast.Module) -> list:
 
 
 def path_of(statement: ast.AST) -> str:
-    """Give the module path that an import statement names."""
+    """Give the module path that an import statement names.
+
+    Args:
+        statement: The statement.
+
+    Returns:
+        The module path that an import statement names.
+    """
     if isinstance(statement, ast.Import):
         return statement.names[0].name
     return "." * statement.level + (statement.module or "")
 
 
 def blank_lines_between(source: Source, first: ast.AST, second: ast.AST):
-    """Count the blank lines between two statements."""
+    """Count the blank lines between two statements.
+
+    Args:
+        source: The file being judged.
+        first: The first one.
+        second: The second one.
+
+    Returns:
+        The blank lines between two statements.
+    """
     between = source.lines[first.end_lineno:second.lineno - 1]
     return sum(1 for line in between if not line.strip())
 
 
 class ImportGroups(base.TreeRule):
-    """IMP-004: two groups, the standard library and then the rest, each
-    sorted and with one blank line between the groups."""
+    """IMP-004: two groups, the standard library and then the rest."""
 
     rule_id = "PYT-IMP-004"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report imports out of group, out of order or badly spaced."""
+        """Report imports out of group, out of order or badly spaced.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            The result.
+        """
         block = import_block(tree)
         found = []
         for first, second in zip(block, block[1:]):
@@ -148,7 +222,16 @@ class ImportGroups(base.TreeRule):
         return base.Outcome(True, tuple(found))
 
     def fault(self, source: Source, first: ast.AST, second: ast.AST) -> str:
-        """Say what is wrong between two imports in a row."""
+        """Say what is wrong between two imports in a row.
+
+        Args:
+            source: The file being judged.
+            first: The first one.
+            second: The second one.
+
+        Returns:
+            The result.
+        """
         one, two = path_of(first), path_of(second)
         groups = imports.group(one), imports.group(two)
         gap = blank_lines_between(source, first, second)
@@ -170,9 +253,18 @@ class OneModuleEach(base.NodeRule):
     node_types = (ast.Import,)
 
     def check_node(
-        self, node: ast.Import, parents: tuple, source: Source
+        self, node: ast.Import, parents: tuple[object, ...], source: Source
     ) -> base.Outcome:
-        """Report an `import` that names more than one module."""
+        """Report an `import` that names more than one module.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            source: The file being judged.
+
+        Returns:
+            An `import` that names more than one module.
+        """
         if len(node.names) < 2:
             return base.Outcome(True)
         return base.Outcome(True, (base.at_node(
@@ -186,9 +278,18 @@ class BannedModules(base.NodeRule):
     node_types = (ast.Import, ast.ImportFrom)
 
     def check_node(
-        self, node: ast.AST, parents: tuple, source: Source
+        self, node: ast.AST, parents: tuple[object, ...], source: Source
     ) -> base.Outcome:
-        """Report an import of a module that is banned."""
+        """Report an import of a module that is banned.
+
+        Args:
+            node: The syntax node.
+            parents: The parents.
+            source: The file being judged.
+
+        Returns:
+            An import of a module that is banned.
+        """
         if isinstance(node, ast.Import):
             banned = any(imports.is_banned(item.name) for item in node.names)
         else:
@@ -199,8 +300,15 @@ class BannedModules(base.NodeRule):
             source, node, "an import of a banned module"),))
 
 
-def type_checking_blocks(tree: ast.Module) -> list:
-    """List the `if TYPE_CHECKING:` blocks of a module."""
+def type_checking_blocks(tree: ast.Module) -> list[object]:
+    """List the `if TYPE_CHECKING:` blocks of a module.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The `if TYPE_CHECKING:` blocks of a module.
+    """
     return [
         node for node in ast.walk(tree)
         if isinstance(node, ast.If) and nodes.type_checking(node.test)
@@ -213,7 +321,15 @@ class TypeCheckingBlock(base.TreeRule):
     rule_id = "PYT-IMP-007"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each statement of such a block that is no import."""
+        """Report each statement of such a block that is no import.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each statement of such a block that is no import.
+        """
         found = [
             base.at_node(source, statement, "a statement in a type-checking "
                          "block that is not an import")
@@ -224,8 +340,15 @@ class TypeCheckingBlock(base.TreeRule):
         return base.Outcome(True, tuple(found))
 
 
-def annotation_names(tree: ast.Module) -> set:
-    """Collect the identity of every name that sits in an annotation."""
+def annotation_names(tree: ast.Module) -> set[object]:
+    """Collect the identity of every name that sits in an annotation.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The identity of every name that sits in an annotation.
+    """
     return {
         id(part) for root in nodes.all_annotations(tree)
         for part in ast.walk(root)
@@ -233,8 +356,15 @@ def annotation_names(tree: ast.Module) -> set:
     }
 
 
-def imported_names(block: ast.If) -> set:
-    """Collect the names that the imports of a block bind."""
+def imported_names(block: ast.If) -> set[object]:
+    """Collect the names that the imports of a block bind.
+
+    Args:
+        block: The block.
+
+    Returns:
+        The names that the imports of a block bind.
+    """
     found = set()
     for statement in block.body + block.orelse:
         if isinstance(statement, nodes.IMPORTS):
@@ -244,13 +374,20 @@ def imported_names(block: ast.If) -> set:
 
 
 class TypeCheckingNames(base.TreeRule):
-    """IMP-008: a name imported for type checking is used only in
-    annotations."""
+    """IMP-008: a name imported for type checking is used only."""
 
     rule_id = "PYT-IMP-008"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each use, outside an annotation, of such a name."""
+        """Report each use, outside an annotation, of such a name.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each use, outside an annotation, of such a name.
+        """
         facts = scopes.analyse(tree)
         names = set()
         for block in type_checking_blocks(tree):

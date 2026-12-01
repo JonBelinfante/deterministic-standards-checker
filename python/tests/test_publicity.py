@@ -7,10 +7,11 @@ import unittest
 from pythoncheck import publicity
 
 
-def found(source: str) -> list:
+def found(source: str) -> list[object]:
     tree = ast.parse(source)
     return [
-        (d.name, d.kind, d.public) for d in publicity.definitions(tree)
+        (entry.name, entry.kind, entry.public)
+        for entry in publicity.definitions(tree)
     ]
 
 
@@ -44,7 +45,7 @@ class TheModuleLevel(unittest.TestCase):
             "match x:\n    case 1:\n        def i(): pass\n"
         )
         self.assertEqual(
-            [(n, p) for n, _, p in found(source)],
+            [(number, part) for number, _, part in found(source)],
             [("a", True), ("_b", False), ("C", True), ("d", True),
              ("e", True), ("f", True), ("g", True), ("h", True),
              ("i", True)],

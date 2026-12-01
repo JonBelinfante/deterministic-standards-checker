@@ -17,7 +17,7 @@ def _source_of(text: str, path: str = "a.py") -> Source:
     return Source(path, raw, parse.parse(raw))
 
 
-def _positions(rule, text: str, path: str = "a.py") -> list:
+def _positions(rule, text: str, path: str = "a.py") -> list[object]:
     outcome = rule.check(_source_of(text, path))
     return [(item.line, item.column) for item in outcome.findings]
 

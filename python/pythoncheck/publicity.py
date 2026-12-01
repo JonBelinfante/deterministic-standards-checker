@@ -1,11 +1,12 @@
 # python-kind: library
 """Facts about public names: which definitions are public (design 4.6).
 
-A function, method or class is public when its name does not start with an
-underscore and it is not nested in a function. A method is public when its
-class is public and its own name does not start with an underscore, other
-than `__init__`. This module is the one place that decides it, so the type
-rules and the documentation rules cannot disagree.
+A function, method or class is public when its name does not start with
+an underscore and it is not nested in a function. A method is public
+when its class is public and its own name does not start with an
+underscore, other than `__init__`. This module is the one place that
+decides it, so the type rules and the documentation rules cannot
+disagree.
 """
 
 __all__ = ["Definition", "definitions"]
@@ -49,9 +50,16 @@ def definitions(module: ast.Module) -> tuple[Definition, ...]:
 
 
 def collect(
-    node: ast.AST, scope: str, owner_public: bool, found: list
+    node: ast.AST, scope: str, owner_public: bool, found: list[object]
 ) -> None:
-    """Add the definitions under a node, without leaving its scope."""
+    """Add the definitions under a node, without leaving its scope.
+
+    Args:
+        node: The syntax node.
+        scope: The scope.
+        owner_public: The owner public.
+        found: The tokens of the file.
+    """
     for child in ast.iter_child_nodes(node):
         if isinstance(child, DEFINITIONS):
             current = describe(child, scope, owner_public)
@@ -65,7 +73,16 @@ def collect(
 def describe(
     node: ast.AST, scope: str, owner_public: bool
 ) -> Definition:
-    """Say what kind of definition a node is and whether it is public."""
+    """Say what kind of definition a node is and whether it is public.
+
+    Args:
+        node: The syntax node.
+        scope: The scope.
+        owner_public: The owner public.
+
+    Returns:
+        The result.
+    """
     if isinstance(node, ast.ClassDef):
         kind = "class"
     else:
@@ -77,7 +94,15 @@ def describe(
 
 
 def visible(name: str, kind: str) -> bool:
-    """Does the name itself allow the definition to be public?"""
+    """Say whether the name itselfs allow the definition to be public.
+
+    Args:
+        name: The name.
+        kind: The kind.
+
+    Returns:
+        True when the name itselfs allow the definition to be public.
+    """
     if kind == "method" and name == "__init__":
         return True
     return not name.startswith("_")

@@ -18,7 +18,7 @@ def _source_of(data: bytes | str) -> Source:
     return Source("a.py", raw, parse.parse(raw))
 
 
-def _positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list[object]:
     return [(item.line, item.column)
             for item in rule.check(_source_of(data)).findings]
 

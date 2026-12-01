@@ -24,8 +24,15 @@ CLASS_METHODS = frozenset(
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
-def decorator_names(function: ast.AST) -> set:
-    """Give the plain names of the decorators of a function."""
+def decorator_names(function: ast.AST) -> set[object]:
+    """Give the plain names of the decorators of a function.
+
+    Args:
+        function: The function definition.
+
+    Returns:
+        The plain names of the decorators of a function.
+    """
     found = set()
     for decorator in function.decorator_list:
         target = decorator.func if isinstance(
@@ -40,6 +47,9 @@ def decorator_names(function: ast.AST) -> set:
 def expected_first(function: ast.AST) -> str:
     """Say what the first parameter of a method is called.
 
+    Args:
+        function: The function definition.
+
     Returns:
         `cls` for a class method, `self` for an instance method, and an
         empty string for a static method, which has no such parameter.
@@ -53,7 +63,14 @@ def expected_first(function: ast.AST) -> str:
 
 
 def first_parameter(function: ast.AST) -> ast.arg | None:
-    """Give the first positional parameter of a function."""
+    """Give the first positional parameter of a function.
+
+    Args:
+        function: The function definition.
+
+    Returns:
+        The first positional parameter of a function.
+    """
     positional = function.args.posonlyargs + function.args.args
     return positional[0] if positional else None
 
@@ -67,7 +84,15 @@ class FirstParameter(base.TreeRule):
     rule_id = "PYT-NAME-008"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each method with a wrongly named first parameter."""
+        """Report each method with a wrongly named first parameter.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each method with a wrongly named first parameter.
+        """
         found = []
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
@@ -79,7 +104,15 @@ class FirstParameter(base.TreeRule):
     def method_findings(
         self, method: ast.AST, source: Source
     ) -> list[base.Finding]:
-        """Judge the first parameter of one method."""
+        """Judge the first parameter of one method.
+
+        Args:
+            method: The method.
+            source: The file being judged.
+
+        Returns:
+            The first parameter of one method.
+        """
         wanted = expected_first(method)
         if not wanted:
             return []
@@ -92,8 +125,15 @@ class FirstParameter(base.TreeRule):
         )]
 
 
-def attribute_stores(tree: ast.Module) -> list:
-    """List the attributes that the file assigns to."""
+def attribute_stores(tree: ast.Module) -> list[object]:
+    """List the attributes that the file assigns to.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The attributes that the file assigns to.
+    """
     return [
         node for node in ast.walk(tree)
         if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store)
@@ -106,7 +146,15 @@ class NoInventedDunders(base.TreeRule):
     rule_id = "PYT-NAME-010"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each definition of an invented dunder."""
+        """Report each definition of an invented dunder.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each definition of an invented dunder.
+        """
         facts = scopes.analyse(tree)
         found = [
             bound.node for bound in facts.bindings
@@ -124,7 +172,14 @@ class NoInventedDunders(base.TreeRule):
         ))
 
     def invented(self, name: str) -> bool:
-        """Is a name a dunder that Python does not define?"""
+        """Say whether a name is a dunder that Python does not define.
+
+        Args:
+            name: The name.
+
+        Returns:
+            True when a name is a dunder that Python does not define.
+        """
         return names.is_dunder(name) and name not in standard.PYTHON_DUNDERS
 
 
@@ -137,6 +192,13 @@ class NoMangledNames(base.TreeRule):
         """Report each member of a class that Python mangles.
 
         An attribute that is assigned and mangled is reported too.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each member of a class that Python mangles.
         """
         facts = scopes.analyse(tree)
         found = [

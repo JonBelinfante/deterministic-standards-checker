@@ -1,8 +1,8 @@
 # python-kind: library
 """The header rules (HDR).
 
-They judge the shebang, the docstring and the comments that switch a tool
-off.
+They judge the shebang, the docstring and the comments that switch a
+tool off.
 """
 
 __all__ = [
@@ -25,22 +25,35 @@ SECTIONS = ("Usage:", "Exit codes:")
 
 
 def module_docstring(tree: ast.Module) -> ast.Expr | None:
-    """Give the statement that is the module docstring, if there is one."""
+    """Give the statement that is the module docstring, if there is one.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The statement that is the module docstring, if there is one.
+    """
     first = tree.body[0] if tree.body else None
     return first if first is not None and nodes.is_docstring(first) else None
 
 
 class Shebang(base.Rule):
-    """HDR-001: a script starts with the shebang, and nothing else does."""
+    """HDR-001: a script starts with the shebang."""
 
     rule_id = "PYT-HDR-001"
 
     def check_source(self, source: Source) -> base.Outcome:
         """Judge the first line against the profile of the file.
 
-        A script must have exactly `#!/usr/bin/env python3`. A library or
-        a test must have no shebang. A file with no profile may have none,
-        or that one.
+        A script must have exactly `#!/usr/bin/env python3`. A library
+        or a test must have no shebang. A file with no profile may have
+        none, or that one.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The first line against the profile of the file.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -50,7 +63,17 @@ class Shebang(base.Rule):
         return base.Outcome(True, found)
 
     def fault(self, profile: str | None, first: str) -> str:
-        """Say what is wrong with the first line, or give an empty string."""
+        """Say what is wrong with the first line.
+
+        Or give an empty string.
+
+        Args:
+            profile: The profile.
+            first: The first one.
+
+        Returns:
+            The result.
+        """
         if profile == "script" and first != SHEBANG:
             return f"the first line of a script is not exactly `{SHEBANG}`"
         if profile in ("library", "test") and first.startswith("#!"):
@@ -67,7 +90,15 @@ class DocstringFirst(base.TreeRule):
     profiles = ("S", "L")
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report a module whose first statement is not a docstring."""
+        """Report a module whose first statement is not a docstring.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A module whose first statement is not a docstring.
+        """
         if module_docstring(tree) is not None:
             return base.Outcome(True)
         first = tree.body[0] if tree.body else None
@@ -80,16 +111,24 @@ class DocstringFirst(base.TreeRule):
 
 
 class SummarySentence(base.TreeRule):
-    """HDR-003: the first line of the module docstring is one sentence that
-    ends in a full stop."""
+    """HDR-003: the first line."""
 
     rule_id = "PYT-HDR-003"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report a summary line that is not one sentence with a full stop.
+        """Report a summary line that is not one sentence.
 
-        A file with no docstring is not applicable, because HDR-002 judges
-        that.
+        With a full stop.
+
+        A file with no docstring is not applicable, because HDR-002
+        judges that.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A summary line that is not one sentence with a full stop.
         """
         doc = module_docstring(tree)
         if doc is None:
@@ -112,7 +151,15 @@ class DocstringSections(base.TreeRule):
     profiles = ("S",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report a missing section, or sections in the wrong order."""
+        """Report a missing section, or sections in the wrong order.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A missing section, or sections in the wrong order.
+        """
         doc = module_docstring(tree)
         if doc is None:
             return base.Outcome()
@@ -129,7 +176,15 @@ class DocstringSections(base.TreeRule):
         return base.Outcome(True, tuple(found))
 
     def finding(self, doc: ast.Expr, detail: str) -> base.Finding:
-        """Make a finding at the docstring."""
+        """Make a finding at the docstring.
+
+        Args:
+            doc: The doc.
+            detail: What is wrong here.
+
+        Returns:
+            A finding at the docstring.
+        """
         return base.Finding(doc.lineno, doc.col_offset + 1, detail)
 
 
@@ -138,8 +193,16 @@ class NoSuppressions(base.TokenRule):
 
     rule_id = "PYT-HDR-005"
 
-    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
-        """Report each comment that holds a suppression marker."""
+    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+        """Report each comment that holds a suppression marker.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+
+        Returns:
+            Each comment that holds a suppression marker.
+        """
         return base.Outcome(True, tuple(
             base.at_token(token, "a comment that switches a tool off")
             for token in found
@@ -148,9 +211,15 @@ class NoSuppressions(base.TokenRule):
 
 
 def suppresses(comment: str) -> bool:
-    """Does a comment hold a marker that switches a tool off?
+    """Say whether a comment holds a marker that switches a tool off.
 
     The comparison ignores letter case and white space.
+
+    Args:
+        comment: The comment.
+
+    Returns:
+        True when a comment holds a marker that switches a tool off.
     """
     squeezed = "".join(comment.lower().split())
     return any(marker in squeezed for marker in standard.SUPPRESSIONS)

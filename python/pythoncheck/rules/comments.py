@@ -26,10 +26,16 @@ MARKERS = ("TODO", "FIXME", "XXX")
 CODING_WORD = "coding"
 
 
-def parse_text(text: str) -> list:
+def parse_text(text: str) -> list[object]:
     """Parse a piece of text as statements, or give none.
 
     Warnings are discarded, and nothing is run.
+
+    Args:
+        text: The text.
+
+    Returns:
+        A piece of text as statements, or give none.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -40,10 +46,17 @@ def parse_text(text: str) -> list:
 
 
 def is_code(text: str) -> bool:
-    """Does the text of a comment parse as code of the kinds that count?
+    """Say whether the text ofs a comment parse as code of the kinds.
 
     The kinds are an assignment, a call `name(...)`, and the header of a
     `def`, `class`, `if`, `for` or `while` that ends in a colon.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True when the text ofs a comment parse as code of the kinds that
+        count.
     """
     body = parse_text(text)
     if len(body) == 1 and is_statement_of_code(body[0]):
@@ -55,7 +68,14 @@ def is_code(text: str) -> bool:
 
 
 def is_statement_of_code(statement: ast.AST) -> bool:
-    """Is a statement an assignment or a call of a name?"""
+    """Say whether a statement is an assignment or a call of a name.
+
+    Args:
+        statement: The statement.
+
+    Returns:
+        True when a statement is an assignment or a call of a name.
+    """
     if isinstance(statement, CODE_STATEMENTS):
         return True
     if isinstance(statement, ast.AnnAssign):
@@ -69,7 +89,14 @@ def is_statement_of_code(statement: ast.AST) -> bool:
 
 
 def comment_text(token: object) -> str:
-    """Give the text of a comment without its hashes and spaces."""
+    """Give the text of a comment without its hashes and spaces.
+
+    Args:
+        token: The token.
+
+    Returns:
+        The text of a comment without its hashes and spaces.
+    """
     return token.text.lstrip("#").strip()
 
 
@@ -78,8 +105,16 @@ class NoCommentedOutCode(base.TokenRule):
 
     rule_id = "PYT-CMT-001"
 
-    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
-        """Report each comment whose text is code."""
+    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+        """Report each comment whose text is code.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+
+        Returns:
+            Each comment whose text is code.
+        """
         return base.Outcome(True, tuple(
             base.at_token(token, "a comment that is code")
             for token in found
@@ -88,19 +123,34 @@ class NoCommentedOutCode(base.TokenRule):
 
 
 def ticket_form(text: str) -> bool:
-    """Is the text `NAME-123`: capitals and digits, a hyphen, digits?"""
+    """Say whether the text is `NAME-123`.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True when the text is `NAME-123`: capitals and digits, a hyphen,
+        digits.
+    """
     name, _, number = text.partition("-")
     return (
         bool(name)
         and name[0].isalpha()
-        and all(c.isascii() and c.isalnum() and not c.islower() for c in name)
+        and all(char.isascii() and char.isalnum() and not char.islower() for char in name)
         and number.isascii()
         and number.isdigit()
     )
 
 
 def leading_word(text: str) -> str:
-    """Give the letters and digits that a text starts with."""
+    """Give the letters and digits that a text starts with.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The letters and digits that a text starts with.
+    """
     size = 0
     while size < len(text) and text[size].isalnum():
         size += 1
@@ -108,7 +158,14 @@ def leading_word(text: str) -> str:
 
 
 def todo_fault(text: str) -> str:
-    """Say what is wrong with a note for later, or give nothing."""
+    """Say what is wrong with a note for later, or give nothing.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     word = leading_word(text)
     if word.upper() not in MARKERS:
         return ""
@@ -128,10 +185,17 @@ class TodoForm(base.TokenRule):
 
     rule_id = "PYT-CMT-002"
 
-    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
+    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
         """Report a note that is not of the form `TODO(ABC-123): text`.
 
         The notes are the comments that start with TODO, FIXME or XXX.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+
+        Returns:
+            A note that is not of the form `TODO(ABC-123): text`.
         """
         findings = []
         for token in found:
@@ -143,10 +207,17 @@ class TodoForm(base.TokenRule):
 
 
 def is_coding_line(token: object) -> bool:
-    """Is a comment a declaration of the encoding of the file?
+    """Say whether a comment is a declaration of the encoding.
 
     The Emacs form `-*- coding` counts on any line. The form that Python
     reads, `coding:` or `coding=`, counts on the first two lines.
+
+    Args:
+        token: The token.
+
+    Returns:
+        True when a comment is a declaration of the encoding of the
+        file.
     """
     text = comment_text(token)
     if text.startswith("-*-") and CODING_WORD in text:
@@ -160,8 +231,16 @@ class NoCodingLine(base.TokenRule):
 
     rule_id = "PYT-CMT-003"
 
-    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
-        """Report each comment that declares the encoding."""
+    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+        """Report each comment that declares the encoding.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+
+        Returns:
+            Each comment that declares the encoding.
+        """
         return base.Outcome(True, tuple(
             base.at_token(token, "a line that declares the encoding")
             for token in found
@@ -170,7 +249,15 @@ class NoCodingLine(base.TokenRule):
 
 
 def spacing_fault(token: object, source: Source) -> str:
-    """Say what is wrong with the spacing of a comment."""
+    """Say what is wrong with the spacing of a comment.
+
+    Args:
+        token: The token.
+        source: The file being judged.
+
+    Returns:
+        The result.
+    """
     text = token.text
     line, column = token.start
     if line == 1 and text.startswith("#!"):
@@ -191,8 +278,16 @@ class CommentSpacing(base.TokenRule):
 
     rule_id = "PYT-CMT-004"
 
-    def check_tokens(self, found: tuple, source: Source) -> base.Outcome:
-        """Report each comment with the wrong spacing."""
+    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+        """Report each comment with the wrong spacing.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+
+        Returns:
+            Each comment with the wrong spacing.
+        """
         findings = []
         for token in found:
             fault = spacing_fault(token, source) if (

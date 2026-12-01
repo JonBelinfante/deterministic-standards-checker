@@ -1,4 +1,4 @@
 # python-kind: library
-"""The Python checker: judges whether Python source is written to the house standard."""
+"""The Python checker."""
 
 __all__ = []

@@ -2,17 +2,18 @@
 """Build the syntax tree of a file, or give one named error.
 
 Python limits how deep a file may nest, and the limits differ between
-versions: a chain of 20,000 additions parses on Python 3.14 and fails on 3.12.
-So the checker has limits of its own, below the lowest of them, and it applies
-them to the tokens before it parses (Python decision 005).
+versions: a chain of 20,000 additions parses on Python 3.14 and fails on
+3.12. So the checker has limits of its own, below the lowest of them,
+and it applies them to the tokens before it parses (Python decision
+005).
 """
 
 __all__ = ["LIMITS", "Tree", "build", "limit_error"]
 
 import ast
+from dataclasses import dataclass
 import sys
 import warnings
-from dataclasses import dataclass
 
 from pythoncheck.syntax import errors, tokens
 
@@ -56,8 +57,16 @@ def limit_error(found: tuple[tokens.Token, ...]) -> errors.ParseError | None:
     return None
 
 
-def limit_kind(token: tokens.Token, state: dict) -> str | None:
-    """Update the counts for a token and say which limit it passes."""
+def limit_kind(token: tokens.Token, state: dict[str, object]) -> str | None:
+    """Update the counts for a token and say which limit it passes.
+
+    Args:
+        token: The token.
+        state: The state.
+
+    Returns:
+        The result.
+    """
     state["line"] = 0 if token.kind == "NEWLINE" else state["line"] + 1
     state["bracket"] += bracket_step(token)
     state["indent"] += {"INDENT": 1, "DEDENT": -1}.get(token.kind, 0)
@@ -68,12 +77,23 @@ def limit_kind(token: tokens.Token, state: dict) -> str | None:
 
 
 def digit_limit() -> int:
-    """Give the most digits an integer literal may have."""
+    """Give the most digits an integer literal may have.
+
+    Returns:
+        The most digits an integer literal may have.
+    """
     return LIMITS["integer digits"]
 
 
-def passes_a_limit(state: dict) -> bool:
-    """Is any count over its limit?"""
+def passes_a_limit(state: dict[str, object]) -> bool:
+    """Say whether any is count over its limit.
+
+    Args:
+        state: The state.
+
+    Returns:
+        True when any is count over its limit.
+    """
     return (
         state["bracket"] > LIMITS["bracket depth"]
         or state["indent"] > LIMITS["indent depth"]
@@ -83,25 +103,46 @@ def passes_a_limit(state: dict) -> bool:
 
 
 def bracket_step(token: tokens.Token) -> int:
-    """Give 1 for an opening bracket, -1 for a closing one and 0 otherwise."""
+    """Give 1 for an opening bracket.
+
+    -1 for a closing one and 0 otherwise.
+
+    Args:
+        token: The token.
+
+    Returns:
+        The result.
+    """
     if token.kind != "OP":
         return 0
-    return {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(token.text, 0)
+    return {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(
+        token.text, 0
+    )
 
 
 def digit_count(text: str) -> int:
-    """Count the digits of a number, whatever its base."""
+    """Count the digits of a number, whatever its base.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The digits of a number, whatever its base.
+    """
     return sum(character.isalnum() for character in text)
 
 
 def build(text: str) -> Tree:
-    """Parse the text. Warnings are discarded and nothing is run.
+    """Parse the text.
+
+    Warnings are discarded and nothing is run.
 
     Args:
         text: The text of the file, with LF line endings.
 
     Returns:
-        The tree, or the error. A fault is a result and never an exception.
+        The tree, or the error. A fault is a result and never an
+        exception.
     """
     sys.set_int_max_str_digits(INT_MAX_DIGITS)
     try:

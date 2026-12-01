@@ -1,11 +1,11 @@
 # python-kind: library
 """The rule catalogue of the checker.
 
-It holds the text, reason, fix, principles and profiles of each rule. It is
-read from `pythoncheck/data/rules.json`, the single source of the rule
-texts (PRD F10, AC5). A rule class holds none of this, and the orchestrator
-joins the two. This is the Python checker's own copy of the pattern. It
-imports none of the other checkers.
+It holds the text, reason, fix, principles and profiles of each rule. It
+is read from `pythoncheck/data/rules.json`, the single source of the
+rule texts (PRD F10, AC5). A rule class holds none of this, and the
+orchestrator joins the two. This is the Python checker's own copy of the
+pattern. It imports none of the other checkers.
 """
 
 __all__ = [
@@ -18,11 +18,11 @@ __all__ = [
     "STAGES",
 ]
 
+from dataclasses import dataclass
 import hashlib
 import json
-import pkgutil
-from dataclasses import dataclass
 from pathlib import Path
+import pkgutil
 
 ID_PREFIX = "PYT-"
 PROFILE_LETTERS = ("S", "L", "T")
@@ -73,7 +73,9 @@ class RuleInfo:
 
 
 class Catalogue:
-    """The rules, indexed by identifier, and the standard they belong to.
+    """The rules, indexed by identifier.
+
+    And the standard they belong to.
 
     Attributes:
         standard_name: The name of the standard.
@@ -84,12 +86,12 @@ class Catalogue:
         sha256: The hash of the data that was read, or an empty string.
     """
 
-    def __init__(self, data: dict, sha256: str = "") -> None:
+    def __init__(self, data: dict[str, object], sha256: str = "") -> None:
         """Check the rule data and index the rules.
 
         Data that is malformed, repeats an identifier, cites an unknown
-        principle, stage or profile, or leaves a text, reason or fix empty
-        is refused (PRD F10).
+        principle, stage or profile, or leaves a text, reason or fix
+        empty is refused (PRD F10).
 
         Args:
             data: The decoded `rules.json`.
@@ -119,7 +121,11 @@ class Catalogue:
             self.by_id[rule.id] = rule
 
     def check_rule(self, rule: RuleInfo) -> None:
-        """Refuse a rule with an unknown value or an empty text."""
+        """Refuse a rule with an unknown value or an empty text.
+
+        Args:
+            rule: The rule.
+        """
         if not rule.id.startswith(f"{ID_PREFIX}{rule.family}-"):
             raise CatalogueError(f"rule {rule.id}: the ID does not match "
                                  f"its family {rule.family!r}")
@@ -136,7 +142,11 @@ class Catalogue:
                 raise CatalogueError(f"rule {rule.id} has no {name}")
 
     def check_profiles(self, rule: RuleInfo) -> None:
-        """Refuse a rule with no profile, or one that is not S, L or T."""
+        """Refuse a rule with no profile, or one that is not S, L or T.
+
+        Args:
+            rule: The rule.
+        """
         if not rule.profiles:
             raise CatalogueError(f"rule {rule.id} has no profile")
         for letter in rule.profiles:
@@ -149,8 +159,9 @@ class Catalogue:
         """Read the catalogue.
 
         Args:
-            path: A `rules.json` file. By default the one packed with the
-                checker is read, which also works from a single file.
+            path: A `rules.json` file. By default the one packed with
+                the checker is read, which also works from a single
+                file.
 
         Returns:
             The catalogue.
@@ -186,12 +197,26 @@ class Catalogue:
         return self.by_id[rule_id]
 
     def has(self, rule_id: str) -> bool:
-        """Say whether a rule has this full identifier."""
+        """Say whether a rule has this full identifier.
+
+        Args:
+            rule_id: The rule id.
+
+        Returns:
+            True when a rule has this full identifier.
+        """
         return rule_id in self.by_id
 
 
-def make_rule(item: dict) -> RuleInfo:
-    """Build a rule from one entry of the data."""
+def make_rule(item: dict[str, object]) -> RuleInfo:
+    """Build a rule from one entry of the data.
+
+    Args:
+        item: The item.
+
+    Returns:
+        A rule from one entry of the data.
+    """
     return RuleInfo(
         id=item["id"],
         family=item["family"],

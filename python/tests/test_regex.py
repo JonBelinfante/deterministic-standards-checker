@@ -1,15 +1,15 @@
 # python-kind: test
-"""Pattern facts (F-9): compiling as data, and the catastrophic shapes."""
+"""Pattern facts (F-9)."""
 
 import re
 import unittest
-import warnings
 from unittest import mock
+import warnings
 
 from pythoncheck import regex
 
 
-def kinds(text: str, verbose: bool = False) -> list:
+def kinds(text: str, verbose: bool = False) -> list[object]:
     return list(regex.tokens(text, verbose))
 
 

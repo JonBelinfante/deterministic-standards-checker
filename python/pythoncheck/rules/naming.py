@@ -36,10 +36,16 @@ EXCEPTION_ENDINGS = ("Error", "Exception", "Warning")
 
 
 def is_type_binding(binding: scopes.Binding) -> bool:
-    """Is a name assigned a type, a type variable or a class?
+    """Say whether a name is assigned a type.
 
     That is a name assigned `TypeVar(...)`, `NamedTuple(...)` and the
     like, or annotated `TypeAlias`.
+
+    Args:
+        binding: The binding.
+
+    Returns:
+        True when a name is assigned a type, a type variable or a class.
     """
     statement = binding.statement
     if isinstance(statement, ast.AnnAssign):
@@ -51,7 +57,15 @@ def is_type_binding(binding: scopes.Binding) -> bool:
 
 
 def exempt_from_snake(binding: scopes.Binding, profile: str | None) -> bool:
-    """May a name be written in a style other than snake case?"""
+    """May a name be written in a style other than snake case?.
+
+    Args:
+        binding: The binding.
+        profile: The profile.
+
+    Returns:
+        True when it is, and False when it is not.
+    """
     name = binding.name
     if names.is_dunder(name) or names.is_mangled(name):
         return True
@@ -78,6 +92,13 @@ class SnakeCase(base.TreeRule):
         A constant in capitals at module or class level, a name made by
         `TypeVar` and the like, a dunder name, a mangled name and a hook
         of `unittest` in a test are left to other rules or allowed.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each name that is not snake case.
         """
         facts = scopes.analyse(tree)
         return base.Outcome(True, tuple(
@@ -89,8 +110,16 @@ class SnakeCase(base.TreeRule):
         ))
 
 
-def is_exception_class(node: ast.ClassDef, known: set) -> bool:
-    """Does a class derive from an exception or from a known one?"""
+def is_exception_class(node: ast.ClassDef, known: set[object]) -> bool:
+    """Say whether a class derives from an exception or.
+
+    Args:
+        node: The syntax node.
+        known: The names that imports bind, from `aliases`.
+
+    Returns:
+        True when a class derives from an exception or from a known one.
+    """
     bases = {nodes.call_name(parent) for parent in node.bases}
     return any(
         name in EXCEPTION_BASES
@@ -100,7 +129,7 @@ def is_exception_class(node: ast.ClassDef, known: set) -> bool:
     )
 
 
-def exception_fault(node: ast.ClassDef, known: set) -> str:
+def exception_fault(node: ast.ClassDef, known: set[object]) -> str:
     """Say what is wrong with the name of an exception class.
 
     Args:
@@ -121,9 +150,16 @@ def exception_fault(node: ast.ClassDef, known: set) -> str:
     return f"the name of an exception class does not end in `{ending}`"
 
 
-def exception_names(tree: ast.Module) -> set:
-    """Collect the names of the classes that are exceptions."""
-    known: set = set()
+def exception_names(tree: ast.Module) -> set[object]:
+    """Collect the names of the classes that are exceptions.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The names of the classes that are exceptions.
+    """
+    known: set[object] = set()
     classes = [
         node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
     ]
@@ -140,8 +176,7 @@ def exception_names(tree: ast.Module) -> set:
 
 
 class ClassNames(base.TreeRule):
-    """NAME-002: classes, type aliases and type variables are in Pascal
-    case, and an exception class ends in `Error`."""
+    """NAME-002: classes."""
 
     rule_id = "PYT-NAME-002"
 
@@ -149,6 +184,13 @@ class ClassNames(base.TreeRule):
         """Report a type name that is not Pascal case.
 
         An exception class with the wrong ending is reported too.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A type name that is not Pascal case.
         """
         facts = scopes.analyse(tree)
         known = exception_names(tree)
@@ -166,14 +208,31 @@ class ClassNames(base.TreeRule):
         return base.Outcome(True, tuple(found))
 
     def is_type_name(self, binding: scopes.Binding) -> bool:
-        """Does a binding name a class, an alias or a type variable?"""
+        """Say whether a binding names a class.
+
+        Args:
+            binding: The binding.
+
+        Returns:
+            True when a binding names a class, an alias or a type
+            variable.
+        """
         if binding.kind in ("class", "alias", "typeparam"):
             return True
         return binding.kind in VARIABLES and is_type_binding(binding)
 
 
 def is_constant_binding(binding: scopes.Binding, count: int) -> bool:
-    """Is a module-level name assigned a literal once and not again?"""
+    """Say whether a module-level name is assigned a literal once.
+
+    Args:
+        binding: The binding.
+        count: The count.
+
+    Returns:
+        True when a module-level name is assigned a literal once and not
+        again.
+    """
     if binding.kind not in ("assign", "annassign") or count != 1:
         return False
     value = binding.statement.value
@@ -189,6 +248,13 @@ class ConstantNames(base.TreeRule):
         """Report a constant that is not in capitals.
 
         That is a name assigned a literal once at module level.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            A constant that is not in capitals.
         """
         module = scopes.analyse(tree).scopes[0]
         found = []
@@ -209,7 +275,15 @@ class NoShadowedBuiltins(base.TreeRule):
     rule_id = "PYT-NAME-004"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each bound name that is a builtin name."""
+        """Report each bound name that is a builtin name.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each bound name that is a builtin name.
+        """
         facts = scopes.analyse(tree)
         return base.Outcome(True, tuple(
             base.at_node(source, bound.node, "a name that hides a builtin")
@@ -221,7 +295,14 @@ class NoShadowedBuiltins(base.TreeRule):
 
 
 def is_allowed_letter(binding: scopes.Binding) -> bool:
-    """May a name of one letter be used here?"""
+    """May a name of one letter be used here?.
+
+    Args:
+        binding: The binding.
+
+    Returns:
+        True when it is, and False when it is not.
+    """
     name, kind = binding.name, binding.kind
     if name == "_":
         return True
@@ -237,7 +318,15 @@ def is_allowed_letter(binding: scopes.Binding) -> bool:
 
 
 def is_type_variable(binding: scopes.Binding) -> bool:
-    """Is a binding a type variable, by `TypeVar(...)` or `def f[T]`?"""
+    """Say whether a binding is a type variable.
+
+    Args:
+        binding: The binding.
+
+    Returns:
+        True when a binding is a type variable, by `TypeVar(...)` or
+        `def f[T]`.
+    """
     if binding.kind == "typeparam":
         return True
     statement = binding.statement
@@ -251,7 +340,15 @@ class NoSingleLetterNames(base.TreeRule):
     rule_id = "PYT-NAME-005"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each name of one letter that is not allowed."""
+        """Report each name of one letter that is not allowed.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each name of one letter that is not allowed.
+        """
         facts = scopes.analyse(tree)
         return base.Outcome(True, tuple(
             base.at_node(source, bound.node, "a name of one letter")

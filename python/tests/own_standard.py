@@ -3,10 +3,10 @@
 
 `findings` runs every rule on the code of the checker, its tools and its
 tests. `python3.12 -B -m tools.record own-standard` records the count of
-findings for each file and rule in `testdata/own_standard_baseline.json`.
-The test holds the code to that record: it may not get worse, and an
-improvement must be recorded, so the record shrinks to empty (delivery plan,
-task A-6).
+findings for each file and rule in
+`testdata/own_standard_baseline.json`. The test holds the code to that
+record: it may not get worse, and an improvement must be recorded, so
+the record shrinks to empty (delivery plan, task A-6).
 """
 
 __all__ = ["BASELINE", "FOLDERS", "findings", "judged", "record"]
@@ -24,8 +24,15 @@ FOLDERS = ("pythoncheck", "tools", "tests")
 SKIPPED = frozenset({"__pycache__"})
 
 
-def judged(root: Path = ROOT) -> list:
-    """List the files of the checker, as paths relative to the root."""
+def judged(root: Path = ROOT) -> list[object]:
+    """List the files of the checker, as paths relative to the root.
+
+    Args:
+        root: The root folder.
+
+    Returns:
+        The files of the checker, as paths relative to the root.
+    """
     found = []
     for folder in FOLDERS:
         for path in sorted((root / folder).rglob("*.py")):
@@ -34,22 +41,22 @@ def judged(root: Path = ROOT) -> list:
     return found
 
 
-def findings(root: Path = ROOT) -> dict:
+def findings(root: Path = ROOT) -> dict[str, object]:
     """Count the findings for each file and rule.
 
     Args:
         root: The folder that holds the three code folders.
 
     Returns:
-        A dictionary of path to a dictionary of rule to count, with only the
-        files that have findings.
+        A dictionary of path to a dictionary of rule to count, with only
+        the files that have findings.
     """
     loaded = sources.load(root, judged(root))
     rules = registry.all_rules()
     orchestrator = Orchestrator(
         catalogue.Catalogue.load(), rules, deadline.factory()
     )
-    counts: dict = {}
+    counts: dict[str, object] = {}
     for result in orchestrator.check(loaded):
         for report in result.reports:
             per_file = counts.setdefault(result.path, {})

@@ -16,7 +16,7 @@ def _source_of(data: bytes | str) -> Source:
     return Source("a.py", raw, parse.parse(raw))
 
 
-def _positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list[object]:
     return [(item.line, item.column)
             for item in rule.check(_source_of(data)).findings]
 
@@ -90,7 +90,9 @@ class TheNewerSyntaxRule(unittest.TestCase):
     def test_each_form_is_named_by_its_own_words(self):
         text = (HEADER + "def f[T=int](x: T) -> T:\n    return x\n"
                 'y = t"a"\ntry:\n    pass\nexcept A, B:\n    pass\n')
-        details = [item.detail for item in self.rule.check(_source_of(text)).findings]
+        details = [
+            item.detail for item in self.rule.check(_source_of(text)).findings
+        ]
         self.assertEqual(
             details,
             ["type-parameter default is newer than 3.12",

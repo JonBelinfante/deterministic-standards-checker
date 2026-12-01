@@ -1,9 +1,10 @@
 # python-kind: library
 """The numbers and lists that the rules quote, fixed in the checker.
 
-There is no configuration (PRD section 12). A test compares each number and
-list with the standard, so the two cannot drift apart. The three pinned lists
-never come from the running interpreter (Python decisions 005 and 006).
+There is no configuration (PRD section 12). A test compares each number
+and list with the standard, so the two cannot drift apart. The three
+pinned lists never come from the running interpreter (Python decisions
+005 and 006).
 """
 
 __all__ = [

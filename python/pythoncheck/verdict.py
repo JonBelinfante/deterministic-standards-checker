@@ -1,9 +1,10 @@
 # python-kind: library
 """The verdict: the results of one run, as text or JSON (design 6).
 
-It holds no rule logic and does not know how a finding was found. The shape
-is the one shared by every checker (PRD section 11, AC9 to AC11). The words
-say that a file conforms to a standard, and never that it is good.
+It holds no rule logic and does not know how a finding was found. The
+shape is the one shared by every checker (PRD section 11, AC9 to AC11).
+The words say that a file conforms to a standard, and never that it is
+good.
 """
 
 __all__ = [
@@ -16,8 +17,8 @@ __all__ = [
     "render_text",
 ]
 
-import json
 from dataclasses import dataclass
+import json
 
 from pythoncheck import catalogue, version
 
@@ -53,8 +54,8 @@ class FileResult:
 
     Attributes:
         path: The path relative to the root.
-        profile: `script`, `library` or `test`, or None when the file has no
-            valid declaration.
+        profile: `script`, `library` or `test`, or None when the file
+            has no valid declaration.
         reports: The findings, in report order.
         applied: The rules that were judged on the file.
         not_applicable: The rules that had nothing to judge.
@@ -68,7 +69,11 @@ class FileResult:
 
     @property
     def conforms(self) -> bool:
-        """True when no rule found anything."""
+        """True when no rule found anything.
+
+        Returns:
+            True when it is, and False when it is not.
+        """
         return not self.reports
 
 
@@ -81,12 +86,16 @@ class Verdict:
         files: The result for each file, in path order.
     """
 
-    header: dict
+    header: dict[str, object]
     files: tuple[FileResult, ...]
 
     @property
     def conforms(self) -> bool:
-        """True when every file conforms."""
+        """True when every file conforms.
+
+        Returns:
+            True when it is, and False when it is not.
+        """
         return all(result.conforms for result in self.files)
 
 
@@ -120,8 +129,16 @@ def build(
     return Verdict(header, results)
 
 
-def wording(result: FileResult, header: dict) -> str:
-    """Say in one line whether a file conforms to the standard."""
+def wording(result: FileResult, header: dict[str, object]) -> str:
+    """Say in one line whether a file conforms to the standard.
+
+    Args:
+        result: The result.
+        header: The header.
+
+    Returns:
+        The result.
+    """
     verb = "conforms to" if result.conforms else "does not conform to"
     return (
         f"{result.path}: {verb} the {header['standard']}, "
@@ -136,8 +153,8 @@ def render_text(verdict: Verdict) -> str:
         verdict: The result of a run.
 
     Returns:
-        Each finding in four lines, a line for each file, and a last line
-        with the checker, the constitution and the rules checked.
+        Each finding in four lines, a line for each file, and a last
+        line with the checker, the constitution and the rules checked.
     """
     header = verdict.header
     lines = []
@@ -159,8 +176,15 @@ def render_text(verdict: Verdict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def file_data(result: FileResult) -> dict:
-    """Make the JSON object for one file."""
+def file_data(result: FileResult) -> dict[str, object]:
+    """Make the JSON object for one file.
+
+    Args:
+        result: The result.
+
+    Returns:
+        The JSON object for one file.
+    """
     return {
         "path": result.path,
         "profile": result.profile,
@@ -189,8 +213,8 @@ def render_json(verdict: Verdict) -> str:
         verdict: The result of a run.
 
     Returns:
-        JSON with a header, each file and the overall result, in one fixed
-        order.
+        JSON with a header, each file and the overall result, in one
+        fixed order.
     """
     data = {
         "header": verdict.header,

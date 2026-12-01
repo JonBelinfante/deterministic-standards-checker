@@ -4,9 +4,9 @@
 import copy
 import hashlib
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from pythoncheck import catalogue
 
@@ -29,7 +29,7 @@ DATA = {
 }
 
 
-def data_with(**changes) -> dict:
+def data_with(**changes) -> dict[str, object]:
     rule = {**RULE, **changes}
     return {**copy.deepcopy(DATA), "rules": [rule]}
 
@@ -85,7 +85,7 @@ class TheEntries(unittest.TestCase):
 
 
 class TheRefusals(unittest.TestCase):
-    def refused(self, data: dict) -> str:
+    def refused(self, data: dict[str, object]) -> str:
         with self.assertRaises(catalogue.CatalogueError) as caught:
             catalogue.Catalogue(data)
         return str(caught.exception)

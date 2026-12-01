@@ -12,7 +12,9 @@ from pythoncheck.sources import Source
 from pythoncheck.syntax import parse
 
 
-def entry(number: int, stage: int, profiles=("S", "L", "T")) -> dict:
+def entry(number: int, stage: int, profiles=("S", "L", "T")) -> dict[
+    str, object
+]:
     return {
         "id": f"PYT-FAKE-{number:03d}", "family": "FAKE", "stage": stage,
         "principles": ["P1", "P2"], "text": f"Text {number}.",
@@ -110,7 +112,7 @@ class TheOrder(unittest.TestCase):
         ]
         (result,) = run(rules, [source()])
         self.assertEqual(
-            [(r.rule[-3:], r.detail) for r in result.reports],
+            [(raw.rule[-3:], raw.detail) for raw in result.reports],
             [("002", "stage 1, late"), ("005", "stage 2"),
              ("001", "stage 3"), ("003", "first column"), ("003", "a"),
              ("003", "b"), ("004", "same place, later rule")],
@@ -130,7 +132,7 @@ class TheOrder(unittest.TestCase):
     def test_files_are_in_byte_order_of_their_paths(self):
         found = run([fake(1)], [source("b.py"), source("B.py"),
                                 source("é.py"), source("a.py")])
-        self.assertEqual([r.path for r in found],
+        self.assertEqual([raw.path for raw in found],
                          ["B.py", "a.py", "b.py", "é.py"])
 
     def test_the_order_of_the_files_does_not_change_the_result(self):

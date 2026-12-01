@@ -46,7 +46,7 @@ class TheFixtures(unittest.TestCase):
                     "newer_template.py": "template string"}
         for name, form in expected.items():
             with self.subTest(name=name):
-                self.assertEqual([f.form for f in self.read(name).newer],
+                self.assertEqual([item.form for item in self.read(name).newer],
                                  [form])
 
     def test_the_byte_faults_are_found(self):

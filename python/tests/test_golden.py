@@ -1,15 +1,17 @@
 # python-kind: test
-"""Every rule gives the recorded result on every golden sample (C-10, AC6).
+"""Every rule gives the recorded result on every golden sample (C-10.
+
+AC6).
 
 A sample is `testdata/golden/PYT-<ID>/pass|fail/NAME.py` with a file
-`NAME.expected` that lists the `line:column` of each finding of that rule,
-and nothing for a passing sample. The golden runner judges the named rule
-alone. The other rules may report on the sample.
+`NAME.expected` that lists the `line:column` of each finding of that
+rule, and nothing for a passing sample. The golden runner judges the
+named rule alone. The other rules may report on the sample.
 """
 
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from pythoncheck import catalogue, deadline
 from pythoncheck.orchestrator import Orchestrator
@@ -21,13 +23,16 @@ GOLDEN = Path(__file__).resolve().parent.parent / "testdata" / "golden"
 KINDS = ("pass", "fail")
 
 
-def samples(root: Path, rule_id: str, kind: str) -> list:
+def samples(root: Path, rule_id: str, kind: str) -> list[object]:
     return sorted((root / rule_id / kind).glob("*.py"))
 
 
-def expected(path: Path) -> list:
+def expected(path: Path) -> list[object]:
     text = path.with_suffix(".expected").read_text(encoding="utf-8")
-    return [tuple(int(n) for n in word.split(":")) for word in text.split()]
+    return [
+        tuple(int(number) for number in word.split(":"))
+        for word in text.split()
+    ]
 
 
 def source_of(path: Path) -> Source:
@@ -35,8 +40,16 @@ def source_of(path: Path) -> Source:
     return Source(path.name, data, parse.parse(data))
 
 
-def problems(rule: base.Rule, root: Path) -> list:
-    """What is wrong with the samples of one rule, as sentences."""
+def problems(rule: base.Rule, root: Path) -> list[object]:
+    """What is wrong with the samples of one rule, as sentences.
+
+    Args:
+        rule: The rule.
+        root: The root folder.
+
+    Returns:
+        The result.
+    """
     found = []
     for kind in KINDS:
         paths = samples(root, rule.rule_id, kind)
@@ -47,15 +60,27 @@ def problems(rule: base.Rule, root: Path) -> list:
     return found
 
 
-def sample_problems(rule: base.Rule, kind: str, path: Path) -> list:
-    """What is wrong with one sample."""
+def sample_problems(rule: base.Rule, kind: str, path: Path) -> list[object]:
+    """What is wrong with one sample.
+
+    Args:
+        rule: The rule.
+        kind: The kind.
+        path: The path.
+
+    Returns:
+        The result.
+    """
     name = f"{rule.rule_id} {kind}/{path.name}"
     if not path.with_suffix(".expected").exists():
         return [f"{name} has no expected file"]
     want = expected(path)
     if bool(want) != (kind == "fail"):
         return [f"{name} expects the wrong kind of result"]
-    got = [(f.line, f.column) for f in rule.check(source_of(path)).findings]
+    got = [
+        (item.line, item.column)
+        for item in rule.check(source_of(path)).findings
+    ]
     return [] if got == want else [f"{name} gave {got}, not {want}"]
 
 
@@ -78,8 +103,8 @@ class EveryRuleGivesTheRecordedResult(unittest.TestCase):
         for rule in rules:
             for path in samples(GOLDEN, rule.rule_id, "fail"):
                 (result,) = orchestrator.check([source_of(path)])
-                got = [(r.line, r.column) for r in result.reports
-                       if r.rule == rule.rule_id]
+                got = [(raw.line, raw.column) for raw in result.reports
+                       if raw.rule == rule.rule_id]
                 with self.subTest(rule=rule.rule_id, sample=path.name):
                     self.assertEqual(got, expected(path))
 
@@ -88,12 +113,18 @@ class ALongLine(base.TokenRule):
     rule_id = "PYT-FAKE-001"
 
     def check_tokens(self, found, source):
-        return base.Outcome(True, tuple(
-            base.at_token(t, "long") for t in found if len(t.text) > 8))
+        return base.Outcome(
+            True,
+            tuple(
+                base.at_token(item, "long")
+                for item in found
+                if len(item.text) > 8
+            ),
+        )
 
 
 class TheRunnerItself(unittest.TestCase):
-    """The runner must find a wrong expectation, or it proves nothing."""
+    """The runner must find a wrong expectation."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

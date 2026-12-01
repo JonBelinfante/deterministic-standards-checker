@@ -8,9 +8,9 @@ The two tools are a pair. What `import_family` reads from the standard,
 import contextlib
 import io
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from pythoncheck import catalogue
@@ -33,13 +33,13 @@ DOCUMENT = (
 EMPTY = {
     "standard": {"name": "Python standard", "version": 1},
     "constitutionVersion": 1,
-    "principles": [{"id": f"P{n}", "name": f"Principle {n}"}
-                   for n in range(1, 9)],
+    "principles": [{"id": f"P{number}", "name": f"Principle {number}"}
+                   for number in range(1, 9)],
     "rules": [],
 }
 
 
-def full_catalogue(document: str, families: list) -> catalogue.Catalogue:
+def full_catalogue(document: str, families: list[object]) -> catalogue.Catalogue:
     merged = import_family.merge(EMPTY, document, families)
     return catalogue.Catalogue(merged)
 
@@ -84,7 +84,7 @@ class TheImport(unittest.TestCase):
 
     def test_the_rules_are_in_the_order_of_the_document(self):
         data = import_family.merge(EMPTY, DOCUMENT, ["CMT", "DOC"])
-        self.assertEqual([r["id"] for r in data["rules"]],
+        self.assertEqual([raw["id"] for raw in data["rules"]],
                          ["PYT-DOC-001", "PYT-DOC-002", "PYT-CMT-001"])
 
     def test_a_family_that_is_imported_again_is_replaced(self):
@@ -110,17 +110,17 @@ class TheImport(unittest.TestCase):
 class ThePartsOfAFamily(unittest.TestCase):
     def test_one_rule_can_be_imported_by_its_identifier(self):
         data = import_family.merge(EMPTY, DOCUMENT, ["DOC-002"])
-        self.assertEqual([r["id"] for r in data["rules"]], ["PYT-DOC-002"])
+        self.assertEqual([raw["id"] for raw in data["rules"]], ["PYT-DOC-002"])
 
     def test_a_rule_and_a_family_can_be_imported_together(self):
         data = import_family.merge(EMPTY, DOCUMENT, ["DOC-002", "CMT"])
-        self.assertEqual([r["id"] for r in data["rules"]],
+        self.assertEqual([raw["id"] for raw in data["rules"]],
                          ["PYT-DOC-002", "PYT-CMT-001"])
 
     def test_a_rule_is_added_to_the_ones_already_there(self):
         first = import_family.merge(EMPTY, DOCUMENT, ["DOC-002"])
         both = import_family.merge(first, DOCUMENT, ["DOC-001"])
-        self.assertEqual([r["id"] for r in both["rules"]],
+        self.assertEqual([raw["id"] for raw in both["rules"]],
                          ["PYT-DOC-001", "PYT-DOC-002"])
 
     def test_a_family_built_in_parts_keeps_its_whole_table(self):

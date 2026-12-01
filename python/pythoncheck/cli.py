@@ -1,8 +1,11 @@
 # python-kind: library
-"""The command line and the composition root (design 4.1, PRD section 11).
+"""The command line and the composition root (design 4.1.
 
-It is the only place that builds the catalogue, the rules, the deadline and
-the orchestrator. No option names a rule or a limit (Python decision 004).
+PRD section 11).
+
+It is the only place that builds the catalogue, the rules, the deadline
+and the orchestrator. No option names a rule or a limit (Python decision
+004).
 
     pythoncheck check --root DIR [--format text|json] FILE...
     pythoncheck rules
@@ -16,9 +19,9 @@ error, 3 the checker did not run.
 __all__ = ["main"]
 
 import argparse
-import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
+import sys
 from typing import TextIO
 
 from pythoncheck import catalogue, deadline, sources, verdict, version
@@ -36,7 +39,11 @@ PROGRAM = "pythoncheck"
 
 
 def make_parser() -> argparse.ArgumentParser:
-    """Make the parser of the command line."""
+    """Make the parser of the command line.
+
+    Returns:
+        The parser of the command line.
+    """
     parser = argparse.ArgumentParser(
         prog=PROGRAM,
         description="Check Python files against the Python standard.",
@@ -69,12 +76,20 @@ def make_parser() -> argparse.ArgumentParser:
 
 
 def explain(data: catalogue.Catalogue, rule_id: str, out: TextIO) -> None:
-    """Write what one rule requires, why, and how to meet it."""
+    """Write what one rule requires, why, and how to meet it.
+
+    Args:
+        data: The data.
+        rule_id: The rule id.
+        out: Where the report is written.
+    """
     try:
         info = data.rule(rule_id)
     except KeyError:
         raise sources.InputError(f"there is no rule {rule_id}") from None
-    names = [f"{p} {data.principles[p].name}" for p in info.principles]
+    names = [
+        f"{part} {data.principles[part].name}" for part in info.principles
+    ]
     out.write(f"{info.id}\n")
     out.write(f"Rule: {info.text}\n")
     out.write(f"Why: {info.why}\n")
@@ -89,7 +104,18 @@ def check(
     clock: Callable[[], int] | None,
     out: TextIO,
 ) -> int:
-    """Check the named files and write the verdict."""
+    """Check the named files and write the verdict.
+
+    Args:
+        args: The args.
+        data: The data.
+        rules: The rules.
+        clock: A function that gives the time in nanoseconds.
+        out: Where the report is written.
+
+    Returns:
+        The result.
+    """
     root = Path(args.root)
     if not root.is_dir():
         raise sources.InputError(f"--root {args.root} is not a directory")
@@ -97,7 +123,7 @@ def check(
     declared = sources.load(root, args.files, factory)
     results = Orchestrator(data, rules, factory).check(declared)
     result = verdict.build(
-        data, results, len(rules), tuple(s.path for s in declared)
+        data, results, len(rules), tuple(item.path for item in declared)
     )
     json_format = args.format == "json"
     render = verdict.render_json if json_format else verdict.render_text
@@ -112,7 +138,18 @@ def run(
     clock: Callable[[], int] | None,
     out: TextIO,
 ) -> int:
-    """Run the command that was asked for."""
+    """Run the command that was asked for.
+
+    Args:
+        args: The args.
+        data: The data.
+        rules: The rules.
+        clock: A function that gives the time in nanoseconds.
+        out: Where the report is written.
+
+    Returns:
+        The result.
+    """
     if args.command == "version":
         out.write(f"{PROGRAM} {version.__version__}\n")
     elif args.command == "rules":
@@ -125,8 +162,17 @@ def run(
     return EXIT_CONFORMS
 
 
-def parse(argv: Sequence[str] | None) -> tuple:
-    """Read the arguments. Give them and 0, or None and an exit code."""
+def parse(argv: Sequence[str] | None) -> tuple[object, ...]:
+    """Read the arguments.
+
+    Give them and 0, or None and an exit code.
+
+    Args:
+        argv: The arguments after the program name.
+
+    Returns:
+        The arguments.
+    """
     try:
         return make_parser().parse_args(argv), EXIT_CONFORMS
     except SystemExit as request:
@@ -137,7 +183,15 @@ def parse(argv: Sequence[str] | None) -> tuple:
 def defaults(
     data: catalogue.Catalogue | None, rules: Sequence[base.Rule] | None
 ) -> tuple[catalogue.Catalogue, Sequence[base.Rule]]:
-    """Give the catalogue and the rules, or the packaged ones."""
+    """Give the catalogue and the rules, or the packaged ones.
+
+    Args:
+        data: The data.
+        rules: The rules.
+
+    Returns:
+        The catalogue and the rules, or the packaged ones.
+    """
     found = data if data is not None else catalogue.Catalogue.load()
     made = rules if rules is not None else registry.all_rules()
     return found, made

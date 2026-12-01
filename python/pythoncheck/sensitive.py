@@ -2,9 +2,10 @@
 """Facts about sensitive names (SEC-006).
 
 A name is sensitive when one of its parts, split at underscores, is a
-sensitive word in any letter case. Whole parts are matched, so `MONKEY` is
-not sensitive and `CACHE_KEY` is. A name whose last part says where
-something is, or what it hashes, is not sensitive: `KEY_FILE` names a path.
+sensitive word in any letter case. Whole parts are matched, so `MONKEY`
+is not sensitive and `CACHE_KEY` is. A name whose last part says where
+something is, or what it hashes, is not sensitive: `KEY_FILE` names a
+path.
 """
 
 __all__ = ["is_sensitive", "parts"]
@@ -12,8 +13,10 @@ __all__ = ["is_sensitive", "parts"]
 from pythoncheck import standard
 
 
-def parts(name: str) -> list:
-    """Split a name at its underscores, in upper case, without empty parts.
+def parts(name: str) -> list[object]:
+    """Split a name at its underscores, in upper case.
+
+    Without empty parts.
 
     Args:
         name: A variable, attribute or keyword name.
@@ -25,7 +28,7 @@ def parts(name: str) -> list:
 
 
 def is_sensitive(name: str) -> bool:
-    """Say whether a name holds something that must not be in the source.
+    """Say whether a name holds something that must not be.
 
     Args:
         name: A variable, attribute or keyword name.

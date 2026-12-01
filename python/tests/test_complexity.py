@@ -1,5 +1,5 @@
 # python-kind: test
-"""Size and shape of a function (F-5): a table at each limit and one above."""
+"""Size and shape of a function (F-5)."""
 
 import ast
 import pathlib
@@ -12,7 +12,14 @@ PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "pythoncheck"
 
 
 def function(source: str) -> ast.AST:
-    """The first function of the source, found at any depth."""
+    """The first function of the source, found at any depth.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The result.
+    """
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             return node

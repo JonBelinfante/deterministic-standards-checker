@@ -1,5 +1,5 @@
 # python-kind: library
-"""The named errors of the syntax module, each with a line and a column."""
+"""The named errors of the syntax module."""
 
 __all__ = ["KINDS", "ParseError", "describe"]
 

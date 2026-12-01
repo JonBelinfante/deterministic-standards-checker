@@ -1,5 +1,5 @@
 # python-kind: library
-"""The exit codes (PRD section 11), the same as in the other checkers."""
+"""The exit codes (PRD section 11)."""
 
 __all__ = [
     "DidNotRunError",

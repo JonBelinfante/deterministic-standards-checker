@@ -7,8 +7,9 @@ Usage:
     python3.12 -B -m tools.record own-standard
 
 The `digest` baseline holds the hash of the syntax facts of each file in
-testdata/syntax. The `own-standard` baseline holds the count of findings of
-the checker on its own code. Read the difference before committing it.
+testdata/syntax. The `own-standard` baseline holds the count of findings
+of the checker on its own code. Read the difference before committing
+it.
 
 Exit codes:
     0  the baseline is written.
@@ -24,7 +25,11 @@ EXIT_USAGE = 2
 
 
 def main() -> int:
-    """Write the baseline that the command line names."""
+    """Write the baseline that the command line names.
+
+    Returns:
+        The result.
+    """
     names = sys.argv[1:]
     if names == ["digest"]:
         print(f"{syntax_facts.record()} files recorded")

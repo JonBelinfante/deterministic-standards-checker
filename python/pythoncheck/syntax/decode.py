@@ -1,5 +1,5 @@
 # python-kind: library
-"""Turn the bytes of a file into text, and note what the byte rules judge."""
+"""Turn the bytes of a file into text."""
 
 __all__ = ["Decoded", "decode"]
 
@@ -12,8 +12,8 @@ class Decoded:
     """The text of a file and the faults of its bytes.
 
     Attributes:
-        text: The text, without a byte-order mark and with LF line endings.
-            It is empty when the bytes are not valid UTF-8.
+        text: The text, without a byte-order mark and with LF line
+            endings. It is empty when the bytes are not valid UTF-8.
         valid: True when the bytes are valid UTF-8.
         bom: True when the bytes start with a byte-order mark.
         cr: True when the bytes hold a carriage return.
@@ -46,7 +46,9 @@ def position(data: bytes, offset: int) -> tuple[int, int]:
 
 
 def decode(data: bytes) -> Decoded:
-    """Decode the bytes of a file. Invalid UTF-8 never raises.
+    """Decode the bytes of a file.
+
+    Invalid UTF-8 never raises.
 
     Args:
         data: The bytes of the file.

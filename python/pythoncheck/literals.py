@@ -1,5 +1,7 @@
 # python-kind: library
-"""Facts about literals: long exempt lines, raw strings and repeated strings.
+"""Facts about literals.
+
+Long exempt lines, raw strings and repeated strings.
 
 These answer LAY-005 (a line with only a URL), RE-002 (a raw string) and
 NUM-002 (a string that is written too often).
@@ -27,7 +29,7 @@ SCOPES = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def is_unbreakable(line: str) -> bool:
-    """Is a line only a URL, or only a string literal with no whitespace?
+    """Say whether a line is only a URL.
 
     A line comment marker, and one trailing comma, are not content.
 
@@ -35,7 +37,8 @@ def is_unbreakable(line: str) -> bool:
         line: One line of source, without its line ending.
 
     Returns:
-        True when the line cannot be broken without changing its meaning.
+        True when the line cannot be broken without changing its
+        meaning.
     """
     text = line.strip()
     if text.startswith("#"):
@@ -47,13 +50,29 @@ def is_unbreakable(line: str) -> bool:
 
 
 def is_url(text: str) -> bool:
-    """Does the text start with a scheme, `://` and something more?"""
+    """Say whether the text starts with a scheme.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True when the text starts with a scheme, `://` and something
+        more.
+    """
     scheme, separator, rest = text.partition("://")
     return bool(separator and rest) and scheme.isalpha()
 
 
 def is_one_string(text: str) -> bool:
-    """Is the text one quoted string, with an optional prefix?"""
+    """Say whether the text is one quoted string.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True when the text is one quoted string, with an optional
+        prefix.
+    """
     quote = text.lstrip("".join(PREFIX_LETTERS))[:1]
     if quote not in QUOTES:
         return False
@@ -61,11 +80,17 @@ def is_one_string(text: str) -> bool:
     return len(body) >= 2 and body.endswith(quote)
 
 
-def expression_names(text: str) -> list:
+def expression_names(text: str) -> list[object]:
     """List the names in a string that is read as an expression.
 
     A string that is not an expression gives no names. Warnings are
     discarded and nothing is run.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The names in a string that is read as an expression.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -79,18 +104,18 @@ def expression_names(text: str) -> list:
 
 
 def is_summary(line: str) -> bool:
-    """Is a line one sentence that ends in a full stop?
+    """Say whether a line is one sentence that ends in a full stop.
 
-    A full stop that is followed by white space ends a sentence, so it may
-    only be the last character. A full stop inside a number or a name, as in
-    `1.2` and `os.path`, does not end one.
+    A full stop that is followed by white space ends a sentence, so it
+    may only be the last character. A full stop inside a number or a
+    name, as in `1.2` and `os.path`, does not end one.
 
     Args:
         line: The first line of a docstring.
 
     Returns:
-        True when the line has text, ends with a full stop and has no other
-        sentence in it.
+        True when the line has text, ends with a full stop and has no
+        other sentence in it.
     """
     text = line.strip()
     if not text.endswith("."):
@@ -119,7 +144,7 @@ def prefix(literal: str) -> str:
 
 
 def is_raw(literal: str) -> bool:
-    """Is a string literal a raw string (RE-002)?
+    """Say whether a string literal is a raw string (RE-002).
 
     Args:
         literal: The source text of a string token.
@@ -130,8 +155,10 @@ def is_raw(literal: str) -> bool:
     return "r" in prefix(literal)
 
 
-def docstrings(module: ast.Module) -> tuple:
-    """Find the docstring constants of a module, its classes and functions.
+def docstrings(module: ast.Module) -> tuple[object, ...]:
+    """Find the docstring constants of a module.
+
+    Its classes and functions.
 
     Args:
         module: The syntax tree of a file.
@@ -149,12 +176,21 @@ def docstrings(module: ast.Module) -> tuple:
 
 
 def is_text(node: ast.AST) -> bool:
-    """Is a node a constant string?"""
+    """Say whether a node is a constant string.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        True when a node is a constant string.
+    """
     return isinstance(node, ast.Constant) and isinstance(node.value, str)
 
 
-def string_literals(module: ast.Module) -> tuple:
-    """Find the string literals that are not docstrings or f-string parts.
+def string_literals(module: ast.Module) -> tuple[object, ...]:
+    """Find the string literals that are not docstrings.
+
+    Or f-string parts.
 
     Args:
         module: The syntax tree of a file.
@@ -175,7 +211,7 @@ def string_literals(module: ast.Module) -> tuple:
     return tuple(found)
 
 
-def repeated(module: ast.Module) -> tuple:
+def repeated(module: ast.Module) -> tuple[object, ...]:
     """Find the strings written more often than the limit (NUM-002).
 
     The empty string and docstrings are left out.
@@ -187,7 +223,7 @@ def repeated(module: ast.Module) -> tuple:
         One tuple of the nodes for each repeated string, in the order of
         its first appearance.
     """
-    groups: dict = {}
+    groups: dict[str, object] = {}
     for node in string_literals(module):
         if node.value:
             groups.setdefault(node.value, []).append(node)

@@ -6,7 +6,7 @@ from pythoncheck.syntax import errors, tokens
 
 
 def kinds(text):
-    return [t.kind for t in tokens.tokenise(text).tokens]
+    return [token.kind for token in tokens.tokenise(text).tokens]
 
 
 class TheTokens(unittest.TestCase):
@@ -14,7 +14,7 @@ class TheTokens(unittest.TestCase):
         result = tokens.tokenise("x = 1\n")
         self.assertIsNone(result.error)
         self.assertEqual(
-            [(t.kind, t.text) for t in result.tokens],
+            [(item.kind, item.text) for item in result.tokens],
             [
                 ("NAME", "x"),
                 ("OP", "="),
@@ -30,7 +30,7 @@ class TheTokens(unittest.TestCase):
 
     def test_columns_count_characters_and_not_bytes(self):
         found = tokens.tokenise("é = 'ü'\n").tokens
-        string = [t for t in found if t.kind == "STRING"][0]
+        string = [item for item in found if item.kind == "STRING"][0]
         self.assertEqual(string.start, (1, 4))
         self.assertEqual(string.end, (1, 7))
 
@@ -74,7 +74,9 @@ class TheFaults(unittest.TestCase):
 
     def test_an_unterminated_string_is_an_error_or_an_error_token(self):
         result = tokens.tokenise("x = 'abc\n")
-        self.assertTrue(result.error is not None or "ERRORTOKEN" in kinds("x = 'abc\n"))
+        self.assertTrue(
+            result.error is not None or "ERRORTOKEN" in kinds("x = 'abc\n")
+        )
 
     def test_the_exceptions_of_the_tokenizer_become_the_same_error(self):
         for fault in (SystemError, ValueError, SyntaxError, IndentationError):

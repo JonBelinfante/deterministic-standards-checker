@@ -190,15 +190,7 @@ def _entries_after(lines: list[str], index: int, indent: int) -> list[str]:
 
 
 def _parse_sections(value: str) -> list[tuple[str, int, int, list[str]]]:
-    """Find the sections of a docstring.
-
-    Args:
-        value: The text of the docstring.
-
-    Returns:
-        For each section its title, the index of its line, the indent of
-        its title and the names of its entries.
-    """
+    # Find the sections of a docstring.
     lines = value.split("\n")
     titles = set(ORDER) | WRONG_TITLES | {"Attributes:"}
     found = []

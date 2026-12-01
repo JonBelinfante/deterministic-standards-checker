@@ -1,19 +1,19 @@
 # python-kind: test
 """No value of a file is ever printed back (C-11, design 6).
 
-A marker is written into every place where a value can sit: the text of a
-string, a comment, a docstring, a default, a call, a line that does not
-parse. The whole checker is run on each file, in both formats, and the
-marker must not come out in standard output or standard error. A rule task
-adds a file to `testdata/secret/` for each rule that sees a value. A name is
-not a value: the name of a variable may be reported, and the text of what it
-holds may not.
+A marker is written into every place where a value can sit: the text of
+a string, a comment, a docstring, a default, a call, a line that does
+not parse. The whole checker is run on each file, in both formats, and
+the marker must not come out in standard output or standard error. A
+rule task adds a file to `testdata/secret/` for each rule that sees a
+value. A name is not a value: the name of a variable may be reported,
+and the text of what it holds may not.
 """
 
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from pythoncheck import catalogue, cli
 from pythoncheck.rules import base, registry
@@ -60,8 +60,19 @@ def written(snippet: str, profile: str) -> bytes:
     return f"# python-kind: {profile}\n{snippet}".encode("utf-8")
 
 
-def leaks(data: bytes, rules, catalogue_data) -> list:
-    """Run the command line on a file and list where the marker came out."""
+def leaks(data: bytes, rules, catalogue_data) -> list[object]:
+    """Run the command line on a file.
+
+    And list where the marker came out.
+
+    Args:
+        data: The data.
+        rules: The rules.
+        catalogue_data: The catalogue data.
+
+    Returns:
+        The result.
+    """
     found = []
     for output_format in FORMATS:
         with tempfile.TemporaryDirectory() as folder:

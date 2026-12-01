@@ -7,7 +7,7 @@ import unittest
 from pythoncheck import literals
 
 
-def texts(nodes) -> list:
+def texts(nodes) -> list[object]:
     return [node.value for node in nodes]
 
 
@@ -117,7 +117,7 @@ class TheDocstrings(unittest.TestCase):
 
 
 class TheStringLiterals(unittest.TestCase):
-    def found(self, source: str) -> list:
+    def found(self, source: str) -> list[object]:
         return texts(literals.string_literals(ast.parse(source)))
 
     def test_they_are_in_source_order(self):
@@ -140,7 +140,7 @@ class TheStringLiterals(unittest.TestCase):
 
 
 class TheRepeatedStrings(unittest.TestCase):
-    def found(self, source: str) -> list:
+    def found(self, source: str) -> list[object]:
         return [texts(group) for group in literals.repeated(ast.parse(source))]
 
     def test_twice_is_allowed_and_three_times_is_found(self):

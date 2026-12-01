@@ -1,9 +1,9 @@
 # python-kind: library
 """Facts about the size and shape of a function (FUNC rules).
 
-Each answer is counted from the syntax tree and never by running the code.
-A function or class defined inside another is counted on its own, so it adds
-nothing to the count of the one around it.
+Each answer is counted from the syntax tree and never by running the
+code. A function or class defined inside another is counted on its own,
+so it adds nothing to the count of the one around it.
 """
 
 __all__ = ["lines", "nesting", "parameters", "returns", "score"]
@@ -38,8 +38,8 @@ SELF_NAMES = ("self", "cls")
 def score(function: ast.AST) -> int:
     """Count the cyclomatic complexity of a function.
 
-    The count is 1 for the function, plus 1 for each `if` and `elif`, `for`,
-    `while`, `except`, conditional expression, `assert`, `case`,
+    The count is 1 for the function, plus 1 for each `if` and `elif`,
+    `for`, `while`, `except`, conditional expression, `assert`, `case`,
     comprehension `for` and comprehension `if`, plus 1 for each extra
     operand of `and` or `or`.
 
@@ -61,7 +61,14 @@ def score(function: ast.AST) -> int:
 
 
 def weight(node: ast.AST) -> int:
-    """Say what a node adds to the complexity of its function."""
+    """Say what a node adds to the complexity of its function.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The result.
+    """
     if isinstance(node, DECISIONS):
         return 1
     if isinstance(node, ast.comprehension):
@@ -129,8 +136,8 @@ def returns(function: ast.AST) -> int:
 def nesting(function: ast.AST) -> int:
     """Find the deepest block nesting of a function.
 
-    The blocks are `if`, `for`, `while`, `with`, `try` and `match`. An `elif`
-    is on the level of its `if`.
+    The blocks are `if`, `for`, `while`, `with`, `try` and `match`. An
+    `elif` is on the level of its `if`.
 
     Args:
         function: A function definition.
@@ -141,13 +148,29 @@ def nesting(function: ast.AST) -> int:
     return deepest(function.body, 0)
 
 
-def deepest(statements: list, depth: int) -> int:
-    """Find the deepest nesting of a list of statements."""
+def deepest(statements: list[object], depth: int) -> int:
+    """Find the deepest nesting of a list of statements.
+
+    Args:
+        statements: The statements.
+        depth: The depth.
+
+    Returns:
+        The deepest nesting of a list of statements.
+    """
     return max((reach(item, depth) for item in statements), default=depth)
 
 
 def reach(statement: ast.AST, depth: int) -> int:
-    """Find the deepest nesting that a statement and its parts reach."""
+    """Find the deepest nesting that a statement and its parts reach.
+
+    Args:
+        statement: The statement.
+        depth: The depth.
+
+    Returns:
+        The deepest nesting that a statement and its parts reach.
+    """
     if not isinstance(statement, BLOCKS):
         return depth
     found = [deepest(group, depth + 1) for group in groups(statement)]
@@ -156,8 +179,15 @@ def reach(statement: ast.AST, depth: int) -> int:
     return max(found, default=depth + 1)
 
 
-def groups(statement: ast.AST) -> list:
-    """List the bodies of a block statement, leaving out an `elif`."""
+def groups(statement: ast.AST) -> list[object]:
+    """List the bodies of a block statement, leaving out an `elif`.
+
+    Args:
+        statement: The statement.
+
+    Returns:
+        The bodies of a block statement, leaving out an `elif`.
+    """
     found = [getattr(statement, "body", [])]
     found += [getattr(statement, "finalbody", [])]
     if not is_elif(statement):
@@ -168,7 +198,15 @@ def groups(statement: ast.AST) -> list:
 
 
 def is_elif(statement: ast.AST) -> bool:
-    """Is the only statement in an `else` an `elif`, not a nested `if`?"""
+    """Say whether the only statement is in an `else` an `elif`.
+
+    Args:
+        statement: The statement.
+
+    Returns:
+        True when the only statement is in an `else` an `elif`, not a
+        nested `if`.
+    """
     if not isinstance(statement, ast.If) or len(statement.orelse) != 1:
         return False
     inner = statement.orelse[0]

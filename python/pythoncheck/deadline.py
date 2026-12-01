@@ -1,21 +1,24 @@
 # python-kind: library
 """The time limit for one file: 5 seconds (Bash decision 015).
 
-This is the only module that reads the clock. Reaching the limit stops the
-run with exit 3 and gives no verdict. It never changes a result. The limit
-is kept in whole nanoseconds, so no float is used.
+This is the only module that reads the clock. Reaching the limit stops
+the run with exit 3 and gives no verdict. It never changes a result. The
+limit is kept in whole nanoseconds, so no float is used.
 """
 
 __all__ = ["Deadline", "LIMIT_NANOSECONDS", "TimeLimitError", "factory"]
 
-import time
 from collections.abc import Callable
+import time
 
 LIMIT_NANOSECONDS = 5 * 1_000_000_000
 
 
 class TimeLimitError(Exception):
-    """A file took more than the limit. The message says where."""
+    """A file took more than the limit.
+
+    The message says where.
+    """
 
 
 class Deadline:
@@ -45,8 +48,8 @@ class Deadline:
             where: What was being done, for the message.
 
         Raises:
-            TimeLimitError: More than the limit has passed. Exactly the limit has
-                not.
+            TimeLimitError: More than the limit has passed. Exactly the
+                limit has not.
         """
         if self.clock() - self.start > self.limit:
             raise TimeLimitError(f"the time limit of 5 seconds was reached "
@@ -59,8 +62,8 @@ def factory(
     """Make a function that starts a new deadline for each file.
 
     Args:
-        clock: A function that gives the time in nanoseconds. By default it
-            is the monotonic clock of the system.
+        clock: A function that gives the time in nanoseconds. By default
+            it is the monotonic clock of the system.
 
     Returns:
         The function.

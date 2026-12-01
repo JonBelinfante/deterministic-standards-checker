@@ -3,16 +3,17 @@
 
 This is the only module that imports `re`. It compiles a pattern that is
 written as a literal, treating it as data: the pattern is never matched
-against anything. The answer must be the same on Python 3.12, 3.13 and 3.14,
-so two cases are fixed by the checker and not left to the interpreter:
+against anything. The answer must be the same on Python 3.12, 3.13 and
+3.14, so two cases are fixed by the checker and not left to the
+interpreter:
 
 * `\\z` was added in Python 3.14 and is an error before it. It counts as a
   pattern that does not compile, on every interpreter.
 * A pattern that nests parentheses more than 100 deep does not compile,
   because the depth at which `re` runs out of stack differs between versions.
 
-A fuzz run of 230,000 random patterns found no other difference between 3.12,
-3.13 and 3.14 (Python decision 005).
+A fuzz run of 230,000 random patterns found no other difference between
+3.12, 3.13 and 3.14 (Python decision 005).
 """
 
 __all__ = ["MAX_DEPTH", "catastrophic", "compiles", "max_depth"]
@@ -28,7 +29,14 @@ FAULTS = (re.error, RecursionError, OverflowError, MemoryError, ValueError)
 
 
 def as_text(pattern: str | bytes) -> str:
-    """Give a pattern as text, so that one scanner reads both kinds."""
+    """Give a pattern as text, so that one scanner reads both kinds.
+
+    Args:
+        pattern: The pattern.
+
+    Returns:
+        A pattern as text, so that one scanner reads both kinds.
+    """
     if isinstance(pattern, bytes):
         return pattern.decode("latin-1")
     return pattern
@@ -57,8 +65,19 @@ def tokens(text: str, verbose: bool = False):
             yield kind, value
 
 
-def next_token(text: str, index: int, verbose: bool) -> tuple:
-    """Read one token at an index. Give its kind, value and the next index."""
+def next_token(text: str, index: int, verbose: bool) -> tuple[object, ...]:
+    """Read one token at an index.
+
+    Give its kind, value and the next index.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+        verbose: Whether the source compiles it with `re.VERBOSE`.
+
+    Returns:
+        One token at an index.
+    """
     char = text[index]
     if char == "\\":
         return "escape", text[index + 1 : index + 2], index + 2
@@ -71,8 +90,19 @@ def next_token(text: str, index: int, verbose: bool) -> tuple:
     return plain_token(text, index, verbose)
 
 
-def plain_token(text: str, index: int, verbose: bool) -> tuple:
-    """Read a comment or white space in verbose mode, or a repeat or atom."""
+def plain_token(text: str, index: int, verbose: bool) -> tuple[object, ...]:
+    """Read a comment or white space in verbose mode.
+
+    Or a repeat or atom.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+        verbose: Whether the source compiles it with `re.VERBOSE`.
+
+    Returns:
+        A comment or white space in verbose mode, or a repeat or atom.
+    """
     char = text[index]
     if verbose and char == "#":
         return "", "", line_end(text, index)
@@ -81,8 +111,16 @@ def plain_token(text: str, index: int, verbose: bool) -> tuple:
     return repeat_or_atom(text, index)
 
 
-def repeat_or_atom(text: str, index: int) -> tuple:
-    """Read a repeat such as `+` or `{2,}`, or else one plain character."""
+def repeat_or_atom(text: str, index: int) -> tuple[object, ...]:
+    """Read a repeat such as `+` or `{2,}`, or else one plain character.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+
+    Returns:
+        A repeat such as `+` or `{2,}`, or else one plain character.
+    """
     found = repeat_end(text, index)
     if found is None:
         return "atom", "", index + 1
@@ -92,8 +130,16 @@ def repeat_or_atom(text: str, index: int) -> tuple:
     return "quant", unbounded, end
 
 
-def open_token(text: str, index: int) -> tuple:
-    """Read `(`, with the `?` of `(?:` and the like, or a `(?#` comment."""
+def open_token(text: str, index: int) -> tuple[object, ...]:
+    """Read `(`, with the `?` of `(?:` and the like, or a `(?#` comment.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+
+    Returns:
+        The result.
+    """
     if text.startswith("(?#", index):
         end = text.find(")", index)
         return "", "", len(text) if end < 0 else end + 1
@@ -102,7 +148,15 @@ def open_token(text: str, index: int) -> tuple:
 
 
 def line_end(text: str, index: int) -> int:
-    """Give the index after the line that a comment is on."""
+    """Give the index after the line that a comment is on.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+
+    Returns:
+        The index after the line that a comment is on.
+    """
     end = text.find("\n", index)
     return len(text) if end < 0 else end + 1
 
@@ -110,8 +164,15 @@ def line_end(text: str, index: int) -> int:
 def class_end(text: str, index: int) -> int:
     """Give the index after the `]` that closes a character class.
 
-    A `]` right after `[` or `[^` is a member. An escape is skipped. A class
-    that is never closed runs to the end of the pattern.
+    A `]` right after `[` or `[^` is a member. An escape is skipped. A
+    class that is never closed runs to the end of the pattern.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+
+    Returns:
+        The index after the `]` that closes a character class.
     """
     cursor = index + 1
     cursor += text.startswith("^", cursor)
@@ -123,11 +184,20 @@ def class_end(text: str, index: int) -> int:
     return len(text)
 
 
-def repeat_end(text: str, index: int) -> tuple | None:
-    """Read a repeat at an index: its end and whether it has no upper bound.
+def repeat_end(text: str, index: int) -> tuple[object, ...] | None:
+    """Read a repeat at an index.
+
+    Its end and whether it has no upper bound.
 
     Give None when the character does not start a repeat, so `{` that is
     not a repeat is a plain character, as in `re`.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+
+    Returns:
+        A repeat at an index: its end and whether it has no upper bound.
     """
     char = text[index]
     if char in "*+":
@@ -137,8 +207,16 @@ def repeat_end(text: str, index: int) -> tuple | None:
     return brace_end(text, index) if char == "{" else None
 
 
-def brace_end(text: str, index: int) -> tuple | None:
-    """Read `{m}`, `{m,}`, `{,n}` or `{m,n}`, or give None."""
+def brace_end(text: str, index: int) -> tuple[object, ...] | None:
+    """Read `{m}`, `{m,}`, `{,n}` or `{m,n}`, or give None.
+
+    Args:
+        text: The text.
+        index: The place to start from.
+
+    Returns:
+        The result.
+    """
     close = text.find("}", index)
     body = text[index + 1 : close] if close > 0 else ""
     low, comma, high = body.partition(",")
@@ -148,7 +226,16 @@ def brace_end(text: str, index: int) -> tuple | None:
 
 
 def digits(text: str) -> bool:
-    """Is the text made of ASCII digits only? The empty text is."""
+    """Say whether the text is made of ASCII digits only.
+
+    The empty text is.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True when the text is made of ASCII digits only.
+    """
     return all(char in DIGITS for char in text)
 
 
@@ -170,7 +257,9 @@ def max_depth(pattern: str | bytes, verbose: bool = False) -> int:
 
 
 def compiles(pattern: str | bytes, verbose: bool = False) -> bool:
-    """Say whether a pattern compiles (RE-004). Nothing is matched.
+    """Say whether a pattern compiles (RE-004).
+
+    Nothing is matched.
 
     Args:
         pattern: The pattern, as written in the source.
@@ -194,7 +283,16 @@ def compiles(pattern: str | bytes, verbose: bool = False) -> bool:
 
 
 def uses_newer_escape(pattern: str | bytes, verbose: bool) -> bool:
-    """Does a pattern use an escape that Python 3.12 does not know?"""
+    """Say whether a pattern uses an escape.
+
+    Args:
+        pattern: The pattern.
+        verbose: Whether the source compiles it with `re.VERBOSE`.
+
+    Returns:
+        True when a pattern uses an escape that Python 3.12 does not
+        know.
+    """
     found = tokens(as_text(pattern), verbose)
     return any(
         kind == "escape" and value in NEWER_ESCAPES for kind, value in found
@@ -202,13 +300,12 @@ def uses_newer_escape(pattern: str | bytes, verbose: bool) -> bool:
 
 
 def catastrophic(pattern: str | bytes, verbose: bool = False) -> bool:
-    """Say whether a pattern repeats, without a limit, a group that
-    already contains a repeat without a limit (RE-006).
+    """Say whether a pattern repeats, without a limit.
 
     The shapes are `(a+)+`, `(a*)*`, `(.*)*`, and the same with `{n,}`,
-    with a non-capturing group, or with more than one level. Anything in a
-    character class, after a backslash or in a `(?#...)` comment is not a
-    repeat.
+    with a non-capturing group, or with more than one level. Anything in
+    a character class, after a backslash or in a `(?#...)` comment is
+    not a repeat.
 
     Args:
         pattern: The pattern.
@@ -230,11 +327,19 @@ def catastrophic(pattern: str | bytes, verbose: bool = False) -> bool:
     return False
 
 
-def close_group(inner: list) -> bool:
-    """Close the innermost group. Say whether it held an unbounded repeat.
+def close_group(inner: list[object]) -> bool:
+    """Close the innermost group.
+
+    Say whether it held an unbounded repeat.
 
     An unmatched `)` closes nothing. The flag is passed to the group
     around, because a repeat deep inside is inside every group above it.
+
+    Args:
+        inner: The inner.
+
+    Returns:
+        True when it is, and False when it is not.
     """
     if len(inner) == 1:
         return False

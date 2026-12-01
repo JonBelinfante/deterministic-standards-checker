@@ -10,9 +10,9 @@ PREFIX = "# python-kind: "
 def read(text: str) -> str | None:
     """Read the declaration on line 1, or on line 2 after a shebang.
 
-    The declaration is the exact text `# python-kind: ` and a profile. The
-    checker never infers a profile, so a file with no valid declaration has
-    none.
+    The declaration is the exact text `# python-kind: ` and a profile.
+    The checker never infers a profile, so a file with no valid
+    declaration has none.
 
     Args:
         text: The text of the file.

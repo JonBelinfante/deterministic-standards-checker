@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 # python-kind: script
-"""The cyclomatic complexity of every function of the Python checker and its tools, counted from the syntax tree (T0-6).
+"""The cyclomatic complexity of every function of the Python checker.
+
+And its tools, counted from the syntax tree (T0-6).
 
 Usage:
     python3.12 -B -m tools.complexity [--limit 8] [--all]
 
-The count is McCabe's, as the shared tool of the repository counts it: 1 for the function, plus 1 for each `if` and `elif`, `for`,
-`while`, `except`, conditional expression, `assert`, `case`, comprehension `for` and comprehension `if`, plus 1 for each extra operand of
-`and` or `or`. A nested function or class is counted on its own. The code is read and never run. There is no baseline: no function may be
-over the limit (Repository decision 003). The shared tool in the repository's tools folder runs on Python 3.9 and cannot read this
-package, which is why the flavour has its own copy.
+The count is McCabe's, as the shared tool of the repository counts it: 1
+for the function, plus 1 for each `if` and `elif`, `for`, `while`,
+`except`, conditional expression, `assert`, `case`, comprehension `for`
+and comprehension `if`, plus 1 for each extra operand of `and` or `or`.
+A nested function or class is counted on its own. The code is read and
+never run. There is no baseline: no function may be over the limit
+(Repository decision 003). The shared tool in the repository's tools
+folder runs on Python 3.9 and cannot read this package, which is why the
+flavour has its own copy.
 
 Exit codes:
     0  no function is over the limit.
@@ -26,12 +32,30 @@ LIMIT = 8
 FOLDERS = ["pythoncheck", "tools"]
 SKIP = {"__pycache__", "clauses"}
 
-DECISIONS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp, ast.Assert, ast.match_case)
+DECISIONS = (
+    ast.If,
+    ast.For,
+    ast.AsyncFor,
+    ast.While,
+    ast.ExceptHandler,
+    ast.IfExp,
+    ast.Assert,
+    ast.match_case,
+)
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 
 def score(function: ast.AST) -> int:
-    """The complexity of one function, leaving out the functions and classes defined inside it."""
+    """The complexity of one function.
+
+    Leaving out the functions and classes defined inside it.
+
+    Args:
+        function: The function definition.
+
+    Returns:
+        The result.
+    """
     total = 1
     pending = list(ast.iter_child_nodes(function))
     while pending:
@@ -44,7 +68,17 @@ def score(function: ast.AST) -> int:
 
 
 def weight(node: ast.AST) -> int:
-    """What a node adds to the count: 1 for a decision, 1 and one per `if` for a comprehension, one per extra operand."""
+    """What a node adds to the count.
+
+    1 for a decision, 1 and one per `if` for a comprehension, one per
+    extra operand.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The result.
+    """
     if isinstance(node, DECISIONS):
         return 1
     if isinstance(node, ast.comprehension):
@@ -55,7 +89,16 @@ def weight(node: ast.AST) -> int:
 
 
 def functions(source: str) -> list[tuple[str, int, int]]:
-    """(qualified name, line, score) for every function in a module, methods as Class.method and nested as outer.inner."""
+    """(qualified name, line, score) for every function in a module.
+
+    Methods as Class.method and nested as outer.inner.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The result.
+    """
     found: list[tuple[str, int, int]] = []
 
     def visit(node: ast.AST, prefix: str) -> None:
@@ -74,49 +117,98 @@ def functions(source: str) -> list[tuple[str, int, int]]:
 
 
 def python_files(root: str, folders: list[str]):
-    """(path relative to the root with `/`, full path) of each Python file under the folders, in a fixed order."""
+    """(path relative to the root with `/`.
+
+    Full path) of each Python file under the folders, in a fixed order.
+
+    Args:
+        root: The root folder.
+        folders: The folders.
+
+    Yields:
+        The result.
+    """
     for folder in folders:
         for here, dirs, names in os.walk(os.path.join(root, folder)):
-            dirs[:] = sorted(d for d in dirs if d not in SKIP)
-            for name in sorted(n for n in names if n.endswith(".py")):
+            dirs[:] = sorted(name for name in dirs if name not in SKIP)
+            for name in sorted(
+                number for number in names if number.endswith(".py")
+            ):
                 path = os.path.join(here, name)
                 yield os.path.relpath(path, root).replace(os.sep, "/"), path
 
 
-def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[str, tuple[int, int]]:
-    """{"path::name": (score, line)} for every function under the folders. A name used twice in a file gets #2, #3."""
+def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[
+    str, tuple[int, int]
+]:
+    """{"path::name".
+
+    (score, line)} for every function under the folders.
+
+    A name used twice in a file gets #2, #3.
+
+    Args:
+        root: The root folder.
+        folders: The folders.
+
+    Returns:
+        The result.
+    """
     scores: dict[str, tuple[int, int]] = {}
     for relative, path in python_files(root, folders or FOLDERS):
         with open(path, encoding="utf-8") as f:
             for qualified, line, value in functions(f.read()):
-                scores[free_key(scores, f"{relative}::{qualified}")] = (value, line)
+                scores[free_key(scores, f"{relative}::{qualified}")] = (
+                    value, line
+                )
     return scores
 
 
-def free_key(scores: dict, key: str) -> str:
-    """The key, or the key with #2, #3 and so on when the name is already used in the file."""
-    free, n = key, 1
+def free_key(scores: dict[str, object], key: str) -> str:
+    """The key, or the key with #2.
+
+    #3 and so on when the name is already used in the file.
+
+    Args:
+        scores: The scores.
+        key: The key.
+
+    Returns:
+        The result.
+    """
+    free, number = key, 1
     while free in scores:
-        n += 1
-        free = f"{key}#{n}"
+        number += 1
+        free = f"{key}#{number}"
     return free
 
 
-def over(scores: dict, limit: int = LIMIT) -> dict[str, int]:
+def over(scores: dict[str, object], limit: int = LIMIT) -> dict[str, int]:
     return {key: value for key, (value, _) in scores.items() if value > limit}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="complexity", description="Cyclomatic complexity of the Python checker.")
+    parser = argparse.ArgumentParser(
+        prog="complexity",
+        description="Cyclomatic complexity of the Python checker.",
+    )
     parser.add_argument("--limit", type=int, default=LIMIT)
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     scores = measure()
-    shown = scores if args.all else {k: v for k, v in scores.items() if v[0] > args.limit}
-    for key, (value, line) in sorted(shown.items(), key=lambda item: (-item[1][0], item[0])):
+    shown = scores if args.all else {
+        key: score for key, score in scores.items() if score[0] > args.limit
+    }
+    for key, (value, line) in sorted(
+        shown.items(), key=lambda item: (-item[1][0], item[0])
+    ):
         path, name = key.split("::", 1)
         print(f"{value:3d}  {path}:{line}  {name}")
-    print(f"{len(shown)} of {len(scores)} functions" + ("" if args.all else f" over {args.limit}"))
+    print(
+        f"{len(shown)} of {len(scores)} functions" + (
+            "" if args.all else f" over {args.limit}"
+        )
+    )
     return 1 if over(scores, args.limit) else 0
 
 

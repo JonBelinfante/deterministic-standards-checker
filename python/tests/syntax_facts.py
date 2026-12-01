@@ -1,8 +1,11 @@
 # python-kind: test
-"""The facts of the syntax module for the files of testdata/syntax, hashed.
+"""The facts of the syntax module for the files of testdata/syntax.
 
-The digest in testdata/syntax/digest.json is recorded on one Python and must
-be the same on Python 3.12, 3.13 and 3.14 (S-9; AC1). To record it again:
+Hashed.
+
+The digest in testdata/syntax/digest.json is recorded on one Python and
+must be the same on Python 3.12, 3.13 and 3.14 (S-9; AC1). To record it
+again:
 
     python3.12 -B -m tools.record digest
 """
@@ -19,21 +22,21 @@ DIGEST = FOLDER / "digest.json"
 
 def node_facts(module):
     nodes = sorted(
-        (type(n).__name__, n.lineno, n.col_offset, n.end_lineno,
-         n.end_col_offset)
-        for n in ast.walk(module)
-        if hasattr(n, "lineno")
+        (type(node).__name__, node.lineno, node.col_offset, node.end_lineno,
+         node.end_col_offset)
+        for node in ast.walk(module)
+        if hasattr(node, "lineno")
     )
     constants = sorted(
-        (type(n.value).__name__, repr(n.value)[:40], n.lineno, n.col_offset)
-        for n in ast.walk(module)
-        if isinstance(n, ast.Constant)
+        (type(constant.value).__name__, repr(constant.value)[:40], constant.lineno, constant.col_offset)
+        for constant in ast.walk(module)
+        if isinstance(constant, ast.Constant)
     )
     imports = sorted(
-        (type(n).__name__, n.lineno, [a.name for a in n.names],
-         getattr(n, "module", None))
-        for n in ast.walk(module)
-        if isinstance(n, (ast.Import, ast.ImportFrom))
+        (type(number).__name__, number.lineno, [left.name for left in number.names],
+         getattr(number, "module", None))
+        for number in ast.walk(module)
+        if isinstance(number, (ast.Import, ast.ImportFrom))
     )
     return {"nodes": nodes, "constants": constants, "imports": imports,
             "functions": function_facts(module)}
@@ -41,11 +44,15 @@ def node_facts(module):
 
 def function_facts(module):
     found = []
-    for n in ast.walk(module):
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            first = min([n.lineno] + [d.lineno for d in n.decorator_list])
-            doc = ast.get_docstring(n, clean=False)
-            found.append([n.name, first, n.end_lineno, doc])
+    for number in ast.walk(module):
+        if isinstance(number, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            first = min(
+                [number.lineno] + [
+                    entry.lineno for entry in number.decorator_list
+                ]
+            )
+            doc = ast.get_docstring(number, clean=False)
+            found.append([number.name, first, number.end_lineno, doc])
     return sorted(found, key=repr)
 
 
@@ -58,11 +65,16 @@ def facts(data):
         "null": result.decoded.null,
         "fault": result.decoded.fault,
         "profile": result.profile,
-        "error": result.error and [result.error.line, result.error.column,
-                                   result.error.kind],
-        "newer": [[f.line, f.column, f.form] for f in result.newer],
-        "tokens": split and [[t.kind, t.text, t.start, t.end]
-                             for t in split.tokens],
+        "error": result.error and [
+            result.error.line, result.error.column, result.error.kind
+        ],
+        "newer": [
+            [found.line, found.column, found.form] for found in result.newer
+        ],
+        "tokens": split and [
+            [item.kind, item.text, item.start, item.end]
+            for item in split.tokens
+        ],
         "tree": result.module and node_facts(result.module),
     }
 
@@ -78,7 +90,11 @@ def digests():
 
 
 def record():
-    """Write the digest of each file, and say how many there are."""
+    """Write the digest of each file, and say how many there are.
+
+    Returns:
+        The result.
+    """
     found = digests()
     DIGEST.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n",
                       encoding="utf-8")

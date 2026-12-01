@@ -1,9 +1,9 @@
 # python-kind: library
 """Facts about imports: which group a module is in, and its sort key.
 
-The standard-library list is the checker's own pinned list of Python 3.12,
-never the running interpreter's (Python decision 003), so every interpreter
-gives the same answer.
+The standard-library list is the checker's own pinned list of Python
+3.12, never the running interpreter's (Python decision 003), so every
+interpreter gives the same answer.
 """
 
 __all__ = [
@@ -38,10 +38,11 @@ def top(module: str) -> str:
 
 
 def is_standard(module: str) -> bool:
-    """Is the module in the pinned standard-library list?
+    """Say whether the module is in the pinned standard-library list.
 
     Args:
-        module: A module path. A submodule is judged by its top-level name.
+        module: A module path. A submodule is judged by its top-level
+            name.
 
     Returns:
         True for a module of Python 3.12's standard library.
@@ -50,7 +51,7 @@ def is_standard(module: str) -> bool:
 
 
 def is_banned(module: str) -> bool:
-    """Is the module one of the banned modules (IMP-006)?
+    """Say whether the module is one of the banned modules (IMP-006).
 
     Args:
         module: A module path.

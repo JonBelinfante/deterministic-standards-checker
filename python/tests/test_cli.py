@@ -5,12 +5,12 @@ import io
 import itertools
 import json
 import os
+from pathlib import Path
 import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from pythoncheck import catalogue, cli, version
@@ -18,10 +18,10 @@ from pythoncheck.rules import base, registry
 
 PYTHON_FOLDER = Path(__file__).resolve().parent.parent
 RULES = [
-    {"id": f"PYT-FAKE-00{n}", "family": "FAKE", "stage": 3,
-     "principles": ["P1"], "text": f"Rule text {n}.", "why": f"Why {n}.",
-     "fix": f"Fix {n}.", "profiles": ["S", "L", "T"]}
-    for n in (1, 2)
+    {"id": f"PYT-FAKE-00{number}", "family": "FAKE", "stage": 3,
+     "principles": ["P1"], "text": f"Rule text {number}.", "why": f"Why {number}.",
+     "fix": f"Fix {number}.", "profiles": ["S", "L", "T"]}
+    for number in (1, 2)
 ]
 DATA = catalogue.Catalogue({
     "standard": {"name": "Python standard", "version": 1},

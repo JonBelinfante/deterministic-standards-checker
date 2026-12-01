@@ -16,7 +16,7 @@ def _source_of(data: bytes | str) -> Source:
     return Source("a.py", raw, parse.parse(raw))
 
 
-def _positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list[object]:
     return [(item.line, item.column)
             for item in rule.check(_source_of(data)).findings]
 
@@ -126,8 +126,10 @@ class TheTrailingSpaceRule(unittest.TestCase):
         self.assertEqual(_positions(self.rule, "x"), [(1, 2)])
 
     def test_the_words_say_which_fault(self):
-        details = [item.detail for item in self.rule.check(_source_of("x \n\n"))
-                   .findings]
+        details = [
+            item.detail
+            for item in self.rule.check(_source_of("x \n\n")) .findings
+        ]
         self.assertEqual(details, ["a line ends with white space",
                                    "the file ends with more than one "
                                    "newline"])

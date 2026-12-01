@@ -33,6 +33,12 @@ class LineLength(base.Rule):
 
         A line that holds only a URL, or only a string with no white
         space, is not reported.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            Each line over the limit.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -47,8 +53,15 @@ class LineLength(base.Rule):
         return base.Outcome(True, found)
 
 
-def comment_only_lines(source: Source) -> set:
-    """Give the numbers of the lines that hold only a comment."""
+def comment_only_lines(source: Source) -> set[object]:
+    """Give the numbers of the lines that hold only a comment.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The numbers of the lines that hold only a comment.
+    """
     split = source.parsed.tokens
     if split is None:
         return set()
@@ -60,12 +73,19 @@ def comment_only_lines(source: Source) -> set:
     }
 
 
-def docstring_lines(source: Source) -> set:
-    """Give the numbers of the lines that a docstring covers."""
+def docstring_lines(source: Source) -> set[object]:
+    """Give the numbers of the lines that a docstring covers.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The numbers of the lines that a docstring covers.
+    """
     module = source.parsed.module
     if module is None:
         return set()
-    found: set = set()
+    found: set[object] = set()
     for node in literals.docstrings(module):
         found.update(range(node.lineno, node.end_lineno + 1))
     return found
@@ -80,6 +100,12 @@ class CommentAndDocstringLength(base.Rule):
         """Report each comment line and docstring line over the limit.
 
         A line that holds only a URL is not reported.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            Each comment line and docstring line over the limit.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -101,6 +127,9 @@ def control_characters(source: Source) -> list[tuple[int, int]]:
 
     A tab and a newline are not counted.
 
+    Args:
+        source: The file being judged.
+
     Returns:
         The line and column of each one, counted from 1.
     """
@@ -121,13 +150,19 @@ def control_characters(source: Source) -> list[tuple[int, int]]:
 
 
 class TextDirection(base.Rule):
-    """LAY-007: no bidirectional control character, and no control
-    character in a string other than tab."""
+    """LAY-007: no bidirectional control character."""
 
     rule_id = "PYT-LAY-007"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report direction characters and control characters."""
+        """Report direction characters and control characters.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The result.
+        """
         if not source.parsed.decoded.valid:
             return base.Outcome()
         found = []
@@ -150,14 +185,21 @@ class ConfusableCharacters(base.Rule):
     rule_id = "PYT-LAY-008"
 
     def check_source(self, source: Source) -> base.Outcome:
-        """Report the first confusable character of each line."""
+        """Report the first confusable character of each line.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The first confusable character of each line.
+        """
         if not source.parsed.decoded.valid:
             return base.Outcome()
         found = []
         for number, line in enumerate(source.lines, 1):
             column = next(
-                (i for i, c in enumerate(line, 1)
-                 if c in standard.CONFUSABLES), 0)
+                (i for i, char in enumerate(line, 1)
+                 if char in standard.CONFUSABLES), 0)
             if column:
                 found.append(base.Finding(
                     number, column, "a character that looks like an ASCII "

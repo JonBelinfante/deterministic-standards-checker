@@ -1,8 +1,8 @@
 # python-kind: test
 """Every rule has clauses, and every clause has samples (C-10, AC6)."""
 
-import unittest
 from pathlib import Path
+import unittest
 
 from pythoncheck.rules import registry
 from tools import make_clauses
@@ -15,7 +15,9 @@ class EveryRuleHasClauses(unittest.TestCase):
         for rule in registry.all_rules():
             path = GOLDEN / rule.rule_id / "clauses.txt"
             with self.subTest(rule=rule.rule_id):
-                self.assertTrue(path.exists(), f"{rule.rule_id} has no clauses")
+                self.assertTrue(
+                    path.exists(), f"{rule.rule_id} has no clauses"
+                )
                 self.assertTrue(path.read_text(encoding="utf-8").strip())
 
     def test_each_clause_names_a_pass_and_a_fail_sample(self):

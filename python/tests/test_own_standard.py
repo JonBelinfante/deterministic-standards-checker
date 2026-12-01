@@ -1,17 +1,20 @@
 # python-kind: test
-"""The checker meets its own standard, as far as the record says (C-11, AC14).
+"""The checker meets its own standard, as far as the record says (C-11.
 
-The baseline is a ratchet. A file may not get a finding that the record does
-not hold, and a finding that is fixed must be taken out of the record, so the
-record only shrinks. The delivery plan empties it at task A-6.
+AC14).
+
+The baseline is a ratchet. A file may not get a finding that the record
+does not hold, and a finding that is fixed must be taken out of the
+record, so the record only shrinks. The delivery plan empties it at task
+A-6.
 """
 
 import contextlib
 import io
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from tests import own_standard, syntax_facts
@@ -52,7 +55,7 @@ class TheRecording(unittest.TestCase):
 
 
 class TheRecordTool(unittest.TestCase):
-    def run_tool(self, *names: str) -> tuple:
+    def run_tool(self, *names: str) -> tuple[object, ...]:
         out, err = io.StringIO(), io.StringIO()
         with contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch("sys.argv", ["record", *names]))

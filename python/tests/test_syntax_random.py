@@ -19,7 +19,9 @@ SNIPPETS = [
 def random_bytes(rnd):
     pieces = [rnd.choice(SNIPPETS) for _ in range(rnd.randrange(1, 8))]
     if rnd.random() < 0.3:
-        pieces.append(bytes(rnd.randrange(256) for _ in range(rnd.randrange(8))))
+        pieces.append(
+            bytes(rnd.randrange(256) for _ in range(rnd.randrange(8)))
+        )
     return b"".join(pieces)
 
 
@@ -36,11 +38,20 @@ class TheRandomInput(unittest.TestCase):
         rnd = random.Random(SEED + 1)
         for _ in range(500):
             data = random_bytes(rnd)
-            self.assertEqual(shape(parse.parse(data)), shape(parse.parse(data)))
+            self.assertEqual(
+                shape(parse.parse(data)), shape(parse.parse(data))
+            )
 
 
 def consistent(result):
-    """A file has a tree, an error, a newer form, or bad bytes."""
+    """A file has a tree, an error, a newer form, or bad bytes.
+
+    Args:
+        result: The result.
+
+    Returns:
+        The result.
+    """
     if not result.decoded.valid:
         return result.tree is None and result.error is None
     if result.newer:

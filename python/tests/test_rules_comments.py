@@ -16,7 +16,7 @@ def _source_of(data: bytes | str) -> Source:
     return Source("a.py", raw, parse.parse(raw))
 
 
-def _positions(rule, data: bytes | str) -> list:
+def _positions(rule, data: bytes | str) -> list[object]:
     return [(item.line, item.column)
             for item in rule.check(_source_of(data)).findings]
 
@@ -110,7 +110,9 @@ class TheCodingRule(unittest.TestCase):
         self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_marker_in_a_string_is_not_a_comment(self):
-        self.assertEqual(_positions(self.rule, LIB + 'x = "# coding: x"\n'), [])
+        self.assertEqual(
+            _positions(self.rule, LIB + 'x = "# coding: x"\n'), []
+        )
 
     def test_the_emacs_form_needs_the_word(self):
         text = LIB + "# -*- mode: python -*-\n"

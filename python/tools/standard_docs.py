@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 # python-kind: script
-"""Write the rule tables of the standard from `pythoncheck/data/rules.json`.
+"""Write the rule tables of the standard.
 
-Only the text between `<!-- rules:begin FAMILY -->` and
-`<!-- rules:end FAMILY -->` is rewritten. A marker that is unclosed,
-repeated or unknown, or a family with rules and no marker, is an error, so no
-rule can be left out of the document (PRD AC5). A table whose family has no
+From `pythoncheck/data/rules.json`.
+
+Only the text between `<!-- rules:begin FAMILY -->` and `<!-- rules:end
+FAMILY -->` is rewritten. A marker that is unclosed, repeated or
+unknown, or a family with rules and no marker, is an error, so no rule
+can be left out of the document (PRD AC5). A table whose family has no
 rules in the data is kept as written.
 
 Usage:
     python3.12 -B -m tools.standard_docs [--check] [DOCUMENT]
 
-The default document is docs/python-standard.md. With --check the document
-is not written, and the exit code is 1 when it would change. Run from
-python/.
+The default document is docs/python-standard.md. With --check the
+document is not written, and the exit code is 1 when it would change.
+Run from python/.
 
 Exit codes:
     0  the document is written, or is already as it should be.
@@ -22,8 +24,8 @@ Exit codes:
 """
 
 import argparse
-import sys
 from pathlib import Path
+import sys
 
 from pythoncheck import catalogue
 
@@ -37,33 +39,55 @@ RULER = "|---|---|---|---|---|---|"
 
 
 def marker(line: str, prefix: str) -> str | None:
-    """Give the name in a marker line, or None for any other line."""
+    """Give the name in a marker line, or None for any other line.
+
+    Args:
+        line: The line.
+        prefix: The prefix.
+
+    Returns:
+        The name in a marker line, or None for any other line.
+    """
     if line.startswith(prefix) and line.endswith(CLOSE):
         return line[len(prefix):-len(CLOSE)]
     return None
 
 
 def profiles_text(letters: tuple[str, ...]) -> str:
-    """Write the profiles of a rule as the standard does."""
+    """Write the profiles of a rule as the standard does.
+
+    Args:
+        letters: The letters.
+
+    Returns:
+        The result.
+    """
     if letters == catalogue.PROFILE_LETTERS:
         return "all"
     return ", ".join(letters)
 
 
 def row(rule: catalogue.RuleInfo) -> str:
-    """Make the line of the table for one rule."""
+    """Make the line of the table for one rule.
+
+    Args:
+        rule: The rule.
+
+    Returns:
+        The line of the table for one rule.
+    """
     short = rule.id[len(catalogue.ID_PREFIX):]
     cells = [short, rule.text, rule.why, rule.fix,
              ", ".join(rule.principles), profiles_text(rule.profiles)]
-    return "| " + " | ".join(escape(c) for c in cells) + " |"
+    return "| " + " | ".join(escape(cell) for cell in cells) + " |"
 
 
-def table(rules: list, existing: list[str]) -> list[str]:
+def table(rules: list[object], existing: list[str]) -> list[str]:
     """Make the lines of the table for a family.
 
     A row of the document whose rule is in the data is written from the
-    data. A row whose rule is not built yet is kept as written, so a family
-    that is built in parts keeps its whole table.
+    data. A row whose rule is not built yet is kept as written, so a
+    family that is built in parts keeps its whole table.
 
     Args:
         rules: The rules of the family that are in the data.
@@ -81,12 +105,28 @@ def table(rules: list, existing: list[str]) -> list[str]:
 
 
 def escape(cell: str) -> str:
-    """Escape the bars of a cell so that they are not column breaks."""
+    """Escape the bars of a cell so that they are not column breaks.
+
+    Args:
+        cell: The cell.
+
+    Returns:
+        The result.
+    """
     return cell.replace("|", "\\|")
 
 
 def table_end(lines: list[str], start: int, name: str) -> int:
-    """Find the line that closes the table opened at a line."""
+    """Find the line that closes the table opened at a line.
+
+    Args:
+        lines: The lines.
+        start: The place to start from.
+        name: The name.
+
+    Returns:
+        The line that closes the table opened at a line.
+    """
     for index in range(start + 1, len(lines)):
         if marker(lines[index], BEGIN) is not None:
             raise ValueError(f"line {index + 1}: table {name} is not closed")
@@ -105,12 +145,13 @@ def render(document: str, data: catalogue.Catalogue) -> str:
         data: The catalogue.
 
     Returns:
-        The document with each table that has rules written from the data.
+        The document with each table that has rules written from the
+        data.
 
     Raises:
         ValueError: A marker is wrong, or a family has no table.
     """
-    by_family: dict[str, list] = {}
+    by_family: dict[str, list[object]] = {}
     for rule in data.rules:
         by_family.setdefault(rule.family, []).append(rule)
     lines = document.split("\n")
@@ -142,7 +183,11 @@ def render(document: str, data: catalogue.Catalogue) -> str:
 
 
 def main() -> int:
-    """Write the tables, or check them."""
+    """Write the tables, or check them.
+
+    Returns:
+        The result.
+    """
     parser = argparse.ArgumentParser(prog="standard_docs")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("document", nargs="?", default=str(DEFAULT_DOCUMENT))
