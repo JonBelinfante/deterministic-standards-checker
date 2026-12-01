@@ -35,6 +35,7 @@ BEGIN = "<!-- rules:begin "
 END = "<!-- rules:end "
 CLOSE = " -->"
 HEADER = "| ID | Rule | Why | How to fix | Principle | Profiles |"
+TABLE_HEAD = 3
 RULER = "|---|---|---|---|---|---|"
 
 
@@ -137,6 +138,22 @@ def table_end(lines: list[str], start: int, name: str) -> int:
     raise ValueError(f"line {start + 1}: table {name} is not closed")
 
 
+def group_by_family(data: catalogue.Catalogue) -> dict[str, list[object]]:
+    """Group the rules of the catalogue by family.
+
+    Args:
+        data: The catalogue.
+
+    Returns:
+        The rules of each family, in the order of the catalogue.
+    """
+    families = dict.fromkeys(rule.family for rule in data.rules)
+    return {
+        family: [rule for rule in data.rules if rule.family == family]
+        for family in families
+    }
+
+
 def render(document: str, data: catalogue.Catalogue) -> str:
     """Rewrite the tables of a document from the catalogue.
 
@@ -151,9 +168,7 @@ def render(document: str, data: catalogue.Catalogue) -> str:
     Raises:
         ValueError: A marker is wrong, or a family has no table.
     """
-    by_family: dict[str, list[object]] = {}
-    for rule in data.rules:
-        by_family.setdefault(rule.family, []).append(rule)
+    by_family = group_by_family(data)
     lines = document.split("\n")
     out: list[str] = []
     done: set[str] = set()
@@ -170,8 +185,9 @@ def render(document: str, data: catalogue.Catalogue) -> str:
         if name in done:
             raise ValueError(f"line {index + 1}: table {name} appears twice")
         done.add(name)
-        if name in by_family:
-            rows = table(by_family[name], lines[index + 3:end])
+        group = by_family.get(name)
+        if group is not None:
+            rows = table(group, lines[index + TABLE_HEAD:end])
             out += [lines[index]] + rows + [lines[end]]
         else:
             out += lines[index:end + 1]

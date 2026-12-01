@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # python-kind: script
-"""The cyclomatic complexity of every function of the Python checker.
+"""The cyclomatic complexity of every function of the checker (T0-6).
 
-And its tools, counted from the syntax tree (T0-6).
+The count is made from the syntax tree.
 
 Usage:
     python3.12 -B -m tools.complexity [--limit 8] [--all]
@@ -24,10 +24,11 @@ Exit codes:
 
 import argparse
 import ast
-import os
+from collections.abc import Iterator
+from pathlib import Path
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 LIMIT = 8
 FOLDERS = ["pythoncheck", "tools"]
 SKIP = {"__pycache__", "clauses"}
@@ -116,32 +117,32 @@ def functions(source: str) -> list[tuple[str, int, int]]:
     return found
 
 
-def python_files(root: str, folders: list[str]):
+def python_files(
+    root: Path | str, folders: list[str]
+) -> Iterator[tuple[str, Path]]:
     """List the Python files under some folders.
 
-    Full path) of each Python file under the folders, in a fixed order.
+    The files come in a fixed order.
 
     Args:
         root: The root folder.
-        folders: The folders.
+        folders: The folders under the root to look in.
 
     Yields:
         The path relative to the root, with `/`, and the full path of
         each file.
     """
+    base = Path(root)
     for folder in folders:
-        for here, dirs, names in os.walk(os.path.join(root, folder)):
-            dirs[:] = sorted(name for name in dirs if name not in SKIP)
-            for name in sorted(
-                number for number in names if number.endswith(".py")
-            ):
-                path = os.path.join(here, name)
-                yield os.path.relpath(path, root).replace(os.sep, "/"), path
+        for path in sorted((base / folder).rglob("*.py")):
+            relative = path.relative_to(base)
+            if not SKIP & set(relative.parts):
+                yield relative.as_posix(), path
 
 
-def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[
-    str, tuple[int, int]
-]:
+def measure(
+    root: Path | str = ROOT, folders: list[str] | None = None
+) -> dict[str, tuple[int, int]]:
     """Score every function under the folders.
 
     (score, line)} for every function under the folders.
@@ -157,11 +158,10 @@ def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[
     """
     scores: dict[str, tuple[int, int]] = {}
     for relative, path in python_files(root, folders or FOLDERS):
-        with open(path, encoding="utf-8") as f:
-            for qualified, line, value in functions(f.read()):
-                scores[free_key(scores, f"{relative}::{qualified}")] = (
-                    value, line
-                )
+        source = path.read_text(encoding="utf-8")
+        for qualified, line, value in functions(source):
+            key = free_key(scores, f"{relative}::{qualified}")
+            scores[key] = (value, line)
     return scores
 
 
@@ -184,11 +184,27 @@ def free_key(scores: dict[str, object], key: str) -> str:
     return free
 
 
-def over(scores: dict[str, object], limit: int = LIMIT) -> dict[str, int]:
+def over(
+    scores: dict[str, tuple[int, int]], limit: int = LIMIT
+) -> dict[str, int]:
+    """Pick the functions whose score is over the limit.
+
+    Args:
+        scores: The score and the line of each function.
+        limit: The most that a function may score.
+
+    Returns:
+        The score of each function that is over the limit.
+    """
     return {key: value for key, (value, _) in scores.items() if value > limit}
 
 
 def main() -> int:
+    """Print the functions over the limit.
+
+    Returns:
+        0 when no function is over the limit, else 1.
+    """
     parser = argparse.ArgumentParser(
         prog="complexity",
         description="Cyclomatic complexity of the Python checker.",

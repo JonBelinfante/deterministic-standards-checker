@@ -15,6 +15,10 @@ import string
 
 from pythoncheck import standard
 
+MIN_DUNDER = 4
+UNDERSCORE = "_"
+DOUBLE_UNDERSCORE = "__"
+
 LOWER = frozenset(string.ascii_lowercase + string.digits)
 UPPER = frozenset(string.ascii_uppercase + string.digits)
 CAMEL = frozenset(string.ascii_letters + string.digits)
@@ -32,8 +36,8 @@ def core(name: str) -> str:
     Returns:
         The name without them.
     """
-    name = name[1:] if name.startswith("_") else name
-    return name[:-1] if name.endswith("_") else name
+    name = name[1:] if name.startswith(UNDERSCORE) else name
+    return name[:-1] if name.endswith(UNDERSCORE) else name
 
 
 def words(text: str, allowed: frozenset[object]) -> bool:
@@ -47,7 +51,7 @@ def words(text: str, allowed: frozenset[object]) -> bool:
         True when every word is non-empty, none starts with a digit in
         the first place, and all characters are allowed.
     """
-    parts = text.split("_")
+    parts = text.split(UNDERSCORE)
     if not all(parts) or text[0] in string.digits:
         return False
     return all(set(part) <= allowed for part in parts)
@@ -63,7 +67,7 @@ def is_snake(name: str) -> bool:
         True when the name is snake_case, with at most one underscore at
         each end.
     """
-    if name == "_":
+    if name == UNDERSCORE:
         return True
     return bool(core(name)) and words(core(name), LOWER)
 
@@ -91,7 +95,7 @@ def is_pascal(name: str) -> bool:
         True when the name is PascalCase, with at most one leading
         underscore.
     """
-    text = name[1:] if name.startswith("_") else name
+    text = name[1:] if name.startswith(UNDERSCORE) else name
     if not text or text[0] not in string.ascii_uppercase:
         return False
     return set(text) <= CAMEL
@@ -106,7 +110,11 @@ def is_dunder(name: str) -> bool:
     Returns:
         True when the name is of the form `__x__`.
     """
-    return len(name) > 4 and name.startswith("__") and name.endswith("__")
+    return (
+        len(name) > MIN_DUNDER
+        and name.startswith(DOUBLE_UNDERSCORE)
+        and name.endswith(DOUBLE_UNDERSCORE)
+    )
 
 
 def is_private(name: str) -> bool:
@@ -119,7 +127,8 @@ def is_private(name: str) -> bool:
         True when the name starts with one underscore, and is not a
         dunder.
     """
-    return name.startswith("_") and not name.startswith("__")
+    double = name.startswith(DOUBLE_UNDERSCORE)
+    return name.startswith(UNDERSCORE) and not double
 
 
 def is_mangled(name: str) -> bool:
@@ -134,7 +143,8 @@ def is_mangled(name: str) -> bool:
         True when the name starts with two underscores and not end with
         two.
     """
-    return name.startswith("__") and not name.endswith("__")
+    ends = name.endswith(DOUBLE_UNDERSCORE)
+    return name.startswith(DOUBLE_UNDERSCORE) and not ends
 
 
 def shadows_builtin(name: str) -> bool:

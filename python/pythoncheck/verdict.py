@@ -22,6 +22,9 @@ import json
 
 from pythoncheck import catalogue, version
 
+NEWLINE = "\n"
+RESULT = "result"
+
 CHECKER = "pythoncheck"
 
 
@@ -174,7 +177,7 @@ def render_text(verdict: Verdict) -> str:
         f"{header['rulesChecked']} of {header['rulesInStandard']} "
         "rules checked"
     )
-    return "\n".join(lines) + "\n"
+    return NEWLINE.join(lines) + NEWLINE
 
 
 def file_data(result: FileResult) -> dict[str, object]:
@@ -189,7 +192,7 @@ def file_data(result: FileResult) -> dict[str, object]:
     return {
         "path": result.path,
         "profile": result.profile,
-        "result": "conforms" if result.conforms else "does-not-conform",
+        RESULT: "conforms" if result.conforms else "does-not-conform",
         "rulesApplied": list(result.applied),
         "rulesNotApplicable": list(result.not_applicable),
         "findings": [
@@ -200,7 +203,7 @@ def file_data(result: FileResult) -> dict[str, object]:
                 "detail": report.detail,
                 "reason": report.reason,
                 "fix": report.fix,
-                "result": "fail",
+                RESULT: "fail",
             }
             for report in result.reports
         ],
@@ -220,6 +223,6 @@ def render_json(verdict: Verdict) -> str:
     data = {
         "header": verdict.header,
         "files": [file_data(result) for result in verdict.files],
-        "result": "conforms" if verdict.conforms else "does-not-conform",
+        RESULT: "conforms" if verdict.conforms else "does-not-conform",
     }
-    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(data, indent=2, ensure_ascii=False) + NEWLINE

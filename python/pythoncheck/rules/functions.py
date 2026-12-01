@@ -21,11 +21,14 @@ __all__ = [
 ]
 
 import ast
+import itertools
 from typing import override
 
 from pythoncheck import complexity, nodes, scope_model, scopes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
+
+REDUCE = "reduce"
 
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 SELF_NAMES = ("self", "cls")
@@ -119,10 +122,12 @@ class NoMutableDefaults(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        values = itertools.chain.from_iterable(
+            _defaults(function) for function in _functions(tree)
+        )
         return base.Outcome(True, tuple(
             base.at_node(source, value, "a mutable default or a call")
-            for function in _functions(tree)
-            for value in _defaults(function)
+            for value in values
             if isinstance(value, MUTABLE)
         ))
 
@@ -213,11 +218,14 @@ class BooleanKeywordOnly(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        pairs = itertools.chain.from_iterable(
+            _positional_with_defaults(function)
+            for function in _functions(tree)
+        )
         return base.Outcome(True, tuple(
             base.at_node(source, item, "a boolean parameter that is not "
                          "keyword-only")
-            for function in _functions(tree)
-            for item, default in _positional_with_defaults(function)
+            for item, default in pairs
             if _is_boolean(item, default)
         ))
 
@@ -226,7 +234,7 @@ def _reduce_imported(tree: ast.Module) -> bool:
     # Does the file import `reduce` from `functools`?
     return any(
         isinstance(node, ast.ImportFrom) and node.module == "functools"
-        and any(alias.name == "reduce" for alias in node.names)
+        and any(alias.name == REDUCE for alias in node.names)
         for node in ast.walk(tree)
     )
 
@@ -245,9 +253,9 @@ class NoReduce(base.TreeRule):
                 continue
             func = node.func
             dotted = (isinstance(func, ast.Attribute)
-                      and func.attr == "reduce"
+                      and func.attr == REDUCE
                       and nodes.is_name(func.value, "functools"))
-            plain = imported and nodes.is_name(func, "reduce")
+            plain = imported and nodes.is_name(func, REDUCE)
             if dotted or plain:
                 found.append(base.at_node(
                     source, node, "a call of `functools.reduce`"))

@@ -7,10 +7,11 @@ against anything. The answer must be the same on Python 3.12, 3.13 and
 3.14, so two cases are fixed by the checker and not left to the
 interpreter:
 
-* `\\z` was added in Python 3.14 and is an error before it. It counts as a
-  pattern that does not compile, on every interpreter.
+* `\\z` was added in Python 3.14 and is an error before it. It counts
+  as a pattern that does not compile, on every interpreter.
 * A pattern that nests parentheses more than 100 deep does not compile,
-  because the depth at which `re` runs out of stack differs between versions.
+  because the depth at which `re` runs out of stack differs between
+  versions.
 
 A fuzz run of 230,000 random patterns found no other difference between
 3.12, 3.13 and 3.14 (Python decision 005).
@@ -20,6 +21,9 @@ __all__ = ["MAX_DEPTH", "catastrophic", "compiles", "max_depth"]
 
 import re
 import warnings
+
+CLOSE = "close"
+OPEN = "open"
 
 MAX_DEPTH = 100
 NEWER_ESCAPES = frozenset("z")
@@ -86,7 +90,7 @@ def next_token(text: str, index: int, *, verbose: bool) -> tuple[object, ...]:
     if char == "(":
         return open_token(text, index)
     if char == ")":
-        return "close", "", index + 1
+        return CLOSE, "", index + 1
     return plain_token(text, index, verbose=verbose)
 
 
@@ -144,7 +148,7 @@ def open_token(text: str, index: int) -> tuple[object, ...]:
         end = text.find(")", index)
         return "", "", len(text) if end < 0 else end + 1
     skip = 2 if text.startswith("(?", index) else 1
-    return "open", "", index + skip
+    return OPEN, "", index + skip
 
 
 def line_end(text: str, index: int) -> int:
@@ -187,8 +191,9 @@ def class_end(text: str, index: int) -> int:
 def repeat_end(text: str, index: int) -> tuple[object, ...] | None:
     """Read a repeat at an index.
 
-    Give its end and whether it has no upper bound. Give None when the character does not start a repeat, so `{` that is
-    not a repeat is a plain character, as in `re`.
+    Give its end and whether it has no upper bound. Give None when the
+    character does not start a repeat, so `{` that is not a repeat is a
+    plain character, as in `re`.
 
     Args:
         text: The text.
@@ -250,7 +255,7 @@ def max_depth(pattern: str | bytes, *, verbose: bool = False) -> int:
     """
     depth = deepest = 0
     for kind, _ in tokens(as_text(pattern), verbose=verbose):
-        depth += (kind == "open") - (kind == "close" and depth > 0)
+        depth += (kind == OPEN) - (kind == CLOSE and depth > 0)
         deepest = max(deepest, depth)
     return deepest
 
@@ -320,9 +325,9 @@ def catastrophic(pattern: str | bytes, *, verbose: bool = False) -> bool:
             if closed:
                 return True
             inner[-1] = True
-        if kind == "open":
+        if kind == OPEN:
             inner.append(False)
-        closed = kind == "close" and close_group(inner)
+        closed = kind == CLOSE and close_group(inner)
     return False
 
 

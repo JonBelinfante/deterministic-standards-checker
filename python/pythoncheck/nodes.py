@@ -35,6 +35,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import names
 
@@ -164,9 +165,9 @@ def all_annotations(tree: ast.Module) -> list[object]:
     Returns:
         Every annotation of a module, in the order of the tree.
     """
-    return [
-        root for node in ast.walk(tree) for root in annotation_roots(node)
-    ]
+    return list(itertools.chain.from_iterable(
+        annotation_roots(node) for node in ast.walk(tree)
+    ))
 
 
 def call_name(node: ast.AST) -> str:
@@ -409,7 +410,7 @@ def is_exit_statement(statement: ast.AST) -> bool:
 
 
 def is_system_exit(statement: ast.Raise) -> bool:
-    """Say whether a `raise` is the statement `raise SystemExit(main())`.
+    """Say whether a `raise` is `raise SystemExit(main())`.
 
     Args:
         statement: The statement.

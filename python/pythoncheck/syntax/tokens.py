@@ -58,8 +58,8 @@ def tokenise(text: str) -> Tokens:
             kind = tokenize.tok_name[item.type]
             found.append(Token(kind, item.string, item.start, item.end))
     except (tokenize.TokenError, SyntaxError, SystemError, ValueError):
-        # Python 3.12 raises a SystemError for some broken files, and the
-        # positions of the others differ between versions by whole lines. So
-        # the position is not trusted: it is line 1, column 0.
+        # Python 3.12 raises a SystemError for some broken files, and
+        # the positions of the others differ between versions by whole
+        # lines. So the position is not trusted: it is line 1, column 0.
         return Tokens((), errors.ParseError(1, 0, "tokens"))
     return Tokens(tuple(found), None)

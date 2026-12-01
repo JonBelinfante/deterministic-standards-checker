@@ -18,6 +18,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import imports, nodes, scopes
 from pythoncheck.rules import base
@@ -330,11 +331,13 @@ class TypeCheckingBlock(base.TreeRule):
         Returns:
             The outcome, with a finding for each fault.
         """
+        statements = itertools.chain.from_iterable(
+            block.body + block.orelse for block in type_checking_blocks(tree)
+        )
         found = [
             base.at_node(source, statement, "a statement in a type-checking "
                          "block that is not an import")
-            for block in type_checking_blocks(tree)
-            for statement in block.body + block.orelse
+            for statement in statements
             if not isinstance(statement, nodes.IMPORTS)
         ]
         return base.Outcome(True, tuple(found))
@@ -349,11 +352,10 @@ def annotation_names(tree: ast.Module) -> set[object]:
     Returns:
         The identity of every name that sits in an annotation.
     """
-    return {
-        id(part) for root in nodes.all_annotations(tree)
-        for part in ast.walk(root)
-        if isinstance(part, ast.Name)
-    }
+    parts = itertools.chain.from_iterable(
+        ast.walk(root) for root in nodes.all_annotations(tree)
+    )
+    return {id(part) for part in parts if isinstance(part, ast.Name)}
 
 
 def imported_names(block: ast.If) -> set[object]:

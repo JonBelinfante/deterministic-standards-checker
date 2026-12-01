@@ -19,6 +19,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import literals, names, nodes, publicity, standard
 from pythoncheck.rules import base
@@ -222,11 +223,13 @@ class BuiltinGenerics(base.TreeRule):
             Each `typing.List`, `Optional` and the like.
         """
         roots = nodes.all_annotations(tree) + alias_values(tree)
+        parts = itertools.chain.from_iterable(
+            type_references(root, standard.TYPING_NAMES) for root in roots
+        )
         return base.Outcome(True, tuple(
             base.at_node(source, part, "a typing name that a built-in "
                          "form replaces")
-            for root in roots
-            for part in type_references(root, standard.TYPING_NAMES)
+            for part in parts
         ))
 
 
@@ -352,7 +355,10 @@ class NoStringAnnotations(base.TreeRule):
     rule_id = "PYT-TYPE-006"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report each string annotation whose names are not all defined further down in the file.
+        """Report a string annotation that names something not defined.
+
+        Each name in the annotation must be defined further down in the
+        file.
 
         Args:
             tree: The syntax tree of a file.
@@ -514,10 +520,12 @@ class ParameterisedGenerics(base.TreeRule):
         Returns:
             Each bare generic type in an annotation.
         """
+        parts = itertools.chain.from_iterable(
+            bare_generics(root) for root in nodes.all_annotations(tree)
+        )
         return base.Outcome(True, tuple(
             base.at_node(source, part, "a generic type with no parameters")
-            for root in nodes.all_annotations(tree)
-            for part in bare_generics(root)
+            for part in parts
         ))
 
 

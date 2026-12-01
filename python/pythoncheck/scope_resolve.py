@@ -1,9 +1,9 @@
 # python-kind: library
 """Facts about scopes: the lookup of a read, and the whole analysis.
 
-A read is resolved to the scope that binds it, or to a builtin, or to no
-scope at all. `analyse` reads a module with the builder and resolves each
-read.
+A read is resolved to the scope that binds it, or to a builtin, or to
+no scope at all. `analyse` reads a module with the builder and resolves
+each read.
 """
 
 __all__ = ["analyse", "lookup"]

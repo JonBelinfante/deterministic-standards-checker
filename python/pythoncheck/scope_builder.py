@@ -19,6 +19,8 @@ from pythoncheck.scope_model import (
     finish,
 )
 
+COMPREHENSION = "comprehension"
+
 
 class StatementReader:
     """The reading of statements that bind a name."""
@@ -184,11 +186,11 @@ class ExpressionReader:
         # Walk a comprehension. Its first iterable is read outside it.
         outer = self.scope
         self.visit(node.generators[0].iter)
-        self._enter("comprehension", node)
+        self._enter(COMPREHENSION, node)
         for index, generator in enumerate(node.generators):
             if index:
                 self.visit(generator.iter)
-            self._bind_target(generator.target, "comprehension")
+            self._bind_target(generator.target, COMPREHENSION)
             self._visit_value(generator.ifs)
         for part in parts:
             self.visit(part)
@@ -275,7 +277,7 @@ class Builder(StatementReader, DefinitionReader, ExpressionReader):
             return
         if name in scope.declared_global:
             scope, kind = self.scopes[0], "global"
-        while kind == "walrus" and scope.kind == "comprehension":
+        while kind == "walrus" and scope.kind == COMPREHENSION:
             scope = scope.parent
         binding = Binding(
             name, kind, node, scope, self.statement, self.block,

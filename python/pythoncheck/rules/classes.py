@@ -22,11 +22,14 @@ __all__ = [
 ]
 
 import ast
+import itertools
 from typing import override
 
 from pythoncheck import nodes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
+
+UNDERSCORE = "_"
 
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 ORDERING = ("__lt__", "__le__", "__gt__", "__ge__")
@@ -57,12 +60,21 @@ def _class_level_names(node: ast.ClassDef) -> set[str]:
     return found
 
 
+def _all_methods(tree: ast.Module) -> list[ast.AST]:
+    # List the methods of every class of a file.
+    return list(itertools.chain.from_iterable(
+        _methods(node) for node in _classes(tree)
+    ))
+
+
 def _self_attributes(node: ast.ClassDef) -> set[str]:
     # Collect the attributes that the methods of a class set on `self`.
+    parts = itertools.chain.from_iterable(
+        ast.walk(method) for method in _methods(node)
+    )
     return {
         part.attr
-        for method in _methods(node)
-        for part in ast.walk(method)
+        for part in parts
         if isinstance(part, ast.Attribute)
         and isinstance(part.ctx, ast.Store)
         and nodes.is_name(part.value, "self")
@@ -72,7 +84,7 @@ def _self_attributes(node: ast.ClassDef) -> set[str]:
 def _public_names(node: ast.ClassDef) -> set[str]:
     # Collect the public attributes of a class.
     names = _class_level_names(node) | _self_attributes(node)
-    return {name for name in names if not name.startswith("_")}
+    return {name for name in names if not name.startswith(UNDERSCORE)}
 
 
 class ClassSize(base.TreeRule):
@@ -155,10 +167,12 @@ class NoMutableClassAttributes(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        values = itertools.chain.from_iterable(
+            _class_values(node) for node in _classes(tree)
+        )
         return base.Outcome(True, tuple(
             base.at_node(source, value, "a mutable class attribute")
-            for node in _classes(tree)
-            for value in _class_values(node)
+            for value in values
             if nodes.is_mutable(value)
         ))
 
@@ -222,11 +236,11 @@ def _accessor_fault(method: ast.AST) -> bool:
     # Is a method `get_x` that only returns `self._x`, or `set_x` that
     # only assigns it?
     body = [item for item in method.body if not nodes.is_docstring(item)]
-    kind, _, rest = method.name.partition("_")
+    kind, _, rest = method.name.partition(UNDERSCORE)
     check = {"get": _is_getter, "set": _is_setter}.get(kind)
     if len(body) != 1 or not rest or check is None:
         return False
-    return check(body[0], "_" + rest)
+    return check(body[0], UNDERSCORE + rest)
 
 
 def _is_self_attribute(node: ast.AST | None, name: str) -> bool:
@@ -245,8 +259,7 @@ class NoAccessors(base.TreeRule):
         return base.Outcome(True, tuple(
             base.at_node(source, method, "a getter or setter that only moves "
                          "a value")
-            for node in _classes(tree)
-            for method in _methods(node)
+            for method in _all_methods(tree)
             if _accessor_fault(method)
         ))
 
@@ -260,8 +273,7 @@ class NoStaticMethods(base.TreeRule):
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         return base.Outcome(True, tuple(
             base.at_node(source, method, "a static method")
-            for node in _classes(tree)
-            for method in _methods(node)
+            for method in _all_methods(tree)
             if any(nodes.call_name(item) == "staticmethod"
                    for item in method.decorator_list)
         ))
@@ -276,8 +288,7 @@ class NoFinalisers(base.TreeRule):
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         return base.Outcome(True, tuple(
             base.at_node(source, method, "a `__del__` method")
-            for node in _classes(tree)
-            for method in _methods(node)
+            for method in _all_methods(tree)
             if method.name == "__del__"
         ))
 

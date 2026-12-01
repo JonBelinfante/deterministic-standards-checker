@@ -55,28 +55,35 @@ CHECKSUM_ENDINGS = frozenset(
     {"FILE", "PATH", "DIR", "SHA256", "SHA512", "CHECKSUM", "DIGEST"}
 )
 
-# Comments that switch a tool off (HDR-005), in lower case with no spaces.
+# Comments that switch a tool off (HDR-005), in lower case with no
+# spaces.
 SUPPRESSIONS = (
     "noqa", "type:ignore", "pyright:ignore", "mypy:", "pylint:disable",
     "nosec", "fmt:off", "fmt:skip", "isort:skip", "pragma:nocover",
 )
 
-# The characters that change the direction of text (LAY-007): the marks, the
-# embeddings and overrides, and the isolates.
+# The characters that change the direction of text (LAY-007): the marks,
+# the embeddings and overrides, and the isolates.
 BIDI_CONTROLS = frozenset(
     "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
     "\u2066\u2067\u2068\u2069"
 )
 
-# The Cyrillic and Greek letters and the typographic punctuation that look
-# like an ASCII character, with the character they look like (LAY-008).
-# The list is fixed here and never comes from the running interpreter.
+# The Cyrillic and Greek letters and the typographic punctuation that
+# look like an ASCII character, with the character they look like
+# (LAY-008). The list is fixed here and never comes from the running
+# interpreter.
+APOSTROPHE = "'"
+DOUBLE_QUOTE = '"'
+HYPHEN = "-"
+CAPITAL_I = "I"
+
 CONFUSABLES = {
     # Cyrillic capital letters.
     "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K",
     "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P",
     "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0405": "S",
-    "\u0406": "I", "\u0408": "J", "\u04c0": "I",
+    "\u0406": CAPITAL_I, "\u0408": "J", "\u04c0": CAPITAL_I,
     # Cyrillic small letters.
     "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
     "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0455": "s",
@@ -84,20 +91,22 @@ CONFUSABLES = {
     "\u051b": "q", "\u051d": "w", "\u04bb": "h",
     # Greek capital letters.
     "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z",
-    "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M",
+    "\u0397": "H", "\u0399": CAPITAL_I, "\u039a": "K", "\u039c": "M",
     "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T",
     "\u03a5": "Y", "\u03a7": "X",
     # Greek small letters.
     "\u03b9": "i", "\u03bf": "o", "\u03bd": "v", "\u03c1": "p",
     "\u03c5": "u", "\u03f2": "c", "\u03f3": "j",
     # Typographic punctuation.
-    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
-    "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...",
-    "\u2032": "'", "\u2033": '"',
+    "\u2018": APOSTROPHE, "\u2019": APOSTROPHE,
+    "\u201c": DOUBLE_QUOTE, "\u201d": DOUBLE_QUOTE,
+    "\u2013": HYPHEN, "\u2014": HYPHEN, "\u2212": HYPHEN,
+    "\u2026": "...",
+    "\u2032": APOSTROPHE, "\u2033": DOUBLE_QUOTE,
 }
 
-# The names of the form `__x__` that Python defines, and the two that every
-# project uses by convention (NAME-010). The list is fixed here.
+# The names of the form `__x__` that Python defines, and the two that
+# every project uses by convention (NAME-010). The list is fixed here.
 PYTHON_DUNDERS = frozenset(
     """
     __abs__ __add__ __aenter__ __aexit__ __aiter__ __all__ __and__
@@ -125,8 +134,8 @@ PYTHON_DUNDERS = frozenset(
     """.split()
 )
 
-# Calls that make a type, a type variable or a class, so that the name they
-# are assigned to is written like a class (NAME-001, NAME-002).
+# Calls that make a type, a type variable or a class, so that the name
+# they are assigned to is written like a class (NAME-001, NAME-002).
 TYPE_FACTORIES = frozenset(
     {"TypeVar", "ParamSpec", "TypeVarTuple", "NewType", "NamedTuple",
      "namedtuple", "TypedDict"}
@@ -151,8 +160,8 @@ UNITTEST_HOOKS = frozenset(
      "asyncTearDown"}
 )
 
-# Exception classes that have no `Error`, `Exception` or `Warning` ending
-# (ERR-011).
+# Exception classes that have no `Error`, `Exception` or `Warning`
+# ending (ERR-011).
 OTHER_EXCEPTIONS = frozenset(
     {"KeyboardInterrupt", "StopIteration", "StopAsyncIteration",
      "SystemExit", "GeneratorExit", "BaseExceptionGroup", "ExceptionGroup"}
@@ -274,45 +283,8 @@ BUILTINS_3_12 = frozenset(
 )
 
 
-# The union of the builtin names of Python 3.12 to 3.14 (NAME-004).
-BUILTINS_UNION = frozenset(
-    {
-        "ArithmeticError", "AssertionError", "AttributeError",
-        "BaseException", "BaseExceptionGroup", "BlockingIOError",
-        "BrokenPipeError", "BufferError", "BytesWarning",
-        "ChildProcessError", "ConnectionAbortedError", "ConnectionError",
-        "ConnectionRefusedError", "ConnectionResetError",
-        "DeprecationWarning", "EOFError", "Ellipsis", "EncodingWarning",
-        "EnvironmentError", "Exception", "ExceptionGroup", "False",
-        "FileExistsError", "FileNotFoundError", "FloatingPointError",
-        "FutureWarning", "GeneratorExit", "IOError", "ImportError",
-        "ImportWarning", "IndentationError", "IndexError",
-        "InterruptedError", "IsADirectoryError", "KeyError",
-        "KeyboardInterrupt", "LookupError", "MemoryError",
-        "ModuleNotFoundError", "NameError", "None", "NotADirectoryError",
-        "NotImplemented", "NotImplementedError", "OSError",
-        "OverflowError", "PendingDeprecationWarning", "PermissionError",
-        "ProcessLookupError", "PythonFinalizationError", "RecursionError",
-        "ReferenceError", "ResourceWarning", "RuntimeError",
-        "RuntimeWarning", "StopAsyncIteration", "StopIteration",
-        "SyntaxError", "SyntaxWarning", "SystemError", "SystemExit",
-        "TabError", "TimeoutError", "True", "TypeError",
-        "UnboundLocalError", "UnicodeDecodeError", "UnicodeEncodeError",
-        "UnicodeError", "UnicodeTranslateError", "UnicodeWarning",
-        "UserWarning", "ValueError", "Warning", "ZeroDivisionError",
-        "_IncompleteInputError", "__build_class__", "__debug__", "__doc__",
-        "__import__", "__loader__", "__name__", "__package__", "__spec__",
-        "abs", "aiter", "all", "anext", "any", "ascii", "bin", "bool",
-        "breakpoint", "bytearray", "bytes", "callable", "chr",
-        "classmethod", "compile", "complex", "copyright", "credits",
-        "delattr", "dict", "dir", "divmod", "enumerate", "eval", "exec",
-        "exit", "filter", "float", "format", "frozenset", "getattr",
-        "globals", "hasattr", "hash", "help", "hex", "id", "input", "int",
-        "isinstance", "issubclass", "iter", "len", "license", "list",
-        "locals", "map", "max", "memoryview", "min", "next", "object",
-        "oct", "open", "ord", "pow", "print", "property", "quit", "range",
-        "repr", "reversed", "round", "set", "setattr", "slice", "sorted",
-        "staticmethod", "str", "sum", "super", "tuple", "type", "vars",
-        "zip"
-    }
+# The union of the builtin names of Python 3.12 to 3.14 (NAME-004): the
+# names of 3.12 and the two that a later version adds.
+BUILTINS_UNION = BUILTINS_3_12 | frozenset(
+    {"PythonFinalizationError", "_IncompleteInputError"}
 )

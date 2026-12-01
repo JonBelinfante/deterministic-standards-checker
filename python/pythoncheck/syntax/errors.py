@@ -5,8 +5,8 @@ __all__ = ["KINDS", "ParseError", "describe"]
 
 from dataclasses import dataclass
 
-# Why a file could not be read as Python. Each kind has one fixed message,
-# so that no message ever quotes the file (design, section 6).
+# Why a file could not be read as Python. Each kind has one fixed
+# message, so that no message ever quotes the file (design, section 6).
 KINDS = {
     "syntax": "Python does not accept this syntax",
     "tokens": "the text cannot be split into tokens",

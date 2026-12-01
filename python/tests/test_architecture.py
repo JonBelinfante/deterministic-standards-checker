@@ -37,7 +37,8 @@ FACTS = {
 }
 FAMILY_MAY = {"rules.base", "sources", "standard", "syntax.errors"} | FACTS
 
-# Module -> the checker modules it may import. A package's __init__ is the package name.
+# Module -> the checker modules it may import. A package's __init__ is
+# the package name.
 ALLOWED = {
     "": set(),
     "version": set(),
@@ -400,8 +401,17 @@ class TheChecks(unittest.TestCase):
     def test_a_rule_family_may_use_the_base_the_facts_and_the_house_lists(
         self
     ):
-        files = {"rules/__init__.py": "", "rules/base.py": "", "standard.py": "", "names.py": "",
-                 "rules/doc.py": "from pythoncheck.rules import base\nfrom pythoncheck import names, standard\n"}
+        source = (
+            "from pythoncheck.rules import base\n"
+            "from pythoncheck import names, standard\n"
+        )
+        files = {
+            "rules/__init__.py": "",
+            "rules/base.py": "",
+            "standard.py": "",
+            "names.py": "",
+            "rules/doc.py": source,
+        }
         self.assertEqual(self.check(files), [])
 
     def test_the_registry_may_import_every_rule_family_and_nothing_else(self):

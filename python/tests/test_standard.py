@@ -9,9 +9,11 @@ import unittest
 
 from pythoncheck import standard
 
-DOCUMENT = Path(__file__).resolve().parent.parent / "docs" / "python-standard.md"
+HERE = Path(__file__).resolve().parent.parent
+DOCUMENT = HERE / "docs" / "python-standard.md"
 
-# What the pinned list has that a later Python has dropped (decision 006).
+# What the pinned list has that a later Python has dropped (decision
+# 006).
 REMOVED_IN_3_13 = {
     "_crypt", "_msi", "aifc", "audioop", "cgi", "cgitb", "chunk", "crypt",
     "imghdr", "lib2to3", "mailcap", "msilib", "nis", "nntplib", "ossaudiodev",

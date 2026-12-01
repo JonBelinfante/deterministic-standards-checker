@@ -33,6 +33,7 @@ __all__ = [
 
 import ast
 from dataclasses import dataclass
+import itertools
 
 from pythoncheck.sources import Source
 from pythoncheck.syntax import tokens as token_module
@@ -89,7 +90,9 @@ def combine(outcomes: list[Outcome]) -> Outcome:
         An outcome that is applicable when any part was, with every
         finding in order.
     """
-    found = tuple(item for outcome in outcomes for item in outcome.findings)
+    found = tuple(itertools.chain.from_iterable(
+        outcome.findings for outcome in outcomes
+    ))
     return Outcome(any(outcome.applicable for outcome in outcomes), found)
 
 

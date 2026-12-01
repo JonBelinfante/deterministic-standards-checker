@@ -14,6 +14,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 from typing import override
 
 from pythoncheck import nodes
@@ -115,11 +116,14 @@ class DataClassDefaults(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        classes = [node for node in ast.walk(tree)
+                   if isinstance(node, ast.ClassDef) and _is_data_class(node)]
+        items = itertools.chain.from_iterable(
+            node.body for node in classes
+        )
         return base.Outcome(True, tuple(
             base.at_node(source, item.value, "a mutable default of a field")
-            for node in ast.walk(tree)
-            if isinstance(node, ast.ClassDef) and _is_data_class(node)
-            for item in node.body
+            for item in items
             if isinstance(item, (ast.Assign, ast.AnnAssign))
             and item.value is not None and nodes.is_mutable(item.value)
         ))

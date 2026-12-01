@@ -14,6 +14,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import nodes
 from pythoncheck.rules import base
@@ -222,11 +223,9 @@ class DeclaresItsExports(base.TreeRule):
                 statement.lineno, statement.col_offset + 1,
                 "`__all__` is not a literal list or tuple of strings",
             )]
-        return [
-            finding
-            for item in value.elts
-            for finding in self.item_findings(item, defined)
-        ]
+        return list(itertools.chain.from_iterable(
+            self.item_findings(item, defined) for item in value.elts
+        ))
 
     def item_findings(
         self, item: ast.AST, defined: set[object]

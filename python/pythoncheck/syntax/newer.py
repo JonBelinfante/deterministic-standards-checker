@@ -12,6 +12,9 @@ from dataclasses import dataclass
 
 from pythoncheck.syntax import tokens
 
+NAME = "NAME"
+OP = "OP"
+
 FORMS = (
     "type-parameter default", "template string", "except without brackets"
 )
@@ -73,9 +76,9 @@ def classify(
     """
     if is_template(kept, index, token):
         return FORMS[1]
-    if token.kind == "NAME" and token.text == "except":
+    if token.kind == NAME and token.text == "except":
         return FORMS[2] if has_bare_comma(kept, index + 1) else None
-    if token.kind == "NAME" and token.text in ("def", "class", "type"):
+    if token.kind == NAME and token.text in ("def", "class", "type"):
         return FORMS[0] if has_default(kept, index) else None
     return None
 
@@ -95,7 +98,7 @@ def is_template(kept: list[object], index: int, token: tokens.Token) -> bool:
     """
     if token.kind == "TSTRING_START":
         return True
-    if token.kind != "NAME" or token.text not in TEMPLATE_PREFIXES:
+    if token.kind != NAME or token.text not in TEMPLATE_PREFIXES:
         return False
     following = kept[index + 1] if index + 1 < len(kept) else None
     return (
@@ -116,7 +119,7 @@ def depth_change(token: tokens.Token) -> int:
     Returns:
         1 for an opening bracket, -1 for a closing one, else 0.
     """
-    if token.kind != "OP":
+    if token.kind != OP:
         return 0
     if token.text in OPENING:
         return 1
@@ -142,7 +145,7 @@ def next_mark(kept: list[object], start: int) -> str:
         if token.kind == "NEWLINE":
             return ""
         depth += depth_change(token)
-        if depth == 0 and token.kind == "OP" and token.text in (":", ","):
+        if depth == 0 and token.kind == OP and token.text in (":", ","):
             return token.text
     return ""
 
@@ -190,7 +193,7 @@ def has_parameters(kept: list[object], index: int) -> bool:
     """
     if index + 2 >= len(kept):
         return False
-    return kept[index + 1].kind == "NAME" and kept[index + 2].text == "["
+    return kept[index + 1].kind == NAME and kept[index + 2].text == "["
 
 
 def default_inside(kept: list[object], start: int) -> bool:
@@ -209,7 +212,7 @@ def default_inside(kept: list[object], start: int) -> bool:
         depth += depth_change(token)
         if depth == 0:
             return False
-        if depth == 1 and token.kind == "OP" and token.text == "=":
+        if depth == 1 and token.kind == OP and token.text == "=":
             return True
     return False
 

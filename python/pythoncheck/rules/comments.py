@@ -19,6 +19,8 @@ import warnings
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
+COMMENT = "COMMENT"
+
 PARSE_FAULTS = (SyntaxError, ValueError, RecursionError, MemoryError)
 CODE_STATEMENTS = (ast.Assign, ast.AugAssign)
 HEADERS = (ast.FunctionDef, ast.ClassDef, ast.If, ast.For, ast.While)
@@ -120,7 +122,7 @@ class NoCommentedOutCode(base.TokenRule):
         return base.Outcome(True, tuple(
             base.at_token(token, "a comment that is code")
             for token in found
-            if token.kind == "COMMENT" and is_code(comment_text(token))
+            if token.kind == COMMENT and is_code(comment_text(token))
         ))
 
 
@@ -138,7 +140,10 @@ def ticket_form(text: str) -> bool:
     return (
         bool(name)
         and name[0].isalpha()
-        and all(char.isascii() and char.isalnum() and not char.islower() for char in name)
+        and all(
+            char.isascii() and char.isalnum() and not char.islower()
+            for char in name
+        )
         and number.isascii()
         and number.isdigit()
     )
@@ -204,7 +209,7 @@ class TodoForm(base.TokenRule):
         findings = []
         for token in found:
             fault = todo_fault(comment_text(token)) if (
-                token.kind == "COMMENT") else ""
+                token.kind == COMMENT) else ""
             if fault:
                 findings.append(base.at_token(token, fault))
         return base.Outcome(True, tuple(findings))
@@ -250,7 +255,7 @@ class NoCodingLine(base.TokenRule):
         return base.Outcome(True, tuple(
             base.at_token(token, "a line that declares the encoding")
             for token in found
-            if token.kind == "COMMENT" and is_coding_line(token)
+            if token.kind == COMMENT and is_coding_line(token)
         ))
 
 
@@ -299,7 +304,7 @@ class CommentSpacing(base.TokenRule):
         findings = []
         for token in found:
             fault = spacing_fault(token, source) if (
-                token.kind == "COMMENT") else ""
+                token.kind == COMMENT) else ""
             if fault:
                 findings.append(base.at_token(token, fault))
         return base.Outcome(True, tuple(findings))

@@ -17,6 +17,11 @@ import warnings
 
 from pythoncheck.syntax import errors, tokens
 
+BRACKET = "bracket"
+INDENT = "indent"
+LINE = "line"
+ELIF = "elif"
+
 LIMITS = {
     "bracket depth": 100,
     "indent depth": 50,
@@ -49,7 +54,7 @@ def limit_error(found: tuple[tokens.Token, ...]) -> errors.ParseError | None:
     Returns:
         The error, or None when the file is within every limit.
     """
-    state = {"bracket": 0, "indent": 0, "line": 0, "elif": 0}
+    state = {BRACKET: 0, INDENT: 0, LINE: 0, ELIF: 0}
     for token in found:
         kind = limit_kind(token, state)
         if kind:
@@ -67,10 +72,10 @@ def limit_kind(token: tokens.Token, state: dict[str, object]) -> str | None:
     Returns:
         The kind of limit that the token passes, or None.
     """
-    state["line"] = 0 if token.kind == "NEWLINE" else state["line"] + 1
-    state["bracket"] += bracket_step(token)
-    state["indent"] += {"INDENT": 1, "DEDENT": -1}.get(token.kind, 0)
-    state["elif"] += token.kind == "NAME" and token.text == "elif"
+    state[LINE] = 0 if token.kind == "NEWLINE" else state[LINE] + 1
+    state[BRACKET] += bracket_step(token)
+    state[INDENT] += {"INDENT": 1, "DEDENT": -1}.get(token.kind, 0)
+    state[ELIF] += token.kind == "NAME" and token.text == ELIF
     if token.kind == "NUMBER" and digit_count(token.text) > digit_limit():
         return "integer"
     return "nesting" if passes_a_limit(state) else None
@@ -95,10 +100,10 @@ def passes_a_limit(state: dict[str, object]) -> bool:
         True when any is count over its limit.
     """
     return (
-        state["bracket"] > LIMITS["bracket depth"]
-        or state["indent"] > LIMITS["indent depth"]
-        or state["line"] > LIMITS["tokens in a logical line"]
-        or state["elif"] > LIMITS["elif clauses"]
+        state[BRACKET] > LIMITS["bracket depth"]
+        or state[INDENT] > LIMITS["indent depth"]
+        or state[LINE] > LIMITS["tokens in a logical line"]
+        or state[ELIF] > LIMITS["elif clauses"]
     )
 
 

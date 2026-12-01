@@ -28,13 +28,22 @@ def _node_facts(module):
         if hasattr(node, "lineno")
     )
     constants = sorted(
-        (type(constant.value).__name__, repr(constant.value)[:40], constant.lineno, constant.col_offset)
+        (
+            type(constant.value).__name__,
+            repr(constant.value)[:40],
+            constant.lineno,
+            constant.col_offset,
+        )
         for constant in ast.walk(module)
         if isinstance(constant, ast.Constant)
     )
     imports = sorted(
-        (type(number).__name__, number.lineno, [left.name for left in number.names],
-         getattr(number, "module", None))
+        (
+            type(number).__name__,
+            number.lineno,
+            [left.name for left in number.names],
+            getattr(number, "module", None),
+        )
         for number in ast.walk(module)
         if isinstance(number, (ast.Import, ast.ImportFrom))
     )

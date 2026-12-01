@@ -20,8 +20,9 @@ from pythoncheck.rules import base, registry
 PYTHON_FOLDER = Path(__file__).resolve().parent.parent
 RULES = [
     {"id": f"PYT-FAKE-00{number}", "family": "FAKE", "stage": 3,
-     "principles": ["P1"], "text": f"Rule text {number}.", "why": f"Why {number}.",
-     "fix": f"Fix {number}.", "profiles": ["S", "L", "T"]}
+     "principles": ["P1"], "text": f"Rule text {number}.",
+     "why": f"Why {number}.", "fix": f"Fix {number}.",
+     "profiles": ["S", "L", "T"]}
     for number in (1, 2)
 ]
 DATA = catalogue.Catalogue({

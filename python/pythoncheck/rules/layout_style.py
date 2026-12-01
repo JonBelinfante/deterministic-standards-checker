@@ -15,10 +15,13 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import nodes
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
+
+ENCODING = "utf-8"
 
 COMPOUND = frozenset(
     {"if", "elif", "else", "for", "while", "with", "try", "except",
@@ -132,11 +135,9 @@ class OneStatementPerLine(base.TokenRule):
         Returns:
             Each semicolon, and each body on its header's line.
         """
-        return base.Outcome(True, tuple(
-            finding
-            for line in logical_lines(found)
-            for finding in statement_findings(line)
-        ))
+        return base.Outcome(True, tuple(itertools.chain.from_iterable(
+            statement_findings(line) for line in logical_lines(found)
+        )))
 
 
 def lines_inside_strings(found: tuple[object, ...]) -> set[object]:
@@ -280,7 +281,7 @@ class QuoteStyle(base.TokenRule):
 
 
 def starts_with_bracket(source: Source, node: ast.AST) -> bool:
-    """Say whether the source haves an opening bracket where a node starts.
+    """Say whether a bracket opens where a node starts.
 
     Args:
         source: The file being judged.
@@ -290,7 +291,7 @@ def starts_with_bracket(source: Source, node: ast.AST) -> bool:
         True when the source haves an opening bracket where a node
         starts.
     """
-    line = source.lines[node.lineno - 1].encode("utf-8")
+    line = source.lines[node.lineno - 1].encode(ENCODING)
     return line[node.col_offset:node.col_offset + 1] == b"("
 
 
@@ -334,7 +335,7 @@ def keyword_of(node: ast.AST, source: Source) -> str:
         The keyword that a statement or operator starts with.
     """
     if isinstance(node, ast.If):
-        line = source.lines[node.lineno - 1].encode("utf-8")
+        line = source.lines[node.lineno - 1].encode(ENCODING)
         elif_ = line[node.col_offset:node.col_offset + 4] == b"elif"
         return "elif" if elif_ else "if"
     return KEYWORDS[type(node)]
@@ -396,7 +397,7 @@ def wrapped(node: ast.AST, source: Source) -> bool:
     if part.lineno != node.lineno or part.end_lineno != node.lineno:
         return False
     start = node.col_offset + len(keyword_of(node, source))
-    line = source.lines[node.lineno - 1].encode("utf-8")
+    line = source.lines[node.lineno - 1].encode(ENCODING)
     between = line[start:part.col_offset].strip()
     after = line[part.end_col_offset:].lstrip()
     return bool(between) and set(between) == {ord("(")} and after[:1] == b")"

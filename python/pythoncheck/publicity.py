@@ -14,6 +14,9 @@ __all__ = ["Definition", "definitions"]
 import ast
 from dataclasses import dataclass
 
+CLASS = "class"
+FUNCTION = "function"
+
 DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 CONTAINERS = (ast.stmt, ast.excepthandler, ast.match_case)
 
@@ -64,7 +67,7 @@ def collect(
         if isinstance(child, DEFINITIONS):
             current = describe(child, scope, owner_public=owner_public)
             found.append(current)
-            inner = "class" if current.kind == "class" else "function"
+            inner = CLASS if current.kind == CLASS else FUNCTION
             collect(child, inner, owner_public=current.public, found=found)
         elif isinstance(child, CONTAINERS):
             collect(child, scope, owner_public=owner_public, found=found)
@@ -84,11 +87,11 @@ def describe(
         The definition: its node, name, kind and whether it is public.
     """
     if isinstance(node, ast.ClassDef):
-        kind = "class"
+        kind = CLASS
     else:
-        kind = "method" if scope == "class" else "function"
+        kind = "method" if scope == CLASS else FUNCTION
     # The owner of a definition in a function is never public.
-    owner = owner_public and scope != "function"
+    owner = owner_public and scope != FUNCTION
     public = owner and visible(node.name, kind)
     return Definition(node, node.name, kind, public)
 

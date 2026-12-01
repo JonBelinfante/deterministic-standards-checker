@@ -25,6 +25,8 @@ from pathlib import Path
 import pkgutil
 from typing import Self
 
+ID = "id"
+
 ID_PREFIX = "PYT-"
 PROFILE_LETTERS = ("S", "L", "T")
 STAGES = (1, 2, 3, 4)
@@ -106,7 +108,7 @@ class Catalogue:
             self.standard_version: int = data["standard"]["version"]
             self.constitution_version: int = data["constitutionVersion"]
             self.principles = {
-                item["id"]: Principle(item["id"], item["name"])
+                item[ID]: Principle(item[ID], item["name"])
                 for item in data["principles"]
             }
             self.rules = [make_rule(item) for item in data["rules"]]
@@ -219,7 +221,7 @@ def make_rule(item: dict[str, object]) -> RuleInfo:
         A rule from one entry of the data.
     """
     return RuleInfo(
-        id=item["id"],
+        id=item[ID],
         family=item["family"],
         stage=item["stage"],
         principles=tuple(item["principles"]),

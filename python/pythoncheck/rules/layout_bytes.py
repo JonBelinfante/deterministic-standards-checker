@@ -17,6 +17,9 @@ __all__ = [
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
+TAB = "\t"
+NEWLINE = "\n"
+
 BOM_BYTES = 3
 INDENT_STEP = 4
 
@@ -148,14 +151,14 @@ class Indentation(base.Rule):
         """
         inside = string_lines(source)
         for number, line in enumerate(source.lines, 1):
-            if number not in inside and "\t" in leading(line):
-                column = leading(line).index("\t") + 1
+            if number not in inside and TAB in leading(line):
+                column = leading(line).index(TAB) + 1
                 return [base.Finding(
                     number, column, "a line is indented with a tab")]
         return []
 
     def step_findings(self, source: Source) -> list[base.Finding]:
-        """Report each block whose indent is not four more than its parent.
+        """Report a block that is not four spaces deeper than its parent.
 
         Args:
             source: The file being judged.
@@ -171,7 +174,7 @@ class Indentation(base.Rule):
         for token in split.tokens:
             if token.kind == "INDENT":
                 width = len(token.text)
-                spaces = "\t" not in token.text
+                spaces = TAB not in token.text
                 if spaces and width - levels[-1] != INDENT_STEP:
                     found.append(base.Finding(
                         token.start[0], 1,
@@ -222,14 +225,14 @@ class TrailingSpace(base.Rule):
         text = source.text
         if not text:
             return []
-        if not text.endswith("\n"):
+        if not text.endswith(NEWLINE):
             last = source.lines[-1]
             return [base.Finding(
                 len(source.lines), len(last) + 1,
                 "the file does not end with a newline")]
         if text.endswith("\n\n"):
-            kept = text.rstrip("\n")
-            first_blank = kept.count("\n") + 2 if kept else 1
+            kept = text.rstrip(NEWLINE)
+            first_blank = kept.count(NEWLINE) + 2 if kept else 1
             return [base.Finding(
                 first_blank, 1, "the file ends with more than one newline")]
         return []

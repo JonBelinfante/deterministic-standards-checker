@@ -27,6 +27,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import scope_resolve
 from pythoncheck.scope_model import (
@@ -261,11 +262,14 @@ def reassigned_targets(facts: Analysis) -> tuple[object, ...]:
     Returns:
         The pairs, in tree order of the second binding.
     """
+    loops = [loop for loop in facts.bindings if loop.kind == "for"]
+    pairs = itertools.chain.from_iterable(
+        [(loop, again) for again in loop.scope.bindings[loop.name]]
+        for loop in loops
+    )
     return tuple(
         Reassignment(loop, again)
-        for loop in facts.bindings
-        if loop.kind == "for"
-        for again in loop.scope.bindings[loop.name]
+        for loop, again in pairs
         if again is not loop and in_statement(loop.statement, again.node)
     )
 

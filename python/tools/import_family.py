@@ -27,6 +27,11 @@ import sys
 
 from pythoncheck import catalogue
 
+DASH = "-"
+ID = "id"
+TEXT_RULES = "rules"
+ENCODING = "utf-8"
+
 ROOT = Path(__file__).resolve().parent.parent
 STANDARD = ROOT / "docs" / "python-standard.md"
 RULES = ROOT / "pythoncheck" / "data" / "rules.json"
@@ -34,6 +39,13 @@ BEGIN = "<!-- rules:begin "
 END = "<!-- rules:end "
 CLOSE = " -->"
 COLUMNS = 6
+TABLE_HEAD = 3
+ESCAPED_BAR = "\x00"
+STRUCTURE_STAGE = 3
+CODE_STAGE = 4
+FIX_CELL = 3
+PRINCIPLES_CELL = 4
+PROFILES_CELL = 5
 INPUT_RULES = frozenset(
     {"LAY-001", "LAY-002", "LAY-003", "LAY-004", "STRUCT-001", "STRUCT-002",
      "STRUCT-009"}
@@ -53,12 +65,12 @@ def stage_of(short_id: str) -> int:
     Returns:
         1 for input, 2 for format, 3 for structure and 4 for constructs.
     """
-    family = short_id.split("-")[0]
+    family = short_id.split(DASH)[0]
     if short_id in INPUT_RULES:
         return 1
     if family in FORMAT_FAMILIES or short_id == "NAME-009":
         return 2
-    return 3 if family in STRUCTURE_FAMILIES else 4
+    return STRUCTURE_STAGE if family in STRUCTURE_FAMILIES else CODE_STAGE
 
 
 def split_row(line: str) -> list[str]:
@@ -72,19 +84,8 @@ def split_row(line: str) -> list[str]:
     Returns:
         A table row at its bars.
     """
-    cells = [""]
-    index = 0
-    while index < len(line):
-        if line.startswith("\\|", index):
-            cells[-1] += "|"
-            index += 2
-        elif line[index] == "|":
-            cells.append("")
-            index += 1
-        else:
-            cells[-1] += line[index]
-            index += 1
-    return [cell.strip() for cell in cells[1:-1]]
+    parts = line.replace("\\|", ESCAPED_BAR).split("|")
+    return [part.replace(ESCAPED_BAR, "|").strip() for part in parts[1:-1]]
 
 
 def profiles_of(cell: str) -> list[str]:
@@ -121,9 +122,9 @@ def rows_of(document: str, family: str) -> list[dict[str, object]]:
     except ValueError:
         raise ValueError(f"no table for family {family}") from None
     found = []
-    for line in lines[start + 3:stop]:
+    for line in lines[start + TABLE_HEAD:stop]:
         cells = split_row(line)
-        if len(cells) != COLUMNS or not cells[0].startswith(family + "-"):
+        if len(cells) != COLUMNS or not cells[0].startswith(family + DASH):
             raise ValueError(f"not a rule of {family}: {line[:60]}")
         found.append(entry(cells, family))
     return found
@@ -141,14 +142,16 @@ def entry(cells: list[str], family: str) -> dict[str, object]:
     """
     short = cells[0]
     return {
-        "id": catalogue.ID_PREFIX + short,
+        ID: catalogue.ID_PREFIX + short,
         "family": family,
         "stage": stage_of(short),
-        "principles": [item.strip() for item in cells[4].split(",")],
+        "principles": [
+            item.strip() for item in cells[PRINCIPLES_CELL].split(",")
+        ],
         "text": cells[1],
         "why": cells[2],
-        "fix": cells[3],
-        "profiles": profiles_of(cells[5]),
+        "fix": cells[FIX_CELL],
+        "profiles": profiles_of(cells[PROFILES_CELL]),
     }
 
 
@@ -161,11 +164,11 @@ def family_order(document: str) -> list[str]:
     Returns:
         The families in the order of their tables in the document.
     """
-    names = []
-    for line in document.split("\n"):
-        if line.startswith(BEGIN) and line.endswith(CLOSE):
-            names.append(line[len(BEGIN):-len(CLOSE)])
-    return names
+    return [
+        line[len(BEGIN):-len(CLOSE)]
+        for line in document.split("\n")
+        if line.startswith(BEGIN) and line.endswith(CLOSE)
+    ]
 
 
 def merge(data: dict[str, object], document: str, names: list[str]) -> dict[
@@ -185,16 +188,16 @@ def merge(data: dict[str, object], document: str, names: list[str]) -> dict[
     order = family_order(document)
     added = {}
     for name in names:
-        family = name.split("-")[0]
+        family = name.split(DASH)[0]
         for rule in rows_of(document, family):
-            if name in (family, rule["id"][len(catalogue.ID_PREFIX):]):
-                added[rule["id"]] = rule
-    kept = [rule for rule in data["rules"] if rule["id"] not in added]
+            if name in (family, rule[ID][len(catalogue.ID_PREFIX):]):
+                added[rule[ID]] = rule
+    kept = [rule for rule in data[TEXT_RULES] if rule[ID] not in added]
     rules = sorted(
         kept + list(added.values()),
-        key=lambda raw: (order.index(raw["family"]), raw["id"]),
+        key=lambda raw: (order.index(raw["family"]), raw[ID]),
     )
-    return {**data, "rules": rules}
+    return {**data, TEXT_RULES: rules}
 
 
 def dump(data: dict[str, object]) -> str:
@@ -211,7 +214,8 @@ def dump(data: dict[str, object]) -> str:
         for item in data["principles"]
     )
     rules = ",\n".join(
-        "    " + json.dumps(item, ensure_ascii=False) for item in data["rules"]
+        "    " + json.dumps(item, ensure_ascii=False)
+        for item in data[TEXT_RULES]
     )
     body = f"[\n{rules}\n  ]" if rules else "[]"
     standard = json.dumps(data["standard"])
@@ -235,14 +239,14 @@ def main() -> int:
     parser.add_argument("names", nargs="+")
     args = parser.parse_args()
     try:
-        document = STANDARD.read_text(encoding="utf-8")
-        data = json.loads(RULES.read_text(encoding="utf-8"))
+        document = STANDARD.read_text(encoding=ENCODING)
+        data = json.loads(RULES.read_text(encoding=ENCODING))
         merged = merge(data, document, args.names)
         catalogue.Catalogue(merged)
     except (OSError, ValueError, catalogue.CatalogueError) as error:
         print(f"import_family: {error}", file=sys.stderr)
         return 2
-    RULES.write_text(dump(merged), encoding="utf-8")
+    RULES.write_text(dump(merged), encoding=ENCODING)
     return 0
 
 

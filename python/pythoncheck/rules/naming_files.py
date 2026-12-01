@@ -18,6 +18,9 @@ from pythoncheck import standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
+SLASH = "/"
+SUFFIX = ".py"
+
 SPECIAL_FILES = frozenset({"__init__", "__main__", "conftest"})
 ASSERT_METHODS = ("assert", "fail")
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -32,8 +35,8 @@ def stem_of(path: str) -> str:
     Returns:
         The name of a file without its folder and its `.py`.
     """
-    name = path.rsplit("/", 1)[-1]
-    return name[:-3] if name.endswith(".py") else name
+    name = path.rsplit(SLASH, 1)[-1]
+    return name[:-3] if name.endswith(SUFFIX) else name
 
 
 class NoModuleShadowing(base.Rule):
@@ -89,9 +92,9 @@ class FileNameForm(base.Rule):
         Returns:
             A file name that is not lower_with_under.
         """
-        name = source.path.rsplit("/", 1)[-1]
-        stem = name[:-3] if name.endswith(".py") else name
-        if name.endswith(".py") and is_lower_with_under(stem):
+        name = source.path.rsplit(SLASH, 1)[-1]
+        stem = name[:-3] if name.endswith(SUFFIX) else name
+        if name.endswith(SUFFIX) and is_lower_with_under(stem):
             return base.Outcome(True)
         found = base.Finding(
             1, 1, "the file name is not lower case with underscores")
@@ -199,7 +202,7 @@ class TestNames(base.Rule):
             A test file with another name, and each function that checks
             something and is not named `test_...`.
         """
-        name = source.path.rsplit("/", 1)[-1]
+        name = source.path.rsplit(SLASH, 1)[-1]
         stem = stem_of(source.path)
         found = []
         if not name.startswith("test_") and stem not in SPECIAL_FILES:

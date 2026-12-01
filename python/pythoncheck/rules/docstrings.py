@@ -19,15 +19,19 @@ __all__ = [
 ]
 
 import ast
+import itertools
 from typing import override
 
 from pythoncheck import literals, nodes, publicity
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
+RETURNS = "Returns:"
+NEWLINE = "\n"
+
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 OWNERS = (ast.Module, ast.ClassDef) + FUNCTIONS
-ORDER = ("Args:", "Returns:", "Yields:", "Raises:")
+ORDER = ("Args:", RETURNS, "Yields:", "Raises:")
 WRONG_TITLES = frozenset(
     {"Arguments:", "Parameters:", "Params:", "Return:", "Yield:", "Raise:",
      "Raise:", "Exceptions:"}
@@ -134,10 +138,10 @@ class DocstringSummary(base.TreeRule):
         if not start.startswith('"""'):
             details.append("a docstring that does not use triple double "
                            "quotes")
-        if not literals.is_summary(value.split("\n")[0]):
+        if not literals.is_summary(value.split(NEWLINE)[0]):
             details.append("a summary that is not one sentence with a "
                            "full stop")
-        elif "\n" in value.rstrip(" ") and "\n" not in value.strip():
+        elif NEWLINE in value.rstrip(" ") and NEWLINE not in value.strip():
             details.append("a one-line docstring that does not close on "
                            "its line")
         return [_at_docstring(source, statement, text) for text in details]
@@ -156,9 +160,9 @@ class DocstringLayout(base.TreeRule):
         found = []
         for _, statement in _owned(tree):
             value = statement.value.value
-            if "\n" not in value.strip():
+            if NEWLINE not in value.strip():
                 continue
-            lines = value.split("\n")
+            lines = value.split(NEWLINE)
             if lines[1].strip():
                 found.append(_at_docstring(
                     source, statement, "no blank line after the summary"))
@@ -191,7 +195,7 @@ def _entries_after(lines: list[str], index: int, indent: int) -> list[str]:
 
 def _parse_sections(value: str) -> list[tuple[str, int, int, list[str]]]:
     # Find the sections of a docstring.
-    lines = value.split("\n")
+    lines = value.split(NEWLINE)
     titles = set(ORDER) | WRONG_TITLES | {"Attributes:"}
     found = []
     for index, line in enumerate(lines):
@@ -298,7 +302,7 @@ class GeneratorYields(base.TreeRule):
             for title, index, indent, _ in _parse_sections(
                 statement.value.value
             ):
-                if title == "Returns:":
+                if title == RETURNS:
                     found.append(_section_finding(
                         source, statement, index, indent,
                         "a generator documents `Returns:`, not `Yields:`"))
@@ -362,7 +366,7 @@ class ReturnsDocumented(base.TreeRule):
             if _is_generator(function):
                 wanted = "Yields:"
             elif _gives_value(function):
-                wanted = "Returns:"
+                wanted = RETURNS
             else:
                 continue
             if wanted not in titles:
@@ -397,12 +401,11 @@ def _listed(doc: ast.Expr | None) -> set[str]:
     # Collect the names that an `Attributes:` section lists.
     if doc is None:
         return set()
-    return {
-        entry
-        for title, _, _, entries in _parse_sections(doc.value.value)
+    sections = _parse_sections(doc.value.value)
+    return set(itertools.chain.from_iterable(
+        entries for title, _, _, entries in sections
         if title == "Attributes:"
-        for entry in entries
-    }
+    ))
 
 
 class AttributesListed(base.TreeRule):

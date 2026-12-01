@@ -4,7 +4,6 @@
 The tool refuses a clause with a missing sample, and a sample that
 proves no clause (test strategy, section 1).
 """
-import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -22,7 +21,7 @@ class TheManifests(unittest.TestCase):
     def test_the_committed_manifests_match_the_tool(self):
         manifests, _ = make_clauses.render()
         for path, text in manifests.items():
-            with self.subTest(path=os.path.relpath(path, ROOT)):
+            with self.subTest(path=Path(path).relative_to(ROOT).as_posix()):
                 self.assertEqual(Path(path).read_text(encoding="utf-8"), text)
 
     def test_every_clause_has_two_samples(self):

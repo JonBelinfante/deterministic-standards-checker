@@ -9,6 +9,8 @@ imports.
 
 __all__ = ["FAMILIES", "all_rules"]
 
+import itertools
+
 from pythoncheck.rules import (
     annotations,
     base,
@@ -83,7 +85,10 @@ def all_rules() -> tuple[base.Rule, ...]:
     Raises:
         ValueError: Two rules have the same identifier.
     """
-    rules = [cls() for family in FAMILIES for cls in family.RULES]
+    classes = itertools.chain.from_iterable(
+        family.RULES for family in FAMILIES
+    )
+    rules = [cls() for cls in classes]
     rules.sort(key=lambda rule: rule.rule_id)
     for first, second in zip(rules, rules[1:], strict=False):
         if first.rule_id == second.rule_id:

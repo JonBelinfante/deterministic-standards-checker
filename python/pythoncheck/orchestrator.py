@@ -143,7 +143,8 @@ class Orchestrator:
         """
         if not isinstance(outcome, base.Outcome):
             raise DidNotRunError(
-                f"rule {rule.rule_id} did not return an outcome for {source.path}"
+                f"rule {rule.rule_id} did not return an outcome "
+                f"for {source.path}"
             )
         if outcome.findings and not outcome.applicable:
             raise DidNotRunError(

@@ -114,7 +114,8 @@ class TheLimits(unittest.TestCase):
         self.assertEqual((error.line, error.column), (2, 4 + 100))
 
     def test_the_limits_are_below_those_of_every_python(self):
-        # Python 3.12 fails at about 9,996 terms, 200 brackets and 99 indents.
+        # Python 3.12 fails at about 9,996 terms, 200 brackets and 99
+        # indents.
         self.assertLess(tree.LIMITS["bracket depth"], 200)
         self.assertLess(tree.LIMITS["indent depth"], 99)
         self.assertLess(tree.LIMITS["tokens in a logical line"], 2 * 9996)

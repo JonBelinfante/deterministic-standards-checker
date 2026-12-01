@@ -20,6 +20,9 @@ from pythoncheck import names, nodes, scope_model, scopes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
+WARNING = "Warning"
+CLASS = "class"
+
 VARIABLES = frozenset(
     {"assign", "unpack", "annassign", "augassign", "walrus", "for",
      "comprehension", "with", "except", "match"}
@@ -29,10 +32,10 @@ LOOP_NAMES = "ijk"
 NEVER = "lOI"
 EXCEPTION_BASES = frozenset(
     {"Exception", "BaseException", "KeyboardInterrupt", "SystemExit",
-     "GeneratorExit", "StopIteration", "StopAsyncIteration", "Warning",
+     "GeneratorExit", "StopIteration", "StopAsyncIteration", WARNING,
      "ExceptionGroup", "BaseExceptionGroup"}
 )
-EXCEPTION_ENDINGS = ("Error", "Exception", "Warning")
+EXCEPTION_ENDINGS = ("Error", "Exception", WARNING)
 
 
 def is_type_binding(binding: scope_model.Binding) -> bool:
@@ -75,7 +78,7 @@ def exempt_from_snake(
         return profile == "test" and name in standard.UNITTEST_HOOKS
     if binding.kind in VARIABLES:
         constant = names.is_upper(name)
-        shared = binding.scope.kind in ("module", "class")
+        shared = binding.scope.kind in ("module", CLASS)
         return (constant and shared) or is_type_binding(binding)
     return False
 
@@ -145,8 +148,8 @@ def exception_fault(node: ast.ClassDef, known: set[object]) -> str:
     if not is_exception_class(node, known):
         return ""
     bases = {nodes.call_name(parent) for parent in node.bases}
-    warning = any(name.endswith("Warning") for name in bases)
-    ending = "Warning" if warning else "Error"
+    warning = any(name.endswith(WARNING) for name in bases)
+    ending = WARNING if warning else "Error"
     if node.name.endswith(ending):
         return ""
     return f"the name of an exception class does not end in `{ending}`"
@@ -203,7 +206,7 @@ class ClassNames(base.TreeRule):
             if not names.is_pascal(bound.name):
                 found.append(base.at_node(
                     source, bound.node, "a type name that is not Pascal case"))
-            elif bound.kind == "class":
+            elif bound.kind == CLASS:
                 fault = exception_fault(bound.node, known)
                 if fault:
                     found.append(base.at_node(source, bound.node, fault))
@@ -219,7 +222,7 @@ class ClassNames(base.TreeRule):
             True when a binding names a class, an alias or a type
             variable.
         """
-        if binding.kind in ("class", "alias", "typeparam"):
+        if binding.kind in (CLASS, "alias", "typeparam"):
             return True
         return binding.kind in VARIABLES and is_type_binding(binding)
 
