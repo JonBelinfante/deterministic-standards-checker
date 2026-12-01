@@ -12,10 +12,10 @@ Exit codes:
 """
 
 import argparse
+from collections.abc import Sequence
 import logging
 import pathlib
 import sys
-from collections.abc import Sequence
 
 EXIT_OK = 0
 EXIT_UNREADABLE = 1

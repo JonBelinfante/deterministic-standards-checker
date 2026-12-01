@@ -10,11 +10,11 @@ __all__ = [
     "save_stock",
 ]
 
+from dataclasses import asdict, dataclass
+from enum import Enum
 import json
 import logging
 import pathlib
-from dataclasses import asdict, dataclass
-from enum import Enum
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +94,7 @@ class Stock:
             The item, with its new quantity.
 
         Raises:
-            StockError: There is no such item, or fewer units than asked.
+            StockError: There is no such item, or too few units.
         """
         item = self.items.get(name)
         if item is None:

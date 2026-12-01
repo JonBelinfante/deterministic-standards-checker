@@ -3,8 +3,8 @@
 
 __all__ = ["TextStats", "count_words", "describe", "measure", "preview"]
 
-import re
 from dataclasses import dataclass
+import re
 
 MAX_PREVIEW = 20
 WORD = re.compile(r"[A-Za-z0-9_']+")

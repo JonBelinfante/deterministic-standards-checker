@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot
 
 # Every test.
 py-test:
@@ -41,3 +41,11 @@ py-docs:
 # Copy one family of rules from the standard into rules.json: make py-import FAMILY="STRUCT IMP".
 py-import:
 	$(PYTHON) -B -m tools.import_family $(FAMILY)
+
+# Check the comfort files. Every file must conform.
+py-run:
+	$(PYTHON) -B -m pythoncheck check --root testdata/comfort inventory.py line_report.py test_text_stats.py text_stats.py
+
+# Record the verdict on the comfort files. Read the diff.
+py-snapshot:
+	$(PYTHON) -B -m pythoncheck check --root testdata/comfort --format json inventory.py line_report.py test_text_stats.py text_stats.py > testdata/comfort/expected.json
