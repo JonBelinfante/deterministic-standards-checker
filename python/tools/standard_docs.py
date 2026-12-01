@@ -60,7 +60,7 @@ def profiles_text(letters: tuple[str, ...]) -> str:
         letters: The letters.
 
     Returns:
-        The result.
+        The profiles, as the standard writes them.
     """
     if letters == catalogue.PROFILE_LETTERS:
         return "all"
@@ -111,7 +111,7 @@ def escape(cell: str) -> str:
         cell: The cell.
 
     Returns:
-        The result.
+        The cell, with its bars escaped.
     """
     return cell.replace("|", "\\|")
 
@@ -186,7 +186,7 @@ def main() -> int:
     """Write the tables, or check them.
 
     Returns:
-        The result.
+        The exit code.
     """
     parser = argparse.ArgumentParser(prog="standard_docs")
     parser.add_argument("--check", action="store_true")

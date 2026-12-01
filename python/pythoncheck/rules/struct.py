@@ -108,7 +108,7 @@ class FileLength(base.Rule):
         return base.Outcome(True, (found,))
 
 
-def stage_of(statement: ast.AST, first: bool) -> int:
+def stage_of(statement: ast.AST, *, first: bool) -> int:
     """Say where a statement belongs in the order of a module.
 
     Args:
@@ -152,7 +152,7 @@ class ModuleOrder(base.TreeRule):
         found = []
         highest = 0
         for index, statement in enumerate(tree.body):
-            stage = stage_of(statement, index == 0)
+            stage = stage_of(statement, first=index == 0)
             if stage == 4:
                 continue
             if stage < highest:

@@ -19,6 +19,7 @@ __all__ = [
 ]
 
 import ast
+import collections
 import warnings
 
 from pythoncheck import standard
@@ -156,9 +157,7 @@ def is_raw(literal: str) -> bool:
 
 
 def docstrings(module: ast.Module) -> tuple[object, ...]:
-    """Find the docstring constants of a module.
-
-    Its classes and functions.
+    """Find the docstrings of a module, its classes and functions.
 
     Args:
         module: The syntax tree of a file.
@@ -188,9 +187,7 @@ def is_text(node: ast.AST) -> bool:
 
 
 def string_literals(module: ast.Module) -> tuple[object, ...]:
-    """Find the string literals that are not docstrings.
-
-    Or f-string parts.
+    """Find the string literals, but not docstrings or f-string parts.
 
     Args:
         module: The syntax tree of a file.
@@ -223,11 +220,11 @@ def repeated(module: ast.Module) -> tuple[object, ...]:
         One tuple of the nodes for each repeated string, in the order of
         its first appearance.
     """
-    groups: dict[str, object] = {}
-    for node in string_literals(module):
-        if node.value:
-            groups.setdefault(node.value, []).append(node)
+    found = [node for node in string_literals(module) if node.value]
+    counts = collections.Counter(node.value for node in found)
     limit = standard.THRESHOLDS["repeated string"]
     return tuple(
-        tuple(nodes) for nodes in groups.values() if len(nodes) > limit
+        tuple(node for node in found if node.value == value)
+        for value, count in counts.items()
+        if count > limit
     )

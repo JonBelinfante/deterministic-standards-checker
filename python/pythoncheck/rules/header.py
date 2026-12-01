@@ -65,14 +65,12 @@ class Shebang(base.Rule):
     def fault(self, profile: str | None, first: str) -> str:
         """Say what is wrong with the first line.
 
-        Or give an empty string.
-
         Args:
             profile: The profile.
             first: The first one.
 
         Returns:
-            The result.
+            What is wrong, or an empty string when nothing is.
         """
         if profile == "script" and first != SHEBANG:
             return f"the first line of a script is not exactly `{SHEBANG}`"
@@ -118,7 +116,7 @@ class SummarySentence(base.TreeRule):
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         """Report a summary line that is not one sentence.
 
-        With a full stop.
+        The sentence ends with a full stop.
 
         A file with no docstring is not applicable, because HDR-002
         judges that.
@@ -193,7 +191,9 @@ class NoSuppressions(base.TokenRule):
 
     rule_id = "PYT-HDR-005"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each comment that holds a suppression marker.
 
         Args:

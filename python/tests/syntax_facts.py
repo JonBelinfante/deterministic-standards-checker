@@ -106,7 +106,7 @@ def record():
     """Write the digest of each file, and say how many there are.
 
     Returns:
-        The result.
+        The number of files recorded.
     """
     found = digests()
     DIGEST.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n",

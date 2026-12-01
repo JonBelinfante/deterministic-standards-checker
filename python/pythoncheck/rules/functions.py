@@ -23,7 +23,7 @@ __all__ = [
 import ast
 from typing import override
 
-from pythoncheck import complexity, nodes, scopes, standard
+from pythoncheck import complexity, nodes, scope_model, scopes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -128,8 +128,8 @@ class NoMutableDefaults(base.TreeRule):
 
 
 def _enclosing_reads(
-    scope: scopes.Scope, facts: scopes.Analysis
-) -> list[scopes.Read]:
+    scope: scope_model.Scope, facts: scope_model.Analysis
+) -> list[scope_model.Read]:
     # List the reads in a scope, or in code inside it, that resolve to
     # the scope around it and are not `self` or `cls`.
     found = []
@@ -200,7 +200,9 @@ def _positional_with_defaults(
     arguments = function.args
     positional = arguments.posonlyargs + arguments.args
     defaults = [None] * (len(positional) - len(arguments.defaults))
-    return list(zip(positional, defaults + list(arguments.defaults), strict=False))
+    return list(
+        zip(positional, defaults + list(arguments.defaults), strict=False)
+    )
 
 
 class BooleanKeywordOnly(base.TreeRule):

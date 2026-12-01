@@ -23,11 +23,11 @@ import hashlib
 import json
 from pathlib import Path
 import pkgutil
+from typing import Self
 
 ID_PREFIX = "PYT-"
 PROFILE_LETTERS = ("S", "L", "T")
 STAGES = (1, 2, 3, 4)
-TEXT_FIELDS = ("text", "why", "fix")
 
 
 class CatalogueError(Exception):
@@ -75,7 +75,7 @@ class RuleInfo:
 class Catalogue:
     """The rules, indexed by identifier.
 
-    And the standard they belong to.
+    It also holds the standard that they belong to.
 
     Attributes:
         standard_name: The name of the standard.
@@ -137,8 +137,9 @@ class Catalogue:
                 raise CatalogueError(f"rule {rule.id} cites unknown "
                                      f"principle {principle}")
         self.check_profiles(rule)
-        for name in TEXT_FIELDS:
-            if not getattr(rule, name).strip():
+        texts = (("text", rule.text), ("why", rule.why), ("fix", rule.fix))
+        for name, value in texts:
+            if not value.strip():
                 raise CatalogueError(f"rule {rule.id} has no {name}")
 
     def check_profiles(self, rule: RuleInfo) -> None:
@@ -155,7 +156,7 @@ class Catalogue:
                                      f"is not one of {PROFILE_LETTERS}")
 
     @classmethod
-    def load(cls, path: Path | None = None) -> "Catalogue":
+    def load(cls, path: Path | None = None) -> Self:
         """Read the catalogue.
 
         Args:

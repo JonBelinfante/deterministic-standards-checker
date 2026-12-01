@@ -114,7 +114,7 @@ def check(
         out: Where the report is written.
 
     Returns:
-        The result.
+        The exit code: 0 when every file conforms, else 1.
     """
     root = Path(args.root)
     if not root.is_dir():
@@ -148,7 +148,7 @@ def run(
         out: Where the report is written.
 
     Returns:
-        The result.
+        The exit code of the command.
     """
     if args.command == "version":
         out.write(f"{PROGRAM} {version.__version__}\n")
@@ -197,6 +197,38 @@ def defaults(
     return found, made
 
 
+FAULTS = (
+    sources.InputError,
+    DidNotRunError,
+    deadline.TimeLimitError,
+    catalogue.CatalogueError,
+    ValueError,
+)
+
+
+def fault_exit(error: Exception, err: TextIO) -> int:
+    """Write what stopped the run and give the exit code.
+
+    Args:
+        error: The fault that stopped the run.
+        err: Where errors go.
+
+    Returns:
+        2 for a fault in the input, 3 when the checker did not run.
+    """
+    if isinstance(error, sources.InputError):
+        err.write(f"{PROGRAM}: {error}\n")
+        return EXIT_INPUT_ERROR
+    if isinstance(error, DidNotRunError):
+        reason = error.reason
+    elif isinstance(error, deadline.TimeLimitError):
+        reason = str(error)
+    else:
+        reason = type(error).__name__
+    err.write(f"{PROGRAM}: did not run: {reason}\n")
+    return EXIT_DID_NOT_RUN
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -227,15 +259,5 @@ def main(
     try:
         found, made = defaults(data, rules)
         return run(args, found, made, clock, out)
-    except sources.InputError as error:
-        err.write(f"{PROGRAM}: {error}\n")
-        return EXIT_INPUT_ERROR
-    except DidNotRunError as error:
-        err.write(f"{PROGRAM}: did not run: {error.reason}\n")
-        return EXIT_DID_NOT_RUN
-    except deadline.TimeLimitError as error:
-        err.write(f"{PROGRAM}: did not run: {error}\n")
-        return EXIT_DID_NOT_RUN
-    except (catalogue.CatalogueError, ValueError) as error:
-        err.write(f"{PROGRAM}: did not run: {type(error).__name__}\n")
-        return EXIT_DID_NOT_RUN
+    except FAULTS as error:
+        return fault_exit(error, err)

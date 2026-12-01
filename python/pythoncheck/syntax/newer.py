@@ -58,7 +58,9 @@ def find(found: tuple[tokens.Token, ...]) -> tuple[NewerForm, ...]:
     return tuple(forms)
 
 
-def classify(kept: list[object], index: int, token: tokens.Token) -> str | None:
+def classify(
+    kept: list[object], index: int, token: tokens.Token
+) -> str | None:
     """Say which newer form, if any, starts at a token.
 
     Args:
@@ -67,7 +69,7 @@ def classify(kept: list[object], index: int, token: tokens.Token) -> str | None:
         token: The token.
 
     Returns:
-        The result.
+        The name of the form, or None when no form starts here.
     """
     if is_template(kept, index, token):
         return FORMS[1]
@@ -104,7 +106,7 @@ def is_template(kept: list[object], index: int, token: tokens.Token) -> bool:
 
 
 def depth_change(token: tokens.Token) -> int:
-    """Give 1 for an opening bracket.
+    """Say how a token changes the bracket depth.
 
     -1 for a closing one and 0 otherwise.
 
@@ -112,7 +114,7 @@ def depth_change(token: tokens.Token) -> int:
         token: The token.
 
     Returns:
-        The result.
+        1 for an opening bracket, -1 for a closing one, else 0.
     """
     if token.kind != "OP":
         return 0
@@ -124,7 +126,7 @@ def depth_change(token: tokens.Token) -> int:
 def next_mark(kept: list[object], start: int) -> str:
     """Give the first colon or comma outside brackets.
 
-    Or an empty string.
+    Give an empty string when there is none.
 
     The scan stops at the end of the line.
 

@@ -141,7 +141,9 @@ class TheStringLiterals(unittest.TestCase):
 
 class TheRepeatedStrings(unittest.TestCase):
     def found(self, source: str) -> list[object]:
-        return [_texts(group) for group in literals.repeated(ast.parse(source))]
+        return [
+            _texts(group) for group in literals.repeated(ast.parse(source))
+        ]
 
     def test_twice_is_allowed_and_three_times_is_found(self):
         self.assertEqual(self.found("a = 'x'\nb = 'x'\n"), [])

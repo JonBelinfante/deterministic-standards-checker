@@ -4,7 +4,7 @@
 import ast
 import unittest
 
-from pythoncheck import nodes, scopes
+from pythoncheck import nodes, scope_model, scopes
 from pythoncheck.rules import naming
 from pythoncheck.sources import Source
 from pythoncheck.syntax import parse
@@ -23,7 +23,7 @@ def _positions(rule, data: bytes | str) -> list[object]:
             for item in rule.check(_source_of(data)).findings]
 
 
-def _binding_of(text: str, name: str) -> scopes.Binding:
+def _binding_of(text: str, name: str) -> scope_model.Binding:
     facts = scopes.analyse(ast.parse(text))
     return next(item for item in facts.bindings if item.name == name)
 

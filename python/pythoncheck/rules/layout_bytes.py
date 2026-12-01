@@ -29,13 +29,13 @@ class NoByteOrderMark(base.Rule):
     def check_source(self, source: Source) -> base.Outcome:
         """Report a byte order mark.
 
-        And the first byte that is not UTF-8.
+        Report the first byte that is not UTF-8.
 
         Args:
             source: The file being judged.
 
         Returns:
-            A byte order mark, and the first byte that is not UTF-8.
+            The outcome, with a finding for each line.
         """
         decoded = source.parsed.decoded
         found = []
@@ -60,7 +60,7 @@ class LineEndings(base.Rule):
             source: The file being judged.
 
         Returns:
-            The first carriage return.
+            The outcome, with a finding for each line.
         """
         decoded = source.parsed.decoded
         if not decoded.cr:
@@ -123,15 +123,14 @@ class Indentation(base.Rule):
     def check_source(self, source: Source) -> base.Outcome:
         """Report the first line indented with a tab.
 
-        And each block that is not four spaces deeper than the block
-        around it.
+        Report each block that is not four spaces deeper than its
+        parent.
 
         Args:
             source: The file being judged.
 
         Returns:
-            The first line indented with a tab, and each block that is
-            not four spaces deeper than the block around it.
+            The outcome, with a finding for each line.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -199,7 +198,7 @@ class TrailingSpace(base.Rule):
             source: The file being judged.
 
         Returns:
-            The result.
+            The outcome, with a finding for each line.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()

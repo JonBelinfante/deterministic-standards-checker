@@ -186,7 +186,7 @@ class Rule:
         """The identifier without the prefix, such as `LAY-001`.
 
         Returns:
-            The result.
+            The identifier without its prefix.
         """
         return self.rule_id.split("-", 1)[-1]
 
@@ -263,7 +263,9 @@ class TokenRule(Rule):
             return Outcome()
         return self.check_tokens(split.tokens, source)
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> Outcome:
         """Judge the tokens of a file.
 
         A rule writes this.

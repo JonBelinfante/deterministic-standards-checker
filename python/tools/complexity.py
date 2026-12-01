@@ -54,7 +54,7 @@ def score(function: ast.AST) -> int:
         function: The function definition.
 
     Returns:
-        The result.
+        The complexity of the function.
     """
     total = 1
     pending = list(ast.iter_child_nodes(function))
@@ -77,7 +77,7 @@ def weight(node: ast.AST) -> int:
         node: The syntax node.
 
     Returns:
-        The result.
+        What the node adds to the count.
     """
     if isinstance(node, DECISIONS):
         return 1
@@ -89,7 +89,7 @@ def weight(node: ast.AST) -> int:
 
 
 def functions(source: str) -> list[tuple[str, int, int]]:
-    """(qualified name, line, score) for every function in a module.
+    """Score every function of a module.
 
     Methods as Class.method and nested as outer.inner.
 
@@ -97,7 +97,7 @@ def functions(source: str) -> list[tuple[str, int, int]]:
         source: The file being judged.
 
     Returns:
-        The result.
+        A (qualified name, line, score) triple for each function.
     """
     found: list[tuple[str, int, int]] = []
 
@@ -117,7 +117,7 @@ def functions(source: str) -> list[tuple[str, int, int]]:
 
 
 def python_files(root: str, folders: list[str]):
-    """(path relative to the root with `/`.
+    """List the Python files under some folders.
 
     Full path) of each Python file under the folders, in a fixed order.
 
@@ -126,7 +126,8 @@ def python_files(root: str, folders: list[str]):
         folders: The folders.
 
     Yields:
-        The result.
+        The path relative to the root, with `/`, and the full path of
+        each file.
     """
     for folder in folders:
         for here, dirs, names in os.walk(os.path.join(root, folder)):
@@ -141,7 +142,7 @@ def python_files(root: str, folders: list[str]):
 def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[
     str, tuple[int, int]
 ]:
-    """{"path::name".
+    """Score every function under the folders.
 
     (score, line)} for every function under the folders.
 
@@ -152,7 +153,7 @@ def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[
         folders: The folders.
 
     Returns:
-        The result.
+        A dictionary of `path::name` to (score, line).
     """
     scores: dict[str, tuple[int, int]] = {}
     for relative, path in python_files(root, folders or FOLDERS):
@@ -165,7 +166,7 @@ def measure(root: str = ROOT, folders: list[str] | None = None) -> dict[
 
 
 def free_key(scores: dict[str, object], key: str) -> str:
-    """The key, or the key with #2.
+    """Give a key that is not used yet.
 
     #3 and so on when the name is already used in the file.
 
@@ -174,7 +175,7 @@ def free_key(scores: dict[str, object], key: str) -> str:
         key: The key.
 
     Returns:
-        The result.
+        The key, or the key with `#2` and the next number.
     """
     free, number = key, 1
     while free in scores:

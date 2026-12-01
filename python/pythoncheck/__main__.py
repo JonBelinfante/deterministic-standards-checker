@@ -24,7 +24,7 @@ def main() -> int:
     """Run the command line on the arguments of the process.
 
     Returns:
-        The result.
+        The exit code of the run.
     """
     return cli.main(sys.argv[1:])
 

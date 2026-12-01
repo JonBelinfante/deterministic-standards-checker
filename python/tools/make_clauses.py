@@ -43,7 +43,7 @@ def load_clauses(clauses_dir: str = CLAUSES_DIR) -> dict[
         clauses_dir: The clauses dir.
 
     Returns:
-        The result.
+        The clauses, by rule.
     """
     by_rule: dict[str, list[tuple[object, ...]]] = defaultdict(list)
     for path in sorted(glob.glob(os.path.join(clauses_dir, "*.py"))):
@@ -69,7 +69,7 @@ def render(golden: str = GOLDEN, clauses_dir: str = CLAUSES_DIR) -> tuple[
         clauses_dir: The clauses dir.
 
     Returns:
-        The result.
+        The manifest text for each rule, and the problems found.
     """
     problems: list[str] = []
     manifests: dict[str, str] = {}
@@ -81,15 +81,17 @@ def render(golden: str = GOLDEN, clauses_dir: str = CLAUSES_DIR) -> tuple[
                 folder, short, number, positive, negative
             )
             lines.append(f"{short}.c{number}\t{text}\t{positive}\t{negative}")
-        manifests[os.path.join(folder, "clauses.txt")] = "\n".join(lines) + "\n"
+        manifests[os.path.join(folder, "clauses.txt")] = "\n".join(
+            lines
+        ) + "\n"
         problems += unused_samples(folder, short, clauses)
     return manifests, problems
 
 
 def missing_samples(folder: str, short: str, number: int, positive: str, negative: str) -> list[str]:
-    """A clause names a passing and a failing sample.
+    """List the clauses that name a sample that is missing.
 
-    And each must exist.
+    Each sample that a clause names must exist.
 
     Args:
         folder: The folder.
@@ -99,7 +101,7 @@ def missing_samples(folder: str, short: str, number: int, positive: str, negativ
         negative: The negative.
 
     Returns:
-        The result.
+        A sentence for each missing sample.
     """
     return [
         f"{short}.c{number}: no {kind} sample called {name}"
@@ -111,7 +113,7 @@ def missing_samples(folder: str, short: str, number: int, positive: str, negativ
 def unused_samples(folder: str, short: str, clauses: list[object]) -> list[
     str
 ]:
-    """A sample that no clause names proves nothing.
+    """List the samples that no clause names.
 
     Args:
         folder: The folder.
@@ -119,7 +121,7 @@ def unused_samples(folder: str, short: str, clauses: list[object]) -> list[
         clauses: The clauses.
 
     Returns:
-        The result.
+        A sentence for each such sample.
     """
     used = set()
     for _, _, positive, negative in clauses:

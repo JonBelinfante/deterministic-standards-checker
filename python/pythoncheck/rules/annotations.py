@@ -440,8 +440,12 @@ def defaulted(
     """
     arguments = function.args
     positional = arguments.posonlyargs + arguments.args
-    pairs = list(zip(reversed(positional), reversed(arguments.defaults), strict=False))
-    return pairs + list(zip(arguments.kwonlyargs, arguments.kw_defaults, strict=False))
+    pairs = list(
+        zip(reversed(positional), reversed(arguments.defaults), strict=False)
+    )
+    return pairs + list(
+        zip(arguments.kwonlyargs, arguments.kw_defaults, strict=False)
+    )
 
 
 class NoImplicitOptional(base.TreeRule):
@@ -450,9 +454,9 @@ class NoImplicitOptional(base.TreeRule):
     rule_id = "PYT-TYPE-008"
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report an annotated parameter that defaults to a bare `None`.
+        """Report a bare `None` default that the annotation forbids.
 
-        Its annotation does not list `None`.
+        The annotation does not list `None`.
 
         Args:
             tree: The syntax tree of a file.

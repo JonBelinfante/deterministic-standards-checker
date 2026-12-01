@@ -204,7 +204,7 @@ def dump(data: dict[str, object]) -> str:
         data: The data.
 
     Returns:
-        The result.
+        The text of the file.
     """
     principles = ",\n".join(
         "    " + json.dumps(item, ensure_ascii=False)
@@ -229,7 +229,7 @@ def main() -> int:
     """Copy the families and rules named on the command line.
 
     Returns:
-        The result.
+        The exit code.
     """
     parser = argparse.ArgumentParser(prog="import_family")
     parser.add_argument("names", nargs="+")

@@ -42,14 +42,14 @@ def _source_of(path: Path) -> Source:
 
 
 def problems(rule: base.Rule, root: Path) -> list[object]:
-    """What is wrong with the samples of one rule, as sentences.
+    """List what is wrong with the samples of one rule.
 
     Args:
         rule: The rule.
         root: The root folder.
 
     Returns:
-        The result.
+        A sentence for each fault found in the samples.
     """
     found = []
     for kind in KINDS:
@@ -62,7 +62,7 @@ def problems(rule: base.Rule, root: Path) -> list[object]:
 
 
 def sample_problems(rule: base.Rule, kind: str, path: Path) -> list[object]:
-    """What is wrong with one sample.
+    """List what is wrong with one sample.
 
     Args:
         rule: The rule.
@@ -70,7 +70,7 @@ def sample_problems(rule: base.Rule, kind: str, path: Path) -> list[object]:
         path: The path.
 
     Returns:
-        The result.
+        A sentence for each fault found in the sample.
     """
     name = f"{rule.rule_id} {kind}/{path.name}"
     if not path.with_suffix(".expected").exists():

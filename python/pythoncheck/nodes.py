@@ -226,7 +226,7 @@ def walk_outside(
     return found
 
 
-def inside_main(tree: ast.Module, guarded: bool) -> set[int]:
+def inside_main(tree: ast.Module, *, guarded: bool) -> set[int]:
     """Collect the identity of every node in `main()`.
 
     Args:
@@ -588,7 +588,7 @@ def defined_names(tree: ast.Module) -> set[object]:
     return found
 
 
-def allowed_at_top(statement: ast.AST, first: bool) -> bool:
+def allowed_at_top(statement: ast.AST, *, first: bool) -> bool:
     """May a statement stand at module level, outside any function?.
 
     Imports, definitions, assignments to names, the docstring and an `if

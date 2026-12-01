@@ -45,7 +45,8 @@ class Source:
         Empty when not valid UTF-8.
 
         Returns:
-            The result.
+            The decoded text, or an empty string when the bytes are not
+            valid UTF-8.
         """
         return self.parsed.decoded.text
 
@@ -54,7 +55,7 @@ class Source:
         """The lines of the text, without line endings.
 
         Returns:
-            The result.
+            The lines, in order.
         """
         found = self.text.split("\n")
         if found[-1] == "":
@@ -66,7 +67,7 @@ class Source:
         """The profile the file declares, or None.
 
         Returns:
-            The result.
+            The name of the profile, or None.
         """
         return self.parsed.profile
 

@@ -92,7 +92,7 @@ def is_pascal(name: str) -> bool:
         underscore.
     """
     text = name[1:] if name.startswith("_") else name
-    if not text or not text[0] in string.ascii_uppercase:
+    if not text or text[0] not in string.ascii_uppercase:
         return False
     return set(text) <= CAMEL
 

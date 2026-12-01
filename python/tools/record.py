@@ -28,7 +28,7 @@ def main() -> int:
     """Write the baseline that the command line names.
 
     Returns:
-        The result.
+        The exit code.
     """
     names = sys.argv[1:]
     if names == ["digest"]:

@@ -65,7 +65,7 @@ def limit_kind(token: tokens.Token, state: dict[str, object]) -> str | None:
         state: The state.
 
     Returns:
-        The result.
+        The kind of limit that the token passes, or None.
     """
     state["line"] = 0 if token.kind == "NEWLINE" else state["line"] + 1
     state["bracket"] += bracket_step(token)
@@ -103,7 +103,7 @@ def passes_a_limit(state: dict[str, object]) -> bool:
 
 
 def bracket_step(token: tokens.Token) -> int:
-    """Give 1 for an opening bracket.
+    """Say how a token changes the bracket depth.
 
     -1 for a closing one and 0 otherwise.
 
@@ -111,7 +111,7 @@ def bracket_step(token: tokens.Token) -> int:
         token: The token.
 
     Returns:
-        The result.
+        1 for an opening bracket, -1 for a closing one, else 0.
     """
     if token.kind != "OP":
         return 0

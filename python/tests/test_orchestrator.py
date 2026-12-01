@@ -137,7 +137,9 @@ class TheOrder(unittest.TestCase):
 
     def test_the_order_of_the_files_does_not_change_the_result(self):
         files = [_source("a.py"), _source("b.py"), _source("c.py")]
-        self.assertEqual(_run([_fake(1)], files), _run([_fake(1)], files[::-1]))
+        self.assertEqual(
+            _run([_fake(1)], files), _run([_fake(1)], files[::-1])
+        )
 
 
 class TheFaults(unittest.TestCase):
@@ -151,7 +153,9 @@ class TheFaults(unittest.TestCase):
         self.assertEqual(reason, "rule PYT-FAKE-001 failed on a.py (KeyError)")
 
     def test_what_a_rule_raised_is_never_printed(self):
-        reason = self.refused([_fake(1, raises=ValueError("password=hunter2"))])
+        reason = self.refused(
+            [_fake(1, raises=ValueError("password=hunter2"))]
+        )
         self.assertNotIn("hunter2", reason)
 
     def test_a_deep_recursion_in_a_rule_stops_the_run(self):

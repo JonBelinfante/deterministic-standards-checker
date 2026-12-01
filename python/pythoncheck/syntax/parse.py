@@ -35,7 +35,7 @@ class Parsed:
         """The syntax tree, or None when the tree rules do not apply.
 
         Returns:
-            The result.
+            The tree of the file, or None.
         """
         return self.tree.module if self.tree else None
 
@@ -73,7 +73,7 @@ def with_tokens(
         split: The split.
 
     Returns:
-        The result.
+        The result, with its tree, its newer forms or its error.
     """
     forms = newer.find(split.tokens)
     if forms:

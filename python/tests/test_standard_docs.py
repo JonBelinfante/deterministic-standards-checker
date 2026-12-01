@@ -39,7 +39,9 @@ EMPTY = {
 }
 
 
-def _full_catalogue(document: str, families: list[object]) -> catalogue.Catalogue:
+def _full_catalogue(
+    document: str, families: list[object]
+) -> catalogue.Catalogue:
     merged = import_family.merge(EMPTY, document, families)
     return catalogue.Catalogue(merged)
 
@@ -239,7 +241,9 @@ class TheCommandLines(unittest.TestCase):
 
     def test_the_import_of_an_unknown_family_is_exit_2(self):
         self.assertEqual(self.run_import("NOPE"), 2)
-        self.assertEqual(json.loads(self.rules.read_text(encoding="utf-8"))["rules"], [])
+        self.assertEqual(
+            json.loads(self.rules.read_text(encoding="utf-8"))["rules"], []
+        )
 
     def test_the_import_of_a_missing_document_is_exit_2(self):
         self.document.unlink()

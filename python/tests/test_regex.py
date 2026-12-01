@@ -10,7 +10,7 @@ from pythoncheck import regex
 
 
 def _kinds(text: str, verbose: bool = False) -> list[object]:
-    return list(regex.tokens(text, verbose))
+    return list(regex.tokens(text, verbose=verbose))
 
 
 VALID = (

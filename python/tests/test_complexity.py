@@ -12,13 +12,13 @@ PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "pythoncheck"
 
 
 def function(source: str) -> ast.AST:
-    """The first function of the source, found at any depth.
+    """Find the first function of the source, at any depth.
 
     Args:
         source: The file being judged.
 
     Returns:
-        The result.
+        The first function node.
     """
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):

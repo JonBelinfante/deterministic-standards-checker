@@ -6,23 +6,23 @@ import pathlib
 import sys
 import unittest
 
-from pythoncheck import scopes
+from pythoncheck import scope_model, scopes
 
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "pythoncheck"
 
 
-def _facts(source: str) -> scopes.Analysis:
+def _facts(source: str) -> scope_model.Analysis:
     return scopes.analyse(ast.parse(source))
 
 
 def kinds(source: str) -> list[object]:
-    """The (name, kind) of every binding, in tree order.
+    """List the name and kind of every binding.
 
     Args:
         source: The file being judged.
 
     Returns:
-        The result.
+        A (name, kind) pair for each binding, in tree order.
     """
     return [(item.name, item.kind) for item in _facts(source).bindings]
 
@@ -34,7 +34,7 @@ def names(found) -> list[object]:
         found: The tokens of the file.
 
     Returns:
-        The result.
+        The names, in order.
     """
     return [item.name for item in found]
 
@@ -591,7 +591,7 @@ class TheCheckerItself(unittest.TestCase):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             found = scopes.analyse(tree)
             targets = {item.position for item in found.bindings}
-            reads = {scopes.place(raw.node) for raw in found.reads}
+            reads = {scope_model.place(raw.node) for raw in found.reads}
             bare = {
                 id(number.target)
                 for number in ast.walk(tree)
@@ -602,7 +602,7 @@ class TheCheckerItself(unittest.TestCase):
                     continue
                 noted = reads if isinstance(node.ctx, ast.Load) else targets
                 with self.subTest(path=path.name, line=node.lineno):
-                    self.assertIn(scopes.place(node), noted)
+                    self.assertIn(scope_model.place(node), noted)
                 total += 1
             with self.subTest(path=path.name):
                 self.assertEqual(scopes.undefined(found), ())

@@ -44,13 +44,14 @@ class TheRandomInput(unittest.TestCase):
 
 
 def consistent(result):
-    """A file has a tree, an error, a newer form, or bad bytes.
+    """Say whether a result is exactly one of the kinds.
 
     Args:
         result: The result.
 
     Returns:
-        The result.
+        True when the result has a tree, an error, a newer form or bad
+        bytes.
     """
     if not result.decoded.valid:
         return result.tree is None and result.error is None

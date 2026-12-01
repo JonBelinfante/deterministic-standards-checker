@@ -76,7 +76,7 @@ class Orchestrator:
             source: The file being judged.
 
         Returns:
-            The result.
+            The reports of the file, and the rules that applied.
         """
         limit = self.deadline_factory()
         applied: list[str] = []
@@ -109,7 +109,7 @@ class Orchestrator:
             limit: The limit.
 
         Returns:
-            The result.
+            What the rule found in the file.
         """
         try:
             limit.check(source.path)
@@ -131,7 +131,7 @@ class Orchestrator:
     ) -> base.Outcome:
         """Refuse an answer that is not an outcome.
 
-        Or that contradicts itself.
+        It also refuses an outcome that contradicts itself.
 
         Args:
             rule: The rule.
@@ -139,7 +139,7 @@ class Orchestrator:
             outcome: The outcome.
 
         Returns:
-            The result.
+            The outcome, unchanged, when it is a valid one.
         """
         if not isinstance(outcome, base.Outcome):
             raise DidNotRunError(
@@ -165,7 +165,7 @@ class Orchestrator:
             outcome: The outcome.
 
         Returns:
-            The result.
+            A pair of the stage and the report, for each finding.
         """
         info = self.catalogue.rule(rule.rule_id)
         return [

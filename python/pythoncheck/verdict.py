@@ -137,7 +137,8 @@ def wording(result: FileResult, header: dict[str, object]) -> str:
         header: The header.
 
     Returns:
-        The result.
+        The line, such as `a.py: conforms to the Python standard,
+        version 1`.
     """
     verb = "conforms to" if result.conforms else "does not conform to"
     return (

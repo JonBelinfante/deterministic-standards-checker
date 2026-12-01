@@ -150,7 +150,7 @@ class PatternsCompile(base.TreeRule):
         return base.report(
             [use.call for use in _uses(tree)
              if use.literal is not None
-             and not regex.compiles(use.literal.value, use.verbose)],
+             and not regex.compiles(use.literal.value, verbose=use.verbose)],
             source, "a pattern that does not compile")
 
 
@@ -179,7 +179,7 @@ class NestedQuantifiers(base.TreeRule):
         return base.report(
             [use.call for use in _uses(tree)
              if use.literal is not None
-             and regex.catastrophic(use.literal.value, use.verbose)],
+             and regex.catastrophic(use.literal.value, verbose=use.verbose)],
             source, "a pattern with nested quantifiers")
 
 

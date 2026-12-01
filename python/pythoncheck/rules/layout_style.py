@@ -36,7 +36,7 @@ def logical_lines(found: tuple[object, ...]) -> list[list[object]]:
         found: The tokens of the file.
 
     Returns:
-        The result.
+        One list of tokens for each statement.
     """
     lines: list[list[object]] = [[]]
     for token in found:
@@ -48,13 +48,13 @@ def logical_lines(found: tuple[object, ...]) -> list[list[object]]:
 
 
 def bracket_step(token: object) -> int:
-    """Give 1 for an opening bracket, -1 for a closing one, else 0.
+    """Say how a token changes the bracket depth.
 
     Args:
         token: The token.
 
     Returns:
-        The result.
+        1 for an opening bracket, -1 for a closing one, else 0.
     """
     if token.kind != "OP":
         return 0
@@ -68,7 +68,7 @@ def top_level(line: list[object]):
         line: The line.
 
     Yields:
-        The result.
+        Each token that is outside every bracket, with its index.
     """
     depth = 0
     for index, token in enumerate(line):
@@ -120,7 +120,9 @@ class OneStatementPerLine(base.TokenRule):
 
     rule_id = "PYT-LAY-009"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each semicolon, and each body on its header's line.
 
         Args:
@@ -158,7 +160,9 @@ class NoBackslashContinuation(base.TokenRule):
 
     rule_id = "PYT-LAY-010"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each code line that ends with a backslash.
 
         A backslash at the end of a comment, or of a line inside a
@@ -234,7 +238,7 @@ def quote_fault(text: str) -> str:
         text: The text.
 
     Returns:
-        The result.
+        What is wrong with the quotes, or an empty string.
     """
     body = text.lstrip("bBrRuUfFtT")
     if body.startswith('"'):
@@ -252,7 +256,9 @@ class QuoteStyle(base.TokenRule):
 
     rule_id = "PYT-LAY-011"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each string with single quotes.
 
         A string that holds a double quote and no single quote may use

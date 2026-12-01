@@ -38,7 +38,7 @@ class LineLength(base.Rule):
             source: The file being judged.
 
         Returns:
-            Each line over the limit.
+            The outcome, with a finding for each character.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -105,7 +105,7 @@ class CommentAndDocstringLength(base.Rule):
             source: The file being judged.
 
         Returns:
-            Each comment line and docstring line over the limit.
+            The outcome, with a finding for each character.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -161,7 +161,7 @@ class TextDirection(base.Rule):
             source: The file being judged.
 
         Returns:
-            The result.
+            The outcome, with a finding for each character.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
@@ -191,7 +191,7 @@ class ConfusableCharacters(base.Rule):
             source: The file being judged.
 
         Returns:
-            The first confusable character of each line.
+            The outcome, with a finding for each character.
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()

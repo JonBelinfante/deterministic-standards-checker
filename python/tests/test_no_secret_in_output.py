@@ -61,9 +61,9 @@ def _written(snippet: str, profile: str) -> bytes:
 
 
 def leaks(data: bytes, rules, catalogue_data) -> list[object]:
-    """Run the command line on a file.
+    """List the places where a secret came out.
 
-    And list where the marker came out.
+    It also lists where the marker came out.
 
     Args:
         data: The data.
@@ -71,7 +71,7 @@ def leaks(data: bytes, rules, catalogue_data) -> list[object]:
         catalogue_data: The catalogue data.
 
     Returns:
-        The result.
+        A description of each leak that was found.
     """
     found = []
     for output_format in FORMATS:
@@ -140,7 +140,9 @@ class TheFrameworkFindsALeak(unittest.TestCase):
                        "principles": ["P1"], "text": "t", "why": "w",
                        "fix": "f", "profiles": ["S", "L", "T"]}],
         })
-        found = leaks(_written(SNIPPETS["a print"], "script"), [Quotes()], data)
+        found = leaks(
+            _written(SNIPPETS["a print"], "script"), [Quotes()], data
+        )
         self.assertEqual(found, ["text output, exit 1", "json output, exit 1"])
 
     def test_a_rule_that_raises_with_a_value_is_caught_in_the_error(self):
@@ -158,7 +160,9 @@ class TheFrameworkFindsALeak(unittest.TestCase):
                        "principles": ["P1"], "text": "t", "why": "w",
                        "fix": "f", "profiles": ["S", "L", "T"]}],
         })
-        found = leaks(_written(SNIPPETS["a print"], "script"), [Raises()], data)
+        found = leaks(
+            _written(SNIPPETS["a print"], "script"), [Raises()], data
+        )
         self.assertEqual(found, [])
 
     def test_the_marker_is_in_every_snippet(self):

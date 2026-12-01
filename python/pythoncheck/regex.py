@@ -42,7 +42,7 @@ def as_text(pattern: str | bytes) -> str:
     return pattern
 
 
-def tokens(text: str, verbose: bool = False):
+def tokens(text: str, *, verbose: bool = False):
     """Split a pattern into the few kinds of token that the checks need.
 
     The kinds are "open" and "close" for a parenthesis, "class" for a
@@ -60,12 +60,12 @@ def tokens(text: str, verbose: bool = False):
     """
     index = 0
     while index < len(text):
-        kind, value, index = next_token(text, index, verbose)
+        kind, value, index = next_token(text, index, verbose=verbose)
         if kind:
             yield kind, value
 
 
-def next_token(text: str, index: int, verbose: bool) -> tuple[object, ...]:
+def next_token(text: str, index: int, *, verbose: bool) -> tuple[object, ...]:
     """Read one token at an index.
 
     Give its kind, value and the next index.
@@ -87,13 +87,13 @@ def next_token(text: str, index: int, verbose: bool) -> tuple[object, ...]:
         return open_token(text, index)
     if char == ")":
         return "close", "", index + 1
-    return plain_token(text, index, verbose)
+    return plain_token(text, index, verbose=verbose)
 
 
-def plain_token(text: str, index: int, verbose: bool) -> tuple[object, ...]:
+def plain_token(text: str, index: int, *, verbose: bool) -> tuple[object, ...]:
     """Read a comment or white space in verbose mode.
 
-    Or a repeat or atom.
+    Otherwise read a repeat or an atom.
 
     Args:
         text: The text.
@@ -131,14 +131,14 @@ def repeat_or_atom(text: str, index: int) -> tuple[object, ...]:
 
 
 def open_token(text: str, index: int) -> tuple[object, ...]:
-    """Read `(`, with the `?` of `(?:` and the like, or a `(?#` comment.
+    """Read `(` with its flags, or a `(?#` comment.
 
     Args:
         text: The text.
         index: The place to start from.
 
     Returns:
-        The result.
+        The kind of token, its text and the index after it.
     """
     if text.startswith("(?#", index):
         end = text.find(")", index)
@@ -187,9 +187,7 @@ def class_end(text: str, index: int) -> int:
 def repeat_end(text: str, index: int) -> tuple[object, ...] | None:
     """Read a repeat at an index.
 
-    Its end and whether it has no upper bound.
-
-    Give None when the character does not start a repeat, so `{` that is
+    Give its end and whether it has no upper bound. Give None when the character does not start a repeat, so `{` that is
     not a repeat is a plain character, as in `re`.
 
     Args:
@@ -215,7 +213,8 @@ def brace_end(text: str, index: int) -> tuple[object, ...] | None:
         index: The place to start from.
 
     Returns:
-        The result.
+        The index after the closing brace and whether the range has no
+        upper bound, or None when the braces are not a repeat.
     """
     close = text.find("}", index)
     body = text[index + 1 : close] if close > 0 else ""
@@ -239,7 +238,7 @@ def digits(text: str) -> bool:
     return all(char in DIGITS for char in text)
 
 
-def max_depth(pattern: str | bytes, verbose: bool = False) -> int:
+def max_depth(pattern: str | bytes, *, verbose: bool = False) -> int:
     """Find the deepest nesting of parentheses in a pattern.
 
     Args:
@@ -250,13 +249,13 @@ def max_depth(pattern: str | bytes, verbose: bool = False) -> int:
         0 for a pattern with no group.
     """
     depth = deepest = 0
-    for kind, _ in tokens(as_text(pattern), verbose):
+    for kind, _ in tokens(as_text(pattern), verbose=verbose):
         depth += (kind == "open") - (kind == "close" and depth > 0)
         deepest = max(deepest, depth)
     return deepest
 
 
-def compiles(pattern: str | bytes, verbose: bool = False) -> bool:
+def compiles(pattern: str | bytes, *, verbose: bool = False) -> bool:
     """Say whether a pattern compiles (RE-004).
 
     Nothing is matched.
@@ -269,9 +268,9 @@ def compiles(pattern: str | bytes, verbose: bool = False) -> bool:
         True when `re.compile` accepts it, it does not use `\\z`, and it
         does not nest parentheses more than 100 deep.
     """
-    if max_depth(pattern, verbose) > MAX_DEPTH:
+    if max_depth(pattern, verbose=verbose) > MAX_DEPTH:
         return False
-    if uses_newer_escape(pattern, verbose):
+    if uses_newer_escape(pattern, verbose=verbose):
         return False
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -282,7 +281,7 @@ def compiles(pattern: str | bytes, verbose: bool = False) -> bool:
     return True
 
 
-def uses_newer_escape(pattern: str | bytes, verbose: bool) -> bool:
+def uses_newer_escape(pattern: str | bytes, *, verbose: bool) -> bool:
     """Say whether a pattern uses an escape.
 
     Args:
@@ -293,13 +292,13 @@ def uses_newer_escape(pattern: str | bytes, verbose: bool) -> bool:
         True when a pattern uses an escape that Python 3.12 does not
         know.
     """
-    found = tokens(as_text(pattern), verbose)
+    found = tokens(as_text(pattern), verbose=verbose)
     return any(
         kind == "escape" and value in NEWER_ESCAPES for kind, value in found
     )
 
 
-def catastrophic(pattern: str | bytes, verbose: bool = False) -> bool:
+def catastrophic(pattern: str | bytes, *, verbose: bool = False) -> bool:
     """Say whether a pattern repeats, without a limit.
 
     The shapes are `(a+)+`, `(a*)*`, `(.*)*`, and the same with `{n,}`,
@@ -316,7 +315,7 @@ def catastrophic(pattern: str | bytes, verbose: bool = False) -> bool:
     """
     inner = [False]
     closed = False
-    for kind, value in tokens(as_text(pattern), verbose):
+    for kind, value in tokens(as_text(pattern), verbose=verbose):
         if kind == "quant" and value:
             if closed:
                 return True

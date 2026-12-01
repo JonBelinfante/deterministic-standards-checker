@@ -16,7 +16,7 @@ __all__ = [
 
 import ast
 
-from pythoncheck import names, nodes, scopes, standard
+from pythoncheck import names, nodes, scope_model, scopes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -35,7 +35,7 @@ EXCEPTION_BASES = frozenset(
 EXCEPTION_ENDINGS = ("Error", "Exception", "Warning")
 
 
-def is_type_binding(binding: scopes.Binding) -> bool:
+def is_type_binding(binding: scope_model.Binding) -> bool:
     """Say whether a name is assigned a type.
 
     That is a name assigned `TypeVar(...)`, `NamedTuple(...)` and the
@@ -56,7 +56,9 @@ def is_type_binding(binding: scopes.Binding) -> bool:
     return False
 
 
-def exempt_from_snake(binding: scopes.Binding, profile: str | None) -> bool:
+def exempt_from_snake(
+    binding: scope_model.Binding, profile: str | None
+) -> bool:
     """May a name be written in a style other than snake case?.
 
     Args:
@@ -207,7 +209,7 @@ class ClassNames(base.TreeRule):
                     found.append(base.at_node(source, bound.node, fault))
         return base.Outcome(True, tuple(found))
 
-    def is_type_name(self, binding: scopes.Binding) -> bool:
+    def is_type_name(self, binding: scope_model.Binding) -> bool:
         """Say whether a binding names a class.
 
         Args:
@@ -222,7 +224,7 @@ class ClassNames(base.TreeRule):
         return binding.kind in VARIABLES and is_type_binding(binding)
 
 
-def is_constant_binding(binding: scopes.Binding, count: int) -> bool:
+def is_constant_binding(binding: scope_model.Binding, count: int) -> bool:
     """Say whether a module-level name is assigned a literal once.
 
     Args:
@@ -294,7 +296,7 @@ class NoShadowedBuiltins(base.TreeRule):
         ))
 
 
-def is_allowed_letter(binding: scopes.Binding) -> bool:
+def is_allowed_letter(binding: scope_model.Binding) -> bool:
     """May a name of one letter be used here?.
 
     Args:
@@ -317,7 +319,7 @@ def is_allowed_letter(binding: scopes.Binding) -> bool:
     return name.isupper() and is_type_variable(binding)
 
 
-def is_type_variable(binding: scopes.Binding) -> bool:
+def is_type_variable(binding: scope_model.Binding) -> bool:
     """Say whether a binding is a type variable.
 
     Args:

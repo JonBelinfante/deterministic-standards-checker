@@ -59,7 +59,10 @@ ALLOWED = {
     "nodes": {"names"},
     "publicity": set(),
     "complexity": set(),
-    "scopes": {"standard"},
+    "scope_model": {"standard"},
+    "scope_builder": {"scope_model", "standard"},
+    "scope_resolve": {"scope_builder", "scope_model", "standard"},
+    "scopes": {"scope_model", "scope_resolve", "standard"},
     "sensitive": {"standard"},
     "literals": {"standard"},
     "regex": {"standard"},
@@ -117,7 +120,7 @@ DEFAULT_STANDARD_LIBRARY = {
 EXTRA_STANDARD_LIBRARY = {
     "syntax.decode": {"codecs"},
     "syntax.tree": {"sys"},
-    "scopes": {"sys"},
+    "scope_resolve": {"sys"},
     "deadline": {"time"},
     "regex": {"re"},
     "sources": {"os", "pathlib"},
@@ -150,7 +153,7 @@ INPUT_MODULES = {"sources", "catalogue"}
 
 
 def module_name(path: Path, root: Path) -> str:
-    """`syntax/errors.py` is `syntax.errors`.
+    """Turn a path into a dotted module name.
 
     A package's `__init__.py` is the package, and the top `__init__.py`
     is empty.
@@ -160,7 +163,7 @@ def module_name(path: Path, root: Path) -> str:
         root: The root folder.
 
     Returns:
-        The result.
+        The module name, `syntax.errors` for `syntax/errors.py`.
     """
     parts = list(path.relative_to(root).with_suffix("").parts)
     if parts[-1] == "__init__":
@@ -173,7 +176,7 @@ def _known_modules(root: Path) -> set[object]:
 
 
 def imported(node: ast.AST, known: set[object]) -> list[object]:
-    """The (kind, name) of every module an import statement brings in.
+    """List the modules that an import statement brings in.
 
     Kind is `own` for a checker module and `other` otherwise.
 
@@ -182,7 +185,7 @@ def imported(node: ast.AST, known: set[object]) -> list[object]:
         known: The names that imports bind, from `aliases`.
 
     Returns:
-        The result.
+        A (kind, name) pair for each module.
     """
     if isinstance(node, ast.Import):
         return [_classify(alias.name, [], known) for alias in node.names]
@@ -207,17 +210,17 @@ def _classify(dotted: str, names: list[object], known: set[object]) -> tuple[
 
 
 def allowed_modules(module: str, known: set[object]) -> set[object]:
-    """The checker modules a module may import.
+    """List the checker modules that a module may import.
 
-    Its row, the rule-family row for a rule family, and every rule
-    family for the registry.
+    A module has its own row, a rule family has the row of the
+    families, and the registry may import every family.
 
     Args:
         module: The syntax tree of a file.
         known: The names that imports bind, from `aliases`.
 
     Returns:
-        The result.
+        The names of the modules it may import.
     """
     if module == "rules.registry":
         return ALLOWED[module] | {

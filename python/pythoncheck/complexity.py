@@ -67,7 +67,7 @@ def weight(node: ast.AST) -> int:
         node: The syntax node.
 
     Returns:
-        The result.
+        What the node adds to the count, 0 or 1.
     """
     if isinstance(node, DECISIONS):
         return 1

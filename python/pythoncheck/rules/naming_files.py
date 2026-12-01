@@ -189,7 +189,7 @@ class TestNames(base.Rule):
     def check_source(self, source: Source) -> base.Outcome:
         """Report a test file with another name.
 
-        And each function that checks something and is not named
+        Report each function that checks something and is not named
         `test_...`.
 
         Args:

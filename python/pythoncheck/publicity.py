@@ -45,12 +45,12 @@ def definitions(module: ast.Module) -> tuple[Definition, ...]:
         The definitions in tree order, nested ones included.
     """
     found: list[Definition] = []
-    collect(module, "module", True, found)
+    collect(module, "module", owner_public=True, found=found)
     return tuple(found)
 
 
 def collect(
-    node: ast.AST, scope: str, owner_public: bool, found: list[object]
+    node: ast.AST, scope: str, *, owner_public: bool, found: list[object]
 ) -> None:
     """Add the definitions under a node, without leaving its scope.
 
@@ -62,16 +62,16 @@ def collect(
     """
     for child in ast.iter_child_nodes(node):
         if isinstance(child, DEFINITIONS):
-            current = describe(child, scope, owner_public)
+            current = describe(child, scope, owner_public=owner_public)
             found.append(current)
             inner = "class" if current.kind == "class" else "function"
-            collect(child, inner, current.public, found)
+            collect(child, inner, owner_public=current.public, found=found)
         elif isinstance(child, CONTAINERS):
-            collect(child, scope, owner_public, found)
+            collect(child, scope, owner_public=owner_public, found=found)
 
 
 def describe(
-    node: ast.AST, scope: str, owner_public: bool
+    node: ast.AST, scope: str, *, owner_public: bool
 ) -> Definition:
     """Say what kind of definition a node is and whether it is public.
 
@@ -81,7 +81,7 @@ def describe(
         owner_public: The owner public.
 
     Returns:
-        The result.
+        The definition: its node, name, kind and whether it is public.
     """
     if isinstance(node, ast.ClassDef):
         kind = "class"

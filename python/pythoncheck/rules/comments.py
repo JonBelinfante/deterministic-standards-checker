@@ -105,7 +105,9 @@ class NoCommentedOutCode(base.TokenRule):
 
     rule_id = "PYT-CMT-001"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each comment whose text is code.
 
         Args:
@@ -164,7 +166,7 @@ def todo_fault(text: str) -> str:
         text: The text.
 
     Returns:
-        The result.
+        What is wrong, or an empty string when nothing is.
     """
     word = leading_word(text)
     if word.upper() not in MARKERS:
@@ -185,7 +187,9 @@ class TodoForm(base.TokenRule):
 
     rule_id = "PYT-CMT-002"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report a note that is not of the form `TODO(ABC-123): text`.
 
         The notes are the comments that start with TODO, FIXME or XXX.
@@ -231,7 +235,9 @@ class NoCodingLine(base.TokenRule):
 
     rule_id = "PYT-CMT-003"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each comment that declares the encoding.
 
         Args:
@@ -256,7 +262,7 @@ def spacing_fault(token: object, source: Source) -> str:
         source: The file being judged.
 
     Returns:
-        The result.
+        What is wrong, or an empty string when nothing is.
     """
     text = token.text
     line, column = token.start
@@ -278,7 +284,9 @@ class CommentSpacing(base.TokenRule):
 
     rule_id = "PYT-CMT-004"
 
-    def check_tokens(self, found: tuple[object, ...], source: Source) -> base.Outcome:
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
         """Report each comment with the wrong spacing.
 
         Args:

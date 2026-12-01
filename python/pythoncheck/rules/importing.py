@@ -211,7 +211,7 @@ class ImportGroups(base.TreeRule):
             source: The file being judged.
 
         Returns:
-            The result.
+            The outcome, with a finding for each fault.
         """
         block = import_block(tree)
         found = []
@@ -230,7 +230,7 @@ class ImportGroups(base.TreeRule):
             second: The second one.
 
         Returns:
-            The result.
+            What is wrong, or an empty string when nothing is.
         """
         one, two = path_of(first), path_of(second)
         groups = imports.group(one), imports.group(two)
@@ -328,7 +328,7 @@ class TypeCheckingBlock(base.TreeRule):
             source: The file being judged.
 
         Returns:
-            Each statement of such a block that is no import.
+            The outcome, with a finding for each fault.
         """
         found = [
             base.at_node(source, statement, "a statement in a type-checking "
@@ -386,7 +386,7 @@ class TypeCheckingNames(base.TreeRule):
             source: The file being judged.
 
         Returns:
-            Each use, outside an annotation, of such a name.
+            The outcome, with a finding for each fault.
         """
         facts = scopes.analyse(tree)
         names = set()

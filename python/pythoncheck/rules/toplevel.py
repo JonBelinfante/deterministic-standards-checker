@@ -29,7 +29,7 @@ class ScriptEntryPoint(base.TreeRule):
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         """Report a missing or repeated `main`.
 
-        And a wrong or misplaced guard.
+        Report a wrong or misplaced guard.
 
         Args:
             tree: The syntax tree of a file.
@@ -105,7 +105,7 @@ class ScriptEntryPoint(base.TreeRule):
         )]
 
 
-def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list[object]:
+def top_level_findings(tree: ast.Module, *, guard_allowed: bool) -> list[object]:
     """Report each module-level statement that runs code.
 
     Args:
@@ -122,7 +122,7 @@ def top_level_findings(tree: ast.Module, guard_allowed: bool) -> list[object]:
             continue
         if nodes.mentions_main(statement):
             detail = "a library or test has no `__main__` guard"
-        elif nodes.allowed_at_top(statement, index == 0):
+        elif nodes.allowed_at_top(statement, first=index == 0):
             continue
         else:
             detail = (
@@ -182,9 +182,9 @@ class DeclaresItsExports(base.TreeRule):
     profiles = ("L",)
 
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        """Report a missing `__all__`, a value that is not a literal.
+        """Report a missing `__all__` or a value that is not a literal.
 
-        And a name that the file does not define.
+        Report a name that the file does not define.
 
         Args:
             tree: The syntax tree of a file.
