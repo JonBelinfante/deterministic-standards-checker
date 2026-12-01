@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build
 
 # Every test.
 py-test:
@@ -23,8 +23,9 @@ py-coverage:
 	$(COVTRACE) --report lines
 
 # Line and branch (arc) coverage must both be 100 per cent, from one traced run (the vendored covtrace says what it counts).
+JOBS ?= 4
 py-branch:
-	$(COVTRACE)
+	$(COVTRACE) --jobs $(JOBS)
 
 # Regenerate the clause manifests (testdata/golden/PYT-*/clauses.txt) from tools/clauses/.
 py-clauses:
@@ -53,3 +54,7 @@ py-snapshot:
 # Run the checker on the corpus and record what each file breaks. Read the diff.
 py-corpus:
 	$(PYTHON) -B -m tools.make_corpus
+
+# The single file: dist/pythoncheck.pyz and dist/pythoncheck.pyz.sha256 (reproducible).
+py-build:
+	$(PYTHON) -B -m tools.build_zipapp dist
