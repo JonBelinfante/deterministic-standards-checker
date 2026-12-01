@@ -2,6 +2,7 @@
 """The list of rules, and its agreement with the catalogue (C-7)."""
 
 import types
+from typing import override
 import unittest
 from unittest import mock
 
@@ -9,15 +10,23 @@ from pythoncheck import catalogue
 from pythoncheck.rules import base, registry
 
 
-class _Early(base.Rule):
+class _Stub(base.Rule):
+    # A rule that judges nothing.
+
+    @override
+    def check_source(self, source):
+        return base.Outcome()
+
+
+class _Early(_Stub):
     rule_id = "PYT-FAKE-001"
 
 
-class _Late(base.Rule):
+class _Late(_Stub):
     rule_id = "PYT-FAKE-009"
 
 
-class _Other(base.Rule):
+class _Other(_Stub):
     rule_id = "PYT-OTHER-002"
 
 

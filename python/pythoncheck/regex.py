@@ -19,6 +19,7 @@ A fuzz run of 230,000 random patterns found no other difference between
 
 __all__ = ["MAX_DEPTH", "catastrophic", "compiles", "max_depth"]
 
+from collections.abc import Iterator
 import re
 import warnings
 
@@ -46,7 +47,9 @@ def as_text(pattern: str | bytes) -> str:
     return pattern
 
 
-def tokens(text: str, *, verbose: bool = False):
+def tokens(
+    text: str, *, verbose: bool = False
+) -> Iterator[tuple[str, str]]:
     """Split a pattern into the few kinds of token that the checks need.
 
     The kinds are "open" and "close" for a parenthesis, "class" for a
@@ -85,13 +88,26 @@ def next_token(text: str, index: int, *, verbose: bool) -> tuple[object, ...]:
     char = text[index]
     if char == "\\":
         return "escape", text[index + 1 : index + 2], index + 2
-    if char == "[":
-        return "class", "", class_end(text, index)
+    if char in "[)":
+        return bracket_token(text, index)
     if char == "(":
         return open_token(text, index)
-    if char == ")":
-        return CLOSE, "", index + 1
     return plain_token(text, index, verbose=verbose)
+
+
+def bracket_token(text: str, index: int) -> tuple[object, ...]:
+    """Read a character class, or a closing parenthesis.
+
+    Args:
+        text: The text.
+        index: The place of the `[` or the `)`.
+
+    Returns:
+        The kind of token, its text and the index after it.
+    """
+    if text[index] == "[":
+        return "class", "", class_end(text, index)
+    return CLOSE, "", index + 1
 
 
 def plain_token(text: str, index: int, *, verbose: bool) -> tuple[object, ...]:

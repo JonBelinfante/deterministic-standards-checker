@@ -16,19 +16,12 @@ __all__ = [
     "defined_names",
     "call_name",
     "dunder_assignment",
-    "exits_with_main",
     "is_docstring",
-    "is_exact_guard",
-    "is_exit_statement",
     "is_literal",
     "is_mutable",
-    "is_main_call",
     "is_name",
-    "is_sys_exit",
-    "is_system_exit",
     "is_text",
     "is_text_constant",
-    "mentions_main",
     "names_only",
     "own_nodes",
     "type_checking",
@@ -94,9 +87,7 @@ def is_text(node: ast.AST, text: str) -> bool:
 
 
 def literal_parts(node: ast.AST) -> list[object] | None:
-    """Give the parts of a literal node.
-
-    Or None for a node that is not one.
+    """Give the parts of a literal node, or None for any other node.
 
     A constant has no parts. A container has its items, and an operation
     has its operands.
@@ -114,6 +105,11 @@ def literal_parts(node: ast.AST) -> list[object] | None:
     if isinstance(node, ast.Dict):
         parts = [*node.keys, *node.values]
         return None if None in parts else parts
+    return _operands(node)
+
+
+def _operands(node: ast.AST) -> list[ast.AST] | None:
+    # Give the operands of an operation, or None for any other node.
     if isinstance(node, ast.UnaryOp):
         return [node.operand]
     if isinstance(node, ast.BinOp):
@@ -227,31 +223,6 @@ def walk_outside(
     return found
 
 
-def inside_main(tree: ast.Module, *, guarded: bool) -> set[int]:
-    """Collect the identity of every node in `main()`.
-
-    Args:
-        tree: The syntax tree of a file.
-        guarded: Whether the `__main__` block counts as `main()`.
-
-    Returns:
-        The identities of the nodes of each function called `main`, and
-        of the body of each `__main__` block when `guarded` is true.
-    """
-    found: set[int] = set()
-    functions = (ast.FunctionDef, ast.AsyncFunctionDef)
-    for node in ast.walk(tree):
-        if isinstance(node, functions) and node.name == "main":
-            roots = [node]
-        elif guarded and mentions_main(node):
-            roots = node.body
-        else:
-            continue
-        for root in roots:
-            found.update(id(part) for part in ast.walk(root))
-    return found
-
-
 def assignment_targets(statement: ast.AST) -> list[ast.AST]:
     """List what a statement assigns to, with tuples and lists opened.
 
@@ -330,134 +301,6 @@ def is_text_constant(node: ast.AST) -> bool:
         True when a node is a string constant.
     """
     return isinstance(node, ast.Constant) and isinstance(node.value, str)
-
-
-def mentions_main(statement: ast.AST) -> bool:
-    """Say whether a statement is an `if` that compares `__name__`.
-
-    The comparison may be in either order and with any operator, so that
-    a guard written in an unusual way is still found.
-
-    Args:
-        statement: The statement.
-
-    Returns:
-        True when a statement is an `if` that compares `__name__` with
-        `"__main__"`.
-    """
-    if not isinstance(statement, ast.If):
-        return False
-    test = statement.test
-    if not isinstance(test, ast.Compare):
-        return False
-    parts = [test.left, *test.comparators]
-    return any(is_name(part, "__name__") for part in parts) and any(
-        is_text(piece, "__main__") for piece in parts
-    )
-
-
-def is_exact_guard(statement: ast.AST) -> bool:
-    """Say whether a statement is exactly `if __name__ == "__main__":`.
-
-    Args:
-        statement: The statement.
-
-    Returns:
-        True when a statement is exactly `if __name__ == "__main__":`
-        with no `else`.
-    """
-    if not mentions_main(statement) or statement.orelse:
-        return False
-    test = statement.test
-    return (
-        len(test.ops) == 1
-        and isinstance(test.ops[0], ast.Eq)
-        and is_name(test.left, "__name__")
-        and is_text(test.comparators[0], "__main__")
-    )
-
-
-def is_main_call(node: ast.AST) -> bool:
-    """Say whether a node is the call `main()` with no arguments.
-
-    Args:
-        node: The syntax node.
-
-    Returns:
-        True when a node is the call `main()` with no arguments.
-    """
-    return (
-        isinstance(node, ast.Call)
-        and is_name(node.func, "main")
-        and not node.args
-        and not node.keywords
-    )
-
-
-def is_exit_statement(statement: ast.AST) -> bool:
-    """Say whether a statement is `sys.exit(main())`.
-
-    Args:
-        statement: The statement.
-
-    Returns:
-        True when a statement is `sys.exit(main())` or `raise
-        SystemExit(main())`.
-    """
-    if isinstance(statement, ast.Raise):
-        return is_system_exit(statement)
-    return isinstance(statement, ast.Expr) and is_sys_exit(statement.value)
-
-
-def is_system_exit(statement: ast.Raise) -> bool:
-    """Say whether a `raise` is `raise SystemExit(main())`.
-
-    Args:
-        statement: The statement.
-
-    Returns:
-        True when a `raise` is the statement `raise SystemExit(main())`.
-    """
-    call = statement.exc
-    if statement.cause is not None or not isinstance(call, ast.Call):
-        return False
-    return is_name(call.func, "SystemExit") and exits_with_main(call)
-
-
-def is_sys_exit(call: ast.AST) -> bool:
-    """Say whether a node is the call `sys.exit(main())`.
-
-    Args:
-        call: The call.
-
-    Returns:
-        True when a node is the call `sys.exit(main())`.
-    """
-    if not isinstance(call, ast.Call):
-        return False
-    func = call.func
-    return (
-        isinstance(func, ast.Attribute)
-        and func.attr == "exit"
-        and is_name(func.value, "sys")
-        and exits_with_main(call)
-    )
-
-
-def exits_with_main(call: ast.Call) -> bool:
-    """Say whether a call takes one argument, and is it `main()`.
-
-    Args:
-        call: The call.
-
-    Returns:
-        True when a call takes one argument, and is it `main()`.
-    """
-    return (
-        len(call.args) == 1
-        and not call.keywords
-        and is_main_call(call.args[0])
-    )
 
 
 def names_only(target: ast.AST) -> bool:
@@ -589,8 +432,19 @@ def defined_names(tree: ast.Module) -> set[object]:
     return found
 
 
+def _runs_no_code(statement: ast.AST) -> bool:
+    # Is a statement an assignment or a type-checking block?
+    if isinstance(statement, ast.Assign):
+        return all(names_only(item) for item in statement.targets)
+    if isinstance(statement, ast.AnnAssign):
+        return names_only(statement.target)
+    if isinstance(statement, ast.AugAssign):
+        return is_name(statement.target, "__all__")
+    return isinstance(statement, ast.If) and type_checking(statement.test)
+
+
 def allowed_at_top(statement: ast.AST, *, first: bool) -> bool:
-    """May a statement stand at module level, outside any function?.
+    """Say whether a statement may stand at module level.
 
     Imports, definitions, assignments to names, the docstring and an `if
     TYPE_CHECKING:` block may.
@@ -605,12 +459,4 @@ def allowed_at_top(statement: ast.AST, *, first: bool) -> bool:
     """
     if isinstance(statement, IMPORTS + DEFINITIONS):
         return True
-    if isinstance(statement, ast.Assign):
-        return all(names_only(item) for item in statement.targets)
-    if isinstance(statement, ast.AnnAssign):
-        return names_only(statement.target)
-    if isinstance(statement, ast.AugAssign):
-        return is_name(statement.target, "__all__")
-    if isinstance(statement, ast.If):
-        return type_checking(statement.test)
-    return first and is_docstring(statement)
+    return _runs_no_code(statement) or (first and is_docstring(statement))

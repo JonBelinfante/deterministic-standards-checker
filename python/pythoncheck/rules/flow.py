@@ -320,12 +320,16 @@ def _blocks(tree: ast.Module) -> list[list[ast.AST]]:
     # List every list of statements of a module.
     found = []
     for node in ast.walk(tree):
-        for name in ("body", "orelse", "finalbody"):
-            block = getattr(node, name, None)
-            if isinstance(block, list) and block and isinstance(
-                block[0], ast.stmt
-            ):
-                found.append(block)
+        parts = (
+            getattr(node, "body", None),
+            getattr(node, "orelse", None),
+            getattr(node, "finalbody", None),
+        )
+        found.extend(
+            block for block in parts
+            if isinstance(block, list) and block
+            and isinstance(block[0], ast.stmt)
+        )
     return found
 
 

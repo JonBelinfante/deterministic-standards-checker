@@ -20,7 +20,7 @@ __all__ = [
 import ast
 from typing import override
 
-from pythoncheck import nodes, standard
+from pythoncheck import entrypoint, nodes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -210,7 +210,7 @@ class ExitOutsideMain(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        allowed = nodes.inside_main(tree, guarded=True)
+        allowed = entrypoint.inside_main(tree, guarded=True)
         return base.report(
             [node for node in ast.walk(tree)
              if _is_exit(node) and id(node) not in allowed],

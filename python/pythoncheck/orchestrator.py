@@ -15,6 +15,7 @@ the kind of fault, and never a value from the file.
 __all__ = ["Orchestrator"]
 
 from collections.abc import Callable, Sequence
+from typing import NamedTuple
 
 from pythoncheck import catalogue, deadline, verdict
 from pythoncheck.exits import DidNotRunError
@@ -23,7 +24,13 @@ from pythoncheck.sources import Source
 
 
 class Orchestrator:
-    """Runs a list of rules on a list of files."""
+    """Run a list of rules on a list of files.
+
+    Attributes:
+        catalogue: The catalogue that the rules belong to.
+        rules: The rules, in order of their identifiers.
+        deadline_factory: Starts a deadline for each file.
+    """
 
     def __init__(
         self,
@@ -181,18 +188,36 @@ class Orchestrator:
         ]
 
 
-def report_order(staged: tuple[int, verdict.Report]) -> tuple[object, ...]:
-    """Give the key that orders findings.
-
-    Stage, line, column, rule, detail.
+class ReportOrder(NamedTuple):
+    """The key that orders findings.
 
     The detail is last, so two findings at one place have a fixed order.
 
+    Attributes:
+        stage: The stage of the rule.
+        line: The line of the finding.
+        column: The column of the finding.
+        rule: The identifier of the rule.
+        detail: What was found.
+    """
+
+    stage: int
+    line: int
+    column: int
+    rule: str
+    detail: str
+
+
+def report_order(staged: tuple[int, verdict.Report]) -> ReportOrder:
+    """Give the key that orders a finding.
+
     Args:
-        staged: The staged.
+        staged: The stage of the rule, and the report.
 
     Returns:
-        The key that orders findings: stage, line, column, rule, detail.
+        The stage, line, column, rule and detail of the report.
     """
     stage, report = staged
-    return (stage, report.line, report.column, report.rule, report.detail)
+    return ReportOrder(
+        stage, report.line, report.column, report.rule, report.detail
+    )

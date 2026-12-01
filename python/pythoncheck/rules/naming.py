@@ -51,9 +51,9 @@ def is_type_binding(binding: scope_model.Binding) -> bool:
         True when a name is assigned a type, a type variable or a class.
     """
     statement = binding.statement
-    if isinstance(statement, ast.AnnAssign):
-        if nodes.call_name(statement.annotation) == "TypeAlias":
-            return True
+    if (isinstance(statement, ast.AnnAssign)
+            and nodes.call_name(statement.annotation) == "TypeAlias"):
+        return True
     if isinstance(statement, (ast.Assign, ast.AnnAssign)):
         return nodes.call_name(statement.value) in standard.TYPE_FACTORIES
     return False
@@ -300,7 +300,7 @@ class NoShadowedBuiltins(base.TreeRule):
 
 
 def is_allowed_letter(binding: scope_model.Binding) -> bool:
-    """May a name of one letter be used here?.
+    """Say whether a name of one letter may be used here.
 
     Args:
         binding: The binding.
@@ -313,12 +313,14 @@ def is_allowed_letter(binding: scope_model.Binding) -> bool:
         return True
     if name in NEVER:
         return False
-    if kind in ("for", "comprehension"):
-        return name in LOOP_NAMES
-    if kind == "except":
-        return name == "e"
-    if kind == "with":
-        return name == "f"
+    allowed = {
+        "for": name in LOOP_NAMES,
+        "comprehension": name in LOOP_NAMES,
+        "except": name == "e",
+        "with": name == "f",
+    }
+    if kind in allowed:
+        return allowed[kind]
     return name.isupper() and is_type_variable(binding)
 
 

@@ -27,6 +27,7 @@ from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
 RETURNS = "Returns:"
+QUOTES = 3
 NEWLINE = "\n"
 
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -211,7 +212,7 @@ def _section_finding(
     source: Source, statement: ast.Expr, index: int, indent: int, detail: str
 ) -> base.Finding:
     constant = statement.value
-    column = constant.col_offset + 4 if index == 0 else indent + 1
+    column = constant.col_offset + QUOTES + 1 if index == 0 else indent + 1
     return base.Finding(constant.lineno + index, column, detail)
 
 
@@ -299,13 +300,14 @@ class GeneratorYields(base.TreeRule):
         for function, statement in _documented_functions(tree):
             if not _is_generator(function):
                 continue
-            for title, index, indent, _ in _parse_sections(
-                statement.value.value
-            ):
-                if title == RETURNS:
-                    found.append(_section_finding(
-                        source, statement, index, indent,
-                        "a generator documents `Returns:`, not `Yields:`"))
+            found.extend(
+                _section_finding(
+                    source, statement, index, indent,
+                    "a generator documents `Returns:`, not `Yields:`")
+                for title, index, indent, _ in _parse_sections(
+                    statement.value.value)
+                if title == RETURNS
+            )
         return base.Outcome(True, tuple(found))
 
 
@@ -343,7 +345,7 @@ class ArgsMatchParameters(base.TreeRule):
                     found.append(_at_docstring(
                         source, statement, "no `Args:` section"))
                 continue
-            title, index, indent, entries = sections[0]
+            _, index, indent, entries = sections[0]
             if entries != wanted:
                 found.append(_section_finding(
                     source, statement, index, indent,
@@ -388,13 +390,13 @@ def _self_stores(function: ast.AST) -> list[str]:
 
 def _public_attributes(node: ast.ClassDef) -> list[str]:
     # List the public attributes that `__init__` sets on `self`.
-    names: list[str] = []
-    for item in node.body:
-        if isinstance(item, FUNCTIONS) and item.name == "__init__":
-            for name in _self_stores(item):
-                if not name.startswith("_") and name not in names:
-                    names.append(name)
-    return names
+    stores = itertools.chain.from_iterable(
+        _self_stores(item) for item in node.body
+        if isinstance(item, FUNCTIONS) and item.name == "__init__"
+    )
+    return list(dict.fromkeys(
+        name for name in stores if not name.startswith("_")
+    ))
 
 
 def _listed(doc: ast.Expr | None) -> set[str]:

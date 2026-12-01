@@ -178,7 +178,18 @@ def todo_fault(text: str) -> str:
         return ""
     if word not in MARKERS:
         return "the marker is not in capitals"
-    rest = text[len(word):]
+    return note_fault(text[len(word):])
+
+
+def note_fault(rest: str) -> str:
+    """Say what is wrong with a note after its marker.
+
+    Args:
+        rest: The text after the marker.
+
+    Returns:
+        What is wrong, or an empty string when nothing is.
+    """
     ticket, closed, tail = rest[1:].partition(")")
     if not rest.startswith("(") or not closed or not ticket_form(ticket):
         return "the note does not name a ticket"

@@ -1,76 +1,20 @@
 {
-  "pythoncheck/catalogue.py": {
-    "PYT-DOC-008": 1
-  },
-  "pythoncheck/deadline.py": {
-    "PYT-DOC-008": 1
-  },
-  "pythoncheck/nodes.py": {
-    "PYT-FUNC-008": 2,
-    "PYT-STRUCT-005": 1
-  },
-  "pythoncheck/orchestrator.py": {
-    "PYT-DATA-003": 1,
-    "PYT-DOC-008": 1
-  },
   "pythoncheck/regex.py": {
-    "PYT-FUNC-008": 1,
     "PYT-RE-001": 1,
-    "PYT-RE-003": 1,
-    "PYT-TYPE-002": 1
+    "PYT-RE-003": 1
   },
   "pythoncheck/rules/annotations.py": {
-    "PYT-FLOW-011": 1,
+    "PYT-FUNC-001": 1,
+    "PYT-LAY-005": 1,
     "PYT-STRUCT-005": 1
-  },
-  "pythoncheck/rules/base.py": {
-    "PYT-CLS-009": 4,
-    "PYT-DYN-006": 1,
-    "PYT-TYPE-002": 1
-  },
-  "pythoncheck/rules/comments.py": {
-    "PYT-FUNC-008": 1
-  },
-  "pythoncheck/rules/data.py": {
-    "PYT-FUNC-001": 1
-  },
-  "pythoncheck/rules/docstrings.py": {
-    "PYT-FLOW-003": 2,
-    "PYT-FUNC-004": 1,
-    "PYT-NUM-001": 1,
-    "PYT-SCOPE-002": 1
-  },
-  "pythoncheck/rules/flow.py": {
-    "PYT-DYN-003": 1
-  },
-  "pythoncheck/rules/importing.py": {
-    "PYT-TYPE-002": 2
   },
   "pythoncheck/rules/layout_bytes.py": {
     "PYT-LAY-006": 1
   },
-  "pythoncheck/rules/layout_lines.py": {
-    "PYT-FLOW-003": 2
-  },
   "pythoncheck/rules/layout_style.py": {
     "PYT-NUM-001": 1,
     "PYT-SCOPE-001": 1,
-    "PYT-TYPE-002": 1,
-    "PYT-TYPE-004": 1
-  },
-  "pythoncheck/rules/naming.py": {
-    "PYT-FLOW-011": 1,
-    "PYT-FUNC-008": 1
-  },
-  "pythoncheck/rules/naming_files.py": {
-    "PYT-FLOW-003": 1
-  },
-  "pythoncheck/rules/naming_members.py": {
-    "PYT-FUNC-004": 1
-  },
-  "pythoncheck/rules/struct.py": {
-    "PYT-NAME-006": 1,
-    "PYT-NUM-001": 3
+    "PYT-TYPE-002": 1
   },
   "pythoncheck/rules/toplevel.py": {
     "PYT-FLOW-006": 1,

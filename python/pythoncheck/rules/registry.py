@@ -38,7 +38,7 @@ from pythoncheck.rules import (
     performance,
     scoping,
     security,
-    struct,
+    structure,
     testing,
     toplevel,
 )
@@ -70,7 +70,7 @@ FAMILIES: tuple[object, ...] = (
     performance,
     scoping,
     security,
-    struct,
+    structure,
     testing,
     toplevel,
 )

@@ -27,6 +27,7 @@ from pythoncheck.sources import Source
 
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 SELF_NAMES = ("self", "cls")
+TYPING_MODULES = frozenset({"typing", "typing_extensions"})
 TYPE_FACTORY_CALLS = frozenset({"TypeVar", "ParamSpec", "TypeVarTuple"})
 BUILTIN_TYPES = frozenset(
     {"int", "str", "float", "bool", "bytes", "complex", "object", "list",
@@ -166,15 +167,20 @@ class NoAnyInSignatures(base.TreeRule):
 
 
 def type_references(
-    node: ast.AST, names: frozenset[str]
+    node: ast.AST, names: frozenset[str],
+    owners: frozenset[str] | None = None,
 ) -> list[ast.AST]:
     """List the names of a set that a type expression refers to.
 
-    A name is a plain name, or the last name of a dotted one.
+    A name is a plain name, or the last name of a dotted one. When
+    `owners` is given, a dotted name counts only if it starts with one
+    of them, so `ast.Tuple` is not `typing.Tuple`.
 
     Args:
         node: The syntax node.
-        names: The names.
+        names: The names to look for.
+        owners: The modules that a dotted name may start with, or None
+            for any.
 
     Returns:
         The names of a set that a type expression refers to.
@@ -184,7 +190,11 @@ def type_references(
         if isinstance(part, ast.Name) and part.id in names:
             found.append(part)
         elif isinstance(part, ast.Attribute) and part.attr in names:
-            found.append(part)
+            owner = part.value
+            if owners is None or (
+                isinstance(owner, ast.Name) and owner.id in owners
+            ):
+                found.append(part)
     return found
 
 
@@ -201,9 +211,9 @@ def alias_values(tree: ast.Module) -> list[ast.AST]:
     for node in ast.walk(tree):
         if isinstance(node, ast.TypeAlias):
             found.append(node.value)
-        elif isinstance(node, ast.AnnAssign) and node.value is not None:
-            if nodes.call_name(node.annotation) == "TypeAlias":
-                found.append(node.value)
+        elif (isinstance(node, ast.AnnAssign) and node.value is not None
+              and nodes.call_name(node.annotation) == "TypeAlias"):
+            found.append(node.value)
     return found
 
 
@@ -224,7 +234,7 @@ class BuiltinGenerics(base.TreeRule):
         """
         roots = nodes.all_annotations(tree) + alias_values(tree)
         parts = itertools.chain.from_iterable(
-            type_references(root, standard.TYPING_NAMES) for root in roots
+            type_references(root, standard.TYPING_NAMES, TYPING_MODULES) for root in roots
         )
         return base.Outcome(True, tuple(
             base.at_node(source, part, "a typing name that a built-in "

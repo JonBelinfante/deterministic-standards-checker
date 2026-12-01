@@ -31,9 +31,12 @@ __all__ = [
     "walk",
 ]
 
+from abc import ABC, abstractmethod
 import ast
+from collections.abc import Iterator
 from dataclasses import dataclass
 import itertools
+from typing import final
 
 from pythoncheck.sources import Source
 from pythoncheck.syntax import tokens as token_module
@@ -161,7 +164,7 @@ def at_token(token: token_module.Token, detail: str) -> Finding:
     return Finding(token.start[0], token.start[1] + 1, detail)
 
 
-class Rule:
+class Rule(ABC):
     """The base of every rule.
 
     Set `id` and `profiles`, write `check_source`.
@@ -173,16 +176,6 @@ class Rule:
 
     rule_id: str = ""
     profiles: tuple[str, ...] = ALL_PROFILES
-
-    def __init_subclass__(cls, **options: object) -> None:
-        """Refuse a rule that overrides `check`, which the base owns.
-
-        Args:
-            **options: The options.
-        """
-        super().__init_subclass__(**options)
-        if "check" in cls.__dict__:
-            raise TypeError(f"{cls.__name__} must not override check")
 
     @property
     def short_id(self) -> str:
@@ -208,6 +201,7 @@ class Rule:
             return set(self.profiles) == set(ALL_PROFILES)
         return LETTERS[profile] in self.profiles
 
+    @final
     def check(self, source: Source) -> Outcome:
         """Judge one file.
 
@@ -224,6 +218,7 @@ class Rule:
             return Outcome()
         return self.check_source(source)
 
+    @abstractmethod
     def check_source(self, source: Source) -> Outcome:
         """Judge the bytes and text of a file.
 
@@ -232,7 +227,6 @@ class Rule:
         Args:
             source: The file being judged.
         """
-        raise NotImplementedError
 
     def __repr__(self) -> str:
         """Name the class and the rule.
@@ -266,6 +260,7 @@ class TokenRule(Rule):
             return Outcome()
         return self.check_tokens(split.tokens, source)
 
+    @abstractmethod
     def check_tokens(
         self, found: tuple[object, ...], source: Source
     ) -> Outcome:
@@ -277,7 +272,6 @@ class TokenRule(Rule):
             found: The tokens of the file.
             source: The file being judged.
         """
-        raise NotImplementedError
 
 
 class TreeRule(Rule):
@@ -302,6 +296,7 @@ class TreeRule(Rule):
             return Outcome()
         return self.check_tree(module, source)
 
+    @abstractmethod
     def check_tree(self, tree: ast.Module, source: Source) -> Outcome:
         """Judge the whole tree of a file.
 
@@ -311,7 +306,6 @@ class TreeRule(Rule):
             tree: The syntax tree of a file.
             source: The file being judged.
         """
-        raise NotImplementedError
 
 
 class NodeRule(TreeRule):
@@ -342,6 +336,7 @@ class NodeRule(TreeRule):
             ]
         )
 
+    @abstractmethod
     def check_node(
         self, node: ast.AST, parents: tuple[object, ...], source: Source
     ) -> Outcome:
@@ -354,10 +349,9 @@ class NodeRule(TreeRule):
             parents: The parents.
             source: The file being judged.
         """
-        raise NotImplementedError
 
 
-def walk(tree: ast.AST):
+def walk(tree: ast.AST) -> Iterator[tuple[ast.AST, tuple[object, ...]]]:
     """Visit every node before its children, in the order of the source.
 
     Args:

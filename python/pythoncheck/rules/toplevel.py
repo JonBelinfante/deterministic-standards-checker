@@ -16,7 +16,7 @@ __all__ = [
 import ast
 import itertools
 
-from pythoncheck import nodes
+from pythoncheck import entrypoint, nodes
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -74,9 +74,9 @@ class ScriptEntryPoint(base.TreeRule):
             A file that does not end with the exact guard.
         """
         last = tree.body[-1] if tree.body else None
-        if last is not None and nodes.mentions_main(last):
+        if last is not None and entrypoint.mentions_main(last):
             return self.call_findings(last)
-        later = [item for item in tree.body if nodes.mentions_main(item)]
+        later = [item for item in tree.body if entrypoint.mentions_main(item)]
         if later:
             where = later[0]
             return [base.Finding(where.lineno, where.col_offset + 1,
@@ -93,9 +93,9 @@ class ScriptEntryPoint(base.TreeRule):
             A guard that is not exactly the one the rule asks for.
         """
         exact = (
-            nodes.is_exact_guard(guard)
+            entrypoint.is_exact_guard(guard)
             and len(guard.body) == 1
-            and nodes.is_exit_statement(guard.body[0])
+            and entrypoint.is_exit_statement(guard.body[0])
         )
         if exact:
             return []
@@ -119,9 +119,9 @@ def top_level_findings(tree: ast.Module, *, guard_allowed: bool) -> list[object]
     """
     found = []
     for index, statement in enumerate(tree.body):
-        if guard_allowed and nodes.mentions_main(statement):
+        if guard_allowed and entrypoint.mentions_main(statement):
             continue
-        if nodes.mentions_main(statement):
+        if entrypoint.mentions_main(statement):
             detail = "a library or test has no `__main__` guard"
         elif nodes.allowed_at_top(statement, first=index == 0):
             continue

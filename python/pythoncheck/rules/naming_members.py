@@ -13,6 +13,7 @@ __all__ = [
 ]
 
 import ast
+import itertools
 
 from pythoncheck import names, scopes, standard
 from pythoncheck.rules import base
@@ -93,12 +94,14 @@ class FirstParameter(base.TreeRule):
         Returns:
             Each method with a wrongly named first parameter.
         """
+        classes = [node for node in ast.walk(tree)
+                   if isinstance(node, ast.ClassDef)]
         found = []
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ClassDef):
-                for item in node.body:
-                    if isinstance(item, FUNCTIONS):
-                        found += self.method_findings(item, source)
+        for item in itertools.chain.from_iterable(
+            node.body for node in classes
+        ):
+            if isinstance(item, FUNCTIONS):
+                found += self.method_findings(item, source)
         return base.Outcome(True, tuple(found))
 
     def method_findings(

@@ -26,6 +26,8 @@ class Deadline:
 
     Attributes:
         limit: The limit in nanoseconds.
+        clock: The function that gives the time in nanoseconds.
+        start: The time when the limit began.
     """
 
     def __init__(

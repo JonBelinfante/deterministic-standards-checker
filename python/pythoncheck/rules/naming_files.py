@@ -209,9 +209,11 @@ class TestNames(base.Rule):
             found.append(base.Finding(
                 1, 1, "the name of a test file does not start with `test_`"))
         module = source.parsed.module
-        for node in untested_names(module) if module is not None else ():
-            found.append(base.at_node(
-                source, node, "a test function not named `test_...`"))
+        untested = untested_names(module) if module is not None else ()
+        found += [
+            base.at_node(source, node, "a test function not named `test_...`")
+            for node in untested
+        ]
         return base.Outcome(True, tuple(found))
 
 

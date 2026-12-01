@@ -188,6 +188,10 @@ class TheFaults(WithFolder):
         class Unknown(base.Rule):
             rule_id = "PYT-FAKE-099"
 
+            @override
+            def check_source(self, source):
+                return base.Outcome()
+
         code, _, err = self.run_cli("check", "--root", str(self.root),
                                     "a.py", rules=[Unknown()])
         self.assertEqual(code, 3)

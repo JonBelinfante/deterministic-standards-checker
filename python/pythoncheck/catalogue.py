@@ -86,6 +86,7 @@ class Catalogue:
         principles: The principles by identifier.
         rules: Every rule, in the order of the data.
         sha256: The hash of the data that was read, or an empty string.
+        by_id: Every rule, by identifier.
     """
 
     def __init__(self, data: dict[str, object], sha256: str = "") -> None:

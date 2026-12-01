@@ -14,7 +14,7 @@ __all__ = [
 import ast
 from typing import override
 
-from pythoncheck import nodes, standard
+from pythoncheck import entrypoint, nodes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
@@ -133,7 +133,7 @@ class SetupInMain(base.TreeRule):
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
-        allowed = nodes.inside_main(tree, guarded=False)
+        allowed = entrypoint.inside_main(tree, guarded=False)
         return base.report(
             [node for node in base.find(tree, (ast.Call,))
              if nodes.call_name(node) in SETUP

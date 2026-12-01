@@ -20,6 +20,12 @@ from pythoncheck.rules import base
 from pythoncheck.sources import Source
 from pythoncheck.syntax import errors
 
+DOCSTRING_STAGE = 0
+FUTURE_STAGE = 1
+DUNDER_STAGE = 2
+IMPORT_STAGE = 3
+CODE_STAGE = 4
+
 
 class Parses(base.Rule):
     """STRUCT-001: the file parses as Python 3.12.
@@ -121,13 +127,13 @@ def stage_of(statement: ast.AST, *, first: bool) -> int:
         anything else, which the order does not judge.
     """
     if first and nodes.is_docstring(statement):
-        return 0
+        return DOCSTRING_STAGE
     future = isinstance(statement, ast.ImportFrom)
     if future and statement.module == "__future__":
-        return 1
+        return FUTURE_STAGE
     if isinstance(statement, nodes.IMPORTS):
-        return 3
-    return 2 if nodes.dunder_assignment(statement) else 4
+        return IMPORT_STAGE
+    return DUNDER_STAGE if nodes.dunder_assignment(statement) else CODE_STAGE
 
 
 class ModuleOrder(base.TreeRule):
@@ -153,7 +159,7 @@ class ModuleOrder(base.TreeRule):
         highest = 0
         for index, statement in enumerate(tree.body):
             stage = stage_of(statement, first=index == 0)
-            if stage == 4:
+            if stage == CODE_STAGE:
                 continue
             if stage < highest:
                 found.append(base.Finding(

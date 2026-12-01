@@ -31,6 +31,10 @@ FACTS = {
     "publicity",
     "complexity",
     "scopes",
+    "entrypoint",
+    "scope_resolve",
+    "scope_builder",
+    "scope_model",
     "sensitive",
     "literals",
     "regex",
@@ -58,6 +62,7 @@ ALLOWED = {
     "names": {"standard"},
     "imports": {"standard"},
     "nodes": {"names"},
+    "entrypoint": {"nodes"},
     "publicity": set(),
     "complexity": set(),
     "scope_model": {"standard"},
@@ -99,6 +104,7 @@ ALLOWED = {
 
 DEFAULT_STANDARD_LIBRARY = {
     "__future__",
+    "abc",
     "ast",
     "bisect",
     "collections",

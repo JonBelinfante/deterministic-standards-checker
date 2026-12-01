@@ -86,6 +86,15 @@ class PlainDataClass(base.TreeRule):
         ))
 
 
+def _mutable_fields(node: ast.ClassDef) -> list[ast.AST]:
+    # List the values of the fields of a class that are mutable.
+    return [
+        item.value for item in node.body
+        if isinstance(item, (ast.Assign, ast.AnnAssign))
+        and item.value is not None and nodes.is_mutable(item.value)
+    ]
+
+
 class ShortReturnedTuples(base.TreeRule):
     """DATA-003: a function returns a tuple of at most 3 elements."""
 
@@ -118,14 +127,12 @@ class DataClassDefaults(base.TreeRule):
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         classes = [node for node in ast.walk(tree)
                    if isinstance(node, ast.ClassDef) and _is_data_class(node)]
-        items = itertools.chain.from_iterable(
-            node.body for node in classes
+        values = itertools.chain.from_iterable(
+            _mutable_fields(node) for node in classes
         )
         return base.Outcome(True, tuple(
-            base.at_node(source, item.value, "a mutable default of a field")
-            for item in items
-            if isinstance(item, (ast.Assign, ast.AnnAssign))
-            and item.value is not None and nodes.is_mutable(item.value)
+            base.at_node(source, value, "a mutable default of a field")
+            for value in values
         ))
 
 

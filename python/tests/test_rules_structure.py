@@ -3,7 +3,7 @@
 
 import unittest
 
-from pythoncheck.rules import base, struct
+from pythoncheck.rules import base, structure
 from pythoncheck.sources import Source
 from pythoncheck.syntax import parse
 
@@ -22,7 +22,7 @@ def _positions(rule, data: bytes | str) -> list[object]:
 
 
 class TheParseRule(unittest.TestCase):
-    rule = struct.Parses()
+    rule = structure.Parses()
 
     def test_a_file_that_parses_is_applicable_with_no_finding(self):
         outcome = self.rule.check(_source_of(HEADER + "x = 1\n"))
@@ -81,7 +81,7 @@ class TheParseRule(unittest.TestCase):
 
 
 class TheNewerSyntaxRule(unittest.TestCase):
-    rule = struct.NoNewerSyntax()
+    rule = structure.NoNewerSyntax()
 
     def test_a_file_with_none_is_applicable_with_no_finding(self):
         outcome = self.rule.check(_source_of(HEADER + "x = 1\n"))
@@ -118,7 +118,7 @@ class TheNewerSyntaxRule(unittest.TestCase):
 
 
 class TheDeclarationRule(unittest.TestCase):
-    rule = struct.DeclaresItsProfile()
+    rule = structure.DeclaresItsProfile()
 
     def test_a_declared_file_has_no_finding(self):
         for kind in ("script", "library", "test"):
@@ -137,7 +137,7 @@ class TheDeclarationRule(unittest.TestCase):
 
 
 class TheLengthRule(unittest.TestCase):
-    rule = struct.FileLength()
+    rule = structure.FileLength()
 
     def lines(self, count: int, ending: str = "\n") -> str:
         return HEADER + "# line\n" * (count - 2) + "# last" + ending
@@ -174,7 +174,7 @@ class TheLengthRule(unittest.TestCase):
 
 
 class TheOrderRule(unittest.TestCase):
-    rule = struct.ModuleOrder()
+    rule = structure.ModuleOrder()
 
     def test_the_four_parts_in_order_have_no_finding(self):
         text = (HEADER + '"""Doc."""\nfrom __future__ import annotations\n'
@@ -224,7 +224,7 @@ class TheOrderRule(unittest.TestCase):
 
 class TheFamily(unittest.TestCase):
     def test_the_rules_apply_to_the_profiles_of_the_standard(self):
-        profiles = {cls.rule_id[-3:]: cls.profiles for cls in struct.RULES}
+        profiles = {cls.rule_id[-3:]: cls.profiles for cls in structure.RULES}
         self.assertEqual(
             profiles,
             {"001": ("S", "L", "T"), "002": ("S", "L", "T"),

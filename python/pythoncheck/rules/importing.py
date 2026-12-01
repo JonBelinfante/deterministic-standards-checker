@@ -128,7 +128,7 @@ class ImportsAtTop(base.NodeRule):
 
     def at_top(
         self, node: ast.AST, parents: tuple[object, ...], module: ast.Module
-    ):
+    ) -> bool:
         """Say whether an import is in the block at the top.
 
         Args:
@@ -184,7 +184,9 @@ def path_of(statement: ast.AST) -> str:
     return "." * statement.level + (statement.module or "")
 
 
-def blank_lines_between(source: Source, first: ast.AST, second: ast.AST):
+def blank_lines_between(
+    source: Source, first: ast.AST, second: ast.AST
+) -> int:
     """Count the blank lines between two statements.
 
     Args:

@@ -106,24 +106,21 @@ class TheProfileGuard(unittest.TestCase):
 
 class TheBase(unittest.TestCase):
     def test_the_hook_is_not_written_by_the_base(self):
-        with self.assertRaises(NotImplementedError):
-            base.Rule().check(_source("x = 1\n"))
+        with self.assertRaises(TypeError):
+            base.Rule()
 
     def test_every_base_leaves_its_hook_to_the_rule(self):
-        for kind in (base.TokenRule, base.TreeRule, base.Rule):
+        for kind in (base.TokenRule, base.TreeRule, base.NodeRule):
             with self.subTest(kind=kind.__name__):
-                with self.assertRaises(NotImplementedError):
-                    kind().check(_source("x = 1\n"))
-        with self.assertRaises(NotImplementedError):
-            base.NodeRule.check_node(base.NodeRule(), None, (), None)
+                with self.assertRaises(TypeError):
+                    kind()
 
     def test_the_short_id_and_the_name(self):
         self.assertEqual(_ByteRule().short_id, "FAKE-001")
         self.assertEqual(repr(_ByteRule()), "<_ByteRule PYT-FAKE-001>")
 
-    def test_a_rule_cannot_override_check(self):
-        with self.assertRaises(TypeError):
-            type("Bad", (base.Rule,), {"check": lambda self, source: None})
+    def test_check_is_final(self):
+        self.assertTrue(base.Rule.check.__final__)
 
     def test_an_outcome_is_not_applicable_by_default(self):
         self.assertFalse(base.Outcome().applicable)
@@ -160,9 +157,9 @@ class TheParseGuard(unittest.TestCase):
         self.assertEqual(_Tree().check(_source("x = t'a'\n")), base.Outcome())
 
     def test_the_profile_guard_comes_first(self):
+        rule = type("T", (_Tree,), {"profiles": ("S",)})()
         self.assertEqual(
-            type("T", (base.TreeRule,), {"profiles": ("S",)})()
-            .check(_source("def f(:\n", "library")), base.Outcome())
+            rule.check(_source("def f(:\n", "library")), base.Outcome())
 
 
 class TheNodeRule(unittest.TestCase):

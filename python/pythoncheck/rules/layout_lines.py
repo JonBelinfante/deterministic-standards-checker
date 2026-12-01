@@ -165,18 +165,34 @@ class TextDirection(base.Rule):
         """
         if not source.parsed.decoded.valid:
             return base.Outcome()
-        found = []
-        for number, line in enumerate(source.lines, 1):
-            for column, char in enumerate(line, 1):
-                if char in standard.BIDI_CONTROLS:
-                    found.append(base.Finding(
-                        number, column, "a character that changes the "
-                        "direction of text"))
-        for line, column in control_characters(source):
-            found.append(base.Finding(
-                line, column, "a control character inside a string"))
+        found = bidi_findings(source)
+        found += [
+            base.Finding(line, column, "a control character inside a string")
+            for line, column in control_characters(source)
+        ]
         found.sort(key=lambda item: (item.line, item.column))
         return base.Outcome(True, tuple(found))
+
+
+def bidi_findings(source: Source) -> list[base.Finding]:
+    """Find the characters that change the direction of text.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        A finding for each such character.
+    """
+    found: list[base.Finding] = []
+    for number, line in enumerate(source.lines, 1):
+        found.extend(
+            base.Finding(
+                number, column, "a character that changes the direction "
+                "of text")
+            for column, char in enumerate(line, 1)
+            if char in standard.BIDI_CONTROLS
+        )
+    return found
 
 
 class ConfusableCharacters(base.Rule):
