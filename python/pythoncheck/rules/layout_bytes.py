@@ -158,7 +158,7 @@ class Indentation(base.Rule):
         return []
 
     def step_findings(self, source: Source) -> list[base.Finding]:
-        """Report a block that is not four spaces deeper than its parent.
+        """Report a block not four spaces deeper than its parent.
 
         Args:
             source: The file being judged.

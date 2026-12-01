@@ -7,6 +7,7 @@ RE_003 = "RE-003"
 COMPILED_AT_MODULE_LEVEL = "compiled_at_module_level"
 A_COMPILE_IN_A_FUNCTION = "a_compile_in_a_function"
 A_MATCH_IN_A_FUNCTION = "a_match_in_a_function"
+A_TEST_OF_A_PATTERN_IN_A_FUNCTION = "a_test_of_a_pattern_in_a_function"
 
 CLAUSES = [
     (
@@ -92,5 +93,26 @@ CLAUSES = [
         "An imported `match` in a function fails.",
         COMPILED_AT_MODULE_LEVEL,
         "an_imported_function",
+    ),
+    (
+        RE_003,
+        0,
+        "A call in a `try` that catches `re.error` is not judged.",
+        A_TEST_OF_A_PATTERN_IN_A_FUNCTION,
+        "a_test_that_catches_another_error",
+    ),
+    (
+        RE_003,
+        0,
+        "A handler for another error does not count.",
+        A_TEST_OF_A_PATTERN_IN_A_FUNCTION,
+        "a_test_that_catches_another_error",
+    ),
+    (
+        RE_003,
+        0,
+        "A call after the `try` is judged.",
+        A_TEST_OF_A_PATTERN_IN_A_FUNCTION,
+        "a_call_after_the_try",
     ),
 ]

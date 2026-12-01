@@ -91,7 +91,9 @@ class TheRefusals(unittest.TestCase):
         return str(caught.exception)
 
     def test_an_identifier_that_does_not_match_its_family(self):
-        self.assertIn("does not match", self._refused(_data_with(id="PYT-X-1")))
+        self.assertIn(
+            "does not match", self._refused(_data_with(id="PYT-X-1"))
+        )
         self.assertIn("does not match",
                       self._refused(_data_with(id="DOC-001")))
 

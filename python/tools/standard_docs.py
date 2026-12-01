@@ -154,6 +154,26 @@ def group_by_family(data: catalogue.Catalogue) -> dict[str, list[object]]:
     }
 
 
+def table_block(
+    lines: list[str], index: int, end: int, group: list[object] | None
+) -> list[str]:
+    """Give the lines of a table, rewritten when its family has rules.
+
+    Args:
+        lines: The lines of the document.
+        index: The line of the begin marker.
+        end: The line of the end marker.
+        group: The rules of the family, or None when it has none.
+
+    Returns:
+        The lines from the begin marker to the end marker.
+    """
+    if group is None:
+        return lines[index:end + 1]
+    rows = table(group, lines[index + TABLE_HEAD:end])
+    return [lines[index], *rows, lines[end]]
+
+
 def render(document: str, data: catalogue.Catalogue) -> str:
     """Rewrite the tables of a document from the catalogue.
 
@@ -185,12 +205,7 @@ def render(document: str, data: catalogue.Catalogue) -> str:
         if name in done:
             raise ValueError(f"line {index + 1}: table {name} appears twice")
         done.add(name)
-        group = by_family.get(name)
-        if group is not None:
-            rows = table(group, lines[index + TABLE_HEAD:end])
-            out += [lines[index]] + rows + [lines[end]]
-        else:
-            out += lines[index:end + 1]
+        out += table_block(lines, index, end, by_family.get(name))
         index = end + 1
     missing = sorted(set(by_family) - done)
     if missing:

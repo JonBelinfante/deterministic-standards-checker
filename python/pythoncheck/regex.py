@@ -30,7 +30,6 @@ MAX_DEPTH = 100
 NEWER_ESCAPES = frozenset("z")
 DIGITS = frozenset("0123456789")
 WHITESPACE = frozenset(" \t\n\r\v\f")
-FAULTS = (re.error, RecursionError, OverflowError, MemoryError, ValueError)
 
 
 def as_text(pattern: str | bytes) -> str:
@@ -297,7 +296,9 @@ def compiles(pattern: str | bytes, *, verbose: bool = False) -> bool:
         warnings.simplefilter("ignore")
         try:
             re.compile(pattern, re.VERBOSE if verbose else 0)
-        except FAULTS:
+        except (
+            re.error, RecursionError, OverflowError, MemoryError, ValueError
+        ):
             return False
     return True
 

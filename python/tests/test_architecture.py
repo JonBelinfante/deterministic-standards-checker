@@ -9,6 +9,7 @@ for any other import, for any module that is not in the table, and for
 the calls the design bans.
 """
 import ast
+import itertools
 from pathlib import Path
 import tempfile
 import unittest
@@ -243,14 +244,15 @@ def _import_problems(module: str, tree: ast.AST, known: set[object]) -> list[
     standard = DEFAULT_STANDARD_LIBRARY | EXTRA_STANDARD_LIBRARY.get(
         module, set()
     )
-    found = []
-    for node in ast.walk(tree):
-        for kind, name in imported(node, known):
-            if kind == "own" and name not in allowed:
-                found.append(f"{module or NAME} imports {name}")
-            if kind == "other" and name not in standard:
-                found.append(f"{module or NAME} imports {name}")
-    return found
+    permitted = {"own": allowed, "other": standard}
+    pairs = itertools.chain.from_iterable(
+        imported(node, known) for node in ast.walk(tree)
+    )
+    return [
+        f"{module or NAME} imports {name}"
+        for kind, name in pairs
+        if kind in permitted and name not in permitted[kind]
+    ]
 
 
 def _call_problems(module: str, tree: ast.AST) -> list[object]:

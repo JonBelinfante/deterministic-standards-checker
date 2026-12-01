@@ -1,7 +1,7 @@
 # python-kind: library
 """The facts of the syntax module for the files of testdata/syntax.
 
-Hashed.
+The facts are hashed.
 
 The digest in testdata/syntax/digest.json is recorded on one Python and
 must be the same on Python 3.12, 3.13 and 3.14 (S-9; AC1). To record it
@@ -9,6 +9,14 @@ again:
 
     python3.12 -B -m tools.record digest
 """
+__all__ = [
+    "DIGEST",
+    "FOLDER",
+    "digest",
+    "digests",
+    "record",
+]
+
 import ast
 import hashlib
 import json
@@ -111,7 +119,7 @@ def digests() -> dict[str, str]:
             for path in sorted(FOLDER.glob("*.py"))}
 
 
-def record():
+def record() -> int:
     """Write the digest of each file, and say how many there are.
 
     Returns:

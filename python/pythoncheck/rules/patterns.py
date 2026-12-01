@@ -22,6 +22,8 @@ CALLS = frozenset(
     {"re.compile", "re.match", "re.search", "re.fullmatch", "re.findall",
      "re.finditer", "re.sub", "re.subn", "re.split"})
 VERBOSE = frozenset({"re.VERBOSE", "re.X"})
+ERRORS = frozenset({"re.error", "re.PatternError"})
+TRIES = (ast.Try, ast.TryStar)
 DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 
 
@@ -87,6 +89,33 @@ def _uses(tree: ast.Module) -> list[_Use]:
     return found
 
 
+def _catches_re_error(handler: ast.ExceptHandler,
+                      known: dict[str, str]) -> bool:
+    # Does a handler catch `re.error`, alone or in a tuple?
+    caught = handler.type
+    parts = caught.elts if isinstance(caught, ast.Tuple) else [caught]
+    return any(imports.dotted(part, known) in ERRORS for part in parts)
+
+
+def _validating(tree: ast.Module) -> set[int]:
+    # Collect the identity of every node in the body of a `try` that has
+    # a handler for `re.error`: that code tests a pattern.
+    known = imports.aliases(tree)
+    found: set[int] = set()
+    for node in base.find(tree, TRIES):
+        if any(item.type is not None and _catches_re_error(item, known)
+               for item in node.handlers):
+            for statement in node.body:
+                found.update(id(part) for part in ast.walk(statement))
+    return found
+
+
+def _judged(tree: ast.Module) -> list[_Use]:
+    # List the calls of `re` that are not tests of a pattern.
+    exempt = _validating(tree)
+    return [use for use in _uses(tree) if id(use.call) not in exempt]
+
+
 class LiteralPatterns(base.TreeRule):
     """RE-001: a pattern is a literal or a module-level constant."""
 
@@ -95,7 +124,7 @@ class LiteralPatterns(base.TreeRule):
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         return base.report(
-            [use.call for use in _uses(tree)
+            [use.call for use in _judged(tree)
              if use.pattern is not None and use.literal is None],
             source, "a pattern that is built at run time")
 
@@ -136,7 +165,7 @@ class CompiledPatterns(base.TreeRule):
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
         inside = _inside_functions(tree)
         return base.report(
-            [use.call for use in _uses(tree) if id(use.call) in inside],
+            [use.call for use in _judged(tree) if id(use.call) in inside],
             source, "a pattern that is used in a function")
 
 

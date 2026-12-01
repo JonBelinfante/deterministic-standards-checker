@@ -6,6 +6,8 @@ __all__ = ["CLAUSES"]
 RE_001 = "RE-001"
 A_LITERAL = "a_literal"
 A_PARAMETER = "a_parameter"
+A_TEST_OF_A_PATTERN = "a_test_of_a_pattern"
+A_TEST_THAT_CATCHES_ANOTHER_ERROR = "a_test_that_catches_another_error"
 
 CLAUSES = [
     (
@@ -119,5 +121,61 @@ CLAUSES = [
         "An imported function is judged.",
         A_LITERAL,
         "an_imported_function",
+    ),
+    (
+        RE_001,
+        0,
+        "A call in a `try` that catches `re.error` is not judged.",
+        A_TEST_OF_A_PATTERN,
+        A_TEST_THAT_CATCHES_ANOTHER_ERROR,
+    ),
+    (
+        RE_001,
+        0,
+        "A tuple of errors that holds `re.error` counts.",
+        "a_test_with_a_tuple_of_errors",
+        A_TEST_THAT_CATCHES_ANOTHER_ERROR,
+    ),
+    (
+        RE_001,
+        0,
+        "An alias of `re` counts.",
+        "a_test_through_an_alias",
+        A_TEST_THAT_CATCHES_ANOTHER_ERROR,
+    ),
+    (
+        RE_001,
+        0,
+        "A handler for another error does not count.",
+        A_TEST_OF_A_PATTERN,
+        A_TEST_THAT_CATCHES_ANOTHER_ERROR,
+    ),
+    (
+        RE_001,
+        0,
+        "A `try` with no handler does not count.",
+        A_TEST_OF_A_PATTERN,
+        "a_try_with_no_handler",
+    ),
+    (
+        RE_001,
+        0,
+        "A bare handler does not count.",
+        A_TEST_OF_A_PATTERN,
+        "a_bare_handler",
+    ),
+    (
+        RE_001,
+        0,
+        "A call in the handler is judged.",
+        A_TEST_OF_A_PATTERN,
+        "a_call_in_the_handler",
+    ),
+    (
+        RE_001,
+        0,
+        "A call after the `try` is judged.",
+        A_TEST_OF_A_PATTERN,
+        "a_call_after_the_try",
     ),
 ]
