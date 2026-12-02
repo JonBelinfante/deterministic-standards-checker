@@ -40,6 +40,9 @@ Each file starts with its `# python-kind:` declaration and a header comment nami
 
 ## 3. Manifest and checking
 
+**Decision, 2 December 2026 (Jon).** A failing file must break the rule in its name, but it need not break only that rule. 144 of the 189 files break one rule and 45 break one to three more, because some faults cannot be shown alone (an unused import needs an import). The manifest lists every rule that each file breaks.
+
+
 - `python/corpus/manifest.md` lists each file, its set, its profile and the rules it must trigger.
 - `python/corpus/make_failures.py` writes `expected.json` from the manifest, and `tests/test_corpus.py` runs the real checker and compares (test strategy, section 6).
 - The paper audit that this plan first proposed is dropped (delivery plan, change C2). The incremental oracle replaces it: `test_corpus.py` runs the good files and the near-misses against each rule as the rule is built. Each conflict between a rule and a good file is settled either by a change to the file, or by a proposal to change the rule. A rule change needs Jon's approval.

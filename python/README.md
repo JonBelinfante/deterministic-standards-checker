@@ -83,7 +83,8 @@ A rule is not done until all of these exist:
    `.expected` file.
 4. The class in `pythoncheck/rules/registry.py`, and its module in the architecture table.
 5. A failing file in `corpus/failures/` (and a near-miss in `corpus/near-miss/` when the rule has a likely false alarm), then
-   `make py-corpus`, and a test class for positions and edge cases.
+   `make py-corpus`, and a test class for positions and edge cases. The file must break the new rule. It may break others when the
+   fault cannot be shown alone; the manifest then lists them.
 6. `make py-clauses`, then `make py-test` and `make py-branch`.
 
 The checker's own code must meet the standard: a new file with a finding fails `tests/test_own_standard.py`.
@@ -103,7 +104,7 @@ reproducibility and its checksum, and runs the built file on a fresh runner that
 - `docs/design/`: solution design, test strategy, corpus plan, delivery plan
 - `docs/decisions/`: one short note per decision
 - `docs/releasing.md`: how a release is made
-- `corpus/`: 269 files: good, near-miss, failing (one for each rule), poor and legacy-style (`manifest.md`, `expected.json`)
+- `corpus/`: 269 files: good, near-miss, failing (one for each rule), poor and legacy-style (`manifest.md`, `expected.json`). A failing file always breaks the rule in its name, and 45 of the 189 also break one to three other rules; the manifest lists them (`corpus/README.md`).
 - `testdata/golden/`: a passing and a failing sample for every clause
 - `testdata/comfort/`: the reference files
 - `CHANGELOG.md`: what changed in each version
