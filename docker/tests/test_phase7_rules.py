@@ -20,7 +20,13 @@ from dockerfilecheck.rules.misc import (
     names_admin_port,
     world_writable,
 )
-from dockerfilecheck.rules.secret import Sec001, Sec002, Sec003, Sec004, is_secrets_file
+from dockerfilecheck.rules.secret import (
+    Sec001,
+    Sec002,
+    Sec003,
+    Sec004,
+    is_secrets_file,
+)
 from dockerfilecheck.rules.secretuse import Sec005, literal_secret_word
 from dockerfilecheck.rules.verification import Sec006, is_short_cluster_with_k
 from dockerfilecheck.sources import SourceFile, parsed
@@ -120,7 +126,7 @@ class TheSecretsRules(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(is_secrets_file(path), expected)
 
-    def test_sec_003_a_copy_from_a_stage_is_not_judged_and_other_instructions_are_not_applicable(self):
+    def test_sec_003_copy_from_a_stage_and_other_instructions_are_left(self):
         self.assertEqual(_found(Sec003, "FROM a:1\nRUN x\n"), (False, []))
 
     def test_sec_004_reports_the_command(self):

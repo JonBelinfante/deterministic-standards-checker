@@ -112,7 +112,7 @@ class TheDirectives(unittest.TestCase):
     def test_a_directive_after_a_blank_line_is_a_plain_comment(self):
         self.assertEqual(parse("\n# syntax=x\nFROM a\n").directives, ())
 
-    def test_an_unknown_name_is_a_comment_and_a_repeated_name_stops_the_directives(self):
+    def test_unknown_name_is_a_comment_and_repeated_name_ends_directives(self):
         self.assertEqual(parse("# foo=bar\nFROM a\n").directives, ())
         dockerfile = parse("# syntax=a\n# syntax=b\nFROM a\n")
         self.assertEqual(len(dockerfile.directives), 1)

@@ -33,7 +33,7 @@ def _nested(levels):
 
 
 class TheNestingLimit(unittest.TestCase):
-    def test_sixty_four_levels_parse_and_sixty_five_are_an_error_at_the_opening(self):
+    def test_64_levels_parse_and_65_are_an_error_at_the_opening(self):
         self.assertTrue(parse(_nested(64)).stages)
         with self.assertRaises(ParseError) as caught:
             parse(_nested(65))
@@ -42,7 +42,8 @@ class TheNestingLimit(unittest.TestCase):
     def test_a_very_deep_nesting_is_a_parse_error_not_a_crash(self):
         with self.assertRaises(ParseError):
             parse(_nested(5000))
-        self.assertTrue(parse(HEAD + "RUN echo " + "`" * 5000 + "\n").stages)  # backticks pair up; they do not nest
+        # backticks pair up; they do not nest
+        self.assertTrue(parse(HEAD + "RUN echo " + "`" * 5000 + "\n").stages)
 
     def test_the_command_line_fails_struct_001_for_it(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -59,7 +60,11 @@ class TheNestingLimit(unittest.TestCase):
 
 
 class TheSizeOfInput(unittest.TestCase):
-    """The clock is fixed, so a slow machine (or a tracer) cannot reach the real 5-second limit and fail the test."""
+    """The clock is fixed, so no run reaches the real limit.
+
+    The clock is fixed, so a slow machine (or a tracer) cannot reach the
+    real 5-second limit and fail the test.
+    """
 
     def check(self, text):
         with tempfile.TemporaryDirectory() as folder:

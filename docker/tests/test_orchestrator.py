@@ -176,7 +176,11 @@ class TheOrchestrator(unittest.TestCase):
 
 
 class TheTargetGuard(unittest.TestCase):
-    """A rule marked linux is not applicable to a Windows file; nothing is skipped silently (decision 006)."""
+    """A linux rule is not applicable to a Windows file.
+
+    A rule marked linux is not applicable to a Windows file; nothing is
+    skipped silently (decision 006).
+    """
 
     WINDOWS = b"FROM mcr.microsoft.com/windows/servercore:ltsc2022\n"
 

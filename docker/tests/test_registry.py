@@ -8,7 +8,14 @@ registered.
 import unittest
 
 from dockerfilecheck.catalogue import Catalogue
-from dockerfilecheck.rules.base import InstructionRule, Outcome, Rule, RunRule, StageRule, TreeRule
+from dockerfilecheck.rules.base import (
+    InstructionRule,
+    Outcome,
+    Rule,
+    RunRule,
+    StageRule,
+    TreeRule,
+)
 from dockerfilecheck.rules.registry import RULES
 
 HOOKS = (
@@ -21,7 +28,10 @@ HOOKS = (
 
 
 def defects(cls):
-    """The reasons a rule class breaks the interface. Empty when it keeps it."""
+    """The reasons a rule class breaks the interface.
+
+    Empty when it keeps it.
+    """
     found = []
     if not issubclass(cls, Rule):
         found.append("is not a Rule")

@@ -32,7 +32,11 @@ STANDARD = (ROOT / "docs" / "dockerfile-standard.md").read_text(
 
 
 def examples():
-    """The Dockerfile blocks of the standard: sections 1.1 to 1.4 (good) and 1.5 (bad)."""
+    """The standard's blocks: 1.1 to 1.4 (good) and 1.5 (bad).
+
+    The Dockerfile blocks of the standard: sections 1.1 to 1.4 (good)
+    and 1.5 (bad).
+    """
     section = STANDARD.split("## 1. What good looks like")[1].split(
         "## 2. Structure"
     )[0]

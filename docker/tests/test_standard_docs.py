@@ -60,7 +60,11 @@ class TheStandardDocument(unittest.TestCase):
             )
 
     def test_every_rule_is_built_into_a_table_of_the_standard(self):
-        """All 52 rules are built, so no table is hand-written any more (delivery plan, P8-6)."""
+        """All 52 rules are built, so no table is hand-written.
+
+        All 52 rules are built, so no table is hand-written any more
+        (delivery plan, P8-6).
+        """
         catalogue = Catalogue.load()
         self.assertEqual(
             standard_docs.render(_standard(), catalogue), _standard()

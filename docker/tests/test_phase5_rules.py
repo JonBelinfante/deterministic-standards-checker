@@ -9,8 +9,22 @@ import unittest
 
 from dockerfilecheck import shellfacts
 from dockerfilecheck.parser.parser import parse
-from dockerfilecheck.rules.copying import Copy001, Copy002, Copy003, Layer001, installs_dependencies
-from dockerfilecheck.rules.packages import Pkg001, Pkg002, Pkg003, Pkg004, Pkg005, Pkg006, Pkg007
+from dockerfilecheck.rules.copying import (
+    Copy001,
+    Copy002,
+    Copy003,
+    Layer001,
+    installs_dependencies,
+)
+from dockerfilecheck.rules.packages import (
+    Pkg001,
+    Pkg002,
+    Pkg003,
+    Pkg004,
+    Pkg005,
+    Pkg006,
+    Pkg007,
+)
 from dockerfilecheck.sources import SourceFile, parsed
 
 
@@ -207,7 +221,7 @@ class TheCopyRules(unittest.TestCase):
             repr(_found(Copy002, "FROM a:1\nADD https://user:pass@x/y /z\n")),
         )
 
-    def test_copy_003_judges_only_the_final_stage_and_names_nothing_but_the_fact(self):
+    def test_copy_003_judges_only_the_final_stage_and_names_the_fact(self):
         text = "FROM a:1 AS b\nCOPY . .\nFROM a:1\nCOPY . /app\n"
         self.assertEqual(
             _found(Copy003, text),

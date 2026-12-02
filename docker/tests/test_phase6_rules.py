@@ -7,7 +7,17 @@ it names a construct and never the command, and what is left alone.
 """
 import unittest
 
-from dockerfilecheck.rules.run import Run001, Run002, Run003, Run004, Run005, Run006, Run007, Run008, Run009
+from dockerfilecheck.rules.run import (
+    Run001,
+    Run002,
+    Run003,
+    Run004,
+    Run005,
+    Run006,
+    Run007,
+    Run008,
+    Run009,
+)
 from dockerfilecheck.sources import SourceFile, parsed
 
 
@@ -173,7 +183,10 @@ class ThePipefailRule(unittest.TestCase):
 
 
 class TheOtherShells(unittest.TestCase):
-    """The RUN rules judge a RUN only under /bin/sh or bash (decision 005)."""
+    """RUN rules judge only /bin/sh or bash (decision 005).
+
+    The RUN rules judge a RUN only under /bin/sh or bash (decision 005).
+    """
 
     def test_a_run_under_powershell_is_not_judged_by_any_run_rule(self):
         text = (

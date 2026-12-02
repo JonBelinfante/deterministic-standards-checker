@@ -12,7 +12,8 @@ from dockerfilecheck.parser.parser import parse
 
 CORPUS = Path(__file__).resolve().parent.parent / "corpus"
 FILES = sorted(CORPUS.rglob("*.Dockerfile"))
-# The one corpus file whose point is that it cannot be read: a misspelt instruction.
+# The one corpus file whose point is that it cannot be read: a misspelt
+# instruction.
 UNREADABLE = {"F-PARSE-02-a-misspelt-instruction-rum.Dockerfile"}
 
 
@@ -52,7 +53,11 @@ class TheCorpus(unittest.TestCase):
 
 
 class TheRandomInput(unittest.TestCase):
-    """Any text gives a tree or a ParseError, never another exception (seeded, so the run is the same every time)."""
+    """Any text gives a tree or a ParseError.
+
+    Any text gives a tree or a ParseError, never another exception
+    (seeded, so the run is the same every time).
+    """
 
     def test_ten_thousand_cases(self):
         rng = random.Random(20261121)

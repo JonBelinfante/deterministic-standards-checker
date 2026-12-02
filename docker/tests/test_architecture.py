@@ -12,7 +12,8 @@ import unittest
 
 PACKAGE = Path(__file__).resolve().parent.parent / "dockerfilecheck"
 
-# Each module and the modules of this package it may import (the layers of design 4.4, bottom up).
+# Each module and the modules of this package it may import (the layers
+# of design 4.4, bottom up).
 ALLOWED = {
     "__init__": set(),
     "version": set(),
@@ -144,7 +145,8 @@ ALLOWED = {
     },
 }
 
-# The standard library modules the checker may import. Anything else is refused.
+# The standard library modules the checker may import. Anything else is
+# refused.
 STDLIB_ALLOWED = {
     "__future__",
     "argparse",
@@ -164,7 +166,8 @@ STDLIB_ALLOWED = {
 }
 # Only the deadline module may read the clock.
 CLOCK_MODULES = {"time"}
-# Only these modules may open files: the sources and the catalogue, and nothing else.
+# Only these modules may open files: the sources and the catalogue, and
+# nothing else.
 FILE_MODULES = {"sources", "catalogue"}
 BANNED_CALLS = {"eval", "exec", "compile", "__import__", "float"}
 BANNED_ATTRIBUTES = {"environ", "getenv"}
@@ -176,7 +179,10 @@ def _modules():
 
 
 def package_targets(key: str, tree: ast.AST):
-    """The modules of this package that a file imports, as keys of ALLOWED."""
+    """The package modules a file imports, as keys of ALLOWED.
+
+    The modules of this package that a file imports, as keys of ALLOWED.
+    """
     found = set()
     for node in ast.walk(tree):
         if isinstance(
@@ -227,7 +233,7 @@ class TheArchitecture(unittest.TestCase):
                 with self.subTest(module=key, imports=target):
                     self.assertIn(target, ALLOWED[key])
 
-    def test_no_module_imports_another_flavour_or_an_unlisted_standard_library_module(self):
+    def test_no_module_imports_another_flavour_or_an_unlisted_library(self):
         for key, path in _modules():
             names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
             self.assertNotIn("bashcheck", names, key)
@@ -240,8 +246,12 @@ class TheArchitecture(unittest.TestCase):
                     )
 
     def test_rules_do_not_use_regular_expressions(self):
-        """Parse, don't grep (F2): a rule reads the tree and the shared facts, never the text. The parser and the shared
-        facts may use `re`; the modules under rules/ may not."""
+        """Parse, don't grep (F2): a rule never reads the text.
+
+        Parse, don't grep (F2): a rule reads the tree and the shared
+        facts, never the text. The parser and the shared facts may use
+        `re`; the modules under rules/ may not.
+        """
         for key, path in _modules():
             if not key.startswith("rules/"):
                 continue

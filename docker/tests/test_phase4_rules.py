@@ -232,9 +232,14 @@ class TheCmdRules(unittest.TestCase):
         )
 
     def test_extra_cmds_are_reported_at_each_extra_and_name_the_stage(self):
-        self.assertEqual(_found(Cmd003, 'FROM a:1\nCMD ["a"]\nCMD ["b"]\nENTRYPOINT ["c"]\nCMD ["d"]\n'),
-                         (True, [(3, 1, "stage 1 has more than one CMD; only the last counts"),
-                                 (5, 1, "stage 1 has more than one CMD; only the last counts")]))
+        text = (
+            'FROM a:1\nCMD ["a"]\nCMD ["b"]\n'
+            'ENTRYPOINT ["c"]\nCMD ["d"]\n'
+        )
+        detail = "stage 1 has more than one CMD; only the last counts"
+        self.assertEqual(
+            _found(Cmd003, text), (True, [(3, 1, detail), (5, 1, detail)])
+        )
 
     def test_a_stage_with_neither_is_not_applicable(self):
         self.assertEqual(_found(Cmd003, "FROM a:1\nRUN x\n"), (False, []))

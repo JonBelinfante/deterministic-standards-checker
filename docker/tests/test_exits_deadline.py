@@ -6,7 +6,11 @@ does not.
 """
 import unittest
 
-from dockerfilecheck.deadline import LIMIT_NANOSECONDS, Deadline, deadline_factory
+from dockerfilecheck.deadline import (
+    Deadline,
+    LIMIT_NANOSECONDS,
+    deadline_factory,
+)
 from dockerfilecheck.exits import (
     EXIT_CONFORMS,
     EXIT_DID_NOT_RUN,

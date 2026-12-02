@@ -23,8 +23,13 @@ STANDARD = (
 
 
 class TheHouseLists(unittest.TestCase):
-    """Each list of `standard.py` appears in the text it comes from: the rule text in `rules.json`, or, for the two lists the
-    rules refer to as a definition (the sensitive words and the location endings), the standard's definitions (P8-6)."""
+    """Each list of `standard.py` appears in its source text.
+
+    Each list of `standard.py` appears in the text it comes from: the
+    rule text in `rules.json`, or, for the two lists the rules refer to
+    as a definition (the sensitive words and the location endings), the
+    standard's definitions (P8-6).
+    """
 
     @staticmethod
     def text(rule_id):
@@ -138,34 +143,97 @@ class TheSensitiveNames(unittest.TestCase):
 
 REFERENCES = [
     # text, registry, name, tag, digest, pinned
-    ("python:3.12.4-slim-bookworm", None, "python", "3.12.4-slim-bookworm", None, True),
+    (
+        "python:3.12.4-slim-bookworm",
+        None,
+        "python",
+        "3.12.4-slim-bookworm",
+        None,
+        True,
+    ),
     ("python:3.12", None, "python", "3.12", None, True),
     ("ubuntu:24.04", None, "ubuntu", "24.04", None, True),
-    ("debian:bookworm-20240612-slim", None, "debian", "bookworm-20240612-slim", None, True),
+    (
+        "debian:bookworm-20240612-slim",
+        None,
+        "debian",
+        "bookworm-20240612-slim",
+        None,
+        True,
+    ),
     ("nginx:1.27.0-alpine", None, "nginx", "1.27.0-alpine", None, True),
     ("node:20", None, "node", "20", None, False),
     ("node:20-alpine", None, "node", "20-alpine", None, False),
     ("node:latest", None, "node", "latest", None, False),
     ("node", None, "node", None, None, False),
     ("scratch", None, "scratch", None, None, False),
-    ("gcr.io/distroless/static:nonroot", "gcr.io", "distroless/static", "nonroot", None, False),
-    ("gcr.io/distroless/static-debian12:nonroot", "gcr.io", "distroless/static-debian12", "nonroot", None, False),
-    ("gcr.io/distroless/static@sha256:abc", "gcr.io", "distroless/static", None, "sha256:abc", True),
+    (
+        "gcr.io/distroless/static:nonroot",
+        "gcr.io",
+        "distroless/static",
+        "nonroot",
+        None,
+        False,
+    ),
+    (
+        "gcr.io/distroless/static-debian12:nonroot",
+        "gcr.io",
+        "distroless/static-debian12",
+        "nonroot",
+        None,
+        False,
+    ),
+    (
+        "gcr.io/distroless/static@sha256:abc",
+        "gcr.io",
+        "distroless/static",
+        None,
+        "sha256:abc",
+        True,
+    ),
     ("python:3.12@sha256:abc", None, "python", "3.12", "sha256:abc", True),
     ("python:slim@sha256:abc", None, "python", "slim", "sha256:abc", True),
-    ("localhost:5000/team/app:1.2.3", "localhost:5000", "team/app", "1.2.3", None, True),
+    (
+        "localhost:5000/team/app:1.2.3",
+        "localhost:5000",
+        "team/app",
+        "1.2.3",
+        None,
+        True,
+    ),
     ("localhost/app", "localhost", "app", None, None, False),
-    ("registry.example.com:8443/app:2", "registry.example.com:8443", "app", "2", None, False),
+    (
+        "registry.example.com:8443/app:2",
+        "registry.example.com:8443",
+        "app",
+        "2",
+        None,
+        False,
+    ),
     ("ghcr.io/org/app:v1.2.3", "ghcr.io", "org/app", "v1.2.3", None, True),
     ("library/node:20.1", None, "library/node", "20.1", None, True),
-    ("mcr.microsoft.com/dotnet/aspnet:8.0", "mcr.microsoft.com", "dotnet/aspnet", "8.0", None, True),
+    (
+        "mcr.microsoft.com/dotnet/aspnet:8.0",
+        "mcr.microsoft.com",
+        "dotnet/aspnet",
+        "8.0",
+        None,
+        True,
+    ),
     ("golang:1.22.5-bookworm", None, "golang", "1.22.5-bookworm", None, True),
     ("alpine:3", None, "alpine", "3", None, False),
     ("alpine:stable", None, "alpine", "stable", None, False),
     ("redis:7.2.5", None, "redis", "7.2.5", None, True),
     ("postgres:16", None, "postgres", "16", None, False),
     ("rust:1.79-slim", None, "rust", "1.79-slim", None, True),
-    ("eclipse-temurin:21.0.3_9-jre", None, "eclipse-temurin", "21.0.3_9-jre", None, True),
+    (
+        "eclipse-temurin:21.0.3_9-jre",
+        None,
+        "eclipse-temurin",
+        "21.0.3_9-jre",
+        None,
+        True,
+    ),
     ("busybox:20240101", None, "busybox", "20240101", None, True),
     ("app:v1", None, "app", "v1", None, False),
     ("a/b/c:1.0", None, "a/b/c", "1.0", None, True),

@@ -56,7 +56,11 @@ class Raises(Rule):
 
 
 class Advances(Rule):
-    """A rule that moves a fake clock forward when it runs, to test the time limit."""
+    """A rule that moves a fake clock on, to test the time limit.
+
+    A rule that moves a fake clock forward when it runs, to test the
+    time limit.
+    """
 
     def __init__(self, rule_id, clock, step):
         self.rule_id = rule_id

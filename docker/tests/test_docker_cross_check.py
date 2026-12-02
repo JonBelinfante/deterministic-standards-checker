@@ -24,24 +24,48 @@ EXPECTED = json.loads(
     (ROOT / "corpus" / "expected.json").read_text(encoding="utf-8")
 )
 
-# Differences between Docker's check and the rule that names the same defect, each settled (see the document).
+# Differences between Docker's check and the rule that names the same
+# defect, each settled (see the document).
 SETTLED = {
-    # STRUCT-004 asks for upper case; Docker asks only that the case is the same throughout.
-    "ConsistentInstructionCasing": {"only_ours": ["failures/F-PARSE-01-instructions-in-lower-case.Dockerfile"]},
-    # SEC-001 exempts names that end in a location or checksum word (decision D6) and judges an ARG before the first FROM.
-    "SecretsUsedInArgOrEnv": {
-        "only_docker": ["56-shell-pipefail.Dockerfile", "near-miss/N-11-checksum-and-location-arg-names.Dockerfile"],
-        "only_ours": ["failures/F-SEC-02-secret-as-an-arg-default.Dockerfile",
-                      "failures/F-SEC-06-private-module-token-passed-as-an-arg-an.Dockerfile"],
+    # STRUCT-004 asks for upper case; Docker asks only that the case is
+    # the same throughout.
+    "ConsistentInstructionCasing": {
+        "only_ours": [
+            "failures/F-PARSE-01-instructions-in-lower-case.Dockerfile"
+        ]
     },
-    # Docker names the defect InvalidDefaultArgInFrom; UndefinedArgInFrom is for a variable that is not declared at all.
-    "UndefinedArgInFrom": {"only_ours": ["failures/F-BASE-05-arg-that-feeds-from-has-no-default.Dockerfile"]},
-    # ENV-002 also reads the shell variables of a RUN; Docker's UndefinedVar reads only Dockerfile expansions.
-    "UndefinedVar": {"only_ours": ["failures/F-ENV-02-arg-used-in-a-stage-that-does-not-declar.Dockerfile"]},
+    # SEC-001 exempts names that end in a location or checksum word
+    # (decision D6) and judges an ARG before the first FROM.
+    "SecretsUsedInArgOrEnv": {
+        "only_docker": [
+            "56-shell-pipefail.Dockerfile",
+            "near-miss/N-11-checksum-and-location-arg-names.Dockerfile",
+        ],
+        "only_ours": ["failures/F-SEC-02-secret-as-an-arg-default.Dockerfile",
+                      "failures/F-SEC-06-private-module-token-passed-as-an-arg-"
+                      "an.Dockerfile"],
+    },
+    # Docker names the defect InvalidDefaultArgInFrom;
+    # UndefinedArgInFrom is for a variable that is not declared at all.
+    "UndefinedArgInFrom": {
+        "only_ours": [
+            "failures/F-BASE-05-arg-that-feeds-from-has-no-default.Dockerfile"
+        ]
+    },
+    # ENV-002 also reads the shell variables of a RUN; Docker's
+    # UndefinedVar reads only Dockerfile expansions.
+    "UndefinedVar": {
+        "only_ours": [
+            "failures/F-ENV-02-arg-used-in-a-stage-that-does-not-declar.Docker"
+            "file"
+        ]
+    },
 }
-# Files Docker cannot finish checking, each for a reason that is not a defect this checker should report: a placeholder digest or a
-# tag that does not exist in the registry (authored corpus), a stage name used as an image (the failure being tested), a duplicate
-# stage name (the failure being tested), or an unparseable file.
+# Files Docker cannot finish checking, each for a reason that is not a
+# defect this checker should report: a placeholder digest or a tag that
+# does not exist in the registry (authored corpus), a stage name used as
+# an image (the failure being tested), a duplicate stage name (the
+# failure being tested), or an unparseable file.
 UNREACHABLE = 13
 
 

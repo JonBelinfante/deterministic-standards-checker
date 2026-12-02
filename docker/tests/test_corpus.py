@@ -26,8 +26,9 @@ FILES = sorted(
 )
 
 
-# The failure files whose rule was dropped in phase B (decision 001: a health check, a CMD and a used stage are not required).
-# Each stays in the corpus as a record, and the checker reports nothing on it.
+# The failure files whose rule was dropped in phase B (decision 001: a
+# health check, a CMD and a used stage are not required). Each stays in
+# the corpus as a record, and the checker reports nothing on it.
 DROPPED = {
     "failures/F-CMD-04-no-cmd-and-no-entrypoint.Dockerfile"
     : "a CMD or ENTRYPOINT is not required (decision D3)",
@@ -62,14 +63,14 @@ class TheCorpusContract(unittest.TestCase):
                 with self.subTest(file=name, rule=rule):
                     self.assertRegex(rule, r"^DKF-[A-Z]+-\d{3}$")
 
-    def test_each_built_rule_reports_exactly_the_files_that_are_expected_to_break_it(self):
+    def test_each_built_rule_reports_exactly_the_expected_files(self):
         built = {rule.rule_id for rule in RULES}
         for name in FILES:
             expected = set(EXPECTED.get(name, [])) & built
             with self.subTest(file=name):
                 self.assertEqual(self.broken[name], expected)
 
-    def test_the_three_dropped_rule_failures_are_silent_and_every_other_failure_file_is_reported(self):
+    def test_dropped_rule_failures_are_silent_and_the_others_reported(self):
         failures = [name for name in FILES if name.startswith("failures/")]
         self.assertEqual(len(failures), 69)
         for name in failures:

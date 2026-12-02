@@ -13,11 +13,16 @@ from dockerfilecheck.parser.shell import tokenise
 
 
 def analyse(command):
-    """Tokenise one command line as if it began at line 2, column 5 (after `RUN `)."""
+    """Tokenise a command line as if at line 2, column 5.
+
+    Tokenise one command line as if it began at line 2, column 5 (after
+    `RUN `).
+    """
     return tokenise(command, lambda offset: (2, 5 + offset), lambda: None)
 
 
-# (command line, the words of each command in order, the constructs in order)
+# (command line, the words of each command in order, the constructs in
+# order)
 TABLE = (
     [
         ("a", [("a",)], []),

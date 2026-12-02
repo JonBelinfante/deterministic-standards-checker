@@ -112,7 +112,11 @@ class TheSafety(unittest.TestCase):
 
 
 class TheNoWaivers(unittest.TestCase):
-    """F5: no inline waiver or disable comment has any effect on a verdict, and `# check=skip=` is read and never honoured."""
+    """F5: no inline waiver or disable comment has any effect.
+
+    F5: no inline waiver or disable comment has any effect on a verdict,
+    and `# check=skip=` is read and never honoured.
+    """
 
     def check(self, text):
         with tempfile.TemporaryDirectory() as folder:

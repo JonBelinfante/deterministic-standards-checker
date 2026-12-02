@@ -238,7 +238,13 @@ class TheWrapper(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
 
     def test_verify_compares_the_checker_with_a_published_checksum(self):
-        digest = (self.out / "dockerfile-standard" / "bin" / "dockerfilecheck.pyz.sha256").read_text(encoding="utf-8").split()[0]
+        checksum = (
+            self.out
+            / "dockerfile-standard"
+            / "bin"
+            / "dockerfilecheck.pyz.sha256"
+        )
+        digest = checksum.read_text(encoding="utf-8").split()[0]
         self.assertEqual(self.run_wrapper("--verify", digest).returncode, 0)
         self.assertEqual(self.run_wrapper("--verify", "0" * 64).returncode, 3)
         self.assertEqual(

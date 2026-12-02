@@ -28,7 +28,10 @@ CATALOGUE = Catalogue.load()
 
 
 def judge(rule, sample: Path):
-    """Run one rule alone on one sample file. The clock never reaches the limit."""
+    """Run one rule alone on one sample file.
+
+    The clock never reaches the limit.
+    """
     [source] = sources.load(sample.parent, [sample.name])
     [result] = Orchestrator(
         CATALOGUE, [rule], lambda: Deadline(lambda: 0)

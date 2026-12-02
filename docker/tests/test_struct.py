@@ -11,7 +11,15 @@ from dockerfilecheck.catalogue import Catalogue
 from dockerfilecheck.deadline import Deadline
 from dockerfilecheck.orchestrator import Orchestrator
 from dockerfilecheck.rules.registry import RULES
-from dockerfilecheck.rules.structure import Struct001, Struct002, Struct003, Struct004, Struct005, Struct006, Struct007
+from dockerfilecheck.rules.structure import (
+    Struct001,
+    Struct002,
+    Struct003,
+    Struct004,
+    Struct005,
+    Struct006,
+    Struct007,
+)
 from dockerfilecheck.sources import SourceFile, parsed
 
 
@@ -29,7 +37,7 @@ def _found(rule, data):
 
 
 class TheStruct001(unittest.TestCase):
-    def test_an_unknown_instruction_is_reported_at_the_keyword_without_quoting_the_line(self):
+    def test_an_unknown_instruction_is_reported_without_quoting_it(self):
         applicable, findings = _found(
             Struct001, "FROM a\n  RUM secret-value\n"
         )
@@ -159,7 +167,8 @@ class TheStruct005(unittest.TestCase):
         self.assertEqual(
             _found(
                 Struct005,
-                self.DIRECTIVE + "FROM a\nRUN --mount=type=cache,target=/c make\n",
+                self.DIRECTIVE
+                + "FROM a\nRUN --mount=type=cache,target=/c make\n",
             ),
             (True, []),
         )
@@ -229,7 +238,11 @@ class TheStruct007(unittest.TestCase):
 
 
 class TheWindowsTarget(unittest.TestCase):
-    """A Windows file reports STRUCT-007 only; every Linux rule is not applicable (decision 006; P3-3)."""
+    """A Windows file reports STRUCT-007 only.
+
+    A Windows file reports STRUCT-007 only; every Linux rule is not
+    applicable (decision 006; P3-3).
+    """
 
     def run_all(self, text):
         orchestrator = Orchestrator(

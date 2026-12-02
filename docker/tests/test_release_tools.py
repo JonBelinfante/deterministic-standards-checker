@@ -29,11 +29,13 @@ from tools import (
 
 DOCKER = Path(bump_version.ROOT)
 CURRENT = bump_version.current_version(DOCKER)
-NEXT = str(int(CURRENT.split(".")[0]) + 1) + ".0.0"  # a version above the current one, whatever it is
+# a version above the current one, whatever it is
+NEXT = str(int(CURRENT.split(".")[0]) + 1) + ".0.0"
 
 
 def make_root(directory: Path) -> Path:
-    """A small copy of docker/ holding what the bump reads and writes."""
+    """A small copy of docker/ holding what the bump reads and writes.
+    """
     for relative, _, _ in bump_version.PLACES + bump_version.README_PLACES:
         target = directory / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -57,8 +59,12 @@ def make_root(directory: Path) -> Path:
 
 
 class TheRootReadme(unittest.TestCase):
-    """The root README states the Dockerfile version in three places. The bump raises them (they are places of its own, and the
-    plan test above proves it), so this test fails if a place is missing or out of date."""
+    """The root README states the Dockerfile version in three places.
+
+    The bump raises them (they are places of its own, and the plan test
+    above proves it), so this test fails if a place is missing or out of
+    date.
+    """
 
     def test_it_names_the_current_compose_release_and_example_output(self):
         text = (DOCKER.parent / "README.md").read_text(encoding="utf-8")
@@ -69,7 +75,8 @@ class TheRootReadme(unittest.TestCase):
 class TheBump(unittest.TestCase):
     def setUp(self):
         self._dir = tempfile.TemporaryDirectory()
-        self.root = make_root(Path(self._dir.name) / "flavour")  # beside a copy of the root README
+        # beside a copy of the root README
+        self.root = make_root(Path(self._dir.name) / "flavour")
 
     def tearDown(self):
         self._dir.cleanup()
@@ -106,7 +113,7 @@ class TheBump(unittest.TestCase):
             "Previous release: none", changes[f"docs/releases/{CURRENT}.md"]
         )
 
-    def test_a_first_release_is_refused_after_an_earlier_one_or_with_another_version(self):
+    def test_a_first_release_is_refused_after_one_or_at_another_version(self):
         (self.root / "CHANGELOG.md").write_text(
             "# Changelog\n\n## " + CURRENT + " (in preparation)\n\nFirst.\n",
             encoding="utf-8",
@@ -595,7 +602,7 @@ class ThePluginInstall(unittest.TestCase):
         )
         self.assertIn("plugin uninstall", log)
 
-    def test_a_known_marketplace_is_refreshed_and_a_fresh_plugin_is_not_uninstalled(self):
+    def test_known_marketplace_is_refreshed_and_new_plugin_not_removed(self):
         (self.dir / "markets.json").write_text(
             '[{"name": "dockerfilecheck"}]', encoding="utf-8"
         )
