@@ -11,10 +11,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools import build_plugin, bump_version, plugin_install, release, release_pack
+from tools import (
+    build_plugin, bump_version, plugin_install, release, release_common,
+    release_pack, release_text,
+)
 
-DOCKER = Path(bump_version.DOCKER_DIR)
-CURRENT = bump_version.current_version(str(DOCKER))
+DOCKER = Path(bump_version.ROOT)
+CURRENT = bump_version.current_version(DOCKER)
 NEXT = str(int(CURRENT.split(".")[0]) + 1) + ".0.0"  # a version above the current one, whatever it is
 
 
@@ -53,7 +56,7 @@ class TheBump(unittest.TestCase):
         self._dir.cleanup()
 
     def test_the_plan_raises_the_root_readme_and_the_date_of_its_release_row(self):
-        readme = bump_version.plan(str(self.root), NEXT, "2026-12-01", 7, "")["../README.md"]
+        readme = bump_version.plan(self.root, NEXT, "2026-12-01", 7, "")["../README.md"]
         self.assertIn(f"`compose-v{NEXT}` (1 December 2026)", readme)
         self.assertIn(f"composecheck {NEXT};", readme)
         self.assertIn(f"`compose-v{NEXT}` (Compose standard version", readme)
@@ -61,7 +64,7 @@ class TheBump(unittest.TestCase):
     def test_a_first_release_dates_its_heading_and_keeps_the_version(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## " + CURRENT
                                                 + " (in preparation; the date is set later)\n\nFirst.\n", encoding="utf-8")
-        changes = bump_version.plan(str(self.root), CURRENT, "2026-12-01", 7, "", first=True)
+        changes = bump_version.plan(self.root, CURRENT, "2026-12-01", 7, "", first=True)
         self.assertEqual(sorted(changes), ["CHANGELOG.md", f"docs/releases/{CURRENT}.md"])
         self.assertIn(f"## {CURRENT} (1 December 2026)\n\nFirst.", changes["CHANGELOG.md"])
         self.assertIn("Previous release: none", changes[f"docs/releases/{CURRENT}.md"])
@@ -69,28 +72,28 @@ class TheBump(unittest.TestCase):
     def test_a_first_release_is_refused_after_an_earlier_one_or_with_another_version(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## " + CURRENT + " (in preparation)\n\nFirst.\n", encoding="utf-8")
         for version, tag in ((CURRENT, "compose-v0.0.1"), (NEXT, "")):
-            with self.assertRaises(bump_version.Problem, msg=(version, tag)):
-                bump_version.plan(str(self.root), version, "2026-12-01", 7, tag, first=True)
+            with self.assertRaises(bump_version.ReleaseError, msg=(version, tag)):
+                bump_version.plan(self.root, version, "2026-12-01", 7, tag, first=True)
 
     def test_a_first_release_needs_its_in_preparation_heading(self):
-        with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), CURRENT, "2026-12-01", 7, "", first=True)
+        with self.assertRaises(bump_version.ReleaseError):
+            bump_version.plan(self.root, CURRENT, "2026-12-01", 7, "", first=True)
 
     def test_the_real_places_agree(self):
-        self.assertEqual(bump_version.check(str(DOCKER)), [])
+        self.assertEqual(bump_version.check(DOCKER), [])
 
     def test_a_place_that_disagrees_is_named(self):
         path = self.root / "plugin/.claude-plugin/plugin.json"
         path.write_text(path.read_text().replace(CURRENT, "0.0.9"), encoding="utf-8")
-        [problem] = bump_version.check(str(self.root))
+        [problem] = bump_version.check(self.root)
         self.assertIn(f"says 0.0.9, not {CURRENT}", problem)
 
     def test_a_missing_changelog_heading_is_named(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
-        self.assertIn(f"no heading for {CURRENT}", bump_version.check(str(self.root))[0])
+        self.assertIn(f"no heading for {CURRENT}", bump_version.check(self.root)[0])
 
     def test_the_plan_changes_every_place_and_rolls_the_changelog(self):
-        changes = bump_version.plan(str(self.root), NEXT, "2026-12-01", 7, "")
+        changes = bump_version.plan(self.root, NEXT, "2026-12-01", 7, "")
         for relative, _, _ in bump_version.PLACES:
             self.assertIn(NEXT, changes[relative])
         self.assertIn(f"## Unreleased\n\nNothing yet.\n\n## {NEXT} (1 December 2026)", changes["CHANGELOG.md"])
@@ -102,39 +105,39 @@ class TheBump(unittest.TestCase):
 
     def test_a_version_that_is_not_higher_or_not_three_numbers_is_refused(self):
         for bad in (CURRENT, "0.0.9", "1.0", "x"):
-            with self.assertRaises(bump_version.Problem, msg=bad):
-                bump_version.plan(str(self.root), bad, "2026-12-01", 1, "")
+            with self.assertRaises(bump_version.ReleaseError, msg=bad):
+                bump_version.plan(self.root, bad, "2026-12-01", 1, "")
 
     def test_an_empty_unreleased_section_is_refused(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## " + CURRENT + " (x)\n", encoding="utf-8")
-        with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), NEXT, "2026-12-01", 1, "")
+        with self.assertRaises(bump_version.ReleaseError):
+            bump_version.plan(self.root, NEXT, "2026-12-01", 1, "")
 
     def test_two_unreleased_sections_or_an_existing_heading_are_refused(self):
-        with self.assertRaises(bump_version.Problem):
-            bump_version.roll_changelog("## Unreleased\n\nx\n\n## Unreleased\n\ny\n", NEXT, "2026-12-01")
-        with self.assertRaises(bump_version.Problem):
-            bump_version.roll_changelog(f"## Unreleased\n\nx\n\n## {NEXT} (d)\n", NEXT, "2026-12-01")
+        with self.assertRaises(bump_version.ReleaseError):
+            release_text.roll_changelog("## Unreleased\n\nx\n\n## Unreleased\n\ny\n", NEXT, "2026-12-01")
+        with self.assertRaises(bump_version.ReleaseError):
+            release_text.roll_changelog(f"## Unreleased\n\nx\n\n## {NEXT} (d)\n", NEXT, "2026-12-01")
 
     def test_an_existing_record_is_refused(self):
         (self.root / "docs/releases").mkdir(parents=True)
         (self.root / f"docs/releases/{NEXT}.md").write_text("x", encoding="utf-8")
-        with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), NEXT, "2026-12-01", 1, "")
+        with self.assertRaises(bump_version.ReleaseError):
+            bump_version.plan(self.root, NEXT, "2026-12-01", 1, "")
 
     def test_disagreeing_places_stop_the_plan(self):
         path = self.root / "composecheck/version.py"
         path.write_text(f'__version__ = "{CURRENT}"\n# again: __version__ = "{CURRENT}"\n', encoding="utf-8")
-        with self.assertRaises(bump_version.Problem):
-            bump_version.plan(str(self.root), NEXT, "2026-12-01", 1, "")
+        with self.assertRaises(bump_version.ReleaseError):
+            bump_version.plan(self.root, NEXT, "2026-12-01", 1, "")
 
     def test_a_dev_version_is_not_a_release(self):
         (self.root / "composecheck/version.py").write_text(f'__version__ = "{NEXT}-dev"\n', encoding="utf-8")
-        with self.assertRaises(bump_version.Problem):
-            bump_version.current_version(str(self.root))
+        with self.assertRaises(bump_version.ReleaseError):
+            bump_version.current_version(self.root)
 
     def test_write_all_writes_every_file(self):
-        bump_version.write_all(str(self.root), {"a/b.txt": "x", "c.txt": "y"})
+        bump_version.write_all(self.root, {"a/b.txt": "x", "c.txt": "y"})
         self.assertEqual((self.root / "a/b.txt").read_text(), "x")
         self.assertEqual((self.root / "c.txt").read_text(), "y")
         self.assertFalse((self.root / "c.txt.bump").exists())
@@ -142,19 +145,19 @@ class TheBump(unittest.TestCase):
     def test_write_all_leaves_nothing_when_a_write_fails(self):
         (self.root / "blocked").write_text("a file, not a folder", encoding="utf-8")
         with self.assertRaises(OSError):
-            bump_version.write_all(str(self.root), {"first.txt": "x", "blocked/second.txt": "y"})
+            bump_version.write_all(self.root, {"first.txt": "x", "blocked/second.txt": "y"})
         self.assertFalse((self.root / "first.txt.bump").exists())
 
     def test_the_command_line_checks_and_dry_runs(self):
         done = subprocess.run([sys.executable, "-B", "-m", "tools.bump_version", "--check"], cwd=DOCKER, capture_output=True, text=True)
-        self.assertEqual((done.returncode, done.stdout.strip()), (0, f"every place states {bump_version.current_version(str(DOCKER))}"))
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, f"every place states {bump_version.current_version(DOCKER)}"))
         done = subprocess.run([sys.executable, "-B", "-m", "tools.bump_version", "--version", "0.0.1", "--dry-run"], cwd=DOCKER,
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 1)
         self.assertIn("not higher", done.stderr)
 
     def test_the_dates_read_in_words(self):
-        self.assertEqual(bump_version.long_date("2026-11-20"), "20 November 2026")
+        self.assertEqual(release_text.long_date("2026-11-20"), "20 November 2026")
 
 
 class ThePack(unittest.TestCase):
@@ -173,14 +176,14 @@ class ThePack(unittest.TestCase):
         self.assertIn("Commit: `unknown`", text)
 
     def test_a_missing_record_or_build_is_named(self):
-        with self.assertRaises(release_pack.Problem) as caught:
-            release_pack.build(str(DOCKER), "9.9.9", str(self.out))
+        with self.assertRaises(release_pack.ReleaseError) as caught:
+            release_pack.build(DOCKER, "9.9.9", self.out)
         self.assertIn("9.9.9.md is missing", str(caught.exception))
         records = self.out / "records"
         records.mkdir()
         (records / "9.9.9.md").write_text("# Release 9.9.9\n", encoding="utf-8")
-        with self.assertRaises(release_pack.Problem) as caught:
-            release_pack.build(str(DOCKER), "9.9.9", str(self.out), str(records))
+        with self.assertRaises(release_pack.ReleaseError) as caught:
+            release_pack.build(DOCKER, "9.9.9", self.out, records)
         self.assertIn("not built yet", str(caught.exception))
 
     def test_the_pack_is_written_with_a_trail(self):
@@ -189,7 +192,7 @@ class ThePack(unittest.TestCase):
         (records / "9.9.9.md").write_text("# Release 9.9.9\n", encoding="utf-8")
         for name in ("composecheck.pyz", "composecheck.pyz.sha256", "compose-standard-plugin-9.9.9.tar.gz"):
             (self.out / name).write_bytes(b"x")
-        pack, trail = release_pack.build(str(DOCKER), "9.9.9", str(self.out), str(records))
+        pack, trail = release_pack.build(DOCKER, "9.9.9", self.out, records)
         self.assertIn("## The build", Path(pack).read_text(encoding="utf-8"))
         self.assertEqual(json.loads(Path(trail).read_text(encoding="utf-8"))["result"], "conforms")
 
@@ -200,8 +203,8 @@ class ThePack(unittest.TestCase):
         (root / "testdata/comfort/bad.yaml").write_bytes(b"services: [\n")
         with mock.patch.object(release_pack.subprocess, "run") as run:
             run.return_value = subprocess.CompletedProcess([], 1, "findings", "")
-            with self.assertRaises(release_pack.Problem):
-                release_pack.write_trail(str(root), str(self.out / "t.json"))
+            with self.assertRaises(release_pack.ReleaseError):
+                release_pack.write_trail(root, self.out / "t.json")
 
     def test_the_command_line_reports_a_problem(self):
         done = subprocess.run([sys.executable, "-B", "-m", "tools.release_pack", "--version", "9.9.9", "--out", self._dir.name],
@@ -210,29 +213,30 @@ class ThePack(unittest.TestCase):
         self.assertIn("release_pack:", done.stderr)
 
     def test_run_gives_nothing_when_a_command_fails(self):
-        self.assertEqual(release_pack.run(["git", "no-such-command"], str(DOCKER)), "")
+        done = release_common.git(DOCKER, "no-such-command")
+        self.assertNotEqual(done.returncode, 0)
 
 
 class TheReleaseSteps(unittest.TestCase):
     def test_the_tag_must_be_compose_v_and_a_version(self):
         self.assertEqual(release.version_of("compose-v1.2.3"), "1.2.3")
         for bad in ("v1.2.3", "compose-1.2.3", "compose-v1.2"):
-            with self.assertRaises(release.Problem, msg=bad):
+            with self.assertRaises(release.ReleaseError, msg=bad):
                 release.version_of(bad)
 
     def test_the_tag_and_the_version_files_must_agree(self):
         release.check_versions("compose-v" + CURRENT)
-        with self.assertRaises(release.Problem):
+        with self.assertRaises(release.ReleaseError):
             release.check_versions("compose-v9.9.9")
 
     def test_disagreeing_places_are_named_before_the_tag_is_compared(self):
         with mock.patch.object(release.bump_version, "check", return_value=["somewhere: says 9, not 1"]):
-            with self.assertRaises(release.Problem) as caught:
+            with self.assertRaises(release.ReleaseError) as caught:
                 release.check_versions("compose-v" + CURRENT)
         self.assertIn("somewhere", str(caught.exception))
 
     def test_a_failing_command_raises_with_its_output(self):
-        with self.assertRaises(release.Problem) as caught:
+        with self.assertRaises(release.ReleaseError) as caught:
             release.run(["git", "no-such-command"], capture=True)
         self.assertIn("failed", str(caught.exception))
 
@@ -256,33 +260,33 @@ class TheReleaseSteps(unittest.TestCase):
             return subprocess.CompletedProcess(command, answers["tagged_here"])
 
         with mock.patch.object(release, "run", fake_run), mock.patch.object(release.subprocess, "run", fake_subprocess):
-            with self.assertRaisesRegex(release.Problem, "not main"):
+            with self.assertRaisesRegex(release.ReleaseError, "not main"):
                 release.check_git_state("compose-v9.9.9")
             answers["branch"] = "main"
             answers["dirty"] = " M x"
-            with self.assertRaisesRegex(release.Problem, "uncommitted"):
+            with self.assertRaisesRegex(release.ReleaseError, "uncommitted"):
                 release.check_git_state("compose-v9.9.9")
             answers["dirty"] = ""
             answers["remote"] = "b"
-            with self.assertRaisesRegex(release.Problem, "not the same"):
+            with self.assertRaisesRegex(release.ReleaseError, "not the same"):
                 release.check_git_state("compose-v9.9.9")
             answers["remote"] = "a"
-            with self.assertRaisesRegex(release.Problem, "already exists here"):
+            with self.assertRaisesRegex(release.ReleaseError, "already exists here"):
                 release.check_git_state("compose-v9.9.9")
             answers["tagged_here"] = 128
             answers["tagged_there"] = "abc refs/tags/compose-v9.9.9"
-            with self.assertRaisesRegex(release.Problem, "already exists on"):
+            with self.assertRaisesRegex(release.ReleaseError, "already exists on"):
                 release.check_git_state("compose-v9.9.9")
             answers["tagged_there"] = ""
             release.check_git_state("compose-v9.9.9")
 
     def test_the_plugin_archive_holds_the_marketplace(self):
         with tempfile.TemporaryDirectory() as out:
-            relative = os.path.relpath(out, bump_version.DOCKER_DIR)
+            relative = os.path.relpath(out, bump_version.ROOT)
             build_plugin.build(os.path.join(out, "plugin"))
             path = release.archive_plugin("9.9.9", relative)
             import tarfile
-            with tarfile.open(os.path.join(bump_version.DOCKER_DIR, path)) as tar:
+            with tarfile.open(os.path.join(bump_version.ROOT, path)) as tar:
                 names = tar.getnames()
         self.assertIn(".claude-plugin/marketplace.json", names)
         self.assertIn("compose-standard/bin/composecheck.pyz", names)
@@ -293,25 +297,23 @@ class TheReleaseSteps(unittest.TestCase):
                 mock.patch.object(release, "run", lambda command, **kw: calls.append(command) or ""), \
                 mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                 mock.patch.object(release.release_pack, "build", return_value=["p"]):
-            release.release("compose-v0.1.0", True)
+            release.release("compose-v0.1.0", dry_run=True)
         self.assertEqual(calls, [["make", "py-release"]])
 
     def test_a_real_run_tags_pushes_and_publishes(self):
         calls = []
         with tempfile.TemporaryDirectory() as folder:
-            dist = Path(folder)
-            (dist / "composecheck.pyz.sha256").write_text("abc  composecheck.pyz\n", encoding="utf-8")
-            real_join = os.path.join
-
-            def join(*parts):
-                return real_join(folder, parts[-1]) if parts[-2:] == ("dist", "composecheck.pyz.sha256") else real_join(*parts)
-
+            root = Path(folder)
+            (root / "dist").mkdir()
+            (root / "composecheck").mkdir()
+            (root / "composecheck" / "version.py").write_text("", encoding="utf-8")
+            (root / "dist" / "composecheck.pyz.sha256").write_text("abc  composecheck.pyz\n", encoding="utf-8")
             with mock.patch.object(release, "check_versions"), mock.patch.object(release, "check_git_state"), \
                     mock.patch.object(release, "run", lambda command, **kw: calls.append(command) or ""), \
                     mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                     mock.patch.object(release.release_pack, "build", return_value=[]), \
-                    mock.patch.object(release.os.path, "join", join):
-                release.release("compose-v0.1.0", False)
+                    mock.patch.object(release, "ROOT", root):
+                release.release("compose-v0.1.0", dry_run=False)
         self.assertEqual([c[:2] for c in calls], [["make", "py-release"], ["git", "tag"], ["git", "push"], ["gh", "release"]])
         self.assertIn("composecheck.pyz SHA-256: abc", calls[-1])
 
@@ -353,7 +355,7 @@ class ThePluginInstall(unittest.TestCase):
 
     def test_the_marketplace_folder_is_under_the_root(self):
         with mock.patch.dict(os.environ, self.env):
-            self.assertTrue(plugin_install.marketplace_dir().endswith(".claude/local-marketplaces/composecheck"))
+            self.assertTrue(str(plugin_install.marketplace_dir()).endswith(".claude/local-marketplaces/composecheck"))
 
     def test_the_entry_of_the_plugin_is_found_or_none(self):
         self.assertIsNone(plugin_install.entry_of_plugin("[]"))
@@ -361,7 +363,7 @@ class ThePluginInstall(unittest.TestCase):
 
     def test_a_failing_claude_command_is_a_problem(self):
         with mock.patch.dict(os.environ, dict(self.env, FAKE_EXIT="1")):
-            with self.assertRaises(plugin_install.Problem):
+            with self.assertRaises(plugin_install.InstallError):
                 plugin_install.claude("plugin", "list")
 
     def test_a_fresh_install_adds_the_marketplace_and_the_plugin(self):
@@ -389,20 +391,20 @@ class ThePluginInstall(unittest.TestCase):
 
     def test_a_plugin_that_is_not_listed_or_not_enabled_is_a_problem(self):
         with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(plugin_install.Problem, "not in claude plugin list"):
+            with self.assertRaisesRegex(plugin_install.InstallError, "not in claude plugin list"):
                 plugin_install.install()
         (self.dir / "list.json").write_text(self.installed(enabled=False), encoding="utf-8")
         with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(plugin_install.Problem, "not enabled"):
+            with self.assertRaisesRegex(plugin_install.InstallError, "not enabled"):
                 plugin_install.install()
 
     def test_the_installed_check_must_accept_the_sample(self):
         with tempfile.TemporaryDirectory() as empty:
-            with self.assertRaises(plugin_install.Problem):
+            with self.assertRaises(plugin_install.InstallError):
                 plugin_install.run_installed_check(empty)
 
     def test_main_reports_a_problem_and_success(self):
-        with mock.patch.object(plugin_install, "install", side_effect=plugin_install.Problem("boom")):
+        with mock.patch.object(plugin_install, "install", side_effect=plugin_install.InstallError("boom")):
             self.assertEqual(plugin_install.main(), 1)
         with mock.patch.object(plugin_install, "install"):
             self.assertEqual(plugin_install.main(), 0)

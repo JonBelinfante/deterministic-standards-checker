@@ -49,16 +49,16 @@ py-build:
 # third-party validator, reruns the official validator on testdata/reference/, rewrites the recorded results, and runs
 # the reference test. The checker and the suite do not use these packages; this target is the only place they are used.
 REFVENV := .refvenv
-# The official validator is rerun only when its inputs changed (tools/reference_run.py --current says so, with the standard
+# The official validator is rerun only when its inputs changed (tools.reference_current says so, with the standard
 # library alone). The same inputs and the pinned packages give the same results, so on a machine that cannot reach the
 # package index (an old OpenSSL, for example) an up-to-date record needs no install.
 py-reference:
-	@$(PYTHON) tools/reference_run.py --current || { \
+	@$(PYTHON) -B -m tools.reference_current || { \
 	  test -x $(REFVENV)/bin/python || $(PYTHON) -m venv $(REFVENV); \
 	  $(REFVENV)/bin/pip install -q "jsonschema==4.23.0" "PyYAML==6.0.2" || { \
 	    echo "py-reference: the recorded results are out of date and pip cannot install the pinned packages here."; \
 	    echo "Install jsonschema==4.23.0 and PyYAML==6.0.2 into $(REFVENV), then run make py-reference again."; exit 1; }; \
-	  $(REFVENV)/bin/python tools/reference_run.py; }
+	  $(REFVENV)/bin/python -B -m tools.reference_run; }
 	$(PYTHON) -B -m unittest tests.test_reference
 
 # The release check for the single file: two identical builds, and the file runs alone on the corpus.

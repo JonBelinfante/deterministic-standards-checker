@@ -11,7 +11,7 @@ from unittest import mock
 from composecheck.schema import pin
 from composecheck.schema.validator import tree_problems
 from composecheck.yaml.parser import parse
-from tools import reference_run
+from tools import reference_current, reference_digest
 
 REFERENCE = Path(__file__).resolve().parent.parent / "testdata" / "reference"
 
@@ -52,27 +52,27 @@ class TheRecordIsCurrent(unittest.TestCase):
     stale results; the rerun itself needs two third-party packages and is `make py-reference`."""
 
     def test_the_recorded_digest_is_the_digest_of_the_inputs_now(self):
-        self.assertEqual(reference_run.recorded_inputs_sha256(), reference_run.inputs_sha256())
+        self.assertEqual(reference_digest.recorded_inputs_sha256(), reference_digest.inputs_sha256())
 
     def test_both_recorded_files_state_the_same_digest(self):
         official = json.loads((REFERENCE / "official.json").read_text(encoding="utf-8"))
-        self.assertEqual(official["versions"]["inputsSha256"], reference_run.recorded_inputs_sha256())
+        self.assertEqual(official["versions"]["inputsSha256"], reference_digest.recorded_inputs_sha256())
 
     def run_current(self, recorded):
         out = io.StringIO()
-        with mock.patch.object(reference_run, "recorded_inputs_sha256", return_value=recorded), contextlib.redirect_stdout(out):
-            return reference_run.main(["--current"]), out.getvalue()
+        with mock.patch.object(reference_digest, "recorded_inputs_sha256", return_value=recorded), contextlib.redirect_stdout(out):
+            return reference_current.main(), out.getvalue()
 
     def test_the_current_check_says_whether_a_rerun_is_needed(self):
-        self.assertEqual(self.run_current(reference_run.inputs_sha256())[0], 0)
+        self.assertEqual(self.run_current(reference_digest.inputs_sha256())[0], 0)
         code, text = self.run_current("")
         self.assertEqual(code, 1)
         self.assertIn("out of date", text)
 
     def test_a_changed_input_changes_the_digest(self):
-        before = reference_run.inputs_sha256()
-        with mock.patch.object(reference_run, "REFERENCE", str(REFERENCE.parent / "reference-elsewhere")):
-            self.assertNotEqual(reference_run.inputs_sha256(), before)
+        before = reference_digest.inputs_sha256()
+        with mock.patch.object(reference_digest, "REFERENCE", REFERENCE.parent / "reference-elsewhere"):
+            self.assertNotEqual(reference_digest.inputs_sha256(), before)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,23 @@
-"""Write tests/data/<set>/verdicts.txt: every rule's findings for every file of a hand-written set.
+#!/usr/bin/env python3
+# python-kind: script
+"""Write the verdict snapshots of the hand-written sets.
 
-The snapshots are the reviewed behaviour of the checker on awkward input. Each was reviewed before being kept, so a change shows up as a failing test, not as silent drift.
-Refresh after an intended change:  python3 -B -m tools.snapshot
+Usage:
+    python3 -B -m tools.snapshot
+
+For each set in tests/data/ the tool writes verdicts.txt: every rule's
+findings for every file of the set. The snapshots are the reviewed
+behaviour of the checker on awkward input. Each was reviewed before it
+was kept, so a change shows up as a failing test, not as silent drift.
+Refresh them after an intended change, and read the difference.
+
+Exit codes:
+    0  the snapshots were written.
 """
-import glob
-import os
+
+from __future__ import annotations
+
+from pathlib import Path
 import sys
 
 from bashcheck.catalogue import Catalogue
@@ -13,31 +26,57 @@ from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import load
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The awkward files are fragments and formatting traps, not whole scripts, so only the families that judge
-# formatting and syntax are recorded; the other families are covered by their golden cases and unit tests.
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "tests" / "data"
+ENCODING = "utf-8"
+NEWLINE = "\n"
+SUFFIX = ".sh"
+PREFIX = "BSH-"
+EXIT_OK = 0
+# The awkward files are fragments and formatting traps, not whole
+# scripts, so only the families that judge formatting and syntax are
+# recorded. The other families are covered by their golden cases and
+# unit tests.
 FAMILIES = ("PRS", "WSP", "FMT", "LAY", "BAN", "QUO")
 SETS = ["layout", "cases", "quoting", "quoting2", "bans", "whitespace"]
 
 
-def snapshot(folder: str) -> str:
-    orchestrator = Orchestrator(Catalogue.load(), all_rules(), Thresholds())
+def snapshot(folder: Path | str) -> str:
+    """Record the findings of the families for every file of a set.
+
+    Args:
+        folder: The folder of the set.
+
+    Returns:
+        One line for each file, in the order of the names.
+    """
+    folder = Path(folder)
+    orchestrator = Orchestrator(Catalogue.load(), all_rules(),
+                                Thresholds())
     lines = []
-    for path in sorted(glob.glob(os.path.join(folder, "*.sh"))):
-        file = orchestrator.check(load(folder, [path])).files[0]
-        found = " ".join(f"{f.rule.replace('BSH-', '')}@{f.line}:{f.column}" for f in file.findings
-                         if f.rule.split("-")[1] in FAMILIES)
-        lines.append(f"{os.path.basename(path)[:-3]}: {found}")
-    return "\n".join(lines) + "\n"
+    for path in sorted(folder.glob("*" + SUFFIX)):
+        verdict = orchestrator.check(load(str(folder), [str(path)]))
+        found = " ".join(
+            f"{item.rule.replace(PREFIX, '')}@{item.line}:{item.column}"
+            for item in verdict.files[0].findings
+            if item.rule.split("-")[1] in FAMILIES)
+        lines.append(f"{path.stem}: {found}")
+    return NEWLINE.join(lines) + NEWLINE
 
 
 def main() -> int:
+    """Write the snapshot of every set.
+
+    Returns:
+        The exit code.
+    """
     for name in SETS:
-        folder = os.path.join(ROOT, "tests", "data", name)
-        with open(os.path.join(folder, "verdicts.txt"), "w", encoding="utf-8") as f:
-            f.write(snapshot(folder))
+        folder = DATA / name
+        with (folder / "verdicts.txt").open(
+                "w", encoding=ENCODING, newline=NEWLINE) as handle:
+            handle.write(snapshot(folder))
         print("wrote", name)
-    return 0
+    return EXIT_OK
 
 
 if __name__ == "__main__":

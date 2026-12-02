@@ -1,272 +1,436 @@
-"""Version 2 clauses for VER, OPT, LOC, SUB, NAM, UNU, STX, DOC, PLT and TIR (apart from those in v2_01). Row: rule, 0,
-what that part of the rule text requires, a passing sample, a failing sample."""
+# python-kind: library
+"""Clauses for VER, OPT, LOC, SUB, NAM, UNU, STX, DOC, PLT and TIR.
+
+Version 2 clauses for VER, OPT, LOC, SUB, NAM, UNU, STX, DOC, PLT and
+TIR (apart from those in v2_01). Row: rule, 0, what that part of the
+rule text requires, a passing sample, a failing sample.
+"""
+
+__all__ = ["CLAUSES"]
+
+VER_001 = "VER-001"
+BASH_50_FEATURES = "bash-50-features"
+SRANDOM_VARIABLE = "srandom-variable"
+WAIT_P_AND_TRAP_P = "wait-p-and-trap-p"
+VER_002 = "VER-002"
+GUARD_AFTER_SET = "guard-after-set"
+SOMETHING_ELSE_AFTER_SET = "something-else-after-set"
+A_LIBRARY_IS_NOT_CHECKED = "A library is not checked."
+OPT_001 = "OPT-001"
+ONCE = "once"
+XTRACE = "xtrace"
+OPT_002 = "OPT-002"
+THE_TWO = "the-two"
+OPT_003 = "OPT-003"
+AFTER_GUARD = "after-guard"
+MISSING = "missing"
+OPT_004 = "OPT-004"
+FUNCTION = "function"
+LOC_001 = "LOC-001"
+PINNED = "pinned"
+NOT_PINNED = "not-pinned"
+
 CLAUSES = [
     # VER-001: nothing introduced after Bash 5.0.
-    ("VER-001", 0, 'Bash 5.0 features are accepted.', "bash-50-features", "srandom-variable"),
-    ("VER-001", 0, '`$EPOCHSECONDS`, `$EPOCHREALTIME` and `BASH_ARGV0`, new in Bash 5.0, are accepted.', "epoch-variables-are-5-0", "srandom-variable"),
-    ("VER-001", 0, '`$SRANDOM` is reported.', "bash-50-features", "srandom-variable"),
-    ("VER-001", 0, '`wait -f`, new in Bash 5.0, is accepted.', "wait-f-is-5-0", "wait-p-and-trap-p"),
-    ("VER-001", 0, 'A new special variable that is assigned is reported.', "bash-50-features", "assigning-a-new-variable"),
-    ("VER-001", 0, 'A new variable inside a string or arithmetic is reported.', "bash-50-features", "in-arithmetic-and-in-a-string"),
-    ("VER-001", 0, 'The case transforms `${var@U}` and `${var@L}` are reported.', "bash-50-features", "case-transform"),
-    ("VER-001", 0, 'A transform on an array element is reported.', "bash-50-features", "array-subscript-transform"),
-    ("VER-001", 0, 'The transforms Bash 5.0 already has (`@Q`, `@E`, `@P`, `@A`, `@a`) are accepted.', "old-transforms", "case-transform"),
-    ("VER-001", 0, 'A `shopt` option added after Bash 5.0 is reported.', "bash-50-features", "new-shopt"),
-    ("VER-001", 0, 'A new `shopt` name in a list of names is reported.', "bash-50-features", "a-shopt-after-5-0-in-the-name-list"),
-    ("VER-001", 0, 'The `shopt` names of Bash 5.0 (`localvar_inherit`, `localvar_unset`, `progcomp_alias`, `assoc_expand_once`) are accepted.', "shopts-from-5-0", "every-shopt-after-5-0"),
-    ("VER-001", 0, '`local -I` is reported.', "bash-50-features", "local-dash-i"),
-    ("VER-001", 0, 'A longer name that merely starts with a new one is a different variable.', "a-longer-name-is-a-different-variable", "srandom-variable"),
-    ("VER-001", 0, 'A comment that mentions a new feature is not code.', "comments-are-not-checked", "srandom-variable"),
-    ("VER-001", 0, '`wait -p` and `trap -P` are reported.', "bash-50-features", "wait-p-and-trap-p"),
-    ("VER-001", 0, 'The transforms `${var@u}`, `@K` and `@k` are reported.', "bash-50-features", "more-case-transforms"),
-    ("VER-001", 0, '`BASH_MONOSECONDS` and `BASH_TRAPSIG` are reported.', "bash-50-features", "more-new-variables"),
-    ("VER-001", 0, '`wait -n`, which is older than Bash 5.0, is accepted.', "wait-n-is-older", "wait-p-and-trap-p"),
-    ("VER-001", 0, 'Every `shopt` name added in Bash 5.1 to 5.3 is reported.', "bash-50-features", "every-shopt-after-5-0"),
-    ("VER-001", 0, '`GLOBSORT` is reported.', "bash-50-features", "globsort-variable"),
-    ("VER-001", 0, '`declare -I`, `ulimit -R`, `source -p`, `. -p` and `read -E` are reported.', "bash-50-features", "newer-builtin-options"),
-    ("VER-001", 0, '`compat50` to `compat53` are not `shopt` names, so this rule does not report them (OPT-002 does).', "compat-levels-are-not-shopt-names", "newer-builtin-options"),
+    (
+        VER_001, 0,
+        "Bash 5.0 features are accepted.",
+        BASH_50_FEATURES,
+        SRANDOM_VARIABLE,
+    ),
+    (
+        VER_001, 0,
+        "`$EPOCHSECONDS`, `$EPOCHREALTIME` and `BASH_ARGV0`, new in Bash "
+        "5.0, are accepted.",
+        "epoch-variables-are-5-0",
+        SRANDOM_VARIABLE,
+    ),
+    (
+        VER_001, 0,
+        "`$SRANDOM` is reported.",
+        BASH_50_FEATURES,
+        SRANDOM_VARIABLE,
+    ),
+    (
+        VER_001, 0,
+        "`wait -f`, new in Bash 5.0, is accepted.",
+        "wait-f-is-5-0",
+        WAIT_P_AND_TRAP_P,
+    ),
+    (
+        VER_001, 0,
+        "A new special variable that is assigned is reported.",
+        BASH_50_FEATURES,
+        "assigning-a-new-variable",
+    ),
+    (
+        VER_001, 0,
+        "A new variable inside a string or arithmetic is reported.",
+        BASH_50_FEATURES,
+        "in-arithmetic-and-in-a-string",
+    ),
+    (
+        VER_001, 0,
+        "The case transforms `${var@U}` and `${var@L}` are reported.",
+        BASH_50_FEATURES,
+        "case-transform",
+    ),
+    (
+        VER_001, 0,
+        "A transform on an array element is reported.",
+        BASH_50_FEATURES,
+        "array-subscript-transform",
+    ),
+    (
+        VER_001, 0,
+        "The transforms Bash 5.0 already has (`@Q`, `@E`, `@P`, `@A`, `@a`) "
+        "are accepted.",
+        "old-transforms",
+        "case-transform",
+    ),
+    (
+        VER_001, 0,
+        "A `shopt` option added after Bash 5.0 is reported.",
+        BASH_50_FEATURES,
+        "new-shopt",
+    ),
+    (
+        VER_001, 0,
+        "A new `shopt` name in a list of names is reported.",
+        BASH_50_FEATURES,
+        "a-shopt-after-5-0-in-the-name-list",
+    ),
+    (
+        VER_001, 0,
+        "The `shopt` names of Bash 5.0 (`localvar_inherit`, "
+        "`localvar_unset`, `progcomp_alias`, `assoc_expand_once`) are "
+        "accepted.",
+        "shopts-from-5-0",
+        "every-shopt-after-5-0",
+    ),
+    (
+        VER_001, 0,
+        "`local -I` is reported.",
+        BASH_50_FEATURES,
+        "local-dash-i",
+    ),
+    (
+        VER_001, 0,
+        "A longer name that merely starts with a new one is a different "
+        "variable.",
+        "a-longer-name-is-a-different-variable",
+        SRANDOM_VARIABLE,
+    ),
+    (
+        VER_001, 0,
+        "A comment that mentions a new feature is not code.",
+        "comments-are-not-checked",
+        SRANDOM_VARIABLE,
+    ),
+    (
+        VER_001, 0,
+        "`wait -p` and `trap -P` are reported.",
+        BASH_50_FEATURES,
+        WAIT_P_AND_TRAP_P,
+    ),
+    (
+        VER_001, 0,
+        "The transforms `${var@u}`, `@K` and `@k` are reported.",
+        BASH_50_FEATURES,
+        "more-case-transforms",
+    ),
+    (
+        VER_001, 0,
+        "`BASH_MONOSECONDS` and `BASH_TRAPSIG` are reported.",
+        BASH_50_FEATURES,
+        "more-new-variables",
+    ),
+    (
+        VER_001, 0,
+        "`wait -n`, which is older than Bash 5.0, is accepted.",
+        "wait-n-is-older",
+        WAIT_P_AND_TRAP_P,
+    ),
+    (
+        VER_001, 0,
+        "Every `shopt` name added in Bash 5.1 to 5.3 is reported.",
+        BASH_50_FEATURES,
+        "every-shopt-after-5-0",
+    ),
+    (
+        VER_001, 0,
+        "`GLOBSORT` is reported.",
+        BASH_50_FEATURES,
+        "globsort-variable",
+    ),
+    (
+        VER_001, 0,
+        "`declare -I`, `ulimit -R`, `source -p`, `. -p` and `read -E` are "
+        "reported.",
+        BASH_50_FEATURES,
+        "newer-builtin-options",
+    ),
+    (
+        VER_001, 0,
+        "`compat50` to `compat53` are not `shopt` names, so this rule does "
+        "not report them (OPT-002 does).",
+        "compat-levels-are-not-shopt-names",
+        "newer-builtin-options",
+    ),
     # VER-002: the version guard follows `set -Eeuo pipefail`.
-    ("VER-002", 0, "The canonical guard straight after `set -Eeuo pipefail` is accepted.", "guard-after-set", "something-else-after-set"),
-    ("VER-002", 0, "Something else after the `set` line is reported.", "guard-after-set", "something-else-after-set"),
-    ("VER-002", 0, "A guard that is not the canonical text is reported.", "guard-after-set", "changed-guard"),
-    ("VER-002", 0, "A `set` line with nothing after it is reported.", "guard-after-set", "nothing-after-set"),
-    ("VER-002", 0, "Comments between the `set` line and the guard are ignored.", "comments-between-set-and-guard-are-ignored", "something-else-after-set"),
-    ("VER-002", 0, "A file with no `set -Eeuo pipefail` is left to ERR-001.", "no-strict-mode-line", "something-else-after-set"),
-    ("VER-002", 0, "A library is not checked.", "library", "something-else-after-set"),
+    (
+        VER_002, 0,
+        "The canonical guard straight after `set -Eeuo pipefail` is accepted.",
+        GUARD_AFTER_SET,
+        SOMETHING_ELSE_AFTER_SET,
+    ),
+    (
+        VER_002, 0,
+        "Something else after the `set` line is reported.",
+        GUARD_AFTER_SET,
+        SOMETHING_ELSE_AFTER_SET,
+    ),
+    (
+        VER_002, 0,
+        "A guard that is not the canonical text is reported.",
+        GUARD_AFTER_SET,
+        "changed-guard",
+    ),
+    (
+        VER_002, 0,
+        "A `set` line with nothing after it is reported.",
+        GUARD_AFTER_SET,
+        "nothing-after-set",
+    ),
+    (
+        VER_002, 0,
+        "Comments between the `set` line and the guard are ignored.",
+        "comments-between-set-and-guard-are-ignored",
+        SOMETHING_ELSE_AFTER_SET,
+    ),
+    (
+        VER_002, 0,
+        "A file with no `set -Eeuo pipefail` is left to ERR-001.",
+        "no-strict-mode-line",
+        SOMETHING_ELSE_AFTER_SET,
+    ),
+    (
+        VER_002, 0,
+        A_LIBRARY_IS_NOT_CHECKED,
+        "library",
+        SOMETHING_ELSE_AFTER_SET,
+    ),
     # OPT-001: `set` appears once, as `set -Eeuo pipefail`.
-    ("OPT-001", 0, "A single `set -Eeuo pipefail` is accepted.", "once", "twice"),
-    ("OPT-001", 0, "A second `set -Eeuo pipefail` is reported.", "once", "twice"),
-    ("OPT-001", 0, "`set -x` is reported.", "once", "xtrace"),
-    ("OPT-001", 0, "`set --` is reported.", "once", "set-dash-dash"),
-    ("OPT-001", 0, "`set +o ...` is reported.", "once", "plus-o"),
-    ("OPT-001", 0, "The word `set` written as text is not a command.", "text-is-not-a-command", "xtrace"),
-    ("OPT-001", 0, "A script with no `set` is left to ERR-001.", "no-set-at-all", "xtrace"),
-    ("OPT-001", 0, "`set -f`, `-v`, `-n`, `-a` and `-C` are reported.", "once", "other-set-options"),
+    (
+        OPT_001, 0,
+        "A single `set -Eeuo pipefail` is accepted.",
+        ONCE,
+        "twice",
+    ),
+    (
+        OPT_001, 0,
+        "A second `set -Eeuo pipefail` is reported.",
+        ONCE,
+        "twice",
+    ),
+    (
+        OPT_001, 0,
+        "`set -x` is reported.",
+        ONCE,
+        XTRACE,
+    ),
+    (
+        OPT_001, 0,
+        "`set --` is reported.",
+        ONCE,
+        "set-dash-dash",
+    ),
+    (
+        OPT_001, 0,
+        "`set +o ...` is reported.",
+        ONCE,
+        "plus-o",
+    ),
+    (
+        OPT_001, 0,
+        "The word `set` written as text is not a command.",
+        "text-is-not-a-command",
+        XTRACE,
+    ),
+    (
+        OPT_001, 0,
+        "A script with no `set` is left to ERR-001.",
+        "no-set-at-all",
+        XTRACE,
+    ),
+    (
+        OPT_001, 0,
+        "`set -f`, `-v`, `-n`, `-a` and `-C` are reported.",
+        ONCE,
+        "other-set-options",
+    ),
     # OPT-002: `shopt` only for inherit_errexit and nullglob.
-    ("OPT-002", 0, "`shopt -s inherit_errexit` and `shopt -s nullglob` are accepted.", "the-two", "globstar"),
-    ("OPT-002", 0, "Any other option, such as `globstar`, is reported.", "the-two", "globstar"),
-    ("OPT-002", 0, "`shopt -u` is reported.", "the-two", "unset-form"),
-    ("OPT-002", 0, "`shopt -q` is reported.", "the-two", "query-form"),
-    ("OPT-002", 0, "A bare `shopt` is reported.", "the-two", "bare-shopt"),
-    ("OPT-002", 0, "An allowed option mixed with a banned one is reported.", "the-two", "mixed"),
-    ("OPT-002", 0, "Both allowed names in one command are accepted.", "both-names-in-one-command", "mixed"),
-    ("OPT-002", 0, "`extglob`, `dotglob`, `nocasematch`, `lastpipe`, `expand_aliases` and `failglob` are reported.", "the-two", "the-other-options-named-in-the-text"),
-    # OPT-003: `shopt -s inherit_errexit` straight after the version guard.
-    ("OPT-003", 0, "The line straight after the version guard is accepted.", "after-guard", "missing"),
-    ("OPT-003", 0, "A different statement after the guard is reported.", "after-guard", "missing"),
-    ("OPT-003", 0, "A guard with nothing after it is reported.", "after-guard", "nothing-after-guard"),
-    ("OPT-003", 0, "`shopt -s nullglob` in place of `inherit_errexit` is reported.", "after-guard", "nullglob-line-instead"),
-    ("OPT-003", 0, "With no guard, the line anywhere in the file satisfies the rule.", "no-guard-but-shopt-present", "no-guard-and-no-shopt"),
-    ("OPT-003", 0, "With no guard and no line, the rule is broken.", "no-guard-but-shopt-present", "no-guard-and-no-shopt"),
-    ("OPT-003", 0, "A library is not checked.", "library-is-exempt", "missing"),
+    (
+        OPT_002, 0,
+        "`shopt -s inherit_errexit` and `shopt -s nullglob` are accepted.",
+        THE_TWO,
+        "globstar",
+    ),
+    (
+        OPT_002, 0,
+        "Any other option, such as `globstar`, is reported.",
+        THE_TWO,
+        "globstar",
+    ),
+    (
+        OPT_002, 0,
+        "`shopt -u` is reported.",
+        THE_TWO,
+        "unset-form",
+    ),
+    (
+        OPT_002, 0,
+        "`shopt -q` is reported.",
+        THE_TWO,
+        "query-form",
+    ),
+    (
+        OPT_002, 0,
+        "A bare `shopt` is reported.",
+        THE_TWO,
+        "bare-shopt",
+    ),
+    (
+        OPT_002, 0,
+        "An allowed option mixed with a banned one is reported.",
+        THE_TWO,
+        "mixed",
+    ),
+    (
+        OPT_002, 0,
+        "Both allowed names in one command are accepted.",
+        "both-names-in-one-command",
+        "mixed",
+    ),
+    (
+        OPT_002, 0,
+        "`extglob`, `dotglob`, `nocasematch`, `lastpipe`, `expand_aliases` "
+        "and `failglob` are reported.",
+        THE_TWO,
+        "the-other-options-named-in-the-text",
+    ),
+    # OPT-003: `shopt -s inherit_errexit` straight after the version
+    # guard.
+    (
+        OPT_003, 0,
+        "The line straight after the version guard is accepted.",
+        AFTER_GUARD,
+        MISSING,
+    ),
+    (
+        OPT_003, 0,
+        "A different statement after the guard is reported.",
+        AFTER_GUARD,
+        MISSING,
+    ),
+    (
+        OPT_003, 0,
+        "A guard with nothing after it is reported.",
+        AFTER_GUARD,
+        "nothing-after-guard",
+    ),
+    (
+        OPT_003, 0,
+        "`shopt -s nullglob` in place of `inherit_errexit` is reported.",
+        AFTER_GUARD,
+        "nullglob-line-instead",
+    ),
+    (
+        OPT_003, 0,
+        "With no guard, the line anywhere in the file satisfies the rule.",
+        "no-guard-but-shopt-present",
+        "no-guard-and-no-shopt",
+    ),
+    (
+        OPT_003, 0,
+        "With no guard and no line, the rule is broken.",
+        "no-guard-but-shopt-present",
+        "no-guard-and-no-shopt",
+    ),
+    (
+        OPT_003, 0,
+        A_LIBRARY_IS_NOT_CHECKED,
+        "library-is-exempt",
+        MISSING,
+    ),
     # OPT-004: no `alias`.
-    ("OPT-004", 0, "A function in place of an alias is accepted.", "function", "alias"),
-    ("OPT-004", 0, "`alias` is reported.", "function", "alias"),
-    ("OPT-004", 0, "`alias` behind a wrapper is reported; the word as text is not.", "function", "through-a-wrapper-and-as-text"),
-    # LOC-001: sort-sensitive commands need `export LC_COLLATE=C` after the `shopt` line.
-    ("LOC-001", 0, "`export LC_COLLATE=C` straight after the `shopt` line is accepted.", "pinned", "not-pinned"),
-    ("LOC-001", 0, "A sort-sensitive command with no pin is reported.", "pinned", "not-pinned"),
-    ("LOC-001", 0, "A pin that is not straight after the `shopt` line is reported.", "pinned", "pinned-late"),
-    ("LOC-001", 0, "A script with no `shopt` line is reported.", "pinned", "no-shopt-line"),
-    ("LOC-001", 0, "The pin goes after the last of two `shopt` lines.", "pin-after-the-last-of-two-shopt-lines", "pin-between-the-shopt-lines-is-not-straight-after"),
-    ("LOC-001", 0, "A script with no sort-sensitive command needs no pin.", "no-sort-sensitive-command", "not-pinned"),
-    ("LOC-001", 0, "A command named only as an argument, as in `find -exec grep`, is not run.", "command-used-only-as-an-argument", "not-pinned"),
-    ("LOC-001", 0, "A library is not checked.", "library", "not-pinned"),
-    ("LOC-001", 0, "`comm` is a sort-sensitive command and needs the pin.", "pinned", "comm-needs-the-pin"),
-    ("LOC-001", 0, "`join` is a sort-sensitive command and needs the pin.", "pinned", "join-needs-the-pin"),
-    ("LOC-001", 0, "`sed` is a sort-sensitive command and needs the pin.", "pinned", "sed-needs-the-pin"),
-    ("LOC-001", 0, "`export LC_ALL=C` does not stand in for `export LC_COLLATE=C`.", "pinned", "lc-all-is-not-the-pin"),
-    ("LOC-001", 0, "`LC_COLLATE=C.UTF-8` is not the pin: the value is exactly `C`.", "pinned", "lc-collate-with-a-locale-name"),
-    ("LOC-001", 0, "`LC_COLLATE=C` without `export` is not the pin.", "pinned", "pin-without-export"),
-    ("LOC-001", 0, "A sort-sensitive command inside `$(...)` is found.", "pinned", "sort-in-a-command-substitution"),
-    ("LOC-001", 0, "A sort-sensitive command behind a wrapper such as `nice` is found.", "pinned", "sort-behind-a-wrapper"),
-    # SUB-001: `cd` only inside a subshell or a command substitution; no `pushd` or `popd`.
-    ("SUB-001", 0, "`( cd dir && ... )` is accepted.", "in-a-subshell-or-substitution", "bare-cd"),
-    ("SUB-001", 0, "A bare `cd` is reported.", "in-a-subshell-or-substitution", "bare-cd"),
-    ("SUB-001", 0, "`cd` in a `{ }` group is not enough.", "in-a-subshell-or-substitution", "cd-in-a-group"),
-    ("SUB-001", 0, "`command cd` is reported.", "in-a-subshell-or-substitution", "cd-through-command"),
-    ("SUB-001", 0, "`pushd` and `popd` are reported.", "in-a-subshell-or-substitution", "pushd-and-popd"),
-    ("SUB-001", 0, "`cd` inside backticks is a command substitution.", "cd-in-backticks-is-a-substitution", "bare-cd"),
-    ("SUB-001", 0, "A `{ }` group inside a subshell is inside a subshell.", "cd-in-a-group-inside-a-subshell", "cd-in-a-group"),
-    ("SUB-001", 0, "The word `cd` written as text is not a command.", "cd-as-text", "bare-cd"),
-    # SUB-002: subshells do not nest.
-    ("SUB-002", 0, "One subshell, or a subshell and a substitution, is accepted.", "single-and-substitution", "nested"),
-    ("SUB-002", 0, "A subshell inside a subshell is reported.", "single-and-substitution", "nested"),
-    ("SUB-002", 0, "A subshell after a command inside a subshell is reported.", "single-and-substitution", "after-a-command"),
-    ("SUB-002", 0, "Each inner group of a deep nest is reported.", "single-and-substitution", "deep-nesting-reports-each-inner-group"),
-    ("SUB-002", 0, "A command substitution between two groups starts a new context.", "substitution-between-groups-resets-the-context", "nested"),
-    ("SUB-002", 0, "`(( ))` is arithmetic, not a group.", "arithmetic-is-not-a-group", "nested"),
-    ("SUB-002", 0, "A script with no subshell has nothing to check.", "none", "nested"),
-    # SUB-004: the only traps are the two canonical lines, in place.
-    ("SUB-004", 0, "The two canonical traps after the functions and before `main \"$@\"` are accepted.", "after-functions-before-main", "before-the-functions"),
-    ("SUB-004", 0, "A trap before the functions is reported.", "after-functions-before-main", "before-the-functions"),
-    ("SUB-004", 0, "A trap after `main \"$@\"` is reported.", "after-functions-before-main", "traps-after-main"),
-    ("SUB-004", 0, "A third trap is reported.", "after-functions-before-main", "extra-trap"),
-    ("SUB-004", 0, "A trap inside a function is reported.", "after-functions-before-main", "inside-a-function"),
-    ("SUB-004", 0, "A trap with another handler is reported.", "after-functions-before-main", "trap-with-a-different-handler"),
-    ("SUB-004", 0, "A missing `trap cleanup EXIT` is reported.", "after-functions-before-main", "no-exit-trap"),
-    ("SUB-004", 0, "A script with no traps at all is reported.", "after-functions-before-main", "no-traps-at-all"),
-    ('SUB-004', 0, "The `trap` command inside `trap_signals` is not one of the script's traps; the call `trap_signals` follows the two canonical traps (decision 024).", 'the-trap-inside-trap-signals-is-not-counted', 'before-the-functions'),
-    # NAM-001: function names.
-    ("NAM-001", 0, "`lower_snake_case` names are accepted.", "snake-case", "camel-case"),
-    ("NAM-001", 0, "A camel-case name is reported.", "snake-case", "camel-case"),
-    ("NAM-001", 0, "An upper-case name is reported.", "snake-case", "upper-case"),
-    ("NAM-001", 0, "A hyphen in the name is reported.", "snake-case", "hyphen"),
-    ("NAM-001", 0, "A double underscore is reported.", "snake-case", "double-underscore"),
-    ("NAM-001", 0, "A digit may be in the name but not first.", "snake-case", "digits-are-allowed-but-not-leading"),
-    ("NAM-001", 0, "A library function may be `lib_name::func`.", "library-namespace", "camel-case"),
-    # NAM-002: top-level constants.
-    ("NAM-002", 0, "`readonly` constants in upper snake case, `RUN_LOG`, `CLEANUP_PATHS` and the locale pin are accepted.", "constants-and-state", "not-readonly"),
-    ("NAM-002", 0, "A top-level constant that is not `readonly` is reported.", "constants-and-state", "not-readonly"),
-    ("NAM-002", 0, "A top-level name in lower case is reported.", "constants-and-state", "lower-case"),
-    ("NAM-002", 0, "`readonly` with a lower-case name is reported.", "constants-and-state", "readonly-with-lower-case-name"),
-    ("NAM-002", 0, "Another mutable top-level variable is reported.", "constants-and-state", "mutable-extra"),
-    ("NAM-002", 0, "An assignment inside a top-level `if` is still top level.", "constants-and-state", "assignment-inside-a-top-level-if"),
-    ("NAM-002", 0, "An assignment inside a function nested in a top-level `if` is not top level.", "nested-function-is-not-top-level", "assignment-inside-a-top-level-if"),
-    ("NAM-002", 0, "Assignments inside functions are not top level.", "assignments-inside-functions-are-not-top-level", "lower-case"),
-    ("NAM-002", 0, "A value given to one command (`IFS=, cmd`) is not a variable.", "prefix-assignment-is-not-a-variable", "lower-case"),
-    # NAM-003: variables in functions are local and lower snake case.
-    ("NAM-003", 0, "Variables declared `local` earlier in the function are accepted.", "all-local", "global-assignment"),
-    ("NAM-003", 0, "An assignment to a variable not declared `local` is reported.", "all-local", "global-assignment"),
-    ("NAM-003", 0, "A loop variable that is not `local` is reported.", "all-local", "loop-variable-not-local"),
-    ("NAM-003", 0, "A `local` declared after the first assignment is reported.", "all-local", "declared-after-use"),
-    ("NAM-003", 0, "A `local` name in camel case is reported.", "all-local", "local-in-camel-case"),
-    ("NAM-003", 0, "The target of `printf -v` is an assignment.", "all-local", "printf-v-target"),
-    ("NAM-003", 0, "A `read -a` target that is not `local` is reported; the `IFS` prefix is not an assignment.", "all-local", "prefix-assignment-is-not-a-function-variable"),
-    ("NAM-003", 0, "`RUN_LOG` in `start_run_log` and `CLEANUP_PATHS` appends are exceptions.", "the-allowed-exceptions", "global-assignment"),
-    ("NAM-003", 0, "A `local` declared in an earlier statement of a branch counts.", "local-declared-in-an-earlier-statement-of-a-branch", "declared-after-use"),
-    ("NAM-003", 0, "A top-level assignment is not in a function.", "top-level-assignment-is-not-in-a-function", "global-assignment"),
-    # NAM-004: no single-letter names except i, j and k.
-    ("NAM-004", 0, "`i`, `j` and `k` and longer names are accepted.", "loop-counters-and-names", "single-letter-variable"),
-    ("NAM-004", 0, "Another single-letter variable is reported.", "loop-counters-and-names", "single-letter-variable"),
-    ("NAM-004", 0, "A single upper-case letter is reported.", "loop-counters-and-names", "upper-case-single-letter"),
-    ("NAM-004", 0, "A single-letter `read` target is reported.", "loop-counters-and-names", "read-target"),
-    ("NAM-004", 0, "A single-letter function name is reported.", "loop-counters-and-names", "single-letter-function"),
-    ("NAM-004", 0, "A value given to one command by a prefix assignment is not a variable.", "prefix-assignment", "single-letter-variable"),
-    # NAM-005: file names.
-    ("NAM-005", 0, "An executable named in lower-case words joined by hyphens, ending `.sh`, is accepted.", "executable-name", "Bad_Name"),
-    ("NAM-005", 0, "An executable with capitals or underscores in its name is reported.", "executable-name", "Bad_Name"),
-    ("NAM-005", 0, "A library is named like an executable: lower-case words joined by hyphens, ending `.sh`.", "string-utils", "Bad_Library_Name"),
-    ("NAM-005", 0, "A name ending `.lib.sh` is reported: the kind comes from the header, not the name.", "string-utils", "string-utils.lib"),
-    # UNU-001: every variable that is set is read.
-    ("UNU-001", 0, "Variables that are all read are accepted.", "every-variable-is-read", "never-read"),
-    ("UNU-001", 0, "A variable that is set and never read is reported.", "every-variable-is-read", "never-read"),
-    ("UNU-001", 0, "A variable assigned twice and never read is reported once.", "every-variable-is-read", "assigned-twice-never-read"),
-    ("UNU-001", 0, "A loop variable that is never read is reported.", "every-variable-is-read", "loop-target-not-read"),
-    ("UNU-001", 0, "Appending to an array does not read it.", "every-variable-is-read", "array-append-does-not-read"),
-    ("UNU-001", 0, "A value discarded into `_` and an exported variable are exempt.", "discard-and-export", "never-read"),
-    ("UNU-001", 0, "Reads in arithmetic and in a subscript count.", "read-in-arithmetic-and-in-a-subscript", "never-read"),
-    ("UNU-001", 0, "A read inside a here-document body counts.", "read-inside-a-here-document", "never-read"),
-    ("UNU-001", 0, "A read in `[[ -v name ]]` counts.", "read-only-in-a-test", "never-read"),
-    ("UNU-001", 0, "A prefix assignment is for the child command.", "prefix-assignments-are-for-the-child", "never-read"),
-    ("UNU-001", 0, "A script with no variables has nothing to check.", "no-variables", "never-read"),
-    ("UNU-001", 0, "`IFS`, assigned and never read, is exempt.", "ifs-is-exempt", "never-read"),
-    ("UNU-001", 0, '`CLEANUP_PATHS` and the other state `runtime.sh` declares are not reported as set and never read in a script that imports it.', "state-supplied-by-runtime", "never-read"),
-    # UNU-002: every function is called.
-    ("UNU-002", 0, "A function that is called, or named by a `trap`, is accepted.", "called-or-trapped", "never-called"),
-    ("UNU-002", 0, "A function that is never called is reported.", "called-or-trapped", "never-called"),
-    ("UNU-002", 0, "A function that only calls itself is reported.", "called-or-trapped", "only-calls-itself"),
-    ("UNU-002", 0, "A call from another function counts.", "called-from-another-function", "never-called"),
-    ("UNU-002", 0, "A handler named inside a trap string counts.", "named-in-a-trap-string", "never-called"),
-    ("UNU-002", 0, "A library's functions are its interface and are exempt.", "library-is-exempt", "never-called"),
-    ("UNU-002", 0, "A script with no functions has nothing to check.", "no-functions", "never-called"),
-    ('UNU-002', 0, 'A function named in a `trap` action that expands a variable (`trap "fn ${name}" INT`) is called, not unused.', 'named-in-a-trap-string-that-expands-a-variable', 'never-called'),
-    # UNU-003: no command after an unconditional return, exit, break or continue.
-    ("UNU-003", 0, "A terminator as the last command of a block is accepted.", "terminator-last", "after-return"),
-    ("UNU-003", 0, "A command after `return` is reported.", "terminator-last", "after-return"),
-    ("UNU-003", 0, "A command after `break` is reported.", "terminator-last", "after-break"),
-    ("UNU-003", 0, "A command after `exit` in a branch is reported.", "terminator-last", "after-exit-in-a-branch"),
-    ("UNU-003", 0, "A command after `return` in a `case` branch is reported.", "terminator-last", "case-branch-after-terminator"),
-    ("UNU-003", 0, "`cmd && return 1` is conditional, so what follows can run.", "conditional-return", "after-return"),
-    ("UNU-003", 0, "A terminator joined by `&&` is not unconditional.", "terminator-with-a-condition-is-not-unconditional", "after-return"),
-    ("UNU-003", 0, "A script with no terminator has nothing to check.", "nothing-to-check", "after-return"),
-    ("UNU-003", 0, "A command after `continue`, and after `return` in a function, is reported.", "terminator-last", "after-continue-and-return"),
-    # STX-001: top-level order.
-    ("STX-001", 0, "Statements in the standard's order are accepted.", "in-order", "constant-before-import"),
-    ("STX-001", 0, "A constant before the environment block is reported.", "in-order", "constant-before-import"),
-    ("STX-001", 0, "A function before the constants is reported.", "in-order", "function-before-constant"),
-    ("STX-001", 0, "The entry point before the traps is reported.", "in-order", "main-before-traps"),
-    ("STX-001", 0, "A locale pin in a script with no sort-sensitive command is reported.", "in-order", "pin-without-a-sort-command"),
-    ("STX-001", 0, "Library imports come after the other constants and before the state declarations.", "library-imports-in-order", "constant-after-a-library-import"),
-    ("STX-001", 0, "Comments do not affect the order.", "comments-do-not-matter", "constant-before-import"),
-    ("STX-001", 0, "Statements that fit nowhere in the order are left to STX-002.", "statements-that-fit-nowhere-are-left-to-stx-002", "constant-before-import"),
-    ("STX-001", 0, "A library is not checked.", "library-is-exempt", "constant-before-import"),
-    ('STX-001', 0, 'The call `trap_signals` belongs to the traps, after the functions and before `main "$@"`.', 'the-trap-signals-call-is-in-the-traps-group', 'constant-after-a-library-import'),
-    # STX-002: the only top-level commands.
-    ("STX-002", 0, "Only the template statements at the top level are accepted.", "only-template-statements", "free-standing-command"),
-    ("STX-002", 0, "A library import is allowed at the top level.", "library-import-is-allowed", "free-standing-command"),
-    ("STX-002", 0, "A free-standing command is reported.", "only-template-statements", "free-standing-command"),
-    ("STX-002", 0, "A plain assignment is reported.", "only-template-statements", "assignment"),
-    ("STX-002", 0, "A loop at the top level is reported.", "only-template-statements", "loop"),
-    ("STX-002", 0, "`export` of anything other than the locale pin is reported.", "only-template-statements", "export-other-than-the-pin"),
-    ("STX-002", 0, "Which `shopt` forms are allowed is OPT-002's decision.", "other-shopt-forms-are-left-to-opt-002", "free-standing-command"),
-    ("STX-002", 0, "A library is not checked.", "library-is-exempt", "free-standing-command"),
-    ('STX-002', 0, 'The call `trap_signals` is allowed at the top level, among the traps (decision 024).', 'the-trap-signals-call-is-allowed', 'assignment'),
-    # STX-003: `main` is defined and is the last command.
-    ("STX-003", 0, "A `main` function and `main \"$@\"` as the last command are accepted.", "main-last", "no-main"),
-    ("STX-003", 0, "A script with no `main` is reported.", "main-last", "no-main"),
-    ("STX-003", 0, "Something after `main \"$@\"` is reported.", "main-last", "something-after"),
-    ("STX-003", 0, "`main` called without `\"$@\"` is reported.", "main-last", "arguments-dropped"),
-    ("STX-003", 0, "A comment after `main \"$@\"` is not a command.", "comment-after-main-is-not-a-command", "something-after"),
-    # STX-004: each tier defines its functions.
-    ("STX-004", 0, "A small script that defines `log`, `die`, `usage` and `main` is accepted.", "small-set", "missing-die-and-usage"),
-    ("STX-004", 0, "Each missing function is reported.", "small-set", "missing-die-and-usage"),
-    ("STX-004", 0, "A medium script also needs `on_error`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal` and `trap_signals`.", "small-set", "medium-needs-six-more"),
-    ("STX-004", 0, "A library has no tier and is not checked.", "library-has-no-tier", "missing-die-and-usage"),
-    ("STX-004", 0, 'A script that imports `runtime.sh` is not asked to define the functions it supplies (`log`, `die`, `on_error`, `start_run_log`, `cleanup`, `require_commands`) (decision 023).', "runtime-supplies-the-medium-functions", "medium-needs-six-more"),
-    # STX-005: functions are defined before the functions that call them; `main` is last.
-    ("STX-005", 0, "Callees first and `main` last is accepted.", "callee-first-main-last", "caller-first"),
-    ("STX-005", 0, "A function defined after one that calls it is reported.", "callee-first-main-last", "caller-first"),
-    ("STX-005", 0, "A `main` that is not the last function is reported.", "callee-first-main-last", "main-not-last"),
-    ("STX-005", 0, "A function that calls itself is fine.", "a-function-calling-itself-is-fine", "caller-first"),
-    ("STX-005", 0, "A script with one function has nothing to order.", "one-function-only", "caller-first"),
-    # DOC-001: every function has a comment directly above it.
-    ("DOC-001", 0, "A function with a comment line directly above it is accepted.", "commented", "no-comment"),
-    ("DOC-001", 0, "A function with no comment is reported.", "commented", "no-comment"),
-    ("DOC-001", 0, "A blank line between the comment and the function is reported.", "commented", "blank-line-between"),
-    ("DOC-001", 0, "A comment at the end of a code line is not above the function.", "commented", "trailing-comment-is-not-above"),
-    ("DOC-001", 0, "A function defined with the `function` keyword is checked too.", "commented", "keyword-style-function"),
-    ("DOC-001", 0, "Several comment lines above are accepted.", "several-comment-lines", "no-comment"),
-    ("DOC-001", 0, "A function nested in another is checked on its own.", "comment-on-the-first-line-of-a-nested-function", "no-comment"),
-    ("DOC-001", 0, "A script with no functions has nothing to check.", "no-function", "no-comment"),
-    # PLT-001: nothing in the portability table.
-    ("PLT-001", 0, "Portable forms are accepted.", "portable-forms", "sed-in-place"),
-    ("PLT-001", 0, "`sed -i` is reported.", "portable-forms", "sed-in-place"),
-    ("PLT-001", 0, "GNU-only flags (`date -d`, `grep -P`) are reported.", "portable-forms", "gnu-flags"),
-    ("PLT-001", 0, "`readlink -f` and `sort -V`, which work on every supported platform, are accepted.", "readlink-f-and-sort-v", "gnu-flags"),
-    ("PLT-001", 0, "A bundle with `d` in it, as in `date -ud`, is reported.", "portable-forms", "date-in-a-bundle"),
-    ("PLT-001", 0, "Long options such as `--in-place` are reported.", "portable-forms", "long-options"),
-    ("PLT-001", 0, "`find -printf` and any `stat` are reported.", "portable-forms", "find-printf-and-stat"),
-    ("PLT-001", 0, "`base64 -w` and `-D` are reported.", "portable-forms", "base64-wrap"),
-    ("PLT-001", 0, "`timeout`, `tac`, `shuf`, `nproc` and `numfmt`, which macOS lacks, are reported.", "portable-forms", "absent-on-macos"),
-    ("PLT-001", 0, "A sed script is not an option.", "sed-script-is-not-an-option", "sed-in-place"),
-    ("PLT-001", 0, "`xargs` is PIP-004's, not this rule's.", "xargs-is-left-to-pip-004", "sed-in-place"),
-    ("PLT-001", 0, "The names written as text are not commands.", "names-as-text", "sed-in-place"),
-    ("PLT-001", 0, "`date -v` and `find -regextype` are reported.", "portable-forms", "date-v-and-regextype"),
-    ("PLT-001", 0, "`tac`, `shuf` and `numfmt` are reported.", "portable-forms", "tac-shuf-numfmt"),
-    # PLT-003: no absolute path to a command; no /proc, /sys or /etc/os-release.
-    ("PLT-003", 0, "Plain command names and the `/dev` paths are accepted.", "plain-names-and-dev", "absolute-command"),
-    ("PLT-003", 0, "An absolute path to a command is reported.", "plain-names-and-dev", "absolute-command"),
-    ("PLT-003", 0, "An absolute path behind a wrapper is reported.", "plain-names-and-dev", "absolute-path-behind-a-wrapper"),
-    ("PLT-003", 0, "A path under `/proc` or `/sys`, or `/etc/os-release`, is reported.", "plain-names-and-dev", "proc-and-os-release"),
-    ("PLT-003", 0, "The same as a redirect target is reported.", "plain-names-and-dev", "sys-and-redirect"),
-    ("PLT-003", 0, "An absolute path as an argument, not as a command, is accepted.", "a-path-that-is-an-argument-is-fine", "absolute-command"),
-    ("PLT-003", 0, "`/processing` is not `/proc/`.", "proc-prefix-only-at-the-start", "proc-and-os-release"),
-    # TIR-001: the tier given by size.
-    ("TIR-001", 0, "A short script is small and needs only the small template.", "short-script", "long-without-it"),
-    ("TIR-001", 0, "A script of more than 20 lines of own code without the medium template is reported.", "long-with-the-medium-template", "long-without-it"),
-    ("TIR-001", 0, "A script of more than 20 lines with the medium template is accepted.", "long-with-the-medium-template", "long-without-it"),
-    ("TIR-001", 0, "Exactly 20 lines of own code is still small.", "exactly-20-lines", "long-without-it"),
-    ("TIR-001", 0, "Blank lines and comments are not counted as own code.", "blank-lines-and-comments-are-not-counted", "long-without-it"),
-    ("TIR-001", 0, "The `set`, `shopt` and `export` template lines are not counted as own code.", "template-lines-are-not-counted", "long-without-it"),
-    ("TIR-001", 0, "A script of more than 99 lines of own code without `require_commands` is reported.", "large-with-require-commands", "large-without-require-commands"),
-    ("TIR-001", 0, "A library has no tier.", "library-has-no-tier", "long-without-it"),
-    # TIR-002: the tier given by what the script does.
-    ("TIR-002", 0, "A `mktemp` in a script without the medium template is reported at the `mktemp`.", "mktemp-with-template", "mktemp-in-a-small-script"),
-    ("TIR-002", 0, "A `trap` in a script without the medium template is reported.", "mktemp-with-template", "trap-in-a-small-script"),
-    ("TIR-002", 0, "An option that takes a value in such a script is reported.", "mktemp-with-template", "option-with-a-value"),
-    ("TIR-002", 0, "An option that takes a value through `shift 2` is reported.", "mktemp-with-template", "option-with-shift-2"),
-    ("TIR-002", 0, "Only the first trigger is reported.", "mktemp-with-template", "first-trigger-reported"),
-    ("TIR-002", 0, "A script with none of these triggers has nothing to check.", "no-trigger", "mktemp-in-a-small-script"),
-    ("TIR-002", 0, 'An import of `runtime.sh` makes a script at least medium, and its functions count as defined (decision 023).', "runtime-import-supplies-the-medium-functions", "runtime-import-without-usage"),
+    (
+        OPT_004, 0,
+        "A function in place of an alias is accepted.",
+        FUNCTION,
+        "alias",
+    ),
+    (
+        OPT_004, 0,
+        "`alias` is reported.",
+        FUNCTION,
+        "alias",
+    ),
+    (
+        OPT_004, 0,
+        "`alias` behind a wrapper is reported; the word as text is not.",
+        FUNCTION,
+        "through-a-wrapper-and-as-text",
+    ),
+    # LOC-001: sort-sensitive commands need `export LC_COLLATE=C` after
+    # the `shopt` line.
+    (
+        LOC_001, 0,
+        "`export LC_COLLATE=C` straight after the `shopt` line is accepted.",
+        PINNED,
+        NOT_PINNED,
+    ),
+    (
+        LOC_001, 0,
+        "A sort-sensitive command with no pin is reported.",
+        PINNED,
+        NOT_PINNED,
+    ),
+    (
+        LOC_001, 0,
+        "A pin that is not straight after the `shopt` line is reported.",
+        PINNED,
+        "pinned-late",
+    ),
+    (
+        LOC_001, 0,
+        "A script with no `shopt` line is reported.",
+        PINNED,
+        "no-shopt-line",
+    ),
+    (
+        LOC_001, 0,
+        "The pin goes after the last of two `shopt` lines.",
+        "pin-after-the-last-of-two-shopt-lines",
+        "pin-between-the-shopt-lines-is-not-straight-after",
+    ),
+    (
+        LOC_001, 0,
+        "A script with no sort-sensitive command needs no pin.",
+        "no-sort-sensitive-command",
+        NOT_PINNED,
+    ),
+    (
+        LOC_001, 0,
+        "A command named only as an argument, as in `find -exec grep`, is "
+        "not run.",
+        "command-used-only-as-an-argument",
+        NOT_PINNED,
+    ),
+    (
+        LOC_001, 0,
+        A_LIBRARY_IS_NOT_CHECKED,
+        "library",
+        NOT_PINNED,
+    ),
 ]

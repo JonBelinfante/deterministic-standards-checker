@@ -1,46 +1,104 @@
-"""The release check for the single file (test strategy, section 13, the release level): the file is built twice into
-separate folders and the bytes and checksum must be the same; then the first copy is run with only the interpreter
-(python3 -I), from a folder of its own, on the comfort corpus, and must exit 0 with every file conforming.
+#!/usr/bin/env python3
+# python-kind: script
+"""Check the single file before a release.
 
-    python3 -B -m tools.release_check        (run by `make release-check`)
+Usage:
+    python3 -B -m tools.release_check
+
+The file is built twice into separate folders, and the bytes and the
+checksum must be the same. Then the first copy is run with only the
+interpreter (`python3 -I`), from a folder of its own, on the
+comfort Compose files. It must exit with 0, and every one must conform.
+
+Exit codes:
+    0  the build is reproducible and it runs alone.
+    1  the two builds differ, or the file does not run as it should.
 """
+
 import hashlib
-import os
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
 from tools import build_zipapp
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COMFORT = os.path.join(ROOT, "testdata", "comfort")
-FILES = ["small.yaml", "medium.yaml", "large.yaml", "compose.override.yaml", "compose.prod.yaml"]
+EXIT_OK = 0
+EXIT_PROBLEM = 1
+ROOT = build_zipapp.ROOT
+COMFORT = ROOT / "testdata" / "comfort"
+ARCHIVE = build_zipapp.ARCHIVE
+FILES = (
+    "small.yaml",
+    "medium.yaml",
+    "large.yaml",
+    "compose.override.yaml",
+    "compose.prod.yaml",
+)
+RUN_SECONDS = 120
+CONFORMS = "conforms to"
+PREFIX = "release-check: "
+SHOWN = 16
 
 
 def fail(message: str) -> int:
-    print(f"release-check: {message}", file=sys.stderr)
-    return 1
+    """Say what is wrong.
+
+    Args:
+        message: The words.
+
+    Returns:
+        The exit code for a problem.
+    """
+    print(f"{PREFIX}{message}", file=sys.stderr)
+    return EXIT_PROBLEM
+
+
+def run_alone(archive: Path, folder: Path, names: list[str]) -> str:
+    """Run the file with only the interpreter, in another folder.
+
+    Args:
+        archive: The file.
+        folder: The folder to run in.
+        names: The reference files, relative to the comfort folder.
+
+    Returns:
+        An empty string when it ran well, and the reason otherwise.
+    """
+    done = subprocess.run(
+        [sys.executable, "-I", str(archive), "check", "--root",
+         str(COMFORT), "--env-file", ".env.example", *names],
+        cwd=folder, capture_output=True, text=True, check=False,
+        timeout=RUN_SECONDS)
+    if done.returncode != 0:
+        output = done.stdout + done.stderr
+        return f"the file exited {done.returncode}:\n{output}"
+    if done.stdout.count(CONFORMS) != len(names):
+        return f"expected {len(names)} files to conform:\n{done.stdout}"
+    return ""
 
 
 def main() -> int:
+    """Build twice, compare, and run the first build alone.
+
+    Returns:
+        The exit code.
+    """
+    names = list(FILES)
     with tempfile.TemporaryDirectory() as folder:
-        first = build_zipapp.build(os.path.join(folder, "one"))
-        second = build_zipapp.build(os.path.join(folder, "two"))
+        base = Path(folder)
+        first = build_zipapp.build(base / "one")
+        second = build_zipapp.build(base / "two")
         if first != second:
             return fail("two builds give different checksums")
-        with open(os.path.join(folder, "one", "composecheck.pyz"), "rb") as f:
-            if hashlib.sha256(f.read()).hexdigest() != first:
-                return fail("the checksum does not match the bytes")
-        pyz = os.path.join(folder, "one", "composecheck.pyz")
-        run = subprocess.run(
-            [sys.executable, "-I", pyz, "check", "--root", COMFORT, "--env-file", ".env.example", *FILES],
-            cwd=folder, capture_output=True, text=True)
-        if run.returncode != 0:
-            return fail(f"the file exited {run.returncode}:\n{run.stdout}{run.stderr}")
-        if run.stdout.count("conforms to") != len(FILES):
-            return fail(f"expected {len(FILES)} files to conform:\n{run.stdout}")
-    print(f"release-check: reproducible ({first[:16]}...), and it runs alone with the interpreter on the corpus")
-    return 0
+        archive = base / "one" / ARCHIVE
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != first:
+            return fail("the checksum does not match the bytes")
+        reason = run_alone(archive, base, names)
+        if reason:
+            return fail(reason)
+    print(f"{PREFIX}reproducible ({first[:SHOWN]}...), and it runs alone")
+    return EXIT_OK
 
 
 if __name__ == "__main__":

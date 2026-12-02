@@ -81,53 +81,46 @@ PAIR = {
         "The plugin's description names its own file type."
     ),
     (PLUGIN_INSTALL, CHECK_FUNCTION): ENV_FILE,
-    (RELEASE_CHECK, MAIN): ENV_FILE,
+    (RELEASE_CHECK, "run_alone"): ENV_FILE,
     (RELEASE_PACK, "write_trail"): ENV_FILE,
-    (STANDARD_DOCS, "render"): (
+    (STANDARD_DOCS, "block_at"): (
         "Only the Dockerfile copy accepts a rules table that has no "
         "rules. " + NOT_FIXED
     ),
-    (MAKE_CLAUSES, "_unused_samples"): (
-        "The sample file extension: .Dockerfile for Dockerfile, .yaml "
-        "for Compose."
+    (STANDARD_DOCS, "table_block"): (
+        "Only the Dockerfile copy accepts a rules table that has no "
+        "rules. " + NOT_FIXED
     ),
 }
 
 # Bash against Compose: (module, function) -> reason.
 BASH_PAIR = {
     (BUILD_PLUGIN, "copy_references"): BASH_LAYOUT,
-    (BUILD_PLUGIN, "main"): BASH_LAYOUT,
+    (BUILD_PLUGIN, MAIN): BASH_LAYOUT,
     (BUILD_PLUGIN, "marketplace"): BASH_LAYOUT,
-    (BUMP_VERSION, "check"): (
-        "Bash also checks the places in the root README and CLAUDE.md, "
-        "with repository-rooted paths."
-    ),
+    (BUMP_VERSION, "check"): BASH_ROOT,
     (BUMP_VERSION, "clean_tree"): BASH_ROOT,
     (BUMP_VERSION, "count_tests"): BASH_ROOT,
-    (BUMP_VERSION, "current_version"): BASH_ROOT,
-    (BUMP_VERSION, "decisions_since"): BASH_ROOT,
-    (BUMP_VERSION, "facts"): BASH_ROOT,
     (BUMP_VERSION, MAIN): BASH_ROOT,
     (BUMP_VERSION, "previous_tag"): (
         "Bash has no tag prefix to match: its tags are plain vX.Y.Z."
     ),
-    (BUMP_VERSION, "record"): BASH_LAYOUT,
     (MAKE_CLAUSES, MAIN): CLAUSE_FAMILY,
+    (MAKE_CLAUSES, "sample_names"): CLAUSE_FAMILY,
+    (MAKE_CLAUSES, "unused_samples"): CLAUSE_FAMILY,
     (PLUGIN_INSTALL, CHECK_FUNCTION): BASH_LAYOUT,
     (RELEASE, "check_versions"): BASH_ROOT,
-    (RELEASE, MAIN): "Bash's release tool also reports the CI-proof problem.",
+    (RELEASE, MAIN): "Bash's release tool also installs the plugin.",
+    (RELEASE, "publish"): BASH_LAYOUT,
     (RELEASE, "release"): BASH_ROOT,
-    (RELEASE, "run"): BASH_ROOT,
     (RELEASE, "version_of"): "Bash's tag pattern has no prefix.",
     (RELEASE_CHECK, MAIN): BASH_LAYOUT,
+    (RELEASE_CHECK, "run_alone"): BASH_LAYOUT,
     (RELEASE_PACK, "build"): BASH_LAYOUT,
     (RELEASE_PACK, "pack_text"): BASH_LAYOUT,
     (RELEASE_PACK, "write_trail"): BASH_LAYOUT,
-    (STANDARD_DOCS, "table"): BASH_LAYOUT,
-    (BUMP_VERSION, "_validate"): (
-        "Bash's error message gives its own example version (0.4.0)."
-    ),
-    (MAKE_CLAUSES, "_unused_samples"): CLAUSE_FAMILY,
+    ("release_text.py", "carries"): BASH_LAYOUT,
+    (STANDARD_DOCS, "cells"): BASH_LAYOUT,
 }
 
 # Defined by some flavours only: (module, name) -> (the flavours that
@@ -135,45 +128,27 @@ BASH_PAIR = {
 SOME = {
     (BUILD_PLUGIN, "default_target"): ([BASH], BASH_LAYOUT),
     (MAKE_CLAUSES, "load_clauses"): (OTHERS, CLAUSE_OTHER),
-    (MAKE_CLAUSES, "_missing_samples"): (OTHERS, CLAUSE_OTHER),
-    (MAKE_CLAUSES, "_write_manifest"): ([BASH], CLAUSE_FAMILY),
-    (MAKE_CLAUSES, "_missing_cases"): ([BASH], CLAUSE_FAMILY),
-    (MAKE_CLAUSES, "_load_tables"): ([BASH], CLAUSE_FAMILY),
-    (MAKE_CLAUSES, "_clauses_by_rule"): ([BASH], CLAUSE_FAMILY),
+    (MAKE_CLAUSES, "missing_samples"): (OTHERS, CLAUSE_OTHER),
+    (MAKE_CLAUSES, "write_manifest"): ([BASH], CLAUSE_FAMILY),
+    (MAKE_CLAUSES, "missing_cases"): ([BASH], CLAUSE_FAMILY),
+    (MAKE_CLAUSES, "load_tables"): ([BASH], CLAUSE_FAMILY),
+    (MAKE_CLAUSES, "clauses_by_rule"): ([BASH], CLAUSE_FAMILY),
     (MAKE_CLAUSES, "render"): (OTHERS, CLAUSE_OTHER),
+    (RELEASE_PACK, "bash_version"): (
+        [BASH], "Only Bash states the version of Bash in its release pack."
+    ),
     (STANDARD_DOCS, "unbuilt"): ([DOCKER], (
         "Only the Dockerfile copy names a table the generator does not "
         "build yet."
     )),
 }
 
-# The Python copy is written to the Python standard (annotations, 79
-# columns, named constants, no backslashes, small modules), so its code
-# cannot equal the others once names are set aside. What is compared is
-# the set of function names: a function the Dockerfile copy has must be
-# in the Python copy under the same name (a leading underscore is
-# ignored), unless it is written down here with its reason.
-PYTHON_RENAMED = {
-    "Problem": (
-        "The Python standard asks an exception class to end in `Error`: "
-        "it is `ReleaseError`, in release_common.py."
-    ),
-    "read": "Moved to release_common.py, which the Python tools share.",
-    "run": (
-        "release_pack.py has no `run`: its one git call is "
-        "`release_common.git`."
-    ),
-    "long_date": (
-        "Moved to release_text.py (the Python standard limits a file to "
-        "500 lines)."
-    ),
-    "record": "Moved to release_text.py.",
-    "roll_changelog": "Moved to release_text.py.",
-    "date_first_heading": "Moved to release_text.py.",
-    "unreleased_heading": (
-        "Moved to release_text.py as `unreleased_index`."
-    ),
-}
+# The Python copy is written to the Python standard, as the others now
+# are. What is compared with it is the set of function names: a function
+# the Dockerfile copy has must be in the Python copy under the same name
+# (a leading underscore is ignored), unless it is written down here with
+# its reason.
+PYTHON_RENAMED: dict[str, str] = {}
 PYTHON_MODULES = (BUMP_VERSION, RELEASE, RELEASE_PACK)
 DEFINITIONS = (ast.FunctionDef, ast.ClassDef)
 

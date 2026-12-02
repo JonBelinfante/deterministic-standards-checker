@@ -77,7 +77,7 @@ A rule is not done until all of these exist.
 
 Any change to a golden result needs a `CHANGELOG.md` entry.
 
-The schema validator's reference results (`testdata/reference/`) were recorded by `tools/reference_run.py`, which needs jsonschema and PyYAML. Those are not used by the checker or the suite. Run it only when the schema changes.
+The schema validator's reference results (`testdata/reference/`) were recorded by `tools/reference_run.py`, which needs jsonschema and PyYAML. Those are not used by the checker or the suite. Run it only when the schema changes. `python3 -B -m tools.reference_current` says, with the standard library alone, whether a rerun is needed.
 
 ## Tools each test needs
 

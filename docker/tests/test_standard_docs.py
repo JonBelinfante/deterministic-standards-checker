@@ -2,7 +2,9 @@
 drift from the rules the checker enforces (PRD AC5). A family not built yet keeps its hand-written table until its phase."""
 import os
 import re
+import sys
 import unittest
+from unittest import mock
 
 from dockerfilecheck.catalogue import ID_PREFIX, Catalogue
 from tools import standard_docs
@@ -64,6 +66,10 @@ class TheStandardDocument(unittest.TestCase):
         with self.assertRaises(ValueError):
             standard_docs.render("no markers at all", Catalogue.load())
 
+    def run_main(self, *arguments):
+        with mock.patch.object(sys, "argv", ["standard_docs", *arguments]):
+            return standard_docs.main()
+
     def test_the_command_checks_and_rewrites(self):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
@@ -73,9 +79,9 @@ class TheStandardDocument(unittest.TestCase):
             self.assertNotEqual(stale, document)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(stale)
-            self.assertEqual(standard_docs.main(["--check", path]), 1)
-            self.assertEqual(standard_docs.main([path]), 0)
-            self.assertEqual(standard_docs.main(["--check", path]), 0)
+            self.assertEqual(self.run_main("--check", path), 1)
+            self.assertEqual(self.run_main(path), 0)
+            self.assertEqual(self.run_main("--check", path), 0)
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.read(), document)
 

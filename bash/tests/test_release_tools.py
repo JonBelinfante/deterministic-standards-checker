@@ -12,7 +12,7 @@ from unittest import mock
 
 from tools import bump_version, build_plugin, plugin_install, release
 
-BASH = Path(release.BASH_DIR)
+BASH = release.ROOT
 CURRENT = bump_version.current_version(bump_version.REPO)
 
 
@@ -20,22 +20,22 @@ class TheReleaseSteps(unittest.TestCase):
     def test_the_tag_must_be_v_and_a_version(self):
         self.assertEqual(release.version_of("v1.2.3"), "1.2.3")
         for bad in ("1.2.3", "compose-v1.2.3", "v1.2"):
-            with self.assertRaises(release.Problem, msg=bad):
+            with self.assertRaises(release.ReleaseError, msg=bad):
                 release.version_of(bad)
 
     def test_the_tag_and_the_version_files_must_agree(self):
         release.check_versions("v" + CURRENT)
-        with self.assertRaises(release.Problem):
+        with self.assertRaises(release.ReleaseError):
             release.check_versions("v9.9.9")
 
     def test_disagreeing_places_are_named_before_the_tag_is_compared(self):
         with mock.patch.object(release.bump_version, "check", return_value=["somewhere: says 9, not 1"]):
-            with self.assertRaises(release.Problem) as caught:
+            with self.assertRaises(release.ReleaseError) as caught:
                 release.check_versions("v" + CURRENT)
         self.assertIn("somewhere", str(caught.exception))
 
     def test_a_failing_command_raises_with_its_output(self):
-        with self.assertRaises(release.Problem) as caught:
+        with self.assertRaises(release.ReleaseError) as caught:
             release.run(["git", "no-such-command"], capture=True)
         self.assertIn("failed", str(caught.exception))
 
@@ -59,33 +59,33 @@ class TheReleaseSteps(unittest.TestCase):
             return subprocess.CompletedProcess(command, answers["tagged_here"])
 
         with mock.patch.object(release, "run", fake_run), mock.patch.object(release.subprocess, "run", fake_subprocess):
-            with self.assertRaisesRegex(release.Problem, "not main"):
+            with self.assertRaisesRegex(release.ReleaseError, "not main"):
                 release.check_git_state("v9.9.9")
             answers["branch"] = "main"
             answers["dirty"] = " M x"
-            with self.assertRaisesRegex(release.Problem, "uncommitted"):
+            with self.assertRaisesRegex(release.ReleaseError, "uncommitted"):
                 release.check_git_state("v9.9.9")
             answers["dirty"] = ""
             answers["remote"] = "b"
-            with self.assertRaisesRegex(release.Problem, "not the same"):
+            with self.assertRaisesRegex(release.ReleaseError, "not the same"):
                 release.check_git_state("v9.9.9")
             answers["remote"] = "a"
-            with self.assertRaisesRegex(release.Problem, "already exists here"):
+            with self.assertRaisesRegex(release.ReleaseError, "already exists here"):
                 release.check_git_state("v9.9.9")
             answers["tagged_here"] = 128
             answers["tagged_there"] = "abc refs/tags/v9.9.9"
-            with self.assertRaisesRegex(release.Problem, "already exists on"):
+            with self.assertRaisesRegex(release.ReleaseError, "already exists on"):
                 release.check_git_state("v9.9.9")
             answers["tagged_there"] = ""
             release.check_git_state("v9.9.9")
 
     def test_the_plugin_archive_holds_the_marketplace(self):
         with tempfile.TemporaryDirectory() as out:
-            relative = os.path.relpath(out, bump_version.BASH_DIR)
+            relative = os.path.relpath(out, release.ROOT)
             build_plugin.build(os.path.join(out, "plugin"))
             path = release.archive_plugin("9.9.9", relative)
             import tarfile
-            with tarfile.open(os.path.join(bump_version.BASH_DIR, path)) as tar:
+            with tarfile.open(os.path.join(release.ROOT, path)) as tar:
                 names = tar.getnames()
         self.assertIn(".claude-plugin/marketplace.json", names)
         self.assertIn("bash-standard/bin/bashcheck.pyz", names)
@@ -96,25 +96,23 @@ class TheReleaseSteps(unittest.TestCase):
                 mock.patch.object(release, "run", lambda command, **kw: calls.append(command) or ""), \
                 mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                 mock.patch.object(release.release_pack, "build", return_value=["p"]):
-            release.release("v" + CURRENT, True, False)
+            release.release("v" + CURRENT, dry_run=True, install=False)
         self.assertEqual(calls, [["make", "py-release"]])
 
     def test_a_real_run_tags_pushes_and_publishes(self):
         calls = []
         with tempfile.TemporaryDirectory() as folder:
-            dist = Path(folder)
-            (dist / "bashcheck.pyz.sha256").write_text("abc  bashcheck.pyz\n", encoding="utf-8")
-            real_join = os.path.join
-
-            def join(*parts):
-                return real_join(folder, parts[-1]) if parts[-2:] == ("dist", "bashcheck.pyz.sha256") else real_join(*parts)
-
+            root = Path(folder)
+            (root / "dist").mkdir()
+            (root / "bashcheck").mkdir()
+            (root / "bashcheck" / "version.py").write_text("", encoding="utf-8")
+            (root / "dist" / "bashcheck.pyz.sha256").write_text("abc  bashcheck.pyz\n", encoding="utf-8")
             with mock.patch.object(release, "check_versions"), mock.patch.object(release, "check_git_state"), \
                     mock.patch.object(release, "run", lambda command, **kw: calls.append(command) or ""), \
                     mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                     mock.patch.object(release.release_pack, "build", return_value=[]), \
-                    mock.patch.object(release.os.path, "join", join):
-                release.release("v" + CURRENT, False, False)
+                    mock.patch.object(release, "ROOT", root):
+                release.release("v" + CURRENT, dry_run=False, install=False)
         self.assertEqual([c[:2] for c in calls][-3:], [["git", "tag"], ["git", "push"], ["gh", "release"]])
         self.assertIn("bashcheck.pyz SHA-256: abc", calls[-1])
 
@@ -124,7 +122,7 @@ class TheReleaseSteps(unittest.TestCase):
                 mock.patch.object(release, "archive_plugin", return_value="dist/a.tar.gz"), \
                 mock.patch.object(release.release_pack, "build", return_value=[]), \
                 mock.patch.object(release.plugin_install, "install") as install:
-            release.release("v" + CURRENT, True, True)
+            release.release("v" + CURRENT, dry_run=True, install=True)
         install.assert_called_once_with()
 
     def test_the_command_line_reports_a_problem(self):
@@ -165,7 +163,7 @@ class ThePluginInstall(unittest.TestCase):
 
     def test_the_marketplace_folder_is_under_the_root(self):
         with mock.patch.dict(os.environ, self.env):
-            self.assertTrue(plugin_install.marketplace_dir().endswith(".claude/local-marketplaces/bashcheck"))
+            self.assertTrue(str(plugin_install.marketplace_dir()).endswith(".claude/local-marketplaces/bashcheck"))
 
     def test_the_entry_of_the_plugin_is_found_or_none(self):
         self.assertIsNone(plugin_install.entry_of_plugin("[]"))
@@ -173,7 +171,7 @@ class ThePluginInstall(unittest.TestCase):
 
     def test_a_failing_claude_command_is_a_problem(self):
         with mock.patch.dict(os.environ, dict(self.env, FAKE_EXIT="1")):
-            with self.assertRaises(plugin_install.Problem):
+            with self.assertRaises(plugin_install.InstallError):
                 plugin_install.claude("plugin", "list")
 
     def test_a_fresh_install_adds_the_marketplace_and_the_plugin(self):
@@ -201,20 +199,20 @@ class ThePluginInstall(unittest.TestCase):
 
     def test_a_plugin_that_is_not_listed_or_not_enabled_is_a_problem(self):
         with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(plugin_install.Problem, "not in claude plugin list"):
+            with self.assertRaisesRegex(plugin_install.InstallError, "not in claude plugin list"):
                 plugin_install.install()
         (self.dir / "list.json").write_text(self.installed(enabled=False), encoding="utf-8")
         with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(plugin_install.Problem, "not enabled"):
+            with self.assertRaisesRegex(plugin_install.InstallError, "not enabled"):
                 plugin_install.install()
 
     def test_the_installed_check_must_accept_the_sample(self):
         with tempfile.TemporaryDirectory() as empty:
-            with self.assertRaises(plugin_install.Problem):
+            with self.assertRaises(plugin_install.InstallError):
                 plugin_install.run_installed_check(empty)
 
     def test_main_reports_a_problem_and_success(self):
-        with mock.patch.object(plugin_install, "install", side_effect=plugin_install.Problem("boom")):
+        with mock.patch.object(plugin_install, "install", side_effect=plugin_install.InstallError("boom")):
             self.assertEqual(plugin_install.main(), 1)
         with mock.patch.object(plugin_install, "install"):
             self.assertEqual(plugin_install.main(), 0)

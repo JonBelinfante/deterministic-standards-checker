@@ -4,6 +4,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 
 from tests.helpers import ROOT
 from tools import bump_version as bump
@@ -29,7 +30,7 @@ class TheBump(unittest.TestCase):
 
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
-        self.root = self.folder.name
+        self.root = Path(self.folder.name)
         files = {relative for relative, _, _ in bump.PLACES + bump.README_PLACES} | {bump.CHANGELOG, "bash/bashcheck/data/rules.json"}
         for relative in files:
             target = os.path.join(self.root, relative)
@@ -79,11 +80,11 @@ class TheBump(unittest.TestCase):
     def test_a_first_release_is_refused_when_a_release_exists_or_the_version_differs(self):
         self.set_changelog(f"# Changelog\n\n## {self.OLD} (in preparation)\n\nFirst.\n")
         for version, tag in ((self.OLD, "v1.0.0"), (self.NEW, "")):
-            with self.assertRaises(bump.Problem, msg=(version, tag)):
+            with self.assertRaises(bump.ReleaseError, msg=(version, tag)):
                 bump.plan(self.root, version, "2026-11-14", 5, tag, first=True)
 
     def test_a_first_release_needs_its_in_preparation_heading(self):
-        with self.assertRaises(bump.Problem):
+        with self.assertRaises(bump.ReleaseError):
             bump.plan(self.root, self.OLD, "2026-11-14", 5, "", first=True)
 
     def test_the_changelog_is_rolled_and_keeps_what_was_under_unreleased(self):
@@ -127,7 +128,7 @@ class TheBump(unittest.TestCase):
 
     def test_a_version_that_is_not_higher_is_refused(self):
         for version in ("1.2.3", "1.2.2", "1.1.9", "0.9.9"):
-            with self.subTest(version=version), self.assertRaises(bump.Problem):
+            with self.subTest(version=version), self.assertRaises(bump.ReleaseError):
                 self.plan(version)
 
     def test_numbers_are_compared_as_numbers_not_text(self):
@@ -137,22 +138,22 @@ class TheBump(unittest.TestCase):
 
     def test_a_malformed_version_is_refused(self):
         for version in ("1", "1.2", "v1.2.3", "1.2.3.4", "one.two.three", ""):
-            with self.subTest(version=version), self.assertRaises(bump.Problem):
+            with self.subTest(version=version), self.assertRaises(bump.ReleaseError):
                 self.plan(version)
 
     def test_a_changelog_with_nothing_to_release_is_refused(self):
         self.set_changelog(f"# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## {self.OLD} (13 November 2026)\n\nOld.\n")
-        with self.assertRaises(bump.Problem):
+        with self.assertRaises(bump.ReleaseError):
             self.plan()
 
     def test_a_changelog_without_an_unreleased_section_is_refused(self):
         self.set_changelog(f"# Changelog\n\n## {self.OLD} (13 November 2026)\n\nOld.\n")
-        with self.assertRaises(bump.Problem):
+        with self.assertRaises(bump.ReleaseError):
             self.plan()
 
     def test_a_heading_for_the_new_version_is_refused(self):
         self.set_changelog(f"# Changelog\n\n## Unreleased\n\nX.\n\n## {self.NEW} (1 January 2026)\n\n## {self.OLD} (13 November 2026)\n")
-        with self.assertRaises(bump.Problem):
+        with self.assertRaises(bump.ReleaseError):
             self.plan()
 
     def test_places_that_already_disagree_stop_the_bump(self):
@@ -161,7 +162,7 @@ class TheBump(unittest.TestCase):
             text = f.read()
         with open(path, "w", encoding="utf-8") as f:
             f.write(text.replace(self.OLD, "1.1.0"))
-        with self.assertRaises(bump.Problem) as caught:
+        with self.assertRaises(bump.ReleaseError) as caught:
             self.plan()
         self.assertIn("disagree", str(caught.exception))
 
@@ -171,7 +172,7 @@ class TheBump(unittest.TestCase):
             text = f.read()
         with open(path, "w", encoding="utf-8") as f:
             f.write(re.sub(r"\| Latest release \| `v\d+\.\d+\.\d+`", "| Latest release | none", text))
-        with self.assertRaises(bump.Problem):
+        with self.assertRaises(bump.ReleaseError):
             self.plan()
 
     def test_an_existing_record_is_refused(self):
@@ -179,12 +180,12 @@ class TheBump(unittest.TestCase):
         os.makedirs(os.path.dirname(record))
         with open(record, "w", encoding="utf-8") as f:
             f.write("x")
-        with self.assertRaises(bump.Problem):
+        with self.assertRaises(bump.ReleaseError):
             self.plan()
 
     def test_long_dates_do_not_depend_on_the_locale(self):
-        self.assertEqual(bump.long_date("2026-01-05"), "5 January 2026")
-        self.assertEqual(bump.long_date("2026-11-14"), "14 November 2026")
+        self.assertEqual(bump.release_text.long_date("2026-01-05"), "5 January 2026")
+        self.assertEqual(bump.release_text.long_date("2026-11-14"), "14 November 2026")
 
     def test_without_a_previous_tag_there_are_no_decisions_to_list(self):
         self.assertEqual(bump.decisions_since(self.root, ""), [])

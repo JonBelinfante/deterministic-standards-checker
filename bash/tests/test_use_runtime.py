@@ -7,12 +7,14 @@ tools/runtime_history.py, so the tests do not change when the current text does.
 """
 import io
 import os
+import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 
 from bashcheck.blocks import canonical_lines
-from tools import use_runtime
+from tools import runtime_blocks, runtime_refresh, use_runtime
 from tools.runtime_history import KNOWN
 
 OLD = KNOWN["6"]
@@ -22,13 +24,19 @@ NEW_CLEANUP_TEXT = "# Conclude the run.\ncleanup() {\n  end_run_log \"${?}\"\n}\
 SIGNAL_STUBS = "on_signal() {\n  :\n}\n\ntrap_signals() {\n  :\n}\n"
 
 
+def main_with(arguments: list) -> int:
+    """Run the tool as the command line would."""
+    with mock.patch.object(sys, "argv", ["use_runtime", *arguments]):
+        return use_runtime.main()
+
+
 def function(name: str, comment: str = "") -> str:
     """A function as an earlier version had it: its lines of code, with an optional comment above."""
     return (f"# {comment}\n" if comment else "") + "\n".join(OLD[name]) + "\n"
 
 
 def current_with_new_cleanup() -> dict:
-    current = use_runtime.current_blocks()
+    current = runtime_blocks.current_blocks()
     current["cleanup"] = (NEW_CLEANUP_LINES, NEW_CLEANUP_TEXT)
     current["end_run_log"] = (("end_run_log() {", "}"), "# Conclude.\nend_run_log() {\n  :\n}\n")
     return current
@@ -37,7 +45,7 @@ def current_with_new_cleanup() -> dict:
 class RefreshReplacesAnEarlierVersion(unittest.TestCase):
     def test_a_function_that_is_exactly_the_earlier_text_is_replaced_with_its_comment(self):
         text = "x=1\n\n" + function("cleanup", "Old comment.") + "\n" + SIGNAL_STUBS + "\nmain() {\n  :\n}\n"
-        new, refreshed = use_runtime.refresh(text, "script.sh", current_with_new_cleanup())
+        new, refreshed = runtime_refresh.refresh(text, "script.sh", current_with_new_cleanup())
         self.assertEqual(refreshed, ["cleanup"])
         self.assertIn(NEW_CLEANUP_TEXT, new)
         self.assertNotIn("Old comment.", new)
@@ -46,48 +54,48 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
 
     def test_a_function_the_author_edited_is_left_alone(self):
         edited = function("cleanup").replace("rm -rf", "rm -f") + "\n" + SIGNAL_STUBS
-        new, refreshed = use_runtime.refresh(edited, "script.sh", current_with_new_cleanup())
+        new, refreshed = runtime_refresh.refresh(edited, "script.sh", current_with_new_cleanup())
         self.assertEqual((new, refreshed), (edited, []))
 
     def test_a_function_that_is_already_current_is_left_alone(self):
         text = NEW_CLEANUP_TEXT + "\n" + SIGNAL_STUBS + "\nmain() {\n  :\n}\n"
-        self.assertEqual(use_runtime.refresh(text, "script.sh", current_with_new_cleanup()), (text, []))
+        self.assertEqual(runtime_refresh.refresh(text, "script.sh", current_with_new_cleanup()), (text, []))
 
     def test_a_function_the_refreshed_one_now_calls_is_added_before_it_when_missing(self):
         current = current_with_new_cleanup()
         current["end_run_log"] = (("end_run_log() {", "}"), "# Conclude.\nend_run_log() {\n  :\n}\n")
-        new, _ = use_runtime.refresh(function("cleanup"), "script.sh", current)
+        new, _ = runtime_refresh.refresh(function("cleanup"), "script.sh", current)
         self.assertLess(new.index("end_run_log() {"), new.index("cleanup() {"))
-        again, _ = use_runtime.refresh(function("cleanup"), "script.sh", current)
+        again, _ = runtime_refresh.refresh(function("cleanup"), "script.sh", current)
         self.assertEqual(new, again)
         present = "end_run_log() {\n  :\n}\n\n" + function("cleanup")
-        kept, _ = use_runtime.refresh(present, "script.sh", current)
+        kept, _ = runtime_refresh.refresh(present, "script.sh", current)
         self.assertEqual(kept.count("end_run_log() {"), 1)
 
     def test_refreshing_twice_changes_nothing_the_second_time(self):
-        once, _ = use_runtime.refresh(function("cleanup"), "script.sh", current_with_new_cleanup())
-        self.assertEqual(use_runtime.refresh(once, "script.sh", current_with_new_cleanup()), (once, []))
+        once, _ = runtime_refresh.refresh(function("cleanup"), "script.sh", current_with_new_cleanup())
+        self.assertEqual(runtime_refresh.refresh(once, "script.sh", current_with_new_cleanup()), (once, []))
 
     def test_several_functions_are_refreshed_in_one_pass(self):
-        current = use_runtime.current_blocks()
+        current = runtime_blocks.current_blocks()
         current["cleanup"] = (NEW_CLEANUP_LINES, NEW_CLEANUP_TEXT)
         current["die"] = (("die() {", "exit 1", "}"), "# Stop.\ndie() {\n  exit 1\n}\n")
         text = function("die") + "\n" + function("cleanup") + "\n" + SIGNAL_STUBS
-        new, refreshed = use_runtime.refresh(text, "script.sh", current)
+        new, refreshed = runtime_refresh.refresh(text, "script.sh", current)
         self.assertEqual(sorted(refreshed), ["cleanup", "die"])
 
     def test_a_copy_of_runtime_sh_that_is_exactly_an_earlier_version_becomes_the_current_file(self):
         old_file = "# script-kind: library\n" + "\n".join(OLD["runtime"]) + "\n"
-        current = use_runtime.current_blocks()
+        current = runtime_blocks.current_blocks()
         current["runtime"] = (("# changed",), "# script-kind: library\nreadonly NEW=1\n")
-        new, refreshed = use_runtime.refresh(old_file, "somewhere/runtime.sh", current)
+        new, refreshed = runtime_refresh.refresh(old_file, "somewhere/runtime.sh", current)
         self.assertEqual((new, refreshed), ("# script-kind: library\nreadonly NEW=1\n", ["runtime"]))
 
     def test_a_file_with_another_name_is_never_treated_as_runtime_sh(self):
         old_file = "\n".join(OLD["runtime"]) + "\n"
-        current = use_runtime.current_blocks()
+        current = runtime_blocks.current_blocks()
         current["runtime"] = (("# changed",), "new\n")
-        new, refreshed = use_runtime.refresh(old_file, "other.sh", current)
+        new, refreshed = runtime_refresh.refresh(old_file, "other.sh", current)
         self.assertNotIn("runtime", refreshed)  # the file is not replaced; its functions are refreshed as in any script
         self.assertNotEqual(new, "new\n")
 
@@ -96,7 +104,7 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
             with self.subTest(block=name):
                 if name not in ("end_run_log", "on_signal", "trap_signals"):  # these three are new in version 7
                     self.assertIn(name, OLD)
-                self.assertTrue(os.path.isfile(os.path.join(use_runtime.CANONICAL_DIRECTORY, name + ".sh")))
+                self.assertTrue(os.path.isfile(os.path.join(runtime_blocks.CANONICAL_DIRECTORY, name + ".sh")))
 
 
 class RefreshAddsTheSignalParts(unittest.TestCase):
@@ -104,27 +112,27 @@ class RefreshAddsTheSignalParts(unittest.TestCase):
 
     def test_the_call_is_added_after_the_exit_trap_after_a_blank_line_and_only_once(self):
         text = "main() {\n  :\n}\n\n" + self.TRAPS + "\nmain \"$@\"\n"
-        new, refreshed = use_runtime.refresh(text, "script.sh")
+        new, refreshed = runtime_refresh.refresh(text, "script.sh")
         self.assertEqual(refreshed, ["trap_signals call"])
         self.assertIn("trap cleanup EXIT\n\ntrap_signals\n\nmain", new)
-        self.assertEqual(use_runtime.refresh(new, "script.sh"), (new, []))
+        self.assertEqual(runtime_refresh.refresh(new, "script.sh"), (new, []))
 
     def test_no_call_is_added_to_a_file_without_the_exit_trap(self):
         text = "main() {\n  :\n}\n"
-        self.assertEqual(use_runtime.refresh(text, "script.sh"), (text, []))
+        self.assertEqual(runtime_refresh.refresh(text, "script.sh"), (text, []))
 
     def test_a_script_that_carries_cleanup_gets_the_two_functions_just_after_it(self):
         text = "# Done.\n" + "\n".join(use_runtime.canonical_lines("cleanup")) + "\n\nmain() {\n  :\n}\n"
-        new, refreshed = use_runtime.refresh(text, "script.sh")
+        new, refreshed = runtime_refresh.refresh(text, "script.sh")
         self.assertIn("signal functions", refreshed)
         self.assertLess(new.index("cleanup() {"), new.index("on_signal() {"))
         self.assertLess(new.index("on_signal() {"), new.index("trap_signals() {"))
         self.assertLess(new.index("trap_signals() {"), new.index("main() {"))
-        self.assertEqual(use_runtime.refresh(new, "script.sh")[0], new)
+        self.assertEqual(runtime_refresh.refresh(new, "script.sh")[0], new)
 
     def test_a_script_that_imports_runtime_sh_gets_only_the_call(self):
         text = ('source "${SCRIPT_DIR}runtime.sh"\n\nmain() {\n  :\n}\n\n' + self.TRAPS + "\nmain \"$@\"\n")
-        new, refreshed = use_runtime.refresh(text, "script.sh")
+        new, refreshed = runtime_refresh.refresh(text, "script.sh")
         self.assertEqual(refreshed, ["trap_signals call"])
         self.assertNotIn("on_signal() {", new)
 
@@ -134,7 +142,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
     `--refresh` brings the library and the script to the current text, and both then pass every rule."""
 
     def downgraded(self, name: str) -> str:
-        with open(os.path.join(use_runtime.BASH_DIR, "testdata", "comfort", name), encoding="utf-8") as f:
+        with open(os.path.join(runtime_blocks.ROOT, "testdata", "comfort", name), encoding="utf-8") as f:
             text = f.read()
         text = text.replace('start_run_log "$@"', "start_run_log").replace("\ntrap_signals\n\nmain", "\nmain")
         self.assertNotIn("trap_signals", text)
@@ -154,7 +162,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                     f.write(text)
             out = io.StringIO()
             with redirect_stdout(out):
-                status = use_runtime.main(["--refresh", *[os.path.join(folder, n) for n in files]])
+                status = main_with(["--refresh", *[os.path.join(folder, n) for n in files]])
             self.assertEqual(status, 0)
             self.assertIn("refreshed runtime", out.getvalue())
             self.assertIn("refreshed start_run_log call, trap_signals call", out.getvalue())
@@ -166,7 +174,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
             self.assertEqual([(f.rule, f.line) for file in verdict.files for f in file.findings], [])
             with open(os.path.join(folder, "rotate-logs.sh"), encoding="utf-8") as f:
                 upgraded = f.read()
-            with open(os.path.join(use_runtime.BASH_DIR, "testdata", "comfort", "rotate-logs.sh"), encoding="utf-8") as f:
+            with open(os.path.join(runtime_blocks.ROOT, "testdata", "comfort", "rotate-logs.sh"), encoding="utf-8") as f:
                 self.assertEqual(upgraded, f.read())  # the same text the reference script has today
 
     def test_a_second_refresh_changes_nothing(self):
@@ -175,10 +183,10 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(self.downgraded("rotate-logs.sh"))
             with redirect_stdout(io.StringIO()):
-                use_runtime.main(["--refresh", path])
+                main_with(["--refresh", path])
             out = io.StringIO()
             with redirect_stdout(out):
-                use_runtime.main(["--refresh", "--check", path])
+                main_with(["--refresh", "--check", path])
             self.assertIn("not changed", out.getvalue())
 
 
@@ -186,7 +194,7 @@ class RefreshOnTheCommandLine(unittest.TestCase):
     def run_tool(self, *arguments):
         out = io.StringIO()
         with redirect_stdout(out):
-            status = use_runtime.main(list(arguments))
+            status = main_with(list(arguments))
         return status, out.getvalue()
 
     def test_check_reports_and_changes_nothing_and_the_repository_is_already_current(self):
@@ -197,7 +205,7 @@ class RefreshOnTheCommandLine(unittest.TestCase):
             status, out = self.run_tool("--refresh", "--check", path)
             self.assertEqual(status, 0)
             self.assertIn("not changed", out)
-        reference = os.path.join(use_runtime.BASH_DIR, "testdata", "comfort")
+        reference = os.path.join(runtime_blocks.ROOT, "testdata", "comfort")
         files = [os.path.join(reference, name) for name in sorted(os.listdir(reference)) if name.endswith(".sh")]
         status, out = self.run_tool("--refresh", "--check", *files)
         self.assertNotIn("would refresh", out)

@@ -4,6 +4,8 @@ import os
 import tempfile
 import unittest
 
+from pathlib import Path
+
 from tests.helpers import ROOT
 from tools import release_pack as pack
 
@@ -29,7 +31,8 @@ class TheReleasePack(unittest.TestCase):
         self.folder.cleanup()
 
     def build(self):
-        return pack.build(ROOT, VERSION, self.out, self.records)
+        return [str(path) for path in pack.build(
+            Path(ROOT), VERSION, Path(self.out), Path(self.records))]
 
     def test_it_writes_the_record_with_the_build_and_the_trail(self):
         written = self.build()
@@ -38,8 +41,9 @@ class TheReleasePack(unittest.TestCase):
             text = f.read()
         self.assertIn("The record.", text)
         self.assertIn(f"- Tag: `v{VERSION}`", text)
-        self.assertIn(pack.sha256_of(os.path.join(self.out, "bashcheck.pyz")), text)
-        self.assertIn(pack.sha256_of(os.path.join(self.out, f"bash-standard-plugin-{VERSION}.tar.gz")), text)
+        self.assertIn(pack.sha256_of(Path(self.out) / "bashcheck.pyz"), text)
+        self.assertIn(pack.sha256_of(
+            Path(self.out) / f"bash-standard-plugin-{VERSION}.tar.gz"), text)
         self.assertNotIn("bashcheck.pyz.sha256`", text)  # the checksum file is not itself a row
 
     def test_the_trail_covers_the_reference_files_and_ends_with_a_result(self):
@@ -60,12 +64,12 @@ class TheReleasePack(unittest.TestCase):
 
     def test_a_missing_record_stops_it(self):
         os.remove(os.path.join(self.records, f"{VERSION}.md"))
-        with self.assertRaises(pack.Problem):
+        with self.assertRaises(pack.ReleaseError):
             self.build()
 
     def test_a_missing_build_stops_it(self):
         os.remove(os.path.join(self.out, "bashcheck.pyz"))
-        with self.assertRaises(pack.Problem):
+        with self.assertRaises(pack.ReleaseError):
             self.build()
 
 

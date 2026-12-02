@@ -1,229 +1,436 @@
-"""Version 2 clauses for the 24 rules that the standard's reference example cannot exercise (decision 010).
+# python-kind: library
+"""Clauses for the 24 rules that the reference example cannot show.
 
-Each row: rule, 0 (the number is taken from the order), what that part of the rule text requires, a sample that
-must pass the rule, and a sample that must fail it.
+Version 2 clauses for the 24 rules that the standard's reference example
+cannot exercise (decision 010).
+
+Each row: rule, 0 (the number is taken from the order), what that part
+of the rule text requires, a sample that must pass the rule, and a
+sample that must fail it.
 """
+
+__all__ = ["CLAUSES"]
+
+BAN_012 = "BAN-012"
+ECHO_LITERAL_TEXT = "echo-literal-text"
+BAN_013 = "BAN-013"
+RUN_A_SCRIPT = "run-a-script"
+BASH_DASH_C = "bash-dash-c"
+OPTIONS_AFTER_THE_SCRIPT = "options-after-the-script"
+CFG_001 = "CFG-001"
+FROM_ENVIRONMENT = "from-environment"
+LITERAL_PASSWORDS = "literal-password"
+ERR_005 = "ERR-005"
+GUARDED = "guarded"
+UNGUARDED = "unguarded"
+FLO_006 = "FLO-006"
+IF_ON_THE_COMMAND = "if-on-the-command"
+TESTS_STATUS = "tests-status"
+FLO_008 = "FLO-008"
+BREAKS = "breaks"
+NEVER_ENDS = "never-ends"
+FLO_010 = "FLO-010"
+NULLGLOB_FIRST = "nullglob-first"
+NO_NULLGLOB = "no-nullglob"
+
 CLAUSES = [
     # BAN-012: `echo` takes no options and only literal text.
-    ("BAN-012", 0, "An `echo` that prints an expansion is reported; `printf` is used instead.", "echo-literal-text", "echo-with-expansion"),
-    ("BAN-012", 0, "An `echo` that is given an option such as `-n` is reported.", "echo-literal-text", "echo-with-option"),
-    ("BAN-012", 0, "A bare `echo`, `echo \"text\"` and `echo \"\"` are accepted.", "literal-echo", "echo-with-expansion"),
-    ("BAN-012", 0, "`echo -- x`, `echo \"-n\"` and `echo $(date)` are reported.", "echo-literal-text", "dashes-dash-n-and-substitution"),
+    (
+        BAN_012, 0,
+        "An `echo` that prints an expansion is reported; `printf` is used "
+        "instead.",
+        ECHO_LITERAL_TEXT,
+        "echo-with-expansion",
+    ),
+    (
+        BAN_012, 0,
+        "An `echo` that is given an option such as `-n` is reported.",
+        ECHO_LITERAL_TEXT,
+        "echo-with-option",
+    ),
+    (
+        BAN_012, 0,
+        "A bare `echo`, `echo \"text\"` and `echo \"\"` are accepted.",
+        "literal-echo",
+        "echo-with-expansion",
+    ),
+    (
+        BAN_012, 0,
+        "`echo -- x`, `echo \"-n\"` and `echo $(date)` are reported.",
+        ECHO_LITERAL_TEXT,
+        "dashes-dash-n-and-substitution",
+    ),
     # BAN-013: no `sh -c` or `bash -c` with a command string.
-    ("BAN-013", 0, "`bash -c` followed by a command string is reported; running a script file with `bash` is not.", "run-a-script", "bash-dash-c"),
-    ("BAN-013", 0, "`sh` with `-c` combined with other options (`-lc`) is reported.", "run-a-script", "sh-with-combined-options"),
-    ("BAN-013", 0, "`dash`, `zsh`, `ksh`, `env bash`, `-ec`, `--norc -c` and a command in a variable are reported.", "run-a-script", "other-ways-to-write-it"),
-    ("BAN-013", 0, "A `-c` that comes after the script's name belongs to the script, not to the shell, and is not reported (decision 023).", "options-after-the-script", "bash-dash-c"),
-    ("BAN-013", 0, "A script held in a variable (`bash \"${tool}\" -c x`) is the first word that is not an option, so what follows it is not reported.", "options-after-the-script", "bash-dash-c"),
-    ("BAN-013", 0, "`--` ends the shell's options: a `-c` after it is not reported.", "options-after-the-script", "bash-dash-c"),
-    ("BAN-013", 0, "A shell option that takes a value (`-o`, `+o`, `-O`, `--rcfile`, `--init-file`, also at the end of a bundle) does not make its value the script: a `-c` after it is still reported.", "options-after-the-script", "options-that-take-a-value"),
+    (
+        BAN_013, 0,
+        "`bash -c` followed by a command string is reported; running a "
+        "script file with `bash` is not.",
+        RUN_A_SCRIPT,
+        BASH_DASH_C,
+    ),
+    (
+        BAN_013, 0,
+        "`sh` with `-c` combined with other options (`-lc`) is reported.",
+        RUN_A_SCRIPT,
+        "sh-with-combined-options",
+    ),
+    (
+        BAN_013, 0,
+        "`dash`, `zsh`, `ksh`, `env bash`, `-ec`, `--norc -c` and a command "
+        "in a variable are reported.",
+        RUN_A_SCRIPT,
+        "other-ways-to-write-it",
+    ),
+    (
+        BAN_013, 0,
+        "A `-c` that comes after the script's name belongs to the script, "
+        "not to the shell, and is not reported (decision 023).",
+        OPTIONS_AFTER_THE_SCRIPT,
+        BASH_DASH_C,
+    ),
+    (
+        BAN_013, 0,
+        "A script held in a variable (`bash \"${tool}\" -c x`) is the first "
+        "word that is not an option, so what follows it is not reported.",
+        OPTIONS_AFTER_THE_SCRIPT,
+        BASH_DASH_C,
+    ),
+    (
+        BAN_013, 0,
+        "`--` ends the shell's options: a `-c` after it is not reported.",
+        OPTIONS_AFTER_THE_SCRIPT,
+        BASH_DASH_C,
+    ),
+    (
+        BAN_013, 0,
+        "A shell option that takes a value (`-o`, `+o`, `-O`, `--rcfile`, "
+        "`--init-file`, also at the end of a bundle) does not make its value "
+        "the script: a `-c` after it is still reported.",
+        OPTIONS_AFTER_THE_SCRIPT,
+        "options-that-take-a-value",
+    ),
     # CFG-001: no literal value assigned to a secret-like name.
-    ("CFG-001", 0, "A non-empty literal assigned to a secret-like name is reported.", "from-environment", "literal-password"),
-    ("CFG-001", 0, "A non-empty literal default, as in `${API_KEY:-abc}`, is reported.", "from-environment", "literal-default"),
-    ("CFG-001", 0, "An empty value for a secret-like name is accepted.", "empty-value", "literal-password"),
-    ("CFG-001", 0, "A value that comes from a command or another variable is accepted.", "value-from-a-command-or-variable", "literal-password"),
-    ("CFG-001", 0, "A secret-like name is recognised in any letter case and inside a longer name.", "other-names", "mixed-case-and-longer-name"),
-    ("CFG-001", 0, "The rule applies inside a function as well as at the top level.", "from-environment", "in-a-function"),
-    ("CFG-001", 0, "`passwd`, `token`, `apikey`, `api_key`, `credential` and `private_key` in a name are reported.", "from-environment", "the-other-secret-names"),
-    ("CFG-001", 0, "`export` and `declare` with a literal are reported as well as `readonly` and `local`.", "from-environment", "export-and-declare"),
+    (
+        CFG_001, 0,
+        "A non-empty literal assigned to a secret-like name is reported.",
+        FROM_ENVIRONMENT,
+        LITERAL_PASSWORDS,
+    ),
+    (
+        CFG_001, 0,
+        "A non-empty literal default, as in `${API_KEY:-abc}`, is reported.",
+        FROM_ENVIRONMENT,
+        "literal-default",
+    ),
+    (
+        CFG_001, 0,
+        "An empty value for a secret-like name is accepted.",
+        "empty-value",
+        LITERAL_PASSWORDS,
+    ),
+    (
+        CFG_001, 0,
+        "A value that comes from a command or another variable is accepted.",
+        "value-from-a-command-or-variable",
+        LITERAL_PASSWORDS,
+    ),
+    (
+        CFG_001, 0,
+        "A secret-like name is recognised in any letter case and inside a "
+        "longer name.",
+        "other-names",
+        "mixed-case-and-longer-name",
+    ),
+    (
+        CFG_001, 0,
+        "The rule applies inside a function as well as at the top level.",
+        FROM_ENVIRONMENT,
+        "in-a-function",
+    ),
+    (
+        CFG_001, 0,
+        "`passwd`, `token`, `apikey`, `api_key`, `credential` and "
+        "`private_key` in a name are reported.",
+        FROM_ENVIRONMENT,
+        "the-other-secret-names",
+    ),
+    (
+        CFG_001, 0,
+        "`export` and `declare` with a literal are reported as well as "
+        "`readonly` and `local`.",
+        FROM_ENVIRONMENT,
+        "export-and-declare",
+    ),
     # ERR-005: `rm -r` targets that contain a variable use `${var:?}`.
-    ("ERR-005", 0, "A target written `${dir}` in `rm -rf` is reported; `${dir:?}` is accepted.", "guarded", "unguarded"),
-    ("ERR-005", 0, "A target written `$dir` without braces is reported.", "guarded", "plain-dollar"),
-    ("ERR-005", 0, "`rm --recursive` is treated like `rm -r`, and targets after `--` are checked.", "guarded", "long-option-and-separator"),
-    ("ERR-005", 0, "`rm -r` behind a wrapper such as `sudo` is checked.", "guarded", "sudo-rm"),
-    ("ERR-005", 0, "Each unguarded target among several is reported, and a guarded one is not.", "guarded", "several-targets"),
-    ("ERR-005", 0, "A target with no variable in it is accepted, as is `rm` without `-r`.", "no-variable-or-not-recursive", "unguarded"),
-    ("ERR-005", 0, "A literal path after `--` is not a variable and is accepted.", "literal-target-after-separator", "unguarded"),
-    ("ERR-005", 0, "Commands other than `rm`, and `rm` without `-r`, are not checked.", "other-commands-and-plain-rm", "unguarded"),
-    ("ERR-005", 0, "`rm -R` is treated like `rm -r`.", "guarded", "capital-r"),
-    ("ERR-005", 0, "`-r` bundled with other letters, as in `-fr`, is recognised.", "guarded", "bundled-fr"),
-    ("ERR-005", 0, "Only `${var:?}` guards: `${var:-x}` and `${var?}` are reported.", "guarded", "only-the-colon-question-form-guards"),
-    ("ERR-005", 0, "A word with a guarded and an unguarded variable is reported at the unguarded one.", "guarded", "guarded-part-and-unguarded-part"),
-    ("ERR-005", 0, "An array target is guarded as `${list[@]:?message}`; `${list[@]}` is reported (decision 023: the clean-up removes directories too).", "guarded-array", "unguarded-array"),
+    (
+        ERR_005, 0,
+        "A target written `${dir}` in `rm -rf` is reported; `${dir:?}` is "
+        "accepted.",
+        GUARDED,
+        UNGUARDED,
+    ),
+    (
+        ERR_005, 0,
+        "A target written `$dir` without braces is reported.",
+        GUARDED,
+        "plain-dollar",
+    ),
+    (
+        ERR_005, 0,
+        "`rm --recursive` is treated like `rm -r`, and targets after `--` "
+        "are checked.",
+        GUARDED,
+        "long-option-and-separator",
+    ),
+    (
+        ERR_005, 0,
+        "`rm -r` behind a wrapper such as `sudo` is checked.",
+        GUARDED,
+        "sudo-rm",
+    ),
+    (
+        ERR_005, 0,
+        "Each unguarded target among several is reported, and a guarded one "
+        "is not.",
+        GUARDED,
+        "several-targets",
+    ),
+    (
+        ERR_005, 0,
+        "A target with no variable in it is accepted, as is `rm` without "
+        "`-r`.",
+        "no-variable-or-not-recursive",
+        UNGUARDED,
+    ),
+    (
+        ERR_005, 0,
+        "A literal path after `--` is not a variable and is accepted.",
+        "literal-target-after-separator",
+        UNGUARDED,
+    ),
+    (
+        ERR_005, 0,
+        "Commands other than `rm`, and `rm` without `-r`, are not checked.",
+        "other-commands-and-plain-rm",
+        UNGUARDED,
+    ),
+    (
+        ERR_005, 0,
+        "`rm -R` is treated like `rm -r`.",
+        GUARDED,
+        "capital-r",
+    ),
+    (
+        ERR_005, 0,
+        "`-r` bundled with other letters, as in `-fr`, is recognised.",
+        GUARDED,
+        "bundled-fr",
+    ),
+    (
+        ERR_005, 0,
+        "Only `${var:?}` guards: `${var:-x}` and `${var?}` are reported.",
+        GUARDED,
+        "only-the-colon-question-form-guards",
+    ),
+    (
+        ERR_005, 0,
+        "A word with a guarded and an unguarded variable is reported at the "
+        "unguarded one.",
+        GUARDED,
+        "guarded-part-and-unguarded-part",
+    ),
+    (
+        ERR_005, 0,
+        "An array target is guarded as `${list[@]:?message}`; `${list[@]}` "
+        "is reported (decision 023: the clean-up removes directories too).",
+        "guarded-array",
+        "unguarded-array",
+    ),
     # FLO-006: `$?` is not tested.
-    ("FLO-006", 0, "`$?` tested in an `if` condition is reported; `if cmd; then` is accepted.", "if-on-the-command", "tests-status"),
-    ("FLO-006", 0, "`$?` saved into a variable after other commands is reported.", "if-on-the-command", "saves-status-late"),
-    ("FLO-006", 0, "`$?` used in arithmetic or written `${?}` is reported.", "if-on-the-command", "arithmetic-and-braces"),
-    ("FLO-006", 0, "`$?` in the first statement of a function that a `trap` names is accepted.", "trap-handler-reads-status", "not-the-first-line-of-the-handler"),
-    ("FLO-006", 0, "A handler named inside a quoted trap string counts as a function that a `trap` calls.", "handler-named-inside-a-trap-string", "saves-status-late"),
-    ("FLO-006", 0, "A script that never reads `$?` is not affected.", "no-status-used", "tests-status"),
-    ("FLO-006", 0, "`echo \"$?\"`, `(( $? != 0 ))` and `|| y=$?` are reported.", "if-on-the-command", "other-ways-to-read-the-status"),
-    ("FLO-006", 0, 'In `runtime.sh` the functions `on_error` and `cleanup` read the status the traps in the importing script pass on.', "runtime", "tests-status"),
-    # FLO-008: `while true`, `while :` and `until false` must be able to end.
-    ("FLO-008", 0, "A `while true` loop with no `break`, `return` or `exit` is reported.", "breaks", "never-ends"),
-    ("FLO-008", 0, "An `until false` loop with no way out is reported.", "breaks", "until-false"),
-    ("FLO-008", 0, "A `break` that belongs to an inner loop does not end the outer one.", "breaks", "break-belongs-to-inner-loop"),
-    ("FLO-008", 0, "A `return` inside the loop is a way out.", "returns", "never-ends"),
-    ("FLO-008", 0, "An `exit` inside a nested loop is a way out of the whole script.", "exit-inside-a-nested-loop", "never-ends"),
-    ("FLO-008", 0, "A `break` inside a `case` in the loop is a way out.", "break-in-a-case-in-the-loop", "never-ends"),
-    ("FLO-008", 0, "A loop with a real condition is not covered by the rule.", "ordinary-loop", "never-ends"),
-    ("FLO-008", 0, "An `until` loop with a real condition is not covered either.", "until-with-a-real-condition", "until-false"),
-    ("FLO-008", 0, "A `while :` loop with no way out is reported.", "breaks", "while-colon"),
-    # FLO-010: a `for` loop over a glob needs `shopt -s nullglob` set earlier.
-    ("FLO-010", 0, "A `for` loop over `*.log` is reported when `nullglob` has not been set.", "nullglob-first", "no-nullglob"),
-    ("FLO-010", 0, "`nullglob` set after the loop does not count; it must come earlier.", "nullglob-first", "set-too-late"),
-    ("FLO-010", 0, "`shopt -u nullglob` does not count as setting it.", "nullglob-first", "unset-does-not-count"),
-    ("FLO-010", 0, "A `?` glob is reported as well as `*`.", "nullglob-first", "question-mark-glob"),
-    ("FLO-010", 0, "A bracket glob such as `[ab].txt` is reported.", "nullglob-first", "question-mark-and-bracket-globs"),
-    ("FLO-010", 0, "A list of plain words is not a glob and needs no `nullglob`.", "no-glob", "no-nullglob"),
-    ("FLO-010", 0, "A quoted glob is plain text and needs no `nullglob`.", "quoted-glob", "no-nullglob"),
-    ("FLO-010", 0, "`nullglob` named among other options of one `shopt` command counts.", "nullglob-among-other-options", "no-nullglob"),
-    ("FLO-010", 0, "A later `shopt -u nullglob` cancels an earlier `shopt -s nullglob`, so the loop is reported.", "nullglob-first", "set-then-unset"),
-    ("FLO-010", 0, "Setting `nullglob` again after an unset counts.", "set-again-after-unset", "set-then-unset"),
-    ("FLO-010", 0, "\"Earlier\" is by position in the file: a `shopt -s nullglob` inside an earlier function counts.", "set-in-an-earlier-function", "no-nullglob"),
-    ("FLO-010", 0, "\"Earlier\" is by position in the file: a `shopt -s nullglob` inside an earlier branch counts.", "set-in-an-earlier-branch", "no-nullglob"),
-    ("FLO-010", 0, "`set -o nullglob` is not `shopt -s nullglob` and does not count.", "nullglob-first", "set-o-nullglob-does-not-count"),
-    ("FLO-010", 0, "A glob after a quoted prefix, such as `\"${LOG_DIR}\"/*.log`, is still a glob and is reported.", "quoted-glob", "glob-after-a-quoted-prefix"),
-    ("FLO-010", 0, "Only a `for` loop is covered: a glob assigned to an array is not.", "glob-in-an-array", "no-nullglob"),
-    # FMT-006: a wrapped command has one argument on each continuation line.
-    ("FMT-006", 0, "Each continuation line holds one argument.", "one-argument-per-line", "two-arguments-on-a-line"),
-    ("FMT-006", 0, "An option and its value may share a continuation line.", "option-and-value-share-a-line", "two-arguments-on-a-line"),
-    ("FMT-006", 0, "An option, its value and a further argument on one line are reported.", "option-and-value-share-a-line", "option-value-and-another-argument"),
-    ("FMT-006", 0, "A command written on one line is not wrapped, so the rule has nothing to check.", "not-wrapped", "two-arguments-on-a-line"),
-    # OBS-006: each work function that `main` calls logs an INFO line when it starts.
-    ("OBS-006", 0, "A work function whose first command is not `log INFO` is reported.", "work-function-logs", "work-function-silent"),
-    ("OBS-006", 0, "A work function called from inside a loop in `main` is still a work function.", "work-function-logs", "work-function-called-in-a-loop"),
-    ("OBS-006", 0, "The message of the `log INFO` line must be a literal, not an expansion.", "work-function-logs", "message-must-be-literal"),
-    ("OBS-006", 0, "`usage` and functions named `check_...` are not work functions.", "excluded-names", "work-function-silent"),
-    ("OBS-006", 0, "Functions named `require_...` are not work functions.", "require-function-excluded", "work-function-silent"),
-    ("OBS-006", 0, "A function that `main` does not call is not a work function.", "function-not-called-by-main", "work-function-silent"),
-    ("OBS-006", 0, "A work function called from an `if` condition is checked.", "work-function-logs", "work-function-called-from-a-condition"),
-    ("OBS-006", 0, "The level must be `INFO`: `log WARN` first is reported.", "work-function-logs", "warn-instead-of-info"),
-    ("OBS-006", 0, "`log INFO` must be the first command: as the second it is reported.", "work-function-logs", "log-is-the-second-command"),
-    ("OBS-006", 0, "`local` lines before `log INFO` are allowed.", "local-lines-then-log", "log-is-the-second-command"),
-    # PLT-002: platform detection lives only in `detect_platform`.
-    ("PLT-002", 0, "`uname` used outside `detect_platform` is reported.", "detect-platform", "uname-elsewhere"),
-    ("PLT-002", 0, "`$OSTYPE` read outside `detect_platform` is reported.", "detect-platform", "ostype-elsewhere"),
-    ("PLT-002", 0, "`$MSYSTEM` read outside `detect_platform` is reported.", "detect-platform", "msystem"),
-    ("PLT-002", 0, "`detect_platform` itself may use `uname`.", "detector-may-use-uname", "uname-elsewhere"),
-    ("PLT-002", 0, "`detect_platform` must print `linux`, `macos`, `windows` or `unknown`; any other answer is reported.", "detect-platform", "other-answer"),
-    ("PLT-002", 0, "Testing the result of `detect_platform` directly inside `[[ ]]` is reported; `case` is used instead.", "detect-platform", "testing-the-detector-directly"),
-    ("PLT-002", 0, "A script that never detects the platform has nothing to check.", "no-detection-at-all", "uname-elsewhere"),
-    ("PLT-002", 0, "Branching on the result with `case \"$(detect_platform)\"` is accepted.", "case-on-the-result", "testing-the-detector-directly"),
-    # PLT-004: native Windows tools need MSYS_NO_PATHCONV=1 for a literal path starting with `/`.
-    ("PLT-004", 0, "A literal path starting with `/` passed to `docker` is reported without the prefix.", "prefixed-or-relative", "bare-path-argument"),
-    ("PLT-004", 0, "The same applies to the other native tools; `kubectl` is shown.", "prefixed-or-relative", "kubectl-path"),
-    ("PLT-004", 0, "The prefix must be exactly `MSYS_NO_PATHCONV=1`; `MSYS_NO_PATHCONV=0` is reported.", "prefixed-or-relative", "pathconv-zero"),
-    ("PLT-004", 0, "Several paths on one command give one finding for that command.", "prefixed-or-relative", "two-paths-one-finding"),
-    ("PLT-004", 0, "Commands that are not native Windows tools are not checked.", "other-tool", "bare-path-argument"),
-    ("PLT-004", 0, "A relative path, or a path built from a variable, is not a literal starting with `/`.", "relative-and-variable", "bare-path-argument"),
-    ("PLT-004", 0, "A tool run through `sudo` is checked as the tool.", "prefixed-or-relative", "through-sudo"),
-    ("PLT-004", 0, "A quoted literal path is still a literal starting with `/`.", "prefixed-or-relative", "quoted-path"),
-    ("PLT-004", 0, "The prefix may stand among other assignments on the command.", "prefix-among-other-assignments", "bare-path-argument"),
-    ("PLT-004", 0, "An earlier `export MSYS_NO_PATHCONV=1` is not the prefix and does not count.", "prefixed-or-relative", "export-does-not-count"),
-    ("PLT-004", 0, "`env MSYS_NO_PATHCONV=1 docker ...` is not the prefix and does not count.", "prefixed-or-relative", "env-does-not-count"),
-    ("PLT-004", 0, "The value must be exactly `1`: a quoted `\"1\"` does not count.", "prefixed-or-relative", "quoted-one-is-not-exact"),
-    ("PLT-004", 0, "A path written with a doubled slash (`//bin/sh`) still starts with `/` and is reported.", "prefixed-or-relative", "double-slash-is-reported"),
-    ("PLT-004", 0, "A path after `=` in an option (`--entrypoint=/bin/sh`) does not start the argument and is outside the rule.", "option-with-equals-is-outside", "bare-path-argument"),
-    ("PLT-004", 0, "`az`, `aws`, `gcloud` and `terraform` are checked like `docker`.", "prefixed-or-relative", "the-other-native-tools"),
-    # PLT-005: no `ln -s`.
-    ("PLT-005", 0, "`ln -s` is reported.", "hard-link-and-copy", "symbolic"),
-    ("PLT-005", 0, "`-s` inside a bundle of options, as in `-sf`, is reported.", "hard-link-and-copy", "bundled-flags"),
-    ("PLT-005", 0, "`ln --symbolic` is reported.", "hard-link-and-copy", "long-option"),
-    ("PLT-005", 0, "The words `ln -s` written as text are not a command.", "text-only", "symbolic"),
-    ("PLT-005", 0, "`ln -s` run through `sudo` is reported.", "hard-link-and-copy", "through-sudo"),
-    ("PLT-005", 0, "`ln -s` run through `command` is reported.", "hard-link-and-copy", "through-command"),
-    ("PLT-005", 0, "`ln -s` inside a function is reported.", "hard-link-and-copy", "inside-a-function"),
-    ("PLT-005", 0, "After `--` every word is a file name: `ln -- -s b` is not an option.", "after-double-dash", "symbolic"),
-    ("PLT-005", 0, "A command written with a path, such as `/bin/ln`, is not recognised as `ln` and is outside the rule.", "path-qualified-command-is-outside", "symbolic"),
-    ("PLT-005", 0, "`cp -s` is not `ln` and is outside the rule.", "cp-symbolic-is-outside", "symbolic"),
-    # REQ-004: `main` starts with `require_commands` and exactly the `Requires:` list.
-    ("REQ-004", 0, '`require_commands` with the listed commands, straight after the argument loop, its check of the positional arguments and `check_environment`, is accepted.', "after-the-loop", "different-list"),
-    ("REQ-004", 0, 'With no `check_environment` and no check of the arguments, the call may follow the loop directly.', "straight-after-the-loop", "different-list"),
-    ("REQ-004", 0, 'A list that differs from the `Requires:` line is reported.', "after-the-loop", "different-list"),
-    ("REQ-004", 0, 'The same names in another order are reported.', "after-the-loop", "same-names-in-another-order"),
-    ("REQ-004", 0, 'An extra name in the call is reported.', "after-the-loop", "an-extra-name"),
-    ("REQ-004", 0, 'A call before the argument loop is reported: `--help` must work when a tool is missing.', "after-the-loop", "before-the-loop"),
-    ("REQ-004", 0, 'Any statement between the loop and the call, other than the check of the positional arguments and `check_environment`, is reported.', "after-the-loop", "another-call-between"),
-    ("REQ-004", 0, 'A `main` with no argument loop has no place for the call and is reported.', "after-the-loop", "no-argument-loop"),
-    ("REQ-004", 0, 'Quoted command names are the same as unquoted ones.', "quoted-names", "different-list"),
-    ("REQ-004", 0, 'A `Requires: none` line goes with a `require_commands` call that has no arguments.', "none-list-without-arguments", "different-list"),
-    ("REQ-004", 0, 'A script with no `main` is left to STX-003.', "no-main", "different-list"),
-    # SEC-002: `curl` and `wget` carry a time limit and check certificates.
-    ("SEC-002", 0, "`curl` without `--fail` and `--max-time` is reported twice, once for each.", "safe-curl", "no-fail-no-timeout"),
-    ("SEC-002", 0, "`curl --insecure` is reported.", "safe-curl", "insecure"),
-    ("SEC-002", 0, "`-k`, alone or in a bundle of short options, is reported.", "safe-curl", "short-k"),
-    ("SEC-002", 0, "Short options `-f` and `-m` count as `--fail` and `--max-time`.", "bundled-short-options", "no-fail-no-timeout"),
-    ("SEC-002", 0, "`--max-time=5` written with an equals sign counts.", "long-option-with-equals", "no-fail-no-timeout"),
-    ("SEC-002", 0, "`curl` behind a wrapper such as `command` is checked.", "safe-curl", "through-a-wrapper"),
-    ("SEC-002", 0, "`wget` without `--timeout`, or with `--no-check-certificate`, is reported.", "wget-with-timeout", "wget"),
-    ("SEC-002", 0, "Commands other than `curl` and `wget` are not checked.", "other-commands", "no-fail-no-timeout"),
-    ("SEC-002", 0, "`--fail-with-body`, `--max-time=5`, `wget -T`, `wget --timeout=5` and a bundle such as `-fsSm` are accepted.", "accepted-spellings", "no-fail-no-timeout"),
-    # SEC-003: no world-writable modes in `chmod`.
-    ("SEC-003", 0, "The octal mode `777` is reported.", "ordinary-modes", "777"),
-    ("SEC-003", 0, "`666` and the symbolic `a+w` are reported.", "ordinary-modes", "666-and-a-plus-w"),
-    ("SEC-003", 0, "The symbolic `o+w` is reported.", "ordinary-modes", "o-plus-w"),
-    ("SEC-003", 0, "A symbolic clause that sets with `=`, such as `a=rwx`, is reported.", "ordinary-modes", "equals-form"),
-    ("SEC-003", 0, "The mode is found after options such as `-v` and `--`.", "ordinary-modes", "option-before-mode"),
-    ("SEC-003", 0, "A mode with the sticky bit, `1777`, is still world-writable and is reported.", "ordinary-modes", "sticky-bit-with-world-write"),
-    ("SEC-003", 0, "Write permission for the group or owner only is accepted.", "write-for-the-group-only", "777"),
-    ("SEC-003", 0, "A mode held in a variable cannot be judged and is not reported.", "mode-from-a-variable", "777"),
-    ("SEC-003", 0, "A script that never runs `chmod` has nothing to check.", "no-chmod", "777"),
-    ("SEC-003", 0, "The last digit decides: 2, 3, 6 or 7 is reported, with or without a leading digit.", "ordinary-modes", "last-digit-decides"),
-    ("SEC-003", 0, "`ugo+w`, `go+w`, `o+rw` and `a+rwx` are reported.", "ordinary-modes", "symbolic-forms"),
-    ("SEC-003", 0, "`644`, `750`, `+w`, `u+w`, `g+w`, `o-w` and `-w` are accepted.", "modes-without-a-world-write", "symbolic-forms"),
-    # SEC-007: `ssh` and `scp` keep host-key checking on.
-    ("SEC-007", 0, "`StrictHostKeyChecking=no` is reported.", "checked", "strict-no"),
-    ("SEC-007", 0, "`UserKnownHostsFile=/dev/null` is reported.", "checked", "known-hosts-null"),
-    ("SEC-007", 0, "The option joined to `-o`, as in `-oStrictHostKeyChecking=no`, is reported.", "checked", "joined-option"),
-    ("SEC-007", 0, "The option inside quotes is reported.", "checked", "quoted-option"),
-    ("SEC-007", 0, "`StrictHostKeyChecking=accept-new` is not banned.", "accept-new-is-not-banned", "strict-no"),
-    ("SEC-007", 0, "Commands other than `ssh` and `scp` are not checked.", "other-commands", "strict-no"),
-    # STX-101: a library's top level holds only functions and `readonly` constants.
-    ("STX-101", 0, "A command at the top level of a library is reported.", "functions-and-constants", "a-command"),
-    ("STX-101", 0, "A variable that is not `readonly` at the top level of a library is reported.", "functions-and-constants", "mutable-variable"),
-    ("STX-101", 0, "An executable is not checked by this rule.", "executables-are-exempt", "a-command"),
-    ("STX-101", 0, 'The file `runtime.sh` may declare state and import a value from the environment at its top level (decision 023).', "runtime", "a-command"),
-    # STX-102: a library never calls `set`, `exit` or `trap` at the top level.
-    ("STX-102", 0, "`set` and `trap` at the top level of a library are reported.", "no-set-exit-trap", "set-and-trap"),
-    ("STX-102", 0, "`exit` inside a branch at the top level of a library is reported.", "no-set-exit-trap", "exit-in-a-top-level-branch"),
-    ("STX-102", 0, "The same commands inside a function are accepted.", "set-inside-a-function", "set-and-trap"),
-    ("STX-102", 0, "`exit` inside a function nested in a top-level `if` is accepted.", "nested-function-is-not-top-level", "exit-in-a-top-level-branch"),
-    ("STX-102", 0, "An executable is not checked by this rule.", "executables-are-exempt", "set-and-trap"),
-    # STX-103: library functions carry the namespace prefix `lib_name::`.
-    ("STX-103", 0, "A library function with no prefix is reported.", "string-utils", "no-prefix"),
-    ("STX-103", 0, "A prefix that is not the file's name is reported.", "string-utils", "wrong-prefix"),
-    ("STX-103", 0, "A prefix written with the hyphens of the file name is accepted.", "text-tools", "no-prefix"),
-    ("STX-103", 0, "An executable is not checked by this rule.", "executables-are-exempt", "no-prefix"),
-    ("STX-103", 0, 'The functions of `runtime.sh` have plain names (decision 023).', "runtime", "no-prefix"),
-    # SUB-003: a background job is collected with `pid=$!` and `wait`.
-    ("SUB-003", 0, "A background job not followed by `pid=$!` is reported.", "job-with-wait-in-an-if", "job-alone"),
-    ("SUB-003", 0, "A plain `wait \"${pid}\"` statement, whose status is thrown away, is reported.", "job-with-wait-in-an-if", "plain-wait"),
-    ("SUB-003", 0, "A `pid` that is not declared `local` is reported.", "job-with-wait-in-an-if", "pid-not-local"),
-    ("SUB-003", 0, "A `pid` declared `local` only after the job starts is reported.", "job-with-wait-in-an-if", "pid-declared-after-the-job"),
-    ("SUB-003", 0, "Waiting for a different pid does not collect this job.", "job-with-wait-in-an-if", "wait-for-another-job-does-not-count"),
-    ("SUB-003", 0, "A bare `wait` and `nohup` are reported.", "job-with-wait-in-an-if", "bare-wait-and-nohup"),
-    ("SUB-003", 0, "`coproc` is reported.", "job-with-wait-in-an-if", "coproc"),
-    ("SUB-003", 0, "A `wait` that is the condition of an `if` uses its status.", "job-with-wait-in-an-if", "plain-wait"),
-    ("SUB-003", 0, "A `wait` on the left of `||` uses its status.", "wait-before-or", "plain-wait"),
-    ("SUB-003", 0, "A `wait` that is the condition of a `while` uses its status.", "wait-as-a-while-condition", "plain-wait"),
-    ("SUB-003", 0, "A script with no background job has nothing to check.", "no-background-job", "job-alone"),
-    ("SUB-003", 0, "`disown` is reported.", "job-with-wait-in-an-if", "disown"),
-    # SUB-005: `exec` appears only as the last command of `main`.
-    ("SUB-005", 0, "`exec` that is not the last command of `main` is reported.", "last-command-of-main", "not-last"),
-    ("SUB-005", 0, "`exec` in a function other than `main` is reported.", "last-command-of-main", "other-function"),
-    ("SUB-005", 0, "`exec` used only to open a file descriptor is reported.", "last-command-of-main", "redirect-only-exec"),
-    ("SUB-005", 0, "`exec` inside a branch of `main` is not the last command and is reported.", "last-command-of-main", "exec-inside-a-branch-of-main-is-not-last"),
-    ("SUB-005", 0, "`exec` behind a wrapper such as `env` is reported.", "last-command-of-main", "exec-with-a-wrapper"),
-    ("SUB-005", 0, "The word `exec` written as text is not a command.", "exec-written-as-text", "not-last"),
-    # TIR-003: a small script uses the small log.
-    ("TIR-003", 0, "A small script without the `RUN_LOG` constant is reported.", "small-log", "no-run-log-constant"),
-    ("TIR-003", 0, "A small script that uses the full form of `log` is reported.", "small-log", "full-log-in-a-small-script"),
-    ("TIR-003", 0, "A small script whose `RUN_LOG` is not the small-log form is reported.", "small-log", "wrong-run-log-form"),
-    ("TIR-003", 0, "A script that is not small is not checked by this rule.", "medium-script-is-not-checked", "no-run-log-constant"),
-    ("TIR-003", 0, "A small script with no `log` function is left to STX-004.", "missing-log-function-left-to-stx-004", "full-log-in-a-small-script"),
-    # TIR-004: a small script's `main` is one `case` with three branches.
-    ("TIR-004", 0, "A small `main` with an argument loop is reported.", "the-small-main", "loop-in-main"),
-    ("TIR-004", 0, "A `local` line before the `case` is reported.", "the-small-main", "local-before-the-case"),
-    ("TIR-004", 0, "A fourth branch is reported.", "the-small-main", "four-branches"),
-    ("TIR-004", 0, "The `-h | --help` branch must be `usage` alone.", "the-small-main", "help-does-more"),
-    ("TIR-004", 0, "The `-*` branch must be `die 2 \"unknown option: ${1} (try --help)\"`.", "the-small-main", "wrong-unknown-option-message"),
-    ("TIR-004", 0, "The branches must be in the order `-h | --help`, `-*`, `*`.", "the-small-main", "branches-out-of-order"),
-    ("TIR-004", 0, "The `*)` branch must run the script and cannot be empty.", "the-small-main", "empty-default-branch"),
-    ("TIR-004", 0, "The `case` must be on `\"${1:-}\"`.", "the-small-main", "case-on-the-wrong-word"),
-    ("TIR-004", 0, "A small script with no `main` is left to STX-003.", "no-main-left-to-stx-003", "loop-in-main"),
-    # WSP-007: a continuation backslash has one space before it and nothing after it.
-    ("WSP-007", 0, "A backslash with no space before it is reported.", "one-space-before-backslash", "no-space-before-backslash"),
-    ("WSP-007", 0, "A backslash with two spaces before it is reported.", "one-space-before-backslash", "two-spaces-before-backslash"),
-    ("WSP-007", 0, "A backslash followed by a space is reported.", "one-space-before-backslash", "space-after-backslash"),
+    (
+        FLO_006, 0,
+        "`$?` tested in an `if` condition is reported; `if cmd; then` is "
+        "accepted.",
+        IF_ON_THE_COMMAND,
+        TESTS_STATUS,
+    ),
+    (
+        FLO_006, 0,
+        "`$?` saved into a variable after other commands is reported.",
+        IF_ON_THE_COMMAND,
+        "saves-status-late",
+    ),
+    (
+        FLO_006, 0,
+        "`$?` used in arithmetic or written `${?}` is reported.",
+        IF_ON_THE_COMMAND,
+        "arithmetic-and-braces",
+    ),
+    (
+        FLO_006, 0,
+        "`$?` in the first statement of a function that a `trap` names is "
+        "accepted.",
+        "trap-handler-reads-status",
+        "not-the-first-line-of-the-handler",
+    ),
+    (
+        FLO_006, 0,
+        "A handler named inside a quoted trap string counts as a function "
+        "that a `trap` calls.",
+        "handler-named-inside-a-trap-string",
+        "saves-status-late",
+    ),
+    (
+        FLO_006, 0,
+        "A script that never reads `$?` is not affected.",
+        "no-status-used",
+        TESTS_STATUS,
+    ),
+    (
+        FLO_006, 0,
+        "`echo \"$?\"`, `(( $? != 0 ))` and `|| y=$?` are reported.",
+        IF_ON_THE_COMMAND,
+        "other-ways-to-read-the-status",
+    ),
+    (
+        FLO_006, 0,
+        "In `runtime.sh` the functions `on_error` and `cleanup` read the "
+        "status the traps in the importing script pass on.",
+        "runtime",
+        TESTS_STATUS,
+    ),
+    # FLO-008: `while true`, `while :` and `until false` must be able to
+    # end.
+    (
+        FLO_008, 0,
+        "A `while true` loop with no `break`, `return` or `exit` is reported.",
+        BREAKS,
+        NEVER_ENDS,
+    ),
+    (
+        FLO_008, 0,
+        "An `until false` loop with no way out is reported.",
+        BREAKS,
+        "until-false",
+    ),
+    (
+        FLO_008, 0,
+        "A `break` that belongs to an inner loop does not end the outer one.",
+        BREAKS,
+        "break-belongs-to-inner-loop",
+    ),
+    (
+        FLO_008, 0,
+        "A `return` inside the loop is a way out.",
+        "returns",
+        NEVER_ENDS,
+    ),
+    (
+        FLO_008, 0,
+        "An `exit` inside a nested loop is a way out of the whole script.",
+        "exit-inside-a-nested-loop",
+        NEVER_ENDS,
+    ),
+    (
+        FLO_008, 0,
+        "A `break` inside a `case` in the loop is a way out.",
+        "break-in-a-case-in-the-loop",
+        NEVER_ENDS,
+    ),
+    (
+        FLO_008, 0,
+        "A loop with a real condition is not covered by the rule.",
+        "ordinary-loop",
+        NEVER_ENDS,
+    ),
+    (
+        FLO_008, 0,
+        "An `until` loop with a real condition is not covered either.",
+        "until-with-a-real-condition",
+        "until-false",
+    ),
+    (
+        FLO_008, 0,
+        "A `while :` loop with no way out is reported.",
+        BREAKS,
+        "while-colon",
+    ),
+    # FLO-010: a `for` loop over a glob needs `shopt -s nullglob` set
+    # earlier.
+    (
+        FLO_010, 0,
+        "A `for` loop over `*.log` is reported when `nullglob` has not been "
+        "set.",
+        NULLGLOB_FIRST,
+        NO_NULLGLOB,
+    ),
+    (
+        FLO_010, 0,
+        "`nullglob` set after the loop does not count; it must come earlier.",
+        NULLGLOB_FIRST,
+        "set-too-late",
+    ),
+    (
+        FLO_010, 0,
+        "`shopt -u nullglob` does not count as setting it.",
+        NULLGLOB_FIRST,
+        "unset-does-not-count",
+    ),
+    (
+        FLO_010, 0,
+        "A `?` glob is reported as well as `*`.",
+        NULLGLOB_FIRST,
+        "question-mark-glob",
+    ),
+    (
+        FLO_010, 0,
+        "A bracket glob such as `[ab].txt` is reported.",
+        NULLGLOB_FIRST,
+        "question-mark-and-bracket-globs",
+    ),
+    (
+        FLO_010, 0,
+        "A list of plain words is not a glob and needs no `nullglob`.",
+        "no-glob",
+        NO_NULLGLOB,
+    ),
+    (
+        FLO_010, 0,
+        "A quoted glob is plain text and needs no `nullglob`.",
+        "quoted-glob",
+        NO_NULLGLOB,
+    ),
+    (
+        FLO_010, 0,
+        "`nullglob` named among other options of one `shopt` command counts.",
+        "nullglob-among-other-options",
+        NO_NULLGLOB,
+    ),
+    (
+        FLO_010, 0,
+        "A later `shopt -u nullglob` cancels an earlier `shopt -s nullglob`, "
+        "so the loop is reported.",
+        NULLGLOB_FIRST,
+        "set-then-unset",
+    ),
+    (
+        FLO_010, 0,
+        "Setting `nullglob` again after an unset counts.",
+        "set-again-after-unset",
+        "set-then-unset",
+    ),
+    (
+        FLO_010, 0,
+        "\"Earlier\" is by position in the file: a `shopt -s nullglob` "
+        "inside an earlier function counts.",
+        "set-in-an-earlier-function",
+        NO_NULLGLOB,
+    ),
+    (
+        FLO_010, 0,
+        "\"Earlier\" is by position in the file: a `shopt -s nullglob` "
+        "inside an earlier branch counts.",
+        "set-in-an-earlier-branch",
+        NO_NULLGLOB,
+    ),
 ]

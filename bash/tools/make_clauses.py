@@ -1,88 +1,184 @@
-"""Write the clause manifests: python3 -B -m tools.make_clauses
+#!/usr/bin/env python3
+# python-kind: script
+"""Write the clause manifests of the golden tests.
 
-Each file in tools/clauses/ defines CLAUSES = [(rule short ID, 0, what the clause says, pass case, fail case); clauses are numbered in the order the files and rows appear].
-A case is the name of a file (without .sh) in testdata/golden/BSH-<ID>/pass or /fail. The manifest of each rule is written
-to testdata/golden/BSH-<ID>/clauses.txt, one clause per line, tab-separated: id, description, pass case, fail case.
-The tool stops if a case does not exist or a clause number repeats (decision 010).
+Usage:
+    python3 -B -m tools.make_clauses
+
+Each file in tools/clauses/ defines CLAUSES, a list of (rule ID, 0, what
+the clause says, pass case, fail case). Clauses are numbered in the
+order the files and rows appear. A case is the name of a file, without
+`.sh`, in testdata/golden/BSH-<ID>/pass or /fail. The manifest of each
+rule is written to testdata/golden/BSH-<ID>/clauses.txt, one clause per
+line, tab-separated: id, description, pass case, fail case.
+
+A rule that a file named v2_*.py writes again uses only the clauses of
+those files (decision 010). A sample that none of its clauses names
+proves nothing, and is reported.
+
+Exit codes:
+    0  every manifest was written.
+    1  a case does not exist, or a sample proves no clause.
 """
-import glob
-import importlib.util
-import os
-import sys
+
+from __future__ import annotations
+
 from collections import defaultdict
+import importlib.util
+from pathlib import Path
+import sys
 
-GOLDEN = os.path.join("testdata", "golden")
+ROOT = Path(__file__).resolve().parent.parent
+CLAUSES_DIR = ROOT / "tools" / "clauses"
+GOLDEN = ROOT / "testdata" / "golden"
+PREFIX = "BSH-"
+SUFFIX = ".sh"
+MANIFEST = "clauses.txt"
+NEWLINE = "\n"
+ENCODING = "utf-8"
+REWRITTEN = "v2_"
+PASS = "pass"
+FAIL = "fail"
+EXIT_OK = 0
+EXIT_PROBLEM = 1
 
 
-def _load_tables() -> list:
-    """(file name, the CLAUSES rows) of each table under tools/clauses, in file order."""
-    tables = []
-    for path in sorted(glob.glob(os.path.join("tools", "clauses", "*.py"))):
+def load_tables() -> list[tuple[str, list[tuple[object, ...]]]]:
+    """Read the clause tables, in file order.
+
+    Returns:
+        The file name and the rows of each table.
+    """
+    tables: list[tuple[str, list[tuple[object, ...]]]] = []
+    for path in sorted(CLAUSES_DIR.glob("*.py")):
         spec = importlib.util.spec_from_file_location("clauses", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        tables.append((os.path.basename(path), module.CLAUSES))
+        tables.append((path.name, module.CLAUSES))
     return tables
 
 
-def _clauses_by_rule() -> tuple:
-    """(the clauses of each rule, numbered in order of appearance; the rules written again for version 2)."""
-    tables = _load_tables()
-    # A rule written again for version 2 (files named v2_*.py) uses only those clauses; older tables no longer speak for it.
-    rewritten = {row[0] for name, rows in tables if name.startswith("v2_") for row in rows}
-    by_rule = defaultdict(list)
+def clauses_by_rule() -> tuple[dict[str, list[tuple[object, ...]]],
+                               set[str]]:
+    """Number the clauses of each rule in the order they appear.
+
+    A rule that a version 2 table writes again uses only those tables.
+
+    Returns:
+        The clauses of each rule, and the rules written again.
+    """
+    tables = load_tables()
+    rewritten = set()
+    for name, rows in tables:
+        if name.startswith(REWRITTEN):
+            rewritten.update(row[0] for row in rows)
+    by_rule: dict[str, list[tuple[object, ...]]] = defaultdict(list)
     for name, rows in tables:
         for short, _, text, positive, negative in rows:
-            if short in rewritten and not name.startswith("v2_"):
+            if short in rewritten and not name.startswith(REWRITTEN):
                 continue
-            by_rule[short].append((len(by_rule[short]) + 1, text, positive, negative))  # numbered in order of appearance
+            number = len(by_rule[short]) + 1
+            by_rule[short].append((number, text, positive, negative))
     return by_rule, rewritten
 
 
-def _write_manifest(short: str, clauses: list) -> int:
-    """Write the clauses.txt of one rule; the number of problems found (a repeated number, a missing case)."""
-    folder = os.path.join(GOLDEN, "BSH-" + short)
-    numbers = [c[0] for c in clauses]
-    bad = 0
-    if len(set(numbers)) != len(numbers):
-        print(f"{short}: a clause number repeats")
-        bad += 1
+def missing_cases(folder: Path, short: str, number: int,
+                  cases: tuple[str, str]) -> list[str]:
+    """List the cases of a clause that do not exist.
+
+    Args:
+        folder: The folder of the golden samples of the rule.
+        short: The short identifier of the rule.
+        number: The number of the clause.
+        cases: The names of the passing and the failing case.
+
+    Returns:
+        A sentence for each missing case.
+    """
+    kinds = ((PASS, cases[0]), (FAIL, cases[1]))
+    return [f"{short}.c{number}: no {kind} case called {name}"
+            for kind, name in kinds
+            if not (folder / kind / (name + SUFFIX)).exists()]
+
+
+def write_manifest(short: str,
+                   clauses: list[tuple[object, ...]]) -> list[str]:
+    """Write the manifest of one rule.
+
+    Args:
+        short: The short identifier of the rule.
+        clauses: The numbered clauses of the rule.
+
+    Returns:
+        A sentence for each case that does not exist.
+    """
+    folder = GOLDEN / (PREFIX + short)
+    problems: list[str] = []
     lines = []
-    for number, text, positive, negative in sorted(clauses):
-        bad += _missing_cases(folder, short, number, positive, negative)
+    for number, text, positive, negative in clauses:
+        problems += missing_cases(folder, short, number,
+                                  (positive, negative))
         lines.append(f"{short}.c{number}\t{text}\t{positive}\t{negative}")
-    with open(os.path.join(folder, "clauses.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    return bad
+    with (folder / MANIFEST).open(
+            "w", encoding=ENCODING, newline=NEWLINE) as handle:
+        handle.write(NEWLINE.join(lines) + NEWLINE)
+    return problems
 
 
-def _missing_cases(folder: str, short: str, number: int, positive: str, negative: str) -> int:
-    bad = 0
-    for kind, name in (("pass", positive), ("fail", negative)):
-        if not os.path.exists(os.path.join(folder, kind, name + ".sh")):
-            print(f"{short}.c{number}: no {kind} case called {name}")
-            bad += 1
-    return bad
+def sample_names(short: str) -> list[tuple[str, str]]:
+    """List the golden samples of a rule.
+
+    Args:
+        short: The short identifier of the rule.
+
+    Returns:
+        The kind and the name of each sample, passing ones first.
+    """
+    found: list[tuple[str, str]] = []
+    for kind in (PASS, FAIL):
+        folder = GOLDEN / (PREFIX + short) / kind
+        found.extend((kind, path.stem)
+                     for path in sorted(folder.glob("*" + SUFFIX)))
+    return found
 
 
-def _unused_samples(short: str, rows: list) -> int:
-    """For a rule written again: a sample that no clause names proves nothing."""
-    used = {(kind, name) for row in rows for kind, name in (("pass", row[2]), ("fail", row[3]))}
-    bad = 0
-    for kind in ("pass", "fail"):
-        for path in sorted(glob.glob(os.path.join(GOLDEN, "BSH-" + short, kind, "*.sh"))):
-            if (kind, os.path.basename(path)[:-3]) not in used:
-                print(f"{short}: the {kind} sample {os.path.basename(path)[:-3]} proves no clause")
-                bad += 1
-    return bad
+def unused_samples(short: str,
+                   clauses: list[tuple[object, ...]]) -> list[str]:
+    """List the samples of a rewritten rule that no clause names.
+
+    Args:
+        short: The short identifier of the rule.
+        clauses: The numbered clauses of the rule.
+
+    Returns:
+        A sentence for each such sample.
+    """
+    used = set()
+    for _, _, positive, negative in clauses:
+        used.update({(PASS, positive), (FAIL, negative)})
+    return [f"{short}: the {kind} sample {name} proves no clause"
+            for kind, name in sample_names(short)
+            if (kind, name) not in used]
 
 
 def main() -> int:
-    by_rule, rewritten = _clauses_by_rule()
-    bad = sum(_write_manifest(short, clauses) for short, clauses in sorted(by_rule.items()))
-    bad += sum(_unused_samples(short, by_rule[short]) for short in sorted(rewritten))
-    print(f"{len(by_rule)} rules, {sum(len(v) for v in by_rule.values())} clauses, {bad} problems")
-    return 1 if bad else 0
+    """Write every manifest and report the problems.
+
+    Returns:
+        The exit code.
+    """
+    by_rule, rewritten = clauses_by_rule()
+    problems: list[str] = []
+    for short, clauses in sorted(by_rule.items()):
+        problems += write_manifest(short, clauses)
+    for short in sorted(rewritten):
+        problems += unused_samples(short, by_rule[short])
+    for problem in problems:
+        print(problem)
+    total = sum(len(clauses) for clauses in by_rule.values())
+    print(f"{len(by_rule)} rules, {total} clauses, "
+          f"{len(problems)} problems")
+    return EXIT_PROBLEM if problems else EXIT_OK
 
 
 if __name__ == "__main__":

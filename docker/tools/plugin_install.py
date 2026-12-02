@@ -1,43 +1,91 @@
-"""Build the Dockerfile plugin, add its marketplace to Claude Code, install it, and check it is installed (Dockerfile decision 007).
+#!/usr/bin/env python3
+# python-kind: script
+"""Install the Dockerfile plugin into Claude Code and check it.
 
+Usage:
     python3 -B -m tools.plugin_install
 
-Builds the marketplace into ~/.claude/local-marketplaces/dockerfilecheck (or $MARKETPLACE_ROOT/.claude/local-marketplaces/dockerfilecheck),
-adds or refreshes it, reinstalls dockerfile-standard@dockerfilecheck, runs the installed check.py on a reference file (it must say
-the file conforms) and confirms `claude plugin list` shows the plugin enabled. Needs `claude` on PATH. Run from docker/.
+It builds the marketplace into
+`~/.claude/local-marketplaces/dockerfilecheck`
+(or below $MARKETPLACE_ROOT), adds or refreshes it, and reinstalls
+`dockerfile-standard@dockerfilecheck`.
+It runs the installed `check.py` on a reference file, which must
+conform, and confirms that `claude plugin list` shows the plugin
+enabled. It needs `claude` on PATH. Run it from `docker/`.
+
+Exit codes:
+    0  the plugin is installed and enabled.
+    1  a step failed.
 """
+
+from __future__ import annotations
+
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 
 from tools import build_plugin
 
-DOCKER_DIR = build_plugin.ROOT
+ROOT = build_plugin.ROOT
 MARKETPLACE_NAME = build_plugin.MARKETPLACE
 PLUGIN_ID = f"{build_plugin.NAME}@{build_plugin.MARKETPLACE}"
 SAMPLE_ROOT = "testdata/comfort"
 SAMPLE_FILE = "small.Dockerfile"
+CLAUDE_SECONDS = 300
+EXIT_OK = 0
+EXIT_PROBLEM = 1
+PLUGIN = "plugin"
+JSON = "--json"
+MARKET = "marketplace"
+LIST = "list"
 
 
-class Problem(Exception):
+class InstallError(Exception):
     """A step failed."""
 
 
-def marketplace_dir() -> str:
-    root = os.environ.get("MARKETPLACE_ROOT") or os.path.expanduser("~")
-    return os.path.join(root, ".claude", "local-marketplaces", MARKETPLACE_NAME)
+def marketplace_dir() -> Path:
+    """Find the folder that holds the marketplace.
+
+    Returns:
+        The folder, below `$MARKETPLACE_ROOT` or the home folder.
+    """
+    root = os.environ.get("MARKETPLACE_ROOT") or Path.home()
+    return Path(root) / ".claude" / "local-marketplaces" / MARKETPLACE_NAME
 
 
-def claude(*args: str) -> str:
-    done = subprocess.run(["claude", *args], capture_output=True, text=True, check=False)
+def claude(*arguments: str) -> str:
+    """Run the `claude` command.
+
+    Args:
+        *arguments: The arguments.
+
+    Returns:
+        What it printed.
+
+    Raises:
+        InstallError: The command failed.
+    """
+    done = subprocess.run(["claude", *arguments], capture_output=True,
+                          text=True, check=False, timeout=CLAUDE_SECONDS)
     if done.returncode != 0:
-        raise Problem(f"claude {' '.join(args)} failed:\n{done.stdout}{done.stderr}")
+        message = (f"claude {' '.join(arguments)} failed:\n"
+                   f"{done.stdout}{done.stderr}")
+        raise InstallError(message)
     return done.stdout
 
 
-def entry_of_plugin(listing: str):
-    """The entry for the plugin in `claude plugin list --json`, or None."""
+def entry_of_plugin(listing: str) -> dict[str, object] | None:
+    """Find the plugin in the output of `claude plugin list --json`.
+
+    Args:
+        listing: The JSON text.
+
+    Returns:
+        The entry for the plugin, or None.
+    """
     for entry in json.loads(listing):
         if entry.get("id") == PLUGIN_ID:
             return entry
@@ -45,43 +93,83 @@ def entry_of_plugin(listing: str):
 
 
 def run_installed_check(install_path: str) -> str:
-    done = subprocess.run([sys.executable, "-B", os.path.join(install_path, "bin", "check.py"), "--plan", "--root", SAMPLE_ROOT, SAMPLE_FILE], cwd=DOCKER_DIR, capture_output=True, text=True, check=False)
+    """Run the installed wrapper on a reference file.
+
+    Args:
+        install_path: The folder where the plugin is installed.
+
+    Returns:
+        What the wrapper printed.
+
+    Raises:
+        InstallError: The wrapper did not accept the file.
+    """
+    wrapper = Path(install_path) / "bin" / "check.py"
+    done = subprocess.run(
+        [sys.executable, "-B", str(wrapper), "--plan", "--root",
+         SAMPLE_ROOT, SAMPLE_FILE],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+        timeout=CLAUDE_SECONDS)
     if done.returncode != 0 or "Result: conforms" not in done.stdout:
-        raise Problem(f"the installed check.py did not accept {SAMPLE_FILE}:\n{done.stdout}{done.stderr}")
+        message = (f"the installed check.py did not accept {SAMPLE_FILE}:\n"
+                   f"{done.stdout}{done.stderr}")
+        raise InstallError(message)
     return done.stdout.strip()
 
 
+def add_marketplace(target: Path) -> None:
+    """Add the marketplace, or refresh it when it is known.
+
+    Args:
+        target: The folder that holds it.
+    """
+    known = json.loads(claude(PLUGIN, MARKET, LIST, JSON))
+    if any(item.get("name") == MARKETPLACE_NAME for item in known):
+        claude(PLUGIN, MARKET, "update", MARKETPLACE_NAME)
+    else:
+        claude(PLUGIN, MARKET, "add", str(target))
+
+
 def install() -> None:
+    """Build, add, install and check the plugin.
+
+    Raises:
+        InstallError: A step failed.
+    """
     target = marketplace_dir()
     print("building the plugin and its marketplace")
     build_plugin.build(target)
     print("adding the marketplace")
-    known = json.loads(claude("plugin", "marketplace", "list", "--json"))
-    if any(m.get("name") == MARKETPLACE_NAME for m in known):
-        claude("plugin", "marketplace", "update", MARKETPLACE_NAME)
-    else:
-        claude("plugin", "marketplace", "add", target)
+    add_marketplace(target)
     print("installing the plugin from the marketplace")
-    if entry_of_plugin(claude("plugin", "list", "--json")) is not None:
-        claude("plugin", "uninstall", PLUGIN_ID, "--keep-data")
-    claude("plugin", "install", PLUGIN_ID)
-    entry = entry_of_plugin(claude("plugin", "list", "--json"))
+    if entry_of_plugin(claude(PLUGIN, LIST, JSON)) is not None:
+        claude(PLUGIN, "uninstall", PLUGIN_ID, "--keep-data")
+    claude(PLUGIN, "install", PLUGIN_ID)
+    entry = entry_of_plugin(claude(PLUGIN, LIST, JSON))
     if entry is None:
-        raise Problem(f"{PLUGIN_ID} is not in claude plugin list")
-    print(run_installed_check(entry["installPath"]).splitlines()[-1])
+        message = f"{PLUGIN_ID} is not in claude plugin list"
+        raise InstallError(message)
+    print(run_installed_check(str(entry["installPath"])).splitlines()[-1])
     if not entry.get("enabled"):
-        raise Problem(f"{PLUGIN_ID} is listed but not enabled")
+        message = f"{PLUGIN_ID} is listed but not enabled"
+        raise InstallError(message)
     print(f"claude plugin list: {PLUGIN_ID} is installed and enabled")
-    print("Done. Run /reload-plugins in any Claude Code session that is already open.")
+    print("Done. Run /reload-plugins in any Claude Code session that is "
+          "already open.")
 
 
 def main() -> int:
+    """Install the plugin.
+
+    Returns:
+        The exit code.
+    """
     try:
         install()
-    except Problem as problem:
-        print(f"plugin_install: {problem}", file=sys.stderr)
-        return 1
-    return 0
+    except InstallError as error:
+        print(f"plugin_install: {error}", file=sys.stderr)
+        return EXIT_PROBLEM
+    return EXIT_OK
 
 
 if __name__ == "__main__":

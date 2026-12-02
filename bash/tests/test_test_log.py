@@ -27,8 +27,8 @@ def run_on(passes):
     with tempfile.TemporaryDirectory() as folder:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(make_case(passes))
         with mock.patch.object(unittest.defaultTestLoader, "discover", return_value=suite):
-            with mock.patch("sys.stdout"):
-                code = test_log.main([folder])
+            with mock.patch("sys.stdout"), mock.patch("sys.argv", ["test_log", folder]):
+                code = test_log.main()
         names = sorted(os.listdir(folder))
         texts = {}
         for name in names:

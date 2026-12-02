@@ -69,7 +69,7 @@ class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
 
     def test_all_the_copies_hold_the_same_code(self):
         from bashcheck.blocks import canonical_lines
-        from tools.use_runtime import code_of
+        from tools.runtime_blocks import code_of
         for path in self.copies():
             with open(path, encoding="utf-8") as f:
                 with self.subTest(copy=os.path.relpath(path, ROOT)):

@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import unittest
+from unittest import mock
 
 from bashcheck import outline
 from tests.helpers import needs
@@ -362,7 +363,8 @@ class _ShfmtAgreement:
 
     def check(self, paths):
         self.assertTrue(paths)
-        self.assertEqual(compare_shfmt.main(paths), 0)
+        with mock.patch.object(sys, "argv", ["compare_shfmt", *paths]):
+            self.assertEqual(compare_shfmt.main(), 0)
 
 
 class AgreesWithShfmtOnAwkwardFiles(_ShfmtAgreement, unittest.TestCase):
