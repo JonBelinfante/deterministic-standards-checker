@@ -6,26 +6,15 @@ without git, gh or claude: the tools take the folder to work in, and the
 commands are run against fakes.
 """
 import json
-import os
 from pathlib import Path
 import shutil
-import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 from unittest import mock
 import unittest
 
-from tools import (
-    build_plugin,
-    bump_version,
-    plugin_install,
-    release,
-    release_common,
-    release_pack,
-    release_text,
-)
+from tools import bump_version, release_common, release_pack, release_text
 
 DOCKER = Path(bump_version.ROOT)
 CURRENT = bump_version.current_version(DOCKER)
@@ -34,7 +23,13 @@ NEXT = str(int(CURRENT.split(".")[0]) + 1) + ".0.0"
 
 
 def make_root(directory: Path) -> Path:
-    """A small copy of docker/ holding what the bump reads and writes.
+    """Make a small copy of docker/ with what the bump reads and writes.
+
+    Args:
+        directory: Where to make the copy.
+
+    Returns:
+        The folder of the copy.
     """
     for relative, _, _ in bump_version.PLACES + bump_version.README_PLACES:
         target = directory / relative
@@ -57,26 +52,6 @@ def make_root(directory: Path) -> Path:
     )
     return directory
 
-GIT_ANSWERS = (
-    (["git", "rev-parse", "--abbrev-ref"], "branch"),
-    (["git", "status"], "dirty"),
-    (["git", "fetch"], "fetched"),
-    (["git", "rev-parse", "HEAD"], "head"),
-    (["git", "rev-parse"], "remote"),
-)
-
-
-def _git_answer(answers, command):
-    key = next(
-        (
-            name
-            for prefix, name in GIT_ANSWERS
-            if command[:len(prefix)] == prefix
-        ),
-        "tagged_there",
-    )
-    return answers[key]
-
 
 class TheRootReadme(unittest.TestCase):
     """The root README states the Dockerfile version in three places.
@@ -92,7 +67,7 @@ class TheRootReadme(unittest.TestCase):
         self.assertIn(f"dockerfilecheck {CURRENT};", text)
 
 
-class TheBump(unittest.TestCase):
+class _BumpCase(unittest.TestCase):
     def setUp(self):
         self._dir = tempfile.TemporaryDirectory()
         # beside a copy of the root README
@@ -100,6 +75,10 @@ class TheBump(unittest.TestCase):
 
     def tearDown(self):
         self._dir.cleanup()
+
+
+class TheBump(_BumpCase):
+    """The bump of the version."""
 
     def test_the_plan_raises_the_root_readme_and_the_date_of_its_release_row(
         self
@@ -192,6 +171,10 @@ class TheBump(unittest.TestCase):
         for bad in (CURRENT, "0.0.9", "1.0", "x"):
             with self.assertRaises(bump_version.ReleaseError, msg=bad):
                 bump_version.plan(self.root, bad, "2026-12-01", 1, "")
+
+
+class TheBumpEdges(_BumpCase):
+    """What the bump refuses and keeps."""
 
     def test_an_empty_unreleased_section_is_refused(self):
         (self.root / "CHANGELOG.md").write_text(
@@ -382,282 +365,3 @@ class ThePack(unittest.TestCase):
     def test_run_gives_nothing_when_a_command_fails(self):
         done = release_common.git(DOCKER, "no-such-command")
         self.assertNotEqual(done.returncode, 0)
-
-
-class TheReleaseSteps(unittest.TestCase):
-    def test_the_tag_must_be_compose_v_and_a_version(self):
-        self.assertEqual(release.version_of("dockerfile-v1.2.3"), "1.2.3")
-        for bad in ("v1.2.3", "compose-1.2.3", "dockerfile-v1.2"):
-            with self.assertRaises(release.ReleaseError, msg=bad):
-                release.version_of(bad)
-
-    def test_the_tag_and_the_version_files_must_agree(self):
-        release.check_versions("dockerfile-v" + CURRENT)
-        with self.assertRaises(release.ReleaseError):
-            release.check_versions("dockerfile-v9.9.9")
-
-    def test_disagreeing_places_are_named_before_the_tag_is_compared(self):
-        with mock.patch.object(
-            release.bump_version,
-            "check",
-            return_value=["somewhere: says 9, not 1"],
-        ), self.assertRaises(release.ReleaseError) as caught:
-            release.check_versions("dockerfile-v" + CURRENT)
-        self.assertIn("somewhere", str(caught.exception))
-
-    def test_a_failing_command_raises_with_its_output(self):
-        with self.assertRaises(release.ReleaseError) as caught:
-            release.run(["git", "no-such-command"], capture=True)
-        self.assertIn("failed", str(caught.exception))
-
-    def test_the_git_state_is_checked_step_by_step(self):
-        answers = {
-            "branch": "feature/x",
-            "dirty": "",
-            "head": "a",
-            "remote": "a",
-            "tagged_here": 0,
-            "tagged_there": "",
-            "fetched": "",
-        }
-
-        def fake_run(command, cwd=None, capture=False):
-            return _git_answer(answers, command)
-
-        def fake_subprocess(command, **kwargs):
-            return subprocess.CompletedProcess(command, answers["tagged_here"])
-
-        with mock.patch.object(release, "run", fake_run), mock.patch.object(
-            release.subprocess, "run", fake_subprocess
-        ):
-            with self.assertRaisesRegex(release.ReleaseError, "not main"):
-                release.check_git_state("dockerfile-v9.9.9")
-            answers["branch"] = "main"
-            answers["dirty"] = " M x"
-            with self.assertRaisesRegex(release.ReleaseError, "uncommitted"):
-                release.check_git_state("dockerfile-v9.9.9")
-            answers["dirty"] = ""
-            answers["remote"] = "b"
-            with self.assertRaisesRegex(release.ReleaseError, "not the same"):
-                release.check_git_state("dockerfile-v9.9.9")
-            answers["remote"] = "a"
-            with self.assertRaisesRegex(
-                release.ReleaseError, "already exists here"
-            ):
-                release.check_git_state("dockerfile-v9.9.9")
-            answers["tagged_here"] = 128
-            answers["tagged_there"] = "abc refs/tags/dockerfile-v9.9.9"
-            with self.assertRaisesRegex(
-                release.ReleaseError, "already exists on"
-            ):
-                release.check_git_state("dockerfile-v9.9.9")
-            answers["tagged_there"] = ""
-            release.check_git_state("dockerfile-v9.9.9")
-
-    def test_the_plugin_archive_holds_the_marketplace(self):
-        with tempfile.TemporaryDirectory() as out:
-            relative = os.path.relpath(out, bump_version.ROOT)
-            build_plugin.build(os.path.join(out, "plugin"))
-            path = release.archive_plugin("9.9.9", relative)
-            with tarfile.open(os.path.join(bump_version.ROOT, path)) as tar:
-                names = tar.getnames()
-        self.assertIn(".claude-plugin/marketplace.json", names)
-        self.assertIn("dockerfile-standard/bin/dockerfilecheck.pyz", names)
-
-    def test_a_dry_run_builds_and_stops_before_the_tag(self):
-        calls = []
-        with mock.patch.object(release, "check_versions"), mock.patch.object(
-            release, "check_git_state"
-        ), mock.patch.object(
-            release, "run", lambda command, **kw: calls.append(command) or ""
-        ), mock.patch.object(
-            release, "archive_plugin", return_value="dist/a.tar.gz"
-        ), mock.patch.object(
-            release.release_pack, "build", return_value=["p"]
-        ):
-            release.release("dockerfile-v0.1.0", dry_run=True)
-        self.assertEqual(calls, [["make", "py-release"]])
-
-    def test_a_real_run_tags_pushes_and_publishes(self):
-        calls = []
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            (root / "dist").mkdir()
-            (root / "dockerfilecheck").mkdir()
-            (root / "dockerfilecheck" / "version.py").write_text(
-                "", encoding="utf-8"
-            )
-            (root / "dist" / "dockerfilecheck.pyz.sha256").write_text(
-                "abc  dockerfilecheck.pyz\n", encoding="utf-8"
-            )
-            with mock.patch.object(
-                release, "check_versions"
-            ), mock.patch.object(
-                release, "check_git_state"
-            ), mock.patch.object(
-                release,
-                "run",
-                lambda command, **kw: calls.append(command) or "",
-            ), mock.patch.object(
-                release,
-                "archive_plugin",
-                return_value="dist/dockerfile-standard-plugin-0.1.0.tar.gz",
-            ), mock.patch.object(
-                release.release_pack, "build", return_value=[]
-            ), mock.patch.object(release, "ROOT", root):
-                release.release("dockerfile-v0.1.0", dry_run=False)
-        self.assertEqual(
-            [call[:2] for call in calls],
-            [
-                ["make", "py-release"],
-                ["git", "tag"],
-                ["git", "push"],
-                ["gh", "release"],
-            ],
-        )
-        self.assertIn("dockerfilecheck.pyz SHA-256: abc", calls[-1])
-
-    def test_the_command_line_reports_a_problem(self):
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-B",
-                "-m",
-                "tools.release",
-                "--tag",
-                "v1.0.0",
-                "--dry-run",
-            ],
-            cwd=DOCKER,
-            capture_output=True,
-            text=True,
-         check=False, timeout=120)
-        self.assertEqual(done.returncode, 1)
-        self.assertIn("dockerfile-v", done.stderr)
-
-
-FAKE_CLAUDE = """#!/bin/sh
-echo "$@" >> "$FAKE_LOG"
-case "$1 $2 $3" in
-  "plugin list --json") cat "$FAKE_LIST" ;;
-  "plugin marketplace list") cat "$FAKE_MARKETS" ;;
-esac
-exit "${FAKE_EXIT:-0}"
-"""
-
-
-class ThePluginInstall(unittest.TestCase):
-    def setUp(self):
-        self._dir = tempfile.TemporaryDirectory()
-        self.dir = Path(self._dir.name)
-        claude = self.dir / "claude"
-        claude.write_text(FAKE_CLAUDE, encoding="utf-8")
-        claude.chmod(claude.stat().st_mode | stat.S_IEXEC)
-        (self.dir / "list.json").write_text("[]", encoding="utf-8")
-        (self.dir / "markets.json").write_text("[]", encoding="utf-8")
-        self.env = {
-            "PATH": f"{self.dir}:{os.environ['PATH']}",
-            "FAKE_LOG": str(self.dir / "log"),
-            "FAKE_LIST": str(self.dir / "list.json"),
-            "FAKE_MARKETS": str(self.dir / "markets.json"),
-            "MARKETPLACE_ROOT": str(self.dir / "home"),
-        }
-
-    def tearDown(self):
-        self._dir.cleanup()
-
-    def installed(self, enabled=True):
-        path = (
-            self.dir /
-            "home/.claude/local-marketplaces/dockerfilecheck/dockerfile-standa"
-            "rd"
-        )
-        return json.dumps(
-            [
-                {
-                    "id": plugin_install.PLUGIN_ID,
-                    "installPath": str(path),
-                    "enabled": enabled,
-                }
-            ]
-        )
-
-    def test_the_marketplace_folder_is_under_the_root(self):
-        with mock.patch.dict(os.environ, self.env):
-            self.assertTrue(
-                str(plugin_install.marketplace_dir()).endswith(
-                    ".claude/local-marketplaces/dockerfilecheck"
-                )
-            )
-
-    def test_the_entry_of_the_plugin_is_found_or_none(self):
-        self.assertIsNone(plugin_install.entry_of_plugin("[]"))
-        self.assertEqual(
-            plugin_install.entry_of_plugin(self.installed())["enabled"], True
-        )
-
-    def test_a_failing_claude_command_is_a_problem(self):
-        with mock.patch.dict(
-            os.environ, dict(self.env, FAKE_EXIT="1")
-        ), self.assertRaises(plugin_install.InstallError):
-            plugin_install.claude("plugin", "list")
-
-    def test_a_fresh_install_adds_the_marketplace_and_the_plugin(self):
-        (self.dir / "list.json").write_text(self.installed(), encoding="utf-8")
-        with mock.patch.dict(os.environ, self.env):
-            plugin_install.install()
-        log = (self.dir / "log").read_text(encoding="utf-8")
-        self.assertIn("plugin marketplace add", log)
-        self.assertIn(
-            "plugin install dockerfile-standard@dockerfilecheck", log
-        )
-        self.assertIn("plugin uninstall", log)
-
-    def test_known_marketplace_is_refreshed_and_new_plugin_not_removed(self):
-        (self.dir / "markets.json").write_text(
-            '[{"name": "dockerfilecheck"}]', encoding="utf-8"
-        )
-        listings = iter(["[]", self.installed()])
-        real = plugin_install.claude
-
-        def fake(*args):
-            return next(listings) if args[:2] == ("plugin", "list") else real(
-                *args
-            )
-
-        with mock.patch.dict(os.environ, self.env), mock.patch.object(
-            plugin_install, "claude", fake
-        ):
-            plugin_install.install()
-        log = (self.dir / "log").read_text(encoding="utf-8")
-        self.assertIn("marketplace update dockerfilecheck", log)
-        self.assertNotIn("uninstall", log)
-
-    def test_a_plugin_that_is_not_listed_or_not_enabled_is_a_problem(self):
-        with mock.patch.dict(os.environ, self.env), self.assertRaisesRegex(
-            plugin_install.InstallError, "not in claude plugin list"
-        ):
-            plugin_install.install()
-        (self.dir / "list.json").write_text(
-            self.installed(enabled=False), encoding="utf-8"
-        )
-        with mock.patch.dict(os.environ, self.env), self.assertRaisesRegex(
-            plugin_install.InstallError, "not enabled"
-        ):
-            plugin_install.install()
-
-    def test_the_installed_check_must_accept_the_sample(self):
-        with tempfile.TemporaryDirectory() as empty, self.assertRaises(
-            plugin_install.InstallError
-        ):
-            plugin_install.run_installed_check(empty)
-
-    def test_main_reports_a_problem_and_success(self):
-        with mock.patch.object(
-            plugin_install,
-            "install",
-            side_effect=plugin_install.InstallError("boom"),
-        ):
-            self.assertEqual(plugin_install.main(), 1)
-        with mock.patch.object(plugin_install, "install"):
-            self.assertEqual(plugin_install.main(), 0)

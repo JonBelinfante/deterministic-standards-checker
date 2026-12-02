@@ -6,7 +6,7 @@ dockerfilecheck/data/rules.json, so the document cannot drift from the
 rules the checker enforces (PRD AC5). A family not built yet keeps its
 hand-written table until its phase.
 """
-import os
+from pathlib import Path
 import re
 import sys
 import tempfile
@@ -16,14 +16,13 @@ import unittest
 from dockerfilecheck.catalogue import Catalogue, ID_PREFIX
 from tools import standard_docs
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _standard() -> str:
-    with open(
-        os.path.join(ROOT, "docs", "dockerfile-standard.md"), encoding="utf-8"
-    ) as f:
-        return f.read()
+    return (ROOT / "docs" / "dockerfile-standard.md").read_text(
+        encoding="utf-8"
+    )
 
 TABLE_ROW = re.compile(r"^\| ([A-Z]+-\d{3}) \|", re.M)
 
@@ -99,7 +98,7 @@ class TheStandardDocument(unittest.TestCase):
 
     def test_the_command_checks_and_rewrites(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "standard.md")
+            path = str(Path(folder) / "standard.md")
             document = _standard()
             stale = document.replace(
                 "| STRUCT-006 | No `ONBUILD` instruction.",
@@ -122,16 +121,20 @@ class TheCatalogue(unittest.TestCase):
         self.assertEqual(
             Catalogue.load().sha256,
             Catalogue.load(
-                os.path.join(ROOT, "dockerfilecheck", "data", "rules.json")
+                str(ROOT / "dockerfilecheck" / "data" / "rules.json")
             ).sha256,
         )
 
     def test_rule_numbers_in_each_family_have_no_gaps(self):
-        numbers = {}
-        for rule in Catalogue.load().rules:
-            numbers.setdefault(rule.family, []).append(
+        rules = Catalogue.load().rules
+        numbers = {
+            family: [
                 int(rule.id.rsplit("-", 1)[1])
-            )
+                for rule in rules
+                if rule.family == family
+            ]
+            for family in {rule.family for rule in rules}
+        }
         for family, found in numbers.items():
             with self.subTest(family=family):
                 self.assertEqual(sorted(found), list(range(1, len(found) + 1)))

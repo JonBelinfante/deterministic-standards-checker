@@ -4,7 +4,7 @@
 A table of command lines with the commands and constructs expected. It
 splits and recognises; it never expands, evaluates or runs anything.
 """
-import os
+from pathlib import Path
 import tempfile
 import unittest
 
@@ -223,8 +223,8 @@ class TheNesting(unittest.TestCase):
 
     def test_nothing_is_run(self):
         with tempfile.TemporaryDirectory() as folder:
-            marker = os.path.join(folder, "created")
+            marker = Path(folder) / "created"
             analyse(
                 f"echo $(touch {marker}) `touch {marker}` && touch {marker}"
             )
-            self.assertFalse(os.path.exists(marker))
+            self.assertFalse(marker.exists())

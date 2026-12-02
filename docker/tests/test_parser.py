@@ -213,6 +213,8 @@ class TheInstructions(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(one(text).form, "shell")
 
+
+class TheMoreInstructions(unittest.TestCase):
     def test_other_instructions_have_no_form(self):
         self.assertEqual(one("ENV A=1\n").form, "")
         self.assertEqual(one("USER u\n").form, "")

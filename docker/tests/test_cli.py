@@ -6,6 +6,7 @@ and `version` commands. Each test writes into its own temporary
 directory.
 """
 import io
+from itertools import chain
 import json
 from pathlib import Path
 import runpy
@@ -60,7 +61,7 @@ CATALOGUE = catalogue(
 )
 
 
-class TheCommandLine(unittest.TestCase):
+class _CliCase(unittest.TestCase):
     def setUp(self):
         self._dir = tempfile.TemporaryDirectory()
         self.root = Path(self._dir.name)
@@ -84,6 +85,10 @@ class TheCommandLine(unittest.TestCase):
         if fmt:
             args += ["--format", fmt]
         return args + list(files)
+
+
+class TheCommandLine(_CliCase):
+    """The verdicts and exit codes of `check`."""
 
     def test_a_conforming_file_exits_zero(self):
         self.write("ok.Dockerfile")
@@ -187,6 +192,10 @@ class TheCommandLine(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("time limit", err)
 
+
+class TheOtherCommands(_CliCase):
+    """The other commands and the defaults."""
+
     def test_rules_lists_every_rule_of_the_standard(self):
         code, out, _ = self.run_cli("rules")
         self.assertEqual(code, EXIT_CONFORMS)
@@ -230,12 +239,12 @@ class TheCommandLine(unittest.TestCase):
 
     def test_no_option_names_a_rule_or_a_limit(self):
         parser = cli.build_parser()
-        options = {
-            action_item.dest
-            for action in parser._subparsers._group_actions
-            for command in action.choices.values()
-            for action_item in command._actions
-        }
+        commands = chain.from_iterable(
+            group.choices.values()
+            for group in parser._subparsers._group_actions
+        )
+        actions = chain.from_iterable(item._actions for item in commands)
+        options = {action.dest for action in actions}
         self.assertEqual(
             options - {"help"}, {"root", "format", "files", "rule"}
         )

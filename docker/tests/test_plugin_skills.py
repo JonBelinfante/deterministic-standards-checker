@@ -18,7 +18,8 @@ RULE_NAME = re.compile(
     r"\b(?:"
     r"STRUCT|BASE|STAGE|USER|CMD|PKG|COPY|LAYER|RUN|SEC|HLTH|"
     r"LABEL|ENV|MODE|MISC"
-    r")-\d{3}\b"
+    r")-\d{3}\b",
+    re.VERBOSE,
 )
 
 

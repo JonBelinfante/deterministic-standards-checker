@@ -22,6 +22,7 @@ from dockerfilecheck.sources import SourceFile
 
 TEST = "TEST"
 NAME = "name"
+ID = "id"
 FIRST = "P1"
 
 
@@ -43,7 +44,7 @@ def entry(
         The entry as it appears in rules.json.
     """
     return {
-        "id": rule_id,
+        ID: rule_id,
         "family": TEST,
         "table": TEST,
         "stage": stage,
@@ -68,8 +69,8 @@ def catalogue(*entries: dict[str, object]) -> Catalogue:
         "standard": {NAME: "Test standard", "version": 1},
         "constitutionVersion": 1,
         "principles": [
-            {"id": FIRST, NAME: "Fail predictably"},
-            {"id": "P2", NAME: "Explicit over implicit"},
+            {ID: FIRST, NAME: "Fail predictably"},
+            {ID: "P2", NAME: "Explicit over implicit"},
         ],
         "rules": list(entries),
     }

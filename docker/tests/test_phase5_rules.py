@@ -42,6 +42,35 @@ def _run(command):
     return "FROM a:1\nRUN " + command + "\n"
 
 
+INSTALLS = [
+    "pip install -r r.txt",
+    "pip install --requirement r.txt",
+    "pip install flask",
+    "npm ci",
+    "npm install",
+    "npm i",
+    "yarn install",
+    "bundle install",
+    "go mod download",
+    "cargo fetch",
+    "mvn dependency:go-offline",
+    "mvn -B dependency:resolve",
+]
+
+OTHER_COMMANDS = [
+    "pip install .",
+    "pip install -e ./pkg",
+    "pip freeze",
+    "npm run build",
+    "go build ./...",
+    "cargo build",
+    "mvn package",
+    "make",
+    "go mod tidy",
+    "yarn build",
+]
+
+
 class TheAptRules(unittest.TestCase):
     def test_a_finding_is_at_the_command_not_the_run(self):
         self.assertEqual(
@@ -270,38 +299,12 @@ class TheLayerRule(unittest.TestCase):
         )
 
     def test_what_counts_as_installing_dependencies(self):
-        yes = [
-            "pip install -r r.txt",
-            "pip install --requirement r.txt",
-            "pip install flask",
-            "npm ci",
-            "npm install",
-            "npm i",
-            "yarn install",
-            "bundle install",
-            "go mod download",
-            "cargo fetch",
-            "mvn dependency:go-offline",
-            "mvn -B dependency:resolve",
-        ]
-        no = [
-            "pip install .",
-            "pip install -e ./pkg",
-            "pip freeze",
-            "npm run build",
-            "go build ./...",
-            "cargo build",
-            "mvn package",
-            "make",
-            "go mod tidy",
-            "yarn build",
-        ]
-        for command in yes:
+        for command in INSTALLS:
             with self.subTest(command=command):
                 self.assertTrue(
                     installs_dependencies(parse(_run(command)).instructions[1])
                 )
-        for command in no:
+        for command in OTHER_COMMANDS:
             with self.subTest(command=command):
                 self.assertFalse(
                     installs_dependencies(parse(_run(command)).instructions[1])

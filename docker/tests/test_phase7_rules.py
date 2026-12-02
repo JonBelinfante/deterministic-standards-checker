@@ -49,7 +49,9 @@ def _run(command):
 class TheWordSplitter(unittest.TestCase):
     def test_quotes_and_backslashes(self):
         self.assertEqual(
-            split_words('A="b c" d e\\ f \'g h\' ""'),
+            split_words(
+                'A="b c" d e\\ f ' "'g h'" ' ""'
+            ),
             ["A=b c", "d", "e f", "g h", ""],
         )
         self.assertEqual(split_words('A="say \\"hi\\""'), ['A=say "hi"'])

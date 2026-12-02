@@ -38,7 +38,7 @@ FILE = (
     "USER root\n"
     f"RUN git clone https://deploy:{MARK}@example.com/lib.git /opt/lib \\\n"
     f' && curl -k -H "Authorization: Bearer {MARK}" -H "X-Api-Key: {MARK}" '
-    f'https://example.com/{MARK} -o /x \\\n'
+    f"https://example.com/{MARK} -o /x \\\n"
     f' && mysql -p{MARK} -e "select 1" \\\n'
     f" && deploy --password={MARK} API_TOKEN={MARK} \\\n"
     f" && echo root:{MARK} | chpasswd \\\n"

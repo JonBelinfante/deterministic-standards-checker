@@ -191,7 +191,7 @@ class TheOtherShells(unittest.TestCase):
     def test_a_run_under_powershell_is_not_judged_by_any_run_rule(self):
         text = (
             'FROM a:1\nSHELL ["pwsh", "-Command"]\n'
-            'RUN a | sh; sudo b; eval c; cd d; curl e\n'
+            "RUN a | sh; sudo b; eval c; cd d; curl e\n"
         )
         for rule in (
             Run001,

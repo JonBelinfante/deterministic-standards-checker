@@ -88,7 +88,7 @@ class TheSafety(unittest.TestCase):
         real = builtins.open
 
         def spy(file, *args, **kwargs):
-            opened.append(os.path.basename(str(file)))
+            opened.append(Path(str(file)).name)
             return real(file, *args, **kwargs)
 
         with mock.patch("io.open", spy), mock.patch("builtins.open", spy):

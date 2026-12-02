@@ -27,21 +27,21 @@ HOOKS = (
 )
 
 
-def defects(cls):
+def defects(rule_class):
     """Give the reasons a rule class breaks the interface.
 
     Args:
-        cls: The class.
+        rule_class: The class.
 
     Returns:
         The reasons. Empty when it keeps the interface.
     """
     found = []
-    if not issubclass(cls, Rule):
+    if not issubclass(rule_class, Rule):
         found.append("is not a Rule")
-    if "check" in vars(cls):
+    if "check" in vars(rule_class):
         found.append("overrides check")
-    defined = [hook for hook in HOOKS if hook in vars(cls)]
+    defined = [hook for hook in HOOKS if hook in vars(rule_class)]
     if len(defined) != 1:
         found.append(f"defines {len(defined)} hooks, not one")
     return found
