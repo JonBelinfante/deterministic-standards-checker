@@ -87,8 +87,9 @@ def _external_volume_findings(tree: Node) -> list[Finding]:
         for forbidden in ("driver", "driver_opts", "labels"):
             where = key_node(node, forbidden)
             if where is not None:
-                detail = f"the external volume `{name}` cannot give "
-                detail += f"`{forbidden}`"
+                detail = (
+                    f"the external volume `{name}` cannot give `{forbidden}`"
+                )
                 found.append(Finding(where.line, where.column, detail))
     return found
 
@@ -169,7 +170,7 @@ class Network003(TreeRule):
 
 
 class Volume001(TreeRule):
-    """In a complete file, a named volume a service mounts is defined."""
+    """In a complete file, a named volume that is mounted is defined."""
 
     rule_id = "CMP-VOLUME-001"
     complete_only = True

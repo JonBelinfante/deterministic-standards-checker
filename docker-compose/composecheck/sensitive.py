@@ -91,12 +91,14 @@ def _mounted_path(item: Node) -> str | None:
         return None
     target = attribute(item, "target")
     if isinstance(target, Scalar):
-        absolute = target.value.startswith("/")
-        return target.value if absolute else SECRETS_DIR + target.value
+        return _target_path(target.value)
     source = attribute(item, "source")
-    if isinstance(source, Scalar):
-        return SECRETS_DIR + source.value
-    return None
+    return SECRETS_DIR + source.value if isinstance(source, Scalar) else None
+
+
+def _target_path(target: str) -> str:
+    # A target is under /run/secrets/ unless it is absolute.
+    return target if target.startswith("/") else SECRETS_DIR + target
 
 
 def words_of(node: Node | None) -> list[tuple[str, Scalar]]:
@@ -115,5 +117,8 @@ def words_of(node: Node | None) -> list[tuple[str, Scalar]]:
         return [(word, node) for word in node.value.split()]
     if not isinstance(node, Sequence):
         return []
-    scalars = [item for item in node.items if isinstance(item, Scalar)]
-    return [(word, item) for item in scalars for word in item.value.split()]
+    found = []
+    for item in node.items:
+        if isinstance(item, Scalar):
+            found += words_of(item)
+    return found

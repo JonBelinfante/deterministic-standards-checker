@@ -46,18 +46,20 @@ def split_outside_braces(text: str, separator: str) -> list[str]:
     Returns:
         The parts.
     """
-    parts, current, depth = [], "", 0
+    parts: list[str] = []
+    current: list[str] = []
+    depth = 0
     for char in text:
         if char == "{":
             depth += 1
         elif char == "}":
             depth = max(depth - 1, 0)
         if char == separator and not depth:
-            parts.append(current)
-            current = ""
+            parts.append("".join(current))
+            current = []
         else:
-            current += char
-    return parts + [current]
+            current.append(char)
+    return parts + ["".join(current)]
 
 
 def _judge_port(port: _Port, env: dict[str, str]) -> list[Finding]:
@@ -73,8 +75,10 @@ def _port_problem(port: _Port, env: dict[str, str]) -> str | None:
     # What is wrong with one port field.
     reference = whole_reference(port.text)
     if reference is None:
-        return f"the {port.label} must be a bare ${{VAR}} reference, not a " \
+        return (
+            f"the {port.label} must be a bare ${{VAR}} reference, not a "
             "literal"
+        )
     if reference.operator in DEFAULT_OPERATORS:
         return f"the {port.label} has a default, which is not allowed"
     if reference.name not in env:

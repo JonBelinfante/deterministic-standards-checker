@@ -22,7 +22,7 @@ ANCHOR_OR_TAG = ("&", "!")
 TAG = "!"
 COLON = ":"
 PLAIN = "plain"
-NO_KEY = "expected a key"
+NO_ENTRY_NAME = "expected a key"
 NO_VALUE = "expected a value"
 
 
@@ -112,10 +112,10 @@ def _flow_key_text(cur: Cursor) -> tuple[str, str]:
     if char in QUOTES:
         return read_quoted(cur, char)
     if not char or char in ",]}":
-        cur.error(NO_KEY)
+        cur.error(NO_ENTRY_NAME)
     key_text = read_plain_flow(cur)
     if not key_text:
-        cur.error(NO_KEY)
+        cur.error(NO_ENTRY_NAME)
     return key_text, PLAIN
 
 

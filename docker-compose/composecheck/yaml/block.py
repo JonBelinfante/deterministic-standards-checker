@@ -32,11 +32,12 @@ COMMENT = "#"
 COLON = ":"
 DASH = "-"
 QUOTES = ("'", '"')
-ANCHOR_OR_TAG = ("&", "!")
+TAG = "!"
+ANCHOR_OR_TAG = ("&", TAG)
 PLAIN = "plain"
 NO_COLON = "expected ':' after the key"
-NO_KEY = "expected a key"
-NO_COMPLEX_KEY = "complex keys are not supported"
+NO_ENTRY_NAME = "expected a key"
+NO_COMPLEX_ENTRY = "complex keys are not supported"
 BAD_INDENTATION = "bad indentation"
 
 
@@ -104,7 +105,7 @@ def read_key(cur: Cursor) -> Scalar:
         cur.error(NO_COLON, end)
     value = cur.text[start:end].rstrip(BLANKS)
     if not value:
-        cur.error(NO_KEY)
+        cur.error(NO_ENTRY_NAME)
     cur.pos = end
     return Scalar(line, column, value, PLAIN)
 
@@ -113,11 +114,11 @@ def _reject_key_start(cur: Cursor, char: str, start: int) -> None:
     # A key cannot be a complex key, an anchor, alias or tag, a dash, or
     # start with a flow or special character.
     if char == "?" and cur.char(start + 1) in _BLANK_AFTER:
-        cur.error(NO_COMPLEX_KEY)
-    if char in ("&", "*", "!"):
+        cur.error(NO_COMPLEX_ENTRY)
+    if char in ("&", "*", TAG):
         cur.error("anchors, aliases and tags cannot be used on a key")
     if _is_dash(cur) or char in ",]}[{%@`|>":
-        cur.error(NO_KEY)
+        cur.error(NO_ENTRY_NAME)
 
 
 def _plain_key_end(cur: Cursor, start: int) -> int:
@@ -234,9 +235,9 @@ def read_below(
     if following is not None and not at_document_boundary(cur):
         if following > parent_indent:
             return read_node(cur, parent_indent, depth, allow_compact=True)
-        if following == parent_indent and same_indent_sequence:
-            if _is_dash(cur):
-                return read_sequence(cur, following, depth)
+        level = following == parent_indent and same_indent_sequence
+        if level and _is_dash(cur):
+            return read_sequence(cur, following, depth)
     return Scalar(line, column, "", "empty")
 
 
@@ -289,19 +290,23 @@ def _read_here(cur: Cursor, parent_indent: int, place: _Place) -> Node:
         value, style = read_block_scalar(cur, parent_indent)
         return Scalar(place.line, place.column, value, style)
     if char in ("[", "{"):
-        node = read_flow(cur, place.depth)
-        cur.end_of_value()
-        return node
-    if char in QUOTES:
-        return _read_quoted_node(cur, char, place)
-    return _read_block_or_plain(cur, char, place)
+        return _read_flow_node(cur, place.depth)
+    reader = _read_quoted_node if char in QUOTES else _read_block_or_plain
+    return reader(cur, char, place)
+
+
+def _read_flow_node(cur: Cursor, depth: int) -> Node:
+    # A flow collection that is the whole value.
+    node = read_flow(cur, depth)
+    cur.end_of_value()
+    return node
 
 
 def _skip_anchors(cur: Cursor) -> None:
     # Read the `&anchor` marks in front of a node; a tag is not
     # supported.
     while cur.char() in ANCHOR_OR_TAG:
-        if cur.char() == "!":
+        if cur.char() == TAG:
             cur.error("explicit tags are not supported")
         start = cur.pos
         cur.pos += 1
@@ -358,7 +363,7 @@ def _read_plain(cur: Cursor, char: str, place: _Place) -> Scalar:
     if char in ",]}%@`":
         cur.error("this character cannot start a plain scalar")
     if char == "?" and cur.char(cur.pos + 1) in _BLANK_AFTER:
-        cur.error(NO_COMPLEX_KEY)
+        cur.error(NO_COMPLEX_ENTRY)
     value = read_plain_block(cur)
     cur.end_of_value()
     return Scalar(place.line, place.column, value, PLAIN)

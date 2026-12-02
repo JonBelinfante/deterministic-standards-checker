@@ -190,6 +190,21 @@ def _parse(
         return None, code if isinstance(code, int) else EXIT_INPUT_ERROR
 
 
+def _context(
+    catalogue: Catalogue | None,
+    rule_classes: Sequence[type[Rule]] | None,
+    clock: Callable[[], int] | None,
+    out: TextIO,
+) -> _Context:
+    # What a command works with, with the packaged defaults.
+    return _Context(
+        catalogue if catalogue is not None else Catalogue.load(),
+        rule_classes if rule_classes is not None else RULES,
+        clock,
+        out,
+    )
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -201,8 +216,8 @@ def main(
 ) -> int:
     """Run the command line.
 
-    The catalogue, the rule classes and the clock default to the packaged
-    ones; the tests give their own.
+    The catalogue, the rule classes and the clock default to the
+    packaged ones; the tests give their own.
 
     Args:
         argv: The arguments after the program name.
@@ -221,15 +236,7 @@ def main(
     if args is None:
         return code
     try:
-        return _run(
-            args,
-            _Context(
-                catalogue if catalogue is not None else Catalogue.load(),
-                rule_classes if rule_classes is not None else RULES,
-                clock,
-                out,
-            ),
-        )
+        return _run(args, _context(catalogue, rule_classes, clock, out))
     except InputError as error:
         err.write(f"composecheck: {error}\n")
         return EXIT_INPUT_ERROR

@@ -26,7 +26,14 @@ __all__ = [
 ]
 
 EXTENSION_PREFIX = "x-"
-TOP_LEVEL_ORDER = ("services", "networks", "volumes", "configs", "secrets")
+_SERVICES = "services"
+_NETWORKS = "networks"
+_VOLUMES = "volumes"
+_CONFIGS = "configs"
+_SECRETS = "secrets"
+_HOST = "_HOST"
+_HOSTNAME = "_HOSTNAME"
+TOP_LEVEL_ORDER = (_SERVICES, _NETWORKS, _VOLUMES, _CONFIGS, _SECRETS)
 SERVICE_ORDER = (
     "image",
     "build",
@@ -35,10 +42,10 @@ SERVICE_ORDER = (
     "entrypoint",
     "ports",
     "expose",
-    "networks",
-    "volumes",
-    "configs",
-    "secrets",
+    _NETWORKS,
+    _VOLUMES,
+    _CONFIGS,
+    _SECRETS,
     "env_file",
     "environment",
     "labels",
@@ -48,7 +55,7 @@ SERVICE_ORDER = (
     "depends_on",
     "restart",
 )
-NAME_SECTIONS = ("services", "networks", "volumes", "secrets", "configs")
+NAME_SECTIONS = (_SERVICES, _NETWORKS, _VOLUMES, _SECRETS, _CONFIGS)
 PLACEHOLDER_WORDS = (
     "foo",
     "bar",
@@ -63,8 +70,8 @@ PLACEHOLDER_WORDS = (
     "sample",
 )
 RESERVED_PREFIX = "com.docker.compose."
-ENVIRONMENT_HOST_SUFFIXES = ("_HOST", "_HOSTNAME")
-ENVIRONMENT_NAME_SUFFIXES = ("_HOST", "_HOSTNAME", "_NAME", "_URL", "_VERSION")
+ENVIRONMENT_HOST_SUFFIXES = (_HOST, _HOSTNAME)
+ENVIRONMENT_NAME_SUFFIXES = (_HOST, _HOSTNAME, "_NAME", "_URL", "_VERSION")
 PORT_SUFFIX = "_PORT"
 SENSITIVE_WORDS = (
     "PASSWORD",

@@ -24,6 +24,7 @@ from composecheck.yaml.cursor import (
     at_document_marker,
     BYTE_ORDER_MARK,
     Cursor,
+    MARKER,
 )
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.marks import Mark
@@ -97,7 +98,7 @@ def _leading_marker(cur: Cursor) -> Document | None:
     # follows it or a second document starts.
     if not at_document_marker(cur):
         return None
-    cur.pos += 3
+    cur.pos += len(MARKER)
     cur.end_of_value()
     if cur.next_content_line() is None:
         return _empty(cur)

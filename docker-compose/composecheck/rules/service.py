@@ -64,9 +64,10 @@ class Service001(ServiceRule):
 
 def _name_findings(container: Node) -> list[Finding]:
     # What is wrong with a container name.
-    if isinstance(container, Scalar):
-        if CONTAINER_NAME.fullmatch(container.value):
-            return []
+    if isinstance(container, Scalar) and CONTAINER_NAME.fullmatch(
+        container.value
+    ):
+        return []
     detail = (
         "`container_name` must start with a letter or digit and use only "
         "letters, digits, `_`, `.` and `-`"
@@ -193,12 +194,18 @@ def _dependency_finding(
             "service_completed_successfully"
         )
         return Finding(condition.line, condition.column, detail)
-    if condition.value != "service_healthy" or key.value not in defined:
-        return None
-    if "healthcheck" in defined[key.value]:
-        return None
-    detail = f"`{key.value}` is waited on as healthy but defines no "
-    return Finding(key.line, key.column, detail + "`healthcheck`")
+    waits = condition.value == "service_healthy" and key.value in defined
+    if waits and "healthcheck" not in defined[key.value]:
+        return _unchecked_finding(key)
+    return None
+
+
+def _unchecked_finding(key: Scalar) -> Finding:
+    # A dependency waited on as healthy that cannot become healthy.
+    detail = (
+        f"`{key.value}` is waited on as healthy but defines no `healthcheck`"
+    )
+    return Finding(key.line, key.column, detail)
 
 
 class Service006(ServiceRule):

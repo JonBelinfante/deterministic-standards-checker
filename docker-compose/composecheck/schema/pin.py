@@ -20,7 +20,6 @@ __all__ = [
     "load",
 ]
 
-from collections.abc import Set
 import functools
 import hashlib
 import json
@@ -65,7 +64,7 @@ def check_bytes(
     return schema
 
 
-def _check_keywords(schema: object, supported: Set[str], where: str) -> None:
+def _check_keywords(schema: object, supported: set[str], where: str) -> None:
     # Refuse a schema, or a sub-schema, that cannot be used.
     if isinstance(schema, bool):
         return
@@ -76,7 +75,7 @@ def _check_keywords(schema: object, supported: Set[str], where: str) -> None:
 
 
 def _check_key(
-    key: str, value: object, supported: Set[str], where: str
+    key: str, value: object, supported: set[str], where: str
 ) -> None:
     # Check the sub-schemas that one keyword holds, and refuse a keyword
     # that is not supported.
@@ -92,7 +91,7 @@ def _check_key(
 
 
 def _check_holder(
-    key: str, value: object, supported: Set[str], where: str
+    key: str, value: object, supported: set[str], where: str
 ) -> None:
     # A keyword that holds a map, a list or items.
     if key in SCHEMA_MAPS:
@@ -105,7 +104,7 @@ def _check_holder(
             _check_keywords(sub, supported, f"{where}/{key}[{index}]")
 
 
-def _check_items(value: object, supported: Set[str], where: str) -> None:
+def _check_items(value: object, supported: set[str], where: str) -> None:
     # The tuple form of items is not supported.
     if isinstance(value, list):
         raise DidNotRunError(

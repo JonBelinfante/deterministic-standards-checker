@@ -57,7 +57,9 @@ def _judge(
     problem: Callable[[str], str | None],
 ) -> Outcome:
     # Judge every name of the sections; not applicable with no names.
-    keys = [key for section in sections for key in _names_in(tree, section)]
+    keys = list(
+        chain.from_iterable(_names_in(tree, section) for section in sections)
+    )
     if not keys:
         return Outcome()
     findings = []

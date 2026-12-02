@@ -104,10 +104,11 @@ class Validator:
     def evaluated(self, node: Mapping, schema: dict[str, object]) -> set[str]:
         """Give the keys of a mapping that a schema evaluates.
 
-        They are those named by properties or patternProperties, taken by
-        additionalProperties, or evaluated by a reference or a sub-schema
-        that holds for the node. The keyword unevaluatedProperties itself
-        is not counted here; it is the one that uses this result.
+        They are those named by properties or patternProperties,
+        taken by additionalProperties, or evaluated by a reference or a
+        sub-schema that holds for the node. The keyword
+        unevaluatedProperties itself is not counted here; it is the one
+        that uses this result.
 
         Args:
             node: The mapping.

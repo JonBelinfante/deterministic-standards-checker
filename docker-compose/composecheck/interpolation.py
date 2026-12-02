@@ -65,15 +65,15 @@ def references(text: str) -> list[Reference]:
 
 def _step(text: str, index: int) -> tuple[Reference | None, int]:
     # The reference at an index, if one starts there, and the index to
-    # read next. A lone dollar sign is not a reference.
-    if text[index] != DOLLAR:
-        return None, index + 1
+    # read next. A lone dollar sign is not a reference, and `$$` is an
+    # escaped dollar.
     if text.startswith("$$", index):
         return None, index + 2
     if text.startswith(BRACE, index):
         found = _braced(text, index)
         return found, found.end
-    match = NAME.match(text, index + 1)
+    dollar = text[index] == DOLLAR
+    match = NAME.match(text, index + 1) if dollar else None
     if match is None:
         return None, index + 1
     plain = Reference(

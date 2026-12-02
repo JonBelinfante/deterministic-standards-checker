@@ -12,6 +12,7 @@ from __future__ import annotations
 __all__ = [
     "Cursor",
     "FLOW_SPACE",
+    "MARKER",
     "MAX_DEPTH",
     "at_document_boundary",
     "at_document_end",
@@ -144,13 +145,7 @@ class Cursor:
 
     def skip_spaces(self) -> None:
         """Skip spaces and tabs on this line."""
-        self.pos = self._past_blanks(self.pos)
-
-    def _past_blanks(self, pos: int) -> int:
-        # The first index at or after `pos` that is not a blank.
-        while pos < self.size and self.text[pos] in BLANKS:
-            pos += 1
-        return pos
+        self.pos = _past_blanks(self, self.pos)
 
     def at_line_end(self) -> bool:
         """Say whether only spaces and a comment remain on this line.
@@ -158,7 +153,7 @@ class Cursor:
         Returns:
             True when nothing else remains.
         """
-        end = self._past_blanks(self.pos)
+        end = _past_blanks(self, self.pos)
         if end >= self.size or self.text[end] == NEWLINE:
             return True
         return self.text[end] == COMMENT and end > self.pos
@@ -173,21 +168,8 @@ class Cursor:
 
     def skip_flow_space(self) -> None:
         """Skip blanks and comments inside a flow collection."""
-        while self._skip_one_flow_space():
+        while _skip_one_flow_space(self):
             pass
-
-    def _skip_one_flow_space(self) -> bool:
-        # Skip one blank character or one comment, if one is next.
-        char = self.char()
-        if char and char in FLOW_SPACE:
-            self.pos += 1
-            return True
-        if char != COMMENT:
-            return False
-        if self.pos and self.text[self.pos - 1] not in FLOW_SPACE:
-            return False
-        self.pos = self.eol(self.pos)
-        return True
 
     def scan_from(self, start: int) -> int | None:
         """Move to the first content character from a line start.
@@ -204,7 +186,7 @@ class Cursor:
         """
         line_start = start
         while line_start < self.size:
-            first = self._past_blanks(line_start)
+            first = _past_blanks(self, line_start)
             if first >= self.size:
                 break
             if self.text[first] == NEWLINE:
@@ -252,6 +234,27 @@ class Cursor:
         """
         if depth > MAX_DEPTH:
             self.error(f"the file nests more than {MAX_DEPTH} levels", pos)
+
+
+def _past_blanks(cur: Cursor, pos: int) -> int:
+    # The first index at or after `pos` that is not a blank.
+    while pos < cur.size and cur.text[pos] in BLANKS:
+        pos += 1
+    return pos
+
+
+def _skip_one_flow_space(cur: Cursor) -> bool:
+    # Skip one blank character or one comment, if one is next.
+    char = cur.char()
+    if char and char in FLOW_SPACE:
+        cur.pos += 1
+        return True
+    if char != COMMENT:
+        return False
+    if cur.pos and cur.text[cur.pos - 1] not in FLOW_SPACE:
+        return False
+    cur.pos = cur.eol(cur.pos)
+    return True
 
 
 def _at_line_marker(cur: Cursor, marker: str) -> bool:

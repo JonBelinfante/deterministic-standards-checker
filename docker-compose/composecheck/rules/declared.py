@@ -157,7 +157,10 @@ class Config001(TreeRule):
 
 
 class Config003(TreeRule):
-    """A config has exactly one of `file`, `environment` or `content`."""
+    """A config has exactly one source.
+
+    The source is `file`, `environment` or `content`.
+    """
 
     rule_id = "CMP-CONFIG-003"
 

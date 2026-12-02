@@ -23,21 +23,28 @@ from composecheck.yaml.cursor import Cursor
 
 HEX_DIGITS = "0123456789abcdefABCDEF"
 HEX_LENGTH = {"x": 2, "u": 4, "U": 8}
+TAB = "\t"
+SPACE = " "
+DOUBLE = '"'
+BACKSLASH = "\\"
+HEX_BASE = 16
+LAST_CODE_POINT = 0x10FFFF
+SURROGATES = range(0xD800, 0xE000)
 ESCAPES = {
     "0": "\0",
     "a": "\a",
     "b": "\b",
-    "t": "\t",
-    "\t": "\t",
+    "t": TAB,
+    TAB: TAB,
     "n": "\n",
     "v": "\v",
     "f": "\f",
     "r": "\r",
     "e": "\x1b",
-    " ": " ",
-    '"': '"',
+    SPACE: SPACE,
+    DOUBLE: DOUBLE,
     "/": "/",
-    "\\": "\\",
+    BACKSLASH: BACKSLASH,
     "N": "\x85",
     "_": "\xa0",
     "L": " ",
@@ -48,7 +55,6 @@ BLANKS = " \t"
 BLANKS_AND_END = " \t\n"
 COMMENT = "#"
 SINGLE = "'"
-DOUBLE = '"'
 FLOW_STOP = ",[]{}"
 NAME_STOP = BLANKS_AND_END + FLOW_STOP
 INDICATORS = "+-0123456789"
@@ -122,7 +128,7 @@ def read_double(cur: Cursor) -> str:
         if text[index] == DOUBLE:
             cur.pos = index + 1
             return "".join(out)
-        if text[index] == "\\":
+        if text[index] == BACKSLASH:
             piece, index = _escape(cur, index, start)
         else:
             piece, index = text[index], index + 1
@@ -152,8 +158,8 @@ def _hex_escape(cur: Cursor, index: int, letter: str) -> tuple[str, int]:
         digit not in HEX_DIGITS for digit in digits
     ):
         cur.error(BAD_ESCAPE, index)
-    code = int(digits, 16)
-    if code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
+    code = int(digits, HEX_BASE)
+    if code > LAST_CODE_POINT or code in SURROGATES:
         cur.error(BAD_ESCAPE, index)
     return chr(code), index + 2 + length
 
@@ -216,11 +222,11 @@ def read_plain_flow(cur: Cursor) -> str:
         if piece:
             parts.append(piece)
         cur.pos = end
-        more = _continues_below(cur, bool(parts))
-    return " ".join(parts)
+        more = _continues_below(cur, started=bool(parts))
+    return SPACE.join(parts)
 
 
-def _continues_below(cur: Cursor, started: bool, /) -> bool:
+def _continues_below(cur: Cursor, *, started: bool) -> bool:
     # Whether a flow scalar goes on after the line break at the cursor,
     # which is then skipped.
     if cur.char() != NEWLINE:
@@ -280,7 +286,7 @@ def read_block_scalar(cur: Cursor, parent_indent: int) -> tuple[str, str]:
         body = NEWLINE.join("" if line is None else line for line in lines)
     else:
         body = _fold(lines)
-    ending = _ending(chomp, trailing, bool(lines))
+    ending = _ending(chomp, trailing, has_lines=bool(lines))
     return (body + ending if lines else ending), style
 
 
@@ -327,10 +333,8 @@ def _content_lines(
         if not line.strip(BLANKS):
             lines.append(None)
         else:
-            indent = len(line) - len(line.lstrip(" "))
-            if content_indent is None and indent > parent_indent:
-                content_indent = indent
-            if content_indent is None or indent < content_indent:
+            content_indent = _indent_in(line, parent_indent, content_indent)
+            if content_indent is None:
                 break
             lines.append(line[content_indent:])
         start = end + 1
@@ -339,7 +343,18 @@ def _content_lines(
     return lines
 
 
-def _ending(chomp: str, trailing: int, has_lines: bool, /) -> str:
+def _indent_in(
+    line: str, parent_indent: int, known: int | None
+) -> int | None:
+    # The content indentation, or None when the line is outside the
+    # block. The first content line gives it when it is not yet known.
+    indent = len(line) - len(line.lstrip(SPACE))
+    if known is None:
+        return indent if indent > parent_indent else None
+    return known if indent >= known else None
+
+
+def _ending(chomp: str, trailing: int, *, has_lines: bool) -> str:
     # The line feeds after a block scalar: clip gives one, strip none,
     # keep all of them. With no content, only keep gives any.
     if not has_lines:
@@ -360,7 +375,7 @@ def _fold(lines: list[str | None]) -> str:
             newlines += 1
             continue
         if have_content:
-            out.append(NEWLINE * newlines if newlines else " ")
+            out.append(NEWLINE * newlines if newlines else SPACE)
         else:
             out.append(NEWLINE * newlines)
         out.append(line)

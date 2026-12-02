@@ -65,7 +65,9 @@ def _no_literal(value: str | None) -> bool:
     if value is None:
         return True
     reference = whole_reference(value)
-    return reference is not None and reference.operator not in DEFAULT_OPERATORS
+    if reference is None:
+        return False
+    return reference.operator not in DEFAULT_OPERATORS
 
 
 def _at(variable: Variable, detail: str) -> Finding:
@@ -158,7 +160,10 @@ def _env_file_path(item: Node | None) -> Node | None:
 
 
 class Env003(ServiceRule):
-    """A relative `env_file:` path, in the string, list and long forms."""
+    """An `env_file:` path is relative.
+
+    This holds in the string, list and long forms.
+    """
 
     rule_id = "CMP-ENV-003"
 

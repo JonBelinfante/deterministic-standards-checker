@@ -22,6 +22,7 @@ CHECKER = "composecheck"
 CONFORMS = "conforms"
 DOES_NOT_CONFORM = "does-not-conform"
 RESULT = "result"
+NEWLINE = "\n"
 
 
 @dataclass(frozen=True)
@@ -127,10 +128,10 @@ def render_text(verdict: Verdict) -> str:
         f"{header['rulesChecked']} of {header['rulesInStandard']} rules "
         "checked"
     )
-    return "\n".join(lines) + "\n"
+    return NEWLINE.join(lines) + NEWLINE
 
 
-def _verdict_word(conforms: bool, /) -> str:
+def _verdict_word(*, conforms: bool) -> str:
     # The word of a result in JSON.
     return CONFORMS if conforms else DOES_NOT_CONFORM
 
@@ -153,7 +154,7 @@ def _file_data(result: FileResult) -> dict[str, object]:
     return {
         "path": result.path,
         "kind": result.kind,
-        RESULT: _verdict_word(result.conforms),
+        RESULT: _verdict_word(conforms=result.conforms),
         "rulesApplied": result.applied,
         "rulesNotApplicable": result.not_applicable,
         "findings": [_finding_data(report) for report in result.reports],
@@ -172,6 +173,6 @@ def render_json(verdict: Verdict) -> str:
     data = {
         "header": verdict.header,
         "files": [_file_data(result) for result in verdict.files],
-        RESULT: _verdict_word(verdict.conforms),
+        RESULT: _verdict_word(conforms=verdict.conforms),
     }
-    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(data, indent=2, ensure_ascii=False) + NEWLINE
