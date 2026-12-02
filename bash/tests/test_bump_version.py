@@ -190,6 +190,19 @@ class TheBump(unittest.TestCase):
     def test_without_a_previous_tag_there_are_no_decisions_to_list(self):
         self.assertEqual(bump.decisions_since(self.root, ""), [])
 
+    def test_the_previous_tag_is_a_bash_tag_not_that_of_another_flavour(self):
+        import subprocess
+        from pathlib import Path
+        root = Path(self.root)
+        steps = (["init", "-q"], ["add", "."],
+                 ["-c", "user.name=t", "-c", "user.email=t@example.com",
+                  "commit", "-q", "-m", "x"],
+                 ["tag", "v1.0.0"], ["tag", "compose-v1.0.0"])
+        for step in steps:
+            subprocess.run(["git", *step], cwd=root, check=True,
+                           capture_output=True)
+        self.assertEqual(bump.previous_tag(root), "v1.0.0")
+
 
 if __name__ == "__main__":
     unittest.main()

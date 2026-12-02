@@ -227,9 +227,11 @@ def previous_tag(root: Path) -> str:
         root: The project folder.
 
     Returns:
-        The tag, or an empty string when there is none.
+        The tag, or an empty string when there is none. Only a Bash tag
+        (`vX.Y.Z`) counts, not that of another flavour.
     """
-    done = git(root, "describe", "--tags", "--abbrev=0")
+    done = git(root, "describe", "--tags", "--abbrev=0",
+               "--match", "v[0-9]*")
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
