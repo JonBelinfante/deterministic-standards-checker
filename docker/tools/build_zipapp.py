@@ -1,56 +1,120 @@
-"""Build the single-file deliverable: dist/dockerfilecheck.pyz and dist/dockerfilecheck.pyz.sha256 (PRD AC15, AC17; Dockerfile decision 003 and the Bash decision 008 pattern).
+#!/usr/bin/env python3
+# python-kind: script
+"""Build the single-file checker and its checksum.
 
-The same files always give the same bytes: entries are sorted, every timestamp is 1 January 1980, nothing is
-compressed (so no zlib version can change the output), `__pycache__` is left out, and the first line is fixed.
+Usage:
+    python3 -B -m tools.build_zipapp [OUTPUT_DIR]
 
-    python3 -B -m tools.build_zipapp [OUTPUT_DIR]       (default: dist)
+The same files always give the same bytes. The entries are sorted, every
+time stamp is 1 January 1980, nothing is compressed so that no zlib
+version can change the output, caches are left out, and the first line
+is fixed.
+
+Exit codes:
+    0  the file and its checksum were written.
 """
+
+from __future__ import annotations
+
 import hashlib
-import os
+from pathlib import Path
+import stat
 import sys
 import zipfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = "dockerfilecheck"
+ARCHIVE = "dockerfilecheck.pyz"
+CHECKSUM = ".sha256"
+ENCODING = "utf-8"
 SHEBANG = b"#!/usr/bin/env python3\n"
-MAIN = b"import sys\n\nfrom dockerfilecheck.cli import main\n\nsys.exit(main(sys.argv[1:]))\n"
+MAIN = (
+    b"import sys\n\nfrom dockerfilecheck.cli import main\n\n"
+    b"sys.exit(main(sys.argv[1:]))\n"
+)
 KEEP = (".py", ".json", ".txt")
+CACHE = "__pycache__"
+EPOCH = (1980, 1, 1, 0, 0, 0)
+FILE_MODE = 0o644
+PROGRAM_MODE = 0o755
+UNIX = 3
+MODE_SHIFT = 16
+EXIT_OK = 0
 
 
-def package_files():
-    """(name inside the archive, path on disk) for every file of the package, sorted by name."""
-    found = []
-    for folder, dirs, names in os.walk(os.path.join(ROOT, "dockerfilecheck")):
-        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-        for name in sorted(names):
-            if name.endswith(KEEP):
-                path = os.path.join(folder, name)
-                found.append((os.path.relpath(path, ROOT).replace(os.sep, "/"), path))
+def package_files() -> list[tuple[str, Path]]:
+    """List the files of the package that the archive carries.
+
+    Returns:
+        The name inside the archive and the path on disk, by name.
+    """
+    found = [
+        (path.relative_to(ROOT).as_posix(), path)
+        for path in (ROOT / PACKAGE).rglob("*")
+        if path.suffix in KEEP and CACHE not in path.parts
+    ]
     return sorted(found)
 
 
-def build(out_dir: str) -> str:
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "dockerfilecheck.pyz")
-    entries = [("__main__.py", MAIN)]
-    for name, path in package_files():
-        with open(path, "rb") as source:
-            entries.append((name, source.read()))
-    with open(target, "wb") as f:
-        f.write(SHEBANG)
-        with zipfile.ZipFile(f, "w", zipfile.ZIP_STORED) as archive:
-            for name, data in sorted(entries):
-                info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+def entries() -> list[tuple[str, bytes]]:
+    """Read every entry of the archive.
+
+    Returns:
+        The name and the bytes of each entry, by name.
+    """
+    found = [("__main__.py", MAIN)]
+    found.extend((name, path.read_bytes()) for name, path in package_files())
+    return sorted(found)
+
+
+def write_archive(target: Path) -> None:
+    """Write the archive with fixed bytes.
+
+    Args:
+        target: The path of the file.
+    """
+    with target.open("wb") as handle:
+        handle.write(SHEBANG)
+        with zipfile.ZipFile(handle, "w", zipfile.ZIP_STORED) as archive:
+            for name, data in entries():
+                info = zipfile.ZipInfo(name, date_time=EPOCH)
                 info.compress_type = zipfile.ZIP_STORED
-                info.external_attr = 0o644 << 16
-                info.create_system = 3
+                info.external_attr = FILE_MODE << MODE_SHIFT
+                info.create_system = UNIX
                 archive.writestr(info, data)
-    os.chmod(target, 0o755)
-    with open(target, "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()
-    with open(target + ".sha256", "w", encoding="utf-8") as f:
-        f.write(f"{digest}  dockerfilecheck.pyz\n")
+    target.chmod(PROGRAM_MODE | stat.S_IFREG)
+
+
+def build(out_dir: Path | str) -> str:
+    """Build the archive and write its checksum beside it.
+
+    Args:
+        out_dir: The folder to write to, as text or a path. It is made
+            when it is missing.
+
+    Returns:
+        The SHA-256 of the archive, in hexadecimal.
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / ARCHIVE
+    write_archive(target)
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    line = f"{digest}  {ARCHIVE}\n"
+    (out_dir / (ARCHIVE + CHECKSUM)).write_text(line, encoding=ENCODING)
     return digest
 
 
+def main() -> int:
+    """Build into the folder that the command line names.
+
+    Returns:
+        The exit code.
+    """
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
+    print(build(out_dir))
+    return EXIT_OK
+
+
 if __name__ == "__main__":
-    print(build(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist")))
+    sys.exit(main())

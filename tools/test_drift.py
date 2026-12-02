@@ -37,7 +37,6 @@ NAMES = re.compile(
 )
 
 BUILD_PLUGIN = "build_plugin.py"
-BUILD_ZIPAPP = "build_zipapp.py"
 BUMP_VERSION = "bump_version.py"
 MAKE_CLAUSES = "make_clauses.py"
 PLUGIN_INSTALL = "plugin_install.py"
@@ -74,7 +73,7 @@ OTHERS = [COMPOSE, DOCKER]
 # Compose against Dockerfile: (module, function) -> reason. Everything
 # else shared must be identical.
 PAIR = {
-    (BUILD_PLUGIN, "build"): (
+    (BUILD_PLUGIN, "copy_references"): (
         "The files the plugin copies: .yaml and .env.example for "
         "Compose, .Dockerfile for Dockerfile."
     ),
@@ -96,10 +95,9 @@ PAIR = {
 
 # Bash against Compose: (module, function) -> reason.
 BASH_PAIR = {
-    (BUILD_PLUGIN, "build"): BASH_LAYOUT,
+    (BUILD_PLUGIN, "copy_references"): BASH_LAYOUT,
+    (BUILD_PLUGIN, "main"): BASH_LAYOUT,
     (BUILD_PLUGIN, "marketplace"): BASH_LAYOUT,
-    (BUILD_ZIPAPP, "build"): BASH_LAYOUT,
-    (BUILD_ZIPAPP, "package_files"): BASH_LAYOUT,
     (BUMP_VERSION, "check"): (
         "Bash also checks the places in the root README and CLAUDE.md, "
         "with repository-rooted paths."
@@ -136,10 +134,6 @@ BASH_PAIR = {
 # have it, reason).
 SOME = {
     (BUILD_PLUGIN, "default_target"): ([BASH], BASH_LAYOUT),
-    (BUILD_PLUGIN, "version"): (OTHERS, (
-        "Compose and Dockerfile read the version from their own "
-        "package; Bash from its own."
-    )),
     (MAKE_CLAUSES, "load_clauses"): (OTHERS, CLAUSE_OTHER),
     (MAKE_CLAUSES, "_missing_samples"): (OTHERS, CLAUSE_OTHER),
     (MAKE_CLAUSES, "_write_manifest"): ([BASH], CLAUSE_FAMILY),
