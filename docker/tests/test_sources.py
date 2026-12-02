@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dockerfilecheck import sources
 from dockerfilecheck.deadline import Deadline
-from dockerfilecheck.exits import DidNotRun, InputError
+from dockerfilecheck.exits import DidNotRunError, InputError
 from tests.fakes import FakeClock
 
 
@@ -88,7 +88,7 @@ class TheSources(unittest.TestCase):
             deadline.check = check
             return deadline
 
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             sources.load(self.root, ["a.Dockerfile"], factory)
         self.assertEqual(calls[0], "a.Dockerfile")
 

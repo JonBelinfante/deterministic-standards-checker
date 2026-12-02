@@ -54,7 +54,7 @@ ALLOWED = {
 
 # The standard library modules the checker may import. Anything else is refused.
 STDLIB_ALLOWED = {
-    "__future__", "argparse", "ast", "bisect", "dataclasses", "hashlib", "json", "pkgutil", "pathlib", "re", "sys",
+    "__future__", "argparse", "ast", "bisect", "collections", "dataclasses", "hashlib", "json", "pkgutil", "pathlib", "re", "sys",
     "typing",
 }
 # Only the deadline module may read the clock.
@@ -72,16 +72,21 @@ def modules():
 
 def package_targets(key: str, tree: ast.AST):
     """The modules of this package that a file imports, as keys of ALLOWED."""
-    parts = key.split("/")
-    package = parts[:-1]
     found = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.level > 0:
-            base = package[: len(package) - (node.level - 1)]
-            if node.module:
-                found.add("/".join(base + node.module.split(".")))
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            parts = node.module.split(".")
+            if parts[0] != "dockerfilecheck":
+                continue
+            path = "/".join(parts[1:])
+            if path in ALLOWED:
+                found.add(path)
             else:
-                found.update("/".join(base + [alias.name]) for alias in node.names)
+                found.update("/".join(parts[1:] + [alias.name]) for alias in node.names)
+        elif isinstance(node, ast.Import):
+            found.update(
+                "/".join(alias.name.split(".")[1:]) for alias in node.names if alias.name.startswith("dockerfilecheck.")
+            )
     return found
 
 

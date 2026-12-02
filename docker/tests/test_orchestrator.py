@@ -3,7 +3,7 @@ and faults. It is tested with fake rules and a fake catalogue, so it does not de
 import unittest
 
 from dockerfilecheck.deadline import Deadline
-from dockerfilecheck.exits import DidNotRun
+from dockerfilecheck.exits import DidNotRunError
 from dockerfilecheck.orchestrator import Orchestrator
 from dockerfilecheck.rules.base import Outcome
 from dockerfilecheck.sources import SourceFile, parsed
@@ -64,7 +64,7 @@ class TheOrchestrator(unittest.TestCase):
 
     def test_a_rule_that_raises_stops_the_run_with_did_not_run(self):
         orchestrator = Orchestrator(self.cat, [Raises("DKF-TEST-001")], no_clock_deadline())
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             orchestrator.check([source("a.Dockerfile")])
         self.assertIn("DKF-TEST-001", caught.exception.reason)
         self.assertIn("ValueError", caught.exception.reason)
@@ -74,37 +74,37 @@ class TheOrchestrator(unittest.TestCase):
             def check(self, source):
                 return "not an outcome"
 
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             Orchestrator(self.cat, [Wrong("DKF-TEST-001", None)], no_clock_deadline()).check([source("a.Dockerfile")])
 
     def test_a_did_not_run_from_a_rule_is_passed_on_unchanged(self):
         class Stops(Fixed):
             def check(self, source):
-                raise DidNotRun("the rule says why")
+                raise DidNotRunError("the rule says why")
 
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             Orchestrator(self.cat, [Stops("DKF-TEST-001", None)], no_clock_deadline()).check([source("a.Dockerfile")])
         self.assertEqual(caught.exception.reason, "the rule says why")
 
     def test_a_rule_not_in_the_catalogue_is_refused_before_anything_runs(self):
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             Orchestrator(self.cat, [Fixed("DKF-TEST-999", Outcome(True))], no_clock_deadline())
 
     def test_a_rule_registered_twice_is_refused(self):
         rule = Fixed("DKF-TEST-001", Outcome(True))
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             Orchestrator(self.cat, [rule, Fixed("DKF-TEST-001", Outcome(True))], no_clock_deadline())
 
     def test_not_applicable_with_findings_is_an_internal_fault(self):
         rule = Fixed("DKF-TEST-001", Outcome(False, [finding(1, 1, "x")]))
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             Orchestrator(self.cat, [rule], no_clock_deadline()).check([source("a.Dockerfile")])
 
     def test_the_time_limit_is_checked_for_each_file(self):
         clock = FakeClock()
         from tests.fakes import Advances
         rule = Advances("DKF-TEST-001", clock, 6_000_000_000)
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             Orchestrator(self.cat, [rule], lambda: Deadline(clock)).check([source("a.Dockerfile")])
         self.assertIn("a.Dockerfile", caught.exception.reason)
 

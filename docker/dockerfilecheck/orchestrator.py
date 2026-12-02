@@ -2,7 +2,7 @@
 (design sections 4.6 and 4.7). It holds no rule logic and does no input or output.
 
 The catalogue, the rules and the deadline are given to it, not built here (dependency inversion, design 4.3). A rule that
-raises, returns something other than an Outcome, or reaches the time limit stops the run with DidNotRun (exit 3): an
+raises, returns something other than an Outcome, or reaches the time limit stops the run with DidNotRunError (exit 3): an
 internal fault is never a pass. A rule whose catalogue target is not the file's target is not applicable (decision 006).
 """
 from dataclasses import dataclass, field
@@ -10,7 +10,7 @@ from typing import Callable, List, Sequence
 
 from .catalogue import Catalogue
 from .deadline import Deadline
-from .exits import DidNotRun
+from .exits import DidNotRunError
 from .rules.base import Outcome, Rule
 from .sources import SourceFile
 from .target import target_of
@@ -47,10 +47,10 @@ class Orchestrator:
     def __init__(self, catalogue: Catalogue, rules: Sequence[Rule], deadline_factory: Callable[[], Deadline]) -> None:
         ids = [rule.id for rule in rules]
         if len(set(ids)) != len(ids):
-            raise DidNotRun("a rule is registered twice")
+            raise DidNotRunError("a rule is registered twice")
         for rule_id in ids:
             if not catalogue.has(rule_id):
-                raise DidNotRun(f"rule {rule_id} is not in the catalogue")
+                raise DidNotRunError(f"rule {rule_id} is not in the catalogue")
         self.catalogue = catalogue
         self.rules = sorted(rules, key=lambda rule: rule.id)
         self.deadline_factory = deadline_factory
@@ -74,7 +74,7 @@ class Orchestrator:
             deadline.check(source.path)
             if not outcome.applicable:
                 if outcome.findings:
-                    raise DidNotRun(f"rule {rule.id} reported findings on {source.path} but is not applicable")
+                    raise DidNotRunError(f"rule {rule.id} reported findings on {source.path} but is not applicable")
                 result.not_applicable.append(rule.id)
                 continue
             result.applied.append(rule.id)
@@ -96,10 +96,10 @@ class Orchestrator:
     def _run(rule: Rule, source: SourceFile) -> Outcome:
         try:
             outcome = rule.check(source)
-        except DidNotRun:
+        except DidNotRunError:
             raise
         except Exception as error:
-            raise DidNotRun(f"rule {rule.id} failed on {source.path} ({type(error).__name__})") from error
+            raise DidNotRunError(f"rule {rule.id} failed on {source.path} ({type(error).__name__})") from error
         if not isinstance(outcome, Outcome):
-            raise DidNotRun(f"rule {rule.id} did not return an outcome for {source.path}")
+            raise DidNotRunError(f"rule {rule.id} did not return an outcome for {source.path}")
         return outcome

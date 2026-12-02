@@ -16,7 +16,7 @@ from .exits import (
     EXIT_DID_NOT_RUN,
     EXIT_DOES_NOT_CONFORM,
     EXIT_INPUT_ERROR,
-    DidNotRun,
+    DidNotRunError,
     InputError,
 )
 from .orchestrator import Orchestrator
@@ -118,6 +118,6 @@ def main(argv: Optional[Sequence[str]] = None, *, catalogue: Optional[Catalogue]
     except InputError as error:
         err.write(f"dockerfilecheck: {error}\n")
         return EXIT_INPUT_ERROR
-    except DidNotRun as error:
+    except DidNotRunError as error:
         err.write(f"dockerfilecheck: did not run: {error.reason}\n")
         return EXIT_DID_NOT_RUN
