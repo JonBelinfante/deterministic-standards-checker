@@ -8,32 +8,29 @@ rules the checker enforces (PRD AC5).
 
 from __future__ import annotations
 
-import os
+from pathlib import Path
 import re
 import unittest
 
 from composecheck.catalogue import ID_PREFIX, Catalogue
 from tools import standard_docs
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 
 
-def standard() -> str:
-    with open(
-        os.path.join(ROOT, "docs", "compose-standard.md"), encoding="utf-8"
-    ) as f:
-        return f.read()
+def _standard() -> str:
+    return (ROOT / "docs" / "compose-standard.md").read_text(encoding="utf-8")
 
 
 class TheStandardDocument(unittest.TestCase):
     def test_the_tables_are_exactly_what_the_rule_data_generates(self):
-        document = standard()
+        document = _standard()
         self.assertEqual(
             standard_docs.render(document, Catalogue.load()), document
         )
 
     def test_every_rule_of_the_catalogue_appears_in_a_table(self):
-        document = standard()
+        document = _standard()
         for rule in Catalogue.load().rules:
             with self.subTest(rule=rule.id):
                 self.assertIn(
@@ -41,7 +38,7 @@ class TheStandardDocument(unittest.TestCase):
                 )
 
     def test_the_quick_reference_names_only_rules_that_exist(self):
-        document = standard()
+        document = _standard()
         quick = document.split(
             "## What every compose file must do"
         )[1].split("## Definitions")[0]
@@ -64,16 +61,15 @@ class TheCatalogue(unittest.TestCase):
         self.assertEqual(
             Catalogue.load().sha256,
             Catalogue.load(
-                os.path.join(ROOT, "composecheck", "data", "rules.json")
+                ROOT / "composecheck" / "data" / "rules.json"
             ).sha256
         )
 
     def test_rule_numbers_in_each_family_have_no_gaps(self):
         numbers = {}
         for rule in Catalogue.load().rules:
-            numbers.setdefault(rule.family, []).append(
-                int(rule.id.rsplit("-", 1)[1])
-            )
+            number = int(rule.id.rsplit("-", 1)[1])
+            numbers[rule.family] = numbers.get(rule.family, []) + [number]
         for family, found in numbers.items():
             with self.subTest(family=family):
                 self.assertEqual(sorted(found), list(range(1, len(found) + 1)))

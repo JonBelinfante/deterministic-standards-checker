@@ -24,7 +24,7 @@ from tests.fakes import catalogue, entry
 from tests.test_branches_yaml import fails
 
 
-def source_of(text, kind="complete"):
+def _source_of(text, kind="complete"):
     raw = text.encode("utf-8")
     document = parse(raw)
     return SourceFile("a.yaml", raw, kind, document.tree, None, document.marks)
@@ -40,11 +40,11 @@ class TheArcs(unittest.TestCase):
 
     def test_environment_47_to_46_a_non_scalar_item_names_nothing(self):
         text = "services:\n  web:\n    environment:\n      - {a: 1}\n"
-        self.assertEqual(Secret005().check(source_of(text)).findings, [])
+        self.assertEqual(Secret005().check(_source_of(text)).findings, [])
 
     def test_environment_199_to_196_a_port_neither_text_nor_map(self):
         text = "services:\n  web:\n    ports:\n      - - 80\n"
-        self.assertEqual(Env005().check(source_of(text)).findings, [])
+        self.assertEqual(Env005().check(_source_of(text)).findings, [])
 
     def test_environment_202_to_200_a_long_port_field_that_is_not_text(self):
         text = (
@@ -52,27 +52,27 @@ class TheArcs(unittest.TestCase):
             "1\n        target: 80\n"
         )
         self.assertEqual(
-            [f.detail for f in Env005().check(source_of(text)).findings],
+            [f.detail for f in Env005().check(_source_of(text)).findings],
             ["the target must be a bare ${VAR} reference, not a literal"])
 
     def test_environment_206_to_205_an_expose_item_that_is_not_text(self):
         text = "services:\n  web:\n    expose:\n      - a: 1\n"
-        self.assertEqual(Env005().check(source_of(text)).findings, [])
+        self.assertEqual(Env005().check(_source_of(text)).findings, [])
 
     def test_layout_21_to_15_two_keys_with_the_same_rank_are_in_order(self):
         text = "x-a: 1\nx-b: 2\nservices:\n  web:\n    image: x\n"
-        self.assertEqual(Layout001().check(source_of(text)).findings, [])
+        self.assertEqual(Layout001().check(_source_of(text)).findings, [])
 
     def test_resources_86_to_90_a_sequence_item_is_not_a_bind(self):
         text = "services:\n  web:\n    volumes:\n      - - ./data:/x\n"
-        self.assertEqual(Volume005().check(source_of(text)).findings, [])
+        self.assertEqual(Volume005().check(_source_of(text)).findings, [])
 
     def test_resources_88_to_90_a_long_volume_that_is_not_a_bind_mount(self):
         text = (
             "services:\n  web:\n    volumes:\n      - type: volume\n        "
             "source: /abs\n        target: /x\n"
         )
-        self.assertEqual(Volume005().check(source_of(text)).findings, [])
+        self.assertEqual(Volume005().check(_source_of(text)).findings, [])
 
     def test_objects_54_to_49_additional_properties_true_judges_nothing(self):
         validator = Validator({}, default_registry())

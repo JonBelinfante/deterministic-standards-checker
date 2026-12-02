@@ -27,7 +27,7 @@ from tests.test_standard import text_of
 HEAD = "# compose-kind: complete\n"
 
 
-def source_of(text):
+def _source_of(text):
     raw = (HEAD + text).encode("utf-8")
     document = parse(raw)
     return SourceFile(
@@ -35,12 +35,12 @@ def source_of(text):
     )
 
 
-def findings(rule, text):
-    return rule.check(source_of(text)).findings
+def _findings(rule, text):
+    return rule.check(_source_of(text)).findings
 
 
-def service_of(text):
-    source = source_of(text)
+def _service_of(text):
+    source = _source_of(text)
     services = dict((k.value, v) for k, v in source.tree.entries)["services"]
     return services.entries[0][1]
 
@@ -67,7 +67,7 @@ class TheSensitiveNames(unittest.TestCase):
 
 class TheMountedPaths(unittest.TestCase):
     def test_short_long_and_target_forms(self):
-        service = service_of(
+        service = _service_of(
             "services:\n  web:\n    image: x\n    secrets:\n      - a\n      "
             "- source: b\n"
             "      - source: c\n        target: cc\n      - source: d\n       "
@@ -84,12 +84,12 @@ class TheMountedPaths(unittest.TestCase):
 
     def test_no_secrets_section_mounts_nothing(self):
         self.assertEqual(
-            mounted_paths(service_of("services:\n  web:\n    image: x\n")),
+            mounted_paths(_service_of("services:\n  web:\n    image: x\n")),
             set()
         )
 
     def test_an_entry_with_neither_source_nor_target_mounts_nothing(self):
-        service = service_of(
+        service = _service_of(
             "services:\n  web:\n    image: x\n    secrets:\n      - mode: "
             "0400\n"
         )
@@ -97,7 +97,7 @@ class TheMountedPaths(unittest.TestCase):
 
 
     def test_an_item_that_is_neither_a_name_nor_a_mapping_mounts_nothing(self):
-        service = service_of(
+        service = _service_of(
             "services:\n  web:\n    image: x\n    secrets:\n      - [a]\n"
         )
         self.assertEqual(mounted_paths(service), set())
@@ -105,14 +105,13 @@ class TheMountedPaths(unittest.TestCase):
 
 class TheWords(unittest.TestCase):
     def test_a_string_and_a_list_are_split_at_spaces(self):
-        service = service_of(
+        service = _service_of(
             "services:\n  web:\n    image: x\n    command: a b\n    "
             "entrypoint: [c d, e]\n"
         )
-        words = lambda key: [
-            w for w,
-            _ in words_of(dict((k.value, v) for k, v in service.entries)[key])
-        ]
+        def words(key):
+            return [word for word, _ in words_of(service.get(key))]
+
         self.assertEqual(words("command"), ["a", "b"])
         self.assertEqual(words("entrypoint"), ["c", "d", "e"])
 
@@ -122,7 +121,7 @@ class TheWords(unittest.TestCase):
 
 class TheEnvironmentEntries(unittest.TestCase):
     def test_both_forms_and_the_odd_values(self):
-        mapping = service_of(
+        mapping = _service_of(
             "services:\n  web:\n    image: x\n    environment:\n      A: 1\n  "
             "    B:\n      C:\n        d: 1\n"
         )
@@ -130,7 +129,7 @@ class TheEnvironmentEntries(unittest.TestCase):
             [(n, v) for n, v, _ in environment_entries(mapping)],
             [("A", "1"), ("B", None), ("C", "")]
         )
-        listed = service_of(
+        listed = _service_of(
             "services:\n  web:\n    image: x\n    environment:\n      - A=1\n "
             "     - B\n"
         )
@@ -143,14 +142,14 @@ class TheEnvironmentEntries(unittest.TestCase):
 class TheCommandLineSecrets(unittest.TestCase):
     def test_a_plain_service_passes(self):
         self.assertEqual(
-            findings(Secret007(), "services:\n  web:\n    image: x\n"), []
+            _findings(Secret007(), "services:\n  web:\n    image: x\n"), []
         )
 
     def test_a_dashed_assignment_is_read(self):
         text = (
             "services:\n  web:\n    image: x\n    command: app --api-key=abc\n"
         )
-        [found] = findings(Secret007(), text)
+        [found] = _findings(Secret007(), text)
         self.assertIn("`api-key` in `command`", found.detail)
 
     def test_a_secret_path_value_passes_and_a_literal_fails(self):
@@ -158,26 +157,26 @@ class TheCommandLineSecrets(unittest.TestCase):
             "services:\n  web:\n    image: x\n    command: [\"app\", "
             "\"DB_PASSWORD=/run/secrets/p\"]\n"
         )
-        self.assertEqual(findings(Secret007(), ok), [])
+        self.assertEqual(_findings(Secret007(), ok), [])
 
     def test_a_location_build_arg_and_label_pass(self):
         text = (
             "services:\n  web:\n    build:\n      context: .\n      args:\n   "
             "     KEY_FILE: k\n"
                 "    labels:\n      - key.path=/x\n")
-        self.assertEqual(findings(Secret007(), text), [])
+        self.assertEqual(_findings(Secret007(), text), [])
 
     def test_a_listed_label_with_a_sensitive_key_fails(self):
         text = (
             "services:\n  web:\n    image: x\n    labels:\n      - "
             "api.token=abc\n"
         )
-        [found] = findings(Secret007(), text)
+        [found] = _findings(Secret007(), text)
         self.assertIn("label `api.token`", found.detail)
 
     def test_a_build_that_is_a_string_is_not_judged(self):
         self.assertEqual(
-            findings(Secret007(), "services:\n  web:\n    build: .\n"), []
+            _findings(Secret007(), "services:\n  web:\n    build: .\n"), []
         )
 
     def test_an_aliased_section_is_reported(self):
@@ -185,17 +184,17 @@ class TheCommandLineSecrets(unittest.TestCase):
             "x-l: &l\n  a: b\nservices:\n  web:\n    image: x\n    labels: "
             "*l\n"
         )
-        self.assertEqual(len(findings(Secret007(), text)), 1)
+        self.assertEqual(len(_findings(Secret007(), text)), 1)
         merged = (
             "x-l: &l\n  a: b\nservices:\n  web:\n    image: x\n    labels:\n  "
             "    <<: *l\n"
         )
-        self.assertEqual(len(findings(Secret007(), merged)), 1)
+        self.assertEqual(len(_findings(Secret007(), merged)), 1)
         args = (
             "x-a: &a\n  A: b\nservices:\n  web:\n    build:\n      context: "
             ".\n      args: *a\n"
         )
-        self.assertEqual(len(findings(Secret007(), args)), 1)
+        self.assertEqual(len(_findings(Secret007(), args)), 1)
 
 
 class TheMountedSecretsRule(unittest.TestCase):
@@ -204,19 +203,19 @@ class TheMountedSecretsRule(unittest.TestCase):
             "services:\n  web:\n    image: x\n    environment:\n      A_FILE: "
             "/etc/x\n      B:\n"
         )
-        self.assertEqual(findings(Secret008(), text), [])
+        self.assertEqual(_findings(Secret008(), text), [])
 
     def test_an_aliased_secrets_list_is_reported(self):
         text = (
             "x-s: &s\n  - a\nservices:\n  web:\n    image: x\n    secrets: "
             "*s\n"
         )
-        self.assertEqual(len(findings(Secret008(), text)), 1)
+        self.assertEqual(len(_findings(Secret008(), text)), 1)
 
     def test_the_detail_names_the_path(self):
         text = (
             "services:\n  web:\n    image: x\n    environment:\n      A_FILE: "
             "/run/secrets/a\n"
         )
-        [found] = findings(Secret008(), text)
+        [found] = _findings(Secret008(), text)
         self.assertIn("/run/secrets/a", found.detail)

@@ -82,7 +82,7 @@ class NothingSecretIsEchoed(unittest.TestCase):
         self.assertNotIn(MARK, err)
 
     def test_the_file_does_get_findings_so_the_test_means_something(self):
-        _, out, _ = self.run_cli("text")
+        out = self.run_cli("text")[1]
         for rule in (
             "CMP-SECRET-005", "CMP-SECRET-007", "CMP-ENV-005", "CMP-ENV-001"
         ):

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -39,6 +38,14 @@ def _run_tool(*arguments: str) -> subprocess.CompletedProcess:
         check=False,
         timeout=TIMEOUT,
     )
+
+
+def _relative_to_root(folder: Path) -> str:
+    # The folder as a path from the root of the flavour, which may be
+    # outside it.
+    root = Path(bump_version.ROOT).resolve()
+    steps = [".."] * len(root.parts[1:])
+    return str(Path(*steps, *folder.resolve().parts[1:]))
 
 
 @contextlib.contextmanager
@@ -232,7 +239,7 @@ class TheReleaseSteps(unittest.TestCase):
 
     def test_the_plugin_archive_holds_the_marketplace(self):
         with tempfile.TemporaryDirectory() as out:
-            relative = os.path.relpath(out, bump_version.ROOT)
+            relative = _relative_to_root(Path(out))
             build_plugin.build(str(Path(out) / "plugin"))
             path = release.archive_plugin("9.9.9", relative)
             with tarfile.open(Path(bump_version.ROOT) / path) as tar:

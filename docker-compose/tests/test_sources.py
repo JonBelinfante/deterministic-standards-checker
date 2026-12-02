@@ -7,7 +7,6 @@ refusals. Each test writes into its own temporary directory.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -46,7 +45,7 @@ class TheSources(unittest.TestCase):
 
     def test_an_absolute_path_outside_the_root_is_refused(self):
         with self.assertRaises(InputError):
-            sources.load(self.root, [os.path.abspath(__file__)])
+            sources.load(self.root, [str(Path(__file__).resolve())])
 
     def test_a_symlink_that_leaves_the_root_is_refused(self):
         outside = tempfile.TemporaryDirectory()
@@ -73,7 +72,7 @@ class TheSources(unittest.TestCase):
         )
 
     def test_subfolder_paths_use_forward_slashes(self):
-        name = self.write(os.path.join("sub", "dir", "c.yaml"))
+        name = self.write(str(Path("sub", "dir", "c.yaml")))
         [source] = sources.load(self.root, [name])
         self.assertEqual(source.path, "sub/dir/c.yaml")
 

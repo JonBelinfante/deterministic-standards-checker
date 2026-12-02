@@ -16,12 +16,24 @@ from composecheck.yaml.marks import MarkList
 from composecheck.yaml.parser import parse
 
 
-def fails(text, message=None):
+def fails(text: str | bytes, message: str | None = None) -> ParseError:
+    """Parse a text that must not parse.
+
+    Args:
+        text: The text or bytes.
+        message: Words that the error must hold.
+
+    Returns:
+        The error.
+
+    Raises:
+        AssertionError: It parsed, or the error says something else.
+    """
     try:
         parse(text if isinstance(text, bytes) else text.encode("utf-8"))
     except ParseError as error:
-        if message is not None:
-            assert message in error.message, error.message
+        if message is not None and message not in error.message:
+            raise AssertionError(error.message) from error
         return error
     raise AssertionError(f"no ParseError for {text!r}")
 

@@ -47,14 +47,14 @@ from composecheck.yaml.tree import Alias, Scalar
 from tests.fakes import entry
 
 
-def source_of(text, kind="complete"):
+def _source_of(text, kind="complete"):
     raw = text.encode("utf-8")
     document = parse(raw)
     return SourceFile("a.yaml", raw, kind, document.tree, None, document.marks)
 
 
-def run_rule(rule, text, kind="complete"):
-    return rule.check(source_of(text, kind))
+def _run_rule(rule, text, kind="complete"):
+    return rule.check(_source_of(text, kind))
 
 
 class _Bare(ServiceRule):
@@ -176,7 +176,7 @@ class TheOrchestratorAndRules(unittest.TestCase):
         self.assertIsNone(Keyword.check(None, None, {}, "", None))
 
     def test_a_service_rule_on_a_file_with_no_services_is_not_applicable(self):
-        self.assertFalse(Service005().check(source_of("a: 1\n")).applicable)
+        self.assertFalse(Service005().check(_source_of("a: 1\n")).applicable)
 
     def test_an_outcome_defaults_to_not_applicable(self):
         self.assertFalse(Outcome().applicable)
@@ -184,20 +184,20 @@ class TheOrchestratorAndRules(unittest.TestCase):
 
 class TheStructuralRules(unittest.TestCase):
     def test_a_scalar_root_gives_no_findings_to_the_structure_rules(self):
-        self.assertEqual(run_rule(Struct006(), "just text\n").findings, [])
-        self.assertEqual(run_rule(Layout001(), "just text\n").findings, [])
-        self.assertEqual(run_rule(Naming001(), "just text\n").findings, [])
+        self.assertEqual(_run_rule(Struct006(), "just text\n").findings, [])
+        self.assertEqual(_run_rule(Layout001(), "just text\n").findings, [])
+        self.assertEqual(_run_rule(Naming001(), "just text\n").findings, [])
 
     def test_a_dependency_written_as_a_string_is_not_judged(self):
         text = "services:\n  web:\n    image: x\n    depends_on: db\n"
-        self.assertEqual(run_rule(Service006(), text).findings, [])
+        self.assertEqual(_run_rule(Service006(), text).findings, [])
 
     def test_a_dockerfile_and_an_inline_dockerfile_together_are_reported(self):
         text = (
             "services:\n  web:\n    build:\n      dockerfile: a\n      "
             "dockerfile_inline: FROM x\n"
         )
-        [finding] = run_rule(Service005(), text).findings
+        [finding] = _run_rule(Service005(), text).findings
         self.assertIn("cannot both", finding.detail)
 
 
@@ -238,29 +238,29 @@ class TheServices(unittest.TestCase):
 class TheResourceBranches(unittest.TestCase):
     def test_an_external_secret_is_not_judged_for_its_source(self):
         self.assertEqual(
-            run_rule(
+            _run_rule(
                 Secret003(), "secrets:\n  db:\n    external: true\n"
             ).findings,
             []
         )
 
     def test_a_secret_that_is_only_a_scalar_names_no_source(self):
-        [finding] = run_rule(Secret003(), "secrets:\n  db: x\n").findings
+        [finding] = _run_rule(Secret003(), "secrets:\n  db: x\n").findings
         self.assertIn("names no source", finding.detail)
 
     def test_a_config_with_content_may_not_also_have_a_file(self):
         text = "configs:\n  app:\n    content: a\n    file: ./a\n"
-        [finding] = run_rule(Config003(), text).findings
+        [finding] = _run_rule(Config003(), text).findings
         self.assertIn("exactly one", finding.detail)
 
     def test_no_secrets_section_is_not_applicable(self):
-        self.assertFalse(run_rule(Secret003(), "services: {}\n").applicable)
+        self.assertFalse(_run_rule(Secret003(), "services: {}\n").applicable)
 
 
 class TheEnvironmentBranches(unittest.TestCase):
     def test_an_environment_value_with_no_text_is_reported(self):
         text = "services:\n  web:\n    environment:\n      DB_PASSWORD:\n"
-        [finding] = run_rule(Secret005(), text).findings
+        [finding] = _run_rule(Secret005(), text).findings
         self.assertIn("path under /run/secrets/", finding.detail)
 
     def test_a_non_scalar_environment_value_is_a_literal(self):
@@ -268,7 +268,7 @@ class TheEnvironmentBranches(unittest.TestCase):
             "services:\n  web:\n    environment:\n      DB_PASSWORD:\n        "
             "a: 1\n"
         )
-        [finding] = run_rule(Secret005(), text).findings
+        [finding] = _run_rule(Secret005(), text).findings
         self.assertIn("literal", finding.detail)
 
     def test_a_port_with_an_address_judges_both_ports(self):
@@ -276,19 +276,19 @@ class TheEnvironmentBranches(unittest.TestCase):
             "services:\n  web:\n    ports:\n      - "
             '"127.0.0.1:${WEB_PORT}:${WEB_CONTAINER_PORT}"\n'
         )
-        source = source_of(text)
+        source = _source_of(text)
         source.env.update({"WEB_PORT": "8080", "WEB_CONTAINER_PORT": "80"})
         self.assertEqual(Env005().check(source).findings, [])
 
     def test_a_port_with_too_many_fields_is_not_readable(self):
-        [finding] = run_rule(
+        [finding] = _run_rule(
             Env005(),
             'services:\n  web:\n    ports:\n      - "a:b:c:d"\n'
         ).findings
         self.assertIn("not in a form", finding.detail)
 
     def test_a_port_variable_with_no_value_is_reported(self):
-        [finding] = run_rule(
+        [finding] = _run_rule(
             Env005(),
             "services:\n  web:\n    environment:\n      APP_PORT:\n"
         ).findings

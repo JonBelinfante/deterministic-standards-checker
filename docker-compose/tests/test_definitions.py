@@ -16,7 +16,7 @@ from composecheck.sources import SourceFile
 from composecheck.yaml.parser import parse
 
 
-def run(rule, text, kind="complete"):
+def _run(rule, text, kind="complete"):
     tree = parse(text.encode("utf-8")).tree
     return [
         (f.line, f.column) for f
@@ -30,24 +30,23 @@ class TheDefinitions(unittest.TestCase):
             "services:\n  web:\n    image: nginx\nnetworks:\n  net:\n    "
             "labels:\n      - com.docker.compose.x=y\n"
         )
-        self.assertEqual(run(Network003(), text), [(7, 9)])
+        self.assertEqual(_run(Network003(), text), [(7, 9)])
 
     def test_the_default_network_need_not_be_defined(self):
         text = (
             "services:\n  web:\n    image: nginx\n    networks:\n      - "
             "default\n"
         )
-        self.assertEqual(run(Network001(), text), [])
+        self.assertEqual(_run(Network001(), text), [])
 
     def test_long_form_secret_and_anonymous_volume_references(self):
         text = (
             "services:\n  web:\n    image: nginx\n    volumes:\n      - "
-            "/var/cache\n"
-                "    secrets:\n      - source: api-key\n        target: key\n")
-        names = [
-            name for service in [parse(text.encode()).tree] for name,
-            _ in references(service, "secrets")
-        ]
+            "/var/cache\n    secrets:\n      - source: api-key\n        "
+            "target: key\n"
+        )
+        tree = parse(text.encode()).tree
+        names = [name for name, _ in references(tree, "secrets")]
         self.assertEqual(names, ["api-key"])
         self.assertEqual(references(parse(text.encode()).tree, "volumes"), [])
 
@@ -56,4 +55,4 @@ class TheDefinitions(unittest.TestCase):
             "services:\n  web:\n    image: nginx\n    volumes:\n      - "
             "/var/cache\n"
         )
-        self.assertEqual(run(Volume001(), text), [])
+        self.assertEqual(_run(Volume001(), text), [])

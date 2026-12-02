@@ -29,7 +29,7 @@ CLEAN = b"# compose-kind: complete\nservices:\n  web:\n    image: nginx\n"
 BOM = b"\xef\xbb\xbf" + CLEAN
 
 
-class Defect(Rule):
+class _Defect(Rule):
     rule_id = "CMP-STRUCT-004"
 
     def check_source(self, source):
@@ -104,18 +104,18 @@ class TheCommandLine(unittest.TestCase):
             "nope.env",
             "ok.yaml"
         ]
-        code, out, err = self.run_cli(*args)
+        code, _, err = self.run_cli(*args)
         self.assertEqual(code, EXIT_INPUT_ERROR)
         self.assertIn("the env file nope.env is missing", err)
 
     def test_a_missing_option_is_a_usage_error_with_exit_two(self):
-        code, _, _ = self.run_cli("check", "--root", str(self.root), "ok.yaml")
+        code = self.run_cli("check", "--root", str(self.root), "ok.yaml")[0]
         self.assertEqual(code, EXIT_INPUT_ERROR)
 
     def test_a_rule_that_raises_exits_three_with_no_verdict(self):
         self.write("ok.yaml", CLEAN)
         code, out, err = self.run_cli(
-            *self.check_args("ok.yaml"), rule_classes=[Defect]
+            *self.check_args("ok.yaml"), rule_classes=[_Defect]
         )
         self.assertEqual(code, EXIT_DID_NOT_RUN)
         self.assertEqual(out, "")
@@ -146,4 +146,3 @@ class TheCommandLine(unittest.TestCase):
         code, out, _ = self.run_cli("version")
         self.assertEqual(code, EXIT_CONFORMS)
         self.assertEqual(out, f"composecheck {__version__}\n")
-

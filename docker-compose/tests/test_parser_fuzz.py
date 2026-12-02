@@ -76,16 +76,22 @@ PIECES = [
 CASES = 600
 
 
-def attempt(data):
-    """Parse the input.
-
-    A ParseError is a finding of the checker; any other exception is the
-    failure this test looks for.
-    """
+def _attempt(data):
+    # Parse the input. A ParseError is a finding of the checker; any
+    # other exception is the failure this test looks for.
     try:
         return parse(data)
     except ParseError:
         return None
+
+
+def _patched(rng, text):
+    # The text with up to five stretches cut out and pieces put in.
+    for _ in range(rng.randrange(1, 6)):
+        cut = rng.randrange(len(text) + 1)
+        end = cut + rng.randrange(8)
+        text = "".join((text[:cut], rng.choice(PIECES), text[end:]))
+    return text
 
 
 class TheSeeds(unittest.TestCase):
@@ -97,14 +103,14 @@ class TheRandomInput(unittest.TestCase):
     def test_random_bytes_give_a_tree_or_a_parse_error(self):
         rng = random.Random(20261129)
         for _ in range(CASES):
-            attempt(
+            _attempt(
                 bytes(rng.randrange(256) for _ in range(rng.randrange(300)))
             )
 
     def test_random_pieces_of_yaml_give_a_tree_or_a_parse_error(self):
         rng = random.Random(20261130)
         for _ in range(CASES):
-            attempt(
+            _attempt(
                 "".join(rng.choice(PIECES) for _ in range(rng.randrange(60)))
             )
 
@@ -115,28 +121,22 @@ class TheRandomInput(unittest.TestCase):
             path.read_bytes().decode("utf-8", "replace") for path in FILES
         ]
         for _ in range(CASES):
-            text = rng.choice(seeds)
-            for _ in range(rng.randrange(1, 6)):
-                cut = rng.randrange(len(text) + 1)
-                text = text[:cut] + rng.choice(PIECES) + text[
-                    cut + rng.randrange(8):
-                ]
-            attempt(text)
+            _attempt(_patched(rng, rng.choice(seeds)))
 
     def test_a_file_cut_short_anywhere_gives_a_tree_or_error(self):
         text = (
             TESTDATA / "comfort" / "small.yaml"
         ).read_text(encoding="utf-8")
         for cut in range(len(text) + 1):
-            attempt(text[:cut])
+            _attempt(text[:cut])
 
     def test_deep_and_long_input_gives_a_tree_or_a_parse_error(self):
         for depth in (10, 63, 64, 65, 200):
-            attempt("".join("  " * level + "a:\n" for level in range(depth)))
-            attempt("[" * depth + "]" * depth)
-            attempt("{" + "a: {" * depth + "}" * (depth + 1))
-        attempt("a: " + "x" * 20000 + "\n")
-        attempt("- " * 5000)
+            _attempt("".join("  " * level + "a:\n" for level in range(depth)))
+            _attempt("[" * depth + "]" * depth)
+            _attempt("{" + "a: {" * depth + "}" * (depth + 1))
+        _attempt("a: " + "x" * 20000 + "\n")
+        _attempt("- " * 5000)
 
 
 class TheSameInput(unittest.TestCase):
@@ -146,5 +146,5 @@ class TheSameInput(unittest.TestCase):
             text = "".join(
                 rng.choice(PIECES) for _ in range(rng.randrange(40))
             )
-            first, second = attempt(text), attempt(text)
+            first, second = _attempt(text), _attempt(text)
             self.assertEqual(first, second)

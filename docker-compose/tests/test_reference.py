@@ -24,11 +24,9 @@ from tools import reference_current, reference_digest
 REFERENCE = Path(__file__).resolve().parent.parent / "testdata" / "reference"
 
 
-def checker_paths(path: Path):
-    """The failing paths as the checker reports them.
-
-    They are normalised as in tools/reference_run.py.
-    """
+def _checker_paths(path: Path):
+    # The failing paths as the checker reports them, normalised as in
+    # tools/reference_run.py.
     tree = parse(path.read_bytes()).tree
     found = set()
     for problem in tree_problems(tree):
@@ -62,7 +60,7 @@ class TheReferenceResults(unittest.TestCase):
         for name, paths in self.recorded["failingPaths"].items():
             with self.subTest(file=name):
                 self.assertEqual(
-                    checker_paths(REFERENCE / "invalid" / name), paths
+                    _checker_paths(REFERENCE / "invalid" / name), paths
                 )
 
 

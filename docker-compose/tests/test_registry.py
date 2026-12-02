@@ -17,11 +17,9 @@ from composecheck.sources import SourceFile
 HOOKS = ("check_source", "check_tree", "check_service")
 
 
-def defects(cls):
-    """The reasons a rule class breaks the interface.
-
-    Empty when it keeps it.
-    """
+def _defects(cls):
+    # The reasons a rule class breaks the interface; empty when it keeps
+    # it.
     found = []
     if not issubclass(cls, Rule):
         found.append("is not a Rule")
@@ -38,7 +36,7 @@ class TheRegistry(unittest.TestCase):
         self.assertIsInstance(RULES, list)
         for cls in RULES:
             with self.subTest(rule=cls.__name__):
-                self.assertEqual(defects(cls), [])
+                self.assertEqual(_defects(cls), [])
 
     def test_every_registered_rule_is_in_the_catalogue_once(self):
         catalogue = Catalogue.load()
@@ -58,13 +56,13 @@ class TheRegistry(unittest.TestCase):
             def check_source(self, source):
                 return Outcome()
 
-        self.assertIn("overrides check", defects(Bad))
+        self.assertIn("overrides check", _defects(Bad))
 
     def test_a_class_with_no_hook_is_refused(self):
         class Empty(Rule):
             rule_id = "CMP-TEST-001"
 
-        self.assertIn("defines 0 hooks, not one", defects(Empty))
+        self.assertIn("defines 0 hooks, not one", _defects(Empty))
 
 
 class TheTreeBase(unittest.TestCase):

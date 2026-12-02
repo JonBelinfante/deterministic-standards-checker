@@ -7,6 +7,7 @@ mode. The wrapper runs in a separate process, as Claude Code runs it.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -76,7 +77,7 @@ class ThePluginBuild(unittest.TestCase):
         self.assertIn(f'EXPECTED_SHA256 = "{self.digest}"', wrapper)
         checker = (self.plugin / "bin" / "composecheck.pyz").read_bytes()
         self.assertEqual(
-            __import__("hashlib").sha256(checker).hexdigest(), self.digest
+            hashlib.sha256(checker).hexdigest(), self.digest
         )
 
     def test_the_stage_table_names_every_rule_with_a_stage(self):

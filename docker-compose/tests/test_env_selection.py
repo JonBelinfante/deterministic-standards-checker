@@ -131,14 +131,14 @@ class TheEnvFileChoice(unittest.TestCase):
         self.assertEqual(json.loads(out)["header"]["envFiles"], ["app/.env"])
 
     def test_a_missing_file_argument_is_a_usage_error(self):
-        code, _, err = self.run_cli()
+        code = self.run_cli()[0]
         self.assertEqual(code, 2)
 
     def test_an_override_is_used_for_every_file_on_the_command_line(self):
         self.write("a/compose.yaml", PORTS)
         self.write("b/compose.yaml", PORTS)
         self.write("shared.env", "WEB_PORT=8080\nWEB_CONTAINER_PORT=80\n")
-        code, _, _ = self.run_cli(
+        code = self.run_cli(
             "--env-file", "shared.env", "a/compose.yaml", "b/compose.yaml"
-        )
+        )[0]
         self.assertEqual(code, 0)

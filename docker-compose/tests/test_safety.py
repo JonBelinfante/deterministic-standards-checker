@@ -77,11 +77,11 @@ class TheSafety(unittest.TestCase):
             self.assertEqual((self.root / name).read_bytes(), data)
 
     def test_the_env_file_named_inside_a_file_is_never_read_or_printed(self):
-        code, out, err = self.run_check()
+        _, out, err = self.run_check()
         self.assertNotIn("hunter2", out + err)
 
     def test_the_include_target_is_not_followed(self):
-        code, out, err = self.run_check()
+        err = self.run_check()[2]
         self.assertNotIn("other.yaml", err)
         self.assertEqual(err, "")
 
@@ -90,7 +90,6 @@ class TheNoWaivers(unittest.TestCase):
     """F5: no inline waiver or disable comment changes a verdict."""
 
     def test_a_disable_comment_does_not_hide_a_finding(self):
-        import io
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / ".env").write_bytes(b"A=1\n")

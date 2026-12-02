@@ -227,7 +227,7 @@ BANNED_CALLS = {"eval", "exec", "compile", "__import__", "float"}
 BANNED_ATTRIBUTES = {"environ", "getenv"}
 
 
-def modules():
+def _modules():
     for path in sorted(PACKAGE.rglob("*.py")):
         yield path.relative_to(PACKAGE).with_suffix("").as_posix(), path
 
@@ -252,11 +252,9 @@ def _import_targets(node: ast.Import) -> set[str]:
     }
 
 
-def package_targets(tree: ast.AST) -> set[str]:
-    """The modules of this package that a file imports.
-
-    They are given as keys of ALLOWED.
-    """
+def _package_targets(tree: ast.AST) -> set[str]:
+    # The modules of this package that a file imports, as keys of
+    # ALLOWED.
     found = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.level == 0:
@@ -266,8 +264,8 @@ def package_targets(tree: ast.AST) -> set[str]:
     return found
 
 
-def imported_names(tree: ast.AST):
-    """Every absolute import, by its top-level module name."""
+def _imported_names(tree: ast.AST):
+    # Every absolute import, by its top-level module name.
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -279,28 +277,39 @@ def imported_names(tree: ast.AST):
     return names
 
 
+def _called_names(path):
+    # The names of everything a module calls.
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Name):
+                yield func.id
+            else:
+                yield getattr(func, "attr", "")
+
+
 class TheArchitecture(unittest.TestCase):
     def test_every_module_is_in_the_table(self):
-        for key, _ in modules():
+        for key, _ in _modules():
             with self.subTest(module=key):
                 self.assertIn(key, ALLOWED)
 
     def test_no_module_imports_relatively(self):
-        for key, path in modules():
+        for key, path in _modules():
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.ImportFrom):
                     self.assertEqual(node.level, 0, key)
 
     def test_every_module_imports_only_what_the_table_allows(self):
-        for key, path in modules():
+        for key, path in _modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
-            for target in package_targets(tree):
+            for target in _package_targets(tree):
                 with self.subTest(module=key, imports=target):
                     self.assertIn(target, ALLOWED[key])
 
     def test_no_module_imports_bashcheck_or_an_unlisted_module(self):
-        for key, path in modules():
-            names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
+        for key, path in _modules():
+            names = _imported_names(ast.parse(path.read_text(encoding="utf-8")))
             self.assertNotIn("bashcheck", names, key)
             for name in names:
                 with self.subTest(module=key, imports=name):
@@ -309,36 +318,29 @@ class TheArchitecture(unittest.TestCase):
                     )
 
     def test_only_the_deadline_module_reads_the_clock(self):
-        for key, path in modules():
-            names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
+        for key, path in _modules():
+            names = _imported_names(ast.parse(path.read_text(encoding="utf-8")))
             if key == "deadline":
                 continue
             with self.subTest(module=key):
                 self.assertFalse(names & CLOCK_MODULES)
 
     def test_no_module_reads_the_environment_or_calls_a_banned_name(self):
-        for key, path in modules():
+        for key, path in _modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
-                if isinstance(
-                    node, ast.Attribute
-                ) and node.attr in BANNED_ATTRIBUTES:
-                    self.fail(f"{key} reads the environment ({node.attr})")
-                if isinstance(node, ast.Name) and node.id in BANNED_CALLS:
-                    self.fail(f"{key} uses {node.id}")
+                self._refuse(key, node)
+
+    def _refuse(self, key, node):
+        if isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES:
+            self.fail(f"{key} reads the environment ({node.attr})")
+        if isinstance(node, ast.Name) and node.id in BANNED_CALLS:
+            self.fail(f"{key} uses {node.id}")
 
     def test_only_sources_and_catalogue_open_files(self):
-        for key, path in modules():
+        for key, path in _modules():
             if key in FILE_MODULES:
                 continue
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    func = node.func
-                    name = func.id if isinstance(func, ast.Name) else getattr(
-                        func, "attr", ""
-                    )
-                    with self.subTest(module=key):
-                        self.assertNotIn(
-                            name, {"open", "read_bytes", "read_text"}
-                        )
+            for name in _called_names(path):
+                with self.subTest(module=key):
+                    self.assertNotIn(name, {"open", "read_bytes", "read_text"})

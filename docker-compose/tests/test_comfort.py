@@ -8,6 +8,7 @@ run.
 
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 import unittest
@@ -29,9 +30,7 @@ FILES = [
 ]
 
 
-def run_cli():
-    import io
-
+def _run_cli():
     out, err = io.StringIO(), io.StringIO()
     code = cli.main(
         [
@@ -62,12 +61,12 @@ class TheComfortCorpus(unittest.TestCase):
                 self.assertEqual(result.reports, [])
 
     def test_the_cli_exits_zero_on_the_corpus(self):
-        code, out, err = run_cli()
+        code, out, err = _run_cli()
         self.assertEqual(code, 0, out + err)
         self.assertEqual(json.loads(out)["result"], "conforms")
 
     def test_the_verdict_is_the_recorded_snapshot(self):
-        code, out, _ = run_cli()
+        code, out, _ = _run_cli()
         self.assertEqual(code, 0)
         self.assertEqual(
             out, (CORPUS / "expected.json").read_text(encoding="utf-8")
