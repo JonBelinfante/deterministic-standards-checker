@@ -287,7 +287,7 @@ def read_block_scalar(cur: Cursor, parent_indent: int) -> tuple[str, str]:
     else:
         body = _fold(lines)
     ending = _ending(chomp, trailing, has_lines=bool(lines))
-    return (body + ending if lines else ending), style
+    return body + ending, style
 
 
 def _read_indicators(cur: Cursor) -> tuple[str, int | None]:

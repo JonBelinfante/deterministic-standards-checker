@@ -10,6 +10,7 @@ from composecheck.rules.resources import Volume005
 from composecheck.rules.service import Service003
 from composecheck.schema.keywords.base import Context
 from composecheck.schema.keywords.combinators import AnyOfKeyword
+from composecheck.sensitive import words_of
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.parser import parse
 from composecheck.yaml.tree import Scalar
@@ -42,6 +43,10 @@ class TheSplitBranches(unittest.TestCase):
     def test_a_hash_against_a_value_is_not_a_comment_in_a_flow(self):
         with self.assertRaises(ParseError):
             parse(b'a: ["x"#]\n')
+
+    def test_a_list_item_that_is_not_a_scalar_gives_no_words(self):
+        command = _tree("a: [[b], c]\n").get("a")
+        self.assertEqual([word for word, _ in words_of(command)], ["c"])
 
     def test_the_methods_a_keyword_asks_for_give_nothing_themselves(self):
         self.assertIsNone(Context.validate(None, None, {}))
