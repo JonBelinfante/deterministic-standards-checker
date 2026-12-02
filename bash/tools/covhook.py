@@ -8,6 +8,12 @@ The tests of the limit itself (tests/test_limits.py) pass without a
 trace and are run again without it if they fail under one. covtrace
 enters this once tracing has begun, so the lines that importing
 `bashcheck.deadline` runs are counted.
+
+The limit is raised with a scoped `mock.patch.object`, not by assigning
+to `Deadline.__init__.__defaults__`. The standard forbids assigning to
+an attribute of an imported name (DYN-004). The patch is the same
+change, held for one block and undone when it ends; Jon accepted it as
+the form this hook takes, on 2 December 2026.
 """
 
 from __future__ import annotations
