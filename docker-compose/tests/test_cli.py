@@ -26,7 +26,7 @@ BOM = b"\xef\xbb\xbf" + CLEAN
 
 
 class Defect(Rule):
-    id = "CMP-STRUCT-004"
+    rule_id = "CMP-STRUCT-004"
 
     def check_source(self, source):
         raise RuntimeError("boom")

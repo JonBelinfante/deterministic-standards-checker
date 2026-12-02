@@ -6,7 +6,7 @@ from __future__ import annotations
 import unittest
 
 from composecheck.deadline import LIMIT_NANOSECONDS, Deadline, deadline_factory
-from composecheck.exits import DidNotRun
+from composecheck.exits import DidNotRunError
 from composecheck.orchestrator import Orchestrator
 from composecheck.rules.base import Outcome
 from composecheck.sources import SourceFile
@@ -23,7 +23,7 @@ class TheTimeLimit(unittest.TestCase):
         clock.now = LIMIT_NANOSECONDS
         deadline.check("a.yaml")
         clock.now = LIMIT_NANOSECONDS + 1
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             deadline.check("a.yaml")
         self.assertIn("5 seconds", caught.exception.reason)
 
@@ -37,7 +37,7 @@ class TheTimeLimit(unittest.TestCase):
         first.check("a.yaml")  # 5 s into the first file: still allowed
         clock.now = 9 * 10**9 + 1
         second.check("b.yaml")  # 1 ns into the second file
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             first.check("a.yaml")  # 5 s + 1 ns into the first file
 
     def test_a_slow_rule_stops_the_run_with_exit_three(self):
@@ -45,7 +45,7 @@ class TheTimeLimit(unittest.TestCase):
         slow = Advances("CMP-TEST-001", clock, LIMIT_NANOSECONDS + 1)
         cat = catalogue(entry("CMP-TEST-001"))
         orchestrator = Orchestrator(cat, [slow], deadline_factory(clock))
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             orchestrator.check([SourceFile("a.yaml", b"", None)])
         self.assertIn("a.yaml", caught.exception.reason)
 

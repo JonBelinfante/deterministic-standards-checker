@@ -9,7 +9,8 @@ import unittest
 
 from composecheck import verdict
 from composecheck.definitions import key_node, references
-from composecheck.rules.environment import Env005, Secret005
+from composecheck.rules.environment import Secret005
+from composecheck.rules.ports import Env005
 from composecheck.rules.layout import Layout001
 from composecheck.rules.resources import Volume005
 from composecheck.schema.registry import default_registry

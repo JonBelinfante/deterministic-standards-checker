@@ -1,8 +1,29 @@
 # python-kind: library
-"""The house lists that rule texts quote (design 4.1, F-1). A test checks that each list appears in its rule's text
-in rules.json, so the code and the standard cannot drift apart. Only the lists the rules use are here."""
+"""The house lists that rule texts quote (design 4.1, F-1).
+
+A test checks that each list appears in its rule's text in rules.json,
+so the code and the standard cannot drift apart. Only the lists the
+rules use are here.
+"""
 
 from __future__ import annotations
+
+__all__ = [
+    "ENVIRONMENT_HOST_SUFFIXES",
+    "ENVIRONMENT_NAME_SUFFIXES",
+    "EXTENSION_PREFIX",
+    "NAME_SECTIONS",
+    "PATH_PARTS",
+    "PLACEHOLDER_WORDS",
+    "PORT_RANGE",
+    "PORT_SUFFIX",
+    "RESERVED_PREFIX",
+    "SECRETS_DIR",
+    "SENSITIVE_WORDS",
+    "SERVICE_ORDER",
+    "TOP_LEVEL_ORDER",
+    "USER_NAMES",
+]
 
 EXTENSION_PREFIX = "x-"
 TOP_LEVEL_ORDER = ("services", "networks", "volumes", "configs", "secrets")
@@ -39,7 +60,7 @@ PLACEHOLDER_WORDS = (
     "stuff",
     "misc",
     "example",
-    "sample"
+    "sample",
 )
 RESERVED_PREFIX = "com.docker.compose."
 ENVIRONMENT_HOST_SUFFIXES = ("_HOST", "_HOSTNAME")
@@ -53,7 +74,7 @@ SENSITIVE_WORDS = (
     "KEY",
     "CREDENTIAL",
     "CREDENTIALS",
-    "PRIVATE"
+    "PRIVATE",
 )
 USER_NAMES = ("USER", "USERNAME")
 PORT_RANGE = (1, 65535)

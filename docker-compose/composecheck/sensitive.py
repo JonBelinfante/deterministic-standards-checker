@@ -1,69 +1,119 @@
 # python-kind: library
-"""Sensitive names, and the secrets a service mounts (F-1, design 4.4). A shared fact: it answers questions about names
-and paths and judges nothing. The name is only how the checker decides a variable is sensitive (SECRET-005)."""
+"""Sensitive names, and the secrets a service mounts (F-1, design 4.4).
+
+This is a shared fact: it answers questions about names and paths and
+judges nothing. The name is only how the checker decides that a variable
+is sensitive (SECRET-005).
+"""
 
 from __future__ import annotations
+
+__all__ = [
+    "is_sensitive",
+    "mounted_paths",
+    "name_parts",
+    "names_a_location",
+    "words_of",
+]
 
 import re
 
 from composecheck.definitions import attribute
 from composecheck.standard import PATH_PARTS, SECRETS_DIR, SENSITIVE_WORDS
-from composecheck.yaml.tree import Mapping, Scalar, Sequence
+from composecheck.yaml.tree import Mapping, Node, Scalar, Sequence
 
 _SPLIT = re.compile(r"[_.\-]")
 
 
 def name_parts(name: str) -> list[str]:
-    """The parts of a name, split at `_`, `.` and `-`, in capitals."""
+    """Split a name at `_`, `.` and `-`.
+
+    Args:
+        name: The name.
+
+    Returns:
+        The parts, in capitals.
+    """
     return _SPLIT.split(name.upper())
 
 
 def is_sensitive(name: str) -> bool:
-    """True when a sensitive word (PASSWORD, KEY, ...) is one of the name's parts. `KEYCLOAK_URL` is not."""
+    """Say whether a sensitive word is one of the parts of a name.
+
+    `PASSWORD` and `KEY` are such words; `KEYCLOAK_URL` has neither.
+
+    Args:
+        name: The name.
+
+    Returns:
+        True when the name is sensitive.
+    """
     return any(part in SENSITIVE_WORDS for part in name_parts(name))
 
 
 def names_a_location(name: str) -> bool:
-    """True when the name's last part is FILE, PATH or DIR: the value is where something is, not the secret."""
+    """Say whether a name says where something is, not what it is.
+
+    Args:
+        name: The name.
+
+    Returns:
+        True when the last part is FILE, PATH or DIR.
+    """
     return name_parts(name)[-1] in PATH_PARTS
 
 
-def mounted_paths(service) -> set[str]:
-    """The paths under /run/secrets/ that a service's `secrets:` list mounts.
+def mounted_paths(service: Node) -> set[str]:
+    """Find the paths under /run/secrets/ that a service mounts.
 
-    Short form `NAME` mounts /run/secrets/NAME. Long form mounts `target` (under /run/secrets/ unless it starts
-    with `/`), or, with no target, `source`.
+    The short form `NAME` mounts /run/secrets/NAME. The long form mounts
+    `target` (under /run/secrets/ unless it starts with `/`), or, with
+    no target, `source`.
+
+    Args:
+        service: The service.
+
+    Returns:
+        The paths.
     """
-    mounted = set()
     items = attribute(service, "secrets")
     if not isinstance(items, Sequence):
-        return mounted
-    for item in items.items:
-        if isinstance(item, Scalar):
-            mounted.add(SECRETS_DIR + item.value)
-        elif isinstance(item, Mapping):
-            source, target = attribute(
-                item, "source"
-            ), attribute(item, "target")
-            if isinstance(target, Scalar):
-                mounted.add(
-                    target.value
-                    if target.value.startswith("/")
-                    else SECRETS_DIR + target.value
-                )
-            elif isinstance(source, Scalar):
-                mounted.add(SECRETS_DIR + source.value)
-    return mounted
+        return set()
+    paths = (_mounted_path(item) for item in items.items)
+    return {path for path in paths if path is not None}
 
 
-def words_of(node):
-    """The words a service passes to a program in `node` (command, entrypoint or healthcheck test): each with the
-    scalar node it was written in. A list item is split at spaces too, so `CMD-SHELL` strings are read."""
+def _mounted_path(item: Node) -> str | None:
+    # The path that one item of `secrets:` mounts, if it names one.
+    if isinstance(item, Scalar):
+        return SECRETS_DIR + item.value
+    if not isinstance(item, Mapping):
+        return None
+    target = attribute(item, "target")
+    if isinstance(target, Scalar):
+        absolute = target.value.startswith("/")
+        return target.value if absolute else SECRETS_DIR + target.value
+    source = attribute(item, "source")
+    if isinstance(source, Scalar):
+        return SECRETS_DIR + source.value
+    return None
+
+
+def words_of(node: Node | None) -> list[tuple[str, Scalar]]:
+    """Find the words a service passes to a program.
+
+    The node is a command, an entrypoint or a healthcheck test. A list
+    item is split at spaces too, so `CMD-SHELL` strings are read.
+
+    Args:
+        node: The node.
+
+    Returns:
+        Each word with the scalar node it was written in.
+    """
     if isinstance(node, Scalar):
         return [(word, node) for word in node.value.split()]
-    if isinstance(node, Sequence):
-        return [
-            (word, item) for item in node.items
-            if isinstance(item, Scalar) for word in item.value.split()
-        ]
-    return []
+    if not isinstance(node, Sequence):
+        return []
+    scalars = [item for item in node.items if isinstance(item, Scalar)]
+    return [(word, item) for item in scalars for word in item.value.split()]

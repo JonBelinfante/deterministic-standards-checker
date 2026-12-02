@@ -7,7 +7,7 @@ from __future__ import annotations
 import unittest
 
 from composecheck import standard
-from composecheck.rules.secrets import Secret007, Secret008
+from composecheck.rules.secret import Secret007, Secret008
 from composecheck.sensitive import (
     is_sensitive,
     mounted_paths,

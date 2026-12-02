@@ -8,7 +8,7 @@ import hashlib
 import json
 import unittest
 
-from composecheck.exits import DidNotRun
+from composecheck.exits import DidNotRunError
 from composecheck.schema import pin
 from composecheck.schema.registry import default_registry
 from composecheck.schema.validator import Validator
@@ -144,7 +144,7 @@ class TheKeywords(unittest.TestCase):
         self.assertEqual(len(check("a: x\n", schema)), 1)
 
     def test_a_remote_reference_is_refused(self):
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             Validator({}, default_registry()).resolve(
                 "https://example.com/schema.json"
             )
@@ -176,19 +176,19 @@ class ThePin(unittest.TestCase):
 
     def test_a_changed_file_is_refused(self):
         changed = open_packaged() + b" "
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             pin.check_bytes(changed)
 
     def test_an_unsupported_keyword_is_refused_even_with_a_matching_hash(self):
         schema = {"properties": {"a": {"if": {"type": "string"}}}}
         data = json.dumps(schema).encode()
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             pin.check_bytes(data, hashlib.sha256(data).hexdigest())
         self.assertIn("'if'", caught.exception.reason)
 
     def test_a_tuple_form_of_items_is_refused(self):
         data = json.dumps({"items": [{"type": "string"}]}).encode()
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             pin.check_bytes(data, hashlib.sha256(data).hexdigest())
 
 

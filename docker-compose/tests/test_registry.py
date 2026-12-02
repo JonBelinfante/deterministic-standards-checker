@@ -36,7 +36,7 @@ class TheRegistry(unittest.TestCase):
 
     def test_every_registered_rule_is_in_the_catalogue_once(self):
         catalogue = Catalogue.load()
-        ids = [cls.id for cls in RULES]
+        ids = [cls.rule_id for cls in RULES]
         self.assertEqual(len(ids), len(set(ids)))
         for rule_id in ids:
             with self.subTest(rule=rule_id):
@@ -44,7 +44,7 @@ class TheRegistry(unittest.TestCase):
 
     def test_a_class_that_overrides_check_is_refused(self):
         class Bad(Rule):
-            id = "CMP-TEST-001"
+            rule_id = "CMP-TEST-001"
 
             def check(self, source):
                 return Outcome()
@@ -56,7 +56,7 @@ class TheRegistry(unittest.TestCase):
 
     def test_a_class_with_no_hook_is_refused(self):
         class Empty(Rule):
-            id = "CMP-TEST-001"
+            rule_id = "CMP-TEST-001"
 
         self.assertIn("defines 0 hooks, not one", defects(Empty))
 
@@ -64,7 +64,7 @@ class TheRegistry(unittest.TestCase):
 class TheTreeBase(unittest.TestCase):
     def test_a_component_is_not_applicable_when_complete_only(self):
         class CompleteOnly(TreeRule):
-            id = "CMP-TEST-001"
+            rule_id = "CMP-TEST-001"
             complete_only = True
 
             def check_tree(self, tree, source):
@@ -77,7 +77,7 @@ class TheTreeBase(unittest.TestCase):
 
     def test_a_file_that_does_not_parse_is_not_applicable(self):
         class AnyTree(TreeRule):
-            id = "CMP-TEST-001"
+            rule_id = "CMP-TEST-001"
 
             def check_tree(self, tree, source):
                 return Outcome(True)

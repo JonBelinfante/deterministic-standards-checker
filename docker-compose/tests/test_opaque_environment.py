@@ -9,10 +9,10 @@ import unittest
 from composecheck.rules.environment import (
     Env002,
     Env004,
-    Env005,
     Secret005,
     Secret006,
 )
+from composecheck.rules.ports import Env005
 from composecheck.sources import SourceFile
 from composecheck.yaml.parser import parse
 
@@ -50,7 +50,7 @@ def source_of(text):
 class TheOpaqueEnvironment(unittest.TestCase):
     def test_an_aliased_environment_is_reported_by_each_rule_that_judges_it(self):
         for rule in (Env002(), Env004(), Env005(), Secret005(), Secret006()):
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 details = [
                     f.detail for f in rule.check(source_of(ANCHORED)).findings
                 ]
@@ -64,7 +64,7 @@ class TheOpaqueEnvironment(unittest.TestCase):
 
     def test_a_merge_key_is_reported_by_each_rule_that_judges_the_environment(self):
         for rule in (Env002(), Env005(), Secret005(), Secret006()):
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 details = [
                     f.detail for f in rule.check(source_of(MERGED)).findings
                 ]

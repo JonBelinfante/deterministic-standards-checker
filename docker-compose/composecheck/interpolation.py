@@ -1,88 +1,138 @@
 # python-kind: library
-"""Interpolation references in a value: `${NAME}`, `${NAME:-word}`, `${NAME-word}`, `${NAME:?word}`, `${NAME?word}`,
-`${NAME:+word}`, `${NAME+word}`, `$NAME`, and `$$` (an escaped dollar, not a reference). Shared fact, design 4.4 (F-2).
+"""Interpolation references in a value (F-2; design 4.4).
 
-Reads references and expands nothing: the checker never resolves a variable (PRD F9, AC12).
+The forms are `${NAME}`, `${NAME:-word}`, `${NAME-word}`,
+`${NAME:?word}`, `${NAME?word}`, `${NAME:+word}`, `${NAME+word}`,
+`$NAME`, and `$$` (an escaped dollar, not a reference). This module
+reads references and expands nothing: the checker never resolves a
+variable (PRD F9, AC12).
 """
 
 from __future__ import annotations
+
+__all__ = ["NAME", "OPERATORS", "Reference", "references", "whole_reference"]
 
 from dataclasses import dataclass
 import re
 
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-OPERATORS = (":-", ":?", ":+", "-", "?", "+")  # longest first
+# The longest come first.
+OPERATORS = (":-", ":?", ":+", "-", "?", "+")
+DOLLAR = "$"
+BRACE = "${"
 
 
 @dataclass(frozen=True)
 class Reference:
+    """One reference to a variable.
+
+    Attributes:
+        start: Where it starts in the text.
+        end: Where it ends, exclusive.
+        name: The name it refers to.
+        braced: True for `${...}`, False for `$NAME`.
+        operator: One of OPERATORS, or the empty text for none.
+        word: The text after the operator.
+        valid: False for an unknown operator or a missing closing brace.
+    """
+
     start: int
-    end: int  # exclusive
+    end: int
     name: str
-    braced: bool  # ${...} (True) or $NAME (False)
-    operator: str  # "" for none, else one of OPERATORS
+    braced: bool
+    operator: str
     word: str
-    valid: bool  # False for an unknown operator or a missing closing brace
+    valid: bool
 
 
 def references(text: str) -> list[Reference]:
+    """Find the references in a text.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The references, in order.
+    """
     found = []
-    i = 0
-    n = len(text)
-    while i < n:
-        if text[i] != "$":
-            i += 1
-            continue
-        if text.startswith("$$", i):
-            i += 2
-            continue
-        if text.startswith("${", i):
-            close = text.find("}", i + 2)
-            end = n if close == -1 else close + 1
-            inner = text[i + 2:end - 1] if close != -1 else text[i + 2:]
-            found.append(_braced(i, end, inner, valid_close=close != -1))
-            i = end
-            continue
-        match = NAME.match(text, i + 1)
-        if match:
-            found.append(
-                Reference(i, match.end(), match.group(), False, "", "", True)
-            )
-            i = match.end()
-            continue
-        i += 1  # a lone dollar sign is not a reference
+    index = 0
+    while index < len(text):
+        reference, index = _step(text, index)
+        if reference is not None:
+            found.append(reference)
     return found
 
 
-def _braced(start: int, end: int, inner: str, valid_close: bool) -> Reference:
+def _step(text: str, index: int) -> tuple[Reference | None, int]:
+    # The reference at an index, if one starts there, and the index to
+    # read next. A lone dollar sign is not a reference.
+    if text[index] != DOLLAR:
+        return None, index + 1
+    if text.startswith("$$", index):
+        return None, index + 2
+    if text.startswith(BRACE, index):
+        found = _braced(text, index)
+        return found, found.end
+    match = NAME.match(text, index + 1)
+    if match is None:
+        return None, index + 1
+    plain = Reference(
+        start=index,
+        end=match.end(),
+        name=match.group(),
+        braced=False,
+        operator="",
+        word="",
+        valid=True,
+    )
+    return plain, match.end()
+
+
+def _braced(text: str, start: int) -> Reference:
+    # The `${...}` reference that starts at an index.
+    close = text.find("}", start + 2)
+    end = len(text) if close == -1 else close + 1
+    inner = text[start + 2:] if close == -1 else text[start + 2:close]
     match = NAME.match(inner)
-    if not match or not valid_close:
-        return Reference(
-            start, end, match.group() if match else "", True, "", "", False
-        )
-    name = match.group()
-    rest = inner[len(name):]
-    if rest == "":
-        return Reference(start, end, name, True, "", "", True)
+    name = match.group() if match else ""
+    operator, word, valid = "", "", False
+    if match and close != -1:
+        operator, word, valid = _operation(inner[len(name):])
+    return Reference(
+        start=start,
+        end=end,
+        name=name,
+        braced=True,
+        operator=operator,
+        word=word,
+        valid=valid,
+    )
+
+
+def _operation(rest: str) -> tuple[str, str, bool]:
+    # The operator and word after a name, and whether they are known.
+    if not rest:
+        return "", "", True
     for operator in OPERATORS:
         if rest.startswith(operator):
-            return Reference(
-                start, end, name, True, operator, rest[len(operator):], True
-            )
-    return Reference(start, end, name, True, "", rest, False)
+            return operator, rest[len(operator):], True
+    return "", rest, False
 
 
 def whole_reference(text: str) -> Reference | None:
-    """The reference if the whole text is one valid `${...}` reference (the bare form, decision 011)."""
+    """Read a text that is one valid `${...}` reference.
+
+    This is the bare form of decision 011.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The reference, or None when the text is anything else.
+    """
     found = references(text)
     if len(found) != 1:
         return None
     only = found[0]
-    if (
-        only.start == 0
-        and only.end == len(text)
-        and only.braced
-        and only.valid
-    ):
-        return only
-    return None
+    whole = only.start == 0 and only.end == len(text)
+    return only if whole and only.braced and only.valid else None

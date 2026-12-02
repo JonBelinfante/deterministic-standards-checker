@@ -35,7 +35,7 @@ class TheSkills(unittest.TestCase):
             document.marks
         )
         for rule_class in RULES:
-            with self.subTest(rule=rule_class.id):
+            with self.subTest(rule=rule_class.rule_id):
                 self.assertEqual(rule_class().check(source).findings, [])
 
     def test_every_rule_the_skills_name_exists(self):

@@ -17,7 +17,7 @@ GOLDEN = Path(__file__).resolve().parent.parent / "testdata" / "golden"
 class TheCoverage(unittest.TestCase):
     def test_every_catalogue_rule_is_implemented_once(self):
         catalogue = {rule.id for rule in Catalogue.load().rules}
-        implemented = [cls.id for cls in RULES]
+        implemented = [cls.rule_id for cls in RULES]
         self.assertEqual(sorted(implemented), sorted(catalogue))
         self.assertEqual(len(implemented), len(set(implemented)))
 

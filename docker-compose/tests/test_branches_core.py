@@ -16,18 +16,18 @@ from composecheck import cli, sources, values
 from composecheck.catalogue import Catalogue, CatalogueError
 from composecheck.deadline import Deadline
 from composecheck.definitions import defined, references
-from composecheck.exits import DidNotRun, InputError
+from composecheck.exits import DidNotRunError, InputError
 from composecheck.interpolation import whole_reference
 from composecheck.orchestrator import Orchestrator
-from composecheck.rules import environment as env_rules
 from composecheck.rules.base import Outcome, Rule, ServiceRule, TreeRule
 from composecheck.rules.environment import Secret005
+from composecheck.rules.ports import Env005, split_outside_braces
 from composecheck.rules.layout import Layout001
 from composecheck.rules.names import Naming001
 from composecheck.rules.registry import RULES
-from composecheck.rules.resources import Config003, Secret003
+from composecheck.rules.declared import Config003, Secret003
 from composecheck.rules.service import Service005, Service006
-from composecheck.rules.struct import Struct006
+from composecheck.rules.structure import Struct006
 from composecheck.schema import pin
 from composecheck.schema import values as schema_values
 from composecheck.schema.keywords.arrays import UniqueItemsKeyword
@@ -52,6 +52,11 @@ def source_of(text, kind="complete"):
 
 def run_rule(rule, text, kind="complete"):
     return rule.check(source_of(text, kind))
+
+
+class _Bare(ServiceRule):
+    def check_service(self, name, service, source):
+        return Outcome()
 
 
 class TheEntryPoint(unittest.TestCase):
@@ -136,10 +141,10 @@ class TheCatalogueChecks(unittest.TestCase):
 class TheOrchestratorAndRules(unittest.TestCase):
     def test_a_rule_that_raises_did_not_run_is_passed_through(self):
         class Stops(Rule):
-            id = "CMP-TEST-001"
+            rule_id = "CMP-TEST-001"
 
-            def check(self, source):
-                raise DidNotRun("the rule stopped")
+            def check_source(self, source):
+                raise DidNotRunError("the rule stopped")
 
         cat = Catalogue(
             {"standard": {"name": "T", "version": 1}, "constitutionVersion": 1,
@@ -149,19 +154,23 @@ class TheOrchestratorAndRules(unittest.TestCase):
         orchestrator = Orchestrator(
             cat, [Stops()], lambda: Deadline(lambda: 0)
         )
-        with self.assertRaises(DidNotRun) as caught:
+        with self.assertRaises(DidNotRunError) as caught:
             orchestrator.check([SourceFile("a.yaml", b"", None)])
         self.assertEqual(caught.exception.reason, "the rule stopped")
 
     def test_the_base_hooks_must_be_written_by_each_rule(self):
-        with self.assertRaises(NotImplementedError):
-            Rule().check_source(None)
-        with self.assertRaises(NotImplementedError):
-            TreeRule().check_tree({}, None)
-        with self.assertRaises(NotImplementedError):
-            ServiceRule().check_service("x", None, None)
-        self.assertEqual(repr(Rule()), "<Rule >")
-        self.assertEqual(Rule().short_id, "")
+        for base in (Rule, TreeRule, ServiceRule):
+            with self.subTest(base=base.__name__):
+                with self.assertRaises(TypeError):
+                    base()
+        self.assertEqual(repr(_Bare()), "<_Bare >")
+        self.assertEqual(_Bare().short_id, "")
+
+    def test_an_abstract_hook_itself_gives_nothing(self):
+        self.assertIsNone(Rule.check_source(_Bare(), None))
+        self.assertIsNone(TreeRule.check_tree(_Bare(), {}, None))
+        self.assertIsNone(ServiceRule.check_service(_Bare(), "x", None, None))
+        self.assertIsNone(Keyword.check(None, None, {}, "", None))
 
     def test_a_service_rule_on_a_file_with_no_services_is_not_applicable(self):
         self.assertFalse(Service005().check(source_of("a: 1\n")).applicable)
@@ -266,18 +275,18 @@ class TheEnvironmentBranches(unittest.TestCase):
         )
         source = source_of(text)
         source.env.update({"WEB_PORT": "8080", "WEB_CONTAINER_PORT": "80"})
-        self.assertEqual(env_rules.Env005().check(source).findings, [])
+        self.assertEqual(Env005().check(source).findings, [])
 
     def test_a_port_with_too_many_fields_is_not_in_a_form_the_checker_reads(self):
         [finding] = run_rule(
-            env_rules.Env005(),
+            Env005(),
             'services:\n  web:\n    ports:\n      - "a:b:c:d"\n'
         ).findings
         self.assertIn("not in a form", finding.detail)
 
     def test_a_port_variable_with_no_value_is_reported(self):
         [finding] = run_rule(
-            env_rules.Env005(),
+            Env005(),
             "services:\n  web:\n    environment:\n      APP_PORT:\n"
         ).findings
         self.assertIn("has no value", finding.detail)
@@ -287,11 +296,11 @@ class TheEnvironmentBranches(unittest.TestCase):
 
     def test_the_split_keeps_braces_together(self):
         self.assertEqual(
-            env_rules.split_outside_braces("${A:-1:2}:3", ":"),
+            split_outside_braces("${A:-1:2}:3", ":"),
             ["${A:-1:2}", "3"]
         )
         self.assertEqual(
-            env_rules.split_outside_braces("a}b:c", ":"), ["a}b", "c"]
+            split_outside_braces("a}b:c", ":"), ["a}b", "c"]
         )
 
 
@@ -388,8 +397,8 @@ class TheSchemaBranches(unittest.TestCase):
             registry.register(RequiredKeyword())
 
     def test_the_keyword_interface_must_be_written(self):
-        with self.assertRaises(NotImplementedError):
-            Keyword().check(None, {}, "", None)
+        with self.assertRaises(TypeError):
+            Keyword()
         self.assertEqual(
             repr(UniqueItemsKeyword()), "<UniqueItemsKeyword uniqueItems>"
         )
@@ -398,20 +407,19 @@ class TheSchemaBranches(unittest.TestCase):
 class TheSchemaPin(unittest.TestCase):
     def test_a_schema_that_is_not_an_object_is_refused(self):
         data = b"[1]"
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             pin.check_bytes(data, hashlib.sha256(data).hexdigest())
 
     def test_a_missing_packaged_schema_is_refused(self):
-        saved = pin._cache
-        pin._cache = None
+        pin.load.cache_clear()
         try:
             with mock.patch(
                 "composecheck.schema.pin.pkgutil.get_data", return_value=None
             ):
-                with self.assertRaises(DidNotRun):
+                with self.assertRaises(DidNotRunError):
                     pin.load()
         finally:
-            pin._cache = saved
+            pin.load.cache_clear()
 
 
 class TheValuesFile(unittest.TestCase):

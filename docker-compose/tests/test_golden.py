@@ -39,12 +39,12 @@ class GoldenSamples(unittest.TestCase):
     def test_every_implemented_rule_has_a_clause_and_its_sample_folders(self):
         for cls in RULES:
             rule = cls()
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 self.assertTrue(
                     [row for row in self.clauses if row[0] == rule.short_id]
                 )
-                self.assertTrue((GOLDEN / rule.id / "pass").is_dir())
-                self.assertTrue((GOLDEN / rule.id / "fail").is_dir())
+                self.assertTrue((GOLDEN / rule.rule_id / "pass").is_dir())
+                self.assertTrue((GOLDEN / rule.rule_id / "fail").is_dir())
 
     def test_each_clause_passes_and_fails_as_written(self):
         for cls in RULES:
@@ -53,28 +53,28 @@ class GoldenSamples(unittest.TestCase):
                 row for row in self.clauses if row[0] == rule.short_id
             ]:
                 _, _, text, passing, failing = row
-                with self.subTest(rule=rule.id, clause=text):
+                with self.subTest(rule=rule.rule_id, clause=text):
                     passed = judge(
-                        rule, GOLDEN / rule.id / "pass" / f"{passing}.yaml"
+                        rule, GOLDEN / rule.rule_id / "pass" / f"{passing}.yaml"
                     )
                     self.assertEqual(
-                        [r for r in passed.reports if r.rule == rule.id], []
+                        [r for r in passed.reports if r.rule == rule.rule_id], []
                     )
                     failed = judge(
-                        rule, GOLDEN / rule.id / "fail" / f"{failing}.yaml"
+                        rule, GOLDEN / rule.rule_id / "fail" / f"{failing}.yaml"
                     )
-                    self.assertIn(rule.id, failed.applied)
+                    self.assertIn(rule.rule_id, failed.applied)
                     self.assertTrue(
-                        [r for r in failed.reports if r.rule == rule.id]
+                        [r for r in failed.reports if r.rule == rule.rule_id]
                     )
 
     def test_a_component_is_not_applicable_to_a_complete_only_rule(self):
-        rule = next(cls for cls in RULES if cls.id == "CMP-STRUCT-003")()
+        rule = next(cls for cls in RULES if cls.rule_id == "CMP-STRUCT-003")()
         result = judge(
-            rule, GOLDEN / rule.id / "pass" / "component-without-services.yaml"
+            rule, GOLDEN / rule.rule_id / "pass" / "component-without-services.yaml"
         )
-        self.assertNotIn(rule.id, result.applied)
-        self.assertIn(rule.id, result.not_applicable)
+        self.assertNotIn(rule.rule_id, result.applied)
+        self.assertIn(rule.rule_id, result.not_applicable)
 
     def test_no_sample_exists_without_a_clause(self):
         for cls in RULES:
@@ -82,6 +82,6 @@ class GoldenSamples(unittest.TestCase):
             rows = [row for row in self.clauses if row[0] == rule.short_id]
             for folder, column in (("pass", 3), ("fail", 4)):
                 named = {row[column] for row in rows}
-                for sample in (GOLDEN / rule.id / folder).glob("*.yaml"):
-                    with self.subTest(rule=rule.id, sample=sample.name):
+                for sample in (GOLDEN / rule.rule_id / folder).glob("*.yaml"):
+                    with self.subTest(rule=rule.rule_id, sample=sample.name):
                         self.assertIn(sample.stem, named)

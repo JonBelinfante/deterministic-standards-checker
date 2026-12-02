@@ -20,73 +20,99 @@ ALLOWED = {
     "exits": set(),
     "catalogue": set(),
     "deadline": {"exits"},
-    "sources": {"exits", "values", "yaml/errors", "yaml/parser"},
+    "sources": {
+        "exits",
+        "values",
+        "yaml/errors",
+        "yaml/marks",
+        "yaml/parser",
+        "yaml/tree",
+    },
     "values": set(),
     "verdict": {"catalogue", "orchestrator"},
-    "orchestrator":
-        {"catalogue", "deadline", "exits", "rules/base", "sources"},
-    "cli":
-        {
-            "catalogue",
-            "deadline",
-            "exits",
-            "orchestrator",
-            "rules/registry",
-            "schema/pin",
-            "sources",
-            "verdict",
-            "version"},
+    "orchestrator": {
+        "catalogue", "deadline", "exits", "rules/base", "sources",
+    },
+    "cli": {
+        "catalogue",
+        "deadline",
+        "exits",
+        "orchestrator",
+        "rules/base",
+        "rules/registry",
+        "schema/pin",
+        "sources",
+        "verdict",
+        "version",
+    },
     "rules/__init__": set(),
-    "rules/base": {"services", "sources"},
-    "rules/struct":
-        {"rules/base", "schema/validator", "services", "sources", "yaml/tree"},
-    "rules/layout":
-        {"rules/base", "services", "sources", "standard", "yaml/tree"},
-    "rules/registry":
-        {
-            "rules/environment",
-            "rules/layout",
-            "rules/names",
-            "rules/resources",
-            "rules/secrets",
-            "rules/service",
-                       "rules/struct"},
-    "rules/service": {"rules/base", "services", "yaml/tree"},
-    "rules/resources":
-        {"definitions", "rules/base", "services", "standard", "yaml/tree"},
-    "rules/environment":
-        {
-            "definitions",
-            "interpolation",
-            "rules/base",
-            "rules/opaque",
-            "sensitive",
-            "services",
-            "standard",
-                          "values", "variables", "yaml/tree"},
+    "rules/base": {"services", "sources", "yaml/tree"},
+    "rules/structure": {
+        "rules/base",
+        "schema/validator",
+        "services",
+        "sources",
+        "yaml/marks",
+        "yaml/tree",
+    },
+    "rules/layout": {"rules/base", "sources", "standard", "yaml/tree"},
+    "rules/registry": {
+        "rules/declared",
+        "rules/environment",
+        "rules/layout",
+        "rules/names",
+        "rules/ports",
+        "rules/resources",
+        "rules/secret",
+        "rules/service",
+        "rules/structure",
+    },
+    "rules/service": {
+        "definitions", "rules/base", "services", "sources", "yaml/tree",
+    },
+    "rules/resources": {
+        "definitions",
+        "rules/base",
+        "services",
+        "sources",
+        "standard",
+        "yaml/tree",
+    },
+    "rules/environment": {
+        "definitions",
+        "interpolation",
+        "rules/base",
+        "rules/opaque",
+        "sensitive",
+        "services",
+        "sources",
+        "standard",
+        "variables",
+        "yaml/tree",
+    },
     "rules/opaque": {"definitions", "rules/base", "yaml/tree"},
-    "rules/secrets":
-        {
-            "definitions",
-            "rules/base",
-            "rules/opaque",
-            "sensitive",
-            "standard",
-            "variables",
-            "yaml/tree"
-        },
+    "rules/secret": {
+        "definitions",
+        "rules/base",
+        "rules/opaque",
+        "sensitive",
+        "sources",
+        "standard",
+        "variables",
+        "yaml/tree",
+    },
     "sensitive": {"definitions", "standard", "yaml/tree"},
     "variables": {"definitions", "yaml/tree"},
     "definitions": {"services", "yaml/tree"},
-    "rules/names":
-        {
-            "definitions",
-            "names",
-            "rules/base",
-            "services",
-            "standard",
-            "yaml/tree"
-        },
+    "rules/names": {
+        "definitions",
+        "names",
+        "rules/base",
+        "services",
+        "sources",
+        "standard",
+        "yaml/tree",
+    },
     "names": set(),
     "standard": set(),
     "services": {"yaml/tree"},
@@ -100,14 +126,9 @@ ALLOWED = {
     "yaml/scalars": {"yaml/cursor"},
     "yaml/flow": {"yaml/cursor", "yaml/scalars", "yaml/tree"},
     "yaml/block": {"yaml/cursor", "yaml/flow", "yaml/scalars", "yaml/tree"},
-    "yaml/parser":
-        {
-            "yaml/block",
-            "yaml/cursor",
-            "yaml/errors",
-            "yaml/marks",
-            "yaml/tree"
-        },
+    "yaml/parser": {
+        "yaml/block", "yaml/cursor", "yaml/errors", "yaml/marks", "yaml/tree",
+    },
     # Interpolation references (F-2): reads only.
     "interpolation": set(),
     # The schema validator (decision 002; design 4.11).
@@ -115,68 +136,83 @@ ALLOWED = {
     "schema/problems": set(),
     "schema/values": {"interpolation", "yaml/tree"},
     "schema/keywords/__init__": set(),
-    "schema/keywords/base": {"schema/problems"},
-    "schema/keywords/scalars":
-        {
-            "exits",
-            "interpolation",
-            "schema/keywords/base",
-            "schema/values",
-            "schema/problems",
-            "yaml/tree"
-        },
-    "schema/keywords/objects":
-        {
-            "schema/keywords/base",
-            "schema/problems",
-            "schema/values",
-            "yaml/tree"
-        },
-    "schema/keywords/arrays":
-        {
-            "schema/keywords/base",
-            "schema/problems",
-            "schema/values",
-            "yaml/tree"
-        },
-    "schema/keywords/combinators":
-        {"schema/keywords/base", "schema/problems", "schema/values"},
-    "schema/keywords/refs": {"schema/keywords/base", "schema/problems"},
-    "schema/registry":
-        {
-            "schema/keywords/arrays",
-            "schema/keywords/base",
-            "schema/keywords/combinators",
-                        "schema/keywords/objects",
-                        "schema/keywords/refs",
-                        "schema/keywords/scalars"
-                    },
+    "schema/keywords/base": {"schema/problems", "yaml/tree"},
+    "schema/keywords/scalars": {
+        "schema/keywords/base",
+        "schema/problems",
+        "schema/values",
+        "yaml/tree",
+    },
+    "schema/keywords/objects": {
+        "schema/keywords/base", "schema/problems", "yaml/tree",
+    },
+    "schema/keywords/arrays": {
+        "schema/keywords/base",
+        "schema/problems",
+        "schema/values",
+        "yaml/tree",
+    },
+    "schema/keywords/combinators": {
+        "schema/keywords/base",
+        "schema/problems",
+        "schema/values",
+        "yaml/tree",
+    },
+    "schema/keywords/refs": {
+        "schema/keywords/base", "schema/problems", "yaml/tree",
+    },
+    "schema/registry": {
+        "schema/keywords/arrays",
+        "schema/keywords/base",
+        "schema/keywords/combinators",
+        "schema/keywords/objects",
+        "schema/keywords/refs",
+        "schema/keywords/scalars",
+    },
     "schema/pin": {"exits", "schema/keywords/base", "schema/registry"},
-    "schema/validator":
-        {
-            "exits",
-            "schema/keywords/base",
-            "schema/pin",
-            "schema/problems",
-            "schema/registry",
-                         "yaml/tree"},
+    "schema/validator": {
+        "exits",
+        "schema/keywords/base",
+        "schema/pin",
+        "schema/problems",
+        "schema/registry",
+        "yaml/tree",
+    },
+    "rules/declared": {
+        "definitions", "rules/base", "rules/resources", "sources", "yaml/tree",
+    },
+    "rules/ports": {
+        "definitions",
+        "interpolation",
+        "rules/base",
+        "rules/opaque",
+        "sources",
+        "standard",
+        "variables",
+        "yaml/tree",
+    },
 }
 
 # The standard library modules the checker may import. Anything else is
 # refused.
 STDLIB_ALLOWED = {
     "__future__",
+    "abc",
     "argparse",
     "ast",
     "bisect",
+    "collections",
     "dataclasses",
+    "decimal",
+    "functools",
     "hashlib",
+    "itertools",
     "json",
-    "pkgutil",
     "pathlib",
+    "pkgutil",
     "re",
     "sys",
-    "typing", "decimal",
+    "typing",
 }
 # Only the deadline module may read the clock.
 CLOCK_MODULES = {"time"}

@@ -1,14 +1,26 @@
 # python-kind: library
-"""The rules the checker runs. A rule is added here, and nowhere else (design section 4.1). Holds no rule logic."""
+"""The rules the checker runs (design section 4.1).
+
+A rule is added here, and nowhere else. It holds no rule logic.
+"""
 
 from __future__ import annotations
 
+__all__ = ["RULES"]
+
+from composecheck.rules.declared import (
+    Config001,
+    Config003,
+    Config004,
+    Secret001,
+    Secret003,
+    Secret004,
+)
 from composecheck.rules.environment import (
     Env001,
     Env002,
     Env003,
     Env004,
-    Env005,
     Secret005,
     Secret006,
 )
@@ -23,21 +35,16 @@ from composecheck.rules.names import (
     Service002,
     Volume002,
 )
+from composecheck.rules.ports import Env005
 from composecheck.rules.resources import (
-    Config001,
-    Config003,
-    Config004,
     Network001,
     Network003,
-    Secret001,
-    Secret003,
-    Secret004,
     Volume001,
     Volume003,
     Volume004,
     Volume005,
 )
-from composecheck.rules.secrets import Secret007, Secret008
+from composecheck.rules.secret import Secret007, Secret008
 from composecheck.rules.service import (
     Service001,
     Service003,
@@ -45,7 +52,7 @@ from composecheck.rules.service import (
     Service005,
     Service006,
 )
-from composecheck.rules.struct import (
+from composecheck.rules.structure import (
     Struct001,
     Struct002,
     Struct003,
@@ -65,7 +72,12 @@ RULES = [
     Struct007,
     Layout001,
     Layout002,
-    Service001, Service002, Service003, Service004, Service005, Service006,
+    Service001,
+    Service002,
+    Service003,
+    Service004,
+    Service005,
+    Service006,
     Network001,
     Network002,
     Network003,
@@ -92,5 +104,6 @@ RULES = [
     Env005,
     Secret005,
     Secret006,
-    Secret007, Secret008,
+    Secret007,
+    Secret008,
 ]
