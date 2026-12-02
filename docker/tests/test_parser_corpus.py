@@ -3,9 +3,9 @@
 
 See P1-6, M1 "it parses" and P1-8.
 """
+from pathlib import Path
 import random
 import unittest
-from pathlib import Path
 
 from dockerfilecheck.parser.errors import ParseError
 from dockerfilecheck.parser.parser import parse
@@ -111,7 +111,3 @@ class TheRandomInput(unittest.TestCase):
                 parse(text)
             except ParseError:
                 pass
-
-
-if __name__ == "__main__":
-    unittest.main()

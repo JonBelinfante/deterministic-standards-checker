@@ -3,9 +3,9 @@
 
 Read once, sorted, relative to the root, parsed once.
 """
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import sources
 from dockerfilecheck.deadline import Deadline
@@ -106,7 +106,3 @@ class TheSources(unittest.TestCase):
         with self.assertRaises(DidNotRunError):
             sources.load(self.root, ["a.Dockerfile"], factory)
         self.assertEqual(calls[0], "a.Dockerfile")
-
-
-if __name__ == "__main__":
-    unittest.main()

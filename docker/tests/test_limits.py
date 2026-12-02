@@ -7,9 +7,9 @@ with exit 3. A controlled clock is used, so the tests never depend on
 real time.
 """
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import cli
 from dockerfilecheck.deadline import LIMIT_NANOSECONDS
@@ -21,7 +21,7 @@ from tests.fakes import FakeClock
 HEAD = "FROM python:3.12.4-slim-bookworm\n"
 
 
-def nested(levels):
+def _nested(levels):
     return (
         HEAD
         + "RUN echo "
@@ -34,20 +34,20 @@ def nested(levels):
 
 class TheNestingLimit(unittest.TestCase):
     def test_sixty_four_levels_parse_and_sixty_five_are_an_error_at_the_opening(self):
-        self.assertTrue(parse(nested(64)).stages)
+        self.assertTrue(parse(_nested(64)).stages)
         with self.assertRaises(ParseError) as caught:
-            parse(nested(65))
+            parse(_nested(65))
         self.assertEqual(caught.exception.line, 2)
 
     def test_a_very_deep_nesting_is_a_parse_error_not_a_crash(self):
         with self.assertRaises(ParseError):
-            parse(nested(5000))
+            parse(_nested(5000))
         self.assertTrue(parse(HEAD + "RUN echo " + "`" * 5000 + "\n").stages)  # backticks pair up; they do not nest
 
     def test_the_command_line_fails_struct_001_for_it(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "a.Dockerfile").write_text(
-                nested(65), encoding="utf-8"
+                _nested(65), encoding="utf-8"
             )
             out, err = io.StringIO(), io.StringIO()
             code = cli.main(
@@ -84,14 +84,14 @@ class TheSizeOfInput(unittest.TestCase):
         self.assertEqual(code, 0, out + err)
 
     def test_a_long_continued_instruction_gets_a_verdict(self):
-        code, out, err = self.check(
+        code, _, err = self.check(
             HEAD + "RUN echo a" + " \\\n  b" * 3000 + "\nUSER app\n"
         )
         self.assertEqual(err, "")
         self.assertIn(code, (0, 1))
 
     def test_many_stages_get_a_verdict(self):
-        code, out, err = self.check(
+        _, _, err = self.check(
             "".join(
                 f"FROM python:3.12.4-slim-bookworm AS s{i}\nUSER app\n"
                 for i in range(300)
@@ -136,7 +136,3 @@ class TheTimeLimit(unittest.TestCase):
         code, _, err = self.run_with([0] * 5000)
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -9,12 +9,12 @@ off.
 import builtins
 import io
 import os
+from pathlib import Path
 import socket
 import subprocess
 import tempfile
-import unittest
-from pathlib import Path
 from unittest import mock
+import unittest
 
 from dockerfilecheck import cli
 
@@ -76,7 +76,7 @@ class TheSafety(unittest.TestCase):
             self.assertEqual((self.root / name).read_bytes(), data)
 
     def test_a_file_named_in_a_copy_is_never_read_or_printed(self):
-        code, out, err = self.run_check()
+        _, out, err = self.run_check()
         self.assertNotIn("hunter2", out + err)
 
     def test_only_the_checked_file_and_the_rule_data_are_opened(self):
@@ -146,11 +146,7 @@ class TheNoWaivers(unittest.TestCase):
                 self.assertIn("DKF-BASE-002", out)
 
     def test_a_directive_in_a_later_position_is_a_plain_comment(self):
-        code, out = self.check(
+        _, out = self.check(
             b"FROM python:latest\n# check=skip=all\nUSER app\n"
         )
         self.assertIn("DKF-BASE-002", out)
-
-
-if __name__ == "__main__":
-    unittest.main()

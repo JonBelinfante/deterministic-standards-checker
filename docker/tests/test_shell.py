@@ -221,7 +221,3 @@ class TheNesting(unittest.TestCase):
                 f"echo $(touch {marker}) `touch {marker}` && touch {marker}"
             )
             self.assertFalse(os.path.exists(marker))
-
-
-if __name__ == "__main__":
-    unittest.main()

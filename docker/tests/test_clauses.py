@@ -48,7 +48,3 @@ class TheClauseLists(unittest.TestCase):
             with self.subTest(rule=rule, text=text):
                 self.assertNotIn((rule, text), seen)
                 seen.add((rule, text))
-
-
-if __name__ == "__main__":
-    unittest.main()

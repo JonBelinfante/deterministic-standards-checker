@@ -7,18 +7,24 @@ commands are run against fakes.
 """
 import json
 import os
+from pathlib import Path
 import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
-import unittest
-from pathlib import Path
 from unittest import mock
+import unittest
 
 from tools import (
-    build_plugin, bump_version, plugin_install, release, release_pack,
-    release_common, release_text,
+    build_plugin,
+    bump_version,
+    plugin_install,
+    release,
+    release_common,
+    release_pack,
+    release_text,
 )
 
 DOCKER = Path(bump_version.ROOT)
@@ -431,7 +437,6 @@ class TheReleaseSteps(unittest.TestCase):
             relative = os.path.relpath(out, bump_version.ROOT)
             build_plugin.build(os.path.join(out, "plugin"))
             path = release.archive_plugin("9.9.9", relative)
-            import tarfile
             with tarfile.open(os.path.join(bump_version.ROOT, path)) as tar:
                 names = tar.getnames()
         self.assertIn(".claude-plugin/marketplace.json", names)
@@ -634,7 +639,3 @@ class ThePluginInstall(unittest.TestCase):
             self.assertEqual(plugin_install.main(), 1)
         with mock.patch.object(plugin_install, "install"):
             self.assertEqual(plugin_install.main(), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

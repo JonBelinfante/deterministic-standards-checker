@@ -3,13 +3,14 @@
 
 The examples they teach conform, and every rule they name exists.
 """
+from pathlib import Path
 import re
 import unittest
-from pathlib import Path
 
 from dockerfilecheck.catalogue import Catalogue
 from dockerfilecheck.rules.registry import RULES
 from dockerfilecheck.sources import SourceFile, parsed
+from dockerfilecheck.standard import COMMAND_LIMIT
 
 SKILLS = Path(__file__).resolve().parent.parent / "plugin" / "skills"
 
@@ -60,7 +61,6 @@ class TheSkills(unittest.TestCase):
             self.assertIn(name, text)
 
     def test_the_simple_shell_limit_is_the_standards(self):
-        from dockerfilecheck.standard import COMMAND_LIMIT
         self.assertIn(
             f"at most {'five' if COMMAND_LIMIT == 5 else COMMAND_LIMIT} "
             "commands",
@@ -72,7 +72,3 @@ class TheSkills(unittest.TestCase):
         text = self.text("dockerfile-standard")
         for family in families:
             self.assertIn(family, text)
-
-
-if __name__ == "__main__":
-    unittest.main()

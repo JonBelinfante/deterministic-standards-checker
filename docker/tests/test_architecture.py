@@ -7,8 +7,8 @@ processes or the environment, and whether it may open files. The checker
 never imports bashcheck or composecheck (decision 003).
 """
 import ast
-import unittest
 from pathlib import Path
+import unittest
 
 PACKAGE = Path(__file__).resolve().parent.parent / "dockerfilecheck"
 
@@ -170,7 +170,7 @@ BANNED_CALLS = {"eval", "exec", "compile", "__import__", "float"}
 BANNED_ATTRIBUTES = {"environ", "getenv"}
 
 
-def modules():
+def _modules():
     for path in sorted(PACKAGE.rglob("*.py")):
         yield path.relative_to(PACKAGE).with_suffix("").as_posix(), path
 
@@ -216,19 +216,19 @@ def imported_names(tree: ast.AST):
 
 class TheArchitecture(unittest.TestCase):
     def test_every_module_is_in_the_table(self):
-        for key, _ in modules():
+        for key, _ in _modules():
             with self.subTest(module=key):
                 self.assertIn(key, ALLOWED)
 
     def test_every_module_imports_only_what_the_table_allows(self):
-        for key, path in modules():
+        for key, path in _modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for target in package_targets(key, tree):
                 with self.subTest(module=key, imports=target):
                     self.assertIn(target, ALLOWED[key])
 
     def test_no_module_imports_another_flavour_or_an_unlisted_standard_library_module(self):
-        for key, path in modules():
+        for key, path in _modules():
             names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
             self.assertNotIn("bashcheck", names, key)
             self.assertNotIn("composecheck", names, key)
@@ -242,7 +242,7 @@ class TheArchitecture(unittest.TestCase):
     def test_rules_do_not_use_regular_expressions(self):
         """Parse, don't grep (F2): a rule reads the tree and the shared facts, never the text. The parser and the shared
         facts may use `re`; the modules under rules/ may not."""
-        for key, path in modules():
+        for key, path in _modules():
             if not key.startswith("rules/"):
                 continue
             with self.subTest(module=key):
@@ -254,7 +254,7 @@ class TheArchitecture(unittest.TestCase):
                 )
 
     def test_only_the_deadline_module_reads_the_clock(self):
-        for key, path in modules():
+        for key, path in _modules():
             names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
             if key == "deadline":
                 continue
@@ -262,7 +262,7 @@ class TheArchitecture(unittest.TestCase):
                 self.assertFalse(names & CLOCK_MODULES)
 
     def test_no_module_reads_the_environment_or_calls_a_banned_name(self):
-        for key, path in modules():
+        for key, path in _modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if isinstance(
@@ -273,7 +273,7 @@ class TheArchitecture(unittest.TestCase):
                     self.fail(f"{key} uses {node.id}")
 
     def test_only_sources_and_catalogue_open_files(self):
-        for key, path in modules():
+        for key, path in _modules():
             if key in FILE_MODULES:
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -287,7 +287,3 @@ class TheArchitecture(unittest.TestCase):
                         self.assertNotIn(
                             name, {"open", "read_bytes", "read_text"}
                         )
-
-
-if __name__ == "__main__":
-    unittest.main()

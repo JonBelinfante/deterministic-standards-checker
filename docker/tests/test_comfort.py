@@ -8,9 +8,9 @@ rule its comments name.
 """
 import io
 import json
+from pathlib import Path
 import re
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import cli, sources
 from dockerfilecheck.catalogue import Catalogue
@@ -42,7 +42,7 @@ def examples():
     )[0]
 
 
-def run_cli():
+def _run_cli():
     out, err = io.StringIO(), io.StringIO()
     code = cli.main(
         ["check", "--root", str(COMFORT), "--format", "json", *FILES],
@@ -67,19 +67,19 @@ class TheComfortCorpus(unittest.TestCase):
                 self.assertEqual(result.target, "linux")
 
     def test_the_cli_exits_zero_on_the_corpus(self):
-        code, out, err = run_cli()
+        code, out, err = _run_cli()
         self.assertEqual(code, 0, out + err)
         self.assertEqual(json.loads(out)["result"], "conforms")
 
     def test_the_verdict_is_the_recorded_snapshot(self):
-        code, out, _ = run_cli()
+        code, out, _ = _run_cli()
         self.assertEqual(code, 0)
         self.assertEqual(
             out, (COMFORT / "expected.json").read_text(encoding="utf-8")
         )
 
     def test_the_corpus_applies_most_of_the_rules(self):
-        data = json.loads(run_cli()[1])
+        data = json.loads(_run_cli()[1])
         applied = {
             rule for file in data["files"] for rule in file["rulesApplied"]
         }
@@ -118,7 +118,3 @@ class TheBadExample(unittest.TestCase):
         ).check([source])
         fired = {report.rule.replace("DKF-", "") for report in result.reports}
         self.assertEqual(sorted(named - fired), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

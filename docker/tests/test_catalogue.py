@@ -4,9 +4,9 @@
 See P2-2, PRD F10 and AC5.
 """
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck.catalogue import Catalogue, CatalogueError
 from tests.fakes import entry
@@ -15,7 +15,7 @@ BASE = {"standard": {"name": "S", "version": 1}, "constitutionVersion": 1,
         "principles": [{"id": "P1", "name": "Fail predictably"}], "rules": []}
 
 
-def data(*rules, **changes):
+def _data(*rules, **changes):
     return {**BASE, "rules": list(rules), **changes}
 
 
@@ -48,14 +48,14 @@ class TheShippedCatalogue(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "rules.json"
             path.write_text(
-                json.dumps(data(entry("DKF-TEST-001"))), encoding="utf-8"
+                json.dumps(_data(entry("DKF-TEST-001"))), encoding="utf-8"
             )
             self.assertTrue(Catalogue.load(path).has("DKF-TEST-001"))
 
 
 class TheLookup(unittest.TestCase):
     def test_a_rule_by_full_or_short_id(self):
-        catalogue = Catalogue(data(entry("DKF-TEST-001")))
+        catalogue = Catalogue(_data(entry("DKF-TEST-001")))
         self.assertEqual(
             catalogue.rule("DKF-TEST-001"), catalogue.rule("TEST-001")
         )
@@ -68,7 +68,7 @@ class TheLookup(unittest.TestCase):
 class WhatIsRefused(unittest.TestCase):
     def refused(self, *rules, **changes):
         with self.assertRaises(CatalogueError):
-            Catalogue(data(*rules, **changes))
+            Catalogue(_data(*rules, **changes))
 
     def test_malformed_data(self):
         self.refused(standard={})
@@ -90,7 +90,3 @@ class WhatIsRefused(unittest.TestCase):
         for field in ("text", "why", "fix"):
             with self.subTest(field=field):
                 self.refused({**entry("DKF-TEST-001"), field: "  "})
-
-
-if __name__ == "__main__":
-    unittest.main()

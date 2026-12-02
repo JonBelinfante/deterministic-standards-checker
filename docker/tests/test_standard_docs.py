@@ -9,16 +9,17 @@ hand-written table until its phase.
 import os
 import re
 import sys
-import unittest
+import tempfile
 from unittest import mock
+import unittest
 
-from dockerfilecheck.catalogue import ID_PREFIX, Catalogue
+from dockerfilecheck.catalogue import Catalogue, ID_PREFIX
 from tools import standard_docs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def standard() -> str:
+def _standard() -> str:
     with open(
         os.path.join(ROOT, "docs", "dockerfile-standard.md"), encoding="utf-8"
     ) as f:
@@ -27,13 +28,13 @@ def standard() -> str:
 
 class TheStandardDocument(unittest.TestCase):
     def test_the_tables_are_exactly_what_the_rule_data_generates(self):
-        document = standard()
+        document = _standard()
         self.assertEqual(
             standard_docs.render(document, Catalogue.load()), document
         )
 
     def test_every_rule_of_the_catalogue_appears_in_a_table(self):
-        document = standard()
+        document = _standard()
         for rule in Catalogue.load().rules:
             with self.subTest(rule=rule.id):
                 self.assertIn(
@@ -43,7 +44,7 @@ class TheStandardDocument(unittest.TestCase):
     def test_the_quick_reference_names_only_rules_that_exist_in_the_document(
         self
     ):
-        document = standard()
+        document = _standard()
         quick = document.split("## What every Dockerfile must do")[1].split(
             "## Definitions"
         )[0]
@@ -62,7 +63,7 @@ class TheStandardDocument(unittest.TestCase):
         """All 52 rules are built, so no table is hand-written any more (delivery plan, P8-6)."""
         catalogue = Catalogue.load()
         self.assertEqual(
-            standard_docs.render(standard(), catalogue), standard()
+            standard_docs.render(_standard(), catalogue), _standard()
         )
         self.assertEqual(len(catalogue.rules), 52)
 
@@ -91,10 +92,9 @@ class TheStandardDocument(unittest.TestCase):
             return standard_docs.main()
 
     def test_the_command_checks_and_rewrites(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "standard.md")
-            document = standard()
+            document = _standard()
             stale = document.replace(
                 "| STRUCT-006 | No `ONBUILD` instruction.",
                 "| STRUCT-006 | Changed.",
@@ -133,7 +133,7 @@ class TheCatalogue(unittest.TestCase):
     def test_the_standard_names_the_same_rules_as_each_built_family_table(
         self
     ):
-        document = standard()
+        document = _standard()
         catalogue = Catalogue.load()
         for family in {rule.family for rule in catalogue.rules}:
             table = document.split(f"<!-- rules:begin {family} -->")[1].split(
@@ -151,7 +151,3 @@ class TheCatalogue(unittest.TestCase):
                         if rule_item.family == family
                     },
                 )
-
-
-if __name__ == "__main__":
-    unittest.main()

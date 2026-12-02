@@ -3,12 +3,19 @@
 
 Sensitive names, references, stages, shell facts and the target.
 """
+from pathlib import Path
 import re
 import unittest
-from pathlib import Path
 
+from dockerfilecheck import (
+    images,
+    sensitive,
+    shellfacts,
+    stages,
+    standard,
+    target,
+)
 from dockerfilecheck.catalogue import Catalogue
-from dockerfilecheck import images, sensitive, shellfacts, stages, standard, target
 from dockerfilecheck.parser.parser import parse
 
 STANDARD = (
@@ -314,27 +321,29 @@ class TheStages(unittest.TestCase):
         )
 
 
-def run(command):
+def _run(command):
     return parse("FROM a\nRUN " + command + "\n").stages[0].instructions[0]
 
 
 class TheShellFacts(unittest.TestCase):
     def test_commands_and_programs(self):
-        instruction = run("FOO=1 /usr/bin/curl -o x u && ./go build | tee log")
+        instruction = _run(
+            "FOO=1 /usr/bin/curl -o x u && ./go build | tee log"
+        )
         self.assertEqual(
             shellfacts.programs(instruction), ("curl", "go", "tee")
         )
         self.assertEqual(len(shellfacts.commands(instruction)), 3)
 
     def test_a_command_of_only_assignments_has_no_program(self):
-        self.assertEqual(shellfacts.programs(run("A=1 B=2")), ("",))
+        self.assertEqual(shellfacts.programs(_run("A=1 B=2")), ("",))
 
     def test_an_assignment_lookalike_is_a_program(self):
-        self.assertEqual(shellfacts.programs(run("1a=b x")), ("1a=b",))
-        self.assertEqual(shellfacts.programs(run("a-b=c x")), ("a-b=c",))
+        self.assertEqual(shellfacts.programs(_run("1a=b x")), ("1a=b",))
+        self.assertEqual(shellfacts.programs(_run("a-b=c x")), ("a-b=c",))
 
     def test_exec_form(self):
-        instruction = run('["/usr/bin/apt-get", "install"]')
+        instruction = _run('["/usr/bin/apt-get", "install"]')
         self.assertEqual(shellfacts.programs(instruction), ("apt-get",))
         self.assertFalse(shellfacts.has_pipe(instruction))
         self.assertEqual(shellfacts.constructs(instruction), ())
@@ -346,31 +355,31 @@ class TheShellFacts(unittest.TestCase):
 
     def test_constructs(self):
         self.assertEqual(
-            shellfacts.constructs(run("if a; then b; fi")), ("if",)
+            shellfacts.constructs(_run("if a; then b; fi")), ("if",)
         )
 
     def test_pipes(self):
-        instruction = run("a | b && c | d $(e | f)")
+        instruction = _run("a | b && c | d $(e | f)")
         pairs = [
             (left.words[0], right.words[0])
             for left, right in shellfacts.pipes(instruction)
         ]
         self.assertEqual(pairs, [("a", "b"), ("c", "d"), ("e", "f")])
         self.assertTrue(shellfacts.has_pipe(instruction))
-        self.assertFalse(shellfacts.has_pipe(run("a && b")))
+        self.assertFalse(shellfacts.has_pipe(_run("a && b")))
 
     def test_a_pipe_with_nothing_on_its_left_has_no_pair(self):
-        self.assertEqual(shellfacts.pipes(run("| b")), [])
+        self.assertEqual(shellfacts.pipes(_run("| b")), [])
 
     def test_the_left_of_a_pipe_skips_commands_in_substitutions(self):
-        pairs = shellfacts.pipes(run("a $(b) | c"))
+        pairs = shellfacts.pipes(_run("a $(b) | c"))
         self.assertEqual(
             [(left.words[0], right.words[0]) for left, right in pairs],
             [("a", "c")],
         )
 
     def test_a_pipe_inside_quotes_is_not_a_pipe(self):
-        self.assertFalse(shellfacts.has_pipe(run('echo "a | b"')))
+        self.assertFalse(shellfacts.has_pipe(_run('echo "a | b"')))
 
     def test_the_shell(self):
         self.assertEqual(shellfacts.shell_kind(("/bin/sh", "-c")), "sh")
@@ -413,7 +422,3 @@ class TheTarget(unittest.TestCase):
         for text, expected in table:
             with self.subTest(text=text):
                 self.assertEqual(target.target_of(parse(text)), expected)
-
-
-if __name__ == "__main__":
-    unittest.main()

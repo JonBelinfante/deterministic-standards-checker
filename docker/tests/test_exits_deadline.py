@@ -57,7 +57,3 @@ class TheDeadline(unittest.TestCase):
 
     def test_the_default_clock_is_the_system_monotonic_clock(self):
         deadline_factory()().check("a")
-
-
-if __name__ == "__main__":
-    unittest.main()

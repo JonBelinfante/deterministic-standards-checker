@@ -6,9 +6,9 @@ whole run: nothing crashes on bad bytes, the byte rule reports them, and
 an outside-root path is exit 2.
 """
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import cli
 from dockerfilecheck.exits import EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR
@@ -50,7 +50,7 @@ class TheEncodingCases(unittest.TestCase):
                 self.assertEqual(err, "")
 
     def test_a_crlf_file_is_still_judged_by_the_other_rules(self):
-        code, out, _ = self.check(
+        _, out, _ = self.check(
             "crlf.Dockerfile", b"FROM python\r\nUSER app\r\n"
         )
         self.assertIn("DKF-STRUCT-002", out)
@@ -59,7 +59,7 @@ class TheEncodingCases(unittest.TestCase):
     def test_an_empty_file_conforms_to_the_byte_rule_and_has_nothing_to_judge(
         self
     ):
-        code, out, _ = self.check("empty.Dockerfile", b"")
+        code, _, _ = self.check("empty.Dockerfile", b"")
         self.assertEqual(code, 0)
 
     def test_binary_input_gives_a_verdict_not_a_traceback(self):
@@ -75,18 +75,14 @@ class TheEncodingCases(unittest.TestCase):
         self.assertIn("outside the root", err)
 
     def test_paths_are_reported_relative_to_the_root_with_slashes(self):
-        code, out, _ = self.check(
+        _, out, _ = self.check(
             "services/api/Dockerfile", CLEAN.replace(b"app", b"root")
         )
         self.assertIn("services/api/Dockerfile:2:1", out)
         self.assertNotIn(str(self.root), out)
 
     def test_a_non_ascii_path_is_read_and_reported(self):
-        code, out, _ = self.check(
+        _, out, _ = self.check(
             "café/Dockerfile", CLEAN.replace(b"app", b"root")
         )
         self.assertIn("café/Dockerfile:2:1", out)
-
-
-if __name__ == "__main__":
-    unittest.main()

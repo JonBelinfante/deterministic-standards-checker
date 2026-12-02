@@ -27,7 +27,7 @@ from dockerfilecheck.rules.verification import Sec006, is_short_cluster_with_k
 from dockerfilecheck.sources import SourceFile, parsed
 
 
-def found(rule, text):
+def _found(rule, text):
     raw = text.encode()
     tree, error = parsed(raw)
     outcome = rule().check(SourceFile("a.Dockerfile", raw, tree, error))
@@ -37,7 +37,7 @@ def found(rule, text):
     ]
 
 
-def run(command):
+def _run(command):
     return "FROM a:1\nRUN " + command + "\n"
 
 
@@ -69,7 +69,7 @@ class TheSecretsRules(unittest.TestCase):
         self
     ):
         self.assertEqual(
-            found(
+            _found(
                 Sec001,
                 "ARG GIT_TOKEN=hunter2\nFROM a:1\nENV DB_PASSWORD hunter2\n",
             ),
@@ -85,19 +85,19 @@ class TheSecretsRules(unittest.TestCase):
     def test_sec_001_an_arg_is_reported_even_with_a_secrets_path(self):
         self.assertEqual(
             len(
-                found(Sec001, "FROM a:1\nARG DB_PASSWORD=/run/secrets/x\n")[1]
+                _found(Sec001, "FROM a:1\nARG DB_PASSWORD=/run/secrets/x\n")[1]
             ),
             1,
         )
 
     def test_sec_001_is_not_applicable_without_env_or_arg(self):
-        self.assertEqual(found(Sec001, "FROM a:1\nRUN x\n"), (False, []))
+        self.assertEqual(_found(Sec001, "FROM a:1\nRUN x\n"), (False, []))
 
     def test_sec_002_is_not_applicable_to_an_empty_file(self):
-        self.assertEqual(found(Sec002, ""), (False, []))
+        self.assertEqual(_found(Sec002, ""), (False, []))
 
     def test_sec_002_never_quotes_the_url(self):
-        _, findings = found(Sec002, run("git clone https://u:hunter2@h/r"))
+        _, findings = _found(Sec002, _run("git clone https://u:hunter2@h/r"))
         self.assertEqual(
             findings,
             [(2, 1, "RUN has a URL that carries a user and password")],
@@ -122,11 +122,11 @@ class TheSecretsRules(unittest.TestCase):
                 self.assertEqual(is_secrets_file(path), expected)
 
     def test_sec_003_a_copy_from_a_stage_is_not_judged_and_other_instructions_are_not_applicable(self):
-        self.assertEqual(found(Sec003, "FROM a:1\nRUN x\n"), (False, []))
+        self.assertEqual(_found(Sec003, "FROM a:1\nRUN x\n"), (False, []))
 
     def test_sec_004_reports_the_command(self):
         self.assertEqual(
-            found(Sec004, run("echo a | chpasswd")),
+            _found(Sec004, _run("echo a | chpasswd")),
             (True, [(2, 14, "this RUN sets a password")]),
         )
 
@@ -158,7 +158,7 @@ class TheSecretsRules(unittest.TestCase):
 
     def test_sec_005_is_reported_at_the_command(self):
         self.assertEqual(
-            found(Sec005, run("a && mysqldump -phunter2 db")),
+            _found(Sec005, _run("a && mysqldump -phunter2 db")),
             (True, [(2, 10, "mysqldump -p carries a literal password")]),
         )
 
@@ -166,7 +166,7 @@ class TheSecretsRules(unittest.TestCase):
         self
     ):
         self.assertEqual(
-            found(Sec005, run("mysql --password=$P -p")), (True, [])
+            _found(Sec005, _run("mysql --password=$P -p")), (True, [])
         )
 
     def test_sec_006_short_option_clusters(self):
@@ -186,33 +186,33 @@ class TheSecretsRules(unittest.TestCase):
 
     def test_sec_006_the_three_environment_switches(self):
         self.assertEqual(
-            found(Sec006, "FROM a:1\nENV GIT_SSL_NO_VERIFY=false\n")[1][0][2],
+            _found(Sec006, "FROM a:1\nENV GIT_SSL_NO_VERIFY=false\n")[1][0][2],
             "ENV GIT_SSL_NO_VERIFY switches verification off",
         )
         self.assertEqual(
-            found(Sec006, "FROM a:1\nENV PYTHONHTTPSVERIFY=0\n")[0], True
+            _found(Sec006, "FROM a:1\nENV PYTHONHTTPSVERIFY=0\n")[0], True
         )
         self.assertEqual(
-            found(Sec006, "FROM a:1\nENV NODE_TLS_REJECT_UNAUTHORIZED=1\n"),
+            _found(Sec006, "FROM a:1\nENV NODE_TLS_REJECT_UNAUTHORIZED=1\n"),
             (True, []),
         )
 
     def test_sec_006_npm_in_both_forms(self):
         self.assertEqual(
-            len(found(Sec006, run("npm config set strict-ssl=false"))[1]), 1
+            len(_found(Sec006, _run("npm config set strict-ssl=false"))[1]), 1
         )
         self.assertEqual(
-            found(Sec006, run("npm config set strict-ssl true")), (True, [])
+            _found(Sec006, _run("npm config set strict-ssl true")), (True, [])
         )
 
     def test_sec_006_other_instructions_are_not_applicable(self):
-        self.assertEqual(found(Sec006, "FROM a:1\nUSER u\n"), (False, []))
+        self.assertEqual(_found(Sec006, "FROM a:1\nUSER u\n"), (False, []))
 
 
 class TheOtherRules(unittest.TestCase):
     def test_hlth_001_is_at_the_instruction(self):
         self.assertEqual(
-            found(
+            _found(
                 Hlth001,
                 "FROM a:1\nHEALTHCHECK --interval=5s CMD check || exit 0\n",
             ),
@@ -231,15 +231,15 @@ class TheOtherRules(unittest.TestCase):
 
     def test_hlth_001_none_and_an_empty_exec_form(self):
         self.assertEqual(
-            found(Hlth001, "FROM a:1\nHEALTHCHECK NONE\n"), (False, [])
+            _found(Hlth001, "FROM a:1\nHEALTHCHECK NONE\n"), (False, [])
         )
         self.assertEqual(
-            found(Hlth001, "FROM a:1\nHEALTHCHECK CMD []\n"), (True, [])
+            _found(Hlth001, "FROM a:1\nHEALTHCHECK CMD []\n"), (True, [])
         )
 
     def test_label_001_names_the_key_not_the_value(self):
         self.assertEqual(
-            found(
+            _found(
                 Label001,
                 'FROM a:1\nLABEL maintainer="hunter2" com.example.x=y\n',
             ),
@@ -258,20 +258,20 @@ class TheOtherRules(unittest.TestCase):
 
     def test_label_001_a_key_with_a_variable_is_left_alone(self):
         self.assertEqual(
-            found(Label001, "FROM a:1\nLABEL ${K}=v\n"), (True, [])
+            _found(Label001, "FROM a:1\nLABEL ${K}=v\n"), (True, [])
         )
 
     def test_env_001(self):
         self.assertEqual(
-            found(Env001, "FROM a:1\nENV A b\n"),
+            _found(Env001, "FROM a:1\nENV A b\n"),
             (True, [(2, 1, "ENV is written KEY value, not KEY=value")]),
         )
-        self.assertEqual(found(Env001, "FROM a:1\nARG A\n"), (False, []))
+        self.assertEqual(_found(Env001, "FROM a:1\nARG A\n"), (False, []))
 
     def test_env_002_names_the_variable_once_at_its_first_use(self):
         text = "ARG V=1\nFROM a:1\nRUN echo ${V}\nRUN echo $V\n"
         self.assertEqual(
-            found(Env002, text),
+            _found(Env002, text),
             (
                 True,
                 [
@@ -286,7 +286,9 @@ class TheOtherRules(unittest.TestCase):
         )
 
     def test_env_002_a_file_with_no_global_arg_is_not_applicable(self):
-        self.assertEqual(found(Env002, "FROM a:1\nRUN echo $V\n"), (False, []))
+        self.assertEqual(
+            _found(Env002, "FROM a:1\nRUN echo $V\n"), (False, [])
+        )
 
     def test_mode_001_modes(self):
         for mode, expected in (
@@ -311,35 +313,35 @@ class TheOtherRules(unittest.TestCase):
 
     def test_mode_001_is_at_the_command_or_the_flag(self):
         self.assertEqual(
-            found(Mode001, run("a && chmod -R 777 /x")),
+            _found(Mode001, _run("a && chmod -R 777 /x")),
             (True, [(2, 10, "chmod makes a file world-writable")]),
         )
         self.assertEqual(
-            found(Mode001, "FROM a:1\nCOPY --chmod=777 a b\n"),
+            _found(Mode001, "FROM a:1\nCOPY --chmod=777 a b\n"),
             (True, [(2, 6, "COPY --chmod makes a file world-writable")]),
         )
 
     def test_mode_001_is_not_applicable_without_chmod_or_a_chmod_flag(self):
-        self.assertEqual(found(Mode001, run("make")), (False, []))
+        self.assertEqual(_found(Mode001, _run("make")), (False, []))
         self.assertEqual(
-            found(Mode001, "FROM a:1\nCOPY --chmod a b\n"), (True, [])
+            _found(Mode001, "FROM a:1\nCOPY --chmod a b\n"), (True, [])
         )
 
     def test_misc_001_quoted_and_empty(self):
         self.assertEqual(
-            found(Misc001, 'FROM a:1\nWORKDIR "/app dir"\n'), (True, [])
+            _found(Misc001, 'FROM a:1\nWORKDIR "/app dir"\n'), (True, [])
         )
         self.assertEqual(
-            found(Misc001, "FROM a:1\nWORKDIR app\n"),
+            _found(Misc001, "FROM a:1\nWORKDIR app\n"),
             (True, [(2, 1, "WORKDIR is not an absolute path")]),
         )
 
     def test_misc_002_exec_form_and_applicability(self):
         self.assertEqual(
-            found(Misc002, 'FROM a:1\nCOPY ["a", "b"]\n')[1][0][2],
+            _found(Misc002, 'FROM a:1\nCOPY ["a", "b"]\n')[1][0][2],
             "COPY to a relative destination comes before any WORKDIR",
         )
-        self.assertEqual(found(Misc002, "FROM a:1\nCOPY a /b\n"), (False, []))
+        self.assertEqual(_found(Misc002, "FROM a:1\nCOPY a /b\n"), (False, []))
 
     def test_misc_003_ports(self):
         for word, expected in (
@@ -356,7 +358,3 @@ class TheOtherRules(unittest.TestCase):
         ):
             with self.subTest(word=word):
                 self.assertEqual(names_admin_port(word), expected)
-
-
-if __name__ == "__main__":
-    unittest.main()

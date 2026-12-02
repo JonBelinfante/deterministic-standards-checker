@@ -11,9 +11,9 @@ position, runs the whole checker, and requires that the marker appears
 in no output: text, JSON or standard error.
 """
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import cli
 
@@ -133,7 +133,3 @@ class NothingSecretIsEchoed(unittest.TestCase):
         for text in (BROKEN, BROKEN_HEREDOC, BROKEN_CONTINUATION):
             _, out, _ = self.run_cli(text, "text")
             self.assertIn("DKF-STRUCT-001", out)
-
-
-if __name__ == "__main__":
-    unittest.main()

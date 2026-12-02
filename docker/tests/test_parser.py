@@ -420,7 +420,3 @@ class TheHeredocs(unittest.TestCase):
         self.assertIn(
             "heredoc", [found.name for found in instruction.shell.constructs]
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

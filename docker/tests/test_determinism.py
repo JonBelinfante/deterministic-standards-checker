@@ -5,12 +5,14 @@ The same input gives byte-identical output on repeat, in any file order,
 from any working directory, and under any locale or environment.
 """
 import io
+import json
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import cli
+from dockerfilecheck.catalogue import Catalogue
 
 CLEAN = b"FROM python:3.12.4-slim-bookworm\nUSER app\n"
 BROKEN = (
@@ -109,9 +111,7 @@ class TheOutput(unittest.TestCase):
         )
 
     def test_the_findings_come_in_stage_line_column_rule_order(self):
-        import json
 
-        from dockerfilecheck.catalogue import Catalogue
         catalogue = Catalogue.load()
         findings = json.loads(self.run_check(["c.Dockerfile"])[1])["files"][0][
             "findings"
@@ -127,7 +127,3 @@ class TheOutput(unittest.TestCase):
             for path in findings
         ]
         self.assertEqual(keys, sorted(keys))
-
-
-if __name__ == "__main__":
-    unittest.main()

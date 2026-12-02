@@ -6,9 +6,9 @@ refuses a clause with a missing sample and a sample that proves no
 clause.
 """
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from tools import make_clauses
 
@@ -79,7 +79,3 @@ class TheRefusals(unittest.TestCase):
         self.assertEqual(problems, [])
         [text] = manifests.values()
         self.assertEqual(text, "STRUCT-001.c1\tA clause.\tgood\tbad\n")
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -8,14 +8,17 @@ through the orchestrator with that one rule, so the rule is judged as
 the checker judges it, under the target the file itself has (decision
 006).
 """
-import unittest
 from pathlib import Path
+import tempfile
+import unittest
 
 from dockerfilecheck import sources
 from dockerfilecheck.catalogue import Catalogue
 from dockerfilecheck.deadline import Deadline
 from dockerfilecheck.orchestrator import Orchestrator
+from dockerfilecheck.rules.base import Outcome
 from dockerfilecheck.rules.registry import RULES
+from tests.fakes import Fixed, catalogue, entry
 from tests.test_clauses import load as load_clauses
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,9 +97,6 @@ class GoldenSamples(unittest.TestCase):
                         self.assertIn(sample.name[: -len(SUFFIX)], named)
 
     def test_the_judge_runs_one_rule_alone_on_a_sample(self):
-        from tests.fakes import Fixed, catalogue, entry
-        from dockerfilecheck.rules.base import Outcome
-        import tempfile
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "s.Dockerfile").write_bytes(b"FROM a\n")
             [source] = sources.load(Path(folder), ["s.Dockerfile"])
@@ -107,7 +107,3 @@ class GoldenSamples(unittest.TestCase):
                 lambda: Deadline(lambda: 0),
             ).check([source])
             self.assertEqual(result.applied, ["DKF-TEST-001"])
-
-
-if __name__ == "__main__":
-    unittest.main()

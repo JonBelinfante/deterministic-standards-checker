@@ -6,12 +6,12 @@ wrapper runs in a separate process, as Claude Code runs it.
 """
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck.version import __version__
 from tools import build_plugin
@@ -245,7 +245,3 @@ class TheWrapper(unittest.TestCase):
         self.assertEqual(
             self.run_wrapper("--verify", "not-a-digest").returncode, 2
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

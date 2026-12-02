@@ -5,12 +5,12 @@ It is the same bytes on every build, it runs from any folder with only
 the interpreter (python3 -I), and it carries the rule data.
 """
 import hashlib
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
-from pathlib import Path
 
 from tools import build_zipapp
 
@@ -72,7 +72,3 @@ class TheSingleFile(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)
-
-
-if __name__ == "__main__":
-    unittest.main()

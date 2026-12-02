@@ -90,7 +90,3 @@ class TheRegistry(unittest.TestCase):
     def test_each_base_class_is_a_rule(self):
         for base in (TreeRule, StageRule, InstructionRule, RunRule):
             self.assertTrue(issubclass(base, Rule))
-
-
-if __name__ == "__main__":
-    unittest.main()

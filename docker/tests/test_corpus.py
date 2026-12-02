@@ -9,8 +9,8 @@ silent on its failing file, is wrong until shown otherwise. The list
 grows with each family; a file may name rules not built yet.
 """
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from dockerfilecheck import sources
 from dockerfilecheck.catalogue import Catalogue
@@ -96,7 +96,3 @@ class TheCorpusContract(unittest.TestCase):
         for rule in RULES:
             with self.subTest(rule=rule.rule_id):
                 self.assertIn(rule.rule_id, failing)
-
-
-if __name__ == "__main__":
-    unittest.main()

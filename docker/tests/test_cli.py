@@ -7,13 +7,23 @@ directory.
 """
 import io
 import json
-import tempfile
-import unittest
 from pathlib import Path
+import runpy
+import sys
+import tempfile
+from unittest import mock
+import unittest
 
 from dockerfilecheck import cli
-from dockerfilecheck.exits import EXIT_CONFORMS, EXIT_DID_NOT_RUN, EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR
-from dockerfilecheck.rules.base import Finding, Outcome, Rule
+from dockerfilecheck.catalogue import Catalogue
+from dockerfilecheck.exits import (
+    EXIT_CONFORMS,
+    EXIT_DID_NOT_RUN,
+    EXIT_DOES_NOT_CONFORM,
+    EXIT_INPUT_ERROR,
+)
+from dockerfilecheck.rules.base import Finding, Outcome, Rule, override
+from dockerfilecheck.rules.registry import RULES
 from dockerfilecheck.version import __version__
 from tests.fakes import catalogue, entry
 
@@ -24,20 +34,23 @@ class Flags(Rule):
     """A rule that reports line 2 of any file."""
     rule_id = "DKF-TEST-001"
 
+    @override
     def check_source(self, source):
         return Outcome(True, [Finding(2, 1, "the second line is wrong")])
 
 
-class Quiet(Rule):
+class _Quiet(Rule):
     rule_id = "DKF-TEST-001"
 
+    @override
     def check_source(self, source):
         return Outcome(True)
 
 
-class Defect(Rule):
+class _Defect(Rule):
     rule_id = "DKF-TEST-001"
 
+    @override
     def check_source(self, source):
         raise RuntimeError("boom")
 
@@ -75,7 +88,7 @@ class TheCommandLine(unittest.TestCase):
     def test_a_conforming_file_exits_zero(self):
         self.write("ok.Dockerfile")
         code, out, err = self.run_cli(
-            *self.check_args("ok.Dockerfile"), rule_classes=[Quiet]
+            *self.check_args("ok.Dockerfile"), rule_classes=[_Quiet]
         )
         self.assertEqual(code, EXIT_CONFORMS)
         self.assertIn(
@@ -114,7 +127,7 @@ class TheCommandLine(unittest.TestCase):
         self.write("a.Dockerfile")
         _, out, _ = self.run_cli(
             *self.check_args("b.Dockerfile", "a.Dockerfile"),
-            rule_classes=[Quiet],
+            rule_classes=[_Quiet],
         )
         self.assertLess(
             out.index("a.Dockerfile: "), out.index("b.Dockerfile: ")
@@ -125,13 +138,13 @@ class TheCommandLine(unittest.TestCase):
     ):
         self.write("odd.Dockerfile", b"RUM x\n")
         code, _, _ = self.run_cli(
-            *self.check_args("odd.Dockerfile"), rule_classes=[Quiet]
+            *self.check_args("odd.Dockerfile"), rule_classes=[_Quiet]
         )
         self.assertEqual(code, EXIT_CONFORMS)
 
     def test_a_missing_file_exits_two_with_no_report(self):
         code, out, err = self.run_cli(
-            *self.check_args("missing.Dockerfile"), rule_classes=[Quiet]
+            *self.check_args("missing.Dockerfile"), rule_classes=[_Quiet]
         )
         self.assertEqual(code, EXIT_INPUT_ERROR)
         self.assertEqual(out, "")
@@ -155,7 +168,7 @@ class TheCommandLine(unittest.TestCase):
     def test_a_rule_that_raises_exits_three_with_no_verdict(self):
         self.write("ok.Dockerfile")
         code, out, err = self.run_cli(
-            *self.check_args("ok.Dockerfile"), rule_classes=[Defect]
+            *self.check_args("ok.Dockerfile"), rule_classes=[_Defect]
         )
         self.assertEqual(code, EXIT_DID_NOT_RUN)
         self.assertEqual(out, "")
@@ -167,7 +180,7 @@ class TheCommandLine(unittest.TestCase):
         ticks = iter(range(0, 10 ** 12, 6_000_000_000))
         code, out, err = self.run_cli(
             *self.check_args("ok.Dockerfile"),
-            rule_classes=[Quiet],
+            rule_classes=[_Quiet],
             clock=lambda: next(ticks),
         )
         self.assertEqual(code, EXIT_DID_NOT_RUN)
@@ -210,8 +223,6 @@ class TheCommandLine(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         code = cli.main(self.check_args("ok.Dockerfile"), out=out, err=err)
         self.assertEqual(code, EXIT_CONFORMS)
-        from dockerfilecheck.catalogue import Catalogue
-        from dockerfilecheck.rules.registry import RULES
         self.assertIn(
             f"{len(RULES)} of {len(Catalogue.load().rules)} rules checked",
             out.getvalue(),
@@ -232,16 +243,9 @@ class TheCommandLine(unittest.TestCase):
 
 class TheModuleEntryPoint(unittest.TestCase):
     def test_python_dash_m_runs_the_command_line_and_exits_with_its_code(self):
-        import runpy
-        import sys
-        from unittest import mock
         with mock.patch.object(
             sys, "argv", ["dockerfilecheck", "version"]
         ), mock.patch.object(sys, "stdout", io.StringIO()):
             with self.assertRaises(SystemExit) as caught:
                 runpy.run_module("dockerfilecheck", run_name="__main__")
         self.assertEqual(caught.exception.code, EXIT_CONFORMS)
-
-
-if __name__ == "__main__":
-    unittest.main()

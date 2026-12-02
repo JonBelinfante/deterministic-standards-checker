@@ -10,8 +10,9 @@ checks and this checker's rules stays exactly what was reviewed
 that moves it is noticed.
 """
 import json
-import unittest
 from pathlib import Path
+import re
+import unittest
 
 from tools import docker_cross_check
 
@@ -90,7 +91,6 @@ class TheRecordedCrossCheck(unittest.TestCase):
         standard = (ROOT / "docs" / "dockerfile-standard.md").read_text(
             encoding="utf-8"
         )
-        import re
         named = set(
             re.findall(r"Docker build checks?: ([A-Za-z, `]+)\.\)", standard)
         )
@@ -101,7 +101,3 @@ class TheRecordedCrossCheck(unittest.TestCase):
             sorted(names - set(docker_cross_check.SAME_DEFECT)), []
         )
         self.assertGreaterEqual(len(names), 8)
-
-
-if __name__ == "__main__":
-    unittest.main()
