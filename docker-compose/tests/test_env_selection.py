@@ -114,7 +114,7 @@ class TheEnvFileChoice(unittest.TestCase):
             ["app/.env", "two/default.env"]
         )
 
-    def test_a_file_with_no_env_file_gets_no_values_and_the_port_rule_says_so(self):
+    def test_with_no_env_file_the_port_rule_says_so(self):
         self.write("compose.yaml", PORTS)
         code, out, _ = self.run_cli("compose.yaml")
         self.assertEqual(code, 1)

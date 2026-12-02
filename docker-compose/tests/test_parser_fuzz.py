@@ -108,7 +108,7 @@ class TheRandomInput(unittest.TestCase):
                 "".join(rng.choice(PIECES) for _ in range(rng.randrange(60)))
             )
 
-    def test_a_real_file_with_cuts_and_insertions_gives_a_tree_or_a_parse_error(self):
+    def test_a_cut_and_patched_file_gives_a_tree_or_error(self):
         rng = random.Random(20261201)
         # some samples are invalid UTF-8 on purpose
         seeds = [
@@ -123,7 +123,7 @@ class TheRandomInput(unittest.TestCase):
                 ]
             attempt(text)
 
-    def test_a_real_file_cut_short_at_every_point_gives_a_tree_or_a_parse_error(self):
+    def test_a_file_cut_short_anywhere_gives_a_tree_or_error(self):
         text = (
             TESTDATA / "comfort" / "small.yaml"
         ).read_text(encoding="utf-8")

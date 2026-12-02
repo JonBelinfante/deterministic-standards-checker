@@ -58,7 +58,7 @@ class TheReferenceResults(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertTrue(paths)
 
-    def test_the_checker_reports_the_same_failing_paths_as_the_official_validator(self):
+    def test_the_failing_paths_match_the_official_validator(self):
         for name, paths in self.recorded["failingPaths"].items():
             with self.subTest(file=name):
                 self.assertEqual(

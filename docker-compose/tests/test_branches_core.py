@@ -163,9 +163,9 @@ class TheOrchestratorAndRules(unittest.TestCase):
 
     def test_the_base_hooks_must_be_written_by_each_rule(self):
         for base in (Rule, TreeRule, ServiceRule):
-            with self.subTest(base=base.__name__):
-                with self.assertRaises(TypeError):
-                    base()
+            first_context = self.subTest(base=base.__name__)
+            with first_context, self.assertRaises(TypeError):
+                base()
         self.assertEqual(repr(_Bare()), "<_Bare >")
         self.assertEqual(_Bare().short_id, "")
 
@@ -188,7 +188,7 @@ class TheStructuralRules(unittest.TestCase):
         self.assertEqual(run_rule(Layout001(), "just text\n").findings, [])
         self.assertEqual(run_rule(Naming001(), "just text\n").findings, [])
 
-    def test_a_dependency_written_as_a_string_is_not_judged_by_the_service_rule(self):
+    def test_a_dependency_written_as_a_string_is_not_judged(self):
         text = "services:\n  web:\n    image: x\n    depends_on: db\n"
         self.assertEqual(run_rule(Service006(), text).findings, [])
 
@@ -258,7 +258,7 @@ class TheResourceBranches(unittest.TestCase):
 
 
 class TheEnvironmentBranches(unittest.TestCase):
-    def test_an_environment_value_with_no_text_is_no_value_and_is_reported(self):
+    def test_an_environment_value_with_no_text_is_reported(self):
         text = "services:\n  web:\n    environment:\n      DB_PASSWORD:\n"
         [finding] = run_rule(Secret005(), text).findings
         self.assertIn("path under /run/secrets/", finding.detail)
@@ -271,16 +271,16 @@ class TheEnvironmentBranches(unittest.TestCase):
         [finding] = run_rule(Secret005(), text).findings
         self.assertIn("literal", finding.detail)
 
-    def test_a_port_with_an_ip_address_judges_the_host_and_container_ports(self):
+    def test_a_port_with_an_address_judges_both_ports(self):
         text = (
-            'services:\n  web:\n    ports:\n      - '
+            "services:\n  web:\n    ports:\n      - "
             '"127.0.0.1:${WEB_PORT}:${WEB_CONTAINER_PORT}"\n'
         )
         source = source_of(text)
         source.env.update({"WEB_PORT": "8080", "WEB_CONTAINER_PORT": "80"})
         self.assertEqual(Env005().check(source).findings, [])
 
-    def test_a_port_with_too_many_fields_is_not_in_a_form_the_checker_reads(self):
+    def test_a_port_with_too_many_fields_is_not_readable(self):
         [finding] = run_rule(
             Env005(),
             'services:\n  web:\n    ports:\n      - "a:b:c:d"\n'
@@ -324,7 +324,7 @@ class TheSchemaBranches(unittest.TestCase):
             [("/x", "expected an integer, found string")]
         )
 
-    def test_unevaluated_properties_with_a_schema_checks_each_key_not_evaluated(self):
+    def test_unevaluated_properties_checks_each_other_key(self):
         schema = {
             "properties": {"a": {}},
             "unevaluatedProperties": {"type": "integer"}
@@ -341,7 +341,7 @@ class TheSchemaBranches(unittest.TestCase):
         schema = {"type": "array", "uniqueItems": True}
         self.assertEqual(self.check("- *x\n- *y\n", schema), [])
 
-    def test_bare_references_and_aliases_are_not_judged_by_value_keywords(self):
+    def test_value_keywords_do_not_judge_references_or_aliases(self):
         self.assertEqual(
             self.check("a: ${X}\n", {"properties": {"a": {"enum": ["p"]}}}), []
         )
@@ -379,7 +379,7 @@ class TheSchemaBranches(unittest.TestCase):
             {"a": [1, "b"]}
         )
 
-    def test_the_validator_evaluates_additional_properties_and_combinators(self):
+    def test_the_validator_evaluates_extras_and_combinators(self):
         validator = Validator({}, default_registry())
         mapping = parse(b"a: 1\nb: 2\n").tree
         self.assertEqual(
@@ -416,11 +416,12 @@ class TheSchemaPin(unittest.TestCase):
     def test_a_missing_packaged_schema_is_refused(self):
         pin.load.cache_clear()
         try:
-            with mock.patch(
+            patched = mock.patch(
                 "composecheck.schema.pin.pkgutil.get_data", return_value=None
-            ):
-                with self.assertRaises(DidNotRunError):
-                    pin.load()
+            )
+            refusal = self.assertRaises(DidNotRunError)
+            with patched, refusal:
+                pin.load()
         finally:
             pin.load.cache_clear()
 
@@ -442,17 +443,21 @@ class TheSourcesReadErrors(unittest.TestCase):
         self._dir.cleanup()
 
     def test_a_file_that_cannot_be_read_is_an_input_error(self):
-        with mock.patch(
+        patched = mock.patch(
             "pathlib.Path.read_bytes", side_effect=OSError("denied")
-        ):
-            with self.assertRaises(InputError) as caught:
-                sources.load(self.root, ["a.yaml"])
+        )
+        refusal = self.assertRaises(InputError)
+        with patched, refusal as caught:
+            sources.load(self.root, ["a.yaml"])
         self.assertIn("cannot be read", str(caught.exception))
 
     def test_an_env_file_that_cannot_be_opened_is_an_input_error(self):
-        with mock.patch("pathlib.Path.open", side_effect=OSError("denied")):
-            with self.assertRaises(InputError) as caught:
-                sources.require_env_file(self.root, ".env")
+        patched = mock.patch(
+            "pathlib.Path.open", side_effect=OSError("denied")
+        )
+        refusal = self.assertRaises(InputError)
+        with patched, refusal as caught:
+            sources.require_env_file(self.root, ".env")
         self.assertIn("cannot be read", str(caught.exception))
 
 

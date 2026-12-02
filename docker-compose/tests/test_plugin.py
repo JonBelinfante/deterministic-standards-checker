@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -165,7 +164,7 @@ class TheWrapper(unittest.TestCase):
             "reference/invalid/02-unknown-service-key.yaml:5:5", result.stdout
         )
 
-    def test_the_env_file_is_optional_and_without_one_the_port_rule_says_so(self):
+    def test_without_an_env_file_the_port_rule_says_so(self):
         result = self.run_wrapper("--root", str(COMFORT), "small.yaml")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("has no value", result.stdout)

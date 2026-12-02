@@ -22,7 +22,6 @@ from composecheck.sensitive import (
 from composecheck.sources import SourceFile
 from composecheck.variables import environment_entries
 from composecheck.yaml.parser import parse
-from composecheck.yaml.tree import Mapping
 from tests.test_standard import text_of
 
 HEAD = "# compose-kind: complete\n"

@@ -10,12 +10,10 @@ from __future__ import annotations
 
 import unittest
 
-from composecheck.yaml import cursor as cursor_module
 from composecheck.yaml.cursor import Cursor
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.marks import MarkList
 from composecheck.yaml.parser import parse
-from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 
 def fails(text, message=None):

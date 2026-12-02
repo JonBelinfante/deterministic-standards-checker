@@ -52,7 +52,7 @@ def source_of(text):
 
 
 class TheOpaqueEnvironment(unittest.TestCase):
-    def test_an_aliased_environment_is_reported_by_each_rule_that_judges_it(self):
+    def test_an_aliased_environment_is_reported_by_each_rule(self):
         for rule in (Env002(), Env004(), Env005(), Secret005(), Secret006()):
             with self.subTest(rule=rule.rule_id):
                 details = [
@@ -66,7 +66,7 @@ class TheOpaqueEnvironment(unittest.TestCase):
                     ]
                 )
 
-    def test_a_merge_key_is_reported_by_each_rule_that_judges_the_environment(self):
+    def test_a_merge_key_is_reported_by_each_environment_rule(self):
         for rule in (Env002(), Env005(), Secret005(), Secret006()):
             with self.subTest(rule=rule.rule_id):
                 details = [

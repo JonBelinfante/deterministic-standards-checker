@@ -22,7 +22,7 @@ from composecheck.exits import (
     EXIT_DOES_NOT_CONFORM,
     EXIT_INPUT_ERROR,
 )
-from composecheck.rules.base import Outcome, Rule
+from composecheck.rules.base import Rule
 from composecheck.version import __version__
 
 CLEAN = b"# compose-kind: complete\nservices:\n  web:\n    image: nginx\n"

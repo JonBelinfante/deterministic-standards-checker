@@ -298,7 +298,7 @@ class TheArchitecture(unittest.TestCase):
                 with self.subTest(module=key, imports=target):
                     self.assertIn(target, ALLOWED[key])
 
-    def test_no_module_imports_bashcheck_or_an_unlisted_standard_library_module(self):
+    def test_no_module_imports_bashcheck_or_an_unlisted_module(self):
         for key, path in modules():
             names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
             self.assertNotIn("bashcheck", names, key)

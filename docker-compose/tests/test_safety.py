@@ -8,7 +8,6 @@ and an env_file: named by a file is never read.
 from __future__ import annotations
 
 import io
-import os
 from pathlib import Path
 import tempfile
 import unittest

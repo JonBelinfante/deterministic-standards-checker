@@ -49,7 +49,7 @@ class TheStandardDocument(unittest.TestCase):
             with self.subTest(rule=short_id):
                 self.assertTrue(Catalogue.load().has(ID_PREFIX + short_id))
 
-    def test_a_marker_without_rules_or_a_table_without_a_marker_is_refused(self):
+    def test_an_unmatched_marker_or_table_is_refused(self):
         catalogue = Catalogue.load()
         with self.assertRaises(ValueError):
             standard_docs.render(
@@ -60,7 +60,7 @@ class TheStandardDocument(unittest.TestCase):
 
 
 class TheCatalogue(unittest.TestCase):
-    def test_the_packed_catalogue_loads_and_is_the_file_in_the_repository(self):
+    def test_the_packed_catalogue_is_the_repository_file(self):
         self.assertEqual(
             Catalogue.load().sha256,
             Catalogue.load(

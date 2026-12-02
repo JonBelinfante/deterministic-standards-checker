@@ -11,7 +11,7 @@ import unittest
 
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.parser import parse
-from composecheck.yaml.tree import Alias, Mapping, Scalar, Sequence
+from composecheck.yaml.tree import Alias, Mapping, Sequence
 
 
 def tree_of(text):
@@ -200,7 +200,7 @@ class TheFlowCollections(unittest.TestCase):
 
 
 class TheMarks(unittest.TestCase):
-    def test_an_anchor_alias_and_merge_key_are_marked_with_their_positions(self):
+    def test_anchor_alias_and_merge_key_marks_have_positions(self):
         text = "base: &b\n  x: 1\nd:\n  <<: *b\n  y: 2\n"
         self.assertEqual(
             marks_of(text),
@@ -212,7 +212,7 @@ class TheMarks(unittest.TestCase):
         self.assertIsInstance(root.get("d"), Alias)
         self.assertEqual(root.get("d").name, "b")
 
-    def test_an_ampersand_or_star_inside_a_string_or_comment_is_not_a_mark(self):
+    def test_an_ampersand_or_star_in_text_is_not_a_mark(self):
         self.assertEqual(
             marks_of('a: "&x *y"  # &z *w\nb: x&y\nc: \'*q\'\n'), []
         )
@@ -274,7 +274,7 @@ class TheErrors(unittest.TestCase):
     def test_text_after_a_quoted_value_is_reported(self):
         self.assert_error('a: "x" y\n', 1, 8)
 
-    def test_an_unclosed_flow_collection_is_reported_at_its_opening_bracket(self):
+    def test_an_unclosed_flow_is_reported_at_its_bracket(self):
         self.assert_error("a: [1, 2\n", 1, 4)
 
     def test_a_flow_collection_missing_a_comma_is_reported(self):
@@ -299,7 +299,7 @@ class TheErrors(unittest.TestCase):
     def test_a_document_end_marker_is_reported(self):
         self.assert_error("a: 1\n...\n", 2, 1)
 
-    def test_text_that_is_not_a_mapping_entry_after_the_document_is_reported(self):
+    def test_stray_text_after_the_document_is_reported(self):
         self.assert_error("a: 1\n- b\n", 2, 1)
 
     def test_bytes_that_are_not_utf8_are_reported_at_the_bad_byte(self):
@@ -309,7 +309,7 @@ class TheErrors(unittest.TestCase):
             (caught.exception.line, caught.exception.column), (1, 4)
         )
 
-    def test_a_block_scalar_with_an_invalid_indentation_indicator_is_reported(self):
+    def test_a_bad_indentation_indicator_is_reported(self):
         self.assert_error("a: |0\n  x\n", 1, 5)  # at the digit
 
     def test_the_error_message_names_the_line_and_column(self):

@@ -231,7 +231,7 @@ class TheScalarDecisions(unittest.TestCase):
         schema = {"properties": {"a": {"type": "integer"}}}
         self.assertEqual(len(_problems('a: "8080"\n', schema)), 1)
 
-    def test_a_quoted_bare_reference_is_accepted_where_an_integer_is_expected(self):
+    def test_a_quoted_reference_is_accepted_for_an_integer(self):
         schema = {"properties": {"a": {"type": "integer"}}}
         self.assertEqual(_problems('a: "${PORT}"\n', schema), [])
 

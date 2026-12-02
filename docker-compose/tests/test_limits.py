@@ -11,7 +11,6 @@ import unittest
 from composecheck.deadline import LIMIT_NANOSECONDS, Deadline, deadline_factory
 from composecheck.exits import DidNotRunError
 from composecheck.orchestrator import Orchestrator
-from composecheck.rules.base import Outcome
 from composecheck.sources import SourceFile
 from tests.fakes import Advances, FakeClock, catalogue, entry
 

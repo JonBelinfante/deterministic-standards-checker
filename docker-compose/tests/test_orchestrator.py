@@ -15,7 +15,7 @@ from composecheck.exits import DidNotRunError
 from composecheck.orchestrator import Orchestrator
 from composecheck.rules.base import Outcome
 from composecheck.sources import SourceFile
-from tests.fakes import FakeClock, Fixed, Raises, catalogue, entry, finding
+from tests.fakes import Fixed, Raises, catalogue, entry, finding
 
 
 def source(path, raw=b""):

@@ -31,18 +31,18 @@ def source_of(text, kind="complete"):
 
 
 class TheArcs(unittest.TestCase):
-    def test_definitions_18_to_22_a_node_that_is_not_a_mapping_has_no_key(self):
+    def test_definitions_18_to_22_a_non_mapping_has_no_key(self):
         self.assertIsNone(key_node(parse(b"x\n").tree, "a"))
 
     def test_definitions_63_to_65_a_mapping_volume_names_nothing(self):
         text = "services:\n  web:\n    volumes:\n      a: b\n"
         self.assertEqual(references(parse(text.encode()).tree, "volumes"), [])
 
-    def test_environment_47_to_46_a_list_item_that_is_not_a_scalar_names_no_variable(self):
+    def test_environment_47_to_46_a_non_scalar_item_names_nothing(self):
         text = "services:\n  web:\n    environment:\n      - {a: 1}\n"
         self.assertEqual(Secret005().check(source_of(text)).findings, [])
 
-    def test_environment_199_to_196_a_port_item_that_is_neither_text_nor_a_mapping(self):
+    def test_environment_199_to_196_a_port_neither_text_nor_map(self):
         text = "services:\n  web:\n    ports:\n      - - 80\n"
         self.assertEqual(Env005().check(source_of(text)).findings, [])
 
@@ -63,7 +63,7 @@ class TheArcs(unittest.TestCase):
         text = "x-a: 1\nx-b: 2\nservices:\n  web:\n    image: x\n"
         self.assertEqual(Layout001().check(source_of(text)).findings, [])
 
-    def test_resources_86_to_90_a_volume_item_that_is_a_sequence_is_not_a_bind_mount(self):
+    def test_resources_86_to_90_a_sequence_item_is_not_a_bind(self):
         text = "services:\n  web:\n    volumes:\n      - - ./data:/x\n"
         self.assertEqual(Volume005().check(source_of(text)).findings, [])
 
@@ -84,7 +84,7 @@ class TheArcs(unittest.TestCase):
         schema = {"properties": {}, "unevaluatedProperties": True}
         self.assertEqual(validator.validate(parse(b"x: 1\n").tree, schema), [])
 
-    def test_validator_62_to_61_an_invalid_alternative_adds_no_evaluated_keys(self):
+    def test_validator_62_to_61_an_invalid_form_evaluates_none(self):
         validator = Validator({}, default_registry())
         schema = {"anyOf": [{"required": ["zz"]}, {"properties": {"a": {}}}]}
         self.assertEqual(
@@ -103,7 +103,7 @@ class TheArcs(unittest.TestCase):
         )
         self.assertEqual(json.loads(verdict.render_json(built))["files"], [])
 
-    def test_scalars_107_to_116_a_flow_plain_that_runs_to_the_end_of_the_file(self):
+    def test_scalars_107_to_116_a_flow_plain_runs_to_the_end(self):
         fails("a: [xyz", "never closed")
 
     def test_scalars_175_to_178_a_block_scalar_at_the_end_of_the_file(self):
