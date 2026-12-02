@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Internal only: the package and its tests meet the house Python standard**, except a few findings that need a decision. Rule bases are abstract classes, a rule's ID is `rule_id`, `DidNotRun` is `DidNotRunError`, `rules/secrets.py` and `rules/struct.py` are now `secret.py` and `structure.py`, and `rules/ports.py` and `rules/declared.py` are split off. The verdicts on every sample file are byte-identical.
+
 - **Internal only: `docker-compose-release.yml` attaches `LICENSE` and `NOTICE` when it creates the Release itself,** as `release.py` does.
 
 - **Tests only: the YAML parser is fed random input** (`tests/test_parser_fuzz.py`). About 2,800 seeded cases (random bytes, random pieces of YAML, mutated real files, every cut of a real file, deep and long input) give a tree or a `ParseError` and never another exception. Nothing in the checker changed.
