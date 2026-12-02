@@ -16,7 +16,7 @@ import unittest
 from unittest import mock
 import zipfile
 
-from tools import build_zipapp
+from tools import build_zipapp, release_check
 
 ROOT = Path(__file__).resolve().parent.parent
 COMFORT = ROOT / "testdata" / "comfort"
@@ -83,3 +83,55 @@ class TheSingleFile(unittest.TestCase):
               contextlib.redirect_stdout(io.StringIO())):
             self.assertEqual(build_zipapp.main(), 0)
         self.assertTrue((self.out / "dist" / "pythoncheck.pyz").exists())
+
+
+def fake_build(folder: Path) -> str:
+    """Write a file that is not the checksum's file.
+
+    Args:
+        folder: The folder to write to.
+
+    Returns:
+        A checksum that is not the file's.
+    """
+    folder.mkdir(parents=True)
+    (folder / "pythoncheck.pyz").write_bytes(b"x")
+    return "c" * 64
+
+
+class TheReleaseCheck(unittest.TestCase):
+    def test_a_good_build_passes(self):
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(release_check.main(), 0)
+        self.assertIn("reproducible", printed.getvalue())
+
+    def test_two_builds_that_differ_are_refused(self):
+        with (
+            mock.patch.object(release_check.build_zipapp, "build",
+                              side_effect=["a" * 64, "b" * 64]),
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
+            self.assertEqual(release_check.main(), 1)
+        self.assertIn("different checksums", err.getvalue())
+
+    def test_a_checksum_that_does_not_match_the_bytes_is_refused(self):
+        with (
+            mock.patch.object(release_check.build_zipapp, "build",
+                              side_effect=fake_build),
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
+            self.assertEqual(release_check.main(), 1)
+        self.assertIn("does not match", err.getvalue())
+
+    def test_a_file_that_does_not_run_or_does_not_conform_is_refused(self):
+        for reason in ("exit", "count"):
+            done = mock.Mock(returncode=3 if reason == "exit" else 0,
+                             stdout="", stderr="bad")
+            with (
+                self.subTest(reason=reason),
+                mock.patch.object(release_check.subprocess, "run",
+                                  return_value=done),
+                contextlib.redirect_stderr(io.StringIO()) as err,
+            ):
+                self.assertEqual(release_check.main(), 1)
+            self.assertNotEqual(err.getvalue(), "")

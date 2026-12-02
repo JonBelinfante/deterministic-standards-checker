@@ -131,7 +131,7 @@ EXTRA_STANDARD_LIBRARY = {
     "scope_resolve": {"sys"},
     "deadline": {"time"},
     "regex": {"re"},
-    "sources": {"os", "pathlib"},
+    "sources": {"os", "pathlib", "stat"},
     "catalogue": {"json", "pathlib", "pkgutil"},
     "verdict": {"json"},
     "orchestrator": {"sys"},

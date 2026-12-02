@@ -12,6 +12,7 @@ __all__ = ["InputError", "Source", "load"]
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+import stat
 
 from pythoncheck import deadline
 from pythoncheck.syntax import parse
@@ -108,8 +109,15 @@ def read(name: str, target: Path) -> bytes:
         InputError: The file is missing, is not a file or cannot be
             read.
     """
-    if not target.is_file():
-        raise InputError(f"{name} is missing or is not a file")
+    missing = f"{name} is missing or is not a file"
+    try:
+        mode = target.stat().st_mode
+    except (FileNotFoundError, NotADirectoryError) as error:
+        raise InputError(missing) from error
+    except OSError as error:
+        raise InputError(f"{name} cannot be read") from error
+    if not stat.S_ISREG(mode):
+        raise InputError(missing)
     try:
         return target.read_bytes()
     except OSError as error:

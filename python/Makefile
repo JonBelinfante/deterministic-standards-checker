@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build release-check py-release bump versions release ship-release
 
 # Every test.
 py-test:
@@ -58,3 +58,29 @@ py-corpus:
 # The single file: dist/pythoncheck.pyz and dist/pythoncheck.pyz.sha256 (reproducible).
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
+
+# The release check for the single file: built twice (same bytes), and it runs alone on the reference files.
+release-check:
+	$(PYTHON) -B -m tools.release_check
+
+# The whole test pyramid, in order, as the release gate. The standard's tables and the corpus record must be unchanged.
+py-release: py-test py-branch py-complexity py-run py-build release-check
+	$(PYTHON) -B -m tools.standard_docs --check
+	$(PYTHON) -B -m tools.make_corpus --check
+	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms (CI covers Ubuntu and macOS on 3.12 to 3.14)."
+
+# Raise the version everywhere it is written, roll the CHANGELOG, write the release record: make bump VERSION=1.0.0 [FIRST=--first].
+bump:
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
+
+# Say whether every place that states the version agrees with pythoncheck/version.py.
+versions:
+	$(PYTHON) -B -m tools.bump_version --check
+
+# Check, build, tag and publish a release: make release TAG=python-v1.0.0 (add DRY=--dry-run to stop before the tag).
+release:
+	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
+
+# The whole release in one command: make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour python --version $(VERSION) $(FLAGS)

@@ -152,6 +152,10 @@ class TheInputErrors(WithFolder):
         self.assertEqual(self._refused("a\x00.py"),
                          "a\x00.py is outside the root")
 
+    def test_a_name_that_is_too_long_for_the_system(self):
+        name = "a" * 300 + ".py"
+        self.assertEqual(self._refused(name), f"{name} cannot be read")
+
     def test_a_file_that_cannot_be_read(self):
         self.write("a.py")
         with mock.patch.object(Path, "read_bytes", side_effect=OSError):

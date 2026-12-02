@@ -98,7 +98,8 @@ A golden sample is a complete small file, because the checker needs a whole file
 | `# x = compute(1)` | CMT-001 | Fail. |
 | `# return value` | CMT-001 | Pass. |
 | `DB_PASSWORD = "x"` | SEC-006 | Fail. |
-| `SORT_KEY = "date"` and `MONKEY = "x"` | SEC-006 | Pass, because they are not whole sensitive parts. |
+| `MONKEY = "x"` | SEC-006 | Pass, because `KEY` is not a whole part of the name. |
+| `SORT_KEY = "date"` | SEC-006 | Fail, because `KEY` is a whole part. Jon confirmed this on 2 December 2026: the fix is a rename. |
 | `CACHE_KEY = "users"` | SEC-006 | Fail. |
 | `re.compile("(")` | RE-004 | Fail. |
 | `subprocess.run(cmd, shell=True)` | IO-002 | Fail. |
