@@ -7,7 +7,6 @@ wrapper runs in a separate process, as Claude Code runs it.
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,7 +44,7 @@ class ThePluginBuild(unittest.TestCase):
             text=True,
             env=environment,
             cwd=cwd or str(self.out),
-        )
+         check=False, timeout=120)
 
     def test_the_build_has_the_parts_of_a_plugin(self):
         for relative in [
@@ -139,7 +138,7 @@ class TheWrapper(unittest.TestCase):
             text=True,
             env=environment,
             cwd=str(self.out),
-        )
+         check=False, timeout=120)
 
     def test_a_conforming_file_exits_zero_with_the_json_verdict(self):
         result = self.run_wrapper("--root", str(COMFORT), "small.Dockerfile")
@@ -239,7 +238,7 @@ class TheWrapper(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
 
     def test_verify_compares_the_checker_with_a_published_checksum(self):
-        digest = (self.out / "dockerfile-standard" / "bin" / "dockerfilecheck.pyz.sha256").read_text().split()[0]
+        digest = (self.out / "dockerfile-standard" / "bin" / "dockerfilecheck.pyz.sha256").read_text(encoding="utf-8").split()[0]
         self.assertEqual(self.run_wrapper("--verify", digest).returncode, 0)
         self.assertEqual(self.run_wrapper("--verify", "0" * 64).returncode, 3)
         self.assertEqual(

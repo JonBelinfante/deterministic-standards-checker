@@ -16,7 +16,6 @@ from dockerfilecheck.rules.misc import (
     Label001,
     Misc001,
     Misc002,
-    Misc003,
     Mode001,
     names_admin_port,
     world_writable,

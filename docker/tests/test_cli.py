@@ -125,10 +125,10 @@ class TheCommandLine(unittest.TestCase):
     def test_several_files_are_judged_in_path_order(self):
         self.write("b.Dockerfile")
         self.write("a.Dockerfile")
-        _, out, _ = self.run_cli(
+        out = self.run_cli(
             *self.check_args("b.Dockerfile", "a.Dockerfile"),
             rule_classes=[_Quiet],
-        )
+        )[1]
         self.assertLess(
             out.index("a.Dockerfile: "), out.index("b.Dockerfile: ")
         )
@@ -137,9 +137,9 @@ class TheCommandLine(unittest.TestCase):
         self
     ):
         self.write("odd.Dockerfile", b"RUM x\n")
-        code, _, _ = self.run_cli(
+        code = self.run_cli(
             *self.check_args("odd.Dockerfile"), rule_classes=[_Quiet]
-        )
+        )[0]
         self.assertEqual(code, EXIT_CONFORMS)
 
     def test_a_missing_file_exits_two_with_no_report(self):
@@ -158,11 +158,11 @@ class TheCommandLine(unittest.TestCase):
         self.assertIn("is not a directory", err)
 
     def test_a_missing_option_is_a_usage_error_with_exit_two(self):
-        code, _, _ = self.run_cli("check", "ok.Dockerfile")
+        code = self.run_cli("check", "ok.Dockerfile")[0]
         self.assertEqual(code, EXIT_INPUT_ERROR)
 
     def test_help_exits_zero(self):
-        code, _, _ = self.run_cli("--help")
+        code = self.run_cli("--help")[0]
         self.assertEqual(code, 0)
 
     def test_a_rule_that_raises_exits_three_with_no_verdict(self):
@@ -245,7 +245,8 @@ class TheModuleEntryPoint(unittest.TestCase):
     def test_python_dash_m_runs_the_command_line_and_exits_with_its_code(self):
         with mock.patch.object(
             sys, "argv", ["dockerfilecheck", "version"]
-        ), mock.patch.object(sys, "stdout", io.StringIO()):
-            with self.assertRaises(SystemExit) as caught:
-                runpy.run_module("dockerfilecheck", run_name="__main__")
+        ), mock.patch.object(sys, "stdout", io.StringIO()), self.assertRaises(
+            SystemExit
+        ) as caught:
+            runpy.run_module("dockerfilecheck", run_name="__main__")
         self.assertEqual(caught.exception.code, EXIT_CONFORMS)

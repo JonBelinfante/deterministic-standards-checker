@@ -4,7 +4,6 @@
 Sensitive names, references, stages, shell facts and the target.
 """
 from pathlib import Path
-import re
 import unittest
 
 from dockerfilecheck import (

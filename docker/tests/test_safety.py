@@ -88,7 +88,7 @@ class TheSafety(unittest.TestCase):
             return real(file, *args, **kwargs)
 
         with mock.patch("io.open", spy), mock.patch("builtins.open", spy):
-            code, _, _ = self.run_check()
+            code = self.run_check()[0]
         self.assertEqual(code, 1)
         self.assertEqual(
             set(opened) - {"hostile.Dockerfile", "rules.json"}, set()

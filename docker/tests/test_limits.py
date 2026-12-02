@@ -91,12 +91,12 @@ class TheSizeOfInput(unittest.TestCase):
         self.assertIn(code, (0, 1))
 
     def test_many_stages_get_a_verdict(self):
-        _, _, err = self.check(
+        err = self.check(
             "".join(
                 f"FROM python:3.12.4-slim-bookworm AS s{i}\nUSER app\n"
                 for i in range(300)
             )
-        )
+        )[2]
         self.assertEqual(err, "")
 
 

@@ -19,45 +19,48 @@ from dockerfilecheck import cli
 
 MARK = "S3NTINEL-7731-DO-NOT-ECHO"
 
-FILE = f"""# syntax=docker/dockerfile:1
-ARG IMAGE=python:{MARK}
-ARG BASE_TOKEN={MARK}
-FROM ${{IMAGE}} AS build
-ARG UNDECLARED
-ENV DB_PASSWORD={MARK}
-ENV API_KEY {MARK}
-ENV PLAIN={MARK}
-LABEL tier="{MARK}" maintainer="{MARK}"
-WORKDIR {MARK}
-COPY .env {MARK}
-COPY . {MARK}
-COPY --from={MARK} /a /b
-ADD https://user:{MARK}@example.com/x.zip {MARK}
-EXPOSE 22 {MARK}
-USER root
-RUN git clone https://deploy:{MARK}@example.com/lib.git /opt/lib \\
- && curl -k -H "Authorization: Bearer {MARK}" -H "X-Api-Key: {MARK}" https://example.com/{MARK} -o /x \\
- && mysql -p{MARK} -e "select 1" \\
- && deploy --password={MARK} API_TOKEN={MARK} \\
- && echo root:{MARK} | chpasswd \\
- && chmod 777 /{MARK} \\
- && eval {MARK} && sudo {MARK} && cd /{MARK}
-RUN for f in {MARK}; do echo $f; done
-RUN <<EOF
-echo {MARK}
-EOF
-RUN pip install --trusted-host {MARK} {MARK} && npm install --registry {MARK} && apk add {MARK} && go get {MARK}
-RUN apt-get install -y {MARK}
-ENV GIT_SSL_NO_VERIFY={MARK}
-HEALTHCHECK CMD check --token={MARK} || true
-CMD ["sh", "-c", "run --secret={MARK}"]
-ENTRYPOINT run {MARK}
-FROM ${{UNSET}}:{MARK} AS build
-COPY --from=nothing /x /y
-COPY . app
-USER root
-ONBUILD RUN echo {MARK}
-"""
+FILE = (
+    "# syntax=docker/dockerfile:1\n"
+    f"ARG IMAGE=python:{MARK}\n"
+    f"ARG BASE_TOKEN={MARK}\n"
+    f"FROM ${{IMAGE}} AS build\n"
+    "ARG UNDECLARED\n"
+    f"ENV DB_PASSWORD={MARK}\n"
+    f"ENV API_KEY {MARK}\n"
+    f"ENV PLAIN={MARK}\n"
+    f'LABEL tier="{MARK}" maintainer="{MARK}"\n'
+    f"WORKDIR {MARK}\n"
+    f"COPY .env {MARK}\n"
+    f"COPY . {MARK}\n"
+    f"COPY --from={MARK} /a /b\n"
+    f"ADD https://user:{MARK}@example.com/x.zip {MARK}\n"
+    f"EXPOSE 22 {MARK}\n"
+    "USER root\n"
+    f"RUN git clone https://deploy:{MARK}@example.com/lib.git /opt/lib \\\n"
+    f' && curl -k -H "Authorization: Bearer {MARK}" -H "X-Api-Key: {MARK}" '
+    f'https://example.com/{MARK} -o /x \\\n'
+    f' && mysql -p{MARK} -e "select 1" \\\n'
+    f" && deploy --password={MARK} API_TOKEN={MARK} \\\n"
+    f" && echo root:{MARK} | chpasswd \\\n"
+    f" && chmod 777 /{MARK} \\\n"
+    f" && eval {MARK} && sudo {MARK} && cd /{MARK}\n"
+    f"RUN for f in {MARK}; do echo $f; done\n"
+    "RUN <<EOF\n"
+    f"echo {MARK}\n"
+    "EOF\n"
+    f"RUN pip install --trusted-host {MARK} {MARK} && npm install --registry "
+    f"{MARK} && apk add {MARK} && go get {MARK}\n"
+    f"RUN apt-get install -y {MARK}\n"
+    f"ENV GIT_SSL_NO_VERIFY={MARK}\n"
+    f"HEALTHCHECK CMD check --token={MARK} || true\n"
+    f'CMD ["sh", "-c", "run --secret={MARK}"]\n'
+    f"ENTRYPOINT run {MARK}\n"
+    f"FROM ${{UNSET}}:{MARK} AS build\n"
+    "COPY --from=nothing /x /y\n"
+    "COPY . app\n"
+    "USER root\n"
+    f"ONBUILD RUN echo {MARK}\n"
+)
 BROKEN = f"{MARK} --token={MARK}\nFROM a\n"
 BROKEN_HEREDOC = f"FROM a\nRUN <<EOF\n{MARK}\n"
 BROKEN_CONTINUATION = f"FROM a\nRUN echo {MARK} \\\n"
@@ -92,7 +95,7 @@ class NothingSecretIsEchoed(unittest.TestCase):
                 self.assertNotIn(MARK, err)
 
     def test_the_file_does_get_findings_so_the_test_means_something(self):
-        _, out, _ = self.run_cli(FILE, "text")
+        out = self.run_cli(FILE, "text")[1]
         for rule in (
             "BASE-003",
             "BASE-004",
@@ -131,5 +134,5 @@ class NothingSecretIsEchoed(unittest.TestCase):
 
     def test_each_unreadable_file_fails_under_struct_001(self):
         for text in (BROKEN, BROKEN_HEREDOC, BROKEN_CONTINUATION):
-            _, out, _ = self.run_cli(text, "text")
+            out = self.run_cli(text, "text")[1]
             self.assertIn("DKF-STRUCT-001", out)

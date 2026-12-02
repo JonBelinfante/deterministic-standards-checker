@@ -56,7 +56,7 @@ class GoldenSamples(unittest.TestCase):
             for row in [
                 row for row in self.clauses if row[0] == rule.short_id
             ]:
-                _, _, text, passing, failing = row
+                text, passing, failing = row[2:]
                 with self.subTest(rule=rule.rule_id, clause=text):
                     passed = judge(
                         rule,

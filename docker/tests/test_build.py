@@ -39,8 +39,12 @@ class TheSingleFile(unittest.TestCase):
         digest = build_zipapp.build(str(self.out))
         data = (self.out / "dockerfilecheck.pyz").read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
-        self.assertEqual((self.out / "dockerfilecheck.pyz.sha256").read_text(),
-                         f"{digest}  dockerfilecheck.pyz\n")
+        self.assertEqual(
+            (self.out / "dockerfilecheck.pyz.sha256").read_text(
+                encoding="utf-8"
+            ),
+            f"{digest}  dockerfilecheck.pyz\n",
+        )
 
     def test_it_carries_the_packaged_data_and_the_notice(self):
         build_zipapp.build(str(self.out))
@@ -69,6 +73,6 @@ class TheSingleFile(unittest.TestCase):
             cwd=self._dir.name,
             capture_output=True,
             text=True,
-        )
+         check=False, timeout=120)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)

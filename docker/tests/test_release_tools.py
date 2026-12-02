@@ -131,7 +131,8 @@ class TheBump(unittest.TestCase):
     def test_a_place_that_disagrees_is_named(self):
         path = self.root / "plugin/.claude-plugin/plugin.json"
         path.write_text(
-            path.read_text().replace(CURRENT, "0.0.9"), encoding="utf-8"
+            path.read_text(encoding="utf-8").replace(CURRENT, "0.0.9"),
+            encoding="utf-8",
         )
         [problem] = bump_version.check(self.root)
         self.assertIn(f"says 0.0.9, not {CURRENT}", problem)
@@ -212,8 +213,12 @@ class TheBump(unittest.TestCase):
 
     def test_write_all_writes_every_file(self):
         bump_version.write_all(self.root, {"a/b.txt": "x", "c.txt": "y"})
-        self.assertEqual((self.root / "a/b.txt").read_text(), "x")
-        self.assertEqual((self.root / "c.txt").read_text(), "y")
+        self.assertEqual(
+            (self.root / "a/b.txt").read_text(encoding="utf-8"), "x"
+        )
+        self.assertEqual(
+            (self.root / "c.txt").read_text(encoding="utf-8"), "y"
+        )
         self.assertFalse((self.root / "c.txt.bump").exists())
 
     def test_write_all_leaves_nothing_when_a_write_fails(self):
@@ -232,7 +237,7 @@ class TheBump(unittest.TestCase):
             cwd=DOCKER,
             capture_output=True,
             text=True,
-        )
+         check=False, timeout=120)
         self.assertEqual(
             (done.returncode, done.stdout.strip()),
             (0, f"every place states {bump_version.current_version(DOCKER)}"),
@@ -250,7 +255,7 @@ class TheBump(unittest.TestCase):
             cwd=DOCKER,
             capture_output=True,
             text=True,
-        )
+         check=False, timeout=120)
         self.assertEqual(done.returncode, 1)
         self.assertIn("not higher", done.stderr)
 
@@ -343,7 +348,7 @@ class ThePack(unittest.TestCase):
             cwd=DOCKER,
             capture_output=True,
             text=True,
-        )
+         check=False, timeout=120)
         self.assertEqual(done.returncode, 1)
         self.assertIn("release_pack:", done.stderr)
 
@@ -369,9 +374,8 @@ class TheReleaseSteps(unittest.TestCase):
             release.bump_version,
             "check",
             return_value=["somewhere: says 9, not 1"],
-        ):
-            with self.assertRaises(release.ReleaseError) as caught:
-                release.check_versions("dockerfile-v" + CURRENT)
+        ), self.assertRaises(release.ReleaseError) as caught:
+            release.check_versions("dockerfile-v" + CURRENT)
         self.assertIn("somewhere", str(caught.exception))
 
     def test_a_failing_command_raises_with_its_output(self):
@@ -509,7 +513,7 @@ class TheReleaseSteps(unittest.TestCase):
             cwd=DOCKER,
             capture_output=True,
             text=True,
-        )
+         check=False, timeout=120)
         self.assertEqual(done.returncode, 1)
         self.assertIn("dockerfile-v", done.stderr)
 
@@ -575,9 +579,10 @@ class ThePluginInstall(unittest.TestCase):
         )
 
     def test_a_failing_claude_command_is_a_problem(self):
-        with mock.patch.dict(os.environ, dict(self.env, FAKE_EXIT="1")):
-            with self.assertRaises(plugin_install.InstallError):
-                plugin_install.claude("plugin", "list")
+        with mock.patch.dict(
+            os.environ, dict(self.env, FAKE_EXIT="1")
+        ), self.assertRaises(plugin_install.InstallError):
+            plugin_install.claude("plugin", "list")
 
     def test_a_fresh_install_adds_the_marketplace_and_the_plugin(self):
         (self.dir / "list.json").write_text(self.installed(), encoding="utf-8")
@@ -611,24 +616,23 @@ class ThePluginInstall(unittest.TestCase):
         self.assertNotIn("uninstall", log)
 
     def test_a_plugin_that_is_not_listed_or_not_enabled_is_a_problem(self):
-        with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(
-                plugin_install.InstallError, "not in claude plugin list"
-            ):
-                plugin_install.install()
+        with mock.patch.dict(os.environ, self.env), self.assertRaisesRegex(
+            plugin_install.InstallError, "not in claude plugin list"
+        ):
+            plugin_install.install()
         (self.dir / "list.json").write_text(
             self.installed(enabled=False), encoding="utf-8"
         )
-        with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(
-                plugin_install.InstallError, "not enabled"
-            ):
-                plugin_install.install()
+        with mock.patch.dict(os.environ, self.env), self.assertRaisesRegex(
+            plugin_install.InstallError, "not enabled"
+        ):
+            plugin_install.install()
 
     def test_the_installed_check_must_accept_the_sample(self):
-        with tempfile.TemporaryDirectory() as empty:
-            with self.assertRaises(plugin_install.InstallError):
-                plugin_install.run_installed_check(empty)
+        with tempfile.TemporaryDirectory() as empty, self.assertRaises(
+            plugin_install.InstallError
+        ):
+            plugin_install.run_installed_check(empty)
 
     def test_main_reports_a_problem_and_success(self):
         with mock.patch.object(

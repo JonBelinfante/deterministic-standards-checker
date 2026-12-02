@@ -9,7 +9,6 @@ import tempfile
 import unittest
 
 from dockerfilecheck.parser.errors import ParseError
-from dockerfilecheck.parser.parser import parse
 from dockerfilecheck.parser.shell import tokenise
 
 
