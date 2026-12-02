@@ -47,7 +47,7 @@ class TheCorpusContract(unittest.TestCase):
                     self.assertRegex(rule, r"^DKF-[A-Z]+-\d{3}$")
 
     def test_each_built_rule_reports_exactly_the_files_that_are_expected_to_break_it(self):
-        built = {rule.id for rule in RULES}
+        built = {rule.rule_id for rule in RULES}
         for name in FILES:
             expected = set(EXPECTED.get(name, [])) & built
             with self.subTest(file=name):
@@ -74,8 +74,8 @@ class TheCorpusContract(unittest.TestCase):
     def test_every_built_rule_has_a_failing_file(self):
         failing = {rule for rules in EXPECTED.values() for rule in rules}
         for rule in RULES:
-            with self.subTest(rule=rule.id):
-                self.assertIn(rule.id, failing)
+            with self.subTest(rule=rule.rule_id):
+                self.assertIn(rule.rule_id, failing)
 
 
 if __name__ == "__main__":

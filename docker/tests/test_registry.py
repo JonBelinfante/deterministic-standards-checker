@@ -31,14 +31,14 @@ class TheRegistry(unittest.TestCase):
 
     def test_every_registered_rule_is_in_the_catalogue_once(self):
         catalogue = Catalogue.load()
-        ids = [cls.id for cls in RULES]
+        ids = [cls.rule_id for cls in RULES]
         self.assertEqual(len(ids), len(set(ids)))
         for rule_id in ids:
             with self.subTest(rule=rule_id):
                 self.assertTrue(catalogue.has(rule_id))
 
     def test_every_catalogue_rule_is_registered(self):
-        registered = {cls.id for cls in RULES}
+        registered = {cls.rule_id for cls in RULES}
         for rule in Catalogue.load().rules:
             with self.subTest(rule=rule.id):
                 self.assertIn(rule.id, registered)
@@ -46,11 +46,11 @@ class TheRegistry(unittest.TestCase):
     def test_the_rule_ids_have_the_family_and_number_form(self):
         for cls in RULES:
             with self.subTest(rule=cls.__name__):
-                self.assertRegex(cls.id, r"^DKF-[A-Z]+-\d{3}$")
+                self.assertRegex(cls.rule_id, r"^DKF-[A-Z]+-\d{3}$")
 
     def test_a_class_that_overrides_check_is_refused(self):
         class Bad(Rule):
-            id = "DKF-TEST-001"
+            rule_id = "DKF-TEST-001"
 
             def check(self, source):
                 return Outcome()
@@ -62,10 +62,10 @@ class TheRegistry(unittest.TestCase):
 
     def test_a_class_with_no_hook_or_two_hooks_is_refused(self):
         class Empty(Rule):
-            id = "DKF-TEST-001"
+            rule_id = "DKF-TEST-001"
 
         class Two(TreeRule):
-            id = "DKF-TEST-001"
+            rule_id = "DKF-TEST-001"
 
             def check_tree(self, dockerfile, source):
                 return Outcome()

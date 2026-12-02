@@ -14,7 +14,7 @@ BUILDKIT_FLAGS = (("RUN", "mount"), ("COPY", "link"), ("ADD", "checksum"))
 
 
 class Struct001(Rule):
-    id = "DKF-STRUCT-001"
+    rule_id = "DKF-STRUCT-001"
 
     def check_source(self, source: SourceFile) -> Outcome:
         error = source.parse_error
@@ -30,7 +30,7 @@ def _position(raw: bytes, offset: int) -> Tuple[int, int]:
 
 
 class Struct002(Rule):
-    id = "DKF-STRUCT-002"
+    rule_id = "DKF-STRUCT-002"
 
     def check_source(self, source: SourceFile) -> Outcome:
         raw = source.raw
@@ -53,7 +53,7 @@ class Struct002(Rule):
 
 
 class Struct003(TreeRule):
-    id = "DKF-STRUCT-003"
+    rule_id = "DKF-STRUCT-003"
 
     def check_tree(self, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         if not dockerfile.instructions:
@@ -65,7 +65,7 @@ class Struct003(TreeRule):
 
 
 class Struct004(TreeRule):
-    id = "DKF-STRUCT-004"
+    rule_id = "DKF-STRUCT-004"
 
     def check_tree(self, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         if not dockerfile.instructions:
@@ -90,7 +90,7 @@ def buildkit_use(instruction: Instruction) -> Optional[Tuple[int, int, str]]:
 
 
 class Struct005(TreeRule):
-    id = "DKF-STRUCT-005"
+    rule_id = "DKF-STRUCT-005"
 
     def check_tree(self, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         uses = [use for use in map(buildkit_use, dockerfile.instructions) if use is not None]
@@ -103,7 +103,7 @@ class Struct005(TreeRule):
 
 
 class Struct006(InstructionRule):
-    id = "DKF-STRUCT-006"
+    rule_id = "DKF-STRUCT-006"
     keyword = "ONBUILD"
     include_preamble = True
 
@@ -112,7 +112,7 @@ class Struct006(InstructionRule):
 
 
 class Struct007(TreeRule):
-    id = "DKF-STRUCT-007"
+    rule_id = "DKF-STRUCT-007"
 
     def check_tree(self, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         where = windows_location(dockerfile)

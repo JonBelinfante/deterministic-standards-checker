@@ -7,7 +7,7 @@ ROOT_NAMES = ("root", "0")
 
 
 class User001(StageRule):
-    id = "DKF-USER-001"
+    rule_id = "DKF-USER-001"
     final_only = True
 
     def check_stage(self, stage: Stage, dockerfile, source: SourceFile) -> Outcome:
@@ -18,7 +18,7 @@ class User001(StageRule):
 
 
 class User002(StageRule):
-    id = "DKF-USER-002"
+    rule_id = "DKF-USER-002"
     final_only = True
 
     def check_stage(self, stage: Stage, dockerfile, source: SourceFile) -> Outcome:

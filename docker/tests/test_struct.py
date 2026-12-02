@@ -153,7 +153,7 @@ class TheWindowsTarget(unittest.TestCase):
     """A Windows file reports STRUCT-007 only; every Linux rule is not applicable (decision 006; P3-3)."""
 
     def run_all(self, text):
-        orchestrator = Orchestrator(Catalogue.load(), [rule() for rule in RULES if "-STRUCT-" in rule.id],
+        orchestrator = Orchestrator(Catalogue.load(), [rule() for rule in RULES if "-STRUCT-" in rule.rule_id],
                                     lambda: Deadline(lambda: 0))
         return orchestrator.check([source(text)])[0]
 

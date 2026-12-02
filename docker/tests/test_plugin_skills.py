@@ -29,7 +29,7 @@ class TheSkills(unittest.TestCase):
             tree, error = parsed(raw)
             source = SourceFile(f"example{index}.Dockerfile", raw, tree, error)
             for rule_class in RULES:
-                with self.subTest(example=index, rule=rule_class.id):
+                with self.subTest(example=index, rule=rule_class.rule_id):
                     self.assertEqual(rule_class().check(source).findings, [])
 
     def test_every_rule_the_skills_name_exists(self):

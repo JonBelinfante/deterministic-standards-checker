@@ -5,7 +5,7 @@ from .base import Finding, InstructionRule, Outcome, TreeRule
 
 
 class Stage001(TreeRule):
-    id = "DKF-STAGE-001"
+    rule_id = "DKF-STAGE-001"
 
     def check_tree(self, dockerfile, source: SourceFile) -> Outcome:
         named = [stage for stage in dockerfile.stages if stage.name is not None]
@@ -24,7 +24,7 @@ class Stage001(TreeRule):
 
 
 class Stage002(InstructionRule):
-    id = "DKF-STAGE-002"
+    rule_id = "DKF-STAGE-002"
     keyword = "COPY"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:

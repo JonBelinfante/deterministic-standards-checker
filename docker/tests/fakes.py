@@ -31,20 +31,20 @@ class Fixed(Rule):
     """A rule that always returns the outcome it was given."""
 
     def __init__(self, rule_id, outcome):
-        self.id = rule_id
+        self.rule_id = rule_id
         self._outcome = outcome
         self.calls = []
 
-    def check(self, source):
+    def check_source(self, source):
         self.calls.append(source.path)
         return self._outcome
 
 
 class Raises(Rule):
     def __init__(self, rule_id):
-        self.id = rule_id
+        self.rule_id = rule_id
 
-    def check(self, source):
+    def check_source(self, source):
         raise ValueError("a defect in the rule")
 
 
@@ -52,11 +52,11 @@ class Advances(Rule):
     """A rule that moves a fake clock forward when it runs, to test the time limit."""
 
     def __init__(self, rule_id, clock, step):
-        self.id = rule_id
+        self.rule_id = rule_id
         self._clock = clock
         self._step = step
 
-    def check(self, source):
+    def check_source(self, source):
         self._clock.now += self._step
         return Outcome(True)
 

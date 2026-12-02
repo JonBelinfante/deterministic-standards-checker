@@ -26,7 +26,7 @@ def apt_installs(instruction: Instruction) -> List[Tuple]:
 
 
 class Pkg001(RunRule):
-    id = "DKF-PKG-001"
+    rule_id = "DKF-PKG-001"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         installs = apt_installs(instruction)
@@ -35,7 +35,7 @@ class Pkg001(RunRule):
 
 
 class Pkg002(RunRule):
-    id = "DKF-PKG-002"
+    rule_id = "DKF-PKG-002"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         installs = apt_installs(instruction)
@@ -48,7 +48,7 @@ class Pkg002(RunRule):
 
 
 class Pkg003(RunRule):
-    id = "DKF-PKG-003"
+    rule_id = "DKF-PKG-003"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         updates = [command for command, args in calls(instruction, "apt-get") if "update" in args]
@@ -60,7 +60,7 @@ class Pkg003(RunRule):
 
 
 class Pkg004(RunRule):
-    id = "DKF-PKG-004"
+    rule_id = "DKF-PKG-004"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         found = []
@@ -74,7 +74,7 @@ class Pkg004(RunRule):
 
 
 class Pkg005(RunRule):
-    id = "DKF-PKG-005"
+    rule_id = "DKF-PKG-005"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         npm = [(command, args) for command, args in calls(instruction, "npm") if args[:1] and args[0] in ("install", "i", "ci")]
@@ -84,7 +84,7 @@ class Pkg005(RunRule):
 
 
 class Pkg006(RunRule):
-    id = "DKF-PKG-006"
+    rule_id = "DKF-PKG-006"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         adds = [(command, args) for command, args in calls(instruction, "apk") if "add" in args]
@@ -92,7 +92,7 @@ class Pkg006(RunRule):
 
 
 class Pkg007(RunRule):
-    id = "DKF-PKG-007"
+    rule_id = "DKF-PKG-007"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         found = []

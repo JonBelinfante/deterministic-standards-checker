@@ -71,7 +71,7 @@ class TheOrchestrator(unittest.TestCase):
 
     def test_a_rule_that_returns_no_outcome_stops_the_run(self):
         class Wrong(Fixed):
-            def check(self, source):
+            def check_source(self, source):
                 return "not an outcome"
 
         with self.assertRaises(DidNotRunError):
@@ -79,7 +79,7 @@ class TheOrchestrator(unittest.TestCase):
 
     def test_a_did_not_run_from_a_rule_is_passed_on_unchanged(self):
         class Stops(Fixed):
-            def check(self, source):
+            def check_source(self, source):
                 raise DidNotRunError("the rule says why")
 
         with self.assertRaises(DidNotRunError) as caught:

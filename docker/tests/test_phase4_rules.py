@@ -23,7 +23,7 @@ class TheBaseRules(unittest.TestCase):
 
     def test_one_defect_gives_one_finding_across_the_three_rules(self):
         for text, expected in (("FROM python\n", "BASE-001"), ("FROM python:latest\n", "BASE-002"), ("FROM python:3\n", "BASE-003")):
-            fired = [r.id for r in (Base001, Base002, Base003) if found(r, text)[1]]
+            fired = [r.rule_id for r in (Base001, Base002, Base003) if found(r, text)[1]]
             self.assertEqual(fired, ["DKF-" + expected], text)
 
     def test_a_digest_with_latest_is_still_latest(self):

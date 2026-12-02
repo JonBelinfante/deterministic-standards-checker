@@ -57,7 +57,7 @@ ALLOWED = {
 
 # The standard library modules the checker may import. Anything else is refused.
 STDLIB_ALLOWED = {
-    "__future__", "argparse", "ast", "bisect", "collections", "dataclasses", "hashlib", "itertools", "json", "pkgutil", "pathlib", "re", "sys",
+    "__future__", "argparse", "ast", "abc", "bisect", "collections", "dataclasses", "hashlib", "itertools", "json", "pkgutil", "pathlib", "re", "sys",
     "typing",
 }
 # Only the deadline module may read the clock.

@@ -17,21 +17,21 @@ CLEAN = b"FROM python:3.12.4\nUSER app\n"
 
 class Flags(Rule):
     """A rule that reports line 2 of any file."""
-    id = "DKF-TEST-001"
+    rule_id = "DKF-TEST-001"
 
     def check_source(self, source):
         return Outcome(True, [Finding(2, 1, "the second line is wrong")])
 
 
 class Quiet(Rule):
-    id = "DKF-TEST-001"
+    rule_id = "DKF-TEST-001"
 
     def check_source(self, source):
         return Outcome(True)
 
 
 class Defect(Rule):
-    id = "DKF-TEST-001"
+    rule_id = "DKF-TEST-001"
 
     def check_source(self, source):
         raise RuntimeError("boom")

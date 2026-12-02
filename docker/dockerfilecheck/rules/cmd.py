@@ -8,7 +8,7 @@ START = ("CMD", "ENTRYPOINT")
 
 
 class Cmd001(InstructionRule):
-    id = "DKF-CMD-001"
+    rule_id = "DKF-CMD-001"
     keyword = START
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -18,7 +18,7 @@ class Cmd001(InstructionRule):
 
 
 class Cmd002(InstructionRule):
-    id = "DKF-CMD-002"
+    rule_id = "DKF-CMD-002"
     keyword = START
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -32,7 +32,7 @@ class Cmd002(InstructionRule):
 
 
 class Cmd003(StageRule):
-    id = "DKF-CMD-003"
+    rule_id = "DKF-CMD-003"
 
     def check_stage(self, stage: Stage, dockerfile, source: SourceFile) -> Outcome:
         found = []

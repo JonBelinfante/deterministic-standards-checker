@@ -16,7 +16,7 @@ def at(command, text: str) -> Finding:
 
 
 class Run001(RunRule):
-    id = "DKF-RUN-001"
+    rule_id = "DKF-RUN-001"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         count = len(commands(instruction))
@@ -27,7 +27,7 @@ class Run001(RunRule):
 
 
 class Run002(RunRule):
-    id = "DKF-RUN-002"
+    rule_id = "DKF-RUN-002"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         found = []
@@ -40,7 +40,7 @@ class Run002(RunRule):
 
 
 class Run003(RunRule):
-    id = "DKF-RUN-003"
+    rule_id = "DKF-RUN-003"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         found = []
@@ -51,7 +51,7 @@ class Run003(RunRule):
 
 
 class Run004(RunRule):
-    id = "DKF-RUN-004"
+    rule_id = "DKF-RUN-004"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         found = [at(right, "a pipe runs its input in a shell") for _, right in pipes(instruction)
@@ -64,28 +64,28 @@ def _named(instruction, name: str):
 
 
 class Run005(RunRule):
-    id = "DKF-RUN-005"
+    rule_id = "DKF-RUN-005"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         return Outcome(True, [at(command, "this RUN uses eval") for command in _named(instruction, "eval")])
 
 
 class Run006(RunRule):
-    id = "DKF-RUN-006"
+    rule_id = "DKF-RUN-006"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         return Outcome(True, [at(command, "this RUN uses sudo") for command in _named(instruction, "sudo")])
 
 
 class Run007(RunRule):
-    id = "DKF-RUN-007"
+    rule_id = "DKF-RUN-007"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         return Outcome(True, [at(command, "this RUN uses cd; use WORKDIR") for command in _named(instruction, "cd")])
 
 
 class Run008(RunRule):
-    id = "DKF-RUN-008"
+    rule_id = "DKF-RUN-008"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         fetches = [command for name in FETCHERS for command, _ in calls(instruction, name)]
@@ -100,7 +100,7 @@ class Run008(RunRule):
 
 
 class Run009(RunRule):
-    id = "DKF-RUN-009"
+    rule_id = "DKF-RUN-009"
 
     def check_run(self, instruction, stage, dockerfile, source) -> Outcome:
         pairs = pipes(instruction)

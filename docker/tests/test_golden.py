@@ -32,22 +32,22 @@ class GoldenSamples(unittest.TestCase):
     def test_every_implemented_rule_has_a_clause_and_its_sample_folders(self):
         for cls in RULES:
             rule = cls()
-            with self.subTest(rule=rule.id):
+            with self.subTest(rule=rule.rule_id):
                 self.assertTrue([row for row in self.clauses if row[0] == rule.short_id])
-                self.assertTrue((GOLDEN / rule.id / "pass").is_dir())
-                self.assertTrue((GOLDEN / rule.id / "fail").is_dir())
+                self.assertTrue((GOLDEN / rule.rule_id / "pass").is_dir())
+                self.assertTrue((GOLDEN / rule.rule_id / "fail").is_dir())
 
     def test_each_clause_passes_and_fails_as_written(self):
         for cls in RULES:
             rule = cls()
             for row in [row for row in self.clauses if row[0] == rule.short_id]:
                 _, _, text, passing, failing = row
-                with self.subTest(rule=rule.id, clause=text):
-                    passed = judge(rule, GOLDEN / rule.id / "pass" / f"{passing}{SUFFIX}")
-                    self.assertEqual([r for r in passed.reports if r.rule == rule.id], [])
-                    failed = judge(rule, GOLDEN / rule.id / "fail" / f"{failing}{SUFFIX}")
-                    self.assertIn(rule.id, failed.applied)
-                    self.assertTrue([r for r in failed.reports if r.rule == rule.id])
+                with self.subTest(rule=rule.rule_id, clause=text):
+                    passed = judge(rule, GOLDEN / rule.rule_id / "pass" / f"{passing}{SUFFIX}")
+                    self.assertEqual([r for r in passed.reports if r.rule == rule.rule_id], [])
+                    failed = judge(rule, GOLDEN / rule.rule_id / "fail" / f"{failing}{SUFFIX}")
+                    self.assertIn(rule.rule_id, failed.applied)
+                    self.assertTrue([r for r in failed.reports if r.rule == rule.rule_id])
 
     def test_no_sample_exists_without_a_clause(self):
         for cls in RULES:
@@ -55,8 +55,8 @@ class GoldenSamples(unittest.TestCase):
             rows = [row for row in self.clauses if row[0] == rule.short_id]
             for folder, column in (("pass", 3), ("fail", 4)):
                 named = {row[column] for row in rows}
-                for sample in (GOLDEN / rule.id / folder).glob("*" + SUFFIX):
-                    with self.subTest(rule=rule.id, sample=sample.name):
+                for sample in (GOLDEN / rule.rule_id / folder).glob("*" + SUFFIX):
+                    with self.subTest(rule=rule.rule_id, sample=sample.name):
                         self.assertTrue(sample.name.endswith(SUFFIX))
                         self.assertIn(sample.name[: -len(SUFFIX)], named)
 

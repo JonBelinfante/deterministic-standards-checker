@@ -24,7 +24,7 @@ def is_url(source: str) -> bool:
 
 
 class Copy001(InstructionRule):
-    id = "DKF-COPY-001"
+    rule_id = "DKF-COPY-001"
     keyword = "ADD"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -35,7 +35,7 @@ class Copy001(InstructionRule):
 
 
 class Copy002(InstructionRule):
-    id = "DKF-COPY-002"
+    rule_id = "DKF-COPY-002"
     keyword = "ADD"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -51,7 +51,7 @@ def copies_whole_context(instruction: Instruction) -> bool:
 
 
 class Copy003(InstructionRule):
-    id = "DKF-COPY-003"
+    rule_id = "DKF-COPY-003"
     keyword = "COPY"
     final_only = True
 
@@ -98,7 +98,7 @@ DEPENDENCY_INSTALLS = (_pip_installs, _npm_installs, _yarn_or_bundle_installs, _
 
 
 class Layer001(StageRule):
-    id = "DKF-LAYER-001"
+    rule_id = "DKF-LAYER-001"
 
     def check_stage(self, stage: Stage, dockerfile, source: SourceFile) -> Outcome:
         whole = None

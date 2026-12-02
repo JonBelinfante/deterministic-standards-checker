@@ -36,14 +36,14 @@ def judge(stage: Stage, dockerfile: Dockerfile, problem: Callable[[Reference], O
 
 
 class Base001(StageRule):
-    id = "DKF-BASE-001"
+    rule_id = "DKF-BASE-001"
 
     def check_stage(self, stage: Stage, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         return judge(stage, dockerfile, lambda ref: None if ref.tag or ref.digest else "has no tag or digest")
 
 
 class Base002(StageRule):
-    id = "DKF-BASE-002"
+    rule_id = "DKF-BASE-002"
 
     def check_stage(self, stage: Stage, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         return judge(stage, dockerfile, lambda ref: "uses the tag latest" if ref.tag == "latest" else None)
@@ -57,14 +57,14 @@ def _unversioned(reference: Reference) -> Optional[str]:
 
 
 class Base003(StageRule):
-    id = "DKF-BASE-003"
+    rule_id = "DKF-BASE-003"
 
     def check_stage(self, stage: Stage, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         return judge(stage, dockerfile, _unversioned)
 
 
 class Base004(StageRule):
-    id = "DKF-BASE-004"
+    rule_id = "DKF-BASE-004"
 
     def check_stage(self, stage: Stage, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         defaults = global_args(dockerfile)

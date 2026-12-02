@@ -19,7 +19,7 @@ def at(instruction: Instruction, text: str) -> Finding:
 
 
 class Hlth001(InstructionRule):
-    id = "DKF-HLTH-001"
+    rule_id = "DKF-HLTH-001"
     keyword = "HEALTHCHECK"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -37,7 +37,7 @@ class Hlth001(InstructionRule):
 
 
 class Label001(InstructionRule):
-    id = "DKF-LABEL-001"
+    rule_id = "DKF-LABEL-001"
     keyword = "LABEL"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -52,7 +52,7 @@ class Label001(InstructionRule):
 
 
 class Env001(InstructionRule):
-    id = "DKF-ENV-001"
+    rule_id = "DKF-ENV-001"
     keyword = "ENV"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -62,7 +62,7 @@ class Env001(InstructionRule):
 
 
 class Env002(StageRule):
-    id = "DKF-ENV-002"
+    rule_id = "DKF-ENV-002"
 
     def check_stage(self, stage: Stage, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         globals_ = global_args(dockerfile)
@@ -103,7 +103,7 @@ def _adds_write_for_others(clause: str) -> bool:
 
 
 class Mode001(TreeRule):
-    id = "DKF-MODE-001"
+    rule_id = "DKF-MODE-001"
 
     def check_tree(self, dockerfile: Dockerfile, source: SourceFile) -> Outcome:
         found: List[Finding] = []
@@ -138,7 +138,7 @@ class Mode001(TreeRule):
 
 
 class Misc001(InstructionRule):
-    id = "DKF-MISC-001"
+    rule_id = "DKF-MISC-001"
     keyword = "WORKDIR"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -149,7 +149,7 @@ class Misc001(InstructionRule):
 
 
 class Misc002(InstructionRule):
-    id = "DKF-MISC-002"
+    rule_id = "DKF-MISC-002"
     keyword = ("COPY", "ADD")
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -171,7 +171,7 @@ def names_admin_port(word: str) -> bool:
 
 
 class Misc003(InstructionRule):
-    id = "DKF-MISC-003"
+    rule_id = "DKF-MISC-003"
     keyword = "EXPOSE"
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:

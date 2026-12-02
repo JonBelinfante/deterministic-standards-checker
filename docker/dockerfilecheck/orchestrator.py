@@ -134,11 +134,11 @@ def run_rule(rule: Rule, source: SourceFile) -> Outcome:
     except Exception as error:
         name = type(error).__name__
         raise DidNotRunError(
-            f"rule {rule.id} failed on {source.path} ({name})"
+            f"rule {rule.rule_id} failed on {source.path} ({name})"
         ) from error
     if not isinstance(outcome, Outcome):
         raise DidNotRunError(
-            f"rule {rule.id} did not return an outcome for {source.path}"
+            f"rule {rule.rule_id} did not return an outcome for {source.path}"
         )
     return outcome
 
@@ -156,7 +156,7 @@ def join(rule: Rule, info: RuleInfo, outcome: Outcome) -> list[Report]:
     """
     return [
         Report(
-            rule=rule.id,
+            rule=rule.rule_id,
             stage=info.stage,
             principles=tuple(info.principles),
             line=finding.line,
@@ -195,7 +195,7 @@ class Orchestrator:
             DidNotRunError: A rule is listed twice, or is not in the
                 catalogue.
         """
-        ids = [rule.id for rule in rules]
+        ids = [rule.rule_id for rule in rules]
         if len(set(ids)) != len(ids):
             raise DidNotRunError("a rule is registered twice")
         for rule_id in ids:
@@ -204,7 +204,7 @@ class Orchestrator:
                     f"rule {rule_id} is not in the catalogue"
                 )
         self.catalogue = catalogue
-        self.rules = sorted(rules, key=lambda rule: rule.id)
+        self.rules = sorted(rules, key=lambda rule: rule.rule_id)
         self.deadline_factory = deadline_factory
 
     def check(self, sources: Sequence[SourceFile]) -> list[FileResult]:
@@ -264,19 +264,19 @@ class Orchestrator:
             DidNotRunError: The rule reported findings but is not
                 applicable.
         """
-        info = self.catalogue.rule(rule.id)
+        info = self.catalogue.rule(rule.rule_id)
         if info.targets not in (ANY_TARGET, result.target):
-            result.not_applicable.append(rule.id)
+            result.not_applicable.append(rule.rule_id)
             return
         outcome = run_rule(rule, source)
         deadline.check(source.path)
         if outcome.applicable:
-            result.applied.append(rule.id)
+            result.applied.append(rule.rule_id)
             result.reports.extend(join(rule, info, outcome))
             return
         if outcome.findings:
             raise DidNotRunError(
-                f"rule {rule.id} reported findings on {source.path} "
+                f"rule {rule.rule_id} reported findings on {source.path} "
                 "but is not applicable"
             )
-        result.not_applicable.append(rule.id)
+        result.not_applicable.append(rule.rule_id)

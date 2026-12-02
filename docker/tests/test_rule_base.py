@@ -11,21 +11,21 @@ def source(text):
 
 
 class Bytes(Rule):
-    id = "DKF-TEST-001"
+    rule_id = "DKF-TEST-001"
 
     def check_source(self, source):
         return Outcome(True, [Finding(1, 1, "x")])
 
 
 class Whole(TreeRule):
-    id = "DKF-TEST-002"
+    rule_id = "DKF-TEST-002"
 
     def check_tree(self, dockerfile, source):
         return Outcome(True, [Finding(1, 1, f"{len(dockerfile.stages)} stages")])
 
 
 class EachStage(StageRule):
-    id = "DKF-TEST-003"
+    rule_id = "DKF-TEST-003"
 
     def check_stage(self, stage, dockerfile, source):
         return Outcome(True, [Finding(stage.from_instruction.line, 1, f"stage {stage.index}")])
@@ -36,7 +36,7 @@ class FinalStage(EachStage):
 
 
 class Runs(InstructionRule):
-    id = "DKF-TEST-004"
+    rule_id = "DKF-TEST-004"
     keyword = "RUN"
 
     def check_instruction(self, instruction, stage, dockerfile, source):
@@ -44,7 +44,7 @@ class Runs(InstructionRule):
 
 
 class Several(InstructionRule):
-    id = "DKF-TEST-005"
+    rule_id = "DKF-TEST-005"
     keyword = ("ARG", "ENV")
     include_preamble = True
 
@@ -53,7 +53,7 @@ class Several(InstructionRule):
 
 
 class Shell(RunRule):
-    id = "DKF-TEST-006"
+    rule_id = "DKF-TEST-006"
 
     def check_run(self, instruction, stage, dockerfile, source):
         return Outcome(True, [Finding(instruction.line, 1, "judged")])
@@ -75,7 +75,7 @@ class TheBytesRule(unittest.TestCase):
             keyword = "RUN"
 
         for cls in (Rule, TreeRule, StageRule, Bare, RunRule):
-            with self.subTest(cls=cls.__name__), self.assertRaises(NotImplementedError):
+            with self.subTest(cls=cls.__name__), self.assertRaises(TypeError):
                 cls().check(source("FROM a\nRUN x\n"))
 
 

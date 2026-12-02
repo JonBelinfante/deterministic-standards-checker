@@ -20,7 +20,7 @@ def at_instruction(instruction: Instruction, text: str) -> Finding:
 
 
 class Sec001(InstructionRule):
-    id = "DKF-SEC-001"
+    rule_id = "DKF-SEC-001"
     keyword = ("ENV", "ARG")
     include_preamble = True
 
@@ -36,7 +36,7 @@ class Sec001(InstructionRule):
 
 
 class Sec002(TreeRule):
-    id = "DKF-SEC-002"
+    rule_id = "DKF-SEC-002"
 
     def check_tree(self, dockerfile, source: SourceFile) -> Outcome:
         if not dockerfile.instructions:
@@ -51,7 +51,7 @@ def is_secrets_file(path: str) -> bool:
 
 
 class Sec003(InstructionRule):
-    id = "DKF-SEC-003"
+    rule_id = "DKF-SEC-003"
     keyword = ("COPY", "ADD")
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -63,7 +63,7 @@ class Sec003(InstructionRule):
 
 
 class Sec004(RunRule):
-    id = "DKF-SEC-004"
+    rule_id = "DKF-SEC-004"
 
     def check_run(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
         return Outcome(True, [Finding(c.line, c.column, "this RUN sets a password")
@@ -96,7 +96,7 @@ def _literal_header(word: str) -> str:
 
 
 class Sec005(InstructionRule):
-    id = "DKF-SEC-005"
+    rule_id = "DKF-SEC-005"
     keyword = COMMAND_INSTRUCTIONS
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
@@ -174,7 +174,7 @@ def environment_switch(name: str, value) -> str:
 
 
 class Sec006(InstructionRule):
-    id = "DKF-SEC-006"
+    rule_id = "DKF-SEC-006"
     keyword = ("RUN", "ENV")
 
     def check_instruction(self, instruction, stage, dockerfile, source: SourceFile) -> Outcome:
