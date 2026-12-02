@@ -23,7 +23,7 @@ ALLOWED = {
     "sources": {"deadline", "exits", "parser/errors", "parser/parser", "parser/tree"},
     "verdict": {"catalogue", "orchestrator"},
     "orchestrator": {"catalogue", "deadline", "exits", "rules/base", "sources", "target"},
-    "cli": {"catalogue", "deadline", "exits", "orchestrator", "rules/registry", "sources", "verdict", "version"},
+    "cli": {"catalogue", "deadline", "exits", "orchestrator", "rules/base", "rules/registry", "sources", "verdict", "version"},
     "__main__": {"cli"},
     "rules/__init__": set(),
     "rules/base": {"parser/tree", "shellfacts", "sources", "stages"},

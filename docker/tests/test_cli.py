@@ -168,7 +168,7 @@ class TheCommandLine(unittest.TestCase):
         self.assertIn(f"{len(RULES)} of {len(Catalogue.load().rules)} rules checked", out.getvalue())
 
     def test_no_option_names_a_rule_or_a_limit(self):
-        parser = cli._parser()
+        parser = cli.build_parser()
         options = {a.dest for action in parser._subparsers._group_actions for p in action.choices.values() for a in p._actions}
         self.assertEqual(options - {"help"}, {"root", "format", "files", "rule"})
 
