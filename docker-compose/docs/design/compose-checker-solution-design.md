@@ -86,7 +86,7 @@ The Compose checker keeps the module design of the Bash checker (`bash/docs/desi
 
 ### 4.2 The rule interface
 
-Every rule is a class with an `id` and one of three hooks. The base class owns `check`, so a rule cannot override it.
+Every rule is a class with a `rule_id` and one of three hooks. The base class owns `check`, so a rule cannot override it.
 
 | Base | A rule writes | The base supplies |
 |---|---|---|

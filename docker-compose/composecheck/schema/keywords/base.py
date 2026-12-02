@@ -138,8 +138,8 @@ def at(node: Node, path: str, message: str) -> Problem:
 def matches(pattern: str, text: str) -> bool:
     """Say whether a pattern of the schema is found in a text.
 
-    The patterns come from the pinned schema, so they are compiled when
-    it is read.
+    The patterns come from the pinned schema, so they are known only at
+    run time.
 
     Args:
         pattern: The pattern.

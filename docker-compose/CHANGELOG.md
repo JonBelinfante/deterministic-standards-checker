@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Internal only: the package and its tests meet the house Python standard**, except a few findings that need a decision. Rule bases are abstract classes, a rule's ID is `rule_id`, `DidNotRun` is `DidNotRunError`, `rules/secrets.py` and `rules/struct.py` are now `secret.py` and `structure.py`, and `rules/ports.py` and `rules/declared.py` are split off. The verdicts on every sample file are byte-identical.
+- **Internal only: the package and its tests meet the house Python standard**, except PYT-TYPE-009 on the parser's own `Mapping` and `Sequence` classes, PYT-RE-001 and PYT-RE-003 on the patterns of the pinned schema, and PYT-DYN-005 in `tests/test_registry.py`. Rule bases are abstract classes, a rule's ID is `rule_id`, `DidNotRun` is `DidNotRunError`, `rules/secrets.py` and `rules/struct.py` are now `secret.py` and `structure.py`, and `rules/ports.py` and `rules/declared.py` are split off. The verdicts on every sample file are byte-identical.
 
 - **Internal only: `docker-compose-release.yml` attaches `LICENSE` and `NOTICE` when it creates the Release itself,** as `release.py` does.
 
