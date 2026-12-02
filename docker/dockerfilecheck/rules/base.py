@@ -18,17 +18,19 @@ __all__ = [
     "Outcome",
     "Rule",
     "RunRule",
+    "Scope",
     "StageRule",
     "TreeRule",
     "judge_instructions",
     "merge",
+    "override",
 ]
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import chain
-from typing import final
+from typing import NamedTuple, final
 
 from dockerfilecheck.parser.tree import Dockerfile, Instruction, Stage
 from dockerfilecheck.shellfacts import shell_kind
@@ -71,6 +73,23 @@ class Outcome:
 
     applicable: bool = False
     findings: list[Finding] = field(default_factory=list)
+
+
+def override(
+    method: Callable[..., Outcome],
+) -> Callable[..., Outcome]:
+    """Mark a method that overrides a hook of a base class.
+
+    This is `typing.override` for Python 3.9, which the checker still
+    supports. The hook is documented once, in the base class.
+
+    Args:
+        method: The method.
+
+    Returns:
+        The method, unchanged.
+    """
+    return method
 
 
 def merge(outcomes: list[Outcome]) -> Outcome:
@@ -226,68 +245,71 @@ class StageRule(TreeRule):
         """
 
 
+class Scope(NamedTuple):
+    """Which instructions a rule judges.
+
+    Attributes:
+        keywords: The keywords to judge, in upper case.
+        include_preamble: Whether to judge the instructions before the
+            first `FROM`, with no stage, first.
+        final_only: Whether to judge the final stage alone.
+    """
+
+    keywords: tuple[str, ...]
+    include_preamble: bool = False
+    final_only: bool = False
+
+
 def in_scope(
-    dockerfile: Dockerfile, *, include_preamble: bool, final_only: bool
+    dockerfile: Dockerfile, scope: Scope
 ) -> list[tuple[Stage | None, Instruction]]:
     """List the instructions in scope, each with its stage.
 
     Args:
         dockerfile: The parsed file.
-        include_preamble: Whether to list the instructions before the
-            first `FROM`, with no stage, first.
-        final_only: Whether to list the final stage alone.
+        scope: Which instructions to list.
 
     Returns:
         The stage (None for the preamble) and the instruction of each.
     """
     pairs: list[tuple[Stage | None, Instruction]] = []
-    if include_preamble:
+    if scope.include_preamble:
         pairs += [(None, item) for item in dockerfile.preamble]
-    stages = dockerfile.stages[-1:] if final_only else dockerfile.stages
+    stages = dockerfile.stages
+    if scope.final_only:
+        stages = stages[-1:]
     for stage in stages:
         pairs += [(stage, item) for item in stage.instructions]
-    return pairs
+    return [pair for pair in pairs if pair[1].name in scope.keywords]
 
 
 def judge_instructions(
     dockerfile: Dockerfile,
     source: SourceFile,
-    keywords: tuple[str, ...],
+    scope: Scope,
     hook: Callable[
         [Instruction, Stage | None, Dockerfile, SourceFile], Outcome
     ],
-    *,
-    include_preamble: bool,
-    final_only: bool,
 ) -> Outcome:
-    """Judge each instruction of some keywords.
+    """Judge each instruction in scope.
 
-    The instructions of the stages are judged in order, or those of the
-    final stage alone with `final_only`. With `include_preamble` the
-    instructions before the first `FROM` are judged too, first, with no
-    stage.
+    The instructions of the stages are judged in order, after those
+    before the first `FROM` when the scope has them.
 
     Args:
         dockerfile: The parsed file.
         source: The file.
-        keywords: The keywords to judge, in upper case.
+        scope: Which instructions to judge.
         hook: Judges one instruction.
-        include_preamble: Whether to judge the instructions before the
-            first `FROM`.
-        final_only: Whether to judge the final stage alone.
 
     Returns:
         What the rule found. It is applicable when the file has at least
         one such instruction in scope.
     """
-    pairs = in_scope(
-        dockerfile, include_preamble=include_preamble, final_only=final_only
-    )
     return merge(
         [
             hook(instruction, stage, dockerfile, source)
-            for stage, instruction in pairs
-            if instruction.name in keywords
+            for stage, instruction in in_scope(dockerfile, scope)
         ]
     )
 
@@ -328,13 +350,9 @@ class InstructionRule(TreeRule):
         keywords = (
             (self.keyword,) if isinstance(self.keyword, str) else self.keyword
         )
+        scope = Scope(keywords, self.include_preamble, self.final_only)
         return judge_instructions(
-            dockerfile,
-            source,
-            keywords,
-            self.check_instruction,
-            include_preamble=self.include_preamble,
-            final_only=self.final_only,
+            dockerfile, source, scope, self.check_instruction
         )
 
     @abstractmethod
@@ -361,8 +379,9 @@ class InstructionRule(TreeRule):
 class RunRule(TreeRule):
     """A rule about the shell in a `RUN`.
 
-    Write `check_run`. A `RUN` is judged only when its effective shell is `/bin/sh` or bash
-    (decision 005). Under another shell it is not applicable.
+    Write `check_run`. A `RUN` is judged only when its effective shell
+    is `/bin/sh` or bash (decision 005). Under another shell it is not
+    applicable.
     """
 
     def check_tree(
@@ -378,12 +397,7 @@ class RunRule(TreeRule):
             What the rule found.
         """
         return judge_instructions(
-            dockerfile,
-            source,
-            (RUN,),
-            self.check_guarded,
-            include_preamble=False,
-            final_only=False,
+            dockerfile, source, Scope((RUN,)), self.check_guarded
         )
 
     def check_guarded(

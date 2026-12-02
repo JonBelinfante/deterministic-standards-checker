@@ -6,7 +6,7 @@ from dockerfilecheck.catalogue import Catalogue
 from dockerfilecheck.deadline import Deadline
 from dockerfilecheck.orchestrator import Orchestrator
 from dockerfilecheck.rules.registry import RULES
-from dockerfilecheck.rules.struct import Struct001, Struct002, Struct003, Struct004, Struct005, Struct006, Struct007
+from dockerfilecheck.rules.structure import Struct001, Struct002, Struct003, Struct004, Struct005, Struct006, Struct007
 from dockerfilecheck.sources import SourceFile, parsed
 
 

@@ -7,9 +7,9 @@ from dockerfilecheck.parser.words import split_words
 from dockerfilecheck.rules.misc import (
     Env001, Env002, Hlth001, Label001, Misc001, Misc002, Misc003, Mode001, names_admin_port, world_writable,
 )
-from dockerfilecheck.rules.secrets import (
-    Sec001, Sec002, Sec003, Sec004, Sec005, Sec006, is_secrets_file, is_short_cluster_with_k, literal_secret_word,
-)
+from dockerfilecheck.rules.secret import Sec001, Sec002, Sec003, Sec004, is_secrets_file
+from dockerfilecheck.rules.secretuse import Sec005, literal_secret_word
+from dockerfilecheck.rules.verification import Sec006, is_short_cluster_with_k
 from dockerfilecheck.sources import SourceFile, parsed
 
 

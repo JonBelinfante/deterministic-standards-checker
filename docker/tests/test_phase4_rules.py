@@ -3,7 +3,7 @@ samples prove each clause; these prove where a finding is, what it says, and tha
 import unittest
 
 from dockerfilecheck.rules.baseimage import Base001, Base002, Base003, Base004
-from dockerfilecheck.rules.cmd import Cmd001, Cmd002, Cmd003
+from dockerfilecheck.rules.command import Cmd001, Cmd002, Cmd003
 from dockerfilecheck.rules.stage import Stage001, Stage002
 from dockerfilecheck.rules.user import User001, User002
 from dockerfilecheck.sources import SourceFile, parsed
