@@ -170,9 +170,7 @@ def _parse(
         return build_parser().parse_args(argv), EXIT_CONFORMS
     except SystemExit as exit_request:
         code = exit_request.code
-        if not isinstance(code, int):
-            code = EXIT_INPUT_ERROR
-        return None, code
+        return None, code if isinstance(code, int) else EXIT_INPUT_ERROR
 
 
 def main(

@@ -99,6 +99,17 @@ class TheBytesRule(unittest.TestCase):
             with self.subTest(cls=cls.__name__), self.assertRaises(TypeError):
                 cls().check(source("FROM a\nRUN x\n"))
 
+    def test_an_abstract_hook_itself_gives_nothing(self):
+        for hook, arguments in (
+            (Rule.check_source, 1),
+            (TreeRule.check_tree, 2),
+            (StageRule.check_stage, 3),
+            (InstructionRule.check_instruction, 4),
+            (RunRule.check_run, 4),
+        ):
+            with self.subTest(hook=hook.__qualname__):
+                self.assertIsNone(hook(Bytes(), *[None] * arguments))
+
 
 class TheTreeRules(unittest.TestCase):
     def test_a_tree_rule_is_not_applicable_when_the_file_does_not_parse(self):

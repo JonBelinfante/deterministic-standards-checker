@@ -418,10 +418,10 @@ class RunRule(TreeRule):
         Returns:
             What the rule found, or an outcome that is not applicable.
         """
-        if stage is None:
-            return Outcome()
-        shell = effective_shell(dockerfile, stage, instruction)
-        if shell_kind(shell) == OTHER_SHELL:
+        if stage is None or (
+            shell_kind(effective_shell(dockerfile, stage, instruction))
+            == OTHER_SHELL
+        ):
             return Outcome()
         return self.check_run(instruction, stage, dockerfile, source)
 
