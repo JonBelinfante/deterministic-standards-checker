@@ -129,9 +129,13 @@ class TheTable(unittest.TestCase):
         for command, words, constructs in TABLE:
             with self.subTest(command=command):
                 shell = analyse(command)
-                self.assertEqual([c.words for c in shell.commands], words)
                 self.assertEqual(
-                    [c.name for c in shell.constructs], constructs
+                    [command_value.words for command_value in shell.commands],
+                    words,
+                )
+                self.assertEqual(
+                    [command_item.name for command_item in shell.constructs],
+                    constructs,
                 )
 
 
@@ -139,21 +143,22 @@ class TheShape(unittest.TestCase):
     def test_the_separator_before_each_command(self):
         shell = analyse("a && b || c; d | e & f")
         self.assertEqual(
-            [c.separator for c in shell.commands],
+            [command.separator for command in shell.commands],
             ["", "&&", "||", ";", "|", "&"],
         )
 
     def test_a_command_inside_a_substitution_is_one_level_deeper(self):
         shell = analyse("a $(b $(c))")
         self.assertEqual(
-            [(c.words[0], c.depth) for c in shell.commands],
+            [(command.words[0], command.depth) for command in shell.commands],
             [("a", 0), ("b", 1), ("c", 2)],
         )
 
     def test_positions_are_the_first_word_of_each_command(self):
         shell = analyse("a &&   b")
         self.assertEqual(
-            [(c.line, c.column) for c in shell.commands], [(2, 5), (2, 12)]
+            [(command.line, command.column) for command in shell.commands],
+            [(2, 5), (2, 12)],
         )
 
     def test_the_position_of_a_construct(self):
@@ -194,7 +199,10 @@ class TheNesting(unittest.TestCase):
 
     def test_sixty_four_levels_are_allowed(self):
         self.assertEqual(
-            max(c.depth for c in analyse(self.nested(64)).commands), 64
+            max(
+                command.depth for command in analyse(self.nested(64)).commands
+            ),
+            64,
         )
 
     def test_sixty_five_levels_are_an_error_at_the_opening(self):

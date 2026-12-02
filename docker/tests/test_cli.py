@@ -220,10 +220,10 @@ class TheCommandLine(unittest.TestCase):
     def test_no_option_names_a_rule_or_a_limit(self):
         parser = cli.build_parser()
         options = {
-            a.dest
+            action_item.dest
             for action in parser._subparsers._group_actions
-            for p in action.choices.values()
-            for a in p._actions
+            for command in action.choices.values()
+            for action_item in command._actions
         }
         self.assertEqual(
             options - {"help"}, {"root", "format", "files", "rule"}

@@ -19,7 +19,8 @@ def found(rule, text):
     tree, error = parsed(raw)
     outcome = rule().check(SourceFile("a.Dockerfile", raw, tree, error))
     return outcome.applicable, [
-        (f.line, f.column, f.detail) for f in outcome.findings
+        (finding.line, finding.column, finding.detail)
+        for finding in outcome.findings
     ]
 
 

@@ -19,7 +19,8 @@ def found(rule, text):
     tree, error = parsed(raw)
     outcome = rule().check(SourceFile("a.Dockerfile", raw, tree, error))
     return outcome.applicable, [
-        (f.line, f.column, f.detail) for f in outcome.findings
+        (finding.line, finding.column, finding.detail)
+        for finding in outcome.findings
     ]
 
 
@@ -45,9 +46,9 @@ class TheBaseRules(unittest.TestCase):
             ("FROM python:3\n", "BASE-003"),
         ):
             fired = [
-                r.rule_id
-                for r in (Base001, Base002, Base003)
-                if found(r, text)[1]
+                rule.rule_id
+                for rule in (Base001, Base002, Base003)
+                if found(rule, text)[1]
             ]
             self.assertEqual(fired, ["DKF-" + expected], text)
 
@@ -95,7 +96,7 @@ class TheBaseRules(unittest.TestCase):
             Base004, "ARG A=secret-looking\nARG V\nFROM ${A}:${V}\n"
         )
         self.assertEqual(
-            [f[2] for f in findings],
+            [finding[2] for finding in findings],
             ["the base image of stage 1 uses ${V}, which has no default"],
         )
 
@@ -124,7 +125,7 @@ class TheStageRules(unittest.TestCase):
         _, findings = found(
             Stage001, "FROM a:1 AS x\nFROM a:1 AS x\nFROM a:1 AS x\n"
         )
-        self.assertEqual([f[0] for f in findings], [2, 3])
+        self.assertEqual([finding[0] for finding in findings], [2, 3])
 
     def test_no_named_stage_is_not_applicable(self):
         self.assertEqual(found(Stage001, "FROM a:1\n"), (False, []))

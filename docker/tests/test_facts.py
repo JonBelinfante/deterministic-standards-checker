@@ -57,8 +57,8 @@ class TheHouseLists(unittest.TestCase):
 
     def test_the_secret_file_lists_make_up_the_names_of_sec_003(self):
         names = set(standard.SECRET_FILE_NAMES) | {
-            "*" + s for s in standard.SECRET_FILE_SUFFIXES
-        } | {p + "*" for p in standard.SECRET_FILE_PREFIXES}
+            "*" + stage for stage in standard.SECRET_FILE_SUFFIXES
+        } | {prefix + "*" for prefix in standard.SECRET_FILE_PREFIXES}
         self.assertEqual(
             names, {".env", ".npmrc", ".netrc", "*.pem", "*.key", "id_rsa*"}
         )
@@ -217,14 +217,16 @@ class TheStages(unittest.TestCase):
     )
 
     def setUp(self):
-        self.d = parse(self.TEXT)
+        self.dockerfile = parse(self.TEXT)
 
     def test_global_and_stage_args(self):
         self.assertEqual(
-            stages.global_args(self.d),
+            stages.global_args(self.dockerfile),
             {"PY": "3.12.4", "ONE": None, "TWO": "2", "THREE": None},
         )
-        self.assertEqual(stages.stage_args(self.d.stages[0]), {"LOCAL": "x"})
+        self.assertEqual(
+            stages.stage_args(self.dockerfile.stages[0]), {"LOCAL": "x"}
+        )
 
     def test_only_args_count_before_the_first_from(self):
         self.assertEqual(
@@ -232,66 +234,82 @@ class TheStages(unittest.TestCase):
         )
 
     def test_base_stage_and_lineage(self):
-        build, test, final = self.d.stages
-        self.assertIsNone(stages.base_stage(self.d, build))
-        self.assertIs(stages.base_stage(self.d, test), build)
-        self.assertIsNone(stages.base_stage(self.d, final))
+        build, test, final = self.dockerfile.stages
+        self.assertIsNone(stages.base_stage(self.dockerfile, build))
+        self.assertIs(stages.base_stage(self.dockerfile, test), build)
+        self.assertIsNone(stages.base_stage(self.dockerfile, final))
         self.assertEqual(
-            [s.name for s in stages.lineage(self.d, test)], ["test", "build"]
+            [stage.name for stage in stages.lineage(self.dockerfile, test)],
+            ["test", "build"],
         )
 
     def test_copy_sources(self):
-        final = self.d.stages[2]
+        final = self.dockerfile.stages[2]
         kinds = [
-            stages.copy_source(self.d, final, i)[0] for i in final.instructions
+            stages.copy_source(self.dockerfile, final, i)[0]
+            for i in final.instructions
         ]
         self.assertEqual(
             kinds, ["stage", "stage", "image", "unknown", "none", "unknown"]
         )
         self.assertIs(
-            stages.copy_source(self.d, final, final.instructions[0])[1],
-            self.d.stages[0],
+            stages.copy_source(self.dockerfile, final, final.instructions[0])[
+                1
+            ],
+            self.dockerfile.stages[0],
         )
         self.assertIs(
-            stages.copy_source(self.d, final, final.instructions[1])[1],
-            self.d.stages[0],
+            stages.copy_source(self.dockerfile, final, final.instructions[1])[
+                1
+            ],
+            self.dockerfile.stages[0],
         )
 
     def test_workdir_set_before(self):
-        build, test, _ = self.d.stages
+        build, test, _ = self.dockerfile.stages
         copy = build.instructions[2]
-        self.assertTrue(stages.workdir_set_before(self.d, build, copy))
-        self.assertFalse(
-            stages.workdir_set_before(self.d, build, build.instructions[0])
-        )
         self.assertTrue(
-            stages.workdir_set_before(self.d, test, test.instructions[0])
+            stages.workdir_set_before(self.dockerfile, build, copy)
         )
         self.assertFalse(
             stages.workdir_set_before(
-                self.d, self.d.stages[2], self.d.stages[2].instructions[0]
+                self.dockerfile, build, build.instructions[0]
+            )
+        )
+        self.assertTrue(
+            stages.workdir_set_before(
+                self.dockerfile, test, test.instructions[0]
+            )
+        )
+        self.assertFalse(
+            stages.workdir_set_before(
+                self.dockerfile,
+                self.dockerfile.stages[2],
+                self.dockerfile.stages[2].instructions[0],
             )
         )
 
     def test_effective_shell(self):
-        d = parse(
+        dockerfile = parse(
             'FROM a AS one\nRUN x\nSHELL ["/bin/bash", "-o", "pipefail", '
             '"-c"]\nRUN y\nFROM one AS two\nRUN z\n'
             'FROM a AS three\nRUN w\n'
         )
-        one, two, three = d.stages
+        one, two, three = dockerfile.stages
         self.assertEqual(
-            stages.effective_shell(d, one, one.instructions[0]),
+            stages.effective_shell(dockerfile, one, one.instructions[0]),
             ("/bin/sh", "-c"),
         )
         self.assertEqual(
-            stages.effective_shell(d, one, one.instructions[2])[0], "/bin/bash"
+            stages.effective_shell(dockerfile, one, one.instructions[2])[0],
+            "/bin/bash",
         )
         self.assertEqual(
-            stages.effective_shell(d, two, two.instructions[0])[0], "/bin/bash"
+            stages.effective_shell(dockerfile, two, two.instructions[0])[0],
+            "/bin/bash",
         )
         self.assertEqual(
-            stages.effective_shell(d, three, three.instructions[0]),
+            stages.effective_shell(dockerfile, three, three.instructions[0]),
             ("/bin/sh", "-c"),
         )
 
@@ -302,9 +320,11 @@ def run(command):
 
 class TheShellFacts(unittest.TestCase):
     def test_commands_and_programs(self):
-        i = run("FOO=1 /usr/bin/curl -o x u && ./go build | tee log")
-        self.assertEqual(shellfacts.programs(i), ("curl", "go", "tee"))
-        self.assertEqual(len(shellfacts.commands(i)), 3)
+        instruction = run("FOO=1 /usr/bin/curl -o x u && ./go build | tee log")
+        self.assertEqual(
+            shellfacts.programs(instruction), ("curl", "go", "tee")
+        )
+        self.assertEqual(len(shellfacts.commands(instruction)), 3)
 
     def test_a_command_of_only_assignments_has_no_program(self):
         self.assertEqual(shellfacts.programs(run("A=1 B=2")), ("",))
@@ -314,10 +334,10 @@ class TheShellFacts(unittest.TestCase):
         self.assertEqual(shellfacts.programs(run("a-b=c x")), ("a-b=c",))
 
     def test_exec_form(self):
-        i = run('["/usr/bin/apt-get", "install"]')
-        self.assertEqual(shellfacts.programs(i), ("apt-get",))
-        self.assertFalse(shellfacts.has_pipe(i))
-        self.assertEqual(shellfacts.constructs(i), ())
+        instruction = run('["/usr/bin/apt-get", "install"]')
+        self.assertEqual(shellfacts.programs(instruction), ("apt-get",))
+        self.assertFalse(shellfacts.has_pipe(instruction))
+        self.assertEqual(shellfacts.constructs(instruction), ())
 
     def test_an_instruction_with_no_command(self):
         user = parse("FROM a\nUSER u\n").stages[0].instructions[0]
@@ -330,13 +350,13 @@ class TheShellFacts(unittest.TestCase):
         )
 
     def test_pipes(self):
-        i = run("a | b && c | d $(e | f)")
+        instruction = run("a | b && c | d $(e | f)")
         pairs = [
             (left.words[0], right.words[0])
-            for left, right in shellfacts.pipes(i)
+            for left, right in shellfacts.pipes(instruction)
         ]
         self.assertEqual(pairs, [("a", "b"), ("c", "d"), ("e", "f")])
-        self.assertTrue(shellfacts.has_pipe(i))
+        self.assertTrue(shellfacts.has_pipe(instruction))
         self.assertFalse(shellfacts.has_pipe(run("a && b")))
 
     def test_a_pipe_with_nothing_on_its_left_has_no_pair(self):

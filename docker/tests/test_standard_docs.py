@@ -146,9 +146,9 @@ class TheCatalogue(unittest.TestCase):
                 self.assertEqual(
                     listed,
                     {
-                        r.id.replace(ID_PREFIX, "")
-                        for r in catalogue.rules
-                        if r.family == family
+                        rule_item.id.replace(ID_PREFIX, "")
+                        for rule_item in catalogue.rules
+                        if rule_item.family == family
                     },
                 )
 

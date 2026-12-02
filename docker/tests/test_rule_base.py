@@ -112,13 +112,17 @@ class TheTreeRules(unittest.TestCase):
     def test_a_stage_rule_runs_on_every_stage(self):
         outcome = EachStage().check(source(TWO))
         self.assertEqual(
-            [f.detail for f in outcome.findings], ["stage 0", "stage 1"]
+            [finding.detail for finding in outcome.findings],
+            ["stage 0", "stage 1"],
         )
         self.assertTrue(outcome.applicable)
 
     def test_a_final_only_rule_runs_on_the_last_stage_only(self):
         self.assertEqual(
-            [f.detail for f in FinalStage().check(source(TWO)).findings],
+            [
+                finding.detail
+                for finding in FinalStage().check(source(TWO)).findings
+            ],
             ["stage 1"],
         )
 
@@ -130,7 +134,7 @@ class TheInstructionRules(unittest.TestCase):
     def test_it_judges_each_instruction_of_its_keyword_in_each_stage(self):
         outcome = Runs().check(source(TWO))
         self.assertEqual(
-            [(f.line, f.detail) for f in outcome.findings],
+            [(finding.line, finding.detail) for finding in outcome.findings],
             [(3, "run in 0"), (5, "run in 1")],
         )
 
@@ -143,7 +147,8 @@ class TheInstructionRules(unittest.TestCase):
     def test_a_keyword_may_be_several_and_the_preamble_may_be_included(self):
         outcome = Several().check(source(TWO))
         self.assertEqual(
-            [f.detail for f in outcome.findings], ["ARG before FROM", "ENV"]
+            [finding.detail for finding in outcome.findings],
+            ["ARG before FROM", "ENV"],
         )
 
     def test_the_preamble_counts_for_applicability(self):

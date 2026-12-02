@@ -480,7 +480,7 @@ class TheReleaseSteps(unittest.TestCase):
             ), mock.patch.object(release, "ROOT", root):
                 release.release("dockerfile-v0.1.0", dry_run=False)
         self.assertEqual(
-            [c[:2] for c in calls],
+            [call[:2] for call in calls],
             [
                 ["make", "py-release"],
                 ["git", "tag"],

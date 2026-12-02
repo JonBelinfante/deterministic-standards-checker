@@ -24,7 +24,7 @@ def source(data):
 def found(rule, data):
     outcome = rule().check(source(data))
     return outcome.applicable, [
-        (f.line, f.column, f.detail) for f in outcome.findings
+        (item.line, item.column, item.detail) for item in outcome.findings
     ]
 
 
@@ -108,7 +108,7 @@ class TheStruct004(unittest.TestCase):
 
 
 class TheStruct005(unittest.TestCase):
-    D = "# syntax=docker/dockerfile:1\n"
+    DIRECTIVE = "# syntax=docker/dockerfile:1\n"
 
     def test_the_first_use_is_reported_and_names_the_construct(self):
         text = (
@@ -157,7 +157,7 @@ class TheStruct005(unittest.TestCase):
         self.assertEqual(
             found(
                 Struct005,
-                self.D + "FROM a\nRUN --mount=type=cache,target=/c make\n",
+                self.DIRECTIVE + "FROM a\nRUN --mount=type=cache,target=/c make\n",
             ),
             (True, []),
         )
@@ -165,7 +165,7 @@ class TheStruct005(unittest.TestCase):
     def test_a_syntax_directive_on_line_two_fails(self):
         text = (
             "# escape=\\\n"
-            + self.D
+            + self.DIRECTIVE
             + "FROM a\nRUN --mount=type=cache,target=/c make\n"
         )
         self.assertEqual(len(found(Struct005, text)[1]), 1)

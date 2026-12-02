@@ -34,7 +34,7 @@ class TheSources(unittest.TestCase):
             ["b.Dockerfile", "a.Dockerfile", "B.Dockerfile", "./a.Dockerfile"],
         )
         self.assertEqual(
-            [s.path for s in loaded],
+            [item.path for item in loaded],
             ["B.Dockerfile", "a.Dockerfile", "b.Dockerfile"],
         )
 

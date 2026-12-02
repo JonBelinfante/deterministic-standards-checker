@@ -119,12 +119,12 @@ class TheOutput(unittest.TestCase):
         self.assertGreater(len(findings), 3)
         keys = [
             (
-                catalogue.rule(f["rule"]).stage,
-                f["location"]["line"],
-                f["location"]["column"],
-                f["rule"],
+                catalogue.rule(path["rule"]).stage,
+                path["location"]["line"],
+                path["location"]["column"],
+                path["rule"],
             )
-            for f in findings
+            for path in findings
         ]
         self.assertEqual(keys, sorted(keys))
 

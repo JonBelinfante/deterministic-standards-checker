@@ -38,7 +38,8 @@ class TheCorpus(unittest.TestCase):
             with self.subTest(file=path.name):
                 if tree.stages:
                     self.assertEqual(
-                        [s.is_final for s in tree.stages].count(True), 1
+                        [stage.is_final for stage in tree.stages].count(True),
+                        1,
                     )
                     self.assertTrue(tree.stages[-1].is_final)
 

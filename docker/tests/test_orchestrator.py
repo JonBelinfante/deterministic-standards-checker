@@ -81,7 +81,10 @@ class TheOrchestrator(unittest.TestCase):
             self.cat, [late, early], no_clock_deadline()
         ).check([source("a.Dockerfile")])[0]
         self.assertEqual(
-            [(r.stage, r.line) for r in result.reports],
+            [
+                (result_item.stage, result_item.line)
+                for result_item in result.reports
+            ],
             [(1, 2), (1, 9), (2, 1)],
         )
 
@@ -96,7 +99,7 @@ class TheOrchestrator(unittest.TestCase):
             sources
         )
         self.assertEqual(
-            [r.path for r in results],
+            [result.path for result in results],
             ["B.Dockerfile", "a.Dockerfile", "b.Dockerfile"],
         )
 

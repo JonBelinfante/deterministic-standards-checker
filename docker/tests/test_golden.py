@@ -60,7 +60,11 @@ class GoldenSamples(unittest.TestCase):
                         GOLDEN / rule.rule_id / "pass" / f"{passing}{SUFFIX}",
                     )
                     self.assertEqual(
-                        [r for r in passed.reports if r.rule == rule.rule_id],
+                        [
+                            report_item
+                            for report_item in passed.reports
+                            if report_item.rule == rule.rule_id
+                        ],
                         [],
                     )
                     failed = judge(
@@ -69,7 +73,11 @@ class GoldenSamples(unittest.TestCase):
                     )
                     self.assertIn(rule.rule_id, failed.applied)
                     self.assertTrue(
-                        [r for r in failed.reports if r.rule == rule.rule_id]
+                        [
+                            report
+                            for report in failed.reports
+                            if report.rule == rule.rule_id
+                        ]
                     )
 
     def test_no_sample_exists_without_a_clause(self):
