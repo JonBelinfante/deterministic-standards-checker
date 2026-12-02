@@ -14,7 +14,7 @@ ALLOWED = {
     "standard": set(),
     "sensitive": {"standard"},
     "images": set(),
-    "stages": {"parser/shell", "parser/tree"},
+    "stages": {"parser/tree", "parser/words"},
     "shellfacts": {"parser/tree"},
     "target": {"images", "parser/tree", "stages", "standard"},
     "exits": set(),
@@ -33,7 +33,7 @@ ALLOWED = {
     "rules/user": {"parser/tree", "rules/base", "sources"},
     "names": set(),
     "rules/secrets": {"parser/tree", "rules/base", "rules/copying", "sensitive", "shellfacts", "sources", "stages", "standard"},
-    "rules/misc": {"images", "names", "parser/shell", "parser/tree", "rules/base", "rules/copying", "shellfacts", "sources", "stages", "standard"},
+    "rules/misc": {"images", "names", "parser/tree", "parser/words", "rules/base", "rules/copying", "shellfacts", "sources", "stages", "standard"},
     "rules/run": {"rules/base", "shellfacts", "stages", "standard"},
     "rules/packages": {"parser/tree", "rules/base", "shellfacts"},
     "rules/copying": {"parser/tree", "rules/base", "rules/packages", "shellfacts", "sources", "standard"},
@@ -45,7 +45,10 @@ ALLOWED = {
     "parser/lines": {"parser/errors", "parser/tree"},
     "parser/directives": {"parser/errors", "parser/tree"},
     "parser/jsonform": set(),
-    "parser/shell": {"parser/errors", "parser/tree", "standard"},
+    "parser/words": set(),
+    "parser/shellstate": set(),
+    "parser/quoting": {"parser/errors", "parser/shellstate", "parser/tree", "standard"},
+    "parser/shell": {"parser/quoting", "parser/shellstate", "parser/tree"},
     "parser/instructions": {"parser/errors", "parser/jsonform", "parser/lines", "parser/shell", "parser/tree", "standard"},
     "parser/heredoc": {"parser/lines", "parser/tree"},
     "parser/parser": {"parser/directives", "parser/errors", "parser/heredoc", "parser/instructions", "parser/lines",
@@ -54,7 +57,7 @@ ALLOWED = {
 
 # The standard library modules the checker may import. Anything else is refused.
 STDLIB_ALLOWED = {
-    "__future__", "argparse", "ast", "bisect", "collections", "dataclasses", "hashlib", "json", "pkgutil", "pathlib", "re", "sys",
+    "__future__", "argparse", "ast", "bisect", "collections", "dataclasses", "hashlib", "itertools", "json", "pkgutil", "pathlib", "re", "sys",
     "typing",
 }
 # Only the deadline module may read the clock.

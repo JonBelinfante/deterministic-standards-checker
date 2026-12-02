@@ -1,7 +1,7 @@
 """Facts about stages (design 4.4): names, bases, the final stage, ARGs, WORKDIR, the effective SHELL, COPY --from."""
 from typing import Dict, List, Optional, Tuple
 
-from .parser.shell import split_words
+from .parser.words import split_words
 from .parser.tree import Dockerfile, Instruction, Stage
 
 DEFAULT_SHELL = ("/bin/sh", "-c")

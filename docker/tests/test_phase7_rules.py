@@ -3,7 +3,7 @@ each clause; these prove where a finding is, that it names a variable or a fact 
 import unittest
 
 from dockerfilecheck import names
-from dockerfilecheck.parser.shell import split_words
+from dockerfilecheck.parser.words import split_words
 from dockerfilecheck.rules.misc import (
     Env001, Env002, Hlth001, Label001, Misc001, Misc002, Misc003, Mode001, names_admin_port, world_writable,
 )

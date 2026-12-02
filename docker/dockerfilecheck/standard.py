@@ -6,9 +6,11 @@ when a list and the standard's text disagree.
 """
 
 __all__ = [
+    "ADD",
     "ADMIN_PORTS",
     "ARCHIVE_SUFFIXES",
     "COMMAND_LIMIT",
+    "COPY",
     "FLAG_INSTRUCTIONS",
     "FLAG_VALUES",
     "HEREDOC_INSTRUCTIONS",
@@ -16,6 +18,7 @@ __all__ = [
     "LOCATION_ENDINGS",
     "MANIFESTS",
     "NESTING_LIMIT",
+    "RUN",
     "SECRETS_PATH",
     "SECRET_FILE_NAMES",
     "SECRET_FILE_PREFIXES",

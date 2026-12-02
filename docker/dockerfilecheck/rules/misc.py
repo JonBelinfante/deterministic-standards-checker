@@ -4,7 +4,7 @@ from typing import List, Optional
 
 from ..images import variables
 from ..names import dns_label_problem
-from ..parser.shell import split_words
+from ..parser.words import split_words
 from ..parser.tree import Dockerfile, Instruction, Stage
 from ..shellfacts import call, commands
 from ..sources import SourceFile
