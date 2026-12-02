@@ -54,6 +54,8 @@ Before the repository is made public, check the history for anything that must n
 | Run from | `bash/` | `docker-compose/` | `docker/` |
 | Steps | [bash/docs/releasing.md](../bash/docs/releasing.md) | [docker-compose/docs/releasing.md](../docker-compose/docs/releasing.md) | [docker/docs/releasing.md](../docker/docs/releasing.md) |
 
+The Python flavour is built and releases the same way, with tag `python-vX.Y.Z`, workflow `python-release.yml`, checker `pythoncheck.pyz` and steps in [python/docs/releasing.md](../python/docs/releasing.md); it is not yet released.
+
 The prefixes matter. The Bash workflow runs on `v*.*.*`. The Compose one runs on `compose-v*.*.*`, and the Dockerfile one runs on `dockerfile-v*.*.*`. So no workflow runs for another flavour's tag.
 
 ## The sequence, for every flavour

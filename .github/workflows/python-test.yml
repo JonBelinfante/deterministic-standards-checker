@@ -3,8 +3,9 @@ name: python-test
 # The Python checker (python/). Runs when python/ or this file changes, on pull requests and on pushes to main.
 # AC1 asks for the same output on every supported interpreter and on two operating systems, so the tests run on Ubuntu and macOS, each on
 # Python 3.12, 3.13 and 3.14. The coverage and complexity gates run once, on Ubuntu with Python 3.12 (the baseline).
-#   test   the tests on every cell of the matrix, and the gates on one cell
-# The compare job, the build and the clean-machine job are added by tasks B-1 and B-2 of the delivery plan.
+#   test     the tests on every cell of the matrix, the verdict on the corpus from every cell, and the gates on one cell
+#   compare  fails when two cells gave different verdicts on the corpus (AC1)
+#   clean    the built file, run with only the interpreter (python3 -I) on a fresh runner (AC15)
 
 on:
   pull_request:
@@ -47,3 +48,77 @@ jobs:
       - name: Line and branch coverage of the package are 100 per cent
         if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
         run: make py-branch PYTHON=python3
+      - name: The comfort files conform
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: make py-run PYTHON=python3
+      - name: The standard's tables match rules.json (make py-docs leaves the file unchanged)
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: |
+          make py-docs PYTHON=python3
+          git diff --exit-code -- docs/python-standard.md
+      - name: The verdict on the corpus, from this cell
+        run: |
+          files=$(cd corpus && LC_ALL=C find good near-miss failures poor legacy -name '*.py' | LC_ALL=C sort)
+          mkdir -p verdict
+          # Exit 1 is a verdict (some files fail); any other code is a fault.
+          python3 -B -m pythoncheck check --root corpus --format json $files > verdict/verdict.json || [ $? -eq 1 ]
+          test -s verdict/verdict.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verdict-${{ matrix.os }}-${{ matrix.python }}
+          path: python/verdict/verdict.json
+          if-no-files-found: error
+      - name: Build the single file twice and check it is reproducible
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: |
+          make py-build PYTHON=python3
+          first=$(sha256sum dist/pythoncheck.pyz)
+          make py-build PYTHON=python3
+          test "$first" = "$(sha256sum dist/pythoncheck.pyz)"
+          (cd dist && sha256sum -c pythoncheck.pyz.sha256)
+      - name: Stage the file and the comfort files for the clean job
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: |
+          mkdir -p artifact
+          cp dist/pythoncheck.pyz dist/pythoncheck.pyz.sha256 artifact/
+          cp testdata/comfort/*.py artifact/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        with:
+          name: pythoncheck
+          path: python/artifact/
+          if-no-files-found: error
+
+  compare:
+    name: compare the verdicts of every cell
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: verdict-*
+          path: verdicts
+      - name: Every cell gave the same bytes
+        working-directory: verdicts
+        run: |
+          ls
+          test "$(ls | wc -l)" -eq 6
+          first=$(ls | head -n 1)
+          for cell in *; do
+            cmp "$first/verdict.json" "$cell/verdict.json"
+          done
+
+  clean:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: pythoncheck
+          path: artifact
+      - name: "Only the interpreter: the file's checksum, then a run from this folder"
+        working-directory: artifact
+        run: |
+          python3 --version
+          sha256sum -c pythoncheck.pyz.sha256
+          python3 -I pythoncheck.pyz check --root . inventory.py line_report.py test_text_stats.py text_stats.py

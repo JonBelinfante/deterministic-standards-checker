@@ -206,7 +206,8 @@ class TheShipRelease(unittest.TestCase):
     def test_every_flavour_runs_the_same_chain_and_waits_for_its_release_workflow(self):
         for flavour, tag, title, workflow in (("bash", "v1.2.3", "Bash", "release.yml"),
                                               ("docker", "dockerfile-v1.2.3", "Dockerfile", "dockerfile-release.yml"),
-                                              ("docker-compose", "compose-v1.2.3", "Compose", "docker-compose-release.yml")):
+                                              ("docker-compose", "compose-v1.2.3", "Compose", "docker-compose-release.yml"),
+                                              ("python", "python-v1.2.3", "Python", "python-release.yml")):
             with self.subTest(flavour=flavour):
                 calls, error = self.chain(flavour)
                 self.assertIsNone(error)

@@ -1,6 +1,6 @@
 """Release one flavour from a clean main: bump, merge, wait for CI where it is the proof, release, watch the workflow, install.
 
-    python3 tools/ship_release.py --flavour bash|docker-compose|docker --version X.Y.Z [--first] [--dry-run] [--no-install]
+    python3 tools/ship_release.py --flavour bash|docker-compose|docker|python --version X.Y.Z [--first] [--dry-run] [--no-install]
 
 Run from anywhere in the repository, on a clean `main` level with origin/main. The steps, each stopping the whole run when it
 fails (nothing is tagged before the last two):
@@ -32,6 +32,7 @@ FLAVOURS = {
     "bash": ("bash", "v", "release.yml", "Bash"),
     "docker-compose": ("docker-compose", "compose-v", "docker-compose-release.yml", "Compose"),
     "docker": ("docker", "dockerfile-v", "dockerfile-release.yml", "Dockerfile"),
+    "python": ("python", "python-v", "python-release.yml", "Python"),
 }
 
 

@@ -162,5 +162,40 @@ class TheCopiesOfTheTools(unittest.TestCase):
         self.assertEqual({key: flavours for key, (flavours, _) in SOME.items()}, found)
 
 
+# The Python copy is written to the Python standard (annotations, 79 columns, named constants, no backslashes, small
+# modules), so its code cannot equal the others once names are set aside. What is compared is the set of function names:
+# a function the Dockerfile copy has must be in the Python copy under the same name (a leading underscore is ignored),
+# unless it is written down here with its reason. Added to the Python copy only: (module, name) -> reason.
+PYTHON_RENAMED = {
+    "Problem": "The Python standard asks an exception class to end in `Error`: it is `ReleaseError`, in release_common.py.",
+    "read": "Moved to release_common.py, which the Python tools share.",
+    "run": "release_pack.py has no `run`: its one git call is `release_common.git`.",
+    "long_date": "Moved to release_text.py (the Python standard limits a file to 500 lines).",
+    "record": "Moved to release_text.py.",
+    "roll_changelog": "Moved to release_text.py.",
+    "date_first_heading": "Moved to release_text.py.",
+    "unreleased_heading": "Moved to release_text.py as `unreleased_index`.",
+}
+
+
+class ThePythonCopy(unittest.TestCase):
+    @staticmethod
+    def names(folder: str, module: str) -> set:
+        path = os.path.join(ROOT, folder, "tools", module)
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        return {node.name.lstrip("_") for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
+
+    def test_the_python_copy_has_every_function_of_the_dockerfile_copy_or_says_why_not(self):
+        modules = ("bump_version.py", "release.py", "release_pack.py")
+        unexplained, used = [], set()
+        for module in modules:
+            missing = self.names("docker", module) - self.names("python", module)
+            unexplained += sorted(missing - set(PYTHON_RENAMED))
+            used |= missing
+        self.assertEqual(unexplained, [], "add the function to the Python copy, or to PYTHON_RENAMED")
+        self.assertEqual(sorted(set(PYTHON_RENAMED) - used), [], "the Python copy has it now: remove the entry from PYTHON_RENAMED")
+
+
 if __name__ == "__main__":
     unittest.main()
