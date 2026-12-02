@@ -1,6 +1,9 @@
 # python-kind: test
-"""The Claude plugin (decision 012, as decision 019 for Bash): what the build produces, and what the wrapper does in each
-mode. The wrapper runs in a separate process, as Claude Code runs it."""
+"""The Claude plugin (decision 012, as decision 019 for Bash).
+
+It covers what the build produces, and what the wrapper does in each
+mode. The wrapper runs in a separate process, as Claude Code runs it.
+"""
 
 from __future__ import annotations
 

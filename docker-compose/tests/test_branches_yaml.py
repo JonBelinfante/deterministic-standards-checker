@@ -1,6 +1,10 @@
 # python-kind: test
-"""Branches of the YAML subset parser and its tree that the other tests do not reach (coverage, PRD AC6 and P1-5).
-Each input is the smallest one that takes the branch; the error tests check the message and the line and column."""
+"""Branches of the YAML subset parser and its tree (PRD AC6, P1-5).
+
+The other tests do not reach them. Each input is the smallest one that
+takes the branch; the error tests check the message and the line and
+column.
+"""
 
 from __future__ import annotations
 

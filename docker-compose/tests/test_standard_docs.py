@@ -1,6 +1,10 @@
 # python-kind: test
-"""The rule tables in docs/compose-standard.md are written from composecheck/data/rules.json,
-so the document cannot drift from the rules the checker enforces (PRD AC5)."""
+"""The rule tables of the standard come from the catalogue.
+
+They are in docs/compose-standard.md and are written from
+composecheck/data/rules.json, so the document cannot drift from the
+rules the checker enforces (PRD AC5).
+"""
 
 from __future__ import annotations
 

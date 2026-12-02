@@ -1,6 +1,10 @@
 # python-kind: test
-"""SECRET-007 and SECRET-008, the shared facts they use (sensitive.py, variables.py), and the opaque reports for
-`labels`, `build.args` and `secrets` (Compose decision 014; test strategy section 9)."""
+"""SECRET-007 and SECRET-008, and the facts they use.
+
+The facts are in sensitive.py and variables.py. The opaque reports for
+`labels`, `build.args` and `secrets` are covered too (Compose decision
+014; test strategy section 9).
+"""
 
 from __future__ import annotations
 

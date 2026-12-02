@@ -1,5 +1,8 @@
 # python-kind: test
-"""The plugin's skills are effective: the example they teach conforms, and every rule they name exists."""
+"""The plugin's skills are effective.
+
+The example they teach conforms, and every rule they name exists.
+"""
 
 from __future__ import annotations
 

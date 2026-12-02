@@ -1,7 +1,11 @@
 # python-kind: test
-"""The reference results for the schema validator (test strategy, section 4): for 30 invalid files, the checker reports
-the same failing paths as the official JSON Schema validator did in one run (tools/reference_run.py). The official run is
-not repeated here; its results are recorded in testdata/reference/expected.json."""
+"""The reference results for the schema validator (section 4).
+
+For 30 invalid files, the checker reports the same failing paths as the
+official JSON Schema validator did in one run (tools/reference_run.py).
+The official run is not repeated here; its results are recorded in
+testdata/reference/expected.json.
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,10 @@ REFERENCE = Path(__file__).resolve().parent.parent / "testdata" / "reference"
 
 
 def checker_paths(path: Path):
-    """The failing paths as the checker reports them, with the normalisation in tools/reference_run.py."""
+    """The failing paths as the checker reports them.
+
+    They are normalised as in tools/reference_run.py.
+    """
     tree = parse(path.read_bytes()).tree
     found = set()
     for problem in tree_problems(tree):
@@ -60,8 +67,12 @@ class TheReferenceResults(unittest.TestCase):
 
 
 class TheRecordIsCurrent(unittest.TestCase):
-    """The recorded official results name a digest of their inputs, so a changed schema or invalid file cannot pass with
-    stale results; the rerun itself needs two third-party packages and is `make py-reference`."""
+    """The recorded official results name a digest of their inputs.
+
+    A changed schema or invalid file therefore cannot pass with stale
+    results; the rerun itself needs two third-party packages and is
+    `make py-reference`.
+    """
 
     def test_the_recorded_digest_is_the_digest_of_the_inputs_now(self):
         self.assertEqual(

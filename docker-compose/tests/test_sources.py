@@ -1,6 +1,9 @@
 # python-kind: test
-"""The input files (P2-1, P2-2; PRD section 10): root-relative paths, byte order, repeats, the kind line, and refusals.
-Each test writes into its own temporary directory."""
+"""The input files (P2-1, P2-2; PRD section 10).
+
+It covers root-relative paths, byte order, repeats, the kind line, and
+refusals. Each test writes into its own temporary directory.
+"""
 
 from __future__ import annotations
 

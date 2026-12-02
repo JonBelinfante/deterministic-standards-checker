@@ -1,6 +1,10 @@
 # python-kind: test
-"""The comfort corpus (P9-1, P9-4; test strategy section 6; PRD AC13): the standard's own examples pass every rule, and
-the verdict on them is recorded as the expected output (expected.json) and compared on every run."""
+"""The comfort corpus (P9-1, P9-4; test strategy section 6; AC13).
+
+The standard's own examples pass every rule, and the verdict on them is
+recorded as the expected output (expected.json) and compared on every
+run.
+"""
 
 from __future__ import annotations
 

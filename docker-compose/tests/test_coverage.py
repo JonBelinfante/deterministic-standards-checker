@@ -1,6 +1,10 @@
 # python-kind: test
-"""Coverage (P9-2; test strategy section 9): every rule in the catalogue is implemented and has its clause manifest;
-every rule's samples are the ones its clauses name (test_make_clauses checks the samples themselves)."""
+"""Every rule is implemented and sampled (P9-2; section 9).
+
+Every rule in the catalogue is implemented and has its clause manifest;
+every rule's samples are the ones its clauses name (test_make_clauses
+checks the samples themselves).
+"""
 
 from __future__ import annotations
 

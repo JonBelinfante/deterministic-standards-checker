@@ -1,6 +1,9 @@
 # python-kind: test
-"""Safety (PRD AC3, AC12; test strategy section 3): a checked file is never run, sourced or followed, nothing is written,
-and an env_file: named by a file is never read."""
+"""Safety (PRD AC3, AC12; test strategy section 3).
+
+A checked file is never run, sourced or followed, nothing is written,
+and an env_file: named by a file is never read.
+"""
 
 from __future__ import annotations
 
@@ -85,7 +88,7 @@ class TheSafety(unittest.TestCase):
 
 
 class TheNoWaivers(unittest.TestCase):
-    """F5: no inline waiver or disable comment has any effect on a verdict."""
+    """F5: no inline waiver or disable comment changes a verdict."""
 
     def test_a_disable_comment_does_not_hide_a_finding(self):
         import io

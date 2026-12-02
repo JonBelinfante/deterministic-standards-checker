@@ -1,6 +1,10 @@
 # python-kind: test
-"""The house lists (F-1): each list in composecheck/standard.py appears in its rule's text in rules.json, in the same
-order, so a change to one without the other fails here."""
+"""The house lists (F-1) match the rule texts.
+
+Each list in composecheck/standard.py appears in its rule's text in
+rules.json, in the same order, so a change to one without the other
+fails here.
+"""
 
 from __future__ import annotations
 

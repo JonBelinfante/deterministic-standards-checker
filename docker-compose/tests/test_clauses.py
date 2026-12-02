@@ -1,6 +1,9 @@
 # python-kind: test
-"""The clause lists in tools/clauses/ name the tests to write: every rule has clauses, with a pass case and a fail case each
-(PRD AC6). The golden samples are checked against them when they exist."""
+"""The clause lists name the tests to write (PRD AC6).
+
+Every rule has clauses in tools/clauses/, with a pass case and a fail
+case each. The golden samples are checked against them when they exist.
+"""
 
 from __future__ import annotations
 

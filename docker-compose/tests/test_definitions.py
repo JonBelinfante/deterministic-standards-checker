@@ -1,6 +1,10 @@
 # python-kind: test
-"""Definitions and references (F-6), and the forms the golden samples do not cover: list-form labels, long-form secret
-references, the implicit `default` network, and anonymous volumes."""
+"""Definitions and references (F-6).
+
+It covers the forms the golden samples do not: list-form labels,
+long-form secret references, the implicit `default` network, and
+anonymous volumes.
+"""
 
 from __future__ import annotations
 

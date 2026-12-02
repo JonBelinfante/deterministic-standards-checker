@@ -1,5 +1,8 @@
 # python-kind: test
-"""Interpolation references (F-2; decision 011): every form ENV-001 names is read, and nothing is expanded."""
+"""Interpolation references (F-2; decision 011).
+
+Every form ENV-001 names is read, and nothing is expanded.
+"""
 
 from __future__ import annotations
 

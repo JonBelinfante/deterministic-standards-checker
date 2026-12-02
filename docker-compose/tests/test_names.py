@@ -1,5 +1,8 @@
 # python-kind: test
-"""DNS label names (F-3) at their boundaries, and the placeholder list against NAMING-001 (F-1)."""
+"""DNS label names (F-3) at their boundaries.
+
+The placeholder list is also checked against NAMING-001 (F-1).
+"""
 
 from __future__ import annotations
 

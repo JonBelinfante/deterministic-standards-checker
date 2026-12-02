@@ -1,6 +1,10 @@
 # python-kind: test
-"""Which env file a checked file uses (decision 013): .env beside the file, then default.env beside it, then none; an
-override with --env-file applies to every file; the env file stays inside the root."""
+"""Which env file a checked file uses (decision 013).
+
+It is .env beside the file, then default.env beside it, then none; an
+override with --env-file applies to every file; the env file stays
+inside the root.
+"""
 
 from __future__ import annotations
 

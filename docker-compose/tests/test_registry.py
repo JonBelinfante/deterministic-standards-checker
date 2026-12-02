@@ -1,6 +1,9 @@
 # python-kind: test
-"""The rule interface and the registry (P0-5, F-7; test strategy section 7a): every rule is a subclass of one hook base,
-overrides one hook, never overrides `check`, and is in the catalogue once."""
+"""The rule interface and the registry (P0-5, F-7; section 7a).
+
+Every rule is a subclass of one hook base, overrides one hook, never
+overrides `check`, and is in the catalogue once.
+"""
 
 from __future__ import annotations
 
@@ -15,7 +18,10 @@ HOOKS = ("check_source", "check_tree", "check_service")
 
 
 def defects(cls):
-    """The reasons a rule class breaks the interface. Empty when it keeps it."""
+    """The reasons a rule class breaks the interface.
+
+    Empty when it keeps it.
+    """
     found = []
     if not issubclass(cls, Rule):
         found.append("is not a Rule")

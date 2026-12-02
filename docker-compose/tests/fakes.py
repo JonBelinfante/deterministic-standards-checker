@@ -1,5 +1,8 @@
 # python-kind: test
-"""Stand-ins for the orchestrator and verdict tests: a small catalogue and rules that return what the test says."""
+"""Stand-ins for the orchestrator and verdict tests.
+
+They are a small catalogue and rules that return what the test says.
+"""
 
 from __future__ import annotations
 
@@ -58,7 +61,7 @@ class Raises(Rule):
 
 
 class Advances(Rule):
-    """A rule that moves a fake clock forward when it runs, to test the time limit."""
+    """A rule that moves a fake clock forward when it runs."""
 
     def __init__(self, rule_id, clock, step):
         self.rule_id = rule_id

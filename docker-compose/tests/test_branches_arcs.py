@@ -1,6 +1,9 @@
 # python-kind: test
-"""The branch arcs that the other tests do not take (tools/branch.py, PRD AC6). Each test drives one arc named in the
-comment; the arc is `file:from -> to`, with the line numbers of the code as it stands."""
+"""The branch arcs that the other tests do not take (PRD AC6).
+
+Each test drives one arc named in the comment; the arc is `file:from ->
+to`, with the line numbers of the code as it stood (tools/branch.py).
+"""
 
 from __future__ import annotations
 

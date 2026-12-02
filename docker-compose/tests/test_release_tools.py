@@ -1,6 +1,10 @@
 # python-kind: test
-"""The release tools (Compose decision 015): bump_version, release_pack, release and plugin_install. They are tested
-without git, gh or claude: the tools take the folder to work in, and the commands are run against fakes."""
+"""The release tools (Compose decision 015).
+
+They are bump_version, release_pack, release and plugin_install. They
+are tested without git, gh or claude: the tools take the folder to work
+in, and the commands are run against fakes.
+"""
 
 from __future__ import annotations
 
@@ -32,7 +36,7 @@ NEXT = str(int(CURRENT.split(".")[0]) + 1) + ".0.0"
 
 
 def make_root(directory: Path) -> Path:
-    """A small copy of docker-compose/ holding what the bump reads and writes."""
+    """A small copy of docker-compose/ with what the bump touches."""
     for relative, _, _ in bump_version.PLACES + bump_version.README_PLACES:
         target = directory / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -58,8 +62,12 @@ def make_root(directory: Path) -> Path:
 
 
 class TheRootReadme(unittest.TestCase):
-    """The root README states the Compose version in three places. The bump raises them (they are places of its own, and the
-    plan test above proves it), so this test fails if a place is missing or out of date."""
+    """The root README states the Compose version in three places.
+
+    The bump raises them (they are places of its own, and the plan test
+    above proves it), so this test fails if a place is missing or out of
+    date.
+    """
 
     def test_it_names_the_current_compose_release_and_example_output(self):
         text = (DOCKER.parent / "README.md").read_text(encoding="utf-8")

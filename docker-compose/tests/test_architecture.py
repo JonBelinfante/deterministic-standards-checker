@@ -1,7 +1,11 @@
 # python-kind: test
-"""The architecture (P0-4; design 4.4; test strategy section 7). Every module of the checker is read as syntax and held to
-an explicit table: what it may import, whether it may use the clock, the network, processes or the environment, and
-whether it may open files. The checker never imports bashcheck (decision 001)."""
+"""The architecture (P0-4; design 4.4; test strategy section 7).
+
+Every module of the checker is read as syntax and held to an explicit
+table: what it may import, whether it may use the clock, the network,
+processes or the environment, and whether it may open files. The checker
+never imports bashcheck (decision 001).
+"""
 
 from __future__ import annotations
 
@@ -249,7 +253,10 @@ def _import_targets(node: ast.Import) -> set[str]:
 
 
 def package_targets(tree: ast.AST) -> set[str]:
-    """The modules of this package that a file imports, as keys of ALLOWED."""
+    """The modules of this package that a file imports.
+
+    They are given as keys of ALLOWED.
+    """
     found = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.level == 0:

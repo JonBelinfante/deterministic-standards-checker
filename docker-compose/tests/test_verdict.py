@@ -1,5 +1,8 @@
 # python-kind: test
-"""The verdict (P2-5, P2-6; PRD AC9 to AC11): text and JSON, the header, and the wording."""
+"""The verdict (P2-5, P2-6; PRD AC9 to AC11).
+
+It covers text and JSON, the header, and the wording.
+"""
 
 from __future__ import annotations
 

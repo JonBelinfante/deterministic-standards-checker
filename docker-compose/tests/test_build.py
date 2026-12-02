@@ -1,6 +1,9 @@
 # python-kind: test
-"""The single-file deliverable (P10 B-1, B-3; PRD AC15, AC17): the same bytes on every build, it runs from any folder
-with only the interpreter (python3 -I), and it carries the schema notice."""
+"""The single-file deliverable (P10 B-1, B-3; PRD AC15, AC17).
+
+The same bytes come from every build, it runs from any folder with only
+the interpreter (python3 -I), and it carries the schema notice.
+"""
 
 from __future__ import annotations
 

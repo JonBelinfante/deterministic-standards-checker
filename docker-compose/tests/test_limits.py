@@ -1,5 +1,8 @@
 # python-kind: test
-"""The per-file time limit (P2-7, P2-12; design 8a). A controlled clock is used, so the tests never depend on real time."""
+"""The per-file time limit (P2-7, P2-12; design 8a).
+
+A controlled clock is used, so the tests never depend on real time.
+"""
 
 from __future__ import annotations
 

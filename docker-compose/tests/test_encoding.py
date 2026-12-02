@@ -1,6 +1,10 @@
 # python-kind: test
-"""Line endings, encodings and paths at the command line (P2-13; PRD AC4). The golden samples judge each rule; these
-tests check the whole run: nothing crashes on bad bytes, and an outside-root path is exit 2."""
+"""Line endings, encodings and paths (P2-13; PRD AC4).
+
+The golden samples judge each rule; these tests check the whole run at
+the command line: nothing crashes on bad bytes, and an outside-root path
+is exit 2.
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,8 @@
 # python-kind: test
-"""The last branches of the parser and the schema that the other tests do not reach (coverage, PRD AC6)."""
+"""The last branches of the parser and the schema (PRD AC6).
+
+They are the ones that the other tests do not reach.
+"""
 
 from __future__ import annotations
 

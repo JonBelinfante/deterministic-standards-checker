@@ -1,6 +1,10 @@
 # python-kind: test
-"""The orchestrator (PRD F2, AC9; design 4.6 and 4.7): order, applicability, the catalogue join, sorting, and faults.
-It is tested with fake rules and a fake catalogue, so it does not depend on any real rule (P2-8, P2-14)."""
+"""The orchestrator (PRD F2, AC9; design 4.6 and 4.7).
+
+It covers order, applicability, the catalogue join, sorting, and faults.
+It is tested with fake rules and a fake catalogue, so it does not depend
+on any real rule (P2-8, P2-14).
+"""
 
 from __future__ import annotations
 

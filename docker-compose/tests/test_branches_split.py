@@ -1,5 +1,5 @@
 # python-kind: test
-"""Branches that were inside one expression before the code was split."""
+"""Branches that were inside one expression before a split."""
 
 from __future__ import annotations
 

@@ -1,5 +1,8 @@
 # python-kind: test
-"""Branches of the core, the rules and the schema validator that the other tests do not reach (coverage, PRD AC6)."""
+"""Branches of the core, the rules and the validator (PRD AC6).
+
+They are the ones that the other tests do not reach.
+"""
 
 from __future__ import annotations
 

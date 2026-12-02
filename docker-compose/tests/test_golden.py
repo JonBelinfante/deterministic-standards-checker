@@ -1,7 +1,12 @@
 # python-kind: test
-"""Golden tests (PRD AC6; test strategy section 1): every implemented rule judges each clause's pass sample as passing and
-its fail sample as failing. The clauses are in tools/clauses/. A sample with no clause, or a clause with no sample,
-fails. Each sample is run through the orchestrator with that one rule, so the rule is judged as the checker judges it."""
+"""Golden tests (PRD AC6; test strategy section 1).
+
+Every implemented rule judges each clause's pass sample as passing and
+its fail sample as failing. The clauses are in tools/clauses/. A sample
+with no clause, or a clause with no sample, fails. Each sample is run
+through the orchestrator with that one rule, so the rule is judged as
+the checker judges it.
+"""
 
 from __future__ import annotations
 
@@ -21,8 +26,11 @@ CATALOGUE = Catalogue.load()
 
 
 def judge(rule, sample: Path):
-    """Run one rule alone on one sample file. The clock never reaches the limit. A sample's env file, if it has one
-    (the same name with .env), is read as the --env-file would be."""
+    """Run one rule alone on one sample file.
+
+    The clock never reaches the limit. A sample's env file, if it has
+    one (the same name with .env), is read as the --env-file would be.
+    """
     env_path = sample.with_suffix(".env")
     env = values.parse(env_path.read_bytes()) if env_path.is_file() else {}
     [source] = sources.load(sample.parent, [sample.name], env=env)
@@ -55,13 +63,16 @@ class GoldenSamples(unittest.TestCase):
                 _, _, text, passing, failing = row
                 with self.subTest(rule=rule.rule_id, clause=text):
                     passed = judge(
-                        rule, GOLDEN / rule.rule_id / "pass" / f"{passing}.yaml"
+                        rule,
+                        GOLDEN / rule.rule_id / "pass" / f"{passing}.yaml"
                     )
                     self.assertEqual(
-                        [r for r in passed.reports if r.rule == rule.rule_id], []
+                        [r for r in passed.reports if r.rule == rule.rule_id],
+                        []
                     )
                     failed = judge(
-                        rule, GOLDEN / rule.rule_id / "fail" / f"{failing}.yaml"
+                        rule,
+                        GOLDEN / rule.rule_id / "fail" / f"{failing}.yaml"
                     )
                     self.assertIn(rule.rule_id, failed.applied)
                     self.assertTrue(
@@ -71,7 +82,8 @@ class GoldenSamples(unittest.TestCase):
     def test_a_component_is_not_applicable_to_a_complete_only_rule(self):
         rule = next(cls for cls in RULES if cls.rule_id == "CMP-STRUCT-003")()
         result = judge(
-            rule, GOLDEN / rule.rule_id / "pass" / "component-without-services.yaml"
+            rule,
+            GOLDEN / rule.rule_id / "pass" / "component-without-services.yaml"
         )
         self.assertNotIn(rule.rule_id, result.applied)
         self.assertIn(rule.rule_id, result.not_applicable)

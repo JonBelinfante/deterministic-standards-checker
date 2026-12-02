@@ -1,6 +1,9 @@
 # python-kind: test
-"""The schema validator (P3-1 to P3-6; decision 002; test strategy section 4). Each keyword has a pass and a fail case
-on a small schema of its own; the pin refuses a changed file and an unsupported keyword."""
+"""The schema validator (P3-1 to P3-6; decision 002; section 4).
+
+Each keyword has a pass and a fail case on a small schema of its own;
+the pin refuses a changed file and an unsupported keyword.
+"""
 
 from __future__ import annotations
 
@@ -203,8 +206,12 @@ if __name__ == "__main__":
 
 
 class TheScalarDecisions(unittest.TestCase):
-    """Decision 011: plain scalars typed as YAML core values; quoted and block scalars are strings; a quoted bare
-    reference is accepted like a plain one; numbers are exact decimals."""
+    """Decision 011: how scalars are typed.
+
+    Plain scalars are typed as YAML core values; quoted and block
+    scalars are strings; a quoted bare reference is accepted like a
+    plain one; numbers are exact decimals.
+    """
 
     def test_plain_scalars_are_typed_as_yaml_core_values(self):
         from composecheck.schema.values import type_of

@@ -1,6 +1,10 @@
 # python-kind: test
-"""An environment the checker cannot see (an alias, or a merge key) is reported by the rules that judge it, not passed
-silently (PRD AC6; test strategy section 9). The file keeps its STRUCT-007 finding as well."""
+"""An environment the checker cannot see is reported.
+
+An alias or a merge key is reported by the rules that judge the
+environment, not passed silently (PRD AC6; test strategy section 9). The
+file keeps its STRUCT-007 finding as well.
+"""
 
 from __future__ import annotations
 

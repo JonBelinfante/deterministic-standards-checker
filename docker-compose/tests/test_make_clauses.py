@@ -1,6 +1,10 @@
 # python-kind: test
-"""The clause manifests (P0-3; test strategy section 1): the committed clauses.txt files are what the tool writes, and
-the tool refuses a clause with a missing sample and a sample that proves no clause."""
+"""The clause manifests (P0-3; test strategy section 1).
+
+The committed clauses.txt files are what the tool writes, and the tool
+refuses a clause with a missing sample and a sample that proves no
+clause.
+"""
 
 from __future__ import annotations
 

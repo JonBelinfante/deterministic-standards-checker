@@ -1,6 +1,9 @@
 # python-kind: test
-"""Determinism (PRD AC1, AC2; test strategy section 2): the same input gives byte-identical output on repeat, in any file
-order, from any working directory, and under any locale or environment."""
+"""Determinism (PRD AC1, AC2; test strategy section 2).
+
+The same input gives byte-identical output on repeat, in any file order,
+from any working directory, and under any locale or environment.
+"""
 
 from __future__ import annotations
 

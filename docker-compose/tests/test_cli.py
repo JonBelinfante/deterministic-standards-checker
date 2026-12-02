@@ -1,6 +1,10 @@
 # python-kind: test
-"""The command line end to end (P2-9, P2-10; design section 6): exit codes 0, 1, 2 and 3, the output formats, and the
-`rules`, `explain` and `version` commands. Each test writes into its own temporary directory."""
+"""The command line end to end (P2-9, P2-10; design section 6).
+
+It covers exit codes 0, 1, 2 and 3, the output formats, and the `rules`,
+`explain` and `version` commands. Each test writes into its own
+temporary directory.
+"""
 
 from __future__ import annotations
 

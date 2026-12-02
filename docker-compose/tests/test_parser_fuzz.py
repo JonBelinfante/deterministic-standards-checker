@@ -1,7 +1,11 @@
 # python-kind: test
-"""Random input through the YAML parser (test strategy section 13, item 2). Any bytes or text give a tree or a ParseError and never
-another exception: any other exception would become exit 3, which is a checker fault and not a finding. The cases are seeded, so
-the run is the same every time."""
+"""Random input through the YAML parser (test strategy section 13).
+
+Any bytes or text give a tree or a ParseError and never another
+exception: any other exception would become exit 3, which is a checker
+fault and not a finding. The cases are seeded, so the run is the same
+every time.
+"""
 
 from __future__ import annotations
 
@@ -73,7 +77,11 @@ CASES = 600
 
 
 def attempt(data):
-    """Parse the input. A ParseError is a finding of the checker; any other exception is the failure this test looks for."""
+    """Parse the input.
+
+    A ParseError is a finding of the checker; any other exception is the
+    failure this test looks for.
+    """
     try:
         return parse(data)
     except ParseError:

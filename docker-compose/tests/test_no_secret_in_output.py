@@ -1,9 +1,12 @@
 # python-kind: test
-"""A finding names the variable or key, never its value (Compose decision 007 / security review, 21 November 2026).
+"""A finding names the variable or key, never its value.
 
-The verdict goes to terminals, CI logs, the plugin hook (and so to the model) and stored JSON. A secret that sits in a value
-must never be printed back. The test plants one marker in every kind of value position, runs the whole checker, and requires
-that the marker appears in no output: text, JSON or standard error.
+See Compose decision 007 and the security review of 21 November 2026.
+The verdict goes to terminals, CI logs, the plugin hook (and so to the
+model) and stored JSON. A secret that sits in a value must never be
+printed back. The test plants one marker in every kind of value
+position, runs the whole checker, and requires that the marker appears
+in no output: text, JSON or standard error.
 """
 
 from __future__ import annotations
