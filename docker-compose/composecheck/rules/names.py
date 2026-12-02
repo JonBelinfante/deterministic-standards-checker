@@ -1,13 +1,17 @@
+# python-kind: library
 """Name rules: the DNS label rule for each kind of name (SERVICE-002, NETWORK-002, VOLUME-002, SECRET-002,
 CONFIG-002) and the placeholder rule (NAMING-001). The names are the keys of each section (F-3, design 4.4)."""
-from typing import Callable, Optional, Sequence
 
-from ..definitions import defined, labels
-from ..names import dns_label_problem
-from ..services import service_entries
-from ..standard import PLACEHOLDER_WORDS, RESERVED_PREFIX
-from ..yaml.tree import Mapping
-from .base import Finding, Outcome, TreeRule
+from __future__ import annotations
+
+from typing import Callable, Sequence
+
+from composecheck.definitions import defined, labels
+from composecheck.names import dns_label_problem
+from composecheck.rules.base import Finding, Outcome, TreeRule
+from composecheck.services import service_entries
+from composecheck.standard import PLACEHOLDER_WORDS, RESERVED_PREFIX
+from composecheck.yaml.tree import Mapping
 
 
 def names_in(tree, section: str) -> list:
@@ -21,7 +25,7 @@ def names_in(tree, section: str) -> list:
     return [key for key, _ in value.entries]
 
 
-def judge(tree, sections: Sequence[str], problem: Callable[[str], Optional[str]]) -> Outcome:
+def judge(tree, sections: Sequence[str], problem: Callable[[str], str | None]) -> Outcome:
     keys = [key for section in sections for key in names_in(tree, section)]
     if not keys:
         return Outcome()
@@ -33,7 +37,7 @@ def judge(tree, sections: Sequence[str], problem: Callable[[str], Optional[str]]
     return Outcome(True, findings)
 
 
-def placeholder_problem(name: str) -> Optional[str]:
+def placeholder_problem(name: str) -> str | None:
     if len(name) == 1:
         return "is a single character; name what it is"
     if name.lower() in PLACEHOLDER_WORDS:

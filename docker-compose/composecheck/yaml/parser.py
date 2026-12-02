@@ -1,3 +1,4 @@
+# python-kind: library
 """The parser: the only entry point to the YAML subset (design 4.8). Turns the bytes of a file into a tree, with the
 marks the checker reports, or raises ParseError at the line and column where the file leaves the subset.
 
@@ -6,23 +7,25 @@ scalars, flow collections over several lines, comments, a leading `---`, anchors
 never resolved), and a second document (recorded; only the first is read). Not supported, and an error: tags,
 complex keys, multi-line quoted or plain block scalars, the `...` end marker, and any nesting over 64 levels.
 """
-from dataclasses import dataclass
-from typing import Optional, Tuple, Union
 
-from .block import read_node
-from .cursor import Cursor
-from .errors import ParseError
-from .marks import Mark
-from .tree import Mapping
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from composecheck.yaml.block import read_node
+from composecheck.yaml.cursor import Cursor
+from composecheck.yaml.errors import ParseError
+from composecheck.yaml.marks import Mark
+from composecheck.yaml.tree import Mapping
 
 
 @dataclass(frozen=True)
 class Document:
     tree: object  # Mapping, Sequence, Scalar or Alias
-    marks: Tuple[Mark, ...]
+    marks: tuple[Mark, ...]
 
 
-def _decode(data: Union[bytes, str]) -> str:
+def _decode(data: bytes | str) -> str:
     if isinstance(data, str):
         return data
     try:
@@ -37,7 +40,7 @@ def _empty(cur: Cursor) -> Document:
     return Document(Mapping(1, 1), tuple(cur.marks))
 
 
-def parse(data: Union[bytes, str]) -> Document:
+def parse(data: bytes | str) -> Document:
     """Parse one file. Raises ParseError at the first place the file leaves the supported subset."""
     text = _decode(data)
     cur = Cursor(text)
@@ -53,7 +56,7 @@ def parse(data: Union[bytes, str]) -> Document:
     return Document(tree, tuple(cur.marks))
 
 
-def _leading_marker(cur: Cursor) -> Optional[Document]:
+def _leading_marker(cur: Cursor) -> Document | None:
     """A `---` marker is skipped; the document is empty when nothing follows it or a second document starts."""
     if not cur.at_document_marker():
         return None

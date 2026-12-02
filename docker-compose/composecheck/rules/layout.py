@@ -1,14 +1,28 @@
+# python-kind: library
 """LAYOUT rules: the canonical order of the top-level sections (LAYOUT-001) and of a service's keys (LAYOUT-002)
 (PRD section 14; decision 008). A key that is not in the list may appear anywhere."""
-from typing import Callable, Optional
 
-from ..standard import EXTENSION_PREFIX, SERVICE_ORDER, TOP_LEVEL_ORDER
-from ..sources import SourceFile
-from ..yaml.tree import Mapping
-from .base import Finding, Outcome, Rule, ServiceRule, TreeRule
+from __future__ import annotations
+
+from typing import Callable
+
+from composecheck.rules.base import (
+    Finding,
+    Outcome,
+    Rule,
+    ServiceRule,
+    TreeRule,
+)
+from composecheck.sources import SourceFile
+from composecheck.standard import (
+    EXTENSION_PREFIX,
+    SERVICE_ORDER,
+    TOP_LEVEL_ORDER,
+)
+from composecheck.yaml.tree import Mapping
 
 
-def _out_of_order(entries, rank: Callable[[str], Optional[int]]):
+def _out_of_order(entries, rank: Callable[[str], int | None]):
     """Each (key, name) whose rank is lower than a rank already seen, with the key it should come before."""
     found = []
     highest = None  # (rank, name) of the latest-ranked key so far
@@ -23,7 +37,7 @@ def _out_of_order(entries, rank: Callable[[str], Optional[int]]):
     return found
 
 
-def _top_rank(name: str) -> Optional[int]:
+def _top_rank(name: str) -> int | None:
     if name.startswith(EXTENSION_PREFIX):
         return 0
     if name in TOP_LEVEL_ORDER:
@@ -31,7 +45,7 @@ def _top_rank(name: str) -> Optional[int]:
     return None
 
 
-def _service_rank(name: str) -> Optional[int]:
+def _service_rank(name: str) -> int | None:
     if name in SERVICE_ORDER:
         return SERVICE_ORDER.index(name) + 1
     return None

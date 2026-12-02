@@ -1,11 +1,14 @@
+# python-kind: library
 """Keywords for the type and value of a node: type, enum, pattern, minimum and maximum."""
-import re
-from typing import List
 
-from ..problems import Problem
-from ..values import is_bare, to_python, type_of
-from ..keywords.base import Keyword, at
-from ...yaml.tree import Alias
+from __future__ import annotations
+
+import re
+
+from composecheck.schema.keywords.base import Keyword, at
+from composecheck.schema.problems import Problem
+from composecheck.schema.values import is_bare, to_python, type_of
+from composecheck.yaml.tree import Alias
 
 ACCEPTS_BARE = {"string", "number", "integer", "boolean"}
 
@@ -17,7 +20,7 @@ def _names(types) -> str:
 class TypeKeyword(Keyword):
     name = "type"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         expected = schema["type"]
         expected = [expected] if isinstance(expected, str) else list(expected)
         actual, _ = type_of(node)
@@ -31,7 +34,7 @@ class TypeKeyword(Keyword):
 class EnumKeyword(Keyword):
     name = "enum"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if isinstance(node, Alias) or is_bare(node):
             return []
         value = to_python(node)
@@ -45,7 +48,7 @@ class EnumKeyword(Keyword):
 class PatternKeyword(Keyword):
     name = "pattern"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if isinstance(node, Alias) or is_bare(node):
             return []
         actual, value = type_of(node)
@@ -67,7 +70,7 @@ class _Bound(Keyword):
 class MinimumKeyword(_Bound):
     name = "minimum"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         value = self._numeric(node)
         if value is None or value >= schema["minimum"]:
             return []
@@ -77,7 +80,7 @@ class MinimumKeyword(_Bound):
 class MaximumKeyword(_Bound):
     name = "maximum"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         value = self._numeric(node)
         if value is None or value <= schema["maximum"]:
             return []

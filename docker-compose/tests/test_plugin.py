@@ -1,13 +1,17 @@
+# python-kind: test
 """The Claude plugin (decision 012, as decision 019 for Bash): what the build produces, and what the wrapper does in each
 mode. The wrapper runs in a separate process, as Claude Code runs it."""
+
+from __future__ import annotations
+
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck.version import __version__
 from tools import build_plugin
@@ -157,7 +161,3 @@ class TheWrapper(unittest.TestCase):
         self.assertEqual(self.run_wrapper("--verify", digest).returncode, 0)
         self.assertEqual(self.run_wrapper("--verify", "0" * 64).returncode, 3)
         self.assertEqual(self.run_wrapper("--verify", "not-a-digest").returncode, 2)
-
-
-if __name__ == "__main__":
-    unittest.main()

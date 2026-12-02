@@ -1,10 +1,14 @@
+# python-kind: test
 """Safety (PRD AC3, AC12; test strategy section 3): a checked file is never run, sourced or followed, nothing is written,
 and an env_file: named by a file is never read."""
+
+from __future__ import annotations
+
 import io
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli
 
@@ -77,7 +81,3 @@ class TheNoWaivers(unittest.TestCase):
             code = cli.main(["check", "--root", str(root), "--env-file", ".env", "a.yaml"], out=out, err=io.StringIO())
         self.assertEqual(code, 1)
         self.assertIn("CMP-STRUCT-005", out.getvalue())
-
-
-if __name__ == "__main__":
-    unittest.main()

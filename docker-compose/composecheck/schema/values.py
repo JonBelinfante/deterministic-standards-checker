@@ -1,12 +1,16 @@
+# python-kind: library
 """What a tree node is, in the terms the schema uses: its JSON type, its Python value, and whether it is a bare
 interpolation reference (decision 011). Plain scalars are resolved as YAML 1.2 core values; quoted and block scalars
 are strings."""
-import re
-from decimal import Decimal
-from typing import Any, Tuple
 
-from ..interpolation import whole_reference
-from ..yaml.tree import Alias, Mapping, Scalar, Sequence
+from __future__ import annotations
+
+from decimal import Decimal
+import re
+from typing import Any
+
+from composecheck.interpolation import whole_reference
+from composecheck.yaml.tree import Alias, Mapping, Scalar, Sequence
 
 NULL_WORDS = ("~", "null", "Null", "NULL")
 BOOLEAN_WORDS = {"true": True, "True": True, "TRUE": True, "false": False, "False": False, "FALSE": False}
@@ -15,7 +19,7 @@ NUMBER = re.compile(r"[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?")
 ALIAS_MARK = object()  # an alias is not resolved, so its value is unknown
 
 
-def type_of(node) -> Tuple[str, Any]:
+def type_of(node) -> tuple[str, Any]:
     if isinstance(node, Mapping):
         return "object", None
     if isinstance(node, Sequence):
@@ -29,7 +33,7 @@ def type_of(node) -> Tuple[str, Any]:
     return _plain_type(node.value)
 
 
-def _plain_type(text: str) -> Tuple[str, Any]:
+def _plain_type(text: str) -> tuple[str, Any]:
     """The type of a plain scalar, from its text."""
     if text == "" or text in NULL_WORDS:
         return "null", None

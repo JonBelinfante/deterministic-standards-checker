@@ -1,11 +1,14 @@
+# python-kind: library
 """Interpolation references in a value: `${NAME}`, `${NAME:-word}`, `${NAME-word}`, `${NAME:?word}`, `${NAME?word}`,
 `${NAME:+word}`, `${NAME+word}`, `$NAME`, and `$$` (an escaped dollar, not a reference). Shared fact, design 4.4 (F-2).
 
 Reads references and expands nothing: the checker never resolves a variable (PRD F9, AC12).
 """
-import re
+
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import List, Optional
+import re
 
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 OPERATORS = (":-", ":?", ":+", "-", "?", "+")  # longest first
@@ -22,7 +25,7 @@ class Reference:
     valid: bool  # False for an unknown operator or a missing closing brace
 
 
-def references(text: str) -> List[Reference]:
+def references(text: str) -> list[Reference]:
     found = []
     i = 0
     n = len(text)
@@ -63,7 +66,7 @@ def _braced(start: int, end: int, inner: str, valid_close: bool) -> Reference:
     return Reference(start, end, name, True, "", rest, False)
 
 
-def whole_reference(text: str) -> Optional[Reference]:
+def whole_reference(text: str) -> Reference | None:
     """The reference if the whole text is one valid `${...}` reference (the bare form, decision 011)."""
     found = references(text)
     if len(found) != 1:

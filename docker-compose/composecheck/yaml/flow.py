@@ -1,11 +1,15 @@
+# python-kind: library
 """Flow collections, `[ ]` and `{ }`. They may run over several lines and may hold other flow collections (design 4.8).
 
 A flow sequence holds values; a flow mapping holds `key: value` pairs, where a key may stand without a value. A pair
 inside a sequence is not supported.
 """
-from .cursor import Cursor
-from .scalars import read_name, read_plain_flow, read_quoted
-from .tree import Alias, Mapping, Scalar, Sequence
+
+from __future__ import annotations
+
+from composecheck.yaml.cursor import Cursor
+from composecheck.yaml.scalars import read_name, read_plain_flow, read_quoted
+from composecheck.yaml.tree import Alias, Mapping, Scalar, Sequence
 
 
 def read_flow(cur: Cursor, depth: int):

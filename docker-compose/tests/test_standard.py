@@ -1,8 +1,12 @@
+# python-kind: test
 """The house lists (F-1): each list in composecheck/standard.py appears in its rule's text in rules.json, in the same
 order, so a change to one without the other fails here."""
+
+from __future__ import annotations
+
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from composecheck import standard
 
@@ -58,7 +62,3 @@ class TheHouseLists(unittest.TestCase):
 
     def test_the_extension_prefix_is_in_the_layout_001_text(self):
         self.assertIn("`x-`", text_of("CMP-LAYOUT-001"))
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,3 +1,4 @@
+# python-kind: library
 """The orchestrator: runs every rule on every file, joins each finding to the catalogue, and orders the results
 (design sections 4.6 and 4.7). It holds no rule logic and does no input or output.
 
@@ -8,13 +9,13 @@ DidNotRun (exit 3): an internal fault is never a pass.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional, Sequence
+from typing import Callable, Sequence
 
-from .catalogue import Catalogue
-from .deadline import Deadline
-from .exits import DidNotRun
-from .rules.base import Outcome, Rule
-from .sources import SourceFile
+from composecheck.catalogue import Catalogue
+from composecheck.deadline import Deadline
+from composecheck.exits import DidNotRun
+from composecheck.rules.base import Outcome, Rule
+from composecheck.sources import SourceFile
 
 
 @dataclass(frozen=True)
@@ -34,10 +35,10 @@ class Report:
 @dataclass
 class FileResult:
     path: str
-    kind: Optional[str]
-    applied: List[str] = field(default_factory=list)  # rules that applied, whether they passed or failed
-    not_applicable: List[str] = field(default_factory=list)
-    reports: List[Report] = field(default_factory=list)
+    kind: str | None
+    applied: list[str] = field(default_factory=list)  # rules that applied, whether they passed or failed
+    not_applicable: list[str] = field(default_factory=list)
+    reports: list[Report] = field(default_factory=list)
 
     @property
     def conforms(self) -> bool:
@@ -56,7 +57,7 @@ class Orchestrator:
         self.rules = sorted(rules, key=lambda rule: rule.id)
         self.deadline_factory = deadline_factory
 
-    def check(self, sources: Sequence[SourceFile]) -> List[FileResult]:
+    def check(self, sources: Sequence[SourceFile]) -> list[FileResult]:
         """Check each file, in byte order of its path."""
         ordered = sorted(sources, key=lambda source: source.path.encode("utf-8"))
         return [self._check_file(source) for source in ordered]

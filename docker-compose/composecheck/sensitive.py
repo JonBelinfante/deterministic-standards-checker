@@ -1,16 +1,19 @@
+# python-kind: library
 """Sensitive names, and the secrets a service mounts (F-1, design 4.4). A shared fact: it answers questions about names
 and paths and judges nothing. The name is only how the checker decides a variable is sensitive (SECRET-005)."""
-import re
-from typing import List, Set
 
-from .definitions import attribute
-from .standard import PATH_PARTS, SECRETS_DIR, SENSITIVE_WORDS
-from .yaml.tree import Mapping, Scalar, Sequence
+from __future__ import annotations
+
+import re
+
+from composecheck.definitions import attribute
+from composecheck.standard import PATH_PARTS, SECRETS_DIR, SENSITIVE_WORDS
+from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 _SPLIT = re.compile(r"[_.\-]")
 
 
-def name_parts(name: str) -> List[str]:
+def name_parts(name: str) -> list[str]:
     """The parts of a name, split at `_`, `.` and `-`, in capitals."""
     return _SPLIT.split(name.upper())
 
@@ -25,7 +28,7 @@ def names_a_location(name: str) -> bool:
     return name_parts(name)[-1] in PATH_PARTS
 
 
-def mounted_paths(service) -> Set[str]:
+def mounted_paths(service) -> set[str]:
     """The paths under /run/secrets/ that a service's `secrets:` list mounts.
 
     Short form `NAME` mounts /run/secrets/NAME. Long form mounts `target` (under /run/secrets/ unless it starts

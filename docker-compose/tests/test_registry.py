@@ -1,5 +1,9 @@
+# python-kind: test
 """The rule interface and the registry (P0-5, F-7; test strategy section 7a): every rule is a subclass of one hook base,
 overrides one hook, never overrides `check`, and is in the catalogue once."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.catalogue import Catalogue
@@ -79,7 +83,3 @@ class TheTreeBase(unittest.TestCase):
                 return Outcome(True)
 
         self.assertFalse(AnyTree().check(SourceFile("f.yaml", b"", "complete", tree=None)).applicable)
-
-
-if __name__ == "__main__":
-    unittest.main()

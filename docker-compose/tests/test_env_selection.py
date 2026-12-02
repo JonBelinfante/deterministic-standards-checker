@@ -1,10 +1,14 @@
+# python-kind: test
 """Which env file a checked file uses (decision 013): .env beside the file, then default.env beside it, then none; an
 override with --env-file applies to every file; the env file stays inside the root."""
+
+from __future__ import annotations
+
 import io
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli, sources
 from composecheck.exits import InputError
@@ -102,7 +106,3 @@ class TheEnvFileChoice(unittest.TestCase):
         self.write("shared.env", "WEB_PORT=8080\nWEB_CONTAINER_PORT=80\n")
         code, _, _ = self.run_cli("--env-file", "shared.env", "a/compose.yaml", "b/compose.yaml")
         self.assertEqual(code, 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

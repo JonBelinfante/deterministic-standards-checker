@@ -1,14 +1,23 @@
+# python-kind: library
 """Secret rules that look beyond `environment:` (SECRET-007, SECRET-008). Names decide which values are judged; the
 verdict is on the value as the file is written."""
+
+from __future__ import annotations
+
 import re
 
-from ..definitions import attribute
-from ..sensitive import is_sensitive, mounted_paths, names_a_location, words_of
-from ..standard import SECRETS_DIR
-from ..variables import environment_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, ServiceRule
-from .opaque import opaque_findings
+from composecheck.definitions import attribute
+from composecheck.rules.base import Finding, Outcome, ServiceRule
+from composecheck.rules.opaque import opaque_findings
+from composecheck.sensitive import (
+    is_sensitive,
+    mounted_paths,
+    names_a_location,
+    words_of,
+)
+from composecheck.standard import SECRETS_DIR
+from composecheck.variables import environment_entries
+from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 _ASSIGNMENT = re.compile(r"^(?:--)?([A-Za-z_][A-Za-z0-9_.\-]*)=(.*)$")
 

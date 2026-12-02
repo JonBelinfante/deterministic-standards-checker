@@ -1,3 +1,4 @@
+# python-kind: library
 """The command line (PRD section 11) and the composition root: the only place that builds the catalogue, the rules, the
 deadline and the orchestrator (design sections 4.1 and 4.3).
 
@@ -6,15 +7,15 @@ Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checke
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
-from typing import Optional, Sequence, TextIO
+import sys
+from typing import Sequence, TextIO
 
-from . import sources, verdict
-from .catalogue import Catalogue
-from .deadline import deadline_factory
-from .exits import (
+from composecheck import sources, verdict
+from composecheck.catalogue import Catalogue
+from composecheck.deadline import deadline_factory
+from composecheck.exits import (
     EXIT_CONFORMS,
     EXIT_DID_NOT_RUN,
     EXIT_DOES_NOT_CONFORM,
@@ -22,10 +23,10 @@ from .exits import (
     DidNotRun,
     InputError,
 )
-from .orchestrator import Orchestrator
-from .rules.registry import RULES
-from .schema.pin import COMMIT, SHA256
-from .version import __version__
+from composecheck.orchestrator import Orchestrator
+from composecheck.rules.registry import RULES
+from composecheck.schema.pin import COMMIT, SHA256
+from composecheck.version import __version__
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -117,8 +118,8 @@ def _parse(argv) -> tuple:
         return None, exit_request.code if isinstance(exit_request.code, int) else EXIT_INPUT_ERROR
 
 
-def main(argv: Optional[Sequence[str]] = None, *, catalogue: Optional[Catalogue] = None, rule_classes=None,
-         clock=None, out: Optional[TextIO] = None, err: Optional[TextIO] = None) -> int:
+def main(argv: Sequence[str] | None = None, *, catalogue: Catalogue | None = None, rule_classes=None,
+         clock=None, out: TextIO | None = None, err: TextIO | None = None) -> int:
     """Run the command line and return the exit code. The arguments after the program name are `argv`.
 
     `catalogue`, `rule_classes` and `clock` default to the packaged ones; the tests give their own.

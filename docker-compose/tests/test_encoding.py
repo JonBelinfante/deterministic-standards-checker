@@ -1,9 +1,13 @@
+# python-kind: test
 """Line endings, encodings and paths at the command line (P2-13; PRD AC4). The golden samples judge each rule; these
 tests check the whole run: nothing crashes on bad bytes, and an outside-root path is exit 2."""
+
+from __future__ import annotations
+
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli
 from composecheck.exits import EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR
@@ -46,7 +50,3 @@ class TheEncodingCases(unittest.TestCase):
         self.assertEqual(code, EXIT_INPUT_ERROR)
         self.assertEqual(out, "")
         self.assertIn("outside the root", err)
-
-
-if __name__ == "__main__":
-    unittest.main()

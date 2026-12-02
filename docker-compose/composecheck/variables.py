@@ -1,6 +1,10 @@
+# python-kind: library
 """The environment of a service (F-1, design 4.4): its variables, whichever form they are written in. A shared fact."""
-from .definitions import attribute
-from .yaml.tree import Mapping, Scalar, Sequence
+
+from __future__ import annotations
+
+from composecheck.definitions import attribute
+from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 
 def environment_entries(service):

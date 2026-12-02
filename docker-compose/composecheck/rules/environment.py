@@ -1,20 +1,28 @@
+# python-kind: library
 """Environment rules of Phase 8: interpolation syntax (ENV-001), environment-specific values (ENV-002), env_file paths
 (ENV-003), mapping form (ENV-004), port numbers from the env file (ENV-005), and sensitive or user values (SECRET-005,
 SECRET-006). The name decides which rule applies; the verdict is on the value, as the file is written."""
-import re
-from typing import Optional
 
-from ..definitions import attribute, defined, labels
-from ..interpolation import references, whole_reference
-from ..services import service_entries
-from ..sensitive import is_sensitive
-from ..standard import (
-    ENVIRONMENT_HOST_SUFFIXES, ENVIRONMENT_NAME_SUFFIXES, PORT_RANGE, PORT_SUFFIX, SECRETS_DIR, USER_NAMES,
+from __future__ import annotations
+
+import re
+
+from composecheck.definitions import attribute, defined, labels
+from composecheck.interpolation import references, whole_reference
+from composecheck.rules.base import Finding, Outcome, ServiceRule, TreeRule
+from composecheck.rules.opaque import opaque_findings
+from composecheck.sensitive import is_sensitive
+from composecheck.services import service_entries
+from composecheck.standard import (
+    ENVIRONMENT_HOST_SUFFIXES,
+    ENVIRONMENT_NAME_SUFFIXES,
+    PORT_RANGE,
+    PORT_SUFFIX,
+    SECRETS_DIR,
+    USER_NAMES,
 )
-from ..variables import environment_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, ServiceRule, TreeRule
-from .opaque import opaque_findings
+from composecheck.variables import environment_entries
+from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 DEFAULT_OPERATORS = ("-", ":-", "+", ":+")
 WHOLE_NUMBER = re.compile(r"[0-9]+")
@@ -57,7 +65,7 @@ def _is_user(name: str) -> bool:
     return upper in USER_NAMES or upper.endswith(tuple("_" + word for word in USER_NAMES))
 
 
-def _no_literal(value: Optional[str]) -> bool:
+def _no_literal(value: str | None) -> bool:
     if value is None:
         return True
     reference = whole_reference(value)

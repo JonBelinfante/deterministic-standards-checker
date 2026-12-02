@@ -1,5 +1,9 @@
+# python-kind: test
 """The clause lists in tools/clauses/ name the tests to write: every rule has clauses, with a pass case and a fail case each
 (PRD AC6). The golden samples are checked against them when they exist."""
+
+from __future__ import annotations
+
 import glob
 import importlib.util
 import os
@@ -42,7 +46,3 @@ class TheClauseLists(unittest.TestCase):
             with self.subTest(rule=rule, text=text):
                 self.assertNotIn((rule, text), seen)
                 seen.add((rule, text))
-
-
-if __name__ == "__main__":
-    unittest.main()

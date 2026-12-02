@@ -1,4 +1,8 @@
+# python-kind: test
 """Stand-ins for the orchestrator and verdict tests: a small catalogue and rules that return what the test says."""
+
+from __future__ import annotations
+
 from composecheck.catalogue import Catalogue
 from composecheck.rules.base import Outcome, Rule
 

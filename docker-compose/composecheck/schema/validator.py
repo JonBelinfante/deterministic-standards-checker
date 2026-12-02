@@ -1,17 +1,20 @@
+# python-kind: library
 """The validator: checks a parsed file against the pinned schema and reports every problem (decision 002; design 4.11).
 
 It dispatches each keyword of a schema to its class in the registry. Annotations are read and ignored. An alias is not
 resolved, so it is not judged here (STRUCT-007 reports it).
 """
-import re
-from typing import List, Optional
 
-from ..exits import DidNotRun
-from ..yaml.tree import Alias, Mapping
-from .keywords.base import ANNOTATIONS
-from .problems import Problem, ordered
-from . import pin
-from .registry import KeywordRegistry, default_registry
+from __future__ import annotations
+
+import re
+
+from composecheck.exits import DidNotRun
+from composecheck.schema import pin
+from composecheck.schema.keywords.base import ANNOTATIONS
+from composecheck.schema.problems import Problem, ordered
+from composecheck.schema.registry import KeywordRegistry, default_registry
+from composecheck.yaml.tree import Alias, Mapping
 
 
 class Validator:
@@ -19,10 +22,10 @@ class Validator:
         self.root = root
         self.registry = registry
 
-    def validate(self, node, schema, path: str = "") -> List[Problem]:
+    def validate(self, node, schema, path: str = "") -> list[Problem]:
         if isinstance(node, Alias):
             return []
-        problems: List[Problem] = []
+        problems: list[Problem] = []
         for name in schema:
             if name in ANNOTATIONS:
                 continue
@@ -69,7 +72,7 @@ class Validator:
         return keys
 
 
-_shared: Optional[Validator] = None
+_shared: Validator | None = None
 
 
 def _validator() -> Validator:
@@ -79,7 +82,7 @@ def _validator() -> Validator:
     return _shared
 
 
-def tree_problems(tree) -> List[Problem]:
+def tree_problems(tree) -> list[Problem]:
     """Every place the parsed file does not match the pinned schema, in file order."""
     checker = _validator()
     return ordered(checker.validate(tree, checker.root))

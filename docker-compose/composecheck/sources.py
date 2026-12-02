@@ -1,18 +1,22 @@
+# python-kind: library
 """The input files: each declared file read once, with its path relative to the root, sorted in byte order, and its
 kind taken from line 1 (PRD section 10; Compose design section 5).
 
 This module and catalogue.py are the only ones that read files. Nothing in a file is executed, sourced or followed
 (PRD F9). A file outside the root, a missing file and an unreadable file are input errors (exit 2).
 """
-import re
+
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, Optional, Sequence, Tuple
+import re
+from typing import Any, Sequence, Tuple
 
-from .exits import InputError
-from .values import parse as parse_env
-from .yaml.errors import ParseError
-from .yaml.parser import parse
+from composecheck.exits import InputError
+from composecheck.values import parse as parse_env
+from composecheck.yaml.errors import ParseError
+from composecheck.yaml.parser import parse
 
 KIND_LINE = re.compile(rb"# compose-kind: (complete|component)")
 
@@ -21,14 +25,14 @@ KIND_LINE = re.compile(rb"# compose-kind: (complete|component)")
 class SourceFile:
     path: str  # relative to the root, with '/' separators
     raw: bytes  # the bytes as read
-    kind: Optional[str]  # "complete", "component", or None when line 1 declares neither
+    kind: str | None  # "complete", "component", or None when line 1 declares neither
     tree: Any = None  # the parsed tree; None when the file does not parse
-    parse_error: Optional[ParseError] = None  # why the file does not parse (STRUCT-001)
+    parse_error: ParseError | None = None  # why the file does not parse (STRUCT-001)
     marks: Tuple = ()  # anchors, aliases, merge keys and a second document (STRUCT-007)
     env: dict = field(default_factory=dict)  # the values of the env file given with --env-file
 
     @property
-    def text(self) -> Optional[str]:
+    def text(self) -> str | None:
         """The text, or None when the bytes are not UTF-8."""
         try:
             return self.raw.decode("utf-8")
@@ -36,7 +40,7 @@ class SourceFile:
             return None
 
 
-def _parsed(raw: bytes) -> Tuple[Any, Optional[ParseError], Tuple]:
+def _parsed(raw: bytes) -> tuple[Any, ParseError | None, Tuple]:
     try:
         document = parse(raw)
     except ParseError as error:
@@ -44,14 +48,14 @@ def _parsed(raw: bytes) -> Tuple[Any, Optional[ParseError], Tuple]:
     return document.tree, None, document.marks
 
 
-def kind_of(raw: bytes) -> Optional[str]:
+def kind_of(raw: bytes) -> str | None:
     """The kind declared on line 1 only. A CRLF line, or a declaration on any other line, declares nothing."""
     first = raw.split(b"\n", 1)[0]
     match = KIND_LINE.fullmatch(first)
     return match.group(1).decode("ascii") if match else None
 
 
-def resolve(root: Path, name: str) -> Tuple[str, Path]:
+def resolve(root: Path, name: str) -> tuple[str, Path]:
     """The root-relative path of `name` and its resolved location. A name outside the root is an input error."""
     base = root.resolve()
     target = (base / name).resolve()
@@ -62,7 +66,7 @@ def resolve(root: Path, name: str) -> Tuple[str, Path]:
     return relative.as_posix(), target
 
 
-def load(root: Path, names: Sequence[str], env: Optional[dict] = None) -> list:
+def load(root: Path, names: Sequence[str], env: dict | None = None) -> list:
     """Read the named files, which are relative to `root`. A name given twice is read once.
 
     The result is sorted by path in byte order, so the same files give the same order on every machine.
@@ -83,7 +87,7 @@ def load(root: Path, names: Sequence[str], env: Optional[dict] = None) -> list:
     return [found[path] for path in sorted(found, key=lambda path: path.encode("utf-8"))]
 
 
-def environment_for(root: Path, path: str, override: Optional[str]) -> Tuple[Optional[str], dict]:
+def environment_for(root: Path, path: str, override: str | None) -> tuple[str | None, dict]:
     """The env file a checked file uses, and its values (decision 013): the override if given, else .env beside the
     file, else default.env beside it, else none (no values). Returns the root-relative path, or None."""
     if override is not None:
@@ -98,7 +102,7 @@ def environment_for(root: Path, path: str, override: Optional[str]) -> Tuple[Opt
     return None, {}
 
 
-def load_env(root: Path, name: str) -> Tuple[str, dict]:
+def load_env(root: Path, name: str) -> tuple[str, dict]:
     """The env file given with --env-file: its root-relative path and its values."""
     path = require_env_file(root, name)
     _, target = resolve(root, path)

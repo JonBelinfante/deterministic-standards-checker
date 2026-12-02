@@ -1,7 +1,11 @@
+# python-kind: test
 """Coverage (P9-2; test strategy section 9): every rule in the catalogue is implemented and has its clause manifest;
 every rule's samples are the ones its clauses name (test_make_clauses checks the samples themselves)."""
-import unittest
+
+from __future__ import annotations
+
 from pathlib import Path
+import unittest
 
 from composecheck.catalogue import Catalogue
 from composecheck.rules.registry import RULES
@@ -27,7 +31,3 @@ class TheCoverage(unittest.TestCase):
     def test_the_clause_tables_name_no_missing_sample(self):
         _, problems = make_clauses.render()
         self.assertEqual(problems, [])
-
-
-if __name__ == "__main__":
-    unittest.main()

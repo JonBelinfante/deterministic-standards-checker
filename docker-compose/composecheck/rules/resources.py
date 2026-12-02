@@ -1,12 +1,24 @@
+# python-kind: library
 """Network, volume, secret and config rules of Phase 7: references (NETWORK-001, VOLUME-001, SECRET-001, CONFIG-001),
 label prefixes (NETWORK-003, VOLUME-003), external volumes (VOLUME-004), bind mounts (VOLUME-005), and the sources of
 secrets and configs (SECRET-003, SECRET-004, CONFIG-003, CONFIG-004). Names are judged in NAMING and *-002 rules."""
-from ..definitions import DEFAULT_NETWORK, attribute, defined, is_external, is_path, key_node, labels, references
-from ..services import service_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, TreeRule
 
-from ..standard import RESERVED_PREFIX
+from __future__ import annotations
+
+from composecheck.definitions import (
+    DEFAULT_NETWORK,
+    attribute,
+    defined,
+    is_external,
+    is_path,
+    key_node,
+    labels,
+    references,
+)
+from composecheck.rules.base import Finding, Outcome, TreeRule
+from composecheck.services import service_entries
+from composecheck.standard import RESERVED_PREFIX
+from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 
 def undefined_findings(tree, section: str):

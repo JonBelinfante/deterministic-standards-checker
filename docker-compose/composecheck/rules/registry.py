@@ -1,14 +1,59 @@
+# python-kind: library
 """The rules the checker runs. A rule is added here, and nowhere else (design section 4.1). Holds no rule logic."""
-from .environment import Env001, Env002, Env003, Env004, Env005, Secret005, Secret006
-from .layout import Layout001, Layout002
-from .resources import (
-    Config001, Config003, Config004, Network001, Network003, Secret001, Secret003, Secret004, Volume001, Volume003,
-    Volume004, Volume005,
+
+from __future__ import annotations
+
+from composecheck.rules.environment import (
+    Env001,
+    Env002,
+    Env003,
+    Env004,
+    Env005,
+    Secret005,
+    Secret006,
 )
-from .names import Config002, Naming001, Naming002, Naming003, Network002, Secret002, Service002, Volume002
-from .secrets import Secret007, Secret008
-from .service import Service001, Service003, Service004, Service005, Service006
-from .struct import Struct001, Struct002, Struct003, Struct004, Struct005, Struct006, Struct007
+from composecheck.rules.layout import Layout001, Layout002
+from composecheck.rules.names import (
+    Config002,
+    Naming001,
+    Naming002,
+    Naming003,
+    Network002,
+    Secret002,
+    Service002,
+    Volume002,
+)
+from composecheck.rules.resources import (
+    Config001,
+    Config003,
+    Config004,
+    Network001,
+    Network003,
+    Secret001,
+    Secret003,
+    Secret004,
+    Volume001,
+    Volume003,
+    Volume004,
+    Volume005,
+)
+from composecheck.rules.secrets import Secret007, Secret008
+from composecheck.rules.service import (
+    Service001,
+    Service003,
+    Service004,
+    Service005,
+    Service006,
+)
+from composecheck.rules.struct import (
+    Struct001,
+    Struct002,
+    Struct003,
+    Struct004,
+    Struct005,
+    Struct006,
+    Struct007,
+)
 
 RULES = [
     Struct001, Struct002, Struct003, Struct004, Struct005, Struct006, Struct007, Layout001, Layout002,

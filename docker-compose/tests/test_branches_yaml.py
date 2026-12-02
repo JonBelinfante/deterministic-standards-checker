@@ -1,5 +1,9 @@
+# python-kind: test
 """Branches of the YAML subset parser and its tree that the other tests do not reach (coverage, PRD AC6 and P1-5).
 Each input is the smallest one that takes the branch; the error tests check the message and the line and column."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.yaml import cursor as cursor_module
@@ -205,7 +209,3 @@ class TheCursorAndMarks(unittest.TestCase):
     def test_the_cursor_ignores_a_byte_order_mark_in_its_indent(self):
         cur = Cursor("\ufeffa: 1\n")
         self.assertEqual(cur.indent(1), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

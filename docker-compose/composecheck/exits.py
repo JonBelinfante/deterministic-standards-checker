@@ -1,4 +1,7 @@
+# python-kind: library
 """Exit codes and the two errors that stop a run (PRD section 11; the same codes as the Bash checker)."""
+
+from __future__ import annotations
 
 EXIT_CONFORMS = 0
 EXIT_DOES_NOT_CONFORM = 1

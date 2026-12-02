@@ -1,11 +1,13 @@
+# python-kind: library
 """Scalars: plain, single-quoted, double-quoted, and block (literal `|` and folded `>`).
 
 Each function reads from the cursor and leaves it at the end of what it read. Quoted scalars must close on the line
 they open on; a block scalar is read in full here.
 """
-from typing import Optional, Tuple
 
-from .cursor import Cursor
+from __future__ import annotations
+
+from composecheck.yaml.cursor import Cursor
 
 HEX_DIGITS = "0123456789abcdefABCDEF"
 HEX_LENGTH = {"x": 2, "u": 4, "U": 8}
@@ -67,7 +69,7 @@ def read_double(cur: Cursor) -> str:
         out.append(piece)
 
 
-def _escape(cur: Cursor, i: int, start: int) -> Tuple[str, int]:
+def _escape(cur: Cursor, i: int, start: int) -> tuple[str, int]:
     """The escape that starts with the backslash at `i`: (its character, the index after it)."""
     n = cur.text[i + 1] if i + 1 < cur.size else ""
     if n in ("", "\n"):
@@ -79,7 +81,7 @@ def _escape(cur: Cursor, i: int, start: int) -> Tuple[str, int]:
     return cur.error("unknown escape in a double-quoted text", i)
 
 
-def _hex_escape(cur: Cursor, i: int, n: str) -> Tuple[str, int]:
+def _hex_escape(cur: Cursor, i: int, n: str) -> tuple[str, int]:
     """`\\xNN`, `\\uNNNN` or `\\UNNNNNNNN`."""
     digits = cur.text[i + 2:i + 2 + HEX_LENGTH[n]]
     if len(digits) != HEX_LENGTH[n] or any(d not in HEX_DIGITS for d in digits):
@@ -90,7 +92,7 @@ def _hex_escape(cur: Cursor, i: int, n: str) -> Tuple[str, int]:
     return chr(code), i + 2 + HEX_LENGTH[n]
 
 
-def read_quoted(cur: Cursor, quote: str) -> Tuple[str, str]:
+def read_quoted(cur: Cursor, quote: str) -> tuple[str, str]:
     """A quoted scalar that starts with `quote`: (its text, `single` or `double`)."""
     return (read_single(cur), "single") if quote == "'" else (read_double(cur), "double")
 
@@ -149,7 +151,7 @@ def _plain_flow_stops(cur: Cursor, i: int, start: int) -> bool:
     return c == "#" and i > start and text[i - 1] in " \t"
 
 
-def read_block_scalar(cur: Cursor, parent_indent: int) -> Tuple[str, str]:
+def read_block_scalar(cur: Cursor, parent_indent: int) -> tuple[str, str]:
     """A literal (`|`) or folded (`>`) scalar. The cursor is on the indicator. Returns the value and the style.
 
     The content indentation is the first content line's, or the parent's plus an explicit indicator. Chomping: clip
@@ -171,7 +173,7 @@ def read_block_scalar(cur: Cursor, parent_indent: int) -> Tuple[str, str]:
     return _chomped(body, lines, trailing, chomp), style
 
 
-def _read_indicators(cur: Cursor) -> Tuple[str, Optional[int]]:
+def _read_indicators(cur: Cursor) -> tuple[str, int | None]:
     """The chomping and indentation indicators after `|` or `>`, in either order; leaves the cursor after them."""
     text = cur.text
     i = cur.pos + 1
@@ -184,7 +186,7 @@ def _read_indicators(cur: Cursor) -> Tuple[str, Optional[int]]:
     return chomp or "clip", explicit
 
 
-def _indicator(cur: Cursor, i: int, c: str, chomp: Optional[str], explicit: Optional[int]) -> Tuple[Optional[str], Optional[int]]:
+def _indicator(cur: Cursor, i: int, c: str, chomp: str | None, explicit: int | None) -> tuple[str | None, int | None]:
     """One indicator character: a chomping one (`-` strip, `+` keep) or an indentation digit; each may appear once."""
     if c in "+-":
         if chomp is not None:
@@ -195,7 +197,7 @@ def _indicator(cur: Cursor, i: int, c: str, chomp: Optional[str], explicit: Opti
     return chomp, int(c)
 
 
-def _content_lines(cur: Cursor, parent_indent: int, content_indent: Optional[int]) -> list:
+def _content_lines(cur: Cursor, parent_indent: int, content_indent: int | None) -> list:
     """The lines of a block scalar's content, with None for a blank line; leaves the cursor at the end of the last one."""
     text = cur.text
     lines = []

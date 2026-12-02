@@ -1,5 +1,9 @@
+# python-kind: test
 """The schema validator (P3-1 to P3-6; decision 002; test strategy section 4). Each keyword has a pass and a fail case
 on a small schema of its own; the pin refuses a changed file and an unsupported keyword."""
+
+from __future__ import annotations
+
 import hashlib
 import json
 import unittest

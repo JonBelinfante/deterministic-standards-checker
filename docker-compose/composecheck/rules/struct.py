@@ -1,14 +1,16 @@
+# python-kind: library
 """STRUCT rules for the file as bytes: STRUCT-004 (encoding and line endings) and STRUCT-005 (the kind declaration).
 
 STRUCT-001 and STRUCT-002 need the parser and the schema; STRUCT-003, STRUCT-006 and STRUCT-007 read the tree and the marks.
 """
-from typing import List
 
-from ..schema.validator import tree_problems
-from ..services import service_entries
-from ..sources import SourceFile
-from ..yaml.tree import Mapping
-from .base import Finding, Outcome, Rule, TreeRule
+from __future__ import annotations
+
+from composecheck.rules.base import Finding, Outcome, Rule, TreeRule
+from composecheck.schema.validator import tree_problems
+from composecheck.services import service_entries
+from composecheck.sources import SourceFile
+from composecheck.yaml.tree import Mapping
 
 BOM = b"\xef\xbb\xbf"
 
@@ -20,7 +22,7 @@ def _at(raw: bytes, offset: int, detail: str) -> Finding:
     return Finding(line, offset - line_start + 1, detail)
 
 
-def byte_problems(raw: bytes) -> List[Finding]:
+def byte_problems(raw: bytes) -> list[Finding]:
     """Every place the bytes break STRUCT-004: a byte-order mark, invalid UTF-8, CRLF, a lone CR, no final newline."""
     found = []
     if raw.startswith(BOM):

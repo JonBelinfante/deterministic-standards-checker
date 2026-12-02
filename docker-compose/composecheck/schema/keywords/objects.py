@@ -1,10 +1,13 @@
+# python-kind: library
 """Keywords for mappings: properties, patternProperties, additionalProperties, required and unevaluatedProperties."""
-import re
-from typing import List
 
-from ..keywords.base import Keyword, at
-from ..problems import Problem, child
-from ...yaml.tree import Mapping
+from __future__ import annotations
+
+import re
+
+from composecheck.schema.keywords.base import Keyword, at
+from composecheck.schema.problems import Problem, child
+from composecheck.yaml.tree import Mapping
 
 
 def _matches_pattern(schema: dict, key: str) -> bool:
@@ -14,7 +17,7 @@ def _matches_pattern(schema: dict, key: str) -> bool:
 class PropertiesKeyword(Keyword):
     name = "properties"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if not isinstance(node, Mapping):
             return []
         problems = []
@@ -27,7 +30,7 @@ class PropertiesKeyword(Keyword):
 class PatternPropertiesKeyword(Keyword):
     name = "patternProperties"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if not isinstance(node, Mapping):
             return []
         problems = []
@@ -41,7 +44,7 @@ class PatternPropertiesKeyword(Keyword):
 class AdditionalPropertiesKeyword(Keyword):
     name = "additionalProperties"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if not isinstance(node, Mapping):
             return []
         argument = schema["additionalProperties"]
@@ -59,7 +62,7 @@ class AdditionalPropertiesKeyword(Keyword):
 class RequiredKeyword(Keyword):
     name = "required"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if not isinstance(node, Mapping):
             return []
         present = set(node.keys())
@@ -70,7 +73,7 @@ class RequiredKeyword(Keyword):
 class UnevaluatedPropertiesKeyword(Keyword):
     name = "unevaluatedProperties"
 
-    def check(self, node, schema, path, ctx) -> List[Problem]:
+    def check(self, node, schema, path, ctx) -> list[Problem]:
         if not isinstance(node, Mapping):
             return []
         evaluated = ctx.evaluated(node, schema)

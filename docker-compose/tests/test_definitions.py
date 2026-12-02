@@ -1,9 +1,13 @@
+# python-kind: test
 """Definitions and references (F-6), and the forms the golden samples do not cover: list-form labels, long-form secret
 references, the implicit `default` network, and anonymous volumes."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.definitions import references
-from composecheck.rules.resources import Network003, Network001, Volume001
+from composecheck.rules.resources import Network001, Network003, Volume001
 from composecheck.sources import SourceFile
 from composecheck.yaml.parser import parse
 
@@ -32,7 +36,3 @@ class TheDefinitions(unittest.TestCase):
     def test_an_anonymous_volume_is_not_a_named_volume(self):
         text = "services:\n  web:\n    image: nginx\n    volumes:\n      - /var/cache\n"
         self.assertEqual(run(Volume001(), text), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

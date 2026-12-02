@@ -1,5 +1,9 @@
+# python-kind: test
 """The branch arcs that the other tests do not take (tools/branch.py, PRD AC6). Each test drives one arc named in the
 comment; the arc is `file:from -> to`, with the line numbers of the code as it stands."""
+
+from __future__ import annotations
+
 import json
 import unittest
 
@@ -85,7 +89,3 @@ class TheArcs(unittest.TestCase):
 
     def test_scalars_175_to_178_a_block_scalar_at_the_end_of_the_file(self):
         self.assertEqual(parse(b"a: |").tree.get("a").value, "")
-
-
-if __name__ == "__main__":
-    unittest.main()

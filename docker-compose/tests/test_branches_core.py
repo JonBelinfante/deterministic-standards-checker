@@ -1,26 +1,30 @@
+# python-kind: test
 """Branches of the core, the rules and the schema validator that the other tests do not reach (coverage, PRD AC6)."""
+
+from __future__ import annotations
+
 import hashlib
 import io
+from pathlib import Path
 import runpy
 import sys
 import tempfile
-import unittest
-from pathlib import Path
 from unittest import mock
+import unittest
 
 from composecheck import cli, sources, values
 from composecheck.catalogue import Catalogue, CatalogueError
-from composecheck.definitions import defined, references
 from composecheck.deadline import Deadline
+from composecheck.definitions import defined, references
 from composecheck.exits import DidNotRun, InputError
 from composecheck.interpolation import whole_reference
 from composecheck.orchestrator import Orchestrator
 from composecheck.rules import environment as env_rules
 from composecheck.rules.base import Outcome, Rule, ServiceRule, TreeRule
+from composecheck.rules.environment import Secret005
 from composecheck.rules.layout import Layout001
 from composecheck.rules.names import Naming001
 from composecheck.rules.registry import RULES
-from composecheck.rules.environment import Secret005
 from composecheck.rules.resources import Config003, Secret003
 from composecheck.rules.service import Service005, Service006
 from composecheck.rules.struct import Struct006
@@ -341,7 +345,3 @@ class TheSourcesReadErrors(unittest.TestCase):
 class TheMarks(unittest.TestCase):
     def test_a_mark_records_its_kind_and_place(self):
         self.assertEqual(Mark("alias", 1, 2, "x").kind, "alias")
-
-
-if __name__ == "__main__":
-    unittest.main()

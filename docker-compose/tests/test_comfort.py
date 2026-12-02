@@ -1,8 +1,12 @@
+# python-kind: test
 """The comfort corpus (P9-1, P9-4; test strategy section 6; PRD AC13): the standard's own examples pass every rule, and
 the verdict on them is recorded as the expected output (expected.json) and compared on every run."""
+
+from __future__ import annotations
+
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from composecheck import cli
 from composecheck import sources, values
@@ -44,7 +48,3 @@ class TheComfortCorpus(unittest.TestCase):
         code, out, _ = run_cli()
         self.assertEqual(code, 0)
         self.assertEqual(out, (CORPUS / "expected.json").read_text(encoding="utf-8"))
-
-
-if __name__ == "__main__":
-    unittest.main()

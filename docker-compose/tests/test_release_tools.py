@@ -1,19 +1,28 @@
+# python-kind: test
 """The release tools (Compose decision 015): bump_version, release_pack, release and plugin_install. They are tested
 without git, gh or claude: the tools take the folder to work in, and the commands are run against fakes."""
+
+from __future__ import annotations
+
 import json
 import os
+from pathlib import Path
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
-import unittest
-from pathlib import Path
 from unittest import mock
+import unittest
 
 from tools import (
-    build_plugin, bump_version, plugin_install, release, release_common,
-    release_pack, release_text,
+    build_plugin,
+    bump_version,
+    plugin_install,
+    release,
+    release_common,
+    release_pack,
+    release_text,
 )
 
 DOCKER = Path(bump_version.ROOT)
@@ -408,7 +417,3 @@ class ThePluginInstall(unittest.TestCase):
             self.assertEqual(plugin_install.main(), 1)
         with mock.patch.object(plugin_install, "install"):
             self.assertEqual(plugin_install.main(), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

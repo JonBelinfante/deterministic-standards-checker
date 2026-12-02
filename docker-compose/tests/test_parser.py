@@ -1,5 +1,9 @@
+# python-kind: test
 """The YAML subset parser (P1-1 to P1-6; design 4.8; PRD section 14). Each construct is tested on a small input, and
 each error at the line and column it is reported at (P1-5)."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.yaml.errors import ParseError
@@ -301,7 +305,3 @@ class TheParseIsDeterministic(unittest.TestCase):
         second = parse(data)
         self.assertEqual(first.tree.keys(), second.tree.keys())
         self.assertEqual(first.marks, second.marks)
-
-
-if __name__ == "__main__":
-    unittest.main()

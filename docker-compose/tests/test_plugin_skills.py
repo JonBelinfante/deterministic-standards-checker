@@ -1,7 +1,11 @@
+# python-kind: test
 """The plugin's skills are effective: the example they teach conforms, and every rule they name exists."""
+
+from __future__ import annotations
+
+from pathlib import Path
 import re
 import unittest
-from pathlib import Path
 
 from composecheck.catalogue import Catalogue
 from composecheck.rules.registry import RULES
@@ -35,7 +39,3 @@ class TheSkills(unittest.TestCase):
         text = self.text("compose-standard")
         for name in ("SECRET-005", "SECRET-007", "SECRET-008"):
             self.assertIn(name, text)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,8 +1,12 @@
+# python-kind: test
 """Golden tests (PRD AC6; test strategy section 1): every implemented rule judges each clause's pass sample as passing and
 its fail sample as failing. The clauses are in tools/clauses/. A sample with no clause, or a clause with no sample,
 fails. Each sample is run through the orchestrator with that one rule, so the rule is judged as the checker judges it."""
-import unittest
+
+from __future__ import annotations
+
 from pathlib import Path
+import unittest
 
 from composecheck import sources, values
 from composecheck.catalogue import Catalogue
@@ -65,7 +69,3 @@ class GoldenSamples(unittest.TestCase):
                 for sample in (GOLDEN / rule.id / folder).glob("*.yaml"):
                     with self.subTest(rule=rule.id, sample=sample.name):
                         self.assertIn(sample.stem, named)
-
-
-if __name__ == "__main__":
-    unittest.main()

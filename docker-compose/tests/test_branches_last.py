@@ -1,4 +1,8 @@
+# python-kind: test
 """The last branches of the parser and the schema that the other tests do not reach (coverage, PRD AC6)."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.schema.registry import default_registry
@@ -35,7 +39,3 @@ class TheRemainingBranches(unittest.TestCase):
     def test_an_unevaluated_property_rule_on_a_scalar_is_not_judged(self):
         validator = Validator({}, default_registry())
         self.assertEqual(validator.validate(parse(b"x\n").tree, {"unevaluatedProperties": False}), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

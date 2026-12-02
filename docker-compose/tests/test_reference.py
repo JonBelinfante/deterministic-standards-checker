@@ -1,12 +1,16 @@
+# python-kind: test
 """The reference results for the schema validator (test strategy, section 4): for 30 invalid files, the checker reports
 the same failing paths as the official JSON Schema validator did in one run (tools/reference_run.py). The official run is
 not repeated here; its results are recorded in testdata/reference/expected.json."""
+
+from __future__ import annotations
+
 import contextlib
 import io
 import json
-import unittest
 from pathlib import Path
 from unittest import mock
+import unittest
 
 from composecheck.schema import pin
 from composecheck.schema.validator import tree_problems
@@ -73,7 +77,3 @@ class TheRecordIsCurrent(unittest.TestCase):
         before = reference_digest.inputs_sha256()
         with mock.patch.object(reference_digest, "REFERENCE", REFERENCE.parent / "reference-elsewhere"):
             self.assertNotEqual(reference_digest.inputs_sha256(), before)
-
-
-if __name__ == "__main__":
-    unittest.main()

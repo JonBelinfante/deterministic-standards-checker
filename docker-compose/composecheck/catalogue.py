@@ -1,3 +1,4 @@
+# python-kind: library
 """The rule catalogue: why each rule exists, how to fix it, which principles it serves.
 
 Read from `composecheck/data/rules.json`, the single source of the rule texts (PRD F10, AC5).
@@ -8,12 +9,11 @@ This is the Compose checker's own copy of the pattern; it does not import the Ba
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import json
-import pkgutil
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+import pkgutil
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "data" / "rules.json"
 
@@ -84,7 +84,7 @@ class Catalogue:
                 raise CatalogueError(f"rule {rule.id} has no {field}")
 
     @classmethod
-    def load(cls, path: Optional[Path] = None) -> "Catalogue":
+    def load(cls, path: Path | None = None) -> "Catalogue":
         """The catalogue in `path`, or, by default, the one packed with the checker (it also works from a zipapp)."""
         if path is None:
             raw = pkgutil.get_data("composecheck", "data/rules.json")

@@ -1,10 +1,20 @@
+# python-kind: test
 """SECRET-007 and SECRET-008, the shared facts they use (sensitive.py, variables.py), and the opaque reports for
 `labels`, `build.args` and `secrets` (Compose decision 014; test strategy section 9)."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck import standard
 from composecheck.rules.secrets import Secret007, Secret008
-from composecheck.sensitive import is_sensitive, mounted_paths, name_parts, names_a_location, words_of
+from composecheck.sensitive import (
+    is_sensitive,
+    mounted_paths,
+    name_parts,
+    names_a_location,
+    words_of,
+)
 from composecheck.sources import SourceFile
 from composecheck.variables import environment_entries
 from composecheck.yaml.parser import parse
@@ -138,7 +148,3 @@ class TheMountedSecretsRule(unittest.TestCase):
         text = "services:\n  web:\n    image: x\n    environment:\n      A_FILE: /run/secrets/a\n"
         [found] = findings(Secret008(), text)
         self.assertIn("/run/secrets/a", found.detail)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,4 +1,8 @@
+# python-kind: test
 """The per-file time limit (P2-7, P2-12; design 8a). A controlled clock is used, so the tests never depend on real time."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.deadline import LIMIT_NANOSECONDS, Deadline, deadline_factory
@@ -51,7 +55,3 @@ class TheTimeLimit(unittest.TestCase):
         orchestrator = Orchestrator(catalogue(entry("CMP-TEST-001")), [fast], deadline_factory(clock))
         results = orchestrator.check([SourceFile("a.yaml", b"", None)])
         self.assertEqual(results[0].applied, ["CMP-TEST-001"])
-
-
-if __name__ == "__main__":
-    unittest.main()

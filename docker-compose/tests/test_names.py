@@ -1,4 +1,8 @@
+# python-kind: test
 """DNS label names (F-3) at their boundaries, and the placeholder list against NAMING-001 (F-1)."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck import standard
@@ -36,7 +40,3 @@ class ThePlaceholderList(unittest.TestCase):
         for noun in ("service", "network", "volume", "secret", "config"):
             self.assertIn(noun, text)
         self.assertEqual(len(standard.NAME_SECTIONS), 5)
-
-
-if __name__ == "__main__":
-    unittest.main()

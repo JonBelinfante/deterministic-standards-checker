@@ -1,9 +1,13 @@
+# python-kind: test
 """The input files (P2-1, P2-2; PRD section 10): root-relative paths, byte order, repeats, the kind line, and refusals.
 Each test writes into its own temporary directory."""
+
+from __future__ import annotations
+
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import sources
 from composecheck.exits import InputError
@@ -94,7 +98,3 @@ class TheSources(unittest.TestCase):
         name = self.write("bad.yaml", b"\xff\xfe")
         [source] = sources.load(self.root, [name])
         self.assertIsNone(source.text)
-
-
-if __name__ == "__main__":
-    unittest.main()

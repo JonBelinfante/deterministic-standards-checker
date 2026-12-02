@@ -1,5 +1,7 @@
+# python-kind: library
 """The error the parser raises: one plain message at one line and column (PRD section 11, STRUCT-001)."""
 
+from __future__ import annotations
 
 class ParseError(Exception):
     def __init__(self, message: str, line: int, column: int) -> None:

@@ -1,13 +1,17 @@
+# python-kind: test
 """A finding names the variable or key, never its value (Compose decision 007 / security review, 21 November 2026).
 
 The verdict goes to terminals, CI logs, the plugin hook (and so to the model) and stored JSON. A secret that sits in a value
 must never be printed back. The test plants one marker in every kind of value position, runs the whole checker, and requires
 that the marker appears in no output: text, JSON or standard error.
 """
+
+from __future__ import annotations
+
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli
 
@@ -74,7 +78,3 @@ class NothingSecretIsEchoed(unittest.TestCase):
         _, out, _ = self.run_cli("text")
         for rule in ("CMP-SECRET-005", "CMP-SECRET-007", "CMP-ENV-005", "CMP-ENV-001"):
             self.assertIn(rule, out)
-
-
-if __name__ == "__main__":
-    unittest.main()

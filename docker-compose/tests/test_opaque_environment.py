@@ -1,8 +1,18 @@
+# python-kind: test
 """An environment the checker cannot see (an alias, or a merge key) is reported by the rules that judge it, not passed
 silently (PRD AC6; test strategy section 9). The file keeps its STRUCT-007 finding as well."""
+
+from __future__ import annotations
+
 import unittest
 
-from composecheck.rules.environment import Env002, Env004, Env005, Secret005, Secret006
+from composecheck.rules.environment import (
+    Env002,
+    Env004,
+    Env005,
+    Secret005,
+    Secret006,
+)
 from composecheck.sources import SourceFile
 from composecheck.yaml.parser import parse
 
@@ -52,7 +62,3 @@ class TheOpaqueEnvironment(unittest.TestCase):
         text = ("# compose-kind: complete\nservices:\n  pg:\n    image: postgres:16\n"
                 "    environment:\n      POSTGRES_USER: ${PG_USER:?set PG_USER}\n")
         self.assertEqual(Secret006().check(source_of(text)).findings, [])
-
-
-if __name__ == "__main__":
-    unittest.main()

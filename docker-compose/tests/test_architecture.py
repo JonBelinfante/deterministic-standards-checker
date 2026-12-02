@@ -1,9 +1,13 @@
+# python-kind: test
 """The architecture (P0-4; design 4.4; test strategy section 7). Every module of the checker is read as syntax and held to
 an explicit table: what it may import, whether it may use the clock, the network, processes or the environment, and
 whether it may open files. The checker never imports bashcheck (decision 001)."""
+
+from __future__ import annotations
+
 import ast
-import unittest
 from pathlib import Path
+import unittest
 
 PACKAGE = Path(__file__).resolve().parent.parent / "composecheck"
 
@@ -88,18 +92,34 @@ def modules():
         yield path.relative_to(PACKAGE).with_suffix("").as_posix(), path
 
 
-def package_targets(key: str, tree: ast.AST):
+def _from_targets(node: ast.ImportFrom) -> set[str]:
+    # The package modules that one `from` import names.
+    parts = node.module.split(".")
+    if parts[0] != "composecheck":
+        return set()
+    path = "/".join(parts[1:])
+    if path in ALLOWED:
+        return {path}
+    return {"/".join(parts[1:] + [alias.name]) for alias in node.names}
+
+
+def _import_targets(node: ast.Import) -> set[str]:
+    # The package modules that one `import` names.
+    return {
+        "/".join(alias.name.split(".")[1:])
+        for alias in node.names
+        if alias.name.startswith("composecheck.")
+    }
+
+
+def package_targets(tree: ast.AST) -> set[str]:
     """The modules of this package that a file imports, as keys of ALLOWED."""
-    parts = key.split("/")
-    package = parts[:-1]
     found = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.level > 0:
-            base = package[: len(package) - (node.level - 1)]
-            if node.module:
-                found.add("/".join(base + node.module.split(".")))
-            else:
-                found.update("/".join(base + [alias.name]) for alias in node.names)
+        if isinstance(node, ast.ImportFrom) and node.level == 0:
+            found |= _from_targets(node)
+        elif isinstance(node, ast.Import):
+            found |= _import_targets(node)
     return found
 
 
@@ -120,10 +140,16 @@ class TheArchitecture(unittest.TestCase):
             with self.subTest(module=key):
                 self.assertIn(key, ALLOWED)
 
+    def test_no_module_imports_relatively(self):
+        for key, path in modules():
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.ImportFrom):
+                    self.assertEqual(node.level, 0, key)
+
     def test_every_module_imports_only_what_the_table_allows(self):
         for key, path in modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
-            for target in package_targets(key, tree):
+            for target in package_targets(tree):
                 with self.subTest(module=key, imports=target):
                     self.assertIn(target, ALLOWED[key])
 
@@ -163,7 +189,3 @@ class TheArchitecture(unittest.TestCase):
                     name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
                     with self.subTest(module=key):
                         self.assertNotIn(name, {"open", "read_bytes", "read_text"})
-
-
-if __name__ == "__main__":
-    unittest.main()

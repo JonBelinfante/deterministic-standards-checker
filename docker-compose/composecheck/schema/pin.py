@@ -1,14 +1,17 @@
+# python-kind: library
 """The pinned Compose schema (decisions 002 and 003). It is read from the packaged file, its SHA-256 is checked
 against the pin, and every keyword in it must be one the validator supports. Any mismatch is the checker did not run
 (exit 3): the schema is never used if it is not the pinned one."""
+
+from __future__ import annotations
+
 import hashlib
 import json
 import pkgutil
-from typing import Optional
 
-from ..exits import DidNotRun
-from .keywords.base import ANNOTATIONS
-from .registry import default_registry
+from composecheck.exits import DidNotRun
+from composecheck.schema.keywords.base import ANNOTATIONS
+from composecheck.schema.registry import default_registry
 
 COMMIT = "3a4a6995e4a971f6173dff9130cb3e38e6738651"
 SHA256 = "d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64"
@@ -18,7 +21,7 @@ SINGLE_SCHEMAS = ("additionalProperties", "unevaluatedProperties")
 SCHEMA_MAPS = ("properties", "patternProperties", "$defs")
 SCHEMA_LISTS = ("allOf", "anyOf", "oneOf")
 
-_cache: Optional[dict] = None
+_cache: dict | None = None
 
 
 def check_bytes(data: bytes, expected_sha256: str = SHA256) -> dict:

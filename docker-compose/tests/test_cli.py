@@ -1,14 +1,23 @@
+# python-kind: test
 """The command line end to end (P2-9, P2-10; design section 6): exit codes 0, 1, 2 and 3, the output formats, and the
 `rules`, `explain` and `version` commands. Each test writes into its own temporary directory."""
+
+from __future__ import annotations
+
 import io
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli
 from composecheck.catalogue import Catalogue
-from composecheck.exits import EXIT_CONFORMS, EXIT_DID_NOT_RUN, EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR
+from composecheck.exits import (
+    EXIT_CONFORMS,
+    EXIT_DID_NOT_RUN,
+    EXIT_DOES_NOT_CONFORM,
+    EXIT_INPUT_ERROR,
+)
 from composecheck.rules.base import Outcome, Rule
 from composecheck.version import __version__
 
@@ -121,7 +130,3 @@ class TheCommandLine(unittest.TestCase):
         self.assertEqual(code, EXIT_CONFORMS)
         self.assertEqual(out, f"composecheck {__version__}\n")
 
-
-
-if __name__ == "__main__":
-    unittest.main()

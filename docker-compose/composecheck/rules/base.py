@@ -1,3 +1,4 @@
+# python-kind: library
 """What a rule is (design section 4.2).
 
 A rule is a class with an ID and one hook. The base class owns `check`, so a rule cannot override it, and the guards
@@ -8,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from ..services import service_entries
-from ..sources import SourceFile
+from composecheck.services import service_entries
+from composecheck.sources import SourceFile
 
 
 @dataclass(frozen=True)

@@ -1,9 +1,13 @@
+# python-kind: test
 """Random input through the YAML parser (test strategy section 13, item 2). Any bytes or text give a tree or a ParseError and never
 another exception: any other exception would become exit 3, which is a checker fault and not a finding. The cases are seeded, so
 the run is the same every time."""
+
+from __future__ import annotations
+
+from pathlib import Path
 import random
 import unittest
-from pathlib import Path
 
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.parser import parse
@@ -73,7 +77,3 @@ class TheSameInput(unittest.TestCase):
             text = "".join(rng.choice(PIECES) for _ in range(rng.randrange(40)))
             first, second = attempt(text), attempt(text)
             self.assertEqual(first, second)
-
-
-if __name__ == "__main__":
-    unittest.main()

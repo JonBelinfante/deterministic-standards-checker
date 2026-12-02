@@ -1,13 +1,16 @@
+# python-kind: library
 """The reading position: lines, byte columns, blank and comment lines, end of value, and document markers.
 
 Position reading only (design 4.8). No node is built here. Every error the parser raises goes through `error`, so it
 carries the line and column of the position named.
 """
-from bisect import bisect_right
-from typing import Optional
 
-from .errors import ParseError
-from .marks import MarkList
+from __future__ import annotations
+
+from bisect import bisect_right
+
+from composecheck.yaml.errors import ParseError
+from composecheck.yaml.marks import MarkList
 
 MAX_DEPTH = 64  # the nesting limit (decision 009); the parser is the only place it is counted
 FLOW_SPACE = " \t\n"
@@ -20,19 +23,19 @@ class Cursor:
         self.pos = 0
         self.marks = MarkList()
         self._starts = [0] + [i + 1 for i, char in enumerate(text) if char == "\n"]
-        self._scanned: Optional[int] = None  # the content position the last scan found
+        self._scanned: int | None = None  # the content position the last scan found
         self._scanned_indent = 0
 
     # Where we are.
 
-    def where(self, pos: Optional[int] = None) -> tuple:
+    def where(self, pos: int | None = None) -> tuple:
         """The 1-based line and byte column of a position (default: the cursor)."""
         p = self.pos if pos is None else pos
         line = bisect_right(self._starts, p)
         start = self._starts[line - 1]
         return line, len(self.text[start:p].encode("utf-8")) + 1
 
-    def indent(self, pos: Optional[int] = None) -> int:
+    def indent(self, pos: int | None = None) -> int:
         """The indentation of a position: its column in characters, counted from the start of its line (0-based)."""
         p = self.pos if pos is None else pos
         line_start = self._starts[bisect_right(self._starts, p) - 1]
@@ -40,11 +43,11 @@ class Cursor:
             line_start = 1  # a byte-order mark is not indentation
         return p - line_start
 
-    def error(self, message: str, pos: Optional[int] = None) -> None:
+    def error(self, message: str, pos: int | None = None) -> None:
         line, column = self.where(pos)
         raise ParseError(message, line, column)
 
-    def char(self, pos: Optional[int] = None) -> str:
+    def char(self, pos: int | None = None) -> str:
         p = self.pos if pos is None else pos
         return self.text[p] if p < self.size else ""
 
@@ -93,7 +96,7 @@ class Cursor:
 
     # Between lines.
 
-    def scan_from(self, start: int) -> Optional[int]:
+    def scan_from(self, start: int) -> int | None:
         """Move to the first content character at or after the line start `start`.
 
         Blank and comment lines are skipped. Returns the indentation (in characters) of that line, or None at the end.
@@ -125,7 +128,7 @@ class Cursor:
         self._scanned = self.size
         return None
 
-    def next_content_line(self) -> Optional[int]:
+    def next_content_line(self) -> int | None:
         """Move to the next content line, and return its indentation, or None at the end.
 
         A line already found by an earlier call is not skipped, so a parent container can look at the line a child
@@ -157,7 +160,7 @@ class Cursor:
         """True at a document start or end marker: a block ends here."""
         return self.at_document_marker() or self.at_document_end()
 
-    def enter(self, depth: int, pos: Optional[int] = None) -> None:
+    def enter(self, depth: int, pos: int | None = None) -> None:
         """Count one more level of nesting; more than MAX_DEPTH levels is an error."""
         if depth > MAX_DEPTH:
             self.error(f"the file nests more than {MAX_DEPTH} levels", pos)

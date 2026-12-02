@@ -1,12 +1,16 @@
+# python-kind: library
 """The per-file time limit: 5 seconds (Compose design section 8a; Bash decision 015).
 
 This is the only module that reads the clock. Reaching the limit gives exit 3 and no verdict; it never changes a
 result. The limit is kept in whole nanoseconds, so no float is used.
 """
-import time
-from typing import Callable, Optional
 
-from .exits import DidNotRun
+from __future__ import annotations
+
+import time
+from typing import Callable
+
+from composecheck.exits import DidNotRun
 
 LIMIT_NANOSECONDS = 5 * 1_000_000_000
 
@@ -23,7 +27,7 @@ class Deadline:
             raise DidNotRun(f"the time limit of 5 seconds was reached at {where}")
 
 
-def deadline_factory(clock: Optional[Callable[[], int]] = None) -> Callable[[], Deadline]:
+def deadline_factory(clock: Callable[[], int] | None = None) -> Callable[[], Deadline]:
     """A function that starts a new deadline for each file. The default clock is the system's monotonic clock."""
     read = clock if clock is not None else time.monotonic_ns
     return lambda: Deadline(read)

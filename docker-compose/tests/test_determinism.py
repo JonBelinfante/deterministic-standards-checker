@@ -1,10 +1,14 @@
+# python-kind: test
 """Determinism (PRD AC1, AC2; test strategy section 2): the same input gives byte-identical output on repeat, in any file
 order, from any working directory, and under any locale or environment."""
+
+from __future__ import annotations
+
 import io
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli
 
@@ -65,7 +69,3 @@ class TheOutput(unittest.TestCase):
 
     def test_text_output_is_stable_too(self):
         self.assertEqual(self.run_check(["a.yaml"], fmt="text"), self.run_check(["a.yaml"], fmt="text"))
-
-
-if __name__ == "__main__":
-    unittest.main()

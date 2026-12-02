@@ -1,5 +1,8 @@
+# python-kind: library
 """The house lists that rule texts quote (design 4.1, F-1). A test checks that each list appears in its rule's text
 in rules.json, so the code and the standard cannot drift apart. Only the lists the rules use are here."""
+
+from __future__ import annotations
 
 EXTENSION_PREFIX = "x-"
 TOP_LEVEL_ORDER = ("services", "networks", "volumes", "configs", "secrets")

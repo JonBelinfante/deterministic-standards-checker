@@ -1,14 +1,21 @@
+# python-kind: library
 """Block structure: mappings and sequences by indentation, and the nodes that hang from them (design 4.8).
 
 Each function is entered with the cursor on the first character of its node. A container reads its entries while
 the lines stay at its indentation, and leaves the cursor on the first line it does not own (see Cursor.next_content_line).
 """
-from typing import Optional
 
-from .cursor import Cursor
-from .flow import read_flow
-from .scalars import read_block_scalar, read_name, read_plain_block, read_quoted
-from .tree import Alias, Mapping, Scalar, Sequence
+from __future__ import annotations
+
+from composecheck.yaml.cursor import Cursor
+from composecheck.yaml.flow import read_flow
+from composecheck.yaml.scalars import (
+    read_block_scalar,
+    read_name,
+    read_plain_block,
+    read_quoted,
+)
+from composecheck.yaml.tree import Alias, Mapping, Scalar, Sequence
 
 _BLANK_AFTER = ("", " ", "\t", "\n")
 
@@ -17,7 +24,7 @@ def _is_dash(cur: Cursor) -> bool:
     return cur.char() == "-" and cur.char(cur.pos + 1) in _BLANK_AFTER
 
 
-def _find_colon(cur: Cursor) -> Optional[int]:
+def _find_colon(cur: Cursor) -> int | None:
     """The position of a `: ` (or a colon at the end of the line) on this line, before any comment."""
     text = cur.text
     start = cur.pos

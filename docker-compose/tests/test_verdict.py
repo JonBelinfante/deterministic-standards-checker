@@ -1,4 +1,8 @@
+# python-kind: test
 """The verdict (P2-5, P2-6; PRD AC9 to AC11): text and JSON, the header, and the wording."""
+
+from __future__ import annotations
+
 import json
 import unittest
 
@@ -77,7 +81,3 @@ class TheVerdict(unittest.TestCase):
     def test_a_file_with_no_findings_conforms_and_the_run_conforms(self):
         self.assertTrue(self.build(self.clean).conforms)
         self.assertFalse(self.build(self.clean, self.broken).conforms)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,12 +1,16 @@
+# python-kind: test
 """The single-file deliverable (P10 B-1, B-3; PRD AC15, AC17): the same bytes on every build, it runs from any folder
 with only the interpreter (python3 -I), and it carries the schema notice."""
+
+from __future__ import annotations
+
 import hashlib
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
-from pathlib import Path
 
 from tools import build_zipapp
 
@@ -56,7 +60,3 @@ class TheSingleFile(unittest.TestCase):
             cwd=self._dir.name, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)
-
-
-if __name__ == "__main__":
-    unittest.main()

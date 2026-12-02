@@ -1,10 +1,15 @@
+# python-kind: library
 """Service rules: SERVICE-001 (image or build), SERVICE-003 (container_name and replicas), SERVICE-004 (relative build
 context), SERVICE-005 (one Dockerfile source), SERVICE-006 (long-form depends_on). SERVICE-002 is in names.py.
 Each service is judged on its own; SERVICE-006 also reads the other services of the file."""
+
+from __future__ import annotations
+
 import re
-from ..services import service_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, ServiceRule
+
+from composecheck.rules.base import Finding, Outcome, ServiceRule
+from composecheck.services import service_entries
+from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 CONTAINER_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 CONDITIONS = ("service_started", "service_healthy", "service_completed_successfully")

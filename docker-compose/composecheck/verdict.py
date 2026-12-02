@@ -1,3 +1,4 @@
+# python-kind: library
 """The verdict: the results of one run, rendered as text or JSON (design section 6).
 
 Holds no rule logic and does not know how a finding was found. The header takes the checker version and the inputs as
@@ -5,12 +6,12 @@ arguments; the schema SHA-256 joins it when the schema validator is built (phase
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
+import json
+from typing import Sequence
 
-from .catalogue import Catalogue
-from .orchestrator import FileResult
+from composecheck.catalogue import Catalogue
+from composecheck.orchestrator import FileResult
 
 CHECKER = "composecheck"
 
@@ -18,7 +19,7 @@ CHECKER = "composecheck"
 @dataclass(frozen=True)
 class Verdict:
     header: dict
-    files: List[FileResult]
+    files: list[FileResult]
 
     @property
     def conforms(self) -> bool:
@@ -26,7 +27,7 @@ class Verdict:
 
 
 def build(catalogue: Catalogue, results: Sequence[FileResult], *, rules_checked: int, checker_version: str,
-          inputs: Sequence[str], env_files: Sequence[str], extra_header: Optional[dict] = None) -> Verdict:
+          inputs: Sequence[str], env_files: Sequence[str], extra_header: dict | None = None) -> Verdict:
     header = {
         "checker": CHECKER,
         "checkerVersion": checker_version,

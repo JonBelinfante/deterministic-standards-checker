@@ -1,4 +1,8 @@
+# python-kind: test
 """Interpolation references (F-2; decision 011): every form ENV-001 names is read, and nothing is expanded."""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.interpolation import references, whole_reference
@@ -42,7 +46,3 @@ class TheReferences(unittest.TestCase):
         self.assertIsNone(whole_reference("x${PORT}"))
         self.assertIsNone(whole_reference("${A}${B}"))
         self.assertIsNone(whole_reference("$PORT"))
-
-
-if __name__ == "__main__":
-    unittest.main()

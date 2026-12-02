@@ -1,5 +1,9 @@
+# python-kind: library
 """Marks: where a file uses an anchor, an alias, a merge key or a second document. STRUCT-007 reports them. They are
 recorded, never resolved (PRD section 14; design 4.8)."""
+
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import Iterator
 
