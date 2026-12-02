@@ -16,6 +16,13 @@ from composecheck.sources import SourceFile
 from composecheck.yaml.parser import parse
 
 SKILLS = Path(__file__).resolve().parent.parent / "plugin" / "skills"
+RULE_NAME = re.compile(
+    r"""
+    \b(?:STRUCT|LAYOUT|SERVICE|NETWORK|VOLUME|SECRET|CONFIG|NAMING|ENV)
+    -\d{3}\b
+    """,
+    re.VERBOSE,
+)
 
 
 class TheSkills(unittest.TestCase):
@@ -47,11 +54,7 @@ class TheSkills(unittest.TestCase):
         }
         for skill in ("compose-standard", "compose-check"):
             for name in set(
-                re.findall(
-                    r"\b(?:STRUCT|LAYOUT|SERVICE|NETWORK|VOLUME|SECRET|CONFIG|"
-                    r"NAMING|ENV)-\d{3}\b",
-                    self.text(skill)
-                )
+                RULE_NAME.findall(self.text(skill))
             ):
                 self.assertIn(name, known, f"{skill} names {name}")
 

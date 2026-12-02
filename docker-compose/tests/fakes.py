@@ -22,6 +22,10 @@ from composecheck.catalogue import Catalogue
 from composecheck.rules.base import Finding, Outcome, Rule
 from composecheck.sources import SourceFile
 
+FAMILY = "TEST"
+NAME = "name"
+ID = "id"
+
 
 def entry(
     rule_id: str, stage: int = 1, principles: Sequence[str] = ("P1",)
@@ -37,9 +41,9 @@ def entry(
         An entry as rules.json holds it.
     """
     return {
-        "id": rule_id,
-        "family": "TEST",
-        "table": "TEST",
+        ID: rule_id,
+        "family": FAMILY,
+        "table": FAMILY,
         "stage": stage,
         "principles": list(principles),
         "text": f"Text of {rule_id}.",
@@ -60,11 +64,11 @@ def catalogue(*entries: dict[str, object]) -> Catalogue:
         The catalogue.
     """
     data = {
-        "standard": {"name": "Test standard", "version": 1},
+        "standard": {NAME: "Test standard", "version": 1},
         "constitutionVersion": 1,
         "principles": [
-            {"id": "P1", "name": "Fail predictably"},
-            {"id": "P2", "name": "Explicit over implicit"},
+            {ID: "P1", NAME: "Fail predictably"},
+            {ID: "P2", NAME: "Explicit over implicit"},
         ],
         "rules": list(entries),
     }

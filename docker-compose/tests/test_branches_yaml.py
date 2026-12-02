@@ -46,7 +46,7 @@ class TheKeysAndMappings(unittest.TestCase):
         fails("a: 1\n&b: 2\n", "cannot be used on a key")
 
     def test_a_quoted_key_is_read_in_block_form(self):
-        root = parse(b'"a": 1\n\'b\': 2\n').tree
+        root = parse(b"\"a\": 1\n'b': 2\n").tree
         self.assertEqual(root.keys(), ["a", "b"])
 
     def test_a_quoted_key_must_be_followed_by_a_colon(self):
@@ -61,6 +61,8 @@ class TheKeysAndMappings(unittest.TestCase):
     def test_a_mapping_cannot_start_after_a_quoted_key_on_the_same_line(self):
         fails('a: "b": c\n', "cannot start on this line")
 
+
+class TheItemsAndValues(unittest.TestCase):
     def test_a_sequence_item_with_an_anchor_and_a_mapping(self):
         root = parse(b"- &x a: 1\n     b: 2\n").tree
         self.assertEqual(root.items[0].keys(), ["a", "b"])
@@ -117,7 +119,7 @@ class TheFlowCollections(unittest.TestCase):
         fails("a: {? b: 1}\n", "complex keys")
 
     def test_a_quoted_key_in_a_flow_mapping(self):
-        root = parse(b'a: {"b": 1, \'c\': 2}\n').tree
+        root = parse(b"a: {\"b\": 1, 'c': 2}\n").tree
         self.assertEqual(root.get("a").keys(), ["b", "c"])
 
     def test_a_flow_key_cannot_be_missing(self):
@@ -129,7 +131,7 @@ class TheFlowCollections(unittest.TestCase):
 
     def test_the_merge_key_is_marked_in_a_flow_mapping(self):
         document = parse(b"a: {<<: {x: 1}}\n")
-        self.assertEqual([m.kind for m in document.marks], ["merge"])
+        self.assertEqual([mark.kind for mark in document.marks], ["merge"])
 
     def test_a_flow_key_without_a_colon_has_an_empty_value(self):
         root = parse(b"a: {b}\n").tree
@@ -161,7 +163,7 @@ class TheDocumentMarkers(unittest.TestCase):
 
     def test_two_start_markers_at_the_start_mark_the_second_document(self):
         document = parse(b"---\n---\na: 1\n")
-        self.assertEqual([m.kind for m in document.marks], ["document"])
+        self.assertEqual([mark.kind for mark in document.marks], ["document"])
 
     def test_a_document_end_marker_at_the_start_is_refused(self):
         fails("...\na: 1\n", "end marker")

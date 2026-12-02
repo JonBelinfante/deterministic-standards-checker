@@ -19,6 +19,7 @@ from tools import build_zipapp
 
 ROOT = Path(__file__).resolve().parent.parent
 COMFORT = ROOT / "testdata" / "comfort"
+TIMEOUT = 120
 
 
 class TheSingleFile(unittest.TestCase):
@@ -40,7 +41,9 @@ class TheSingleFile(unittest.TestCase):
         digest = build_zipapp.build(str(self.out))
         data = (self.out / "composecheck.pyz").read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
-        self.assertEqual((self.out / "composecheck.pyz.sha256").read_text(),
+        self.assertEqual((self.out / "composecheck.pyz.sha256").read_text(
+            encoding="utf-8"
+        ),
                          f"{digest}  composecheck.pyz\n")
 
     def test_it_carries_the_packaged_data_and_the_notice(self):
@@ -70,6 +73,9 @@ class TheSingleFile(unittest.TestCase):
              "medium.yaml",
              "large.yaml",
              "compose.override.yaml", "compose.prod.yaml"],
-            cwd=self._dir.name, capture_output=True, text=True)
+            cwd=self._dir.name, capture_output=True, text=True,
+            check=False,
+            timeout=TIMEOUT,
+        )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)

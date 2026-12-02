@@ -20,15 +20,32 @@ RULES = json.loads(
         / "composecheck"
         / "data"
         / "rules.json"
-    ).read_text()
+    ).read_text(encoding="utf-8")
 )["rules"]
 
 
-def text_of(rule_id):
+def text_of(rule_id: str) -> str:
+    """Give the text of a rule.
+
+    Args:
+        rule_id: The full ID.
+
+    Returns:
+        The text from rules.json.
+    """
     return next(rule["text"] for rule in RULES if rule["id"] == rule_id)
 
 
-def in_order(text, names):
+def in_order(text: str, names: tuple[str, ...]) -> bool:
+    """Say whether a text names things in an order.
+
+    Args:
+        text: The text.
+        names: The names, which the text puts in backquotes.
+
+    Returns:
+        True when each follows the one before.
+    """
     position = -1
     for name in names:
         found = text.find(f"`{name}`", position + 1)

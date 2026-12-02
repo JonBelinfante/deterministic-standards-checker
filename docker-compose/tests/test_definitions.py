@@ -19,7 +19,7 @@ from composecheck.yaml.parser import parse
 def _run(rule, text, kind="complete"):
     tree = parse(text.encode("utf-8")).tree
     return [
-        (f.line, f.column) for f
+        (item.line, item.column) for item
         in rule.check(SourceFile("a.yaml", text.encode(), kind, tree)).findings
     ]
 

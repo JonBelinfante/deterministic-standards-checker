@@ -14,7 +14,7 @@ from composecheck.orchestrator import FileResult, Report
 from tests.fakes import catalogue, entry
 
 
-def report(rule="CMP-TEST-001", line=2, column=1, detail="a bad thing"):
+def _report(rule="CMP-TEST-001", line=2, column=1, detail="a bad thing"):
     return Report(
         rule=rule,
         stage=1,
@@ -36,7 +36,7 @@ class TheVerdict(unittest.TestCase):
             None,
             applied=["CMP-TEST-001"],
             not_applicable=["CMP-TEST-002"],
-                                 reports=[report()])
+                                 reports=[_report()])
 
     def build(self, *files):
         return verdict.build(

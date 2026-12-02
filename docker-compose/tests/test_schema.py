@@ -7,10 +7,10 @@ the pin refuses a changed file and an unsupported keyword.
 
 from __future__ import annotations
 
-import pkgutil
 from decimal import Decimal
 import hashlib
 import json
+import pkgutil
 import unittest
 
 from composecheck.exits import DidNotRunError
@@ -24,7 +24,7 @@ from composecheck.yaml.parser import parse
 def _check(text, schema):
     validator = Validator(schema, default_registry())
     return [
-        (p.path, p.message) for p
+        (problem.path, problem.message) for problem
         in validator.validate(parse(text.encode("utf-8")).tree, schema)
     ]
 
@@ -121,6 +121,8 @@ class TheKeywords(unittest.TestCase):
         schema = {"uniqueItems": True}
         self.assertEqual(_check("- 1\n- true\n", schema), [])
 
+
+class TheCombiningKeywords(unittest.TestCase):
     def test_all_of(self):
         schema = {"allOf": [{"type": "string"}, {"pattern": "^a"}]}
         self.assertEqual(_check("abc\n", schema), [])
@@ -245,7 +247,7 @@ def _open_packaged():
 
 def _problems(text, schema):
     return [
-        p.message for p
+        problem.message for problem
         in Validator(schema, default_registry()).validate(
             parse(text.encode()).tree, schema
         )

@@ -7,8 +7,8 @@ case each. The golden samples are checked against them when they exist.
 
 from __future__ import annotations
 
-from pathlib import Path
 import importlib.util
+from pathlib import Path
 import unittest
 
 from composecheck.catalogue import ID_PREFIX, Catalogue

@@ -23,12 +23,12 @@ from composecheck.exits import DidNotRunError, InputError
 from composecheck.interpolation import whole_reference
 from composecheck.orchestrator import Orchestrator
 from composecheck.rules.base import Outcome, Rule, ServiceRule, TreeRule
+from composecheck.rules.declared import Config003, Secret003
 from composecheck.rules.environment import Secret005
-from composecheck.rules.ports import Env005, split_outside_braces
 from composecheck.rules.layout import Layout001
 from composecheck.rules.names import Naming001
+from composecheck.rules.ports import Env005, split_outside_braces
 from composecheck.rules.registry import RULES
-from composecheck.rules.declared import Config003, Secret003
 from composecheck.rules.service import Service005, Service006
 from composecheck.rules.structure import Struct006
 from composecheck.schema import pin
@@ -310,7 +310,7 @@ class TheEnvironmentBranches(unittest.TestCase):
 class TheSchemaBranches(unittest.TestCase):
     def check(self, text, schema):
         return [
-            (p.path, p.message) for p in Validator(
+            (problem.path, problem.message) for problem in Validator(
                 schema, default_registry()
             ).validate(
             parse(text.encode()).tree, schema)]

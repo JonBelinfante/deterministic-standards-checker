@@ -309,7 +309,9 @@ class TheArchitecture(unittest.TestCase):
 
     def test_no_module_imports_bashcheck_or_an_unlisted_module(self):
         for key, path in _modules():
-            names = _imported_names(ast.parse(path.read_text(encoding="utf-8")))
+            names = _imported_names(
+                ast.parse(path.read_text(encoding="utf-8"))
+            )
             self.assertNotIn("bashcheck", names, key)
             for name in names:
                 with self.subTest(module=key, imports=name):
@@ -319,7 +321,9 @@ class TheArchitecture(unittest.TestCase):
 
     def test_only_the_deadline_module_reads_the_clock(self):
         for key, path in _modules():
-            names = _imported_names(ast.parse(path.read_text(encoding="utf-8")))
+            names = _imported_names(
+                ast.parse(path.read_text(encoding="utf-8"))
+            )
             if key == "deadline":
                 continue
             with self.subTest(module=key):

@@ -84,6 +84,8 @@ class _RootCopy(unittest.TestCase):
 
 
 class TheFirstRelease(_RootCopy):
+    """A first release."""
+
     def test_the_plan_raises_the_readme_and_its_release_date(self):
         readme = bump_version.plan(
             self.root, NEXT, "2026-12-01", 7, ""
@@ -134,6 +136,8 @@ class TheFirstRelease(_RootCopy):
 
 
 class ThePlaces(_RootCopy):
+    """The places that state the version."""
+
     def test_the_real_places_agree(self):
         self.assertEqual(bump_version.check(DOCKER), [])
 
@@ -175,6 +179,8 @@ class ThePlaces(_RootCopy):
 
 
 class TheBumpRefusals(_RootCopy):
+    """What the bump refuses, and what it writes."""
+
     def test_an_empty_unreleased_section_is_refused(self):
         (self.root / "CHANGELOG.md").write_text(
             "# Changelog\n\n## Unreleased\n\nNothing yet.\n\n## "

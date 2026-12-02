@@ -43,7 +43,15 @@ MERGED = (
 )
 
 
-def source_of(text):
+def source_of(text: str) -> SourceFile:
+    """Make a source from a text, as a complete file.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The parsed source.
+    """
     raw = text.encode("utf-8")
     document = parse(raw)
     return SourceFile(
@@ -56,7 +64,8 @@ class TheOpaqueEnvironment(unittest.TestCase):
         for rule in (Env002(), Env004(), Env005(), Secret005(), Secret006()):
             with self.subTest(rule=rule.rule_id):
                 details = [
-                    f.detail for f in rule.check(source_of(ANCHORED)).findings
+                    item.detail for item
+                    in rule.check(source_of(ANCHORED)).findings
                 ]
                 self.assertEqual(
                     details,
@@ -70,7 +79,8 @@ class TheOpaqueEnvironment(unittest.TestCase):
         for rule in (Env002(), Env005(), Secret005(), Secret006()):
             with self.subTest(rule=rule.rule_id):
                 details = [
-                    f.detail for f in rule.check(source_of(MERGED)).findings
+                    item.detail for item
+                    in rule.check(source_of(MERGED)).findings
                 ]
                 self.assertIn(
                     "the merge key `<<` hides values from the checker; write "

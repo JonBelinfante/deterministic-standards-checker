@@ -30,8 +30,8 @@ def _error_of(text):
 
 
 class _RaisedParseError:
-    # A context that records the ParseError raised inside it; the helpers
-    # above are not methods, so they cannot use assertRaises.
+    # A context that records the ParseError raised inside it; the
+    # helpers above are not methods, so they cannot use assertRaises.
     def __enter__(self):
         self.exception = None
         return self
@@ -211,7 +211,7 @@ class TheMarks(unittest.TestCase):
 
     def test_an_ampersand_or_star_in_text_is_not_a_mark(self):
         self.assertEqual(
-            _marks_of('a: "&x *y"  # &z *w\nb: x&y\nc: \'*q\'\n'), []
+            _marks_of("a: \"&x *y\"  # &z *w\nb: x&y\nc: '*q'\n"), []
         )
 
     def test_a_flow_anchor_is_marked(self):
@@ -227,7 +227,7 @@ class TheMarks(unittest.TestCase):
         document = parse("a: 1\n---\nb: 2\n".encode("utf-8"))
         self.assertEqual(document.tree.keys(), ["a"])
         self.assertEqual(
-            [(m.kind, m.line, m.column) for m in document.marks],
+            [(mark.kind, mark.line, mark.column) for mark in document.marks],
             [("document", 2, 1)]
         )
 
@@ -236,13 +236,17 @@ class TheMarks(unittest.TestCase):
         self.assertEqual(kinds, ["anchor", "alias", "anchor"])
 
 
-class TheErrors(unittest.TestCase):
+class _ErrorTests(unittest.TestCase):
     def _assert_error(self, text, line, column):
         caught = _error_of(text)
         self.assertEqual(
             (caught.line, caught.column), (line, column), caught.message
         )
         return caught
+
+
+class TheErrors(_ErrorTests):
+    """Errors inside one value or line."""
 
     def test_a_tab_in_the_indentation_is_reported(self):
         self._assert_error("a:\n\tb: 1\n", 2, 1)
@@ -277,6 +281,10 @@ class TheErrors(unittest.TestCase):
     def test_a_flow_collection_missing_a_comma_is_reported(self):
         # at the brace, where a comma or ] was due
         self._assert_error("a: [1 2 {x] \n", 1, 9)
+
+
+class TheMoreErrors(_ErrorTests):
+    """Errors of structure, escapes and documents."""
 
     def test_a_mapping_cannot_start_after_a_key_on_the_same_line(self):
         self._assert_error("a: b: c\n", 1, 5)  # at the second colon

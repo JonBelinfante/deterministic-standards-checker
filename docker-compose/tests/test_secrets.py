@@ -41,7 +41,9 @@ def _findings(rule, text):
 
 def _service_of(text):
     source = _source_of(text)
-    services = dict((k.value, v) for k, v in source.tree.entries)["services"]
+    services = dict(
+        (key.value, value) for key, value in source.tree.entries
+    )["services"]
     return services.entries[0][1]
 
 
@@ -126,7 +128,7 @@ class TheEnvironmentEntries(unittest.TestCase):
             "    B:\n      C:\n        d: 1\n"
         )
         self.assertEqual(
-            [(n, v) for n, v, _ in environment_entries(mapping)],
+            [(name, value) for name, value, _ in environment_entries(mapping)],
             [("A", "1"), ("B", None), ("C", "")]
         )
         listed = _service_of(
@@ -134,7 +136,7 @@ class TheEnvironmentEntries(unittest.TestCase):
             "     - B\n"
         )
         self.assertEqual(
-            [(n, v) for n, v, _ in environment_entries(listed)],
+            [(name, value) for name, value, _ in environment_entries(listed)],
             [("A", "1"), ("B", None)]
         )
 

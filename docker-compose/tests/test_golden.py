@@ -65,7 +65,7 @@ class GoldenSamples(unittest.TestCase):
                     self._judge_clause(rule, row)
 
     def _judge_clause(self, rule, row):
-        _, _, _, passing, failing = row
+        passing, failing = row[3], row[4]
         folder = GOLDEN / rule.rule_id
         passed = _judge(rule, folder / "pass" / f"{passing}.yaml")
         self.assertEqual(_found(passed, rule.rule_id), [])

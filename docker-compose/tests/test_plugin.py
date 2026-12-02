@@ -22,6 +22,7 @@ from tools import build_plugin
 ROOT = Path(__file__).resolve().parent.parent
 COMFORT = ROOT / "testdata" / "comfort"
 FAILING = ROOT / "testdata" / "reference" / "invalid"
+TIMEOUT = 120
 
 
 class ThePluginBuild(unittest.TestCase):
@@ -48,7 +49,10 @@ class ThePluginBuild(unittest.TestCase):
                               capture_output=True,
                               text=True,
                               env=environment,
-                              cwd=cwd or str(self.out))
+                              cwd=cwd or str(self.out),
+            check=False,
+            timeout=TIMEOUT,
+        )
 
     def test_the_build_has_the_parts_of_a_plugin(self):
         for relative in [
@@ -139,8 +143,10 @@ class TheWrapper(unittest.TestCase):
                               capture_output=True,
                               text=True,
                               env=environment,
-                              cwd=str(self.out)
-                          )
+                              cwd=str(self.out),
+            check=False,
+            timeout=TIMEOUT,
+        )
 
     def test_a_conforming_file_exits_zero_with_the_json_verdict(self):
         result = self.run_wrapper(
@@ -235,7 +241,7 @@ class TheWrapper(unittest.TestCase):
     def test_verify_compares_the_checker_with_a_published_checksum(self):
         digest = (
             self.out / "compose-standard" / "bin" / "composecheck.pyz.sha256"
-        ).read_text().split()[0]
+        ).read_text(encoding="utf-8").split()[0]
         self.assertEqual(self.run_wrapper("--verify", digest).returncode, 0)
         self.assertEqual(self.run_wrapper("--verify", "0" * 64).returncode, 3)
         self.assertEqual(

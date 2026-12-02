@@ -13,8 +13,8 @@ import unittest
 from composecheck import verdict
 from composecheck.definitions import key_node, references
 from composecheck.rules.environment import Secret005
-from composecheck.rules.ports import Env005
 from composecheck.rules.layout import Layout001
+from composecheck.rules.ports import Env005
 from composecheck.rules.resources import Volume005
 from composecheck.schema.registry import default_registry
 from composecheck.schema.validator import Validator
@@ -52,7 +52,10 @@ class TheArcs(unittest.TestCase):
             "1\n        target: 80\n"
         )
         self.assertEqual(
-            [f.detail for f in Env005().check(_source_of(text)).findings],
+            [
+                item.detail for item
+                in Env005().check(_source_of(text)).findings
+            ],
             ["the target must be a bare ${VAR} reference, not a literal"])
 
     def test_environment_206_to_205_an_expose_item_that_is_not_text(self):
