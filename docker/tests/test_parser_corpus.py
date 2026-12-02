@@ -1,4 +1,8 @@
-"""The sample corpus through the parser (P1-6, M1 "it parses") and random input through it (P1-8)."""
+# python-kind: test
+"""The sample corpus through the parser, and random input through it.
+
+See P1-6, M1 "it parses" and P1-8.
+"""
 import random
 import unittest
 from pathlib import Path
@@ -33,7 +37,9 @@ class TheCorpus(unittest.TestCase):
             tree = parse(path.read_bytes().decode("utf-8"))
             with self.subTest(file=path.name):
                 if tree.stages:
-                    self.assertEqual([s.is_final for s in tree.stages].count(True), 1)
+                    self.assertEqual(
+                        [s.is_final for s in tree.stages].count(True), 1
+                    )
                     self.assertTrue(tree.stages[-1].is_final)
 
     def test_the_parse_is_the_same_twice(self):
@@ -50,19 +56,56 @@ class TheRandomInput(unittest.TestCase):
     def test_ten_thousand_cases(self):
         rng = random.Random(20261121)
         seeds = [path.read_bytes().decode("utf-8") for path in FILES]
-        pieces = ["\\", "\n", "$(", ")", "`", "'", '"', "<<", "EOF", " && ", "|", ";", "\t", "#", "FROM ", "RUN ", "[", "]", "--",
-                  "=", "\r", "﻿", "\x00", "é", "{", "}", "(", "$((", "COPY ", "ONBUILD ", "HEALTHCHECK "]
+        pieces = [
+            "\\",
+            "\n",
+            "$(",
+            ")",
+            "`",
+            "'",
+            '"',
+            "<<",
+            "EOF",
+            " && ",
+            "|",
+            ";",
+            "\t",
+            "#",
+            "FROM ",
+            "RUN ",
+            "[",
+            "]",
+            "--",
+            "=",
+            "\r",
+            "﻿",
+            "\x00",
+            "é",
+            "{",
+            "}",
+            "(",
+            "$((",
+            "COPY ",
+            "ONBUILD ",
+            "HEALTHCHECK ",
+        ]
         for _ in range(10000):
             kind = rng.randrange(3)
             if kind == 0:
-                text = bytes(rng.randrange(256) for _ in range(rng.randrange(200))).decode("utf-8", "replace")
+                text = bytes(
+                    rng.randrange(256) for _ in range(rng.randrange(200))
+                ).decode("utf-8", "replace")
             elif kind == 1:
-                text = "".join(rng.choice(pieces) for _ in range(rng.randrange(40)))
+                text = "".join(
+                    rng.choice(pieces) for _ in range(rng.randrange(40))
+                )
             else:
                 text = rng.choice(seeds)
                 for _ in range(rng.randrange(1, 6)):
                     cut = rng.randrange(len(text) + 1)
-                    text = text[:cut] + rng.choice(pieces) + text[cut + rng.randrange(5):]
+                    text = text[:cut] + rng.choice(pieces) + text[
+                        cut + rng.randrange(5):
+                    ]
             try:
                 parse(text)
             except ParseError:

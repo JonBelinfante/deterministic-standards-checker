@@ -1,9 +1,14 @@
-"""A finding names the instruction, the variable, the flag or the fact, never a value (design section 6; the security review of
-21 November 2026).
+# python-kind: test
+"""A finding names things and facts, never a value.
 
-The verdict goes to terminals, CI logs, the plugin hook (and so to the model) and stored JSON. A secret that sits in a Dockerfile
-must never be printed back. The test plants one marker in every kind of value position, runs the whole checker, and requires that
-the marker appears in no output: text, JSON or standard error.
+It names the instruction, the variable, the flag or the fact (design
+section 6; the security review of 21 November 2026).
+
+The verdict goes to terminals, CI logs, the plugin hook (and so to the
+model) and stored JSON. A secret that sits in a Dockerfile must never be
+printed back. The test plants one marker in every kind of value
+position, runs the whole checker, and requires that the marker appears
+in no output: text, JSON or standard error.
 """
 import io
 import tempfile
@@ -63,7 +68,11 @@ class NothingSecretIsEchoed(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "a.Dockerfile").write_text(text, encoding="utf-8")
             out, err = io.StringIO(), io.StringIO()
-            code = cli.main(["check", "--root", folder, "--format", fmt, "a.Dockerfile"], out=out, err=err)
+            code = cli.main(
+                ["check", "--root", folder, "--format", fmt, "a.Dockerfile"],
+                out=out,
+                err=err,
+            )
         return code, out.getvalue(), err.getvalue()
 
     def test_text_output_never_carries_a_value(self):
@@ -84,10 +93,40 @@ class NothingSecretIsEchoed(unittest.TestCase):
 
     def test_the_file_does_get_findings_so_the_test_means_something(self):
         _, out, _ = self.run_cli(FILE, "text")
-        for rule in ("BASE-003", "BASE-004", "STAGE-001", "STAGE-002", "USER-002", "CMD-001", "CMD-002", "PKG-004", "PKG-005",
-                     "PKG-006", "PKG-007", "COPY-002", "COPY-003", "RUN-001", "RUN-002", "RUN-003", "RUN-005", "RUN-006",
-                     "RUN-007", "SEC-001", "SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006", "HLTH-001", "ENV-001",
-                     "MODE-001", "MISC-001", "MISC-002", "MISC-003", "STRUCT-006"):
+        for rule in (
+            "BASE-003",
+            "BASE-004",
+            "STAGE-001",
+            "STAGE-002",
+            "USER-002",
+            "CMD-001",
+            "CMD-002",
+            "PKG-004",
+            "PKG-005",
+            "PKG-006",
+            "PKG-007",
+            "COPY-002",
+            "COPY-003",
+            "RUN-001",
+            "RUN-002",
+            "RUN-003",
+            "RUN-005",
+            "RUN-006",
+            "RUN-007",
+            "SEC-001",
+            "SEC-002",
+            "SEC-003",
+            "SEC-004",
+            "SEC-005",
+            "SEC-006",
+            "HLTH-001",
+            "ENV-001",
+            "MODE-001",
+            "MISC-001",
+            "MISC-002",
+            "MISC-003",
+            "STRUCT-006",
+        ):
             self.assertIn("DKF-" + rule, out)
 
     def test_each_unreadable_file_fails_under_struct_001(self):

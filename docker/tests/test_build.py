@@ -1,5 +1,9 @@
-"""The single-file deliverable (P9-1; PRD AC15, AC17): the same bytes on every build, it runs from any folder
-with only the interpreter (python3 -I), and it carries the rule data."""
+# python-kind: test
+"""The single-file deliverable (P9-1; PRD AC15, AC17).
+
+It is the same bytes on every build, it runs from any folder with only
+the interpreter (python3 -I), and it carries the rule data.
+"""
 import hashlib
 import subprocess
 import sys
@@ -26,8 +30,10 @@ class TheSingleFile(unittest.TestCase):
         first = build_zipapp.build(str(self.out / "one"))
         second = build_zipapp.build(str(self.out / "two"))
         self.assertEqual(first, second)
-        self.assertEqual((self.out / "one" / "dockerfilecheck.pyz").read_bytes(),
-                         (self.out / "two" / "dockerfilecheck.pyz").read_bytes())
+        self.assertEqual(
+            (self.out / "one" / "dockerfilecheck.pyz").read_bytes(),
+            (self.out / "two" / "dockerfilecheck.pyz").read_bytes(),
+        )
 
     def test_the_checksum_file_matches_the_bytes(self):
         digest = build_zipapp.build(str(self.out))
@@ -48,9 +54,22 @@ class TheSingleFile(unittest.TestCase):
     def test_it_runs_from_another_folder_with_only_the_interpreter(self):
         build_zipapp.build(str(self.out))
         run = subprocess.run(
-            [sys.executable, "-I", str(self.out / "dockerfilecheck.pyz"), "check", "--root", str(COMFORT),
-             "small.Dockerfile", "medium.Dockerfile", "large.Dockerfile", "bash-runner.Dockerfile"],
-            cwd=self._dir.name, capture_output=True, text=True)
+            [
+                sys.executable,
+                "-I",
+                str(self.out / "dockerfilecheck.pyz"),
+                "check",
+                "--root",
+                str(COMFORT),
+                "small.Dockerfile",
+                "medium.Dockerfile",
+                "large.Dockerfile",
+                "bash-runner.Dockerfile",
+            ],
+            cwd=self._dir.name,
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)
 

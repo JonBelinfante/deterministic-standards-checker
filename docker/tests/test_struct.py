@@ -1,5 +1,10 @@
-"""The STRUCT rules (P3-1 to P3-3): where each reports, what it says, when it does not apply, and the Windows target end to
-end. The golden samples prove each clause; these tests prove positions, details and edge cases."""
+# python-kind: test
+"""The STRUCT rules (P3-1 to P3-3).
+
+Where each reports, what it says, when it does not apply, and the
+Windows target end to end. The golden samples prove each clause. These
+tests prove positions, details and edge cases.
+"""
 import unittest
 
 from dockerfilecheck.catalogue import Catalogue
@@ -18,13 +23,17 @@ def source(data):
 
 def found(rule, data):
     outcome = rule().check(source(data))
-    return outcome.applicable, [(f.line, f.column, f.detail) for f in outcome.findings]
+    return outcome.applicable, [
+        (f.line, f.column, f.detail) for f in outcome.findings
+    ]
 
 
 class TheStruct001(unittest.TestCase):
     def test_an_unknown_instruction_is_reported_at_the_keyword_without_quoting_the_line(self):
         applicable, findings = found(Struct001, "FROM a\n  RUM secret-value\n")
-        self.assertEqual((applicable, findings), (True, [(2, 3, "an unknown instruction")]))
+        self.assertEqual(
+            (applicable, findings), (True, [(2, 3, "an unknown instruction")])
+        )
 
     def test_a_readable_file_applies_and_passes(self):
         self.assertEqual(found(Struct001, "FROM a\n"), (True, []))
@@ -49,7 +58,10 @@ class TheStruct002(unittest.TestCase):
         self.assertEqual(found(Struct002, b""), (True, []))
 
     def test_a_lone_carriage_return_is_not_an_lf_ending(self):
-        self.assertEqual(found(Struct002, b"FROM a\rUSER x\n")[1][0][2], "the file uses CRLF line endings")
+        self.assertEqual(
+            found(Struct002, b"FROM a\rUSER x\n")[1][0][2],
+            "the file uses CRLF line endings",
+        )
 
     def test_a_file_that_is_not_utf_8_is_still_read_by_the_other_rules(self):
         data = b"FROM a\n# caf\xe9\nUSER app\n"
@@ -58,8 +70,10 @@ class TheStruct002(unittest.TestCase):
 
 class TheStruct003(unittest.TestCase):
     def test_the_first_instruction_is_named_by_keyword_only(self):
-        self.assertEqual(found(Struct003, "# c\nENV KEY=hunter2\nFROM a\n"),
-                         (True, [(2, 1, "the first instruction is ENV, not FROM or ARG")]))
+        self.assertEqual(
+            found(Struct003, "# c\nENV KEY=hunter2\nFROM a\n"),
+            (True, [(2, 1, "the first instruction is ENV, not FROM or ARG")]),
+        )
 
     def test_from_and_arg_pass(self):
         self.assertEqual(found(Struct003, "FROM a\n"), (True, []))
@@ -74,11 +88,17 @@ class TheStruct003(unittest.TestCase):
 
 class TheStruct004(unittest.TestCase):
     def test_each_keyword_not_in_upper_case_is_reported(self):
-        self.assertEqual(found(Struct004, "from a\nRun x\nONBUILD run y\n"), (True, [
-            (1, 1, "FROM is not written in upper case"),
-            (2, 1, "RUN is not written in upper case"),
-            (3, 9, "RUN is not written in upper case"),
-        ]))
+        self.assertEqual(
+            found(Struct004, "from a\nRun x\nONBUILD run y\n"),
+            (
+                True,
+                [
+                    (1, 1, "FROM is not written in upper case"),
+                    (2, 1, "RUN is not written in upper case"),
+                    (3, 9, "RUN is not written in upper case"),
+                ],
+            ),
+        )
 
     def test_upper_case_passes_and_a_comment_is_not_an_instruction(self):
         self.assertEqual(found(Struct004, "# from a\nFROM a\n"), (True, []))
@@ -91,9 +111,21 @@ class TheStruct005(unittest.TestCase):
     D = "# syntax=docker/dockerfile:1\n"
 
     def test_the_first_use_is_reported_and_names_the_construct(self):
-        text = "FROM a\nCOPY --link x y\nRUN --mount=type=cache,target=/c make\n"
+        text = (
+            "FROM a\nCOPY --link x y\nRUN --mount=type=cache,target=/c make\n"
+        )
         applicable, findings = found(Struct005, text)
-        self.assertEqual(findings, [(2, 6, "COPY --link is BuildKit-only syntax and line 1 is not `# syntax=docker/dockerfile:1`")])
+        self.assertEqual(
+            findings,
+            [
+                (
+                    2,
+                    6,
+                    "COPY --link is BuildKit-only syntax and line 1 is not `# "
+                    "syntax=docker/dockerfile:1`",
+                )
+            ],
+        )
 
     def test_a_here_document_is_reported_at_its_opener(self):
         _, findings = found(Struct005, "FROM a\nRUN cat <<EOF\nx\nEOF\n")
@@ -101,19 +133,41 @@ class TheStruct005(unittest.TestCase):
         self.assertIn("a RUN here-document", findings[0][2])
 
     def test_a_file_without_buildkit_syntax_is_not_applicable(self):
-        self.assertEqual(found(Struct005, "FROM a\nRUN make\nCOPY x y\nADD x.tar /\n"), (False, []))
+        self.assertEqual(
+            found(Struct005, "FROM a\nRUN make\nCOPY x y\nADD x.tar /\n"),
+            (False, []),
+        )
 
     def test_a_flag_that_every_builder_knows_is_not_buildkit_only(self):
-        self.assertEqual(found(Struct005, "FROM a\nADD --chown=a:b x.tar /\nCOPY --from=b --chown=a:b x y\n"), (False, []))
+        self.assertEqual(
+            found(
+                Struct005,
+                "FROM a\nADD --chown=a:b x.tar /\n"
+                "COPY --from=b --chown=a:b x y\n",
+            ),
+            (False, []),
+        )
 
     def test_a_run_flag_other_than_mount_is_not_buildkit_only_here(self):
-        self.assertEqual(found(Struct005, "FROM a\nRUN --network=none make\n"), (False, []))
+        self.assertEqual(
+            found(Struct005, "FROM a\nRUN --network=none make\n"), (False, [])
+        )
 
     def test_the_directive_on_line_one_passes(self):
-        self.assertEqual(found(Struct005, self.D + "FROM a\nRUN --mount=type=cache,target=/c make\n"), (True, []))
+        self.assertEqual(
+            found(
+                Struct005,
+                self.D + "FROM a\nRUN --mount=type=cache,target=/c make\n",
+            ),
+            (True, []),
+        )
 
     def test_a_syntax_directive_on_line_two_fails(self):
-        text = "# escape=\\\n" + self.D + "FROM a\nRUN --mount=type=cache,target=/c make\n"
+        text = (
+            "# escape=\\\n"
+            + self.D
+            + "FROM a\nRUN --mount=type=cache,target=/c make\n"
+        )
         self.assertEqual(len(found(Struct005, text)[1]), 1)
 
     def test_a_windows_file_is_not_judged_by_it(self):
@@ -123,8 +177,10 @@ class TheStruct005(unittest.TestCase):
 
 class TheStruct006(unittest.TestCase):
     def test_each_onbuild_is_reported_at_the_keyword(self):
-        self.assertEqual(found(Struct006, "FROM a\nonbuild RUN x\nONBUILD COPY a b\n"),
-                         (True, [(2, 1, "ONBUILD is used"), (3, 1, "ONBUILD is used")]))
+        self.assertEqual(
+            found(Struct006, "FROM a\nonbuild RUN x\nONBUILD COPY a b\n"),
+            (True, [(2, 1, "ONBUILD is used"), (3, 1, "ONBUILD is used")]),
+        )
 
     def test_a_file_without_onbuild_is_not_applicable(self):
         self.assertEqual(found(Struct006, "FROM a\nRUN x\n"), (False, []))
@@ -136,11 +192,32 @@ class TheStruct006(unittest.TestCase):
 
 class TheStruct007(unittest.TestCase):
     def test_a_windows_from_is_reported_at_the_image(self):
-        self.assertEqual(found(Struct007, "FROM --platform=windows/amd64 mcr.microsoft.com/windows/servercore:ltsc2022\n"),
-                         (True, [(1, 31, "the file builds a Windows image, which version 1 does not judge")]))
+        self.assertEqual(
+            found(
+                Struct007,
+                "FROM --platform=windows/amd64 "
+                "mcr.microsoft.com/windows/servercore:ltsc2022\n",
+            ),
+            (
+                True,
+                [
+                    (
+                        1,
+                        31,
+                        "the file builds a Windows image, which version 1 "
+                        "does not judge",
+                    )
+                ],
+            ),
+        )
 
     def test_the_backtick_escape_is_reported_at_the_directive(self):
-        self.assertEqual(found(Struct007, "# syntax=docker/dockerfile:1\n# escape=`\nFROM a\n")[1][0][:2], (2, 1))
+        self.assertEqual(
+            found(
+                Struct007, "# syntax=docker/dockerfile:1\n# escape=`\nFROM a\n"
+            )[1][0][:2],
+            (2, 1),
+        )
 
     def test_a_linux_file_passes(self):
         self.assertEqual(found(Struct007, "FROM python:3.12.4\n"), (True, []))
@@ -153,24 +230,38 @@ class TheWindowsTarget(unittest.TestCase):
     """A Windows file reports STRUCT-007 only; every Linux rule is not applicable (decision 006; P3-3)."""
 
     def run_all(self, text):
-        orchestrator = Orchestrator(Catalogue.load(), [rule() for rule in RULES if "-STRUCT-" in rule.rule_id],
-                                    lambda: Deadline(lambda: 0))
+        orchestrator = Orchestrator(
+            Catalogue.load(),
+            [rule() for rule in RULES if "-STRUCT-" in rule.rule_id],
+            lambda: Deadline(lambda: 0),
+        )
         return orchestrator.check([source(text)])[0]
 
     def test_a_windows_file_reports_only_struct_007(self):
-        result = self.run_all("# syntax=docker/dockerfile:1\nFROM mcr.microsoft.com/windows/servercore:ltsc2022\n"
-                              "RUN --mount=type=cache,target=/c x\nONBUILD RUN y\n")
+        result = self.run_all(
+            "# syntax=docker/dockerfile:1\n"
+            "FROM mcr.microsoft.com/windows/servercore:ltsc2022\n"
+            "RUN --mount=type=cache,target=/c x\nONBUILD RUN y\n"
+        )
         self.assertEqual(result.target, "windows")
-        self.assertEqual({report.rule for report in result.reports}, {"DKF-STRUCT-007"})
-        self.assertEqual(sorted(result.not_applicable), ["DKF-STRUCT-005", "DKF-STRUCT-006"])
+        self.assertEqual(
+            {report.rule for report in result.reports}, {"DKF-STRUCT-007"}
+        )
+        self.assertEqual(
+            sorted(result.not_applicable), ["DKF-STRUCT-005", "DKF-STRUCT-006"]
+        )
 
     def test_the_same_file_as_linux_reports_the_linux_rules(self):
         result = self.run_all("FROM python:3.12.4\nONBUILD RUN y\n")
-        self.assertEqual({report.rule for report in result.reports}, {"DKF-STRUCT-006"})
+        self.assertEqual(
+            {report.rule for report in result.reports}, {"DKF-STRUCT-006"}
+        )
 
     def test_a_file_that_does_not_parse_fails_only_struct_001(self):
         result = self.run_all("FROM a\nRUM x\n")
-        self.assertEqual({report.rule for report in result.reports}, {"DKF-STRUCT-001"})
+        self.assertEqual(
+            {report.rule for report in result.reports}, {"DKF-STRUCT-001"}
+        )
 
 
 if __name__ == "__main__":

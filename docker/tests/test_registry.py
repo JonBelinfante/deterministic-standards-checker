@@ -1,12 +1,23 @@
-"""The rule interface and the registry (P0-5; test strategy section 7a): every rule is a subclass of one hook base,
-overrides one hook, never overrides `check`, and is in the catalogue once; every catalogue rule is registered."""
+# python-kind: test
+"""The rule interface and the registry (P0-5; test strategy 7a).
+
+Every rule is a subclass of one hook base, overrides one hook, never
+overrides `check`, and is in the catalogue once. Every catalogue rule is
+registered.
+"""
 import unittest
 
 from dockerfilecheck.catalogue import Catalogue
 from dockerfilecheck.rules.base import InstructionRule, Outcome, Rule, RunRule, StageRule, TreeRule
 from dockerfilecheck.rules.registry import RULES
 
-HOOKS = ("check_source", "check_tree", "check_stage", "check_instruction", "check_run")
+HOOKS = (
+    "check_source",
+    "check_tree",
+    "check_stage",
+    "check_instruction",
+    "check_run",
+)
 
 
 def defects(cls):

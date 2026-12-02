@@ -1,4 +1,9 @@
-"""The rule bases (P2-3; design 4.2 and 4.9): each hook, its guards and its applicability, with a fake rule of each kind."""
+# python-kind: test
+"""The rule bases (P2-3; design 4.2 and 4.9).
+
+Each hook, its guards and its applicability, with a fake rule of each
+kind.
+"""
 import unittest
 
 from dockerfilecheck.rules.base import Finding, InstructionRule, Outcome, Rule, RunRule, StageRule, TreeRule
@@ -21,14 +26,19 @@ class Whole(TreeRule):
     rule_id = "DKF-TEST-002"
 
     def check_tree(self, dockerfile, source):
-        return Outcome(True, [Finding(1, 1, f"{len(dockerfile.stages)} stages")])
+        return Outcome(
+            True, [Finding(1, 1, f"{len(dockerfile.stages)} stages")]
+        )
 
 
 class EachStage(StageRule):
     rule_id = "DKF-TEST-003"
 
     def check_stage(self, stage, dockerfile, source):
-        return Outcome(True, [Finding(stage.from_instruction.line, 1, f"stage {stage.index}")])
+        return Outcome(
+            True,
+            [Finding(stage.from_instruction.line, 1, f"stage {stage.index}")],
+        )
 
 
 class FinalStage(EachStage):
@@ -40,7 +50,9 @@ class Runs(InstructionRule):
     keyword = "RUN"
 
     def check_instruction(self, instruction, stage, dockerfile, source):
-        return Outcome(True, [Finding(instruction.line, 1, f"run in {stage.index}")])
+        return Outcome(
+            True, [Finding(instruction.line, 1, f"run in {stage.index}")]
+        )
 
 
 class Several(InstructionRule):
@@ -49,7 +61,16 @@ class Several(InstructionRule):
     include_preamble = True
 
     def check_instruction(self, instruction, stage, dockerfile, source):
-        return Outcome(True, [Finding(instruction.line, 1, instruction.name + ("" if stage else " before FROM"))])
+        return Outcome(
+            True,
+            [
+                Finding(
+                    instruction.line,
+                    1,
+                    instruction.name + ("" if stage else " before FROM"),
+                )
+            ],
+        )
 
 
 class Shell(RunRule):
@@ -84,15 +105,22 @@ class TheTreeRules(unittest.TestCase):
         self.assertEqual(Whole().check(source("RUM x\n")), Outcome())
 
     def test_a_tree_rule_sees_the_tree(self):
-        self.assertEqual(Whole().check(source(TWO)).findings[0].detail, "2 stages")
+        self.assertEqual(
+            Whole().check(source(TWO)).findings[0].detail, "2 stages"
+        )
 
     def test_a_stage_rule_runs_on_every_stage(self):
         outcome = EachStage().check(source(TWO))
-        self.assertEqual([f.detail for f in outcome.findings], ["stage 0", "stage 1"])
+        self.assertEqual(
+            [f.detail for f in outcome.findings], ["stage 0", "stage 1"]
+        )
         self.assertTrue(outcome.applicable)
 
     def test_a_final_only_rule_runs_on_the_last_stage_only(self):
-        self.assertEqual([f.detail for f in FinalStage().check(source(TWO)).findings], ["stage 1"])
+        self.assertEqual(
+            [f.detail for f in FinalStage().check(source(TWO)).findings],
+            ["stage 1"],
+        )
 
     def test_a_stage_rule_is_not_applicable_to_a_file_with_no_stage(self):
         self.assertFalse(EachStage().check(source("ARG A\n")).applicable)
@@ -101,7 +129,10 @@ class TheTreeRules(unittest.TestCase):
 class TheInstructionRules(unittest.TestCase):
     def test_it_judges_each_instruction_of_its_keyword_in_each_stage(self):
         outcome = Runs().check(source(TWO))
-        self.assertEqual([(f.line, f.detail) for f in outcome.findings], [(3, "run in 0"), (5, "run in 1")])
+        self.assertEqual(
+            [(f.line, f.detail) for f in outcome.findings],
+            [(3, "run in 0"), (5, "run in 1")],
+        )
 
     def test_it_is_not_applicable_when_the_file_has_no_such_instruction(self):
         self.assertEqual(Runs().check(source("FROM a\nUSER u\n")), Outcome())
@@ -111,7 +142,9 @@ class TheInstructionRules(unittest.TestCase):
 
     def test_a_keyword_may_be_several_and_the_preamble_may_be_included(self):
         outcome = Several().check(source(TWO))
-        self.assertEqual([f.detail for f in outcome.findings], ["ARG before FROM", "ENV"])
+        self.assertEqual(
+            [f.detail for f in outcome.findings], ["ARG before FROM", "ENV"]
+        )
 
     def test_the_preamble_counts_for_applicability(self):
         self.assertTrue(Several().check(source("ARG A\nFROM a\n")).applicable)
@@ -123,7 +156,9 @@ class TheInstructionRules(unittest.TestCase):
 
 class TheRunRule(unittest.TestCase):
     def test_a_run_under_the_default_shell_is_judged(self):
-        self.assertEqual(len(Shell().check(source("FROM a\nRUN x\n")).findings), 1)
+        self.assertEqual(
+            len(Shell().check(source("FROM a\nRUN x\n")).findings), 1
+        )
 
     def test_a_run_under_bash_is_judged(self):
         text = 'FROM a\nSHELL ["/bin/bash", "-o", "pipefail", "-c"]\nRUN x\n'

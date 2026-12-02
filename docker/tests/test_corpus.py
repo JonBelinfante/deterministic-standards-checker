@@ -1,7 +1,13 @@
-"""The sample corpus as an oracle (test strategy section 6; delivery plan 1, "the corpus is the oracle"): for every file of
-`corpus/` and every rule built so far, the rule reports the file exactly when `corpus/expected.json` says it should. A file
-that is not listed is expected to break no rule. A rule that fires on a good file, or stays silent on its failing file, is
-wrong until shown otherwise. The list grows with each family; a file may name rules not built yet."""
+# python-kind: test
+"""The sample corpus as an oracle (test strategy section 6).
+
+See delivery plan 1, "the corpus is the oracle". For every file of
+`corpus/` and every rule built so far, the rule reports the file exactly
+when `corpus/expected.json` says it should. A file that is not listed is
+expected to break no rule. A rule that fires on a good file, or stays
+silent on its failing file, is wrong until shown otherwise. The list
+grows with each family; a file may name rules not built yet.
+"""
 import json
 import unittest
 from pathlib import Path
@@ -14,22 +20,32 @@ from dockerfilecheck.rules.registry import RULES
 
 CORPUS = Path(__file__).resolve().parent.parent / "corpus"
 EXPECTED = json.loads((CORPUS / "expected.json").read_text(encoding="utf-8"))
-FILES = sorted(path.relative_to(CORPUS).as_posix() for path in CORPUS.rglob("*.Dockerfile"))
+FILES = sorted(
+    path.relative_to(CORPUS).as_posix()
+    for path in CORPUS.rglob("*.Dockerfile")
+)
 
 
 # The failure files whose rule was dropped in phase B (decision 001: a health check, a CMD and a used stage are not required).
 # Each stays in the corpus as a record, and the checker reports nothing on it.
 DROPPED = {
-    "failures/F-CMD-04-no-cmd-and-no-entrypoint.Dockerfile": "a CMD or ENTRYPOINT is not required (decision D3)",
-    "failures/F-HLTH-01-server-image-expose-with-no-healthcheck.Dockerfile": "a health check is not required (decision D1)",
-    "failures/F-STAGE-03-a-stage-that-nothing-uses.Dockerfile": "an unused stage is not judged (no rule; Docker's own check covers it)",
+    "failures/F-CMD-04-no-cmd-and-no-entrypoint.Dockerfile"
+    : "a CMD or ENTRYPOINT is not required (decision D3)",
+    "failures/F-HLTH-01-server-image-expose-with-no-healthcheck.Dockerfile"
+    : "a health check is not required (decision D1)",
+    "failures/F-STAGE-03-a-stage-that-nothing-uses.Dockerfile"
+    : "an unused stage is not judged (no rule; Docker's own check covers it)",
 }
 
 
 class TheCorpusContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.orchestrator = Orchestrator(Catalogue.load(), [rule() for rule in RULES], lambda: Deadline(lambda: 0))
+        cls.orchestrator = Orchestrator(
+            Catalogue.load(),
+            [rule() for rule in RULES],
+            lambda: Deadline(lambda: 0),
+        )
         cls.broken = {}
         for name in FILES:
             [result] = cls.orchestrator.check(sources.load(CORPUS, [name]))
@@ -64,7 +80,11 @@ class TheCorpusContract(unittest.TestCase):
                     self.assertTrue(self.broken[name])
 
     def test_every_good_and_near_miss_file_is_clean(self):
-        good = [name for name in FILES if "/" not in name and not name.startswith("9")]
+        good = [
+            name
+            for name in FILES
+            if "/" not in name and not name.startswith("9")
+        ]
         good += [name for name in FILES if name.startswith("near-miss/")]
         self.assertEqual(len(good), 37 + 12)
         for name in good:

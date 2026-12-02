@@ -1,4 +1,8 @@
-"""The input files (P2-1; PRD section 10, AC3, AC12): read once, sorted, relative to the root, parsed once."""
+# python-kind: test
+"""The input files (P2-1; PRD section 10, AC3, AC12).
+
+Read once, sorted, relative to the root, parsed once.
+"""
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,12 +29,21 @@ class TheSources(unittest.TestCase):
     def test_files_are_sorted_in_byte_order_and_read_once(self):
         for name in ("b.Dockerfile", "B.Dockerfile", "a.Dockerfile"):
             self.write(name, b"FROM a\n")
-        loaded = sources.load(self.root, ["b.Dockerfile", "a.Dockerfile", "B.Dockerfile", "./a.Dockerfile"])
-        self.assertEqual([s.path for s in loaded], ["B.Dockerfile", "a.Dockerfile", "b.Dockerfile"])
+        loaded = sources.load(
+            self.root,
+            ["b.Dockerfile", "a.Dockerfile", "B.Dockerfile", "./a.Dockerfile"],
+        )
+        self.assertEqual(
+            [s.path for s in loaded],
+            ["B.Dockerfile", "a.Dockerfile", "b.Dockerfile"],
+        )
 
     def test_paths_are_relative_to_the_root_with_slashes(self):
         self.write("app/Dockerfile", b"FROM a\n")
-        self.assertEqual(sources.load(self.root, ["app/Dockerfile"])[0].path, "app/Dockerfile")
+        self.assertEqual(
+            sources.load(self.root, ["app/Dockerfile"])[0].path,
+            "app/Dockerfile",
+        )
 
     def test_a_readable_file_has_a_tree_and_its_bytes(self):
         self.write("a.Dockerfile", b"FROM a\n")
@@ -43,7 +56,9 @@ class TheSources(unittest.TestCase):
         self.write("a.Dockerfile", b"FROM a\nRUM x\n")
         [source] = sources.load(self.root, ["a.Dockerfile"])
         self.assertIsNone(source.tree)
-        self.assertEqual((source.parse_error.line, source.parse_error.column), (2, 1))
+        self.assertEqual(
+            (source.parse_error.line, source.parse_error.column), (2, 1)
+        )
 
     def test_bytes_that_are_not_utf_8_still_parse(self):
         self.write("a.Dockerfile", b"FROM a\n# \xff\xfe\n")

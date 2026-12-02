@@ -1,5 +1,11 @@
-"""Limits (P8-3; design 8a): command substitution nests at most 64 levels, deep or large input gives a verdict and never a
-traceback, and the per-file time limit stops a run with exit 3. A controlled clock is used, so the tests never depend on real time."""
+# python-kind: test
+"""Limits (P8-3; design 8a).
+
+Command substitution nests at most 64 levels, deep or large input gives
+a verdict and never a traceback, and the per-file time limit stops a run
+with exit 3. A controlled clock is used, so the tests never depend on
+real time.
+"""
 import io
 import tempfile
 import unittest
@@ -16,7 +22,14 @@ HEAD = "FROM python:3.12.4-slim-bookworm\n"
 
 
 def nested(levels):
-    return HEAD + "RUN echo " + "$(echo " * levels + "x" + ")" * levels + "\nUSER app\n"
+    return (
+        HEAD
+        + "RUN echo "
+        + "$(echo " * levels
+        + "x"
+        + ")" * levels
+        + "\nUSER app\n"
+    )
 
 
 class TheNestingLimit(unittest.TestCase):
@@ -33,9 +46,13 @@ class TheNestingLimit(unittest.TestCase):
 
     def test_the_command_line_fails_struct_001_for_it(self):
         with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / "a.Dockerfile").write_text(nested(65), encoding="utf-8")
+            (Path(folder) / "a.Dockerfile").write_text(
+                nested(65), encoding="utf-8"
+            )
             out, err = io.StringIO(), io.StringIO()
-            code = cli.main(["check", "--root", folder, "a.Dockerfile"], out=out, err=err)
+            code = cli.main(
+                ["check", "--root", folder, "a.Dockerfile"], out=out, err=err
+            )
         self.assertEqual(code, EXIT_DOES_NOT_CONFORM)
         self.assertIn("DKF-STRUCT-001", out.getvalue())
         self.assertEqual(err.getvalue(), "")
@@ -48,7 +65,12 @@ class TheSizeOfInput(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "a.Dockerfile").write_text(text, encoding="utf-8")
             out, err = io.StringIO(), io.StringIO()
-            code = cli.main(["check", "--root", folder, "a.Dockerfile"], out=out, err=err, clock=lambda: 0)
+            code = cli.main(
+                ["check", "--root", folder, "a.Dockerfile"],
+                out=out,
+                err=err,
+                clock=lambda: 0,
+            )
         return code, out.getvalue(), err.getvalue()
 
     def test_a_file_of_many_instructions_gets_a_verdict(self):
@@ -56,23 +78,34 @@ class TheSizeOfInput(unittest.TestCase):
         self.assertEqual(code, 0, out + err)
 
     def test_one_very_long_line_gets_a_verdict(self):
-        code, out, err = self.check(HEAD + "RUN echo " + "x" * 200_000 + "\nUSER app\n")
+        code, out, err = self.check(
+            HEAD + "RUN echo " + "x" * 200_000 + "\nUSER app\n"
+        )
         self.assertEqual(code, 0, out + err)
 
     def test_a_long_continued_instruction_gets_a_verdict(self):
-        code, out, err = self.check(HEAD + "RUN echo a" + " \\\n  b" * 3000 + "\nUSER app\n")
+        code, out, err = self.check(
+            HEAD + "RUN echo a" + " \\\n  b" * 3000 + "\nUSER app\n"
+        )
         self.assertEqual(err, "")
         self.assertIn(code, (0, 1))
 
     def test_many_stages_get_a_verdict(self):
-        code, out, err = self.check("".join(f"FROM python:3.12.4-slim-bookworm AS s{i}\nUSER app\n" for i in range(300)))
+        code, out, err = self.check(
+            "".join(
+                f"FROM python:3.12.4-slim-bookworm AS s{i}\nUSER app\n"
+                for i in range(300)
+            )
+        )
         self.assertEqual(err, "")
 
 
 class TheTimeLimit(unittest.TestCase):
     def run_with(self, ticks):
         with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / "a.Dockerfile").write_text(HEAD + "USER app\n", encoding="utf-8")
+            (Path(folder) / "a.Dockerfile").write_text(
+                HEAD + "USER app\n", encoding="utf-8"
+            )
             out, err = io.StringIO(), io.StringIO()
             clock = FakeClock()
             counter = iter(ticks)
@@ -81,7 +114,12 @@ class TheTimeLimit(unittest.TestCase):
                 clock.now = next(counter, clock.now)
                 return clock.now
 
-            code = cli.main(["check", "--root", folder, "a.Dockerfile"], out=out, err=err, clock=tick)
+            code = cli.main(
+                ["check", "--root", folder, "a.Dockerfile"],
+                out=out,
+                err=err,
+                clock=tick,
+            )
         return code, out.getvalue(), err.getvalue()
 
     def test_the_limit_is_five_seconds(self):

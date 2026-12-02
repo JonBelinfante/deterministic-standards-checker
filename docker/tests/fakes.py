@@ -1,4 +1,8 @@
-"""Stand-ins for the orchestrator and verdict tests: a small catalogue and rules that return what the test says."""
+# python-kind: test
+"""Stand-ins for the orchestrator and verdict tests.
+
+A small catalogue and rules that return what the test says.
+"""
 from dockerfilecheck.catalogue import Catalogue
 from dockerfilecheck.rules.base import Finding, Outcome, Rule
 
@@ -21,7 +25,10 @@ def catalogue(*entries):
     data = {
         "standard": {"name": "Test standard", "version": 1},
         "constitutionVersion": 1,
-        "principles": [{"id": "P1", "name": "Fail predictably"}, {"id": "P2", "name": "Explicit over implicit"}],
+        "principles": [
+            {"id": "P1", "name": "Fail predictably"},
+            {"id": "P2", "name": "Explicit over implicit"},
+        ],
         "rules": list(entries),
     }
     return Catalogue(data)

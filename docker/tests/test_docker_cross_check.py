@@ -1,7 +1,14 @@
-"""The Docker cross-check as recorded (P10-3; test strategy section 7). The suite never runs Docker: `tools/docker_cross_check.py`
-ran `docker buildx build --check` by hand over every file of the corpus and the comfort files, and wrote `corpus/docker-check.json`.
-This test reads that record and requires that the agreement between Docker's build checks and this checker's rules stays exactly
-what was reviewed (docs/design/dockerfile-checker-docker-cross-check.md), so a rule change that moves it is noticed."""
+# python-kind: test
+"""The Docker cross-check as recorded (P10-3; test strategy section 7).
+
+The suite never runs Docker: `tools/docker_cross_check.py` ran
+`docker buildx build --check` by hand over every file of the corpus and
+the comfort files, and wrote `corpus/docker-check.json`. This test reads
+that record and requires that the agreement between Docker's build
+checks and this checker's rules stays exactly what was reviewed
+(docs/design/dockerfile-checker-docker-cross-check.md), so a rule change
+that moves it is noticed.
+"""
 import json
 import unittest
 from pathlib import Path
@@ -9,8 +16,12 @@ from pathlib import Path
 from tools import docker_cross_check
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = json.loads((ROOT / "corpus" / "docker-check.json").read_text(encoding="utf-8"))
-EXPECTED = json.loads((ROOT / "corpus" / "expected.json").read_text(encoding="utf-8"))
+DATA = json.loads(
+    (ROOT / "corpus" / "docker-check.json").read_text(encoding="utf-8")
+)
+EXPECTED = json.loads(
+    (ROOT / "corpus" / "expected.json").read_text(encoding="utf-8")
+)
 
 # Differences between Docker's check and the rule that names the same defect, each settled (see the document).
 SETTLED = {
@@ -35,8 +46,12 @@ UNREACHABLE = 13
 
 class TheRecordedCrossCheck(unittest.TestCase):
     def test_every_file_of_the_corpus_and_the_comfort_files_was_checked(self):
-        names = {path.relative_to(ROOT).as_posix() for path in list((ROOT / "corpus").rglob("*.Dockerfile"))
-                 + list((ROOT / "testdata" / "comfort").glob("*.Dockerfile"))}
+        names = {
+            path.relative_to(ROOT).as_posix()
+            for path in list((ROOT / "corpus").rglob("*.Dockerfile")) + list(
+                (ROOT / "testdata" / "comfort").glob("*.Dockerfile")
+            )
+        }
         self.assertEqual(set(DATA["files"]), names)
         self.assertEqual(len(names), 136)
 
@@ -48,22 +63,43 @@ class TheRecordedCrossCheck(unittest.TestCase):
         for docker_rule, found in report.items():
             with self.subTest(docker_rule=docker_rule):
                 settled = SETTLED.get(docker_rule, {})
-                self.assertEqual(found["only_docker"], settled.get("only_docker", []))
-                self.assertEqual(found["only_ours"], settled.get("only_ours", []))
+                self.assertEqual(
+                    found["only_docker"], settled.get("only_docker", [])
+                )
+                self.assertEqual(
+                    found["only_ours"], settled.get("only_ours", [])
+                )
 
     def test_every_docker_check_that_fired_has_a_counterpart_rule(self):
-        fired = {warning for result in DATA["files"].values() for warning in result["warnings"]}
-        self.assertEqual(sorted(fired - set(docker_cross_check.SAME_DEFECT)), [])
+        fired = {
+            warning
+            for result in DATA["files"].values()
+            for warning in result["warnings"]
+        }
+        self.assertEqual(
+            sorted(fired - set(docker_cross_check.SAME_DEFECT)), []
+        )
 
     def test_the_files_docker_could_not_finish_are_the_reviewed_number(self):
-        self.assertEqual(sum(1 for result in DATA["files"].values() if result["error"]), UNREACHABLE)
+        self.assertEqual(
+            sum(1 for result in DATA["files"].values() if result["error"]),
+            UNREACHABLE,
+        )
 
     def test_every_check_the_standard_names_is_a_real_docker_check(self):
-        standard = (ROOT / "docs" / "dockerfile-standard.md").read_text(encoding="utf-8")
+        standard = (ROOT / "docs" / "dockerfile-standard.md").read_text(
+            encoding="utf-8"
+        )
         import re
-        named = set(re.findall(r"Docker build checks?: ([A-Za-z, `]+)\.\)", standard))
-        names = {name.strip("` ") for group in named for name in group.split(",")}
-        self.assertEqual(sorted(names - set(docker_cross_check.SAME_DEFECT)), [])
+        named = set(
+            re.findall(r"Docker build checks?: ([A-Za-z, `]+)\.\)", standard)
+        )
+        names = {
+            name.strip("` ") for group in named for name in group.split(",")
+        }
+        self.assertEqual(
+            sorted(names - set(docker_cross_check.SAME_DEFECT)), []
+        )
         self.assertGreaterEqual(len(names), 8)
 
 

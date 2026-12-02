@@ -1,6 +1,11 @@
-"""The architecture (P0-4; design 4.4; test strategy section 7). Every module of the checker is read as syntax and held to
-an explicit table: what it may import, whether it may use the clock, the network, processes or the environment, and
-whether it may open files. The checker never imports bashcheck or composecheck (decision 003)."""
+# python-kind: test
+"""The architecture (P0-4; design 4.4; test strategy section 7).
+
+Every module of the checker is read as syntax and held to an explicit
+table: what it may import, whether it may use the clock, the network,
+processes or the environment, and whether it may open files. The checker
+never imports bashcheck or composecheck (decision 003).
+"""
 import ast
 import unittest
 from pathlib import Path
@@ -20,27 +25,92 @@ ALLOWED = {
     "exits": set(),
     "catalogue": set(),
     "deadline": {"exits"},
-    "sources": {"deadline", "exits", "parser/errors", "parser/parser", "parser/tree"},
+    "sources": {
+        "deadline", "exits", "parser/errors", "parser/parser", "parser/tree"
+    },
     "verdict": {"catalogue", "orchestrator"},
-    "orchestrator": {"catalogue", "deadline", "exits", "rules/base", "sources", "target"},
-    "cli": {"catalogue", "deadline", "exits", "orchestrator", "rules/base", "rules/registry", "sources", "verdict", "version"},
+    "orchestrator": {
+        "catalogue", "deadline", "exits", "rules/base", "sources", "target"
+    },
+    "cli": {
+        "catalogue",
+        "deadline",
+        "exits",
+        "orchestrator",
+        "rules/base",
+        "rules/registry",
+        "sources",
+        "verdict",
+        "version",
+    },
     "__main__": {"cli"},
     "rules/__init__": set(),
     "rules/base": {"parser/tree", "shellfacts", "sources", "stages"},
-    "rules/registry": {"rules/base", "rules/baseimage", "rules/command", "rules/copying", "rules/misc", "rules/packages",
-                       "rules/run", "rules/secret", "rules/secretuse", "rules/stage", "rules/structure", "rules/user",
-                       "rules/verification"},
-    "rules/baseimage": {"images", "parser/tree", "rules/base", "sources", "stages"},
+    "rules/registry": {
+        "rules/base",
+        "rules/baseimage",
+        "rules/command",
+        "rules/copying",
+        "rules/misc",
+        "rules/packages",
+        "rules/run",
+        "rules/secret",
+        "rules/secretuse",
+        "rules/stage",
+        "rules/structure",
+        "rules/user",
+        "rules/verification",
+    },
+    "rules/baseimage": {
+        "images", "parser/tree", "rules/base", "sources", "stages"
+    },
     "rules/stage": {"parser/tree", "rules/base", "sources", "stages"},
     "rules/user": {"parser/tree", "rules/base", "sources"},
     "names": set(),
-    "rules/secret": {"parser/tree", "rules/base", "rules/copying", "sensitive", "shellfacts", "sources", "stages", "standard"},
-    "rules/secretuse": {"parser/tree", "rules/base", "sensitive", "shellfacts", "sources"},
-    "rules/verification": {"parser/tree", "rules/base", "shellfacts", "sources", "stages"},
-    "rules/misc": {"images", "names", "parser/tree", "parser/words", "rules/base", "shellfacts", "sources", "stages", "standard"},
-    "rules/run": {"parser/tree", "rules/base", "shellfacts", "sources", "stages", "standard"},
+    "rules/secret": {
+        "parser/tree",
+        "rules/base",
+        "rules/copying",
+        "sensitive",
+        "shellfacts",
+        "sources",
+        "stages",
+        "standard",
+    },
+    "rules/secretuse": {
+        "parser/tree", "rules/base", "sensitive", "shellfacts", "sources"
+    },
+    "rules/verification": {
+        "parser/tree", "rules/base", "shellfacts", "sources", "stages"
+    },
+    "rules/misc": {
+        "images",
+        "names",
+        "parser/tree",
+        "parser/words",
+        "rules/base",
+        "shellfacts",
+        "sources",
+        "stages",
+        "standard",
+    },
+    "rules/run": {
+        "parser/tree",
+        "rules/base",
+        "shellfacts",
+        "sources",
+        "stages",
+        "standard",
+    },
     "rules/packages": {"parser/tree", "rules/base", "shellfacts", "sources"},
-    "rules/copying": {"parser/tree", "rules/base", "rules/packages", "shellfacts", "sources", "standard"},
+    "rules/copying": {
+        "parser/tree",
+        "rules/base",
+        "rules/packages",
+        "shellfacts",
+        "sources",
+        "standard",
+    },
     "rules/command": {"parser/tree", "rules/base", "shellfacts", "sources"},
     "rules/structure": {"parser/tree", "rules/base", "sources", "target"},
     "parser/__init__": set(),
@@ -51,17 +121,45 @@ ALLOWED = {
     "parser/jsonform": set(),
     "parser/words": set(),
     "parser/shellstate": set(),
-    "parser/quoting": {"parser/errors", "parser/shellstate", "parser/tree", "standard"},
+    "parser/quoting": {
+        "parser/errors", "parser/shellstate", "parser/tree", "standard"
+    },
     "parser/shell": {"parser/quoting", "parser/shellstate", "parser/tree"},
-    "parser/instructions": {"parser/errors", "parser/jsonform", "parser/lines", "parser/shell", "parser/tree", "standard"},
+    "parser/instructions": {
+        "parser/errors",
+        "parser/jsonform",
+        "parser/lines",
+        "parser/shell",
+        "parser/tree",
+        "standard",
+    },
     "parser/heredoc": {"parser/lines", "parser/tree"},
-    "parser/parser": {"parser/directives", "parser/errors", "parser/heredoc", "parser/instructions", "parser/lines",
-                      "parser/tree"},
+    "parser/parser": {
+        "parser/directives",
+        "parser/errors",
+        "parser/heredoc",
+        "parser/instructions",
+        "parser/lines",
+        "parser/tree",
+    },
 }
 
 # The standard library modules the checker may import. Anything else is refused.
 STDLIB_ALLOWED = {
-    "__future__", "argparse", "ast", "abc", "bisect", "collections", "dataclasses", "hashlib", "itertools", "json", "pkgutil", "pathlib", "re", "sys",
+    "__future__",
+    "argparse",
+    "ast",
+    "abc",
+    "bisect",
+    "collections",
+    "dataclasses",
+    "hashlib",
+    "itertools",
+    "json",
+    "pkgutil",
+    "pathlib",
+    "re",
+    "sys",
     "typing",
 }
 # Only the deadline module may read the clock.
@@ -81,7 +179,9 @@ def package_targets(key: str, tree: ast.AST):
     """The modules of this package that a file imports, as keys of ALLOWED."""
     found = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+        if isinstance(
+            node, ast.ImportFrom
+        ) and node.level == 0 and node.module:
             parts = node.module.split(".")
             if parts[0] != "dockerfilecheck":
                 continue
@@ -89,10 +189,14 @@ def package_targets(key: str, tree: ast.AST):
             if path in ALLOWED:
                 found.add(path)
             else:
-                found.update("/".join(parts[1:] + [alias.name]) for alias in node.names)
+                found.update(
+                    "/".join(parts[1:] + [alias.name]) for alias in node.names
+                )
         elif isinstance(node, ast.Import):
             found.update(
-                "/".join(alias.name.split(".")[1:]) for alias in node.names if alias.name.startswith("dockerfilecheck.")
+                "/".join(alias.name.split(".")[1:])
+                for alias in node.names
+                if alias.name.startswith("dockerfilecheck.")
             )
     return found
 
@@ -103,7 +207,9 @@ def imported_names(tree: ast.AST):
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names.update(alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+        elif isinstance(
+            node, ast.ImportFrom
+        ) and node.level == 0 and node.module:
             names.add(node.module.split(".")[0])
     return names
 
@@ -128,7 +234,10 @@ class TheArchitecture(unittest.TestCase):
             self.assertNotIn("composecheck", names, key)
             for name in names:
                 with self.subTest(module=key, imports=name):
-                    self.assertIn(name, STDLIB_ALLOWED | CLOCK_MODULES | {"dockerfilecheck"})
+                    self.assertIn(
+                        name,
+                        STDLIB_ALLOWED | CLOCK_MODULES | {"dockerfilecheck"},
+                    )
 
     def test_rules_do_not_use_regular_expressions(self):
         """Parse, don't grep (F2): a rule reads the tree and the shared facts, never the text. The parser and the shared
@@ -137,7 +246,12 @@ class TheArchitecture(unittest.TestCase):
             if not key.startswith("rules/"):
                 continue
             with self.subTest(module=key):
-                self.assertNotIn("re", imported_names(ast.parse(path.read_text(encoding="utf-8"))))
+                self.assertNotIn(
+                    "re",
+                    imported_names(
+                        ast.parse(path.read_text(encoding="utf-8"))
+                    ),
+                )
 
     def test_only_the_deadline_module_reads_the_clock(self):
         for key, path in modules():
@@ -151,7 +265,9 @@ class TheArchitecture(unittest.TestCase):
         for key, path in modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
-                if isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES:
+                if isinstance(
+                    node, ast.Attribute
+                ) and node.attr in BANNED_ATTRIBUTES:
                     self.fail(f"{key} reads the environment ({node.attr})")
                 if isinstance(node, ast.Name) and node.id in BANNED_CALLS:
                     self.fail(f"{key} uses {node.id}")
@@ -164,9 +280,13 @@ class TheArchitecture(unittest.TestCase):
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call):
                     func = node.func
-                    name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+                    name = func.id if isinstance(func, ast.Name) else getattr(
+                        func, "attr", ""
+                    )
                     with self.subTest(module=key):
-                        self.assertNotIn(name, {"open", "read_bytes", "read_text"})
+                        self.assertNotIn(
+                            name, {"open", "read_bytes", "read_text"}
+                        )
 
 
 if __name__ == "__main__":

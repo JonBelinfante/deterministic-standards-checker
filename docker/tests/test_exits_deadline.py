@@ -1,16 +1,34 @@
-"""Exit codes (P2-6) and the per-file time limit (P2-4; PRD section 11; design 8a): exactly 5 seconds passes, just over does not."""
+# python-kind: test
+"""Exit codes (P2-6) and the per-file time limit (P2-4).
+
+See PRD section 11 and design 8a: exactly 5 seconds passes, just over
+does not.
+"""
 import unittest
 
 from dockerfilecheck.deadline import LIMIT_NANOSECONDS, Deadline, deadline_factory
 from dockerfilecheck.exits import (
-    EXIT_CONFORMS, EXIT_DID_NOT_RUN, EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR, DidNotRunError, InputError,
+    EXIT_CONFORMS,
+    EXIT_DID_NOT_RUN,
+    EXIT_DOES_NOT_CONFORM,
+    EXIT_INPUT_ERROR,
+    DidNotRunError,
+    InputError,
 )
 from tests.fakes import FakeClock
 
 
 class TheExits(unittest.TestCase):
     def test_the_codes(self):
-        self.assertEqual((EXIT_CONFORMS, EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR, EXIT_DID_NOT_RUN), (0, 1, 2, 3))
+        self.assertEqual(
+            (
+                EXIT_CONFORMS,
+                EXIT_DOES_NOT_CONFORM,
+                EXIT_INPUT_ERROR,
+                EXIT_DID_NOT_RUN,
+            ),
+            (0, 1, 2, 3),
+        )
 
     def test_the_errors(self):
         self.assertEqual(DidNotRunError("why").reason, "why")

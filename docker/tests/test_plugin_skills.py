@@ -1,4 +1,8 @@
-"""The plugin's skills are effective: the examples they teach conform, and every rule they name exists."""
+# python-kind: test
+"""The plugin's skills are effective.
+
+The examples they teach conform, and every rule they name exists.
+"""
 import re
 import unittest
 from pathlib import Path
@@ -17,7 +21,9 @@ class TheSkills(unittest.TestCase):
     def examples(self):
         found = []
         for skill in ("dockerfile-standard", "dockerfile-check"):
-            found += re.findall(r"```dockerfile\n(.*?)```", self.text(skill), re.S)
+            found += re.findall(
+                r"```dockerfile\n(.*?)```", self.text(skill), re.S
+            )
         return found
 
     def test_the_skills_teach_complete_examples(self):
@@ -33,10 +39,19 @@ class TheSkills(unittest.TestCase):
                     self.assertEqual(rule_class().check(source).findings, [])
 
     def test_every_rule_the_skills_name_exists(self):
-        known = {rule.id.replace("DKF-", "") for rule in Catalogue.load().rules}
-        families = "STRUCT|BASE|STAGE|USER|CMD|PKG|COPY|LAYER|RUN|SEC|HLTH|LABEL|ENV|MODE|MISC"
+        known = {
+            rule.id.replace("DKF-", "") for rule in Catalogue.load().rules
+        }
+        families = (
+            "STRUCT|BASE|STAGE|USER|CMD|PKG|COPY|LAYER|RUN|SEC|HLTH|LABEL|ENV|"
+            "MODE|MISC"
+        )
         for skill in ("dockerfile-standard", "dockerfile-check"):
-            for name in set(re.findall(r"\b(?:" + families + r")-\d{3}\b", self.text(skill))):
+            for name in set(
+                re.findall(
+                    r"\b(?:" + families + r")-\d{3}\b", self.text(skill)
+                )
+            ):
                 self.assertIn(name, known, f"{skill} names {name}")
 
     def test_the_secret_rules_are_taught(self):
@@ -46,7 +61,11 @@ class TheSkills(unittest.TestCase):
 
     def test_the_simple_shell_limit_is_the_standards(self):
         from dockerfilecheck.standard import COMMAND_LIMIT
-        self.assertIn(f"at most {'five' if COMMAND_LIMIT == 5 else COMMAND_LIMIT} commands", self.text("dockerfile-standard"))
+        self.assertIn(
+            f"at most {'five' if COMMAND_LIMIT == 5 else COMMAND_LIMIT} "
+            "commands",
+            self.text("dockerfile-standard"),
+        )
 
     def test_the_skills_name_every_family_of_the_standard(self):
         families = {rule.family for rule in Catalogue.load().rules}

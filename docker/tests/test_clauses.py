@@ -1,5 +1,9 @@
-"""The clause lists in tools/clauses/ name the tests to write: every rule has clauses, with a pass case and a fail case each
-(PRD AC6). The golden samples are checked against them when they exist."""
+# python-kind: test
+"""The clause lists in tools/clauses/ name the tests to write.
+
+Every rule has clauses, with a pass case and a fail case each (PRD AC6).
+The golden samples are checked against them when they exist.
+"""
 import glob
 import importlib.util
 import os
@@ -12,7 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def load():
     rows = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "tools", "clauses", "*.py"))):
+    for path in sorted(
+        glob.glob(os.path.join(ROOT, "tools", "clauses", "*.py"))
+    ):
         spec = importlib.util.spec_from_file_location("clauses", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

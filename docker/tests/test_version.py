@@ -1,4 +1,8 @@
-"""The checker's version (PRD AC10): three numbers, with a -dev suffix until the first release."""
+# python-kind: test
+"""The checker's version (PRD AC10).
+
+Three numbers, with a -dev suffix until the first release.
+"""
 import unittest
 
 from dockerfilecheck.version import __version__
