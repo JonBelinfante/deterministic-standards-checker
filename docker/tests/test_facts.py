@@ -22,6 +22,10 @@ STANDARD = (
 ).read_text(encoding="utf-8")
 
 
+def _rule_text(rule_id):
+    return Catalogue.load().rule(rule_id).text.lower()
+
+
 class TheHouseLists(unittest.TestCase):
     """Each list of `standard.py` appears in its source text.
 
@@ -30,10 +34,6 @@ class TheHouseLists(unittest.TestCase):
     as a definition (the sensitive words and the location endings), the
     standard's definitions (P8-6).
     """
-
-    @staticmethod
-    def text(rule_id):
-        return Catalogue.load().rule(rule_id).text.lower()
 
     def test_every_word_of_every_list_is_in_its_rule_text(self):
         lists = {
@@ -64,7 +64,7 @@ class TheHouseLists(unittest.TestCase):
         for rule_id, words in lists.items():
             for word in words:
                 with self.subTest(rule=rule_id, word=word):
-                    self.assertIn(word.lower(), self.text(rule_id))
+                    self.assertIn(word.lower(), _rule_text(rule_id))
 
     def test_the_secret_file_lists_make_up_the_names_of_sec_003(self):
         names = set(standard.SECRET_FILE_NAMES) | {
@@ -75,11 +75,11 @@ class TheHouseLists(unittest.TestCase):
         )
 
     def test_the_command_limit_is_the_number_in_run_001(self):
-        self.assertIn("at most five commands", self.text("RUN-001"))
+        self.assertIn("at most five commands", _rule_text("RUN-001"))
         self.assertEqual(standard.COMMAND_LIMIT, 5)
 
     def test_the_ports_are_exactly_those_of_misc_003(self):
-        self.assertIn("22, 23 or 3389", self.text("MISC-003"))
+        self.assertIn("22, 23 or 3389", _rule_text("MISC-003"))
         self.assertEqual(standard.ADMIN_PORTS, (22, 23, 3389))
 
     def test_the_definitions_hold_the_sensitive_words_and_the_location_endings(
@@ -367,7 +367,7 @@ class TheStages(unittest.TestCase):
         dockerfile = parse(
             'FROM a AS one\nRUN x\nSHELL ["/bin/bash", "-o", "pipefail", '
             '"-c"]\nRUN y\nFROM one AS two\nRUN z\n'
-            'FROM a AS three\nRUN w\n'
+            "FROM a AS three\nRUN w\n"
         )
         one, two, three = dockerfile.stages
         self.assertEqual(

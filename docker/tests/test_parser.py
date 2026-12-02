@@ -11,7 +11,14 @@ from dockerfilecheck.parser.parser import parse
 
 
 def one(text):
-    """The only instruction of a one-instruction file after FROM."""
+    """Parse one instruction that follows a FROM.
+
+    Args:
+        text: The instruction.
+
+    Returns:
+        The instruction.
+    """
     return parse("FROM a\n" + text).stages[0].instructions[0]
 
 

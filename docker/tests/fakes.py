@@ -1,17 +1,51 @@
-# python-kind: test
+# python-kind: library
 """Stand-ins for the orchestrator and verdict tests.
 
 A small catalogue and rules that return what the test says.
 """
+
+from __future__ import annotations
+
+__all__ = [
+    "Advances",
+    "FakeClock",
+    "Fixed",
+    "Raises",
+    "catalogue",
+    "entry",
+    "finding",
+]
+
 from dockerfilecheck.catalogue import Catalogue
-from dockerfilecheck.rules.base import Finding, Outcome, Rule
+from dockerfilecheck.rules.base import Finding, Outcome, Rule, override
+from dockerfilecheck.sources import SourceFile
+
+TEST = "TEST"
+NAME = "name"
+FIRST = "P1"
 
 
-def entry(rule_id, stage=1, principles=("P1",), targets="any"):
+def entry(
+    rule_id: str,
+    stage: int = 1,
+    principles: tuple[str, ...] = (FIRST,),
+    targets: str = "any",
+) -> dict[str, object]:
+    """Make the catalogue entry of a fake rule.
+
+    Args:
+        rule_id: The full ID.
+        stage: The reporting stage.
+        principles: The principles it serves.
+        targets: The target it applies to.
+
+    Returns:
+        The entry as it appears in rules.json.
+    """
     return {
         "id": rule_id,
-        "family": "TEST",
-        "table": "TEST",
+        "family": TEST,
+        "table": TEST,
         "stage": stage,
         "principles": list(principles),
         "text": f"Text of {rule_id}.",
@@ -21,13 +55,21 @@ def entry(rule_id, stage=1, principles=("P1",), targets="any"):
     }
 
 
-def catalogue(*entries):
+def catalogue(*entries: dict[str, object]) -> Catalogue:
+    """Make a catalogue that holds some entries.
+
+    Args:
+        *entries: The entries.
+
+    Returns:
+        The catalogue.
+    """
     data = {
-        "standard": {"name": "Test standard", "version": 1},
+        "standard": {NAME: "Test standard", "version": 1},
         "constitutionVersion": 1,
         "principles": [
-            {"id": "P1", "name": "Fail predictably"},
-            {"id": "P2", "name": "Explicit over implicit"},
+            {"id": FIRST, NAME: "Fail predictably"},
+            {"id": "P2", NAME: "Explicit over implicit"},
         ],
         "rules": list(entries),
     }
@@ -35,50 +77,111 @@ def catalogue(*entries):
 
 
 class Fixed(Rule):
-    """A rule that always returns the outcome it was given."""
+    """A rule that always returns the outcome it was given.
 
-    def __init__(self, rule_id, outcome):
+    Attributes:
+        rule_id: The ID of the rule.
+        outcome: What the rule returns.
+        calls: The paths of the files it was run on.
+    """
+
+    def __init__(self, rule_id: str, outcome: Outcome | None) -> None:
+        """Keep the outcome.
+
+        Args:
+            rule_id: The ID of the rule.
+            outcome: What the rule returns.
+        """
         self.rule_id = rule_id
-        self._outcome = outcome
-        self.calls = []
+        self.outcome = outcome
+        self.calls: list[str] = []
 
-    def check_source(self, source):
+    @override
+    def check_source(self, source: SourceFile) -> Outcome:
         self.calls.append(source.path)
-        return self._outcome
+        return self.outcome
 
 
 class Raises(Rule):
-    def __init__(self, rule_id):
+    """A rule that has a defect.
+
+    Attributes:
+        rule_id: The ID of the rule.
+    """
+
+    def __init__(self, rule_id: str) -> None:
+        """Keep the ID.
+
+        Args:
+            rule_id: The ID of the rule.
+        """
         self.rule_id = rule_id
 
-    def check_source(self, source):
+    @override
+    def check_source(self, source: SourceFile) -> Outcome:
         raise ValueError("a defect in the rule")
+
+
+class FakeClock:
+    """A clock that shows the time a test sets.
+
+    Attributes:
+        now: The time in nanoseconds.
+    """
+
+    def __init__(self, now: int = 0) -> None:
+        """Set the time.
+
+        Args:
+            now: The time in nanoseconds.
+        """
+        self.now = now
+
+    def __call__(self) -> int:
+        """Read the clock.
+
+        Returns:
+            The time in nanoseconds.
+        """
+        return self.now
 
 
 class Advances(Rule):
     """A rule that moves a fake clock on, to test the time limit.
 
-    A rule that moves a fake clock forward when it runs, to test the
-    time limit.
+    Attributes:
+        rule_id: The ID of the rule.
+        clock: The clock it moves.
+        step: How far it moves the clock when it runs.
     """
 
-    def __init__(self, rule_id, clock, step):
-        self.rule_id = rule_id
-        self._clock = clock
-        self._step = step
+    def __init__(self, rule_id: str, clock: FakeClock, step: int) -> None:
+        """Keep the clock and the step.
 
-    def check_source(self, source):
-        self._clock.now += self._step
+        Args:
+            rule_id: The ID of the rule.
+            clock: The clock to move.
+            step: How far to move it.
+        """
+        self.rule_id = rule_id
+        self.clock = clock
+        self.step = step
+
+    @override
+    def check_source(self, source: SourceFile) -> Outcome:
+        self.clock.now += self.step
         return Outcome(True)
 
 
-class FakeClock:
-    def __init__(self, now=0):
-        self.now = now
+def finding(line: int, column: int, detail: str) -> Finding:
+    """Make a finding.
 
-    def __call__(self):
-        return self.now
+    Args:
+        line: The line.
+        column: The column.
+        detail: What is wrong.
 
-
-def finding(line, column, detail):
+    Returns:
+        The finding.
+    """
     return Finding(line, column, detail)

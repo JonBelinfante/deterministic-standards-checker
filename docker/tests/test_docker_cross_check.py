@@ -9,6 +9,7 @@ checks and this checker's rules stays exactly what was reviewed
 (docs/design/dockerfile-checker-docker-cross-check.md), so a rule change
 that moves it is noticed.
 """
+from itertools import chain
 import json
 from pathlib import Path
 import re
@@ -96,11 +97,11 @@ class TheRecordedCrossCheck(unittest.TestCase):
                 )
 
     def test_every_docker_check_that_fired_has_a_counterpart_rule(self):
-        fired = {
-            warning
-            for result in DATA["files"].values()
-            for warning in result["warnings"]
-        }
+        fired = set(
+            chain.from_iterable(
+                result["warnings"] for result in DATA["files"].values()
+            )
+        )
         self.assertEqual(
             sorted(fired - set(docker_cross_check.SAME_DEFECT)), []
         )
@@ -118,9 +119,7 @@ class TheRecordedCrossCheck(unittest.TestCase):
         named = set(
             re.findall(r"Docker build checks?: ([A-Za-z, `]+)\.\)", standard)
         )
-        names = {
-            name.strip("` ") for group in named for name in group.split(",")
-        }
+        names = {name.strip("` ") for name in ",".join(named).split(",")}
         self.assertEqual(
             sorted(names - set(docker_cross_check.SAME_DEFECT)), []
         )

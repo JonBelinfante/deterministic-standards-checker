@@ -34,6 +34,10 @@ HEALTHCHECK CMD curl -f http://169.254.169.254/ || true
 """
 
 
+def _refuse(*args, **kwargs):
+    raise AssertionError("the checker used the network or started a process")
+
+
 class TheSafety(unittest.TestCase):
     def setUp(self):
         self._dir = tempfile.TemporaryDirectory()
@@ -96,16 +100,13 @@ class TheSafety(unittest.TestCase):
         self.assertIn("hostile.Dockerfile", opened)
 
     def test_no_network_and_no_process_is_used(self):
-        def refuse(*args, **kwargs):
-            raise AssertionError(
-                "the checker used the network or started a process"
-            )
-
-        with mock.patch.object(socket, "socket", refuse), mock.patch.object(
-            socket, "create_connection", refuse
-        ), mock.patch.object(socket, "getaddrinfo", refuse), mock.patch.object(
-            subprocess, "Popen", refuse
-        ), mock.patch.object(os, "system", refuse):
+        with mock.patch.object(socket, "socket", _refuse), mock.patch.object(
+            socket, "create_connection", _refuse
+        ), mock.patch.object(
+            socket, "getaddrinfo", _refuse
+        ), mock.patch.object(subprocess, "Popen", _refuse), mock.patch.object(
+            os, "system", _refuse
+        ):
             code, _, err = self.run_check()
         self.assertEqual(code, 1)
         self.assertEqual(err, "")

@@ -6,6 +6,8 @@ table: what it may import, whether it may use the clock, the network,
 processes or the environment, and whether it may open files. The checker
 never imports bashcheck or composecheck (decision 003).
 """
+from __future__ import annotations
+
 import ast
 from pathlib import Path
 import unittest
@@ -178,37 +180,39 @@ def _modules():
         yield path.relative_to(PACKAGE).with_suffix("").as_posix(), path
 
 
-def package_targets(key: str, tree: ast.AST):
-    """The package modules a file imports, as keys of ALLOWED.
+def _from_targets(node: ast.ImportFrom) -> set[str]:
+    # The package modules that one `from` import names.
+    parts = node.module.split(".")
+    if parts[0] != "dockerfilecheck":
+        return set()
+    path = "/".join(parts[1:])
+    if path in ALLOWED:
+        return {path}
+    return {"/".join(parts[1:] + [alias.name]) for alias in node.names}
 
-    The modules of this package that a file imports, as keys of ALLOWED.
-    """
+
+def _import_targets(node: ast.Import) -> set[str]:
+    # The package modules that one `import` names.
+    return {
+        "/".join(alias.name.split(".")[1:])
+        for alias in node.names
+        if alias.name.startswith("dockerfilecheck.")
+    }
+
+
+def _package_targets(key: str, tree: ast.AST):
+    # The package modules a file imports, as keys of ALLOWED.
     found = set()
     for node in ast.walk(tree):
-        if isinstance(
-            node, ast.ImportFrom
-        ) and node.level == 0 and node.module:
-            parts = node.module.split(".")
-            if parts[0] != "dockerfilecheck":
-                continue
-            path = "/".join(parts[1:])
-            if path in ALLOWED:
-                found.add(path)
-            else:
-                found.update(
-                    "/".join(parts[1:] + [alias.name]) for alias in node.names
-                )
+        if isinstance(node, ast.ImportFrom) and not node.level:
+            found |= _from_targets(node)
         elif isinstance(node, ast.Import):
-            found.update(
-                "/".join(alias.name.split(".")[1:])
-                for alias in node.names
-                if alias.name.startswith("dockerfilecheck.")
-            )
+            found |= _import_targets(node)
     return found
 
 
-def imported_names(tree: ast.AST):
-    """Every absolute import, by its top-level module name."""
+def _imported_names(tree: ast.AST):
+    # Every absolute import, by its top-level module name.
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -220,6 +224,17 @@ def imported_names(tree: ast.AST):
     return names
 
 
+def _called_names(tree: ast.AST) -> list[str]:
+    # The name of every function that the file calls.
+    functions = [
+        node.func for node in ast.walk(tree) if isinstance(node, ast.Call)
+    ]
+    return [
+        func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+        for func in functions
+    ]
+
+
 class TheArchitecture(unittest.TestCase):
     def test_every_module_is_in_the_table(self):
         for key, _ in _modules():
@@ -229,13 +244,15 @@ class TheArchitecture(unittest.TestCase):
     def test_every_module_imports_only_what_the_table_allows(self):
         for key, path in _modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
-            for target in package_targets(key, tree):
+            for target in _package_targets(key, tree):
                 with self.subTest(module=key, imports=target):
                     self.assertIn(target, ALLOWED[key])
 
     def test_no_module_imports_another_flavour_or_an_unlisted_library(self):
         for key, path in _modules():
-            names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
+            names = _imported_names(
+                ast.parse(path.read_text(encoding="utf-8"))
+            )
             self.assertNotIn("bashcheck", names, key)
             self.assertNotIn("composecheck", names, key)
             for name in names:
@@ -258,14 +275,16 @@ class TheArchitecture(unittest.TestCase):
             with self.subTest(module=key):
                 self.assertNotIn(
                     "re",
-                    imported_names(
+                    _imported_names(
                         ast.parse(path.read_text(encoding="utf-8"))
                     ),
                 )
 
     def test_only_the_deadline_module_reads_the_clock(self):
         for key, path in _modules():
-            names = imported_names(ast.parse(path.read_text(encoding="utf-8")))
+            names = _imported_names(
+                ast.parse(path.read_text(encoding="utf-8"))
+            )
             if key == "deadline":
                 continue
             with self.subTest(module=key):
@@ -287,13 +306,8 @@ class TheArchitecture(unittest.TestCase):
             if key in FILE_MODULES:
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    func = node.func
-                    name = func.id if isinstance(func, ast.Name) else getattr(
-                        func, "attr", ""
+            for name in _called_names(tree):
+                with self.subTest(module=key):
+                    self.assertNotIn(
+                        name, {"open", "read_bytes", "read_text"}
                     )
-                    with self.subTest(module=key):
-                        self.assertNotIn(
-                            name, {"open", "read_bytes", "read_text"}
-                        )

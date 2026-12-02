@@ -17,19 +17,76 @@ FILES = sorted(CORPUS.rglob("*.Dockerfile"))
 UNREADABLE = {"F-PARSE-02-a-misspelt-instruction-rum.Dockerfile"}
 
 
+PIECES = [
+    "\\",
+    "\n",
+    "$(",
+    ")",
+    "`",
+    "'",
+    '"',
+    "<<",
+    "EOF",
+    " && ",
+    "|",
+    ";",
+    "\t",
+    "#",
+    "FROM ",
+    "RUN ",
+    "[",
+    "]",
+    "--",
+    "=",
+    "\r",
+    "﻿",
+    "\x00",
+    "é",
+    "{",
+    "}",
+    "(",
+    "$((",
+    "COPY ",
+    "ONBUILD ",
+    "HEALTHCHECK ",
+]
+
+
+def _mutated(rng, seeds):
+    text = rng.choice(seeds)
+    for _ in range(rng.randrange(1, 6)):
+        cut = rng.randrange(len(text) + 1)
+        text = text[:cut] + rng.choice(PIECES) + text[cut + rng.randrange(5):]
+    return text
+
+
+def _random_text(rng, seeds):
+    kind = rng.randrange(3)
+    if kind == 0:
+        data = bytes(rng.randrange(256) for _ in range(rng.randrange(200)))
+        return data.decode("utf-8", "replace")
+    if kind == 1:
+        return "".join(rng.choice(PIECES) for _ in range(rng.randrange(40)))
+    return _mutated(rng, seeds)
+
+
 class TheCorpus(unittest.TestCase):
     def test_the_corpus_is_all_there(self):
         self.assertEqual(len(FILES), 132)
 
+    def _assert_parse(self, name, text):
+        if name in UNREADABLE:
+            with self.assertRaises(ParseError):
+                parse(text)
+        else:
+            self.assertTrue(parse(text).instructions)
+
     def test_every_file_parses_except_the_one_that_cannot(self):
         for path in FILES:
-            text = path.read_bytes().decode("utf-8")
             with self.subTest(file=path.name):
-                if path.name in UNREADABLE:
-                    with self.assertRaises(ParseError):
-                        parse(text)
-                else:
-                    self.assertTrue(parse(text).instructions)
+                self._assert_parse(
+                    path.name, path.read_bytes().decode("utf-8")
+                )
 
     def test_every_file_has_a_final_stage_when_it_has_a_from(self):
         for path in FILES:
@@ -62,57 +119,8 @@ class TheRandomInput(unittest.TestCase):
     def test_ten_thousand_cases(self):
         rng = random.Random(20261121)
         seeds = [path.read_bytes().decode("utf-8") for path in FILES]
-        pieces = [
-            "\\",
-            "\n",
-            "$(",
-            ")",
-            "`",
-            "'",
-            '"',
-            "<<",
-            "EOF",
-            " && ",
-            "|",
-            ";",
-            "\t",
-            "#",
-            "FROM ",
-            "RUN ",
-            "[",
-            "]",
-            "--",
-            "=",
-            "\r",
-            "﻿",
-            "\x00",
-            "é",
-            "{",
-            "}",
-            "(",
-            "$((",
-            "COPY ",
-            "ONBUILD ",
-            "HEALTHCHECK ",
-        ]
         for _ in range(10000):
-            kind = rng.randrange(3)
-            if kind == 0:
-                text = bytes(
-                    rng.randrange(256) for _ in range(rng.randrange(200))
-                ).decode("utf-8", "replace")
-            elif kind == 1:
-                text = "".join(
-                    rng.choice(pieces) for _ in range(rng.randrange(40))
-                )
-            else:
-                text = rng.choice(seeds)
-                for _ in range(rng.randrange(1, 6)):
-                    cut = rng.randrange(len(text) + 1)
-                    text = text[:cut] + rng.choice(pieces) + text[
-                        cut + rng.randrange(5):
-                    ]
             try:
-                parse(text)
-            except ParseError:
-                pass
+                parse(_random_text(rng, seeds))
+            except ParseError as error:
+                self.assertGreaterEqual(error.line, 1)

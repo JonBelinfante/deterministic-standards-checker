@@ -66,27 +66,27 @@ class TheLookup(unittest.TestCase):
 
 
 class WhatIsRefused(unittest.TestCase):
-    def refused(self, *rules, **changes):
+    def _refused(self, *rules, **changes):
         with self.assertRaises(CatalogueError):
             Catalogue(_data(*rules, **changes))
 
     def test_malformed_data(self):
-        self.refused(standard={})
-        self.refused({"id": "DKF-TEST-001"})
+        self._refused(standard={})
+        self._refused({"id": "DKF-TEST-001"})
 
     def test_a_repeated_id(self):
-        self.refused(entry("DKF-TEST-001"), entry("DKF-TEST-001"))
+        self._refused(entry("DKF-TEST-001"), entry("DKF-TEST-001"))
 
     def test_an_id_that_does_not_match_its_family(self):
-        self.refused({**entry("DKF-OTHER-001")})
-        self.refused({**entry("TEST-001")})
+        self._refused({**entry("DKF-OTHER-001")})
+        self._refused({**entry("TEST-001")})
 
     def test_an_unknown_stage_target_or_principle(self):
-        self.refused(entry("DKF-TEST-001", stage=5))
-        self.refused(entry("DKF-TEST-001", targets="windows"))
-        self.refused(entry("DKF-TEST-001", principles=("P9",)))
+        self._refused(entry("DKF-TEST-001", stage=5))
+        self._refused(entry("DKF-TEST-001", targets="windows"))
+        self._refused(entry("DKF-TEST-001", principles=("P9",)))
 
     def test_an_empty_text_reason_or_fix(self):
         for field in ("text", "why", "fix"):
             with self.subTest(field=field):
-                self.refused({**entry("DKF-TEST-001"), field: "  "})
+                self._refused({**entry("DKF-TEST-001"), field: "  "})

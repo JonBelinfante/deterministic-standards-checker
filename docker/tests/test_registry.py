@@ -28,9 +28,13 @@ HOOKS = (
 
 
 def defects(cls):
-    """The reasons a rule class breaks the interface.
+    """Give the reasons a rule class breaks the interface.
 
-    Empty when it keeps it.
+    Args:
+        cls: The class.
+
+    Returns:
+        The reasons. Empty when it keeps the interface.
     """
     found = []
     if not issubclass(cls, Rule):

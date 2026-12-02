@@ -25,6 +25,8 @@ def _standard() -> str:
     ) as f:
         return f.read()
 
+TABLE_ROW = re.compile(r"^\| ([A-Z]+-\d{3}) \|", re.M)
+
 
 class TheStandardDocument(unittest.TestCase):
     def test_the_tables_are_exactly_what_the_rule_data_generates(self):
@@ -143,9 +145,11 @@ class TheCatalogue(unittest.TestCase):
             table = document.split(f"<!-- rules:begin {family} -->")[1].split(
                 f"<!-- rules:end {family} -->"
             )[0]
-            listed = set(
-                re.findall(r"^\| (" + family + r"-\d{3}) \|", table, re.M)
-            )
+            listed = {
+                name
+                for name in TABLE_ROW.findall(table)
+                if name.rsplit("-", 1)[0] == family
+            }
             with self.subTest(family=family):
                 self.assertEqual(
                     listed,

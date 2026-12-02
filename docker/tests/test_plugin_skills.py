@@ -14,6 +14,13 @@ from dockerfilecheck.standard import COMMAND_LIMIT
 
 SKILLS = Path(__file__).resolve().parent.parent / "plugin" / "skills"
 
+RULE_NAME = re.compile(
+    r"\b(?:"
+    r"STRUCT|BASE|STAGE|USER|CMD|PKG|COPY|LAYER|RUN|SEC|HLTH|"
+    r"LABEL|ENV|MODE|MISC"
+    r")-\d{3}\b"
+)
+
 
 class TheSkills(unittest.TestCase):
     def text(self, skill):
@@ -43,15 +50,9 @@ class TheSkills(unittest.TestCase):
         known = {
             rule.id.replace("DKF-", "") for rule in Catalogue.load().rules
         }
-        families = (
-            "STRUCT|BASE|STAGE|USER|CMD|PKG|COPY|LAYER|RUN|SEC|HLTH|LABEL|ENV|"
-            "MODE|MISC"
-        )
         for skill in ("dockerfile-standard", "dockerfile-check"):
             for name in set(
-                re.findall(
-                    r"\b(?:" + families + r")-\d{3}\b", self.text(skill)
-                )
+                RULE_NAME.findall(self.text(skill))
             ):
                 self.assertIn(name, known, f"{skill} names {name}")
 

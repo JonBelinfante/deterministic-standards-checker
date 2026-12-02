@@ -8,6 +8,7 @@ expected to break no rule. A rule that fires on a good file, or stays
 silent on its failing file, is wrong until shown otherwise. The list
 grows with each family; a file may name rules not built yet.
 """
+from itertools import chain
 import json
 from pathlib import Path
 import unittest
@@ -93,7 +94,7 @@ class TheCorpusContract(unittest.TestCase):
                 self.assertEqual(self.broken[name], set())
 
     def test_every_built_rule_has_a_failing_file(self):
-        failing = {rule for rules in EXPECTED.values() for rule in rules}
+        failing = set(chain.from_iterable(EXPECTED.values()))
         for rule in RULES:
             with self.subTest(rule=rule.rule_id):
                 self.assertIn(rule.rule_id, failing)

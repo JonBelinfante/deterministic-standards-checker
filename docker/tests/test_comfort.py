@@ -7,6 +7,7 @@ compared on every run, and the example of what bad looks like fails each
 rule its comments name.
 """
 import io
+from itertools import chain
 import json
 from pathlib import Path
 import re
@@ -32,10 +33,10 @@ STANDARD = (ROOT / "docs" / "dockerfile-standard.md").read_text(
 
 
 def examples():
-    """The standard's blocks: 1.1 to 1.4 (good) and 1.5 (bad).
+    """Find the blocks of section 1 of the standard.
 
-    The Dockerfile blocks of the standard: sections 1.1 to 1.4 (good)
-    and 1.5 (bad).
+    Returns:
+        The good blocks (1.1 to 1.4) and the bad block (1.5).
     """
     section = STANDARD.split("## 1. What good looks like")[1].split(
         "## 2. Structure"
@@ -84,17 +85,19 @@ class TheComfortCorpus(unittest.TestCase):
 
     def test_the_corpus_applies_most_of_the_rules(self):
         data = json.loads(_run_cli()[1])
-        applied = {
-            rule for file in data["files"] for rule in file["rulesApplied"]
-        }
+        applied = set(
+            chain.from_iterable(
+                item["rulesApplied"] for item in data["files"]
+            )
+        )
         self.assertGreaterEqual(len(applied), 35)
 
     def test_the_files_are_the_examples_of_the_standard(self):
         good, _ = examples()
         self.assertEqual(len(good), 4)
-        for name, block in zip(
-            ["small", "medium", "large", "bash-runner"], good
-        ):
+        names = ["small", "medium", "large", "bash-runner"]
+        for index, name in enumerate(names):
+            block = good[index]
             with self.subTest(file=name):
                 self.assertEqual(
                     (COMFORT / f"{name}.Dockerfile").read_text(

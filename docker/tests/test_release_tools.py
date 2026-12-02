@@ -57,6 +57,26 @@ def make_root(directory: Path) -> Path:
     )
     return directory
 
+GIT_ANSWERS = (
+    (["git", "rev-parse", "--abbrev-ref"], "branch"),
+    (["git", "status"], "dirty"),
+    (["git", "fetch"], "fetched"),
+    (["git", "rev-parse", "HEAD"], "head"),
+    (["git", "rev-parse"], "remote"),
+)
+
+
+def _git_answer(answers, command):
+    key = next(
+        (
+            name
+            for prefix, name in GIT_ANSWERS
+            if command[:len(prefix)] == prefix
+        ),
+        "tagged_there",
+    )
+    return answers[key]
+
 
 class TheRootReadme(unittest.TestCase):
     """The root README states the Dockerfile version in three places.
@@ -398,20 +418,11 @@ class TheReleaseSteps(unittest.TestCase):
             "remote": "a",
             "tagged_here": 0,
             "tagged_there": "",
+            "fetched": "",
         }
 
         def fake_run(command, cwd=None, capture=False):
-            if command[:3] == ["git", "rev-parse", "--abbrev-ref"]:
-                return answers["branch"]
-            if command[:2] == ["git", "status"]:
-                return answers["dirty"]
-            if command[:2] == ["git", "fetch"]:
-                return ""
-            if command == ["git", "rev-parse", "HEAD"]:
-                return answers["head"]
-            if command[:2] == ["git", "rev-parse"]:
-                return answers["remote"]
-            return answers["tagged_there"]
+            return _git_answer(answers, command)
 
         def fake_subprocess(command, **kwargs):
             return subprocess.CompletedProcess(command, answers["tagged_here"])

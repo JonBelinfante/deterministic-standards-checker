@@ -15,8 +15,11 @@ from dockerfilecheck.parser.shell import tokenise
 def analyse(command):
     """Tokenise a command line as if at line 2, column 5.
 
-    Tokenise one command line as if it began at line 2, column 5 (after
-    `RUN `).
+    Args:
+        command: The command line, as after `RUN `.
+
+    Returns:
+        The shell text.
     """
     return tokenise(command, lambda offset: (2, 5 + offset), lambda: None)
 
