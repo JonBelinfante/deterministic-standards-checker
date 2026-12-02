@@ -129,20 +129,18 @@ def group_by_table(catalogue: Catalogue) -> dict[str, list[RuleInfo]]:
 
 
 def table_block(lines: list[str], index: int, end: int,
-                group: list[RuleInfo] | None) -> list[str]:
-    """Give the lines of a table, rewritten when it has rules.
+                group: list[RuleInfo]) -> list[str]:
+    """Give the lines of a table, written from its rules.
 
     Args:
         lines: The lines of the document.
         index: The line of the begin marker.
         end: The line of the end marker.
-        group: The rules of the table, or None when it has none yet.
+        group: The rules of the table.
 
     Returns:
         The lines from the begin marker to the end marker.
     """
-    if group is None:
-        return lines[index:end + 1]
     return [lines[index], *table(group), lines[end]]
 
 
@@ -169,19 +167,19 @@ def block_at(lines: list[str], index: int,
             message = f"line {index + 1}: end marker without a begin"
             raise ValueError(message)
         return [lines[index]], index + 1
+    if name not in by_table:
+        message = f"line {index + 1}: no rules belong to table {name}"
+        raise ValueError(message)
     end = table_end(lines, index, name)
     if name in done:
         message = f"line {index + 1}: table {name} appears twice"
         raise ValueError(message)
     done.add(name)
-    return table_block(lines, index, end, by_table.get(name)), end + 1
+    return table_block(lines, index, end, by_table[name]), end + 1
 
 
 def render(document: str, catalogue: Catalogue) -> str:
     """Rewrite the tables of a document from the catalogue.
-
-    A table that no rule of the catalogue belongs to yet is kept as it
-    is written.
 
     Args:
         document: The text of the standard.
@@ -206,22 +204,6 @@ def render(document: str, catalogue: Catalogue) -> str:
         message = f"tables with rules but no marker: {missing}"
         raise ValueError(message)
     return NEWLINE.join(out)
-
-
-def unbuilt(document: str, catalogue: Catalogue) -> list[str]:
-    """Find the tables that no rule of the catalogue belongs to yet.
-
-    Args:
-        document: The text of the standard.
-        catalogue: The catalogue.
-
-    Returns:
-        The names of the tables.
-    """
-    built = {rule.table for rule in catalogue.rules}
-    names = [marker(line, BEGIN) for line in document.split(NEWLINE)]
-    return [name for name in names if name is not None
-            and name not in built]
 
 
 def main() -> int:

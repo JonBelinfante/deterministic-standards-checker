@@ -59,10 +59,6 @@ BASH_LAYOUT = (
     "Bash has its own layout: shell scripts, a .jsonl trail, the runtime "
     "library and the repository-rooted paths."
 )
-NOT_FIXED = (
-    "Found by this test and not changed with it (a behaviour change "
-    "nobody asked for): bring the copies level, then remove this entry."
-)
 CLAUSE_FAMILY = (
     "Bash builds its clause tables from a family of files; the others "
     "from one table."
@@ -83,14 +79,6 @@ PAIR = {
     (PLUGIN_INSTALL, CHECK_FUNCTION): ENV_FILE,
     (RELEASE_CHECK, "run_alone"): ENV_FILE,
     (RELEASE_PACK, "write_trail"): ENV_FILE,
-    (STANDARD_DOCS, "block_at"): (
-        "Only the Dockerfile copy accepts a rules table that has no "
-        "rules. " + NOT_FIXED
-    ),
-    (STANDARD_DOCS, "table_block"): (
-        "Only the Dockerfile copy accepts a rules table that has no "
-        "rules. " + NOT_FIXED
-    ),
 }
 
 # Bash against Compose: (module, function) -> reason.
@@ -137,10 +125,6 @@ SOME = {
     (RELEASE_PACK, "bash_version"): (
         [BASH], "Only Bash states the version of Bash in its release pack."
     ),
-    (STANDARD_DOCS, "unbuilt"): ([DOCKER], (
-        "Only the Dockerfile copy names a table the generator does not "
-        "build yet."
-    )),
 }
 
 # The Python copy is written to the Python standard, as the others now

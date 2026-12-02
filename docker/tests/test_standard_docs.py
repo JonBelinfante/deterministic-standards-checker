@@ -35,18 +35,15 @@ class TheStandardDocument(unittest.TestCase):
             with self.subTest(rule=short_id):
                 self.assertIn("| " + short_id + " |", document)
 
-    def test_an_unbuilt_family_is_left_as_written_and_listed(self):
-        catalogue = Catalogue.load()
-        families = sorted({rule.table for rule in catalogue.rules})
-        built = standard_docs.render("\n".join(f"<!-- rules:begin {f} -->\n<!-- rules:end {f} -->" for f in families), catalogue)
-        document = built + "\n<!-- rules:begin NOPE -->\nhand written\n<!-- rules:end NOPE -->"
-        self.assertEqual(standard_docs.render(document, catalogue), document)
-        self.assertEqual(standard_docs.unbuilt(document, catalogue), ["NOPE"])
+    def test_a_table_that_no_rule_belongs_to_is_refused(self):
+        with self.assertRaises(ValueError):
+            standard_docs.render("<!-- rules:begin NOPE -->\n<!-- rules:end NOPE -->", Catalogue.load())
 
-    def test_every_table_of_the_standard_is_now_generated(self):
+    def test_every_rule_is_built_into_a_table_of_the_standard(self):
         """All 52 rules are built, so no table is hand-written any more (delivery plan, P8-6)."""
-        self.assertEqual(standard_docs.unbuilt(standard(), Catalogue.load()), [])
-        self.assertEqual(len(Catalogue.load().rules), 52)
+        catalogue = Catalogue.load()
+        self.assertEqual(standard_docs.render(standard(), catalogue), standard())
+        self.assertEqual(len(catalogue.rules), 52)
 
     def test_a_table_that_is_never_closed_is_refused(self):
         with self.assertRaises(ValueError):
