@@ -11,7 +11,10 @@ from composecheck.yaml.tree import Mapping
 
 
 def _matches_pattern(schema: dict, key: str) -> bool:
-    return any(re.search(pattern, key) for pattern in schema.get("patternProperties", {}))
+    return any(
+        re.search(pattern, key) for pattern
+        in schema.get("patternProperties", {})
+    )
 
 
 class PropertiesKeyword(Keyword):
@@ -23,7 +26,11 @@ class PropertiesKeyword(Keyword):
         problems = []
         for key, value in node.entries:
             if key.value in schema["properties"]:
-                problems += ctx.validate(value, schema["properties"][key.value], child(path, key.value))
+                problems += ctx.validate(
+                    value,
+                    schema["properties"][key.value],
+                    child(path, key.value)
+                )
         return problems
 
 
@@ -37,7 +44,9 @@ class PatternPropertiesKeyword(Keyword):
         for key, value in node.entries:
             for pattern, sub in schema["patternProperties"].items():
                 if re.search(pattern, key.value):
-                    problems += ctx.validate(value, sub, child(path, key.value))
+                    problems += ctx.validate(
+                        value, sub, child(path, key.value)
+                    )
         return problems
 
 
@@ -50,12 +59,18 @@ class AdditionalPropertiesKeyword(Keyword):
         argument = schema["additionalProperties"]
         problems = []
         for key, value in node.entries:
-            if key.value in schema.get("properties", {}) or _matches_pattern(schema, key.value):
+            if key.value in schema.get("properties", {}) or _matches_pattern(
+                schema, key.value
+            ):
                 continue
             if argument is False:
-                problems.append(at(key, child(path, key.value), "is not allowed here"))
+                problems.append(
+                    at(key, child(path, key.value), "is not allowed here")
+                )
             elif isinstance(argument, dict):
-                problems += ctx.validate(value, argument, child(path, key.value))
+                problems += ctx.validate(
+                    value, argument, child(path, key.value)
+                )
         return problems
 
 
@@ -83,7 +98,11 @@ class UnevaluatedPropertiesKeyword(Keyword):
             if key.value in evaluated:
                 continue
             if argument is False:
-                problems.append(at(key, child(path, key.value), "is not allowed here"))
+                problems.append(
+                    at(key, child(path, key.value), "is not allowed here")
+                )
             elif isinstance(argument, dict):
-                problems += ctx.validate(value, argument, child(path, key.value))
+                problems += ctx.validate(
+                    value, argument, child(path, key.value)
+                )
         return problems

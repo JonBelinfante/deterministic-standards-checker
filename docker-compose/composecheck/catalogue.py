@@ -17,8 +17,9 @@ import pkgutil
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "data" / "rules.json"
 
-# The catalogue has the same fields as the Bash one so the two can be read alike. Compose has no tiers and no
-# fragment profile, so each of these has one value.
+# The catalogue has the same fields as the Bash one so the two can be
+# read alike. Compose has no tiers and no fragment profile, so each of
+# these has one value.
 TIERS = ("all",)
 PROFILES = ("F",)
 STAGES = (1, 2, 3, 4)  # input, format, structure, constructs
@@ -58,10 +59,15 @@ class Catalogue:
             self.standard_name: str = data["standard"]["name"]
             self.standard_version: int = data["standard"]["version"]
             self.constitution_version: int = data["constitutionVersion"]
-            self.principles: dict[str, Principle] = {p["id"]: Principle(p["id"], p["name"]) for p in data["principles"]}
+            self.principles: dict[str, Principle] = {
+                p["id"]: Principle(p["id"], p["name"]) for p
+                in data["principles"]
+            }
             self.rules: list[RuleInfo] = [RuleInfo(**r) for r in data["rules"]]
         except (KeyError, TypeError) as error:
-            raise CatalogueError(f"rules.json is malformed: {error}") from error
+            raise CatalogueError(
+                f"rules.json is malformed: {error}"
+            ) from error
         self._by_id: dict[str, RuleInfo] = {}
         for rule in self.rules:
             if rule.id in self._by_id:
@@ -72,13 +78,25 @@ class Catalogue:
     def _check_rule(self, rule: "RuleInfo") -> None:
         """Refuse a rule whose ID, stage, tier, profile or principles are not known, or whose text, reason or fix is empty."""
         if not rule.id.startswith(ID_PREFIX + rule.family + "-"):
-            raise CatalogueError(f"rule {rule.id}: the ID does not match its family {rule.family!r}")
-        for label, value, allowed in (("stage", rule.stage, STAGES), ("tiers", rule.tiers, TIERS), ("profile", rule.profile, PROFILES)):
+            raise CatalogueError(
+                f"rule {rule.id}: the ID does not match its family "
+                f"{rule.family!r}"
+            )
+        for label, value, allowed in (
+            ("stage", rule.stage, STAGES),
+            ("tiers", rule.tiers, TIERS),
+            ("profile", rule.profile, PROFILES)
+        ):
             if value not in allowed:
-                raise CatalogueError(f"rule {rule.id}: {label} {value!r} is not one of {allowed}")
+                raise CatalogueError(
+                    f"rule {rule.id}: {label} {value!r} is not one of "
+                    f"{allowed}"
+                )
         for principle in rule.principles:
             if principle not in self.principles:
-                raise CatalogueError(f"rule {rule.id} cites unknown principle {principle}")
+                raise CatalogueError(
+                    f"rule {rule.id} cites unknown principle {principle}"
+                )
         for field in ("text", "why", "fix"):
             if not getattr(rule, field).strip():
                 raise CatalogueError(f"rule {rule.id} has no {field}")
@@ -91,11 +109,15 @@ class Catalogue:
         else:
             with open(path, "rb") as f:
                 raw = f.read()
-        return cls(json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest())
+        return cls(
+            json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
+        )
 
     def rule(self, rule_id: str) -> RuleInfo:
         """A rule by full ID (CMP-STRUCT-001) or short ID (STRUCT-001). KeyError if there is none."""
-        full = rule_id if rule_id.startswith(ID_PREFIX) else ID_PREFIX + rule_id
+        full = rule_id if rule_id.startswith(
+            ID_PREFIX
+        ) else ID_PREFIX + rule_id
         return self._by_id[full]
 
     def has(self, rule_id: str) -> bool:

@@ -59,7 +59,11 @@ class NothingSecretIsEchoed(unittest.TestCase):
             (root / "a.yaml").write_text(FILE, encoding="utf-8")
             (root / ".env").write_text(ENV, encoding="utf-8")
             out, err = io.StringIO(), io.StringIO()
-            code = cli.main(["check", "--root", folder, "--format", fmt, "a.yaml"], out=out, err=err)
+            code = cli.main(
+                ["check", "--root", folder, "--format", fmt, "a.yaml"],
+                out=out,
+                err=err
+            )
         return code, out.getvalue(), err.getvalue()
 
     def test_text_output_never_carries_a_value(self):
@@ -76,5 +80,7 @@ class NothingSecretIsEchoed(unittest.TestCase):
 
     def test_the_file_does_get_findings_so_the_test_means_something(self):
         _, out, _ = self.run_cli("text")
-        for rule in ("CMP-SECRET-005", "CMP-SECRET-007", "CMP-ENV-005", "CMP-ENV-001"):
+        for rule in (
+            "CMP-SECRET-005", "CMP-SECRET-007", "CMP-ENV-005", "CMP-ENV-001"
+        ):
             self.assertIn(rule, out)

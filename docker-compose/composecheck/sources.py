@@ -25,11 +25,15 @@ KIND_LINE = re.compile(rb"# compose-kind: (complete|component)")
 class SourceFile:
     path: str  # relative to the root, with '/' separators
     raw: bytes  # the bytes as read
-    kind: str | None  # "complete", "component", or None when line 1 declares neither
+    # "complete", "component", or None when line 1 declares neither
+    kind: str | None
     tree: Any = None  # the parsed tree; None when the file does not parse
-    parse_error: ParseError | None = None  # why the file does not parse (STRUCT-001)
-    marks: Tuple = ()  # anchors, aliases, merge keys and a second document (STRUCT-007)
-    env: dict = field(default_factory=dict)  # the values of the env file given with --env-file
+    # why the file does not parse (STRUCT-001)
+    parse_error: ParseError | None = None
+    # anchors, aliases, merge keys and a second document (STRUCT-007)
+    marks: Tuple = ()
+    # the values of the env file given with --env-file
+    env: dict = field(default_factory=dict)
 
     @property
     def text(self) -> str | None:
@@ -83,11 +87,18 @@ def load(root: Path, names: Sequence[str], env: dict | None = None) -> list:
         except OSError:
             raise InputError(f"{name} cannot be read")
         tree, error, marks = _parsed(raw)
-        found[path] = SourceFile(path, raw, kind_of(raw), tree, error, marks, dict(env or {}))
-    return [found[path] for path in sorted(found, key=lambda path: path.encode("utf-8"))]
+        found[path] = SourceFile(
+            path, raw, kind_of(raw), tree, error, marks, dict(env or {})
+        )
+    return [
+        found[path] for path
+        in sorted(found, key=lambda path: path.encode("utf-8"))
+    ]
 
 
-def environment_for(root: Path, path: str, override: str | None) -> tuple[str | None, dict]:
+def environment_for(
+    root: Path, path: str, override: str | None
+) -> tuple[str | None, dict]:
     """The env file a checked file uses, and its values (decision 013): the override if given, else .env beside the
     file, else default.env beside it, else none (no values). Returns the root-relative path, or None."""
     if override is not None:

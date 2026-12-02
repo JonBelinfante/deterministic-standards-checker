@@ -37,9 +37,13 @@ def byte_problems(raw: bytes) -> list[Finding]:
         if raw[index + 1:index + 2] == b"\n":
             found.append(_at(raw, index, "CRLF line ending: use LF"))
         else:
-            found.append(_at(raw, index, "carriage return without a line feed"))
+            found.append(
+                _at(raw, index, "carriage return without a line feed")
+            )
     if raw and not raw.endswith(b"\n"):
-        found.append(_at(raw, len(raw), "the file does not end with a newline"))
+        found.append(
+            _at(raw, len(raw), "the file does not end with a newline")
+        )
     return found
 
 
@@ -62,7 +66,9 @@ class Struct001(Rule):
         error = source.parse_error
         if error is None:
             return Outcome(True)
-        return Outcome(True, [Finding(error.line, error.column, error.message)])
+        return Outcome(
+            True, [Finding(error.line, error.column, error.message)]
+        )
 
 
 class Struct002(TreeRule):
@@ -71,7 +77,11 @@ class Struct002(TreeRule):
     id = "CMP-STRUCT-002"
 
     def check_tree(self, tree, source: SourceFile) -> Outcome:
-        return Outcome(True, [Finding(p.line, p.column, f"{p.path or 'the file'}: {p.message}")
+        return Outcome(
+            True, [
+                Finding(
+                    p.line, p.column, f"{p.path or 'the file'}: {p.message}"
+                )
                               for p in tree_problems(tree)])
 
 
@@ -83,7 +93,17 @@ class Struct005(Rule):
     def check_source(self, source: SourceFile) -> Outcome:
         if source.kind is not None:
             return Outcome(True)
-        return Outcome(True, [Finding(1, 1, "the first line does not declare `# compose-kind: complete` or `component`")])
+        return Outcome(
+            True,
+            [
+                Finding(
+                    1,
+                    1,
+                    "the first line does not declare `# compose-kind: "
+                    "complete` or `component`"
+                )
+            ]
+        )
 
 
 class Struct003(TreeRule):
@@ -95,9 +115,20 @@ class Struct003(TreeRule):
     def check_tree(self, tree, source: SourceFile) -> Outcome:
         services = tree.get("services") if isinstance(tree, Mapping) else None
         if services is None:
-            return Outcome(True, [Finding(1, 1, "there is no top-level `services:`")])
+            return Outcome(
+                True, [Finding(1, 1, "there is no top-level `services:`")]
+            )
         if not isinstance(services, Mapping) or len(services) == 0:
-            return Outcome(True, [Finding(services.line, services.column, "`services:` defines no service")])
+            return Outcome(
+                True,
+                [
+                    Finding(
+                        services.line,
+                        services.column,
+                        "`services:` defines no service"
+                    )
+                ]
+            )
         return Outcome(True)
 
 
@@ -112,11 +143,19 @@ class Struct006(TreeRule):
         findings = []
         for key, _ in tree.entries:
             if key.value == "include":
-                findings.append(Finding(key.line, key.column, "`include:` is not allowed"))
+                findings.append(
+                    Finding(key.line, key.column, "`include:` is not allowed")
+                )
         for _, service in service_entries(tree):
             for key, _ in service.entries:
                 if key.value == "extends":
-                    findings.append(Finding(key.line, key.column, "`extends:` in a service is not allowed"))
+                    findings.append(
+                        Finding(
+                            key.line,
+                            key.column,
+                            "`extends:` in a service is not allowed"
+                        )
+                    )
         return Outcome(True, findings)
 
 

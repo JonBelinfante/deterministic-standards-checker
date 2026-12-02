@@ -16,7 +16,9 @@ def tree_of(text):
 
 
 def marks_of(text):
-    return [(m.kind, m.line, m.column) for m in parse(text.encode("utf-8")).marks]
+    return [
+        (m.kind, m.line, m.column) for m in parse(text.encode("utf-8")).marks
+    ]
 
 
 def error_of(text):
@@ -88,12 +90,16 @@ class TheBlockStructure(unittest.TestCase):
 
     def test_a_sequence_may_sit_at_the_same_indentation_as_its_key(self):
         root = tree_of("services:\n- a\n- b\nnetworks: x\n")
-        self.assertEqual([item.value for item in root.get("services").items], ["a", "b"])
+        self.assertEqual(
+            [item.value for item in root.get("services").items], ["a", "b"]
+        )
         self.assertEqual(root.get("networks").value, "x")
 
     def test_nested_sequences_and_a_dash_then_a_mapping(self):
         root = tree_of("- - a\n  - b\n- k: 1\n")
-        self.assertEqual([item.value for item in root.items[0].items], ["a", "b"])
+        self.assertEqual(
+            [item.value for item in root.items[0].items], ["a", "b"]
+        )
         self.assertEqual(root.items[1].keys(), ["k"])
 
     def test_a_value_on_the_next_line_is_read(self):
@@ -106,7 +112,9 @@ class TheBlockStructure(unittest.TestCase):
 
 class TheScalars(unittest.TestCase):
     def test_a_comment_after_a_value_is_not_part_of_it(self):
-        root = tree_of("a: x # note\nb: y#z\nc: 'q # not comment'\n# full line\n")
+        root = tree_of(
+            "a: x # note\nb: y#z\nc: 'q # not comment'\n# full line\n"
+        )
         self.assertEqual(root.get("a").value, "x")
         self.assertEqual(root.get("b").value, "y#z")
         self.assertEqual(root.get("c").value, "q # not comment")
@@ -125,14 +133,21 @@ class TheScalars(unittest.TestCase):
         self.assertEqual(root.get("a").style, "double")
 
     def test_a_literal_block_keeps_its_line_breaks(self):
-        self.assertEqual(tree_of("a: |\n  one\n  two\n").get("a").value, "one\ntwo\n")
+        self.assertEqual(
+            tree_of("a: |\n  one\n  two\n").get("a").value, "one\ntwo\n"
+        )
 
     def test_a_literal_block_with_strip_and_keep_chomping(self):
         self.assertEqual(tree_of("a: |-\n  one\n").get("a").value, "one")
-        self.assertEqual(tree_of("a: |+\n  one\n\nb: 1\n").get("a").value, "one\n\n")
+        self.assertEqual(
+            tree_of("a: |+\n  one\n\nb: 1\n").get("a").value, "one\n\n"
+        )
 
     def test_a_folded_block_joins_lines_and_keeps_blank_lines(self):
-        self.assertEqual(tree_of("a: >\n  one\n  two\n\n  three\n").get("a").value, "one two\nthree\n")
+        self.assertEqual(
+            tree_of("a: >\n  one\n  two\n\n  three\n").get("a").value,
+            "one two\nthree\n"
+        )
 
     def test_a_block_scalar_inside_a_sequence(self):
         root = tree_of("- |\n  x\n  y\n- z\n")
@@ -156,11 +171,15 @@ class TheFlowCollections(unittest.TestCase):
 
     def test_a_flow_sequence_may_run_over_lines_and_end_with_a_comma(self):
         root = tree_of("a: [\n  x,  # first\n  y,\n]\nb: 1\n")
-        self.assertEqual([item.value for item in root.get("a").items], ["x", "y"])
+        self.assertEqual(
+            [item.value for item in root.get("a").items], ["x", "y"]
+        )
         self.assertEqual(root.get("b").value, "1")
 
     def test_a_plain_scalar_in_flow_may_run_over_a_line_break(self):
-        self.assertEqual(tree_of("a: [one\n  two]\n").get("a").items[0].value, "one two")
+        self.assertEqual(
+            tree_of("a: [one\n  two]\n").get("a").items[0].value, "one two"
+        )
 
     def test_empty_flow_collections_and_an_empty_flow_value(self):
         root = tree_of("a: {}\nb: []\nc: {k: }\n")
@@ -169,13 +188,18 @@ class TheFlowCollections(unittest.TestCase):
         self.assertEqual(root.get("c").get("k").style, "empty")
 
     def test_a_flow_collection_may_be_followed_by_a_comment(self):
-        self.assertEqual(tree_of("a: [1] # note\n").get("a").items[0].value, "1")
+        self.assertEqual(
+            tree_of("a: [1] # note\n").get("a").items[0].value, "1"
+        )
 
 
 class TheMarks(unittest.TestCase):
     def test_an_anchor_alias_and_merge_key_are_marked_with_their_positions(self):
         text = "base: &b\n  x: 1\nd:\n  <<: *b\n  y: 2\n"
-        self.assertEqual(marks_of(text), [("anchor", 1, 7), ("merge", 4, 3), ("alias", 4, 7)])
+        self.assertEqual(
+            marks_of(text),
+            [("anchor", 1, 7), ("merge", 4, 3), ("alias", 4, 7)]
+        )
 
     def test_an_alias_is_kept_in_the_tree_and_never_resolved(self):
         root = tree_of("base: &b\n  x: 1\nd: *b\n")
@@ -183,10 +207,14 @@ class TheMarks(unittest.TestCase):
         self.assertEqual(root.get("d").name, "b")
 
     def test_an_ampersand_or_star_inside_a_string_or_comment_is_not_a_mark(self):
-        self.assertEqual(marks_of('a: "&x *y"  # &z *w\nb: x&y\nc: \'*q\'\n'), [])
+        self.assertEqual(
+            marks_of('a: "&x *y"  # &z *w\nb: x&y\nc: \'*q\'\n'), []
+        )
 
     def test_a_flow_anchor_is_marked(self):
-        self.assertEqual(marks_of("a: [&x 1, *x]\n"), [("anchor", 1, 5), ("alias", 1, 11)])
+        self.assertEqual(
+            marks_of("a: [&x 1, *x]\n"), [("anchor", 1, 5), ("alias", 1, 11)]
+        )
 
     def test_a_leading_document_marker_is_not_marked(self):
         self.assertEqual(marks_of("---\na: 1\n"), [])
@@ -195,7 +223,10 @@ class TheMarks(unittest.TestCase):
     def test_a_second_document_is_marked_and_only_the_first_is_read(self):
         document = parse("a: 1\n---\nb: 2\n".encode("utf-8"))
         self.assertEqual(document.tree.keys(), ["a"])
-        self.assertEqual([(m.kind, m.line, m.column) for m in document.marks], [("document", 2, 1)])
+        self.assertEqual(
+            [(m.kind, m.line, m.column) for m in document.marks],
+            [("document", 2, 1)]
+        )
 
     def test_the_marks_of_a_file_are_in_the_order_they_appear(self):
         kinds = [kind for kind, _, _ in marks_of("a: &x 1\nb: *x\nc: &y 2\n")]
@@ -205,7 +236,9 @@ class TheMarks(unittest.TestCase):
 class TheErrors(unittest.TestCase):
     def assert_error(self, text, line, column):
         caught = error_of(text)
-        self.assertEqual((caught.line, caught.column), (line, column), caught.message)
+        self.assertEqual(
+            (caught.line, caught.column), (line, column), caught.message
+        )
         return caught
 
     def test_a_tab_in_the_indentation_is_reported(self):
@@ -239,7 +272,8 @@ class TheErrors(unittest.TestCase):
         self.assert_error("a: [1, 2\n", 1, 4)
 
     def test_a_flow_collection_missing_a_comma_is_reported(self):
-        self.assert_error("a: [1 2 {x] \n", 1, 9)  # at the brace, where a comma or ] was due
+        # at the brace, where a comma or ] was due
+        self.assert_error("a: [1 2 {x] \n", 1, 9)
 
     def test_a_mapping_cannot_start_after_a_key_on_the_same_line(self):
         self.assert_error("a: b: c\n", 1, 5)  # at the second colon
@@ -265,13 +299,18 @@ class TheErrors(unittest.TestCase):
     def test_bytes_that_are_not_utf8_are_reported_at_the_bad_byte(self):
         with self.assertRaises(ParseError) as caught:
             parse(b"a: \xff\n")
-        self.assertEqual((caught.exception.line, caught.exception.column), (1, 4))
+        self.assertEqual(
+            (caught.exception.line, caught.exception.column), (1, 4)
+        )
 
     def test_a_block_scalar_with_an_invalid_indentation_indicator_is_reported(self):
         self.assert_error("a: |0\n  x\n", 1, 5)  # at the digit
 
     def test_the_error_message_names_the_line_and_column(self):
-        self.assertEqual(str(error_of("a:\n\tb: 1\n")), "line 2, column 1: a tab cannot be used for indentation")
+        self.assertEqual(
+            str(error_of("a:\n\tb: 1\n")),
+            "line 2, column 1: a tab cannot be used for indentation"
+        )
 
 
 class TheNestingLimit(unittest.TestCase):
@@ -291,7 +330,8 @@ class TheNestingLimit(unittest.TestCase):
         self.assertIn("64 levels", caught.message)
 
     def test_flow_nesting_counts_the_same_way(self):
-        # The root mapping is level 1, so 63 flow levels reach 64 and 64 flow levels are one over the limit.
+        # The root mapping is level 1, so 63 flow levels reach 64 and 64
+        # flow levels are one over the limit.
         ok = "a: " + "[" * 63 + "]" * 63 + "\n"
         self.assertIsInstance(tree_of(ok), Mapping)
         over = "a: " + "[" * 64 + "]" * 64 + "\n"

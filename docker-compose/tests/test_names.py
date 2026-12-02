@@ -33,7 +33,9 @@ class TheDnsLabel(unittest.TestCase):
 
 class ThePlaceholderList(unittest.TestCase):
     def test_the_placeholder_words_are_in_the_naming_text(self):
-        self.assertTrue(in_order(text_of("CMP-NAMING-001"), standard.PLACEHOLDER_WORDS))
+        self.assertTrue(
+            in_order(text_of("CMP-NAMING-001"), standard.PLACEHOLDER_WORDS)
+        )
 
     def test_the_sections_are_named_in_the_naming_text(self):
         text = text_of("CMP-NAMING-001")

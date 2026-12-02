@@ -12,7 +12,9 @@ from bisect import bisect_right
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.marks import MarkList
 
-MAX_DEPTH = 64  # the nesting limit (decision 009); the parser is the only place it is counted
+# the nesting limit (decision 009); the parser is the only place it is
+# counted
+MAX_DEPTH = 64
 FLOW_SPACE = " \t\n"
 
 
@@ -22,8 +24,11 @@ class Cursor:
         self.size = len(text)
         self.pos = 0
         self.marks = MarkList()
-        self._starts = [0] + [i + 1 for i, char in enumerate(text) if char == "\n"]
-        self._scanned: int | None = None  # the content position the last scan found
+        self._starts = [0] + [
+            i + 1 for i, char in enumerate(text) if char == "\n"
+        ]
+        # the content position the last scan found
+        self._scanned: int | None = None
         self._scanned_indent = 0
 
     # Where we are.
@@ -89,7 +94,9 @@ class Cursor:
             c = self.char()
             if c and c in FLOW_SPACE:
                 self.pos += 1
-            elif c == "#" and (self.pos == 0 or self.text[self.pos - 1] in FLOW_SPACE):
+            elif c == "#" and (
+                self.pos == 0 or self.text[self.pos - 1] in FLOW_SPACE
+            ):
                 self.pos = self.eol(self.pos)
             else:
                 return

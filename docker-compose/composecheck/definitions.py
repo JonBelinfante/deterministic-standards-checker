@@ -9,7 +9,8 @@ from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 SECTIONS = ("networks", "volumes", "secrets", "configs")
 PATH_STARTS = ("/", "~", ".")
-DEFAULT_NETWORK = "default"  # Compose always provides it; it need not be defined
+# Compose always provides it; it need not be defined
+DEFAULT_NETWORK = "default"
 
 
 def attribute(node, name: str):
@@ -49,7 +50,10 @@ def labels(node) -> list[tuple[str, Scalar]]:
     if isinstance(value, Mapping):
         return [(key.value, key) for key, _ in value.entries]
     if isinstance(value, Sequence):
-        return [(item.value.split("=", 1)[0], item) for item in value.items if isinstance(item, Scalar)]
+        return [
+            (item.value.split("=", 1)[0], item) for item in value.items
+            if isinstance(item, Scalar)
+        ]
     return []
 
 
@@ -84,7 +88,9 @@ def _volume_names(item) -> list[tuple[str, object]]:
 
 def _long_volume_name(item) -> list[tuple[str, object]]:
     kind, source = attribute(item, "type"), attribute(item, "source")
-    named = isinstance(kind, Scalar) and kind.value == "volume" and isinstance(source, Scalar) and source.value
+    named = isinstance(kind, Scalar) and kind.value == "volume" and isinstance(
+        source, Scalar
+    ) and source.value
     return [(source.value, source)] if named else []
 
 

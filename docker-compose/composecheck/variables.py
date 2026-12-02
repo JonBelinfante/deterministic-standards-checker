@@ -14,7 +14,9 @@ def environment_entries(service):
     if isinstance(env, Mapping):
         return [_mapping_entry(key, value) for key, value in env.entries]
     if isinstance(env, Sequence):
-        return [_list_entry(item) for item in env.items if isinstance(item, Scalar)]
+        return [
+            _list_entry(item) for item in env.items if isinstance(item, Scalar)
+        ]
     return []
 
 

@@ -12,19 +12,32 @@ from tests.fakes import catalogue, entry
 
 
 def report(rule="CMP-TEST-001", line=2, column=1, detail="a bad thing"):
-    return Report(rule=rule, stage=1, principles=("P1",), line=line, column=column, detail=detail,
+    return Report(
+        rule=rule,
+        stage=1,
+        principles=("P1",),
+        line=line,
+        column=column,
+        detail=detail,
                   reason="Why it matters.", fix="Do this instead.")
 
 
 class TheVerdict(unittest.TestCase):
     def setUp(self):
         self.cat = catalogue(entry("CMP-TEST-001"), entry("CMP-TEST-002"))
-        self.clean = FileResult("a.yaml", "complete", applied=["CMP-TEST-001", "CMP-TEST-002"])
-        self.broken = FileResult("b.yaml", None, applied=["CMP-TEST-001"], not_applicable=["CMP-TEST-002"],
+        self.clean = FileResult(
+            "a.yaml", "complete", applied=["CMP-TEST-001", "CMP-TEST-002"]
+        )
+        self.broken = FileResult(
+            "b.yaml",
+            None,
+            applied=["CMP-TEST-001"],
+            not_applicable=["CMP-TEST-002"],
                                  reports=[report()])
 
     def build(self, *files):
-        return verdict.build(self.cat, list(files), rules_checked=2, checker_version="9.9.9",
+        return verdict.build(
+            self.cat, list(files), rules_checked=2, checker_version="9.9.9",
                              inputs=["a.yaml", "b.yaml"], env_files=[".env"])
 
     def test_text_output_is_exact(self):
@@ -45,7 +58,9 @@ class TheVerdict(unittest.TestCase):
         self.assertNotIn("good", text.lower())
 
     def test_json_header_and_files(self):
-        data = json.loads(verdict.render_json(self.build(self.clean, self.broken)))
+        data = json.loads(
+            verdict.render_json(self.build(self.clean, self.broken))
+        )
         self.assertEqual(data["header"], {
             "checker": "composecheck",
             "checkerVersion": "9.9.9",

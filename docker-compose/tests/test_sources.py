@@ -64,7 +64,10 @@ class TheSources(unittest.TestCase):
         for name in names:
             self.write(name)
         found = sources.load(self.root, names)
-        self.assertEqual([source.path for source in found], ["B.yaml", "a.yaml", "b.yaml", "é.yaml"])
+        self.assertEqual(
+            [source.path for source in found],
+            ["B.yaml", "a.yaml", "b.yaml", "é.yaml"]
+        )
 
     def test_subfolder_paths_use_forward_slashes(self):
         name = self.write(os.path.join("sub", "dir", "c.yaml"))
@@ -88,7 +91,10 @@ class TheSources(unittest.TestCase):
                 self.assertEqual(source.kind, kind)
 
     def test_the_env_file_must_exist_and_be_inside_the_root(self):
-        self.assertEqual(sources.require_env_file(self.root, self.write(".env", b"A=1\n")), ".env")
+        self.assertEqual(
+            sources.require_env_file(self.root, self.write(".env", b"A=1\n")),
+            ".env"
+        )
         with self.assertRaises(InputError):
             sources.require_env_file(self.root, "missing.env")
         with self.assertRaises(InputError):

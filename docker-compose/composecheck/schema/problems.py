@@ -10,7 +10,9 @@ from typing import Iterable
 
 @dataclass(frozen=True)
 class Problem:
-    path: str  # where in the file, as a pointer such as /services/web/ports ("" for the whole file)
+    # where in the file, as a pointer such as /services/web/ports (""
+    # for the whole file)
+    path: str
     message: str
     line: int  # 1-based
     column: int  # 1-based, in bytes
@@ -21,4 +23,6 @@ def child(path: str, key: str) -> str:
 
 
 def ordered(problems: Iterable[Problem]) -> list[Problem]:
-    return sorted(problems, key=lambda p: (p.line, p.column, p.path, p.message))
+    return sorted(
+        problems, key=lambda p: (p.line, p.column, p.path, p.message)
+    )

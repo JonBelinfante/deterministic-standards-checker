@@ -38,11 +38,24 @@ class TheSafety(unittest.TestCase):
         self._dir.cleanup()
 
     def listing(self):
-        return sorted(str(path.relative_to(self.root)) for path in self.root.rglob("*"))
+        return sorted(
+            str(path.relative_to(self.root)) for path in self.root.rglob("*")
+        )
 
     def run_check(self):
         out, err = io.StringIO(), io.StringIO()
-        code = cli.main(["check", "--root", str(self.root), "--env-file", ".env", "hostile.yaml"], out=out, err=err)
+        code = cli.main(
+            [
+                "check",
+                "--root",
+                str(self.root),
+                "--env-file",
+                ".env",
+                "hostile.yaml"
+            ],
+            out=out,
+            err=err
+        )
         return code, out.getvalue(), err.getvalue()
 
     def test_nothing_in_the_file_is_executed(self):
@@ -52,7 +65,10 @@ class TheSafety(unittest.TestCase):
 
     def test_no_file_is_created_modified_or_deleted(self):
         before = self.listing()
-        contents = {name: (self.root / name).read_bytes() for name in before if (self.root / name).is_file()}
+        contents = {
+            name: (self.root / name).read_bytes() for name in before
+            if (self.root / name).is_file()
+        }
         self.run_check()
         self.assertEqual(self.listing(), before)
         for name, data in contents.items():
@@ -76,8 +92,15 @@ class TheNoWaivers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / ".env").write_bytes(b"A=1\n")
-            (root / "a.yaml").write_bytes(b"# composecheck-disable CMP-STRUCT-005\nservices:\n  web:\n    image: x\n")
+            (root / "a.yaml").write_bytes(
+                b"# composecheck-disable CMP-STRUCT-005\nservices:\n  web:\n  "
+                b"  image: x\n"
+            )
             out = io.StringIO()
-            code = cli.main(["check", "--root", str(root), "--env-file", ".env", "a.yaml"], out=out, err=io.StringIO())
+            code = cli.main(
+                ["check", "--root", str(root), "--env-file", ".env", "a.yaml"],
+                out=out,
+                err=io.StringIO()
+            )
         self.assertEqual(code, 1)
         self.assertIn("CMP-STRUCT-005", out.getvalue())

@@ -14,7 +14,10 @@ from composecheck import cli, sources
 from composecheck.exits import InputError
 
 GOOD = "# compose-kind: complete\nservices:\n  web:\n    image: nginx\n"
-PORTS = "# compose-kind: complete\nservices:\n  web:\n    image: nginx\n    ports:\n      - \"${WEB_PORT}:${WEB_CONTAINER_PORT}\"\n"
+PORTS = (
+    "# compose-kind: complete\nservices:\n  web:\n    image: nginx\n    "
+    "ports:\n      - \"${WEB_PORT}:${WEB_CONTAINER_PORT}\"\n"
+)
 
 
 class TheEnvFileChoice(unittest.TestCase):
@@ -32,55 +35,80 @@ class TheEnvFileChoice(unittest.TestCase):
 
     def test_dot_env_beside_the_file_is_used(self):
         self.write("app/.env", "WEB_PORT=8080\n")
-        self.assertEqual(sources.environment_for(self.root, "app/compose.yaml", None),
+        self.assertEqual(
+            sources.environment_for(self.root, "app/compose.yaml", None),
                          ("app/.env", {"WEB_PORT": "8080"}))
 
     def test_default_env_is_used_when_there_is_no_dot_env(self):
         self.write("app/default.env", "WEB_PORT=9090\n")
-        self.assertEqual(sources.environment_for(self.root, "app/compose.yaml", None),
+        self.assertEqual(
+            sources.environment_for(self.root, "app/compose.yaml", None),
                          ("app/default.env", {"WEB_PORT": "9090"}))
 
     def test_dot_env_wins_over_default_env(self):
         self.write("app/.env", "WEB_PORT=8080\n")
         self.write("app/default.env", "WEB_PORT=9090\n")
-        self.assertEqual(sources.environment_for(self.root, "app/compose.yaml", None)[1], {"WEB_PORT": "8080"})
+        self.assertEqual(
+            sources.environment_for(self.root, "app/compose.yaml", None)[1],
+            {"WEB_PORT": "8080"}
+        )
 
     def test_no_env_file_means_no_values(self):
-        self.assertEqual(sources.environment_for(self.root, "compose.yaml", None), (None, {}))
+        self.assertEqual(
+            sources.environment_for(self.root, "compose.yaml", None),
+            (None, {})
+        )
 
     def test_the_env_file_is_taken_from_the_files_own_folder(self):
         self.write(".env", "WEB_PORT=1\n")
         self.write("other/compose.yaml", GOOD)
-        self.assertEqual(sources.environment_for(self.root, "other/compose.yaml", None), (None, {}))
+        self.assertEqual(
+            sources.environment_for(self.root, "other/compose.yaml", None),
+            (None, {})
+        )
 
     def test_an_override_applies_to_every_file(self):
         self.write("app/.env", "WEB_PORT=8080\n")
         self.write("shared.env", "WEB_PORT=7000\n")
-        self.assertEqual(sources.environment_for(self.root, "app/compose.yaml", "shared.env"),
+        self.assertEqual(
+            sources.environment_for(
+                self.root, "app/compose.yaml", "shared.env"
+            ),
                          ("shared.env", {"WEB_PORT": "7000"}))
 
     def test_an_override_outside_the_root_is_an_input_error(self):
         with self.assertRaises(InputError):
-            sources.environment_for(self.root, "compose.yaml", "../outside.env")
+            sources.environment_for(
+                self.root, "compose.yaml", "../outside.env"
+            )
 
     def run_cli(self, *arguments):
         out, err = io.StringIO(), io.StringIO()
-        code = cli.main(["check", "--root", str(self.root), *arguments], out=out, err=err)
+        code = cli.main(
+            ["check", "--root", str(self.root), *arguments], out=out, err=err
+        )
         return code, out.getvalue(), err.getvalue()
 
     def test_the_cli_runs_without_an_env_file_option(self):
         self.write("app/compose.yaml", GOOD)
         code, out, _ = self.run_cli("--format", "json", "app/compose.yaml")
-        self.assertEqual((code, json.loads(out)["header"]["envFiles"]), (0, []))
+        self.assertEqual(
+            (code, json.loads(out)["header"]["envFiles"]), (0, [])
+        )
 
     def test_the_cli_lists_the_env_files_it_used(self):
         self.write("app/.env", "WEB_PORT=8080\nWEB_CONTAINER_PORT=80\n")
         self.write("app/compose.yaml", PORTS)
         self.write("two/default.env", "WEB_PORT=8081\nWEB_CONTAINER_PORT=80\n")
         self.write("two/compose.yaml", PORTS)
-        code, out, _ = self.run_cli("--format", "json", "app/compose.yaml", "two/compose.yaml")
+        code, out, _ = self.run_cli(
+            "--format", "json", "app/compose.yaml", "two/compose.yaml"
+        )
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out)["header"]["envFiles"], ["app/.env", "two/default.env"])
+        self.assertEqual(
+            json.loads(out)["header"]["envFiles"],
+            ["app/.env", "two/default.env"]
+        )
 
     def test_a_file_with_no_env_file_gets_no_values_and_the_port_rule_says_so(self):
         self.write("compose.yaml", PORTS)
@@ -92,7 +120,9 @@ class TheEnvFileChoice(unittest.TestCase):
         self.write("app/.env", "WEB_PORT=8080\nWEB_CONTAINER_PORT=80\n")
         self.write("app/one.yaml", PORTS)
         self.write("app/two.yaml", PORTS)
-        code, out, _ = self.run_cli("--format", "json", "app/one.yaml", "app/two.yaml")
+        code, out, _ = self.run_cli(
+            "--format", "json", "app/one.yaml", "app/two.yaml"
+        )
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["header"]["envFiles"], ["app/.env"])
 
@@ -104,5 +134,7 @@ class TheEnvFileChoice(unittest.TestCase):
         self.write("a/compose.yaml", PORTS)
         self.write("b/compose.yaml", PORTS)
         self.write("shared.env", "WEB_PORT=8080\nWEB_CONTAINER_PORT=80\n")
-        code, _, _ = self.run_cli("--env-file", "shared.env", "a/compose.yaml", "b/compose.yaml")
+        code, _, _ = self.run_cli(
+            "--env-file", "shared.env", "a/compose.yaml", "b/compose.yaml"
+        )
         self.assertEqual(code, 0)

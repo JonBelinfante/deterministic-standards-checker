@@ -191,7 +191,9 @@ class TheScalars(unittest.TestCase):
 class TheTree(unittest.TestCase):
     def test_a_mapping_lists_its_items_and_a_sequence_iterates(self):
         root = parse(b"a: 1\nb: 2\n").tree
-        self.assertEqual(root.items(), [("a", root.get("a")), ("b", root.get("b"))])
+        self.assertEqual(
+            root.items(), [("a", root.get("a")), ("b", root.get("b"))]
+        )
         sequence = parse(b"- x\n- y\n").tree
         self.assertEqual([item.value for item in sequence], ["x", "y"])
 

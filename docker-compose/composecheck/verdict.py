@@ -26,8 +26,16 @@ class Verdict:
         return all(result.conforms for result in self.files)
 
 
-def build(catalogue: Catalogue, results: Sequence[FileResult], *, rules_checked: int, checker_version: str,
-          inputs: Sequence[str], env_files: Sequence[str], extra_header: dict | None = None) -> Verdict:
+def build(
+    catalogue: Catalogue,
+    results: Sequence[FileResult],
+    *,
+    rules_checked: int,
+    checker_version: str,
+          inputs: Sequence[str],
+          env_files: Sequence[str],
+          extra_header: dict | None = None
+      ) -> Verdict:
     header = {
         "checker": CHECKER,
         "checkerVersion": checker_version,
@@ -45,7 +53,10 @@ def build(catalogue: Catalogue, results: Sequence[FileResult], *, rules_checked:
 
 def _wording(result: FileResult, header: dict) -> str:
     verb = "conforms to" if result.conforms else "does not conform to"
-    return f"{result.path}: {verb} the {header['standard']}, version {header['standardVersion']}"
+    return (
+        f"{result.path}: {verb} the {header['standard']}, version "
+        f"{header['standardVersion']}"
+    )
 
 
 def render_text(verdict: Verdict) -> str:
@@ -54,15 +65,20 @@ def render_text(verdict: Verdict) -> str:
     for result in verdict.files:
         for report in result.reports:
             principles = ", ".join(report.principles)
-            lines.append(f"{result.path}:{report.line}:{report.column}  {report.rule}  ({principles})")
+            lines.append(
+                f"{result.path}:{report.line}:{report.column}  {report.rule}  "
+                f"({principles})"
+            )
             lines.append(f"  Found: {report.detail}")
             lines.append(f"  Why: {report.reason}")
             lines.append(f"  Fix: {report.fix}")
     for result in verdict.files:
         lines.append(_wording(result, header))
     lines.append(
-        f"{header['checker']} {header['checkerVersion']}; constitution {header['constitutionVersion']}; "
-        f"{header['rulesChecked']} of {header['rulesInStandard']} rules checked"
+        f"{header['checker']} {header['checkerVersion']}; constitution "
+        f"{header['constitutionVersion']}; "
+        f"{header['rulesChecked']} of {header['rulesInStandard']} rules "
+        "checked"
     )
     return "\n".join(lines) + "\n"
 

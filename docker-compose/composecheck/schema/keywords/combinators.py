@@ -22,7 +22,9 @@ class AnyOfKeyword(Keyword):
     name = "anyOf"
 
     def check(self, node, schema, path, ctx) -> list[Problem]:
-        if is_bare(node) or any(ctx.is_valid(node, sub) for sub in schema["anyOf"]):
+        if is_bare(node) or any(
+            ctx.is_valid(node, sub) for sub in schema["anyOf"]
+        ):
             return []
         return [at(node, path, "matches none of the allowed forms")]
 

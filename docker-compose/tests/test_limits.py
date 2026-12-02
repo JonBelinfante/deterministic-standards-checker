@@ -52,6 +52,8 @@ class TheTimeLimit(unittest.TestCase):
     def test_a_fast_rule_does_not_reach_the_limit(self):
         clock = FakeClock(0)
         fast = Advances("CMP-TEST-001", clock, 1)
-        orchestrator = Orchestrator(catalogue(entry("CMP-TEST-001")), [fast], deadline_factory(clock))
+        orchestrator = Orchestrator(
+            catalogue(entry("CMP-TEST-001")), [fast], deadline_factory(clock)
+        )
         results = orchestrator.check([SourceFile("a.yaml", b"", None)])
         self.assertEqual(results[0].applied, ["CMP-TEST-001"])

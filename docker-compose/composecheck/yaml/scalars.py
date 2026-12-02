@@ -12,8 +12,24 @@ from composecheck.yaml.cursor import Cursor
 HEX_DIGITS = "0123456789abcdefABCDEF"
 HEX_LENGTH = {"x": 2, "u": 4, "U": 8}
 ESCAPES = {
-    "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t", "n": "\n", "v": "\v", "f": "\f", "r": "\r",
-    "e": "\x1b", " ": " ", '"': '"', "/": "/", "\\": "\\", "N": "\x85", "_": "\xa0", "L": " ", "P": " ",
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "t": "\t",
+    "\t": "\t",
+    "n": "\n",
+    "v": "\v",
+    "f": "\f",
+    "r": "\r",
+    "e": "\x1b",
+    " ": " ",
+    '"': '"',
+    "/": "/",
+    "\\": "\\",
+    "N": "\x85",
+    "_": "\xa0",
+    "L": " ",
+    "P": " ",
 }
 FLOW_STOP = ",[]{}"
 NAME_STOP = " \t\n" + FLOW_STOP
@@ -73,7 +89,8 @@ def _escape(cur: Cursor, i: int, start: int) -> tuple[str, int]:
     """The escape that starts with the backslash at `i`: (its character, the index after it)."""
     n = cur.text[i + 1] if i + 1 < cur.size else ""
     if n in ("", "\n"):
-        cur.error("unclosed quotation mark", start)  # a line break inside quotes is not supported
+        # a line break inside quotes is not supported
+        cur.error("unclosed quotation mark", start)
     if n in HEX_LENGTH:
         return _hex_escape(cur, i, n)
     if n in ESCAPES:
@@ -84,7 +101,9 @@ def _escape(cur: Cursor, i: int, start: int) -> tuple[str, int]:
 def _hex_escape(cur: Cursor, i: int, n: str) -> tuple[str, int]:
     """`\\xNN`, `\\uNNNN` or `\\UNNNNNNNN`."""
     digits = cur.text[i + 2:i + 2 + HEX_LENGTH[n]]
-    if len(digits) != HEX_LENGTH[n] or any(d not in HEX_DIGITS for d in digits):
+    if len(digits) != HEX_LENGTH[n] or any(
+        d not in HEX_DIGITS for d in digits
+    ):
         cur.error("invalid escape in a double-quoted text", i)
     code = int(digits, 16)
     if code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
@@ -94,7 +113,9 @@ def _hex_escape(cur: Cursor, i: int, n: str) -> tuple[str, int]:
 
 def read_quoted(cur: Cursor, quote: str) -> tuple[str, str]:
     """A quoted scalar that starts with `quote`: (its text, `single` or `double`)."""
-    return (read_single(cur), "single") if quote == "'" else (read_double(cur), "double")
+    return (
+        read_single(cur), "single"
+    ) if quote == "'" else (read_double(cur), "double")
 
 
 def read_plain_block(cur: Cursor) -> str:
@@ -160,8 +181,11 @@ def read_block_scalar(cur: Cursor, parent_indent: int) -> tuple[str, str]:
     style = "literal" if cur.char() == "|" else "folded"
     chomp, explicit = _read_indicators(cur)
     cur.end_of_value()
-    content_indent = max(parent_indent, 0) + explicit if explicit is not None else None
-    lines = _content_lines(cur, parent_indent, content_indent)  # the content lines, with None for a blank line
+    content_indent = max(
+        parent_indent, 0
+    ) + explicit if explicit is not None else None
+    # the content lines, with None for a blank line
+    lines = _content_lines(cur, parent_indent, content_indent)
     trailing = 0
     while lines and lines[-1] is None:
         lines.pop()
@@ -186,7 +210,9 @@ def _read_indicators(cur: Cursor) -> tuple[str, int | None]:
     return chomp or "clip", explicit
 
 
-def _indicator(cur: Cursor, i: int, c: str, chomp: str | None, explicit: int | None) -> tuple[str | None, int | None]:
+def _indicator(
+    cur: Cursor, i: int, c: str, chomp: str | None, explicit: int | None
+) -> tuple[str | None, int | None]:
     """One indicator character: a chomping one (`-` strip, `+` keep) or an indentation digit; each may appear once."""
     if c in "+-":
         if chomp is not None:
@@ -197,7 +223,9 @@ def _indicator(cur: Cursor, i: int, c: str, chomp: str | None, explicit: int | N
     return chomp, int(c)
 
 
-def _content_lines(cur: Cursor, parent_indent: int, content_indent: int | None) -> list:
+def _content_lines(
+    cur: Cursor, parent_indent: int, content_indent: int | None
+) -> list:
     """The lines of a block scalar's content, with None for a blank line; leaves the cursor at the end of the last one."""
     text = cur.text
     lines = []

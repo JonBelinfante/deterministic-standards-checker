@@ -61,7 +61,9 @@ class TheCommandLine(unittest.TestCase):
         self.write("ok.yaml", CLEAN)
         code, out, err = self.run_cli(*self.check_args("ok.yaml"))
         self.assertEqual(code, EXIT_CONFORMS)
-        self.assertIn("ok.yaml: conforms to the Compose standard, version 1", out)
+        self.assertIn(
+            "ok.yaml: conforms to the Compose standard, version 1", out
+        )
         self.assertEqual(err, "")
 
     def test_a_file_that_breaks_a_rule_exits_one_with_the_rule_named(self):
@@ -77,7 +79,9 @@ class TheCommandLine(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual(code, EXIT_DOES_NOT_CONFORM)
         self.assertEqual(data["result"], "does-not-conform")
-        self.assertEqual(data["files"][0]["findings"][0]["rule"], "CMP-STRUCT-004")
+        self.assertEqual(
+            data["files"][0]["findings"][0]["rule"], "CMP-STRUCT-004"
+        )
         self.assertEqual(data["header"]["envFiles"], [".env"])
 
     def test_a_missing_file_exits_two_with_no_report(self):
@@ -88,7 +92,14 @@ class TheCommandLine(unittest.TestCase):
 
     def test_a_missing_env_file_exits_two(self):
         self.write("ok.yaml", CLEAN)
-        args = ["check", "--root", str(self.root), "--env-file", "nope.env", "ok.yaml"]
+        args = [
+            "check",
+            "--root",
+            str(self.root),
+            "--env-file",
+            "nope.env",
+            "ok.yaml"
+        ]
         code, out, err = self.run_cli(*args)
         self.assertEqual(code, EXIT_INPUT_ERROR)
         self.assertIn("the env file nope.env is missing", err)
@@ -99,7 +110,9 @@ class TheCommandLine(unittest.TestCase):
 
     def test_a_rule_that_raises_exits_three_with_no_verdict(self):
         self.write("ok.yaml", CLEAN)
-        code, out, err = self.run_cli(*self.check_args("ok.yaml"), rule_classes=[Defect])
+        code, out, err = self.run_cli(
+            *self.check_args("ok.yaml"), rule_classes=[Defect]
+        )
         self.assertEqual(code, EXIT_DID_NOT_RUN)
         self.assertEqual(out, "")
         self.assertIn("did not run", err)

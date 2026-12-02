@@ -34,8 +34,15 @@ class TheRemainingBranches(unittest.TestCase):
         self.assertEqual(parse(b"a: 1\n   ").tree.keys(), ["a"])
 
     def test_a_comment_inside_a_flow_plain_value(self):
-        self.assertEqual(parse(b"a: [x # note\n]\n").tree.get("a").items[0].value, "x")
+        self.assertEqual(
+            parse(b"a: [x # note\n]\n").tree.get("a").items[0].value, "x"
+        )
 
     def test_an_unevaluated_property_rule_on_a_scalar_is_not_judged(self):
         validator = Validator({}, default_registry())
-        self.assertEqual(validator.validate(parse(b"x\n").tree, {"unevaluatedProperties": False}), [])
+        self.assertEqual(
+            validator.validate(
+                parse(b"x\n").tree, {"unevaluatedProperties": False}
+            ),
+            []
+        )

@@ -19,7 +19,9 @@ class Node:
 @dataclass
 class Scalar(Node):
     value: str = ""
-    style: str = "plain"  # plain, single, double, literal, folded, or empty (no value written)
+    # plain, single, double, literal, folded, or empty (no value
+    # written)
+    style: str = "plain"
 
 
 @dataclass

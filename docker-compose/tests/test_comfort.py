@@ -16,14 +16,30 @@ from composecheck.orchestrator import Orchestrator
 from composecheck.rules.registry import RULES
 
 CORPUS = Path(__file__).resolve().parent.parent / "testdata" / "comfort"
-FILES = ["small.yaml", "medium.yaml", "large.yaml", "compose.override.yaml", "compose.prod.yaml"]
+FILES = [
+    "small.yaml",
+    "medium.yaml",
+    "large.yaml",
+    "compose.override.yaml",
+    "compose.prod.yaml"
+]
 
 
 def run_cli():
     import io
 
     out, err = io.StringIO(), io.StringIO()
-    code = cli.main(["check", "--root", str(CORPUS), "--env-file", ".env.example", "--format", "json", *FILES],
+    code = cli.main(
+        [
+            "check",
+            "--root",
+            str(CORPUS),
+            "--env-file",
+            ".env.example",
+            "--format",
+            "json",
+            *FILES
+        ],
                     out=out, err=err)
     return code, out.getvalue(), err.getvalue()
 
@@ -33,7 +49,9 @@ class TheComfortCorpus(unittest.TestCase):
         env = values.parse((CORPUS / ".env.example").read_bytes())
         declared = sources.load(CORPUS, FILES, env=env)
         rules = [cls() for cls in RULES]
-        results = Orchestrator(Catalogue.load(), rules, lambda: Deadline(lambda: 0)).check(declared)
+        results = Orchestrator(
+            Catalogue.load(), rules, lambda: Deadline(lambda: 0)
+        ).check(declared)
         self.assertEqual(len(results), len(FILES))
         for result in results:
             with self.subTest(file=result.path):
@@ -47,4 +65,6 @@ class TheComfortCorpus(unittest.TestCase):
     def test_the_verdict_is_the_recorded_snapshot(self):
         code, out, _ = run_cli()
         self.assertEqual(code, 0)
-        self.assertEqual(out, (CORPUS / "expected.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            out, (CORPUS / "expected.json").read_text(encoding="utf-8")
+        )

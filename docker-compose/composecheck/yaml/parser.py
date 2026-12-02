@@ -44,7 +44,8 @@ def parse(data: bytes | str) -> Document:
     """Parse one file. Raises ParseError at the first place the file leaves the supported subset."""
     text = _decode(data)
     cur = Cursor(text)
-    start = 1 if text.startswith("﻿") else 0  # a byte-order mark is STRUCT-004's to report; it is skipped here
+    # a byte-order mark is STRUCT-004's to report; it is skipped here
+    start = 1 if text.startswith("﻿") else 0
     if cur.scan_from(start) is None:
         return _empty(cur)
     early = _leading_marker(cur)
@@ -72,13 +73,20 @@ def _leading_marker(cur: Cursor) -> Document | None:
 
 def _note_second_document(cur: Cursor) -> None:
     line, column = cur.where()
-    cur.marks.add("document", line, column, "a second YAML document; only the first is read")
+    cur.marks.add(
+        "document",
+        line,
+        column,
+        "a second YAML document; only the first is read"
+    )
 
 
 def _reject_document_end(cur: Cursor, text: str) -> None:
     p = cur.pos
     starts_line = p == 0 or text[p - 1] == "\n"
-    if starts_line and text.startswith("...", p) and (p + 3 >= len(text) or text[p + 3] in " \t\n"):
+    if starts_line and text.startswith("...", p) and (
+        p + 3 >= len(text) or text[p + 3] in " \t\n"
+    ):
         cur.error("the document end marker `...` is not supported")
 
 

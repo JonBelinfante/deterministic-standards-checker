@@ -25,9 +25,18 @@ def undefined_findings(tree, section: str):
     names = defined(tree, section)
     found = []
     for name, node in references(tree, section):
-        if name in names or (section == "networks" and name == DEFAULT_NETWORK):
+        if name in names or (
+            section == "networks" and name == DEFAULT_NETWORK
+        ):
             continue
-        found.append(Finding(node.line, node.column, f"`{name}` is not defined in the top-level `{section}:` section"))
+        found.append(
+            Finding(
+                node.line,
+                node.column,
+                f"`{name}` is not defined in the top-level `{section}:` "
+                "section"
+            )
+        )
     return found
 
 
@@ -37,7 +46,9 @@ def reserved_label_findings(tree, section: str):
         for label, where in labels(node):
             if label.startswith(RESERVED_PREFIX):
                 found.append(Finding(where.line, where.column,
-                                     f"the label `{label}` uses the reserved prefix `{RESERVED_PREFIX}`"))
+                                     f"the label `{label}` uses the reserved "
+                                     f"prefix `{RESERVED_PREFIX}`"
+                                 ))
     return found
 
 
@@ -61,10 +72,20 @@ def _source_problems(name: str, key, node, allowed) -> list:
     found = []
     if "content" in node and "content" not in allowed:
         where = key_node(node, "content")
-        found.append(Finding(where.line, where.column, f"`{name}` cannot take `content`"))
+        found.append(
+            Finding(
+                where.line, where.column, f"`{name}` cannot take `content`"
+            )
+        )
     present = [attr for attr in allowed if attribute(node, attr) is not None]
     if len(present) != 1:
-        found.append(Finding(key.line, key.column, f"`{name}` must give exactly one of {' or '.join(allowed)}"))
+        found.append(
+            Finding(
+                key.line,
+                key.column,
+                f"`{name}` must give exactly one of {' or '.join(allowed)}"
+            )
+        )
     return found
 
 
@@ -73,7 +94,14 @@ def absolute_file_findings(tree, section: str):
     for name, (_, node) in defined(tree, section).items():
         value = attribute(node, "file")
         if isinstance(value, Scalar) and value.value.startswith(("/", "~")):
-            found.append(Finding(value.line, value.column, f"the file `{value.value}` of `{name}` must be a relative path"))
+            found.append(
+                Finding(
+                    value.line,
+                    value.column,
+                    f"the file `{value.value}` of `{name}` must be a relative "
+                    "path"
+                )
+            )
     return found
 
 
@@ -86,7 +114,9 @@ def external_volume_findings(tree):
             where = key_node(node, forbidden)
             if where is not None:
                 found.append(Finding(where.line, where.column,
-                                     f"the external volume `{name}` cannot give `{forbidden}`"))
+                                     f"the external volume `{name}` cannot "
+                                     f"give `{forbidden}`"
+                                 ))
     return found
 
 
@@ -96,8 +126,18 @@ def bind_findings(tree):
         volumes = attribute(service, "volumes")
         for item in volumes.items if isinstance(volumes, Sequence) else []:
             source, where = _bind_source(item)
-            if source is not None and is_path(source) and not source.startswith(("./", "../")):
-                found.append(Finding(where.line, where.column, "a bind mount source must start with `./` or `../`"))
+            if (
+                source is not None
+                and is_path(source)
+                and not source.startswith(("./", "../"))
+            ):
+                found.append(
+                    Finding(
+                        where.line,
+                        where.column,
+                        "a bind mount source must start with `./` or `../`"
+                    )
+                )
     return found
 
 
@@ -108,7 +148,9 @@ def _bind_source(item) -> tuple:
         return item.value.split(":", 1)[0], item
     if isinstance(item, Mapping):
         kind, long_source = attribute(item, "type"), attribute(item, "source")
-        if isinstance(kind, Scalar) and kind.value == "bind" and isinstance(long_source, Scalar):
+        if isinstance(kind, Scalar) and kind.value == "bind" and isinstance(
+            long_source, Scalar
+        ):
             return long_source.value, long_source
     return None, item
 
@@ -218,7 +260,9 @@ class Config003(TreeRule):
     id = "CMP-CONFIG-003"
 
     def check_tree(self, tree, source):
-        findings = source_findings(tree, "configs", ("file", "environment", "content"))
+        findings = source_findings(
+            tree, "configs", ("file", "environment", "content")
+        )
         return Outcome() if findings is None else _outcome(findings)
 
 

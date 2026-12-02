@@ -62,7 +62,9 @@ class Layout001(TreeRule):
             return Outcome(True)
         entries = [(key, key.value) for key, _ in tree.entries]
         return Outcome(True, [
-            Finding(key.line, key.column, f"`{name}` must come before `{earlier}`")
+            Finding(
+                key.line, key.column, f"`{name}` must come before `{earlier}`"
+            )
             for key, name, earlier in _out_of_order(entries, _top_rank)
         ])
 
@@ -75,6 +77,10 @@ class Layout002(ServiceRule):
     def check_service(self, name, service, source: SourceFile) -> Outcome:
         entries = [(key, key.value) for key, _ in service.entries]
         return Outcome(True, [
-            Finding(key.line, key.column, f"`{key_name}` must come before `{earlier}`")
+            Finding(
+                key.line,
+                key.column,
+                f"`{key_name}` must come before `{earlier}`"
+            )
             for key, key_name, earlier in _out_of_order(entries, _service_rank)
         ])

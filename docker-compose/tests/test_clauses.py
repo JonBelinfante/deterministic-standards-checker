@@ -16,7 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def load():
     rows = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "tools", "clauses", "*.py"))):
+    for path in sorted(
+        glob.glob(os.path.join(ROOT, "tools", "clauses", "*.py"))
+    ):
         spec = importlib.util.spec_from_file_location("clauses", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

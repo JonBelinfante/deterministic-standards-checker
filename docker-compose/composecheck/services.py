@@ -13,4 +13,7 @@ def service_entries(tree) -> list[tuple[Scalar, Mapping]]:
     services = tree.get("services")
     if not isinstance(services, Mapping):
         return []
-    return [(key, value) for key, value in services.entries if isinstance(value, Mapping)]
+    return [
+        (key, value) for key,
+        value in services.entries if isinstance(value, Mapping)
+    ]

@@ -11,7 +11,8 @@ import unittest
 
 PACKAGE = Path(__file__).resolve().parent.parent / "composecheck"
 
-# Each module and the modules of this package it may import (the layers of design 4.4, bottom up).
+# Each module and the modules of this package it may import (the layers
+# of design 4.4, bottom up).
 ALLOWED = {
     "__init__": set(),
     "__main__": {"cli"},
@@ -22,29 +23,75 @@ ALLOWED = {
     "sources": {"exits", "values", "yaml/errors", "yaml/parser"},
     "values": set(),
     "verdict": {"catalogue", "orchestrator"},
-    "orchestrator": {"catalogue", "deadline", "exits", "rules/base", "sources"},
-    "cli": {"catalogue", "deadline", "exits", "orchestrator", "rules/registry", "schema/pin", "sources", "verdict",
+    "orchestrator":
+        {"catalogue", "deadline", "exits", "rules/base", "sources"},
+    "cli":
+        {
+            "catalogue",
+            "deadline",
+            "exits",
+            "orchestrator",
+            "rules/registry",
+            "schema/pin",
+            "sources",
+            "verdict",
             "version"},
     "rules/__init__": set(),
     "rules/base": {"services", "sources"},
-    "rules/struct": {"rules/base", "schema/validator", "services", "sources", "yaml/tree"},
-    "rules/layout": {"rules/base", "services", "sources", "standard", "yaml/tree"},
-    "rules/registry": {"rules/environment", "rules/layout", "rules/names", "rules/resources", "rules/secrets", "rules/service",
+    "rules/struct":
+        {"rules/base", "schema/validator", "services", "sources", "yaml/tree"},
+    "rules/layout":
+        {"rules/base", "services", "sources", "standard", "yaml/tree"},
+    "rules/registry":
+        {
+            "rules/environment",
+            "rules/layout",
+            "rules/names",
+            "rules/resources",
+            "rules/secrets",
+            "rules/service",
                        "rules/struct"},
     "rules/service": {"rules/base", "services", "yaml/tree"},
-    "rules/resources": {"definitions", "rules/base", "services", "standard", "yaml/tree"},
-    "rules/environment": {"definitions", "interpolation", "rules/base", "rules/opaque", "sensitive", "services", "standard",
+    "rules/resources":
+        {"definitions", "rules/base", "services", "standard", "yaml/tree"},
+    "rules/environment":
+        {
+            "definitions",
+            "interpolation",
+            "rules/base",
+            "rules/opaque",
+            "sensitive",
+            "services",
+            "standard",
                           "values", "variables", "yaml/tree"},
     "rules/opaque": {"definitions", "rules/base", "yaml/tree"},
-    "rules/secrets": {"definitions", "rules/base", "rules/opaque", "sensitive", "standard", "variables", "yaml/tree"},
+    "rules/secrets":
+        {
+            "definitions",
+            "rules/base",
+            "rules/opaque",
+            "sensitive",
+            "standard",
+            "variables",
+            "yaml/tree"
+        },
     "sensitive": {"definitions", "standard", "yaml/tree"},
     "variables": {"definitions", "yaml/tree"},
     "definitions": {"services", "yaml/tree"},
-    "rules/names": {"definitions", "names", "rules/base", "services", "standard", "yaml/tree"},
+    "rules/names":
+        {
+            "definitions",
+            "names",
+            "rules/base",
+            "services",
+            "standard",
+            "yaml/tree"
+        },
     "names": set(),
     "standard": set(),
     "services": {"yaml/tree"},
-    # The YAML subset parser (design 4.8): it imports only itself, and nothing outside yaml/.
+    # The YAML subset parser (design 4.8): it imports only itself, and
+    # nothing outside yaml/.
     "yaml/__init__": set(),
     "yaml/errors": set(),
     "yaml/marks": set(),
@@ -53,7 +100,14 @@ ALLOWED = {
     "yaml/scalars": {"yaml/cursor"},
     "yaml/flow": {"yaml/cursor", "yaml/scalars", "yaml/tree"},
     "yaml/block": {"yaml/cursor", "yaml/flow", "yaml/scalars", "yaml/tree"},
-    "yaml/parser": {"yaml/block", "yaml/cursor", "yaml/errors", "yaml/marks", "yaml/tree"},
+    "yaml/parser":
+        {
+            "yaml/block",
+            "yaml/cursor",
+            "yaml/errors",
+            "yaml/marks",
+            "yaml/tree"
+        },
     # Interpolation references (F-2): reads only.
     "interpolation": set(),
     # The schema validator (decision 002; design 4.11).
@@ -62,26 +116,72 @@ ALLOWED = {
     "schema/values": {"interpolation", "yaml/tree"},
     "schema/keywords/__init__": set(),
     "schema/keywords/base": {"schema/problems"},
-    "schema/keywords/scalars": {"exits", "interpolation", "schema/keywords/base", "schema/values", "schema/problems", "yaml/tree"},
-    "schema/keywords/objects": {"schema/keywords/base", "schema/problems", "schema/values", "yaml/tree"},
-    "schema/keywords/arrays": {"schema/keywords/base", "schema/problems", "schema/values", "yaml/tree"},
-    "schema/keywords/combinators": {"schema/keywords/base", "schema/problems", "schema/values"},
+    "schema/keywords/scalars":
+        {
+            "exits",
+            "interpolation",
+            "schema/keywords/base",
+            "schema/values",
+            "schema/problems",
+            "yaml/tree"
+        },
+    "schema/keywords/objects":
+        {
+            "schema/keywords/base",
+            "schema/problems",
+            "schema/values",
+            "yaml/tree"
+        },
+    "schema/keywords/arrays":
+        {
+            "schema/keywords/base",
+            "schema/problems",
+            "schema/values",
+            "yaml/tree"
+        },
+    "schema/keywords/combinators":
+        {"schema/keywords/base", "schema/problems", "schema/values"},
     "schema/keywords/refs": {"schema/keywords/base", "schema/problems"},
-    "schema/registry": {"schema/keywords/arrays", "schema/keywords/base", "schema/keywords/combinators",
-                        "schema/keywords/objects", "schema/keywords/refs", "schema/keywords/scalars"},
+    "schema/registry":
+        {
+            "schema/keywords/arrays",
+            "schema/keywords/base",
+            "schema/keywords/combinators",
+                        "schema/keywords/objects",
+                        "schema/keywords/refs",
+                        "schema/keywords/scalars"
+                    },
     "schema/pin": {"exits", "schema/keywords/base", "schema/registry"},
-    "schema/validator": {"exits", "schema/keywords/base", "schema/pin", "schema/problems", "schema/registry",
+    "schema/validator":
+        {
+            "exits",
+            "schema/keywords/base",
+            "schema/pin",
+            "schema/problems",
+            "schema/registry",
                          "yaml/tree"},
 }
 
-# The standard library modules the checker may import. Anything else is refused.
+# The standard library modules the checker may import. Anything else is
+# refused.
 STDLIB_ALLOWED = {
-    "__future__", "argparse", "ast", "bisect", "dataclasses", "hashlib", "json", "pkgutil", "pathlib", "re", "sys",
+    "__future__",
+    "argparse",
+    "ast",
+    "bisect",
+    "dataclasses",
+    "hashlib",
+    "json",
+    "pkgutil",
+    "pathlib",
+    "re",
+    "sys",
     "typing", "decimal",
 }
 # Only the deadline module may read the clock.
 CLOCK_MODULES = {"time"}
-# Only these modules may open files: the sources and the catalogue, and nothing else.
+# Only these modules may open files: the sources and the catalogue, and
+# nothing else.
 FILE_MODULES = {"sources", "catalogue"}
 BANNED_CALLS = {"eval", "exec", "compile", "__import__", "float"}
 BANNED_ATTRIBUTES = {"environ", "getenv"}
@@ -129,7 +229,9 @@ def imported_names(tree: ast.AST):
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names.update(alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+        elif isinstance(
+            node, ast.ImportFrom
+        ) and node.level == 0 and node.module:
             names.add(node.module.split(".")[0])
     return names
 
@@ -159,7 +261,9 @@ class TheArchitecture(unittest.TestCase):
             self.assertNotIn("bashcheck", names, key)
             for name in names:
                 with self.subTest(module=key, imports=name):
-                    self.assertIn(name, STDLIB_ALLOWED | CLOCK_MODULES | {"composecheck"})
+                    self.assertIn(
+                        name, STDLIB_ALLOWED | CLOCK_MODULES | {"composecheck"}
+                    )
 
     def test_only_the_deadline_module_reads_the_clock(self):
         for key, path in modules():
@@ -173,7 +277,9 @@ class TheArchitecture(unittest.TestCase):
         for key, path in modules():
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
-                if isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES:
+                if isinstance(
+                    node, ast.Attribute
+                ) and node.attr in BANNED_ATTRIBUTES:
                     self.fail(f"{key} reads the environment ({node.attr})")
                 if isinstance(node, ast.Name) and node.id in BANNED_CALLS:
                     self.fail(f"{key} uses {node.id}")
@@ -186,6 +292,10 @@ class TheArchitecture(unittest.TestCase):
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call):
                     func = node.func
-                    name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+                    name = func.id if isinstance(func, ast.Name) else getattr(
+                        func, "attr", ""
+                    )
                     with self.subTest(module=key):
-                        self.assertNotIn(name, {"open", "read_bytes", "read_text"})
+                        self.assertNotIn(
+                            name, {"open", "read_bytes", "read_text"}
+                        )

@@ -57,12 +57,18 @@ def _check_key(key: str, value, supported, where: str) -> None:
         for index, sub in enumerate(value):
             _check_keywords(sub, supported, f"{where}/{key}[{index}]")
     elif key not in supported:
-        raise DidNotRun(f"the schema uses the keyword {key!r} at {where}, which the checker does not support")
+        raise DidNotRun(
+            f"the schema uses the keyword {key!r} at {where}, which the "
+            "checker does not support"
+        )
 
 
 def _check_items(value, supported, where: str) -> None:
     if isinstance(value, list):
-        raise DidNotRun(f"the schema uses a tuple form of items at {where}, which is not supported")
+        raise DidNotRun(
+            f"the schema uses a tuple form of items at {where}, which is not "
+            "supported"
+        )
     _check_keywords(value, supported, f"{where}/items")
 
 

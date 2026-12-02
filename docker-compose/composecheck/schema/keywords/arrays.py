@@ -19,7 +19,9 @@ class ItemsKeyword(Keyword):
             return []
         problems = []
         for index, item in enumerate(node.items):
-            problems += ctx.validate(item, schema["items"], child(path, str(index)))
+            problems += ctx.validate(
+                item, schema["items"], child(path, str(index))
+            )
         return problems
 
 
@@ -34,8 +36,15 @@ class UniqueItemsKeyword(Keyword):
         for index, item in enumerate(node.items):
             if isinstance(item, Alias):
                 continue
-            key = json.dumps(to_python(item), sort_keys=True, default=str)  # keeps 1, 1.0 and "1" apart
+            # keeps 1, 1.0 and "1" apart
+            key = json.dumps(to_python(item), sort_keys=True, default=str)
             if key in seen:
-                problems.append(at(item, child(path, str(index)), "duplicates an earlier item"))
+                problems.append(
+                    at(
+                        item,
+                        child(path, str(index)),
+                        "duplicates an earlier item"
+                    )
+                )
             seen.add(key)
         return problems

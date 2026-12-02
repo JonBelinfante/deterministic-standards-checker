@@ -11,8 +11,13 @@ from composecheck.interpolation import references, whole_reference
 class TheReferences(unittest.TestCase):
     def test_each_braced_form(self):
         cases = {
-            "${A}": ("A", ""), "${A:-x}": ("A", ":-x"), "${A-x}": ("A", "-x"), "${A:?x}": ("A", ":?x"),
-            "${A?x}": ("A", "?x"), "${A:+x}": ("A", ":+x"), "${A+x}": ("A", "+x"),
+            "${A}": ("A", ""),
+            "${A:-x}": ("A", ":-x"),
+            "${A-x}": ("A", "-x"),
+            "${A:?x}": ("A", ":?x"),
+            "${A?x}": ("A", "?x"),
+            "${A:+x}": ("A", ":+x"),
+            "${A+x}": ("A", "+x"),
         }
         for text, (name, rest) in cases.items():
             with self.subTest(text=text):
@@ -23,7 +28,9 @@ class TheReferences(unittest.TestCase):
 
     def test_bare_form(self):
         [ref] = references("$NAME")
-        self.assertEqual((ref.name, ref.braced, ref.valid), ("NAME", False, True))
+        self.assertEqual(
+            (ref.name, ref.braced, ref.valid), ("NAME", False, True)
+        )
 
     def test_escaped_dollar_is_not_a_reference(self):
         self.assertEqual(references("$$HOME"), [])

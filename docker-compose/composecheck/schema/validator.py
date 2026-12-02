@@ -51,7 +51,9 @@ class Validator:
         properties = schema.get("properties", {})
         patterns = schema.get("patternProperties", {})
         keys.update(name for name in names if name in properties)
-        keys.update(name for name in names if any(re.search(p, name) for p in patterns))
+        keys.update(
+            name for name in names if any(re.search(p, name) for p in patterns)
+        )
         if "additionalProperties" in schema:
             keys.update(names)
         return keys

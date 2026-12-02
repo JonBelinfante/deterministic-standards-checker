@@ -30,19 +30,46 @@ from composecheck.version import __version__
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="composecheck", description="Check Docker Compose files against the Compose standard.")
-    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    parser = argparse.ArgumentParser(
+        prog="composecheck",
+        description="Check Docker Compose files against the Compose standard."
+    )
+    commands = parser.add_subparsers(
+        dest="command", required=True, metavar="COMMAND"
+    )
 
-    check = commands.add_parser("check", help="check files against the Compose standard")
-    check.add_argument("--root", required=True, help="the directory that the file names are relative to")
+    check = commands.add_parser(
+        "check", help="check files against the Compose standard"
+    )
+    check.add_argument(
+        "--root",
+        required=True,
+        help="the directory that the file names are relative to"
+    )
     check.add_argument("--env-file", dest="env_file", default=None,
-                       help="an env file for every file, relative to the root (default: .env, then default.env, beside each file)")
-    check.add_argument("--format", choices=("text", "json"), default="text", help="the output format (default text)")
-    check.add_argument("files", nargs="+", metavar="FILE", help="a file to check, relative to the root")
+                       help=
+                           "an env file for every file, relative to the root "
+                           "(default: .env, then default.env, beside each "
+                           "file)"
+                   )
+    check.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="the output format (default text)"
+    )
+    check.add_argument(
+        "files",
+        nargs="+",
+        metavar="FILE",
+        help="a file to check, relative to the root"
+    )
 
     commands.add_parser("rules", help="list the rules of the standard")
 
-    explain = commands.add_parser("explain", help="say what one rule requires and why")
+    explain = commands.add_parser(
+        "explain", help="say what one rule requires and why"
+    )
     explain.add_argument("rule", help="a rule ID, for example STRUCT-005")
 
     commands.add_parser("version", help="print the checker version")
@@ -54,7 +81,9 @@ def _explain(catalogue: Catalogue, rule_id: str, out: TextIO) -> None:
         info = catalogue.rule(rule_id)
     except KeyError:
         raise InputError(f"there is no rule {rule_id}")
-    names = [f"{pid} {catalogue.principles[pid].name}" for pid in info.principles]
+    names = [
+        f"{pid} {catalogue.principles[pid].name}" for pid in info.principles
+    ]
     out.write(f"{info.id}\n")
     out.write(f"Rule: {info.text}\n")
     out.write(f"Why: {info.why}\n")
@@ -82,7 +111,9 @@ def _with_environments(args, root: Path) -> tuple:
     for source in sources.load(root, args.files):
         folder = str(PurePosixPath(source.path).parent)
         if folder not in cache or args.env_file is not None:
-            cache[folder] = sources.environment_for(root, source.path, args.env_file)
+            cache[folder] = sources.environment_for(
+                root, source.path, args.env_file
+            )
         env_path, values = cache[folder]
         if env_path is not None:
             used.add(env_path)
@@ -90,13 +121,17 @@ def _with_environments(args, root: Path) -> tuple:
     return prepared, used
 
 
-def _check(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
+def _check(
+    args, catalogue: Catalogue, rule_classes, clock, out: TextIO
+) -> int:
     root = Path(args.root)
     if not root.is_dir():
         raise InputError(f"--root {args.root} is not a directory")
     declared, used = _with_environments(args, root)
     rules = [cls() for cls in rule_classes]
-    results = Orchestrator(catalogue, rules, deadline_factory(clock)).check(declared)
+    results = Orchestrator(
+        catalogue, rules, deadline_factory(clock)
+    ).check(declared)
     result = verdict.build(
         catalogue,
         results,
@@ -106,7 +141,11 @@ def _check(args, catalogue: Catalogue, rule_classes, clock, out: TextIO) -> int:
         env_files=sorted(used),
         extra_header={"schemaCommit": COMMIT, "schemaSha256": SHA256},
     )
-    out.write(verdict.render_json(result) if args.format == "json" else verdict.render_text(result))
+    out.write(
+        verdict.render_json(result)
+        if args.format == "json"
+        else verdict.render_text(result)
+    )
     return EXIT_CONFORMS if result.conforms else EXIT_DOES_NOT_CONFORM
 
 
@@ -115,11 +154,18 @@ def _parse(argv) -> tuple:
     try:
         return _parser().parse_args(argv), EXIT_CONFORMS
     except SystemExit as exit_request:
-        return None, exit_request.code if isinstance(exit_request.code, int) else EXIT_INPUT_ERROR
+        return None, exit_request.code if isinstance(
+            exit_request.code, int
+        ) else EXIT_INPUT_ERROR
 
 
-def main(argv: Sequence[str] | None = None, *, catalogue: Catalogue | None = None, rule_classes=None,
-         clock=None, out: TextIO | None = None, err: TextIO | None = None) -> int:
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    catalogue: Catalogue | None = None,
+    rule_classes=None,
+         clock=None, out: TextIO | None = None, err: TextIO | None = None
+     ) -> int:
     """Run the command line and return the exit code. The arguments after the program name are `argv`.
 
     `catalogue`, `rule_classes` and `clock` default to the packaged ones; the tests give their own.

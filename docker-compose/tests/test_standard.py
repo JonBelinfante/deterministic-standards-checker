@@ -10,7 +10,14 @@ import unittest
 
 from composecheck import standard
 
-RULES = json.loads((Path(__file__).resolve().parent.parent / "composecheck" / "data" / "rules.json").read_text())["rules"]
+RULES = json.loads(
+    (
+        Path(__file__).resolve().parent.parent
+        / "composecheck"
+        / "data"
+        / "rules.json"
+    ).read_text()
+)["rules"]
 
 
 def text_of(rule_id):
@@ -42,7 +49,11 @@ class TheEnvironmentLists(unittest.TestCase):
             self.assertIn(word, text)
 
     def test_the_host_and_name_suffixes_are_in_the_env_002_text(self):
-        self.assertTrue(in_order(text_of("CMP-ENV-002"), standard.ENVIRONMENT_NAME_SUFFIXES))
+        self.assertTrue(
+            in_order(
+                text_of("CMP-ENV-002"), standard.ENVIRONMENT_NAME_SUFFIXES
+            )
+        )
 
     def test_the_port_range_is_in_the_env_005_text(self):
         text = text_of("CMP-ENV-005")
@@ -55,10 +66,14 @@ class TheEnvironmentLists(unittest.TestCase):
 
 class TheHouseLists(unittest.TestCase):
     def test_the_top_level_order_is_in_the_layout_001_text(self):
-        self.assertTrue(in_order(text_of("CMP-LAYOUT-001"), standard.TOP_LEVEL_ORDER))
+        self.assertTrue(
+            in_order(text_of("CMP-LAYOUT-001"), standard.TOP_LEVEL_ORDER)
+        )
 
     def test_the_service_order_is_in_the_layout_002_text(self):
-        self.assertTrue(in_order(text_of("CMP-LAYOUT-002"), standard.SERVICE_ORDER))
+        self.assertTrue(
+            in_order(text_of("CMP-LAYOUT-002"), standard.SERVICE_ORDER)
+        )
 
     def test_the_extension_prefix_is_in_the_layout_001_text(self):
         self.assertIn("`x-`", text_of("CMP-LAYOUT-001"))

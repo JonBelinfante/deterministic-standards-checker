@@ -44,7 +44,9 @@ def _starts_comment(text: str, i: int, start: int) -> bool:
 
 def _is_colon_here(cur: Cursor, i: int) -> bool:
     """A `:` followed by a blank or the end of the line."""
-    return cur.text[i] == ":" and (i + 1 >= cur.size or cur.text[i + 1] in " \t\n")
+    return cur.text[i] == ":" and (
+        i + 1 >= cur.size or cur.text[i + 1] in " \t\n"
+    )
 
 
 def read_key(cur: Cursor) -> Scalar:
@@ -101,7 +103,9 @@ def _read_entry(cur: Cursor, node: Mapping, indent: int, depth: int) -> None:
     if key.style == "plain" and key.value == "<<":
         cur.marks.add("merge", key.line, key.column, "merge key")
     cur.pos += 1  # the colon
-    value = read_node(cur, indent, depth + 1, allow_compact=False, same_indent_sequence=True)
+    value = read_node(
+        cur, indent, depth + 1, allow_compact=False, same_indent_sequence=True
+    )
     node.add(key, value)
 
 
@@ -127,7 +131,9 @@ def read_sequence(cur: Cursor, indent: int, depth: int) -> Sequence:
         cur.skip_spaces()
         if cur.at_line_end():
             cur.end_of_value()
-            item = read_below(cur, indent, depth + 1, same_indent_sequence=False)
+            item = read_below(
+                cur, indent, depth + 1, same_indent_sequence=False
+            )
         else:
             item = read_node(cur, indent, depth + 1, allow_compact=True)
         node.append(item)
@@ -140,7 +146,9 @@ def read_sequence(cur: Cursor, indent: int, depth: int) -> Sequence:
             return node
 
 
-def read_below(cur: Cursor, parent_indent: int, depth: int, same_indent_sequence: bool):
+def read_below(
+    cur: Cursor, parent_indent: int, depth: int, same_indent_sequence: bool
+):
     """The value of a key or dash that ends its line: the deeper block below it, or nothing."""
     line, column = cur.where()
     nxt = cur.next_content_line()
@@ -178,8 +186,12 @@ def read_node(cur: Cursor, parent_indent: int, depth: int, allow_compact: bool,
         cur.end_of_value()
         return node
     if c in ("'", '"'):
-        return _read_quoted_node(cur, c, line, column, indent_here, depth, allow_compact)
-    return _read_block_or_plain(cur, c, line, column, indent_here, depth, allow_compact)
+        return _read_quoted_node(
+            cur, c, line, column, indent_here, depth, allow_compact
+        )
+    return _read_block_or_plain(
+        cur, c, line, column, indent_here, depth, allow_compact
+    )
 
 
 def _skip_anchors(cur: Cursor) -> None:
@@ -208,7 +220,15 @@ def _read_alias(cur: Cursor, line: int, column: int) -> Alias:
     return Alias(line, column, name)
 
 
-def _read_quoted_node(cur: Cursor, c: str, line: int, column: int, indent_here: int, depth: int, allow_compact: bool):
+def _read_quoted_node(
+    cur: Cursor,
+    c: str,
+    line: int,
+    column: int,
+    indent_here: int,
+    depth: int,
+    allow_compact: bool
+):
     """A quoted scalar, or the mapping that starts with a quoted key."""
     quote_start = cur.pos
     value, style = read_quoted(cur, c)
@@ -222,7 +242,15 @@ def _read_quoted_node(cur: Cursor, c: str, line: int, column: int, indent_here: 
     return Scalar(line, column, value, style)
 
 
-def _read_block_or_plain(cur: Cursor, c: str, line: int, column: int, indent_here: int, depth: int, allow_compact: bool):
+def _read_block_or_plain(
+    cur: Cursor,
+    c: str,
+    line: int,
+    column: int,
+    indent_here: int,
+    depth: int,
+    allow_compact: bool
+):
     """A sequence, a mapping or a plain scalar."""
     if _is_dash(cur):
         if not allow_compact:

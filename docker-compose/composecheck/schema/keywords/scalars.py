@@ -14,7 +14,9 @@ ACCEPTS_BARE = {"string", "number", "integer", "boolean"}
 
 
 def _names(types) -> str:
-    return " or ".join(("an " if name[0] in "aeiou" else "a ") + name for name in types)
+    return " or ".join(
+        ("an " if name[0] in "aeiou" else "a ") + name for name in types
+    )
 
 
 class TypeKeyword(Keyword):
@@ -24,7 +26,9 @@ class TypeKeyword(Keyword):
         expected = schema["type"]
         expected = [expected] if isinstance(expected, str) else list(expected)
         actual, _ = type_of(node)
-        if actual in expected or (actual == "integer" and "number" in expected):
+        if actual in expected or (
+            actual == "integer" and "number" in expected
+        ):
             return []
         if is_bare(node) and ACCEPTS_BARE.intersection(expected):
             return []
@@ -39,7 +43,10 @@ class EnumKeyword(Keyword):
             return []
         value = to_python(node)
         options = schema["enum"]
-        if any(type(value) is type(option) and value == option for option in options):
+        if any(
+            type(value) is type(option)
+            and value == option for option in options
+        ):
             return []
         allowed = ", ".join(str(option) for option in options)
         return [at(node, path, f"must be one of {allowed}")]
@@ -54,7 +61,9 @@ class PatternKeyword(Keyword):
         actual, value = type_of(node)
         if actual != "string" or re.search(schema["pattern"], value):
             return []
-        return [at(node, path, f"does not match the pattern {schema['pattern']}")]
+        return [
+            at(node, path, f"does not match the pattern {schema['pattern']}")
+        ]
 
 
 class _Bound(Keyword):

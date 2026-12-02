@@ -62,30 +62,54 @@ def split_outside_braces(text: str, separator: str) -> list:
 
 def _is_user(name: str) -> bool:
     upper = name.upper()
-    return upper in USER_NAMES or upper.endswith(tuple("_" + word for word in USER_NAMES))
+    return upper in USER_NAMES or upper.endswith(
+        tuple("_" + word for word in USER_NAMES)
+    )
 
 
 def _no_literal(value: str | None) -> bool:
     if value is None:
         return True
     reference = whole_reference(value)
-    return reference is not None and reference.operator not in DEFAULT_OPERATORS
+    return (
+        reference is not None and reference.operator not in DEFAULT_OPERATORS
+    )
 
 
 def _judge_port(text: str, node, env: dict, label: str):
     """One port field must be a bare reference with no default, and its value in the env file a whole number in range."""
     reference = whole_reference(text)
     if reference is None:
-        return [Finding(node.line, node.column, f"the {label} must be a bare ${{VAR}} reference, not a literal")]
+        return [
+            Finding(
+                node.line,
+                node.column,
+                f"the {label} must be a bare ${{VAR}} reference, not a literal"
+            )
+        ]
     if reference.operator in DEFAULT_OPERATORS:
-        return [Finding(node.line, node.column, f"the {label} has a default, which is not allowed")]
+        return [
+            Finding(
+                node.line,
+                node.column,
+                f"the {label} has a default, which is not allowed"
+            )
+        ]
     if reference.name not in env:
-        return [Finding(node.line, node.column, f"`{reference.name}` has no value in the env file")]
+        return [
+            Finding(
+                node.line,
+                node.column,
+                f"`{reference.name}` has no value in the env file"
+            )
+        ]
     value = env[reference.name]
     low, high = PORT_RANGE
     if not WHOLE_NUMBER.fullmatch(value) or not low <= int(value) <= high:
         return [Finding(node.line, node.column,
-                        f"`{reference.name}` must be a whole number from {low} to {high}")]
+                        f"`{reference.name}` must be a whole number from "
+                        f"{low} to {high}"
+                    )]
     return []
 
 
@@ -95,7 +119,13 @@ def _short_port(item: Scalar, env: dict):
     if len(fields) == 3:
         fields = fields[1:]  # the IP address is not a port
     if len(fields) > 2:
-        return [Finding(item.line, item.column, f"the port `{item.value}` is not in a form the checker reads")]
+        return [
+            Finding(
+                item.line,
+                item.column,
+                f"the port `{item.value}` is not in a form the checker reads"
+            )
+        ]
     found = []
     for field in fields:
         found += _judge_port(field, item, env, "port")
@@ -114,7 +144,9 @@ class Env001(TreeRule):
                 if not reference.valid or not reference.braced:
                     text = value.value[reference.start:reference.end]
                     found.append(Finding(value.line, value.column,
-                                         "this value is not valid interpolation; write it as ${NAME}"))
+                                         "this value is not valid "
+                                         "interpolation; write it as ${NAME}"
+                                     ))
         return Outcome(True, found)
 
 
@@ -131,10 +163,14 @@ class Env002(ServiceRule):
                 continue
             if value is not None and whole_reference(value) is not None:
                 continue
-            if variable.endswith(ENVIRONMENT_HOST_SUFFIXES) and value in services:
+            if variable.endswith(
+                ENVIRONMENT_HOST_SUFFIXES
+            ) and value in services:
                 continue
             found.append(Finding(node.line, node.column,
-                                 f"`{variable}` must be a bare ${{VAR}} reference, not a literal value"))
+                                 f"`{variable}` must be a bare ${{VAR}} "
+                                 "reference, not a literal value"
+                             ))
         return Outcome(True, found)
 
 
@@ -145,12 +181,22 @@ class Env003(ServiceRule):
 
     def check_service(self, name, service, source):
         env_file = attribute(service, "env_file")
-        items = env_file.items if isinstance(env_file, Sequence) else [env_file]
+        items = env_file.items if isinstance(
+            env_file, Sequence
+        ) else [env_file]
         found = []
         for item in items:
-            path = attribute(item, "path") if isinstance(item, Mapping) else item
+            path = attribute(item, "path") if isinstance(
+                item, Mapping
+            ) else item
             if isinstance(path, Scalar) and path.value.startswith(("/", "~")):
-                found.append(Finding(path.line, path.column, f"the env file `{path.value}` must be a relative path"))
+                found.append(
+                    Finding(
+                        path.line,
+                        path.column,
+                        f"the env file `{path.value}` must be a relative path"
+                    )
+                )
         return Outcome(True, found)
 
 
@@ -162,7 +208,16 @@ class Env004(ServiceRule):
     def check_service(self, name, service, source):
         env = attribute(service, "environment")
         if isinstance(env, Sequence):
-            return Outcome(True, [Finding(env.line, env.column, "`environment:` must be a mapping, not a list")])
+            return Outcome(
+                True,
+                [
+                    Finding(
+                        env.line,
+                        env.column,
+                        "`environment:` must be a mapping, not a list"
+                    )
+                ]
+            )
         return Outcome(True, opaque_environment_findings(service))
 
 
@@ -176,12 +231,17 @@ class Env005(ServiceRule):
         env = source.env
         ports = attribute(service, "ports")
         expose = attribute(service, "expose")
-        port_variables = [(variable, value, node) for variable, value, node in environment_entries(service)
+        port_variables = [
+            (variable, value, node) for variable,
+            value,
+            node in environment_entries(service)
                           if variable.upper().endswith(PORT_SUFFIX)]
         found = opaque_environment_findings(service)
         if ports is None and expose is None and not port_variables:
             return Outcome(True, found) if found else Outcome()
-        found += self._ports_findings(ports, env) + self._expose_findings(expose, env)
+        found += self._ports_findings(ports, env) + self._expose_findings(
+            expose, env
+        )
         for variable, value, node in port_variables:
             found += self._variable_findings(variable, value, node, env)
         return Outcome(True, found)
@@ -192,7 +252,11 @@ class Env005(ServiceRule):
         if not isinstance(expose, Sequence):
             return []
         return [f for item in expose.items if isinstance(item, Scalar)
-                for f in _judge_port(item.value.split("/", 1)[0], item, env, "expose entry")]
+                for f
+                in _judge_port(
+                    item.value.split("/", 1)[0], item, env, "expose entry"
+                )
+            ]
 
     @staticmethod
     def _ports_findings(ports, env) -> list:
@@ -209,13 +273,23 @@ class Env005(ServiceRule):
 
     @staticmethod
     def _long_port(item, env) -> list:
-        values = [(field, attribute(item, field)) for field in ("published", "target")]
-        return [f for field, value in values if isinstance(value, Scalar) for f in _judge_port(value.value, value, env, field)]
+        values = [
+            (field, attribute(item, field)) for field
+            in ("published", "target")
+        ]
+        return [
+            f for field,
+            value in values
+            if isinstance(value, Scalar) for f
+            in _judge_port(value.value, value, env, field)
+        ]
 
     @staticmethod
     def _variable_findings(variable, value, node, env) -> list:
         if value is None:
-            return [Finding(node.line, node.column, f"`{variable}` has no value")]
+            return [
+                Finding(node.line, node.column, f"`{variable}` has no value")
+            ]
         return _judge_port(value, node, env, f"`{variable}`")
 
 
@@ -228,9 +302,13 @@ class Secret005(ServiceRule):
     def check_service(self, name, service, source):
         found = opaque_environment_findings(service)
         for variable, value, node in environment_entries(service):
-            if is_sensitive(variable) and not (value is not None and value.startswith(SECRETS_DIR)):
+            if is_sensitive(variable) and not (
+                value is not None and value.startswith(SECRETS_DIR)
+            ):
                 found.append(Finding(node.line, node.column,
-                                     f"`{variable}` must be a path under {SECRETS_DIR}, not a literal, a reference "
+                                     f"`{variable}` must be a path under "
+                                     f"{SECRETS_DIR}, not a literal, a "
+                                     "reference "
                                      f"or no value"))
         return Outcome(True, found)
 
@@ -244,5 +322,11 @@ class Secret006(ServiceRule):
         found = opaque_environment_findings(service)
         for variable, value, node in environment_entries(service):
             if _is_user(variable) and not _no_literal(value):
-                found.append(Finding(node.line, node.column, f"`{variable}` must not have a literal value"))
+                found.append(
+                    Finding(
+                        node.line,
+                        node.column,
+                        f"`{variable}` must not have a literal value"
+                    )
+                )
         return Outcome(True, found)

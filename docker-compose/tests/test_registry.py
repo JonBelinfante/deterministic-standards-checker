@@ -82,4 +82,8 @@ class TheTreeBase(unittest.TestCase):
             def check_tree(self, tree, source):
                 return Outcome(True)
 
-        self.assertFalse(AnyTree().check(SourceFile("f.yaml", b"", "complete", tree=None)).applicable)
+        self.assertFalse(
+            AnyTree().check(
+                SourceFile("f.yaml", b"", "complete", tree=None)
+            ).applicable
+        )

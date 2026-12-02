@@ -6,9 +6,18 @@ from __future__ import annotations
 
 from composecheck.schema.problems import Problem
 
-# Keywords that describe a schema and judge nothing: they are read and ignored.
+# Keywords that describe a schema and judge nothing: they are read and
+# ignored.
 ANNOTATIONS = frozenset({
-    "$schema", "$id", "$defs", "$comment", "title", "description", "default", "deprecated", "examples",
+    "$schema",
+    "$id",
+    "$defs",
+    "$comment",
+    "title",
+    "description",
+    "default",
+    "deprecated",
+    "examples",
 })
 
 

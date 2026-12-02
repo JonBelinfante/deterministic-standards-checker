@@ -36,7 +36,8 @@ class Report:
 class FileResult:
     path: str
     kind: str | None
-    applied: list[str] = field(default_factory=list)  # rules that applied, whether they passed or failed
+    # rules that applied, whether they passed or failed
+    applied: list[str] = field(default_factory=list)
     not_applicable: list[str] = field(default_factory=list)
     reports: list[Report] = field(default_factory=list)
 
@@ -46,7 +47,12 @@ class FileResult:
 
 
 class Orchestrator:
-    def __init__(self, catalogue: Catalogue, rules: Sequence[Rule], deadline_factory: Callable[[], Deadline]) -> None:
+    def __init__(
+        self,
+        catalogue: Catalogue,
+        rules: Sequence[Rule],
+        deadline_factory: Callable[[], Deadline]
+    ) -> None:
         ids = [rule.id for rule in rules]
         if len(set(ids)) != len(ids):
             raise DidNotRun("a rule is registered twice")
@@ -59,7 +65,9 @@ class Orchestrator:
 
     def check(self, sources: Sequence[SourceFile]) -> list[FileResult]:
         """Check each file, in byte order of its path."""
-        ordered = sorted(sources, key=lambda source: source.path.encode("utf-8"))
+        ordered = sorted(
+            sources, key=lambda source: source.path.encode("utf-8")
+        )
         return [self._check_file(source) for source in ordered]
 
     def _check_file(self, source: SourceFile) -> FileResult:
@@ -71,7 +79,10 @@ class Orchestrator:
             deadline.check(source.path)
             if not outcome.applicable:
                 if outcome.findings:
-                    raise DidNotRun(f"rule {rule.id} reported findings on {source.path} but is not applicable")
+                    raise DidNotRun(
+                        f"rule {rule.id} reported findings on {source.path} "
+                        "but is not applicable"
+                    )
                 result.not_applicable.append(rule.id)
                 continue
             result.applied.append(rule.id)
@@ -87,7 +98,11 @@ class Orchestrator:
                     reason=info.why,
                     fix=info.fix,
                 ))
-        result.reports.sort(key=lambda report: (report.stage, report.line, report.column, report.rule))
+        result.reports.sort(
+            key=lambda report: (
+                report.stage, report.line, report.column, report.rule
+            )
+        )
         return result
 
     @staticmethod
@@ -97,7 +112,12 @@ class Orchestrator:
         except DidNotRun:
             raise
         except Exception as error:
-            raise DidNotRun(f"rule {rule.id} failed on {source.path} ({type(error).__name__})") from error
+            raise DidNotRun(
+                f"rule {rule.id} failed on {source.path} "
+                f"({type(error).__name__})"
+            ) from error
         if not isinstance(outcome, Outcome):
-            raise DidNotRun(f"rule {rule.id} did not return an outcome for {source.path}")
+            raise DidNotRun(
+                f"rule {rule.id} did not return an outcome for {source.path}"
+            )
         return outcome

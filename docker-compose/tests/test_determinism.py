@@ -32,7 +32,16 @@ class TheOutput(unittest.TestCase):
 
     def run_check(self, names, fmt="json"):
         out, err = io.StringIO(), io.StringIO()
-        args = ["check", "--root", str(self.root), "--env-file", ".env", "--format", fmt, *names]
+        args = [
+            "check",
+            "--root",
+            str(self.root),
+            "--env-file",
+            ".env",
+            "--format",
+            fmt,
+            *names
+        ]
         code = cli.main(args, out=out, err=err)
         return code, out.getvalue()
 
@@ -56,7 +65,11 @@ class TheOutput(unittest.TestCase):
         keys = ("LANG", "LC_ALL", "HOME", "PWD", "COMPOSECHECK_TEST")
         saved = {key: os.environ.get(key) for key in keys}
         try:
-            os.environ.update({"LANG": "de_DE.UTF-8", "LC_ALL": "de_DE.UTF-8", "HOME": "/nowhere",
+            os.environ.update(
+                {
+                    "LANG": "de_DE.UTF-8",
+                    "LC_ALL": "de_DE.UTF-8",
+                    "HOME": "/nowhere",
                                "PWD": "/nowhere", "COMPOSECHECK_TEST": "1"})
             odd = self.run_check(["a.yaml", "b.yaml"])
         finally:
@@ -68,4 +81,7 @@ class TheOutput(unittest.TestCase):
         self.assertEqual(odd, self.run_check(["a.yaml", "b.yaml"]))
 
     def test_text_output_is_stable_too(self):
-        self.assertEqual(self.run_check(["a.yaml"], fmt="text"), self.run_check(["a.yaml"], fmt="text"))
+        self.assertEqual(
+            self.run_check(["a.yaml"], fmt="text"),
+            self.run_check(["a.yaml"], fmt="text")
+        )

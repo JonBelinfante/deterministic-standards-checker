@@ -13,7 +13,14 @@ from composecheck.interpolation import whole_reference
 from composecheck.yaml.tree import Alias, Mapping, Scalar, Sequence
 
 NULL_WORDS = ("~", "null", "Null", "NULL")
-BOOLEAN_WORDS = {"true": True, "True": True, "TRUE": True, "false": False, "False": False, "FALSE": False}
+BOOLEAN_WORDS = {
+    "true": True,
+    "True": True,
+    "TRUE": True,
+    "false": False,
+    "False": False,
+    "FALSE": False
+}
 INTEGER = re.compile(r"[-+]?[0-9]+")
 NUMBER = re.compile(r"[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?")
 ALIAS_MARK = object()  # an alias is not resolved, so its value is unknown
@@ -42,7 +49,8 @@ def _plain_type(text: str) -> tuple[str, Any]:
     if INTEGER.fullmatch(text):
         return "integer", int(text)
     if NUMBER.fullmatch(text):
-        return "number", Decimal(text)  # exact, and no float is used (the verdict holds no floats)
+        # exact, and no float is used (the verdict holds no floats)
+        return "number", Decimal(text)
     return "string", text
 
 

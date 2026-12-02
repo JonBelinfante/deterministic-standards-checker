@@ -27,7 +27,11 @@ class TheEncodingCases(unittest.TestCase):
     def check(self, name, data):
         (self.root / name).write_bytes(data)
         out, err = io.StringIO(), io.StringIO()
-        code = cli.main(["check", "--root", str(self.root), "--env-file", ".env", name], out=out, err=err)
+        code = cli.main(
+            ["check", "--root", str(self.root), "--env-file", ".env", name],
+            out=out,
+            err=err
+        )
         return code, out.getvalue(), err.getvalue()
 
     def test_each_encoding_fault_fails_structure_and_does_not_crash(self):

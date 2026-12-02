@@ -26,7 +26,9 @@ def judge(rule, sample: Path):
     env_path = sample.with_suffix(".env")
     env = values.parse(env_path.read_bytes()) if env_path.is_file() else {}
     [source] = sources.load(sample.parent, [sample.name], env=env)
-    [result] = Orchestrator(CATALOGUE, [rule], lambda: Deadline(lambda: 0)).check([source])
+    [result] = Orchestrator(
+        CATALOGUE, [rule], lambda: Deadline(lambda: 0)
+    ).check([source])
     return result
 
 
@@ -38,25 +40,39 @@ class GoldenSamples(unittest.TestCase):
         for cls in RULES:
             rule = cls()
             with self.subTest(rule=rule.id):
-                self.assertTrue([row for row in self.clauses if row[0] == rule.short_id])
+                self.assertTrue(
+                    [row for row in self.clauses if row[0] == rule.short_id]
+                )
                 self.assertTrue((GOLDEN / rule.id / "pass").is_dir())
                 self.assertTrue((GOLDEN / rule.id / "fail").is_dir())
 
     def test_each_clause_passes_and_fails_as_written(self):
         for cls in RULES:
             rule = cls()
-            for row in [row for row in self.clauses if row[0] == rule.short_id]:
+            for row in [
+                row for row in self.clauses if row[0] == rule.short_id
+            ]:
                 _, _, text, passing, failing = row
                 with self.subTest(rule=rule.id, clause=text):
-                    passed = judge(rule, GOLDEN / rule.id / "pass" / f"{passing}.yaml")
-                    self.assertEqual([r for r in passed.reports if r.rule == rule.id], [])
-                    failed = judge(rule, GOLDEN / rule.id / "fail" / f"{failing}.yaml")
+                    passed = judge(
+                        rule, GOLDEN / rule.id / "pass" / f"{passing}.yaml"
+                    )
+                    self.assertEqual(
+                        [r for r in passed.reports if r.rule == rule.id], []
+                    )
+                    failed = judge(
+                        rule, GOLDEN / rule.id / "fail" / f"{failing}.yaml"
+                    )
                     self.assertIn(rule.id, failed.applied)
-                    self.assertTrue([r for r in failed.reports if r.rule == rule.id])
+                    self.assertTrue(
+                        [r for r in failed.reports if r.rule == rule.id]
+                    )
 
     def test_a_component_is_not_applicable_to_a_complete_only_rule(self):
         rule = next(cls for cls in RULES if cls.id == "CMP-STRUCT-003")()
-        result = judge(rule, GOLDEN / rule.id / "pass" / "component-without-services.yaml")
+        result = judge(
+            rule, GOLDEN / rule.id / "pass" / "component-without-services.yaml"
+        )
         self.assertNotIn(rule.id, result.applied)
         self.assertIn(rule.id, result.not_applicable)
 

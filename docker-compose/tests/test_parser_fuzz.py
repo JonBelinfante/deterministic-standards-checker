@@ -13,13 +13,63 @@ from composecheck.yaml.errors import ParseError
 from composecheck.yaml.parser import parse
 
 TESTDATA = Path(__file__).resolve().parent.parent / "testdata"
-FILES = sorted(TESTDATA.glob("golden/**/*.yaml")) + sorted(TESTDATA.glob("comfort/*.yaml"))
-PIECES = [": ", "- ", "  ", "\n", "\t", "\r", "\r\n", "&a ", "*a", "<<: ", "---", "...", "|", ">", "|-", ">+", "'", '"', "#", "[", "]",
-          "{", "}", ",", "? ", "!tag ", "!!str ", "%YAML 1.2\n", "key:", "${VAR}", "$$", "${", "﻿", "\x00", "\x1b", "é", "🙂",
-          "services:\n  web:\n", "  image: x\n", "ports:\n", "- \"80:80\"\n", "environment:\n", "a: b\n", "\\", "~", "null", "0x1F"]
+FILES = sorted(
+    TESTDATA.glob("golden/**/*.yaml")
+) + sorted(TESTDATA.glob("comfort/*.yaml"))
+PIECES = [
+    ": ",
+    "- ",
+    "  ",
+    "\n",
+    "\t",
+    "\r",
+    "\r\n",
+    "&a ",
+    "*a",
+    "<<: ",
+    "---",
+    "...",
+    "|",
+    ">",
+    "|-",
+    ">+",
+    "'",
+    '"',
+    "#",
+    "[",
+    "]",
+          "{",
+          "}",
+          ",",
+          "? ",
+          "!tag ",
+          "!!str ",
+          "%YAML 1.2\n",
+          "key:",
+          "${VAR}",
+          "$$",
+          "${",
+          "﻿",
+          "\x00",
+          "\x1b",
+          "é",
+          "🙂",
+          "services:\n  web:\n",
+          "  image: x\n",
+          "ports:\n",
+          "- \"80:80\"\n",
+          "environment:\n",
+          "a: b\n",
+          "\\",
+          "~",
+          "null",
+          "0x1F"
+      ]
 
 
-CASES = 600  # seeded cases of each kind: enough to find a crash, few enough for the traced coverage run
+# seeded cases of each kind: enough to find a crash, few enough for the
+# traced coverage run
+CASES = 600
 
 
 def attempt(data):
@@ -39,25 +89,36 @@ class TheRandomInput(unittest.TestCase):
     def test_random_bytes_give_a_tree_or_a_parse_error(self):
         rng = random.Random(20261129)
         for _ in range(CASES):
-            attempt(bytes(rng.randrange(256) for _ in range(rng.randrange(300))))
+            attempt(
+                bytes(rng.randrange(256) for _ in range(rng.randrange(300)))
+            )
 
     def test_random_pieces_of_yaml_give_a_tree_or_a_parse_error(self):
         rng = random.Random(20261130)
         for _ in range(CASES):
-            attempt("".join(rng.choice(PIECES) for _ in range(rng.randrange(60))))
+            attempt(
+                "".join(rng.choice(PIECES) for _ in range(rng.randrange(60)))
+            )
 
     def test_a_real_file_with_cuts_and_insertions_gives_a_tree_or_a_parse_error(self):
         rng = random.Random(20261201)
-        seeds = [path.read_bytes().decode("utf-8", "replace") for path in FILES]  # some samples are invalid UTF-8 on purpose
+        # some samples are invalid UTF-8 on purpose
+        seeds = [
+            path.read_bytes().decode("utf-8", "replace") for path in FILES
+        ]
         for _ in range(CASES):
             text = rng.choice(seeds)
             for _ in range(rng.randrange(1, 6)):
                 cut = rng.randrange(len(text) + 1)
-                text = text[:cut] + rng.choice(PIECES) + text[cut + rng.randrange(8):]
+                text = text[:cut] + rng.choice(PIECES) + text[
+                    cut + rng.randrange(8):
+                ]
             attempt(text)
 
     def test_a_real_file_cut_short_at_every_point_gives_a_tree_or_a_parse_error(self):
-        text = (TESTDATA / "comfort" / "small.yaml").read_text(encoding="utf-8")
+        text = (
+            TESTDATA / "comfort" / "small.yaml"
+        ).read_text(encoding="utf-8")
         for cut in range(len(text) + 1):
             attempt(text[:cut])
 
@@ -74,6 +135,8 @@ class TheSameInput(unittest.TestCase):
     def test_the_same_input_gives_the_same_tree_twice(self):
         rng = random.Random(20261202)
         for _ in range(200):
-            text = "".join(rng.choice(PIECES) for _ in range(rng.randrange(40)))
+            text = "".join(
+                rng.choice(PIECES) for _ in range(rng.randrange(40))
+            )
             first, second = attempt(text), attempt(text)
             self.assertEqual(first, second)

@@ -15,7 +15,10 @@ def dns_label_problem(name: str) -> str | None:
         return f"is longer than {MAX_LENGTH} characters"
     for char in name:
         if char not in ALLOWED:
-            return f"contains {char!r}; only lowercase letters, digits and hyphens are allowed"
+            return (
+                f"contains {char!r}; only lowercase letters, digits and "
+                "hyphens are allowed"
+            )
     if name[0] == "-":
         return "must not start with a hyphen"
     if name[-1] == "-":

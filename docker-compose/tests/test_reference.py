@@ -25,8 +25,12 @@ def checker_paths(path: Path):
     tree = parse(path.read_bytes()).tree
     found = set()
     for problem in tree_problems(tree):
-        if problem.message.startswith(("is not allowed here", "duplicates an earlier item")):
-            found.add(problem.path.rsplit("/", 1)[0] if "/" in problem.path else "")
+        if problem.message.startswith(
+            ("is not allowed here", "duplicates an earlier item")
+        ):
+            found.add(
+                problem.path.rsplit("/", 1)[0] if "/" in problem.path else ""
+            )
         else:
             found.add(problem.path)
     return sorted(found)
@@ -34,7 +38,9 @@ def checker_paths(path: Path):
 
 class TheReferenceResults(unittest.TestCase):
     def setUp(self):
-        self.recorded = json.loads((REFERENCE / "expected.json").read_text(encoding="utf-8"))
+        self.recorded = json.loads(
+            (REFERENCE / "expected.json").read_text(encoding="utf-8")
+        )
 
     def test_the_run_used_the_pinned_schema(self):
         self.assertEqual(self.recorded["versions"]["schemaSha256"], pin.SHA256)
@@ -48,7 +54,9 @@ class TheReferenceResults(unittest.TestCase):
     def test_the_checker_reports_the_same_failing_paths_as_the_official_validator(self):
         for name, paths in self.recorded["failingPaths"].items():
             with self.subTest(file=name):
-                self.assertEqual(checker_paths(REFERENCE / "invalid" / name), paths)
+                self.assertEqual(
+                    checker_paths(REFERENCE / "invalid" / name), paths
+                )
 
 
 class TheRecordIsCurrent(unittest.TestCase):
@@ -56,24 +64,40 @@ class TheRecordIsCurrent(unittest.TestCase):
     stale results; the rerun itself needs two third-party packages and is `make py-reference`."""
 
     def test_the_recorded_digest_is_the_digest_of_the_inputs_now(self):
-        self.assertEqual(reference_digest.recorded_inputs_sha256(), reference_digest.inputs_sha256())
+        self.assertEqual(
+            reference_digest.recorded_inputs_sha256(),
+            reference_digest.inputs_sha256()
+        )
 
     def test_both_recorded_files_state_the_same_digest(self):
-        official = json.loads((REFERENCE / "official.json").read_text(encoding="utf-8"))
-        self.assertEqual(official["versions"]["inputsSha256"], reference_digest.recorded_inputs_sha256())
+        official = json.loads(
+            (REFERENCE / "official.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            official["versions"]["inputsSha256"],
+            reference_digest.recorded_inputs_sha256()
+        )
 
     def run_current(self, recorded):
         out = io.StringIO()
-        with mock.patch.object(reference_digest, "recorded_inputs_sha256", return_value=recorded), contextlib.redirect_stdout(out):
+        with mock.patch.object(
+            reference_digest, "recorded_inputs_sha256", return_value=recorded
+        ), contextlib.redirect_stdout(out):
             return reference_current.main(), out.getvalue()
 
     def test_the_current_check_says_whether_a_rerun_is_needed(self):
-        self.assertEqual(self.run_current(reference_digest.inputs_sha256())[0], 0)
+        self.assertEqual(
+            self.run_current(reference_digest.inputs_sha256())[0], 0
+        )
         code, text = self.run_current("")
         self.assertEqual(code, 1)
         self.assertIn("out of date", text)
 
     def test_a_changed_input_changes_the_digest(self):
         before = reference_digest.inputs_sha256()
-        with mock.patch.object(reference_digest, "REFERENCE", REFERENCE.parent / "reference-elsewhere"):
+        with mock.patch.object(
+            reference_digest,
+            "REFERENCE",
+            REFERENCE.parent / "reference-elsewhere"
+        ):
             self.assertNotEqual(reference_digest.inputs_sha256(), before)

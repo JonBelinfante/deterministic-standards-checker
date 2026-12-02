@@ -54,8 +54,18 @@ class TheSingleFile(unittest.TestCase):
     def test_it_runs_from_another_folder_with_only_the_interpreter(self):
         build_zipapp.build(str(self.out))
         run = subprocess.run(
-            [sys.executable, "-I", str(self.out / "composecheck.pyz"), "check", "--root", str(COMFORT),
-             "--env-file", ".env.example", "small.yaml", "medium.yaml", "large.yaml",
+            [
+                sys.executable,
+                "-I",
+                str(self.out / "composecheck.pyz"),
+                "check",
+                "--root",
+                str(COMFORT),
+             "--env-file",
+             ".env.example",
+             "small.yaml",
+             "medium.yaml",
+             "large.yaml",
              "compose.override.yaml", "compose.prod.yaml"],
             cwd=self._dir.name, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

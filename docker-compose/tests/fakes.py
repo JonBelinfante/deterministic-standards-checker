@@ -26,7 +26,11 @@ def catalogue(*entries):
     data = {
         "standard": {"name": "Test standard", "version": 1},
         "constitutionVersion": 1,
-        "principles": [{"id": "P1", "name": "Fail predictably"}, {"id": "P2", "name": "Explicit over implicit"}],
+        "principles":
+            [
+                {"id": "P1", "name": "Fail predictably"},
+                {"id": "P2", "name": "Explicit over implicit"}
+            ],
         "rules": list(entries),
     }
     return Catalogue(data)

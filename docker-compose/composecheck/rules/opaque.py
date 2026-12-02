@@ -14,8 +14,21 @@ def opaque_findings(service, section: str):
     """One finding if `section` of the service is an alias, or has a merge key."""
     node = attribute(service, section)
     if isinstance(node, Alias):
-        return [Finding(node.line, node.column, f"`{section}:` is an alias; write its values out so they can be judged")]
+        return [
+            Finding(
+                node.line,
+                node.column,
+                f"`{section}:` is an alias; write its values out so they can "
+                "be judged"
+            )
+        ]
     if isinstance(node, Mapping):
-        return [Finding(key.line, key.column, "the merge key `<<` hides values from the checker; write them out")
+        return [
+            Finding(
+                key.line,
+                key.column,
+                "the merge key `<<` hides values from the checker; write them "
+                "out"
+            )
                 for key, _ in node.entries if key.value == "<<"]
     return []

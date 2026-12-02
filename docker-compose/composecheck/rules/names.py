@@ -25,7 +25,9 @@ def names_in(tree, section: str) -> list:
     return [key for key, _ in value.entries]
 
 
-def judge(tree, sections: Sequence[str], problem: Callable[[str], str | None]) -> Outcome:
+def judge(
+    tree, sections: Sequence[str], problem: Callable[[str], str | None]
+) -> Outcome:
     keys = [key for section in sections for key in names_in(tree, section)]
     if not keys:
         return Outcome()
@@ -33,7 +35,9 @@ def judge(tree, sections: Sequence[str], problem: Callable[[str], str | None]) -
     for key in keys:
         reason = problem(key.value)
         if reason:
-            findings.append(Finding(key.line, key.column, f"`{key.value}` {reason}"))
+            findings.append(
+                Finding(key.line, key.column, f"`{key.value}` {reason}")
+            )
     return Outcome(True, findings)
 
 
@@ -96,18 +100,34 @@ class Naming001(TreeRule):
     id = "CMP-NAMING-001"
 
     def check_tree(self, tree, source):
-        return judge(tree, ("services", "networks", "volumes", "secrets", "configs"), placeholder_problem)
+        return judge(
+            tree,
+            ("services", "networks", "volumes", "secrets", "configs"),
+            placeholder_problem
+        )
 
 
 def label_problems(label: str, node):
     parts = label.split(".")
     if len(parts) < 3:
-        return [Finding(node.line, node.column, f"the label `{label}` needs at least three dot-separated parts")]
+        return [
+            Finding(
+                node.line,
+                node.column,
+                f"the label `{label}` needs at least three dot-separated parts"
+            )
+        ]
     found = []
     for part in parts:
         reason = dns_label_problem(part)
         if reason:
-            found.append(Finding(node.line, node.column, f"the label `{label}`: the part `{part}` {reason}"))
+            found.append(
+                Finding(
+                    node.line,
+                    node.column,
+                    f"the label `{label}`: the part `{part}` {reason}"
+                )
+            )
     return found
 
 
@@ -141,7 +161,16 @@ class Naming003(TreeRule):
 
     def check_tree(self, tree, source):
         found = []
-        for label, node in [pair for _, service in service_entries(tree) for pair in labels(service)]:
+        for label, node in [
+            pair for _,
+            service in service_entries(tree) for pair in labels(service)
+        ]:
             if label.startswith(RESERVED_PREFIX):
-                found.append(Finding(node.line, node.column, f"the label `{label}` uses the reserved prefix"))
+                found.append(
+                    Finding(
+                        node.line,
+                        node.column,
+                        f"the label `{label}` uses the reserved prefix"
+                    )
+                )
         return Outcome(True, found)

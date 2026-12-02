@@ -45,7 +45,9 @@ def references(text: str) -> list[Reference]:
             continue
         match = NAME.match(text, i + 1)
         if match:
-            found.append(Reference(i, match.end(), match.group(), False, "", "", True))
+            found.append(
+                Reference(i, match.end(), match.group(), False, "", "", True)
+            )
             i = match.end()
             continue
         i += 1  # a lone dollar sign is not a reference
@@ -55,14 +57,18 @@ def references(text: str) -> list[Reference]:
 def _braced(start: int, end: int, inner: str, valid_close: bool) -> Reference:
     match = NAME.match(inner)
     if not match or not valid_close:
-        return Reference(start, end, match.group() if match else "", True, "", "", False)
+        return Reference(
+            start, end, match.group() if match else "", True, "", "", False
+        )
     name = match.group()
     rest = inner[len(name):]
     if rest == "":
         return Reference(start, end, name, True, "", "", True)
     for operator in OPERATORS:
         if rest.startswith(operator):
-            return Reference(start, end, name, True, operator, rest[len(operator):], True)
+            return Reference(
+                start, end, name, True, operator, rest[len(operator):], True
+            )
     return Reference(start, end, name, True, "", rest, False)
 
 
@@ -72,6 +78,11 @@ def whole_reference(text: str) -> Reference | None:
     if len(found) != 1:
         return None
     only = found[0]
-    if only.start == 0 and only.end == len(text) and only.braced and only.valid:
+    if (
+        only.start == 0
+        and only.end == len(text)
+        and only.braced
+        and only.valid
+    ):
         return only
     return None

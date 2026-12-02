@@ -43,7 +43,10 @@ class TheArcs(unittest.TestCase):
         self.assertEqual(Env005().check(source_of(text)).findings, [])
 
     def test_environment_202_to_200_a_long_port_field_that_is_not_text(self):
-        text = "services:\n  web:\n    ports:\n      - published:\n          a: 1\n        target: 80\n"
+        text = (
+            "services:\n  web:\n    ports:\n      - published:\n          a: "
+            "1\n        target: 80\n"
+        )
         self.assertEqual(
             [f.detail for f in Env005().check(source_of(text)).findings],
             ["the target must be a bare ${VAR} reference, not a literal"])
@@ -61,7 +64,10 @@ class TheArcs(unittest.TestCase):
         self.assertEqual(Volume005().check(source_of(text)).findings, [])
 
     def test_resources_88_to_90_a_long_volume_that_is_not_a_bind_mount(self):
-        text = "services:\n  web:\n    volumes:\n      - type: volume\n        source: /abs\n        target: /x\n"
+        text = (
+            "services:\n  web:\n    volumes:\n      - type: volume\n        "
+            "source: /abs\n        target: /x\n"
+        )
         self.assertEqual(Volume005().check(source_of(text)).findings, [])
 
     def test_objects_54_to_49_additional_properties_true_judges_nothing(self):
@@ -77,11 +83,20 @@ class TheArcs(unittest.TestCase):
     def test_validator_62_to_61_an_invalid_alternative_adds_no_evaluated_keys(self):
         validator = Validator({}, default_registry())
         schema = {"anyOf": [{"required": ["zz"]}, {"properties": {"a": {}}}]}
-        self.assertEqual(validator.evaluated(parse(b"a: 1\n").tree, schema), {"a"})
+        self.assertEqual(
+            validator.evaluated(parse(b"a: 1\n").tree, schema), {"a"}
+        )
 
     def test_verdict_71_to_91_a_run_with_no_files_renders(self):
         cat = catalogue(entry("CMP-TEST-001"))
-        built = verdict.build(cat, [], rules_checked=1, checker_version="x", inputs=[], env_files=[])
+        built = verdict.build(
+            cat,
+            [],
+            rules_checked=1,
+            checker_version="x",
+            inputs=[],
+            env_files=[]
+        )
         self.assertEqual(json.loads(verdict.render_json(built))["files"], [])
 
     def test_scalars_107_to_116_a_flow_plain_that_runs_to_the_end_of_the_file(self):

@@ -42,9 +42,15 @@ def mounted_paths(service) -> set[str]:
         if isinstance(item, Scalar):
             mounted.add(SECRETS_DIR + item.value)
         elif isinstance(item, Mapping):
-            source, target = attribute(item, "source"), attribute(item, "target")
+            source, target = attribute(
+                item, "source"
+            ), attribute(item, "target")
             if isinstance(target, Scalar):
-                mounted.add(target.value if target.value.startswith("/") else SECRETS_DIR + target.value)
+                mounted.add(
+                    target.value
+                    if target.value.startswith("/")
+                    else SECRETS_DIR + target.value
+                )
             elif isinstance(source, Scalar):
                 mounted.add(SECRETS_DIR + source.value)
     return mounted
@@ -56,5 +62,8 @@ def words_of(node):
     if isinstance(node, Scalar):
         return [(word, node) for word in node.value.split()]
     if isinstance(node, Sequence):
-        return [(word, item) for item in node.items if isinstance(item, Scalar) for word in item.value.split()]
+        return [
+            (word, item) for item in node.items
+            if isinstance(item, Scalar) for word in item.value.split()
+        ]
     return []

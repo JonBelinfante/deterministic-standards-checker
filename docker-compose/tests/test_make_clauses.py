@@ -40,7 +40,9 @@ class TheRefusals(unittest.TestCase):
         clauses = self.tmp / "clauses"
         clauses.mkdir()
         (clauses / "v1.py").write_text(
-            'CLAUSES = [("STRUCT-001", 0, "A clause.", "good", "bad")]\n', encoding="utf-8")
+            'CLAUSES = [("STRUCT-001", 0, "A clause.", "good", "bad")]\n',
+            encoding="utf-8"
+        )
         self.golden = self.tmp / "golden"
 
     def tearDown(self):
@@ -62,12 +64,16 @@ class TheRefusals(unittest.TestCase):
         self.sample("fail", "bad")
         self.sample("fail", "orphan")
         _, problems = make_clauses.render(self.golden, self.tmp / "clauses")
-        self.assertEqual(problems, ["STRUCT-001: the fail sample orphan proves no clause"])
+        self.assertEqual(
+            problems, ["STRUCT-001: the fail sample orphan proves no clause"]
+        )
 
     def test_complete_samples_give_no_problem(self):
         self.sample("pass", "good")
         self.sample("fail", "bad")
-        manifests, problems = make_clauses.render(self.golden, self.tmp / "clauses")
+        manifests, problems = make_clauses.render(
+            self.golden, self.tmp / "clauses"
+        )
         self.assertEqual(problems, [])
         [text] = manifests.values()
         self.assertEqual(text, "STRUCT-001.c1\tA clause.\tgood\tbad\n")

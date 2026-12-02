@@ -52,8 +52,15 @@ class KeywordRegistry:
 def default_registry() -> KeywordRegistry:
     registry = KeywordRegistry()
     for keyword in (
-        TypeKeyword(), EnumKeyword(), PatternKeyword(), MinimumKeyword(), MaximumKeyword(),
-        PropertiesKeyword(), PatternPropertiesKeyword(), AdditionalPropertiesKeyword(), RequiredKeyword(),
+        TypeKeyword(),
+        EnumKeyword(),
+        PatternKeyword(),
+        MinimumKeyword(),
+        MaximumKeyword(),
+        PropertiesKeyword(),
+        PatternPropertiesKeyword(),
+        AdditionalPropertiesKeyword(),
+        RequiredKeyword(),
         UnevaluatedPropertiesKeyword(), ItemsKeyword(), UniqueItemsKeyword(),
         AllOfKeyword(), AnyOfKeyword(), OneOfKeyword(), RefKeyword(),
     ):
