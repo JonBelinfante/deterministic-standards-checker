@@ -102,10 +102,9 @@ class TheTypeForms(unittest.TestCase):
         self.assertEqual(_positions(annotations.NoStringAnnotations(), text),
                          [])
 
-    def test_type_comments_are_found_in_a_file_that_does_not_parse(self):
+    def test_a_file_that_does_not_parse_is_not_judged_for_type_comments(self):
         text = LIB + "x = = 1  # type: int\n"
-        self.assertEqual(_positions(annotations.NoTypeComments(), text),
-                         [(2, 10)])
+        self.assertEqual(_positions(annotations.NoTypeComments(), text), [])
 
     def test_a_lambda_default_of_none_is_not_judged(self):
         text = LIB + "f = lambda a=None: a\n"

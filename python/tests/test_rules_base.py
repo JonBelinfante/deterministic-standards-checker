@@ -147,8 +147,16 @@ class TheParseGuard(unittest.TestCase):
                 found = Source("a.py", text, parse.parse(text))
                 self.assertEqual(_Tokens().check(found), base.Outcome())
 
-    def test_a_token_rule_still_runs_when_the_tree_does_not_parse(self):
-        self.assertTrue(_Tokens().check(_source("def f(:\n")).applicable)
+    def test_a_token_rule_is_not_applicable_when_the_tree_does_not_parse(
+        self,
+    ):
+        self.assertEqual(_Tokens().check(_source("def f(:\n")),
+                         base.Outcome())
+
+    def test_a_rule_that_judges_a_file_that_does_not_parse_still_does(self):
+        rule = type("U", (_ByteRule,), {"judges_unparsed": True})()
+        self.assertTrue(rule.check(_source("def f(:\n")).applicable)
+        self.assertFalse(_ByteRule().check(_source("def f(:\n")).applicable)
 
     def test_a_tree_rule_gets_the_module(self):
         outcome = _Tree().check(_source("x = 1\n"))

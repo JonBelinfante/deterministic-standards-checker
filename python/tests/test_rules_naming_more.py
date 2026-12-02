@@ -57,9 +57,9 @@ class TheFileNameRules(unittest.TestCase):
 class TheTestNameRule(unittest.TestCase):
     rule = naming_files.TestNames()
 
-    def test_a_file_that_does_not_parse_is_judged_by_its_name_only(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         self.assertEqual(_positions(self.rule, TEST + "def (:\n", "t.py"),
-                         [(1, 1)])
+                         [])
         self.assertEqual(_positions(self.rule, TEST + "def (:\n",
                                    "test_t.py"), [])
 

@@ -29,9 +29,9 @@ class TheLineLengthRule(unittest.TestCase):
         outcome = self.rule.check(_source_of(LIB + "x = 1\n"))
         self.assertEqual((outcome.applicable, outcome.findings), (True, ()))
 
-    def test_a_file_that_does_not_parse_is_still_judged(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         text = LIB + "x = = " + "n" * 80 + "\n"
-        self.assertEqual(_positions(self.rule, text), [(2, 80)])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_the_words_name_the_limit_and_not_the_line(self):
         text = LIB + "x = '" + SECRET * 5 + " ' + 'b'\n"

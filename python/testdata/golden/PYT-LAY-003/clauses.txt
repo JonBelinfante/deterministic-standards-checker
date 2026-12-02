@@ -3,7 +3,7 @@ LAY-003.c2	Eight spaces for one level fail.	four_spaces	eight_spaces
 LAY-003.c3	A nested block is judged from its parent.	four_spaces	two_more_in_a_nested_block
 LAY-003.c4	A tab in indentation fails.	four_spaces	a_tab
 LAY-003.c5	A tab in a continuation line fails.	continuation_lines_are_not_blocks	a_tab_in_a_continuation_line
-LAY-003.c6	A tab after spaces fails, even when the parser refuses the file.	four_spaces	tabs_after_spaces
+LAY-003.c6	A file that does not parse is not judged, only STRUCT-001 is.	a_file_that_does_not_parse	a_tab
 LAY-003.c7	A tab before a comment fails.	four_spaces	a_tab_before_a_comment
 LAY-003.c8	Every block with the wrong step is reported.	four_spaces	every_block_with_the_wrong_step
 LAY-003.c9	A tab inside a string is text and not indentation.	a_tab_inside_a_string	a_tab_after_a_string_with_a_tab

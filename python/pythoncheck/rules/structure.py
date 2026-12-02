@@ -35,6 +35,7 @@ class Parses(base.Rule):
     """
 
     rule_id = "PYT-STRUCT-001"
+    judges_unparsed = True
 
     def check_source(self, source: Source) -> base.Outcome:
         """Report the one fault that stopped the file from being read.

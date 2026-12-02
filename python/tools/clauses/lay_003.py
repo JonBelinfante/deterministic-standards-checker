@@ -4,6 +4,7 @@
 __all__ = ["CLAUSES"]
 
 LAY_003 = "LAY-003"
+A_TAB = "a_tab"
 FOUR_SPACES = "four_spaces"
 TWO_SPACES = "two_spaces"
 
@@ -37,7 +38,7 @@ CLAUSES = [
         0,
         "A tab in indentation fails.",
         FOUR_SPACES,
-        "a_tab",
+        A_TAB,
     ),
     (
         LAY_003,
@@ -49,12 +50,9 @@ CLAUSES = [
     (
         LAY_003,
         0,
-        (
-            "A tab after spaces fails, even when the parser refuses "
-            "the file."
-        ),
-        FOUR_SPACES,
-        "tabs_after_spaces",
+        "A file that does not parse is not judged, only STRUCT-001 is.",
+        "a_file_that_does_not_parse",
+        A_TAB,
     ),
     (
         LAY_003,
@@ -106,6 +104,6 @@ CLAUSES = [
             "here."
         ),
         "not_text",
-        "a_tab",
+        A_TAB,
     ),
 ]

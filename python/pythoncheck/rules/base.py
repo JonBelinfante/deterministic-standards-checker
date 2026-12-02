@@ -172,10 +172,14 @@ class Rule(ABC):
     Attributes:
         rule_id: The full identifier, such as `PYT-LAY-001`.
         profiles: The profile letters the rule applies to.
+        judges_unparsed: Whether the rule judges a file that does not
+            parse. Only STRUCT-001 does (the standard: such a file
+            "gets no other findings").
     """
 
     rule_id: str = ""
     profiles: tuple[str, ...] = ALL_PROFILES
+    judges_unparsed: bool = False
 
     @property
     def short_id(self) -> str:
@@ -211,10 +215,12 @@ class Rule(ABC):
             source: The file.
 
         Returns:
-            Not applicable for another profile, or else what the hook
-            gave.
+            Not applicable for another profile or for a file that does
+            not parse, or else what the hook gave.
         """
         if not self.applies_to(source.profile):
+            return Outcome()
+        if source.parsed.error and not self.judges_unparsed:
             return Outcome()
         return self.check_source(source)
 

@@ -32,7 +32,7 @@ class EveryCommentRule(unittest.TestCase):
     def test_a_file_with_no_comment_has_no_finding(self):
         for rule in (comments.NoCommentedOutCode(), comments.TodoForm(),
                      comments.NoCodingLine(), comments.CommentSpacing()):
-            outcome = rule.check(_source_of(LIB.replace("# ", "") + "x = 1\n"))
+            outcome = rule.check(_source_of("x = 1\n"))
             self.assertEqual((outcome.applicable, outcome.findings),
                              (True, ()))
 
@@ -46,9 +46,9 @@ class TheCommentedOutCodeRule(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(_positions(self.rule, LIB + text + "\n"), [])
 
-    def test_a_comment_in_a_file_that_does_not_parse_is_still_judged(self):
+    def test_a_comment_in_a_file_that_does_not_parse_is_not_judged(self):
         text = LIB + "x = = 1\n# y = 2\n"
-        self.assertEqual(_positions(self.rule, text), [(3, 1)])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_the_words_do_not_quote_the_comment(self):
         text = LIB + f'# x = "{SECRET}"\n'

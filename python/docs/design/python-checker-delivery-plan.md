@@ -329,16 +329,16 @@ Differences from the plan, and readings of a rule text for Jon to confirm. A rea
 - **Corpus files.** The failing corpus file and the near-misses of the rule template (item 5) are not written in the rule tasks. The corpus has no infrastructure yet, so they are written with K-5 to K-7 and A-2, and the golden samples stay the specification. Written at K-2 to K-7: the failing file of each rule is made from its golden fail samples, tidied and framed as a whole file, and the tool `tools/make_corpus.py` (not `corpus/make_failures.py`) records what each file breaks. 144 of the 189 failing files break only their own rule; the other 45 break one to three more, which the manifest lists. The code that reads a pattern (RE-004) is judged by RE-001 and RE-003 unless it catches `re.error` (approved by Jon).
 - **New modules.** `nodes.py` holds the node facts that more than one family needs, and `rules/toplevel.py` holds STRUCT-003, 004, 006 and 008, so no file passes 500 lines. `tools/record.py` records the two baselines.
 - **Clause files** are one file for each rule (`tools/clauses/struct_001.py`), so no file grows long.
-- **STRUCT-001.** Token rules still run on a file that does not parse but tokenises. The standard says such a file "gets no other findings"; the design (4.7) says only the tree rules are not applicable. The code follows the design.
-- **STRUCT-004 and STRUCT-008.** A constant is any assignment to a name or names, whatever the value, so `logger = logging.getLogger(__name__)` is allowed. An `if TYPE_CHECKING:` block is allowed.
-- **STRUCT-006.** An imported name is not a definition of the file, so it may not be listed in `__all__`.
+- **STRUCT-001.** A file that does not parse fails STRUCT-001 and no other rule is judged on it, as the standard says. Jon chose this on 2 December 2026. The code first let the token rules run, following the design (4.7), and was changed with the golden samples `LAY-003/pass/a_file_that_does_not_parse` and `LAY-006/pass/a_file_that_does_not_parse` (they were fail samples). A change of behaviour, so it has a changelog entry.
+- **STRUCT-004 and STRUCT-008.** A constant is any assignment to a name or names, whatever the value, so `logger = logging.getLogger(__name__)` is allowed. An `if TYPE_CHECKING:` block is allowed. Confirmed by Jon on 2 December 2026.
+- **STRUCT-006.** An imported name is not a definition of the file, so it may not be listed in `__all__`. Confirmed by Jon on 2 December 2026.
 - **HDR-003.** One sentence means a first line that ends in a full stop and holds no other full stop followed by white space.
-- **NAME-003.** A constant is a name assigned a literal once at module level. `logger = logging.getLogger(__name__)` is a call, so it is not a constant and LOG-001 and NAME-003 agree.
+- **NAME-003.** A constant is a name assigned a literal once at module level. `logger = logging.getLogger(__name__)` is a call, so it is not a constant and LOG-001 and NAME-003 agree. Confirmed by Jon on 2 December 2026.
 - **NAME-001, NAME-004.** The hooks of `unittest` (`setUp`) are allowed in a test, a class attribute named `id` hides a builtin (so `Rule.id` became `Rule.rule_id`), and an exception ends in `Error` (so `DidNotRun` became `DidNotRunError`).
 - **NAME-007.** A test function is one that asserts or calls `self.assert...`, `self.fail` or `pytest.raises`. It must be named `test_...` unless it is private.
 - **FUNC-003.** Keyword-only parameters are not counted, because the rule text says more parameters go after `*` as keyword-only.
 - **TYPE-001.** A first parameter named `self` or `cls` needs no annotation.
-- **TYPE-005.** `a | b` is a type only when its operands are builtin or Pascal-case names.
+- **TYPE-005.** `a | b` is a type only when its operands are builtin or Pascal-case names. Confirmed by Jon on 2 December 2026.
 - **DOC-001.** Test classes, `test...` functions and the hooks of a test file need no docstring.
 - **DOC-006 and DOC-007.** `Args:` is required for every documented function that has parameters, and `Returns:` for one that returns a value other than `None`.
 - **FUNC-006.** Only the locals of the direct enclosing function are judged.
@@ -354,8 +354,8 @@ Differences from the plan, and readings of a rule text for Jon to confirm. A rea
 - **ERR-004.** `raise exc` of the caught name needs no `from`; any other `raise X` in a handler needs `from` the caught name or `None`.
 - **ERR-006.** The `try` body is counted in its direct statements.
 - **ERR-008.** Only the body of the `__main__` block counts as `main()`, not its `else`.
-- **DYN-004.** An imported name is any name an import binds, so a class imported from a module is judged like a module.
-- **DYN-006.** A class that derives from `type` makes a metaclass and is judged with the others.
+- **DYN-004.** An imported name is any name an import binds, so a class imported from a module is judged like a module. Confirmed by Jon on 2 December 2026.
+- **DYN-006.** A class that derives from `type` makes a metaclass and is judged with the others. Confirmed by Jon on 2 December 2026.
 - **IO-001.** `.open(` is judged only on a receiver whose name ends in `path`; `read_text` and `write_text` are judged on any receiver. A mode that is not a literal is judged as text.
 - **IO-002.** A command is a string when it is a string literal, an f-string or a sum of strings. `shell=` is judged only as a constant.
 - **RE-002.** An implicit concatenation of strings is judged by its first piece.

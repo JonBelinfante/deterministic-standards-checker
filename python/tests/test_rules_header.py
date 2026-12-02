@@ -54,10 +54,10 @@ class TheShebangRule(unittest.TestCase):
         text = (SCRIPT + "x = 1\n").replace("\n", "\r\n")
         self.assertEqual(_positions(self.rule, text), [])
 
-    def test_a_file_that_does_not_parse_is_still_judged(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         self.assertEqual(_positions(self.rule, LIB + "def (:\n"), [])
         self.assertEqual(_positions(self.rule, SHEBANG + LIB + "def (:\n"),
-                         [(1, 1)])
+                         [])
 
     def test_a_file_that_is_not_text_is_not_judged(self):
         self.assertFalse(self.rule.check(_source_of(b"\xff")).applicable)
@@ -144,9 +144,9 @@ class TheSuppressionRule(unittest.TestCase):
         for data in (b"\xff", (LIB + 'x = t"a"  # noqa\n').encode("utf-8")):
             self.assertFalse(self.rule.check(_source_of(data)).applicable)
 
-    def test_a_file_that_does_not_parse_is_still_judged(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         text = LIB + "x = = 1  # noqa\n"
-        self.assertEqual(_positions(self.rule, text), [(2, 10)])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_the_column_is_a_character_column(self):
         text = LIB + 's = "éé"  # noqa\n'

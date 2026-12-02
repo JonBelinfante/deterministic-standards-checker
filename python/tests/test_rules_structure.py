@@ -103,9 +103,9 @@ class TheNewerSyntaxRule(unittest.TestCase):
     def test_a_file_that_is_not_text_is_not_applicable(self):
         self.assertFalse(self.rule.check(_source_of(b"\xff")).applicable)
 
-    def test_a_file_that_does_not_parse_is_still_judged(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         outcome = self.rule.check(_source_of(HEADER + "def f(:\n"))
-        self.assertEqual((outcome.applicable, outcome.findings), (True, ()))
+        self.assertEqual((outcome.applicable, outcome.findings), (False, ()))
 
     def test_the_words_never_quote_the_file(self):
         text = f'{HEADER}x = t"{SECRET} {{y}}"\n'
@@ -161,9 +161,9 @@ class TheLengthRule(unittest.TestCase):
             self.assertEqual(_positions(self.rule, text), [(501, 1)])
         self.assertEqual(_positions(self.rule, "# line\n" * 501), [(501, 1)])
 
-    def test_a_file_that_does_not_parse_is_still_judged(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         text = HEADER + "def (:\n" + "# line\n" * 500
-        self.assertEqual(_positions(self.rule, text), [(501, 1)])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_file_that_is_not_text_is_not_judged(self):
         self.assertFalse(self.rule.check(_source_of(b"\xff" * 600)).applicable)

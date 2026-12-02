@@ -41,9 +41,9 @@ class TheOneStatementRule(unittest.TestCase):
         text = LIB + "if x:\n    pass\n"
         self.assertEqual(_positions(self.rule, text), [])
 
-    def test_a_semicolon_straight_after_a_colon_is_a_semicolon_only(self):
+    def test_a_semicolon_straight_after_a_colon_is_not_parsed(self):
         text = LIB + "if x:; y = 1\n"
-        self.assertEqual(_positions(self.rule, text), [(2, 6)])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_lambda_in_a_header_is_not_the_colon_of_the_header(self):
         text = LIB + "if f(lambda: 1):\n    pass\n"
@@ -71,9 +71,9 @@ class TheBackslashRule(unittest.TestCase):
     def test_a_file_with_no_tokens_is_not_judged(self):
         self.assertFalse(self.rule.check(_source_of(b"\xff")).applicable)
 
-    def test_a_file_that_does_not_parse_is_still_judged_if_it_tokenises(self):
+    def test_a_file_that_does_not_parse_is_not_judged(self):
         text = LIB + "x = = 1 + \\\n    2\n"
-        self.assertEqual(_positions(self.rule, text), [(2, 11)])
+        self.assertEqual(_positions(self.rule, text), [])
 
     def test_a_multi_line_string_with_a_backslash_and_code_after(self):
         text = LIB + 'x = """a \\\nb""" + \\\n    "c"\n'

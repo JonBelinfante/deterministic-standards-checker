@@ -96,8 +96,8 @@ CLAUSES = [
     (
         LAY_006,
         0,
-        "A comment is judged in a file that does not parse.",
-        COMMENT_OF_72,
-        "a_comment_in_a_file_that_does_not_parse",
+        "A file that does not parse is not judged, only STRUCT-001 is.",
+        "a_file_that_does_not_parse",
+        COMMENT_OF_73,
     ),
 ]
