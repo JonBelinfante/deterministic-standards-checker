@@ -129,8 +129,6 @@ def place_problems(root: Path, current: str) -> list[str]:
     """
     problems: list[str] = []
     for relative, pattern, count in PLACES:
-        if not (root / relative).exists():
-            continue
         found = [item["version"]
                  for item in pattern.finditer(read(root, relative))]
         if len(found) != count:
@@ -307,8 +305,7 @@ def replacements(root: Path, new: str, iso: str, *,
         changelog, body = release_text.date_first_heading(text, new, iso)
         return {CHANGELOG: changelog}, body
     for relative, pattern, _ in PLACES:
-        if (root / relative).exists():
-            changes[relative] = rewrite(read(root, relative), pattern, new)
+        changes[relative] = rewrite(read(root, relative), pattern, new)
     text = read(root, CHANGELOG)
     changes[CHANGELOG], body = release_text.roll_changelog(text, new, iso)
     return changes, body

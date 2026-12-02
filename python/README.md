@@ -42,6 +42,11 @@ continuous integration (CI) log or a model.
 `make py-build` builds the single file `dist/pythoncheck.pyz`, with its checksum in `dist/pythoncheck.pyz.sha256`. The same source
 gives the same bytes.
 
+Build the Claude plugin `python-standard` with `make plugin-build` into `dist/plugin/`, and install it with `make plugin-install`. It has two
+skills: `python-standard` for writing to the standard, and `python-check` for checking and fixing. The wrapper `bin/check.py` verifies
+`pythoncheck.pyz` against its checksum and a digest written at build time, and then runs the checker, passing its output on unchanged. It
+accepts `--plan`, `--hook` and `--verify SHA256`. An optional hook, switched on with `PYTHONCHECK_HOOK=1`, checks a written `.py` file.
+
 ## Develop
 
 Run from this folder. Use Python 3.12, the baseline; CI also runs 3.13 and 3.14, on Ubuntu and macOS.
@@ -65,6 +70,8 @@ Run from this folder. Use Python 3.12, the baseline; CI also runs 3.13 and 3.14,
 | `make versions` | say whether every place that states the version agrees |
 | `make release TAG=python-vX.Y.Z [DRY=--dry-run]` | check, test, build, tag and publish a release |
 | `make ship-release VERSION=X.Y.Z` | the whole release in one command (`docs/releasing.md`) |
+| `make plugin-build` | build `dist/plugin/`, the Claude plugin with the checker built in |
+| `make plugin-install` | install the plugin into Claude Code and verify it (needs `claude` on PATH) |
 | `make py-release` | the whole test pyramid, in order, as the release gate |
 
 The layout is in `docs/design/python-checker-solution-design.md`. The parser is `pythoncheck/syntax/`. The facts that the rules
@@ -104,6 +111,7 @@ reproducibility and its checksum, and runs the built file on a fresh runner that
 - `docs/design/`: solution design, test strategy, corpus plan, delivery plan
 - `docs/decisions/`: one short note per decision
 - `docs/releasing.md`: how a release is made
+- `plugin/`: the source of the Claude plugin (skills, wrapper, hook); `make plugin-build` adds the checker, the standard and the reference files
 - `corpus/`: 269 files: good, near-miss, failing (one for each rule), poor and legacy-style (`manifest.md`, `expected.json`). A failing file always breaks the rule in its name, and 45 of the 189 also break one to three other rules; the manifest lists them (`corpus/README.md`).
 - `testdata/golden/`: a passing and a failing sample for every clause
 - `testdata/comfort/`: the reference files

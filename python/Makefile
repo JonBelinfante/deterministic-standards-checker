@@ -7,7 +7,7 @@ LOGS ?= logs
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build release-check py-release bump versions release ship-release
+.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build release-check py-release bump versions release ship-release plugin-build plugin-install
 
 # Every test.
 py-test:
@@ -64,7 +64,7 @@ release-check:
 	$(PYTHON) -B -m tools.release_check
 
 # The whole test pyramid, in order, as the release gate. The standard's tables and the corpus record must be unchanged.
-py-release: py-test py-branch py-complexity py-run py-build release-check
+py-release: py-test py-branch py-complexity py-run py-build release-check plugin-build
 	$(PYTHON) -B -m tools.standard_docs --check
 	$(PYTHON) -B -m tools.make_corpus --check
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms (CI covers Ubuntu and macOS on 3.12 to 3.14)."
@@ -84,3 +84,11 @@ release:
 # The whole release in one command: make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
 ship-release:
 	$(PYTHON) ../tools/ship_release.py --flavour python --version $(VERSION) $(FLAGS)
+
+# The Claude plugin: dist/plugin/ is a marketplace holding python-standard, with the checker built in.
+plugin-build:
+	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# Build the plugin, add the marketplace to Claude Code, install it and check it (needs `claude` on PATH).
+plugin-install:
+	$(PYTHON) -B -m tools.plugin_install

@@ -35,10 +35,9 @@ def make_root(folder: Path) -> Path:
         The folder.
     """
     for relative, _, _ in bump_version.PLACES:
-        if (ROOT / relative).exists():
-            target = folder / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / relative, target)
+        target = folder / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, target)
     data = folder / "pythoncheck" / "data"
     data.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / bump_version.RULES_FILE,
