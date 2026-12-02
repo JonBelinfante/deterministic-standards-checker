@@ -1,38 +1,99 @@
-"""Replace exact text in a file, and refuse when the text is missing or ambiguous.
+#!/usr/bin/env python3
+# python-kind: script
+"""Replace exact text in a file, and refuse when it is unclear.
 
-    python3 tools/edit_text.py FILE OLD NEW [--all]       one replacement
-    python3 tools/edit_text.py FILE --json PAIRS.json     many: a JSON list of [old, new] pairs ("-" reads standard input)
+Usage:
+    python3 tools/edit_text.py FILE OLD NEW [--all]
+    python3 tools/edit_text.py FILE --json PAIRS.json
 
-OLD must appear exactly once unless --all is given. With several pairs, nothing is written unless every pair applies. Prints
-how many replacements were made in each file. Exit 0 done, 1 refused (nothing written), 2 usage error.
+The first form makes one replacement. The second makes many: PAIRS.json
+is a JSON list of [old, new] pairs, and "-" reads it from standard
+input. OLD must appear exactly once unless `--all` is given. With
+several pairs, nothing is written unless every pair applies. The tool
+prints how many replacements were made in each file.
+
+Exit codes:
+    0  the replacements were made.
+    1  the edit was refused and nothing was written.
+    2  a usage error.
 """
+
+from __future__ import annotations
+
 import argparse
+from collections.abc import Sequence
 import json
 import sys
 
+ENCODING = "utf-8"
+SHOWN = 70
+EXIT_OK = 0
+EXIT_REFUSED = 1
 
-class Refused(Exception):
+
+class RefusedError(Exception):
     """The edit was not made."""
 
 
-def apply(text: str, pairs: list, replace_all: bool = False) -> tuple:
-    """The new text and the number of replacements; raises Refused when a pair is missing or ambiguous."""
+def apply(text: str, pairs: list[list[str]], *,
+          replace_all: bool = False) -> tuple[str, int]:
+    """Make each replacement, or refuse.
+
+    Args:
+        text: The text to change.
+        pairs: The `[old, new]` pairs, applied in order.
+        replace_all: Allow an OLD that appears more than once.
+
+    Returns:
+        The new text and the number of replacements.
+
+    Raises:
+        RefusedError: A pair is empty, missing or ambiguous.
+    """
     count = 0
     for old, new in pairs:
         if old == "":
-            raise Refused("OLD is empty")
+            raise RefusedError("OLD is empty")
         found = text.count(old)
         if found == 0:
-            raise Refused(f"not found: {old[:70]!r}")
+            raise RefusedError(f"not found: {old[:SHOWN]!r}")
         if found > 1 and not replace_all:
-            raise Refused(f"found {found} times (use --all, or add context): {old[:70]!r}")
+            raise RefusedError(
+                f"found {found} times (use --all, or add context): "
+                f"{old[:SHOWN]!r}"
+            )
         text = text.replace(old, new)
         count += found
     return text, count
 
 
-def main(argv: list) -> int:
-    parser = argparse.ArgumentParser(prog="edit_text", description=__doc__.split("\n")[0])
+def read_pairs(source: str) -> list[list[str]]:
+    """Read the replacement pairs from a file or from standard input.
+
+    Args:
+        source: A path, or "-" for standard input.
+
+    Returns:
+        The pairs.
+    """
+    if source == "-":
+        return json.load(sys.stdin)
+    with open(source, encoding=ENCODING) as handle:
+        return json.load(handle)
+
+
+def parse(argv: Sequence[str]) -> tuple[argparse.Namespace, list[list[str]]]:
+    """Read the command line.
+
+    Args:
+        argv: The arguments after the program name.
+
+    Returns:
+        The options and the replacement pairs.
+    """
+    parser = argparse.ArgumentParser(
+        prog="edit_text", description="Replace exact text in a file."
+    )
     parser.add_argument("file")
     parser.add_argument("old", nargs="?")
     parser.add_argument("new", nargs="?")
@@ -40,24 +101,36 @@ def main(argv: list) -> int:
     parser.add_argument("--json")
     args = parser.parse_args(argv)
     if args.json:
-        source = sys.stdin if args.json == "-" else open(args.json, encoding="utf-8")
-        pairs = json.load(source)
-    elif args.old is not None and args.new is not None:
-        pairs = [[args.old, args.new]]
-    else:
-        parser.error("give OLD and NEW, or --json PAIRS")
+        return args, read_pairs(args.json)
+    if args.old is not None and args.new is not None:
+        return args, [[args.old, args.new]]
+    parser.error("give OLD and NEW, or --json PAIRS")
+    return args, []
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Make the edit that the command line asks for.
+
+    Args:
+        argv: The arguments after the program name. The default is the
+            arguments of the process.
+
+    Returns:
+        The exit code.
+    """
+    args, pairs = parse(sys.argv[1:] if argv is None else argv)
     try:
-        with open(args.file, encoding="utf-8", newline="") as f:
-            text = f.read()
-        text, count = apply(text, pairs, args.all)
-    except (Refused, OSError) as problem:
+        with open(args.file, encoding=ENCODING, newline="") as handle:
+            text = handle.read()
+        text, count = apply(text, pairs, replace_all=args.all)
+    except (RefusedError, OSError) as problem:
         print(f"edit_text: {problem}", file=sys.stderr)
-        return 1
-    with open(args.file, "w", encoding="utf-8", newline="") as f:
-        f.write(text)
+        return EXIT_REFUSED
+    with open(args.file, "w", encoding=ENCODING, newline="") as handle:
+        handle.write(text)
     print(f"{args.file}: {count} replacement(s)")
-    return 0
+    return EXIT_OK
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

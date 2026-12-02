@@ -1,123 +1,287 @@
-"""Release one flavour from a clean main: bump, merge, wait for CI where it is the proof, release, watch the workflow, install.
+#!/usr/bin/env python3
+# python-kind: script
+"""Release one flavour from a clean main.
 
-    python3 tools/ship_release.py --flavour bash|docker-compose|docker|python --version X.Y.Z [--first] [--dry-run] [--no-install]
+Usage:
+    python3 tools/ship_release.py --flavour FLAVOUR --version X.Y.Z
+        [--first] [--dry-run] [--no-install]
 
-Run from anywhere in the repository, on a clean `main` level with origin/main. The steps, each stopping the whole run when it
-fails (nothing is tagged before the last two):
+The flavour is bash, docker-compose, docker or python. Run it from
+anywhere in the repository, on a clean `main` level with origin/main.
+The steps each stop the whole run when they fail. Nothing is tagged
+before the last two:
 
-  1. a branch `release/<tag>` and `make bump` (with --first: the first release, which keeps the version)
-  2. tools/ship.py: commit, push, pull request, wait for its checks, squash-merge, back on main
-  3. `make release TAG=<tag>`: every check, the whole gate, build, tag, push and the GitHub Release (it refuses before the tag if
-     anything fails; for Bash the gate includes the 12 to 20 minute coverage run, Bash decision 027)
-  4. wait for the release workflow, which rebuilds on a clean runner and compares the checksum
-  5. `make plugin-install` (skipped with --no-install). Then run /reload-plugins in Claude Code.
+1. A branch `release/<tag>` and `make bump`. With `--first` it is the
+   first release, which keeps the version.
+2. tools/ship.py: commit, push, pull request, wait for its checks,
+   squash-merge, back on main.
+3. `make release TAG=<tag>`: every check, the whole gate, build, tag,
+   push and the GitHub Release. It refuses before the tag if anything
+   fails.
+4. Wait for the release workflow, which rebuilds on a clean runner and
+   compares the checksum.
+5. `make plugin-install`, skipped with `--no-install`. Then run
+   /reload-plugins in Claude Code.
 
---dry-run shows what the bump would change and stops: nothing is written, pushed or merged. A release is made only when Jon
-asks (docs/releasing.md); this tool is how, not whether. Needs git, gh (logged in), make and python3.
+`--dry-run` shows what the bump would change and stops: nothing is
+written, pushed or merged. A release is made only when Jon asks
+(docs/releasing.md). This tool is how, not whether. It needs git, gh
+(logged in), make and python3.
+
+Exit codes:
+    0  the release was made, or the dry run passed.
+    1  a step failed.
 """
+
+from __future__ import annotations
+
 import argparse
+from collections.abc import Sequence
 import json
-import os
+from pathlib import Path
 import subprocess
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)  # so that `python3 ../tools/ship_release.py` finds this folder's `tools` and not a flavour's
-
-from tools import ship  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
+EXIT_OK = 0
+EXIT_FAILED = 1
+STEP_SECONDS = 86400
+GIT = "git"
+MAKE = "make"
+GH = "gh"
+REV_PARSE = "rev-parse"
+DASH_B = "-B"
+HEAD = "HEAD"
+DASH_M = "-m"
+FIRST = "--first"
+MAKE_FIRST = "FIRST=--first"
+BODY = "--body"
+DEFAULT = "store_true"
+TAIL = 1500
+SHOWN = 10
+PAUSE = 10
+LIST_SECONDS = 120
 
 # flavour: (folder, tag prefix, release workflow, title name)
 FLAVOURS = {
     "bash": ("bash", "v", "release.yml", "Bash"),
-    "docker-compose": ("docker-compose", "compose-v", "docker-compose-release.yml", "Compose"),
-    "docker": ("docker", "dockerfile-v", "dockerfile-release.yml", "Dockerfile"),
+    "docker-compose": ("docker-compose", "compose-v",
+                       "docker-compose-release.yml", "Compose"),
+    "docker": ("docker", "dockerfile-v", "dockerfile-release.yml",
+               "Dockerfile"),
     "python": ("python", "python-v", "python-release.yml", "Python"),
 }
 
 
-class Problem(Exception):
+class ShipReleaseError(Exception):
     """A step failed; nothing after it was done."""
 
 
-def run(command: list, cwd: str = ROOT, capture: bool = True) -> str:
-    done = subprocess.run(command, cwd=cwd, capture_output=capture, text=True, check=False)
+def run(command: list[str], *, cwd: Path = ROOT,
+        capture: bool = True) -> str:
+    """Run a command, and refuse when it fails.
+
+    Args:
+        command: The command and its arguments.
+        cwd: The folder to run it in.
+        capture: Keep what it prints, and return it.
+
+    Returns:
+        What it printed, without the end, when it is kept.
+
+    Raises:
+        ShipReleaseError: The command failed.
+    """
+    done = subprocess.run(command, cwd=cwd, capture_output=capture,
+                          text=True, check=False, timeout=STEP_SECONDS)
     if done.returncode != 0:
-        raise Problem(f"{' '.join(command[:3])} failed" + (f":\n{done.stdout}{done.stderr}" if capture else ""))
+        detail = f":\n{done.stdout}{done.stderr}" if capture else ""
+        raise ShipReleaseError(f"{' '.join(command[:3])} failed{detail}")
     return done.stdout.strip() if capture else ""
 
 
 def check_start() -> None:
-    if run(["git", "rev-parse", "--abbrev-ref", "HEAD"]) != "main":
-        raise Problem("not on main")
-    if run(["git", "status", "--porcelain"]):
-        raise Problem("there are uncommitted changes")
-    run(["git", "fetch", "--quiet", "origin"])
-    if run(["git", "rev-parse", "HEAD"]) != run(["git", "rev-parse", "origin/main"]):
-        raise Problem("main is not level with origin/main: push or pull first")
+    """Refuse to start unless main is clean and level with the remote.
+
+    Raises:
+        ShipReleaseError: It is not.
+    """
+    if run([GIT, REV_PARSE, "--abbrev-ref", HEAD]) != "main":
+        raise ShipReleaseError("not on main")
+    if run([GIT, "status", "--porcelain"]):
+        raise ShipReleaseError("there are uncommitted changes")
+    run([GIT, "fetch", "--quiet", "origin"])
+    if run([GIT, REV_PARSE, HEAD]) != run([GIT, REV_PARSE, "origin/main"]):
+        raise ShipReleaseError(
+            "main is not level with origin/main: push or pull first"
+        )
 
 
-def wait_for_run(workflow: str, sha: str, event: str = "push", attempts: int = 30, pause: int = 10) -> None:
-    """Wait until the workflow's run on this commit appears, then until it ends; it must have succeeded."""
+def find_run(listing: list[str], attempts: int,
+             pause: int) -> list[dict[str, int]]:
+    """Look for the run of a workflow until it appears.
+
+    Args:
+        listing: The command that lists the run.
+        attempts: How many times to look.
+        pause: The seconds to wait between looks.
+
+    Returns:
+        The runs that were found, or none if none appeared.
+    """
+    runs: list[dict[str, int]] = []
     for attempt in range(attempts):
-        runs = json.loads(run(["gh", "run", "list", "--workflow", workflow, "--commit", sha, "--event", event,
-                               "--json", "databaseId", "--limit", "1"]) or "[]")
-        if runs:
+        runs = json.loads(run(listing) or "[]")
+        if runs or attempt == attempts - 1:
             break
-        if attempt < attempts - 1:
-            time.sleep(pause)
-    else:
-        raise Problem(f"no {workflow} run appeared for commit {sha[:10]}")
-    done = subprocess.run(["gh", "run", "watch", str(runs[0]["databaseId"]), "--exit-status"], cwd=ROOT,
-                          capture_output=True, text=True, check=False)
+        time.sleep(pause)
+    return runs
+
+
+def wait_for_run(workflow: str, sha: str, event: str = "push",
+                 attempts: int = 30, pause: int = PAUSE) -> None:
+    """Wait for the run of a workflow on a commit, and for its end.
+
+    Args:
+        workflow: The workflow file.
+        sha: The commit.
+        event: The event that starts the run.
+        attempts: How many times to look for the run.
+        pause: The seconds to wait between looks.
+
+    Raises:
+        ShipReleaseError: No run appeared, or it did not succeed.
+    """
+    listing = [GH, "run", "list", "--workflow", workflow, "--commit", sha,
+               "--event", event, "--json", "databaseId", "--limit", "1"]
+    runs = find_run(listing, attempts, pause)
+    if not runs:
+        raise ShipReleaseError(
+            f"no {workflow} run appeared for commit {sha[:SHOWN]}"
+        )
+    done = subprocess.run(
+        [GH, "run", "watch", str(runs[0]["databaseId"]), "--exit-status"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+        timeout=STEP_SECONDS,
+    )
     if done.returncode != 0:
-        raise Problem(f"{workflow} did not succeed for commit {sha[:10]}:\n{done.stdout[-1500:]}")
+        raise ShipReleaseError(
+            f"{workflow} did not succeed for commit {sha[:SHOWN]}:\n"
+            f"{done.stdout[-TAIL:]}"
+        )
 
 
-def ship_release(flavour: str, version: str, first: bool, dry_run: bool, install: bool) -> None:
-    folder, prefix, workflow, name = FLAVOURS[flavour]
-    tag = f"{prefix}{version}"
-    where = os.path.join(ROOT, folder)
-    check_start()
-    if dry_run:
-        print(f"dry run: the bump {tag} would change:")
-        bump = ["python3", "-B", "-m", "tools.bump_version", "--version", version, "--dry-run"] + (["--first"] if first else [])
-        print(run(bump, cwd=where))
-        print("dry run: nothing written, pushed or merged")
-        return
+def dry_run(tag: str, version: str, where: Path, *, first: bool) -> None:
+    """Show what the bump would change.
+
+    Args:
+        tag: The tag of the release.
+        version: The version.
+        where: The folder of the flavour.
+        first: Whether this is the first release.
+    """
+    print(f"dry run: the bump {tag} would change:")
+    bump = ["python3", DASH_B, DASH_M, "tools.bump_version", "--version",
+            version, "--dry-run"] + ([FIRST] if first else [])
+    print(run(bump, cwd=where))
+    print("dry run: nothing written, pushed or merged")
+
+
+def bump_and_merge(tag: str, version: str, where: Path, name: str, *,
+                   first: bool) -> None:
+    """Bump on a branch and merge it through a pull request.
+
+    Args:
+        tag: The tag of the release.
+        version: The version.
+        where: The folder of the flavour.
+        name: The name of the flavour in titles.
+        first: Whether this is the first release.
+    """
     print(f"1. branch release/{tag} and the bump")
-    run(["git", "checkout", "-q", "-b", f"release/{tag}"])
-    run(["make", "bump", f"VERSION={version}"] + (["FIRST=--first"] if first else []), cwd=where)
+    run([GIT, "checkout", "-q", "-b", f"release/{tag}"])
+    make_bump = [MAKE, "bump", f"VERSION={version}"]
+    run(make_bump + ([MAKE_FIRST] if first else []), cwd=where)
     print("2. pull request, checks, merge")
-    ship.ship(f"{name} checker {version}: bump and CHANGELOG", "Release bump made by tools/ship_release.py.", True, True)
-    sha = run(["git", "rev-parse", "HEAD"])
+    run([sys.executable, DASH_B, DASH_M, "tools.ship", DASH_M,
+         f"{name} checker {version}: bump and CHANGELOG", BODY,
+         "Release bump made by tools/ship_release.py.", "--all", "--merge"],
+        capture=False)
+
+
+def release_and_install(tag: str, workflow: str, where: Path, *,
+                        install: bool) -> None:
+    """Make the release, wait for its workflow, and install the plugin.
+
+    Args:
+        tag: The tag of the release.
+        workflow: The release workflow file.
+        where: The folder of the flavour.
+        install: Install the plugin at the end.
+    """
+    sha = run([GIT, REV_PARSE, HEAD])
     print(f"3. make release TAG={tag}")
-    run(["make", "release", f"TAG={tag}"], cwd=where, capture=False)
+    run([MAKE, "release", f"TAG={tag}"], cwd=where, capture=False)
     print(f"4. waiting for {workflow}")
     wait_for_run(workflow, sha)
     if install:
         print("5. make plugin-install")
-        run(["make", "plugin-install"], cwd=where, capture=False)
+        run([MAKE, "plugin-install"], cwd=where, capture=False)
         print("done: run /reload-plugins in Claude Code")
     else:
         print("done")
 
 
-def main(argv: list) -> int:
-    parser = argparse.ArgumentParser(prog="ship_release", description=__doc__.split("\n")[0])
+def ship_release(flavour: str, version: str, *, first: bool,
+                 dry: bool, install: bool) -> None:
+    """Make the release of one flavour.
+
+    Args:
+        flavour: The flavour.
+        version: The version.
+        first: Whether this is the first release.
+        dry: Show the bump and stop.
+        install: Install the plugin at the end.
+    """
+    folder, prefix, workflow, name = FLAVOURS[flavour]
+    tag = f"{prefix}{version}"
+    where = ROOT / folder
+    check_start()
+    if dry:
+        dry_run(tag, version, where, first=first)
+        return
+    bump_and_merge(tag, version, where, name, first=first)
+    release_and_install(tag, workflow, where, install=install)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Make the release that the command line asks for.
+
+    Args:
+        argv: The arguments after the program name. The default is the
+            arguments of the process.
+
+    Returns:
+        The exit code.
+    """
+    parser = argparse.ArgumentParser(
+        prog="ship_release", description="Release one flavour."
+    )
     parser.add_argument("--flavour", required=True, choices=sorted(FLAVOURS))
     parser.add_argument("--version", required=True)
-    parser.add_argument("--first", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--no-install", action="store_true")
-    args = parser.parse_args(argv)
+    parser.add_argument(FIRST, action=DEFAULT)
+    parser.add_argument("--dry-run", action=DEFAULT)
+    parser.add_argument("--no-install", action=DEFAULT)
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        ship_release(args.flavour, args.version, args.first, args.dry_run, not args.no_install)
-    except (Problem, ship.Problem) as problem:
+        ship_release(args.flavour, args.version, first=args.first,
+                     dry=args.dry_run, install=not args.no_install)
+    except ShipReleaseError as problem:
         print(f"ship_release: {problem}", file=sys.stderr)
-        return 1
-    return 0
+        return EXIT_FAILED
+    return EXIT_OK
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())
