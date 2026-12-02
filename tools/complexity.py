@@ -1,53 +1,103 @@
-"""The cyclomatic complexity of every Python function in the checkers and their tools, counted from the syntax tree.
+#!/usr/bin/env python3
+# python-kind: script
+"""Count the cyclomatic complexity of every function in the checkers.
 
-    python3 tools/complexity.py [--limit 8] [--all]       the functions over the limit, worst first (--all: every function)
-    python3 tools/complexity.py --tighten                  lower the baseline to today's scores and drop what is fixed
-    python3 tools/complexity.py --write-baseline           write the baseline from scratch (only when the limit is set up)
+Usage:
+    python3 tools/complexity.py [--limit 8] [--all]
+    python3 tools/complexity.py --tighten
+    python3 tools/complexity.py --write-baseline
 
-The count is McCabe's, as radon and mccabe count it: 1 for the function, plus 1 for each `if` and `elif`, `for`, `while`,
-`except`, conditional expression, `assert`, `case`, comprehension `for` and comprehension `if`, plus 1 for each extra operand
-of `and` or `or`. A nested function or class is counted on its own, not in the function that holds it. The code is read,
-never run, and the same source always gives the same numbers.
+The first form lists the functions over the limit, worst first, and
+`--all` lists every function. `--tighten` lowers the baseline to today's
+scores and drops what is fixed. `--write-baseline` writes the baseline
+from scratch, only when the limit is set up.
 
-The ratchet (tools/test_complexity.py) holds the functions over the limit today in tools/complexity-baseline.json. A new
-function over the limit fails it, and so does a listed function that gets worse; a listed function that improves must have
-its entry lowered or removed (--tighten). Standard library only. Run from anywhere; paths are relative to the repository.
+The count is McCabe's, as radon and mccabe count it: 1 for the
+function, plus 1 for each `if` and `elif`, `for`, `while`, `except`,
+conditional expression, `assert`, `case`, comprehension `for` and
+comprehension `if`, plus 1 for each extra operand of `and` or `or`. A
+nested function or class is counted on its own, not in the function that
+holds it. The code is read, never run, and the same source always gives
+the same numbers.
+
+The ratchet (tools/test_complexity.py) holds the functions over the
+limit today in tools/complexity-baseline.json. A new function over the
+limit fails it, and so does a listed function that gets worse. A listed
+function that improves must have its entry lowered or removed
+(`--tighten`). It uses the standard library only. Run it from anywhere;
+paths are relative to the repository.
+
+Exit codes:
+    0  the report or the baseline was written.
 """
+
+from __future__ import annotations
+
 import argparse
 import ast
+from collections.abc import Callable, Iterator, Sequence
 import json
-import os
+from pathlib import Path
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 LIMIT = 8
-BASELINE = os.path.join(ROOT, "tools", "complexity-baseline.json")
-# What is measured: each package and each tools folder. Tests are not measured. The Python checker (python/) needs Python 3.12 and has its own copy, python/tools/complexity.py.
-FOLDERS = ["bash/bashcheck", "bash/tools", "docker-compose/composecheck", "docker-compose/tools", "docker/dockerfilecheck",
-           "docker/tools", "tools", "vendor/python_code_coverage_check/covtrace"]
+ENCODING = "utf-8"
+BASELINE = ROOT / "tools" / "complexity-baseline.json"
+# What is measured: each package and each tools folder. Tests are not
+# measured. The Python checker (python/) needs Python 3.12 and has its
+# own copy, python/tools/complexity.py.
+FOLDERS = [
+    "bash/bashcheck", "bash/tools", "docker-compose/composecheck",
+    "docker-compose/tools", "docker/dockerfilecheck", "docker/tools",
+    "tools", "vendor/python_code_coverage_check/covtrace",
+]
 SKIP = {"__pycache__", "tests"}
-
-DECISIONS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp, ast.Assert)
 CASE = getattr(ast, "match_case", None)  # Python 3.10 and later
-SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+DECISIONS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler,
+             ast.IfExp, ast.Assert, *([CASE] if CASE else []))
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+SCOPES = (*FUNCTIONS, ast.ClassDef, ast.Lambda)
+INDENT = 1
+EXIT_OK = 0
+FLAG = "store_true"
+SEPARATOR = "::"
+NEWLINE = "\n"
 
 
 def score(function: ast.AST) -> int:
-    """The complexity of one function, leaving out the functions and classes defined inside it."""
+    """Count the complexity of one function.
+
+    The functions and classes defined inside it are left out.
+
+    Args:
+        function: The function node.
+
+    Returns:
+        The complexity, at least 1.
+    """
     total = 1
     pending = list(ast.iter_child_nodes(function))
     while pending:
         node = pending.pop()
         if isinstance(node, SCOPES) and not isinstance(node, ast.Lambda):
             continue
-        total += _weight(node)
+        total += weight(node)
         pending.extend(ast.iter_child_nodes(node))
     return total
 
 
-def _weight(node: ast.AST) -> int:
-    """What a node adds to the count: 1 for a decision, 1 and one per `if` for a comprehension, one per extra operand."""
-    if isinstance(node, DECISIONS) or (CASE is not None and isinstance(node, CASE)):
+def weight(node: ast.AST) -> int:
+    """Say what a node adds to the count.
+
+    Args:
+        node: Any node.
+
+    Returns:
+        1 for a decision, 1 and one for each `if` for a comprehension,
+        one for each extra operand of a boolean operator, else 0.
+    """
+    if isinstance(node, DECISIONS):
         return 1
     if isinstance(node, ast.comprehension):
         return 1 + len(node.ifs)
@@ -56,13 +106,21 @@ def _weight(node: ast.AST) -> int:
     return 0
 
 
-def functions(source: str) -> list:
-    """(qualified name, line, score) for every function in a module, methods as Class.method, nested as outer.inner."""
-    found = []
+def functions(source: str) -> list[tuple[str, int, int]]:
+    """List every function of a module with its score.
+
+    Args:
+        source: The text of the module.
+
+    Returns:
+        The name, the line and the score of each function. A method is
+        `Class.method` and a nested function is `outer.inner`.
+    """
+    found: list[tuple[str, int, int]] = []
 
     def visit(node: ast.AST, prefix: str) -> None:
         for child in ast.iter_child_nodes(node):
-            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if isinstance(child, FUNCTIONS):
                 name = prefix + child.name
                 found.append((name, child.lineno, score(child)))
                 visit(child, name + ".")
@@ -75,97 +133,230 @@ def functions(source: str) -> list:
     return found
 
 
-def measure(root: str = ROOT, folders: list = None) -> dict:
-    """{"path::name": (score, line)} for every function under the folders; a name used twice in a file gets #2, #3."""
-    scores = {}
-    for relative, path in _python_files(root, folders or FOLDERS):
-        with open(path, encoding="utf-8") as f:
-            for qualified, line, value in functions(f.read()):
-                scores[_free_key(scores, f"{relative}::{qualified}")] = (value, line)
+def measure(
+    root: Path = ROOT, folders: Sequence[str] | None = None
+) -> dict[str, tuple[int, int]]:
+    """Score every function under the folders.
+
+    Args:
+        root: The folder that the folders are relative to.
+        folders: The folders to measure. The default is `FOLDERS`.
+
+    Returns:
+        The score and the line of each function, by `path::name`. A name
+        used twice in a file gets `#2`, `#3` and so on.
+    """
+    scores: dict[str, tuple[int, int]] = {}
+    for relative, path in python_files(root, folders or FOLDERS):
+        text = path.read_text(encoding=ENCODING)
+        for qualified, line, value in functions(text):
+            key = free_key(scores, f"{relative}{SEPARATOR}{qualified}")
+            scores[key] = (value, line)
     return scores
 
 
-def _python_files(root: str, folders: list):
-    """(path relative to the root with `/`, full path) of each Python file under the folders, in a fixed order."""
+def python_files(root: Path,
+                 folders: Sequence[str]) -> Iterator[tuple[str, Path]]:
+    """Find the Python files under some folders, in a fixed order.
+
+    Args:
+        root: The folder that the folders are relative to.
+        folders: The folders to search.
+
+    Yields:
+        The path relative to the root with `/`, and the full path.
+    """
     for folder in folders:
-        for here, dirs, names in os.walk(os.path.join(root, folder)):
-            dirs[:] = sorted(d for d in dirs if d not in SKIP)
-            for name in sorted(n for n in names if n.endswith(".py")):
-                path = os.path.join(here, name)
-                yield os.path.relpath(path, root).replace(os.sep, "/"), path
+        for path in sorted((root / folder).rglob("*.py")):
+            if not SKIP & set(path.relative_to(root / folder).parts):
+                yield path.relative_to(root).as_posix(), path
 
 
-def _free_key(scores: dict, key: str) -> str:
-    """The key, or the key with #2, #3 ... when the name is already used in the file."""
-    free, n = key, 1
+def free_key(scores: dict[str, tuple[int, int]], key: str) -> str:
+    """Find a key that is not yet used.
+
+    Args:
+        scores: The scores so far.
+        key: The wanted key.
+
+    Returns:
+        The key, or the key with `#2`, `#3` and so on when the name is
+        already used in the file.
+    """
+    free, number = key, 1
     while free in scores:
-        n += 1
-        free = f"{key}#{n}"
+        number += 1
+        free = f"{key}#{number}"
     return free
 
 
-def over(scores: dict, limit: int = LIMIT) -> dict:
-    return {key: value for key, (value, _) in scores.items() if value > limit}
+def over(
+    scores: dict[str, tuple[int, int]], limit: int = LIMIT
+) -> dict[str, int]:
+    """Pick the functions over the limit.
+
+    Args:
+        scores: The scores.
+        limit: The limit.
+
+    Returns:
+        The score of each function over the limit.
+    """
+    return {key: value for key, (value, _) in scores.items()
+            if value > limit}
 
 
-def read_baseline(path: str = BASELINE) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)["functions"]
+def read_baseline(path: Path = BASELINE) -> dict[str, int]:
+    """Read the baseline.
+
+    Args:
+        path: The baseline file.
+
+    Returns:
+        The score of each listed function.
+    """
+    return json.loads(path.read_text(encoding=ENCODING))["functions"]
 
 
-def write_baseline(entries: dict, path: str = BASELINE, limit: int = LIMIT) -> None:
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"limit": limit, "functions": dict(sorted(entries.items()))}, f, indent=1)
-        f.write("\n")
+def write_baseline(entries: dict[str, int], path: Path = BASELINE,
+                   limit: int = LIMIT) -> None:
+    """Write the baseline.
+
+    Args:
+        entries: The score of each listed function.
+        path: The baseline file.
+        limit: The limit that it is for.
+    """
+    data = {"limit": limit, "functions": dict(sorted(entries.items()))}
+    text = json.dumps(data, indent=INDENT) + NEWLINE
+    with path.open("w", encoding=ENCODING, newline=NEWLINE) as handle:
+        handle.write(text)
 
 
-def compare(scores: dict, baseline: dict, limit: int = LIMIT) -> dict:
-    """What the ratchet reports: new functions over the limit, listed ones that got worse, and entries to lower or drop."""
+def compare(scores: dict[str, tuple[int, int]], baseline: dict[str, int],
+            limit: int = LIMIT) -> dict[str, list[str]]:
+    """Say what the ratchet reports.
+
+    Args:
+        scores: Today's scores.
+        baseline: The listed functions.
+        limit: The limit.
+
+    Returns:
+        The new functions over the limit, the listed ones that got
+        worse, and the entries to lower or to drop.
+    """
     now = over(scores, limit)
     return {
-        "new": sorted(f"{k}: {v}" for k, v in now.items() if k not in baseline),
-        "worse": _changed(now, baseline, lambda old, new: new > old),
-        "lower": _changed(now, baseline, lambda old, new: new < old),
-        "fixed": sorted(k for k in baseline if k not in now),
+        "new": sorted(f"{key}: {value}" for key, value in now.items()
+                      if key not in baseline),
+        "worse": changed(now, baseline, lambda old, new: new > old),
+        "lower": changed(now, baseline, lambda old, new: new < old),
+        "fixed": sorted(key for key in baseline if key not in now),
     }
 
 
-def _changed(now: dict, baseline: dict, wanted) -> list:
-    """`name: old -> new` for each listed function whose score changed in the way `wanted(old, new)` asks for."""
-    return sorted(f"{k}: {baseline[k]} -> {v}" for k, v in now.items() if k in baseline and wanted(baseline[k], v))
+def changed(now: dict[str, int], baseline: dict[str, int],
+            wanted: Callable[[int, int], bool]) -> list[str]:
+    """List the listed functions whose score changed as asked.
+
+    Args:
+        now: Today's scores over the limit.
+        baseline: The listed functions.
+        wanted: Says whether the change from the old to the new score is
+            one to report.
+
+    Returns:
+        `name: old -> new` for each such function.
+    """
+    return sorted(f"{key}: {baseline[key]} -> {value}"
+                  for key, value in now.items()
+                  if key in baseline and wanted(baseline[key], value))
 
 
-def tighten(scores: dict, baseline: dict, limit: int = LIMIT) -> dict:
-    """The baseline with each entry lowered to today's score and fixed entries removed. It never adds or raises an entry."""
+def tighten(scores: dict[str, tuple[int, int]], baseline: dict[str, int],
+            limit: int = LIMIT) -> dict[str, int]:
+    """Lower the baseline to today's scores and drop fixed entries.
+
+    It never adds an entry and never raises one.
+
+    Args:
+        scores: Today's scores.
+        baseline: The listed functions.
+        limit: The limit.
+
+    Returns:
+        The new baseline.
+    """
     now = over(scores, limit)
-    return {k: min(v, now[k]) for k, v in baseline.items() if k in now}
+    return {key: min(value, now[key]) for key, value in baseline.items()
+            if key in now}
 
 
-def main(argv: list) -> int:
-    parser = argparse.ArgumentParser(prog="complexity", description=__doc__.split("\n")[0])
+def parse(argv: Sequence[str]) -> argparse.Namespace:
+    """Read the command line.
+
+    Args:
+        argv: The arguments after the program name.
+
+    Returns:
+        The options.
+    """
+    parser = argparse.ArgumentParser(
+        prog="complexity", description="Count cyclomatic complexity."
+    )
     parser.add_argument("--limit", type=int, default=LIMIT)
-    parser.add_argument("--all", action="store_true")
-    parser.add_argument("--tighten", action="store_true")
-    parser.add_argument("--write-baseline", action="store_true")
-    args = parser.parse_args(argv)
+    parser.add_argument("--all", action=FLAG)
+    parser.add_argument("--tighten", action=FLAG)
+    parser.add_argument("--write-baseline", action=FLAG)
+    return parser.parse_args(argv)
+
+
+def report(
+    scores: dict[str, tuple[int, int]], args: argparse.Namespace
+) -> None:
+    """Print the functions that the options ask for.
+
+    Args:
+        scores: Today's scores.
+        args: The options.
+    """
+    shown = scores if args.all else {
+        key: value for key, value in scores.items() if value[0] > args.limit
+    }
+    ranked = sorted(shown.items(), key=lambda item: (-item[1][0], item[0]))
+    for key, (value, line) in ranked:
+        path, name = key.split(SEPARATOR, 1)
+        print(f"{value:3d}  {path}:{line}  {name}")
+    suffix = "" if args.all else f" over {args.limit}"
+    print(f"{len(shown)} of {len(scores)} functions{suffix}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Do what the command line asks.
+
+    Args:
+        argv: The arguments after the program name. The default is the
+            arguments of the process.
+
+    Returns:
+        The exit code.
+    """
+    args = parse(sys.argv[1:] if argv is None else argv)
     scores = measure()
     if args.write_baseline:
-        write_baseline(over(scores, args.limit), limit=args.limit)
-        print(f"baseline: {len(over(scores, args.limit))} functions over {args.limit}")
-        return 0
-    if args.tighten:
-        baseline = read_baseline()
+        found = over(scores, args.limit)
+        write_baseline(found, BASELINE, args.limit)
+        print(f"baseline: {len(found)} functions over {args.limit}")
+    elif args.tighten:
+        baseline = read_baseline(BASELINE)
         tightened = tighten(scores, baseline)
-        write_baseline(tightened)
+        write_baseline(tightened, BASELINE)
         print(f"baseline: {len(baseline)} -> {len(tightened)} functions")
-        return 0
-    shown = scores if args.all else {k: v for k, v in scores.items() if v[0] > args.limit}
-    for key, (value, line) in sorted(shown.items(), key=lambda item: (-item[1][0], item[0])):
-        path, name = key.split("::", 1)
-        print(f"{value:3d}  {path}:{line}  {name}")
-    print(f"{len(shown)} of {len(scores)} functions" + ("" if args.all else f" over {args.limit}"))
-    return 0
+    else:
+        report(scores, args)
+    return EXIT_OK
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())
