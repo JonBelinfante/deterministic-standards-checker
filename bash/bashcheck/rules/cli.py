@@ -516,7 +516,7 @@ def _exit_value(
                 f"`{name}` is a whole number from 3 to 125",
             )
         ]
-    if not number in _DIGIT_RUN.findall(listed):
+    if number not in _DIGIT_RUN.findall(listed):
         return number, [
             Finding(
                 word.line,
