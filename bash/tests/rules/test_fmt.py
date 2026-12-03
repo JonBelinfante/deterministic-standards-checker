@@ -282,10 +282,7 @@ def mangled_cases():
 
 
 class AgainstTheProject(unittest.TestCase):
-    """The golden cases and reference scripts decide the meaning.
-
-    They decide what these rules mean.
-    """
+    """The golden cases and reference scripts decide what is meant."""
 
     root = ROOT
 
