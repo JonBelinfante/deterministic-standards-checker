@@ -41,10 +41,10 @@ def samples():
 
 SAMPLES = samples()
 VARIANTS = {
-    "crlf": lambda b: b.replace(b"\n", b"\r\n"),
-    "bom": lambda b: b"\xef\xbb\xbf" + b,
-    "no-final-newline": lambda b: b.rstrip(b"\n"),
-    "invalid-utf8": lambda b: b + b"echo \xff\n",
+    "crlf": lambda data: data.replace(b"\n", b"\r\n"),
+    "bom": lambda data: b"\xef\xbb\xbf" + data,
+    "no-final-newline": lambda data: data.rstrip(b"\n"),
+    "invalid-utf8": lambda data: data + b"echo \xff\n",
 }
 
 
@@ -101,7 +101,7 @@ class EveryRuleSafety(unittest.TestCase):
         self.assertEqual(err, "")
         self.assertLessEqual(
             set(opened),
-            {os.path.abspath(p) for p in self.paths}
+            {os.path.abspath(path) for path in self.paths}
             | {os.path.abspath(str(DEFAULT_PATH))},
         )
         self.assertEqual(sorted(os.listdir(self.dir.name)), self.before)
@@ -124,8 +124,8 @@ class _EncodingVariant:
                 rel = f"{self.variant}/{name}.sh"
                 path = str(Path(root, rel))
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "wb") as f:
-                    f.write(change(data))
+                with open(path, "wb") as handle:
+                    handle.write(change(data))
                 expected.add(rel)
             paths = [str(Path(root, rel)) for rel in sorted(expected)]
             code, out, err = run(root, paths)
@@ -136,7 +136,7 @@ class _EncodingVariant:
                 )  # and the same bytes in another order
             report = json.loads(out)
         seen = {
-            entry["path"]: {f["rule"] for f in entry["findings"]}
+            entry["path"]: {handle["rule"] for handle in entry["findings"]}
             for entry in report["files"]
         }
         self.assertEqual(set(seen), expected)

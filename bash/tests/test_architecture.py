@@ -242,7 +242,7 @@ def from_names(package, node):
     """The dotted names that one `from` import brings in."""
     base = resolved(package, node)
     if node.module is None:
-        return [f"{base}.{a.name}" for a in node.names]
+        return [f"{base}.{alias.name}" for alias in node.names]
     return [base]
 
 
@@ -273,7 +273,7 @@ def imports(module, path, tree):
     found = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            found += [a.name for a in node.names]
+            found += [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
             found += from_names(package, node)
     return found
@@ -311,8 +311,8 @@ class Dependencies(unittest.TestCase):
                 with self.subTest(module=module, imports=name):
                     self.assertTrue(
                         any(
-                            name == a or name.startswith(a + ".")
-                            for a in allowed
+                            name == prefix or name.startswith(prefix + ".")
+                            for prefix in allowed
                         ),
                         f"{module} may not import {name}",
                     )
@@ -452,9 +452,9 @@ class TheChecksCanFail(unittest.TestCase):
 
     def test_a_rule_importing_the_command_line_would_be_refused(self):
         allowed = allowed_for("bashcheck.rules.fmt")
-        self.assertFalse(any("bashcheck.cli".startswith(a) for a in allowed))
+        self.assertFalse(any("bashcheck.cli".startswith(prefix) for prefix in allowed))
         self.assertFalse(
-            any("bashcheck.orchestrator".startswith(a) for a in allowed)
+            any("bashcheck.orchestrator".startswith(prefix) for prefix in allowed)
         )
 
     def test_the_outline_may_import_nothing_else_of_the_checker(self):

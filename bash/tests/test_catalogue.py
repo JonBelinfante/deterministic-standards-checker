@@ -36,7 +36,7 @@ class TheStandardsData(unittest.TestCase):
     def test_every_principle_is_served_by_at_least_one_rule(
         self,
     ):  # constitution: a principle with no rule is untested
-        served = {p for rule in self.cat.rules for p in rule.principles}
+        served = {principle for rule in self.cat.rules for principle in rule.principles}
         self.assertEqual(sorted(served), sorted(self.cat.principles))
 
     def test_every_rule_has_a_principle_a_reason_and_a_fix(
@@ -61,44 +61,44 @@ class TheStandardsData(unittest.TestCase):
     def test_stage_is_a_whole_number(self):
         self.assertTrue(
             all(
-                isinstance(r.stage, int) and 1 <= r.stage <= 6
-                for r in self.cat.rules
+                isinstance(rule.stage, int) and 1 <= rule.stage <= 6
+                for rule in self.cat.rules
             )
         )
 
 
 class Validation(unittest.TestCase):
     def broken(self, change):
-        d = copy.deepcopy(data())
-        change(d)
-        return d
+        changed = copy.deepcopy(data())
+        change(changed)
+        return changed
 
     def test_a_rule_that_cites_an_unknown_principle(self):
         with self.assertRaisesRegex(CatalogueError, "unknown principle P9"):
             Catalogue(
-                self.broken(lambda d: d["rules"][0].update(principles=["P9"]))
+                self.broken(lambda doc: doc["rules"][0].update(principles=["P9"]))
             )
 
     def test_the_same_rule_twice(self):
         with self.assertRaisesRegex(CatalogueError, "appears twice"):
             Catalogue(
                 self.broken(
-                    lambda d: d["rules"].append(copy.deepcopy(d["rules"][0]))
+                    lambda doc: doc["rules"].append(copy.deepcopy(doc["rules"][0]))
                 )
             )
 
     def test_bad_tiers_and_profile(self):
         with self.assertRaisesRegex(CatalogueError, "tiers"):
             Catalogue(
-                self.broken(lambda d: d["rules"][0].update(tiers="huge"))
+                self.broken(lambda doc: doc["rules"][0].update(tiers="huge"))
             )
         with self.assertRaisesRegex(CatalogueError, "profile"):
-            Catalogue(self.broken(lambda d: d["rules"][0].update(profile="Z")))
+            Catalogue(self.broken(lambda doc: doc["rules"][0].update(profile="Z")))
 
     def test_a_rule_without_a_reason(self):
         with self.assertRaisesRegex(CatalogueError, "has no why"):
-            Catalogue(self.broken(lambda d: d["rules"][0].update(why="  ")))
+            Catalogue(self.broken(lambda doc: doc["rules"][0].update(why="  ")))
 
     def test_missing_parts(self):
         with self.assertRaisesRegex(CatalogueError, "malformed"):
-            Catalogue(self.broken(lambda d: d.pop("principles")))
+            Catalogue(self.broken(lambda doc: doc.pop("principles")))

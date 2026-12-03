@@ -214,21 +214,21 @@ class TheTrailIsTrueToTheVerdict(unittest.TestCase):
         ran = go(files, form="json")
         verdict = json.loads(ran.out)
         by_file = {}
-        for r in ran.records:
-            if r["record"] == "rule":
-                by_file.setdefault(r["path"], []).append(r)
+        for record in ran.records:
+            if record["record"] == "rule":
+                by_file.setdefault(record["path"], []).append(record)
         for entry in verdict["files"]:
             rules = by_file[entry["path"]]
             with self.subTest(file=entry["path"]):
                 applied = [
-                    r["rule"]
-                    for r in rules
-                    if r["outcome"] != "not-applicable"
+                    record["rule"]
+                    for record in rules
+                    if record["outcome"] != "not-applicable"
                 ]
                 not_applicable = [
-                    r["rule"]
-                    for r in rules
-                    if r["outcome"] == "not-applicable"
+                    record["rule"]
+                    for record in rules
+                    if record["outcome"] == "not-applicable"
                 ]
                 self.assertEqual(applied, entry["rulesApplied"])
                 self.assertEqual(not_applicable, entry["rulesNotApplicable"])
@@ -240,18 +240,18 @@ class TheTrailIsTrueToTheVerdict(unittest.TestCase):
                             finding["location"]["column"],
                         )
                     )
-                for r in rules:
-                    if r["outcome"] == "findings":
+                for record in rules:
+                    if record["outcome"] == "findings":
                         self.assertEqual(
-                            sorted(map(tuple, r["at"])),
-                            sorted(found[r["rule"]]),
-                            r["rule"],
+                            sorted(map(tuple, record["at"])),
+                            sorted(found[record["rule"]]),
+                            record["rule"],
                         )
-                        self.assertEqual(r["findings"], len(found[r["rule"]]))
+                        self.assertEqual(record["findings"], len(found[record["rule"]]))
                     else:
-                        self.assertNotIn(r["rule"], found, r["rule"])
+                        self.assertNotIn(record["rule"], found, record["rule"])
                 self.assertEqual(
-                    sum(r.get("findings", 0) for r in rules),
+                    sum(record.get("findings", 0) for record in rules),
                     len(entry["findings"]),
                 )
 
@@ -307,7 +307,7 @@ class TheReasonsAreRight(unittest.TestCase):
 class TheTrailCarriesLineage(unittest.TestCase):
     def test_the_file_record_names_the_bytes_that_were_judged(self):
         record = next(
-            r for r in go(inputs(a_sh=BAD)).records if r["record"] == "file"
+            entry for entry in go(inputs(a_sh=BAD)).records if entry["record"] == "file"
         )
         self.assertEqual(record["sha256"], hashlib.sha256(BAD).hexdigest())
         self.assertEqual(record["bytes"], len(BAD))
@@ -357,9 +357,9 @@ class TheTrailCarriesLineage(unittest.TestCase):
                 ],
                 out,
                 err,
-                reader=lambda p: files[p],
-                writer=lambda p, d: written.__setitem__(p, d),
-                remover=lambda p: None,
+                reader=lambda path: files[path],
+                writer=lambda path, content: written.__setitem__(path, content),
+                remover=lambda path: None,
             )
         run = json.loads(written["/t/x"].decode().splitlines()[0])
         self.assertEqual(run["config"]["max_line_length"], 60)
@@ -526,7 +526,7 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
             "--trail",
             out,
         ]
-        cmd += [str(Path(self.tmp.name, n)) for n in names]
+        cmd += [str(Path(self.tmp.name, name)) for name in names]
         done = subprocess.run(
             cmd, cwd=cwd, env=environment, capture_output=True
         )
@@ -616,7 +616,7 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
         real_open = builtins.open
 
         def spy(file, mode="r", *args, **kwargs):
-            if any(c in str(mode) for c in "wax+"):
+            if any(letter in str(mode) for letter in "wax+"):
                 writes.append(os.path.abspath(str(file)))
             return real_open(file, mode, *args, **kwargs)
 
@@ -794,7 +794,7 @@ class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
             ],
             out,
             err,
-            reader=lambda p: SMALL,
+            reader=lambda path: SMALL,
         )
         self.assertEqual((code, out.getvalue()), (2, ""))
         self.assertIn("its folder does not exist", err.getvalue())
@@ -839,7 +839,7 @@ class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
                 ],
                 out,
                 err,
-                reader=lambda p: SMALL,
+                reader=lambda name: SMALL,
                 remover=stuck,
             )
         self.assertEqual((code, out.getvalue()), (2, ""))
@@ -855,8 +855,8 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
             real_open = builtins.open
 
             class Failing:
-                def __init__(self, f):
-                    self.f = f
+                def __init__(self, handle):
+                    self.f = handle
 
                 def __enter__(self):
                     return self
@@ -868,9 +868,9 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
                     self.f.write(data[:5])
                     raise OSError(28, "No space left on device")
 
-            def spy(file, mode="r", *a, **k):
-                f = real_open(file, mode, *a, **k)
-                return Failing(f) if "w" in mode else f
+            def spy(file, mode="r", *args, **kwargs):
+                handle = real_open(file, mode, *args, **kwargs)
+                return Failing(handle) if "w" in mode else handle
 
             with mock.patch("builtins.open", spy):
                 with self.assertRaises(OSError):
@@ -902,8 +902,8 @@ def _ungated():
     data = json.loads(
         pkgutil.get_data("bashcheck", "data/rules.json").decode("utf-8")
     )
-    for r in data["rules"]:
-        r["tiers"] = "all"
+    for rule in data["rules"]:
+        rule["tiers"] = "all"
     return Catalogue(data)
 
 
@@ -936,7 +936,7 @@ def _one_rule_trail(rule, path):
 def expected_positions(path):
     with open(path[:-3] + ".expected", encoding="utf-8") as handle:
         return [
-            tuple(int(n) for n in word.split(":"))
+            tuple(int(number) for number in word.split(":"))
             for word in handle.read().split()
         ]
 
@@ -969,7 +969,7 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
             with self.subTest(rule=rule.id, case=Path(path).name):
                 self.assertEqual(record["outcome"], "findings")
                 self.assertEqual(
-                    [tuple(p) for p in record["at"]], expected_positions(path)
+                    [tuple(position) for position in record["at"]], expected_positions(path)
                 )
                 self.assertEqual(
                     record["findings"], len(expected_positions(path))
@@ -1031,12 +1031,12 @@ class TheReferenceScriptsAreShownToBeExercised(unittest.TestCase):
     def test_no_rule_finds_anything_and_every_rule_has_a_record(self):
         for path in COMFORT:
             ran = go({"/r/" + Path(path).name: read_bytes(path)})
-            rules = [r for r in ran.records if r["record"] == "rule"]
+            rules = [record for record in ran.records if record["record"] == "rule"]
             with self.subTest(script=Path(path).name):
                 self.assertEqual(ran.code, 0)
                 self.assertEqual(len(rules), len(RULE_IDS))
                 self.assertEqual(
-                    [r for r in rules if r["outcome"] == "findings"], []
+                    [record for record in rules if record["outcome"] == "findings"], []
                 )
                 self.assertEqual(ran.records[-1]["result"], "pass")
 

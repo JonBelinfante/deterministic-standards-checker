@@ -125,7 +125,7 @@ class Contract(unittest.TestCase):
         verdict = sample()
         results = {
             verdict.result,
-            *(f.result for f in verdict.files),
+            *(checked.result for checked in verdict.files),
             *(finding.result for finding in verdict.files[0].findings),
         }
         self.assertLessEqual(results, {PASS, FAIL})

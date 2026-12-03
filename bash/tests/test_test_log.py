@@ -65,7 +65,7 @@ class TheTestLog(unittest.TestCase):
 
     def test_the_log_is_named_by_the_time_and_copied_to_latest(self):
         code, names, texts = run_on(Passes)
-        stamped = [n for n in names if n != "py-test-latest.log"]
+        stamped = [name for name in names if name != "py-test-latest.log"]
         self.assertEqual(len(stamped), 1)
         self.assertRegex(stamped[0], r"^py-test-\d{8}T\d{6}Z\.log$")
         self.assertEqual(texts[stamped[0]], texts["py-test-latest.log"])

@@ -49,8 +49,8 @@ class TheReferenceExample(unittest.TestCase):
     def test_the_example_in_the_standard_passes_every_rule(self):
         with open(
             str(Path(ROOT, "docs", "bash-standard.md")), encoding="utf-8"
-        ) as f:
-            lines = f.read().split("\n")
+        ) as handle:
+            lines = handle.read().split("\n")
         start = lines.index("```bash") + 1
         end = lines.index("```", start)
         text = "\n".join(lines[start:end]) + "\n"
@@ -63,7 +63,7 @@ class TheReferenceExample(unittest.TestCase):
             Catalogue.load(), all_rules(), Thresholds()
         ).check([SourceFile("rotate-logs.sh", text.encode("utf-8"))])
         self.assertEqual(
-            [(f.rule, f.line, f.column) for f in verdict.files[0].findings], []
+            [(handle.rule, handle.line, handle.column) for handle in verdict.files[0].findings], []
         )
         self.assertEqual(
             len(verdict.files[0].rules_applied)
@@ -87,7 +87,7 @@ class TheReferenceExample(unittest.TestCase):
         for line in section.split("\n"):
             if line.startswith("| `max_"):
                 name, value = [
-                    c.strip(" `|") for c in line.strip("|").split("|")
+                    cell.strip(" `|") for cell in line.strip("|").split("|")
                 ]
                 listed[name] = int(value)
         self.assertEqual(listed, Thresholds().as_dict())
@@ -101,7 +101,7 @@ class TheReferenceExample(unittest.TestCase):
             str(Path(ROOT, "docs", "bash-standard.md")), encoding="utf-8"
         ) as handle:
             mentioned = set(re.findall(r"\b([A-Z]{3}-\d{3})\b", handle.read()))
-        known = {r.id.replace("BSH-", "") for r in Catalogue.load().rules}
+        known = {rule.id.replace("BSH-", "") for rule in Catalogue.load().rules}
         self.assertEqual(
             mentioned - known, {"PIP-003"}
         )  # PIP-003 was withdrawn when xargs was banned (PIP-004)
@@ -129,12 +129,12 @@ class TheProseAgreesWithTheData(unittest.TestCase):
 
         def ids(part):
             found = set()
-            for a, b in re.findall(
+            for family, number in re.findall(
                 r"([A-Z]{3}-\d{3}) to [A-Z]{3}-(\d{3})", part
             ):
                 found |= {
-                    f"{a[:4]}{index:03d}"
-                    for index in range(int(a[4:]), int(b) + 1)
+                    f"{family[:4]}{index:03d}"
+                    for index in range(int(family[4:]), int(number) + 1)
                 }
             return found | set(
                 re.findall(
@@ -144,13 +144,13 @@ class TheProseAgreesWithTheData(unittest.TestCase):
             )
 
         data = {
-            r.id.replace("BSH-", ""): r.tiers for r in Catalogue.load().rules
+            rule.id.replace("BSH-", ""): rule.tiers for rule in Catalogue.load().rules
         }
         self.assertEqual(
-            {k for k, v in data.items() if v == "medium"}, ids(medium_part)
+            {key for key, tier in data.items() if tier == "medium"}, ids(medium_part)
         )
         self.assertEqual(
-            {k for k, v in data.items() if v == "large"},
+            {key for key, tier in data.items() if tier == "large"},
             ids(large_part.split(".")[0]),
         )
 
@@ -164,13 +164,13 @@ class TheProseAgreesWithTheData(unittest.TestCase):
             stages[1], {"PRS-001", "PRS-002", "HDR-001", "HDR-002"}
         )
         self.assertTrue(
-            all(i.split("-")[0] in ("FMT", "WSP", "LAY") for i in stages[2])
+            all(name.split("-")[0] in ("FMT", "WSP", "LAY") for name in stages[2])
         )
         self.assertEqual(
-            {i for i in stages[2] if i.startswith("LAY")},
+            {name for name in stages[2] if name.startswith("LAY")},
             {"LAY-001", "LAY-002", "LAY-003", "LAY-004", "LAY-011"},
         )
-        families3 = {i.split("-")[0] for i in stages[3]}
+        families3 = {name.split("-")[0] for name in stages[3]}
         self.assertEqual(
             families3,
             {

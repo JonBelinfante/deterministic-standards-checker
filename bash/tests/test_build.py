@@ -35,9 +35,9 @@ class ZipappTests(unittest.TestCase):
         self.assertEqual(self.digest_one, self.digest_two)
         with (
             open(self.path, "rb") as handle,
-            open(str(Path(self.two.name, "bashcheck.pyz")), "rb") as b,
+            open(str(Path(self.two.name, "bashcheck.pyz")), "rb") as second,
         ):
-            self.assertEqual(handle.read(), b.read())
+            self.assertEqual(handle.read(), second.read())
 
     def test_checksum_file_matches(self):
         with open(self.path, "rb") as handle:
@@ -47,18 +47,18 @@ class ZipappTests(unittest.TestCase):
 
     def test_contents_are_sorted_dated_and_free_of_caches(self):
         with zipfile.ZipFile(self.path) as archive:
-            names = [i.filename for i in archive.infolist()]
+            names = [info.filename for info in archive.infolist()]
             self.assertEqual(names, sorted(names))
             self.assertIn("bashcheck/data/rules.json", names)
             self.assertFalse(
-                [n for n in names if "__pycache__" in n or n.endswith(".pyc")]
+                [name for name in names if "__pycache__" in name or name.endswith(".pyc")]
             )
             self.assertEqual(
-                {i.date_time for i in archive.infolist()},
+                {info.date_time for info in archive.infolist()},
                 {(1980, 1, 1, 0, 0, 0)},
             )
             self.assertEqual(
-                {i.compress_type for i in archive.infolist()},
+                {info.compress_type for info in archive.infolist()},
                 {zipfile.ZIP_STORED},
             )
 
@@ -68,9 +68,9 @@ class ZipappTests(unittest.TestCase):
 
     def test_file_gives_the_same_output_as_the_source_tree(self):
         scripts = sorted(
-            str(Path(COMFORT, n))
-            for n in os.listdir(COMFORT)
-            if n.endswith(".sh")
+            str(Path(COMFORT, name))
+            for name in os.listdir(COMFORT)
+            if name.endswith(".sh")
         )
         args = ["check", "--root", COMFORT] + scripts
         packed = subprocess.run(

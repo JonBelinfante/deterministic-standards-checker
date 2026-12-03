@@ -122,7 +122,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
 
     @staticmethod
     def log_lines(logs):
-        names = [n for n in os.listdir(logs) if n.endswith(".log")]
+        names = [entry for entry in os.listdir(logs) if entry.endswith(".log")]
         with open(str(Path(logs, names[0])), encoding="utf-8") as handle:
             return handle.read().rstrip("\n").split("\n")
 

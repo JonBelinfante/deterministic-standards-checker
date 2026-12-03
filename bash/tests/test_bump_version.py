@@ -161,10 +161,10 @@ class TheBump(unittest.TestCase):
             Path(self.root, f"bash/docs/releases/{self.NEW}.md").is_file()
         )
         left = [
-            n
+            name
             for folder, _, names in os.walk(self.root)
-            for n in names
-            if n.endswith(".bump")
+            for name in names
+            if name.endswith(".bump")
         ]
         self.assertEqual(left, [])
         self.assertEqual(bump.check(self.root), [])
@@ -182,10 +182,10 @@ class TheBump(unittest.TestCase):
         self.assertEqual(bump.read(self.root, "README.md"), before)
         self.assertEqual(bump.current_version(self.root), self.OLD)
         left = [
-            n
+            name
             for folder, _, names in os.walk(self.root)
-            for n in names
-            if n.endswith(".bump")
+            for name in names
+            if name.endswith(".bump")
         ]
         self.assertEqual(left, [])
 

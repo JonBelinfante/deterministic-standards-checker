@@ -47,7 +47,7 @@ class TheReleasePack(unittest.TestCase):
     def test_it_writes_the_record_with_the_build_and_the_trail(self):
         written = self.build()
         self.assertEqual(
-            [Path(p).name for p in written],
+            [Path(path).name for path in written],
             [f"release-pack-{VERSION}.md", f"comfort-trail-{VERSION}.jsonl"],
         )
         with open(written[0], encoding="utf-8") as handle:

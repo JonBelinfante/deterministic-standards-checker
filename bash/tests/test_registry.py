@@ -41,7 +41,7 @@ class TheRegistry(unittest.TestCase):
                 self.assertEqual(cls.__module__, f"bashcheck.rules.{family}")
 
     def test_rules_come_out_in_id_order(self):
-        ids = [r.id for r in all_rules()]
+        ids = [rule.id for rule in all_rules()]
         self.assertEqual(ids, sorted(ids))
 
     def test_every_rule_has_a_one_line_summary_in_its_docstring(self):

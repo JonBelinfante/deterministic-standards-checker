@@ -44,16 +44,16 @@ def check(rules, text="echo a\n", path="a.sh"):
 class Joining(unittest.TestCase):
     def test_a_finding_gets_its_rules_reason_fix_and_principles(self):
         verdict = check([fake("BSH-QUO-001", [Finding(3, 5, "this one")])])
-        f = verdict.files[0].findings[0]
+        finding = verdict.files[0].findings[0]
         info = CATALOGUE.rule("QUO-001")
         self.assertEqual(
-            (f.rule, f.line, f.column, f.detail),
+            (finding.rule, finding.line, finding.column, finding.detail),
             ("BSH-QUO-001", 3, 5, "this one"),
         )
-        self.assertEqual((f.reason, f.fix), (info.why, info.fix))
-        self.assertEqual([p["id"] for p in f.principles], info.principles)
-        self.assertTrue(all(p["name"] for p in f.principles))
-        self.assertEqual(f.result, "fail")
+        self.assertEqual((finding.reason, finding.fix), (info.why, info.fix))
+        self.assertEqual([principle["id"] for principle in finding.principles], info.principles)
+        self.assertTrue(all(principle["name"] for principle in finding.principles))
+        self.assertEqual(finding.result, "fail")
 
     def test_the_header_states_what_was_checked(self):
         verdict = check([fake("BSH-QUO-001")])
@@ -84,8 +84,8 @@ class Ordering(unittest.TestCase):
         self,
     ):
         stage = {
-            r: CATALOGUE.rule(r).stage
-            for r in ("PRS-001", "FMT-001", "QUO-001")
+            rule: CATALOGUE.rule(rule).stage
+            for rule in ("PRS-001", "FMT-001", "QUO-001")
         }
         self.assertLess(stage["PRS-001"], stage["FMT-001"])
         rules = [
@@ -105,7 +105,7 @@ class Ordering(unittest.TestCase):
             for finding in check(rules).files[0].findings
         ]
         by_stage = sorted(
-            got, key=lambda x: (CATALOGUE.rule(x[0]).stage, x[1], x[2], x[0])
+            got, key=lambda found: (CATALOGUE.rule(found[0]).stage, found[1], found[2], found[0])
         )
         self.assertEqual(got, by_stage)
         self.assertEqual(
@@ -136,9 +136,9 @@ class Ordering(unittest.TestCase):
         )
 
     def test_files_keep_the_order_they_are_given_in(self):
-        o = Orchestrator(CATALOGUE, [fake("BSH-QUO-001")], Thresholds())
-        verdict = o.check([SourceFile("a.sh", b""), SourceFile("b.sh", b"")])
-        self.assertEqual([f.path for f in verdict.files], ["a.sh", "b.sh"])
+        orchestrator = Orchestrator(CATALOGUE, [fake("BSH-QUO-001")], Thresholds())
+        verdict = orchestrator.check([SourceFile("a.sh", b""), SourceFile("b.sh", b"")])
+        self.assertEqual([checked.path for checked in verdict.files], ["a.sh", "b.sh"])
 
 
 class Applicability(unittest.TestCase):
@@ -170,7 +170,7 @@ class Applicability(unittest.TestCase):
         )
 
     def test_a_tier_limited_rule_is_never_run_on_a_file_with_no_tier(self):
-        medium = next(r.id for r in CATALOGUE.rules if r.tiers == "medium")
+        medium = next(rule.id for rule in CATALOGUE.rules if rule.tiers == "medium")
         verdict = check(
             [raising(medium)]
         )  # would be an internal error if it ran
@@ -180,9 +180,9 @@ class Applicability(unittest.TestCase):
         self,
     ):
         verdict = check(all_rules(), text="if a; then\n  :\n")
-        n = verdict.files[0].rules_not_applicable
+        skipped = verdict.files[0].rules_not_applicable
         for rule in ("BSH-FMT-001", "BSH-FMT-004", "BSH-QUO-001"):
-            self.assertIn(rule, n)
+            self.assertIn(rule, skipped)
         for rule in ("BSH-PRS-001", "BSH-PRS-002", "BSH-WSP-001"):
             self.assertIn(rule, verdict.files[0].rules_applied)
         self.assertEqual(

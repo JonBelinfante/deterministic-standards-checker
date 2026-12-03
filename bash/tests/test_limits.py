@@ -26,33 +26,33 @@ from bashcheck.sources import SourceFile
 from tests.helpers import TESTDATA
 
 NESTED = {
-    "command substitution": lambda n: "echo "
-    + "$(" * n
+    "command substitution": lambda depth: "echo "
+    + "$(" * depth
     + "x"
-    + ")" * n
+    + ")" * depth
     + "\n",
-    "process substitution": lambda n: "cat " + "<(" * n + "x" + ")" * n + "\n",
-    "braces": lambda n: "{ " * n + "x; " + "}; " * n + "\n",
-    "if": lambda n: "if a; then " * n + "x; " + "fi; " * n + "\n",
-    "case": lambda n: "case a in b) " * n + "x;; " + "esac; " * n + "\n",
-    "default value": lambda n: "echo " + "${a:-" * n + "x" + "}" * n + "\n",
-    "arithmetic": lambda n: "echo " + "$((" * n + "1" + "))" * n + "\n",
-    "quoted substitution": lambda n: "echo "
-    + '"$(' * n
+    "process substitution": lambda depth: "cat " + "<(" * depth + "x" + ")" * depth + "\n",
+    "braces": lambda depth: "{ " * depth + "x; " + "}; " * depth + "\n",
+    "if": lambda depth: "if a; then " * depth + "x; " + "fi; " * depth + "\n",
+    "case": lambda depth: "case a in b) " * depth + "x;; " + "esac; " * depth + "\n",
+    "default value": lambda depth: "echo " + "${a:-" * depth + "x" + "}" * depth + "\n",
+    "arithmetic": lambda depth: "echo " + "$((" * depth + "1" + "))" * depth + "\n",
+    "quoted substitution": lambda depth: "echo "
+    + '"$(' * depth
     + "x"
-    + ')"' * n
+    + ')"' * depth
     + "\n",
 }
 
 
 def deepest_accepted(make):
-    n = 1
+    depth = 1
     while True:
         try:
-            outline.parse(make(n + 1))
+            outline.parse(make(depth + 1))
         except outline.ParseError:
-            return n
-        n += 1
+            return depth
+        depth += 1
 
 
 @functools.lru_cache(maxsize=None)

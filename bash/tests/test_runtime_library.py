@@ -179,7 +179,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
                             self.clean(handle.read(), logs),
                         )
                     )
-        directories = [n for n in left if Path(logs, n).is_dir()]
+        directories = [entry for entry in left if Path(logs, entry).is_dir()]
         return (
             done.returncode,
             self.clean(done.stderr, logs),
@@ -232,7 +232,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             cwd=cwd,
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
         )
-        names = [n for n in os.listdir(logs) if Path(logs, n).is_file()]
+        names = [name for name in os.listdir(logs) if Path(logs, name).is_file()]
         path = str(Path(logs, names[0])) if names else None
         with open(path, encoding="utf-8") as handle:
             return done, logs, path, handle.read().rstrip("\n").split("\n")
@@ -246,7 +246,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertIsNotNone(match, name)
         self.assertIn(f"(process {match.group(1)})", lines[0])
         self.assertEqual(
-            [n for n in os.listdir(logs) if n != name], []
+            [entry for entry in os.listdir(logs) if entry != name], []
         )  # no ".XXXXXX" file, no work directory
 
     def test_the_log_is_private_to_the_user(self):
@@ -265,7 +265,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
                 env=env,
             )
         self.assertEqual(
-            len([n for n in os.listdir(logs) if n.endswith(".log")]), 2
+            len([entry for entry in os.listdir(logs) if entry.endswith(".log")]), 2
         )
 
     def test_the_first_lines_say_which_execution_it_is(self):
@@ -376,7 +376,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             self.assertIn(
                 "WARN some temporary paths could not be removed", done.stderr
             )
-            log = [n for n in os.listdir(logs) if n.startswith("shape.sh-")][0]
+            log = [entry for entry in os.listdir(logs) if entry.startswith("shape.sh-")][0]
             with open(str(Path(logs, log)), encoding="utf-8") as handle:
                 lines = handle.read().rstrip("\n").split("\n")
             self.assertIn(

@@ -79,9 +79,9 @@ class Snapshots(unittest.TestCase):
         from bashcheck.rules.registry import all_rules
 
         missing = sorted(
-            r.id.replace("BSH-", "")
-            for r in all_rules()
-            if r.id.split("-")[1] in FAMILIES
-            and r.id.replace("BSH-", "") not in seen
+            rule.id.replace("BSH-", "")
+            for rule in all_rules()
+            if rule.id.split("-")[1] in FAMILIES
+            and rule.id.replace("BSH-", "") not in seen
         )
         self.assertEqual(missing, [], "rules that no awkward file makes fail")

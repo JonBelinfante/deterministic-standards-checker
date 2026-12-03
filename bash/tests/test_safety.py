@@ -49,7 +49,7 @@ class NothingIsRun(unittest.TestCase):
 
     def traces(self):
         return sorted(
-            n for n in os.listdir(self.dir.name) if n.startswith("ran-")
+            name for name in os.listdir(self.dir.name) if name.startswith("ran-")
         )
 
     def test_checking_inputs_that_would_act_if_run_leaves_no_trace(
@@ -121,13 +121,13 @@ class NothingIsRun(unittest.TestCase):
                 io.StringIO(),
                 io.StringIO(),
             )
-        allowed = {os.path.abspath(p) for p in self.files} | {
+        allowed = {os.path.abspath(path) for path in self.files} | {
             os.path.abspath(str(DEFAULT_PATH))
         }
         self.assertLessEqual(set(opened), allowed)
         self.assertEqual(
-            {os.path.abspath(p) for p in self.files},
-            set(opened) & {os.path.abspath(p) for p in self.files},
+            {os.path.abspath(path) for path in self.files},
+            set(opened) & {os.path.abspath(path) for path in self.files},
         )
 
     def test_no_network_is_used(self):  # AC3

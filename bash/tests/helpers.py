@@ -105,9 +105,9 @@ def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
     """Findings from several rule classes, in line order."""
     out = []
     for rule in rules:
-        for f in run_rule(rule, text).findings:
-            out.append(Found(rule().short_id, f.line, f.column, f.detail))
-    return sorted(out, key=lambda f: (f.line, f.col, f.rule))
+        for finding in run_rule(rule, text).findings:
+            out.append(Found(rule().short_id, finding.line, finding.column, finding.detail))
+    return sorted(out, key=lambda finding: (finding.line, finding.col, finding.rule))
 
 
 def read(path: str) -> str:

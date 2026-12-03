@@ -24,7 +24,7 @@ GOLDEN = str(Path(TESTDATA, "golden"))
 def expected_positions(path):
     with open(path[:-3] + ".expected", encoding="utf-8") as handle:
         return [
-            tuple(int(n) for n in word.split(":"))
+            tuple(int(number) for number in word.split(":"))
             for word in handle.read().split()
         ]
 
@@ -58,11 +58,11 @@ class EveryCaseGivesTheRecordedResult(unittest.TestCase):
                     glob.glob(str(Path(GOLDEN, rule.id, kind, "*.sh")))
                 ):
                     total += 1
-                    with open(path, "rb") as f:
-                        source = SourceFile(Path(path).name, f.read())
+                    with open(path, "rb") as handle:
+                        source = SourceFile(Path(path).name, handle.read())
                     got = [
-                        (f.line, f.column)
-                        for f in rule.check(source, Thresholds()).findings
+                        (handle.line, handle.column)
+                        for handle in rule.check(source, Thresholds()).findings
                     ]
                     with self.subTest(
                         rule=rule.id, case=os.path.relpath(path, GOLDEN)
@@ -101,12 +101,12 @@ class ComfortCorpus(unittest.TestCase):
         verdict = Orchestrator(
             Catalogue.load(), all_rules(), Thresholds()
         ).check(load(root, paths))
-        for f in verdict.files:
-            with self.subTest(file=f.path):
+        for checked in verdict.files:
+            with self.subTest(file=checked.path):
                 self.assertEqual(
                     [
                         (finding.rule, finding.line, finding.column)
-                        for finding in f.findings
+                        for finding in checked.findings
                     ],
                     [],
                 )

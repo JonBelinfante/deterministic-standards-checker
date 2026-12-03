@@ -22,15 +22,15 @@ class Loading(unittest.TestCase):
             ["/r/a.sh", "/r/sub/b.sh"],
             reader({"/r/a.sh": b"a", "/r/sub/b.sh": b"b"}),
         )
-        self.assertEqual([s.path for s in got], ["a.sh", "sub/b.sh"])
+        self.assertEqual([loaded.path for loaded in got], ["a.sh", "sub/b.sh"])
 
     def test_output_order_does_not_depend_on_input_order(self):
         files = {"/r/b.sh": b"", "/r/a.sh": b"", "/r/C.sh": b""}
         one = load("/r", ["/r/b.sh", "/r/a.sh", "/r/C.sh"], reader(files))
         two = load("/r", ["/r/C.sh", "/r/a.sh", "/r/b.sh"], reader(files))
-        self.assertEqual([s.path for s in one], [s.path for s in two])
+        self.assertEqual([loaded.path for loaded in one], [loaded.path for loaded in two])
         self.assertEqual(
-            [s.path for s in one], ["C.sh", "a.sh", "b.sh"]
+            [loaded.path for loaded in one], ["C.sh", "a.sh", "b.sh"]
         )  # byte order, not locale order
 
     def test_a_repeated_path_is_read_once(self):
@@ -39,7 +39,7 @@ class Loading(unittest.TestCase):
             ["/r/a.sh", "/r/./a.sh", "/r/x/../a.sh"],
             reader({"/r/a.sh": b"", "/r/./a.sh": b"", "/r/x/../a.sh": b""}),
         )
-        self.assertEqual([s.path for s in got], ["a.sh"])
+        self.assertEqual([loaded.path for loaded in got], ["a.sh"])
 
     def test_no_files_is_an_error(self):
         with self.assertRaisesRegex(InputError, "no input files"):

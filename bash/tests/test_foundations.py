@@ -15,13 +15,13 @@ class Canonical(unittest.TestCase):
             glob.glob(str(Path(ROOT, "standard", "bash", "canonical", "*.sh")))
         )
         self.assertEqual(
-            sorted(BLOCKS), sorted(Path(f).name[:-3] for f in files)
+            sorted(BLOCKS), sorted(Path(handle).name[:-3] for handle in files)
         )
         for path in files:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as handle:
                 code = [
                     line.strip()
-                    for line in f.read().split("\n")
+                    for line in handle.read().split("\n")
                     if line.strip() and not line.lstrip().startswith("#")
                 ]
             with self.subTest(block=Path(path).name):
@@ -37,10 +37,10 @@ class Header(unittest.TestCase):
     )
 
     def test_fields_in_order(self):
-        h = header.header_of(source(self.TEXT))
-        self.assertEqual(h.shebang, "#!/usr/bin/env bash")
+        found = header.header_of(source(self.TEXT))
+        self.assertEqual(found.shebang, "#!/usr/bin/env bash")
         self.assertEqual(
-            [(f.name, f.line) for f in h.fields],
+            [(field.name, field.line) for field in found.fields],
             [
                 ("script-kind", 2),
                 ("Purpose", 3),
@@ -48,7 +48,7 @@ class Header(unittest.TestCase):
                 ("Exit codes", 5),
             ],
         )
-        self.assertEqual((h.kind, h.requires), ("executable", ["awk", "sed"]))
+        self.assertEqual((found.kind, found.requires), ("executable", ["awk", "sed"]))
 
     def test_requires_none(self):
         self.assertEqual(
@@ -56,16 +56,16 @@ class Header(unittest.TestCase):
         )
 
     def test_no_header(self):
-        h = header.header_of(source("set -e\n# Purpose: late\n"))
+        found = header.header_of(source("set -e\n# Purpose: late\n"))
         self.assertEqual(
-            (h.shebang, h.fields, h.kind, h.requires), (None, [], None, None)
+            (found.shebang, found.fields, found.kind, found.requires), (None, [], None, None)
         )
 
     def test_the_block_ends_at_a_blank_line(self):
-        h = header.header_of(
+        found = header.header_of(
             source("#!/bin/sh\n# Purpose: a\n\n# Usage: b\n:\n")
         )
-        self.assertEqual([f.name for f in h.fields], ["Purpose"])
+        self.assertEqual([field.name for field in found.fields], ["Purpose"])
 
 
 class Blocks(unittest.TestCase):
@@ -108,9 +108,9 @@ class Blocks(unittest.TestCase):
             'canonical\n[[ -n "${CONFIG_FILE}" ]] && source '
             '"${CONFIG_FILE}"\n'
         )
-        s = source(text)
+        parsed = source(text)
         self.assertEqual(
-            [blocks.is_config_load(s, node) for node in s.outline.script.body],
+            [blocks.is_config_load(parsed, node) for node in parsed.outline.script.body],
             [True, False],
         )
 
@@ -126,8 +126,8 @@ class Options(unittest.TestCase):
         main = blocks.functions(source(self.MAIN))["main"]
         self.assertEqual(
             [
-                (o.patterns, o.takes_value)
-                for o in options.option_branches(main)
+                (option.patterns, option.takes_value)
+                for option in options.option_branches(main)
             ],
             [(["--keep-days"], True), (["-v", "--verbose"], False)],
         )
@@ -172,9 +172,9 @@ class Tier(unittest.TestCase):
         self.assertIsNone(self.tier("if then\n"))
 
     def test_the_reference_example_is_94_lines_and_medium(self):
-        s = source(read_text(TESTDATA, "comfort", "rotate-logs.sh"))
+        parsed = source(read_text(TESTDATA, "comfort", "rotate-logs.sh"))
         self.assertEqual(
-            (tier.own_code_lines(s), tier.tier_of(s, 20, 99)), (94, "medium")
+            (tier.own_code_lines(parsed), tier.tier_of(parsed, 20, 99)), (94, "medium")
         )
 
     def test_the_whole_script_proof_is_large_and_meets_the_large_only_rules(
@@ -187,10 +187,10 @@ class Tier(unittest.TestCase):
             str(Path(TESTDATA, "comfort", "whole-script-proof.sh")),
             encoding="utf-8",
         ) as handle:
-            s = source(handle.read())
-        self.assertEqual(tier.tier_of(s, 20, 99), "large")
-        self.assertGreaterEqual(tier.own_code_lines(s), 100)
-        outcomes = {r.id: r.check(s, Thresholds()) for r in all_rules()}
+            parsed = source(handle.read())
+        self.assertEqual(tier.tier_of(parsed, 20, 99), "large")
+        self.assertGreaterEqual(tier.own_code_lines(parsed), 100)
+        outcomes = {rule.id: rule.check(parsed, Thresholds()) for rule in all_rules()}
         for rule_id in (
             "BSH-REQ-004",
             "BSH-OBS-006",
@@ -198,5 +198,5 @@ class Tier(unittest.TestCase):
             with self.subTest(rule=rule_id):
                 self.assertTrue(outcomes[rule_id].applicable)
         self.assertEqual(
-            {k: v.findings for k, v in outcomes.items() if v.findings}, {}
+            {key: outcome.findings for key, outcome in outcomes.items() if outcome.findings}, {}
         )

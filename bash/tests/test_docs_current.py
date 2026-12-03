@@ -103,7 +103,7 @@ def facts() -> dict:
             clauses += sum(1 for line in handle if line.strip())
     return {
         "rules": len(data["rules"]),
-        "families": len({r["family"] for r in data["rules"]}),
+        "families": len({rule["family"] for rule in data["rules"]}),
         "clauses": clauses,
         "standard": data["standard"]["version"],
     }
@@ -132,7 +132,7 @@ def mismatches(name: str, text: str, real: dict, history=HISTORY) -> list:
     """(file, line number, statement, found, expected) for each count in the text that is not the real one."""
     found = []
     for number, line in lines_to_check(text):
-        if any(h in line for h in history):
+        if any(marker in line for marker in history):
             continue
         for fact, pattern in COUNTS:
             for match in pattern.finditer(line):
@@ -167,7 +167,7 @@ class TheGuardItself(unittest.TestCase):
         )
         found = mismatches("a.md", text, self.REAL)
         self.assertEqual(
-            [(f[1], f[2], f[3], f[4]) for f in found],
+            [(item[1], item[2], item[3], item[4]) for item in found],
             [
                 (2, "150 rules", 150, 168),
                 (2, "1,111 clauses", 1111, 1278),
@@ -190,8 +190,8 @@ class TheGuardItself(unittest.TestCase):
         )
         self.assertEqual(
             [
-                (f[2], f[3], f[4])
-                for f in mismatches("README.md", row, self.REAL)
+                (item[2], item[3], item[4])
+                for item in mismatches("README.md", row, self.REAL)
             ],
             [
                 ("169 rules", 169, 168),
@@ -253,7 +253,7 @@ class TheGuardItself(unittest.TestCase):
             "### 3.14 Next\n167 rules.\n"
         )
         self.assertEqual(
-            [f[1] for f in mismatches("a.md", text, self.REAL)], [8]
+            [item[1] for item in mismatches("a.md", text, self.REAL)], [8]
         )
 
     def test_a_link_to_a_missing_file_is_reported(self):
@@ -297,11 +297,11 @@ class TheDocumentsMatchTheData(unittest.TestCase):
                     line for _, line in lines_to_check(handle.read())
                 )
             states = any(
-                int(g.replace(",", "")) == real[fact]
+                int(group.replace(",", "")) == real[fact]
                 for kind, pattern in COUNTS
                 if kind == fact
-                for m in pattern.finditer(text)
-                for g in m.groups()
+                for match in pattern.finditer(text)
+                for group in match.groups()
             )
             with self.subTest(file=name, fact=fact):
                 self.assertTrue(

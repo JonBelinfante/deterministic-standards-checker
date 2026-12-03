@@ -268,12 +268,12 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 "rotate-logs.sh": self.downgraded("rotate-logs.sh"),
             }
             for name, text in files.items():
-                with open(str(Path(folder, name)), "w", encoding="utf-8") as f:
-                    f.write(text)
+                with open(str(Path(folder, name)), "w", encoding="utf-8") as handle:
+                    handle.write(text)
             out = io.StringIO()
             with redirect_stdout(out):
                 status = main_with(
-                    ["--refresh", *[str(Path(folder, n)) for n in files]]
+                    ["--refresh", *[str(Path(folder, script)) for script in files]]
                 )
             self.assertEqual(status, 0)
             self.assertIn("refreshed runtime", out.getvalue())
@@ -283,23 +283,23 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
             )
             sources = []
             for name in files:
-                with open(str(Path(folder, name)), "rb") as f:
-                    sources.append(SourceFile(name, f.read()))
+                with open(str(Path(folder, name)), "rb") as handle:
+                    sources.append(SourceFile(name, handle.read()))
             verdict = Orchestrator(
                 Catalogue.load(), all_rules(), Thresholds()
             ).check(sources)
             self.assertEqual(
                 [
-                    (f.rule, f.line)
+                    (handle.rule, handle.line)
                     for file in verdict.files
-                    for f in file.findings
+                    for handle in file.findings
                 ],
                 [],
             )
             with open(
                 str(Path(folder, "rotate-logs.sh")), encoding="utf-8"
-            ) as f:
-                upgraded = f.read()
+            ) as handle:
+                upgraded = handle.read()
             with open(
                 str(
                     Path(
@@ -310,9 +310,9 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                     )
                 ),
                 encoding="utf-8",
-            ) as f:
+            ) as handle:
                 self.assertEqual(
-                    upgraded, f.read()
+                    upgraded, handle.read()
                 )  # the same text the reference script has today
 
     def test_a_second_refresh_changes_nothing(self):

@@ -178,7 +178,7 @@ class ThePluginBuild(BuiltPlugin):
             re.findall(r"`([\w-]+\.sh)`", section[: section.index("\n## ", 5)])
         )
         self.assertEqual(
-            named, set(n for n in os.listdir(COMFORT) if n.endswith(".sh"))
+            named, set(script for script in os.listdir(COMFORT) if script.endswith(".sh"))
         )
         for name in named:
             self.assertTrue(
@@ -251,8 +251,8 @@ class TheWrapper(BuiltPlugin):
         import hashlib
 
         pyz = str(Path(self.plugin, "bin", "bashcheck.pyz"))
-        with open(pyz, "rb") as handle, open(pyz + ".sha256", "rb") as g:
-            original, checksum = handle.read(), g.read()
+        with open(pyz, "rb") as handle, open(pyz + ".sha256", "rb") as sums:
+            original, checksum = handle.read(), sums.read()
         swapped = original + b"#"
         try:
             with open(pyz, "wb") as handle:

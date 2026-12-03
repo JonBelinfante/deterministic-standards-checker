@@ -216,7 +216,7 @@ class Rules(unittest.TestCase):
             list(data), ["standard", "constitutionVersion", "rules"]
         )
         self.assertEqual(len(data["rules"]), 170)
-        self.assertEqual(sum(e["implemented"] for e in data["rules"]), BUILT)
+        self.assertEqual(sum(entry["implemented"] for entry in data["rules"]), BUILT)
         self.assertEqual(
             list(data["rules"][0]),
             [
@@ -272,7 +272,7 @@ class Rules(unittest.TestCase):
 
         catalogue = Catalogue.load()
         items = describe.entries(
-            catalogue, {r.id for r in catalogue.rules} - {"BSH-FMT-001"}
+            catalogue, {rule.id for rule in catalogue.rules} - {"BSH-FMT-001"}
         )
         listing = describe.list_text(catalogue, items)
         self.assertIn(

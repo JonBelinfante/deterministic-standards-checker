@@ -57,7 +57,7 @@ class TheListsMatchTheRuleTexts(unittest.TestCase):
     def test_nam_006_lists_exactly_the_short_words(self):
         text = CATALOGUE.rule("NAM-006").text
         listed = {
-            w for w in self.words_in(text) if re.fullmatch(r"[a-z]{2}", w)
+            word for word in self.words_in(text) if re.fullmatch(r"[a-z]{2}", word)
         }
         self.assertEqual(listed, set(names.SHORT_WORDS))
 
@@ -106,7 +106,7 @@ class TheWordsOfAName(unittest.TestCase):
 class WhatAFunctionVisiblyDoes(unittest.TestCase):
     def kinds(self, body):
         found = effects.direct_effects(fn(f"f() {{\n  {body}\n}}\n", "f"))
-        return [(e.kind, e.what) for e in found]
+        return [(effect.kind, effect.what) for effect in found]
 
     def test_deleting(self):
         self.assertEqual(self.kinds("rm -rf x"), [(effects.DELETES, "rm")])
@@ -165,8 +165,8 @@ class TheFunctionsOfAFile(unittest.TestCase):
         functions = effects.local_functions(parsed)
         self.assertEqual(
             [
-                (n.line, name)
-                for n, name in effects.local_calls(functions["a"], functions)
+                (node.line, name)
+                for node, name in effects.local_calls(functions["a"], functions)
             ],
             [(2, "b")],
         )
@@ -181,7 +181,7 @@ class TheFunctionsOfAFile(unittest.TestCase):
         functions = effects.local_functions(parsed)
         found = effects.reached_effects("step", functions)
         self.assertEqual(
-            [(e.node.line, e.what) for e in found], [(3, "rm")]
+            [(effect.node.line, effect.what) for effect in found], [(3, "rm")]
         )  # get_x is judged on its own
 
     def test_reached_effects_of_an_unknown_name_is_nothing(self):

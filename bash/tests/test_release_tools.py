@@ -161,7 +161,7 @@ class TheReleaseSteps(unittest.TestCase):
             ):
                 release.release("v" + CURRENT, dry_run=False, install=False)
         self.assertEqual(
-            [c[:2] for c in calls][-3:],
+            [call[:2] for call in calls][-3:],
             [["git", "tag"], ["git", "push"], ["gh", "release"]],
         )
         self.assertIn("bashcheck.pyz SHA-256: abc", calls[-1])
