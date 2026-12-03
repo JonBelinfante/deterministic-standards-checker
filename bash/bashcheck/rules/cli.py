@@ -18,14 +18,14 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.blocks import functions, in_version_guard, matches
 from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree, header_of
 from bashcheck.options import argument_case, branch_text
-from bashcheck.outline import Node, Outline
+from bashcheck.outline import CaseBranch, Node, Outline, Word
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -36,7 +36,6 @@ from bashcheck.statements import (
     words_of,
 )
 from bashcheck.tier import tier_of
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 LONG_OPTION = re.compile(r"^--[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 SHORT_OPTION = re.compile(r"^-[A-Za-z]$")
@@ -51,7 +50,7 @@ def _statement(node: Node, *words: str) -> bool:
     )
 
 
-def _argument_case_of(source: SourceFile) -> Optional[Node]:
+def _argument_case_of(source: SourceFile) -> Node | None:
     """The argument `case` of `main`.
 
     The argument `case` of `main`, or None when there is no `main` or no
@@ -67,7 +66,7 @@ def _argument_case_of(source: SourceFile) -> Optional[Node]:
     return argument_case(main) if main is not None else None
 
 
-def _help_branch(case: Optional[Node]) -> Optional[Node]:
+def _help_branch(case: Node | None) -> Node | None:
     return (
         next(
             (
@@ -83,7 +82,7 @@ def _help_branch(case: Optional[Node]) -> Optional[Node]:
     )
 
 
-def _body_differs(branch: Node, expected: list) -> bool:
+def _body_differs(branch: Node, expected: list[list[str]]) -> bool:
     return [words_of(node) for node in branch.body] != expected or any(
         node.assigns for node in branch.body
     )
@@ -172,7 +171,7 @@ def _reads_arguments(main: Node) -> bool:
     )
 
 
-def _argument_loop(main: Node) -> Optional[Node]:
+def _argument_loop(main: Node) -> Node | None:
     return next(
         (
             node
@@ -241,7 +240,9 @@ class Cli002(Rule):
 
 
 def _branch_findings(
-    case: Node, by_pattern: dict, patterns: tuple
+    case: Node,
+    by_pattern: dict[tuple[str, ...], CaseBranch],
+    patterns: tuple[str, ...],
 ) -> list[Finding]:
     branch = by_pattern.get(patterns) or (
         by_pattern.get(patterns[::-1]) if len(patterns) == 2 else None
@@ -258,7 +259,9 @@ def _branch_findings(
     return _body_findings(branch, patterns, label)
 
 
-def _body_findings(branch: Node, patterns: tuple, label: str) -> list[Finding]:
+def _body_findings(
+    branch: Node, patterns: tuple[str, ...], label: str
+) -> list[Finding]:
     """Check the body of the `--`, `-*` or `*` branch.
 
     The `--` branch is `shift` then `break`; the `-*` and `*` branches
@@ -324,7 +327,7 @@ class Cli003(Rule):
         return Outcome(True, findings)
 
 
-def _checks_a_value(node: Optional[Node]) -> bool:
+def _checks_a_value(node: Node | None) -> bool:
     """Whether a statement is the canonical value check.
 
     Whether a statement is the canonical value check, `(( $# >= 2 )) ||
@@ -406,7 +409,9 @@ class Cli004(Rule):
         return outcome
 
 
-def _exit_constants(tree: Outline, listed: str, outcome: Outcome) -> dict:
+def _exit_constants(
+    tree: Outline, listed: str, outcome: Outcome
+) -> dict[str, str]:
     """The `readonly EXIT_*` constants, checking each as it is read.
 
     The `readonly EXIT_*` constants (name -> number). Bad values and
@@ -437,7 +442,9 @@ def _exit_constants(tree: Outline, listed: str, outcome: Outcome) -> dict:
     return constants
 
 
-def _exit_value(word, name: str, listed: str) -> tuple:
+def _exit_value(
+    word: Word, name: str, listed: str
+) -> tuple[str, list[Finding]]:
     """The number of one `EXIT_*` assignment, and what is wrong with it.
 
     (the number, findings) for one `EXIT_*` assignment; the number is ""
@@ -472,7 +479,9 @@ def _exit_value(word, name: str, listed: str) -> tuple:
     return number, []
 
 
-def _exit_status_findings(node: Node, constants: dict) -> list[Finding]:
+def _exit_status_findings(
+    node: Node, constants: dict[str, str]
+) -> list[Finding]:
     """Check the status of an `exit` or `return`.
 
     An `exit` or `return` whose status is not 0, 1, 2 or an `EXIT_`
@@ -504,7 +513,7 @@ def _exit_status_findings(node: Node, constants: dict) -> list[Finding]:
 
 
 def _is_named_status(
-    node: Node, arg, value: Optional[str], constants: dict
+    node: Node, arg: Word, value: str | None, constants: dict[str, str]
 ) -> bool:
     """The status is one `EXIT_` constant, or `status` inside `die`.
 
@@ -748,7 +757,7 @@ class Cli008(Rule):
 
 
 def _function_findings(
-    source: SourceFile, fns: dict, small: bool
+    source: SourceFile, fns: dict[str, Node], small: bool
 ) -> list[Finding]:
     """Check that `log`, `die` and `usage` are canonical when present.
 

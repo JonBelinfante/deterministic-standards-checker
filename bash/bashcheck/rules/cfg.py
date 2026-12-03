@@ -29,14 +29,14 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.blocks import functions, is_config_load
 from bashcheck.commands import calls, command_name, literal
 from bashcheck.config import Thresholds
 from bashcheck.environment import IMPORT, imports
 from bashcheck.libraries import is_import, is_runtime_path
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline import CaseBranch, Node, Outline, Part, Word
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -47,7 +47,6 @@ from bashcheck.statements import (
     words_of,
 )
 from bashcheck.tables import bash_provided, secret_like
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 DEFAULT_OF = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*:?[-=+?](.*)\}$", re.S)
 ALLOWED_HOSTS = ("localhost", "127.0.0.1", "::1")
@@ -402,7 +401,7 @@ HOSTNAME = re.compile(
 )
 
 
-def _address_in_text(text: str) -> Optional[str]:
+def _address_in_text(text: str) -> str | None:
     """The first non-local URL or IPv4 address in literal text.
 
     The first URL or IPv4 address in a piece of literal text whose host
@@ -423,7 +422,7 @@ def _address_in_text(text: str) -> Optional[str]:
     return None
 
 
-def _hostname(word: Word) -> Optional[str]:
+def _hostname(word: Word) -> str | None:
     """The non-local hostname that a literal word is.
 
     The hostname that a wholly literal word is, unless it is a local
@@ -479,7 +478,7 @@ class Cfg003(TreeRule):
         return outcome
 
     @staticmethod
-    def address_in(word: Word) -> Optional[str]:
+    def address_in(word: Word) -> str | None:
         """The first non-local address that a word holds.
 
         Args:
@@ -501,7 +500,7 @@ class Cfg003(TreeRule):
 
 
 def _constant_values(
-    node: Node, words: list[str], assigned: dict
+    node: Node, words: list[str], assigned: dict[str, Word]
 ) -> list[Word]:
     """The words that hold a constant's value.
 
@@ -717,7 +716,7 @@ class Cfg005(TreeRule):
         return names
 
 
-def _under(scope: Node, under: dict) -> list:
+def _under(scope: Node, under: dict[int, list[Node]]) -> list[Node]:
     if id(scope) not in under:
         under[id(scope)] = list(scope.walk())
     return under[id(scope)]
@@ -748,7 +747,7 @@ def _option_values(fn: Node):
     return out
 
 
-def _numeric_assignments(branch) -> list:
+def _numeric_assignments(branch: CaseBranch) -> list[tuple[str, Node]]:
     """The assignments in one case branch of `$2` to a numeric name.
 
     The (name, statement) pairs in one case branch that assign `$2` to a
@@ -794,7 +793,7 @@ def _tested_as_integer(node: Node, name: str) -> bool:
     )
 
 
-def _uses(nodes: list, name: str, skip: Node):
+def _uses(nodes: list[Node], name: str, skip: Node) -> list[tuple[int, int]]:
     """Where a value is passed to a command or used in arithmetic.
 
     Positions, in order, where the value is passed to a command or used
@@ -901,7 +900,7 @@ def _uses_in_word(node: Node, word: Word, name: str):
     return found
 
 
-def _uses_in_part(node: Node, part, name: str) -> list:
+def _uses_in_part(node: Node, part: Part, name: str) -> list[tuple[int, int]]:
     """The position of a variable in one part of a word.
 
     The position of `name` in one part of a word: the part is `${name}`,
@@ -943,7 +942,7 @@ def _in_arithmetic(node: Node, part) -> bool:
     ) or part.kind == "arith"
 
 
-def _bare_position(node: Node, part, before: str) -> tuple:
+def _bare_position(node: Node, part: Part, before: str) -> tuple[int, int]:
     """The position of the text after a marker inside a part.
 
     The line and column of the text that follows `before` inside a part.
@@ -1007,10 +1006,10 @@ class Cfg006(TreeRule):
         self,
         outcome: Outcome,
         name: str,
-        home: Optional[Node],
+        home: Node | None,
         uses_in: Node,
         where: Node,
-        under: dict,
+        under: dict[int, list[Node]],
     ) -> None:
         uses = _uses(_under(uses_in, under), name, where)
         if not uses:
@@ -1045,7 +1044,7 @@ class Cfg006(TreeRule):
             )
 
     @staticmethod
-    def _first_check(nodes: list, name: str) -> Optional[int]:
+    def _first_check(nodes: list[Node], name: str) -> int | None:
         """The first line where a name is checked as an integer.
 
         The first line where `name` is checked as an integer, by
@@ -1068,7 +1067,7 @@ class Cfg006(TreeRule):
         return min(lines) if lines else None
 
 
-def _required(source: SourceFile) -> list:
+def _required(source: SourceFile) -> list[tuple[Node, str]]:
     """The imports with no default, apart from CONFIG_FILE.
 
     The (statement, name) of each import with no default, apart from
@@ -1087,7 +1086,9 @@ def _required(source: SourceFile) -> list:
     ]
 
 
-def _unchecked(required: list, checker: Optional[Node]) -> list[Finding]:
+def _unchecked(
+    required: list[tuple[Node, str]], checker: Node | None
+) -> list[Finding]:
     return [
         Finding(
             node.line,
@@ -1197,7 +1198,7 @@ class Cfg007(TreeRule):
         return Outcome(True, findings)
 
 
-def _readers(tree: Outline) -> list:
+def _readers(tree: Outline) -> list[Node]:
     """Every `source` or `.` that is not a correct library import.
 
     Every `source` or `.` that is not a correct library import (that is
@@ -1218,7 +1219,7 @@ def _readers(tree: Outline) -> list:
     ]
 
 
-def _declared_at(body) -> Optional[int]:
+def _declared_at(body) -> int | None:
     """The first top-level statement that assigns CONFIG_FILE.
 
     The index of the first top-level statement that assigns CONFIG_FILE,
@@ -1274,7 +1275,7 @@ def _after_imports(source: SourceFile, node: Node) -> list[Finding]:
     return []
 
 
-def _stray_readers(body, declared: Optional[int], readers) -> list[Finding]:
+def _stray_readers(body, declared: int | None, readers) -> list[Finding]:
     """Each `source` of the configuration file in the wrong place.
 
     A `source` of the configuration file anywhere but the canonical

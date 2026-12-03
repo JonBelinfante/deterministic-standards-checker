@@ -19,17 +19,16 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.blocks import functions
 from bashcheck.calls import trap_handlers
 from bashcheck.commands import calls, command_name, literal
 from bashcheck.config import Thresholds
 from bashcheck.libraries import is_runtime_path
-from bashcheck.outline import Node, Outline
+from bashcheck.outline import Node, Outline, Part, Word
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import function_body, iter_parts, words_of
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 VARIABLE = re.compile(r'^"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?$')
 ARITH_COMPARISON = re.compile(
@@ -86,7 +85,7 @@ class Flo001(TreeRule):
         return outcome
 
 
-def _test_variable(node: Node) -> Optional[str]:
+def _test_variable(node: Node) -> str | None:
     """The variable of a test that compares it with a plain literal.
 
     `[[ $x == literal ]]` or `[ $x = literal ]`: the variable, when the
@@ -112,7 +111,7 @@ def _test_variable(node: Node) -> Optional[str]:
     return None
 
 
-def _compares_to_a_literal(items: list, words: list) -> bool:
+def _compares_to_a_literal(items: list[str | None], words: list[Word]) -> bool:
     return (
         len(items) == 3
         and items[1] in ("==", "=")
@@ -155,7 +154,7 @@ class Flo002(TreeRule):
                 )
         return outcome
 
-    def _variable(self, cond: list[Node]) -> Optional[str]:
+    def _variable(self, cond: list[Node]) -> str | None:
         """The one variable a condition compares with literals.
 
         The one variable a condition compares with literals, or None.
@@ -176,7 +175,7 @@ class Flo002(TreeRule):
             return match.group(1) if match else None
         return _test_variable(node) if node.kind == "test" else None
 
-    def _alternatives(self, node: Node) -> Optional[str]:
+    def _alternatives(self, node: Node) -> str | None:
         """The one variable that every alternative of an `||` compares.
 
         `a == 1 || a == 2`: the one variable every alternative compares.
@@ -344,7 +343,7 @@ class Flo005(TreeRule):
         return outcome
 
 
-def _status_parts(node: Node) -> list:
+def _status_parts(node: Node) -> list[Part]:
     return [
         part
         for word in node.words()
@@ -422,7 +421,7 @@ def _canonical_read(cond: Node) -> bool:
     )
 
 
-def _options(cond: Node) -> list:
+def _options(cond: Node) -> list[str]:
     return [
         literal(word)
         for word in cond.words_[1:]
@@ -430,7 +429,7 @@ def _options(cond: Node) -> list:
     ]
 
 
-def _names(cond: Node) -> list:
+def _names(cond: Node) -> list[Word]:
     return [
         word
         for word in cond.words_[1:]
@@ -606,7 +605,7 @@ class Flo009(TreeRule):
         return outcome
 
 
-def _glob_words(loop: Node) -> list:
+def _glob_words(loop: Node) -> list[Word]:
     """The words a `for` loop runs over that hold a glob character.
 
     Args:
@@ -627,7 +626,7 @@ def _glob_words(loop: Node) -> list:
     ]
 
 
-def _nullglob_on(changes: list, loop: Node) -> bool:
+def _nullglob_on(changes: list[tuple[int, int, bool]], loop: Node) -> bool:
     """The latest `shopt` before the loop sets nullglob.
 
     Args:

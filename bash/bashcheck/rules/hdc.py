@@ -20,8 +20,8 @@ from typing import Iterator
 from bashcheck.commands import SHELLS, effective_command
 from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline, Redirect
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
 
 GENERIC_DELIMITERS = (
     "EOF",
@@ -40,7 +40,7 @@ UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
 FEEDS_A_SHELL = tuple(SHELLS) + ("ssh", "eval")
 
 
-def heredocs(tree) -> Iterator[tuple[Node, Redirect]]:
+def heredocs(tree: Outline) -> Iterator[tuple[Node, Redirect]]:
     """Each here-document of the file with its statement.
 
     Args:

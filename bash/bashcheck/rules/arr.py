@@ -19,7 +19,6 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.commands import (
     calls,
@@ -31,6 +30,7 @@ from bashcheck.commands import (
 from bashcheck.config import Thresholds
 from bashcheck.libraries import RUNTIME_STATE, imports_runtime
 from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -40,7 +40,6 @@ from bashcheck.statements import (
     iter_parts,
     param_name,
 )
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 GLOB = re.compile(r"[*?\[]")
 DECLARERS = ("local", "declare", "typeset", "readonly", "export")
@@ -113,7 +112,7 @@ def _declared_names(node: Node) -> set[str]:
     return names
 
 
-def array_names(tree) -> set[str]:
+def array_names(tree: Outline) -> set[str]:
     """Every name the file treats as an array.
 
     Args:
@@ -132,7 +131,7 @@ def array_names(tree) -> set[str]:
     return {name for name in names if name}
 
 
-def mapfile_target(node: Node) -> Optional[Word]:
+def mapfile_target(node: Node) -> Word | None:
     """The array a `mapfile` or `readarray` call fills.
 
     The array a `mapfile` or `readarray` call fills: its last plain-name
@@ -152,7 +151,7 @@ def mapfile_target(node: Node) -> Optional[Word]:
     return plain[-1] if plain else None
 
 
-def _filled_names(node: Node) -> set:
+def _filled_names(node: Node) -> set[str]:
     """The arrays a `mapfile`, `readarray` or `read -a` call fills.
 
     Args:
@@ -170,7 +169,7 @@ def _filled_names(node: Node) -> set:
     return set()
 
 
-def _read_array_targets(node: Node) -> set:
+def _read_array_targets(node: Node) -> set[str]:
     args = node.words_[1:]
     return {
         literal(args[index + 1]) or ""
@@ -211,7 +210,7 @@ def _element_findings(word: Word) -> list[Finding]:
     return found
 
 
-def _unsafe(element: Word) -> Optional[str]:
+def _unsafe(element: Word) -> str | None:
     for index, part in enumerate(element.parts):
         if index == 0 and part.kind == "lit":
             part = _without_subscript(part)
@@ -263,7 +262,7 @@ def _has_t(node: Node) -> bool:
     )
 
 
-def _herestring_problem(node: Node, redirect) -> Optional[str]:
+def _herestring_problem(node: Node, redirect) -> str | None:
     """What is wrong with a `<<<` that feeds `mapfile`.
 
     What is wrong with a `<<<` that feeds `mapfile`: a command
@@ -351,7 +350,7 @@ class Arr001(TreeRule):
         return outcome
 
 
-def _why(part, quoted: bool, names: set[str]) -> Optional[str]:
+def _why(part, quoted: bool, names: set[str]) -> str | None:
     if part.kind != "param":
         return None
     match = SUBSCRIPTED.match(part.text)
@@ -367,8 +366,8 @@ def _why(part, quoted: bool, names: set[str]) -> Optional[str]:
 
 
 def _problem(
-    prefix: str, name: str, subscript: Optional[str], text: str, quoted: bool
-) -> Optional[str]:
+    prefix: str, name: str, subscript: str | None, text: str, quoted: bool
+) -> str | None:
     """What is wrong with one expansion of an array, by its subscript.
 
     What is wrong with one expansion of an array, by its subscript; an
@@ -440,7 +439,12 @@ class Arr002(TreeRule):
         return outcome
 
 
-def _collect(tree: Outline) -> tuple:
+def _collect(
+    tree: Outline,
+) -> tuple[
+    dict[str, list[tuple[int, int, set[str]]]],
+    list[tuple[Node, str, int, int]],
+]:
     """Where arrays are declared, by scope, and where used or filled.
 
     Args:
@@ -463,7 +467,7 @@ def _collect(tree: Outline) -> tuple:
     return declared, uses
 
 
-def _uses_in(node: Node) -> list:
+def _uses_in(node: Node) -> list[tuple[Node, str, int, int]]:
     uses = []
     if command_name(node) not in DECLARERS or not declared_as_array(node):
         uses += [
@@ -477,7 +481,11 @@ def _uses_in(node: Node) -> list:
     return uses
 
 
-def _undeclared(uses: list, declared: dict, supplied: set) -> list[Finding]:
+def _undeclared(
+    uses: list[tuple[Node, str, int, int]],
+    declared: dict[str, list[tuple[int, int, set[str]]]],
+    supplied: set[str],
+) -> list[Finding]:
     found = []
     for node, name, line, col in uses:
         if name in supplied:
@@ -496,7 +504,12 @@ def _undeclared(uses: list, declared: dict, supplied: set) -> list[Finding]:
     return found
 
 
-def _declared_before(declared: dict, scope: str, name: str, at: tuple) -> bool:
+def _declared_before(
+    declared: dict[str, list[tuple[int, int, set[str]]]],
+    scope: str,
+    name: str,
+    at: tuple[int, int],
+) -> bool:
     """Whether a name is declared as an array before a place.
 
     Whether `name` is declared as an array earlier, in its own function
@@ -549,7 +562,7 @@ class Arr003(TreeRule):
         )
 
 
-def _finding(node: Node) -> Optional[Finding]:
+def _finding(node: Node) -> Finding | None:
     command = command_name(node)
     if enclosing_function(node) is not None:
         if command in ("declare", "typeset", "readonly", "export"):
@@ -566,8 +579,8 @@ def _finding(node: Node) -> Optional[Finding]:
 
 
 def _top_level_finding(
-    node: Node, command: str, names: set
-) -> Optional[Finding]:
+    node: Node, command: str, names: set[str]
+) -> Finding | None:
     """A top-level array is `readonly -a`; CLEANUP_PATHS is exempt.
 
     Args:

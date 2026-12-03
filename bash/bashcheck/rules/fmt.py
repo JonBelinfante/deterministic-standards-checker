@@ -22,15 +22,14 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.config import Thresholds
 from bashcheck.cstylefor import header_faults
-from bashcheck.outline import Node, Part, Word
+from bashcheck.layout import end_line
+from bashcheck.outline import CaseBranch, Node, Part, Word
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.spacing import first_difference
-from bashcheck.rules.base import Finding, Outcome, Rule
-from bashcheck.layout import end_line
 
 
 class _NeedsTree(Rule):
@@ -74,7 +73,7 @@ class Fmt001(_NeedsTree):
 
     id = "BSH-FMT-001"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the lines that break BSH-FMT-001.
 
         Args:
@@ -99,7 +98,7 @@ class Fmt002(_NeedsTree):
 
     id = "BSH-FMT-002"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the lines that break BSH-FMT-002.
 
         Args:
@@ -119,7 +118,7 @@ def _starts_on_opener_line(block: Node) -> bool:
     return any(node.line == block.line for node in block.body)
 
 
-def _function_finding(node: Node) -> Optional[Finding]:
+def _function_finding(node: Node) -> Finding | None:
     if (
         node.kind == "function"
         and node.body_node.kind == "group"
@@ -133,7 +132,7 @@ def _function_finding(node: Node) -> Optional[Finding]:
     return None
 
 
-def _group_finding(node: Node) -> Optional[Finding]:
+def _group_finding(node: Node) -> Finding | None:
     if node.kind != "group" or (
         node.parent is not None and node.parent.kind == "function"
     ):
@@ -153,7 +152,7 @@ def _group_finding(node: Node) -> Optional[Finding]:
     return None
 
 
-def _subshell_finding(node: Node) -> Optional[Finding]:
+def _subshell_finding(node: Node) -> Finding | None:
     if (
         node.kind == "subshell"
         and node.close is not None
@@ -177,7 +176,7 @@ class Fmt003(_NeedsTree):
 
     id = "BSH-FMT-003"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the places that break BSH-FMT-003.
 
         Where braces and parentheses open: a function's `{` is on the
@@ -212,7 +211,7 @@ class Fmt004(_NeedsTree):
 
     id = "BSH-FMT-004"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the lines that break BSH-FMT-004.
 
         Args:
@@ -256,7 +255,7 @@ COMMENT_BEFORE = (
 )
 
 
-def _fault(comment, plan, lines) -> Optional[Finding]:
+def _fault(comment, plan, lines) -> Finding | None:
     got = plan.leading(comment.line)
     if "\t" in got:
         return None  # LAY-001's
@@ -274,7 +273,7 @@ def _fault(comment, plan, lines) -> Optional[Finding]:
     return None
 
 
-def _following_code_line(line: int, lines: list) -> Optional[int]:
+def _following_code_line(line: int, lines: list[str]) -> int | None:
     """The next line that is neither blank nor a comment.
 
     The number of the next line that is neither blank nor a comment, or
@@ -298,7 +297,7 @@ def _following_code_line(line: int, lines: list) -> Optional[int]:
     )
 
 
-def _offsets(following: Optional[int], lines: list) -> tuple:
+def _offsets(following: int | None, lines: list[str]) -> tuple[int, ...]:
     """The offsets from that line's indent at which a comment may sit.
 
     The offsets from that line's indent at which a comment may sit.
@@ -331,7 +330,7 @@ class Fmt005(_NeedsTree):
 
     id = "BSH-FMT-005"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the comments that break BSH-FMT-005.
 
         A comment on its own line is indented like the code under it, or
@@ -353,7 +352,7 @@ class Fmt005(_NeedsTree):
         return [fault for fault in faults if fault is not None]
 
 
-def _judge(node: Node) -> tuple:
+def _judge(node: Node) -> tuple[bool, list[Finding]]:
     """Judge the continuation lines of one command.
 
     (whether the command is wrapped, a finding for each continuation
@@ -388,7 +387,7 @@ def _judge(node: Node) -> tuple:
     ]
 
 
-def _continuation_lines(node: Node, first: int) -> dict:
+def _continuation_lines(node: Node, first: int) -> dict[int, list[Word]]:
     by_line: dict[int, list[Word]] = {}
     for word in node.words_:
         if word.line != first:
@@ -448,7 +447,7 @@ class Fmt006(Rule):
         return outcome
 
 
-def _first_wrong_space(array: Part) -> Optional[int]:
+def _first_wrong_space(array: Part) -> int | None:
     """The first wrong space in a one-line array.
 
     Offset in the array's text of the first wrong space, or None.
@@ -472,7 +471,7 @@ def _first_wrong_space(array: Part) -> Optional[int]:
     return last_end if last_end != len(text) - 1 else None
 
 
-def _wrong_gap(text: str, edges: list) -> Optional[int]:
+def _wrong_gap(text: str, edges: list[tuple[int, int]]) -> int | None:
     """The first gap between elements that is not one space.
 
     The offset of the first gap between elements that is not one space,
@@ -506,7 +505,7 @@ class Fmt007(_NeedsTree):
 
     id = "BSH-FMT-007"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the arrays that break BSH-FMT-007.
 
         Args:
@@ -527,7 +526,9 @@ class Fmt007(_NeedsTree):
                         found[part.line] = finding
         return list(found.values())
 
-    def _finding(self, part: Part, found: dict) -> Optional[Finding]:
+    def _finding(
+        self, part: Part, found: dict[int, Finding]
+    ) -> Finding | None:
         if (
             part.kind != "array"
             or part.end_line != part.line
@@ -548,7 +549,7 @@ class Fmt007(_NeedsTree):
 THEN_OR_DO = re.compile(r"[ \t]*(then|do)\b")
 
 
-def _byte_column(lines: list, line: int, index: int) -> int:
+def _byte_column(lines: list[str], line: int, index: int) -> int:
     """The 1-based byte column of one character of a line.
 
     The 1-based byte column of character `index` of a line.
@@ -589,7 +590,9 @@ def _case_pattern_faults(source):
                     yield fault
 
 
-def _pattern_fault(lines: list, branch) -> Optional[tuple]:
+def _pattern_fault(
+    lines: list[str], branch: CaseBranch
+) -> tuple[int, int, str] | None:
     """A case pattern list that is not written `a | b)`.
 
     A case pattern list that is not written `a | b)`: (line, column,
@@ -632,7 +635,7 @@ class Fmt008(_NeedsTree):
 
     id = "BSH-FMT-008"
 
-    def judge(self, source, config):
+    def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the places that break BSH-FMT-008.
 
         Spacing of `;` before `then` or `do` (none before, one after),

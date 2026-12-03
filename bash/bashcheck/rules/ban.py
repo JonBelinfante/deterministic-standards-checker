@@ -37,9 +37,9 @@ from bashcheck.commands import (
     literal,
 )
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline
-from bashcheck.sources import SourceFile
+from bashcheck.outline import Node, Outline, Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
 
 
 class _CommandBan(TreeRule):
@@ -110,7 +110,7 @@ class _TreeBan(Rule):
     file that has a statement.
     """
 
-    def find(self, tree) -> list[Finding]:
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks the rule in the file.
 
         Args:
@@ -162,7 +162,7 @@ class Ban001(_CommandBan):
 
     id = "BSH-BAN-001"
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-001 finds wrong with a command.
 
         Args:
@@ -186,7 +186,7 @@ class Ban002(_TreeBan):
 
     id = "BSH-BAN-002"
 
-    def find(self, tree):
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-002 in the file.
 
         Args:
@@ -212,7 +212,7 @@ class Ban003(_CommandBan):
 
     id = "BSH-BAN-003"
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-003 finds wrong with a command.
 
         Args:
@@ -236,7 +236,7 @@ class Ban004(_TreeBan):
 
     id = "BSH-BAN-004"
 
-    def find(self, tree):
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-004 in the file.
 
         Args:
@@ -265,7 +265,7 @@ class Ban005(_CommandBan):
 
     id = "BSH-BAN-005"
 
-    def subject(self, node):
+    def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-005 judges a command.
 
         Args:
@@ -276,7 +276,7 @@ class Ban005(_CommandBan):
         """
         return _runs(("source", "."))(node)
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-005 finds wrong with a command.
 
         Args:
@@ -328,7 +328,7 @@ class Ban006(_TreeBan):
 
     id = "BSH-BAN-006"
 
-    def find(self, tree):
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-006 in the file.
 
         Args:
@@ -358,7 +358,7 @@ class Ban007(_TreeBan):
 
     id = "BSH-BAN-007"
 
-    def find(self, tree):
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-007 in the file.
 
         Args:
@@ -393,7 +393,7 @@ class Ban008(_CommandBan):
 
     id = "BSH-BAN-008"
 
-    def subject(self, node):
+    def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-008 judges a command.
 
         Args:
@@ -404,7 +404,7 @@ class Ban008(_CommandBan):
         """
         return _runs(("read",))(node)
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-008 finds wrong with a command.
 
         Args:
@@ -437,7 +437,7 @@ class Ban009(_TreeBan):
 
     id = "BSH-BAN-009"
 
-    def find(self, tree):
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-009 in the file.
 
         Args:
@@ -513,7 +513,7 @@ class Ban010(_TreeBan):
 
     id = "BSH-BAN-010"
 
-    def find(self, tree):
+    def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-010 in the file.
 
         Report `${!name}` (a variable read by name, not `${!array[@]}`
@@ -534,7 +534,7 @@ class Ban011(_CommandBan):
 
     id = "BSH-BAN-011"
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-011 finds wrong with a command.
 
         Args:
@@ -558,7 +558,7 @@ class Ban012(_CommandBan):
 
     id = "BSH-BAN-012"
 
-    def subject(self, node):
+    def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-012 judges a command.
 
         Args:
@@ -569,7 +569,7 @@ class Ban012(_CommandBan):
         """
         return _runs(("echo",))(node)
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-012 finds wrong with a command.
 
         Args:
@@ -594,7 +594,7 @@ class Ban013(_CommandBan):
 
     id = "BSH-BAN-013"
 
-    def subject(self, node):
+    def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-013 judges a command.
 
         Args:
@@ -605,7 +605,7 @@ class Ban013(_CommandBan):
         """
         return _runs(SHELLS)(node)
 
-    def problem(self, node):
+    def problem(self, node: Node) -> str:
         """Say what BSH-BAN-013 finds wrong with a command.
 
         Args:
@@ -629,7 +629,7 @@ SHELL_OPTIONS_WITH_VALUE = frozenset(
 )
 
 
-def runs_command_string(arguments) -> bool:
+def runs_command_string(arguments: list[Word]) -> bool:
     """Say whether `-c` is an option of the shell itself.
 
     True if `-c` is an option of the shell itself: it comes before the

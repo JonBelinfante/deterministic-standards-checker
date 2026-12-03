@@ -12,7 +12,6 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
@@ -25,15 +24,15 @@ from bashcheck.effects import (
 from bashcheck.header import header_of
 from bashcheck.names import read_verb
 from bashcheck.outline import Node, Outline, Part
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assignment_words, iter_parts
 from bashcheck.tables import BUILTINS, PORTABILITY_COMMANDS
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 POSITIONAL = re.compile(r"^\$\{?[#!]?([0-9]+)")
 
 
-def positional_uses(fn: Node) -> list[tuple[Part, Optional[int], bool]]:
+def positional_uses(fn: Node) -> list[tuple[Part, int | None, bool]]:
     """Each use of a positional parameter in a function.
 
     (part, parameter number or None for `$#`/`$*`, inside the value of a
@@ -47,12 +46,14 @@ def positional_uses(fn: Node) -> list[tuple[Part, Optional[int], bool]]:
         The (part, number or None, inside a `local name=` value) of
         each.
     """
-    found: list = []
+    found: list[tuple[Part, int | None, bool]] = []
     _collect_uses(fn, fn, found)
     return found
 
 
-def _collect_uses(node: Node, fn: Node, found: list) -> None:
+def _collect_uses(
+    node: Node, fn: Node, found: list[tuple[Part, int | None, bool]]
+) -> None:
     """Add the positional uses of a node and of everything under it.
 
     Add the positional uses of a node and of everything under it,
@@ -73,7 +74,7 @@ def _collect_uses(node: Node, fn: Node, found: list) -> None:
             _collect_uses(inner, fn, found)
 
 
-def _uses_in(node: Node) -> list:
+def _uses_in(node: Node) -> list[tuple[Part, int | None, bool]]:
     """The positional parameters among the words of one node.
 
     The positional parameters among the words of one node.

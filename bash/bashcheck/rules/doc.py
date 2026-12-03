@@ -6,8 +6,8 @@ __all__ = ["Doc001"]
 
 from bashcheck.config import Thresholds
 from bashcheck.outline import Outline
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
 
 
 class Doc001(TreeRule):

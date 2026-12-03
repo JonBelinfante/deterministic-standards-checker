@@ -20,7 +20,7 @@ from typing import Collection, Iterable
 from bashcheck.commands import calls, effective_command
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
-from bashcheck.outline import Outline, Word
+from bashcheck.outline import Node, Outline, Word
 from bashcheck.sources import SourceFile
 
 
@@ -163,7 +163,7 @@ class CommandRule(TreeRule):
         return outcome
 
     def check_command(
-        self, node, name: str, args: list[Word]
+        self, node: Node, name: str, args: list[Word]
     ) -> Iterable[Finding]:
         """Judge one use of a command.
 

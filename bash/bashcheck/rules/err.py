@@ -22,9 +22,10 @@ from bashcheck.commands import (
     literal,
 )
 from bashcheck.config import Thresholds
-from bashcheck.libraries import imports_runtime
 from bashcheck.header import executable_tree
-from bashcheck.outline import Outline
+from bashcheck.libraries import imports_runtime
+from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -35,7 +36,6 @@ from bashcheck.statements import (
     next_statement,
     words_of,
 )
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
@@ -78,7 +78,7 @@ class Err001(Rule):
         )
 
 
-def _strict_off(node, texts: list) -> list[Finding]:
+def _strict_off(node: Node, texts: list[str | None]) -> list[Finding]:
     """The options of one `set` command that turn strict mode off.
 
     Args:
@@ -98,7 +98,9 @@ def _strict_off(node, texts: list) -> list[Finding]:
     return found
 
 
-def _off_option(node, texts: list, index: int, text: str) -> list[Finding]:
+def _off_option(
+    node: Node, texts: list[str | None], index: int, text: str
+) -> list[Finding]:
     if text == "+o":
         if index + 1 < len(texts) and texts[index + 1] in (
             "pipefail",
@@ -191,7 +193,7 @@ class Err003(TreeRule):
         return outcome
 
 
-def _judge_mktemp(node, made: set) -> list[Finding]:
+def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
     """Check that one `mktemp` result is stored and marked for cleanup.
 
     One `mktemp`: stored in a variable, and that variable appended to
@@ -233,7 +235,7 @@ def _judge_mktemp(node, made: set) -> list[Finding]:
     return []
 
 
-def _stray_additions(tree: Outline, made: set) -> list[Finding]:
+def _stray_additions(tree: Outline, made: set[str]) -> list[Finding]:
     """Additions to `CLEANUP_PATHS` that are not `mktemp` results.
 
     An addition to `CLEANUP_PATHS` of something that is not the result
@@ -321,7 +323,7 @@ def _word_holding(holder, node):
     return None
 
 
-def _recursive(args: list) -> bool:
+def _recursive(args: list[Word]) -> bool:
     return any(
         has_short_option(word, "r")
         or has_short_option(word, "R")
@@ -330,7 +332,7 @@ def _recursive(args: list) -> bool:
     )
 
 
-def _operands(args: list) -> list:
+def _operands(args: list[Word]) -> list[Word]:
     """The arguments that are not options.
 
     The arguments that are not options: everything after `--`, and any
@@ -387,7 +389,7 @@ class Err005(TreeRule):
                     outcome.findings.append(finding)
         return outcome
 
-    def _unguarded(self, operand) -> Optional[Finding]:
+    def _unguarded(self, operand) -> Finding | None:
         """The first expansion in an operand that can be empty.
 
         The first expansion in an operand that is not written

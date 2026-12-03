@@ -16,8 +16,8 @@ import re
 
 from bashcheck.config import Thresholds
 from bashcheck.header import FIELD_NAMES, header_of
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule
+from bashcheck.sources import SourceFile
 
 SHEBANG = "#!/usr/bin/env bash"
 SUPPRESSION = re.compile(

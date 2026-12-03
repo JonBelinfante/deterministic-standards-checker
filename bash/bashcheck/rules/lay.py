@@ -18,14 +18,13 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
 
 from bashcheck.blocks import is_version_guard
 from bashcheck.commands import is_declaration, is_let, literal
 from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule, plural
+from bashcheck.sources import SourceFile
 
 
 def _end_line(node: Node) -> int:
@@ -365,7 +364,7 @@ class Lay003(TreeRule):
 
 
 def _list_findings(
-    opener_line: Optional[int], statements: list[Node]
+    opener_line: int | None, statements: list[Node]
 ) -> list[Finding]:
     """The statements of one list that share a line or end in `;`.
 
@@ -684,7 +683,7 @@ class Lay008(_Chains):
     kind = "andor"
     what = "commands are chained with && or ||"
 
-    def limit(self, config):
+    def limit(self, config: Thresholds) -> int:
         """The most commands BSH-LAY-008 allows in a list.
 
         Args:
@@ -703,7 +702,7 @@ class Lay009(_Chains):
     kind = "pipeline"
     what = "stages are piped together"
 
-    def limit(self, config):
+    def limit(self, config: Thresholds) -> int:
         """The most stages BSH-LAY-009 allows in a pipeline.
 
         Args:
