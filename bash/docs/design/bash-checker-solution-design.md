@@ -432,7 +432,11 @@ flowchart TD
     parser --> grammar
     lexer["lexer<br/>tokens, comments, operators"] --> words["words<br/>quotes, expansions, arrays"]
     lexer --> heredocs["heredocs<br/>here-document bodies"]
+    words --> dollar["dollar<br/>expansions that start with $"]
+    words --> groups["groups<br/>arrays, globs, process substitutions"]
     words --> cursor["cursor<br/>text, position, line and column"]
+    dollar --> cursor
+    groups --> cursor
     heredocs --> cursor
     lexer --> cursor
     subgraph grammar["grammar"]
@@ -455,9 +459,10 @@ flowchart TD
     compound --> statements
 ```
 
-- **Single responsibility.** `cursor` knows positions and nothing about Bash. `words` reads words. `lexer` cuts tokens. Each construct (`if`, `case`, `[[ ]]`, a simple command) is its own class.
+- **Single responsibility.** `cursor` knows positions and nothing about Bash. `words` reads words, with `dollar` and `groups` for what starts with `$` or a bracket. `lexer` cuts tokens. Each construct (`if`, `case`, `[[ ]]`, a simple command) is its own class.
 - **Open for extension.** `commands.py` looks a command up by its first keyword in a table that each construct registers itself in. A new construct is a new class and one line in `parser.py`; `commands.py` does not change.
-- **Dependency inversion.** `words` and `heredocs` need the statement grammar for the inside of `$(..)`, backticks and `$((..))`. They ask a small `Nesting` interface instead. The `Parser` class implements it, so they never import the grammar.
+- **What is built.** `pieces` holds words, parts, redirects and comments; `nodes` holds the nodes and branches; `document` holds the parsed file; `dumping` prints a tree. `kinds` names the strings used often, and `wordbase` holds what the word readers share.
+- **Dependency inversion.** The word readers and `heredocs` need the statement grammar for the inside of `$(..)`, backticks and `$((..))`. They ask a small `Nesting` interface instead. The `Parser` class implements it, so they never import the grammar.
 - **Interface segregation.** Each parser is given only what it uses: `FunctionParser` and `Statements` receive the one function `parse_command` rather than the whole command parser.
 - **Wiring.** `Parser` is the only place where the parts are built and joined. Text inside text is read by a nested `Parser` over the same file, so lines and columns stay true to the file.
 - **Proof.** The refactor changed no verdict: the 1,050 tests, the snapshots and the comparison with `shfmt` are unchanged.
