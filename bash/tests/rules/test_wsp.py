@@ -158,6 +158,10 @@ class Wsp003Rule(unittest.TestCase):
         outcome = run_rule(Wsp003, 'a  |  b\n')
         self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, []))
 
+    def test_before_a_redirection_is_not_this_rules(self):
+        outcome = run_rule(Wsp003, "echo a  >f\n")
+        self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, []))
+
     def test_indentation_is_not_a_run(self):
         outcome = run_rule(Wsp003, 'f() {\n    echo a\n}\n')
         self.assertEqual((outcome.applicable, [(f.line, f.column) for f in outcome.findings]), (True, []))

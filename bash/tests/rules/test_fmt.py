@@ -349,6 +349,9 @@ class Arrays(unittest.TestCase):
         for text in ("a=(1 2 3)\n", "a=()\n", "a+=(x y)\n", "d=(\n  one\n  two\n)\n"):
             self.assertEqual(where(text, "FMT-007"), [], text)
 
+    def test_a_tab_between_elements(self):
+        self.assertEqual(where("a=(1\t2)\n", "FMT-007"), [(1, 5)])
+
     def test_space_after_open_before_close_and_doubled(self):
         self.assertEqual(where("a=( 1 2 3)\n", "FMT-007"), [(1, 4)])
         self.assertEqual(where("a=(1 2 3 )\n", "FMT-007"), [(1, 9)])

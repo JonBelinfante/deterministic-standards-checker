@@ -117,6 +117,11 @@ class Cli009Rule(unittest.TestCase):
         text = self.SCRIPT_NAME + "usage() {\n  cat <<'USAGE'\nx\nUSAGE\n  :\n}\n"
         self.assertEqual(seen(Cli009, text), (True, [(2, 1)]))
 
+    def test_usage_written_as_a_subshell(self):
+        text = self.SCRIPT_NAME + "usage() (\n  cat <<'USAGE'\nx\nUSAGE\n)\n"
+        details = [f.detail for f in run_rule(Cli009, text).findings]
+        self.assertEqual(details, ["`usage` is not one `cat` of a quoted `USAGE` here-document"])
+
     def test_usage_with_an_unquoted_delimiter(self):
         text = self.SCRIPT_NAME + "usage() {\n  cat <<USAGE\nx\nUSAGE\n}\n"
         self.assertEqual(seen(Cli009, text), (True, [(2, 1)]))

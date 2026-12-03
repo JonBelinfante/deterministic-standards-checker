@@ -131,6 +131,9 @@ class TierRules(unittest.TestCase):
     def test_tir_004_wrong_subject(self):
         self.assertEqual(seen(Tir004, 'main() {\n  case "${1}" in\n    *)\n      :\n      ;;\n  esac\n}\n'), (True, [(1, 1)]))
 
+    def test_tir_004_main_written_as_a_subshell(self):
+        self.assertEqual(seen(Tir004, "main() (\n  :\n)\n"), (True, [(1, 1)]))
+
     def test_tir_004_no_main(self):
         self.assertEqual(seen(Tir004, "echo a\n"), (False, []))
 
