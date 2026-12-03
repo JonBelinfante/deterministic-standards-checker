@@ -97,6 +97,14 @@ def resolved(package, node):
     return ".".join(parts + ([node.module] if node.module else []))
 
 
+def from_names(package, node):
+    """The dotted names that one `from` import brings in."""
+    base = resolved(package, node)
+    if node.module is None:
+        return [f"{base}.{a.name}" for a in node.names]
+    return [base]
+
+
 def queries_the_machine(node):
     return (isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES
             and isinstance(node.value, ast.Name) and node.value.id in {"os", "sys", "posix"})
@@ -115,11 +123,7 @@ def imports(module, path, tree):
         if isinstance(node, ast.Import):
             found += [a.name for a in node.names]
         elif isinstance(node, ast.ImportFrom):
-            base = resolved(package, node)
-            if node.module is None:
-                found += [f"{base}.{a.name}" for a in node.names]
-            else:
-                found.append(base)
+            found += from_names(package, node)
     return found
 
 
