@@ -17,6 +17,15 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings
@@ -24,6 +33,14 @@ def seen(rule, text):
 
 
 def main_with(branches):
+    """Return a script whose main loop has these case branches.
+
+    Args:
+        branches: The text of the case branches.
+
+    Returns:
+        The script text.
+    """
     return (
         'main() {\n  while (( $# > 0 )); do\n    case "${1}" in\n'
         + branches
@@ -103,7 +120,7 @@ class Cli004Rule(unittest.TestCase):
     def test_default_value_form(self):
         text = main_with(
             "      --keep)\n        (( $# >= 2 )) || die 2 'needs "
-            'a value\'\n        k="${2:-}"\n        ;;\n'
+            """a value'\n        k="${2:-}"\n        ;;\n"""
         )
         self.assertEqual(seen(Cli004, text), (True, []))
 

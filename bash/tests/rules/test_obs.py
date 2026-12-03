@@ -20,6 +20,15 @@ TRAP = BLOCKS["trap-err"].strip() + "\n"
 
 
 def seen(rule, text):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings
@@ -28,7 +37,7 @@ def seen(rule, text):
 
 class Obs001Rule(unittest.TestCase):
     CALL = 'start_run_log "$@"'
-    N = START.count("\n")  # the line before `main() {`
+    LINES_BEFORE_MAIN = START.count("\n")  # the line before `main() {`
 
     def test_first_statement(self):
         text = (
@@ -46,16 +55,20 @@ class Obs001Rule(unittest.TestCase):
             + self.CALL
             + "\n}\n"
         )
-        self.assertEqual(seen(Obs001, text), (True, [(self.N + 3, 3)]))
+        self.assertEqual(
+            seen(Obs001, text), (True, [(self.LINES_BEFORE_MAIN + 3, 3)])
+        )
 
     def test_after_other_statements_is_reported(self):
         text = START + "main() {\n  parse\n  " + self.CALL + "\n}\n"
-        self.assertEqual(seen(Obs001, text), (True, [(self.N + 2, 3)]))
+        self.assertEqual(
+            seen(Obs001, text), (True, [(self.LINES_BEFORE_MAIN + 2, 3)])
+        )
 
     def test_never_called(self):
         self.assertEqual(
             seen(Obs001, START + "main() {\n  require_commands x\n}\n"),
-            (True, [(self.N + 2, 3)]),
+            (True, [(self.LINES_BEFORE_MAIN + 2, 3)]),
         )
 
     def test_the_call_passes_the_arguments_and_nothing_else(self):
@@ -69,7 +82,7 @@ class Obs001Rule(unittest.TestCase):
             with self.subTest(call=call):
                 self.assertEqual(
                     seen(Obs001, START + "main() {\n  " + call + "\n}\n"),
-                    (True, [(self.N + 2, 3)]),
+                    (True, [(self.LINES_BEFORE_MAIN + 2, 3)]),
                 )
 
     def test_no_main_and_no_function(self):
@@ -127,8 +140,8 @@ class Obs004Rule(unittest.TestCase):
         self.assertEqual(
             seen(
                 Obs004,
-                '  trap \'on_error "${LINENO}" '
-                '"${BASH_COMMAND}"\' ERR # why\n',
+                """  trap 'on_error "${LINENO}" """
+                """"${BASH_COMMAND}"' ERR # why\n""",
             ),
             (True, []),
         )
@@ -137,7 +150,7 @@ class Obs004Rule(unittest.TestCase):
         self.assertEqual(
             seen(
                 Obs004,
-                'trap \'on_error "${LINENO}" "${BASH_COMMAND}"\' EXIT\n',
+                """trap 'on_error "${LINENO}" "${BASH_COMMAND}"' EXIT\n""",
             ),
             (True, [(1, 1)]),
         )

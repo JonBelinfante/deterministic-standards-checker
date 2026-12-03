@@ -9,6 +9,16 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text, config=None):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+        config: The thresholds, or None for the defaults.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text, config)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings
@@ -79,7 +89,15 @@ class Fun003Rule(unittest.TestCase):
 
 
 def reader(*lines, name="check_cache"):
-    """A script with one function whose body is these lines."""
+    """Return a script with one function that has these lines.
+
+    Args:
+        *lines: The lines of the function body.
+        name: The function name.
+
+    Returns:
+        The script text.
+    """
     return f"{name}() {{\n" + "".join(f"  {line}\n" for line in lines) + "}\n"
 
 

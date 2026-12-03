@@ -1,12 +1,21 @@
 # python-kind: test
-"""Tests for LIB-001 to LIB-005 (lib.py) and the library parts of REQ-002, STX-001 and CFG-008 (decision 021)."""
+"""Tests for LIB-001 to LIB-005 (lib.py).
+
+Also the library parts of REQ-002, STX-001 and CFG-008 (decision 021).
+"""
+from pathlib import Path
 import unittest
 
-from bashcheck.libraries import is_library_call
-from bashcheck.rules.cfg import Cfg008
-from bashcheck.rules.lib import Lib001, Lib002, Lib003, Lib004, Lib005
-from bashcheck.rules.req import Req002
 from bashcheck.config import Thresholds
+from bashcheck.libraries import is_library_call
+from bashcheck.rules.cfg import Cfg005, Cfg008
+from bashcheck.rules.err import Err007
+from bashcheck.rules.flo import Flo006
+from bashcheck.rules.lib import Lib001, Lib002, Lib003, Lib004, Lib005
+from bashcheck.rules.obs import Obs002
+from bashcheck.rules.req import Req002
+from bashcheck.rules.stx import Stx101, Stx103
+from bashcheck.tier import missing_functions, tier_of
 from tests.helpers import TESTDATA, run_rule, source
 
 NAME = 'readonly SCRIPT_NAME="${0##*/}"\n'
@@ -15,6 +24,16 @@ LIB_DIR = 'readonly LIB_DIR="${LIB_DIR:-}"\n'
 
 
 def seen(rule, text, path=None):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+        path: The file name to judge it under.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = (
         run_rule(rule, text)
         if path is None
@@ -267,6 +286,15 @@ LIBRARY = "# script-kind: library\n# Purpose: x\n# Requires: none\n"
 
 
 def library(depends, body):
+    """Return a library script with this dependency line and body.
+
+    Args:
+        depends: The Depends value, or None for no line.
+        body: The text after the header.
+
+    Returns:
+        The script text.
+    """
     return (
         LIBRARY
         + ("# Depends: " + depends + "\n" if depends is not None else "")
@@ -383,12 +411,12 @@ class Lib003Rule(unittest.TestCase):
 
 
 def runtime_text():
-    import os
+    """Return the text of the reference runtime.sh.
 
-    with open(
-        os.path.join(TESTDATA, "comfort", "runtime.sh"), encoding="utf-8"
-    ) as f:
-        return f.read()
+    Returns:
+        The script text.
+    """
+    return Path(TESTDATA, "comfort", "runtime.sh").read_text(encoding="utf-8")
 
 
 class Lib004Rule(unittest.TestCase):
@@ -443,9 +471,6 @@ class Lib004Rule(unittest.TestCase):
         self.assertEqual(seen(Lib004, text, "runtime.sh"), (True, [(1, 1)]))
 
     def test_the_other_rules_leave_it_alone(self):
-        from bashcheck.rules.cfg import Cfg005
-        from bashcheck.rules.flo import Flo006
-        from bashcheck.rules.stx import Stx101, Stx103
 
         for rule in (Cfg005, Flo006, Stx101, Stx103):
             with self.subTest(rule=rule.__name__):
@@ -539,7 +564,11 @@ class Lib005Rule(unittest.TestCase):
 
 
 class RuntimeImportInOtherRules(unittest.TestCase):
-    """A script that imports runtime.sh is not asked for what the import supplies, and may not redefine it."""
+    """A script that imports runtime.sh.
+
+    A script that imports runtime.sh is not asked for what the import
+    supplies, and may not redefine it.
+    """
 
     IMPORT = HEAD + 'source "${SCRIPT_DIR}runtime.sh"\n'
 
@@ -556,9 +585,6 @@ class RuntimeImportInOtherRules(unittest.TestCase):
         )
 
     def test_the_state_it_declares_is_not_declared_again(self):
-        from bashcheck.rules.err import Err007
-        from bashcheck.rules.obs import Obs002
-
         self.assertEqual(
             seen(Obs002, self.IMPORT + "f() {\n  log INFO x\n}\n"), (True, [])
         )
@@ -574,9 +600,6 @@ class RuntimeImportInOtherRules(unittest.TestCase):
         )
 
     def test_the_import_makes_a_script_medium_and_supplies_its_functions(self):
-        from bashcheck.config import Thresholds
-        from bashcheck.tier import missing_functions, tier_of
-
         text = (
             self.IMPORT
             + "\n# Usage.\nusage() {\n  :\n}\n\n# Entry.\nmain() {\n  :\n}\n"

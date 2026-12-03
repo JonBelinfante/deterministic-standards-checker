@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for DOC-001 (doc.py), NAM-001..007 (nam.py), UNU-001..003 (unu.py) and STX (stx.py)."""
+"""Tests for the DOC, NAM, UNU and STX rules.
+
+DOC-001 (doc.py), NAM-001..007 (nam.py), UNU-001..003 (unu.py) and STX
+(stx.py).
+"""
 import unittest
 
 from bashcheck.canonical import BLOCKS
@@ -31,6 +35,17 @@ GUARD = BLOCKS["version-guard"].strip() + "\n"
 
 
 def seen(rule, text, path="test.sh", config=None):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+        path: The file name to judge it under.
+        config: The thresholds, or None for the defaults.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = rule().check(
         SourceFile(path, text.encode("utf-8")), config or Thresholds()
     )
@@ -147,7 +162,14 @@ class Nam005Rule(unittest.TestCase):
 
 
 def named(name):
-    """A script that defines one function with this name."""
+    """Return a script that defines one function with this name.
+
+    Args:
+        name: The function name.
+
+    Returns:
+        The script text.
+    """
     return f"{name}() {{\n  :\n}}\n"
 
 

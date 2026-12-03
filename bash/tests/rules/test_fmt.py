@@ -6,7 +6,7 @@ Run from the repository root:  python3 -B -m unittest discover -s tests
 column.
 """
 import glob
-import os
+from pathlib import Path
 import unittest
 
 from bashcheck.rules.fmt import (
@@ -22,33 +22,62 @@ from bashcheck.rules.fmt import (
 from tests.helpers import DATA, ROOT, TESTDATA, run_rules, where as rule_where
 
 FMT = {
-    f"FMT-00{index}": c
-    for index, c in enumerate(
+    f"FMT-00{index}": rule_class
+    for index, rule_class in enumerate(
         [Fmt001, Fmt002, Fmt003, Fmt004, Fmt005, Fmt006, Fmt007, Fmt008], 1
     )
 }
 
 
 def found(text, rules=("FMT-001", "FMT-002")):
-    """(rule, line) for the given rules; FMT-001 and FMT-002 unless asked otherwise."""
-    return [(f.rule, f.line) for f in run_rules([FMT[r] for r in rules], text)]
+    """Return what the given rules find in the text.
+
+    Args:
+        text: The script text.
+        rules: The identifiers of the rules to run.
+
+    Returns:
+        A (rule, line) pair for each finding.
+    """
+    return [
+        (finding.rule, finding.line)
+        for finding in run_rules([FMT[rule_name] for rule_name in rules], text)
+    ]
 
 
 def where(text, rule):
-    """(line, column) of each finding of one rule."""
+    """Return where one rule reports in the text.
+
+    Args:
+        text: The script text.
+        rule: The rule identifier.
+
+    Returns:
+        The (line, column) of each finding.
+    """
     return rule_where(FMT[rule], text)
 
 
 def read(*parts):
-    with open(os.path.join(*parts), encoding="utf-8") as f:
-        return f.read()
+    """Return the text of a file.
+
+    Args:
+        *parts: The parts of the path.
+
+    Returns:
+        The file text.
+    """
+    return Path(*parts).read_text(encoding="utf-8")
 
 
 F1, F2 = "FMT-001", "FMT-002"
 
 
 class Bodies(unittest.TestCase):
-    """FMT-001: a body is two spaces deeper than the line holding its opener."""
+    """Tests for FMT-001.
+
+    A body is two spaces deeper than the line holding its opener.
+    """
 
     def test_correct_layout_has_no_findings(self):
         self.assertEqual(
@@ -208,7 +237,7 @@ class Conventions(unittest.TestCase):
 
     def test_findings_are_in_line_order(self):
         result = found("if a; then\n    b\n  fi\n")
-        self.assertEqual(result, sorted(result, key=lambda x: x[1]))
+        self.assertEqual(result, sorted(result, key=lambda item: item[1]))
 
     def test_same_input_same_output(self):
         text = "f() {\n    echo a\n  }\n"
@@ -216,9 +245,9 @@ class Conventions(unittest.TestCase):
 
     def test_every_finding_says_what_is_wrong(self):
         text = "f() {\n    echo a\n}\n"
-        f = run_rules(list(FMT.values()), text)[0]
+        finding = run_rules(list(FMT.values()), text)[0]
         self.assertEqual(
-            (f.col, f.detail),
+            (finding.col, finding.detail),
             (
                 1,
                 "a command in this block should be indented 2 spaces, found 4",
@@ -226,40 +255,60 @@ class Conventions(unittest.TestCase):
         )
 
 
+def golden_cases():
+    """Yield each golden case of the eight rules.
+
+    Yields:
+        The rule identifier and the path of the case.
+    """
+    for number in range(1, 9):
+        rule = f"FMT-00{number}"
+        for kind in ("pass", "fail"):
+            pattern = Path(TESTDATA, "golden", f"BSH-{rule}", kind, "*.sh")
+            for path in sorted(glob.glob(str(pattern))):
+                yield rule, path
+
+
+def mangled_cases():
+    """Yield each reformatted variant.
+
+    Yields:
+        The kind of change and the path of the file.
+    """
+    for kind in ("indent4", "case-not-indented", "tabs"):
+        pattern = Path(TESTDATA, "mangled", f"*.{kind}.sh")
+        for path in sorted(glob.glob(str(pattern))):
+            yield kind, path
+
+
 class AgainstTheProject(unittest.TestCase):
-    """The golden cases and reference scripts decide what these rules mean."""
+    """The golden cases and reference scripts decide the meaning.
+
+    They decide what these rules mean.
+    """
 
     root = ROOT
 
     def test_golden_cases_of_all_eight_rules(self):
         seen = 0
-        for number in range(1, 9):
-            rule = f"FMT-00{number}"
-            for kind in ("pass", "fail"):
-                for path in sorted(
-                    glob.glob(
-                        os.path.join(
-                            TESTDATA, "golden", f"BSH-{rule}", kind, "*.sh"
-                        )
-                    )
-                ):
-                    seen += 1
-                    want = [
-                        tuple(int(n) for n in w.split(":"))
-                        for w in read(path[:-3] + ".expected").split()
-                    ]
-                    with self.subTest(case=os.path.relpath(path, self.root)):
-                        self.assertEqual(where(read(path), rule), want)
+        for rule, path in golden_cases():
+            seen += 1
+            want = [
+                tuple(int(number) for number in word.split(":"))
+                for word in read(path[:-3] + ".expected").split()
+            ]
+            with self.subTest(case=str(Path(path).relative_to(self.root))):
+                self.assertEqual(where(read(path), rule), want)
         self.assertGreaterEqual(seen, 20)
 
     def test_reference_scripts_have_no_findings(self):
-        paths = sorted(glob.glob(os.path.join(TESTDATA, "comfort", "*.sh")))
-        paths.append(os.path.join(TESTDATA, "format", "constructs.sh"))
+        paths = sorted(glob.glob(str(Path(TESTDATA, "comfort", "*.sh"))))
+        paths.append(str(Path(TESTDATA, "format", "constructs.sh")))
         self.assertEqual(
             len(paths), 7
         )  # five comfort scripts, runtime.sh and the constructs file
         for path in paths:
-            with self.subTest(file=os.path.basename(path)):
+            with self.subTest(file=Path(path).name):
                 self.assertEqual(found(read(path)), [])
 
     def test_layout_scenarios_snapshot(self):
@@ -283,28 +332,28 @@ class AgainstTheProject(unittest.TestCase):
         for name, want in expected.items():
             with self.subTest(file=name):
                 self.assertEqual(
-                    found(read(os.path.join(DATA, "layout", name + ".sh"))),
-                    want,
+                    found(read(str(Path(DATA, "layout", name + ".sh")))), want
                 )
 
     def test_reformatted_variants_are_all_caught_where_indentation_differs(
         self,
     ):
-        for kind in ("indent4", "case-not-indented", "tabs"):
-            for path in sorted(
-                glob.glob(os.path.join(TESTDATA, "mangled", f"*.{kind}.sh"))
-            ):
-                with self.subTest(file=os.path.basename(path)):
-                    text = read(path)
-                    result = found(text)
-                    if kind == "tabs":
-                        self.assertEqual(result, [])  # LAY-001 owns tabs
-                    else:
-                        self.assertTrue(result)
+        for kind, path in mangled_cases():
+            with self.subTest(file=Path(path).name):
+                text = read(path)
+                result = found(text)
+                if kind == "tabs":
+                    self.assertEqual(result, [])  # LAY-001 owns tabs
+                else:
+                    self.assertTrue(result)
 
 
 class Braces(unittest.TestCase):
-    """FMT-003: name() { on one line; a group or multi-line subshell opens and closes on lines of its own."""
+    """Tests for FMT-003.
+
+    name() { on one line; a group or multi-line subshell opens and
+    closes on lines of its own.
+    """
 
     def test_brace_on_the_next_line(self):
         self.assertEqual(where("f()\n{\n  echo a\n}\n", "FMT-003"), [(2, 1)])
@@ -313,9 +362,11 @@ class Braces(unittest.TestCase):
         self.assertEqual(where("{ echo a; echo b; }\n", "FMT-003"), [(1, 1)])
 
     def test_these_are_not_fmt_003(self):
-        """A function body on the line of its brace, a group of one
+        """These are not reported by FMT-003.
+
+        A function body on the line of its brace, a group of one
         statement written on one line, and a closer attached to the last
-        command are not FMT-003's (LAY-004 reports them).
+        command are left to LAY-004, which reports them.
         """
         self.assertEqual(where("f() { echo a; }\n", "FMT-003"), [])
         self.assertEqual(where("{ a; }\n", "FMT-003"), [])
@@ -338,7 +389,10 @@ class Braces(unittest.TestCase):
 
 
 class Continuations(unittest.TestCase):
-    """FMT-004: continuation lines two spaces from the line that anchors them."""
+    """Tests for FMT-004.
+
+    Continuation lines two spaces from the line that anchors them.
+    """
 
     def test_backslash_continuation(self):
         self.assertEqual(where("cmd one \\\n    two\n", "FMT-004"), [(2, 1)])
@@ -575,26 +629,31 @@ class Spacing(unittest.TestCase):
 
 
 class IsolatedCases(unittest.TestCase):
-    """One construct per file, so each result stands alone (tests/data/cases/expected.txt)."""
+    """One construct per file, so each result stands alone.
+
+    The results are in tests/data/cases/expected.txt.
+    """
 
     def test_every_case_matches_the_reviewed_results(self):
         with open(
-            os.path.join(DATA, "cases", "expected.txt"), encoding="utf-8"
-        ) as f:
+            str(Path(DATA, "cases", "expected.txt")), encoding="utf-8"
+        ) as handle:
             expected = dict(
-                line.rstrip("\n").split(": ", 1) for line in f if line.strip()
+                line.rstrip("\n").split(": ", 1)
+                for line in handle
+                if line.strip()
             )
         names = sorted(
-            os.path.basename(p)[:-3]
-            for p in glob.glob(os.path.join(DATA, "cases", "*.sh"))
+            Path(path).name[:-3]
+            for path in glob.glob(str(Path(DATA, "cases", "*.sh")))
         )
         self.assertEqual(names, sorted(expected))
         self.assertGreaterEqual(len(names), 81)
         for name in names:
-            text = read(os.path.join(DATA, "cases", name + ".sh"))
+            text = read(str(Path(DATA, "cases", name + ".sh")))
             got = " ".join(
-                f"{f.rule}@{f.line}:{f.col}"
-                for f in run_rules(list(FMT.values()), text)
+                f"{finding.rule}@{finding.line}:{finding.col}"
+                for finding in run_rules(list(FMT.values()), text)
             )
             with self.subTest(case=name):
                 self.assertEqual(got, expected[name])

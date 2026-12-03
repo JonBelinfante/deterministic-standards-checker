@@ -16,6 +16,15 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings
@@ -249,15 +258,18 @@ class Cfg006Rule(unittest.TestCase):
 
     def test_environment_value_checked_in_check_environment(self):
         text = (
-            'readonly KEEP_DAYS="${KEEP_DAYS:-14}"\ncheck_environment() {\n  require_integer KEEP_DAYS "${KEEP_DAYS}"\n}\n'
+            'readonly KEEP_DAYS="${KEEP_DAYS:-14}"\ncheck_environment() {\n'
+            '  require_integer KEEP_DAYS "${KEEP_DAYS}"\n}\n'
             'main() {\n  find . -mtime "+${KEEP_DAYS}"\n}\n'
         )
         self.assertEqual(seen(Cfg006, text), (True, []))
 
     def test_check_by_pattern(self):
         text = (
-            'main() {\n  case "${1}" in\n    --max-count)\n      max_count="${2}"\n      ;;\n  esac\n'
-            '  [[ "${max_count}" =~ ${INTEGER_PATTERN} ]] || die 2 x\n  seq "${max_count}"\n}\n'
+            'main() {\n  case "${1}" in\n    --max-count)\n'
+            '      max_count="${2}"\n      ;;\n  esac\n'
+            '  [[ "${max_count}" =~ ${INTEGER_PATTERN} ]] || die 2 x\n'
+            '  seq "${max_count}"\n}\n'
         )
         self.assertEqual(seen(Cfg006, text), (True, []))
 
@@ -277,7 +289,10 @@ class Cfg006Rule(unittest.TestCase):
 
 class Cfg007Rule(unittest.TestCase):
     CHECKED = (
-        'readonly A="${A:-}"\ncheck_environment() {\n  if [[ -z "${A}" ]]; then\n    die 2 \'A must be set\'\n  fi\n}\n'
+        'readonly A="${A:-}"\ncheck_environment() {\n'
+        '  if [[ -z "${A}" ]]; then\n'
+        "    die 2 'A must be set'\n"
+        "  fi\n}\n"
         "main() {\n  check_environment\n}\n"
     )
 

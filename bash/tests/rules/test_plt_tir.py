@@ -2,7 +2,6 @@
 """Tests for PLT-001..005 (plt.py) and TIR-001..004 (tir.py)."""
 import unittest
 
-from bashcheck.canonical import BLOCKS
 from bashcheck.config import Thresholds
 from bashcheck.rules.plt import Plt001, Plt002, Plt003, Plt004, Plt005
 from bashcheck.rules.tir import Tir001, Tir002, Tir003, Tir004
@@ -20,6 +19,16 @@ MEDIUM = (
 
 
 def seen(rule, text, config=None):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+        config: The thresholds, or None for the defaults.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text, config)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings
@@ -138,7 +147,15 @@ class Plt005Rule(unittest.TestCase):
 
 
 def functions_text(names):
-    return "".join(f"{n}() {{\n  :\n}}\n" for n in names)
+    """Return a script that defines a function for each name.
+
+    Args:
+        names: The function names.
+
+    Returns:
+        The script text.
+    """
+    return "".join(f"{name}() {{\n  :\n}}\n" for name in names)
 
 
 class TierRules(unittest.TestCase):
@@ -189,8 +206,10 @@ class TierRules(unittest.TestCase):
 
     def test_tir_004_default_branch_must_do_something(self):
         text = (
-            'main() {\n  case "${1:-}" in\n    -h | --help)\n      usage\n      ;;\n    -*)\n'
-            '      die 2 "unknown option: ${1} (try --help)"\n      ;;\n    *)\n      ;;\n  esac\n}\n'
+            'main() {\n  case "${1:-}" in\n    -h | --help)\n      usage\n'
+            "      ;;\n    -*)\n"
+            '      die 2 "unknown option: ${1} (try --help)"\n      ;;\n'
+            "    *)\n      ;;\n  esac\n}\n"
         )
         self.assertEqual(seen(Tir004, text), (True, [(9, 5)]))
 

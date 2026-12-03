@@ -19,6 +19,16 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text, config=None):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+        config: The thresholds, or None for the defaults.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text, config)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings
@@ -128,7 +138,7 @@ class Flo006Rule(unittest.TestCase):
         self.assertEqual(seen(Flo006, "cmd\n"), (False, []))
 
     def test_handler_named_inside_a_trap_string(self):
-        text = 'h() {\n  local s="${?}"\n}\ntrap \'h "${LINENO}"\' ERR\n'
+        text = """h() {\n  local s="${?}"\n}\ntrap 'h "${LINENO}"' ERR\n"""
         self.assertEqual(
             seen(Flo006, text), (False, [])
         )  # the only use is the handler's first line, which is allowed

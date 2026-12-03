@@ -106,7 +106,11 @@ class Wsp001TrailingWhitespace(unittest.TestCase):
 
 
 class Wsp002Rule(unittest.TestCase):
-    """BSH-WSP-002: No blank line directly after an opener (`{`, `then`, `do`, `else`, `(`) or directly before a closer (`}`, `fi`, `done`, `esac`, `)`)."""
+    """Tests for BSH-WSP-002.
+
+    No blank line directly after an opener (`{`, `then`, `do`, `else`,
+    `(`) or directly before a closer (`}`, `fi`, `done`, `esac`, `)`).
+    """
 
     def test_blank_after(self):
         outcome = run_rule(Wsp002, "f() {\n\n  :\n}\n")
@@ -292,7 +296,10 @@ class Wsp002Rule(unittest.TestCase):
 
 
 class Wsp003Rule(unittest.TestCase):
-    """BSH-WSP-003: No run of two or more spaces between tokens, apart from indentation."""
+    """Tests for BSH-WSP-003.
+
+    No run of two or more spaces between tokens, apart from indentation.
+    """
 
     def test_extra_space(self):
         outcome = run_rule(Wsp003, "echo a  b\n")
@@ -452,7 +459,11 @@ class Wsp003Rule(unittest.TestCase):
 
 
 class Wsp004Rule(unittest.TestCase):
-    """BSH-WSP-004: An inline comment has exactly one space before `#`, and `#` is followed by exactly one space (except `#!` on the first line)."""
+    """Tests for BSH-WSP-004.
+
+    An inline comment has exactly one space before `#`, and `#` is
+    followed by exactly one space (except `#!` on the first line).
+    """
 
     def test_two_spaces_before(self):
         outcome = run_rule(Wsp004, "echo a   # note\n")
@@ -587,7 +598,10 @@ class Wsp004Rule(unittest.TestCase):
 
 
 class Wsp005Rule(unittest.TestCase):
-    """BSH-WSP-005: One space inside `[[ ]]`, `(( ))`, `$(( ))` and `{ ...; }`."""
+    """Tests for BSH-WSP-005.
+
+    One space inside `[[ ]]`, `(( ))`, `$(( ))` and `{ ...; }`.
+    """
 
     def test_(self):
         outcome = run_rule(Wsp005, "((x + 1))\n")
@@ -602,7 +616,7 @@ class Wsp005Rule(unittest.TestCase):
             (True, [(1, 3)]),
         )
 
-    def test__2(self):
+    def test_command_substitution(self):
         outcome = run_rule(Wsp005, "x=$( echo a )\n")
         self.assertEqual(
             (
@@ -683,7 +697,7 @@ class Wsp005Rule(unittest.TestCase):
             (True, []),
         )
 
-    def test__2_3(self):
+    def test_arithmetic_expansion(self):
         outcome = run_rule(Wsp005, "echo $((x))\n")
         self.assertEqual(
             (
@@ -750,7 +764,10 @@ class Wsp005Rule(unittest.TestCase):
 
 
 class Wsp006Rule(unittest.TestCase):
-    """BSH-WSP-006: One space either side of `|`, `||`, `&&`, `>`, `>>`, `<` and `<<<`."""
+    """Tests for BSH-WSP-006.
+
+    One space either side of `|`, `||`, `&&`, `>`, `>>`, `<` and `<<<`.
+    """
 
     def test_pipe(self):
         outcome = run_rule(Wsp006, "a|b\n")
@@ -901,7 +918,11 @@ class Wsp006Rule(unittest.TestCase):
 
 
 class Wsp007Rule(unittest.TestCase):
-    """BSH-WSP-007: A line-continuation backslash has one space before it and nothing after it."""
+    """Tests for BSH-WSP-007.
+
+    A line-continuation backslash has one space before it and nothing
+    after it.
+    """
 
     def test_none_before(self):
         outcome = run_rule(Wsp007, "echo a\\\n  b\n")

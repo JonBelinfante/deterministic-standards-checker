@@ -1,5 +1,8 @@
 # python-kind: test
-"""Tests for VER-001/002 (ver.py), OPT-001 to OPT-004 (opt.py) and LOC-001 (loc.py)."""
+"""Tests for the VER, OPT and LOC rules.
+
+VER-001/002 (ver.py), OPT-001 to OPT-004 (opt.py) and LOC-001 (loc.py).
+"""
 import unittest
 
 from bashcheck.canonical import BLOCKS
@@ -12,6 +15,15 @@ GUARD = BLOCKS["version-guard"].strip() + "\n"
 
 
 def seen(rule, text):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings

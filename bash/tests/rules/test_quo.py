@@ -6,7 +6,7 @@ Run from the repository root:  python3 -B -m unittest discover -s tests
 bytes.
 """
 import glob
-import os
+from pathlib import Path
 import unittest
 
 from bashcheck.rules.quo import Quo001, Quo002, Quo003, Quo004, Quo005
@@ -14,18 +14,33 @@ from tests.helpers import DATA, ROOT, TESTDATA, run_rule, where as rule_where
 
 
 def found(text):
+    """Return where QUO-001 reports in the text.
+
+    Args:
+        text: The script text.
+
+    Returns:
+        The (line, column) of each finding.
+    """
     return rule_where(Quo001, text)
 
 
 def read(*parts):
-    with open(os.path.join(*parts), encoding="utf-8") as f:
-        return f.read()
+    """Return the text of a file.
+
+    Args:
+        *parts: The parts of the path.
+
+    Returns:
+        The file text.
+    """
+    return Path(*parts).read_text(encoding="utf-8")
 
 
 class WhatIsChecked(unittest.TestCase):
     def test_quoted_expansions_pass(self):
         self.assertEqual(
-            found('printf \'%s\\n\' "${x}" "$(date)" "$y" "a ${z} b"\n'), []
+            found("""printf '%s\\n' "${x}" "$(date)" "$y" "a ${z} b"\n"""), []
         )
 
     def test_unquoted_variable_and_substitution(self):
@@ -178,7 +193,10 @@ class Details(unittest.TestCase):
     def test_findings_in_order_and_worded(self):
         text = "echo $b $a\n"
         fs = run_rule(Quo001, text).findings
-        self.assertEqual([(f.line, f.column) for f in fs], [(1, 6), (1, 9)])
+        self.assertEqual(
+            [(finding.line, finding.column) for finding in fs],
+            [(1, 6), (1, 9)],
+        )
         self.assertIn("not in double quotes", fs[0].detail)
 
     def test_same_input_same_output(self):
@@ -194,27 +212,25 @@ class AgainstTheProject(unittest.TestCase):
         for kind in ("pass", "fail"):
             for path in sorted(
                 glob.glob(
-                    os.path.join(
-                        TESTDATA, "golden", "BSH-QUO-001", kind, "*.sh"
-                    )
+                    str(Path(TESTDATA, "golden", "BSH-QUO-001", kind, "*.sh"))
                 )
             ):
                 seen += 1
                 want = [
-                    tuple(int(n) for n in w.split(":"))
-                    for w in read(path[:-3] + ".expected").split()
+                    tuple(int(number) for number in word.split(":"))
+                    for word in read(path[:-3] + ".expected").split()
                 ]
-                with self.subTest(case=os.path.basename(path)):
+                with self.subTest(case=Path(path).name):
                     self.assertEqual(found(read(path)), want)
         self.assertGreaterEqual(
             seen, 7
         )  # a floor, so adding golden cases never breaks it
 
     def test_reference_scripts_have_no_findings(self):
-        paths = sorted(glob.glob(os.path.join(TESTDATA, "comfort", "*.sh")))
-        paths.append(os.path.join(TESTDATA, "format", "constructs.sh"))
+        paths = sorted(glob.glob(str(Path(TESTDATA, "comfort", "*.sh"))))
+        paths.append(str(Path(TESTDATA, "format", "constructs.sh")))
         for path in paths:
-            with self.subTest(file=os.path.basename(path)):
+            with self.subTest(file=Path(path).name):
                 self.assertEqual(found(read(path)), [])
 
     def test_quoting_file_counts_are_stable(self):
@@ -254,7 +270,7 @@ class Quo002Rule(unittest.TestCase):
             (True, [(1, 6)]),
         )
 
-    def test__2(self):
+    def test_quoted_at(self):
         outcome = run_rule(Quo002, 'echo "$@"\n')
         self.assertEqual(
             (
@@ -267,7 +283,7 @@ class Quo002Rule(unittest.TestCase):
             (True, []),
         )
 
-    def test__2_3(self):
+    def test_unquoted_star(self):
         outcome = run_rule(Quo002, "echo $*\n")
         self.assertEqual(
             (
@@ -280,7 +296,7 @@ class Quo002Rule(unittest.TestCase):
             (True, [(1, 6)]),
         )
 
-    def test__2_3_4(self):
+    def test_quoted_star(self):
         outcome = run_rule(Quo002, 'echo "$*"\n')
         self.assertEqual(
             (
@@ -293,7 +309,7 @@ class Quo002Rule(unittest.TestCase):
             (True, [(1, 7)]),
         )
 
-    def test__2_3_4_5(self):
+    def test_braced_at(self):
         outcome = run_rule(Quo002, "echo ${@}\n")
         self.assertEqual(
             (
@@ -348,7 +364,11 @@ class Quo002Rule(unittest.TestCase):
 
 
 class Quo003Rule(unittest.TestCase):
-    """BSH-QUO-003: Variables use braces (`"${name}"`), except positional and special parameters (`$1`, `$@`, `$?`, `$#`)."""
+    """Tests for BSH-QUO-003.
+
+    Variables use braces (`"${name}"`), except positional and special
+    parameters (`$1`, `$@`, `$?`, `$#`).
+    """
 
     def test_unbraced(self):
         outcome = run_rule(Quo003, "echo $x\n")
@@ -443,7 +463,11 @@ class Quo003Rule(unittest.TestCase):
 
 
 class Quo004Rule(unittest.TestCase):
-    """BSH-QUO-004: Single quotes for strings with no expansion; double quotes only when expanding."""
+    """Tests for BSH-QUO-004.
+
+    Single quotes for strings with no expansion; double quotes only when
+    expanding.
+    """
 
     def test_no_expansion(self):
         outcome = run_rule(Quo004, 'echo "plain"\n')
@@ -485,7 +509,7 @@ class Quo004Rule(unittest.TestCase):
         )
 
     def test_holds_a_single_quote(self):
-        outcome = run_rule(Quo004, 'echo "it\'s"\n')
+        outcome = run_rule(Quo004, """echo "it's"\n""")
         self.assertEqual(
             (
                 outcome.applicable,
@@ -538,7 +562,12 @@ class Quo004Rule(unittest.TestCase):
 
 
 class Quo005Rule(unittest.TestCase):
-    """BSH-QUO-005: The right-hand side of `=~` is an unquoted expansion of a `readonly` pattern constant (`[[ "${v}" =~ ${INTEGER_PATTERN} ]]`), never an inline literal."""
+    """Tests for BSH-QUO-005.
+
+    The right-hand side of `=~` is an unquoted expansion of a `readonly`
+    pattern constant (`[[ "${v}" =~ ${INTEGER_PATTERN} ]]`), never an
+    inline literal.
+    """
 
     def test_constant(self):
         outcome = run_rule(Quo005, "readonly P='^a$'\n[[ $v =~ ${P} ]]\n")

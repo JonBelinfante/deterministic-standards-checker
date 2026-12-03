@@ -8,6 +8,16 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text, config=None):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+        config: The thresholds, or None for the defaults.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text, config)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings

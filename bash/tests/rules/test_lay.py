@@ -1,9 +1,11 @@
 # python-kind: test
-"""Tests for LAY-001 to LAY-011 (bashcheck/rules/lay.py): one class per
-rule, each scenario run on its own.
+"""Tests for LAY-001 to LAY-011 (bashcheck/rules/lay.py).
 
-Run from the repository root:  python3 -B -m unittest discover -s tests
--t . -v
+One class per rule, each scenario run on its own.
+
+Run from the repository root:
+
+    python3 -B -m unittest discover -s tests -t . -v
 """
 import unittest
 
@@ -119,7 +121,11 @@ class Lay001Rule(unittest.TestCase):
 
 
 class Lay002Rule(unittest.TestCase):
-    """BSH-LAY-002: Top-level groups are separated by exactly one blank line, and there is none inside a group."""
+    """Tests for BSH-LAY-002.
+
+    Top-level groups are separated by exactly one blank line, and there
+    is none inside a group.
+    """
 
     def test_functions_touching(self):
         outcome = run_rule(Lay002, "f() {\n  :\n}\ng() {\n  :\n}\n")
@@ -275,7 +281,11 @@ class Lay002Rule(unittest.TestCase):
 
 
 class Lay003Rule(unittest.TestCase):
-    """BSH-LAY-003: `then` and `do` share the line with `if`, `while`, `for` (`; then`): neither starts a line of its own."""
+    """Tests for BSH-LAY-003.
+
+    `then` and `do` share the line with `if`, `while`, `for` (`; then`):
+    neither starts a line of its own.
+    """
 
     def test_then(self):
         outcome = run_rule(Lay003, "if a\nthen\n  :\nfi\n")
@@ -491,7 +501,10 @@ class Lay004Rule(unittest.TestCase):
 
 
 class Lay005Rule(unittest.TestCase):
-    """BSH-LAY-005: Maximum line length: the threshold `max_line_length`."""
+    """Tests for BSH-LAY-005.
+
+    Maximum line length: the threshold `max_line_length`.
+    """
 
     def test_too_long(self):
         outcome = run_rule(Lay005, "echo " + "a" * 120 + "\n")
@@ -573,7 +586,11 @@ class Lay005Rule(unittest.TestCase):
 
 
 class Lay006Rule(unittest.TestCase):
-    """BSH-LAY-006: Maximum function length, from the `name() {` line to the closing brace: `max_function_lines`."""
+    """Tests for BSH-LAY-006.
+
+    Maximum function length, from the `name() {` line to the closing
+    brace: `max_function_lines`.
+    """
 
     def test_41_lines(self):
         outcome = run_rule(Lay006, "f() {\n" + "  :\n" * 39 + "}\n")
@@ -884,7 +901,11 @@ class Lay010Rule(unittest.TestCase):
 
 
 class Lay011Rule(unittest.TestCase):
-    """BSH-LAY-011: Each `case` pattern is on its own line, its body is indented two spaces, and `;;` is on its own line."""
+    """Tests for BSH-LAY-011.
+
+    Each `case` pattern is on its own line, its body is indented two
+    spaces, and `;;` is on its own line.
+    """
 
     def test_fine(self):
         outcome = run_rule(Lay011, "case x in\n  a)\n    b\n    ;;\nesac\n")

@@ -7,6 +7,15 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text)
     return outcome.applicable, [
         (finding.line, finding.column) for finding in outcome.findings

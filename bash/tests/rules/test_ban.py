@@ -1,9 +1,11 @@
 # python-kind: test
-"""Tests for BAN-001 to BAN-013 (bashcheck/rules/ban.py): one class per
-rule, each scenario run on its own.
+"""Tests for BAN-001 to BAN-013 (bashcheck/rules/ban.py).
 
-Run from the repository root:  python3 -B -m unittest discover -s tests
--t . -v
+One class per rule, each scenario run on its own.
+
+Run from the repository root:
+
+    python3 -B -m unittest discover -s tests -t . -v
 """
 import unittest
 
@@ -479,7 +481,10 @@ class Ban006Rule(unittest.TestCase):
 
 
 class Ban007Rule(unittest.TestCase):
-    """BSH-BAN-007: No loops over command output split by the shell (`for f in $(ls)`)."""
+    """Tests for BSH-BAN-007.
+
+    No loops over command output split by the shell (`for f in $(ls)`).
+    """
 
     def test_loop_over_ls(self):
         outcome = run_rule(Ban007, "for f in $(ls); do :; done\n")
@@ -777,7 +782,11 @@ class Ban009Rule(unittest.TestCase):
 
 
 class Ban010Rule(unittest.TestCase):
-    """BSH-BAN-010: No indirect expansion (`${!name}`) and no namerefs (`declare -n`, `local -n`)."""
+    """Tests for BSH-BAN-010.
+
+    No indirect expansion (`${!name}`) and no namerefs (`declare -n`,
+    `local -n`).
+    """
 
     def test_indirect(self):
         outcome = run_rule(Ban010, 'echo "${!x}"\n')
