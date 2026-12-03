@@ -25,19 +25,33 @@ TESTDATA = str(Path(ROOT, "testdata"))  # golden cases and corpora
 
 
 def in_ci() -> bool:
-    """True when the tests run in continuous integration (GitHub Actions sets CI=true)."""
+    """Say whether the tests run in continuous integration.
+
+    True when the tests run in continuous integration (GitHub Actions
+    sets CI=true).
+
+    Returns:
+        True or False.
+    """
     return bool(os.environ.get("CI"))
 
 
 def need(found, what: str) -> None:
-    """Stop a test, or a whole class from its setUpClass, when a tool it
+    """Stop a test, or a class, when a tool it needs is missing.
+
+    Stop a test, or a whole class from its setUpClass, when a tool it
     needs is missing.
 
     On a developer's machine that is a skip, with the reason. In CI it
     is a failure: a check that CI cannot run is not a check, and a green
     pipeline must never mean that it was skipped. The fix for the
     failure is to install the tool in the workflow
-    (.github/workflows/ci.yml), not to skip the test."""
+    (.github/workflows/ci.yml), not to skip the test.
+
+    Args:
+        found: Whether the tool was found.
+        what: What is missing, for the reason.
+    """
     if found:
         return
     if in_ci():
@@ -49,7 +63,18 @@ def need(found, what: str) -> None:
 
 
 def needs(found, what: str):
-    """A class decorator form of `need`: the class is skipped (or, in CI, fails) when `found` is false."""
+    """Give the class decorator form of `need`.
+
+    A class decorator form of `need`: the class is skipped (or, in CI,
+    fails) when `found` is false.
+
+    Args:
+        found: Whether the tool was found.
+        what: What is missing.
+
+    Returns:
+        The decorator.
+    """
 
     def decorate(cls):
         if not found:
@@ -64,30 +89,70 @@ def needs(found, what: str):
 
 
 def read_text(*parts: str) -> str:
-    """The text of a file, read and closed."""
+    """The text of a file, read and closed.
+
+    Args:
+        *parts: The parts of the path.
+
+    Returns:
+        The text.
+    """
     with open(str(Path(*parts)), encoding="utf-8") as handle:
         return handle.read()
 
 
 def read_bytes(*parts: str) -> bytes:
-    """The bytes of a file, read and closed."""
+    """The bytes of a file, read and closed.
+
+    Args:
+        *parts: The parts of the path.
+
+    Returns:
+        The bytes.
+    """
     with open(str(Path(*parts)), "rb") as handle:
         return handle.read()
 
 
 def source(text: str, path: str = "test.sh") -> SourceFile:
+    """Make a source file from a script given as text.
+
+    Args:
+        text: The script.
+        path: The name it is given.
+
+    Returns:
+        The source file.
+    """
     return SourceFile(path, text.encode("utf-8"))
 
 
 def run_rule(
     rule: Type[Rule], text: str, config: Optional[Thresholds] = None
 ) -> Outcome:
-    """Run one rule class on a script given as text."""
+    """Run one rule class on a script given as text.
+
+    Args:
+        rule: The rule class.
+        text: The script.
+        config: The thresholds.
+
+    Returns:
+        The outcome of the rule.
+    """
     return rule().check(source(text), config or Thresholds())
 
 
 def where(rule: Type[Rule], text: str) -> list[tuple[int, int]]:
-    """(line, column) of each finding of one rule."""
+    """Give the (line, column) of each finding of one rule.
+
+    Args:
+        rule: The rule class.
+        text: The script.
+
+    Returns:
+        The positions.
+    """
     return [
         (finding.line, finding.column)
         for finding in run_rule(rule, text).findings
@@ -95,6 +160,8 @@ def where(rule: Type[Rule], text: str) -> list[tuple[int, int]]:
 
 
 class Found(NamedTuple):
+    """One finding, with the short ID of its rule."""
+
     rule: str  # short ID, FMT-001
     line: int
     col: int
@@ -102,7 +169,15 @@ class Found(NamedTuple):
 
 
 def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
-    """Findings from several rule classes, in line order."""
+    """Findings from several rule classes, in line order.
+
+    Args:
+        rules: The rule classes.
+        text: The script.
+
+    Returns:
+        The findings.
+    """
     out = []
     for rule in rules:
         for finding in run_rule(rule, text).findings:
@@ -111,6 +186,14 @@ def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
 
 
 def read(path: str) -> str:
+    """Read a file as text.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The text.
+    """
     with open(path, encoding="utf-8") as handle:
         return handle.read()
 
@@ -124,7 +207,17 @@ CANDIDATES = (
 
 
 def is_bash_5_or_later(path):
-    """The runtime library needs Bash 5.0 (the baseline of the standard); macOS ships 3.2, so `bash` alone may be too old."""
+    """Say whether a Bash is version 5.0 or later.
+
+    The runtime library needs Bash 5.0 (the baseline of the standard);
+    macOS ships 3.2, so `bash` alone may be too old.
+
+    Args:
+        path: The Bash program.
+
+    Returns:
+        True or False.
+    """
     probe = subprocess.run(
         [path, "-c", "echo $(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] ))"],
         capture_output=True,
@@ -139,6 +232,11 @@ def is_bash_5_or_later(path):
 
 
 def find_bash():
+    """Find a Bash of version 5.0 or later.
+
+    Returns:
+        Its path, or None.
+    """
     found = shutil.which("bash")
     for path in (found,) + CANDIDATES:
         if path and os.path.isfile(path) and is_bash_5_or_later(path):

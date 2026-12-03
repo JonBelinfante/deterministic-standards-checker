@@ -1,7 +1,10 @@
 # python-kind: test
-"""The shared facts behind NAM-006, NAM-007 and FUN-004: the word lists
+"""Test the shared facts behind NAM-006, NAM-007 and FUN-004.
+
+The shared facts behind NAM-006, NAM-007 and FUN-004: the word lists
 (bashcheck/names.py) and what a function visibly does
-(bashcheck/effects.py). See decision 018."""
+(bashcheck/effects.py). See decision 018.
+"""
 import re
 import unittest
 
@@ -12,10 +15,27 @@ CATALOGUE = Catalogue.load()
 
 
 def tree(text):
+    """Parse a script into its tree.
+
+    Args:
+        text: The script.
+
+    Returns:
+        The tree.
+    """
     return outline.parse(text)
 
 
 def fn(text, name):
+    """Give one function of a script.
+
+    Args:
+        text: The script.
+        name: The function name.
+
+    Returns:
+        The function.
+    """
     return effects.local_functions(tree(text))[name]
 
 
@@ -48,7 +68,11 @@ class TheWordLists(unittest.TestCase):
 
 
 class TheListsMatchTheRuleTexts(unittest.TestCase):
-    """The standard prints the words; the checker holds them. They must be the same words."""
+    """Check the words the standard prints against the checker's.
+
+    The standard prints the words; the checker holds them. They must be
+    the same words.
+    """
 
     @staticmethod
     def words_in(text):

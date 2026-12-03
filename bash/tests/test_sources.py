@@ -6,6 +6,14 @@ from bashcheck.sources import InputError, SourceFile, load
 
 
 def reader(files):
+    """Make a reader over files held in memory.
+
+    Args:
+        files: The files, by path.
+
+    Returns:
+        The reader.
+    """
     def read(name):
         try:
             return files[name]

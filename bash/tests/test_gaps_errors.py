@@ -1,5 +1,7 @@
 # python-kind: test
-"""The error paths of the checker: a trap action that does not parse, a
+"""Test the error paths of the checker.
+
+The error paths of the checker: a trap action that does not parse, a
 catalogue read from a file, a configuration that is not UTF-8, a time
 limit raised inside a rule, and a trail file that cannot be written.
 
@@ -66,9 +68,23 @@ class TheConfigurationEncoding(unittest.TestCase):
 
 
 class ATimeLimitInARule(Rule):
+    """A rule that runs out of time."""
+
     id = "BSH-BAN-001"
 
     def check(self, source, config):
+        """Raise the time limit error.
+
+        Args:
+            source: The file.
+            config: The thresholds.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            TimeLimitExceeded: Always.
+        """
         raise TimeLimitExceeded("took longer than 5 seconds")
 
 

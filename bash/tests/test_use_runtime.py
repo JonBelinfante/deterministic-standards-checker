@@ -1,5 +1,7 @@
 # python-kind: test
-"""The migration tool tools/use_runtime.py: it converts, and it brings
+"""Test the migration tool tools/use_runtime.py.
+
+The migration tool tools/use_runtime.py: it converts, and it brings
 blocks of an earlier version up to date.
 
 The tool is not part of the checker and judges nothing. These tests show
@@ -34,17 +36,40 @@ SIGNAL_STUBS = "on_signal() {\n  :\n}\n\ntrap_signals() {\n  :\n}\n"
 
 
 def main_with(arguments: list) -> int:
-    """Run the tool as the command line would."""
+    """Run the tool as the command line would.
+
+    Args:
+        arguments: The arguments.
+
+    Returns:
+        The exit status and what was printed.
+    """
     with mock.patch.object(sys, "argv", ["use_runtime", *arguments]):
         return use_runtime.main()
 
 
 def function(name: str, comment: str = "") -> str:
-    """A function as an earlier version had it: its lines of code, with an optional comment above."""
+    """Write a function as an earlier version had it.
+
+    A function as an earlier version had it: its lines of code, with an
+    optional comment above.
+
+    Args:
+        name: The function name.
+        comment: Its comment.
+
+    Returns:
+        The text of the function.
+    """
     return (f"# {comment}\n" if comment else "") + "\n".join(OLD[name]) + "\n"
 
 
 def current_with_new_cleanup() -> dict:
+    """Give the current blocks with a changed `cleanup`.
+
+    Returns:
+        The blocks.
+    """
     current = runtime_blocks.current_blocks()
     current["cleanup"] = (NEW_CLEANUP_LINES, NEW_CLEANUP_TEXT)
     current["end_run_log"] = (
@@ -235,7 +260,9 @@ class RefreshAddsTheSignalParts(unittest.TestCase):
 
 
 class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
-    """A project that imports runtime.sh as release 0.5.0 had it: the old
+    """Upgrade a project on release 0.5.0 with one command.
+
+    A project that imports runtime.sh as release 0.5.0 had it: the old
     library, the old call, no signal traps. One `--refresh` brings the
     library and the script to the current text, and both then pass every
     rule.

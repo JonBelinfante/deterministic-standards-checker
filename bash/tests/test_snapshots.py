@@ -1,5 +1,7 @@
 # python-kind: test
-"""The reviewed behaviour of the whole checker on the hand-written awkward
+"""Test the reviewed behaviour on the awkward files.
+
+The reviewed behaviour of the whole checker on the hand-written awkward
 files (tests/data/<set>/verdicts.txt).
 
 Refresh after an intended change with `python3 -B -m tools.snapshot`,
@@ -13,9 +15,12 @@ from tools.snapshot import FAMILIES, SETS, snapshot
 
 
 class _OneSet:
-    """One set of awkward files gives the recorded verdicts. Each set is
+    """Check that one set of awkward files gives the recorded verdicts.
+
+    One set of awkward files gives the recorded verdicts. Each set is
     its own test class, so the coverage run (covtrace) can give each to
-    a different worker."""
+    a different worker.
+    """
 
     name = ""
 

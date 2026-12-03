@@ -1,5 +1,7 @@
 # python-kind: test
-"""Paths of the statement helpers and rules that no other test reached
+"""Test the paths that no other test reached.
+
+Paths of the statement helpers and rules that no other test reached
 (decision 027: 100 per cent line and branch coverage).
 
 Each test names the situation and checks the outcome the rule text
@@ -17,6 +19,14 @@ BY_ID = {rule.id: rule for rule in RULE_CLASSES}
 
 
 def statement(text: str):
+    """Parse a script and give its first statement.
+
+    Args:
+        text: The script.
+
+    Returns:
+        The statement.
+    """
     return parse(text).script.body[0]
 
 

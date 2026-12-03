@@ -1,5 +1,7 @@
 # python-kind: test
-"""PRS-001's meaning, frozen: what the outline accepts and where it reports
+"""Test that the outline accepts and refuses what shfmt does.
+
+PRS-001's meaning, frozen: what the outline accepts and where it reports
 an error must equal shfmt's.
 
 tests/data/parse_cases.txt was written from shfmt by `python3 -B -m
@@ -21,6 +23,11 @@ STRICTER_THAN_SHFMT = {
 
 
 def cases():
+    """Read the frozen parse cases.
+
+    Yields:
+        Each case.
+    """
     with open(str(Path(DATA, "parse_cases.txt")), encoding="utf-8") as handle:
         for line in handle:
             name, expected, text = line.rstrip("\n").split("\t")

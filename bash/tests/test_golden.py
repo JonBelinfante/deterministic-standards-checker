@@ -1,5 +1,7 @@
 # python-kind: test
-"""Gate G2: every rule passes its golden cases (PRD AC6), and the comfort
+"""Test that every rule passes its golden cases (gate G2).
+
+Gate G2: every rule passes its golden cases (PRD AC6), and the comfort
 corpus passes in full (AC13).
 
 The cases are in testdata/golden/BSH-<ID>/pass|fail/*.sh. Each has a
@@ -22,6 +24,14 @@ GOLDEN = str(Path(TESTDATA, "golden"))
 
 
 def expected_positions(path):
+    """Read the recorded finding positions of a case.
+
+    Args:
+        path: The case.
+
+    Returns:
+        The positions.
+    """
     with open(path[:-3] + ".expected", encoding="utf-8") as handle:
         return [
             tuple(int(number) for number in word.split(":"))
@@ -174,7 +184,9 @@ SHARDS = 4  # the whole-checker runs below are the slowest tests: each is split 
 
 
 class _WholeRunAgrees:
-    """Every pass and fail sample of every rule that applies to all tiers,
+    """Run the samples of every all-tier rule through the whole checker.
+
+    Every pass and fail sample of every rule that applies to all tiers,
     through the whole checker. A rule limited to the medium or large
     tier is left out: its samples are fragments too small to select that
     tier (see docs/design/bash-checker-test-strategy.md). This class
@@ -247,9 +259,12 @@ class TheWholeRunIsGivenEverySample(unittest.TestCase):
 
 
 class _FindingsAreComplete:
-    """PRD section 11, AC9 and section 17: no finding may be unexplained.
+    """Check that no finding may be unexplained.
+
+    PRD section 11, AC9 and section 17: no finding may be unexplained.
     This class takes the failing samples whose place in the list leaves
-    `shard` when divided by 4."""
+    `shard` when divided by 4.
+    """
 
     shard = 0
 

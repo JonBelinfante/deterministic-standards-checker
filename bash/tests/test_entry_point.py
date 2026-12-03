@@ -1,5 +1,7 @@
 # python-kind: test
-"""The command line through `python3 -m bashcheck` (bashcheck/__main__.py),
+"""Test the command line through `python3 -m bashcheck`.
+
+The command line through `python3 -m bashcheck` (bashcheck/__main__.py),
 run in this process.
 
 Other tests start the checker in a child process, which the coverage

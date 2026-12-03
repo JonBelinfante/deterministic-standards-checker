@@ -1,9 +1,12 @@
 # python-kind: test
-"""What the Bash checker keeps for the shared coverage tool (Repository
+"""Test what the checker keeps for the shared coverage tool.
+
+What the Bash checker keeps for the shared coverage tool (Repository
 decision 004): the table that balances the workers and the hook that
 raises the time limit while the suite is traced. The tool's own tests
 are in its repository and the vendored copy is checked by
-tools/test_vendored.py."""
+tools/test_vendored.py.
+"""
 import json
 from pathlib import Path
 import unittest

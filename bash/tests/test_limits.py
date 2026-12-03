@@ -1,5 +1,7 @@
 # python-kind: test
-"""The two limits that keep a hostile or huge file from hurting the checker
+"""Test the two limits that protect the checker from a huge file.
+
+The two limits that keep a hostile or huge file from hurting the checker
 (decisions 015 and 016).
 
 Nesting: the parser refuses more than 64 levels, at a fixed number, so
@@ -46,6 +48,14 @@ NESTED = {
 
 
 def deepest_accepted(make):
+    """Find the deepest nesting that parses.
+
+    Args:
+        make: Builds a script of a given depth.
+
+    Returns:
+        The depth.
+    """
     depth = 1
     while True:
         try:
@@ -57,7 +67,17 @@ def deepest_accepted(make):
 
 @functools.lru_cache(maxsize=None)
 def deepest(name):
-    """The deepest level of the construct that parses, found once for the construct."""
+    """Find the deepest level of a construct that parses.
+
+    The deepest level of the construct that parses, found once for the
+    construct.
+
+    Args:
+        name: The construct.
+
+    Returns:
+        The depth.
+    """
     return deepest_accepted(NESTED[name])
 
 
@@ -95,9 +115,11 @@ class NestingIsBounded(unittest.TestCase):
 
 
 class _NestedConstruct:
-    """The limit for one construct. Each construct is its own test class,
-    so the coverage run (covtrace) can give each to a different
-    worker."""
+    """Test the limit for one construct.
+
+    The limit for one construct. Each construct is its own test class,
+    so the coverage run (covtrace) can give each to a different worker.
+    """
 
     construct = ""
 
@@ -184,7 +206,15 @@ class EveryConstructIsTested(unittest.TestCase):
 
 
 class FakeClock:
-    """A clock the test moves by hand: each reading is `step` seconds after the one before."""
+    """A clock the test moves by hand.
+
+    A clock the test moves by hand: each reading is `step` seconds after
+    the one before.
+
+    Attributes:
+        now: The time of the next reading.
+        step: Seconds between readings.
+    """
 
     def __init__(self, step):
         self.now, self.step = 0, step
@@ -222,9 +252,20 @@ class TheDeadline(unittest.TestCase):
 
 
 class Slow(Rule):
+    """A rule that takes too long."""
+
     id = "BSH-HDR-001"
 
     def check(self, source, config):
+        """Take longer than the time limit.
+
+        Args:
+            source: The file.
+            config: The thresholds.
+
+        Returns:
+            An outcome.
+        """
         return Outcome(True, [])
 
 

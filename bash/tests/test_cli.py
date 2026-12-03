@@ -22,6 +22,15 @@ BAD = b"f() {\n    echo $x\n}\n"
 
 
 def run(argv, files=None):
+    """Run the command line in memory.
+
+    Args:
+        argv: The arguments.
+        files: The files, by path.
+
+    Returns:
+        The exit status and what was printed.
+    """
     files = files or {}
     out, err = io.StringIO(), io.StringIO()
 
@@ -262,7 +271,9 @@ class Rules(unittest.TestCase):
                 self.assertIn("Status: implemented", run(["explain", rule])[1])
 
     def test_a_rule_without_code_would_be_marked_and_explained_as_such(self):
-        """The marker is kept for a catalogue that is ahead of its code.
+        """Mark and explain a rule that has no code.
+
+        The marker is kept for a catalogue that is ahead of its code.
         Shown here on a catalogue with one rule's code taken away, so
         the path is tested and does not depend on how many rules happen
         to have code.

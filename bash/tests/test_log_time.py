@@ -1,5 +1,7 @@
 # python-kind: test
-"""The canonical `log` block writes a UTC time to the millisecond (decision
+"""Test that the canonical `log` block writes a UTC time.
+
+The canonical `log` block writes a UTC time to the millisecond (decision
 020).
 
 The block is run for real, in Bash 5, and its output is read back. The

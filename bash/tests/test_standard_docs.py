@@ -1,7 +1,10 @@
 # python-kind: test
-"""The rule tables in docs/bash-standard.md are written from
+"""Test that the rule tables of the standard match the rule data.
+
+The rule tables in docs/bash-standard.md are written from
 bashcheck/data/rules.json, so the document cannot drift from the rules
-the checker enforces (PRD AC5)."""
+the checker enforces (PRD AC5).
+"""
 from pathlib import Path
 import unittest
 

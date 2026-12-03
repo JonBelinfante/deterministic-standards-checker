@@ -8,6 +8,11 @@ from bashcheck.catalogue import DEFAULT_PATH, Catalogue, CatalogueError
 
 
 def data():
+    """Load the rule data as plain objects.
+
+    Returns:
+        The rule data.
+    """
     with open(DEFAULT_PATH, encoding="utf-8") as handle:
         return json.load(handle)
 

@@ -1,5 +1,7 @@
 # python-kind: test
-"""The documents state the counts and versions the checker really has, and
+"""Test the counts, versions and links that the documents state.
+
+The documents state the counts and versions the checker really has, and
 their links work (decision 024).
 
 A document that says "168 rules" when there are 169 is wrong the day the
@@ -9,9 +11,11 @@ state them, so a commit that changes a count without changing its
 documents fails. It is a guard on the documents, not a rule of the
 product. What it deliberately leaves alone:
 
-- the history: decisions, the CHANGELOG, the release records, and sentences that describe an earlier state
-  (listed in HISTORY below, each by the words that make it history);
-- a section whose heading says it is *planned*, because it describes something not built yet;
+- the history: decisions, the CHANGELOG, the release records, and
+  sentences that describe an earlier state (listed in HISTORY below,
+  each by the words that make it history);
+- a section whose heading says it is *planned*, because it describes
+  something not built yet;
 - the number of tests, which changes in nearly every commit.
 """
 import glob
@@ -91,6 +95,11 @@ COUNTS = (
 
 
 def facts() -> dict:
+    """Read the real counts and versions.
+
+    Returns:
+        The numbers, by name.
+    """
     with open(
         str(Path(ROOT, "bashcheck", "data", "rules.json")), encoding="utf-8"
     ) as handle:
@@ -110,9 +119,17 @@ def facts() -> dict:
 
 
 def lines_to_check(text: str) -> list:
-    """(line number, line) for each line outside a section whose heading
+    """Give the lines outside any section that is only planned.
+
+    (line number, line) for each line outside a section whose heading
     says `planned` (the section runs to the next heading of the same or
     a higher level). Line numbers are those of the whole document.
+
+    Args:
+        text: The document.
+
+    Returns:
+        Pairs of line number, counted in the whole document, and line.
     """
     kept, skipping = [], None
     for number, line in enumerate(text.split("\n"), 1):
@@ -129,7 +146,20 @@ def lines_to_check(text: str) -> list:
 
 
 def mismatches(name: str, text: str, real: dict, history=HISTORY) -> list:
-    """(file, line number, statement, found, expected) for each count in the text that is not the real one."""
+    """List the counts in a text that are not the real ones.
+
+    (file, line number, statement, found, expected) for each count in
+    the text that is not the real one.
+
+    Args:
+        name: The document name.
+        text: Its text.
+        real: The real numbers.
+        history: Words that make a line history.
+
+    Returns:
+        The wrong counts.
+    """
     found = []
     for number, line in lines_to_check(text):
         if any(marker in line for marker in history):
@@ -146,6 +176,15 @@ def mismatches(name: str, text: str, real: dict, history=HISTORY) -> list:
 
 
 def links_that_do_not_resolve(base: str, text: str) -> list:
+    """Find the links of a document that lead nowhere.
+
+    Args:
+        base: The folder of the document.
+        text: Its text.
+
+    Returns:
+        The broken links.
+    """
     broken = []
     for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
         if link.startswith(("http://", "https://", "mailto:")):

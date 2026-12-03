@@ -1,5 +1,7 @@
 # python-kind: test
-"""Every shell file in this repository, apart from the golden samples, is
+"""Test the shell files of this repository.
+
+Every shell file in this repository, apart from the golden samples, is
 clean under the function-name rules (NAM-006, NAM-007 and FUN-004,
 decision 018), and the portability harness meets the whole standard.
 
@@ -27,6 +29,11 @@ GOLDEN = str(Path(ROOT, "testdata", "golden")) + os.sep
 
 
 def repository_scripts():
+    """Find the shell files of the repository.
+
+    Returns:
+        Their paths.
+    """
     found = []
     for pattern in (
         "testdata/**/*.sh",
@@ -69,7 +76,9 @@ class TheRepositoryOwnScripts(unittest.TestCase):
 
 
 class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
-    """The runtime library is copied beside the scripts that import it
+    """Check every copy of the runtime library.
+
+    The runtime library is copied beside the scripts that import it
     (decision 023). LIB-004 holds each copy to the standard's text; this
     test finds them all, so a copy that is not checked, or has drifted,
     is noticed.

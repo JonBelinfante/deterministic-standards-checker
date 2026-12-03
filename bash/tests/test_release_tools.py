@@ -1,7 +1,10 @@
 # python-kind: test
-"""The release tools (Bash decision 026): release and plugin_install. They
+"""Test the release tools against fakes.
+
+The release tools (Bash decision 026): release and plugin_install. They
 are tested without git, gh or claude: the commands are run against
-fakes. (bump_version and release_pack have their own tests.)"""
+fakes. (bump_version and release_pack have their own tests.)
+"""
 import json
 import os
 import stat

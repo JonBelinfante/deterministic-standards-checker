@@ -1,5 +1,7 @@
 # python-kind: test
-"""A script that imports a library conforms, and really finds the library
+"""Test that a script that imports a library conforms and runs.
+
+A script that imports a library conforms, and really finds the library
 from any working directory (decision 021).
 
 The executable is the reference script hello.sh with its own `greet`
@@ -43,7 +45,19 @@ def executable_text(
     declaration=FROM_SCRIPT_DIRECTORY,
     environment="",
 ):
-    """hello.sh with its `greet` function taken from the library: the import line, and what it needs, are the parameters."""
+    """Give hello.sh with `greet` taken from the library.
+
+    hello.sh with its `greet` function taken from the library: the
+    import line, and what it needs, are the parameters.
+
+    Args:
+        import_line: The line that imports.
+        declaration: The declaration it needs.
+        environment: The environment line it needs.
+
+    Returns:
+        The script.
+    """
     with open(
         str(Path(TESTDATA, "comfort", "hello.sh")), encoding="utf-8"
     ) as handle:

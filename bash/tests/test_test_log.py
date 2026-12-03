@@ -10,7 +10,17 @@ from tools import test_log
 
 
 def make_case(passes):
-    """A test case made here, not at module level, so that the suite never collects the one that fails."""
+    """Make a test case that passes or fails.
+
+    A test case made here, not at module level, so that the suite never
+    collects the one that fails.
+
+    Args:
+        passes: Whether the case passes.
+
+    Returns:
+        The test case.
+    """
 
     class Case(unittest.TestCase):
         pass
@@ -26,7 +36,17 @@ Passes, Fails = True, False
 
 
 def run_on(passes):
-    """Run tools.test_log on one test case, in a folder of its own. Returns the exit status and the two log files."""
+    """Run tools.test_log on one test case, in a folder of its own.
+
+    Run tools.test_log on one test case, in a folder of its own. Returns
+    the exit status and the two log files.
+
+    Args:
+        passes: Whether the case passes.
+
+    Returns:
+        The exit status and the two log files.
+    """
     with tempfile.TemporaryDirectory() as folder:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(
             make_case(passes)

@@ -1,5 +1,7 @@
 # python-kind: test
-"""Safety and encoding, proved on the inputs of every rule (AC3, AC4,
+"""Prove safety and encoding on the inputs of every rule.
+
+Safety and encoding, proved on the inputs of every rule (AC3, AC4,
 AC12).
 
 `test_safety.py` and `test_determinism.py` use a few hand-made scripts.
@@ -27,7 +29,14 @@ from tests.helpers import TESTDATA, read_bytes
 
 
 def samples():
-    """One passing and one failing golden sample for each rule (the first of each, by name)."""
+    """Give a passing and a failing sample for each rule.
+
+    One passing and one failing golden sample for each rule (the first
+    of each, by name).
+
+    Returns:
+        The paths of the samples.
+    """
     found = []
     for rule in sorted(glob.glob(str(Path(TESTDATA, "golden", "BSH-*")))):
         for kind in ("pass", "fail"):
@@ -49,6 +58,16 @@ VARIANTS = {
 
 
 def run(root, paths, form="json"):
+    """Run the command line in memory.
+
+    Args:
+        root: The declared root.
+        paths: The files.
+        form: The output form.
+
+    Returns:
+        The exit status and the output.
+    """
     out, err = io.StringIO(), io.StringIO()
     code = cli.main(
         ["check", "--root", root, "--format", form] + paths, out, err
@@ -108,7 +127,9 @@ class EveryRuleSafety(unittest.TestCase):
 
 
 class _EncodingVariant:
-    """AC4: one variant of every sample is a failure under PRS-002 (and
+    """Check one encoding variant of every sample.
+
+    AC4: one variant of every sample is a failure under PRS-002 (and
     PRS-001), never a crash. Each variant is its own test class, so the
     coverage run (covtrace) can give each to a different worker.
     """

@@ -1,5 +1,7 @@
 # python-kind: test
-"""The optional trail of every rule execution (decision 017, PRD F11 and
+"""Test the optional trail of every rule execution.
+
+The optional trail of every rule execution (decision 017, PRD F11 and
 AC22).
 
 The trail is a record of what each rule did on each file, for lineage,
@@ -44,6 +46,16 @@ LIBRARY = b"# script-kind: library\necho a\n"
 
 
 class Ran:
+    """The result of one run of the command line.
+
+    Attributes:
+        code: The exit status.
+        out: Standard output.
+        err: Standard error.
+        written: The files written.
+        removed: The files removed.
+    """
+
     def __init__(self, code, out, err, written, removed):
         self.code, self.out, self.err, self.written, self.removed = (
             code,
@@ -55,10 +67,20 @@ class Ran:
 
     @property
     def trail(self):
+        """Give the trail as text.
+
+        Returns:
+            The trail.
+        """
         return self.written["/t/out.trail"].decode("utf-8")
 
     @property
     def records(self):
+        """Give the records of the trail.
+
+        Returns:
+            The records.
+        """
         return [json.loads(line) for line in self.trail.splitlines()]
 
 
@@ -71,7 +93,22 @@ def go(
     fail_write=None,
     rules=None,
 ):
-    """Run the command line in memory on `files` ({path: bytes}); the trail is captured, not written."""
+    """Run the command line in memory, capturing the trail.
+
+    Run the command line in memory on `files` ({path: bytes}); the trail
+    is captured, not written.
+
+    Args:
+        files: The bytes of each file, by path.
+        trail: The trail file.
+        form: The output form.
+        extra: More arguments.
+        fail_write: Whether writing fails.
+        rules: The rules to run.
+
+    Returns:
+        The result of the run.
+    """
     written, removed = {}, []
 
     def reader(path):
@@ -114,6 +151,14 @@ def go(
 
 
 def inputs(**named):
+    """Give named files under the root /r.
+
+    Args:
+        **named: The bytes of each file, by name.
+
+    Returns:
+        The files by path.
+    """
     return {
         "/r/" + name.replace("_", "."): data for name, data in named.items()
     }
@@ -689,7 +734,11 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
 
 
 class NoTrailForARunThatStops(unittest.TestCase):
-    """A trail is written only after a complete run. A run that stops must leave none, not an old one."""
+    """Check that a run that stops leaves no trail.
+
+    A trail is written only after a complete run. A run that stops must
+    leave none, not an old one.
+    """
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -855,17 +904,23 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
             real_open = builtins.open
 
             class Failing:
+                """A file whose write fails part way.
+
+                Attributes:
+                    handle: The real file.
+                """
+
                 def __init__(self, handle):
-                    self.f = handle
+                    self.handle = handle
 
                 def __enter__(self):
                     return self
 
                 def __exit__(self, *exc):
-                    self.f.close()
+                    self.handle.close()
 
                 def write(self, data):
-                    self.f.write(data[:5])
+                    self.handle.write(data[:5])
                     raise OSError(28, "No space left on device")
 
             def spy(file, mode="r", *args, **kwargs):
@@ -894,10 +949,15 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
 
 
 def _ungated():
-    """The rule catalogue with every rule open to every tier. The golden
+    """Give the rule catalogue with every rule open to every tier.
+
+    The rule catalogue with every rule open to every tier. The golden
     cases are fragments too small to select a tier, so for them (as in
     test_golden.py) a tier-limited rule is run directly. Only the tier
     gate is removed.
+
+    Returns:
+        The catalogue.
     """
     data = json.loads(
         pkgutil.get_data("bashcheck", "data/rules.json").decode("utf-8")
@@ -914,9 +974,19 @@ _TRAILS: dict = {}
 
 
 def one_rule_trail(rule, path):
-    """The trail of one rule on one golden case, through the real
+    """Give the trail of one rule on one golden case.
+
+    The trail of one rule on one golden case, through the real
     orchestrator and the real trail renderer. Each case is run once for
-    all the tests that read it."""
+    all the tests that read it.
+
+    Args:
+        rule: The rule.
+        path: The case.
+
+    Returns:
+        The records.
+    """
     if (rule.id, path) not in _TRAILS:
         _TRAILS[(rule.id, path)] = _one_rule_trail(rule, path)
     return _TRAILS[(rule.id, path)]
@@ -934,6 +1004,14 @@ def _one_rule_trail(rule, path):
 
 
 def expected_positions(path):
+    """Read the recorded finding positions of a case.
+
+    Args:
+        path: The case.
+
+    Returns:
+        The positions.
+    """
     with open(path[:-3] + ".expected", encoding="utf-8") as handle:
         return [
             tuple(int(number) for number in word.split(":"))
@@ -997,7 +1075,9 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
         self.assertEqual(sorted(found), RULE_IDS)
 
     def test_every_rule_is_shown_to_apply_and_find_nothing_somewhere(self):
-        """Across the passing cases and the reference scripts, each rule is
+        """Show each rule to be clean at least once.
+
+        Across the passing cases and the reference scripts, each rule is
         `clean` at least once: it can run to the end and say nothing, so
         a rule that only ever skipped itself would be caught.
         """
@@ -1041,7 +1121,9 @@ class TheReferenceScriptsAreShownToBeExercised(unittest.TestCase):
                 self.assertEqual(ran.records[-1]["result"], "pass")
 
     def test_the_tier_gate_shows_in_the_trail(self):
-        """Thirteen rules are limited to a higher tier: eleven to medium
+        """Show the tier gate in the trail.
+
+        Thirteen rules are limited to a higher tier: eleven to medium
         and large, two to large only. A small script shows all thirteen
         as outside its tier, a medium one the two large-only, and a
         large one none.

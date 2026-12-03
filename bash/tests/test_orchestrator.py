@@ -13,7 +13,19 @@ CATALOGUE = Catalogue.load()
 
 
 def fake(rule_id, findings=(), applicable=True):
-    """A rule that reports what it is told, under a real rule's ID (so the catalogue has its reason and stage)."""
+    """Make a rule that reports what it is told.
+
+    A rule that reports what it is told, under a real rule's ID (so the
+    catalogue has its reason and stage).
+
+    Args:
+        rule_id: The real rule ID.
+        findings: What it reports.
+        applicable: Whether it applies.
+
+    Returns:
+        The rule class.
+    """
 
     class Fake(Rule):
         id = rule_id
@@ -26,6 +38,14 @@ def fake(rule_id, findings=(), applicable=True):
 
 
 def raising(rule_id):
+    """Make a rule that raises an error.
+
+    Args:
+        rule_id: The real rule ID.
+
+    Returns:
+        The rule class.
+    """
     class Raiser(Rule):
         id = rule_id
 
@@ -36,6 +56,16 @@ def raising(rule_id):
 
 
 def check(rules, text="echo a\n", path="a.sh"):
+    """Run rules on one script through the orchestrator.
+
+    Args:
+        rules: The rules.
+        text: The script.
+        path: The name of the file.
+
+    Returns:
+        The verdict.
+    """
     return Orchestrator(CATALOGUE, rules, Thresholds()).check(
         [SourceFile(path, text.encode())]
     )

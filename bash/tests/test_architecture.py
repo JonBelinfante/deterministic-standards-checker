@@ -1,5 +1,7 @@
 # python-kind: test
-"""The structure, enforced: what each module may depend on, and what the
+"""Test the structure: what each module may depend on and use.
+
+The structure, enforced: what each module may depend on, and what the
 checker may never use.
 
 Separation of concerns and determinism are requirements (PRD section 10,
@@ -212,6 +214,11 @@ MAY_USE_SYS = {"bashcheck.cli", "bashcheck.__main__"}
 
 
 def modules():
+    """Walk the modules of the checker.
+
+    Yields:
+        The name and path of each module.
+    """
     for folder, _, names in sorted(os.walk(PACKAGE)):
         for name in sorted(names):
             if name.endswith(".py"):
@@ -225,12 +232,31 @@ def modules():
 
 
 def parse(path):
+    """Parse one module into its syntax tree.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The tree.
+    """
     with open(path, encoding="utf-8") as handle:
         return ast.parse(handle.read(), path)
 
 
 def resolved(package, node):
-    """The module that a `from` import names, with a relative one resolved against the package."""
+    """Name the module a `from` import names.
+
+    The module that a `from` import names, with a relative one resolved
+    against the package.
+
+    Args:
+        package: The importing package.
+        node: The import.
+
+    Returns:
+        The module name.
+    """
     if not node.level:
         return node.module or ""
     parts = package.split(".")
@@ -239,7 +265,15 @@ def resolved(package, node):
 
 
 def from_names(package, node):
-    """The dotted names that one `from` import brings in."""
+    """The dotted names that one `from` import brings in.
+
+    Args:
+        package: The importing package.
+        node: The import.
+
+    Returns:
+        The dotted names.
+    """
     base = resolved(package, node)
     if node.module is None:
         return [f"{base}.{alias.name}" for alias in node.names]
@@ -247,6 +281,14 @@ def from_names(package, node):
 
 
 def queries_the_machine(node):
+    """Say whether a node asks about the machine.
+
+    Args:
+        node: A node of the tree.
+
+    Returns:
+        True or False.
+    """
     return (
         isinstance(node, ast.Attribute)
         and node.attr in BANNED_ATTRIBUTES
@@ -256,6 +298,14 @@ def queries_the_machine(node):
 
 
 def names_a_constant(name):
+    """Say whether a name is that of a constant.
+
+    Args:
+        name: The name.
+
+    Returns:
+        True or False.
+    """
     return (
         name == "__all__"
         or name.isupper()
@@ -265,7 +315,19 @@ def names_a_constant(name):
 
 
 def imports(module, path, tree):
-    """The dotted names this module imports, with relative imports resolved."""
+    """Name what a module imports, relative imports resolved.
+
+    The dotted names this module imports, with relative imports
+    resolved.
+
+    Args:
+        module: The module name.
+        path: Its file.
+        tree: Its syntax tree.
+
+    Returns:
+        The dotted names.
+    """
     is_package = Path(path).name == "__init__.py"
     package = (
         module if is_package or "." not in module else module.rsplit(".", 1)[0]
@@ -280,6 +342,14 @@ def imports(module, path, tree):
 
 
 def allowed_for(module):
+    """Give what a module may import.
+
+    Args:
+        module: The module name.
+
+    Returns:
+        The allowed names.
+    """
     if module in ("bashcheck", "bashcheck.rules"):
         return {
             module

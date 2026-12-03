@@ -1,5 +1,7 @@
 # python-kind: test
-"""Tests for bashcheck/verdict.py: the shared contract (PRD section 11, AC9
+"""Test bashcheck/verdict.py, the shared contract.
+
+Tests for bashcheck/verdict.py: the shared contract (PRD section 11, AC9
 to AC11).
 
 The renderers are checked byte for byte against
@@ -17,6 +19,11 @@ P2 = {"id": "P2", "name": "Explicit over implicit"}
 
 
 def sample() -> Verdict:
+    """Make the verdict held by the sample files.
+
+    Returns:
+        The verdict.
+    """
     verdict = Verdict(
         checker="bash-check",
         checker_version="1.0.0",

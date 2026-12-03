@@ -53,6 +53,8 @@ class BuiltPlugin(unittest.TestCase):
 
 
 class ThePluginBuild(BuiltPlugin):
+    """Tests of the plugin build."""
+
     def test_the_checker_inside_is_the_reproducible_build(self):
         with tempfile.TemporaryDirectory() as other:
             self.assertEqual(build_zipapp.build(other), self.digest)
@@ -194,6 +196,8 @@ class ThePluginBuild(BuiltPlugin):
 
 
 class TheWrapper(BuiltPlugin):
+    """Tests of the plugin's check.py wrapper."""
+
     def test_the_json_output_is_the_checkers_own_bytes(self):
         direct = subprocess.run(
             [
@@ -308,6 +312,15 @@ class TheWrapper(BuiltPlugin):
         self.assertEqual(self.run_check().returncode, 2)
 
     def hook(self, name, **env):
+        """Run the wrapper as the editing hook.
+
+        Args:
+            name: The file edited.
+            **env: The environment.
+
+        Returns:
+            The finished process.
+        """
         record = json.dumps(
             {"tool_input": {"file_path": str(Path(self.work, name))}}
         )

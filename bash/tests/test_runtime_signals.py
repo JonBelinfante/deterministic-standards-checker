@@ -1,5 +1,7 @@
 # python-kind: test
-"""A script that imports runtime.sh ends its log neatly when a signal ends
+"""Test that a signal ends the run log of a script neatly.
+
+A script that imports runtime.sh ends its log neatly when a signal ends
 the run (decision 024, OBS-008).
 
 A real script is started, a real signal is sent to it from here, and the
@@ -66,11 +68,14 @@ main "$@"
 
 
 def default_interrupt():
-    """Start the script with SIGINT at its default. A process started from
+    """Set SIGINT to its default before the script starts.
+
+    Start the script with SIGINT at its default. A process started from
     a background job (`cmd &`), from `nohup` or by some test runners
     inherits SIGINT as ignored, and Bash cannot trap a signal that was
     ignored when it started, so the test would depend on how it was
-    launched."""
+    launched.
+    """
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
@@ -92,7 +97,17 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         cls.folder.cleanup()
 
     def start(self, mode):
-        """Start the script and wait until it says it is ready: (process, log folder, the work folder it made)."""
+        """Start the script and wait until it says it is ready.
+
+        Start the script and wait until it says it is ready: (process,
+        log folder, the work folder it made).
+
+        Args:
+            mode: The mode given to the script.
+
+        Returns:
+            The process, log folder and work folder.
+        """
         logs = tempfile.mkdtemp(dir=self.folder.name)
         process = subprocess.Popen(
             [BASH, self.script, mode],

@@ -1,7 +1,10 @@
 # python-kind: test
-"""The checker never executes, sources or evaluates its input (AC12), and
+"""Test that the checker never runs its input or reaches further.
+
+The checker never executes, sources or evaluates its input (AC12), and
 makes no network call and opens no file outside its declared inputs
-(AC3)."""
+(AC3).
+"""
 import builtins
 import io
 import os

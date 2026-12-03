@@ -1,5 +1,7 @@
 # python-kind: test
-"""Decision 010: every rule is proved against its contract, clause by
+"""Prove every rule against its contract, clause by clause.
+
+Decision 010: every rule is proved against its contract, clause by
 clause.
 
 Each rule has testdata/golden/BSH-<ID>/clauses.txt. Every clause has a
@@ -20,6 +22,14 @@ GOLDEN = str(Path(TESTDATA, "golden"))
 
 
 def read_manifest(rule_id):
+    """Read the clause list of one rule.
+
+    Args:
+        rule_id: The rule.
+
+    Returns:
+        The clauses.
+    """
     path = str(Path(GOLDEN, rule_id, "clauses.txt"))
     if not os.path.exists(path):
         return None

@@ -1,5 +1,7 @@
 # python-kind: test
-"""A tool a test needs: skip on a developer's machine when it is missing,
+"""Test that a missing tool is a skip locally and a failure in CI.
+
+A tool a test needs: skip on a developer's machine when it is missing,
 fail in CI (tests/helpers.py `need`, `needs`).
 
 A pipeline that is green because a check was skipped says nothing. These
@@ -15,6 +17,11 @@ from tests.helpers import in_ci, need, needs
 
 
 def run_class(cls) -> unittest.TestResult:
+    """Run the tests of one class.
+
+    Returns:
+        The result.
+    """
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(cls)
     return unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(
         suite
@@ -22,6 +29,14 @@ def run_class(cls) -> unittest.TestResult:
 
 
 def a_class_that_needs(found):
+    """Make a test class that needs a tool.
+
+    Args:
+        found: Whether the tool was found.
+
+    Returns:
+        The class.
+    """
     @needs(found, "a tool for the test")
     class Needing(unittest.TestCase):
         def test_one(self):

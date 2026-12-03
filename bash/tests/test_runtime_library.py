@@ -1,5 +1,7 @@
 # python-kind: test
-"""A script that imports runtime.sh behaves like one that carries the same
+"""Test that importing runtime.sh behaves like carrying its text.
+
+A script that imports runtime.sh behaves like one that carries the same
 functions (decision 023, design 3.12).
 
 The same small script is run twice: once importing runtime.sh, and once
@@ -116,6 +118,11 @@ TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z")
 
 
 def runtime_text() -> str:
+    """Read the text of runtime.sh.
+
+    Returns:
+        The text.
+    """
     with open(
         str(Path(TESTDATA, "comfort", "runtime.sh")), encoding="utf-8"
     ) as handle:
@@ -123,7 +130,17 @@ def runtime_text() -> str:
 
 
 def pasted(script: str) -> str:
-    """The script with the text of runtime.sh where the import was: the functions are in the file itself."""
+    """Paste the text of runtime.sh where the import was.
+
+    The script with the text of runtime.sh where the import was: the
+    functions are in the file itself.
+
+    Args:
+        script: The script.
+
+    Returns:
+        The new script.
+    """
     return script.replace(
         'source "${SCRIPT_DIR}runtime.sh"', runtime_text(), 1
     )
@@ -222,7 +239,18 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertIn("INFO finished with status 0", records[0][1])
 
     def start_one(self, *arguments, cwd=None):
-        """Run the imported script once in a fresh log folder: (completed process, folder, the log's path, its lines)."""
+        """Run the imported script once in a fresh log folder.
+
+        Run the imported script once in a fresh log folder: (completed
+        process, folder, the log's path, its lines).
+
+        Args:
+            *arguments: The arguments of the script.
+            cwd: The folder to run in.
+
+        Returns:
+            The completed process, folder, log path and its lines.
+        """
         logs = tempfile.mkdtemp(dir=self.folder.name)
         done = subprocess.run(
             [BASH, self.imported, *arguments],

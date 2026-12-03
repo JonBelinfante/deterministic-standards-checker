@@ -1,5 +1,7 @@
 # python-kind: test
-"""A finding names the variable or key, never its value (security review,
+"""Test that a finding never prints the value of a secret.
+
+A finding names the variable or key, never its value (security review,
 21 November 2026).
 
 The verdict goes to terminals, CI logs, the plugin hook (and so to the

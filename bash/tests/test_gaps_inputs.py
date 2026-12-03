@@ -1,5 +1,7 @@
 # python-kind: test
-"""Every rule judges the smallest inputs without an error: an empty file
+"""Test that every rule judges the smallest inputs without error.
+
+Every rule judges the smallest inputs without an error: an empty file
 and a file with only a comment.
 
 Several rules return early on a file with no statements. Nothing else in

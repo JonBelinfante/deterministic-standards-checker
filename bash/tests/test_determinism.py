@@ -1,5 +1,7 @@
 # python-kind: test
-"""Determinism (PRD section 10, AC1, AC2, AC4): the same inputs always give
+"""Test determinism: the same inputs always give the same bytes.
+
+Determinism (PRD section 10, AC1, AC2, AC4): the same inputs always give
 the same bytes.
 
 Each test runs the checker as a separate process, the way a user would,
@@ -25,6 +27,18 @@ SCRIPTS = {
 
 
 def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
+    """Run the checker as a separate process.
+
+    Args:
+        files: The files to check.
+        cwd: The folder to run in.
+        env_extra: More environment variables.
+        form: The output form.
+        root: The declared root.
+
+    Returns:
+        The finished process.
+    """
     env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": ROOT}
     env.update(env_extra or {})
     root = root or tmp.name
@@ -45,6 +59,7 @@ def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
 
 
 def setUpModule():
+    """Make the temporary folder the tests share."""
     global tmp
     tmp = tempfile.TemporaryDirectory()
     for name, data in SCRIPTS.items():
@@ -55,6 +70,7 @@ def setUpModule():
 
 
 def tearDownModule():
+    """Remove the temporary folder."""
     tmp.cleanup()
 
 
