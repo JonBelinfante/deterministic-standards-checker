@@ -19,7 +19,7 @@ from bashcheck.config import Thresholds
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
-from tests.helpers import needs, TESTDATA
+from tests.helpers import needs, read_text, TESTDATA
 from tests.helpers import BASH
 
 LIBRARY = """# script-kind: library
@@ -47,9 +47,6 @@ def executable_text(
 ):
     """Give hello.sh with `greet` taken from the library.
 
-    hello.sh with its `greet` function taken from the library: the
-    import line, and what it needs, are the parameters.
-
     Args:
         import_line: The line that imports.
         declaration: The declaration it needs.
@@ -58,10 +55,7 @@ def executable_text(
     Returns:
         The script.
     """
-    with open(
-        str(Path(TESTDATA, "comfort", "hello.sh")), encoding="utf-8"
-    ) as handle:
-        text = handle.read()
+    text = read_text(TESTDATA, "comfort", "hello.sh")
     text = (
         text.replace(
             "readonly RUN_LOG_DIR=", environment + "readonly RUN_LOG_DIR=", 1

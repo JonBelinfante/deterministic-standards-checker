@@ -343,6 +343,23 @@ def imports(module, path, tree):
     return found
 
 
+def _allowed_by_prefix(module):
+    """Give what a module that is not listed by name may import.
+
+    Args:
+        module: The module name.
+
+    Returns:
+        The allowed names, or None for an unknown module.
+    """
+    allowed = None
+    if module.startswith("bashcheck.outline"):
+        allowed = {"bashcheck.outline"}
+    elif module.startswith("bashcheck.rules."):
+        allowed = RULE_FAMILY_MAY_IMPORT | {module}
+    return allowed
+
+
 def allowed_for(module):
     """Give what a module may import.
 
@@ -352,16 +369,11 @@ def allowed_for(module):
     Returns:
         The allowed names.
     """
-    allowed = None
     if module in ("bashcheck", "bashcheck.rules"):
-        allowed = {module}
-    elif module in ALLOWED:
-        allowed = ALLOWED[module] | {module}
-    elif module.startswith("bashcheck.outline"):
-        allowed = {"bashcheck.outline"}
-    elif module.startswith("bashcheck.rules.") and module not in ALLOWED:
-        allowed = RULE_FAMILY_MAY_IMPORT | {module}
-    return allowed
+        return {module}  # the packages themselves: no code of their own
+    if module in ALLOWED:
+        return ALLOWED[module] | {module}
+    return _allowed_by_prefix(module)
 
 
 def module_imports():
@@ -373,6 +385,20 @@ def module_imports():
     for module, path in modules():
         for name in imports(module, path, parse(path)):
             yield module, name
+
+
+def module_level_tables():
+    """Walk the assignments of a list, dict or set at module level.
+
+    Yields:
+        The module name and the assignment.
+    """
+    for module, path in modules():
+        for node in parse(path).body:
+            if isinstance(node, ast.Assign) and isinstance(
+                node.value, (ast.List, ast.Dict, ast.Set)
+            ):
+                yield module, node
 
 
 class Dependencies(unittest.TestCase):
@@ -483,23 +509,17 @@ class Determinism(unittest.TestCase):
                     self.assertIn(name.split(".")[0], pure)
 
     def test_no_mutable_module_level_state(self):
-        for module, path in modules():
-            for node in parse(path).body:
-                if isinstance(node, ast.Assign) and isinstance(
-                    node.value, (ast.List, ast.Dict, ast.Set)
-                ):
-                    names = [
-                        target.id
-                        for target in node.targets
-                        if isinstance(target, ast.Name)
-                    ]
-                    # constants in CAPITALS are tables that are never
-                    # changed; anything else is state
-                    for name in names:
-                        with self.subTest(module=module, name=name):
-                            self.assertTrue(
-                                names_a_constant(name), f"{module}.{name}"
-                            )
+        for module, node in module_level_tables():
+            names = [
+                target.id
+                for target in node.targets
+                if isinstance(target, ast.Name)
+            ]
+            # constants in CAPITALS are tables that are never
+            # changed; anything else is state
+            for name in names:
+                with self.subTest(module=module, name=name):
+                    self.assertTrue(names_a_constant(name), f"{module}.{name}")
 
 
 class TheChecksCanFail(unittest.TestCase):

@@ -189,9 +189,11 @@ def mismatches(
     for number, line in lines_to_check(text):
         if any(marker in line for marker in history):
             continue
-        for fact, statement, value in counts_in(line):
-            if value != real[fact]:
-                found.append((name, number, statement, value, real[fact]))
+        found.extend(
+            (name, number, statement, value, real[fact])
+            for fact, statement, value in counts_in(line)
+            if value != real[fact]
+        )
     return found
 
 
@@ -369,7 +371,7 @@ class TheDocumentsMatchTheData(unittest.TestCase):
                 )
             states = any(
                 value == real[fact]
-                for kind, _statement, value in counts_in(text)
+                for kind, _, value in counts_in(text)
                 if kind == fact
             )
             with self.subTest(file=name, fact=fact):

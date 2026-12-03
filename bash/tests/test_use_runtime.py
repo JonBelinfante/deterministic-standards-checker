@@ -28,6 +28,7 @@ from bashcheck.config import Thresholds
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
+from tests.helpers import read_text
 from tools import runtime_blocks, runtime_refresh, use_runtime
 from tools.runtime_history import KNOWN
 
@@ -218,7 +219,9 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
 
 class RefreshAddsTheSignalParts(unittest.TestCase):
     TRAPS = (
-        'trap \'on_error "${LINENO}" "${BASH_COMMAND}"\' ERR\ntrap '
+        "trap 'on_error "
+        '"${LINENO}" "${BASH_COMMAND}"'
+        "' ERR\ntrap "
         "cleanup EXIT\n"
     )
 
@@ -318,10 +321,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 "rotate-logs.sh": self.downgraded("rotate-logs.sh"),
             }
             for name, text in files.items():
-                with open(
-                    str(Path(folder, name)), "w", encoding="utf-8"
-                ) as handle:
-                    handle.write(text)
+                Path(folder, name).write_text(text, encoding="utf-8")
             out = io.StringIO()
             with redirect_stdout(out):
                 status = main_with(
@@ -337,24 +337,17 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 out.getvalue(),
             )
             self.assertEqual(findings_in(folder, files), [])
-            with open(
-                str(Path(folder, "rotate-logs.sh")), encoding="utf-8"
-            ) as handle:
-                upgraded = handle.read()
-            with open(
-                str(
-                    Path(
-                        runtime_blocks.ROOT,
-                        "testdata",
-                        "comfort",
-                        "rotate-logs.sh",
-                    )
+            upgraded = read_text(folder, "rotate-logs.sh")
+            # the same text the reference script has today
+            self.assertEqual(
+                upgraded,
+                read_text(
+                    runtime_blocks.ROOT,
+                    "testdata",
+                    "comfort",
+                    "rotate-logs.sh",
                 ),
-                encoding="utf-8",
-            ) as handle:
-                self.assertEqual(
-                    upgraded, handle.read()
-                )  # the same text the reference script has today
+            )
 
     def test_a_second_refresh_changes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:

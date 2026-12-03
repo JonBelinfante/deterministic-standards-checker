@@ -110,6 +110,51 @@ def _patched(rules):
             patch.stop()
 
 
+def _memory(files, fail_write, written):
+    """Give a reader and a writer that work on files held in memory.
+
+    Args:
+        files: The bytes of each file, by path.
+        fail_write: The message of a failing write, or none.
+        written: Receives what is written, by path.
+
+    Returns:
+        The reader and the writer.
+    """
+
+    def reader(path):
+        if path not in files:
+            raise FileNotFoundError(2, "No such file or directory", path)
+        return files[path]
+
+    def writer(path, data):
+        if fail_write:
+            raise OSError(28, fail_write)
+        written[path] = data
+
+    return reader, writer
+
+
+def _arguments(files, trail, form, extra):
+    """Give the arguments of one run in memory.
+
+    Args:
+        files: The bytes of each file, by path.
+        trail: The trail file, or none.
+        form: The output form.
+        extra: More arguments.
+
+    Returns:
+        The arguments.
+    """
+    return (
+        ["check", "--root", "/r", "--format", form]
+        + (["--trail", trail] if trail else [])
+        + list(extra)
+        + sorted(files)
+    )
+
+
 def go(
     files,
     *,
@@ -120,9 +165,6 @@ def go(
     rules=None,
 ):
     """Run the command line in memory, capturing the trail.
-
-    Run the command line in memory on `files` ({path: bytes}); the trail
-    is captured, not written.
 
     Args:
         files: The bytes of each file, by path.
@@ -137,22 +179,8 @@ def go(
     """
     written, removed = {}, []
 
-    def reader(path):
-        if path not in files:
-            raise FileNotFoundError(2, "No such file or directory", path)
-        return files[path]
-
-    def writer(path, data):
-        if fail_write:
-            raise OSError(28, fail_write)
-        written[path] = data
-
-    argv = (
-        ["check", "--root", "/r", "--format", form]
-        + (["--trail", trail] if trail else [])
-        + list(extra)
-        + sorted(files)
-    )
+    reader, writer = _memory(files, fail_write, written)
+    argv = _arguments(files, trail, form, extra)
     out, err = io.StringIO(), io.StringIO()
     with _patched(rules):
         code = cli.main(
@@ -273,6 +301,69 @@ class TheTrailIsComplete(unittest.TestCase):
                 self.assertEqual(list(record), allowed, record["rule"])
 
 
+def _split_by_outcome(rules):
+    """Split the rules of one file into applied and not applicable.
+
+    Args:
+        rules: The rule records of one file.
+
+    Returns:
+        The applied rules and the rules not applicable.
+    """
+    applied = [
+        record["rule"]
+        for record in rules
+        if record["outcome"] != "not-applicable"
+    ]
+    not_applicable = [
+        record["rule"]
+        for record in rules
+        if record["outcome"] == "not-applicable"
+    ]
+    return applied, not_applicable
+
+
+def _positions_by_rule(entry):
+    """Group the finding positions of one file by rule.
+
+    Args:
+        entry: The verdict of one file.
+
+    Returns:
+        The positions, by rule.
+    """
+    found = {}
+    for finding in entry["findings"]:
+        found.setdefault(finding["rule"], []).append(
+            (finding["location"]["line"], finding["location"]["column"])
+        )
+    return found
+
+
+def _with_findings(rules):
+    """Give the records of the rules that found something.
+
+    Args:
+        rules: The rule records of one file.
+
+    Returns:
+        Those records.
+    """
+    return [record for record in rules if record["outcome"] == "findings"]
+
+
+def _without_findings(rules):
+    """Give the records of the rules that found nothing.
+
+    Args:
+        rules: The rule records of one file.
+
+    Returns:
+        Those records.
+    """
+    return [record for record in rules if record["outcome"] != "findings"]
+
+
 class TheTrailIsTrueToTheVerdict(unittest.TestCase):
     def test_it_agrees_with_the_verdict_rule_by_rule(self):
         files = inputs(a_sh=BAD, b_sh=SMALL, c_sh=BROKEN)
@@ -285,57 +376,25 @@ class TheTrailIsTrueToTheVerdict(unittest.TestCase):
         for entry in verdict["files"]:
             rules = by_file[entry["path"]]
             with self.subTest(file=entry["path"]):
-                self.assert_outcomes_agree(rules, entry)
-                self.assert_findings_agree(rules, entry)
-
-    def assert_outcomes_agree(self, rules, entry):
-        """Assert that trail and verdict list the same rules.
-
-        Args:
-            rules: The rule records of one file.
-            entry: The verdict of that file.
-        """
-        applied = [
-            record["rule"]
-            for record in rules
-            if record["outcome"] != "not-applicable"
-        ]
-        not_applicable = [
-            record["rule"]
-            for record in rules
-            if record["outcome"] == "not-applicable"
-        ]
-        self.assertEqual(applied, entry["rulesApplied"])
-        self.assertEqual(not_applicable, entry["rulesNotApplicable"])
-
-    def assert_findings_agree(self, rules, entry):
-        """Assert that trail and verdict hold the same findings.
-
-        Args:
-            rules: The rule records of one file.
-            entry: The verdict of that file.
-        """
-        found = {}
-        for finding in entry["findings"]:
-            found.setdefault(finding["rule"], []).append(
-                (finding["location"]["line"], finding["location"]["column"])
-            )
-        for record in rules:
-            if record["outcome"] == "findings":
+                applied, not_applicable = _split_by_outcome(rules)
+                self.assertEqual(applied, entry["rulesApplied"])
+                self.assertEqual(not_applicable, entry["rulesNotApplicable"])
+                found = _positions_by_rule(entry)
+                for record in _with_findings(rules):
+                    self.assertEqual(
+                        sorted(map(tuple, record["at"])),
+                        sorted(found[record["rule"]]),
+                        record["rule"],
+                    )
+                    self.assertEqual(
+                        record["findings"], len(found[record["rule"]])
+                    )
+                for record in _without_findings(rules):
+                    self.assertNotIn(record["rule"], found, record["rule"])
                 self.assertEqual(
-                    sorted(map(tuple, record["at"])),
-                    sorted(found[record["rule"]]),
-                    record["rule"],
+                    sum(record.get("findings", 0) for record in rules),
+                    len(entry["findings"]),
                 )
-                self.assertEqual(
-                    record["findings"], len(found[record["rule"]])
-                )
-            else:
-                self.assertNotIn(record["rule"], found, record["rule"])
-        self.assertEqual(
-            sum(record.get("findings", 0) for record in rules),
-            len(entry["findings"]),
-        )
 
     def test_the_result_record_agrees_with_the_verdict(self):
         ran = go(inputs(a_sh=BAD, b_sh=SMALL), form="json")
@@ -1020,7 +1079,7 @@ def _ungated():
 UNGATED = _ungated()
 
 
-_TRAILS: dict[tuple[str, str], list[dict]] = {}
+_TRAILS: dict[tuple[str, str], list[dict[str, object]]] = {}
 
 
 def one_rule_trail(rule, path):

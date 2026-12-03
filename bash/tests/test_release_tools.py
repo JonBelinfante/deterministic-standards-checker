@@ -5,6 +5,7 @@ The release tools (Bash decision 026): release and plugin_install. They
 are tested without git, gh or claude: the commands are run against
 fakes. (bump_version and release_pack have their own tests.)
 """
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,35 @@ from tools import bump_version, build_plugin, plugin_install, release
 
 BASH = release.ROOT
 CURRENT = bump_version.current_version(bump_version.REPO)
+
+
+@contextlib.contextmanager
+def _fake_git():
+    """Replace git, as release.py runs it, with a fake repository.
+
+    Yields:
+        The state of the fake repository, for the test to change.
+    """
+    answers = {
+        "branch": "feature/x",
+        "dirty": "",
+        "head": "a",
+        "remote": "a",
+        "tagged_here": 0,
+        "tagged_there": "",
+    }
+
+    def fake_run(command, cwd=None, capture=False):
+        return _git_answer(answers, command)
+
+    def fake_subprocess(command, **kwargs):
+        return subprocess.CompletedProcess(command, answers["tagged_here"])
+
+    with (
+        mock.patch.object(release, "run", fake_run),
+        mock.patch.object(release.subprocess, "run", fake_subprocess),
+    ):
+        yield answers
 
 
 def _git_answer(answers, command):
@@ -77,25 +107,7 @@ class TheReleaseSteps(unittest.TestCase):
         self.assertIn("failed", str(caught.exception))
 
     def test_the_git_state_is_checked_step_by_step(self):
-        answers = {
-            "branch": "feature/x",
-            "dirty": "",
-            "head": "a",
-            "remote": "a",
-            "tagged_here": 0,
-            "tagged_there": "",
-        }
-
-        def fake_run(command, cwd=None, capture=False):
-            return _git_answer(answers, command)
-
-        def fake_subprocess(command, **kwargs):
-            return subprocess.CompletedProcess(command, answers["tagged_here"])
-
-        with (
-            mock.patch.object(release, "run", fake_run),
-            mock.patch.object(release.subprocess, "run", fake_subprocess),
-        ):
+        with _fake_git() as answers:
             with self.assertRaisesRegex(release.ReleaseError, "not main"):
                 release.check_git_state("v9.9.9")
             answers["branch"] = "main"
