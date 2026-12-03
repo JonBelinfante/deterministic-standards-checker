@@ -15,6 +15,7 @@ __all__ = [
 ]
 
 import re
+from typing import Iterable
 
 from bashcheck.blocks import functions
 from bashcheck.commands import (
@@ -27,11 +28,11 @@ from bashcheck.commands import (
 )
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
-from bashcheck.outline import Node, Outline
+from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import CommandRule, Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import expansions, param_name
 from bashcheck.tables import ABSENT_ON_MACOS
-from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 
 NATIVE_WINDOWS_TOOLS = (
     "docker",
@@ -69,7 +70,7 @@ def _flag(args, letters=(), longs=()):
     return None
 
 
-def _sed_problem(node, args: list):
+def _sed_problem(node, args: list[Word]):
     problem = _flag(args, "i", ("--in-place",))
     return (
         problem
@@ -80,17 +81,17 @@ def _sed_problem(node, args: list):
     )
 
 
-def _find_problem(node, args: list):
+def _find_problem(node, args: list[Word]):
     return next(
         (a for a in args if literal(a) in ("-printf", "-regextype")), None
     )
 
 
-def _command_word(node, args: list):
+def _command_word(node, args: list[Word]):
     return node.words_[0]
 
 
-def _flag_problem(letters: str, longs: tuple):
+def _flag_problem(letters: str, longs: tuple[str, ...]):
     return lambda node, args: _flag(args, letters, longs)
 
 
@@ -106,7 +107,7 @@ TOOL_PROBLEMS = {
 }
 
 
-def _problem(node, name: str, args: list):
+def _problem(node, name: str, args: list[Word]):
     """The word that differs between systems in a GNU or BSD tool call.
 
     Args:
@@ -374,7 +375,9 @@ class Plt004(CommandRule):
     id = "BSH-PLT-004"
     commands = NATIVE_WINDOWS_TOOLS
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-PLT-004.
 
         Args:
@@ -404,7 +407,9 @@ class Plt005(CommandRule):
     id = "BSH-PLT-005"
     commands = ("ln",)
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-PLT-005.
 
         Args:

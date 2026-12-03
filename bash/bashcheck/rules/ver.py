@@ -10,6 +10,8 @@ from bashcheck.blocks import matches
 from bashcheck.commands import effective_command, has_short_option, literal
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
+from bashcheck.outline import Node
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words, param_name
 from bashcheck.tables import (
@@ -18,7 +20,6 @@ from bashcheck.tables import (
     POST50_TRANSFORMS,
     POST50_VARIABLES,
 )
-from bashcheck.rules.base import Finding, Outcome, Rule
 
 TRANSFORM = re.compile(
     r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?@([A-Za-z])\}$"
@@ -141,7 +142,7 @@ class Ver001(Rule):
         )
 
 
-def _strict_mode_index(body: list):
+def _strict_mode_index(body: list[Node]):
     """Find the top-level `set -Eeuo pipefail`.
 
     Args:
@@ -163,7 +164,7 @@ def _strict_mode_index(body: list):
 
 
 def _guard_findings(
-    source: SourceFile, body: list, index: int
+    source: SourceFile, body: list[Node], index: int
 ) -> list[Finding]:
     """The statement after strict mode must be the canonical guard.
 

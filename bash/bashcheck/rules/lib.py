@@ -8,6 +8,8 @@ from bashcheck.blocks import canonical_lines, numbered_code_lines
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree, header_of
 from bashcheck.libraries import (
+    RUNTIME_FUNCTIONS,
+    RUNTIME_IMPORT,
     SCRIPT_DIR_DECLARATION,
     STEM,
     declares_script_dir,
@@ -19,23 +21,23 @@ from bashcheck.libraries import (
     is_library_tree,
     is_runtime_path,
     runtime_imports,
-    RUNTIME_FUNCTIONS,
-    RUNTIME_IMPORT,
     uses_script_dir,
 )
+from bashcheck.outline import Node
+from bashcheck.outline import Outline
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words, words_of
-from bashcheck.rules.base import Finding, Outcome, Rule
 
 FORM = (
     'a library is imported with `source "PATH"`: one argument, no '
     'redirect, and PATH is `"./dir/name.sh"` (or `"../..."`), '
     '`"${SCRIPT_DIR}dir/name.sh"` or `"${NAME_DIR}/dir/name.sh"`, made '
-    'of `.`, `..` and lower-case folder names, then a `name.sh` file'
+    "of `.`, `..` and lower-case folder names, then a `name.sh` file"
 )
 
 
-def _finding(node, top: set, imported: set):
+def _finding(node: Node, top: set[int], imported: set[str]):
     """What is wrong with one import attempt.
 
     It may not be at the top level, not one of the forms, or its
@@ -102,11 +104,11 @@ class Lib001(Rule):
         )
 
 
-def _users(tree) -> list:
+def _users(tree: Outline) -> list[Node]:
     return [n for n in import_attempts(tree) if uses_script_dir(n)]
 
 
-def _declarations(tree) -> list:
+def _declarations(tree: Outline) -> list[Node]:
     return [node for node in tree.script.body if declares_script_dir(node)]
 
 
@@ -205,7 +207,9 @@ class Lib002(Rule):
         return found
 
 
-def _call_findings(calls: list, listed: list) -> tuple:
+def _call_findings(
+    calls: list[tuple[Node, str]], listed: list[str]
+) -> tuple[list[Finding], list[str]]:
     """Compare the stems a library calls with the stems it lists.
 
     Args:
@@ -232,7 +236,7 @@ def _call_findings(calls: list, listed: list) -> tuple:
     return found, called
 
 
-def _own_stems(path: str) -> tuple:
+def _own_stems(path: str) -> tuple[str, str]:
     name = path.rsplit("/", 1)[-1]
     stem = (
         name[: -len(".sh")] if name.endswith(".sh") else name.rsplit(".", 1)[0]
@@ -240,7 +244,9 @@ def _own_stems(path: str) -> tuple:
     return (stem, stem.replace("-", "_"))
 
 
-def _form_findings(listed: list, own: tuple, line: int) -> list:
+def _form_findings(
+    listed: list[str], own: tuple[str, str], line: int
+) -> list[Finding]:
     findings = []
     if not listed:
         findings.append(Finding(line, 1, "`# Depends:` lists no library"))
@@ -317,7 +323,11 @@ class Lib003(Rule):
         return Outcome(True, self._library_findings(source, field, calls, own))
 
     def _library_findings(
-        self, source: SourceFile, field, calls: list, own: tuple
+        self,
+        source: SourceFile,
+        field,
+        calls: list[tuple[Node, str]],
+        own: tuple[str, str],
     ) -> list[Finding]:
         listed = header_of(source).depends or []
         line = field.line if field is not None else 1
@@ -393,7 +403,7 @@ class Lib004(Rule):
         return Outcome(True, [finding] if finding is not None else [])
 
 
-def _import_findings(runtime: list) -> list[Finding]:
+def _import_findings(runtime: list[Node]) -> list[Finding]:
     """Each import of runtime.sh must be the one canonical line, once.
 
     Args:
@@ -424,7 +434,7 @@ def _import_findings(runtime: list) -> list[Finding]:
     return findings
 
 
-def _carried(tree) -> list:
+def _carried(tree: Outline) -> list[Finding]:
     """What the import supplies must not be defined again.
 
     That is a function, or `RUN_LOG_DIR` and `INTEGER_PATTERN`, which

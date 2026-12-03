@@ -11,6 +11,7 @@ from __future__ import annotations
 __all__ = ["RULE_CLASSES", "all_rules"]
 
 
+from bashcheck.rules.arr import Arr001, Arr002, Arr003, Arr004, Arr005, Arr006
 from bashcheck.rules.ban import (
     Ban001,
     Ban002,
@@ -26,7 +27,6 @@ from bashcheck.rules.ban import (
     Ban012,
     Ban013,
 )
-from bashcheck.rules.arr import Arr001, Arr002, Arr003, Arr004, Arr005, Arr006
 from bashcheck.rules.base import Rule
 from bashcheck.rules.cfg import (
     Cfg001,
@@ -82,8 +82,22 @@ from bashcheck.rules.fmt import (
     Fmt008,
 )
 from bashcheck.rules.fun import Fun001, Fun002, Fun003, Fun004
-from bashcheck.rules.hdr import Hdr001, Hdr002, Hdr003, Hdr004, Hdr005
 from bashcheck.rules.hdc import Hdc001, Hdc002, Hdc003, Hdc004, Hdc005
+from bashcheck.rules.hdr import Hdr001, Hdr002, Hdr003, Hdr004, Hdr005
+from bashcheck.rules.lay import (
+    Lay001,
+    Lay002,
+    Lay003,
+    Lay004,
+    Lay005,
+    Lay006,
+    Lay007,
+    Lay008,
+    Lay009,
+    Lay010,
+    Lay011,
+)
+from bashcheck.rules.lib import Lib001, Lib002, Lib003, Lib004, Lib005
 from bashcheck.rules.loc import Loc001
 from bashcheck.rules.nam import (
     Nam001,
@@ -106,21 +120,8 @@ from bashcheck.rules.obs import (
 )
 from bashcheck.rules.opt import Opt001, Opt002, Opt003, Opt004
 from bashcheck.rules.pip import Pip001, Pip002, Pip004, Pip005, Pip006
+from bashcheck.rules.plt import Plt001, Plt002, Plt003, Plt004, Plt005
 from bashcheck.rules.prs import Prs001, Prs002
-from bashcheck.rules.lib import Lib001, Lib002, Lib003, Lib004, Lib005
-from bashcheck.rules.lay import (
-    Lay001,
-    Lay002,
-    Lay003,
-    Lay004,
-    Lay005,
-    Lay006,
-    Lay007,
-    Lay008,
-    Lay009,
-    Lay010,
-    Lay011,
-)
 from bashcheck.rules.quo import Quo001, Quo002, Quo003, Quo004, Quo005
 from bashcheck.rules.req import Req001, Req002, Req003, Req004
 from bashcheck.rules.sec import (
@@ -144,7 +145,6 @@ from bashcheck.rules.stx import (
     Stx103,
 )
 from bashcheck.rules.sub import Sub001, Sub002, Sub003, Sub004, Sub005
-from bashcheck.rules.plt import Plt001, Plt002, Plt003, Plt004, Plt005
 from bashcheck.rules.tir import Tir001, Tir002, Tir003, Tir004
 from bashcheck.rules.unu import Unu001, Unu002, Unu003
 from bashcheck.rules.ver import Ver001, Ver002

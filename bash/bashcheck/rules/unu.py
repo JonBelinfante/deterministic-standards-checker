@@ -10,13 +10,13 @@ from bashcheck.blocks import functions
 from bashcheck.calls import call_graph, trap_handlers
 from bashcheck.commands import command_name
 from bashcheck.config import Thresholds
-from bashcheck.libraries import RUNTIME_STATE, imports_runtime
 from bashcheck.header import header_of
-from bashcheck.outline import Outline
+from bashcheck.libraries import RUNTIME_STATE, imports_runtime
+from bashcheck.outline import Node, Outline
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import iter_parts, param_name
 from bashcheck.writes import writes
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 TERMINATORS = ("return", "exit", "break", "continue")
 
@@ -222,7 +222,7 @@ class Unu002(Rule):
         return outcome
 
 
-def _after_terminators(statements: list) -> tuple:
+def _after_terminators(statements: list[Node]) -> tuple[bool, list[Finding]]:
     """Find the statements that follow a terminator.
 
     Args:

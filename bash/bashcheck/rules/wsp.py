@@ -17,13 +17,13 @@ __all__ = [
 ]
 
 import re
-from typing import Iterator, Optional
+from typing import Callable, Iterator
 
 from bashcheck.config import Thresholds
 from bashcheck.cstylefor import header_faults
 from bashcheck.outline import Node, Outline
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
 
 
 class Wsp001(Rule):
@@ -73,14 +73,18 @@ class Wsp001(Rule):
 
 
 def _detail(
-    number: int, total: int, blank, openers: set, closers: set
-) -> Optional[str]:
+    number: int,
+    total: int,
+    blank: Callable[[int], bool],
+    openers: set[int],
+    closers: set[int],
+) -> str | None:
     """What is wrong with one blank line.
 
     Args:
         number: The line number of the blank line.
         total: The number of lines.
-        blank: The numbers of the blank lines.
+        blank: Says whether a line is blank.
         openers: The lines that open a block.
         closers: The lines that close a block.
 
@@ -101,7 +105,7 @@ def _detail(
     return None
 
 
-def _bounds(node: Node, openers: set, closers: set) -> None:
+def _bounds(node: Node, openers: set[int], closers: set[int]) -> None:
     """Add the lines of the openers and closers of a compound command.
 
     Args:
@@ -296,7 +300,7 @@ def _continues(line: str) -> bool:
     return (len(trimmed) - len(trimmed.rstrip("\\"))) % 2 == 1
 
 
-def _spacing_fault(line: str) -> Optional[str]:
+def _spacing_fault(line: str) -> str | None:
     if len(line.rstrip(" \t")) != len(line):
         return (
             "the backslash is followed by whitespace, which stops it "
@@ -419,9 +423,7 @@ class _Gaps(Rule):
         )
 
     @staticmethod
-    def fault_offset(
-        gap_start: int, actual: str, wanted: str
-    ) -> Optional[int]:
+    def fault_offset(gap_start: int, actual: str, wanted: str) -> int | None:
         """Offset of the first difference between two gaps.
 
         Args:
@@ -471,7 +473,11 @@ def _operator(text: str) -> str:
     return text.lstrip("0123456789")
 
 
-def _neighbours(source: SourceFile) -> Iterator[tuple[tuple, tuple, str]]:
+def _neighbours(
+    source: SourceFile,
+) -> Iterator[
+    tuple[tuple[str, int, int, str], tuple[str, int, int, str], str]
+]:
     """Each pair of tokens next to each other on one line.
 
     Args:
@@ -491,7 +497,9 @@ def _neighbours(source: SourceFile) -> Iterator[tuple[tuple, tuple, str]]:
                 yield a, b, gap
 
 
-def _belongs_elsewhere(a: tuple, b: tuple) -> bool:
+def _belongs_elsewhere(
+    a: tuple[str, int, int, str], b: tuple[str, int, int, str]
+) -> bool:
     """Whether a gap is judged by another rule.
 
     Args:
@@ -530,7 +538,7 @@ def _spaces_in_tests(source):
                 yield a[2]
 
 
-def _inside_test(a: tuple, inside: bool) -> bool:
+def _inside_test(a: tuple[str, int, int, str], inside: bool) -> bool:
     """Whether the tokens after this one are inside a `[[ ]]` test.
 
     Args:
@@ -547,7 +555,9 @@ def _inside_test(a: tuple, inside: bool) -> bool:
     return inside
 
 
-def _space_by_parenthesis(text: str, a: tuple, b: tuple) -> bool:
+def _space_by_parenthesis(
+    text: str, a: tuple[str, int, int, str], b: tuple[str, int, int, str]
+) -> bool:
     """Whether a gap sits just inside a `(` or just before a `)`.
 
     Args:
@@ -618,7 +628,7 @@ def _mask_expansions(start, inner, parts):
     return "".join(masked)
 
 
-def _is_operator(token: tuple) -> bool:
+def _is_operator(token: tuple[str, int, int, str]) -> bool:
     return token[0] == "op" and (
         token[3] in LIST_OPERATORS
         or _operator(token[3]) in SPACED_REDIRECTS | TIGHT_REDIRECTS
@@ -634,7 +644,7 @@ class Wsp003(_Gaps):
 
     id = "BSH-WSP-003"
 
-    def faults(self, source):
+    def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
         """Report padding and spaces inside grouping parentheses.
 
         Padding between words (more than one space) comes first, then
@@ -708,7 +718,7 @@ def _wanted(token, pipes_in_patterns):
     return None
 
 
-def _case_pattern_bars(source) -> set:
+def _case_pattern_bars(source: SourceFile) -> set[int]:
     """Offsets of the `|` that separate case patterns.
 
     Args:
@@ -741,7 +751,7 @@ class Wsp006(_Gaps):
 
     id = "BSH-WSP-006"
 
-    def faults(self, source):
+    def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
         """Report each wrong space around an operator.
 
         Args:
@@ -886,7 +896,7 @@ class Wsp005(_Gaps):
         "`( )`"
     )
 
-    def faults(self, source):
+    def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
         """Report each wrong space inside brackets.
 
         Args:

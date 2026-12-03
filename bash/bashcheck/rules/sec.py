@@ -16,7 +16,7 @@ __all__ = [
 ]
 
 import re
-from typing import Optional
+from typing import Iterable
 
 from bashcheck.commands import (
     calls,
@@ -27,10 +27,10 @@ from bashcheck.commands import (
 )
 from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import CommandRule, Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import expansions, iter_parts, param_name
 from bashcheck.tables import secret_like
-from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 
 OCTAL_WRITABLE = re.compile(r"^[0-7]{0,1}[0-7]{3}$")
 SYMBOLIC_CLAUSE = re.compile(r"^([ugoa]*)([-+=])([rwxXst]*)$")
@@ -158,7 +158,7 @@ class Sec001(TreeRule):
         return []
 
     @staticmethod
-    def _template(args: list[Word]) -> Optional[Word]:
+    def _template(args: list[Word]) -> Word | None:
         """The template of a `mktemp` command: its last operand.
 
         Options and the directory after `-p` are skipped.
@@ -204,7 +204,7 @@ class Sec001(TreeRule):
                 return tail.inner[-1].text
         return ""
 
-    def _guessable_names(self, tree: Outline, templates: set):
+    def _guessable_names(self, tree: Outline, templates: set[int]):
         """A fixed path under /tmp, or a guessable name.
 
         Something guessable is `$$`, `$RANDOM` or `date`. The template
@@ -245,7 +245,7 @@ class Sec001(TreeRule):
                     )
 
 
-def _has(args, seen: list, long: str, short: str) -> bool:
+def _has(args, seen: list[str], long: str, short: str) -> bool:
     """Whether a long option or its short form is among the arguments.
 
     The long option may be alone or as `--long=value`.
@@ -275,7 +275,9 @@ class Sec002(CommandRule):
     commands = ("curl", "wget")
     external = False
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge one `curl` or `wget` command.
 
         `curl` has `--fail` (or `--fail-with-body`) and `--max-time` and
@@ -288,7 +290,7 @@ class Sec002(CommandRule):
             args: The arguments of the command.
 
         Yields:
-            The finding, or None.
+            Each finding.
         """
         seen = [o for o in (literal(a) for a in args) if o is not None]
         if name == "curl":
@@ -424,7 +426,9 @@ class Sec005(CommandRule):
     # every external command is in scope: `commands` is empty
     id = "BSH-SEC-005"
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-SEC-005.
 
         Args:
@@ -499,7 +503,9 @@ class Sec007(CommandRule):
     external = False
     UNSAFE = ("stricthostkeychecking=no", "userknownhostsfile=/dev/null")
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-SEC-007.
 
         Args:

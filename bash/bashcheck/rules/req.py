@@ -11,14 +11,16 @@ from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
 from bashcheck.header import header_of
+from bashcheck.outline import Node
+from bashcheck.outline import Outline
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import after_locals, function_body
-from bashcheck.rules.base import Finding, Outcome, Rule
 
 NAME = re.compile(r"^[A-Za-z0-9._+\-]+$")
 
 
-def _problem(words: list):
+def _problem(words: list[str]):
     """What is wrong with the words of a `# Requires:` line.
 
     Args:
@@ -77,7 +79,7 @@ class Req001(Rule):
         )
 
 
-def used_names(tree) -> set[str]:
+def used_names(tree: Outline) -> set[str]:
     """The commands the script uses.
 
     Args:
@@ -98,7 +100,7 @@ def used_names(tree) -> set[str]:
     return names
 
 
-def _exec_names(texts: list) -> set[str]:
+def _exec_names(texts: list[str]) -> set[str]:
     """The commands named after `-exec`, `-execdir`, `-ok` or `-okdir`.
 
     Args:
@@ -116,7 +118,7 @@ def _exec_names(texts: list) -> set[str]:
     }
 
 
-def _xargs_names(texts: list) -> set[str]:
+def _xargs_names(texts: list[str]) -> set[str]:
     """The command `xargs` runs: its first word that is not an option.
 
     Args:
@@ -198,7 +200,7 @@ class Req003(Rule):
         return Outcome(True, findings)
 
 
-def _after_loop(statements: list) -> list:
+def _after_loop(statements: list[Node]) -> list[Node]:
     """The statements after the argument loop.
 
     Args:
@@ -218,7 +220,7 @@ def _after_loop(statements: list) -> list:
     return statements[loop + 1 :] if loop is not None else []
 
 
-def _first_after_checks(after: list):
+def _first_after_checks(after: list[Node]):
     """The first statement that is not an argument check.
 
     An argument check is an and-or list, or `check_environment`.

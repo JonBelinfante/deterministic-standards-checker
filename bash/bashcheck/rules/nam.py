@@ -22,10 +22,10 @@ import re
 
 from bashcheck.config import Thresholds
 from bashcheck.names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
-from bashcheck.outline import Outline
-from bashcheck.sources import SourceFile
-from bashcheck.writes import writes
+from bashcheck.outline import Node, Outline
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
+from bashcheck.writes import Write, writes
 
 LOWER_SNAKE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
@@ -70,7 +70,7 @@ class Nam001(TreeRule):
         return outcome
 
 
-def _judged_writes(node) -> list:
+def _judged_writes(node: Node) -> list[Write]:
     """The writes of a node that a naming rule judges.
 
     A value given to one command (a prefix) and the locale pin the
@@ -149,7 +149,7 @@ class Nam002(TreeRule):
         return outcome
 
 
-def _judge_write(fn, w, declared: set) -> list[Finding]:
+def _judge_write(fn, w, declared: set[str]) -> list[Finding]:
     """Judge one write inside a function.
 
     A `local` declaration must be lower_snake_case; any other write must

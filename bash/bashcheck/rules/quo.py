@@ -23,11 +23,11 @@ __all__ = [
 import re
 from typing import Iterator
 
-from bashcheck.config import Thresholds
 from bashcheck.commands import first_word
+from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline, Part, Word
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
 
 DECLARATION_COMMANDS = {"declare", "typeset", "local", "readonly", "export"}
 ARITHMETIC_COMMANDS = {"let"}  # the arguments are arithmetic, which is exempt
@@ -328,7 +328,7 @@ class Quo004(TreeRule):
 CONSTANT_EXPANSION = re.compile(r"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$")
 
 
-def _readonly_constants(tree: Outline) -> set:
+def _readonly_constants(tree: Outline) -> set[str]:
     constants = set()
     for statement in tree.script.body:
         if first_word(statement) == "readonly":
@@ -401,7 +401,7 @@ class Quo005(TreeRule):
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
 
-    def _pattern_finding(self, node, i: int, item, constants: set):
+    def _pattern_finding(self, node, i: int, item, constants: set[str]):
         """Judge the pattern after one `=~`.
 
         It must be an unquoted expansion of a readonly constant.

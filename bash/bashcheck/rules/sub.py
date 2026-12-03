@@ -5,7 +5,7 @@ from __future__ import annotations
 __all__ = ["Sub001", "Sub002", "Sub003", "Sub004", "Sub005"]
 
 
-from bashcheck.blocks import code_lines, canonical_lines, functions
+from bashcheck.blocks import canonical_lines, code_lines, functions
 from bashcheck.commands import (
     calls,
     command_chain,
@@ -15,6 +15,7 @@ from bashcheck.commands import (
 )
 from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -24,7 +25,6 @@ from bashcheck.statements import (
     next_statement,
     words_of,
 )
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 
 def _inside_substitution(node: Node) -> bool:
@@ -293,7 +293,7 @@ class Sub003(TreeRule):
             )
 
 
-def _bounds(body: list) -> tuple:
+def _bounds(body: list[Node]) -> tuple[int, int]:
     """Find the part of the top level where the traps go.
 
     Args:
@@ -317,7 +317,7 @@ def _bounds(body: list) -> tuple:
     return last_function, entry
 
 
-def _placed(body: list, node, bounds: tuple) -> bool:
+def _placed(body: list[Node], node, bounds: tuple[int, int]) -> bool:
     index = next((i for i, n in enumerate(body) if n is node), None)
     return index is not None and bounds[0] < index < bounds[1]
 
@@ -360,11 +360,11 @@ class Sub004(Rule):
     def _trap_findings(
         self,
         source: SourceFile,
-        tree,
-        body: list,
-        bounds: tuple,
-        canonical: tuple,
-    ) -> tuple:
+        tree: Outline,
+        body: list[Node],
+        bounds: tuple[int, int],
+        canonical: tuple[list[str], list[str]],
+    ) -> tuple[list[Finding], bool]:
         """Judge every trap outside `trap_signals`, in order.
 
         Args:

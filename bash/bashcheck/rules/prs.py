@@ -5,8 +5,8 @@ from __future__ import annotations
 __all__ = ["Prs001", "Prs002"]
 
 from bashcheck.config import Thresholds
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, plural
+from bashcheck.sources import SourceFile
 
 
 class Prs001(Rule):

@@ -18,22 +18,20 @@ __all__ = [
     "stage_of",
 ]
 
-import re
-from typing import Optional
 
 from bashcheck.blocks import functions, is_config_load, is_version_guard
 from bashcheck.calls import call_graph
-from bashcheck.commands import calls, effective_command
+from bashcheck.commands import effective_command
 from bashcheck.config import Thresholds
 from bashcheck.environment import imports
 from bashcheck.externals import external_commands
 from bashcheck.header import executable_tree, header_of
 from bashcheck.libraries import is_import, is_runtime_path
 from bashcheck.outline import Node
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words, words_of
 from bashcheck.tier import missing_functions, tier_of
-from bashcheck.rules.base import Finding, Outcome, Rule
 
 STAGES = (
     "strict mode",
@@ -51,7 +49,9 @@ STAGES = (
 SORT_SENSITIVE = ("awk", "comm", "grep", "join", "sed", "sort", "uniq")
 
 
-def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
+def stage_of(
+    source: SourceFile, node: Node, import_ids: set[int]
+) -> int | None:
     """Where a top-level statement belongs in the standard's order.
 
     Args:
@@ -84,7 +84,9 @@ EXACT_WORDS = {
 FIRST_WORDS = {"shopt": 2, "trap": 9}
 
 
-def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
+def _simple_stage(
+    node: Node, words: list[str], import_ids: set[int]
+) -> int | None:
     """The stage of a simple top-level command, from its words.
 
     Args:
@@ -106,8 +108,8 @@ def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
 
 
 def _declaration_stage(
-    node: Node, words: list, import_ids: set
-) -> Optional[int]:
+    node: Node, words: list[str], import_ids: set[int]
+) -> int | None:
     """The stage of a `readonly` or `declare` statement.
 
     These are constants and imported values, or the state declarations.
@@ -299,7 +301,9 @@ class Stx004(Rule):
         return Outcome(True, findings)
 
 
-def _defined_late(fns: dict, graph: dict) -> list[Finding]:
+def _defined_late(
+    fns: dict[str, Node], graph: dict[str, set[str]]
+) -> list[Finding]:
     """A function defined after a function that calls it.
 
     Args:
@@ -331,7 +335,7 @@ def _defined_late(fns: dict, graph: dict) -> list[Finding]:
     return findings
 
 
-def _main_not_last(fns: dict) -> list[Finding]:
+def _main_not_last(fns: dict[str, Node]) -> list[Finding]:
     last = max(fns.values(), key=lambda f: f.line)
     if "main" in fns and last is not fns["main"]:
         return [

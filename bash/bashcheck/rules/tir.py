@@ -17,6 +17,8 @@ __all__ = [
 
 from bashcheck.blocks import functions, matches
 from bashcheck.config import Thresholds
+from bashcheck.outline import Node
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of
 from bashcheck.tier import (
@@ -25,7 +27,6 @@ from bashcheck.tier import (
     own_code_lines,
     tier_of,
 )
-from bashcheck.rules.base import Finding, Outcome, Rule
 
 SMALL_MAIN_MESSAGE = '"unknown option: ${1} (try --help)"'
 SMALL_RUN_LOG = ["readonly", 'RUN_LOG="${RUN_LOG_DIR}/${SCRIPT_NAME}.log"']
@@ -204,7 +205,7 @@ def _shape_finding(main):
     return _branch_finding(*case.branches)
 
 
-def _main_body(main) -> list:
+def _main_body(main) -> list[Node]:
     return (
         list(main.body_node.body)
         if main.body_node is not None and main.body_node.kind == "group"

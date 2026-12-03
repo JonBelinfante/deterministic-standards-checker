@@ -11,14 +11,16 @@ __all__ = [
     "STRICT_MODE",
 ]
 
+from typing import Iterable
+
 from bashcheck.blocks import is_version_guard
 from bashcheck.commands import calls, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
-from bashcheck.outline import Outline
+from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of
-from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 ALLOWED_SHOPT = ("inherit_errexit", "nullglob")
@@ -87,7 +89,9 @@ class Opt002(CommandRule):
     commands = ("shopt",)
     external = False  # `shopt` is a builtin
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-OPT-002.
 
         Args:
@@ -124,7 +128,7 @@ def _without_guard(tree) -> list[Finding]:
     )
 
 
-def _after_guard(body: list, guard: int) -> list[Finding]:
+def _after_guard(body: list[Node], guard: int) -> list[Finding]:
     following = body[guard + 1] if guard + 1 < len(body) else None
     if following is not None and words_of(following) == [
         "shopt",

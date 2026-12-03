@@ -10,8 +10,8 @@ __all__ = ["LOOPS", "Pip001", "Pip002", "Pip004", "Pip005", "Pip006"]
 from bashcheck.commands import calls, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.outline import Outline
+from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 LOOPS = ("while", "until", "for", "select")
 

@@ -19,7 +19,8 @@ from bashcheck.blocks import canonical_lines, code_lines, functions, matches
 from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.libraries import imports_runtime
-from bashcheck.outline import Outline
+from bashcheck.outline import Node, Outline
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     after_locals,
@@ -33,7 +34,6 @@ from bashcheck.statements import (
 )
 from bashcheck.tables import secret_like
 from bashcheck.writes import writes
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 CANONICAL_FUNCTIONS = (
     "log",
@@ -73,7 +73,7 @@ def _first_statement(fn):
     return statements[0] if statements else None
 
 
-def _assignments(node, message: str) -> list:
+def _assignments(node: Node, message: str) -> list[Finding]:
     """Each assignment of RUN_LOG in one node, as a finding.
 
     A write already seen is not repeated.
@@ -241,7 +241,7 @@ class Obs002(Rule):
         return Outcome(True, findings)
 
 
-def _call_findings(node) -> tuple:
+def _call_findings(node: Node) -> tuple[bool, list[Finding]]:
     """Judge one command as a logging call.
 
     `log` takes a literal level and one message, and `logger` is not
@@ -451,7 +451,7 @@ class Obs005(Rule):
         return Outcome(True, findings)
 
 
-def _is_work_function(name: str, called: set) -> bool:
+def _is_work_function(name: str, called: set[str]) -> bool:
     """Whether a function does the work of the script.
 
     Args:
@@ -639,7 +639,7 @@ def _missing_call(body, entry) -> Finding:
     )
 
 
-def _misplaced(body, calls_at: list, entry) -> list[Finding]:
+def _misplaced(body: list[Node], calls_at: list[int], entry) -> list[Finding]:
     """A `trap_signals` call in the wrong place.
 
     That is before the last top-level `trap`, or after `main "$@"`.
