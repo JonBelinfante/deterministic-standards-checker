@@ -1,14 +1,31 @@
+# python-kind: library
 """NAM: names (NAM-001 to NAM-007)."""
 from __future__ import annotations
 
+__all__ = [
+    "FILE_NAME",
+    "LOOP_COUNTERS",
+    "LOWER_SNAKE",
+    "MUTABLE_STATE",
+    "NAMESPACED",
+    "Nam001",
+    "Nam002",
+    "Nam003",
+    "Nam004",
+    "Nam005",
+    "Nam006",
+    "Nam007",
+    "UPPER_SNAKE",
+]
+
 import re
 
-from ..config import Thresholds
-from ..names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
-from ..outline import Outline
-from ..sources import SourceFile
-from ..writes import writes
-from .base import Finding, Outcome, Rule, TreeRule
+from bashcheck.config import Thresholds
+from bashcheck.names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
+from bashcheck.outline import Outline
+from bashcheck.sources import SourceFile
+from bashcheck.writes import writes
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 LOWER_SNAKE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
@@ -23,14 +40,63 @@ class Nam001(TreeRule):
 
     id = "BSH-NAM-001"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-NAM-001.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind == "function":
                 outcome.applicable = True
-                if not (LOWER_SNAKE.match(node.name) or NAMESPACED.match(node.name)):
-                    outcome.findings.append(Finding(node.line, node.col, f"`{node.name}` is not lower_snake_case"))
+                if not (
+                    LOWER_SNAKE.match(node.name) or NAMESPACED.match(node.name)
+                ):
+                    outcome.findings.append(
+                        Finding(
+                            node.line,
+                            node.col,
+                            f"`{node.name}` is not lower_snake_case",
+                        )
+                    )
         return outcome
+
+
+def _judged_writes(node) -> list:
+    """The writes of a node, but not a value given to one command (a prefix) or the locale pin the template allows."""
+    return [
+        w
+        for w in writes(node)
+        if not (
+            w.how == "prefix" or (w.how == "export" and w.name == "LC_COLLATE")
+        )
+    ]
+
+
+def _write_finding(w):
+    if w.name in MUTABLE_STATE:
+        return None
+    if not UPPER_SNAKE.match(w.name):
+        return Finding(
+            w.line,
+            w.col,
+            f"the top-level name `{w.name}` is not UPPER_SNAKE_CASE",
+        )
+    if w.how != "readonly":
+        return Finding(
+            w.line,
+            w.col,
+            f"the top-level constant `{w.name}` is not declared `readonly`",
+        )
+    return None
 
 
 class Nam002(TreeRule):
@@ -38,9 +104,12 @@ class Nam002(TreeRule):
 
     id = "BSH-NAM-002"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        """Outside functions, a name is UPPER_SNAKE_CASE and a constant is `readonly`. Prefix assignments, the
-        allowed mutable state and the `LC_COLLATE` pin are skipped."""
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Outside functions, a name is UPPER_SNAKE_CASE and a constant is
+        `readonly`. Prefix assignments, the allowed mutable state and
+        the `LC_COLLATE` pin are skipped."""
         outcome = Outcome()
         for top in tree.script.body:
             if top.kind == "function":
@@ -48,27 +117,38 @@ class Nam002(TreeRule):
             for node in top.walk_outside_functions():
                 if node.kind == "function":
                     continue
-                for w in self._judged_writes(node):
+                for w in _judged_writes(node):
                     outcome.applicable = True
-                    finding = self._write_finding(w)
+                    finding = _write_finding(w)
                     if finding is not None:
                         outcome.findings.append(finding)
         return outcome
 
-    @staticmethod
-    def _judged_writes(node) -> list:
-        """The writes of a node, but not a value given to one command (a prefix) or the locale pin the template allows."""
-        return [w for w in writes(node) if not (w.how == "prefix" or (w.how == "export" and w.name == "LC_COLLATE"))]
 
-    @staticmethod
-    def _write_finding(w):
-        if w.name in MUTABLE_STATE:
-            return None
-        if not UPPER_SNAKE.match(w.name):
-            return Finding(w.line, w.col, f"the top-level name `{w.name}` is not UPPER_SNAKE_CASE")
-        if w.how != "readonly":
-            return Finding(w.line, w.col, f"the top-level constant `{w.name}` is not declared `readonly`")
-        return None
+def _judge_write(fn, w, declared: set) -> list[Finding]:
+    """A `local` declaration must be lower_snake_case; any other write must follow a `local` of the same name."""
+    if w.how == "local":
+        declared.add(w.name)
+        misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
+        return (
+            [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")]
+            if misnamed
+            else []
+        )
+    if w.name == "CLEANUP_PATHS" or (
+        w.name == "RUN_LOG" and fn.name == "start_run_log"
+    ):
+        return []
+    if w.name not in declared:
+        return [
+            Finding(
+                w.line,
+                w.col,
+                f"`{w.name}` is set in `{fn.name}` without being "
+                "declared `local`",
+            )
+        ]
+    return []
 
 
 class Nam003(TreeRule):
@@ -76,9 +156,13 @@ class Nam003(TreeRule):
 
     id = "BSH-NAM-003"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        """Inside a function, every variable set is declared `local` first, and is lower_snake_case.
-        `CLEANUP_PATHS`, and `RUN_LOG` inside `start_run_log`, are the exceptions."""
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Inside a function, every variable set is declared `local` first,
+        and is lower_snake_case. `CLEANUP_PATHS`, and `RUN_LOG` inside
+        `start_run_log`, are the exceptions.
+        """
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == "function"):
             declared = set()
@@ -87,22 +171,18 @@ class Nam003(TreeRule):
                     if w.how == "prefix":
                         continue
                     outcome.applicable = True
-                    outcome.findings += self._judge_write(fn, w, declared)
+                    outcome.findings += _judge_write(fn, w, declared)
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
 
-    @staticmethod
-    def _judge_write(fn, w, declared: set) -> list[Finding]:
-        """A `local` declaration must be lower_snake_case; any other write must follow a `local` of the same name."""
-        if w.how == "local":
-            declared.add(w.name)
-            misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
-            return [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")] if misnamed else []
-        if w.name == "CLEANUP_PATHS" or (w.name == "RUN_LOG" and fn.name == "start_run_log"):
-            return []
-        if w.name not in declared:
-            return [Finding(w.line, w.col, f"`{w.name}` is set in `{fn.name}` without being declared `local`")]
-        return []
+
+def _is_single_letter(w) -> bool:
+    return (
+        len(w.name) == 1
+        and w.name != "_"
+        and w.name not in LOOP_COUNTERS
+        and w.how != "prefix"
+    )
 
 
 class Nam004(TreeRule):
@@ -110,21 +190,42 @@ class Nam004(TreeRule):
 
     id = "BSH-NAM-004"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-NAM-004.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind == "function" and len(node.name) == 1:
                 outcome.applicable = True
-                outcome.findings.append(Finding(node.line, node.col, f"`{node.name}` is a single-letter function name"))
+                outcome.findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        f"`{node.name}` is a single-letter function name",
+                    )
+                )
             for w in writes(node):
                 outcome.applicable = True
-                if self._is_single_letter(w):
-                    outcome.findings.append(Finding(w.line, w.col, f"`{w.name}` is a single-letter name; only i, j and k are allowed"))
+                if _is_single_letter(w):
+                    outcome.findings.append(
+                        Finding(
+                            w.line,
+                            w.col,
+                            f"`{w.name}` is a single-letter name; "
+                            "only i, j and k are allowed",
+                        )
+                    )
         return outcome
-
-    @staticmethod
-    def _is_single_letter(w) -> bool:
-        return len(w.name) == 1 and w.name != "_" and w.name not in LOOP_COUNTERS and w.how != "prefix"
 
 
 class Nam005(Rule):
@@ -133,12 +234,56 @@ class Nam005(Rule):
     id = "BSH-NAM-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-NAM-005.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         if not source.text:
             return Outcome()
         name = source.path.rsplit("/", 1)[-1]
         if not FILE_NAME.match(name):
-            return Outcome(True, [Finding(1, 1, "a file name is lower-case words joined by hyphens, ending `.sh`")])
+            return Outcome(
+                True,
+                [
+                    Finding(
+                        1,
+                        1,
+                        "a file name is lower-case words joined "
+                        "by hyphens, ending `.sh`",
+                    )
+                ],
+            )
         return Outcome(True)
+
+
+def _problem(name: str):
+    """Why the name does not say anything, or None. A single letter is NAM-004's."""
+    if len(name) == 1:
+        return None
+    return _underscore_problem(name) or _word_problem(name)
+
+
+def _underscore_problem(name: str):
+    for part in name_parts(name):
+        if part.startswith("_") or part.endswith("_"):
+            return "a function name does not start or end with an underscore"
+    return None
+
+
+def _word_problem(name: str):
+    for word in name_words(name):
+        if re.fullmatch(r"[A-Za-z]\d+|\d+", word):
+            return (
+                f"`{word}` is a letter with digits, or only digits, not a word"
+            )
+        if len(word) < 3 and word not in SHORT_WORDS:
+            return f"`{word}` is too short to say anything"
+    return None
 
 
 class Nam006(TreeRule):
@@ -146,39 +291,34 @@ class Nam006(TreeRule):
 
     id = "BSH-NAM-006"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-NAM-006.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind != "function":
                 continue
             outcome.applicable = True
-            problem = self._problem(node.name)
+            problem = _problem(node.name)
             if problem:
-                outcome.findings.append(Finding(node.line, node.col, f"function `{node.name}`: {problem}"))
+                outcome.findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        f"function `{node.name}`: {problem}",
+                    )
+                )
         return outcome
-
-    @staticmethod
-    def _problem(name: str):
-        """Why the name does not say anything, or None. A single letter is NAM-004's."""
-        if len(name) == 1:
-            return None
-        return Nam006._underscore_problem(name) or Nam006._word_problem(name)
-
-    @staticmethod
-    def _underscore_problem(name: str):
-        for part in name_parts(name):
-            if part.startswith("_") or part.endswith("_"):
-                return "a function name does not start or end with an underscore"
-        return None
-
-    @staticmethod
-    def _word_problem(name: str):
-        for word in name_words(name):
-            if re.fullmatch(r"[A-Za-z]\d+|\d+", word):
-                return f"`{word}` is a letter with digits, or only digits, not a word"
-            if len(word) < 3 and word not in SHORT_WORDS:
-                return f"`{word}` is too short to say anything"
-        return None
 
 
 class Nam007(TreeRule):
@@ -186,13 +326,35 @@ class Nam007(TreeRule):
 
     id = "BSH-NAM-007"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-NAM-007.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind != "function":
                 continue
             outcome.applicable = True
-            vague = [word for word in name_words(node.name) if word.lower() in VAGUE_WORDS]
+            vague = [
+                word
+                for word in name_words(node.name)
+                if word.lower() in VAGUE_WORDS
+            ]
             if vague:
-                outcome.findings.append(Finding(node.line, node.col, f"`{node.name}` has the vague word `{vague[0]}`"))
+                outcome.findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        f"`{node.name}` has the vague word `{vague[0]}`",
+                    )
+                )
         return outcome

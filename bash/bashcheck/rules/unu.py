@@ -1,24 +1,52 @@
+# python-kind: library
 """UNU: unused code (UNU-001 to UNU-003)."""
 from __future__ import annotations
 
+__all__ = ["TERMINATORS", "Unu001", "Unu002", "Unu003"]
+
 import re
 
-from ..blocks import functions
-from ..calls import call_graph, trap_handlers
-from ..commands import command_name
-from ..config import Thresholds
-from ..libraries import RUNTIME_STATE, imports_runtime
-from ..header import header_of
-from ..outline import Outline
-from ..sources import SourceFile
-from ..statements import iter_parts, param_name
-from ..writes import writes
-from .base import Finding, Outcome, Rule, TreeRule
+from bashcheck.blocks import functions
+from bashcheck.calls import call_graph, trap_handlers
+from bashcheck.commands import command_name
+from bashcheck.config import Thresholds
+from bashcheck.libraries import RUNTIME_STATE, imports_runtime
+from bashcheck.header import header_of
+from bashcheck.outline import Outline
+from bashcheck.sources import SourceFile
+from bashcheck.statements import iter_parts, param_name
+from bashcheck.writes import writes
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 TERMINATORS = ("return", "exit", "break", "continue")
 
 
-_WORDS = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # anything that looks like a variable name
+_WORDS = re.compile(
+    r"[A-Za-z_][A-Za-z0-9_]*"
+)  # anything that looks like a variable name
+
+
+def _first_writes(tree: Outline):
+    """(the first write of each variable worth checking, the names that
+    are exported).
+
+    A prefix assignment (`X=1 cmd`) and an export are not checked,
+    nor are `_` and `IFS`.
+    """
+    first: dict[str, object] = {}
+    exported: set[str] = set()
+    for node in tree.walk():
+        for w in writes(node):
+            if w.how == "export":
+                exported.add(w.name)
+            if (
+                w.how in ("prefix", "export")
+                or w.name == "_"
+                or w.name == "IFS"
+            ):
+                continue
+            first.setdefault(w.name, w)
+    return first, exported
 
 
 class Unu001(TreeRule):
@@ -26,34 +54,38 @@ class Unu001(TreeRule):
 
     id = "BSH-UNU-001"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        first, exported = self._first_writes(tree)
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-UNU-001.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
+        first, exported = _first_writes(tree)
         if not first:
             return Outcome()
         read = self._names_read(tree)
         outcome = Outcome(True)
-        supplied = set(RUNTIME_STATE) if imports_runtime(tree) else set()  # runtime.sh reads them
+        supplied = (
+            set(RUNTIME_STATE) if imports_runtime(tree) else set()
+        )  # runtime.sh reads them
         for name, w in first.items():
-            if name not in read and name not in exported and name not in supplied:
-                outcome.findings.append(Finding(w.line, w.col, f"`{name}` is set but never read"))
+            if (
+                name not in read
+                and name not in exported
+                and name not in supplied
+            ):
+                outcome.findings.append(
+                    Finding(w.line, w.col, f"`{name}` is set but never read")
+                )
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
-
-    @staticmethod
-    def _first_writes(tree: Outline):
-        """(the first write of each variable worth checking, the names that are exported).
-
-        A prefix assignment (`X=1 cmd`) and an export are not checked, nor are `_` and `IFS`."""
-        first: dict[str, object] = {}
-        exported: set[str] = set()
-        for node in tree.walk():
-            for w in writes(node):
-                if w.how == "export":
-                    exported.add(w.name)
-                if w.how in ("prefix", "export") or w.name == "_" or w.name == "IFS":
-                    continue
-                first.setdefault(w.name, w)
-        return first, exported
 
     @classmethod
     def _names_read(cls, tree: Outline) -> set[str]:
@@ -72,7 +104,11 @@ class Unu001(TreeRule):
                     for inner in re.findall(r"\[([^\]]*)\]", part.text):
                         read.update(_WORDS.findall(inner))
             elif part.kind == "arith":
-                read.update(_WORDS.findall("".join(p.text for p in iter_parts(part.inner or []))))
+                read.update(
+                    _WORDS.findall(
+                        "".join(p.text for p in iter_parts(part.inner or []))
+                    )
+                )
         return read
 
     @classmethod
@@ -92,7 +128,19 @@ class Unu001(TreeRule):
     def _tested_with_v(node) -> set[str]:
         """The names tested with `-v` in a `[[ ]]` test."""
         words = [getattr(i, "text", "") for i in node.items]
-        return {words[i + 1].strip("\"'") for i, t in enumerate(words) if t == "-v" and i + 1 < len(words)}
+        return {
+            words[i + 1].strip("\"'")
+            for i, t in enumerate(words)
+            if t == "-v" and i + 1 < len(words)
+        }
+
+
+def _called(tree: Outline) -> set[str]:
+    """The functions called by another function, and those a `trap` names."""
+    called: set[str] = set(trap_handlers(tree))
+    for owner, names in call_graph(tree).items():
+        called |= {n for n in names if n != owner}
+    return called
 
 
 class Unu002(Rule):
@@ -100,27 +148,50 @@ class Unu002(Rule):
 
     id = "BSH-UNU-002"
 
-    @staticmethod
-    def _called(tree: Outline) -> set[str]:
-        """The functions called by another function, and those a `trap` names."""
-        called: set[str] = set(trap_handlers(tree))
-        for owner, names in call_graph(tree).items():
-            called |= {n for n in names if n != owner}
-        return called
-
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-UNU-002.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or header_of(source).kind == "library":
             return Outcome()
         fns = functions(source)
         if not fns:
             return Outcome()
-        called = self._called(tree)
+        called = _called(tree)
         outcome = Outcome(True)
         for name, fn in fns.items():
             if name not in called:
-                outcome.findings.append(Finding(fn.line, fn.col, f"`{name}` is never called"))
+                outcome.findings.append(
+                    Finding(fn.line, fn.col, f"`{name}` is never called")
+                )
         return outcome
+
+
+def _after_terminators(statements: list) -> tuple:
+    """(whether the list has a terminator, a finding for each statement that follows one)."""
+    ends = [
+        i
+        for i, stmt in enumerate(statements)
+        if stmt.kind == "simple"
+        and not stmt.assigns
+        and command_name(stmt) in TERMINATORS
+    ]
+    return bool(ends), [
+        Finding(
+            statements[i + 1].line,
+            statements[i + 1].col,
+            f"this can never run: it follows `{command_name(statements[i])}`",
+        )
+        for i in ends
+        if i + 1 < len(statements)
+    ]
 
 
 class Unu003(TreeRule):
@@ -128,22 +199,25 @@ class Unu003(TreeRule):
 
     id = "BSH-UNU-003"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-UNU-003.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             for statements in node.body_lists():
                 if node.kind in ("pipeline", "andor"):
                     continue
-                applies, found = self._after_terminators(statements)
+                applies, found = _after_terminators(statements)
                 outcome.applicable = outcome.applicable or applies
                 outcome.findings += found
         return outcome
-
-    @staticmethod
-    def _after_terminators(statements: list) -> tuple:
-        """(whether the list has a terminator, a finding for each statement that follows one)."""
-        ends = [i for i, stmt in enumerate(statements)
-                if stmt.kind == "simple" and not stmt.assigns and command_name(stmt) in TERMINATORS]
-        return bool(ends), [Finding(statements[i + 1].line, statements[i + 1].col,
-                                    f"this can never run: it follows `{command_name(statements[i])}`")
-                            for i in ends if i + 1 < len(statements)]

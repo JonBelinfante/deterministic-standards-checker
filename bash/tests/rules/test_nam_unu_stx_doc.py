@@ -281,6 +281,10 @@ class Stx10xRules(unittest.TestCase):
     def test_hyphenated_prefix_is_accepted(self):
         self.assertEqual(seen(Stx103, self.LIB + "string-utils::trim() {\n  :\n}\n", path="string-utils.sh"), (True, []))
 
+    def test_the_namespace_drops_any_extension(self):
+        text = self.LIB + "other::trim() {\n  :\n}\ntools::pad() {\n  :\n}\n"
+        self.assertEqual(seen(Stx103, text, path="tools.bash"), (True, [(2, 1)]))
+
     def test_executables_are_exempt(self):
         for rule in (Stx101, Stx102, Stx103):
             self.assertEqual(seen(rule, "echo a\n"), (False, []))

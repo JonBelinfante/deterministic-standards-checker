@@ -1,18 +1,40 @@
+# python-kind: library
 """REQ: the list of required commands (REQ-001 to REQ-004)."""
 from __future__ import annotations
 
+__all__ = ["NAME", "Req001", "Req002", "Req003", "Req004", "used_names"]
+
 import re
 
-from ..blocks import functions
-from ..commands import calls, command_name, effective_command, literal
-from ..config import Thresholds
-from ..externals import external_commands
-from ..header import header_of
-from ..sources import SourceFile
-from ..statements import after_locals, function_body
-from .base import Finding, Outcome, Rule
+from bashcheck.blocks import functions
+from bashcheck.commands import calls, command_name, effective_command, literal
+from bashcheck.config import Thresholds
+from bashcheck.externals import external_commands
+from bashcheck.header import header_of
+from bashcheck.sources import SourceFile
+from bashcheck.statements import after_locals, function_body
+from bashcheck.rules.base import Finding, Outcome, Rule
 
 NAME = re.compile(r"^[A-Za-z0-9._+\-]+$")
+
+
+def _problem(words: list):
+    """What is wrong with the words of a `# Requires:` line, or None."""
+    if not words:
+        return (
+            "the `# Requires:` line is empty; write `none` if nothing "
+            "is needed"
+        )
+    if words == ["none"]:
+        return None
+    if "none" in words or not all(NAME.match(w) for w in words):
+        return "`# Requires:` is command names separated by spaces, or `none`"
+    if words != sorted(set(words)):
+        return (
+            "the commands in `# Requires:` are not in alphabetical "
+            "order, without repeats"
+        )
+    return None
 
 
 class Req001(Rule):
@@ -21,26 +43,27 @@ class Req001(Rule):
     id = "BSH-REQ-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-REQ-001.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         if not source.text:
             return Outcome()
         field = header_of(source).field("Requires")
         if field is None:
-            return Outcome(True, [Finding(1, 1, "the header has no `# Requires:` line")])
-        problem = self._problem(field.value.split())
-        return Outcome(True, [Finding(field.line, 1, problem)] if problem is not None else [])
-
-    @staticmethod
-    def _problem(words: list):
-        """What is wrong with the words of a `# Requires:` line, or None."""
-        if not words:
-            return "the `# Requires:` line is empty; write `none` if nothing is needed"
-        if words == ["none"]:
-            return None
-        if "none" in words or not all(NAME.match(w) for w in words):
-            return "`# Requires:` is command names separated by spaces, or `none`"
-        if words != sorted(set(words)):
-            return "the commands in `# Requires:` are not in alphabetical order, without repeats"
-        return None
+            return Outcome(
+                True, [Finding(1, 1, "the header has no `# Requires:` line")]
+            )
+        problem = _problem(field.value.split())
+        return Outcome(
+            True,
+            [Finding(field.line, 1, problem)] if problem is not None else [],
+        )
 
 
 def used_names(tree) -> set[str]:
@@ -58,8 +81,13 @@ def used_names(tree) -> set[str]:
 
 def _exec_names(texts: list) -> set[str]:
     """The command named after `-exec`, `-execdir`, `-ok` or `-okdir`."""
-    return {texts[i + 1] for i, t in enumerate(texts)
-            if t in ("-exec", "-execdir", "-ok", "-okdir") and i + 1 < len(texts) and texts[i + 1]}
+    return {
+        texts[index + 1]
+        for index, t in enumerate(texts)
+        if t in ("-exec", "-execdir", "-ok", "-okdir")
+        and index + 1 < len(texts)
+        and texts[index + 1]
+    }
 
 
 def _xargs_names(texts: list) -> set[str]:
@@ -74,6 +102,15 @@ class Req002(Rule):
     id = "BSH-REQ-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-REQ-002.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         listed = header_of(source).requires
         if tree is None or listed is None:
@@ -83,7 +120,13 @@ class Req002(Rule):
         for node, name, _ in external_commands(tree):
             if name not in listed and name not in seen:
                 seen.add(name)
-                outcome.findings.append(Finding(node.line, node.col, f"`{name}` is run but not listed in `# Requires:`"))
+                outcome.findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        f"`{name}` is run but not listed in `# Requires:`",
+                    )
+                )
         return outcome
 
 
@@ -93,14 +136,65 @@ class Req003(Rule):
     id = "BSH-REQ-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-REQ-003.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         field = header_of(source).field("Requires")
         if tree is None or field is None:
             return Outcome()
         used = used_names(tree)
-        findings = [Finding(field.line, 1, f"`{name}` is listed in `# Requires:` but never run")
-                    for name in (header_of(source).requires or []) if name not in used]
+        findings = [
+            Finding(
+                field.line,
+                1,
+                f"`{name}` is listed in `# Requires:` but never run",
+            )
+            for name in (header_of(source).requires or [])
+            if name not in used
+        ]
         return Outcome(True, findings)
+
+
+def _after_loop(statements: list) -> list:
+    """The statements after the argument loop, or none when `main` has no loop."""
+    loop = next(
+        (
+            index
+            for index, s in enumerate(statements)
+            if s.kind in ("while", "until")
+        ),
+        None,
+    )
+    return statements[loop + 1 :] if loop is not None else []
+
+
+def _first_after_checks(after: list):
+    """The first statement that is neither a check of the arguments (an and-or list) nor `check_environment`."""
+    index = 0
+    while index < len(after) and (
+        after[index].kind == "andor"
+        or _calls(after[index], "check_environment")
+    ):
+        index += 1
+    return after[index] if index < len(after) else None
+
+
+def _calls_with_list(first, listed) -> bool:
+    """`require_commands` with exactly the `# Requires:` list."""
+    if (
+        first is None
+        or not _calls(first, "require_commands")
+        or listed is None
+    ):
+        return False
+    return [w.static_value() for w in first.words_[1:]] == listed
 
 
 class Req004(Rule):
@@ -109,38 +203,35 @@ class Req004(Rule):
     id = "BSH-REQ-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """After the argument loop, the only statements before the call are the check of the positional arguments
-        (an and-or list) and the call to `check_environment`."""
+        """After the argument loop, the only statements before the call are
+        the check of the positional arguments (an and-or list) and the
+        call to `check_environment`."""
         main = functions(source).get("main")
         if main is None:
             return Outcome()
         statements = after_locals(function_body(main))
-        first = self._first_after_checks(self._after_loop(statements))
-        if self._calls_with_list(first, header_of(source).requires):
+        first = _first_after_checks(_after_loop(statements))
+        if _calls_with_list(first, header_of(source).requires):
             return Outcome(True)
-        where = first or next((s for s in statements if _calls(s, "require_commands")), None) or main
-        return Outcome(True, [Finding(where.line, where.col, "`main` does not call `require_commands` with the `# Requires:` list straight after the argument loop")])
-
-    @staticmethod
-    def _after_loop(statements: list) -> list:
-        """The statements after the argument loop, or none when `main` has no loop."""
-        loop = next((i for i, s in enumerate(statements) if s.kind in ("while", "until")), None)
-        return statements[loop + 1:] if loop is not None else []
-
-    @staticmethod
-    def _first_after_checks(after: list):
-        """The first statement that is neither a check of the arguments (an and-or list) nor `check_environment`."""
-        index = 0
-        while index < len(after) and (after[index].kind == "andor" or _calls(after[index], "check_environment")):
-            index += 1
-        return after[index] if index < len(after) else None
-
-    @staticmethod
-    def _calls_with_list(first, listed) -> bool:
-        """`require_commands` with exactly the `# Requires:` list."""
-        if first is None or not _calls(first, "require_commands") or listed is None:
-            return False
-        return [w.static_value() for w in first.words_[1:]] == listed
+        where = (
+            first
+            or next(
+                (s for s in statements if _calls(s, "require_commands")), None
+            )
+            or main
+        )
+        return Outcome(
+            True,
+            [
+                Finding(
+                    where.line,
+                    where.col,
+                    "`main` does not call `require_commands` with "
+                    "the `# Requires:` list straight after the "
+                    "argument loop",
+                )
+            ],
+        )
 
 
 def _calls(node, name: str) -> bool:
