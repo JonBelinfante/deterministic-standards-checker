@@ -5,6 +5,7 @@ __all__ = ["CLAUSES"]
 
 TYPE_009 = "TYPE-009"
 PARAMETERISED = "parameterised"
+BARE_SEQUENCE = "a_bare_sequence"
 
 CLAUSES = [
     (
@@ -54,7 +55,7 @@ CLAUSES = [
         0,
         "A bare `Sequence` fails.",
         PARAMETERISED,
-        "a_bare_sequence",
+        BARE_SEQUENCE,
     ),
     (
         TYPE_009,
@@ -111,5 +112,19 @@ CLAUSES = [
         "`tuple[()]` has its parameters.",
         "an_empty_tuple_type",
         "a_bare_tuple",
+    ),
+    (
+        TYPE_009,
+        0,
+        "A class imported from another module is not a generic.",
+        "an_imported_class_that_shares_a_name",
+        BARE_SEQUENCE,
+    ),
+    (
+        TYPE_009,
+        0,
+        "A class that the file declares is not a generic.",
+        "a_declared_class_that_shares_a_name",
+        BARE_SEQUENCE,
     ),
 ]

@@ -11,11 +11,16 @@ __all__ = [
 import ast
 import itertools
 
-from pythoncheck import names, nodes, standard
+from pythoncheck import imports, names, nodes, standard
 from pythoncheck.rules import base
 from pythoncheck.sources import Source
 
 TYPING_MODULES = frozenset({"typing", "typing_extensions"})
+# Where the generic names of TYPE-009 come from.
+DOT = "."
+GENERIC_MODULES = TYPING_MODULES | {
+    "builtins", "collections", "collections.abc", "contextlib",
+}
 TYPE_FACTORY_CALLS = frozenset({"TypeVar", "ParamSpec", "TypeVarTuple"})
 BUILTIN_TYPES = frozenset(
     {"int", "str", "float", "bool", "bytes", "complex", "object", "list",
@@ -206,6 +211,53 @@ def bare_generics(root: ast.AST) -> list[ast.AST]:
     ]
 
 
+def own_names(tree: ast.Module) -> frozenset[str]:
+    """List the names that a module takes for classes of its own.
+
+    A class that the module declares, or imports from anywhere but the
+    modules of the generic types, may share a name with one of them.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The names that do not stand for a generic type here.
+    """
+    declared = {
+        node.name for node in ast.walk(tree)
+        if isinstance(node, ast.ClassDef)
+    }
+    imported = {
+        name for name, path in imports.aliases(tree).items()
+        if DOT in path and path.rpartition(DOT)[0] not in GENERIC_MODULES
+    }
+    return frozenset(declared | imported)
+
+
+def is_own_class(
+    part: ast.AST, own: frozenset[str], known: dict[str, str]
+) -> bool:
+    """Say whether a reference is to a class that is not a generic.
+
+    Args:
+        part: A name, or a dotted name.
+        own: The names that `own_names` lists.
+        known: The names that imports bind, from `imports.aliases`.
+
+    Returns:
+        True when the name stands for another class.
+    """
+    if isinstance(part, ast.Name):
+        return part.id in own
+    head = part
+    while isinstance(head, ast.Attribute):
+        head = head.value
+    if not isinstance(head, ast.Name) or head.id not in known:
+        return False
+    module = imports.dotted(part, known).rpartition(DOT)[0]
+    return module not in GENERIC_MODULES
+
+
 class ParameterisedGenerics(base.TreeRule):
     """TYPE-009: a generic type has its parameters."""
 
@@ -224,9 +276,11 @@ class ParameterisedGenerics(base.TreeRule):
         parts = itertools.chain.from_iterable(
             bare_generics(root) for root in nodes.all_annotations(tree)
         )
+        own = own_names(tree)
+        known = imports.aliases(tree)
         return base.Outcome(True, tuple(
             base.at_node(source, part, "a generic type with no parameters")
-            for part in parts
+            for part in parts if not is_own_class(part, own, known)
         ))
 
 

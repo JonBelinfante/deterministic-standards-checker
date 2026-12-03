@@ -76,6 +76,12 @@ class TheTypeForms(unittest.TestCase):
         self.assertEqual(
             _positions(annotation_forms.ParameterisedGenerics(), text), [])
 
+    def test_a_dotted_name_that_nothing_imports_is_still_judged(self):
+        text = LIB + "def func(a: other.Sequence) -> None:\n    pass\n"
+        self.assertEqual(
+            _positions(annotation_forms.ParameterisedGenerics(), text),
+            [(2, 13)])
+
     def test_a_dotted_type_variable_call_is_a_call_of_a_type_factory(self):
         text = LIB + "T = typing.TypeVar('T')\n"
         self.assertEqual(

@@ -13,3 +13,5 @@ TYPE-009.c12	A bare generic inside a generic fails.	parameterised	a_bare_generic
 TYPE-009.c13	A bare member of a union fails.	parameterised	a_bare_member_of_a_union
 TYPE-009.c14	A bare name in code is not an annotation.	bare_names_in_code	a_bare_list
 TYPE-009.c15	`tuple[()]` has its parameters.	an_empty_tuple_type	a_bare_tuple
+TYPE-009.c16	A class imported from another module is not a generic.	an_imported_class_that_shares_a_name	a_bare_sequence
+TYPE-009.c17	A class that the file declares is not a generic.	a_declared_class_that_shares_a_name	a_bare_sequence
