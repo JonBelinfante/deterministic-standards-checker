@@ -320,7 +320,11 @@ def _tests_nonempty(branch, names: list[str]) -> bool:
 
 
 class Arr001(TreeRule):
-    """Array elements are literals or double-quoted expansions; `mapfile` has `-t` and a captured, non-empty source."""
+    """Array elements are literals or quoted; `mapfile` is guarded.
+
+    Array elements are literals or double-quoted expansions; `mapfile`
+    has `-t` and a captured, non-empty source.
+    """
 
     id = "BSH-ARR-001"
 
@@ -532,7 +536,10 @@ def _declared_before(
 
 
 class Arr003(TreeRule):
-    """Arrays are declared explicitly: `local -a`, `declare -a`, or `-A`."""
+    """Arrays are declared explicitly.
+
+    Arrays are declared explicitly: `local -a`, `declare -a`, or `-A`.
+    """
 
     id = "BSH-ARR-003"
 
@@ -602,7 +609,11 @@ def _top_level_finding(
 
 
 class Arr004(TreeRule):
-    """A temporary array is `local` inside a function; a top-level array is `readonly -a` (except CLEANUP_PATHS)."""
+    """A temporary array is `local`, a top-level one `readonly -a`.
+
+    A temporary array is `local` inside a function; a top-level array is
+    `readonly -a` (except CLEANUP_PATHS).
+    """
 
     id = "BSH-ARR-004"
 
@@ -638,7 +649,11 @@ class Arr004(TreeRule):
 
 
 class Arr005(TreeRule):
-    """A command held in a variable is an array run as `"${cmd[@]}"`; no other expansion is in command position."""
+    """A command held in a variable is an array, run quoted.
+
+    A command held in a variable is an array run as `"${cmd[@]}"`; no
+    other expansion is in command position.
+    """
 
     id = "BSH-ARR-005"
     ARRAY_FORM = re.compile(r'^"\$\{[A-Za-z_][A-Za-z0-9_]*\[@\]\}"$')

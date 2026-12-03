@@ -89,7 +89,11 @@ def _body_differs(branch: Node, expected: list[list[str]]) -> bool:
 
 
 class Cli001(Rule):
-    """`main` handles `-h` and `--help` by calling `usage` and returning 0 (definition 9)."""
+    """`main` handles `-h` and `--help` with `usage`.
+
+    `main` handles `-h` and `--help` by calling `usage` and returning 0
+    (definition 9).
+    """
 
     id = "BSH-CLI-001"
 
@@ -296,7 +300,11 @@ def _body_findings(
 
 
 class Cli003(Rule):
-    """The argument `case` has `-h | --help`, `--` (shift, then break), `-*` and `*` branches; the last two `die 2`."""
+    """The argument `case` has the four standard branches.
+
+    The argument `case` has `-h | --help`, `--` (shift, then break),
+    `-*` and `*` branches; the last two `die 2`.
+    """
 
     id = "BSH-CLI-003"
 
@@ -373,7 +381,11 @@ def _dies_with_2(fail: Node) -> bool:
 
 
 class Cli004(Rule):
-    """An option that takes a value checks one is present before reading it (definition 10)."""
+    """An option's value is checked to be present before it is read.
+
+    An option that takes a value checks one is present before reading it
+    (definition 10).
+    """
 
     id = "BSH-CLI-004"
 
@@ -538,7 +550,11 @@ def _is_named_status(
 
 
 class Cli005(TreeRule):
-    """Exit codes: 0, 1, 2, and `readonly EXIT_<NAME>` constants from 3 to 125 listed in the header."""
+    """Exit codes are 0, 1, 2 and listed `EXIT_<NAME>` constants.
+
+    Exit codes: 0, 1, 2, and `readonly EXIT_<NAME>` constants from 3 to
+    125 listed in the header.
+    """
 
     id = "BSH-CLI-005"
 
@@ -594,7 +610,11 @@ def _to_stderr(redirect) -> bool:
 
 
 class Cli006(TreeRule):
-    """Diagnostics go to standard error only from inside `log` and `end_run_log` (and the version guard)."""
+    """Only a few functions write diagnostics to standard error.
+
+    Diagnostics go to standard error only from inside `log` and
+    `end_run_log` (and the version guard).
+    """
 
     id = "BSH-CLI-006"
 
@@ -716,7 +736,10 @@ def _well_formed(patterns: list[str]) -> bool:
 
 
 class Cli008(Rule):
-    """Every option has a long form; `-h` is reserved (definition 11)."""
+    """Every option has a long form; `-h` is reserved.
+
+    Every option has a long form; `-h` is reserved (definition 11).
+    """
 
     id = "BSH-CLI-008"
 
@@ -826,7 +849,11 @@ def _quoted_usage_heredoc(redirs) -> bool:
 
 
 class Cli009(Rule):
-    """`SCRIPT_NAME`, `log`, `die` and `usage` are present in the canonical form."""
+    """The script name and the logging functions are canonical.
+
+    `SCRIPT_NAME`, `log`, `die` and `usage` are present in the canonical
+    form.
+    """
 
     id = "BSH-CLI-009"
     SCRIPT_NAME = ["readonly", 'SCRIPT_NAME="${0##*/}"']

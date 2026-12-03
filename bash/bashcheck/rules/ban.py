@@ -289,7 +289,9 @@ class Ban005(_CommandBan):
         if name == ".":
             return "write `source`, not `.`"
         if name != "source" or len(node.words_) < 2:
-            return ""  # through a wrapper, or no path: the path rule is about the plain command
+            # through a wrapper, or no path: the path rule is about the
+            # plain command
+            return ""
         path = node.words_[1]
         if len(path.parts) != 1:
             return "the path given to `source` must be one quoted string"

@@ -63,7 +63,11 @@ class Hdr001(Rule):
 
 
 class Hdr002(Rule):
-    """The header declares `# script-kind: executable` or `# script-kind: library`."""
+    """The header declares the kind of the script.
+
+    The header declares `# script-kind: executable` or `# script-kind:
+    library`.
+    """
 
     id = "BSH-HDR-002"
 
@@ -134,7 +138,11 @@ class Hdr003(Rule):
 
 
 class Hdr004(Rule):
-    """Executables also have `# Usage:` and `# Exit codes:`, and the header lines are in order."""
+    """Executables have `# Usage:` and `# Exit codes:`, in order.
+
+    Executables also have `# Usage:` and `# Exit codes:`, and the header
+    lines are in order.
+    """
 
     id = "BSH-HDR-004"
 

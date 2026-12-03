@@ -11,7 +11,10 @@ from bashcheck.sources import SourceFile
 
 
 class Doc001(TreeRule):
-    """Every function is immediately preceded by at least one comment line."""
+    """Every function has a comment line immediately before it.
+
+    Every function is immediately preceded by at least one comment line.
+    """
 
     id = "BSH-DOC-001"
 

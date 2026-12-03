@@ -291,7 +291,11 @@ def _config_line(node: Node) -> bool:
 
 
 class Cfg002(Rule):
-    """Environment values are imported in one block at the top as `readonly NAME="${NAME:-default}"`."""
+    """Environment values are imported in one block at the top.
+
+    Environment values are imported in one block at the top as `readonly
+    NAME="${NAME:-default}"`.
+    """
 
     id = "BSH-CFG-002"
 
@@ -443,7 +447,11 @@ def _hostname(word: Word) -> str | None:
 
 
 class Cfg003(TreeRule):
-    """No literal URL, IP address or hostname in a constant or an argument (a risky rule)."""
+    """No literal URL, IP address or hostname (a risky rule).
+
+    No literal URL, IP address or hostname in a constant or an argument
+    (a risky rule).
+    """
 
     id = "BSH-CFG-003"
 
@@ -577,9 +585,9 @@ class Cfg004(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        assigned = (
-            {}
-        )  # name -> its plain assignment word so far, for `name=value` then `readonly name`
+        # name -> its plain assignment word so far, for `name=value`
+        # then `readonly name`
+        assigned = {}
         for node in tree.walk():
             if node.kind != "simple":
                 continue
@@ -657,7 +665,11 @@ def _words_with_heredocs(node: Node) -> list[Word]:
 
 
 class Cfg005(TreeRule):
-    """Inside functions, environment variables are not read directly (definition 13)."""
+    """Functions do not read environment variables directly.
+
+    Inside functions, environment variables are not read directly
+    (definition 13).
+    """
 
     id = "BSH-CFG-005"
 
@@ -963,7 +975,11 @@ def _bare_position(node: Node, part: Part, before: str) -> tuple[int, int]:
 
 
 class Cfg006(TreeRule):
-    """A numeric value is checked against an integer pattern before first use (definition 14; a risky rule)."""
+    """A numeric value is checked as an integer before first use.
+
+    A numeric value is checked against an integer pattern before first
+    use (definition 14; a risky rule).
+    """
 
     id = "BSH-CFG-006"
 
@@ -982,9 +998,9 @@ class Cfg006(TreeRule):
         """
         fns = functions(source)
         outcome = Outcome()
-        under: dict[int, list[Node]] = (
-            {}
-        )  # the nodes under a scope, listed once for all the names checked against it
+        # the nodes under a scope, listed once for all the names checked
+        # against it
+        under: dict[int, list[Node]] = {}
         for node, name, _ in imports(source):
             if name.lower().endswith(INTEGER_SUFFIXES):
                 outcome.applicable = True
@@ -1165,7 +1181,11 @@ def _dies(checker: Node, name: str) -> bool:
 
 
 class Cfg007(TreeRule):
-    """Every required environment value is checked in `check_environment`, which `main` calls."""
+    """Every required environment value is checked.
+
+    Every required environment value is checked in `check_environment`,
+    which `main` calls.
+    """
 
     id = "BSH-CFG-007"
 
@@ -1306,7 +1326,11 @@ def _stray_readers(body, declared: int | None, readers) -> list[Finding]:
 
 
 class Cfg008(TreeRule):
-    """A configuration file is read by the two canonical lines, before the other imports."""
+    """A configuration file is read by the two canonical lines.
+
+    A configuration file is read by the two canonical lines, before the
+    other imports.
+    """
 
     id = "BSH-CFG-008"
     DECLARATION = ["readonly", 'CONFIG_FILE="${CONFIG_FILE:-}"']

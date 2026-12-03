@@ -120,7 +120,11 @@ def _compares_to_a_literal(items: list[str | None], words: list[Word]) -> bool:
 
 
 class Flo002(TreeRule):
-    """An `if`/`elif` chain on one variable against literals is a `case` (definition 3)."""
+    """An `if` chain on one variable against literals is a `case`.
+
+    An `if`/`elif` chain on one variable against literals is a `case`
+    (definition 3).
+    """
 
     id = "BSH-FLO-002"
 
@@ -304,7 +308,10 @@ def _case_findings(node: Node) -> list[Finding]:
 
 
 class Flo005(TreeRule):
-    """No empty branch, and no branch containing only `:` (definition 4)."""
+    """No empty branch, and no branch containing only `:`.
+
+    No empty branch, and no branch containing only `:` (definition 4).
+    """
 
     id = "BSH-FLO-005"
 
@@ -444,7 +451,11 @@ def _empty_ifs(cond: Node) -> bool:
 
 
 class Flo007(TreeRule):
-    """A loop that reads lines uses `while IFS= read -r line` (one variable)."""
+    """A loop that reads lines uses `while IFS= read -r line`.
+
+    A loop that reads lines uses `while IFS= read -r line` (one
+    variable).
+    """
 
     id = "BSH-FLO-007"
 
@@ -525,7 +536,11 @@ def _exits(node: Node, nested: bool) -> bool:
 
 
 class Flo008(TreeRule):
-    """`while true`, `while :` and `until false` must contain a `break`, `return` or `exit`."""
+    """An endless loop must contain a way out.
+
+    `while true`, `while :` and `until false` must contain a `break`,
+    `return` or `exit`.
+    """
 
     id = "BSH-FLO-008"
 
@@ -666,7 +681,11 @@ def _nullglob_states(words: list[str]) -> list[bool]:
 
 
 class Flo010(TreeRule):
-    """A `for` loop over a glob needs `shopt -s nullglob` set earlier (a risky rule)."""
+    """A `for` loop over a glob needs `nullglob` set earlier.
+
+    A `for` loop over a glob needs `shopt -s nullglob` set earlier (a
+    risky rule).
+    """
 
     id = "BSH-FLO-010"
 

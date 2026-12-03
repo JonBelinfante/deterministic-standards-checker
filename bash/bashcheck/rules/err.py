@@ -153,7 +153,11 @@ class Err002(Rule):
 
 
 class Err003(TreeRule):
-    """Declare and assign separately when assigning from a command substitution."""
+    """Declare and assign separately for a command substitution.
+
+    Declare and assign separately when assigning from a command
+    substitution.
+    """
 
     id = "BSH-ERR-003"
 
@@ -186,7 +190,8 @@ class Err003(TreeRule):
                         Finding(
                             word.line,
                             word.col,
-                            f"`{node.words_[0].text}` hides the status of the command substitution; "
+                            f"`{node.words_[0].text}` hides the status of the "
+                            "command substitution; "
                             f"declare `{assigned_name(word)}` first, then assign",
                         )
                     )
@@ -262,7 +267,11 @@ def _stray_additions(tree: Outline, made: set[str]) -> list[Finding]:
 
 
 class Err004(TreeRule):
-    """Every result of `mktemp` is appended to `CLEANUP_PATHS` straight away, and nothing else is."""
+    """Every `mktemp` result is marked for cleanup, and nothing else.
+
+    Every result of `mktemp` is appended to `CLEANUP_PATHS` straight
+    away, and nothing else is.
+    """
 
     id = "BSH-ERR-004"
 
@@ -355,7 +364,11 @@ def _operands(args: list[Word]) -> list[Word]:
 
 
 class Err005(TreeRule):
-    """`rm -r` and `rm -rf` targets that contain a variable must use `${var:?}`."""
+    """Recursive `rm` targets with a variable use `${var:?}`.
+
+    `rm -r` and `rm -rf` targets that contain a variable must use
+    `${var:?}`.
+    """
 
     id = "BSH-ERR-005"
     GUARDED = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[@*]\])?:\?")
@@ -466,7 +479,11 @@ def _declares(node) -> bool:
 
 
 class Err007(Rule):
-    """`CLEANUP_PATHS` is declared at the top as `declare -a CLEANUP_PATHS=()`."""
+    """`CLEANUP_PATHS` is declared at the top as an empty array.
+
+    `CLEANUP_PATHS` is declared at the top as `declare -a
+    CLEANUP_PATHS=()`.
+    """
 
     id = "BSH-ERR-007"
     DECLARATION = ["declare", "-a", "CLEANUP_PATHS=()"]

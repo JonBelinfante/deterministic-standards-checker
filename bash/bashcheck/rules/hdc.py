@@ -95,7 +95,10 @@ class Hdc001(TreeRule):
 
 
 class Hdc002(TreeRule):
-    """No `<<-`; the body and the closing delimiter start at column 1."""
+    """No `<<-`; the body and closing delimiter start at column 1.
+
+    No `<<-`; the body and the closing delimiter start at column 1.
+    """
 
     id = "BSH-HDC-002"
 
@@ -138,7 +141,11 @@ class Hdc002(TreeRule):
 
 
 class Hdc003(TreeRule):
-    """The delimiter is `UPPER_SNAKE_CASE` and names the content, not `EOF`."""
+    """The delimiter is `UPPER_SNAKE_CASE` and names the content.
+
+    The delimiter is `UPPER_SNAKE_CASE` and names the content, not
+    `EOF`.
+    """
 
     id = "BSH-HDC-003"
 

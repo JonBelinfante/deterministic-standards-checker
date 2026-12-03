@@ -33,7 +33,11 @@ from bashcheck.spacing import first_difference
 
 
 class _NeedsTree(Rule):
-    """A rule that works on the outline: not applicable to a file that does not parse."""
+    """A rule that works on the outline of a file that parses.
+
+    A rule that works on the outline: not applicable to a file that does
+    not parse.
+    """
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge a file that parses, by `judge`.
@@ -69,7 +73,10 @@ class _NeedsTree(Rule):
 
 
 class Fmt001(_NeedsTree):
-    """Bodies are two spaces deeper than the line holding their opener."""
+    """Bodies are two spaces deeper than their opener's line.
+
+    Bodies are two spaces deeper than the line holding their opener.
+    """
 
     id = "BSH-FMT-001"
 

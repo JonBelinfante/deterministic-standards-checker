@@ -262,8 +262,8 @@ class Lay002(Rule):
     is none inside a group. The groups are: the strict-mode line; the
     version guard; the `shopt` and locale lines; the environment block
     (`readonly NAME="${NAME:-...}"`); the other constants and state;
-    each function; the traps; the entry point A comment block belongs to
-    the statement under it.
+    each function; the traps; the entry point. A comment block belongs
+    to the statement under it.
     """
 
     id = "BSH-LAY-002"
@@ -324,7 +324,11 @@ class Lay002(Rule):
 
 
 class Lay003(TreeRule):
-    """`then` and `do` share the line with `if`, `while`, `for` (`; then`): neither starts a line of its own."""
+    """`then` and `do` share the line with their keyword.
+
+    `then` and `do` share the line with `if`, `while`, `for` (`; then`):
+    neither starts a line of its own.
+    """
 
     id = "BSH-LAY-003"
 
@@ -520,7 +524,11 @@ class Lay005(Rule):
 
 
 class Lay006(TreeRule):
-    """Maximum function length, from the `name() {` line to the closing brace: `max_function_lines`."""
+    """Maximum function length: `max_function_lines`.
+
+    Maximum function length, from the `name() {` line to the closing
+    brace: `max_function_lines`.
+    """
 
     id = "BSH-LAY-006"
 
@@ -620,7 +628,11 @@ class Lay007(TreeRule):
 
 
 class _Chains(TreeRule):
-    """A run of operands joined by one kind of operator, longer than a threshold."""
+    """A run of operands joined by one operator, over a threshold.
+
+    A run of operands joined by one kind of operator, longer than a
+    threshold.
+    """
 
     kind = ""
     what = ""
@@ -766,7 +778,11 @@ def _problem(branch) -> str:
 
 
 class Lay011(TreeRule):
-    """Each `case` pattern is on its own line, its body is indented two spaces, and `;;` is on its own line."""
+    """Each `case` pattern and `;;` has its own place.
+
+    Each `case` pattern is on its own line, its body is indented two
+    spaces, and `;;` is on its own line.
+    """
 
     id = "BSH-LAY-011"
 

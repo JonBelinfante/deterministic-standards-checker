@@ -155,7 +155,11 @@ def _function_findings(fn: Node) -> list[Finding]:
 
 
 class Fun001(TreeRule):
-    """Inside a function, positional parameters appear only on the right of a `local name=` assignment."""
+    """Positional parameters appear only in `local name=` values.
+
+    Inside a function, positional parameters appear only on the right of
+    a `local name=` assignment.
+    """
 
     id = "BSH-FUN-001"
 
@@ -181,7 +185,10 @@ class Fun001(TreeRule):
 
 
 class Fun002(TreeRule):
-    """A function has at most `max_function_params` positional parameters."""
+    """A function has at most `max_function_params` parameters.
+
+    A function has at most `max_function_params` positional parameters.
+    """
 
     id = "BSH-FUN-002"
 
@@ -222,7 +229,11 @@ class Fun002(TreeRule):
 
 
 class Fun003(TreeRule):
-    """A function is not named after a Bash builtin, a command in the portability table, or a `Requires:` command."""
+    """A function is not named after a command.
+
+    A function is not named after a Bash builtin, a command in the
+    portability table, or a `Requires:` command.
+    """
 
     id = "BSH-FUN-003"
 
@@ -259,7 +270,11 @@ class Fun003(TreeRule):
 
 
 class Fun004(TreeRule):
-    """A function named with a read verb does not delete, stop a process or run code it cannot see."""
+    """A function with a read verb does nothing destructive.
+
+    A function named with a read verb does not delete, stop a process or
+    run code it cannot see.
+    """
 
     id = "BSH-FUN-004"
 
