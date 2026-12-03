@@ -40,7 +40,7 @@ ALLOWED = {
     "bashcheck.effects": {"bashcheck.commands", "bashcheck.names", "bashcheck.outline"},
     "bashcheck.sources": {"bashcheck.outline", "bashcheck.layout"},
     "bashcheck.canonical": set(),
-    "bashcheck.header": {"bashcheck.sources"},
+    "bashcheck.header": {"bashcheck.outline", "bashcheck.sources"},
     "bashcheck.blocks": {"bashcheck.canonical", "bashcheck.outline", "bashcheck.sources"},
     "bashcheck.options": {"bashcheck.outline"},
     "bashcheck.statements": {"bashcheck.commands", "bashcheck.outline"},
