@@ -23,8 +23,7 @@ from bashcheck.libraries import (
     runtime_imports,
     uses_script_dir,
 )
-from bashcheck.outline import Node
-from bashcheck.outline import Outline
+from bashcheck.outline import Node, Outline
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words, words_of

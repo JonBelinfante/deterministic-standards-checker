@@ -299,7 +299,7 @@ class Quo003(TreeRule):
 
 
 def _no_expansion(part):
-    """Whether a double-quoted string needs no double quotes.
+    """Report a double-quoted string that needs no double quotes.
 
     That is a string with no expansion, no `'` and no escape.
 
