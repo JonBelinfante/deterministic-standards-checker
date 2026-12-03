@@ -23,7 +23,9 @@ def reader(files):
         try:
             return files[name]
         except KeyError:
-            raise FileNotFoundError(2, "No such file or directory", name)
+            raise FileNotFoundError(
+                2, "No such file or directory", name
+            ) from None
 
     return read
 

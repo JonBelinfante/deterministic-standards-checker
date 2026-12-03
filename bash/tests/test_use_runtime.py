@@ -12,6 +12,7 @@ is left for the checker to report. The earlier text is taken from
 tools/runtime_history.py, so the tests do not change when the current
 text does.
 """
+from __future__ import annotations
 from contextlib import redirect_stdout
 import io
 import os
@@ -40,7 +41,7 @@ NEW_CLEANUP_TEXT = (
 SIGNAL_STUBS = "on_signal() {\n  :\n}\n\ntrap_signals() {\n  :\n}\n"
 
 
-def main_with(arguments: list) -> int:
+def main_with(arguments: list[str]) -> int:
     """Run the tool as the command line would.
 
     Args:
@@ -69,7 +70,7 @@ def function(name: str, comment: str = "") -> str:
     return (f"# {comment}\n" if comment else "") + "\n".join(OLD[name]) + "\n"
 
 
-def current_with_new_cleanup() -> dict:
+def current_with_new_cleanup() -> dict[str, tuple[list[str], str]]:
     """Give the current blocks with a changed `cleanup`.
 
     Returns:
@@ -264,6 +265,29 @@ class RefreshAddsTheSignalParts(unittest.TestCase):
         self.assertNotIn("on_signal() {", new)
 
 
+def findings_in(folder, names):
+    """Check files of a folder with every rule.
+
+    Args:
+        folder: The folder.
+        names: The names of the files.
+
+    Returns:
+        The rule and line of each finding.
+    """
+    sources = []
+    for name in names:
+        with open(str(Path(folder, name)), "rb") as handle:
+            sources.append(SourceFile(name, handle.read()))
+    verdict = Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check(
+        sources
+    )
+    found = []
+    for checked in verdict.files:
+        found.extend((item.rule, item.line) for item in checked.findings)
+    return found
+
+
 class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
     """Upgrade a project on release 0.5.0 with one command.
 
@@ -312,21 +336,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 "refreshed start_run_log call, trap_signals call",
                 out.getvalue(),
             )
-            sources = []
-            for name in files:
-                with open(str(Path(folder, name)), "rb") as handle:
-                    sources.append(SourceFile(name, handle.read()))
-            verdict = Orchestrator(
-                Catalogue.load(), all_rules(), Thresholds()
-            ).check(sources)
-            self.assertEqual(
-                [
-                    (handle.rule, handle.line)
-                    for file in verdict.files
-                    for handle in file.findings
-                ],
-                [],
-            )
+            self.assertEqual(findings_in(folder, files), [])
             with open(
                 str(Path(folder, "rotate-logs.sh")), encoding="utf-8"
             ) as handle:

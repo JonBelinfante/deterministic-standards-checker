@@ -75,6 +75,12 @@ def run(root, paths, form="json"):
     return code, out.getvalue(), err.getvalue()
 
 
+def _refuse(*args, **kwargs):
+    raise AssertionError(
+        "the checker tried to start a process or use the network"
+    )
+
+
 class EveryRuleSafety(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -102,18 +108,13 @@ class EveryRuleSafety(unittest.TestCase):
             opened.append(os.path.abspath(str(file)))
             return real_open(file, *args, **kwargs)
 
-        def forbidden(*args, **kwargs):
-            raise AssertionError(
-                "the checker tried to start a process or use the network"
-            )
-
         with (
             mock.patch.object(builtins, "open", spy),
-            mock.patch.object(subprocess, "Popen", forbidden),
-            mock.patch.object(os, "system", forbidden),
-            mock.patch.object(os, "fork", forbidden, create=True),
-            mock.patch.object(socket, "socket", forbidden),
-            mock.patch.object(socket, "getaddrinfo", forbidden),
+            mock.patch.object(subprocess, "Popen", _refuse),
+            mock.patch.object(os, "system", _refuse),
+            mock.patch.object(os, "fork", _refuse, create=True),
+            mock.patch.object(socket, "socket", _refuse),
+            mock.patch.object(socket, "getaddrinfo", _refuse),
         ):
             code, _, err = run(self.dir.name, self.paths)
         self.assertIn(code, (0, 1))

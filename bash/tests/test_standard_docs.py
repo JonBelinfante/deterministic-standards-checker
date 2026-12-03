@@ -117,6 +117,23 @@ class TheReferenceExample(unittest.TestCase):
         )  # PIP-003 was withdrawn when xargs was banned (PIP-004)
 
 
+def _rule_ids(part):
+    found = set()
+    for family, number in re.findall(
+        r"([A-Z]{3}-\d{3}) to [A-Z]{3}-(\d{3})", part
+    ):
+        found |= {
+            f"{family[:4]}{index:03d}"
+            for index in range(int(family[4:]), int(number) + 1)
+        }
+    return found | set(
+        re.findall(
+            r"\b([A-Z]{3}-\d{3})\b",
+            re.sub(r"[A-Z]{3}-\d{3} to [A-Z]{3}-\d{3}", "", part),
+        )
+    )
+
+
 class TheProseAgreesWithTheData(unittest.TestCase):
     def document(self):
         with open(
@@ -135,33 +152,17 @@ class TheProseAgreesWithTheData(unittest.TestCase):
         )
         medium_part, large_part = paragraph.split("**Large only**")
 
-        def ids(part):
-            found = set()
-            for family, number in re.findall(
-                r"([A-Z]{3}-\d{3}) to [A-Z]{3}-(\d{3})", part
-            ):
-                found |= {
-                    f"{family[:4]}{index:03d}"
-                    for index in range(int(family[4:]), int(number) + 1)
-                }
-            return found | set(
-                re.findall(
-                    r"\b([A-Z]{3}-\d{3})\b",
-                    re.sub(r"[A-Z]{3}-\d{3} to [A-Z]{3}-\d{3}", "", part),
-                )
-            )
-
         data = {
             rule.id.replace("BSH-", ""): rule.tiers
             for rule in Catalogue.load().rules
         }
         self.assertEqual(
             {key for key, tier in data.items() if tier == "medium"},
-            ids(medium_part),
+            _rule_ids(medium_part),
         )
         self.assertEqual(
             {key for key, tier in data.items() if tier == "large"},
-            ids(large_part.split(".")[0]),
+            _rule_ids(large_part.split(".")[0]),
         )
 
     def test_the_report_order_table_agrees_with_the_stage_of_each_rule(self):

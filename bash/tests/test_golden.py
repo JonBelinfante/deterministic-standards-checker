@@ -8,6 +8,7 @@ The cases are in testdata/golden/BSH-<ID>/pass|fail/*.sh. Each has a
 .expected file listing the `line:col` of that rule's findings; a passing
 case has none.
 """
+from __future__ import annotations
 import glob
 from pathlib import Path
 import unittest
@@ -38,6 +39,28 @@ def expected_positions(path):
         ]
 
 
+# Reformatting that only rules not yet ported can see (file name ->
+# the rules it waits for). Each entry must be removed when its rules
+# arrive; the test fails if one is still listed after a rule starts
+# catching it.
+# every reformatted variant is caught by a ported rule now
+WAITING_FOR: dict[str, str] = {}
+
+
+def golden_cases():
+    """Walk the golden cases of every rule.
+
+    Yields:
+        The rule and the path of each case.
+    """
+    for rule in all_rules():
+        for kind in ("pass", "fail"):
+            for path in sorted(
+                glob.glob(str(Path(GOLDEN, rule.id, kind, "*.sh")))
+            ):
+                yield rule, path
+
+
 class EveryRuleHasPassAndFailCases(unittest.TestCase):
     def test_at_least_one_of_each(self):  # AC6
         for rule in all_rules():
@@ -61,22 +84,18 @@ class EveryRuleHasPassAndFailCases(unittest.TestCase):
 class EveryCaseGivesTheRecordedResult(unittest.TestCase):
     def test_each_rule_on_each_of_its_cases(self):
         total = 0
-        for rule in all_rules():
-            for kind in ("pass", "fail"):
-                for path in sorted(
-                    glob.glob(str(Path(GOLDEN, rule.id, kind, "*.sh")))
-                ):
-                    total += 1
-                    with open(path, "rb") as handle:
-                        source = SourceFile(Path(path).name, handle.read())
-                    got = [
-                        (handle.line, handle.column)
-                        for handle in rule.check(source, Thresholds()).findings
-                    ]
-                    with self.subTest(
-                        rule=rule.id, case=str(Path(path).relative_to(GOLDEN))
-                    ):
-                        self.assertEqual(got, expected_positions(path))
+        for rule, path in golden_cases():
+            total += 1
+            with open(path, "rb") as handle:
+                source = SourceFile(Path(path).name, handle.read())
+            got = [
+                (finding.line, finding.column)
+                for finding in rule.check(source, Thresholds()).findings
+            ]
+            with self.subTest(
+                rule=rule.id, case=str(Path(path).relative_to(GOLDEN))
+            ):
+                self.assertEqual(got, expected_positions(path))
         self.assertGreaterEqual(
             total, 50
         )  # a floor, so no case is silently skipped
@@ -146,14 +165,6 @@ class ReformattedCorpus(unittest.TestCase):
     (testdata/mangled): each must be caught by some rule.
     """
 
-    # Reformatting that only rules not yet ported can see (file name ->
-    # the rules it waits for). Each entry must be removed when its rules
-    # arrive; the test fails if one is still listed after a rule starts
-    # catching it.
-    WAITING_FOR: dict = (
-        {}
-    )  # every reformatted variant is caught by a ported rule now
-
     def test_every_variant_is_flagged_or_waiting_for_a_rule_that_will_flag_it(
         self,
     ):
@@ -170,7 +181,7 @@ class ReformattedCorpus(unittest.TestCase):
                 .findings
             )
             with self.subTest(file=name):
-                if name in self.WAITING_FOR:
+                if name in WAITING_FOR:
                     self.assertFalse(
                         flagged,
                         "a ported rule now catches this: remove "

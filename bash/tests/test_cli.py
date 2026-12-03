@@ -21,8 +21,7 @@ BUILT = len(RULE_CLASSES)
 
 # a script that conforms to every rule: the small reference script of
 # the comfort corpus
-with open(str(Path(TESTDATA, "comfort", "hello.sh")), "rb") as _f:
-    GOOD = _f.read()
+GOOD = Path(TESTDATA, "comfort", "hello.sh").read_bytes()
 BAD = b"f() {\n    echo $x\n}\n"
 
 
@@ -43,7 +42,9 @@ def run(argv, files=None):
         try:
             return files[name]
         except KeyError:
-            raise FileNotFoundError(2, "No such file or directory", name)
+            raise FileNotFoundError(
+                2, "No such file or directory", name
+            ) from None
 
     code = cli.main(argv, out, err, read)
     return code, out.getvalue(), err.getvalue()

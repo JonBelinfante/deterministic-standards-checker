@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from typing import NamedTuple, Optional, Type
+from typing import NamedTuple
 import unittest
 
 from bashcheck.config import Thresholds
@@ -127,7 +127,7 @@ def source(text: str, path: str = "test.sh") -> SourceFile:
 
 
 def run_rule(
-    rule: Type[Rule], text: str, config: Optional[Thresholds] = None
+    rule: type[Rule], text: str, config: Thresholds | None = None
 ) -> Outcome:
     """Run one rule class on a script given as text.
 
@@ -142,7 +142,7 @@ def run_rule(
     return rule().check(source(text), config or Thresholds())
 
 
-def where(rule: Type[Rule], text: str) -> list[tuple[int, int]]:
+def where(rule: type[Rule], text: str) -> list[tuple[int, int]]:
     """Give the (line, column) of each finding of one rule.
 
     Args:
@@ -167,7 +167,7 @@ class Found(NamedTuple):
     detail: str
 
 
-def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
+def run_rules(rules: list[type[Rule]], text: str) -> list[Found]:
     """Findings from several rule classes, in line order.
 
     Args:
@@ -179,15 +179,12 @@ def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
     """
     out = []
     for rule in rules:
-        for finding in run_rule(rule, text).findings:
-            out.append(
-                Found(
-                    rule().short_id,
-                    finding.line,
-                    finding.column,
-                    finding.detail,
-                )
+        out.extend(
+            Found(
+                rule().short_id, finding.line, finding.column, finding.detail
             )
+            for finding in run_rule(rule, text).findings
+        )
     return sorted(
         out, key=lambda finding: (finding.line, finding.col, finding.rule)
     )

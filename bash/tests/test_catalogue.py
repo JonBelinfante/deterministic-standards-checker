@@ -45,11 +45,7 @@ class TheStandardsData(unittest.TestCase):
     def test_every_principle_is_served_by_at_least_one_rule(
         self,
     ):  # constitution: a principle with no rule is untested
-        served = {
-            principle
-            for rule in self.cat.rules
-            for principle in rule.principles
-        }
+        served = set().union(*(rule.principles for rule in self.cat.rules))
         self.assertEqual(sorted(served), sorted(self.cat.principles))
 
     def test_every_rule_has_a_principle_a_reason_and_a_fix(

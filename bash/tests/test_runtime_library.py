@@ -12,11 +12,13 @@ line numbers and temporary names are replaced, because they change on
 every run. Bash 5.0 or later is needed to run the scripts; the checker's
 own verdicts are tested elsewhere.
 """
+from __future__ import annotations
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+from typing import NamedTuple
 import unittest
 
 from tests.helpers import needs, TESTDATA
@@ -146,6 +148,37 @@ def pasted(script: str) -> str:
     )
 
 
+def _clean(text: str, logs: str) -> str:
+    text = TIME.sub("TIME", text).replace(logs, "LOGS")
+    text = re.sub(r"at line \d+", "at line N", text)
+    text = re.sub(r"after \d+ seconds", "after N seconds", text)
+    text = re.sub(r"\d{8}T\d{6}Z-\d+\.log", "STAMP-PID.log", text)
+    text = re.sub(r"\(process \d+\)", "(process N)", text)
+    text = re.sub(r"/(imported|pasted)/", "/VARIANT/", text)
+    text = re.sub(r"log: \S+", "log: PATH", text)
+    text = re.sub(r"work\.\w{6}", "work.NAME", text)
+    return text
+
+
+class Run(NamedTuple):
+    """What one run of a script shows."""
+
+    status: int
+    err: str
+    out: str
+    records: list[tuple[str, str]]
+    directories: list[str]
+
+
+class Started(NamedTuple):
+    """One run of the imported script and its log."""
+
+    done: subprocess.CompletedProcess
+    logs: str
+    path: str
+    lines: list[str]
+
+
 @needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class RuntimeLibraryBehaviour(unittest.TestCase):
     @classmethod
@@ -194,29 +227,17 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
                     records.append(
                         (
                             name.rsplit(".", 1)[0].rsplit("-", 2)[0],
-                            self.clean(handle.read(), logs),
+                            _clean(handle.read(), logs),
                         )
                     )
         directories = [entry for entry in left if Path(logs, entry).is_dir()]
-        return (
+        return Run(
             done.returncode,
-            self.clean(done.stderr, logs),
-            self.clean(done.stdout, logs),
+            _clean(done.stderr, logs),
+            _clean(done.stdout, logs),
             records,
             directories,
         )
-
-    @staticmethod
-    def clean(text: str, logs: str) -> str:
-        text = TIME.sub("TIME", text).replace(logs, "LOGS")
-        text = re.sub(r"at line \d+", "at line N", text)
-        text = re.sub(r"after \d+ seconds", "after N seconds", text)
-        text = re.sub(r"\d{8}T\d{6}Z-\d+\.log", "STAMP-PID.log", text)
-        text = re.sub(r"\(process \d+\)", "(process N)", text)
-        text = re.sub(r"/(imported|pasted)/", "/VARIANT/", text)
-        text = re.sub(r"log: \S+", "log: PATH", text)
-        text = re.sub(r"work\.\w{6}", "work.NAME", text)
-        return text
 
     def same(self, *arguments, environment=None):
         one = self.run_script(
@@ -267,7 +288,9 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         ]
         path = str(Path(logs, names[0])) if names else None
         with open(path, encoding="utf-8") as handle:
-            return done, logs, path, handle.read().rstrip("\n").split("\n")
+            return Started(
+                done, logs, path, handle.read().rstrip("\n").split("\n")
+            )
 
     def test_the_log_is_named_script_time_process_dot_log_and_nothing_else_is_left(
         self,

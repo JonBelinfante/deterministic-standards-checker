@@ -12,6 +12,7 @@ depend on how the tests were launched (a background job of a shell,
 Bash cannot trap). The tests need Bash 5.0 or later; the checker's own
 verdicts are tested elsewhere.
 """
+import contextlib
 import os
 from pathlib import Path
 import re
@@ -79,6 +80,21 @@ def default_interrupt():
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
+def _stop(process):
+    # nothing the script started is left running
+    with contextlib.suppress(ProcessLookupError):
+        os.killpg(process.pid, signal.SIGKILL)
+    process.wait()
+    process.stdout.close()
+    process.stderr.close()
+
+
+def _log_lines(logs):
+    names = [entry for entry in os.listdir(logs) if entry.endswith(".log")]
+    with open(str(Path(logs, names[0])), encoding="utf-8") as handle:
+        return handle.read().rstrip("\n").split("\n")
+
+
 @needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class ASignalEndsTheLogNeatly(unittest.TestCase):
     @classmethod
@@ -118,28 +134,10 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
             start_new_session=True,
             preexec_fn=default_interrupt,
         )
-        self.addCleanup(self.stop, process)
+        self.addCleanup(_stop, process)
         line = process.stdout.readline()
         self.assertTrue(line.startswith("ready "), line)
         return process, logs, line.split(" ", 1)[1].strip()
-
-    @staticmethod
-    def stop(process):
-        try:
-            os.killpg(
-                process.pid, signal.SIGKILL
-            )  # nothing the script started is left running
-        except ProcessLookupError:
-            pass
-        process.wait()
-        process.stdout.close()
-        process.stderr.close()
-
-    @staticmethod
-    def log_lines(logs):
-        names = [entry for entry in os.listdir(logs) if entry.endswith(".log")]
-        with open(str(Path(logs, names[0])), encoding="utf-8") as handle:
-            return handle.read().rstrip("\n").split("\n")
 
     def test_each_signal_is_logged_and_the_status_is_the_true_one(self):
         for sent, name, status in (
@@ -154,7 +152,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
                 )  # the script alone, as `kill PID` does
                 _, err = process.communicate(timeout=20)
                 self.assertEqual(process.returncode, status)
-                lines = self.log_lines(logs)
+                lines = _log_lines(logs)
                 self.assertTrue(
                     lines[-2].endswith(f"ERROR interrupted by {name}"),
                     lines[-2],
@@ -175,7 +173,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         process, logs, _ = self.start("spin")
         os.kill(process.pid, signal.SIGTERM)
         process.communicate(timeout=20)
-        lines = self.log_lines(logs)
+        lines = _log_lines(logs)
         self.assertTrue(
             lines[0].endswith(
                 "INFO started signalled.sh (process " + str(process.pid) + ")"
@@ -206,7 +204,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         self.assertGreater(time.monotonic() - started, 1.5)
         self.assertEqual(process.returncode, 143)
         self.assertTrue(
-            self.log_lines(logs)[-2].endswith("ERROR interrupted by SIGTERM")
+            _log_lines(logs)[-2].endswith("ERROR interrupted by SIGTERM")
         )
         self.assertFalse(Path(work).exists())
 
@@ -215,7 +213,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         os.kill(process.pid, signal.SIGKILL)
         process.communicate(timeout=20)
         self.assertEqual(process.returncode, -signal.SIGKILL)
-        lines = self.log_lines(logs)
+        lines = _log_lines(logs)
         self.assertFalse(
             any("finished with status" in line for line in lines), lines
         )
@@ -228,7 +226,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         process, logs, work = self.start("done")
         _, err = process.communicate(timeout=20)
         self.assertEqual(process.returncode, 0)
-        lines = self.log_lines(logs)
+        lines = _log_lines(logs)
         self.assertRegex(
             lines[-1], r"INFO finished with status 0 after \d+ seconds$"
         )

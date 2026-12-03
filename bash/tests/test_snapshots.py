@@ -80,9 +80,11 @@ class Snapshots(unittest.TestCase):
             with open(
                 str(Path(DATA, name, "verdicts.txt")), encoding="utf-8"
             ) as handle:
-                for token in handle.read().split():
-                    if "@" in token:
-                        seen.add(token.split("@")[0])
+                seen.update(
+                    token.split("@")[0]
+                    for token in handle.read().split()
+                    if "@" in token
+                )
 
         missing = sorted(
             rule.id.replace("BSH-", "")

@@ -18,6 +18,7 @@ product. What it deliberately leaves alone:
   something not built yet;
 - the number of tests, which changes in nearly every commit.
 """
+from __future__ import annotations
 import glob
 import json
 import os
@@ -101,7 +102,7 @@ COUNTS = (
 )
 
 
-def facts() -> dict:
+def facts() -> dict[str, int]:
     """Read the real counts and versions.
 
     Returns:
@@ -125,7 +126,7 @@ def facts() -> dict:
     }
 
 
-def lines_to_check(text: str) -> list:
+def lines_to_check(text: str) -> list[tuple[int, str]]:
     """Give the lines outside any section that is only planned.
 
     (line number, line) for each line outside a section whose heading
@@ -152,7 +153,24 @@ def lines_to_check(text: str) -> list:
     return kept
 
 
-def mismatches(name: str, text: str, real: dict, history=HISTORY) -> list:
+def counts_in(text):
+    """Walk the counts that a text states.
+
+    Args:
+        text: The text.
+
+    Yields:
+        The fact, the statement that gives it and the number stated.
+    """
+    for fact, pattern in COUNTS:
+        for match in pattern.finditer(text):
+            for group in match.groups():
+                yield fact, match.group(0), int(group.replace(",", ""))
+
+
+def mismatches(
+    name: str, text: str, real: dict[str, int], history=HISTORY
+) -> list[tuple[str, int, str, int, int]]:
     """List the counts in a text that are not the real ones.
 
     (file, line number, statement, found, expected) for each count in
@@ -171,18 +189,13 @@ def mismatches(name: str, text: str, real: dict, history=HISTORY) -> list:
     for number, line in lines_to_check(text):
         if any(marker in line for marker in history):
             continue
-        for fact, pattern in COUNTS:
-            for match in pattern.finditer(line):
-                for group in match.groups():
-                    value = int(group.replace(",", ""))
-                    if value != real[fact]:
-                        found.append(
-                            (name, number, match.group(0), value, real[fact])
-                        )
+        for fact, statement, value in counts_in(line):
+            if value != real[fact]:
+                found.append((name, number, statement, value, real[fact]))
     return found
 
 
-def links_that_do_not_resolve(base: str, text: str) -> list:
+def links_that_do_not_resolve(base: str, text: str) -> list[str]:
     """Find the links of a document that lead nowhere.
 
     Args:
@@ -201,6 +214,9 @@ def links_that_do_not_resolve(base: str, text: str) -> list:
     return broken
 
 
+REAL = {"rules": 168, "families": 29, "clauses": 1278, "standard": 7}
+
+
 class TheGuardItself(unittest.TestCase):
     """Show that the guard catches a wrong count.
 
@@ -208,14 +224,12 @@ class TheGuardItself(unittest.TestCase):
     planned sections alone.
     """
 
-    REAL = {"rules": 168, "families": 29, "clauses": 1278, "standard": 7}
-
     def test_a_wrong_count_is_reported_with_its_place(self):
         text = (
             "line one\nThe standard has 150 rules in 28 families, "
             "1,111 clauses, Bash standard version 5.\n"
         )
-        found = mismatches("a.md", text, self.REAL)
+        found = mismatches("a.md", text, REAL)
         self.assertEqual(
             [(item[1], item[2], item[3], item[4]) for item in found],
             [
@@ -231,7 +245,7 @@ class TheGuardItself(unittest.TestCase):
             "168 rules in 29 families, 1,278 clauses, rules checked "
             "168 of 168, Bash standard, version 7."
         )
-        self.assertEqual(mismatches("a.md", text, self.REAL), [])
+        self.assertEqual(mismatches("a.md", text, REAL), [])
 
     def test_the_status_row_of_the_readme_is_read(self):
         row = (
@@ -241,7 +255,7 @@ class TheGuardItself(unittest.TestCase):
         self.assertEqual(
             [
                 (item[2], item[3], item[4])
-                for item in mismatches("README.md", row, self.REAL)
+                for item in mismatches("README.md", row, REAL)
             ],
             [
                 ("169 rules", 169, 168),
@@ -255,7 +269,7 @@ class TheGuardItself(unittest.TestCase):
                 mismatches(
                     "a.md",
                     '  "rulesInStandard": 167,\n  "rulesChecked": 168,\n',
-                    self.REAL,
+                    REAL,
                 )
             ),
             1,
@@ -267,7 +281,7 @@ class TheGuardItself(unittest.TestCase):
                 "a.md",
                 "156 rules for every tier; 12 tier-limited; 1,361 "
                 "tests; 5 rules",
-                self.REAL,
+                REAL,
             ),
             [],
         )
@@ -278,7 +292,7 @@ class TheGuardItself(unittest.TestCase):
             mismatches(
                 "a.md",
                 "It became version 3, with 163 rules (decision 018).",
-                self.REAL,
+                REAL,
                 history,
             ),
             [],
@@ -288,7 +302,7 @@ class TheGuardItself(unittest.TestCase):
                 mismatches(
                     "a.md",
                     "It became version 3, with 163 rules.",
-                    self.REAL,
+                    REAL,
                     history,
                 )
             ),
@@ -304,7 +318,7 @@ class TheGuardItself(unittest.TestCase):
             "### 3.14 Next\n167 rules.\n"
         )
         self.assertEqual(
-            [item[1] for item in mismatches("a.md", text, self.REAL)], [8]
+            [item[1] for item in mismatches("a.md", text, REAL)], [8]
         )
 
     def test_a_link_to_a_missing_file_is_reported(self):
@@ -354,11 +368,9 @@ class TheDocumentsMatchTheData(unittest.TestCase):
                     line for _, line in lines_to_check(handle.read())
                 )
             states = any(
-                int(group.replace(",", "")) == real[fact]
-                for kind, pattern in COUNTS
+                value == real[fact]
+                for kind, _statement, value in counts_in(text)
                 if kind == fact
-                for match in pattern.finditer(text)
-                for group in match.groups()
             )
             with self.subTest(file=name, fact=fact):
                 self.assertTrue(

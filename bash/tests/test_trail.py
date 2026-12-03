@@ -9,7 +9,9 @@ proof of behaviour and audit. These tests say it is complete, true to
 the verdict, deterministic and harmless, and that it is the only file
 the checker writes. See the test strategy, section 8.2.
 """
+from __future__ import annotations
 import builtins
+import contextlib
 import glob
 import hashlib
 import io
@@ -84,6 +86,30 @@ class Ran:
         return [json.loads(line) for line in self.trail.splitlines()]
 
 
+@contextlib.contextmanager
+def _patched(rules):
+    """Let the folder /r exist, and run the given rules if any.
+
+    Args:
+        rules: The rules to run, or None for all of them.
+
+    Yields:
+        Nothing.
+    """
+    patches = [
+        mock.patch("bashcheck.sources.os.path.isdir", return_value=True)
+    ]
+    if rules is not None:
+        patches.append(mock.patch.object(cli, "all_rules", return_value=rules))
+    for patch in patches:
+        patch.start()
+    try:
+        yield
+    finally:
+        for patch in patches:
+            patch.stop()
+
+
 def go(
     files,
     *,
@@ -128,14 +154,7 @@ def go(
         + sorted(files)
     )
     out, err = io.StringIO(), io.StringIO()
-    patches = [
-        mock.patch("bashcheck.sources.os.path.isdir", return_value=True)
-    ]
-    if rules is not None:
-        patches.append(mock.patch.object(cli, "all_rules", return_value=rules))
-    for patch in patches:
-        patch.start()
-    try:
+    with _patched(rules):
         code = cli.main(
             argv,
             out,
@@ -144,9 +163,6 @@ def go(
             writer=writer,
             remover=removed.append,
         )
-    finally:
-        for patch in patches:
-            patch.stop()
     return Ran(code, out.getvalue(), err.getvalue(), written, removed)
 
 
@@ -269,42 +285,57 @@ class TheTrailIsTrueToTheVerdict(unittest.TestCase):
         for entry in verdict["files"]:
             rules = by_file[entry["path"]]
             with self.subTest(file=entry["path"]):
-                applied = [
-                    record["rule"]
-                    for record in rules
-                    if record["outcome"] != "not-applicable"
-                ]
-                not_applicable = [
-                    record["rule"]
-                    for record in rules
-                    if record["outcome"] == "not-applicable"
-                ]
-                self.assertEqual(applied, entry["rulesApplied"])
-                self.assertEqual(not_applicable, entry["rulesNotApplicable"])
-                found = {}
-                for finding in entry["findings"]:
-                    found.setdefault(finding["rule"], []).append(
-                        (
-                            finding["location"]["line"],
-                            finding["location"]["column"],
-                        )
-                    )
-                for record in rules:
-                    if record["outcome"] == "findings":
-                        self.assertEqual(
-                            sorted(map(tuple, record["at"])),
-                            sorted(found[record["rule"]]),
-                            record["rule"],
-                        )
-                        self.assertEqual(
-                            record["findings"], len(found[record["rule"]])
-                        )
-                    else:
-                        self.assertNotIn(record["rule"], found, record["rule"])
+                self.assert_outcomes_agree(rules, entry)
+                self.assert_findings_agree(rules, entry)
+
+    def assert_outcomes_agree(self, rules, entry):
+        """Assert that trail and verdict list the same rules.
+
+        Args:
+            rules: The rule records of one file.
+            entry: The verdict of that file.
+        """
+        applied = [
+            record["rule"]
+            for record in rules
+            if record["outcome"] != "not-applicable"
+        ]
+        not_applicable = [
+            record["rule"]
+            for record in rules
+            if record["outcome"] == "not-applicable"
+        ]
+        self.assertEqual(applied, entry["rulesApplied"])
+        self.assertEqual(not_applicable, entry["rulesNotApplicable"])
+
+    def assert_findings_agree(self, rules, entry):
+        """Assert that trail and verdict hold the same findings.
+
+        Args:
+            rules: The rule records of one file.
+            entry: The verdict of that file.
+        """
+        found = {}
+        for finding in entry["findings"]:
+            found.setdefault(finding["rule"], []).append(
+                (finding["location"]["line"], finding["location"]["column"])
+            )
+        for record in rules:
+            if record["outcome"] == "findings":
                 self.assertEqual(
-                    sum(record.get("findings", 0) for record in rules),
-                    len(entry["findings"]),
+                    sorted(map(tuple, record["at"])),
+                    sorted(found[record["rule"]]),
+                    record["rule"],
                 )
+                self.assertEqual(
+                    record["findings"], len(found[record["rule"]])
+                )
+            else:
+                self.assertNotIn(record["rule"], found, record["rule"])
+        self.assertEqual(
+            sum(record.get("findings", 0) for record in rules),
+            len(entry["findings"]),
+        )
 
     def test_the_result_record_agrees_with_the_verdict(self):
         ran = go(inputs(a_sh=BAD, b_sh=SMALL), form="json")
@@ -846,6 +877,18 @@ class NoTrailForARunThatStops(unittest.TestCase):
         self.assertFalse(Path(self.trail).exists())
 
 
+def _refuse_removal(path):
+    """Refuse to remove a file.
+
+    Args:
+        path: The file.
+
+    Raises:
+        PermissionError: Always.
+    """
+    raise PermissionError(13, "Permission denied", path)
+
+
 class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
     def test_a_folder_that_does_not_exist(self):
         out, err = io.StringIO(), io.StringIO()
@@ -890,9 +933,6 @@ class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
     def test_a_trail_that_cannot_be_removed_is_an_error(self):
         out, err = io.StringIO(), io.StringIO()
 
-        def stuck(path):
-            raise PermissionError(13, "Permission denied", path)
-
         with mock.patch("bashcheck.sources.os.path.isdir", return_value=True):
             code = cli.main(
                 [
@@ -906,7 +946,7 @@ class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
                 out,
                 err,
                 reader=lambda name: SMALL,
-                remover=stuck,
+                remover=_refuse_removal,
             )
         self.assertEqual((code, out.getvalue()), (2, ""))
         self.assertIn("cannot write the trail", err.getvalue())
@@ -942,9 +982,8 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
                 handle = real_open(file, mode, *args, **kwargs)
                 return Failing(handle) if "w" in mode else handle
 
-            with mock.patch("builtins.open", spy):
-                with self.assertRaises(OSError):
-                    write_file(path, b"0123456789")
+            with mock.patch("builtins.open", spy), self.assertRaises(OSError):
+                write_file(path, b"0123456789")
             self.assertFalse(Path(path).exists())
 
     def test_a_write_that_works_leaves_the_whole_file(self):
@@ -981,7 +1020,7 @@ def _ungated():
 UNGATED = _ungated()
 
 
-_TRAILS: dict = {}
+_TRAILS: dict[tuple[str, str], list[dict]] = {}
 
 
 def one_rule_trail(rule, path):

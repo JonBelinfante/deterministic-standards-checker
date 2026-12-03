@@ -67,6 +67,10 @@ class TheWordLists(unittest.TestCase):
         self.assertNotIn("data", names.VAGUE_WORDS)
 
 
+def _words_in(text):
+    return re.findall(r"`([^`]+)`", text)
+
+
 class TheListsMatchTheRuleTexts(unittest.TestCase):
     """Check the words the standard prints against the checker's.
 
@@ -74,27 +78,21 @@ class TheListsMatchTheRuleTexts(unittest.TestCase):
     the same words.
     """
 
-    @staticmethod
-    def words_in(text):
-        return re.findall(r"`([^`]+)`", text)
-
     def test_nam_006_lists_exactly_the_short_words(self):
         text = CATALOGUE.rule("NAM-006").text
         listed = {
-            word
-            for word in self.words_in(text)
-            if re.fullmatch(r"[a-z]{2}", word)
+            word for word in _words_in(text) if re.fullmatch(r"[a-z]{2}", word)
         }
         self.assertEqual(listed, set(names.SHORT_WORDS))
 
     def test_nam_007_lists_exactly_the_vague_words(self):
         text = CATALOGUE.rule("NAM-007").text
-        self.assertEqual(set(self.words_in(text)), set(names.VAGUE_WORDS))
+        self.assertEqual(set(_words_in(text)), set(names.VAGUE_WORDS))
 
     def test_fun_004_lists_exactly_the_read_verbs(self):
         text = CATALOGUE.rule("FUN-004").text
         inside = text[text.index("(") + 1 : text.index(")")]
-        self.assertEqual(set(self.words_in(inside)), set(names.READ_VERBS))
+        self.assertEqual(set(_words_in(inside)), set(names.READ_VERBS))
 
     def test_fun_004_lists_exactly_the_commands_it_treats_as_effects(self):
         text = CATALOGUE.rule("FUN-004").text

@@ -22,6 +22,31 @@ BASH = release.ROOT
 CURRENT = bump_version.current_version(bump_version.REPO)
 
 
+def _git_answer(answers, command):
+    """Answer one git command as the fake repository would.
+
+    Args:
+        answers: The state of the fake repository.
+        command: The command.
+
+    Returns:
+        What git would print.
+    """
+    if command[:3] == ["git", "rev-parse", "--abbrev-ref"]:
+        answer = answers["branch"]
+    elif command[:2] == ["git", "status"]:
+        answer = answers["dirty"]
+    elif command[:2] == ["git", "fetch"]:
+        answer = ""
+    elif command == ["git", "rev-parse", "HEAD"]:
+        answer = answers["head"]
+    elif command[:2] == ["git", "rev-parse"]:
+        answer = answers["remote"]
+    else:
+        answer = answers["tagged_there"]
+    return answer
+
+
 class TheReleaseSteps(unittest.TestCase):
     def test_the_tag_must_be_v_and_a_version(self):
         self.assertEqual(release.version_of("v1.2.3"), "1.2.3")
@@ -35,13 +60,15 @@ class TheReleaseSteps(unittest.TestCase):
             release.check_versions("v9.9.9")
 
     def test_disagreeing_places_are_named_before_the_tag_is_compared(self):
-        with mock.patch.object(
-            release.bump_version,
-            "check",
-            return_value=["somewhere: says 9, not 1"],
+        with (
+            mock.patch.object(
+                release.bump_version,
+                "check",
+                return_value=["somewhere: says 9, not 1"],
+            ),
+            self.assertRaises(release.ReleaseError) as caught,
         ):
-            with self.assertRaises(release.ReleaseError) as caught:
-                release.check_versions("v" + CURRENT)
+            release.check_versions("v" + CURRENT)
         self.assertIn("somewhere", str(caught.exception))
 
     def test_a_failing_command_raises_with_its_output(self):
@@ -60,17 +87,7 @@ class TheReleaseSteps(unittest.TestCase):
         }
 
         def fake_run(command, cwd=None, capture=False):
-            if command[:3] == ["git", "rev-parse", "--abbrev-ref"]:
-                return answers["branch"]
-            if command[:2] == ["git", "status"]:
-                return answers["dirty"]
-            if command[:2] == ["git", "fetch"]:
-                return ""
-            if command == ["git", "rev-parse", "HEAD"]:
-                return answers["head"]
-            if command[:2] == ["git", "rev-parse"]:
-                return answers["remote"]
-            return answers["tagged_there"]
+            return _git_answer(answers, command)
 
         def fake_subprocess(command, **kwargs):
             return subprocess.CompletedProcess(command, answers["tagged_here"])
@@ -264,9 +281,11 @@ class ThePluginInstall(unittest.TestCase):
         )
 
     def test_a_failing_claude_command_is_a_problem(self):
-        with mock.patch.dict(os.environ, dict(self.env, FAKE_EXIT="1")):
-            with self.assertRaises(plugin_install.InstallError):
-                plugin_install.claude("plugin", "list")
+        with (
+            mock.patch.dict(os.environ, dict(self.env, FAKE_EXIT="1")),
+            self.assertRaises(plugin_install.InstallError),
+        ):
+            plugin_install.claude("plugin", "list")
 
     def test_a_fresh_install_adds_the_marketplace_and_the_plugin(self):
         (self.dir / "list.json").write_text(self.installed(), encoding="utf-8")
@@ -303,24 +322,28 @@ class ThePluginInstall(unittest.TestCase):
         self.assertNotIn("uninstall", log)
 
     def test_a_plugin_that_is_not_listed_or_not_enabled_is_a_problem(self):
-        with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(
+        with (
+            mock.patch.dict(os.environ, self.env),
+            self.assertRaisesRegex(
                 plugin_install.InstallError, "not in claude plugin list"
-            ):
-                plugin_install.install()
+            ),
+        ):
+            plugin_install.install()
         (self.dir / "list.json").write_text(
             self.installed(enabled=False), encoding="utf-8"
         )
-        with mock.patch.dict(os.environ, self.env):
-            with self.assertRaisesRegex(
-                plugin_install.InstallError, "not enabled"
-            ):
-                plugin_install.install()
+        with (
+            mock.patch.dict(os.environ, self.env),
+            self.assertRaisesRegex(plugin_install.InstallError, "not enabled"),
+        ):
+            plugin_install.install()
 
     def test_the_installed_check_must_accept_the_sample(self):
-        with tempfile.TemporaryDirectory() as empty:
-            with self.assertRaises(plugin_install.InstallError):
-                plugin_install.run_installed_check(empty)
+        with (
+            tempfile.TemporaryDirectory() as empty,
+            self.assertRaises(plugin_install.InstallError),
+        ):
+            plugin_install.run_installed_check(empty)
 
     def test_main_reports_a_problem_and_success(self):
         with mock.patch.object(

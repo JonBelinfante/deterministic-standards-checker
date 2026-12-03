@@ -44,6 +44,14 @@ TRAPS = {
 }
 
 
+def _refuse_process(*args, **kwargs):
+    raise AssertionError("the checker tried to start a process")
+
+
+def _refuse_network(*args, **kwargs):
+    raise AssertionError("the checker tried to use the network")
+
+
 class NothingIsRun(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -150,13 +158,10 @@ class NothingIsRun(unittest.TestCase):
         )
 
     def test_no_network_is_used(self):  # AC3
-        def forbidden(*args, **kwargs):
-            raise AssertionError("the checker tried to use the network")
-
         with (
-            mock.patch.object(socket, "socket", forbidden),
-            mock.patch.object(socket, "create_connection", forbidden),
-            mock.patch.object(socket, "getaddrinfo", forbidden),
+            mock.patch.object(socket, "socket", _refuse_network),
+            mock.patch.object(socket, "create_connection", _refuse_network),
+            mock.patch.object(socket, "getaddrinfo", _refuse_network),
         ):
             code = cli.main(
                 ["check", "--root", self.dir.name] + self.files,
@@ -166,13 +171,10 @@ class NothingIsRun(unittest.TestCase):
         self.assertIn(code, (0, 1))
 
     def test_no_process_is_started(self):
-        def forbidden(*args, **kwargs):
-            raise AssertionError("the checker tried to start a process")
-
         with (
-            mock.patch.object(subprocess, "Popen", forbidden),
-            mock.patch.object(os, "system", forbidden),
-            mock.patch.object(os, "fork", forbidden, create=True),
+            mock.patch.object(subprocess, "Popen", _refuse_process),
+            mock.patch.object(os, "system", _refuse_process),
+            mock.patch.object(os, "fork", _refuse_process, create=True),
         ):
             code = cli.main(
                 ["check", "--root", self.dir.name] + self.files,

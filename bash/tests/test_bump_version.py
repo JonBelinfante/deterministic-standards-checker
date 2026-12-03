@@ -26,6 +26,21 @@ class EveryPlaceStatesTheCurrentVersion(unittest.TestCase):
         self.assertEqual(bump.current_version(REPO), VERSION)
 
 
+def leftovers(root):
+    """Find the temporary files of a bump under a folder.
+
+    Args:
+        root: The folder.
+
+    Returns:
+        Their names.
+    """
+    found = []
+    for walked in os.walk(root):
+        found.extend(name for name in walked[2] if name.endswith(".bump"))
+    return found
+
+
 class TheBump(unittest.TestCase):
     """Work on a copy of the repository set to version 1.2.3.
 
@@ -167,12 +182,7 @@ class TheBump(unittest.TestCase):
         self.assertTrue(
             Path(self.root, f"bash/docs/releases/{self.NEW}.md").is_file()
         )
-        left = [
-            name
-            for _folder, _, names in os.walk(self.root)
-            for name in names
-            if name.endswith(".bump")
-        ]
+        left = leftovers(self.root)
         self.assertEqual(left, [])
         self.assertEqual(bump.check(self.root), [])
 
@@ -188,12 +198,7 @@ class TheBump(unittest.TestCase):
             bump.write_all(self.root, changes)
         self.assertEqual(bump.read(self.root, "README.md"), before)
         self.assertEqual(bump.current_version(self.root), self.OLD)
-        left = [
-            name
-            for _folder, _, names in os.walk(self.root)
-            for name in names
-            if name.endswith(".bump")
-        ]
+        left = leftovers(self.root)
         self.assertEqual(left, [])
 
     def test_a_plan_changes_nothing_on_disk(self):

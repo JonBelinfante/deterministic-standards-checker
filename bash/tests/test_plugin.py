@@ -107,8 +107,9 @@ class ThePluginBuild(BuiltPlugin):
         self.assertTrue(Path(self.market, listed["source"]).is_dir())
 
     def test_the_standard_inside_is_the_repository_standard(self):
-        with open(str(Path(ROOT, "docs", "bash-standard.md")), "rb") as source:
-            with open(
+        with (
+            open(str(Path(ROOT, "docs", "bash-standard.md")), "rb") as source,
+            open(
                 str(
                     Path(
                         self.plugin,
@@ -119,8 +120,9 @@ class ThePluginBuild(BuiltPlugin):
                     )
                 ),
                 "rb",
-            ) as copy:
-                self.assertEqual(copy.read(), source.read())
+            ) as copy,
+        ):
+            self.assertEqual(copy.read(), source.read())
 
     def test_the_stage_table_covers_every_rule(self):
         with open(

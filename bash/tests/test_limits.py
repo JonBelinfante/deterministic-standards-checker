@@ -11,6 +11,7 @@ one file may take five seconds. A file over it gets no verdict and exit
 """
 import functools
 import io
+import itertools
 from pathlib import Path
 import sys
 import unittest
@@ -72,13 +73,12 @@ def deepest_accepted(make):
     Returns:
         The depth.
     """
-    depth = 1
-    while True:
+    for depth in itertools.count(1):
         try:
             outline.parse(make(depth + 1))
         except outline.ParseError:
-            return depth
-        depth += 1
+            break
+    return depth
 
 
 @functools.lru_cache(maxsize=None)
@@ -260,11 +260,13 @@ class TheDeadline(unittest.TestCase):
         self.assertIn("5 seconds", str(ctx.exception))
 
     def test_the_default_clock_is_looked_up_when_a_deadline_is_made(self):
-        with mock.patch(
-            "bashcheck.deadline.time.monotonic", side_effect=[0, 100]
+        with (
+            mock.patch(
+                "bashcheck.deadline.time.monotonic", side_effect=[0, 100]
+            ),
+            self.assertRaises(TimeLimitExceeded),
         ):
-            with self.assertRaises(TimeLimitExceeded):
-                Deadline().check()
+            Deadline().check()
 
 
 class Slow(Rule):

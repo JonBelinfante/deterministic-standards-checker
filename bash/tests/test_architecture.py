@@ -352,17 +352,27 @@ def allowed_for(module):
     Returns:
         The allowed names.
     """
+    allowed = None
     if module in ("bashcheck", "bashcheck.rules"):
-        return {
-            module
-        }  # the packages themselves: they hold no code of their own
-    if module in ALLOWED:
-        return ALLOWED[module] | {module}
-    if module.startswith("bashcheck.outline"):
-        return {"bashcheck.outline"}
-    if module.startswith("bashcheck.rules.") and module not in ALLOWED:
-        return RULE_FAMILY_MAY_IMPORT | {module}
-    return None
+        allowed = {module}
+    elif module in ALLOWED:
+        allowed = ALLOWED[module] | {module}
+    elif module.startswith("bashcheck.outline"):
+        allowed = {"bashcheck.outline"}
+    elif module.startswith("bashcheck.rules.") and module not in ALLOWED:
+        allowed = RULE_FAMILY_MAY_IMPORT | {module}
+    return allowed
+
+
+def module_imports():
+    """Walk every name that every module imports.
+
+    Yields:
+        The module name and one imported name.
+    """
+    for module, path in modules():
+        for name in imports(module, path, parse(path)):
+            yield module, name
 
 
 class Dependencies(unittest.TestCase):
@@ -390,35 +400,32 @@ class Dependencies(unittest.TestCase):
                     )
 
     def test_rules_do_not_depend_on_each_other(self):
-        for module, path in modules():
+        for module, name in module_imports():
             if module.startswith("bashcheck.rules.") and module not in (
                 "bashcheck.rules.base",
                 "bashcheck.rules.registry",
             ):
-                for name in imports(module, path, parse(path)):
-                    with self.subTest(module=module, imports=name):
-                        self.assertFalse(
-                            name.startswith("bashcheck.rules.")
-                            and name != "bashcheck.rules.base"
-                            and name != module
-                        )
+                with self.subTest(module=module, imports=name):
+                    self.assertFalse(
+                        name.startswith("bashcheck.rules.")
+                        and name != "bashcheck.rules.base"
+                        and name != module
+                    )
 
 
 class Determinism(unittest.TestCase):
     def test_no_banned_module_is_imported(self):
-        for module, path in modules():
-            for name in imports(module, path, parse(path)):
-                with self.subTest(module=module, imports=name):
-                    if module in MAY_USE_CLOCK and name == "time":
-                        continue
-                    self.assertNotIn(name.split(".")[0], BANNED_MODULES)
+        for module, name in module_imports():
+            with self.subTest(module=module, imports=name):
+                if module in MAY_USE_CLOCK and name == "time":
+                    continue
+                self.assertNotIn(name.split(".")[0], BANNED_MODULES)
 
     def test_only_the_parts_that_need_it_hash_bytes(self):
-        for module, path in modules():
-            for name in imports(module, path, parse(path)):
-                if name.split(".")[0] == "hashlib":
-                    with self.subTest(module=module):
-                        self.assertIn(module, MAY_HASH)
+        for module, name in module_imports():
+            if name.split(".")[0] == "hashlib":
+                with self.subTest(module=module):
+                    self.assertIn(module, MAY_HASH)
 
     def test_no_banned_names_or_machine_queries(self):
         for module, path in modules():
@@ -466,16 +473,14 @@ class Determinism(unittest.TestCase):
             "bisect",
             "functools",
         }
-        for module, path in modules():
+        for module, name in module_imports():
             if (
                 module.startswith("bashcheck.rules.")
                 or module.startswith("bashcheck.outline")
                 or module == "bashcheck.layout"
-            ):
-                for name in imports(module, path, parse(path)):
-                    if not name.startswith("bashcheck"):
-                        with self.subTest(module=module, imports=name):
-                            self.assertIn(name.split(".")[0], pure)
+            ) and not name.startswith("bashcheck"):
+                with self.subTest(module=module, imports=name):
+                    self.assertIn(name.split(".")[0], pure)
 
     def test_no_mutable_module_level_state(self):
         for module, path in modules():

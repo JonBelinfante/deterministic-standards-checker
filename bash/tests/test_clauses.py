@@ -38,6 +38,20 @@ def read_manifest(rule_id):
         ]
 
 
+def samples_of(rule_id):
+    """Walk the golden samples of one rule.
+
+    Args:
+        rule_id: The rule.
+
+    Yields:
+        The kind, pass or fail, and the path of each sample.
+    """
+    for kind in ("pass", "fail"):
+        for path in glob.glob(str(Path(GOLDEN, rule_id, kind, "*.sh"))):
+            yield kind, path
+
+
 class EveryRuleIsProvedClauseByClause(unittest.TestCase):
     def test_every_rule_has_a_manifest_with_clauses(self):
         for rule in all_rules():
@@ -80,14 +94,11 @@ class EveryRuleIsProvedClauseByClause(unittest.TestCase):
                 "pass": {row[2] for row in manifest},
                 "fail": {row[3] for row in manifest},
             }
-            for kind in ("pass", "fail"):
-                for path in glob.glob(
-                    str(Path(GOLDEN, rule.id, kind, "*.sh"))
-                ):
-                    name = Path(path).name[:-3]
-                    with self.subTest(rule=rule.id, kind=kind, case=name):
-                        self.assertIn(
-                            name,
-                            used[kind],
-                            f"{rule.id}/{kind}/{name} proves no clause",
-                        )
+            for kind, path in samples_of(rule.id):
+                name = Path(path).name[:-3]
+                with self.subTest(rule=rule.id, kind=kind, case=name):
+                    self.assertIn(
+                        name,
+                        used[kind],
+                        f"{rule.id}/{kind}/{name} proves no clause",
+                    )

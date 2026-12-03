@@ -21,7 +21,7 @@ TABLE = str(
 )
 
 
-def test_classes() -> set:
+def test_classes() -> set[str]:
     found = set()
 
     def visit(item) -> None:
@@ -68,7 +68,6 @@ class TheTimeLimitHook(unittest.TestCase):
 
     def test_it_is_put_back_when_the_suite_raises(self):
         before = Deadline.__init__.__defaults__
-        with self.assertRaises(RuntimeError):
-            with covhook.raised_limit():
-                raise RuntimeError("a failing suite")
+        with self.assertRaises(RuntimeError), covhook.raised_limit():
+            raise RuntimeError("a failing suite")
         self.assertEqual(Deadline.__init__.__defaults__, before)

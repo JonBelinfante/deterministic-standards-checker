@@ -124,11 +124,13 @@ class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
 
     def test_all_the_copies_hold_the_same_code(self):
         for path in self.copies():
-            with open(path, encoding="utf-8") as handle:
-                with self.subTest(copy=str(Path(path).relative_to(ROOT))):
-                    self.assertEqual(
-                        code_of(handle.read()), canonical_lines("runtime")
-                    )
+            with (
+                open(path, encoding="utf-8") as handle,
+                self.subTest(copy=str(Path(path).relative_to(ROOT))),
+            ):
+                self.assertEqual(
+                    code_of(handle.read()), canonical_lines("runtime")
+                )
 
 
 class ThePortabilityHarnessIsWrittenToTheStandard(unittest.TestCase):
