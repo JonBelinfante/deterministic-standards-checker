@@ -408,15 +408,7 @@ class IndentPlan:
             for word in node.assigns + node.words_
         ]
         spans += [
-            (
-                redirect.line,
-                redirect.col,
-                (
-                    end_line(redirect.target)
-                    if redirect.target is not None
-                    else redirect.line
-                ),
-            )
+            (redirect.line, redirect.col, end_line(redirect.target))
             for redirect in node.redirs
         ]
         latest = None
