@@ -185,13 +185,13 @@ def _hooked_script() -> str | None:
     Returns:
         Its path, or None if the hook is off or there is no script.
     """
-    path = None
+    path = ""
     if os.environ.get("BASHCHECK_HOOK") == "1":
         try:
             path = json.load(sys.stdin)["tool_input"]["file_path"]
         except (ValueError, KeyError, TypeError):
-            path = None
-    if path is None or not path.endswith(".sh") or not os.path.isfile(path):
+            path = ""
+    if not path.endswith(".sh") or not os.path.isfile(path):
         return None
     return path
 
