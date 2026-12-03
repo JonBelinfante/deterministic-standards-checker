@@ -221,6 +221,12 @@ class TheLastBranches(unittest.TestCase):
         function = parse("f() if true; then :; fi\n").script.body[0]
         self.assertEqual([node.kind for node in function_body(function)], ["if"])
 
+    def test_a_value_taken_from_a_variable_of_another_name_is_not_an_environment_import(self):
+        from bashcheck.environment import imports
+        from bashcheck.sources import SourceFile
+        text = 'readonly A="${B:-x}"\nreadonly C="${C:-y}"\n'
+        self.assertEqual([name for _, name, _ in imports(SourceFile("x.sh", text.encode("utf-8")))], ["C"])
+
     def test_the_first_difference_of_a_text_that_is_a_prefix_is_its_length(self):
         from bashcheck.spacing import first_difference
         self.assertEqual(first_difference("ab", "abc"), 2)
