@@ -7,18 +7,19 @@ each component does its one job, that a construct can be added without
 changing the dispatcher, and that each rejection reports its own message
 and place.
 """
+import bisect
 import unittest
 
 from bashcheck import outline
 from bashcheck.outline import scanning
 from bashcheck.outline.compound import Compound
 from bashcheck.outline.cursor import Cursor
-from bashcheck.outline.heredocs import HeredocReader
 from bashcheck.outline.document import _data_spans, _merged
+from bashcheck.outline.heredocs import HeredocReader
 from bashcheck.outline.parser import Parser
 
 
-def rejected(text):
+def _rejected(text):
     with unittest.TestCase().assertRaises(outline.ParseError) as ctx:
         outline.parse(text)
     return ctx.exception
@@ -27,7 +28,7 @@ def rejected(text):
 class Rejections(unittest.TestCase):
     """PRS-001: each broken construct fails with its own message, at the place the message names."""
 
-    CASES = [
+    CASES = (
         ("for (x); do :; done\n", 1, "expected '((' after for"),
         ("for ; do :; done\n", 1, "expected a loop variable"),
         ("case ; in\n", 1, "expected a word after case"),
@@ -51,12 +52,12 @@ class Rejections(unittest.TestCase):
         ("echo @(a\n", 1, "unbalanced parentheses"),
         ("echo $'abc\n", 1, "unterminated $'"),
         ("if true; then :; else :; done\n", 1, "unexpected 'done'"),
-    ]
+    )
 
     def test_each_rejection_has_its_own_message_and_line(self):
         for text, line, message in self.CASES:
             with self.subTest(text=text):
-                error = rejected(text)
+                error = _rejected(text)
                 self.assertEqual(error.line, line)
                 self.assertIn(message, str(error))
 
@@ -189,12 +190,12 @@ class CursorAndHeredocs(unittest.TestCase):
 class DataSpans(unittest.TestCase):
     """`in_data` finds a point in the quoted and here-document spans by search. It must agree with a plain scan."""
 
-    TEXTS = [
+    TEXTS = (
         "echo \"a 'b' c\" 'd \"e\" f'\ncat <<EOF\nbody \"x\"\nEOF\necho $'q' \"$(echo 'z')\"\n",
         "cat <<-EOF\n\tline\n\tEOF\nx=(\"a\" 'b')\necho ${y:-\"c\"} 'd'\n",
         "echo no quotes here\n",
         "",
-    ]
+    )
 
     def test_every_offset_agrees_with_a_plain_scan(self):
         for text in self.TEXTS:
@@ -228,8 +229,6 @@ class DataSpans(unittest.TestCase):
             [(0, 5), (3, 8), (8, 10), (12, 20), (13, 15), (30, 30), (40, 41)]
         )
         starts, ends = _merged(spans)
-        import bisect
-
         for offset in range(45):
             index = bisect.bisect_right(starts, offset) - 1
             self.assertEqual(
@@ -298,7 +297,3 @@ def _example(keyword):
         "function": "function f { a; }\n",
         "(": "( a )\n",
     }[keyword]
-
-
-if __name__ == "__main__":
-    unittest.main()

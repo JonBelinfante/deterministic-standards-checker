@@ -5,8 +5,8 @@ need.
 Run from the repository root:  python3 -B -m unittest discover -s tests
 -t . -v Each scenario names the rule that depends on it.
 """
-import glob
-import os
+import itertools
+from pathlib import Path
 import shutil
 import sys
 import unittest
@@ -16,19 +16,17 @@ from bashcheck import outline
 from tests.helpers import needs
 from tools import compare_shfmt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-DATA = os.path.join(ROOT, "tests", "data")
+HERE = Path(__file__).absolute().parent
+ROOT = HERE.parents[1]
+DATA = ROOT / "tests" / "data"
 
 
 def read(*parts):
-    with open(os.path.join(DATA, *parts), encoding="utf-8") as handle:
-        return handle.read()
+    return DATA.joinpath(*parts).read_text(encoding="utf-8")
 
 
 def read_path(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
+    return Path(path).read_text(encoding="utf-8")
 
 
 def tree(text):
@@ -43,6 +41,13 @@ def fn(parsed, name):
     return next(
         node for node in kinds(parsed, "function") if node.name == name
     )
+
+
+def _pattern_texts(case):
+    found = []
+    for branch in case.branches:
+        found += [part.text for part in branch.patterns]
+    return found
 
 
 class BlockStructure(unittest.TestCase):
@@ -93,22 +98,8 @@ class BlockStructure(unittest.TestCase):
             "case a in\n  x)\n    case b in\n      y) : ;;\n    esac\n    ;;\n  *) : ;;\nesac\n"
         )
         outer, inner = kinds(parsed, "case")
-        self.assertEqual(
-            [
-                part.text
-                for branch in outer.branches
-                for part in branch.patterns
-            ],
-            ["x", "*"],
-        )
-        self.assertEqual(
-            [
-                part.text
-                for branch in inner.branches
-                for part in branch.patterns
-            ],
-            ["y"],
-        )
+        self.assertEqual(_pattern_texts(outer), ["x", "*"])
+        self.assertEqual(_pattern_texts(inner), ["y"])
 
     def test_empty_case_branch_is_visible(self):  # FLO-005
         parsed = tree("case a in\n  *) ;;\nesac\n")
@@ -200,27 +191,12 @@ class BlockStructure(unittest.TestCase):
             [node.line for node in parsed.script.body], [1, 2, 3, 4, 5]
         )
 
-    def test_pipeline_stages_and_list_operators(
-        self,
-    ):  # PIP-001, PIP-002, LAY-008, LAY-009
-        parsed = tree("a | b | c\nx && y || z\n")
-        pipe = kinds(parsed, "pipeline")[0]
-        self.assertEqual(len(pipe.stages), 3)
-        lst = kinds(parsed, "andor")[0]
-        self.assertEqual(lst.ops, ["&&", "||"])
-
     def test_loop_as_pipeline_stage(self):  # PIP-006
         parsed = tree('cat f | while read -r l; do echo "$l"; done\n')
         pipe = kinds(parsed, "pipeline")[0]
         self.assertEqual(
             [stage.kind for stage in pipe.stages], ["simple", "while"]
         )
-
-    def test_background_job_flag(self):  # SUB-003
-        parsed = tree("f() {\n  work &\n  pid=$!\n}\n")
-        body = fn(parsed, "f").body_node.body
-        self.assertTrue(body[0].background)
-        self.assertFalse(body[1].background)
 
 
 class WordsAndContext(unittest.TestCase):
@@ -381,7 +357,7 @@ class HereDocsAndComments(unittest.TestCase):
         self.assertEqual(parsed.comments, [])
 
     def test_comment_text_with_quotes_does_not_break_parsing(self):
-        tree('# it\'s a "test" `x`\necho ok\n')
+        tree("""# it's a "test" `x`\necho ok\n""")
 
     def test_columns_count_bytes(self):
         node = kinds(tree('echo "é" $x\n'), "simple")[0]
@@ -443,7 +419,8 @@ class RecordedFacts(unittest.TestCase):
         parsed = tree("echo a  b | cat $(date +%s)\n")
         top = [entry[3] for entry in parsed.token_rows()[0]]
         self.assertEqual(top, ["echo", "a", "b", "|", "cat", "$(date +%s)"])
-        inner = [entry[3] for row in parsed.token_rows()[1:] for entry in row]
+        nested = itertools.chain.from_iterable(parsed.token_rows()[1:])
+        inner = [entry[3] for entry in nested]
         self.assertEqual(
             inner, ["date", "+%s", ")"]
         )  # the substitution's own closing parenthesis ends its row
@@ -451,7 +428,7 @@ class RecordedFacts(unittest.TestCase):
     def test_every_token_text_is_found_at_its_offset(self):
         text = read(DATA, "valid", "tricky.sh")
         parsed = tree(text)
-        for kind, start, end, token_text in parsed.tokens:
+        for _, start, end, token_text in parsed.tokens:
             self.assertEqual(text[start:end], token_text)
 
     def test_the_inside_of_arithmetic_is_parsed_for_expansions(
@@ -505,6 +482,21 @@ class RecordedFacts(unittest.TestCase):
             parsed.in_data(parsed.source.text.index("EOF\n"))
         )  # the delimiter itself
 
+    def test_pipeline_stages_and_list_operators(
+        self,
+    ):  # PIP-001, PIP-002, LAY-008, LAY-009
+        parsed = tree("a | b | c\nx && y || z\n")
+        pipe = kinds(parsed, "pipeline")[0]
+        self.assertEqual(len(pipe.stages), 3)
+        lst = kinds(parsed, "andor")[0]
+        self.assertEqual(lst.ops, ["&&", "||"])
+
+    def test_background_job_flag(self):  # SUB-003
+        parsed = tree("f() {\n  work &\n  pid=$!\n}\n")
+        body = fn(parsed, "f").body_node.body
+        self.assertTrue(body[0].background)
+        self.assertFalse(body[1].background)
+
     def test_time_wraps_the_command_after_it(
         self,
     ):  # REQ-002 will rely on this
@@ -520,8 +512,8 @@ class Rejection(unittest.TestCase):
     """PRS-001: the file parses under this parser, or fails with a position."""
 
     def test_each_broken_file_is_rejected_with_a_position(self):
-        for path in sorted(glob.glob(os.path.join(DATA, "broken", "*.sh"))):
-            with self.subTest(file=os.path.basename(path)):
+        for path in sorted(str(path) for path in DATA.glob("broken/*.sh")):
+            with self.subTest(file=Path(path).name):
                 with self.assertRaises(outline.ParseError) as ctx:
                     tree(read_path(path))
                 self.assertGreaterEqual(ctx.exception.line, 1)
@@ -534,9 +526,9 @@ class Rejection(unittest.TestCase):
         self.assertEqual(tree("# only a comment\n").script.body, [])
 
     def test_never_runs_anything(self):
-        marker = os.path.join(HERE, "should-not-exist")
-        tree("touch %s\n$(touch %s)\n`touch %s`\n" % (marker, marker, marker))
-        self.assertFalse(os.path.exists(marker))
+        marker = HERE / "should-not-exist"
+        tree(f"touch {marker}\n$(touch {marker})\n`touch {marker}`\n")
+        self.assertFalse(marker.exists())
 
     def test_same_input_same_tree(self):
         text = read("valid", "tricky.sh")
@@ -547,46 +539,34 @@ class Rejection(unittest.TestCase):
 @needs(
     shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)"
 )
-class _ShfmtAgreement:
+class _ShfmtAgreement(unittest.TestCase):
     """Independent check: shfmt's parse and the outline report the same
     facts. Each check is its own test class, so the coverage run
     (covtrace) can give each to a different worker."""
 
-    def check(self, paths):
+    def _check(self, paths):
         self.assertTrue(paths)
         with mock.patch.object(sys, "argv", ["compare_shfmt", *paths]):
             self.assertEqual(compare_shfmt.main(), 0)
 
 
-class AgreesWithShfmtOnAwkwardFiles(_ShfmtAgreement, unittest.TestCase):
+class AgreesWithShfmtOnAwkwardFiles(_ShfmtAgreement):
     def test_awkward_and_broken_files(self):
-        self.check(sorted(glob.glob(os.path.join(DATA, "*", "*.sh"))))
+        self._check(sorted(str(path) for path in DATA.glob("*/*.sh")))
 
 
-class AgreesWithShfmt(_ShfmtAgreement, unittest.TestCase):
+class AgreesWithShfmt(_ShfmtAgreement):
     def test_every_shell_file_in_the_project(self):
-        root = ROOT
         paths = []
         for top in ("testdata", "standard"):
-            paths += glob.glob(
-                os.path.join(root, top, "**", "*.sh"), recursive=True
-            )
+            paths += [str(path) for path in (ROOT / top).rglob("*.sh")]
         # `coproc cmd` is a keyword to shfmt; the outline sees an
         # ordinary command called coproc, which is all SUB-003 needs an
         # indented closing delimiter leaves the here-document open for
         # shfmt; the outline reads it as the closer (HDC-002)
-        paths = [
-            path
-            for path in paths
-            if not path.endswith(
-                os.path.join("BSH-SUB-003", "fail", "coproc.sh")
-            )
-            and not path.endswith(
-                os.path.join("BSH-HDC-002", "fail", "indented-closer.sh")
-            )
-        ]
-        self.check(sorted(paths))
-
-
-if __name__ == "__main__":
-    unittest.main()
+        unlike = (
+            str(Path("BSH-SUB-003", "fail", "coproc.sh")),
+            str(Path("BSH-HDC-002", "fail", "indented-closer.sh")),
+        )
+        paths = [path for path in paths if not path.endswith(unlike)]
+        self._check(sorted(paths))
