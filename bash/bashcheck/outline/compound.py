@@ -30,10 +30,11 @@ class Compound:
     def _condition(self, keyword: Tok, stop_word: str) -> list[Node]:
         """The statements between `if`/`elif`/`while`/`until` and `then`/`do`. There must be at least one."""
         st = self.st
-        t = st.peek()
+        token = st.peek()
         starts_nothing = (
-            t.kind == "op" and t.value in (";", "&", "&&", "||", "|", ";;")
-        ) or st.kw(t) == stop_word
+            token.kind == "op"
+            and token.value in (";", "&", "&&", "||", "|", ";;")
+        ) or st.kw(token) == stop_word
         cond = (
             []
             if starts_nothing
@@ -74,15 +75,15 @@ class IfParser(Compound):
             branch = Branch(kw, line, col, cond, body)
             branch.then_pos = st.pos(then.start)
             node.branches.append(branch)
-            t = st.peek()
-            k = st.kw(t)
-            if k == "elif":
+            token = st.peek()
+            keyword_found = st.kw(token)
+            if keyword_found == "elif":
                 kw, kt = "elif", st.next()
                 continue
-            if k == "else":
-                node.else_pos = st.pos(t.start)
+            if keyword_found == "else":
+                node.else_pos = st.pos(token.start)
                 st.next()
-                node.else_body = self._body(t, stop_words=("fi",))
+                node.else_body = self._body(token, stop_words=("fi",))
                 node.close = st.pos(st.expect_kw("fi", t0).start)
                 break
             node.close = st.pos(st.expect_kw("fi", t0).start)
@@ -130,8 +131,8 @@ class ForParser(Compound):
             [],
         )
         self._read_header(node, st.peek())
-        t = st.peek()
-        if t.kind == "op" and t.value == ";":
+        token = st.peek()
+        if token.kind == "op" and token.value == ";":
             st.next()
         st.skip_newlines()
         do = st.expect_kw("do", t0)
@@ -140,19 +141,19 @@ class ForParser(Compound):
         node.close = st.pos(st.expect_kw("done", t0).start)
         return node
 
-    def _read_header(self, node: Node, t) -> None:
+    def _read_header(self, node: Node, token) -> None:
         """The C-style `(( ... ))` header, or the loop variable and its `in` list."""
         st = self.st
-        if t.kind == "op" and t.value == "(":
+        if token.kind == "op" and token.value == "(":
             taken = self.arithmetic.take()
             if taken is None:
-                raise st.err(t.start, "expected '((' after for")
+                raise st.err(token.start, "expected '((' after for")
             node.arith, node.arith_parts = taken
             return
-        w = st.next()
-        if w.kind != "word":
-            raise st.err(w.start, "expected a loop variable")
-        node.var = w.value
+        word = st.next()
+        if word.kind != "word":
+            raise st.err(word.start, "expected a loop variable")
+        node.var = word.value
         st.skip_newlines()
         if st.kw(st.peek()) == "in":
             st.next()
@@ -184,12 +185,12 @@ class CaseParser(Compound):
         node.branches = []
         while True:
             st.skip_newlines()
-            t = st.peek()
-            if st.kw(t) == "esac":
-                node.close = st.pos(t.start)
+            token = st.peek()
+            if st.kw(token) == "esac":
+                node.close = st.pos(token.start)
                 st.next()
                 break
-            if t.kind == "eof":
+            if token.kind == "eof":
                 raise st.err(t0.start, "`case` must end with `esac`")
             node.branches.append(self._branch())
         return node
@@ -218,10 +219,10 @@ class CaseParser(Compound):
         patterns = []
         more = True
         while more:
-            w = st.next()
-            if w.kind != "word":
-                raise st.err(w.start, "expected a case pattern")
-            patterns.append(w.word)
+            word = st.next()
+            if word.kind != "word":
+                raise st.err(word.start, "expected a case pattern")
+            patterns.append(word.word)
             if st.is_op(st.peek(), "|"):
                 st.next()
                 continue
@@ -231,11 +232,11 @@ class CaseParser(Compound):
     def _terminator(self) -> tuple:
         """(`;;`, `;&` or `;;&`, its position), or (None, None) when the branch ends at `esac`."""
         st = self.st
-        t = st.peek()
-        if t.kind == "op" and t.value in (";;", ";&", ";;&"):
-            position = st.pos(t.start)
+        token = st.peek()
+        if token.kind == "op" and token.value in (";;", ";&", ";;&"):
+            position = st.pos(token.start)
             st.next()
-            return t.value, position
+            return token.value, position
         return None, None
 
 
@@ -282,9 +283,9 @@ class ParenParser(Compound):
         st.next()
         node = st.node("subshell", t0.start)
         node.body = self._body(t0, stop_ops=(")",))
-        t = st.peek()
-        if not (t.kind == "op" and t.value == ")"):
+        token = st.peek()
+        if not (token.kind == "op" and token.value == ")"):
             raise st.err(t0.start, "`(` must end with `)`")
-        node.close = st.pos(t.start)
+        node.close = st.pos(token.start)
         st.next()
         return node

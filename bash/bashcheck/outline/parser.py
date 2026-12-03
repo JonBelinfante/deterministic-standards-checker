@@ -112,17 +112,19 @@ class Parser:
         _link(script, None)
         return Outline(
             script,
-            sorted(cur.comments, key=lambda c: (c.line, c.col)),
+            sorted(
+                cur.comments, key=lambda comment: (comment.line, comment.col)
+            ),
             cur.src,
             sorted(cur.semis),
-            sorted(cur.tokens, key=lambda t: t[1]),
+            sorted(cur.tokens, key=lambda token: token[1]),
         )
 
     def parse_list_to_end(self) -> list[Node]:
         """Parse the whole text as a statement list (the inside of backticks)."""
         body = self.statements.parse_list()
-        for n in body:
-            _link(n, None)
+        for node in body:
+            _link(node, None)
         return body
 
     # -- Nesting: text inside text
@@ -132,8 +134,8 @@ class Parser:
         self.lexer.drop_lookahead()
         saved = self.heredocs.suspend()
         body = self.statements.parse_list(stop_ops=(")",))
-        t = self.stream.peek()
-        if not (t.kind == "op" and t.value == ")"):
+        token = self.stream.peek()
+        if not (token.kind == "op" and token.value == ")"):
             raise self.cursor.err(start, "unterminated command substitution")
         self.stream.next()
         self.heredocs.restore(saved)
@@ -170,8 +172,8 @@ class Parser:
 def _link(node: Node, parent: Optional[Node]) -> None:
     node.parent = parent
     for lst in node.body_lists():
-        for c in lst:
-            _link(c, node)
+        for child in lst:
+            _link(child, node)
     for lst in node.substitutions():
-        for c in lst:
-            _link(c, node)
+        for child in lst:
+            _link(child, node)

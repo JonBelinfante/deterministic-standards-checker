@@ -33,12 +33,12 @@ class Statements:
         out: list[Node] = []
         while True:
             st.skip_newlines()
-            t = st.peek()
-            if self._stops_before(t, stop_words, stop_ops):
+            token = st.peek()
+            if self._stops_before(token, stop_words, stop_ops):
                 break
-            kw = st.kw(t)
+            kw = st.kw(token)
             if kw in CLOSERS:
-                raise st.err(t.start, f"unexpected {kw!r}")
+                raise st.err(token.start, f"unexpected {kw!r}")
             node = self.parse_and_or()
             out.append(node)
             if self._ends_list_after(node, stop_words, stop_ops):
@@ -46,89 +46,95 @@ class Statements:
         st.cursor.leave()
         return out
 
-    def _stops_before(self, t, stop_words, stop_ops) -> bool:
+    def _stops_before(self, token, stop_words, stop_ops) -> bool:
         """The list ends before this token: the end of the text, a stop operator or a stop word."""
-        stops = t.kind == "eof" or (t.kind == "op" and t.value in stop_ops)
-        return stops or self.st.kw(t) in stop_words
+        stops = token.kind == "eof" or (
+            token.kind == "op" and token.value in stop_ops
+        )
+        return stops or self.st.kw(token) in stop_words
 
     def _ends_list_after(self, node: Node, stop_words, stop_ops) -> bool:
         """Consume what ends the statement (`;`, `&` or a newline); True when the list ends here instead."""
         st = self.st
-        t = st.peek()
-        if t.kind == "op" and t.value in (";", "&"):
-            if t.value == "&":
+        token = st.peek()
+        if token.kind == "op" and token.value in (";", "&"):
+            if token.value == "&":
                 node.background = True
             else:
-                node.semicolon = st.pos(t.start)
+                node.semicolon = st.pos(token.start)
             st.next()
             return False
-        if t.kind == "nl":
+        if token.kind == "nl":
             st.next()
             return False
-        if self._stops_before(t, stop_words, stop_ops):
+        if self._stops_before(token, stop_words, stop_ops):
             return True
-        raise st.err(t.start, f"unexpected {t.value!r}")
+        raise st.err(token.start, f"unexpected {token.value!r}")
 
     def parse_and_or(self) -> Node:
         st = self.st
         first = self.parse_pipeline()
-        t = st.peek()
-        if not (t.kind == "op" and t.value in ("&&", "||")):
+        token = st.peek()
+        if not (token.kind == "op" and token.value in ("&&", "||")):
             return first
         node = Node("andor", first.line, first.col)
         node.items, node.ops, node.op_pos = [first], [], []
-        while t.kind == "op" and t.value in ("&&", "||"):
+        while token.kind == "op" and token.value in ("&&", "||"):
             st.next()
-            node.ops.append(t.value)
-            node.op_pos.append(st.pos(t.start))
-            self._needs_command_after(t)
+            node.ops.append(token.value)
+            node.op_pos.append(st.pos(token.start))
+            self._needs_command_after(token)
             node.items.append(self.parse_pipeline())
-            t = st.peek()
+            token = st.peek()
         return st.finish(node)
 
     def parse_pipeline(self) -> Node:
         st = self.st
-        t = st.peek()
-        if self._is_time(t):
+        token = st.peek()
+        if self._is_time(token):
             return self._parse_time()
         negated = False
-        start = t.start
-        if st.kw(t) == "!":
+        start = token.start
+        if st.kw(token) == "!":
             st.next()
             negated = True
         first = self.parse_command()
-        t = st.peek()
-        if not negated and not self._is_pipe(t):
+        token = st.peek()
+        if not negated and not self._is_pipe(token):
             return first
         node = st.node("pipeline", start)
         node.stages, node.negated, node.op_pos = [first], negated, []
-        while self._is_pipe(t):
+        while self._is_pipe(token):
             st.next()
-            node.op_pos.append(st.pos(t.start))
-            self._needs_command_after(t)
+            node.op_pos.append(st.pos(token.start))
+            self._needs_command_after(token)
             node.stages.append(self.parse_command())
-            t = st.peek()
+            token = st.peek()
         return st.finish(node)
 
     @staticmethod
-    def _is_time(t) -> bool:
-        return t.kind == "word" and t.word.is_plain() and t.value == "time"
+    def _is_time(token) -> bool:
+        return (
+            token.kind == "word"
+            and token.word.is_plain()
+            and token.value == "time"
+        )
 
     @staticmethod
-    def _is_pipe(t) -> bool:
-        return t.kind == "op" and t.value in ("|", "|&")
+    def _is_pipe(token) -> bool:
+        return token.kind == "op" and token.value in ("|", "|&")
 
     def _parse_time(self) -> Node:
         """`time [-p] pipeline`: a keyword that wraps the command after it."""
         st = self.st
         t0 = st.next()
         node = st.node("time", t0.start)
-        t = st.peek()
-        if t.kind == "word" and t.value == "-p":
+        token = st.peek()
+        if token.kind == "word" and token.value == "-p":
             st.next()
-            t = st.peek()
-        ends = t.kind in ("nl", "eof") or (
-            t.kind == "op" and t.value in (";", "&", ")", "&&", "||")
+            token = st.peek()
+        ends = token.kind in ("nl", "eof") or (
+            token.kind == "op" and token.value in (";", "&", ")", "&&", "||")
         )
         node.body_node = None if ends else self.parse_pipeline()
         return st.finish(node)
@@ -137,14 +143,14 @@ class Statements:
         """After | && || (and any newlines) there must be a command, or the operator is where the error is."""
         st = self.st
         st.skip_newlines()
-        t = st.peek()
+        token = st.peek()
         ends = (
-            t.kind == "eof"
-            or st.kw(t) in CLOSERS
+            token.kind == "eof"
+            or st.kw(token) in CLOSERS
             or (
-                t.kind == "op"
-                and t.value not in ("(",)
-                and t.value not in REDIR_OPS
+                token.kind == "op"
+                and token.value not in ("(",)
+                and token.value not in REDIR_OPS
             )
         )
         if ends:

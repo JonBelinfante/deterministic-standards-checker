@@ -22,14 +22,14 @@ class ArithmeticReader:
         """If the peeked '(' starts '(( ... ))', consume it and return (the text between, its parts); else None."""
         st = self.st
         cur = st.cursor
-        t = st.peek()
-        if not cur.s.startswith("(", t.end):
+        token = st.peek()
+        if not cur.s.startswith("(", token.end):
             return None
-        end = arith_end(cur.s, t.start)
+        end = arith_end(cur.s, token.start)
         if end is None:
             return None
-        text = cur.s[t.start + 2 : end - 2]
+        text = cur.s[token.start + 2 : end - 2]
         cur.tokens.pop()  # the "(" that was peeked is part of "((", not a token of its own
-        parts = self.nesting.fragment_parts(text, t.start + 2)
+        parts = self.nesting.fragment_parts(text, token.start + 2)
         st.lexer.jump(end)
         return text, parts

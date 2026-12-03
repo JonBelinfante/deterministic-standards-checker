@@ -27,40 +27,44 @@ class Stream:
     def next(self) -> Tok:
         return self.lexer.next()
 
-    def pos(self, i: int) -> tuple[int, int]:
-        return self.cursor.pos(i)
+    def pos(self, offset: int) -> tuple[int, int]:
+        return self.cursor.pos(offset)
 
-    def err(self, i: int, message: str) -> ParseError:
-        return self.cursor.err(i, message)
+    def err(self, offset: int, message: str) -> ParseError:
+        return self.cursor.err(offset, message)
 
-    def node(self, kind: str, i: int) -> Node:
-        return self.cursor.node(kind, i)
+    def node(self, kind: str, offset: int) -> Node:
+        return self.cursor.node(kind, offset)
 
     def finish(self, node: Node) -> Node:
         node.end_line = self.cursor.pos(max(self.lexer.last_end - 1, 0))[0]
         return node
 
-    def kw(self, t: Tok) -> Optional[str]:
+    def kw(self, token: Tok) -> Optional[str]:
         """The reserved word the token is, if it is one."""
-        if t.kind == "word" and t.word.is_plain() and t.value in RESERVED:
-            return t.value
+        if (
+            token.kind == "word"
+            and token.word.is_plain()
+            and token.value in RESERVED
+        ):
+            return token.value
         return None
 
     def skip_newlines(self) -> None:
         while self.peek().kind == "nl":
             self.next()
 
-    def is_op(self, t: Tok, *values: str) -> bool:
-        return t.kind == "op" and t.value in values
+    def is_op(self, token: Tok, *values: str) -> bool:
+        return token.kind == "op" and token.value in values
 
     def expect_kw(self, name: str, opener: Optional[Tok] = None) -> Tok:
         """Take the keyword `name`. If the file ends first, the error is at `opener`, where it was opened."""
-        t = self.peek()
-        if self.kw(t) != name:
-            if t.kind == "eof" and opener is not None:
+        token = self.peek()
+        if self.kw(token) != name:
+            if token.kind == "eof" and opener is not None:
                 raise self.err(
                     opener.start, f"`{opener.value}` must end with `{name}`"
                 )
-            found = t.value if t.kind != "eof" else "end of file"
-            raise self.err(t.start, f"expected {name!r}, found {found!r}")
+            found = token.value if token.kind != "eof" else "end of file"
+            raise self.err(token.start, f"expected {name!r}, found {found!r}")
         return self.next()

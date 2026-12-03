@@ -44,33 +44,35 @@ class HeredocReader:
         line after its command and ends at the delimiter line. An
         unquoted delimiter means the body is read for expansions, like a
         double-quoted string."""
-        for r in self.pending:
-            self._read_body(r)
+        for redirect in self.pending:
+            self._read_body(redirect)
         self.pending = []
 
-    def _read_body(self, r) -> None:
+    def _read_body(self, redirect) -> None:
         cur = self.cur
-        s = cur.s
-        h = r.heredoc
+        text = cur.s
+        heredoc = redirect.heredoc
         body_start = cur.i
-        lines, line_start = self._read_lines(r, h)
-        h["body"] = "\n".join(lines) + ("\n" if lines else "")
+        lines, line_start = self._read_lines(redirect, heredoc)
+        heredoc["body"] = "\n".join(lines) + ("\n" if lines else "")
         tabs = (
-            len(s[line_start : cur.i])
-            - len(s[line_start : cur.i].lstrip("\t"))
-            if h["strip_tabs"]
+            len(text[line_start : cur.i])
+            - len(text[line_start : cur.i].lstrip("\t"))
+            if heredoc["strip_tabs"]
             else 0
         )
-        h["file_start"], h["file_end"] = cur.src.file_offset(
+        heredoc["file_start"], heredoc["file_end"] = cur.src.file_offset(
             body_start
         ), cur.src.file_offset(line_start + tabs)
-        h["parts"] = None
-        if not h["quoted"] and h["body"]:
-            h["parts"] = self.bodies.heredoc_parts(h["body"], body_start)
-        h["body_line"] = cur.pos(body_start)[0]
-        h["end_line"] = cur.pos(max(cur.i - 1, 0))[0]
+        heredoc["parts"] = None
+        if not heredoc["quoted"] and heredoc["body"]:
+            heredoc["parts"] = self.bodies.heredoc_parts(
+                heredoc["body"], body_start
+            )
+        heredoc["body_line"] = cur.pos(body_start)[0]
+        heredoc["end_line"] = cur.pos(max(cur.i - 1, 0))[0]
 
-    def _read_lines(self, r, h) -> tuple:
+    def _read_lines(self, redirect, heredoc) -> tuple:
         """The lines of one body and where its delimiter line starts. With
         no closer at column 1, an indented line that is the delimiter is
         read as the closer, so that HDC-002 can say so."""
@@ -81,18 +83,18 @@ class HeredocReader:
             if cur.i >= cur.n:
                 if indented is None:
                     raise ParseError(
-                        r.line,
-                        r.col,
-                        f"unclosed here-document `{h['delimiter']}`",
+                        redirect.line,
+                        redirect.col,
+                        f"unclosed here-document `{heredoc['delimiter']}`",
                     )
                 del lines[indented[0] :]
                 cur.i = indented[2]
                 return lines, indented[1]
             line_start, line = self._take_line()
-            check = line.lstrip("\t") if h["strip_tabs"] else line
-            if check == h["delimiter"]:
+            check = line.lstrip("\t") if heredoc["strip_tabs"] else line
+            if check == heredoc["delimiter"]:
                 return lines, line_start
-            if indented is None and line.lstrip(" \t") == h["delimiter"]:
+            if indented is None and line.lstrip(" \t") == heredoc["delimiter"]:
                 indented = (len(lines), line_start, cur.i)
             lines.append(line)
 
@@ -100,8 +102,8 @@ class HeredocReader:
         """(where the line starts, its text) for the line at the cursor, and move past it."""
         cur = self.cur
         line_start = cur.i
-        j = cur.s.find("\n", cur.i)
-        end = cur.n if j < 0 else j
+        newline = cur.s.find("\n", cur.i)
+        end = cur.n if newline < 0 else newline
         line = cur.s[cur.i : end]
         cur.i = min(end + 1, cur.n)
         return line_start, line

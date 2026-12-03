@@ -65,62 +65,73 @@ class Acceptances(unittest.TestCase):
     """Constructs that look like something else and must be read as what they are."""
 
     def test_a_subshell_inside_a_subshell_is_not_arithmetic(self):
-        t = outline.parse("((echo a); echo b)\n")
-        self.assertEqual([n.kind for n in t.script.body], ["subshell"])
+        parsed = outline.parse("((echo a); echo b)\n")
+        self.assertEqual(
+            [node.kind for node in parsed.script.body], ["subshell"]
+        )
 
     def test_a_group_of_parentheses_with_spaces_is_not_arithmetic(self):
-        t = outline.parse("((a) )\n")
-        self.assertEqual([n.kind for n in t.script.body], ["subshell"])
+        parsed = outline.parse("((a) )\n")
+        self.assertEqual(
+            [node.kind for node in parsed.script.body], ["subshell"]
+        )
 
     def test_parentheses_inside_a_test_are_items(self):
-        t = outline.parse("[[ ( -n a ) ]]\n")
-        test = t.script.body[0]
+        parsed = outline.parse("[[ ( -n a ) ]]\n")
+        test = parsed.script.body[0]
         self.assertEqual(
-            [i if isinstance(i, str) else i.text for i in test.items],
+            [
+                item if isinstance(item, str) else item.text
+                for item in test.items
+            ],
             ["(", "-n", "a", ")"],
         )
 
     def test_comparison_operators_inside_a_test_are_items(self):
-        t = outline.parse("[[ a < b && c > d ]]\n")
+        parsed = outline.parse("[[ a < b && c > d ]]\n")
         items = [
-            i if isinstance(i, str) else i.text for i in t.script.body[0].items
+            item if isinstance(item, str) else item.text
+            for item in parsed.script.body[0].items
         ]
         self.assertEqual(items, ["a", "<", "b", "&&", "c", ">", "d"])
 
     def test_an_unmatched_closing_bracket_ends_a_regex(self):
-        t = outline.parse("[[ ( a =~ b) ]]\n")
-        self.assertEqual(t.script.body[0].kind, "test")
+        parsed = outline.parse("[[ ( a =~ b) ]]\n")
+        self.assertEqual(parsed.script.body[0].kind, "test")
 
     def test_an_array_may_hold_a_continuation_and_a_comment(self):
-        t = outline.parse("a=(\n  x \\\n  y # note\n)\n")
-        self.assertEqual([c.text for c in t.comments], ["# note"])
+        parsed = outline.parse("a=(\n  x \\\n  y # note\n)\n")
+        self.assertEqual(
+            [comment.text for comment in parsed.comments], ["# note"]
+        )
 
     def test_quotes_inside_an_extended_glob_hide_brackets(self):
-        t = outline.parse("echo @(a\\)|'b)'|\"c)\")\n")
-        self.assertEqual(len(t.script.body), 1)
+        parsed = outline.parse("echo @(a\\)|'b)'|\"c)\")\n")
+        self.assertEqual(len(parsed.script.body), 1)
 
     def test_quotes_inside_arithmetic_hide_brackets(self):
-        t = outline.parse(
+        parsed = outline.parse(
             "(( x = \")\" + 1 ))\n(( y = ')' ))\n(( z = \\) ))\n"
         )
         self.assertEqual(
-            [n.kind for n in t.script.body], ["arith", "arith", "arith"]
+            [node.kind for node in parsed.script.body],
+            ["arith", "arith", "arith"],
         )
 
     def test_a_redirection_may_be_the_command_after_a_pipe(self):
-        t = outline.parse("echo a | >f\n")
-        self.assertEqual(len(t.script.body), 1)
+        parsed = outline.parse("echo a | >f\n")
+        self.assertEqual(len(parsed.script.body), 1)
 
     def test_a_node_dumps_with_its_else_branch(self):
-        t = outline.parse("if a; then b; else c; fi\n")
-        self.assertIn("else", outline.dump(t.script))
+        parsed = outline.parse("if a; then b; else c; fi\n")
+        self.assertIn("else", outline.dump(parsed.script))
 
     def test_the_small_values_describe_themselves(self):
-        t = outline.parse('echo "a"\n')
-        word = t.script.body[0].words_[1]
+        parsed = outline.parse('echo "a"\n')
+        word = parsed.script.body[0].words_[1]
         self.assertEqual(repr(word), "Word('\"a\"')")
         self.assertEqual(repr(word.parts[0]), "Part(dq,'\"a\"')")
-        self.assertEqual(repr(t.script.body[0]), "<simple 1:1>")
+        self.assertEqual(repr(parsed.script.body[0]), "<simple 1:1>")
 
 
 class Scanning(unittest.TestCase):
@@ -161,7 +172,7 @@ class CursorAndHeredocs(unittest.TestCase):
         self.assertEqual(cursor.take_comment(2), 7)
         cursor.take_comment(10)
         self.assertEqual(
-            [(c.text, c.own_line) for c in cursor.comments],
+            [(comment.text, comment.own_line) for comment in cursor.comments],
             [("# one", True), ("# two", False)],
         )
 
@@ -193,7 +204,7 @@ class DataSpans(unittest.TestCase):
                 with self.subTest(text=text[:20], offset=offset):
                     self.assertEqual(
                         tree.in_data(offset),
-                        any(a <= offset < b for a, b in spans),
+                        any(low <= offset < high for low, high in spans),
                     )
 
     def test_overlapping_adjacent_nested_and_empty_spans_are_merged(self):
@@ -220,10 +231,10 @@ class DataSpans(unittest.TestCase):
         import bisect
 
         for offset in range(45):
-            i = bisect.bisect_right(starts, offset) - 1
+            index = bisect.bisect_right(starts, offset) - 1
             self.assertEqual(
-                i >= 0 and offset < ends[i],
-                any(a <= offset < b for a, b in spans),
+                index >= 0 and offset < ends[index],
+                any(low <= offset < high for low, high in spans),
                 offset,
             )
 

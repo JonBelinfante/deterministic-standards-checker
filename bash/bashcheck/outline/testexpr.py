@@ -27,17 +27,17 @@ class DoubleBracketParser:
         t0 = st.next()  # the [[ word
         node = st.node("test", t0.start)
         node.items = []
-        s, n = cur.s, cur.n
+        text, length = cur.s, cur.n
         regex_next = False
         while True:
             self._skip_blank_text()
-            if cur.i >= n:
+            if cur.i >= length:
                 raise st.err(t0.start, "[[ is not closed")
             if regex_next:
                 self._read_regex(node)
                 regex_next = False
                 continue
-            if self._read_operator(node, s[cur.i], cur.i):
+            if self._read_operator(node, text[cur.i], cur.i):
                 continue
             done, regex_next = self._read_test_word(node, t0)
             if done:
@@ -48,31 +48,31 @@ class DoubleBracketParser:
     def _skip_blank_text(self) -> None:
         """Skip spaces, tabs, newlines and line continuations."""
         cur = self.st.cursor
-        s, n = cur.s, cur.n
-        while cur.i < n and (
-            s[cur.i] in " \t\n"
-            or (s[cur.i] == "\\" and s.startswith("\n", cur.i + 1))
+        text, length = cur.s, cur.n
+        while cur.i < length and (
+            text[cur.i] in " \t\n"
+            or (text[cur.i] == "\\" and text.startswith("\n", cur.i + 1))
         ):
-            cur.i += 2 if s[cur.i] == "\\" else 1
+            cur.i += 2 if text[cur.i] == "\\" else 1
 
     def _read_regex(self, node: Node) -> None:
         """The word after `=~` is read as a regular expression."""
         cur = self.st.cursor
-        w = self.words.read_word("regex")
-        cur.record("word", w.start, w.end, w.text)
-        node.items.append(w)
+        word = self.words.read_word("regex")
+        cur.record("word", word.start, word.end, word.text)
+        node.items.append(word)
 
-    def _read_operator(self, node: Node, c: str, start: int) -> bool:
+    def _read_operator(self, node: Node, character: str, start: int) -> bool:
         """`(`, `)`, `&&`, `||`, `<` and `>` inside the test: one item. Returns whether one was read."""
         cur = self.st.cursor
-        s = cur.s
-        two = s[cur.i : cur.i + 2]
-        if c in "()":
-            text = c
+        source = cur.s
+        two = source[cur.i : cur.i + 2]
+        if character in "()":
+            text = character
         elif two in ("&&", "||"):
             text = two
-        elif c in "<>" and not s.startswith("(", cur.i + 1):
-            text = c
+        elif character in "<>" and not source.startswith("(", cur.i + 1):
+            text = character
         else:
             return False
         node.items.append(text)
@@ -84,13 +84,13 @@ class DoubleBracketParser:
         """Read one word of the test. Returns (whether `]]` closed the test, whether the next word is a `=~` pattern)."""
         st = self.st
         cur = st.cursor
-        w = self.words.read_word("test")
-        cur.record("word", w.start, w.end, w.text)
-        if w.is_plain() and w.text == "]]":
+        word = self.words.read_word("test")
+        cur.record("word", word.start, word.end, word.text)
+        if word.is_plain() and word.text == "]]":
             if not node.items:
                 raise st.err(t0.start, "`[[` must contain an expression")
-            node.close = st.pos(w.start)
+            node.close = st.pos(word.start)
             st.lexer.jump(cur.i)
             return True, False
-        node.items.append(w)
-        return False, w.is_plain() and w.text == "=~"
+        node.items.append(word)
+        return False, word.is_plain() and word.text == "=~"

@@ -124,8 +124,8 @@ class Word:
     def static_value(self) -> Optional[str]:
         """The word's value if it has no expansions, else None."""
         out = []
-        for p in self.parts:
-            text = self._plain_text(p)
+        for part in self.parts:
+            text = self._plain_text(part)
             if text is None:
                 return None
             out.append(text)
@@ -138,8 +138,10 @@ class Word:
             return _unescape(part.text)
         if part.kind == "sq":
             return part.text[1:-1]
-        if part.kind == "dq" and all(q.kind == "lit" for q in part.inner):
-            return "".join(_unescape(q.text) for q in part.inner)
+        if part.kind == "dq" and all(
+            inner.kind == "lit" for inner in part.inner
+        ):
+            return "".join(_unescape(inner.text) for inner in part.inner)
         return None
 
     def __repr__(self) -> str:  # pragma: no cover
@@ -196,40 +198,40 @@ class Node:
         """The lists of child statements this node holds, in source order:
         a block's body, the condition and body of each branch, the
         stages of a pipeline, and so on."""
-        k = self.kind
-        if k in ("script", "group", "subshell"):
+        kind = self.kind
+        if kind in ("script", "group", "subshell"):
             yield self.body
-        elif k == "if":
+        elif kind == "if":
             yield from self._if_lists()
-        elif k in ("while", "until"):
+        elif kind in ("while", "until"):
             yield self.cond
             yield self.body
-        elif k in ("for", "select"):
+        elif kind in ("for", "select"):
             yield self.body
-        elif k == "case":
-            for b in self.branches:
-                yield b.body
+        elif kind == "case":
+            for branch in self.branches:
+                yield branch.body
         else:
             yield from self._other_lists()
 
     def _if_lists(self) -> Iterator[list["Node"]]:
-        for b in self.branches:
-            yield b.cond
-            yield b.body
+        for branch in self.branches:
+            yield branch.cond
+            yield branch.body
         if self.else_body is not None:
             yield self.else_body
 
     def _other_lists(self) -> Iterator[list["Node"]]:
         """The lists of a function, `time`, a pipeline or an and-or list."""
-        k = self.kind
-        if k == "function":
+        kind = self.kind
+        if kind == "function":
             yield [self.body_node]
-        elif k == "time":
+        elif kind == "time":
             if self.body_node is not None:
                 yield [self.body_node]
-        elif k == "pipeline":
+        elif kind == "pipeline":
             yield self.stages
-        elif k == "andor":
+        elif kind == "andor":
             yield self.items
 
     def children(self) -> Iterator["Node"]:
@@ -238,20 +240,20 @@ class Node:
 
     def words(self) -> Iterator[Word]:
         """Every word that belongs directly to this node."""
-        k = self.kind
-        if k == "simple":
+        kind = self.kind
+        if kind == "simple":
             yield from self.assigns
             yield from self.words_
-        elif k in ("for", "select"):
+        elif kind in ("for", "select"):
             yield from self._loop_words()
-        elif k == "case":
+        elif kind == "case":
             yield from self._case_words()
-        elif k == "test":
+        elif kind == "test":
             yield from self._test_words()
-        elif k == "arith":
+        elif kind == "arith":
             yield Word(self.parts, 0, 0, self.text, self.line, self.col)
-        for r in self.redirs:
-            yield r.target
+        for redirect in self.redirs:
+            yield redirect.target
 
     def _test_words(self) -> Iterator[Word]:
         yield from (item for item in self.items if isinstance(item, Word))
@@ -264,16 +266,16 @@ class Node:
 
     def _case_words(self) -> Iterator[Word]:
         yield self.subject
-        for b in self.branches:
-            yield from b.patterns
+        for branch in self.branches:
+            yield from branch.patterns
 
     def substitutions(self) -> Iterator[list["Node"]]:
         """Statement lists inside this node's own words and here-document bodies."""
-        for w in self.words():
-            yield from _word_subs(w.parts)
-        for r in self.redirs:
-            if r.heredoc is not None and r.heredoc.get("parts"):
-                yield from _word_subs(r.heredoc["parts"])
+        for word in self.words():
+            yield from _word_subs(word.parts)
+        for redirect in self.redirs:
+            if redirect.heredoc is not None and redirect.heredoc.get("parts"):
+                yield from _word_subs(redirect.heredoc["parts"])
 
     def walk_outside_functions(self) -> Iterator["Node"]:
         """This node and its descendants, but not the body of a function: a
@@ -283,11 +285,11 @@ class Node:
         yield self
         if self.kind == "function":
             return
-        for c in self.children():
-            yield from c.walk_outside_functions()
+        for child in self.children():
+            yield from child.walk_outside_functions()
         for lst in self.substitutions():
-            for n in lst:
-                yield from n.walk_outside_functions()
+            for node in lst:
+                yield from node.walk_outside_functions()
 
     def memo(self, key: str, build):
         """A fact about this subtree that several rules need, worked out once: `build()` runs the first time `key` is asked for."""
@@ -304,25 +306,28 @@ class Node:
 
     def _collect(self, found: list, into_substitutions: bool) -> None:
         found.append(self)
-        for c in self.children():
-            c._collect(found, into_substitutions)
+        for child in self.children():
+            child._collect(found, into_substitutions)
         if into_substitutions:
             for lst in self.substitutions():
-                for n in lst:
-                    n._collect(found, into_substitutions)
+                for node in lst:
+                    node._collect(found, into_substitutions)
 
     @property
     def depth_in_function(self) -> int:
         """Number of enclosing compound blocks since the nearest function (LAY-007)."""
-        d, p = 0, self.parent
-        while p is not None and p.kind not in ("function", "script"):
+        depth, ancestor = 0, self.parent
+        while ancestor is not None and ancestor.kind not in (
+            "function",
+            "script",
+        ):
             is_function_body = (
-                p.kind == "group"
-                and p.parent is not None
-                and p.parent.kind == "function"
+                ancestor.kind == "group"
+                and ancestor.parent is not None
+                and ancestor.parent.kind == "function"
             )
             if (
-                p.kind
+                ancestor.kind
                 in (
                     "if",
                     "while",
@@ -335,9 +340,9 @@ class Node:
                 )
                 and not is_function_body
             ):
-                d += 1
-            p = p.parent
-        return d
+                depth += 1
+            ancestor = ancestor.parent
+        return depth
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<{self.kind} {self.line}:{self.col}>"
@@ -380,31 +385,33 @@ class CaseBranch:
 
 
 def _word_subs(parts: list[Part]) -> Iterator[list[Node]]:
-    for p in parts:
-        if p.kind in ("cmdsub", "procsub", "backtick"):
-            yield p.inner
-        elif p.kind in ("dq", "param", "arith"):
-            yield from _word_subs(p.inner)
-        elif p.kind == "array":
-            for w in p.inner:
-                yield from _word_subs(w.parts)
+    for part in parts:
+        if part.kind in ("cmdsub", "procsub", "backtick"):
+            yield part.inner
+        elif part.kind in ("dq", "param", "arith"):
+            yield from _word_subs(part.inner)
+        elif part.kind == "array":
+            for word in part.inner:
+                yield from _word_subs(word.parts)
 
 
 class Source:
     def __init__(self, text: str) -> None:
         self.text = text
         self.line_starts = [0] + [
-            i + 1 for i, c in enumerate(text) if c == "\n"
+            index + 1
+            for index, character in enumerate(text)
+            if character == "\n"
         ]
 
-    def file_offset(self, i: int) -> int:
+    def file_offset(self, offset: int) -> int:
         """Offset in the whole file of character i of this text (the same, for the file itself)."""
-        return i
+        return offset
 
-    def pos(self, i: int) -> tuple[int, int]:
-        line = bisect.bisect_right(self.line_starts, i) - 1
+    def pos(self, offset: int) -> tuple[int, int]:
+        line = bisect.bisect_right(self.line_starts, offset) - 1
         start = self.line_starts[line]
-        return line + 1, len(self.text[start:i].encode("utf-8")) + 1
+        return line + 1, len(self.text[start:offset].encode("utf-8")) + 1
 
 
 class Outline:
@@ -453,7 +460,9 @@ class Outline:
         """
         rows: dict[int, list[tuple[str, int, int, str]]] = {}
         open_tokens: list[tuple[str, int, int, str]] = []
-        for token in sorted(self.tokens, key=lambda t: (t[1], -t[2])):
+        for token in sorted(
+            self.tokens, key=lambda entry: (entry[1], -entry[2])
+        ):
             while open_tokens and open_tokens[-1][2] <= token[1]:
                 open_tokens.pop()
             rows.setdefault(
@@ -469,22 +478,24 @@ class Outline:
         here-document is not counted as quoted."""
 
         def walk(parts, quoted):
-            for p in parts:
-                yield p, quoted
-                if p.kind == "dq":
-                    yield from walk(p.inner, True)
-                elif p.kind in ("param", "arith"):
-                    yield from walk(p.inner or [], quoted)
-                elif p.kind == "array":
-                    for w in p.inner:
-                        yield from walk(w.parts, False)
+            for part in parts:
+                yield part, quoted
+                if part.kind == "dq":
+                    yield from walk(part.inner, True)
+                elif part.kind in ("param", "arith"):
+                    yield from walk(part.inner or [], quoted)
+                elif part.kind == "array":
+                    for element in part.inner:
+                        yield from walk(element.parts, False)
 
         for node in self.walk():
             for word in node.words():
                 yield from walk(word.parts, False)
-            for r in node.redirs:
-                if r.heredoc is not None and r.heredoc.get("parts"):
-                    yield from walk(r.heredoc["parts"], False)
+            for redirect in node.redirs:
+                if redirect.heredoc is not None and redirect.heredoc.get(
+                    "parts"
+                ):
+                    yield from walk(redirect.heredoc["parts"], False)
 
     def in_data(self, offset: int) -> bool:
         """True if the character at this file offset is inside a quoted
@@ -493,10 +504,10 @@ class Outline:
         if self._data_index is None:
             self._data_index = _merged(sorted(_data_spans(self)))
         starts, ends = self._data_index
-        i = (
+        index = (
             bisect.bisect_right(starts, offset) - 1
         )  # the last span that starts at or before the offset
-        return i >= 0 and offset < ends[i]
+        return index >= 0 and offset < ends[index]
 
 
 def _merged(spans: list[tuple[int, int]]) -> tuple[list[int], list[int]]:
@@ -517,21 +528,23 @@ def _merged(spans: list[tuple[int, int]]) -> tuple[list[int], list[int]]:
 
 def _data_spans(tree: "Outline") -> Iterator[tuple[int, int]]:
     def walk_parts(parts):
-        for p in parts:
-            if p.kind in ("sq", "dq"):
-                yield p.file_start, p.file_end
-            elif p.kind in ("dq", "param"):
-                yield from walk_parts(p.inner)
-            elif p.kind == "array":
-                for w in p.inner:
-                    yield from walk_parts(w.parts)
+        for part in parts:
+            if part.kind in ("sq", "dq"):
+                yield part.file_start, part.file_end
+            elif part.kind in ("dq", "param"):
+                yield from walk_parts(part.inner)
+            elif part.kind == "array":
+                for element in part.inner:
+                    yield from walk_parts(element.parts)
 
     for node in tree.walk():
         for word in node.words():
             yield from walk_parts(word.parts)
-        for r in node.redirs:
-            if r.heredoc is not None:
-                yield r.heredoc["file_start"], r.heredoc["file_end"]
+        for redirect in node.redirs:
+            if redirect.heredoc is not None:
+                yield redirect.heredoc["file_start"], redirect.heredoc[
+                    "file_end"
+                ]
 
 
 def dump(node: Node, indent: int = 0) -> str:
@@ -541,34 +554,38 @@ def dump(node: Node, indent: int = 0) -> str:
     if node.kind == "function":
         head += f" {node.name}"
     elif node.kind == "simple":
-        head += " " + " ".join(w.text for w in node.assigns + node.words_)
+        head += " " + " ".join(
+            word.text for word in node.assigns + node.words_
+        )
     lines = [head]
     if node.kind == "if":
         lines += _dump_if(node, pad, indent)
     elif node.kind == "case":
         lines += _dump_case(node, pad, indent)
     else:
-        lines += [dump(c, indent + 1) for c in node.children()]
+        lines += [dump(child, indent + 1) for child in node.children()]
     return "\n".join(lines)
 
 
 def _dump_if(node: Node, pad: str, indent: int) -> list[str]:
     lines = []
-    for b in node.branches:
-        lines.append(f"{pad}  {b.kw} {b.line}:{b.col}")
-        lines += [dump(c, indent + 2) for c in b.cond + b.body]
+    for branch in node.branches:
+        lines.append(f"{pad}  {branch.kw} {branch.line}:{branch.col}")
+        lines += [
+            dump(child, indent + 2) for child in branch.cond + branch.body
+        ]
     if node.else_body is not None:
         lines.append(f"{pad}  else {node.else_pos[0]}:{node.else_pos[1]}")
-        lines += [dump(c, indent + 2) for c in node.else_body]
+        lines += [dump(child, indent + 2) for child in node.else_body]
     return lines
 
 
 def _dump_case(node: Node, pad: str, indent: int) -> list[str]:
     lines = []
-    for b in node.branches:
+    for branch in node.branches:
         lines.append(
-            f"{pad}  branch {b.line}:{b.col} "
-            + " | ".join(p.text for p in b.patterns)
+            f"{pad}  branch {branch.line}:{branch.col} "
+            + " | ".join(pattern.text for pattern in branch.patterns)
         )
-        lines += [dump(c, indent + 2) for c in b.body]
+        lines += [dump(child, indent + 2) for child in branch.body]
     return lines

@@ -40,10 +40,10 @@ class Lexer:
         return self.buf
 
     def next(self) -> Tok:
-        t = self.peek()
+        token = self.peek()
         self.buf = None
-        self.last_end = t.end
-        return t
+        self.last_end = token.end
+        return token
 
     def jump(self, end: int) -> None:
         """Continue from offset `end`, as if everything before it had been read (the look-ahead is dropped)."""
@@ -55,9 +55,9 @@ class Lexer:
         self.buf = None
 
     def word_token(self, mode: str = "word") -> Tok:
-        w = self.words.read_word(mode)
-        self.cur.record("word", w.start, w.end, w.text)
-        return Tok("word", w.text, w.start, w.end, word=w)
+        word = self.words.read_word(mode)
+        self.cur.record("word", word.start, word.end, word.text)
+        return Tok("word", word.text, word.start, word.end, word=word)
 
     def _lex(self) -> Tok:
         """Return the next token. Blanks, line continuations and comments
@@ -67,20 +67,20 @@ class Lexer:
         if token is not None:
             return token
         cur = self.cur
-        s = cur.s
-        i = cur.i
-        token = self._fd_redirect(i)
+        text = cur.s
+        offset = cur.i
+        token = self._fd_redirect(offset)
         if token is not None:
             return token
-        if s[i] in "<>" and s.startswith("(", i + 1):
+        if text[offset] in "<>" and text.startswith("(", offset + 1):
             return self.word_token()
-        op = self._match_op(i)
+        op = self._match_op(offset)
         if op:
-            cur.i = i + len(op)
+            cur.i = offset + len(op)
             if op == ";":
-                cur.semis.append(cur.pos(i))
-            cur.record("op", i, cur.i, op)
-            return Tok("op", op, i, cur.i)
+                cur.semis.append(cur.pos(offset))
+            cur.record("op", offset, cur.i, op)
+            return Tok("op", op, offset, cur.i)
         return self.word_token()
 
     def _skip_blanks(self) -> Optional[Tok]:
@@ -88,47 +88,52 @@ class Lexer:
         end-of-file or newline token, or None when a token starts at the
         cursor."""
         cur = self.cur
-        s, n = cur.s, cur.n
+        text, length = cur.s, cur.n
         skipping = True
         while skipping:
-            i = cur.i
-            if i >= n:
-                return Tok("eof", "", n, n)
-            c = s[i]
-            if c in " \t":
+            offset = cur.i
+            if offset >= length:
+                return Tok("eof", "", length, length)
+            character = text[offset]
+            if character in " \t":
                 cur.i += 1
                 continue
-            if c == "\\" and s.startswith("\n", i + 1):
+            if character == "\\" and text.startswith("\n", offset + 1):
                 cur.i += 2
                 continue
-            if c == "#":
-                cur.i = cur.take_comment(i)
+            if character == "#":
+                cur.i = cur.take_comment(offset)
                 continue
-            if c == "\n":
+            if character == "\n":
                 cur.i += 1
                 self.heredocs.read_bodies()
-                return Tok("nl", "\n", i, i + 1)
+                return Tok("nl", "\n", offset, offset + 1)
             skipping = False
         return None
 
-    def _fd_redirect(self, i: int) -> Optional[Tok]:
+    def _fd_redirect(self, offset: int) -> Optional[Tok]:
         """A redirection with a file descriptor prefix: `2>&1`, `3<file`; None when there is none at `i`."""
         cur = self.cur
-        s, n = cur.s, cur.n
-        j = i
-        while j < n and s[j].isdigit():
-            j += 1
-        if j > i and j < n and s[j] in "<>" and not s.startswith("(", j + 1):
+        text, length = cur.s, cur.n
+        end = offset
+        while end < length and text[end].isdigit():
+            end += 1
+        if (
+            end > offset
+            and end < length
+            and text[end] in "<>"
+            and not text.startswith("(", end + 1)
+        ):
             op = self._match_op(
-                j
+                end
             )  # always a redirection: `<(` and `>(` were left out above
-            cur.i = j + len(op)
-            cur.record("op", i, cur.i, s[i : cur.i])
-            return Tok("op", op, i, cur.i, fd=s[i:j])
+            cur.i = end + len(op)
+            cur.record("op", offset, cur.i, text[offset : cur.i])
+            return Tok("op", op, offset, cur.i, fd=text[offset:end])
         return None
 
-    def _match_op(self, i: int) -> Optional[str]:
+    def _match_op(self, offset: int) -> Optional[str]:
         for op in OPS:
-            if self.cur.s.startswith(op, i):
+            if self.cur.s.startswith(op, offset):
                 return op
         return None

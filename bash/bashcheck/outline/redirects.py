@@ -19,38 +19,38 @@ class RedirectParser:
 
     def parse(self) -> Redirect:
         st = self.st
-        t = st.next()
-        line, col = st.pos(t.start)
-        r = Redirect(t.value, t.fd, line, col)
+        token = st.next()
+        line, col = st.pos(token.start)
+        redirect = Redirect(token.value, token.fd, line, col)
         if st.peek().kind != "word":
             raise st.err(
-                t.start + len(t.fd or ""),
-                f"`{t.value}` must be followed by a word",
+                token.start + len(token.fd or ""),
+                f"`{token.value}` must be followed by a word",
             )  # at the operator, after any fd
-        w = st.next()
-        r.target = w.word
-        if t.value in ("<<", "<<-"):
-            quoted = not w.word.is_plain()
-            delimiter = w.word.static_value()
+        word = st.next()
+        redirect.target = word.word
+        if token.value in ("<<", "<<-"):
+            quoted = not word.word.is_plain()
+            delimiter = word.word.static_value()
             if delimiter is None:
                 raise st.err(
-                    w.start, "here-document delimiter must be a plain word"
+                    word.start, "here-document delimiter must be a plain word"
                 )
-            r.heredoc = {
+            redirect.heredoc = {
                 "delimiter": delimiter,
                 "quoted": quoted,
-                "strip_tabs": t.value == "<<-",
+                "strip_tabs": token.value == "<<-",
                 "body": "",
                 "body_line": 0,
                 "end_line": 0,
             }
-            self.heredocs.add(r)
-        return r
+            self.heredocs.add(redirect)
+        return redirect
 
     def trailing(self, node: Node) -> None:
         """Redirections after a compound command belong to it."""
         while True:
-            t = self.st.peek()
-            if not (t.kind == "op" and t.value in REDIR_OPS):
+            token = self.st.peek()
+            if not (token.kind == "op" and token.value in REDIR_OPS):
                 break
             node.redirs.append(self.parse())

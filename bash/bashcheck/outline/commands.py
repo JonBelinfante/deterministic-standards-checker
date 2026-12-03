@@ -51,27 +51,31 @@ class Commands:
         it.
         """
         st = self.st
-        t = st.peek()
-        kw = st.kw(t)
-        if kw is None and t.kind == "op" and t.value == "(":
+        token = st.peek()
+        kw = st.kw(token)
+        if kw is None and token.kind == "op" and token.value == "(":
             kw = "("
         parser = self.by_keyword.get(kw) if kw else None
         if parser is None:
-            if self._starts_simple(t):
+            if self._starts_simple(token):
                 return self.simple.parse()
-            raise st.err(t.start, self._unexpected(t))
+            raise st.err(token.start, self._unexpected(token))
         node = parser.parse(kw)
         self.redirects.trailing(node)
         return st.finish(node)
 
     @staticmethod
-    def _starts_simple(t) -> bool:
-        return t.kind == "op" and t.value in REDIR_OPS or t.kind == "word"
+    def _starts_simple(token) -> bool:
+        return (
+            token.kind == "op"
+            and token.value in REDIR_OPS
+            or token.kind == "word"
+        )
 
     @staticmethod
-    def _unexpected(t) -> str:
+    def _unexpected(token) -> str:
         return (
-            f"unexpected {t.value!r}"
-            if t.kind != "eof"
+            f"unexpected {token.value!r}"
+            if token.kind != "eof"
             else "unexpected end of file"
         )

@@ -18,11 +18,11 @@ class Shifted:
     def __init__(self, outer, base: int) -> None:
         self.outer, self.base = outer, base
 
-    def pos(self, i: int) -> tuple[int, int]:
-        return self.outer.pos(self.base + i)
+    def pos(self, offset: int) -> tuple[int, int]:
+        return self.outer.pos(self.base + offset)
 
-    def file_offset(self, i: int) -> int:
-        return self.outer.file_offset(self.base + i)
+    def file_offset(self, offset: int) -> int:
+        return self.outer.file_offset(self.base + offset)
 
 
 # The most levels of nesting the parser reads (statement lists and word
@@ -53,11 +53,11 @@ class Cursor:
         )  # kind, start, end, text
         self.comments: list[Comment] = []
 
-    def pos(self, i: int) -> tuple[int, int]:
-        return self.src.pos(i)
+    def pos(self, offset: int) -> tuple[int, int]:
+        return self.src.pos(offset)
 
-    def err(self, i: int, message: str) -> ParseError:
-        line, col = self.src.pos(i)
+    def err(self, offset: int, message: str) -> ParseError:
+        line, col = self.src.pos(offset)
         return ParseError(line, col, message)
 
     def part(
@@ -70,11 +70,11 @@ class Cursor:
         ), self.src.file_offset(end)
         return part
 
-    def node(self, kind: str, i: int) -> Node:
-        line, col = self.pos(i)
+    def node(self, kind: str, offset: int) -> Node:
+        line, col = self.pos(offset)
         return Node(kind, line, col)
 
-    def enter(self, i: int) -> None:
+    def enter(self, offset: int) -> None:
         """One level deeper. Every read that can contain another (a
         statement list, a quoted or braced word part) calls this first
         and `leave` last. A read that fails ends the whole parse, so
@@ -82,7 +82,9 @@ class Cursor:
         """
         self.depth += 1
         if self.depth > MAX_NESTING:
-            raise self.err(i, f"nested more than {MAX_NESTING} levels deep")
+            raise self.err(
+                offset, f"nested more than {MAX_NESTING} levels deep"
+            )
 
     def leave(self) -> None:
         self.depth -= 1
@@ -97,12 +99,14 @@ class Cursor:
             )
         )
 
-    def take_comment(self, i: int) -> int:
+    def take_comment(self, offset: int) -> int:
         """Record the comment that starts at i and return the offset of its end (the newline or the end of text)."""
-        s = self.s
-        j = s.find("\n", i)
-        j = self.n if j < 0 else j
-        line, col = self.pos(i)
-        before = s[s.rfind("\n", 0, i) + 1 : i]
-        self.comments.append(Comment(line, col, s[i:j], before.strip() == ""))
-        return j
+        text = self.s
+        end = text.find("\n", offset)
+        end = self.n if end < 0 else end
+        line, col = self.pos(offset)
+        before = text[text.rfind("\n", 0, offset) + 1 : offset]
+        self.comments.append(
+            Comment(line, col, text[offset:end], before.strip() == "")
+        )
+        return end

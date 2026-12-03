@@ -42,7 +42,7 @@ REDIR_OPS = {
 }
 OPS = sorted(
     REDIR_OPS | {"&&", "||", "|&", "|", ";;&", ";;", ";&", ";", "&", "(", ")"},
-    key=lambda o: -len(o),
+    key=lambda operator: -len(operator),
 )
 SPECIAL_PARAMS = set("@*#?-$!0123456789")
 ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=")

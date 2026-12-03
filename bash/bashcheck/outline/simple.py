@@ -35,8 +35,8 @@ class FunctionParser:
         if name.kind != "word":
             raise st.err(t0.start, "`function` must be followed by a name")
         node.name = name.value
-        t = st.peek()
-        if t.kind == "op" and t.value == "(":
+        token = st.peek()
+        if token.kind == "op" and token.value == "(":
             st.next()
             close = st.next()
             if not (close.kind == "op" and close.value == ")"):
@@ -84,13 +84,13 @@ class SimpleParser:
         node = st.node("simple", start)
         node.assigns, node.words_, node.redirs = [], [], []
         while True:
-            t = st.peek()
-            if self._is_redirect(t):
+            token = st.peek()
+            if self._is_redirect(token):
                 node.redirs.append(self.redirects.parse())
                 continue
-            if t.kind != "word":
+            if token.kind != "word":
                 break
-            if self._is_assignment(node, t):
+            if self._is_assignment(node, token):
                 node.assigns.append(st.next().word)
                 continue
             node.words_.append(st.next().word)
@@ -103,16 +103,16 @@ class SimpleParser:
         return st.finish(node)
 
     @staticmethod
-    def _is_redirect(t) -> bool:
-        return t.kind == "op" and t.value in REDIR_OPS
+    def _is_redirect(token) -> bool:
+        return token.kind == "op" and token.value in REDIR_OPS
 
     @staticmethod
-    def _is_assignment(node: Node, t) -> bool:
+    def _is_assignment(node: Node, token) -> bool:
         """`name=value` before the command word."""
         return (
             not node.words_
-            and bool(ASSIGN.match(t.value))
-            and t.word.parts[0].kind == "lit"
+            and bool(ASSIGN.match(token.value))
+            and token.word.parts[0].kind == "lit"
         )
 
     def _is_definition(self, node: Node, nxt) -> bool:
@@ -128,8 +128,10 @@ class SimpleParser:
     @staticmethod
     def _reject_inline_arrays(node: Node) -> None:
         if node.words_:
-            for a in node.assigns:
-                if any(p.kind == "array" for p in a.parts):
+            for assignment in node.assigns:
+                if any(part.kind == "array" for part in assignment.parts):
                     raise ParseError(
-                        a.line, a.col, "inline variables cannot be arrays"
+                        assignment.line,
+                        assignment.col,
+                        "inline variables cannot be arrays",
                     )
