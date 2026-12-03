@@ -1,3 +1,4 @@
+# python-kind: test
 """Tests for PIP-001, 002, 004, 005, 006 (bashcheck/rules/pip.py)."""
 import unittest
 
@@ -6,8 +7,19 @@ from tests.helpers import run_rule
 
 
 def seen(rule, text):
+    """Run one rule on a script text.
+
+    Args:
+        rule: The rule class to run.
+        text: The script text.
+
+    Returns:
+        Whether the rule applied, and each finding as (line, column).
+    """
     outcome = run_rule(rule, text)
-    return outcome.applicable, [(f.line, f.column) for f in outcome.findings]
+    return outcome.applicable, [
+        (finding.line, finding.column) for finding in outcome.findings
+    ]
 
 
 class Pip001Rule(unittest.TestCase):
@@ -34,7 +46,9 @@ class Pip002Rule(unittest.TestCase):
         self.assertEqual(seen(Pip002, "a || b && c\n"), (True, []))
 
     def test_inside_a_function(self):
-        self.assertEqual(seen(Pip002, "f() {\n  a && b || c\n}\n"), (True, [(2, 10)]))
+        self.assertEqual(
+            seen(Pip002, "f() {\n  a && b || c\n}\n"), (True, [(2, 10)])
+        )
 
     def test_no_chain(self):
         self.assertEqual(seen(Pip002, "a\n"), (False, []))
@@ -58,15 +72,16 @@ class Pip005Rule(unittest.TestCase):
 
 class Pip006Rule(unittest.TestCase):
     def test_for_and_while_stages(self):
-        text = "a | for x in 1; do\n  :\ndone\nb | while read -r l; do\n  :\ndone\n"
+        text = (
+            "a | for x in 1; do\n  :\ndone\nb | while read -r l; do\n "
+            " :\ndone\n"
+        )
         self.assertEqual(seen(Pip006, text), (True, [(1, 5), (4, 5)]))
 
     def test_output_process_substitution(self):
-        self.assertEqual(seen(Pip006, "tee >(a) > /dev/null\n"), (True, [(1, 5)]))
+        self.assertEqual(
+            seen(Pip006, "tee >(a) > /dev/null\n"), (True, [(1, 5)])
+        )
 
     def test_no_pipelines(self):
         self.assertEqual(seen(Pip006, "echo\n"), (False, []))
-
-
-if __name__ == "__main__":
-    unittest.main()
