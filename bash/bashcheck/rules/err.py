@@ -379,7 +379,14 @@ class Err005(TreeRule):
     """
 
     id = "BSH-ERR-005"
-    GUARDED = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[@*]\])?:\?")
+    GUARDED = re.compile(
+        r"""
+        ^\$\{[A-Za-z_][A-Za-z0-9_]*    # `${name`
+        (\[[@*]\])?                    # all the elements of an array
+        :\?                            # stop if it is empty
+        """,
+        re.VERBOSE,
+    )
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

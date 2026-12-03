@@ -304,7 +304,14 @@ class Ban005(_CommandBan):
 
 
 def _path_problem(path: Word) -> str:
-    """What is wrong with the path given to `source`, or empty."""
+    """What is wrong with the path given to `source`, or empty.
+
+    Args:
+        path: The path word.
+
+    Returns:
+        The problem, or empty.
+    """
     if len(path.parts) != 1:
         return "the path given to `source` must be one quoted string"
     if path.parts[0].kind not in ("dq", "sq"):
@@ -472,7 +479,14 @@ class Ban009(_TreeBan):
 
 
 def _pipes_into_a_shell(pipeline: Node) -> list[Finding]:
-    """The findings for the later stages of one pipeline."""
+    """The findings for the later stages of one pipeline.
+
+    Args:
+        pipeline: The pipeline.
+
+    Returns:
+        The findings.
+    """
     found = []
     for stage in pipeline.stages[1:]:
         name = _shell_run_by(stage)
@@ -489,7 +503,14 @@ def _pipes_into_a_shell(pipeline: Node) -> list[Finding]:
 
 
 def _shell_run_by(stage: Node) -> str | None:
-    """The shell that a pipeline stage runs, or None."""
+    """The shell that a pipeline stage runs, or None.
+
+    Args:
+        stage: The pipeline stage.
+
+    Returns:
+        The shell's name, or None.
+    """
     if stage.kind != _SIMPLE or is_declaration(stage):
         return None
     name = effective_command(stage)[0]
@@ -499,7 +520,15 @@ def _shell_run_by(stage: Node) -> str | None:
 
 
 NAMEREF_OPTION = re.compile(r"^-[a-zA-Z]*n[a-zA-Z]*$")
-INDIRECT = re.compile(r"^\$\{!([A-Za-z_]\w*|\d+|[@*#?$!-])(.*)\}$", re.S)
+INDIRECT = re.compile(
+    r"""
+    ^\$\{!
+    ([A-Za-z_]\w*|\d+|[@*\#?$!-])    # the name that is read
+    (.*)                             # whatever follows the name
+    \}$
+    """,
+    re.VERBOSE | re.S,
+)
 
 
 def _indirect_reads(tree) -> list[Finding]:
@@ -527,7 +556,14 @@ def _nameref_options(tree) -> list[Finding]:
 
 
 def _namerefs_of(node: Node) -> list[Finding]:
-    """The findings for the nameref options of one declaration."""
+    """The findings for the nameref options of one declaration.
+
+    Args:
+        node: The declaration.
+
+    Returns:
+        The findings.
+    """
     return [
         Finding(
             node.line,

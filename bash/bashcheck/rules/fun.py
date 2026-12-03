@@ -313,7 +313,15 @@ class Fun004(TreeRule):
 
 
 def _direct_findings(opening: str, fn: Node) -> list[Finding]:
-    """A finding for each effect in the body of a read-verb function."""
+    """A finding for each effect in the body of a read-verb function.
+
+    Args:
+        opening: The start of each message.
+        fn: The function.
+
+    Returns:
+        The findings.
+    """
     return [
         Finding(
             effect.node.line,
@@ -327,7 +335,17 @@ def _direct_findings(opening: str, fn: Node) -> list[Finding]:
 def _call_findings(
     opening: str, name: str, fn: Node, functions: dict[str, Node]
 ) -> list[Finding]:
-    """A finding for each call that reaches an effect."""
+    """A finding for each call that reaches an effect.
+
+    Args:
+        opening: The start of each message.
+        name: The function's name.
+        fn: The function.
+        functions: The functions of the file, by name.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for node, callee in local_calls(fn, functions):
         if read_verb(callee) is not None:

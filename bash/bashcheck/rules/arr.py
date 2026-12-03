@@ -58,7 +58,13 @@ _SIMPLE = "simple"
 GLOB = re.compile(r"[*?\[]")
 DECLARERS = ("local", "declare", "typeset", _READONLY, "export")
 SUBSCRIPTED = re.compile(
-    r"^\$(\{[#!]?)?([A-Za-z_][A-Za-z0-9_]*)(\[([^\]]*)\])?"
+    r"""
+    ^\$
+    (\{[\#!]?)?                  # the opening brace, with `#` or `!`
+    ([A-Za-z_][A-Za-z0-9_]*)     # the name
+    (\[([^\]]*)\])?              # the subscript, in brackets and without
+    """,
+    re.VERBOSE,
 )
 
 

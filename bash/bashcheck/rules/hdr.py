@@ -23,9 +23,16 @@ _LIBRARY = "library"
 
 SHEBANG = "#!/usr/bin/env bash"
 SUPPRESSION = re.compile(
-    r"shellcheck\s+disable|nolint|noqa|nosec|nosemgrep|pylint:\s*disable|type:\s*ignore|fmt:\s*(off|skip)|"
-    r"checkov:skip|trivy:ignore|lint:\s*disable|eslint-disable",
-    re.I,
+    r"""
+    shellcheck\s+disable
+    |nolint|noqa|nosec|nosemgrep
+    |pylint:\s*disable
+    |type:\s*ignore
+    |fmt:\s*(off|skip)
+    |checkov:skip|trivy:ignore    # scanners of containers and secrets
+    |lint:\s*disable|eslint-disable
+    """,
+    re.VERBOSE | re.I,
 )
 
 

@@ -29,6 +29,7 @@ __all__ = [
 ]
 
 import re
+from typing import NamedTuple
 
 from bashcheck.blocks import functions, is_config_load
 from bashcheck.commands import calls, command_name, literal
@@ -70,7 +71,15 @@ _FUNCTION = "function"
 _READONLY = "readonly"
 _SIMPLE = "simple"
 
-DEFAULT_OF = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*:?[-=+?](.*)\}$", re.S)
+DEFAULT_OF = re.compile(
+    r"""
+    ^\$\{[A-Za-z_][A-Za-z0-9_]*    # `${name`
+    :?[-=+?]                       # the operator that takes a default
+    (.*)                           # the default
+    \}$
+    """,
+    re.VERBOSE | re.S,
+)
 ALLOWED_HOSTS = ("localhost", "127.0.0.1", "::1")
 ALLOWED_PATHS = (
     "/dev/null",
@@ -376,7 +385,15 @@ class Cfg002(Rule):
 
 
 def _unknown_reads(node: Node, known: set[str]) -> list[Finding]:
-    """The reads in one statement's words of values nothing supplies."""
+    """The reads in one statement's words of values nothing supplies.
+
+    Args:
+        node: The statement.
+        known: The names that are declared or provided.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for word in node.words():
         for part in expansions(word):
@@ -394,10 +411,23 @@ def _unknown_reads(node: Node, known: set[str]) -> list[Finding]:
 
 
 URL = re.compile(
-    r"[A-Za-z][A-Za-z0-9+.\-]*://([^\s/:@\"']*@)?(\[[0-9a-fA-F:]+\]|[^\s/:\"']*)"
+    r"""
+    [A-Za-z][A-Za-z0-9+.\-]*://             # the scheme
+    ([^\s/:@"']*@)?                         # the user
+    (\[[0-9a-fA-F:]+\]|[^\s/:"']*)          # the host
+    """,
+    re.VERBOSE,
 )
 IPV4 = re.compile(
-    r"(?<![\w.])((?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3})(?![\w.])"
+    r"""
+    (?<![\w.])
+    (
+        (?:25[0-5]|2[0-4]\d|1?\d?\d)                # the first number
+        (?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}       # and three more
+    )
+    (?![\w.])
+    """,
+    re.VERBOSE,
 )
 TLDS = (
     "com",
@@ -655,7 +685,16 @@ def _reads_in(fn: Node, mine: set[str], top: set[str]) -> list[Finding]:
 def _reads_in_word(
     function: str, word: Word, known: set[str]
 ) -> list[Finding]:
-    """The reads in one word of a value that is not known."""
+    """The reads in one word of a value that is not known.
+
+    Args:
+        function: The function's name.
+        word: The word.
+        known: The names the function or the top level supplies.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for part in expansions(word):
         name = param_name(part)
@@ -817,7 +856,14 @@ def _numeric_assignments(branch: CaseBranch) -> list[tuple[str, Node]]:
 
 
 def _stores_a_number(word: Word) -> bool:
-    """Whether an assignment stores `$2` under a numeric-looking name."""
+    """Whether an assignment stores `$2` under a numeric-looking name.
+
+    Args:
+        word: The assignment word.
+
+    Returns:
+        True when it does.
+    """
     name = assigned_name(word).lower()
     return name.endswith(INTEGER_SUFFIXES) and bool(
         _SECOND_PARAMETER.search(word.text)
@@ -1013,6 +1059,79 @@ def _bare_position(node: Node, part: Part, before: str) -> tuple[int, int]:
     return line, col
 
 
+class _Obligation(NamedTuple):
+    """A value that must be checked as a number.
+
+    Attributes:
+        name: The variable's name.
+        home: The function that must check it, or None if it is missing.
+        uses_in: The node under which it is used.
+        where: The statement that supplies the value.
+    """
+
+    name: str
+    home: Node | None
+    uses_in: Node
+    where: Node
+
+
+def _obligations(source: SourceFile, tree: Outline) -> list[_Obligation]:
+    """Each numeric value of the file: the imports, then the options.
+
+    Args:
+        source: The file being judged.
+        tree: The parsed script.
+
+    Returns:
+        The values that must be checked.
+    """
+    fns = functions(source)
+    owed = [
+        _Obligation(name, fns.get(_CHECKER), tree.script, node)
+        for node, name, _ in imports(source)
+        if name.lower().endswith(INTEGER_SUFFIXES)
+    ]
+    for fn in fns.values():
+        owed += [
+            _Obligation(name, fn, fn, assignment)
+            for name, assignment in _option_values(fn)
+        ]
+    return owed
+
+
+def _unchecked_use(
+    owed: _Obligation, uses: list[tuple[int, int]], check: int | None
+) -> Finding | None:
+    """What is wrong with the uses of a value, given its check.
+
+    Args:
+        owed: The value.
+        uses: The positions of its uses, in order.
+        check: The line of the first check, or None.
+
+    Returns:
+        The finding, or None.
+    """
+    if check is None:
+        return Finding(
+            uses[0][0],
+            uses[0][1],
+            f"`{owed.name}` is used but never checked to be a whole number",
+        )
+    early = [
+        use
+        for use in uses
+        if owed.home.line <= use[0] <= owed.home.end_line and use[0] < check
+    ]
+    if not early:
+        return None
+    return Finding(
+        early[0][0],
+        early[0][1],
+        f"`{owed.name}` is used before it is checked to be a whole number",
+    )
+
+
 class Cfg006(TreeRule):
     """A numeric value is checked as an integer before first use.
 
@@ -1035,63 +1154,22 @@ class Cfg006(TreeRule):
         Returns:
             What the rule found.
         """
-        fns = functions(source)
         outcome = Outcome()
         # the nodes under a scope, listed once for all the names checked
         # against it
         under: dict[int, list[Node]] = {}
-        for node, name, _ in imports(source):
-            if name.lower().endswith(INTEGER_SUFFIXES):
-                outcome.applicable = True
-                self._obligation(
-                    outcome, name, fns.get(_CHECKER), tree.script, node, under
-                )
-        for fn in fns.values():
-            for name, assignment in _option_values(fn):
-                outcome.applicable = True
-                self._obligation(outcome, name, fn, fn, assignment, under)
+        for owed in _obligations(source, tree):
+            outcome.applicable = True
+            uses = _uses(_under(owed.uses_in, under), owed.name, owed.where)
+            if not uses:
+                continue
+            check = None
+            if owed.home is not None:
+                check = self._first_check(_under(owed.home, under), owed.name)
+            finding = _unchecked_use(owed, uses, check)
+            if finding is not None:
+                outcome.findings.append(finding)
         return outcome
-
-    def _obligation(
-        self,
-        outcome: Outcome,
-        name: str,
-        home: Node | None,
-        uses_in: Node,
-        where: Node,
-        under: dict[int, list[Node]],
-    ) -> None:
-        uses = _uses(_under(uses_in, under), name, where)
-        if not uses:
-            return
-        check = (
-            self._first_check(_under(home, under), name)
-            if home is not None
-            else None
-        )
-        if check is None:
-            outcome.findings.append(
-                Finding(
-                    uses[0][0],
-                    uses[0][1],
-                    f"`{name}` is used but never checked to be a whole number",
-                )
-            )
-            return
-        early = [
-            use
-            for use in uses
-            if home.line <= use[0] <= home.end_line and use[0] < check
-        ]
-        if early:
-            outcome.findings.append(
-                Finding(
-                    early[0][0],
-                    early[0][1],
-                    f"`{name}` is used before it is checked to be "
-                    "a whole number",
-                )
-            )
 
     @staticmethod
     def _first_check(nodes: list[Node], name: str) -> int | None:

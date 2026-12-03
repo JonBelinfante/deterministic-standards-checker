@@ -41,7 +41,11 @@ _WHILE = "while"
 
 VARIABLE = re.compile(r'^"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?$')
 ARITH_COMPARISON = re.compile(
-    r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*==\s*[0-9]+\s*$"
+    r"""
+    ^\s*([A-Za-z_][A-Za-z0-9_]*)    # the variable
+    \s*==\s*[0-9]+\s*$              # compared with a number
+    """,
+    re.VERBOSE,
 )
 GLOB = re.compile(r"[*?\[]")
 
@@ -239,7 +243,14 @@ class Flo003(TreeRule):
 
 
 def _has_a_default(case: Node) -> bool:
-    """Whether a `case` has a branch with the pattern `*`."""
+    """Whether a `case` has a branch with the pattern `*`.
+
+    Args:
+        case: The `case` statement.
+
+    Returns:
+        True when it has.
+    """
     return any(
         any(pattern.text == "*" for pattern in branch.patterns)
         for branch in case.branches
@@ -375,7 +386,17 @@ def _status_parts(node: Node) -> list[Part]:
 
 
 def _handler_nodes(source: SourceFile, tree: Outline) -> set[int]:
-    """The identities of every node inside a function that a trap names."""
+    """Every node inside a function that a trap names.
+
+    The identities of every node inside a function that a trap names.
+
+    Args:
+        source: The file being judged.
+        tree: The parsed script.
+
+    Returns:
+        The identities of the nodes.
+    """
     handlers = trap_handlers(tree)
     if is_runtime_path(source.path):
         # the traps are in the importing script
@@ -741,7 +762,14 @@ class Flo010(TreeRule):
 
 
 def _nullglob_changes(tree: Outline) -> list[tuple[int, int, bool]]:
-    """Each place a `shopt` sets or unsets nullglob, in file order."""
+    """Each place a `shopt` sets or unsets nullglob, in file order.
+
+    Args:
+        tree: The parsed script.
+
+    Returns:
+        The (line, column, set or unset) of each, sorted.
+    """
     changes = []
     for node in calls(tree):
         if command_name(node) == "shopt":

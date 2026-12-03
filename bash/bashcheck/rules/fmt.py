@@ -407,7 +407,14 @@ def _continuation_lines(node: Node, first: int) -> dict[int, list[Word]]:
 
 
 def _literal_word(word: Word) -> tuple[str, bool]:
-    """The text of a wholly literal word, and whether it is one."""
+    """The text of a wholly literal word, and whether it is one.
+
+    Args:
+        word: The word.
+
+    Returns:
+        The text and True, or an empty text and False.
+    """
     if all(part.kind == "lit" for part in word.parts):
         return word.text, True
     return "", False
@@ -534,7 +541,12 @@ class Fmt007(_NeedsTree):
         return list(found.values())
 
     def _add_findings(self, node: Node, found: dict[int, Finding]) -> None:
-        """Add the first fault of each line of one command's arrays."""
+        """Add the first fault of each line of one command's arrays.
+
+        Args:
+            node: The command.
+            found: The findings by line, added to here.
+        """
         for word in node.assigns + node.words_:
             for part in word.parts:
                 finding = self._finding(part, found)
@@ -605,7 +617,15 @@ def _case_pattern_faults(source):
 def _faults_of_a_case(
     lines: list[str], case: Node
 ) -> Iterator[tuple[int, int, str]]:
-    """The faults in the pattern lists of one `case`."""
+    """The faults in the pattern lists of one `case`.
+
+    Args:
+        lines: The lines of the file.
+        case: The `case` statement.
+
+    Yields:
+        The (line, column, detail) of each fault.
+    """
     for branch in case.branches:
         fault = _pattern_fault(lines, branch)
         if fault is not None:

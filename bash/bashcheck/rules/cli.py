@@ -137,7 +137,14 @@ class Cli001(Rule):
 
 
 def _help_finding(main: Node) -> Finding | None:
-    """What is wrong with the help branch of `main`, if anything."""
+    """What is wrong with the help branch of `main`, if anything.
+
+    Args:
+        main: The `main` function.
+
+    Returns:
+        The finding, or None.
+    """
     case = argument_case(main)
     branch = _help_branch(case)
     if branch is None:
@@ -246,7 +253,14 @@ class Cli002(Rule):
 
 
 def _getopts_findings(tree: Outline) -> list[Finding]:
-    """A finding for each `getopts`."""
+    """A finding for each `getopts`.
+
+    Args:
+        tree: The parsed script.
+
+    Returns:
+        The findings.
+    """
     return [
         Finding(
             node.line,
@@ -816,9 +830,9 @@ def _function_findings(
     """
 
     wrong = []
-    if _LOG in fns and not small and not matches(source, fns[_LOG], _LOG):
+    if not small and _is_altered(source, fns, _LOG):
         wrong.append((_LOG, "`log` is not the canonical text"))
-    if _DIE in fns and not matches(source, fns[_DIE], _DIE):
+    if _is_altered(source, fns, _DIE):
         wrong.append((_DIE, "`die` is not the canonical text"))
     if _USAGE in fns and not _canonical_usage(fns[_USAGE]):
         wrong.append(
@@ -830,6 +844,20 @@ def _function_findings(
     return [
         Finding(fns[name].line, fns[name].col, text) for name, text in wrong
     ]
+
+
+def _is_altered(source: SourceFile, fns: dict[str, Node], name: str) -> bool:
+    """Whether a function is present but not in its canonical text.
+
+    Args:
+        source: The file being judged.
+        fns: The functions of the file, by name.
+        name: The function's name.
+
+    Returns:
+        True when it is present and differs.
+    """
+    return name in fns and not matches(source, fns[name], name)
 
 
 def _canonical_usage(fn: Node) -> bool:
