@@ -59,14 +59,14 @@ def _flag(args, letters=(), longs=()):
     Returns:
         The argument, or None.
     """
-    for a in args:
-        text = literal(a)
+    for arg in args:
+        text = literal(arg)
         if text is None:
             continue
-        if any(has_short_option(a, letter) for letter in letters) or any(
-            text == l or text.startswith(l + "=") for l in longs
+        if any(has_short_option(arg, letter) for letter in letters) or any(
+            text == option or text.startswith(option + "=") for option in longs
         ):
-            return a
+            return arg
     return None
 
 
@@ -76,14 +76,16 @@ def _sed_problem(node, args: list[Word]):
         problem
         if problem is not None
         else next(
-            (a for a in args if (literal(a) or "").startswith("-i")), None
+            (arg for arg in args if (literal(arg) or "").startswith("-i")),
+            None,
         )
     )
 
 
 def _find_problem(node, args: list[Word]):
     return next(
-        (a for a in args if literal(a) in ("-printf", "-regextype")), None
+        (arg for arg in args if literal(arg) in ("-printf", "-regextype")),
+        None,
     )
 
 
@@ -201,7 +203,7 @@ def _detection_outside(node: Node, inside) -> list[Finding]:
 
 def _branches_on_detector(node: Node) -> bool:
     return node.kind == "test" and any(
-        command_name(c) == "detect_platform" for c in calls(node)
+        command_name(command) == "detect_platform" for command in calls(node)
     )
 
 
@@ -220,9 +222,9 @@ def _wrong_output(detector: Node) -> list[Finding]:
     for node in calls(detector):
         if effective_command(node)[0] in ("printf", "echo"):
             args = [
-                w
-                for w in node.words_[1:]
-                if not (literal(w) or "-").startswith("-")
+                word
+                for word in node.words_[1:]
+                if not (literal(word) or "-").startswith("-")
             ]
             value = args[-1].static_value() if args else None
             if value not in PLATFORMS:
@@ -235,6 +237,22 @@ def _wrong_output(detector: Node) -> list[Finding]:
                     )
                 )
     return found
+
+
+def _branch_wanted(node: Node) -> Finding:
+    """A branch on the platform that does not use `case`.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The finding.
+    """
+    return Finding(
+        node.line,
+        node.col,
+        "branch on the result of `detect_platform` with `case`",
+    )
 
 
 class Plt002(TreeRule):
@@ -261,7 +279,9 @@ class Plt002(TreeRule):
         outcome = Outcome()
         detector = functions(source).get("detect_platform")
         inside = (
-            {id(n) for n in detector.walk()} if detector is not None else set()
+            {id(member) for member in detector.walk()}
+            if detector is not None
+            else set()
         )
         if detector is not None:
             outcome.applicable = True
@@ -271,17 +291,12 @@ class Plt002(TreeRule):
                 outcome.applicable = True
                 outcome.findings += misplaced
             if _branches_on_detector(node):
-                outcome.findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        "branch on the result of "
-                        "`detect_platform` with `case`",
-                    )
-                )
+                outcome.findings.append(_branch_wanted(node))
         if detector is not None:
             outcome.findings += _wrong_output(detector)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
@@ -385,13 +400,15 @@ class Plt004(CommandRule):
         Yields:
             The findings.
         """
-        protected = any(a.text == "MSYS_NO_PATHCONV=1" for a in node.assigns)
-        for a in args:
-            value = a.static_value()
+        protected = any(
+            arg.text == "MSYS_NO_PATHCONV=1" for arg in node.assigns
+        )
+        for arg in args:
+            value = arg.static_value()
             if value is not None and value.startswith("/") and not protected:
                 yield Finding(
-                    a.line,
-                    a.col,
+                    arg.line,
+                    arg.col,
                     f"Git Bash rewrites `{value}` for `{name}`; "
                     "prefix the command with `MSYS_NO_PATHCONV=1`",
                 )

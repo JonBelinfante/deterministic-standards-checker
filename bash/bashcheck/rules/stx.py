@@ -140,8 +140,8 @@ def _declaration_stage(
             else _CONSTANT_STAGE
         )
     if words[:1] == ["declare"] and any(
-        assigned_name(w) in ("RUN_LOG", "CLEANUP_PATHS")
-        for w in assignment_words(node)
+        assigned_name(word) in ("RUN_LOG", "CLEANUP_PATHS")
+        for word in assignment_words(node)
     ):
         return _STATE_STAGE
     return None
@@ -217,7 +217,7 @@ class Stx001(Rule):
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
-        import_ids = {id(n) for n, _, _ in imports(source)}
+        import_ids = {id(imported) for imported, _, _ in imports(source)}
         findings = []
         highest = -1
         for node in tree.script.body:
@@ -251,13 +251,15 @@ class Stx002(Rule):
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
-        import_ids = {id(n) for n, _, _ in imports(source)}
+        import_ids = {id(node) for node, _, _ in imports(source)}
         findings = [
             Finding(
-                n.line, n.col, "this statement is not allowed at the top level"
+                node.line,
+                node.col,
+                "this statement is not allowed at the top level",
             )
-            for n in tree.script.body
-            if stage_of(source, n, import_ids) is None
+            for node in tree.script.body
+            if stage_of(source, node, import_ids) is None
         ]
         return Outcome(True, findings)
 
@@ -345,12 +347,12 @@ def _defined_late(
     findings = []
     for name, fn in fns.items():
         callers = sorted(
-            c
-            for c, called in graph.items()
-            if c in fns
-            and c != name
+            caller
+            for caller, called in graph.items()
+            if caller in fns
+            and caller != name
             and name in called
-            and fns[c].line < fn.line
+            and fns[caller].line < fn.line
         )
         if callers:
             findings.append(
@@ -365,7 +367,7 @@ def _defined_late(
 
 
 def _main_not_last(fns: dict[str, Node]) -> list[Finding]:
-    last = max(fns.values(), key=lambda f: f.line)
+    last = max(fns.values(), key=lambda function: function.line)
     if _MAIN in fns and last is not fns[_MAIN]:
         return [
             Finding(
@@ -401,7 +403,10 @@ class Stx005(Rule):
             return Outcome()
         findings = _defined_late(fns, call_graph(tree)) + _main_not_last(fns)
         return Outcome(
-            True, sorted(findings, key=lambda f: (f.line, f.column))
+            True,
+            sorted(
+                findings, key=lambda finding: (finding.line, finding.column)
+            ),
         )
 
 

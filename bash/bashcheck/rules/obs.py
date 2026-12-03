@@ -113,7 +113,7 @@ def _start_findings(main) -> list[Finding]:
     target = _first_statement(main)
     if not (
         _command(target, _START_RUN_LOG)
-        and [w.text for w in target.words_[1:]] == ['"$@"']
+        and [word.text for word in target.words_[1:]] == ['"$@"']
     ):
         where = target or main
         return [
@@ -170,7 +170,8 @@ def _declaration(tree):
             node
             for node in tree.script.body
             if any(
-                assigned_name(w) == _RUN_LOG for w in assignment_words(node)
+                assigned_name(word) == _RUN_LOG
+                for word in assignment_words(node)
             )
         ),
         None,
@@ -305,7 +306,10 @@ def _run_log_writes(node) -> list[Finding]:
         )
         for redirect in node.redirs
         if redirect.target is not None
-        and any(param_name(p) == _RUN_LOG for p in expansions(redirect.target))
+        and any(
+            param_name(part) == _RUN_LOG
+            for part in expansions(redirect.target)
+        )
     ]
 
 
@@ -352,12 +356,12 @@ def _trap_findings(source: SourceFile, tree) -> list[Finding]:
     """
     traps = sorted(
         (
-            n
-            for n in calls(tree)
-            if effective_command(n)[0] == "trap"
-            and enclosing_function(n) != _TRAP_SIGNALS
+            node
+            for node in calls(tree)
+            if effective_command(node)[0] == "trap"
+            and enclosing_function(node) != _TRAP_SIGNALS
         ),
-        key=lambda n: (n.line, n.col),
+        key=lambda node: (node.line, node.col),
     )
     if not traps:
         return [Finding(1, 1, "there is no ERR trap")]
@@ -409,7 +413,7 @@ def _end_findings(cleanup) -> list[Finding]:
     first = _first_statement(cleanup)
     if not (
         _command(first, _END_RUN_LOG)
-        and [w.text for w in first.words_[1:]] == ['"${status}"']
+        and [word.text for word in first.words_[1:]] == ['"${status}"']
     ):
         where = first or cleanup
         return [
@@ -676,15 +680,16 @@ def _misplaced(body: list[Node], calls_at: list[int], entry) -> list[Finding]:
     Returns:
         The findings.
     """
-    traps = _indexes(body, lambda n: effective_command(n)[0] == "trap")
+    traps = _indexes(body, lambda node: effective_command(node)[0] == "trap")
     return [
         Finding(
-            body[i].line,
-            body[i].col,
+            body[index].line,
+            body[index].col,
             '`trap_signals` goes after the two traps and before `main "$@"`',
         )
-        for i in calls_at
-        if (traps and i < max(traps)) or (entry is not None and i > entry)
+        for index in calls_at
+        if (traps and index < max(traps))
+        or (entry is not None and index > entry)
     ]
 
 
@@ -718,7 +723,9 @@ class Obs008(Rule):
         findings = _canonical_findings(source)
         body = tree.script.body
         entry = _entry(body)
-        calls_at = _indexes(body, lambda n: words_of(n) == [_TRAP_SIGNALS])
+        calls_at = _indexes(
+            body, lambda node: words_of(node) == [_TRAP_SIGNALS]
+        )
         if not calls_at:
             findings.append(_missing_call(body, entry))
         return Outcome(True, findings + _misplaced(body, calls_at, entry))

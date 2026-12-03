@@ -106,12 +106,12 @@ class Opt002(CommandRule):
         Yields:
             The findings.
         """
-        texts = [literal(a) for a in args]
-        names = [t for t in texts[1:] if t is not None]
+        texts = [literal(arg) for arg in args]
+        names = [text for text in texts[1:] if text is not None]
         if (
             texts[:1] != [_SET_OPTION]
             or not names
-            or any(t not in ALLOWED_SHOPT for t in texts[1:])
+            or any(text not in ALLOWED_SHOPT for text in texts[1:])
         ):
             yield Finding(
                 node.line,

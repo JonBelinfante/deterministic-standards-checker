@@ -56,13 +56,13 @@ def _expansion_findings(tree) -> list[Finding]:
                     f"`{name}` needs a Bash newer than 5.0",
                 )
             )
-        m = TRANSFORM.match(part.text)
-        if m and m.group(2) in POST50_TRANSFORMS:
+        match = TRANSFORM.match(part.text)
+        if match and match.group(2) in POST50_TRANSFORMS:
             findings.append(
                 Finding(
                     part.line,
                     part.col,
-                    f"`@{m.group(2)}` needs a Bash newer than 5.0",
+                    f"`@{match.group(2)}` needs a Bash newer than 5.0",
                 )
             )
     return findings
@@ -97,22 +97,22 @@ def _command_findings(node) -> list[Finding]:
     if name == "shopt":
         findings += [
             Finding(
-                a.line,
-                a.col,
-                f"`shopt {literal(a)}` needs a Bash newer than 5.0",
+                arg.line,
+                arg.col,
+                f"`shopt {literal(arg)}` needs a Bash newer than 5.0",
             )
-            for a in args
-            if literal(a) in POST50_SHOPT
+            for arg in args
+            if literal(arg) in POST50_SHOPT
         ]
     for letter in POST50_OPTIONS.get(name, ()):
         findings += [
             Finding(
-                a.line,
-                a.col,
+                arg.line,
+                arg.col,
                 f"`{name} -{letter}` needs a Bash newer than 5.0",
             )
-            for a in args
-            if has_short_option(a, letter)
+            for arg in args
+            if has_short_option(arg, letter)
         ]
     return findings
 
@@ -143,11 +143,16 @@ class Ver001(Rule):
             return Outcome()
         findings = _expansion_findings(tree) + _assignment_findings(tree)
         for node in (
-            n for n in tree.walk() if n.kind == "simple" and n.words_
+            command
+            for command in tree.walk()
+            if command.kind == "simple" and command.words_
         ):
             findings += _command_findings(node)
         return Outcome(
-            True, sorted(findings, key=lambda f: (f.line, f.column))
+            True,
+            sorted(
+                findings, key=lambda finding: (finding.line, finding.column)
+            ),
         )
 
 

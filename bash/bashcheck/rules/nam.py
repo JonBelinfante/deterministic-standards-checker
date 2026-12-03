@@ -90,28 +90,30 @@ def _judged_writes(node: Node) -> list[Write]:
         The writes.
     """
     return [
-        w
-        for w in writes(node)
+        write
+        for write in writes(node)
         if not (
-            w.how == _PREFIX or (w.how == "export" and w.name == "LC_COLLATE")
+            write.how == _PREFIX
+            or (write.how == "export" and write.name == "LC_COLLATE")
         )
     ]
 
 
-def _write_finding(w):
-    if w.name in MUTABLE_STATE:
+def _write_finding(write):
+    if write.name in MUTABLE_STATE:
         return None
-    if not UPPER_SNAKE.match(w.name):
+    if not UPPER_SNAKE.match(write.name):
         return Finding(
-            w.line,
-            w.col,
-            f"the top-level name `{w.name}` is not UPPER_SNAKE_CASE",
+            write.line,
+            write.col,
+            f"the top-level name `{write.name}` is not UPPER_SNAKE_CASE",
         )
-    if w.how != "readonly":
+    if write.how != "readonly":
         return Finding(
-            w.line,
-            w.col,
-            f"the top-level constant `{w.name}` is not declared `readonly`",
+            write.line,
+            write.col,
+            "the top-level constant "
+            f"`{write.name}` is not declared `readonly`",
         )
     return None
 
@@ -159,11 +161,33 @@ class Nam002(TreeRule):
             What the rule found.
         """
         found = list(_top_level_writes(tree))
-        findings = [f for f in map(_write_finding, found) if f is not None]
+        findings = [
+            finding
+            for finding in map(_write_finding, found)
+            if finding is not None
+        ]
         return Outcome(bool(found), findings)
 
 
-def _judge_write(fn, w, declared: set[str]) -> list[Finding]:
+def _case_findings(write: Write) -> list[Finding]:
+    """A `local` name that is not lower_snake_case.
+
+    Args:
+        write: The write.
+
+    Returns:
+        The findings.
+    """
+    if LOWER_SNAKE.match(write.name) or write.name == _UNDERSCORE:
+        return []
+    return [
+        Finding(
+            write.line, write.col, f"`{write.name}` is not lower_snake_case"
+        )
+    ]
+
+
+def _judge_write(fn, write, declared: set[str]) -> list[Finding]:
     """Judge one write inside a function.
 
     A `local` declaration must be lower_snake_case; any other write must
@@ -171,30 +195,25 @@ def _judge_write(fn, w, declared: set[str]) -> list[Finding]:
 
     Args:
         fn: The function node.
-        w: The write.
+        write: The write.
         declared: The names declared `local` so far.
 
     Returns:
         The findings.
     """
-    if w.how == "local":
-        declared.add(w.name)
-        misnamed = not LOWER_SNAKE.match(w.name) and w.name != _UNDERSCORE
-        return (
-            [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")]
-            if misnamed
-            else []
-        )
-    if w.name == "CLEANUP_PATHS" or (
-        w.name == "RUN_LOG" and fn.name == "start_run_log"
+    if write.how == "local":
+        declared.add(write.name)
+        return _case_findings(write)
+    if write.name == "CLEANUP_PATHS" or (
+        write.name == "RUN_LOG" and fn.name == "start_run_log"
     ):
         return []
-    if w.name not in declared:
+    if write.name not in declared:
         return [
             Finding(
-                w.line,
-                w.col,
-                f"`{w.name}` is set in `{fn.name}` without being "
+                write.line,
+                write.col,
+                f"`{write.name}` is set in `{fn.name}` without being "
                 "declared `local`",
             )
         ]
@@ -211,7 +230,7 @@ def _writes_inside(fn: Node) -> Iterator[Write]:
         Each write.
     """
     for node in fn.walk():
-        yield from (w for w in writes(node) if w.how != _PREFIX)
+        yield from (write for write in writes(node) if write.how != _PREFIX)
 
 
 class Nam003(TreeRule):
@@ -237,21 +256,23 @@ class Nam003(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for fn in (n for n in tree.walk() if n.kind == _FUNCTION):
+        for fn in (node for node in tree.walk() if node.kind == _FUNCTION):
             declared = set()
-            for w in _writes_inside(fn):
+            for write in _writes_inside(fn):
                 outcome.applicable = True
-                outcome.findings += _judge_write(fn, w, declared)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+                outcome.findings += _judge_write(fn, write, declared)
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
-def _is_single_letter(w) -> bool:
+def _is_single_letter(write) -> bool:
     return (
-        len(w.name) == 1
-        and w.name != _UNDERSCORE
-        and w.name not in LOOP_COUNTERS
-        and w.how != _PREFIX
+        len(write.name) == 1
+        and write.name != _UNDERSCORE
+        and write.name not in LOOP_COUNTERS
+        and write.how != _PREFIX
     )
 
 
@@ -284,14 +305,14 @@ class Nam004(TreeRule):
                         f"`{node.name}` is a single-letter function name",
                     )
                 )
-            for w in writes(node):
+            for write in writes(node):
                 outcome.applicable = True
-                if _is_single_letter(w):
+                if _is_single_letter(write):
                     outcome.findings.append(
                         Finding(
-                            w.line,
-                            w.col,
-                            f"`{w.name}` is a single-letter name; "
+                            write.line,
+                            write.col,
+                            f"`{write.name}` is a single-letter name; "
                             "only i, j and k are allowed",
                         )
                     )

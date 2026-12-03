@@ -18,8 +18,8 @@ SORT_SENSITIVE = ("awk", "comm", "grep", "join", "sed", "sort", "uniq")
 
 def _sort_sensitive_uses(tree: Outline) -> list[tuple[Node, str]]:
     return [
-        (n, name)
-        for n, name, _ in external_commands(tree)
+        (node, name)
+        for node, name, _ in external_commands(tree)
         if name in SORT_SENSITIVE
     ]
 

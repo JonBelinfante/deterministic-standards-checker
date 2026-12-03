@@ -50,12 +50,12 @@ def _operands(args: list[Word]) -> list[Word]:
         The operands.
     """
     out, ended = [], False
-    for a in args:
-        text = literal(a)
+    for arg in args:
+        text = literal(arg)
         if not ended and text == "--":
             ended = True
         elif ended or text is None or not text.startswith("-"):
-            out.append(a)
+            out.append(arg)
     return out
 
 
@@ -71,10 +71,12 @@ def _name_built_from_guess(word: Word) -> bool:
     Returns:
         True if it looks like a path.
     """
-    if not any(_is_guess(p) for p in iter_parts(word.parts)):
+    if not any(_is_guess(part) for part in iter_parts(word.parts)):
         return False
     outside = "".join(
-        p.text for p in iter_parts(word.parts) if p.kind in (_LITERAL, "sq")
+        part.text
+        for part in iter_parts(word.parts)
+        if part.kind in (_LITERAL, "sq")
     )
     return "/" in outside or "." in outside
 
@@ -94,19 +96,19 @@ def _runs_date(top: Node) -> bool:
     )
 
 
-def _is_guess(p) -> bool:
+def _is_guess(part) -> bool:
     """Whether a part is `$$`, `$RANDOM` or a `date` substitution.
 
     Args:
-        p: The part of a word.
+        part: The part of a word.
 
     Returns:
         True if so.
     """
-    if p.kind == "param":
-        return p.text in ("$$", "${$}") or param_name(p) == "RANDOM"
-    if p.kind in ("cmdsub", "backtick"):
-        return any(_runs_date(top) for top in p.inner)
+    if part.kind == "param":
+        return part.text in ("$$", "${$}") or param_name(part) == "RANDOM"
+    if part.kind in ("cmdsub", "backtick"):
+        return any(_runs_date(top) for top in part.inner)
     return False
 
 
@@ -123,14 +125,14 @@ def _template(args: list[Word]) -> Word | None:
     """
     operands = []
     skip = False
-    for a in args:
-        text = literal(a)
+    for arg in args:
+        text = literal(arg)
         if skip:
             skip = False
         elif text in ("-p", "--tmpdir"):
             skip = text == "-p"
         elif text is None or not text.startswith("-"):
-            operands.append(a)
+            operands.append(arg)
     return operands[-1] if operands else None
 
 
@@ -207,9 +209,9 @@ class Sec001(TreeRule):
                 outcome.applicable = True
                 outcome.findings += self._mktemp_findings(node)
         templates = {
-            id(_template(effective_command(n)[1]))
-            for n in calls(tree)
-            if effective_command(n)[0] == "mktemp"
+            id(_template(effective_command(command)[1]))
+            for command in calls(tree)
+            if effective_command(command)[0] == "mktemp"
         }
         guessable = list(self._guessable_names(tree, templates))
         if guessable:
@@ -255,7 +257,9 @@ class Sec001(TreeRule):
         for node in tree.walk():
             for word in node.words():
                 found = map(_tmp_finding, iter_parts(word.parts))
-                yield from (f for f in found if f is not None)
+                yield from (
+                    finding for finding in found if finding is not None
+                )
                 if id(word) not in templates and _name_built_from_guess(word):
                     yield Finding(
                         word.line,
@@ -279,9 +283,9 @@ def _has(args, seen: list[str], long: str, short: str) -> bool:
     Returns:
         True if so.
     """
-    return any(o == long or o.startswith(long + "=") for o in seen) or (
-        short and any(has_short_option(a, short) for a in args)
-    )
+    return any(
+        text == long or text.startswith(long + "=") for text in seen
+    ) or (short and any(has_short_option(arg, short) for arg in args))
 
 
 class Sec002(CommandRule):
@@ -312,7 +316,9 @@ class Sec002(CommandRule):
         Yields:
             Each finding.
         """
-        seen = [o for o in (literal(a) for a in args) if o is not None]
+        seen = [
+            text for text in (literal(arg) for arg in args) if text is not None
+        ]
         if name == "curl":
             yield from self._curl(node, args, seen)
         else:
@@ -326,19 +332,23 @@ class Sec002(CommandRule):
             yield Finding(node.line, node.col, "`curl` has no `--fail`")
         if not _has(args, seen, "--max-time", "m"):
             yield Finding(node.line, node.col, "`curl` has no `--max-time`")
-        for a in args:
-            if literal(a) == "--insecure" or has_short_option(a, "k"):
+        for arg in args:
+            if literal(arg) == "--insecure" or has_short_option(arg, "k"):
                 yield Finding(
-                    a.line, a.col, "`curl` must not skip certificate checks"
+                    arg.line,
+                    arg.col,
+                    "`curl` must not skip certificate checks",
                 )
 
     def _wget(self, node, args, seen):
         if not _has(args, seen, "--timeout", "T"):
             yield Finding(node.line, node.col, "`wget` has no `--timeout`")
-        for a in args:
-            if literal(a) == "--no-check-certificate":
+        for arg in args:
+            if literal(arg) == "--no-check-certificate":
                 yield Finding(
-                    a.line, a.col, "`wget` must not skip certificate checks"
+                    arg.line,
+                    arg.col,
+                    "`wget` must not skip certificate checks",
                 )
 
 
@@ -354,12 +364,12 @@ def _world_writable(mode: str) -> bool:
     if OCTAL_WRITABLE.match(mode):
         return int(mode[-1]) & 2 != 0
     for clause in mode.split(","):
-        m = SYMBOLIC_CLAUSE.match(clause)
+        match = SYMBOLIC_CLAUSE.match(clause)
         if (
-            m
-            and m.group(2) in "+="
-            and "w" in m.group(_PERMISSIONS_GROUP)
-            and set(m.group(1)) & {"o", "a"}
+            match
+            and match.group(2) in "+="
+            and "w" in match.group(_PERMISSIONS_GROUP)
+            and set(match.group(1)) & {"o", "a"}
         ):
             return True
     return False
@@ -426,7 +436,9 @@ class Sec004(TreeRule):
         for node in calls(tree):
             outcome.applicable = True
             banned = [
-                w for w in command_chain(node) if w in ("sudo", "su", "doas")
+                word
+                for word in command_chain(node)
+                if word in ("sudo", "su", "doas")
             ]
             if banned:
                 outcome.findings.append(
@@ -498,17 +510,17 @@ class Sec006(TreeRule):
             name, args = effective_command(node)
             if name != "printf":
                 continue
-            rest, i = list(args), 0
-            while i < len(rest) and literal(rest[i]) in ("-v", "--"):
-                i += 2 if literal(rest[i]) == "-v" else 1
-            if i >= len(rest):
+            rest, index = list(args), 0
+            while index < len(rest) and literal(rest[index]) in ("-v", "--"):
+                index += 2 if literal(rest[index]) == "-v" else 1
+            if index >= len(rest):
                 continue
             outcome.applicable = True
-            if rest[i].static_value() is None:
+            if rest[index].static_value() is None:
                 outcome.findings.append(
                     Finding(
-                        rest[i].line,
-                        rest[i].col,
+                        rest[index].line,
+                        rest[index].col,
                         "the `printf` format is not a string literal",
                     )
                 )
@@ -625,7 +637,7 @@ class Sec008(TreeRule):
             for node in calls(tree)
             if effective_command(node)[0] == "umask"
             and any(
-                self.MASK.match(literal(a) or "")
-                for a in effective_command(node)[1]
+                self.MASK.match(literal(arg) or "")
+                for arg in effective_command(node)[1]
             )
         ]

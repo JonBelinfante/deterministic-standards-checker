@@ -96,7 +96,7 @@ class Lib001(Rule):
         attempts = import_attempts(tree)
         if not attempts:
             return Outcome()
-        top = {id(n) for n in tree.script.body}
+        top = {id(member) for member in tree.script.body}
         imported = imported_directory_variables(tree)
         findings = [_finding(node, top, imported) for node in attempts]
         return Outcome(
@@ -105,7 +105,7 @@ class Lib001(Rule):
 
 
 def _users(tree: Outline) -> list[Node]:
-    return [n for n in import_attempts(tree) if uses_script_dir(n)]
+    return [node for node in import_attempts(tree) if uses_script_dir(node)]
 
 
 def _declarations(tree: Outline) -> list[Node]:
@@ -118,7 +118,7 @@ def _before_script_name(tree, declaration) -> bool:
         for node in tree.script.body
         if node.kind == "simple"
         and words_of(node)[:1] == ["readonly"]
-        and any(w.startswith("SCRIPT_NAME=") for w in words_of(node)[1:])
+        and any(word.startswith("SCRIPT_NAME=") for word in words_of(node)[1:])
     ]
     return bool(names) and declaration.line < names[0].line
 

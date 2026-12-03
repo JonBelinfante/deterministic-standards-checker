@@ -41,16 +41,16 @@ def _first_writes(tree: Outline):
     first: dict[str, object] = {}
     exported: set[str] = set()
     for node in tree.walk():
-        for w in writes(node):
-            if w.how == "export":
-                exported.add(w.name)
+        for write in writes(node):
+            if write.how == "export":
+                exported.add(write.name)
             if (
-                w.how in ("prefix", "export")
-                or w.name == "_"
-                or w.name == "IFS"
+                write.how in ("prefix", "export")
+                or write.name == "_"
+                or write.name == "IFS"
             ):
                 continue
-            first.setdefault(w.name, w)
+            first.setdefault(write.name, write)
     return first, exported
 
 
@@ -89,7 +89,9 @@ def _part_names(tree: Outline) -> set[str]:
         elif part.kind == "arith":
             read.update(
                 _WORDS.findall(
-                    "".join(p.text for p in iter_parts(part.inner or []))
+                    "".join(
+                        piece.text for piece in iter_parts(part.inner or [])
+                    )
                 )
             )
     return read
@@ -104,11 +106,11 @@ def _tested_with_v(node) -> set[str]:
     Returns:
         The names.
     """
-    words = [getattr(i, "text", "") for i in node.items]
+    words = [getattr(item, "text", "") for item in node.items]
     return {
-        words[i + 1].strip("\"'")
-        for i, t in enumerate(words)
-        if t == "-v" and i + 1 < len(words)
+        words[item + 1].strip("\"'")
+        for item, text in enumerate(words)
+        if text == "-v" and item + 1 < len(words)
     }
 
 
@@ -139,13 +141,15 @@ class Unu001(TreeRule):
             set(RUNTIME_STATE) if imports_runtime(tree) else set()
         )  # runtime.sh reads them
         outcome.findings = [
-            Finding(w.line, w.col, f"`{name}` is set but never read")
-            for name, w in first.items()
+            Finding(write.line, write.col, f"`{name}` is set but never read")
+            for name, write in first.items()
             if name not in read
             and name not in exported
             and name not in supplied
         ]
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
     @classmethod
@@ -197,7 +201,7 @@ def _called(tree: Outline) -> set[str]:
     """
     called: set[str] = set(trap_handlers(tree))
     for owner, names in call_graph(tree).items():
-        called |= {n for n in names if n != owner}
+        called |= {name for name in names if name != owner}
     return called
 
 
@@ -245,20 +249,21 @@ def _after_terminators(statements: list[Node]) -> tuple[bool, list[Finding]]:
         statement after one.
     """
     ends = [
-        i
-        for i, stmt in enumerate(statements)
+        index
+        for index, stmt in enumerate(statements)
         if stmt.kind == "simple"
         and not stmt.assigns
         and command_name(stmt) in TERMINATORS
     ]
     return bool(ends), [
         Finding(
-            statements[i + 1].line,
-            statements[i + 1].col,
-            f"this can never run: it follows `{command_name(statements[i])}`",
+            statements[index + 1].line,
+            statements[index + 1].col,
+            "this can never run: it follows "
+            f"`{command_name(statements[index])}`",
         )
-        for i in ends
-        if i + 1 < len(statements)
+        for index in ends
+        if index + 1 < len(statements)
     ]
 
 

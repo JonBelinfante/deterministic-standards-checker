@@ -73,7 +73,7 @@ class Tir001(Rule):
                         1,
                         f"{lines} lines of own code make this a "
                         f"{by_size} script, which also needs "
-                        + ", ".join(f"`{m}`" for m in missing),
+                        + ", ".join(f"`{name}`" for name in missing),
                     )
                 ],
             )
@@ -115,7 +115,7 @@ class Tir002(Rule):
                     node.line,
                     node.col,
                     f"{what} makes this a medium script, which also needs "
-                    + ", ".join(f"`{m}`" for m in missing),
+                    + ", ".join(f"`{name}`" for name in missing),
                 )
             ],
         )

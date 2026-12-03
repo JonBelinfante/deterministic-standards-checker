@@ -106,8 +106,12 @@ class Quo001(Rule):
             for word in self._checked_words(node):
                 outcome.applicable = True
                 found = map(_unquoted_finding, word.parts)
-                outcome.findings += [f for f in found if f is not None]
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+                outcome.findings += [
+                    finding for finding in found if finding is not None
+                ]
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
     def _checked_words(self, node: Node) -> Iterator[Word]:
@@ -165,7 +169,7 @@ def _literal_text(parts: list[Part]) -> str:
     Returns:
         The text, joined by spaces.
     """
-    return " ".join(p.text for p in parts if p.kind == "lit")
+    return " ".join(part.text for part in parts if part.kind == "lit")
 
 
 def _arithmetic_subscripts(tree: Outline) -> bool:
@@ -189,9 +193,31 @@ def _arithmetic_subscripts(tree: Outline) -> bool:
         ):
             return True
     return any(
-        p.kind == "arith" and SUBSCRIPTED_NAME.search(_literal_text(p.inner))
-        for p, _ in tree.parts()
+        part.kind == "arith"
+        and SUBSCRIPTED_NAME.search(_literal_text(part.inner))
+        for part, _ in tree.parts()
     )
+
+
+def _joined_finding(
+    part: Part, match: re.Match, *, quoted: bool
+) -> Finding | None:
+    """What is wrong with one use of all the arguments.
+
+    Args:
+        part: The expansion.
+        match: The match of the expansion.
+        quoted: Whether it is in double quotes.
+
+    Returns:
+        The finding, or None.
+    """
+    detail = None
+    if (match.group(1) or match.group(2)) == "*":
+        detail = '`$*` joins the arguments; use `"$@"`'
+    elif not quoted:
+        detail = '`$@` must be in double quotes: `"$@"`'
+    return None if detail is None else Finding(part.line, part.col, detail)
 
 
 class Quo002(TreeRule):
@@ -217,26 +243,15 @@ class Quo002(TreeRule):
             if part.kind != _PARAM or HAS_INDEX.match(part.text):
                 continue
             outcome.applicable = True
-            m = ALL_ARGUMENTS.match(part.text)
-            if not m:
+            match = ALL_ARGUMENTS.match(part.text)
+            if not match:
                 continue
-            if (m.group(1) or m.group(2)) == "*":
-                outcome.findings.append(
-                    Finding(
-                        part.line,
-                        part.col,
-                        '`$*` joins the arguments; use `"$@"`',
-                    )
-                )
-            elif not quoted:
-                outcome.findings.append(
-                    Finding(
-                        part.line,
-                        part.col,
-                        '`$@` must be in double quotes: `"$@"`',
-                    )
-                )
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+            finding = _joined_finding(part, match, quoted=quoted)
+            if finding is not None:
+                outcome.findings.append(finding)
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
@@ -266,18 +281,20 @@ class Quo003(TreeRule):
             if part.kind != _PARAM:
                 continue
             outcome.applicable = True
-            m = PLAIN_NAME.match(part.text)
-            if m and m.group(1) != "_":  # `$_` is a special parameter
+            match = PLAIN_NAME.match(part.text)
+            if match and match.group(1) != "_":  # `$_` is a special parameter
                 outcome.findings.append(
                     Finding(
                         part.line,
                         part.col,
-                        f"write `${{{m.group(1)}}}` instead of "
-                        f"`${m.group(1)}`",
+                        f"write `${{{match.group(1)}}}` instead of "
+                        f"`${match.group(1)}`",
                     )
                 )
         outcome.applicable = outcome.applicable or _arithmetic_subscripts(tree)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
@@ -292,9 +309,9 @@ def _no_expansion(part):
     Returns:
         The finding or None.
     """
-    if not all(q.kind == "lit" for q in part.inner):
+    if not all(piece.kind == "lit" for piece in part.inner):
         return None
-    text = "".join(q.text for q in part.inner)
+    text = "".join(piece.text for piece in part.inner)
     if "'" not in text and not DOUBLE_QUOTE_ESCAPE.search(text):
         return Finding(
             part.line,
@@ -335,7 +352,7 @@ class Quo004(TreeRule):
                 finding = _no_expansion(part)
                 if finding is not None:
                     outcome.findings.append(finding)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(key=lambda entry: (entry.line, entry.column))
         return outcome
 
 
@@ -349,9 +366,9 @@ def _readonly_constants(tree: Outline) -> set[str]:
             constants.add(
                 next(
                     (
-                        w.text.split("=")[0]
-                        for w in statement.words_[1:]
-                        if not w.text.startswith("-")
+                        word.text.split("=")[0]
+                        for word in statement.words_[1:]
+                        if not word.text.startswith("-")
                     ),
                     "",
                 )
@@ -362,10 +379,10 @@ def _readonly_constants(tree: Outline) -> set[str]:
 def _is_constant(word: Word, constants) -> bool:
     if len(word.parts) != 1 or word.parts[0].kind != _PARAM:
         return False
-    m = CONSTANT_EXPANSION.match(word.parts[0].text)
+    match = CONSTANT_EXPANSION.match(word.parts[0].text)
     return (
-        bool(m)
-        and m.group(1) in constants
+        bool(match)
+        and match.group(1) in constants
         and ("{" in word.parts[0].text) == word.parts[0].text.endswith("}")
     )
 
@@ -423,24 +440,24 @@ class Quo005(TreeRule):
             finding = self._pattern_finding(node, index, item, constants)
             if finding is not None:
                 outcome.findings.append(finding)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(key=lambda entry: (entry.line, entry.column))
         return outcome
 
-    def _pattern_finding(self, node, i: int, item, constants: set[str]):
+    def _pattern_finding(self, node, index: int, item, constants: set[str]):
         """Judge the pattern after one `=~`.
 
         It must be an unquoted expansion of a readonly constant.
 
         Args:
             node: The syntax node.
-            i: The place of the operator.
+            index: The place of the operator.
             item: The test being read.
             constants: The names of the readonly constants.
 
         Returns:
             The finding, or None.
         """
-        target = node.items[i + 1] if i + 1 < len(node.items) else None
+        target = node.items[index + 1] if index + 1 < len(node.items) else None
         if isinstance(target, Word) and _is_constant(target, constants):
             return None
         where = target if isinstance(target, Word) else item

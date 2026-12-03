@@ -157,8 +157,8 @@ def _declared_local(scope: Node, before: Node, name: str) -> bool:
             and words_of(node)[:1] == ["local"]
             and (node.line, node.col) < (before.line, before.col)
             and any(
-                (literal(w) or w.text).split("=", 1)[0] == name
-                for w in node.words_[1:]
+                (literal(word) or word.text).split("=", 1)[0] == name
+                for word in node.words_[1:]
             )
         ):
             return True
@@ -185,10 +185,10 @@ def _waited_for(scope: Node, name: str) -> bool:
     )
 
 
-def _is_wait(n: Node, target: str) -> bool:
-    while n.kind == "pipeline" and len(n.stages) == 1:
-        n = n.stages[0]
-    return n.kind == _SIMPLE and words_of(n)[:2] == ["wait", target]
+def _is_wait(node: Node, target: str) -> bool:
+    while node.kind == "pipeline" and len(node.stages) == 1:
+        node = node.stages[0]
+    return node.kind == _SIMPLE and words_of(node)[:2] == ["wait", target]
 
 
 def _holds_wait(cond: list[Node], target: str) -> bool:
@@ -204,26 +204,26 @@ def _holds_wait(cond: list[Node], target: str) -> bool:
     return any(_is_wait(node, target) for node in cond)
 
 
-def _node_waits(n: Node, target: str) -> bool:
+def _node_waits(node: Node, target: str) -> bool:
     """Whether a node waits for the job as a condition.
 
     Args:
-        n: The node.
+        node: The node.
         target: The variable that holds the process ID.
 
     Returns:
         True for a condition of an `if`, `while` or `until` that is the
         `wait`, or a `wait` on the left of `||` or `&&`.
     """
-    if n.kind in ("if", "while", "until"):
+    if node.kind in ("if", "while", "until"):
         conds = (
-            [branch.cond for branch in n.branches]
-            if n.kind == "if"
-            else [n.cond]
+            [branch.cond for branch in node.branches]
+            if node.kind == "if"
+            else [node.cond]
         )
         return any(_holds_wait(cond, target) for cond in conds)
-    return n.kind == "andor" and any(
-        _is_wait(item, target) for item in n.items[:-1]
+    return node.kind == "andor" and any(
+        _is_wait(item, target) for item in node.items[:-1]
     )
 
 
@@ -333,7 +333,9 @@ def _bounds(body: list[Node]) -> tuple[int, int]:
 
 
 def _placed(body: list[Node], node, bounds: tuple[int, int]) -> bool:
-    index = next((i for i, n in enumerate(body) if n is node), None)
+    index = next(
+        (position for position, item in enumerate(body) if item is node), None
+    )
     return index is not None and bounds[0] < index < bounds[1]
 
 
@@ -363,12 +365,12 @@ def _own_traps(tree: Outline) -> list[Node]:
         The commands.
     """
     traps = (
-        n
-        for n in calls(tree)
-        if effective_command(n)[0] == "trap"
-        and enclosing_function(n) != "trap_signals"
+        node
+        for node in calls(tree)
+        if effective_command(node)[0] == "trap"
+        and enclosing_function(node) != "trap_signals"
     )
-    return sorted(traps, key=lambda n: (n.line, n.col))
+    return sorted(traps, key=lambda node: (node.line, node.col))
 
 
 class Sub004(Rule):

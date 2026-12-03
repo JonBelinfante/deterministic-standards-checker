@@ -11,8 +11,7 @@ from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
 from bashcheck.header import header_of
-from bashcheck.outline import Node
-from bashcheck.outline import Outline
+from bashcheck.outline import Node, Outline
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import after_locals, function_body
@@ -37,7 +36,7 @@ def _problem(words: list[str]):
         )
     elif words == ["none"]:
         problem = None
-    elif "none" in words or not all(NAME.match(w) for w in words):
+    elif "none" in words or not all(NAME.match(word) for word in words):
         problem = (
             "`# Requires:` is command names separated by spaces, or `none`"
         )
@@ -95,7 +94,7 @@ def used_names(tree: Outline) -> set[str]:
     names = {name for _, name, _ in external_commands(tree)}
     for node in calls(tree):
         name, args = effective_command(node)
-        texts = [literal(a) for a in args]
+        texts = [literal(arg) for arg in args]
         if name == "find":
             names |= _exec_names(texts)
         elif name == "xargs":
@@ -114,8 +113,8 @@ def _exec_names(texts: list[str]) -> set[str]:
     """
     return {
         texts[index + 1]
-        for index, t in enumerate(texts)
-        if t in ("-exec", "-execdir", "-ok", "-okdir")
+        for index, text in enumerate(texts)
+        if text in ("-exec", "-execdir", "-ok", "-okdir")
         and index + 1 < len(texts)
         and texts[index + 1]
     }
@@ -130,7 +129,9 @@ def _xargs_names(texts: list[str]) -> set[str]:
     Returns:
         A set holding the name, or empty.
     """
-    rest = [t for t in texts if t is not None and not t.startswith("-")]
+    rest = [
+        text for text in texts if text is not None and not text.startswith("-")
+    ]
     return set(rest[:1])
 
 
@@ -215,8 +216,8 @@ def _after_loop(statements: list[Node]) -> list[Node]:
     loop = next(
         (
             index
-            for index, s in enumerate(statements)
-            if s.kind in ("while", "until")
+            for index, statement in enumerate(statements)
+            if statement.kind in ("while", "until")
         ),
         None,
     )
@@ -259,7 +260,41 @@ def _calls_with_list(first, listed) -> bool:
         or listed is None
     ):
         return False
-    return [w.static_value() for w in first.words_[1:]] == listed
+    return [word.static_value() for word in first.words_[1:]] == listed
+
+
+def _missing_list_call(
+    statements: list[Node], first: Node | None, main: Node
+) -> Finding:
+    """Report a `require_commands` call that is not in place.
+
+    Args:
+        statements: The statements of `main`.
+        first: The first statement after the checks, or None.
+        main: The `main` function.
+
+    Returns:
+        The finding.
+    """
+    where = (
+        first
+        or next(
+            (
+                statement
+                for statement in statements
+                if _calls(statement, "require_commands")
+            ),
+            None,
+        )
+        or main
+    )
+    return Finding(
+        where.line,
+        where.col,
+        "`main` does not call `require_commands` with "
+        "the `# Requires:` list straight after the "
+        "argument loop",
+    )
 
 
 class Req004(Rule):
@@ -291,25 +326,7 @@ class Req004(Rule):
         first = _first_after_checks(_after_loop(statements))
         if _calls_with_list(first, header_of(source).requires):
             return Outcome(True)
-        where = (
-            first
-            or next(
-                (s for s in statements if _calls(s, "require_commands")), None
-            )
-            or main
-        )
-        return Outcome(
-            True,
-            [
-                Finding(
-                    where.line,
-                    where.col,
-                    "`main` does not call `require_commands` with "
-                    "the `# Requires:` list straight after the "
-                    "argument loop",
-                )
-            ],
-        )
+        return Outcome(True, [_missing_list_call(statements, first, main)])
 
 
 def _calls(node, name: str) -> bool:
