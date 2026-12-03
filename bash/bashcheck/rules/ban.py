@@ -53,14 +53,40 @@ class _CommandBan(TreeRule):
     """
 
     def subject(self, node: Node) -> bool:
+        """Say whether the rule judges a command.
+
+        Args:
+            node: The command.
+
+        Returns:
+            True unless a rule narrows it.
+        """
         return True
 
     def problem(self, node: Node) -> str:
+        """Say what is wrong with a command the rule judges.
+
+        Args:
+            node: The command.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         raise NotImplementedError
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
+        """Report each command the rule judges and finds wrong.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         if type(self).subject is _CommandBan.subject:
             outcome.applicable = len(tree.script.body) > 0
@@ -78,12 +104,33 @@ class _CommandBan(TreeRule):
 
 
 class _TreeBan(Rule):
-    """A rule found by looking through the whole file. Applicable to any file that has a statement."""
+    """A rule found by looking through the whole file.
+
+    A rule found by looking through the whole file. Applicable to any
+    file that has a statement.
+    """
 
     def find(self, tree) -> list[Finding]:
+        """Find what breaks the rule in the file.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         raise NotImplementedError
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge a file that has at least one statement.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
@@ -97,7 +144,16 @@ class _TreeBan(Rule):
 
 
 def _runs(names) -> Callable[[Node], bool]:
-    """A subject: the commands whose effective command is one of the names."""
+    """A subject: commands whose effective command is one of the names.
+
+    A subject: the commands whose effective command is one of the names.
+
+    Args:
+        names: The command names.
+
+    Returns:
+        A test of one command.
+    """
     return lambda node: effective_command(node)[0] in names
 
 
@@ -107,6 +163,14 @@ class Ban001(_CommandBan):
     id = "BSH-BAN-001"
 
     def problem(self, node):
+        """Say what BSH-BAN-001 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         return (
             "`eval` runs text as code"
             if effective_command(node)[0] == "eval"
@@ -115,11 +179,22 @@ class Ban001(_CommandBan):
 
 
 class Ban002(_TreeBan):
-    """No backtick command substitution. Use `$(...)`."""
+    """No backtick command substitution.
+
+    Use `$(...)`.
+    """
 
     id = "BSH-BAN-002"
 
     def find(self, tree):
+        """Find what breaks BSH-BAN-002 in the file.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         return [
             Finding(
                 part.line, part.col, "backticks are not allowed; use `$(...)`"
@@ -130,11 +205,22 @@ class Ban002(_TreeBan):
 
 
 class Ban003(_CommandBan):
-    """No `[ ]` or `test`. Use `[[ ]]`."""
+    """No `[ ]` or `test`.
+
+    Use `[[ ]]`.
+    """
 
     id = "BSH-BAN-003"
 
     def problem(self, node):
+        """Say what BSH-BAN-003 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         return (
             "`[ ]` and `test` are not allowed; use `[[ ]]`"
             if effective_command(node)[0] in ("[", "test")
@@ -143,11 +229,22 @@ class Ban003(_CommandBan):
 
 
 class Ban004(_TreeBan):
-    """No `function` keyword. Use `name() {`."""
+    """No `function` keyword.
+
+    Use `name() {`.
+    """
 
     id = "BSH-BAN-004"
 
     def find(self, tree):
+        """Find what breaks BSH-BAN-004 in the file.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         return [
             Finding(
                 node.line,
@@ -160,14 +257,34 @@ class Ban004(_TreeBan):
 
 
 class Ban005(_CommandBan):
-    """Use `source`, not `.`. The path must be one quoted string: double quotes when it expands, else single (QUO-004). Sourced files are never followed."""
+    """Use `source`, not `.`.
+
+    The path must be one quoted string: double quotes when it expands,
+    else single (QUO-004). Sourced files are never followed.
+    """
 
     id = "BSH-BAN-005"
 
     def subject(self, node):
+        """Say whether BSH-BAN-005 judges a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            True when the rule judges the command.
+        """
         return _runs(("source", "."))(node)
 
     def problem(self, node):
+        """Say what BSH-BAN-005 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         name = command_name(node)
         if name == ".":
             return "write `source`, not `.`"
@@ -204,11 +321,22 @@ def _command_finding(node):
 
 
 class Ban006(_TreeBan):
-    """No `expr`, `let` or `$[ ]`. Use `$(( ))` or `(( ))`."""
+    """No `expr`, `let` or `$[ ]`.
+
+    Use `$(( ))` or `(( ))`.
+    """
 
     id = "BSH-BAN-006"
 
     def find(self, tree):
+        """Find what breaks BSH-BAN-006 in the file.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         found = [
             Finding(part.line, part.col, "`$[ ]` is obsolete; use `$(( ))`")
             for part, _ in tree.parts()
@@ -222,11 +350,23 @@ class Ban006(_TreeBan):
 
 
 class Ban007(_TreeBan):
-    """No loops over command output split by the shell (`for f in $(ls)`). Use `while read -r` or `mapfile`."""
+    """No loops over command output split by the shell.
+
+    No loops over command output split by the shell (`for f in $(ls)`).
+    Use `while read -r` or `mapfile`.
+    """
 
     id = "BSH-BAN-007"
 
     def find(self, tree):
+        """Find what breaks BSH-BAN-007 in the file.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         found = []
         for node in tree.walk():
             if node.kind in ("for", "select") and node.items:
@@ -254,9 +394,25 @@ class Ban008(_CommandBan):
     id = "BSH-BAN-008"
 
     def subject(self, node):
+        """Say whether BSH-BAN-008 judges a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            True when the rule judges the command.
+        """
         return _runs(("read",))(node)
 
     def problem(self, node):
+        """Say what BSH-BAN-008 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         name, args = effective_command(
             node
         )  # the subject is `read`, so this is a `read` command
@@ -274,11 +430,22 @@ class Ban008(_CommandBan):
 
 
 class Ban009(_TreeBan):
-    """No piping into a shell interpreter (`curl ... | bash`)."""
+    """No piping into a shell interpreter.
+
+    Such as `curl ... | bash`.
+    """
 
     id = "BSH-BAN-009"
 
     def find(self, tree):
+        """Find what breaks BSH-BAN-009 in the file.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         found = []
         for node in tree.walk():
             if node.kind != "pipeline":
@@ -337,7 +504,9 @@ def _nameref_options(tree) -> list[Finding]:
 
 
 class Ban010(_TreeBan):
-    """No indirect expansion (`${!name}`) and no namerefs (`declare -n`,
+    """No indirect expansion and no namerefs.
+
+    No indirect expansion (`${!name}`) and no namerefs (`declare -n`,
     `local -n`). `${!array[@]}` lists indices and `${!prefix*}` lists
     names; `${!name}` and `${!array[0]}` read a variable by name.
     """
@@ -345,9 +514,18 @@ class Ban010(_TreeBan):
     id = "BSH-BAN-010"
 
     def find(self, tree):
-        """Report `${!name}` (a variable read by name, not `${!array[@]}`
+        """Find what breaks BSH-BAN-010 in the file.
+
+        Report `${!name}` (a variable read by name, not `${!array[@]}`
         or `${!prefix*}`) and the nameref options `-n` of `declare`,
-        `local` and `typeset`."""
+        `local` and `typeset`.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            The findings.
+        """
         return _indirect_reads(tree) + _nameref_options(tree)
 
 
@@ -357,6 +535,14 @@ class Ban011(_CommandBan):
     id = "BSH-BAN-011"
 
     def problem(self, node):
+        """Say what BSH-BAN-011 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         return (
             "`which` is not portable; use `command -v`"
             if effective_command(node)[0] == "which"
@@ -365,14 +551,33 @@ class Ban011(_CommandBan):
 
 
 class Ban012(_CommandBan):
-    """`echo` takes no options and only literal text. Anything else uses `printf`."""
+    """`echo` takes no options and only literal text.
+
+    Anything else uses `printf`.
+    """
 
     id = "BSH-BAN-012"
 
     def subject(self, node):
+        """Say whether BSH-BAN-012 judges a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            True when the rule judges the command.
+        """
         return _runs(("echo",))(node)
 
     def problem(self, node):
+        """Say what BSH-BAN-012 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         for arg in effective_command(node)[1]:
             text = literal(arg)
             if text is None:
@@ -390,9 +595,25 @@ class Ban013(_CommandBan):
     id = "BSH-BAN-013"
 
     def subject(self, node):
+        """Say whether BSH-BAN-013 judges a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            True when the rule judges the command.
+        """
         return _runs(SHELLS)(node)
 
     def problem(self, node):
+        """Say what BSH-BAN-013 finds wrong with a command.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            What is wrong, or empty when the command is allowed.
+        """
         if runs_command_string(effective_command(node)[1]):
             return (
                 "a shell is run with a command string; put the "
@@ -409,10 +630,18 @@ SHELL_OPTIONS_WITH_VALUE = frozenset(
 
 
 def runs_command_string(arguments) -> bool:
-    """True if `-c` is an option of the shell itself: it comes before the
+    """Say whether `-c` is an option of the shell itself.
+
+    True if `-c` is an option of the shell itself: it comes before the
     first word that is not an option. A word after that (the script, or
     a script held in a variable) and what follows it belong to the
     script.
+
+    Args:
+        arguments: The words after the shell's name.
+
+    Returns:
+        True if it comes before the first word that is not an option.
     """
     skip_value = False
     for word in arguments:
@@ -435,7 +664,14 @@ def _is_shell_option(text) -> bool:
 
 
 def _takes_value(text: str) -> bool:
-    """An option such as `-o` whose value is the next word."""
+    """An option such as `-o` whose value is the next word.
+
+    Args:
+        text: The option.
+
+    Returns:
+        True for such an option.
+    """
     return text in SHELL_OPTIONS_WITH_VALUE or (
         text[0] == "-" and text[1:2] != "-" and text[-1] in "oO"
     )

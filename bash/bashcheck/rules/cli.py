@@ -52,7 +52,17 @@ def _statement(node: Node, *words: str) -> bool:
 
 
 def _argument_case_of(source: SourceFile) -> Optional[Node]:
-    """The argument `case` of `main`, or None when there is no `main` or no such `case`."""
+    """The argument `case` of `main`.
+
+    The argument `case` of `main`, or None when there is no `main` or no
+    such `case`.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The `case`, or None when there is no `main` or no such `case`.
+    """
     main = functions(source).get("main")
     return argument_case(main) if main is not None else None
 
@@ -85,9 +95,19 @@ class Cli001(Rule):
     id = "BSH-CLI-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """`main` has a `-h | --help` branch in its argument `case`. Inside
+        """Judge the file against BSH-CLI-001.
+
+        `main` has a `-h | --help` branch in its argument `case`. Inside
         the argument loop the branch is `usage` then `return 0`; in the
-        small form it is `usage` alone."""
+        small form it is `usage` alone.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         main = functions(source).get("main")
         if main is None:
             return Outcome()
@@ -132,7 +152,17 @@ def _ancestors(node: Node, stop: Node):
 
 
 def _reads_arguments(main: Node) -> bool:
-    """`main` holds `while (( $# > 0 ))` whose body is one `case "${1}" in`."""
+    """Whether `main` reads its arguments in the standard loop.
+
+    `main` holds `while (( $# > 0 ))` whose body is one `case "${1}"
+    in`.
+
+    Args:
+        main: The `main` function.
+
+    Returns:
+        True when it does.
+    """
     loop = _argument_loop(main)
     return (
         loop is not None
@@ -157,14 +187,28 @@ def _argument_loop(main: Node) -> Optional[Node]:
 
 
 class Cli002(Rule):
-    """Arguments are parsed in `main` with `while (( $# > 0 )); do case "${1}" in ... esac; done`. No `getopts`."""
+    """Arguments are parsed in `main` by a `while` and `case` loop.
+
+    Arguments are parsed in `main` with `while (( $# > 0 )); do case
+    "${1}" in ... esac; done`. No `getopts`.
+    """
 
     id = "BSH-CLI-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report `getopts` (it cannot read long options), and report a
+        """Judge the file against BSH-CLI-002.
+
+        Report `getopts` (it cannot read long options), and report a
         `main` that does not read its arguments with `while (( $# > 0
-        )); do case "${1}" in`."""
+        )); do case "${1}" in`.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         main = functions(source).get("main")
         if tree is None or main is None:
@@ -215,7 +259,19 @@ def _branch_findings(
 
 
 def _body_findings(branch: Node, patterns: tuple, label: str) -> list[Finding]:
-    """The `--` branch is `shift` then `break`; the `-*` and `*` branches are `die 2 ...`."""
+    """Check the body of the `--`, `-*` or `*` branch.
+
+    The `--` branch is `shift` then `break`; the `-*` and `*` branches
+    are `die 2 ...`.
+
+    Args:
+        branch: The case branch.
+        patterns: The branch's patterns.
+        label: Which of the three branches it is.
+
+    Returns:
+        The findings.
+    """
     bodies = [words_of(node) for node in branch.body]
     if patterns == ("--",) and bodies != [["shift"], ["break"]]:
         return [
@@ -242,9 +298,19 @@ class Cli003(Rule):
     id = "BSH-CLI-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """The argument `case` has the four standard branches, `-h |
+        """Judge the file against BSH-CLI-003.
+
+        The argument `case` has the four standard branches, `-h |
         --help`, `--`, `-*` and `*`. The `--` branch is `shift` then
-        `break`; the other two end in `die 2 ...`."""
+        `break`; the other two end in `die 2 ...`.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         case = _argument_case_of(source)
         if case is None:
             return Outcome()
@@ -259,7 +325,17 @@ class Cli003(Rule):
 
 
 def _checks_a_value(node: Optional[Node]) -> bool:
-    """Whether a statement is the canonical value check, `(( $# >= 2 )) || die 2 "message"`."""
+    """Whether a statement is the canonical value check.
+
+    Whether a statement is the canonical value check, `(( $# >= 2 )) ||
+    die 2 "message"`.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        True for `(( $# >= 2 )) || die 2 "message"`.
+    """
     if (
         node is None
         or node.kind != "andor"
@@ -276,7 +352,14 @@ def _checks_a_value(node: Optional[Node]) -> bool:
 
 
 def _dies_with_2(fail: Node) -> bool:
-    """`die 2 "message"` with a literal message."""
+    """`die 2 "message"` with a literal message.
+
+    Args:
+        fail: The command to run on failure.
+
+    Returns:
+        True for that command.
+    """
     return (
         fail.kind == "simple"
         and len(fail.words_) == 3
@@ -324,7 +407,20 @@ class Cli004(Rule):
 
 
 def _exit_constants(tree: Outline, listed: str, outcome: Outcome) -> dict:
-    """The `readonly EXIT_*` constants (name -> number). Bad values and codes missing from the header are findings."""
+    """The `readonly EXIT_*` constants, checking each as it is read.
+
+    The `readonly EXIT_*` constants (name -> number). Bad values and
+    codes missing from the header are findings.
+
+    Args:
+        tree: The parsed script.
+        listed: The exit codes the header lists.
+        outcome: The outcome, to which bad values and unlisted codes are
+            added.
+
+    Returns:
+        A mapping of name to number.
+    """
     constants = {}
     for node in tree.script.body:
         if node.kind != "simple" or command_name(node) != "readonly":
@@ -342,7 +438,19 @@ def _exit_constants(tree: Outline, listed: str, outcome: Outcome) -> dict:
 
 
 def _exit_value(word, name: str, listed: str) -> tuple:
-    """(the number, findings) for one `EXIT_*` assignment; the number is "" when it is not from 3 to 125."""
+    """The number of one `EXIT_*` assignment, and what is wrong with it.
+
+    (the number, findings) for one `EXIT_*` assignment; the number is ""
+    when it is not from 3 to 125.
+
+    Args:
+        word: The assignment word.
+        name: The constant's name.
+        listed: The exit codes the header lists.
+
+    Returns:
+        The number (empty if not from 3 to 125) and the findings.
+    """
     value = word.static_value()
     number = value.split("=", 1)[1] if value and "=" in value else ""
     if not (number.isdigit() and 3 <= int(number) <= 125):
@@ -365,7 +473,18 @@ def _exit_value(word, name: str, listed: str) -> tuple:
 
 
 def _exit_status_findings(node: Node, constants: dict) -> list[Finding]:
-    """An `exit` or `return` whose status is not 0, 1, 2 or an `EXIT_` constant (or `status` inside `die`)."""
+    """Check the status of an `exit` or `return`.
+
+    An `exit` or `return` whose status is not 0, 1, 2 or an `EXIT_`
+    constant (or `status` inside `die`).
+
+    Args:
+        node: The `exit` or `return`.
+        constants: The `EXIT_` constants.
+
+    Returns:
+        The findings.
+    """
     if len(node.words_) < 2:
         return []
     arg = node.words_[1]
@@ -387,7 +506,17 @@ def _exit_status_findings(node: Node, constants: dict) -> list[Finding]:
 def _is_named_status(
     node: Node, arg, value: Optional[str], constants: dict
 ) -> bool:
-    """The status is one `EXIT_` constant, or `status` inside `die`."""
+    """The status is one `EXIT_` constant, or `status` inside `die`.
+
+    Args:
+        node: The `exit` or `return`.
+        arg: Its status argument.
+        value: The literal value of the argument.
+        constants: The `EXIT_` constants.
+
+    Returns:
+        True when it is.
+    """
     names = [param_name(name) for name in expansions(arg)]
     return (
         value is None
@@ -433,7 +562,16 @@ class Cli005(TreeRule):
 
 
 def _to_stderr(redirect) -> bool:
-    """`>&2`, `1>&2`, `> /dev/stderr` or `>> /dev/stderr`."""
+    """Whether a redirection goes to standard error.
+
+    `>&2`, `1>&2`, `> /dev/stderr` or `>> /dev/stderr`.
+
+    Args:
+        redirect: The redirection.
+
+    Returns:
+        True for `>&2`, `1>&2` and `/dev/stderr` targets.
+    """
     return (
         redirect.op == ">&"
         and redirect.target is not None
@@ -454,9 +592,20 @@ class Cli006(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report a redirection to standard error (`>&2`, `1>&2`, `>
+        """Judge the file against BSH-CLI-006.
+
+        Report a redirection to standard error (`>&2`, `1>&2`, `>
         /dev/stderr`) anywhere but inside `log`, `end_run_log` (which
-        says where the log is) or the version guard."""
+        says where the log is) or the version guard.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             for redirect in node.redirs:
@@ -514,7 +663,17 @@ class Cli007(TreeRule):
 
 
 def _is_option(patterns: list[str]) -> bool:
-    """An option branch: not the help, `--`, `-*` or `*` branch, and with a pattern that starts with `-`."""
+    """Whether a branch is an option branch.
+
+    An option branch: not the help, `--`, `-*` or `*` branch, and with a
+    pattern that starts with `-`.
+
+    Args:
+        patterns: The branch's patterns.
+
+    Returns:
+        True when it is not special and a pattern starts with `-`.
+    """
     standard = (
         patterns in (["-h", "--help"], ["--help", "-h"])
         or len(patterns) == 1
@@ -526,7 +685,17 @@ def _is_option(patterns: list[str]) -> bool:
 
 
 def _well_formed(patterns: list[str]) -> bool:
-    """One long form or more, at most one short form, nothing else, and not `-h`."""
+    """Whether an option branch's patterns are well formed.
+
+    One long form or more, at most one short form, nothing else, and not
+    `-h`.
+
+    Args:
+        patterns: The branch's patterns.
+
+    Returns:
+        True for long forms and at most one short form, not `-h`.
+    """
     longs = [pattern for pattern in patterns if LONG_OPTION.match(pattern)]
     shorts = [pattern for pattern in patterns if SHORT_OPTION.match(pattern)]
     return not (
@@ -543,9 +712,18 @@ class Cli008(Rule):
     id = "BSH-CLI-008"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Each option branch of the argument `case` has a long form like
+        """Judge the file against BSH-CLI-008.
+
+        Each option branch of the argument `case` has a long form like
         `--keep-days` and at most one short form. `-h` is reserved for
         help. The help, `--`, `-*` and `*` branches are not options.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         case = _argument_case_of(source)
         if case is None:
@@ -572,7 +750,19 @@ class Cli008(Rule):
 def _function_findings(
     source: SourceFile, fns: dict, small: bool
 ) -> list[Finding]:
-    """`log` (not needed in a small script), `die` and `usage` are the canonical text when present."""
+    """Check that `log`, `die` and `usage` are canonical when present.
+
+    `log` (not needed in a small script), `die` and `usage` are the
+    canonical text when present.
+
+    Args:
+        source: The file being judged.
+        fns: The functions of the file, by name.
+        small: Whether the script is small, so needs no `log`.
+
+    Returns:
+        The findings.
+    """
     findings = []
     if "log" in fns and not small and not matches(source, fns["log"], "log"):
         findings.append(
@@ -633,9 +823,19 @@ class Cli009(Rule):
     SCRIPT_NAME = ["readonly", 'SCRIPT_NAME="${0##*/}"']
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """An executable declares `readonly SCRIPT_NAME="${0##*/}"`, and
+        """Judge the file against BSH-CLI-009.
+
+        An executable declares `readonly SCRIPT_NAME="${0##*/}"`, and
         its `log`, `die` and `usage` are the canonical text (`log` is
-        not required in a small script)."""
+        not required in a small script).
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = executable_tree(source)
         if tree is None or not tree.script.body:
             return Outcome()

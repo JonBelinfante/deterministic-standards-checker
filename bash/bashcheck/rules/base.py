@@ -47,15 +47,32 @@ class Outcome:
 
 
 class Rule:
-    """Base class. Set `id` to the rule's full ID and override `check`."""
+    """The base class of every rule.
+
+    Base class. Set `id` to the rule's full ID and override `check`.
+    """
 
     id = ""
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge one file.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         raise NotImplementedError
 
     @property
     def short_id(self) -> str:
+        """The rule ID without the `BSH-` prefix.
+
+        Returns:
+            The short ID.
+        """
         return self.id.replace("BSH-", "", 1)
 
     def __repr__(self) -> str:
@@ -63,7 +80,9 @@ class Rule:
 
 
 class TreeRule(Rule):
-    """A rule that reads the parsed script. It is not applicable to a file
+    """A rule that reads the parsed script.
+
+    A rule that reads the parsed script. It is not applicable to a file
     that does not parse.
 
     Write `check_tree`. The parse guard lives here, so a rule cannot
@@ -72,6 +91,15 @@ class TreeRule(Rule):
     """
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge one file, if it parses.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found, or not applicable.
+        """
         tree = source.outline
         if tree is None:
             return Outcome()
@@ -80,11 +108,23 @@ class TreeRule(Rule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
+        """Judge the parsed script of one file.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         raise NotImplementedError
 
 
 class CommandRule(TreeRule):
-    """A rule about how particular commands are used. Write
+    """A rule about how particular commands are used.
+
+    A rule about how particular commands are used. Write
     `check_command`.
 
     `commands` names the commands the rule is about; empty means every
@@ -100,6 +140,16 @@ class CommandRule(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
+        """Pass each command the rule is about to `check_command`.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         if self.external:
             uses = external_commands(tree)
@@ -115,9 +165,30 @@ class CommandRule(TreeRule):
     def check_command(
         self, node, name: str, args: list[Word]
     ) -> Iterable[Finding]:
+        """Judge one use of a command.
+
+        Args:
+            node: The command statement.
+            name: The name of the command.
+            args: Its arguments.
+
+        Returns:
+            The findings for this use.
+        """
         raise NotImplementedError
 
 
 def plural(count: int, noun: str) -> str:
-    """`1 blank line`, `2 blank lines`: a count and its noun, for finding details."""
+    """A count and its noun, for finding details.
+
+    `1 blank line`, `2 blank lines`: a count and its noun, for finding
+    details.
+
+    Args:
+        count: The number of things.
+        noun: The noun in the singular.
+
+    Returns:
+        The text, such as `2 blank lines`.
+    """
     return f"{count} {noun}" + ("" if count == 1 else "s")

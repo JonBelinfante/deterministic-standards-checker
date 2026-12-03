@@ -28,7 +28,10 @@ SUPPRESSION = re.compile(
 
 
 class Hdr001(Rule):
-    """An executable's first line is exactly `#!/usr/bin/env bash`. A library has no shebang."""
+    """An executable's first line is exactly `#!/usr/bin/env bash`.
+
+    A library has no shebang.
+    """
 
     id = "BSH-HDR-001"
 

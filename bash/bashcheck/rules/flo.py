@@ -87,7 +87,17 @@ class Flo001(TreeRule):
 
 
 def _test_variable(node: Node) -> Optional[str]:
-    """`[[ $x == literal ]]` or `[ $x = literal ]`: the variable, when the literal has no glob character."""
+    """The variable of a test that compares it with a plain literal.
+
+    `[[ $x == literal ]]` or `[ $x = literal ]`: the variable, when the
+    literal has no glob character.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The variable, or None.
+    """
     items = [getattr(item, "text", None) for item in node.items]
     words = node.items
     if _compares_to_a_literal(items, words):
@@ -146,7 +156,16 @@ class Flo002(TreeRule):
         return outcome
 
     def _variable(self, cond: list[Node]) -> Optional[str]:
-        """The one variable a condition compares with literals, or None."""
+        """The one variable a condition compares with literals.
+
+        The one variable a condition compares with literals, or None.
+
+        Args:
+            cond: The condition.
+
+        Returns:
+            The variable, or None.
+        """
         if len(cond) != 1:
             return None
         node = cond[0]
@@ -158,7 +177,16 @@ class Flo002(TreeRule):
         return _test_variable(node) if node.kind == "test" else None
 
     def _alternatives(self, node: Node) -> Optional[str]:
-        """`a == 1 || a == 2`: the one variable every alternative compares."""
+        """The one variable that every alternative of an `||` compares.
+
+        `a == 1 || a == 2`: the one variable every alternative compares.
+
+        Args:
+            node: The statement.
+
+        Returns:
+            The variable, or None.
+        """
         if any(op != "||" for op in node.ops):
             return None
         names = {self._variable([item]) for item in node.items}
@@ -236,7 +264,17 @@ class Flo004(TreeRule):
 
 
 def _bodies(node: Node) -> list[list[Node]]:
-    """The statement lists of an `if`, a loop or a group; a `case` is judged branch by branch."""
+    """The statement lists of an `if`, a loop or a group.
+
+    The statement lists of an `if`, a loop or a group; a `case` is
+    judged branch by branch.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The statement lists.
+    """
     if node.kind == "if":
         return [branch.body for branch in node.branches] + (
             [node.else_body] if node.else_body is not None else []
@@ -274,9 +312,20 @@ class Flo005(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report a branch, loop body or group that is only `:`, and a
+        """Judge the file against BSH-FLO-005.
+
+        Report a branch, loop body or group that is only `:`, and a
         `case` branch that is empty or only `:`. Applicable to a file
-        that has any of these constructs."""
+        that has any of these constructs.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind == "case":
@@ -312,8 +361,19 @@ class Flo006(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report each test of `$?`, except inside the first statement of a
-        function that a `trap` names as its handler."""
+        """Judge the file against BSH-FLO-006.
+
+        Report each test of `$?`, except inside the first statement of a
+        function that a `trap` names as its handler.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         handlers = trap_handlers(tree)
         if is_runtime_path(source.path):
             handlers = handlers | {
@@ -344,7 +404,17 @@ class Flo006(TreeRule):
 
 
 def _canonical_read(cond: Node) -> bool:
-    """`IFS= read -r name`: an empty `IFS`, the one option `-r`, and one variable."""
+    """Whether a condition is `IFS= read -r name`.
+
+    `IFS= read -r name`: an empty `IFS`, the one option `-r`, and one
+    variable.
+
+    Args:
+        cond: The loop's condition.
+
+    Returns:
+        True for an empty `IFS`, the one option `-r` and one variable.
+    """
     return (
         _empty_ifs(cond)
         and _options(cond) == ["-r"]
@@ -382,8 +452,19 @@ class Flo007(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """A `while` loop that reads lines is `while IFS= read -r name`:
-        empty `IFS`, the single option `-r` and one variable."""
+        """Judge the file against BSH-FLO-007.
+
+        A `while` loop that reads lines is `while IFS= read -r name`:
+        empty `IFS`, the single option `-r` and one variable.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for loop in tree.walk():
             if loop.kind != "while":
@@ -404,7 +485,14 @@ class Flo007(TreeRule):
 
 
 def _is_endless(loop: Node) -> bool:
-    """`while true`, `while :` or `until false`."""
+    """`while true`, `while :` or `until false`.
+
+    Args:
+        loop: The loop.
+
+    Returns:
+        True for `while true`, `while :` or `until false`.
+    """
     if (
         loop.kind not in ("while", "until")
         or len(loop.cond) != 1
@@ -418,7 +506,19 @@ def _is_endless(loop: Node) -> bool:
 
 
 def _exits(node: Node, nested: bool) -> bool:
-    """`return` or `exit`, or a `break` that is not inside a loop nested in the body."""
+    """Whether a statement leaves the loop.
+
+    `return` or `exit`, or a `break` that is not inside a loop nested in
+    the body.
+
+    Args:
+        node: The statement.
+        nested: Whether the statement is inside a loop nested in the
+            body.
+
+    Returns:
+        True for `return`, `exit` or a `break` of this loop.
+    """
     if node.kind != "simple":
         return False
     name = command_name(node)
@@ -507,7 +607,14 @@ class Flo009(TreeRule):
 
 
 def _glob_words(loop: Node) -> list:
-    """The words a `for` loop runs over that hold a glob character."""
+    """The words a `for` loop runs over that hold a glob character.
+
+    Args:
+        loop: The `for` loop.
+
+    Returns:
+        The words.
+    """
     if loop.kind != "for" or not loop.items:
         return []
     return [
@@ -521,7 +628,15 @@ def _glob_words(loop: Node) -> list:
 
 
 def _nullglob_on(changes: list, loop: Node) -> bool:
-    """The latest `shopt` before the loop sets nullglob."""
+    """The latest `shopt` before the loop sets nullglob.
+
+    Args:
+        changes: The `shopt` changes to nullglob.
+        loop: The `for` loop.
+
+    Returns:
+        True when it does.
+    """
     earlier = [
         on for line, col, on in changes if (line, col) < (loop.line, loop.col)
     ]
@@ -529,7 +644,17 @@ def _nullglob_on(changes: list, loop: Node) -> bool:
 
 
 def _nullglob_states(words: list[str]) -> list[bool]:
-    """For one `shopt` command: True each time it sets nullglob (`-s`), False each time it unsets it (`-u`)."""
+    """What one `shopt` command does to nullglob.
+
+    For one `shopt` command: True each time it sets nullglob (`-s`),
+    False each time it unsets it (`-u`).
+
+    Args:
+        words: The words of the command.
+
+    Returns:
+        True for each time it sets it, False for each time it unsets.
+    """
     states, mode = [], None
     for word in words:
         if word == "-s":
@@ -549,9 +674,20 @@ class Flo010(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """A `for` loop over a glob needs `shopt -s nullglob` earlier in
+        """Judge the file against BSH-FLO-010.
+
+        A `for` loop over a glob needs `shopt -s nullglob` earlier in
         the file. The latest earlier `shopt` that sets or unsets
-        `nullglob` decides."""
+        `nullglob` decides.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         changes = sorted(
             (node.line, node.col, state)
             for node in calls(tree)

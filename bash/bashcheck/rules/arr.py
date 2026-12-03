@@ -50,7 +50,17 @@ SUBSCRIPTED = re.compile(
 
 
 def array_words(node: Node) -> list[Word]:
-    """The words of a statement that assign an array: `name=(...)` and `name+=(...)`."""
+    """The words of a statement that assign an array.
+
+    The words of a statement that assign an array: `name=(...)` and
+    `name+=(...)`.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The `name=(...)` and `name+=(...)` words.
+    """
     return [
         word
         for word in assignment_words(node)
@@ -59,7 +69,17 @@ def array_words(node: Node) -> list[Word]:
 
 
 def declared_as_array(node: Node) -> set[str]:
-    """Names a declaration command declares as arrays (`local -a x`, `declare -A y=()`)."""
+    """Names a declaration command declares as arrays.
+
+    Names a declaration command declares as arrays (`local -a x`,
+    `declare -A y=()`).
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The names, empty when none is declared as an array.
+    """
     if node.kind != "simple" or command_name(node) not in DECLARERS:
         return set()
     if not _has_array_flag(node):
@@ -77,7 +97,14 @@ def _has_array_flag(node: Node) -> bool:
 
 
 def _declared_names(node: Node) -> set[str]:
-    """The names a declaration command declares, each without its `=value`."""
+    """The names a command declares, each without its `=value`.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The names.
+    """
     names = set()
     for word in node.words_[1:]:
         text = literal(word) if "=" not in word.text else word.text
@@ -87,7 +114,14 @@ def _declared_names(node: Node) -> set[str]:
 
 
 def array_names(tree) -> set[str]:
-    """Every name the file treats as an array."""
+    """Every name the file treats as an array.
+
+    Args:
+        tree: The parsed script.
+
+    Returns:
+        The names.
+    """
     names: set[str] = set()
     for node in tree.walk():
         if node.kind != "simple":
@@ -99,7 +133,17 @@ def array_names(tree) -> set[str]:
 
 
 def mapfile_target(node: Node) -> Optional[Word]:
-    """The array a `mapfile` or `readarray` call fills: its last plain-name argument, or None."""
+    """The array a `mapfile` or `readarray` call fills.
+
+    The array a `mapfile` or `readarray` call fills: its last plain-name
+    argument, or None.
+
+    Args:
+        node: The call.
+
+    Returns:
+        Its last plain-name argument, or None.
+    """
     plain = [
         word
         for word in node.words_[1:]
@@ -109,7 +153,14 @@ def mapfile_target(node: Node) -> Optional[Word]:
 
 
 def _filled_names(node: Node) -> set:
-    """The arrays a `mapfile`, `readarray` or `read -a` call fills."""
+    """The arrays a `mapfile`, `readarray` or `read -a` call fills.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The names.
+    """
     name = command_name(node)
     if name in ("mapfile", "readarray"):
         target = mapfile_target(node)
@@ -132,7 +183,12 @@ def _read_array_targets(node: Node) -> set:
 
 
 class _Text:
-    """A literal part with the `[index]=` of an indexed element taken off."""
+    """A literal part with an element's `[index]=` taken off.
+
+    Attributes:
+        kind: The kind of the part.
+        text: Its text.
+    """
 
     def __init__(self, kind: str, text: str) -> None:
         self.kind, self.text = kind, text
@@ -173,9 +229,15 @@ def _unsafe(element: Word) -> Optional[str]:
 
 
 def _mapfile(node: Node, outcome: Outcome) -> None:
-    """Check one `mapfile` call: it needs `-t`, it must not read a
-    command substitution directly, and when it reads a variable it
-    should run only if that variable is tested non-empty.
+    """Check one `mapfile` call.
+
+    Check one `mapfile` call: it needs `-t`, it must not read a command
+    substitution directly, and when it reads a variable it should run
+    only if that variable is tested non-empty.
+
+    Args:
+        node: The call.
+        outcome: The outcome being built, changed in place.
     """
     if not _has_t(node):
         outcome.findings.append(
@@ -202,7 +264,18 @@ def _has_t(node: Node) -> bool:
 
 
 def _herestring_problem(node: Node, redirect) -> Optional[str]:
-    """What is wrong with a `<<<` that feeds `mapfile`: a command substitution, or a variable not tested non-empty."""
+    """What is wrong with a `<<<` that feeds `mapfile`.
+
+    What is wrong with a `<<<` that feeds `mapfile`: a command
+    substitution, or a variable not tested non-empty.
+
+    Args:
+        node: The `mapfile` call.
+        redirect: The here-string redirection.
+
+    Returns:
+        The problem, or None.
+    """
     if redirect.op != "<<<" or redirect.target is None:
         return None
     if any(
@@ -219,7 +292,15 @@ def _herestring_problem(node: Node, redirect) -> Optional[str]:
 
 
 def _guarded_by_nonempty_test(node: Node, names: list[str]) -> bool:
-    """Whether an enclosing `if` tests one of the variables with `-n`."""
+    """Whether an enclosing `if` tests one of the variables with `-n`.
+
+    Args:
+        node: The statement.
+        names: The variables, any one of which may be tested.
+
+    Returns:
+        True when such an `if` encloses the statement.
+    """
     parent = node.parent
     while parent is not None:
         if parent.kind == "if" and any(
@@ -288,7 +369,21 @@ def _why(part, quoted: bool, names: set[str]) -> Optional[str]:
 def _problem(
     prefix: str, name: str, subscript: Optional[str], text: str, quoted: bool
 ) -> Optional[str]:
-    """What is wrong with one expansion of an array, by its subscript; an indexed element is fine."""
+    """What is wrong with one expansion of an array, by its subscript.
+
+    What is wrong with one expansion of an array, by its subscript; an
+    indexed element is fine.
+
+    Args:
+        prefix: The `#` or `!` before the name, if any.
+        name: The array's name.
+        subscript: The subscript of the expansion.
+        text: The text of the expansion.
+        quoted: Whether the expansion is quoted.
+
+    Returns:
+        The problem, or None; an indexed element is fine.
+    """
     if subscript is None:  # `${!name}` is an indirect reference, not the array
         return (
             None
@@ -319,10 +414,20 @@ class Arr002(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report each array expansion that is not `"${name[@]}"`: a bare
+        """Judge the file against BSH-ARR-002.
+
+        Report each array expansion that is not `"${name[@]}"`: a bare
         name (the first element only), `[*]` (joins the elements) or an
         unquoted `[@]`. Indexed elements and the `#` and `!` forms are
         fine.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         names = array_names(tree)
         if not names:
@@ -336,7 +441,14 @@ class Arr002(TreeRule):
 
 
 def _collect(tree: Outline) -> tuple:
-    """Where arrays are declared, by scope, and every place one is used or filled."""
+    """Where arrays are declared, by scope, and where used or filled.
+
+    Args:
+        tree: The parsed script.
+
+    Returns:
+        The declarations by scope, and the uses.
+    """
     declared: dict[str, list[tuple[int, int, set[str]]]] = {}
     uses: list[tuple[Node, str, int, int]] = []
     for node in tree.walk():
@@ -385,7 +497,20 @@ def _undeclared(uses: list, declared: dict, supplied: set) -> list[Finding]:
 
 
 def _declared_before(declared: dict, scope: str, name: str, at: tuple) -> bool:
-    """Whether `name` is declared as an array earlier, in its own function or at the top level."""
+    """Whether a name is declared as an array before a place.
+
+    Whether `name` is declared as an array earlier, in its own function
+    or at the top level.
+
+    Args:
+        declared: The array declarations, by scope.
+        scope: The function holding the use, or empty.
+        name: The array's name.
+        at: The place of the use.
+
+    Returns:
+        True when its function or the top level declares it earlier.
+    """
     return any(
         name in declaration[2] and (declaration[0], declaration[1]) < at
         for key in {scope, ""}
@@ -401,9 +526,20 @@ class Arr003(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Collect where arrays are declared (by scope) and where each is
+        """Judge the file against BSH-ARR-003.
+
+        Collect where arrays are declared (by scope) and where each is
         used or filled, then report a use with no earlier declaration in
-        its own function or at the top level."""
+        its own function or at the top level.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         declared, uses = _collect(tree)
         supplied = (
             set(RUNTIME_STATE) if imports_runtime(tree) else set()
@@ -432,7 +568,16 @@ def _finding(node: Node) -> Optional[Finding]:
 def _top_level_finding(
     node: Node, command: str, names: set
 ) -> Optional[Finding]:
-    """A top-level array is `readonly -a`; CLEANUP_PATHS is exempt."""
+    """A top-level array is `readonly -a`; CLEANUP_PATHS is exempt.
+
+    Args:
+        node: The statement.
+        command: The declaration command.
+        names: The arrays the statement declares.
+
+    Returns:
+        The finding, or None.
+    """
     names = {name for name in names if name != "CLEANUP_PATHS"}
     if names and not (command == "readonly" and declared_as_array(node)):
         return Finding(
@@ -451,10 +596,20 @@ class Arr004(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Inside a function an array is `local -a`, so `declare`,
+        """Judge the file against BSH-ARR-004.
+
+        Inside a function an array is `local -a`, so `declare`,
         `typeset`, `readonly` and `export` are reported. At the top
         level it is a constant: `readonly -a NAME=(...)`.
         `CLEANUP_PATHS` is exempt.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         outcome = Outcome()
         for node in tree.walk():

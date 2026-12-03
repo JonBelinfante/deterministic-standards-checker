@@ -37,6 +37,15 @@ class _NeedsTree(Rule):
     """A rule that works on the outline: not applicable to a file that does not parse."""
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge a file that parses, by `judge`.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found, or not applicable.
+        """
         if source.outline is None:
             return Outcome()
         return Outcome(
@@ -48,18 +57,33 @@ class _NeedsTree(Rule):
         )
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
+        """Find what breaks the rule in a file that parses.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         raise NotImplementedError
 
 
 class Fmt001(_NeedsTree):
-    """The top level starts at column 1. Every body is two spaces deeper
-    than the line holding its opener: if, elif, else, loops, case
-    patterns and branches, functions, { } groups, ( ) subshells, and the
-    elements of a multi-line array."""
+    """Bodies are two spaces deeper than the line holding their opener."""
 
     id = "BSH-FMT-001"
 
     def judge(self, source, config):
+        """Find the lines that break BSH-FMT-001.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         return [
             Finding(line, 1, detail)
             for line, detail in source.indent_plan.misplaced("FMT-001")
@@ -67,13 +91,24 @@ class Fmt001(_NeedsTree):
 
 
 class Fmt002(_NeedsTree):
-    """Closers line up with their opener: fi, done, esac, } and ). elif and
-    else line up with their if. ;; lines up with the body of its
-    branch."""
+    """Closers line up with their opener.
+
+    Closers line up with their opener: fi, done, esac, } and ). elif and
+    else line up with their if. ;; lines up with the body of its branch.
+    """
 
     id = "BSH-FMT-002"
 
     def judge(self, source, config):
+        """Find the lines that break BSH-FMT-002.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         return [
             Finding(line, 1, detail)
             for line, detail in source.indent_plan.misplaced("FMT-002")
@@ -132,18 +167,31 @@ def _subshell_finding(node: Node) -> Optional[Finding]:
 
 
 class Fmt003(_NeedsTree):
-    """A function is `name() {` on one line. A { } group, and a ( )
+    """Where braces and parentheses open.
+
+    A function is `name() {` on one line. A { } group, and a ( )
     subshell that spans lines, have nothing after the opener on its
     line. A function body, or a group holding one statement that is all
-    on one line, may sit on the line of its brace."""
+    on one line, may sit on the line of its brace.
+    """
 
     id = "BSH-FMT-003"
 
     def judge(self, source, config):
-        """Where braces and parentheses open: a function's `{` is on the
+        """Find the places that break BSH-FMT-003.
+
+        Where braces and parentheses open: a function's `{` is on the
         line of its name, a `{ }` group starts on the line after `{`
         (unless it is one statement on one line), and a multi-line `( )`
-        starts on the line after `(`."""
+        starts on the line after `(`.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         found = [
             _function_finding(node)
             or _group_finding(node)
@@ -154,14 +202,26 @@ class Fmt003(_NeedsTree):
 
 
 class Fmt004(_NeedsTree):
-    """A line that continues a command (after a backslash, or after | &&
+    """A continuation line is indented two spaces from its anchor.
+
+    A line that continues a command (after a backslash, or after | &&
     ||) is indented two spaces from the line that anchors it. The
     operator ends the line; it does not start the next. A run of
-    operator-first lines is reported once, at its first line."""
+    operator-first lines is reported once, at its first line.
+    """
 
     id = "BSH-FMT-004"
 
     def judge(self, source, config):
+        """Find the lines that break BSH-FMT-004.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         plan = source.indent_plan
         found = [
             Finding(line, 1, detail + " from the line it continues")
@@ -215,7 +275,18 @@ def _fault(comment, plan, lines) -> Optional[Finding]:
 
 
 def _following_code_line(line: int, lines: list) -> Optional[int]:
-    """The number of the next line that is neither blank nor a comment, or None."""
+    """The next line that is neither blank nor a comment.
+
+    The number of the next line that is neither blank nor a comment, or
+    None.
+
+    Args:
+        line: The number of the line to look after.
+        lines: The lines of the file.
+
+    Returns:
+        Its number, or None.
+    """
     return next(
         (
             index
@@ -228,7 +299,17 @@ def _following_code_line(line: int, lines: list) -> Optional[int]:
 
 
 def _offsets(following: Optional[int], lines: list) -> tuple:
-    """The offsets from that line's indent at which a comment may sit."""
+    """The offsets from that line's indent at which a comment may sit.
+
+    The offsets from that line's indent at which a comment may sit.
+
+    Args:
+        following: The number of the following code line.
+        lines: The lines of the file.
+
+    Returns:
+        The offsets.
+    """
     if following is None:
         return (0,)
     text = lines[following - 1].lstrip()
@@ -239,7 +320,9 @@ def _offsets(following: Optional[int], lines: list) -> tuple:
 
 
 class Fmt005(_NeedsTree):
-    """A comment on its own line has the indent of the code line that
+    """A comment line is indented like the code line that follows it.
+
+    A comment on its own line has the indent of the code line that
     follows it. Before a closing line the formatter allows more, and so
     does this rule: before elif, else or fi, the closer's indent or the
     body's; before done, } or ), the body's; before esac, the pattern's
@@ -249,9 +332,19 @@ class Fmt005(_NeedsTree):
     id = "BSH-FMT-005"
 
     def judge(self, source, config):
-        """A comment on its own line is indented like the code under it, or
+        """Find the comments that break BSH-FMT-005.
+
+        A comment on its own line is indented like the code under it, or
         one of the offsets allowed before a closer or branch keyword. A
-        comment indented with tabs is LAY-001's."""
+        comment indented with tabs is LAY-001's.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         faults = [
             _fault(comment, source.indent_plan, source.lines)
             for comment in source.outline.comments
@@ -261,7 +354,17 @@ class Fmt005(_NeedsTree):
 
 
 def _judge(node: Node) -> tuple:
-    """(whether the command is wrapped, a finding for each continuation line that holds more than one argument)."""
+    """Judge the continuation lines of one command.
+
+    (whether the command is wrapped, a finding for each continuation
+    line that holds more than one argument).
+
+    Args:
+        node: The statement.
+
+    Returns:
+        Whether it is wrapped, and the findings.
+    """
     if node.kind != "simple" or not node.words_:
         return False, []
     everything = node.assigns + node.words_
@@ -312,13 +415,26 @@ def _one_argument(words: list[Word]) -> bool:
 
 
 class Fmt006(Rule):
-    """A wrapped command has one argument on each continuation line. An option and its value count as one."""
+    """A wrapped command has one argument on each continuation line.
+
+    An option and its value count as one.
+    """
 
     id = "BSH-FMT-006"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """In a command wrapped over several lines, each continuation line
-        holds one argument; an option and its value count as one."""
+        """Judge the file against BSH-FMT-006.
+
+        In a command wrapped over several lines, each continuation line
+        holds one argument; an option and its value count as one.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         if source.outline is None:
             return Outcome()
         outcome = Outcome()
@@ -333,7 +449,16 @@ class Fmt006(Rule):
 
 
 def _first_wrong_space(array: Part) -> Optional[int]:
-    """Offset in the array's text of the first wrong space, or None."""
+    """The first wrong space in a one-line array.
+
+    Offset in the array's text of the first wrong space, or None.
+
+    Args:
+        array: The array part.
+
+    Returns:
+        Its offset in the array's text, or None.
+    """
     text, base = array.text, array.start
     edges = [(part.start - base, part.end - base) for part in array.inner]
     if not edges:
@@ -348,7 +473,18 @@ def _first_wrong_space(array: Part) -> Optional[int]:
 
 
 def _wrong_gap(text: str, edges: list) -> Optional[int]:
-    """The offset of the first gap between elements that is not one space, or None."""
+    """The first gap between elements that is not one space.
+
+    The offset of the first gap between elements that is not one space,
+    or None.
+
+    Args:
+        text: The array's text.
+        edges: The (start, end) offsets of the elements.
+
+    Returns:
+        Its offset, or None.
+    """
     for (_, previous_end), (next_start, _) in zip(edges, edges[1:]):
         gap = text[previous_end:next_start]
         if gap != " ":
@@ -361,13 +497,25 @@ def _wrong_gap(text: str, edges: list) -> Optional[int]:
 
 
 class Fmt007(_NeedsTree):
-    """A one-line array is `name=(a b c)`: nothing after `(` or before `)`,
+    """A one-line array is `name=(a b c)`.
+
+    A one-line array is `name=(a b c)`: nothing after `(` or before `)`,
     one space between elements. One finding per line, at the first wrong
-    space."""
+    space.
+    """
 
     id = "BSH-FMT-007"
 
     def judge(self, source, config):
+        """Find the arrays that break BSH-FMT-007.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         found: dict[int, Finding] = {}
         for node in source.outline.walk():
             if node.kind != "simple":
@@ -401,7 +549,18 @@ THEN_OR_DO = re.compile(r"[ \t]*(then|do)\b")
 
 
 def _byte_column(lines: list, line: int, index: int) -> int:
-    """The 1-based byte column of character `index` of a line."""
+    """The 1-based byte column of one character of a line.
+
+    The 1-based byte column of character `index` of a line.
+
+    Args:
+        lines: The lines of the file.
+        line: The line number.
+        index: The character's index in the line.
+
+    Returns:
+        The column.
+    """
     return len(lines[line - 1][:index].encode("utf-8")) + 1
 
 
@@ -431,7 +590,18 @@ def _case_pattern_faults(source):
 
 
 def _pattern_fault(lines: list, branch) -> Optional[tuple]:
-    """A case pattern list that is not written `a | b)`: (line, column, detail), or None."""
+    """A case pattern list that is not written `a | b)`.
+
+    A case pattern list that is not written `a | b)`: (line, column,
+    detail), or None.
+
+    Args:
+        lines: The lines of the file.
+        branch: The case branch.
+
+    Returns:
+        The (line, column, detail), or None.
+    """
     if branch.paren_pos is None or branch.paren_pos[0] != branch.line:
         return None
     raw = lines[branch.line - 1].encode("utf-8")
@@ -452,17 +622,30 @@ def _pattern_fault(lines: list, branch) -> Optional[tuple]:
 
 
 class Fmt008(_NeedsTree):
-    """In `; then` and `; do`: no space before `;` and one after it. In a
+    """Spacing of `; then`, `; do` and case pattern lists.
+
+    In `; then` and `; do`: no space before `;` and one after it. In a
     case pattern list: no space before `)` and one space either side of
     `|`. A `;` that separates commands is LAY-004's. One finding per
-    line, at the first fault."""
+    line, at the first fault.
+    """
 
     id = "BSH-FMT-008"
 
     def judge(self, source, config):
-        """Spacing of `;` before `then` or `do` (none before, one after),
+        """Find the places that break BSH-FMT-008.
+
+        Spacing of `;` before `then` or `do` (none before, one after),
         and of case pattern lists, which are written `a | b)`. One
-        finding per line, the earliest."""
+        finding per line, the earliest.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            The findings.
+        """
         found: dict[int, Finding] = {}
         for line, column, detail in self._faults(source):
             if line not in found or column < found[line].column:
@@ -470,7 +653,17 @@ class Fmt008(_NeedsTree):
         return list(found.values())
 
     def _faults(self, source):
-        """(line, column, detail) of every fault, the `;` spacing first, then case patterns, then the `for` headers."""
+        """Every spacing fault, `;` first, then patterns and `for`.
+
+        (line, column, detail) of every fault, the `;` spacing first,
+        then case patterns, then the `for` headers.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The (line, column, detail) of each.
+        """
         yield from _semicolon_faults(source)
         yield from _case_pattern_faults(source)
         for rule, offset, detail in header_faults(source):

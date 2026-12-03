@@ -72,9 +72,19 @@ INTEGER_SUFFIXES = (
 
 
 def literal_defaults(word: Word) -> list[str]:
-    """The fixed text a value can take: the whole value when it has no
+    """The fixed text a value can take.
+
+    The fixed text a value can take: the whole value when it has no
     expansion, and the default of each `${name:-default}` that is plain
-    text."""
+    text.
+
+    Args:
+        word: The word.
+
+    Returns:
+        The whole value when it has no expansion, and each plain
+        default.
+    """
     out = []
     static = word.static_value()
     if static is not None:
@@ -92,9 +102,18 @@ def literal_defaults(word: Word) -> list[str]:
 
 
 def targets_in(node: Node) -> set[str]:
-    """Names a statement sets other than by `name=value`: loop variables,
+    """Names a statement sets other than by `name=value`.
+
+    Names a statement sets other than by `name=value`: loop variables,
     `local`/`declare` names and the targets of `read`, `mapfile` and
-    `getopts`."""
+    `getopts`.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        Loop variables, declared names and the targets of reads.
+    """
     names: set[str] = set()
     for sub in node.walk():
         if sub.kind in ("for", "select") and sub.var:
@@ -110,7 +129,17 @@ NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def _command_targets(sub: Node) -> set[str]:
-    """The names one simple command sets: what `local`/`declare` declare, or what `read`/`mapfile`/`getopts` fill."""
+    """The names one simple command sets.
+
+    The names one simple command sets: what `local`/`declare` declare,
+    or what `read`/`mapfile`/`getopts` fill.
+
+    Args:
+        sub: The simple command.
+
+    Returns:
+        The names it declares or fills.
+    """
     cmd = command_name(sub)
     if cmd in DECLARERS:
         return _declared_names(sub)
@@ -134,7 +163,16 @@ def _read_names(sub: Node) -> set[str]:
 
 
 def top_level_declared(source: SourceFile) -> set[str]:
-    """Names assigned or declared outside every function."""
+    """Names assigned or declared outside every function.
+
+    Names assigned or declared outside every function.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The names.
+    """
     names: set[str] = set()
 
     def visit(node: Node) -> None:
@@ -154,6 +192,14 @@ def top_level_declared(source: SourceFile) -> set[str]:
 
 
 def targets_in_top_level(source: SourceFile) -> set[str]:
+    """Names the top-level statements set other than by `name=value`.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The names.
+    """
     names: set[str] = set()
     for node in source.outline.script.body:
         if node.kind != "function":
@@ -210,7 +256,17 @@ def _assigned_under(node: Node) -> set[str]:
 
 
 def _default_findings(node: Node) -> list[Finding]:
-    """An import whose default is neither a literal nor another environment value."""
+    """An import whose default is not allowed.
+
+    An import whose default is neither a literal nor another environment
+    value.
+
+    Args:
+        node: The import statement.
+
+    Returns:
+        The findings for this statement.
+    """
     default = IMPORT.match(node.words_[1].text).group(3)
     if "$" in default and not re.fullmatch(
         r"\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^$`]*)?\}", default
@@ -241,10 +297,20 @@ class Cfg002(Rule):
     id = "BSH-CFG-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Walk the top-level statements in order and report any read of an
+        """Judge the file against BSH-CFG-002.
+
+        Walk the top-level statements in order and report any read of an
         environment value that is not declared earlier or imported by
         this statement. Also reports an import whose default is not a
-        literal or another environment value."""
+        literal or another environment value.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
@@ -265,7 +331,18 @@ class Cfg002(Rule):
         return Outcome(True, findings)
 
     def _environment_reads(self, node: Node, known: set[str]) -> list[Finding]:
-        """Each read, under one top-level statement, of a value that is not known and that Bash does not provide."""
+        """Report unknown environment reads under a statement.
+
+        Each read, under one top-level statement, of a value that is not
+        known and that Bash does not provide.
+
+        Args:
+            node: The top-level statement.
+            known: The names that are declared or provided so far.
+
+        Returns:
+            A finding for each such read.
+        """
         findings = []
         for sub in node.walk():
             if _config_line(sub):
@@ -326,7 +403,17 @@ HOSTNAME = re.compile(
 
 
 def _address_in_text(text: str) -> Optional[str]:
-    """The first URL or IPv4 address in a piece of literal text whose host is not a local one."""
+    """The first non-local URL or IPv4 address in literal text.
+
+    The first URL or IPv4 address in a piece of literal text whose host
+    is not a local one.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The address, or None.
+    """
     for match in URL.finditer(text):
         if match.group(2).strip("[]") not in ALLOWED_HOSTS:
             return match.group(0)
@@ -337,7 +424,17 @@ def _address_in_text(text: str) -> Optional[str]:
 
 
 def _hostname(word: Word) -> Optional[str]:
-    """The hostname that a wholly literal word is, unless it is a local one."""
+    """The non-local hostname that a literal word is.
+
+    The hostname that a wholly literal word is, unless it is a local
+    one.
+
+    Args:
+        word: The word.
+
+    Returns:
+        The hostname, or None.
+    """
     static = word.static_value()
     if static is not None:
         match = HOSTNAME.match(static)
@@ -383,6 +480,14 @@ class Cfg003(TreeRule):
 
     @staticmethod
     def address_in(word: Word) -> Optional[str]:
+        """The first non-local address that a word holds.
+
+        Args:
+            word: The word.
+
+        Returns:
+            The address or hostname, or None.
+        """
         texts = [
             part.text
             for part in iter_parts(word.parts)
@@ -398,8 +503,19 @@ class Cfg003(TreeRule):
 def _constant_values(
     node: Node, words: list[str], assigned: dict
 ) -> list[Word]:
-    """The words that hold a constant's value: its own assignments,
-    then for `readonly name` the earlier `name=value`."""
+    """The words that hold a constant's value.
+
+    The words that hold a constant's value: its own assignments, then
+    for `readonly name` the earlier `name=value`.
+
+    Args:
+        node: The statement that makes the constant.
+        words: Its assignment words.
+        assigned: The earlier plain assignments, by name.
+
+    Returns:
+        The words that hold the value.
+    """
     return list(assignment_words(node)) + [
         assigned[word.text]
         for word in node.words_[1:]
@@ -434,7 +550,9 @@ def _check_word(word: Word, outcome: Outcome) -> None:
 
 
 class Cfg004(TreeRule):
-    """No absolute path literal assigned to a constant (a risky rule). A
+    """No absolute path literal assigned to a constant (a risky rule).
+
+    No absolute path literal assigned to a constant (a risky rule). A
     constant is made by `readonly`, by `declare -r` or `typeset -r`, or
     by `name=value` followed later by `readonly name`.
     """
@@ -444,10 +562,20 @@ class Cfg004(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Check the value of every constant: a `readonly`, `declare -r` or
+        """Judge the file against BSH-CFG-004.
+
+        Check the value of every constant: a `readonly`, `declare -r` or
         `typeset -r` assignment, or a plain assignment that a later
         `readonly name` makes constant. Each value must be wholly
         literal.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         outcome = Outcome()
         assigned = (
@@ -468,8 +596,19 @@ class Cfg004(TreeRule):
 
 
 def _reads_in(fn: Node, mine: set[str], top: set[str]) -> list[Finding]:
-    """Each read, in one function, of a value it does not set, the top
-    level does not declare, and Bash does not provide."""
+    """Report reads in a function of values nothing supplies.
+
+    Each read, in one function, of a value it does not set, the top
+    level does not declare, and Bash does not provide.
+
+    Args:
+        fn: The function statement.
+        mine: The names the function sets itself.
+        top: The names the top level declares.
+
+    Returns:
+        A finding for each such read.
+    """
     findings = []
     for node in fn.walk():
         for word in _words_with_heredocs(node):
@@ -493,7 +632,17 @@ def _reads_in(fn: Node, mine: set[str], top: set[str]) -> list[Finding]:
 
 
 def _words_with_heredocs(node: Node) -> list[Word]:
-    """A node's words, and the body of each of its here-documents as one more word."""
+    """A node's words, with each here-document body as one more word.
+
+    A node's words, and the body of each of its here-documents as one
+    more word.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The words.
+    """
     return list(node.words()) + [
         Word(
             redirect.heredoc["parts"],
@@ -516,9 +665,19 @@ class Cfg005(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """In each function, report a read of a variable that the function
+        """Judge the file against BSH-CFG-005.
+
+        In each function, report a read of a variable that the function
         does not set, that is not declared at the top level, and that
         Bash does not provide. Duplicate findings are removed.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         top = top_level_declared(source)
         if is_runtime_path(source.path):
@@ -540,7 +699,17 @@ class Cfg005(TreeRule):
 
     @staticmethod
     def names_in(fn: Node) -> set[str]:
-        """Names a function sets itself: declared, assigned, or loop and read targets."""
+        """Names a function sets itself.
+
+        Names a function sets itself: declared, assigned, or loop and
+        read targets.
+
+        Args:
+            fn: The function statement.
+
+        Returns:
+            The names it declares, assigns, loops over or reads.
+        """
         names = set(targets_in(fn))
         for node in fn.walk():
             for word in assignment_words(node):
@@ -555,9 +724,18 @@ def _under(scope: Node, under: dict) -> list:
 
 
 def _option_values(fn: Node):
-    """The (name, statement) pairs where an option branch of an
-    argument `case` assigns `$2` to a variable whose name ends like
-    a number (`DAYS`, `COUNT`...)."""
+    """Find options that store `$2` under a numeric-looking name.
+
+    The (name, statement) pairs where an option branch of an argument
+    `case` assigns `$2` to a variable whose name ends like a number
+    (`DAYS`, `COUNT`...).
+
+    Args:
+        fn: The function statement.
+
+    Returns:
+        The (name, statement) pairs.
+    """
     out = []
     for node in fn.walk():
         if node.kind != "case":
@@ -571,7 +749,17 @@ def _option_values(fn: Node):
 
 
 def _numeric_assignments(branch) -> list:
-    """The (name, statement) pairs in one case branch that assign `$2` to a name that ends like a number."""
+    """The assignments in one case branch of `$2` to a numeric name.
+
+    The (name, statement) pairs in one case branch that assign `$2` to a
+    name that ends like a number.
+
+    Args:
+        branch: The case branch.
+
+    Returns:
+        The (name, statement) pairs.
+    """
     out = []
     for stmt in branch.body:
         for sub in stmt.walk():
@@ -607,9 +795,19 @@ def _tested_as_integer(node: Node, name: str) -> bool:
 
 
 def _uses(nodes: list, name: str, skip: Node):
-    """Positions, in order, where the value is passed to a command or
-    used in arithmetic, among the nodes under the place it is
-    used."""
+    """Where a value is passed to a command or used in arithmetic.
+
+    Positions, in order, where the value is passed to a command or used
+    in arithmetic, among the nodes under the place it is used.
+
+    Args:
+        nodes: The nodes under the place the value is used.
+        name: The variable's name.
+        skip: A statement to leave out.
+
+    Returns:
+        The positions, in order.
+    """
     found = []
     for node in nodes:
         if node is skip or (
@@ -633,7 +831,17 @@ def _uses(nodes: list, name: str, skip: Node):
 
 
 def _words_to_search(node: Node):
-    """The words of a command's arguments, or the text of an `(( ))`, as one word."""
+    """The words of a command's arguments, or the text of an `(( ))`.
+
+    The words of a command's arguments, or the text of an `(( ))`, as
+    one word.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The words.
+    """
     if node.kind == "simple":
         return node.words_[1:]
     if node.kind == "arith":
@@ -644,7 +852,18 @@ def _words_to_search(node: Node):
 
 
 def _arithmetic_assignment_uses(node: Node, name: str):
-    """`x=$(( n + 1 ))` is arithmetic and a use; `x="${n}"` is a copy and is not."""
+    """Uses made by arithmetic in an assignment, not by a plain copy.
+
+    `x=$(( n + 1 ))` is arithmetic and a use; `x="${n}"` is a copy and
+    is not.
+
+    Args:
+        node: The statement.
+        name: The variable's name.
+
+    Returns:
+        The positions of the uses.
+    """
     found = []
     for word in node.assigns:
         for part in word.parts:
@@ -663,7 +882,19 @@ def _arithmetic_assignment_uses(node: Node, name: str):
 
 
 def _uses_in_word(node: Node, word: Word, name: str):
-    """Positions of `$name`, `${name}` and a bare `name` inside arithmetic, within one word."""
+    """Positions of a variable within one word.
+
+    Positions of `$name`, `${name}` and a bare `name` inside arithmetic,
+    within one word.
+
+    Args:
+        node: The statement.
+        word: The word.
+        name: The variable's name.
+
+    Returns:
+        The positions.
+    """
     found = []
     for part in iter_parts(word.parts):
         found += _uses_in_part(node, part, name)
@@ -671,7 +902,19 @@ def _uses_in_word(node: Node, word: Word, name: str):
 
 
 def _uses_in_part(node: Node, part, name: str) -> list:
-    """The position of `name` in one part of a word: the part is `${name}`, or `name` sits bare in arithmetic."""
+    """The position of a variable in one part of a word.
+
+    The position of `name` in one part of a word: the part is `${name}`,
+    or `name` sits bare in arithmetic.
+
+    Args:
+        node: The statement.
+        part: The part of a word.
+        name: The variable's name.
+
+    Returns:
+        The position in a list, or an empty list.
+    """
     if part.kind == "param" and param_name(part) == name:
         return [(part.line or node.line, part.col or node.col)]
     bare = _in_arithmetic(node, part) and re.search(
@@ -683,14 +926,36 @@ def _uses_in_part(node: Node, part, name: str) -> list:
 
 
 def _in_arithmetic(node: Node, part) -> bool:
-    """The part is arithmetic text: an `$(( ))`, or a literal inside an `(( ))` command."""
+    """Whether the part is arithmetic text.
+
+    The part is arithmetic text: an `$(( ))`, or a literal inside an `((
+    ))` command.
+
+    Args:
+        node: The statement holding the part.
+        part: The part of a word.
+
+    Returns:
+        True when the part is arithmetic text.
+    """
     return (
         node.kind == "arith" and part.kind == "lit"
     ) or part.kind == "arith"
 
 
 def _bare_position(node: Node, part, before: str) -> tuple:
-    """The line and column of the text that follows `before` inside a part."""
+    """The position of the text after a marker inside a part.
+
+    The line and column of the text that follows `before` inside a part.
+
+    Args:
+        node: The statement holding the part.
+        part: The part of a word.
+        before: The text just before the position.
+
+    Returns:
+        The (line, column).
+    """
     line = (part.line or node.line) + before.count("\n")
     col = len(before.rsplit("\n", 1)[-1].encode("utf-8")) + (
         (part.col or node.col) if "\n" not in before else 1
@@ -781,10 +1046,19 @@ class Cfg006(TreeRule):
 
     @staticmethod
     def _first_check(nodes: list, name: str) -> Optional[int]:
-        """The first line where `name` is checked as an integer, by
+        """The first line where a name is checked as an integer.
+
+        The first line where `name` is checked as an integer, by
         `require_integer` or by `[[ ... =~ ${INTEGER_PATTERN} ]]`, or
         None if it never is. `nodes` are the nodes under the place it
         must be checked.
+
+        Args:
+            nodes: The nodes under the place it must be checked.
+            name: The variable's name.
+
+        Returns:
+            The line, or None if it never is.
         """
         lines = [
             node.line
@@ -795,7 +1069,17 @@ class Cfg006(TreeRule):
 
 
 def _required(source: SourceFile) -> list:
-    """The (statement, name) of each import with no default, apart from CONFIG_FILE."""
+    """The imports with no default, apart from CONFIG_FILE.
+
+    The (statement, name) of each import with no default, apart from
+    CONFIG_FILE.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The (statement, name) pairs.
+    """
     return [
         (statement, name)
         for statement, name, default in imports(source)
@@ -816,7 +1100,17 @@ def _unchecked(required: list, checker: Optional[Node]) -> list[Finding]:
 
 
 def _main_findings(main: Node) -> list[Finding]:
-    """`main` must call `check_environment`, and not before its argument loop."""
+    """Check how `main` calls `check_environment`.
+
+    `main` must call `check_environment`, and not before its argument
+    loop.
+
+    Args:
+        main: The `main` function.
+
+    Returns:
+        The findings about `main`.
+    """
     calls_at = [
         node
         for node in calls(main)
@@ -877,9 +1171,20 @@ class Cfg007(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Every required import (one with no default) must be checked by
+        """Judge the file against BSH-CFG-007.
+
+        Every required import (one with no default) must be checked by
         `check_environment`, and `main` must call it, after the
-        arguments are read."""
+        arguments are read.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         fns = functions(source)
         required = _required(source)
         checker = fns.get("check_environment")
@@ -893,7 +1198,17 @@ class Cfg007(TreeRule):
 
 
 def _readers(tree: Outline) -> list:
-    """Every `source` or `.` that is not a correct library import (that is LIB-001's)."""
+    """Every `source` or `.` that is not a correct library import.
+
+    Every `source` or `.` that is not a correct library import (that is
+    LIB-001's).
+
+    Args:
+        tree: The parsed script.
+
+    Returns:
+        The statements.
+    """
     return [
         node
         for node in tree.walk()
@@ -904,7 +1219,17 @@ def _readers(tree: Outline) -> list:
 
 
 def _declared_at(body) -> Optional[int]:
-    """The index of the first top-level statement that assigns CONFIG_FILE, or None."""
+    """The first top-level statement that assigns CONFIG_FILE.
+
+    The index of the first top-level statement that assigns CONFIG_FILE,
+    or None.
+
+    Args:
+        body: The top-level statements.
+
+    Returns:
+        The index, or None.
+    """
     return next(
         (
             index
@@ -950,7 +1275,19 @@ def _after_imports(source: SourceFile, node: Node) -> list[Finding]:
 
 
 def _stray_readers(body, declared: Optional[int], readers) -> list[Finding]:
-    """A `source` of the configuration file anywhere but the canonical line."""
+    """Each `source` of the configuration file in the wrong place.
+
+    A `source` of the configuration file anywhere but the canonical
+    line.
+
+    Args:
+        body: The top-level statements.
+        declared: The index of the CONFIG_FILE declaration, or None.
+        readers: The statements that source a file.
+
+    Returns:
+        A finding for each one.
+    """
     canonical = (
         {id(node) for node in body[declared + 1].walk()}
         if declared is not None and declared + 1 < len(body)
@@ -1010,7 +1347,19 @@ class Cfg008(TreeRule):
     def _declaration_findings(
         self, source: SourceFile, body, declared: int
     ) -> list[Finding]:
-        """What is wrong with the `CONFIG_FILE` declaration, the line after it, and where it sits among the imports."""
+        """What is wrong with the `CONFIG_FILE` declaration.
+
+        What is wrong with the `CONFIG_FILE` declaration, the line after
+        it, and where it sits among the imports.
+
+        Args:
+            source: The file being judged.
+            body: The top-level statements.
+            declared: The index of the declaration.
+
+        Returns:
+            The findings.
+        """
         node = body[declared]
         return (
             self._shape(node)

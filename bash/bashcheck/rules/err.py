@@ -79,7 +79,15 @@ class Err001(Rule):
 
 
 def _strict_off(node, texts: list) -> list[Finding]:
-    """The options of one `set` command that turn strict mode off."""
+    """The options of one `set` command that turn strict mode off.
+
+    Args:
+        node: The `set` command.
+        texts: The literal text of its arguments.
+
+    Returns:
+        The findings.
+    """
     found = []
     for index, text in enumerate(texts):
         if text == "--":
@@ -118,9 +126,19 @@ class Err002(Rule):
     id = "BSH-ERR-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report each `set +e`, `set +u`, `set +eu` and `set +o
+        """Judge the file against BSH-ERR-002.
+
+        Report each `set +e`, `set +u`, `set +eu` and `set +o
         errexit|nounset|pipefail`, which turn strict mode off. Words
-        after `--` are positional parameters and are skipped."""
+        after `--` are positional parameters and are skipped.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
@@ -174,7 +192,18 @@ class Err003(TreeRule):
 
 
 def _judge_mktemp(node, made: set) -> list[Finding]:
-    """One `mktemp`: stored in a variable, and that variable appended to `CLEANUP_PATHS` on the next line."""
+    """Check that one `mktemp` result is stored and marked for cleanup.
+
+    One `mktemp`: stored in a variable, and that variable appended to
+    `CLEANUP_PATHS` on the next line.
+
+    Args:
+        node: The `mktemp` command.
+        made: The names that hold a `mktemp` result, added to here.
+
+    Returns:
+        The findings.
+    """
     holder = enclosing_simple(node)
     word = _word_holding(holder, node) if holder is not None else None
     if word is None:
@@ -205,7 +234,18 @@ def _judge_mktemp(node, made: set) -> list[Finding]:
 
 
 def _stray_additions(tree: Outline, made: set) -> list[Finding]:
-    """An addition to `CLEANUP_PATHS` of something that is not the result of a `mktemp`."""
+    """Additions to `CLEANUP_PATHS` that are not `mktemp` results.
+
+    An addition to `CLEANUP_PATHS` of something that is not the result
+    of a `mktemp`.
+
+    Args:
+        tree: The parsed script.
+        made: The names that hold a `mktemp` result.
+
+    Returns:
+        The findings.
+    """
     return [
         Finding(
             node.line,
@@ -253,7 +293,18 @@ class Err004(TreeRule):
 
 
 def _word_holding(holder, node):
-    """The assignment word of a statement that contains this command, or None."""
+    """The assignment word of a statement that contains this command.
+
+    The assignment word of a statement that contains this command, or
+    None.
+
+    Args:
+        holder: The enclosing statement.
+        node: The command.
+
+    Returns:
+        The word, or None.
+    """
     for word in assignment_words(holder):
         last_line = word.line + word.text.count("\n")
         if word.line == last_line:
@@ -280,7 +331,17 @@ def _recursive(args: list) -> bool:
 
 
 def _operands(args: list) -> list:
-    """The arguments that are not options: everything after `--`, and any word that does not start with `-`."""
+    """The arguments that are not options.
+
+    The arguments that are not options: everything after `--`, and any
+    word that does not start with `-`.
+
+    Args:
+        args: The arguments.
+
+    Returns:
+        Everything after `--`, and each word that does not start `-`.
+    """
     operands, ended = [], False
     for word in args:
         text = literal(word)
@@ -300,9 +361,19 @@ class Err005(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """For each recursive `rm`, report an operand whose expansion can
+        """Judge the file against BSH-ERR-005.
+
+        For each recursive `rm`, report an operand whose expansion can
         be empty. Only `${name:?message}` (or `${name[@]:?message}` for
         an array), which stops the script when it is empty, is accepted.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         outcome = Outcome()
         for node in calls(tree):
@@ -317,7 +388,17 @@ class Err005(TreeRule):
         return outcome
 
     def _unguarded(self, operand) -> Optional[Finding]:
-        """The first expansion in an operand that is not written `${name:?message}`."""
+        """The first expansion in an operand that can be empty.
+
+        The first expansion in an operand that is not written
+        `${name:?message}`.
+
+        Args:
+            operand: The operand word.
+
+        Returns:
+            A finding for it, or None.
+        """
         for part in expansions(operand):
             if not self.GUARDED.match(part.text):
                 return Finding(
@@ -331,7 +412,10 @@ class Err005(TreeRule):
 
 
 class Err006(TreeRule):
-    """No `|| true` or `|| :`. Tolerated failures use an explicit `if`."""
+    """No `|| true` or `|| :`.
+
+    Tolerated failures use an explicit `if`.
+    """
 
     id = "BSH-ERR-006"
 
@@ -415,7 +499,17 @@ class Err007(Rule):
         return Outcome(True, self._declaration_findings(tree))
 
     def _declaration_findings(self, tree) -> list[Finding]:
-        """The first top-level statement that assigns `CLEANUP_PATHS` is the canonical declaration, or there is none."""
+        """Check the first top-level assignment of `CLEANUP_PATHS`.
+
+        The first top-level statement that assigns `CLEANUP_PATHS` is
+        the canonical declaration, or there is none.
+
+        Args:
+            tree: The parsed script.
+
+        Returns:
+            A finding when it is not the canonical declaration.
+        """
         for node in tree.script.body:
             if _declares(node):
                 if words_of(node) == self.DECLARATION and not node.assigns:

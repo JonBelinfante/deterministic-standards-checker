@@ -34,9 +34,18 @@ POSITIONAL = re.compile(r"^\$\{?[#!]?([0-9]+)")
 
 
 def positional_uses(fn: Node) -> list[tuple[Part, Optional[int], bool]]:
-    """(part, parameter number or None for `$#`/`$*`, inside the value of a
+    """Each use of a positional parameter in a function.
+
+    (part, parameter number or None for `$#`/`$*`, inside the value of a
     `local name=` assignment) for each use of a positional parameter in
     a function, not counting functions nested inside it.
+
+    Args:
+        fn: The function statement.
+
+    Returns:
+        The (part, number or None, inside a `local name=` value) of
+        each.
     """
     found: list = []
     _collect_uses(fn, fn, found)
@@ -44,7 +53,16 @@ def positional_uses(fn: Node) -> list[tuple[Part, Optional[int], bool]]:
 
 
 def _collect_uses(node: Node, fn: Node, found: list) -> None:
-    """Add the positional uses of a node and of everything under it, leaving out functions nested inside `fn`."""
+    """Add the positional uses of a node and of everything under it.
+
+    Add the positional uses of a node and of everything under it,
+    leaving out functions nested inside `fn`.
+
+    Args:
+        node: The node.
+        fn: The function; others nested in it are left out.
+        found: The uses, added to in place.
+    """
     if node.kind == "function" and node is not fn:
         return
     found += _uses_in(node)
@@ -56,7 +74,16 @@ def _collect_uses(node: Node, fn: Node, found: list) -> None:
 
 
 def _uses_in(node: Node) -> list:
-    """The positional parameters among the words of one node."""
+    """The positional parameters among the words of one node.
+
+    The positional parameters among the words of one node.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The uses.
+    """
     local_values = set()
     if node.kind == "simple" and command_name(node) == "local":
         local_values = {id(assigned) for assigned in assignment_words(node)}
@@ -70,7 +97,17 @@ def _uses_in(node: Node) -> list:
 
 
 def _positional_number(part: Part):
-    """(the parameter number, or None for `$#` and `$*`) when the part is a positional parameter; None otherwise."""
+    """Read a part as a positional parameter.
+
+    (the parameter number, or None for `$#` and `$*`) when the part is a
+    positional parameter; None otherwise.
+
+    Args:
+        part: The part of a word.
+
+    Returns:
+        The number (None for `$#` and `$*`) in a tuple, or None.
+    """
     if part.kind != "param":
         return None
     match = POSITIONAL.match(part.text)
@@ -82,7 +119,17 @@ def _positional_number(part: Part):
 
 
 def _function_findings(fn: Node) -> list[Finding]:
-    """A positional parameter read outside a `local name=` assignment, and any `shift`."""
+    """Stray positional reads and any `shift` in a function.
+
+    A positional parameter read outside a `local name=` assignment, and
+    any `shift`.
+
+    Args:
+        fn: The function statement.
+
+    Returns:
+        The findings.
+    """
     found = [
         Finding(
             part.line,
@@ -218,10 +265,20 @@ class Fun004(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report the commands in a read-verb function that delete, stop or
+        """Judge the file against BSH-FUN-004.
+
+        Report the commands in a read-verb function that delete, stop or
         run unseen code, and each call from it to a function of the file
         that does (at any depth). A called read-verb function is judged
         on its own.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         functions = local_functions(tree)
         outcome = Outcome()

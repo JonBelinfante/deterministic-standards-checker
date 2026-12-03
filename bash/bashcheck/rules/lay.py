@@ -29,7 +29,16 @@ from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule, plural
 
 
 def _end_line(node: Node) -> int:
-    """The last line of a statement, counting the body of a here-document."""
+    """The last line of a statement, here-documents included.
+
+    The last line of a statement, counting the body of a here-document.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The line number.
+    """
     last = node.end_line
     for inner in node.walk():
         for redirect in inner.redirs:
@@ -39,7 +48,11 @@ def _end_line(node: Node) -> int:
 
 
 class Lay001(Rule):
-    """Indent with spaces. No tabs outside quoted strings and here-document bodies."""
+    """Indent with spaces.
+
+    Indent with spaces. No tabs outside quoted strings and here-document
+    bodies.
+    """
 
     id = "BSH-LAY-001"
 
@@ -78,10 +91,18 @@ STATE_NAMES = {"RUN_LOG", "CLEANUP_PATHS"}
 
 
 def _group(node: Node) -> str:
-    """The top-level group a statement belongs to. A statement that is
-    not a named command (an `if`, a `&&` list, `let`, a declaration
-    with no name) sits with the environment block, like the line
-    that reads a configuration file.
+    """The top-level group a statement belongs to.
+
+    The top-level group a statement belongs to. A statement that is not
+    a named command (an `if`, a `&&` list, `let`, a declaration with no
+    name) sits with the environment block, like the line that reads a
+    configuration file.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The name of the group.
     """
     node = _negated_command(node)
     if node.kind == "function":
@@ -94,7 +115,14 @@ def _group(node: Node) -> str:
 
 
 def _negated_command(node: Node) -> Node:
-    """`! cmd` is the command it negates."""
+    """`! cmd` is the command it negates.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The command, or the node itself.
+    """
     if node.kind == "pipeline" and node.negated and len(node.stages) == 1:
         return node.stages[0]
     return node
@@ -109,7 +137,16 @@ def _simple_group(node: Node) -> str:
 
 
 def _declaration_group(node: Node) -> str:
-    """The group of `readonly`, `export`, `declare` and `local` statements."""
+    """The group of a declaration statement.
+
+    The group of `readonly`, `export`, `declare` and `local` statements.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The name of the group.
+    """
     variant, name = node.words_[0].text, _declared_name(node)
     if variant == "readonly":
         return _readonly_group(node, name)
@@ -121,7 +158,18 @@ def _declaration_group(node: Node) -> str:
 
 
 def _readonly_group(node: Node, name: str) -> str:
-    """A `readonly NAME="${NAME:-default}"` is an imported value (the environment block); any other is a constant."""
+    """The group of one `readonly` statement.
+
+    A `readonly NAME="${NAME:-default}"` is an imported value (the
+    environment block); any other is a constant.
+
+    Args:
+        node: The statement.
+        name: The variable's name.
+
+    Returns:
+        The environment block or the constants.
+    """
     if not name:
         return "environment"
     text = [
@@ -136,7 +184,16 @@ def _readonly_group(node: Node, name: str) -> str:
 
 
 def _command_group(node: Node) -> str:
-    """The group of an ordinary command, by the command it runs."""
+    """The group of an ordinary command, by the command it runs.
+
+    The group of an ordinary command, by the command it runs.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The name of the group.
+    """
     word = literal(node.words_[0])
     if word is None:
         return "environment"
@@ -156,7 +213,17 @@ def _command_group(node: Node) -> str:
 
 
 def _declared_name(node: Node) -> str:
-    """The variable a declaration names: the first argument that is a name or an assignment."""
+    """The variable a declaration names.
+
+    The variable a declaration names: the first argument that is a name
+    or an assignment.
+
+    Args:
+        node: The statement.
+
+    Returns:
+        The first argument that is a name or assignment, or empty.
+    """
     for word in node.words_[1:]:
         match = re.match(r"^([A-Za-z_]\w*)(\+?=|$)", word.text)
         if match:
@@ -165,7 +232,18 @@ def _declared_name(node: Node) -> str:
 
 
 def _group_start(source: SourceFile, line: int) -> int:
-    """The first line of the comment block directly above the statement, or the statement's own line."""
+    """The first line of a statement or of the comment block above it.
+
+    The first line of the comment block directly above the statement, or
+    the statement's own line.
+
+    Args:
+        source: The file being judged.
+        line: The line of the statement.
+
+    Returns:
+        The line number.
+    """
     tree, start = source.outline, line
     while start > 1:
         above = source.lines[start - 2]
@@ -179,12 +257,15 @@ def _group_start(source: SourceFile, line: int) -> int:
 
 
 class Lay002(Rule):
-    """Top-level groups are separated by exactly one blank line, and there
+    """Top-level groups are separated by exactly one blank line.
+
+    Top-level groups are separated by exactly one blank line, and there
     is none inside a group. The groups are: the strict-mode line; the
     version guard; the `shopt` and locale lines; the environment block
     (`readonly NAME="${NAME:-...}"`); the other constants and state;
     each function; the traps; the entry point A comment block belongs to
-    the statement under it."""
+    the statement under it.
+    """
 
     id = "BSH-LAY-002"
 
@@ -221,7 +302,19 @@ class Lay002(Rule):
     def _blank_lines(
         self, source: SourceFile, previous: Node, current: Node
     ) -> int:
-        """The blank lines between the end of one statement and the start of the group of the next."""
+        """The blank lines between a statement and the next group.
+
+        The blank lines between the end of one statement and the start
+        of the group of the next.
+
+        Args:
+            source: The file being judged.
+            previous: The earlier statement.
+            current: The later statement.
+
+        Returns:
+            The count.
+        """
         start = _group_start(source, current.line)
         return sum(
             1
@@ -274,7 +367,18 @@ class Lay003(TreeRule):
 def _list_findings(
     opener_line: Optional[int], statements: list[Node]
 ) -> list[Finding]:
-    """The statements of one list: none shares a line with the opener or the command before it, none ends in `;`."""
+    """The statements of one list that share a line or end in `;`.
+
+    The statements of one list: none shares a line with the opener or
+    the command before it, none ends in `;`.
+
+    Args:
+        opener_line: The line of the list's opener, or None.
+        statements: The statements.
+
+    Returns:
+        The findings.
+    """
     found = []
     previous_end = opener_line or 0
     for statement in statements:
@@ -301,7 +405,17 @@ def _list_findings(
 
 
 def _lists(tree: Outline):
-    """(the line of the opener or None, the statements) of the script and of every block, branch and loop in it."""
+    """The statement lists of the script and of everything in it.
+
+    (the line of the opener or None, the statements) of the script and
+    of every block, branch and loop in it.
+
+    Args:
+        tree: The parsed script.
+
+    Yields:
+        The (opener line or None, statements) pairs.
+    """
     yield None, tree.script.body
     for node in tree.walk():
         yield from _node_lists(node)
@@ -327,16 +441,29 @@ def _if_lists(node: Node):
 
 
 class Lay004(TreeRule):
-    """One command per line. `;` is used only before `then` and `do`."""
+    """One command per line.
+
+    `;` is used only before `then` and `do`.
+    """
 
     id = "BSH-LAY-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Each command is on its own line: none shares a line with the
+        """Judge the file against BSH-LAY-004.
+
+        Each command is on its own line: none shares a line with the
         opener of its block or with the command before it, and none ends
         in `;` except a background `&`. One finding per line.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         found: list[Finding] = []
         for opener_line, statements in _lists(tree):
@@ -446,9 +573,12 @@ def _adds_level(node: Node) -> bool:
 
 
 class Lay007(TreeRule):
-    """Maximum block nesting depth: `max_nesting_depth`. A function's own
+    """Maximum block nesting depth: `max_nesting_depth`.
+
+    Maximum block nesting depth: `max_nesting_depth`. A function's own
     braces do not count; each `if`, loop, `case`, subshell and group
-    inside does (definition 7)."""
+    inside does (definition 7).
+    """
 
     id = "BSH-LAY-007"
 
@@ -497,14 +627,40 @@ class _Chains(TreeRule):
     what = ""
 
     def limit(self, config: Thresholds) -> int:
+        """The most operands the rule allows.
+
+        Args:
+            config: The thresholds.
+
+        Returns:
+            The limit.
+        """
         raise NotImplementedError
 
     def operands(self, node: Node) -> list[Node]:
+        """The operands of a chain.
+
+        Args:
+            node: The chain.
+
+        Returns:
+            The statements of the list or the stages of the pipeline.
+        """
         return node.items if node.kind == "andor" else node.stages
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
+        """Report each chain with more operands than the limit.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         limit, outcome = self.limit(config), Outcome()
         for node in tree.walk():
             if node.kind == self.kind and len(self.operands(node)) >= 2:
@@ -529,6 +685,14 @@ class Lay008(_Chains):
     what = "commands are chained with && or ||"
 
     def limit(self, config):
+        """The most commands BSH-LAY-008 allows in a list.
+
+        Args:
+            config: The thresholds.
+
+        Returns:
+            The limit.
+        """
         return config.max_list_chain
 
 
@@ -540,6 +704,14 @@ class Lay009(_Chains):
     what = "stages are piped together"
 
     def limit(self, config):
+        """The most stages BSH-LAY-009 allows in a pipeline.
+
+        Args:
+            config: The thresholds.
+
+        Returns:
+            The limit.
+        """
         return config.max_pipeline_stages
 
 

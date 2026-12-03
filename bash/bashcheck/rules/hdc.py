@@ -41,6 +41,14 @@ FEEDS_A_SHELL = tuple(SHELLS) + ("ssh", "eval")
 
 
 def heredocs(tree) -> Iterator[tuple[Node, Redirect]]:
+    """Each here-document of the file with its statement.
+
+    Args:
+        tree: The parsed script.
+
+    Yields:
+        The (statement, redirection) pairs.
+    """
     for node in tree.walk():
         for redirect in node.redirs:
             if redirect.heredoc is not None:
