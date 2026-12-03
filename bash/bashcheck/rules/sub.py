@@ -112,7 +112,7 @@ class Sub003(TreeRule):
 
     @staticmethod
     def _declared_local(scope: Node, before: Node, name: str) -> bool:
-        for n in scope.walk(False):
+        for n in scope.walk(into_substitutions=False):
             if n.kind == "simple" and words_of(n)[:1] == ["local"] and (n.line, n.col) < (before.line, before.col):
                 if any((literal(w) or w.text).split("=", 1)[0] == name for w in n.words_[1:]):
                     return True
@@ -123,7 +123,7 @@ class Sub003(TreeRule):
         """Whether `scope` waits for the background job whose process ID is in `name`, by `wait "${name}"` as a
         condition or on the left of `||` or `&&`."""
         target = f'"${{{name}}}"'
-        return any(Sub003._node_waits(n, target) for n in scope.walk(False))
+        return any(Sub003._node_waits(n, target) for n in scope.walk(into_substitutions=False))
 
     @staticmethod
     def _is_wait(n: Node, target: str) -> bool:

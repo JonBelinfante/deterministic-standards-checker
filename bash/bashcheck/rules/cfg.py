@@ -323,7 +323,7 @@ class Cfg005(TreeRule):
     @staticmethod
     def _words_with_heredocs(node: Node) -> list[Word]:
         """A node's words, and the body of each of its here-documents as one more word."""
-        return list(node.words()) + [Word(r.heredoc["parts"], 0, 0, "", r.line, r.col)
+        return list(node.words()) + [Word(r.heredoc["parts"], 0, 0, "", line=r.line, col=r.col)
                                      for r in node.redirs if r.heredoc is not None and r.heredoc.get("parts")]
 
     @staticmethod
@@ -439,7 +439,7 @@ class Cfg006(TreeRule):
         if node.kind == "simple":
             return node.words_[1:]
         if node.kind == "arith":
-            return [Word(node.parts, 0, 0, node.text, node.line, node.col)]
+            return [Word(node.parts, 0, 0, node.text, line=node.line, col=node.col)]
         return []
 
     @staticmethod
