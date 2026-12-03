@@ -88,6 +88,24 @@ def parse(path):
         return ast.parse(f.read(), path)
 
 
+def resolved(package, node):
+    """The module that a `from` import names, with a relative one resolved against the package."""
+    if not node.level:
+        return node.module or ""
+    parts = package.split(".")
+    parts = parts[: len(parts) - (node.level - 1)]
+    return ".".join(parts + ([node.module] if node.module else []))
+
+
+def queries_the_machine(node):
+    return (isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES
+            and isinstance(node.value, ast.Name) and node.value.id in {"os", "sys", "posix"})
+
+
+def names_a_constant(name):
+    return name == "__all__" or name.isupper() or name.startswith("_") and name[1:].isupper()
+
+
 def imports(module, path, tree):
     """The dotted names this module imports, with relative imports resolved."""
     is_package = os.path.basename(path) == "__init__.py"
@@ -97,11 +115,7 @@ def imports(module, path, tree):
         if isinstance(node, ast.Import):
             found += [a.name for a in node.names]
         elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            if node.level:
-                parts = package.split(".")
-                parts = parts[: len(parts) - (node.level - 1)]
-                base = ".".join(parts + ([node.module] if node.module else []))
+            base = resolved(package, node)
             if node.module is None:
                 found += [f"{base}.{a.name}" for a in node.names]
             else:
@@ -166,8 +180,7 @@ class Determinism(unittest.TestCase):
             for node in ast.walk(parse(path)):
                 if isinstance(node, ast.Name) and node.id in BANNED_NAMES:
                     self.fail(f"{module}:{node.lineno} uses {node.id}")
-                if (isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES
-                        and isinstance(node.value, ast.Name) and node.value.id in {"os", "sys", "posix"}):
+                if queries_the_machine(node):
                     self.fail(f"{module}:{node.lineno} uses {node.value.id}.{node.attr}")
                 if isinstance(node, ast.Constant) and isinstance(node.value, float):
                     self.fail(f"{module}:{node.lineno} has a floating-point number")
@@ -201,8 +214,7 @@ class Determinism(unittest.TestCase):
                     # constants in CAPITALS are tables that are never changed; anything else is state
                     for name in names:
                         with self.subTest(module=module, name=name):
-                            self.assertTrue(name == "__all__" or name.isupper() or name.startswith("_") and name[1:].isupper(),
-                                            f"{module}.{name}")
+                            self.assertTrue(names_a_constant(name), f"{module}.{name}")
 
 
 class TheChecksCanFail(unittest.TestCase):
