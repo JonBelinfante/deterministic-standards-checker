@@ -37,6 +37,8 @@ from bashcheck.statements import (
     words_of,
 )
 
+_SIMPLE = "simple"
+
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
 
@@ -60,7 +62,7 @@ class Err001(Rule):
             return Outcome()
         first = tree.script.body[0]
         if (
-            first.kind == "simple"
+            first.kind == _SIMPLE
             and not first.assigns
             and not first.redirs
             and words_of(first) == STRICT_MODE
@@ -177,7 +179,7 @@ class Err003(TreeRule):
         outcome = Outcome()
         for node in tree.walk():
             if (
-                node.kind != "simple"
+                node.kind != _SIMPLE
                 or not node.words_
                 or node.words_[0].text
                 not in ("local", "declare", "typeset", "readonly", "export")
@@ -192,7 +194,8 @@ class Err003(TreeRule):
                             word.col,
                             f"`{node.words_[0].text}` hides the status of the "
                             "command substitution; "
-                            f"declare `{assigned_name(word)}` first, then assign",
+                            f"declare `{assigned_name(word)}` "
+                            "first, then assign",
                         )
                     )
         return outcome
@@ -457,7 +460,7 @@ class Err006(TreeRule):
                 outcome.applicable = True
                 item = node.items[index + 1]
                 if (
-                    item.kind == "simple"
+                    item.kind == _SIMPLE
                     and not item.assigns
                     and words_of(item) in (["true"], [":"])
                 ):
@@ -472,7 +475,7 @@ class Err006(TreeRule):
 
 
 def _declares(node) -> bool:
-    return node.kind == "simple" and any(
+    return node.kind == _SIMPLE and any(
         assigned_name(word) == "CLEANUP_PATHS"
         for word in assignment_words(node)
     )
@@ -486,7 +489,7 @@ class Err007(Rule):
     """
 
     id = "BSH-ERR-007"
-    DECLARATION = ["declare", "-a", "CLEANUP_PATHS=()"]
+    DECLARATION = ("declare", "-a", "CLEANUP_PATHS=()")
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-ERR-007.
@@ -531,7 +534,10 @@ class Err007(Rule):
         """
         for node in tree.script.body:
             if _declares(node):
-                if words_of(node) == self.DECLARATION and not node.assigns:
+                if (
+                    words_of(node) == list(self.DECLARATION)
+                    and not node.assigns
+                ):
                     return []
                 return [
                     Finding(

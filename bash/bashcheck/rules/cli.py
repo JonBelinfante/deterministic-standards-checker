@@ -37,6 +37,19 @@ from bashcheck.statements import (
 )
 from bashcheck.tier import tier_of
 
+_MAIN = "main"
+_END = "--"
+_OPTIONS = "-*"
+_OTHERS = "*"
+
+_LONG_HELP = "--help"
+_SHORT_HELP = "-h"
+_USAGE_STATUS = "2"
+_DIE = "die"
+_LOG = "log"
+_SIMPLE = "simple"
+_USAGE = "usage"
+
 LONG_OPTION = re.compile(r"^--[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 SHORT_OPTION = re.compile(r"^-[A-Za-z]$")
 SECOND_ARGUMENT = re.compile(r"\$\{?2\b")
@@ -44,7 +57,7 @@ SECOND_ARGUMENT = re.compile(r"\$\{?2\b")
 
 def _statement(node: Node, *words: str) -> bool:
     return (
-        node.kind == "simple"
+        node.kind == _SIMPLE
         and not node.assigns
         and words_of(node) == list(words)
     )
@@ -62,7 +75,7 @@ def _argument_case_of(source: SourceFile) -> Node | None:
     Returns:
         The `case`, or None when there is no `main` or no such `case`.
     """
-    main = functions(source).get("main")
+    main = functions(source).get(_MAIN)
     return argument_case(main) if main is not None else None
 
 
@@ -73,7 +86,7 @@ def _help_branch(case: Node | None) -> Node | None:
                 branch
                 for branch in case.branches
                 if sorted(pattern.text for pattern in branch.patterns)
-                == ["--help", "-h"]
+                == [_LONG_HELP, _SHORT_HELP]
             ),
             None,
         )
@@ -111,7 +124,7 @@ class Cli001(Rule):
         Returns:
             What the rule found.
         """
-        main = functions(source).get("main")
+        main = functions(source).get(_MAIN)
         if main is None:
             return Outcome()
         case = argument_case(main)
@@ -131,7 +144,7 @@ class Cli001(Rule):
             ancestor.kind in ("while", "until")
             for ancestor in _ancestors(case, main)
         )
-        expected = [["usage"], ["return", "0"]] if in_loop else [["usage"]]
+        expected = [[_USAGE], ["return", "0"]] if in_loop else [[_USAGE]]
         if _body_differs(branch, expected):
             text = "`usage` then `return 0`" if in_loop else "`usage` alone"
             return Outcome(
@@ -213,7 +226,7 @@ class Cli002(Rule):
             What the rule found.
         """
         tree = source.outline
-        main = functions(source).get("main")
+        main = functions(source).get(_MAIN)
         if tree is None or main is None:
             return Outcome()
         findings = [
@@ -280,7 +293,7 @@ def _body_findings(
         The findings.
     """
     bodies = [words_of(node) for node in branch.body]
-    if patterns == ("--",) and bodies != [["shift"], ["break"]]:
+    if patterns == (_END,) and bodies != [["shift"], ["break"]]:
         return [
             Finding(
                 branch.line,
@@ -288,8 +301,8 @@ def _body_findings(
                 "the `--` branch is `shift` then `break`",
             )
         ]
-    if patterns in (("-*",), ("*",)) and not (
-        len(bodies) == 1 and bodies[0][:2] == ["die", "2"]
+    if patterns in ((_OPTIONS,), (_OTHERS,)) and not (
+        len(bodies) == 1 and bodies[0][:2] == [_DIE, _USAGE_STATUS]
     ):
         return [
             Finding(
@@ -330,7 +343,12 @@ class Cli003(Rule):
             tuple(pattern.text for pattern in branch.patterns): branch
             for branch in case.branches
         }
-        for patterns in (("-h", "--help"), ("--",), ("-*",), ("*",)):
+        for patterns in (
+            (_SHORT_HELP, _LONG_HELP),
+            (_END,),
+            (_OPTIONS,),
+            (_OTHERS,),
+        ):
             findings += _branch_findings(case, by_pattern, patterns)
         return Outcome(True, findings)
 
@@ -372,10 +390,10 @@ def _dies_with_2(fail: Node) -> bool:
         True for that command.
     """
     return (
-        fail.kind == "simple"
+        fail.kind == _SIMPLE
         and len(fail.words_) == 3
-        and command_name(fail) == "die"
-        and fail.words_[1].text == "2"
+        and command_name(fail) == _DIE
+        and fail.words_[1].text == _USAGE_STATUS
         and fail.words_[2].static_value() is not None
     )
 
@@ -440,7 +458,7 @@ def _exit_constants(
     """
     constants = {}
     for node in tree.script.body:
-        if node.kind != "simple" or command_name(node) != "readonly":
+        if node.kind != _SIMPLE or command_name(node) != "readonly":
             continue
         for word in assignment_words(node):
             name = assigned_name(word)
@@ -510,7 +528,7 @@ def _exit_status_findings(
         return []
     arg = node.words_[1]
     value = arg.static_value()
-    if value in ("0", "1", "2") or _is_named_status(
+    if value in ("0", "1", _USAGE_STATUS) or _is_named_status(
         node, arg, value, constants
     ):
         return []
@@ -544,7 +562,7 @@ def _is_named_status(
         and len(names) == 1
         and (
             names[0] in constants
-            or (names[0] == "status" and enclosing_function(node) == "die")
+            or (names[0] == "status" and enclosing_function(node) == _DIE)
         )
     )
 
@@ -600,7 +618,7 @@ def _to_stderr(redirect) -> bool:
     return (
         redirect.op == ">&"
         and redirect.target is not None
-        and redirect.target.text == "2"
+        and redirect.target.text == _USAGE_STATUS
         and redirect.fd in (None, "1")
     ) or (
         redirect.op in (">", ">>")
@@ -642,7 +660,7 @@ class Cli006(TreeRule):
                     continue
                 outcome.applicable = True
                 if enclosing_function(node) not in (
-                    "log",
+                    _LOG,
                     "end_run_log",
                 ) and not in_version_guard(node):
                     outcome.findings.append(
@@ -678,9 +696,7 @@ class Cli007(TreeRule):
             if command_name(node) != "exit":
                 continue
             outcome.applicable = True
-            if enclosing_function(node) != "die" and not in_version_guard(
-                node
-            ):
+            if enclosing_function(node) != _DIE and not in_version_guard(node):
                 outcome.findings.append(
                     Finding(
                         node.line,
@@ -704,9 +720,9 @@ def _is_option(patterns: list[str]) -> bool:
         True when it is not special and a pattern starts with `-`.
     """
     standard = (
-        patterns in (["-h", "--help"], ["--help", "-h"])
+        patterns in ([_SHORT_HELP, _LONG_HELP], [_LONG_HELP, _SHORT_HELP])
         or len(patterns) == 1
-        and patterns[0] in ("--", "-*", "*")
+        and patterns[0] in (_END, _OPTIONS, _OTHERS)
     )
     return not standard and any(
         pattern.startswith("-") for pattern in patterns
@@ -731,7 +747,7 @@ def _well_formed(patterns: list[str]) -> bool:
         not longs
         or len(longs) + len(shorts) != len(patterns)
         or len(shorts) > 1
-        or "-h" in patterns
+        or _SHORT_HELP in patterns
     )
 
 
@@ -796,27 +812,27 @@ def _function_findings(
         The findings.
     """
     findings = []
-    if "log" in fns and not small and not matches(source, fns["log"], "log"):
+    if _LOG in fns and not small and not matches(source, fns[_LOG], _LOG):
         findings.append(
             Finding(
-                fns["log"].line,
-                fns["log"].col,
+                fns[_LOG].line,
+                fns[_LOG].col,
                 "`log` is not the canonical text",
             )
         )
-    if "die" in fns and not matches(source, fns["die"], "die"):
+    if _DIE in fns and not matches(source, fns[_DIE], _DIE):
         findings.append(
             Finding(
-                fns["die"].line,
-                fns["die"].col,
+                fns[_DIE].line,
+                fns[_DIE].col,
                 "`die` is not the canonical text",
             )
         )
-    if "usage" in fns and not _canonical_usage(fns["usage"]):
+    if _USAGE in fns and not _canonical_usage(fns[_USAGE]):
         findings.append(
             Finding(
-                fns["usage"].line,
-                fns["usage"].col,
+                fns[_USAGE].line,
+                fns[_USAGE].col,
                 "`usage` is not one `cat` of a quoted `USAGE` here-document",
             )
         )
@@ -831,7 +847,7 @@ def _canonical_usage(fn: Node) -> bool:
     )
     if (
         len(body) != 1
-        or body[0].kind != "simple"
+        or body[0].kind != _SIMPLE
         or words_of(body[0]) != ["cat"]
     ):
         return False
@@ -856,7 +872,7 @@ class Cli009(Rule):
     """
 
     id = "BSH-CLI-009"
-    SCRIPT_NAME = ["readonly", 'SCRIPT_NAME="${0##*/}"']
+    SCRIPT_NAME = ("readonly", 'SCRIPT_NAME="${0##*/}"')
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CLI-009.

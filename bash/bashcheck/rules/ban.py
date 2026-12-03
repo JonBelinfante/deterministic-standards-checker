@@ -41,6 +41,10 @@ from bashcheck.outline import Node, Outline, Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 
+_SIMPLE = "simple"
+
+_DASH = "-"
+
 
 class _CommandBan(TreeRule):
     """A rule about certain simple commands.
@@ -305,7 +309,7 @@ class Ban005(_CommandBan):
 
 
 def _command_finding(node):
-    if node.kind != "simple":
+    if node.kind != _SIMPLE:
         return None
     if first_word(node) == "let":
         return Finding(
@@ -421,7 +425,11 @@ class Ban008(_CommandBan):
         index = 0
         while index < len(args):
             text = literal(args[index])
-            if text is None or not text.startswith("-") or text in ("-", "--"):
+            if (
+                text is None
+                or not text.startswith(_DASH)
+                or text in (_DASH, "--")
+            ):
                 break  # options end at the first word that is not one
             if has_short_option(args[index], "r"):
                 return ""
@@ -453,7 +461,7 @@ class Ban009(_TreeBan):
             if node.kind != "pipeline":
                 continue
             for stage in node.stages[1:]:
-                if stage.kind == "simple" and not is_declaration(stage):
+                if stage.kind == _SIMPLE and not is_declaration(stage):
                     name = effective_command(stage)[0]
                     if name is not None and name.rsplit("/", 1)[-1] in SHELLS:
                         found.append(
@@ -490,7 +498,7 @@ def _indirect_reads(tree) -> list[Finding]:
 def _nameref_options(tree) -> list[Finding]:
     found = []
     for node in tree.walk():
-        if node.kind == "simple" and is_declaration(node):
+        if node.kind == _SIMPLE and is_declaration(node):
             for word in node.words_[1:]:
                 option = literal(word)
                 if option is not None and NAMEREF_OPTION.match(option):
@@ -586,7 +594,7 @@ class Ban012(_CommandBan):
                 return (
                     "`echo` takes only literal text; use `printf '%s\\n' ...`"
                 )
-            if text.startswith("-"):
+            if text.startswith(_DASH):
                 return "`echo` takes no options; use `printf`"
         return ""
 
@@ -661,7 +669,9 @@ def runs_command_string(arguments: list[Word]) -> bool:
 
 def _is_shell_option(text) -> bool:
     return (
-        text is not None and text not in ("-", "--") and text[:1] in ("-", "+")
+        text is not None
+        and text not in (_DASH, "--")
+        and text[:1] in (_DASH, "+")
     )
 
 
@@ -675,5 +685,5 @@ def _takes_value(text: str) -> bool:
         True for such an option.
     """
     return text in SHELL_OPTIONS_WITH_VALUE or (
-        text[0] == "-" and text[1:2] != "-" and text[-1] in "oO"
+        text[0] == _DASH and text[1:2] != _DASH and text[-1] in "oO"
     )

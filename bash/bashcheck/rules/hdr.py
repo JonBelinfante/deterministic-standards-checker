@@ -19,6 +19,8 @@ from bashcheck.header import FIELD_NAMES, header_of
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 
+_LIBRARY = "library"
+
 SHEBANG = "#!/usr/bin/env bash"
 SUPPRESSION = re.compile(
     r"shellcheck\s+disable|nolint|noqa|nosec|nosemgrep|pylint:\s*disable|type:\s*ignore|fmt:\s*(off|skip)|"
@@ -48,7 +50,7 @@ class Hdr001(Rule):
         if not source.text:
             return Outcome()
         header = header_of(source)
-        if header.kind == "library":
+        if header.kind == _LIBRARY:
             if header.shebang is not None:
                 return Outcome(
                     True, [Finding(1, 1, "a library has no shebang")]
@@ -93,7 +95,7 @@ class Hdr002(Rule):
                     )
                 ],
             )
-        if field.value not in ("executable", "library"):
+        if field.value not in ("executable", _LIBRARY):
             return Outcome(
                 True,
                 [
@@ -160,7 +162,7 @@ class Hdr004(Rule):
             return Outcome()
         header = header_of(source)
         findings = []
-        if header.kind != "library":
+        if header.kind != _LIBRARY:
             for name in ("Usage", "Exit codes"):
                 if header.field(name) is None:
                     findings.append(

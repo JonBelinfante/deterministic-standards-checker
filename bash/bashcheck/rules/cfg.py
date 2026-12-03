@@ -48,6 +48,21 @@ from bashcheck.statements import (
 )
 from bashcheck.tables import bash_provided, secret_like
 
+_EQUALS = "="
+_DASH = "-"
+_LOCAL = "local"
+_DECLARE = "declare"
+_TYPESET = "typeset"
+_NEWLINE = "\n"
+_TEST = "test"
+_CHECKER = "check_environment"
+_CONFIG_FILE = "CONFIG_FILE"
+
+_ARITH = "arith"
+_FUNCTION = "function"
+_READONLY = "readonly"
+_SIMPLE = "simple"
+
 DEFAULT_OF = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*:?[-=+?](.*)\}$", re.S)
 ALLOWED_HOSTS = ("localhost", "127.0.0.1", "::1")
 ALLOWED_PATHS = (
@@ -87,7 +102,9 @@ def literal_defaults(word: Word) -> list[str]:
     out = []
     static = word.static_value()
     if static is not None:
-        out.append(static.split("=", 1)[1] if "=" in static else static)
+        out.append(
+            static.split(_EQUALS, 1)[1] if _EQUALS in static else static
+        )
     for part in iter_parts(word.parts):
         if part.kind == "param":
             match = DEFAULT_OF.match(part.text)
@@ -117,12 +134,12 @@ def targets_in(node: Node) -> set[str]:
     for sub in node.walk():
         if sub.kind in ("for", "select") and sub.var:
             names.add(sub.var)
-        if sub.kind == "simple":
+        if sub.kind == _SIMPLE:
             names |= _command_targets(sub)
     return names
 
 
-DECLARERS = ("local", "declare", "typeset", "readonly")
+DECLARERS = (_LOCAL, _DECLARE, _TYPESET, _READONLY)
 READERS = ("read", "mapfile", "readarray", "getopts")
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
@@ -150,9 +167,9 @@ def _command_targets(sub: Node) -> set[str]:
 def _declared_names(sub: Node) -> set[str]:
     texts = [literal(word) for word in sub.words_[1:]]
     return {
-        text.split("=", 1)[0]
+        text.split(_EQUALS, 1)[0]
         for text in texts
-        if text and not text.startswith("-")
+        if text and not text.startswith(_DASH)
     }
 
 
@@ -175,7 +192,7 @@ def top_level_declared(source: SourceFile) -> set[str]:
     names: set[str] = set()
 
     def visit(node: Node) -> None:
-        if node.kind == "function":
+        if node.kind == _FUNCTION:
             return
         for word in assignment_words(node):
             names.add(assigned_name(word))
@@ -201,7 +218,7 @@ def targets_in_top_level(source: SourceFile) -> set[str]:
     """
     names: set[str] = set()
     for node in source.outline.script.body:
-        if node.kind != "function":
+        if node.kind != _FUNCTION:
             names |= targets_in(node)
     return names
 
@@ -283,10 +300,10 @@ def _default_findings(node: Node) -> list[Finding]:
 
 def _config_line(node: Node) -> bool:
     return (
-        node.kind == "simple"
+        node.kind == _SIMPLE
         and words_of(node)
         in (["source", '"${CONFIG_FILE}"'], [".", '"${CONFIG_FILE}"'])
-        or node.kind == "test"
+        or node.kind == _TEST
     )
 
 
@@ -320,7 +337,7 @@ class Cfg002(Rule):
         findings = []
         declared: set[str] = set()
         for node in tree.script.body:
-            if node.kind == "function":
+            if node.kind == _FUNCTION:
                 declared.add(node.name)
                 continue
             allowed = set(targets_in(node))
@@ -389,7 +406,7 @@ TLDS = (
     "gov",
     "edu",
     "int",
-    "local",
+    _LOCAL,
     "internal",
     "lan",
     "corp",
@@ -470,7 +487,7 @@ class Cfg003(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "function":
+            if node.kind == _FUNCTION:
                 continue
             for word in node.words():
                 outcome.applicable = True
@@ -526,7 +543,7 @@ def _constant_values(
     return list(assignment_words(node)) + [
         assigned[word.text]
         for word in node.words_[1:]
-        if words[0] == "readonly"
+        if words[0] == _READONLY
         and not assigned_name(word)
         and word.text in assigned
     ]
@@ -535,10 +552,10 @@ def _constant_values(
 def _declares_constant(words: list[str]) -> bool:
     if not words:
         return False
-    if words[0] == "readonly":
+    if words[0] == _READONLY:
         return True
-    return words[0] in ("declare", "typeset") and any(
-        word.startswith("-") and not word.startswith("--") and "r" in word
+    return words[0] in (_DECLARE, _TYPESET) and any(
+        word.startswith(_DASH) and not word.startswith("--") and "r" in word
         for word in words[1:]
     )
 
@@ -589,7 +606,7 @@ class Cfg004(TreeRule):
         # then `readonly name`
         assigned = {}
         for node in tree.walk():
-            if node.kind != "simple":
+            if node.kind != _SIMPLE:
                 continue
             words = words_of(node)
             if not _declares_constant(words):
@@ -696,7 +713,7 @@ class Cfg005(TreeRule):
                 "SCRIPT_NAME"
             }  # the importing script declares it (decision 023)
         outcome = Outcome()
-        for fn in (node for node in tree.walk() if node.kind == "function"):
+        for fn in (node for node in tree.walk() if node.kind == _FUNCTION):
             outcome.applicable = True
             outcome.findings += _reads_in(fn, self.names_in(fn), top)
         outcome.findings = sorted(
@@ -753,7 +770,7 @@ def _option_values(fn: Node):
             continue
         for branch in node.branches:
             if any(
-                pattern.text.startswith("-") for pattern in branch.patterns
+                pattern.text.startswith(_DASH) for pattern in branch.patterns
             ):
                 out += _numeric_assignments(branch)
     return out
@@ -785,7 +802,7 @@ def _numeric_assignments(branch: CaseBranch) -> list[tuple[str, Node]]:
 
 def _requires_integer(node: Node, name: str) -> bool:
     return (
-        node.kind == "simple"
+        node.kind == _SIMPLE
         and command_name(node) == "require_integer"
         and len(node.words_) > 2
         and any(
@@ -795,7 +812,7 @@ def _requires_integer(node: Node, name: str) -> bool:
 
 
 def _tested_as_integer(node: Node, name: str) -> bool:
-    if node.kind != "test":
+    if node.kind != _TEST:
         return False
     text = " ".join(getattr(item, "text", "") for item in node.items)
     return (
@@ -822,19 +839,19 @@ def _uses(nodes: list[Node], name: str, skip: Node) -> list[tuple[int, int]]:
     found = []
     for node in nodes:
         if node is skip or (
-            node.kind == "simple"
+            node.kind == _SIMPLE
             and command_name(node)
             in (
                 "require_integer",
-                "local",
-                "declare",
-                "typeset",
-                "readonly",
+                _LOCAL,
+                _DECLARE,
+                _TYPESET,
+                _READONLY,
                 "export",
             )
         ):
             continue
-        if node.kind == "simple":
+        if node.kind == _SIMPLE:
             found += _arithmetic_assignment_uses(node, name)
         for word in _words_to_search(node):
             found += _uses_in_word(node, word, name)
@@ -853,9 +870,9 @@ def _words_to_search(node: Node):
     Returns:
         The words.
     """
-    if node.kind == "simple":
+    if node.kind == _SIMPLE:
         return node.words_[1:]
-    if node.kind == "arith":
+    if node.kind == _ARITH:
         return [
             Word(node.parts, 0, 0, node.text, line=node.line, col=node.col)
         ]
@@ -878,7 +895,7 @@ def _arithmetic_assignment_uses(node: Node, name: str):
     found = []
     for word in node.assigns:
         for part in word.parts:
-            match = part.kind == "arith" and re.search(
+            match = part.kind == _ARITH and re.search(
                 r"(?<![\w])%s\b" % re.escape(name), part.text
             )
             if match:
@@ -949,9 +966,7 @@ def _in_arithmetic(node: Node, part) -> bool:
     Returns:
         True when the part is arithmetic text.
     """
-    return (
-        node.kind == "arith" and part.kind == "lit"
-    ) or part.kind == "arith"
+    return (node.kind == _ARITH and part.kind == "lit") or part.kind == _ARITH
 
 
 def _bare_position(node: Node, part: Part, before: str) -> tuple[int, int]:
@@ -968,7 +983,7 @@ def _bare_position(node: Node, part: Part, before: str) -> tuple[int, int]:
         The (line, column).
     """
     line = (part.line or node.line) + before.count("\n")
-    col = len(before.rsplit("\n", 1)[-1].encode("utf-8")) + (
+    col = len(before.rsplit(_NEWLINE, 1)[-1].encode("utf-8")) + (
         (part.col or node.col) if "\n" not in before else 1
     )
     return line, col
@@ -1005,12 +1020,7 @@ class Cfg006(TreeRule):
             if name.lower().endswith(INTEGER_SUFFIXES):
                 outcome.applicable = True
                 self._obligation(
-                    outcome,
-                    name,
-                    fns.get("check_environment"),
-                    tree.script,
-                    node,
-                    under,
+                    outcome, name, fns.get(_CHECKER), tree.script, node, under
                 )
         for fn in fns.values():
             for name, assignment in _option_values(fn):
@@ -1098,7 +1108,7 @@ def _required(source: SourceFile) -> list[tuple[Node, str]]:
     return [
         (statement, name)
         for statement, name, default in imports(source)
-        if default == "" and name != "CONFIG_FILE"
+        if default == "" and name != _CONFIG_FILE
     ]
 
 
@@ -1128,11 +1138,7 @@ def _main_findings(main: Node) -> list[Finding]:
     Returns:
         The findings about `main`.
     """
-    calls_at = [
-        node
-        for node in calls(main)
-        if command_name(node) == "check_environment"
-    ]
+    calls_at = [node for node in calls(main) if command_name(node) == _CHECKER]
     loop = next(
         (node for node in main.walk() if node.kind in ("while", "until")), None
     )
@@ -1162,7 +1168,7 @@ def _checks(checker: Node, name: str) -> bool:
 
 def _tested(checker: Node, name: str) -> bool:
     return any(
-        node.kind == "test"
+        node.kind == _TEST
         and [getattr(item, "text", "") for item in node.items]
         == ["-z", '"${%s}"' % name]
         for node in checker.walk()
@@ -1171,7 +1177,7 @@ def _tested(checker: Node, name: str) -> bool:
 
 def _dies(checker: Node, name: str) -> bool:
     return any(
-        node.kind == "simple"
+        node.kind == _SIMPLE
         and len(node.words_) == 3
         and command_name(node) == "die"
         and node.words_[1].text == "2"
@@ -1208,7 +1214,7 @@ class Cfg007(TreeRule):
         """
         fns = functions(source)
         required = _required(source)
-        checker = fns.get("check_environment")
+        checker = fns.get(_CHECKER)
         if not required and checker is None:
             return Outcome()
         findings = _unchecked(required, checker)
@@ -1233,7 +1239,7 @@ def _readers(tree: Outline) -> list[Node]:
     return [
         node
         for node in tree.walk()
-        if node.kind == "simple"
+        if node.kind == _SIMPLE
         and command_name(node) in ("source", ".")
         and not is_import(node)
     ]
@@ -1255,8 +1261,8 @@ def _declared_at(body) -> int | None:
         (
             index
             for index, node in enumerate(body)
-            if node.kind == "simple"
-            and "CONFIG_FILE"
+            if node.kind == _SIMPLE
+            and _CONFIG_FILE
             in " ".join(
                 assigned_name(word) or "" for word in assignment_words(node)
             )
@@ -1283,7 +1289,7 @@ def _after_imports(source: SourceFile, node: Node) -> list[Finding]:
     if [
         statement
         for statement, name, _ in imports(source)
-        if name != "CONFIG_FILE" and statement.line < node.line
+        if name != _CONFIG_FILE and statement.line < node.line
     ]:
         return [
             Finding(
@@ -1333,7 +1339,7 @@ class Cfg008(TreeRule):
     """
 
     id = "BSH-CFG-008"
-    DECLARATION = ["readonly", 'CONFIG_FILE="${CONFIG_FILE:-}"']
+    DECLARATION = (_READONLY, 'CONFIG_FILE="${CONFIG_FILE:-}"')
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -1393,7 +1399,7 @@ class Cfg008(TreeRule):
         )
 
     def _shape(self, node: Node) -> list[Finding]:
-        if words_of(node) != self.DECLARATION or node.assigns:
+        if words_of(node) != list(self.DECLARATION) or node.assigns:
             return [
                 Finding(
                     node.line,

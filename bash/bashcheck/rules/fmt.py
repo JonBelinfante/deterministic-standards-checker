@@ -31,6 +31,9 @@ from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.spacing import first_difference
 
+_SPACE = " "
+_UTF8 = "utf-8"
+
 
 class _NeedsTree(Rule):
     """A rule that works on the outline of a file that parses.
@@ -269,7 +272,7 @@ def _fault(comment, plan, lines) -> Finding | None:
     following = _following_code_line(comment.line, lines)
     base = plan.expected(following) if following is not None else 0
     allowed = [base + offset for offset in _offsets(following, lines)]
-    if len(got) not in allowed or got.strip(" "):
+    if len(got) not in allowed or got.strip(_SPACE):
         return Finding(
             comment.line,
             1,
@@ -493,10 +496,10 @@ def _wrong_gap(text: str, edges: list[tuple[int, int]]) -> int | None:
     """
     for (_, previous_end), (next_start, _) in zip(edges, edges[1:]):
         gap = text[previous_end:next_start]
-        if gap != " ":
+        if gap != _SPACE:
             return (
                 previous_end + 1
-                if gap.startswith(" ") and len(gap) > 1
+                if gap.startswith(_SPACE) and len(gap) > 1
                 else previous_end
             )
     return None
@@ -547,7 +550,7 @@ class Fmt007(_NeedsTree):
             return None
         return Finding(
             part.line,
-            part.col + len(part.text[:offset].encode("utf-8")),
+            part.col + len(part.text[:offset].encode(_UTF8)),
             "write a one-line array as `name=(a b c)`: no space "
             "after `(` or before `)`, one space between elements",
         )
@@ -569,7 +572,7 @@ def _byte_column(lines: list[str], line: int, index: int) -> int:
     Returns:
         The column.
     """
-    return len(lines[line - 1][:index].encode("utf-8")) + 1
+    return len(lines[line - 1][:index].encode(_UTF8)) + 1
 
 
 def _semicolon_faults(source):
@@ -584,7 +587,7 @@ def _semicolon_faults(source):
             yield line, _byte_column(
                 lines, line, len(before.rstrip(" \t"))
             ), "no space before `;`"
-        if not after.startswith(" "):
+        if not after.startswith(_SPACE):
             yield line, col + 1, "one space after `;` before `then` or `do`"
 
 
@@ -614,9 +617,9 @@ def _pattern_fault(
     """
     if branch.paren_pos is None or branch.paren_pos[0] != branch.line:
         return None
-    raw = lines[branch.line - 1].encode("utf-8")
-    start = len(raw[: branch.col - 1].decode("utf-8"))
-    end = len(raw[: branch.paren_pos[1]].decode("utf-8"))
+    raw = lines[branch.line - 1].encode(_UTF8)
+    start = len(raw[: branch.col - 1].decode(_UTF8))
+    end = len(raw[: branch.paren_pos[1]].decode(_UTF8))
     actual = lines[branch.line - 1][start:end]
     canonical = " | ".join(pattern.text for pattern in branch.patterns) + ")"
     if actual == canonical:

@@ -24,10 +24,12 @@ from bashcheck.effects import (
 from bashcheck.header import header_of
 from bashcheck.names import read_verb
 from bashcheck.outline import Node, Outline, Part
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assignment_words, iter_parts
 from bashcheck.tables import BUILTINS, PORTABILITY_COMMANDS
+
+_FUNCTION = "function"
 
 POSITIONAL = re.compile(r"^\$\{?[#!]?([0-9]+)")
 
@@ -64,7 +66,7 @@ def _collect_uses(
         fn: The function; others nested in it are left out.
         found: The uses, added to in place.
     """
-    if node.kind == "function" and node is not fn:
+    if node.kind == _FUNCTION and node is not fn:
         return
     found += _uses_in(node)
     for child in node.children():
@@ -177,7 +179,7 @@ class Fun001(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for fn in (node for node in tree.walk() if node.kind == "function"):
+        for fn in (node for node in tree.walk() if node.kind == _FUNCTION):
             outcome.applicable = True
             if fn.name != "main":
                 outcome.findings += _function_findings(fn)
@@ -206,7 +208,7 @@ class Fun002(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for fn in (found for found in tree.walk() if found.kind == "function"):
+        for fn in (found for found in tree.walk() if found.kind == _FUNCTION):
             outcome.applicable = True
             count = max(
                 [
@@ -252,7 +254,7 @@ class Fun003(TreeRule):
         """
         required = set(header_of(source).requires or [])
         outcome = Outcome()
-        for fn in (node for node in tree.walk() if node.kind == "function"):
+        for fn in (node for node in tree.walk() if node.kind == _FUNCTION):
             outcome.applicable = True
             if (
                 fn.name in BUILTINS

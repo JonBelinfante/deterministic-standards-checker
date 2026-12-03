@@ -26,6 +26,16 @@ from bashcheck.outline import Node, Outline
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule, plural
 from bashcheck.sources import SourceFile
 
+_WHILE = "while"
+_UNTIL = "until"
+_FOR = "for"
+_SELECT = "select"
+_FUNCTION = "function"
+_CASE = "case"
+
+_ENVIRONMENT = "environment"
+_IF = "if"
+
 
 def _end_line(node: Node) -> int:
     """The last line of a statement, here-documents included.
@@ -104,12 +114,12 @@ def _group(node: Node) -> str:
         The name of the group.
     """
     node = _negated_command(node)
-    if node.kind == "function":
+    if node.kind == _FUNCTION:
         return "function " + node.name
-    if node.kind == "if":
-        return "guard" if is_version_guard(node) else "environment"
+    if node.kind == _IF:
+        return "guard" if is_version_guard(node) else _ENVIRONMENT
     if node.kind != "simple" or not node.words_:
-        return "environment"
+        return _ENVIRONMENT
     return _simple_group(node)
 
 
@@ -131,7 +141,7 @@ def _simple_group(node: Node) -> str:
     if is_declaration(node):
         return _declaration_group(node)
     if is_let(node):
-        return "environment"
+        return _ENVIRONMENT
     return _command_group(node)
 
 
@@ -153,7 +163,7 @@ def _declaration_group(node: Node) -> str:
         return "runtime"
     if name in STATE_NAMES:
         return "constants"
-    return "other" if name else "environment"
+    return "other" if name else _ENVIRONMENT
 
 
 def _readonly_group(node: Node, name: str) -> str:
@@ -170,7 +180,7 @@ def _readonly_group(node: Node, name: str) -> str:
         The environment block or the constants.
     """
     if not name:
-        return "environment"
+        return _ENVIRONMENT
     text = [
         word.text for word in node.words_[1:] if word.text.startswith(name)
     ][
@@ -179,7 +189,7 @@ def _readonly_group(node: Node, name: str) -> str:
     shaped = re.match(
         re.escape(name) + r'\+?=["]?\$\{' + re.escape(name) + r":[-?]", text
     )
-    return "environment" if shaped else "constants"
+    return _ENVIRONMENT if shaped else "constants"
 
 
 def _command_group(node: Node) -> str:
@@ -195,7 +205,7 @@ def _command_group(node: Node) -> str:
     """
     word = literal(node.words_[0])
     if word is None:
-        return "environment"
+        return _ENVIRONMENT
     if word == "set":
         return "strict"
     if word in ("shopt", "export"):
@@ -348,9 +358,9 @@ class Lay003(TreeRule):
         outcome = Outcome(applicable=True)
         for node in tree.walk():
             positions = []
-            if node.kind == "if":
+            if node.kind == _IF:
                 positions = [branch.then_pos for branch in node.branches]
-            elif node.kind in ("while", "until", "for", "select"):
+            elif node.kind in (_WHILE, _UNTIL, _FOR, _SELECT):
                 positions = [node.do_pos]
             for line, col in positions:
                 if source.lines[line - 1][: col - 1].strip() == "":
@@ -427,11 +437,11 @@ def _lists(tree: Outline):
 def _node_lists(node: Node):
     if node.kind in ("group", "subshell"):
         yield node.line, node.body
-    elif node.kind == "if":
+    elif node.kind == _IF:
         yield from _if_lists(node)
-    elif node.kind in ("while", "until", "for", "select"):
+    elif node.kind in (_WHILE, _UNTIL, _FOR, _SELECT):
         yield node.do_pos[0], node.body
-    elif node.kind == "case":
+    elif node.kind == _CASE:
         for branch in node.branches:
             yield None, branch.body  # the pattern line is LAY-011's
 
@@ -547,7 +557,7 @@ class Lay006(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "function":
+            if node.kind == _FUNCTION:
                 outcome.applicable = True
                 lines = node.end_line - node.line + 1
                 if lines > config.max_function_lines:
@@ -564,18 +574,10 @@ class Lay006(TreeRule):
 
 
 def _adds_level(node: Node) -> bool:
-    if node.kind in (
-        "while",
-        "until",
-        "for",
-        "select",
-        "case",
-        "subshell",
-        "if",
-    ):
+    if node.kind in (_WHILE, _UNTIL, _FOR, _SELECT, _CASE, "subshell", _IF):
         return True
     return node.kind == "group" and not (
-        node.parent is not None and node.parent.kind == "function"
+        node.parent is not None and node.parent.kind == _FUNCTION
     )
 
 
@@ -801,7 +803,7 @@ class Lay011(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "case":
+            if node.kind != _CASE:
                 continue
             for branch in node.branches:
                 outcome.applicable = True

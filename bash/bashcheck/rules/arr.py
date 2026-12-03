@@ -30,7 +30,7 @@ from bashcheck.commands import (
 from bashcheck.config import Thresholds
 from bashcheck.libraries import RUNTIME_STATE, imports_runtime
 from bashcheck.outline import Node, Outline, Word
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -41,8 +41,16 @@ from bashcheck.statements import (
     param_name,
 )
 
+_MAPFILE = "mapfile"
+_READARRAY = "readarray"
+_READONLY = "readonly"
+_PARAM = "param"
+
+_DASH = "-"
+_SIMPLE = "simple"
+
 GLOB = re.compile(r"[*?\[]")
-DECLARERS = ("local", "declare", "typeset", "readonly", "export")
+DECLARERS = ("local", "declare", "typeset", _READONLY, "export")
 SUBSCRIPTED = re.compile(
     r"^\$(\{[#!]?)?([A-Za-z_][A-Za-z0-9_]*)(\[([^\]]*)\])?"
 )
@@ -79,7 +87,7 @@ def declared_as_array(node: Node) -> set[str]:
     Returns:
         The names, empty when none is declared as an array.
     """
-    if node.kind != "simple" or command_name(node) not in DECLARERS:
+    if node.kind != _SIMPLE or command_name(node) not in DECLARERS:
         return set()
     if not _has_array_flag(node):
         return set()
@@ -90,7 +98,7 @@ def _has_array_flag(node: Node) -> bool:
     flags = [
         literal(word) or ""
         for word in node.words_[1:]
-        if (literal(word) or "").startswith("-")
+        if (literal(word) or "").startswith(_DASH)
     ]
     return any(set(flag[1:]) & {"a", "A"} for flag in flags)
 
@@ -107,7 +115,7 @@ def _declared_names(node: Node) -> set[str]:
     names = set()
     for word in node.words_[1:]:
         text = literal(word) if "=" not in word.text else word.text
-        if text and not text.startswith("-"):
+        if text and not text.startswith(_DASH):
             names.add(text.split("=", 1)[0])
     return names
 
@@ -123,7 +131,7 @@ def array_names(tree: Outline) -> set[str]:
     """
     names: set[str] = set()
     for node in tree.walk():
-        if node.kind != "simple":
+        if node.kind != _SIMPLE:
             continue
         names |= declared_as_array(node)
         names |= {assigned_name(word) for word in array_words(node)}
@@ -161,7 +169,7 @@ def _filled_names(node: Node) -> set[str]:
         The names.
     """
     name = command_name(node)
-    if name in ("mapfile", "readarray"):
+    if name in (_MAPFILE, _READARRAY):
         target = mapfile_target(node)
         return {literal(target)} if target is not None else set()
     if name == "read":
@@ -175,7 +183,7 @@ def _read_array_targets(node: Node) -> set[str]:
         literal(args[index + 1]) or ""
         for index, word in enumerate(args)
         if literal(word)
-        and literal(word).startswith("-")
+        and literal(word).startswith(_DASH)
         and "a" in literal(word)[1:]
         and index + 1 < len(args)
     }
@@ -214,7 +222,7 @@ def _unsafe(element: Word) -> str | None:
     for index, part in enumerate(element.parts):
         if index == 0 and part.kind == "lit":
             part = _without_subscript(part)
-        if part.kind in ("param", "cmdsub", "backtick", "arith", "procsub"):
+        if part.kind in (_PARAM, "cmdsub", "backtick", "arith", "procsub"):
             return (
                 "an array element with an unquoted expansion splits "
                 "into several elements; quote it"
@@ -252,10 +260,10 @@ def _has_t(node: Node) -> bool:
     options = [
         literal(word) or ""
         for word in node.words_[1:]
-        if (literal(word) or "").startswith("-")
+        if (literal(word) or "").startswith(_DASH)
     ]
     return any(
-        option.startswith("-")
+        option.startswith(_DASH)
         and not option.startswith("--")
         and "t" in option[1:]
         for option in options
@@ -343,19 +351,19 @@ class Arr001(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "simple":
+            if node.kind != _SIMPLE:
                 continue
             for word in array_words(node):
                 outcome.applicable = True
                 outcome.findings += _element_findings(word)
-            if command_name(node) in ("mapfile", "readarray"):
+            if command_name(node) in (_MAPFILE, _READARRAY):
                 outcome.applicable = True
                 _mapfile(node, outcome)
         return outcome
 
 
 def _why(part, quoted: bool, names: set[str]) -> str | None:
-    if part.kind != "param":
+    if part.kind != _PARAM:
         return None
     match = SUBSCRIPTED.match(part.text)
     if not match or match.group(2) not in names:
@@ -460,7 +468,7 @@ def _collect(
     declared: dict[str, list[tuple[int, int, set[str]]]] = {}
     uses: list[tuple[Node, str, int, int]] = []
     for node in tree.walk():
-        if node.kind != "simple":
+        if node.kind != _SIMPLE:
             continue
         scope = enclosing_function(node) or ""
         for name in declared_as_array(node):
@@ -478,7 +486,7 @@ def _uses_in(node: Node) -> list[tuple[Node, str, int, int]]:
             (node, assigned_name(word), word.line, word.col)
             for word in array_words(node)
         ]
-    if command_name(node) in ("mapfile", "readarray"):
+    if command_name(node) in (_MAPFILE, _READARRAY):
         target = mapfile_target(node)
         if target is not None:
             uses.append((node, literal(target), target.line, target.col))
@@ -572,7 +580,7 @@ class Arr003(TreeRule):
 def _finding(node: Node) -> Finding | None:
     command = command_name(node)
     if enclosing_function(node) is not None:
-        if command in ("declare", "typeset", "readonly", "export"):
+        if command in ("declare", "typeset", _READONLY, "export"):
             return Finding(
                 node.line,
                 node.col,
@@ -599,7 +607,7 @@ def _top_level_finding(
         The finding, or None.
     """
     names = {name for name in names if name != "CLEANUP_PATHS"}
-    if names and not (command == "readonly" and declared_as_array(node)):
+    if names and not (command == _READONLY and declared_as_array(node)):
         return Finding(
             node.line,
             node.col,
@@ -637,7 +645,7 @@ class Arr004(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "simple":
+            if node.kind != _SIMPLE:
                 continue
             if not (array_words(node) or declared_as_array(node)):
                 continue
@@ -678,7 +686,7 @@ class Arr005(TreeRule):
                 continue
             outcome.applicable = True
             if any(
-                part.kind == "param" for part in iter_parts(word.parts)
+                part.kind == _PARAM for part in iter_parts(word.parts)
             ) and not self.ARRAY_FORM.match(word.text):
                 outcome.findings.append(
                     Finding(
@@ -712,7 +720,7 @@ class Arr006(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "simple":
+            if node.kind != _SIMPLE:
                 continue
             for word in assignment_words(node):
                 if assigned_name(word) != "IFS":

@@ -20,8 +20,11 @@ from typing import Iterator
 from bashcheck.commands import SHELLS, effective_command
 from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline, Redirect
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
+
+_BODY_LINE = "body_line"
+_END_LINE = "end_line"
 
 GENERIC_DELIMITERS = (
     "EOF",
@@ -127,12 +130,12 @@ class Hdc002(TreeRule):
                         "`<<` with the body at column 1",
                     )
                 )
-            elif not source.lines[redirect.heredoc["end_line"] - 1].startswith(
+            elif not source.lines[redirect.heredoc[_END_LINE] - 1].startswith(
                 redirect.heredoc["delimiter"]
             ):
                 outcome.findings.append(
                     Finding(
-                        redirect.heredoc["end_line"],
+                        redirect.heredoc[_END_LINE],
                         1,
                         "the closing delimiter starts at column 1",
                     )
@@ -199,9 +202,7 @@ class Hdc004(TreeRule):
         outcome = Outcome()
         for _, redirect in heredocs(tree):
             outcome.applicable = True
-            lines = (
-                redirect.heredoc["end_line"] - redirect.heredoc["body_line"]
-            )
+            lines = redirect.heredoc[_END_LINE] - redirect.heredoc[_BODY_LINE]
             if lines > config.max_heredoc_lines:
                 outcome.findings.append(
                     Finding(

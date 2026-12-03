@@ -26,9 +26,16 @@ from bashcheck.commands import calls, command_name, literal
 from bashcheck.config import Thresholds
 from bashcheck.libraries import is_runtime_path
 from bashcheck.outline import Node, Outline, Part, Word
-from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import function_body, iter_parts, words_of
+
+_DASH = "-"
+_FOR = "for"
+
+_SIMPLE = "simple"
+_UNTIL = "until"
+_WHILE = "while"
 
 VARIABLE = re.compile(r'^"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?$')
 ARITH_COMPARISON = re.compile(
@@ -43,7 +50,7 @@ def _ifs(tree) -> list[Node]:
 
 def _is_colon(node: Node) -> bool:
     return (
-        node.kind == "simple"
+        node.kind == _SIMPLE
         and not node.assigns
         and not node.redirs
         and words_of(node) == [":"]
@@ -282,7 +289,7 @@ def _bodies(node: Node) -> list[list[Node]]:
         return [branch.body for branch in node.branches] + (
             [node.else_body] if node.else_body is not None else []
         )
-    if node.kind in ("while", "until", "for", "select", "group"):
+    if node.kind in (_WHILE, _UNTIL, _FOR, "select", "group"):
         return [node.body]
     return []
 
@@ -432,7 +439,7 @@ def _options(cond: Node) -> list[str]:
     return [
         literal(word)
         for word in cond.words_[1:]
-        if (literal(word) or "").startswith("-")
+        if (literal(word) or "").startswith(_DASH)
     ]
 
 
@@ -440,7 +447,7 @@ def _names(cond: Node) -> list[Word]:
     return [
         word
         for word in cond.words_[1:]
-        if not (literal(word) or "-").startswith("-")
+        if not (literal(word) or _DASH).startswith(_DASH)
     ]
 
 
@@ -477,10 +484,10 @@ class Flo007(TreeRule):
         """
         outcome = Outcome()
         for loop in tree.walk():
-            if loop.kind != "while":
+            if loop.kind != _WHILE:
                 continue
             for cond in loop.cond:
-                if cond.kind != "simple" or command_name(cond) != "read":
+                if cond.kind != _SIMPLE or command_name(cond) != "read":
                     continue
                 outcome.applicable = True
                 if not _canonical_read(cond):
@@ -504,14 +511,14 @@ def _is_endless(loop: Node) -> bool:
         True for `while true`, `while :` or `until false`.
     """
     if (
-        loop.kind not in ("while", "until")
+        loop.kind not in (_WHILE, _UNTIL)
         or len(loop.cond) != 1
-        or loop.cond[0].kind != "simple"
+        or loop.cond[0].kind != _SIMPLE
     ):
         return False
     words = words_of(loop.cond[0])
-    return (loop.kind == "while" and words in (["true"], [":"])) or (
-        loop.kind == "until" and words == ["false"]
+    return (loop.kind == _WHILE and words in (["true"], [":"])) or (
+        loop.kind == _UNTIL and words == ["false"]
     )
 
 
@@ -529,7 +536,7 @@ def _exits(node: Node, nested: bool) -> bool:
     Returns:
         True for `return`, `exit` or a `break` of this loop.
     """
-    if node.kind != "simple":
+    if node.kind != _SIMPLE:
         return False
     name = command_name(node)
     return name in ("return", "exit") or (name == "break" and not nested)
@@ -579,7 +586,7 @@ class Flo008(TreeRule):
                 return True
             if node.kind == "function":
                 continue
-            inside = nested or node.kind in ("while", "until", "for", "select")
+            inside = nested or node.kind in (_WHILE, _UNTIL, _FOR, "select")
             for lst in node.body_lists():
                 if self._leaves(lst, inside):
                     return True
@@ -629,7 +636,7 @@ def _glob_words(loop: Node) -> list[Word]:
     Returns:
         The words.
     """
-    if loop.kind != "for" or not loop.items:
+    if loop.kind != _FOR or not loop.items:
         return []
     return [
         word
