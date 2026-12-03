@@ -20,6 +20,7 @@ __all__ = [
 from dataclasses import dataclass
 import re
 
+from bashcheck.outline import Outline
 from bashcheck.sources import SourceFile
 
 FIELD_NAMES = (
@@ -178,7 +179,7 @@ def _comment_block(lines: list[str], start: int, limit: int) -> list[int]:
     return block
 
 
-def executable_tree(source: SourceFile):
+def executable_tree(source: SourceFile) -> Outline | None:
     """Give the outline of an executable that has a statement.
 
     An executable is any file not declared a library. A file that does
