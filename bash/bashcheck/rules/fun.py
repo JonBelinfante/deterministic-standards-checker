@@ -59,7 +59,7 @@ def _uses_in(node: Node) -> list:
     """The positional parameters among the words of one node."""
     local_values = set()
     if node.kind == "simple" and command_name(node) == "local":
-        local_values = {id(w) for w in assignment_words(node)}
+        local_values = {id(assigned) for assigned in assignment_words(node)}
     found = []
     for word in node.words():
         for part in iter_parts(word.parts):
@@ -73,9 +73,9 @@ def _positional_number(part: Part):
     """(the parameter number, or None for `$#` and `$*`) when the part is a positional parameter; None otherwise."""
     if part.kind != "param":
         return None
-    m = POSITIONAL.match(part.text)
-    if m and m.group(1) != "0":
-        return (int(m.group(1)),)
+    match = POSITIONAL.match(part.text)
+    if match and match.group(1) != "0":
+        return (int(match.group(1)),)
     if part.text in ("$#", "${#}", "$*", "${*}"):
         return (None,)
     return None
@@ -151,10 +151,14 @@ class Fun002(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for fn in (n for n in tree.walk() if n.kind == "function"):
+        for fn in (found for found in tree.walk() if found.kind == "function"):
             outcome.applicable = True
             count = max(
-                [n for _, n, _ in positional_uses(fn) if n is not None],
+                [
+                    found
+                    for _, found, _ in positional_uses(fn)
+                    if found is not None
+                ],
                 default=0,
             )
             if count > config.max_function_params:

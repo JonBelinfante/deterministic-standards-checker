@@ -90,9 +90,9 @@ def _strict_off(node, texts: list) -> list[Finding]:
     return found
 
 
-def _off_option(node, texts: list, i: int, text: str) -> list[Finding]:
+def _off_option(node, texts: list, index: int, text: str) -> list[Finding]:
     if text == "+o":
-        if i + 1 < len(texts) and texts[i + 1] in (
+        if index + 1 < len(texts) and texts[index + 1] in (
             "pipefail",
             "errexit",
             "nounset",
@@ -101,7 +101,7 @@ def _off_option(node, texts: list, i: int, text: str) -> list[Finding]:
                 Finding(
                     node.line,
                     node.col,
-                    f"`set +o {texts[i + 1]}` turns strict mode off",
+                    f"`set +o {texts[index + 1]}` turns strict mode off",
                 )
             ]
         return []
@@ -128,7 +128,7 @@ class Err002(Rule):
         for node in calls(tree):
             name, args = effective_command(node)
             if name == "set":
-                findings += _strict_off(node, [literal(a) for a in args])
+                findings += _strict_off(node, [literal(word) for word in args])
         return Outcome(True, findings)
 
 
@@ -192,7 +192,7 @@ def _judge_mktemp(node, made: set) -> list[Finding]:
     follower = next_statement(holder)
     pattern = r'CLEANUP_PATHS\+=\(\s*"\$\{%s\}"\s*\)' % re.escape(name)
     if follower is None or not any(
-        re.fullmatch(pattern, w.text) for w in follower.assigns
+        re.fullmatch(pattern, follow.text) for follow in follower.assigns
     ):
         return [
             Finding(
@@ -254,37 +254,40 @@ class Err004(TreeRule):
 
 def _word_holding(holder, node):
     """The assignment word of a statement that contains this command, or None."""
-    for w in assignment_words(holder):
-        last_line = w.line + w.text.count("\n")
-        if w.line == last_line:
-            inside = node.line == w.line and w.col < node.col < w.col + len(
-                w.text.encode("utf-8")
+    for word in assignment_words(holder):
+        last_line = word.line + word.text.count("\n")
+        if word.line == last_line:
+            inside = (
+                node.line == word.line
+                and word.col
+                < node.col
+                < word.col + len(word.text.encode("utf-8"))
             )
         else:
-            inside = w.line <= node.line <= last_line
+            inside = word.line <= node.line <= last_line
         if inside:
-            return w
+            return word
     return None
 
 
 def _recursive(args: list) -> bool:
     return any(
-        has_short_option(a, "r")
-        or has_short_option(a, "R")
-        or literal(a) == "--recursive"
-        for a in args
+        has_short_option(word, "r")
+        or has_short_option(word, "R")
+        or literal(word) == "--recursive"
+        for word in args
     )
 
 
 def _operands(args: list) -> list:
     """The arguments that are not options: everything after `--`, and any word that does not start with `-`."""
     operands, ended = [], False
-    for a in args:
-        text = literal(a)
+    for word in args:
+        text = literal(word)
         if not ended and text == "--":
             ended = True
         elif ended or text is None or not text.startswith("-"):
-            operands.append(a)
+            operands.append(word)
     return operands
 
 
@@ -371,7 +374,8 @@ class Err006(TreeRule):
 
 def _declares(node) -> bool:
     return node.kind == "simple" and any(
-        assigned_name(w) == "CLEANUP_PATHS" for w in assignment_words(node)
+        assigned_name(word) == "CLEANUP_PATHS"
+        for word in assignment_words(node)
     )
 
 

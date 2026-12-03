@@ -71,7 +71,9 @@ class _CommandBan(TreeRule):
             detail = self.problem(node)
             if detail:
                 outcome.findings.append(Finding(node.line, node.col, detail))
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
@@ -86,7 +88,11 @@ class _TreeBan(Rule):
         if tree is None or not tree.script.body:
             return Outcome()
         return Outcome(
-            True, sorted(self.find(tree), key=lambda f: (f.line, f.column))
+            True,
+            sorted(
+                self.find(tree),
+                key=lambda finding: (finding.line, finding.column),
+            ),
         )
 
 
@@ -115,9 +121,11 @@ class Ban002(_TreeBan):
 
     def find(self, tree):
         return [
-            Finding(p.line, p.col, "backticks are not allowed; use `$(...)`")
-            for p, _ in tree.parts()
-            if p.kind == "backtick"
+            Finding(
+                part.line, part.col, "backticks are not allowed; use `$(...)`"
+            )
+            for part, _ in tree.parts()
+            if part.kind == "backtick"
         ]
 
 
@@ -202,9 +210,9 @@ class Ban006(_TreeBan):
 
     def find(self, tree):
         found = [
-            Finding(p.line, p.col, "`$[ ]` is obsolete; use `$(( ))`")
-            for p, _ in tree.parts()
-            if p.kind == "arith" and p.text.startswith("$[")
+            Finding(part.line, part.col, "`$[ ]` is obsolete; use `$(( ))`")
+            for part, _ in tree.parts()
+            if part.kind == "arith" and part.text.startswith("$[")
         ]
         for node in tree.walk():
             finding = _command_finding(node)
@@ -252,16 +260,16 @@ class Ban008(_CommandBan):
         name, args = effective_command(
             node
         )  # the subject is `read`, so this is a `read` command
-        i = 0
-        while i < len(args):
-            text = literal(args[i])
+        index = 0
+        while index < len(args):
+            text = literal(args[index])
             if text is None or not text.startswith("-") or text in ("-", "--"):
                 break  # options end at the first word that is not one
-            if has_short_option(args[i], "r"):
+            if has_short_option(args[index], "r"):
                 return ""
             if text[-1] in READ_OPTIONS_WITH_A_VALUE:
-                i += 1  # the option's value
-            i += 1
+                index += 1  # the option's value
+            index += 1
         return "`read` must have `-r`, or a backslash in the input is lost"
 
 
@@ -298,8 +306,8 @@ def _indirect_reads(tree) -> list[Finding]:
     found = []
     for part, _ in tree.parts():
         if part.kind == "param":
-            m = INDIRECT.match(part.text)
-            if m and not re.match(r"^\[[@*]\]|^[*@]$", m.group(2)):
+            match = INDIRECT.match(part.text)
+            if match and not re.match(r"^\[[@*]\]|^[*@]$", match.group(2)):
                 found.append(
                     Finding(
                         part.line,

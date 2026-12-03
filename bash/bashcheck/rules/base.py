@@ -118,6 +118,6 @@ class CommandRule(TreeRule):
         raise NotImplementedError
 
 
-def plural(n: int, noun: str) -> str:
+def plural(count: int, noun: str) -> str:
     """`1 blank line`, `2 blank lines`: a count and its noun, for finding details."""
-    return f"{n} {noun}" + ("" if n == 1 else "s")
+    return f"{count} {noun}" + ("" if count == 1 else "s")

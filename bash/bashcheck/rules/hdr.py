@@ -195,11 +195,11 @@ class Hdr005(Rule):
             return Outcome()
         findings = [
             Finding(
-                c.line,
-                c.col,
+                comment.line,
+                comment.col,
                 "a comment that switches a check off is not allowed",
             )
-            for c in tree.comments
-            if SUPPRESSION.search(c.text)
+            for comment in tree.comments
+            if SUPPRESSION.search(comment.text)
         ]
         return Outcome(True, findings)

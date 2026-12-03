@@ -79,11 +79,15 @@ def literal_defaults(word: Word) -> list[str]:
     static = word.static_value()
     if static is not None:
         out.append(static.split("=", 1)[1] if "=" in static else static)
-    for p in iter_parts(word.parts):
-        if p.kind == "param":
-            m = DEFAULT_OF.match(p.text)
-            if m and "$" not in m.group(1) and "`" not in m.group(1):
-                out.append(m.group(1))
+    for part in iter_parts(word.parts):
+        if part.kind == "param":
+            match = DEFAULT_OF.match(part.text)
+            if (
+                match
+                and "$" not in match.group(1)
+                and "`" not in match.group(1)
+            ):
+                out.append(match.group(1))
     return out
 
 
@@ -116,13 +120,17 @@ def _command_targets(sub: Node) -> set[str]:
 
 
 def _declared_names(sub: Node) -> set[str]:
-    texts = [literal(w) for w in sub.words_[1:]]
-    return {t.split("=", 1)[0] for t in texts if t and not t.startswith("-")}
+    texts = [literal(word) for word in sub.words_[1:]]
+    return {
+        text.split("=", 1)[0]
+        for text in texts
+        if text and not text.startswith("-")
+    }
 
 
 def _read_names(sub: Node) -> set[str]:
-    texts = [literal(w) for w in sub.words_[1:]]
-    return {t for t in texts if t and NAME.fullmatch(t)}
+    texts = [literal(word) for word in sub.words_[1:]]
+    return {text for text in texts if text and NAME.fullmatch(text)}
 
 
 def top_level_declared(source: SourceFile) -> set[str]:
@@ -132,8 +140,8 @@ def top_level_declared(source: SourceFile) -> set[str]:
     def visit(node: Node) -> None:
         if node.kind == "function":
             return
-        for w in assignment_words(node):
-            names.add(assigned_name(w))
+        for word in assignment_words(node):
+            names.add(assigned_name(word))
         for child in node.children():
             visit(child)
         for statements in node.substitutions():
@@ -178,7 +186,7 @@ class Cfg001(TreeRule):
                 if not secret_like(name):
                     continue
                 outcome.applicable = True
-                if any(v != "" for v in literal_defaults(word)):
+                if any(value != "" for value in literal_defaults(word)):
                     outcome.findings.append(
                         Finding(
                             word.line,
@@ -190,12 +198,14 @@ class Cfg001(TreeRule):
 
 
 def _is_import(source: SourceFile, node: Node) -> bool:
-    return any(n is node for n, _, _ in imports(source))
+    return any(imported is node for imported, _, _ in imports(source))
 
 
 def _assigned_under(node: Node) -> set[str]:
     return {
-        assigned_name(w) for sub in node.walk() for w in assignment_words(sub)
+        assigned_name(word)
+        for sub in node.walk()
+        for word in assignment_words(sub)
     }
 
 
@@ -246,7 +256,9 @@ class Cfg002(Rule):
                 continue
             allowed = set(targets_in(node))
             if _is_import(source, node):
-                allowed |= {param_name(p) for p in expansions(node.words_[1])}
+                allowed |= {
+                    param_name(part) for part in expansions(node.words_[1])
+                }
                 findings += _default_findings(node)
             findings += self._environment_reads(node, declared | allowed)
             declared |= _assigned_under(node) | allowed
@@ -315,12 +327,12 @@ HOSTNAME = re.compile(
 
 def _address_in_text(text: str) -> Optional[str]:
     """The first URL or IPv4 address in a piece of literal text whose host is not a local one."""
-    for m in URL.finditer(text):
-        if m.group(2).strip("[]") not in ALLOWED_HOSTS:
-            return m.group(0)
-    for m in IPV4.finditer(text):
-        if m.group(1) not in ALLOWED_HOSTS:
-            return m.group(1)
+    for match in URL.finditer(text):
+        if match.group(2).strip("[]") not in ALLOWED_HOSTS:
+            return match.group(0)
+    for match in IPV4.finditer(text):
+        if match.group(1) not in ALLOWED_HOSTS:
+            return match.group(1)
     return None
 
 
@@ -328,9 +340,9 @@ def _hostname(word: Word) -> Optional[str]:
     """The hostname that a wholly literal word is, unless it is a local one."""
     static = word.static_value()
     if static is not None:
-        m = HOSTNAME.match(static)
-        if m and m.group(1).lower() not in ALLOWED_HOSTS:
-            return m.group(1)
+        match = HOSTNAME.match(static)
+        if match and match.group(1).lower() not in ALLOWED_HOSTS:
+            return match.group(1)
     return None
 
 
@@ -372,7 +384,9 @@ class Cfg003(TreeRule):
     @staticmethod
     def address_in(word: Word) -> Optional[str]:
         texts = [
-            p.text for p in iter_parts(word.parts) if p.kind in ("lit", "sq")
+            part.text
+            for part in iter_parts(word.parts)
+            if part.kind in ("lit", "sq")
         ]
         for text in texts:
             found = _address_in_text(text)
@@ -401,8 +415,8 @@ def _declares_constant(words: list[str]) -> bool:
     if words[0] == "readonly":
         return True
     return words[0] in ("declare", "typeset") and any(
-        w.startswith("-") and not w.startswith("--") and "r" in w
-        for w in words[1:]
+        word.startswith("-") and not word.startswith("--") and "r" in word
+        for word in words[1:]
     )
 
 
@@ -458,8 +472,8 @@ def _reads_in(fn: Node, mine: set[str], top: set[str]) -> list[Finding]:
     level does not declare, and Bash does not provide."""
     findings = []
     for node in fn.walk():
-        for w in _words_with_heredocs(node):
-            for part in expansions(w):
+        for word in _words_with_heredocs(node):
+            for part in expansions(word):
                 name = param_name(part)
                 if (
                     name
@@ -521,7 +535,7 @@ class Cfg005(TreeRule):
                 for finding in outcome.findings
             )
         )
-        outcome.findings = [Finding(*t) for t in outcome.findings]
+        outcome.findings = [Finding(*values) for values in outcome.findings]
         return outcome
 
     @staticmethod
@@ -529,8 +543,8 @@ class Cfg005(TreeRule):
         """Names a function sets itself: declared, assigned, or loop and read targets."""
         names = set(targets_in(fn))
         for node in fn.walk():
-            for w in assignment_words(node):
-                names.add(assigned_name(w))
+            for word in assignment_words(node):
+                names.add(assigned_name(word))
         return names
 
 
@@ -561,10 +575,10 @@ def _numeric_assignments(branch) -> list:
     out = []
     for stmt in branch.body:
         for sub in stmt.walk():
-            for w in assignment_words(sub):
-                name = assigned_name(w)
+            for word in assignment_words(sub):
+                name = assigned_name(word)
                 if name.lower().endswith(INTEGER_SUFFIXES) and re.search(
-                    r"\$\{?2\b", w.text
+                    r"\$\{?2\b", word.text
                 ):
                     out.append((name, sub))
     return out
@@ -575,14 +589,16 @@ def _requires_integer(node: Node, name: str) -> bool:
         node.kind == "simple"
         and command_name(node) == "require_integer"
         and len(node.words_) > 2
-        and any(param_name(p) == name for p in expansions(node.words_[2]))
+        and any(
+            param_name(part) == name for part in expansions(node.words_[2])
+        )
     )
 
 
 def _tested_as_integer(node: Node, name: str) -> bool:
     if node.kind != "test":
         return False
-    text = " ".join(getattr(i, "text", "") for i in node.items)
+    text = " ".join(getattr(item, "text", "") for item in node.items)
     return (
         "=~" in text
         and bool(re.search(r"\$\{?%s\b" % re.escape(name), text))
@@ -611,8 +627,8 @@ def _uses(nodes: list, name: str, skip: Node):
             continue
         if node.kind == "simple":
             found += _arithmetic_assignment_uses(node, name)
-        for w in _words_to_search(node):
-            found += _uses_in_word(node, w, name)
+        for word in _words_to_search(node):
+            found += _uses_in_word(node, word, name)
     return sorted(found)
 
 
@@ -632,15 +648,15 @@ def _arithmetic_assignment_uses(node: Node, name: str):
     found = []
     for word in node.assigns:
         for part in word.parts:
-            m = part.kind == "arith" and re.search(
+            match = part.kind == "arith" and re.search(
                 r"(?<![\w])%s\b" % re.escape(name), part.text
             )
-            if m:
+            if match:
                 found.append(
                     (
                         part.line or node.line,
                         (part.col or node.col)
-                        + len(part.text[: m.start()].encode("utf-8")),
+                        + len(part.text[: match.start()].encode("utf-8")),
                     )
                 )
     return found
@@ -649,31 +665,35 @@ def _arithmetic_assignment_uses(node: Node, name: str):
 def _uses_in_word(node: Node, word: Word, name: str):
     """Positions of `$name`, `${name}` and a bare `name` inside arithmetic, within one word."""
     found = []
-    for p in iter_parts(word.parts):
-        found += _uses_in_part(node, p, name)
+    for part in iter_parts(word.parts):
+        found += _uses_in_part(node, part, name)
     return found
 
 
-def _uses_in_part(node: Node, p, name: str) -> list:
+def _uses_in_part(node: Node, part, name: str) -> list:
     """The position of `name` in one part of a word: the part is `${name}`, or `name` sits bare in arithmetic."""
-    if p.kind == "param" and param_name(p) == name:
-        return [(p.line or node.line, p.col or node.col)]
-    bare = _in_arithmetic(node, p) and re.search(
-        r"(?<![\w${])%s\b" % re.escape(name), p.text
+    if part.kind == "param" and param_name(part) == name:
+        return [(part.line or node.line, part.col or node.col)]
+    bare = _in_arithmetic(node, part) and re.search(
+        r"(?<![\w${])%s\b" % re.escape(name), part.text
     )
-    return [_bare_position(node, p, p.text[: bare.start()])] if bare else []
+    return (
+        [_bare_position(node, part, part.text[: bare.start()])] if bare else []
+    )
 
 
-def _in_arithmetic(node: Node, p) -> bool:
+def _in_arithmetic(node: Node, part) -> bool:
     """The part is arithmetic text: an `$(( ))`, or a literal inside an `(( ))` command."""
-    return (node.kind == "arith" and p.kind == "lit") or p.kind == "arith"
+    return (
+        node.kind == "arith" and part.kind == "lit"
+    ) or part.kind == "arith"
 
 
-def _bare_position(node: Node, p, before: str) -> tuple:
+def _bare_position(node: Node, part, before: str) -> tuple:
     """The line and column of the text that follows `before` inside a part."""
-    line = (p.line or node.line) + before.count("\n")
+    line = (part.line or node.line) + before.count("\n")
     col = len(before.rsplit("\n", 1)[-1].encode("utf-8")) + (
-        (p.col or node.col) if "\n" not in before else 1
+        (part.col or node.col) if "\n" not in before else 1
     )
     return line, col
 
@@ -745,9 +765,9 @@ class Cfg006(TreeRule):
             )
             return
         early = [
-            u
-            for u in uses
-            if home.line <= u[0] <= home.end_line and u[0] < check
+            use
+            for use in uses
+            if home.line <= use[0] <= home.end_line and use[0] < check
         ]
         if early:
             outcome.findings.append(
@@ -777,8 +797,8 @@ class Cfg006(TreeRule):
 def _required(source: SourceFile) -> list:
     """The (statement, name) of each import with no default, apart from CONFIG_FILE."""
     return [
-        (n, name)
-        for n, name, default in imports(source)
+        (statement, name)
+        for statement, name, default in imports(source)
         if default == "" and name != "CONFIG_FILE"
     ]
 
@@ -832,7 +852,7 @@ def _checks(checker: Node, name: str) -> bool:
 def _tested(checker: Node, name: str) -> bool:
     return any(
         node.kind == "test"
-        and [getattr(i, "text", "") for i in node.items]
+        and [getattr(item, "text", "") for item in node.items]
         == ["-z", '"${%s}"' % name]
         for node in checker.walk()
     )
@@ -891,7 +911,9 @@ def _declared_at(body) -> Optional[int]:
             for index, node in enumerate(body)
             if node.kind == "simple"
             and "CONFIG_FILE"
-            in " ".join(assigned_name(w) or "" for w in assignment_words(node))
+            in " ".join(
+                assigned_name(word) or "" for word in assignment_words(node)
+            )
         ),
         None,
     )
@@ -913,9 +935,9 @@ def _load_follows(source: SourceFile, body, declared: int) -> list[Finding]:
 
 def _after_imports(source: SourceFile, node: Node) -> list[Finding]:
     if [
-        n
-        for n, name, _ in imports(source)
-        if name != "CONFIG_FILE" and n.line < node.line
+        statement
+        for statement, name, _ in imports(source)
+        if name != "CONFIG_FILE" and statement.line < node.line
     ]:
         return [
             Finding(
@@ -936,12 +958,12 @@ def _stray_readers(body, declared: Optional[int], readers) -> list[Finding]:
     )
     return [
         Finding(
-            r.line,
-            r.col,
+            reader.line,
+            reader.col,
             "a configuration file is read outside the canonical line",
         )
-        for r in readers
-        if id(r) not in canonical
+        for reader in readers
+        if id(reader) not in canonical
     ]
 
 
@@ -971,11 +993,11 @@ class Cfg008(TreeRule):
             return Outcome()
         findings = []
         if declared is None:
-            r = readers[0]
+            reader = readers[0]
             findings.append(
                 Finding(
-                    r.line,
-                    r.col,
+                    reader.line,
+                    reader.col,
                     "a configuration file is read but CONFIG_FILE "
                     "is not declared",
                 )

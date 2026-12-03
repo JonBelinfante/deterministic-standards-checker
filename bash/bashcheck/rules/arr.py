@@ -52,9 +52,9 @@ SUBSCRIPTED = re.compile(
 def array_words(node: Node) -> list[Word]:
     """The words of a statement that assign an array: `name=(...)` and `name+=(...)`."""
     return [
-        w
-        for w in assignment_words(node)
-        if any(part.kind == "array" for part in w.parts)
+        word
+        for word in assignment_words(node)
+        if any(part.kind == "array" for part in word.parts)
     ]
 
 
@@ -69,20 +69,20 @@ def declared_as_array(node: Node) -> set[str]:
 
 def _has_array_flag(node: Node) -> bool:
     flags = [
-        literal(w) or ""
-        for w in node.words_[1:]
-        if (literal(w) or "").startswith("-")
+        literal(word) or ""
+        for word in node.words_[1:]
+        if (literal(word) or "").startswith("-")
     ]
-    return any(set(f[1:]) & {"a", "A"} for f in flags)
+    return any(set(flag[1:]) & {"a", "A"} for flag in flags)
 
 
 def _declared_names(node: Node) -> set[str]:
     """The names a declaration command declares, each without its `=value`."""
     names = set()
-    for w in node.words_[1:]:
-        t = literal(w) if "=" not in w.text else w.text
-        if t and not t.startswith("-"):
-            names.add(t.split("=", 1)[0])
+    for word in node.words_[1:]:
+        text = literal(word) if "=" not in word.text else word.text
+        if text and not text.startswith("-"):
+            names.add(text.split("=", 1)[0])
     return names
 
 
@@ -93,17 +93,17 @@ def array_names(tree) -> set[str]:
         if node.kind != "simple":
             continue
         names |= declared_as_array(node)
-        names |= {assigned_name(w) for w in array_words(node)}
+        names |= {assigned_name(word) for word in array_words(node)}
         names |= _filled_names(node)
-    return {n for n in names if n}
+    return {name for name in names if name}
 
 
 def mapfile_target(node: Node) -> Optional[Word]:
     """The array a `mapfile` or `readarray` call fills: its last plain-name argument, or None."""
     plain = [
-        w
-        for w in node.words_[1:]
-        if re.fullmatch(r"[A-Za-z_]\w*", literal(w) or "")
+        word
+        for word in node.words_[1:]
+        if re.fullmatch(r"[A-Za-z_]\w*", literal(word) or "")
     ]
     return plain[-1] if plain else None
 
@@ -123,10 +123,10 @@ def _read_array_targets(node: Node) -> set:
     args = node.words_[1:]
     return {
         literal(args[index + 1]) or ""
-        for index, w in enumerate(args)
-        if literal(w)
-        and literal(w).startswith("-")
-        and "a" in literal(w)[1:]
+        for index, word in enumerate(args)
+        if literal(word)
+        and literal(word).startswith("-")
+        and "a" in literal(word)[1:]
         and index + 1 < len(args)
     }
 
@@ -139,8 +139,8 @@ class _Text:
 
 
 def _without_subscript(part):
-    m = re.match(r"^\[[^\]]*\]\+?=", part.text)
-    return _Text(part.kind, part.text[m.end() :]) if m else part
+    match = re.match(r"^\[[^\]]*\]\+?=", part.text)
+    return _Text(part.kind, part.text[match.end() :]) if match else part
 
 
 def _element_findings(word: Word) -> list[Finding]:
@@ -189,25 +189,28 @@ def _mapfile(node: Node, outcome: Outcome) -> None:
 
 def _has_t(node: Node) -> bool:
     options = [
-        literal(w) or ""
-        for w in node.words_[1:]
-        if (literal(w) or "").startswith("-")
+        literal(word) or ""
+        for word in node.words_[1:]
+        if (literal(word) or "").startswith("-")
     ]
     return any(
-        o.startswith("-") and not o.startswith("--") and "t" in o[1:]
-        for o in options
+        option.startswith("-")
+        and not option.startswith("--")
+        and "t" in option[1:]
+        for option in options
     )
 
 
-def _herestring_problem(node: Node, r) -> Optional[str]:
+def _herestring_problem(node: Node, redirect) -> Optional[str]:
     """What is wrong with a `<<<` that feeds `mapfile`: a command substitution, or a variable not tested non-empty."""
-    if r.op != "<<<" or r.target is None:
+    if redirect.op != "<<<" or redirect.target is None:
         return None
     if any(
-        p.kind in ("cmdsub", "backtick") for p in iter_parts(r.target.parts)
+        name.kind in ("cmdsub", "backtick")
+        for name in iter_parts(redirect.target.parts)
     ):
         return "capture the output first, then `mapfile` it"
-    names = [param_name(p) for p in expansions(r.target)]
+    names = [param_name(name) for name in expansions(redirect.target)]
     if names and not _guarded_by_nonempty_test(node, names):
         return (
             "`mapfile` should run only when the captured output is not empty"
@@ -229,11 +232,11 @@ def _guarded_by_nonempty_test(node: Node, names: list[str]) -> bool:
 
 def _tests_nonempty(branch, names: list[str]) -> bool:
     text = " ".join(
-        getattr(i, "text", "")
+        getattr(item, "text", "")
         for node in branch.cond
-        for i in getattr(node, "items", [])
+        for item in getattr(node, "items", [])
     )
-    return "-n" in text and any(n and n in text for n in names)
+    return "-n" in text and any(name and name in text for name in names)
 
 
 class Arr001(TreeRule):
@@ -270,11 +273,15 @@ class Arr001(TreeRule):
 def _why(part, quoted: bool, names: set[str]) -> Optional[str]:
     if part.kind != "param":
         return None
-    m = SUBSCRIPTED.match(part.text)
-    if not m or m.group(2) not in names:
+    match = SUBSCRIPTED.match(part.text)
+    if not match or match.group(2) not in names:
         return None
     return _problem(
-        (m.group(1) or "{")[1:], m.group(2), m.group(4), part.text, quoted
+        (match.group(1) or "{")[1:],
+        match.group(2),
+        match.group(4),
+        part.text,
+        quoted,
     )
 
 
@@ -348,7 +355,8 @@ def _uses_in(node: Node) -> list:
     uses = []
     if command_name(node) not in DECLARERS or not declared_as_array(node):
         uses += [
-            (node, assigned_name(w), w.line, w.col) for w in array_words(node)
+            (node, assigned_name(word), word.line, word.col)
+            for word in array_words(node)
         ]
     if command_name(node) in ("mapfile", "readarray"):
         target = mapfile_target(node)
@@ -379,9 +387,9 @@ def _undeclared(uses: list, declared: dict, supplied: set) -> list[Finding]:
 def _declared_before(declared: dict, scope: str, name: str, at: tuple) -> bool:
     """Whether `name` is declared as an array earlier, in its own function or at the top level."""
     return any(
-        name in d[2] and (d[0], d[1]) < at
-        for s in {scope, ""}
-        for d in declared.get(s, [])
+        name in declaration[2] and (declaration[0], declaration[1]) < at
+        for key in {scope, ""}
+        for declaration in declared.get(key, [])
     )
 
 
@@ -416,7 +424,7 @@ def _finding(node: Node) -> Optional[Finding]:
             )
         return None
     names = declared_as_array(node) or {
-        assigned_name(w) for w in array_words(node)
+        assigned_name(word) for word in array_words(node)
     }
     return _top_level_finding(node, command, names)
 
@@ -425,7 +433,7 @@ def _top_level_finding(
     node: Node, command: str, names: set
 ) -> Optional[Finding]:
     """A top-level array is `readonly -a`; CLEANUP_PATHS is exempt."""
-    names = {n for n in names if n != "CLEANUP_PATHS"}
+    names = {name for name in names if name != "CLEANUP_PATHS"}
     if names and not (command == "readonly" and declared_as_array(node)):
         return Finding(
             node.line,
@@ -487,7 +495,7 @@ class Arr005(TreeRule):
                 continue
             outcome.applicable = True
             if any(
-                p.kind == "param" for p in iter_parts(word.parts)
+                part.kind == "param" for part in iter_parts(word.parts)
             ) and not self.ARRAY_FORM.match(word.text):
                 outcome.findings.append(
                     Finding(

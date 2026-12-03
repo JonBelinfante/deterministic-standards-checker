@@ -88,13 +88,17 @@ class Flo001(TreeRule):
 
 def _test_variable(node: Node) -> Optional[str]:
     """`[[ $x == literal ]]` or `[ $x = literal ]`: the variable, when the literal has no glob character."""
-    items = [getattr(i, "text", None) for i in node.items]
+    items = [getattr(item, "text", None) for item in node.items]
     words = node.items
     if _compares_to_a_literal(items, words):
-        m = VARIABLE.match(items[0] or "")
+        match = VARIABLE.match(items[0] or "")
         literal_value = words[2].static_value()
-        if m and literal_value is not None and not GLOB.search(literal_value):
-            return m.group(1)
+        if (
+            match
+            and literal_value is not None
+            and not GLOB.search(literal_value)
+        ):
+            return match.group(1)
     return None
 
 
@@ -149,8 +153,8 @@ class Flo002(TreeRule):
         if node.kind == "andor":
             return self._alternatives(node)
         if node.kind == "arith":
-            m = ARITH_COMPARISON.match(node.text)
-            return m.group(1) if m else None
+            match = ARITH_COMPARISON.match(node.text)
+            return match.group(1) if match else None
         return _test_variable(node) if node.kind == "test" else None
 
     def _alternatives(self, node: Node) -> Optional[str]:
@@ -293,10 +297,10 @@ class Flo005(TreeRule):
 
 def _status_parts(node: Node) -> list:
     return [
-        p
+        part
         for word in node.words()
-        for p in iter_parts(word.parts)
-        if p.kind == "param" and p.text in ("$?", "${?}")
+        for part in iter_parts(word.parts)
+        if part.kind == "param" and part.text in ("$?", "${?}")
     ]
 
 
@@ -319,17 +323,19 @@ class Flo006(TreeRule):
         exempt = set()
         for name, fn in functions(source).items():
             if name in handlers:
-                exempt.update(id(n) for n in function_body(fn)[0].walk())
+                exempt.update(
+                    id(inner) for inner in function_body(fn)[0].walk()
+                )
         outcome = Outcome()
         for node in tree.walk():
             if id(node) in exempt:
                 continue
-            for p in _status_parts(node):
+            for part in _status_parts(node):
                 outcome.applicable = True
                 outcome.findings.append(
                     Finding(
-                        p.line,
-                        p.col,
+                        part.line,
+                        part.col,
                         "`$?` is tested; use `if cmd; then` or "
                         "`cmd || handler`",
                     )
@@ -348,15 +354,17 @@ def _canonical_read(cond: Node) -> bool:
 
 def _options(cond: Node) -> list:
     return [
-        literal(w)
-        for w in cond.words_[1:]
-        if (literal(w) or "").startswith("-")
+        literal(word)
+        for word in cond.words_[1:]
+        if (literal(word) or "").startswith("-")
     ]
 
 
 def _names(cond: Node) -> list:
     return [
-        w for w in cond.words_[1:] if not (literal(w) or "-").startswith("-")
+        word
+        for word in cond.words_[1:]
+        if not (literal(word) or "-").startswith("-")
     ]
 
 
@@ -503,10 +511,11 @@ def _glob_words(loop: Node) -> list:
     if loop.kind != "for" or not loop.items:
         return []
     return [
-        w
-        for w in loop.items
+        word
+        for word in loop.items
         if any(
-            part.kind == "lit" and GLOB.search(part.text) for part in w.parts
+            part.kind == "lit" and GLOB.search(part.text)
+            for part in word.parts
         )
     ]
 
@@ -522,12 +531,12 @@ def _nullglob_on(changes: list, loop: Node) -> bool:
 def _nullglob_states(words: list[str]) -> list[bool]:
     """For one `shopt` command: True each time it sets nullglob (`-s`), False each time it unsets it (`-u`)."""
     states, mode = [], None
-    for w in words:
-        if w == "-s":
+    for word in words:
+        if word == "-s":
             mode = True
-        elif w == "-u":
+        elif word == "-u":
             mode = False
-        elif w == "nullglob" and mode is not None:
+        elif word == "nullglob" and mode is not None:
             states.append(mode)
     return states
 

@@ -42,7 +42,8 @@ class _NeedsTree(Rule):
         return Outcome(
             applicable=True,
             findings=sorted(
-                self.judge(source, config), key=lambda f: (f.line, f.column)
+                self.judge(source, config),
+                key=lambda finding: (finding.line, finding.column),
             ),
         )
 
@@ -195,16 +196,16 @@ COMMENT_BEFORE = (
 )
 
 
-def _fault(c, plan, lines) -> Optional[Finding]:
-    got = plan.leading(c.line)
+def _fault(comment, plan, lines) -> Optional[Finding]:
+    got = plan.leading(comment.line)
     if "\t" in got:
         return None  # LAY-001's
-    following = _following_code_line(c.line, lines)
+    following = _following_code_line(comment.line, lines)
     base = plan.expected(following) if following is not None else 0
-    allowed = [base + o for o in _offsets(following, lines)]
+    allowed = [base + offset for offset in _offsets(following, lines)]
     if len(got) not in allowed or got.strip(" "):
         return Finding(
-            c.line,
+            comment.line,
             1,
             "a comment should be indented like the code under it "
             f"({' or '.join(map(str, allowed))} spaces), found "
@@ -232,7 +233,8 @@ def _offsets(following: Optional[int], lines: list) -> tuple:
         return (0,)
     text = lines[following - 1].lstrip()
     return next(
-        (o for pattern, o in COMMENT_BEFORE if pattern.match(text)), (0,)
+        (offset for pattern, offset in COMMENT_BEFORE if pattern.match(text)),
+        (0,),
     )
 
 
@@ -251,9 +253,9 @@ class Fmt005(_NeedsTree):
         one of the offsets allowed before a closer or branch keyword. A
         comment indented with tabs is LAY-001's."""
         faults = [
-            _fault(c, source.indent_plan, source.lines)
-            for c in source.outline.comments
-            if c.own_line
+            _fault(comment, source.indent_plan, source.lines)
+            for comment in source.outline.comments
+            if comment.own_line
         ]
         return [fault for fault in faults if fault is not None]
 
@@ -263,8 +265,8 @@ def _judge(node: Node) -> tuple:
     if node.kind != "simple" or not node.words_:
         return False, []
     everything = node.assigns + node.words_
-    first = min(w.line for w in everything)
-    if first == max(end_line(w) for w in everything):
+    first = min(word.line for word in everything)
+    if first == max(end_line(word) for word in everything):
         return (
             False,
             [],
@@ -296,10 +298,10 @@ def _one_argument(words: list[Word]) -> bool:
         return True
     if len(words) == 2:
 
-        def literal(w):
+        def literal(word):
             return (
-                (w.text, True)
-                if all(part.kind == "lit" for part in w.parts)
+                (word.text, True)
+                if all(part.kind == "lit" for part in word.parts)
                 else ("", False)
             )
 
@@ -324,14 +326,16 @@ class Fmt006(Rule):
             applies, found = _judge(node)
             outcome.applicable = outcome.applicable or applies
             outcome.findings += found
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
-def _first_wrong_space(p: Part) -> Optional[int]:
+def _first_wrong_space(array: Part) -> Optional[int]:
     """Offset in the array's text of the first wrong space, or None."""
-    text, base = p.text, p.start
-    edges = [(part.start - base, part.end - base) for part in p.inner]
+    text, base = array.text, array.start
+    edges = [(part.start - base, part.end - base) for part in array.inner]
     if not edges:
         return 1 if text[1:-1] else None
     if edges[0][0] != 1:
@@ -426,21 +430,21 @@ def _case_pattern_faults(source):
                     yield fault
 
 
-def _pattern_fault(lines: list, b) -> Optional[tuple]:
+def _pattern_fault(lines: list, branch) -> Optional[tuple]:
     """A case pattern list that is not written `a | b)`: (line, column, detail), or None."""
-    if b.paren_pos is None or b.paren_pos[0] != b.line:
+    if branch.paren_pos is None or branch.paren_pos[0] != branch.line:
         return None
-    raw = lines[b.line - 1].encode("utf-8")
-    start = len(raw[: b.col - 1].decode("utf-8"))
-    end = len(raw[: b.paren_pos[1]].decode("utf-8"))
-    actual = lines[b.line - 1][start:end]
-    canonical = " | ".join(pattern.text for pattern in b.patterns) + ")"
+    raw = lines[branch.line - 1].encode("utf-8")
+    start = len(raw[: branch.col - 1].decode("utf-8"))
+    end = len(raw[: branch.paren_pos[1]].decode("utf-8"))
+    actual = lines[branch.line - 1][start:end]
+    canonical = " | ".join(pattern.text for pattern in branch.patterns) + ")"
     if actual == canonical:
         return None
     return (
-        b.line,
+        branch.line,
         _byte_column(
-            lines, b.line, start + first_difference(actual, canonical)
+            lines, branch.line, start + first_difference(actual, canonical)
         ),
         "a case pattern list is `a | b)`: no space before `)`, "
         "one space either side of `|`",

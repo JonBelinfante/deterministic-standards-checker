@@ -66,19 +66,19 @@ class Hdc001(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for _, r in heredocs(tree):
+        for _, redirect in heredocs(tree):
             outcome.applicable = True
-            if r.heredoc["quoted"]:
+            if redirect.heredoc["quoted"]:
                 continue
             expands = any(
-                p.kind in ("param", "cmdsub", "arith", "backtick")
-                for p in (r.heredoc["parts"] or [])
+                part.kind in ("param", "cmdsub", "arith", "backtick")
+                for part in (redirect.heredoc["parts"] or [])
             )
             if not expands:
                 outcome.findings.append(
                     Finding(
-                        r.line,
-                        r.col,
+                        redirect.line,
+                        redirect.col,
                         "the body has no expansion, so quote the "
                         "delimiter: `<<'NAME'`",
                     )
@@ -105,23 +105,23 @@ class Hdc002(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for _, r in heredocs(tree):
+        for _, redirect in heredocs(tree):
             outcome.applicable = True
-            if r.heredoc["strip_tabs"] or r.op == "<<-":
+            if redirect.heredoc["strip_tabs"] or redirect.op == "<<-":
                 outcome.findings.append(
                     Finding(
-                        r.line,
-                        r.col,
+                        redirect.line,
+                        redirect.col,
                         "`<<-` indents the here-document; use "
                         "`<<` with the body at column 1",
                     )
                 )
-            elif not source.lines[r.heredoc["end_line"] - 1].startswith(
-                r.heredoc["delimiter"]
+            elif not source.lines[redirect.heredoc["end_line"] - 1].startswith(
+                redirect.heredoc["delimiter"]
             ):
                 outcome.findings.append(
                     Finding(
-                        r.heredoc["end_line"],
+                        redirect.heredoc["end_line"],
                         1,
                         "the closing delimiter starts at column 1",
                     )
@@ -148,14 +148,14 @@ class Hdc003(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for _, r in heredocs(tree):
+        for _, redirect in heredocs(tree):
             outcome.applicable = True
-            name = r.heredoc["delimiter"]
+            name = redirect.heredoc["delimiter"]
             if name in GENERIC_DELIMITERS or not UPPER_SNAKE.match(name):
                 outcome.findings.append(
                     Finding(
-                        r.line,
-                        r.col,
+                        redirect.line,
+                        redirect.col,
                         f"`{name}` is not an UPPER_SNAKE_CASE name "
                         "for the content (such as `USAGE`)",
                     )
@@ -182,14 +182,16 @@ class Hdc004(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for _, r in heredocs(tree):
+        for _, redirect in heredocs(tree):
             outcome.applicable = True
-            lines = r.heredoc["end_line"] - r.heredoc["body_line"]
+            lines = (
+                redirect.heredoc["end_line"] - redirect.heredoc["body_line"]
+            )
             if lines > config.max_heredoc_lines:
                 outcome.findings.append(
                     Finding(
-                        r.line,
-                        r.col,
+                        redirect.line,
+                        redirect.col,
                         f"the here-document is {lines} lines; the "
                         f"limit is {config.max_heredoc_lines}",
                     )
@@ -201,10 +203,12 @@ def _piped_to_a_shell(node: Node) -> bool:
     parent = node.parent
     if parent is None or parent.kind != "pipeline":
         return False
-    later = parent.stages[[s is node for s in parent.stages].index(True) + 1 :]
+    later = parent.stages[
+        [stage is node for stage in parent.stages].index(True) + 1 :
+    ]
     return any(
-        s.kind == "simple" and effective_command(s)[0] in FEEDS_A_SHELL
-        for s in later
+        stage.kind == "simple" and effective_command(stage)[0] in FEEDS_A_SHELL
+        for stage in later
     )
 
 
@@ -227,7 +231,7 @@ class Hdc005(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for node, r in heredocs(tree):
+        for node, redirect in heredocs(tree):
             outcome.applicable = True
             if node.kind != "simple":
                 continue
@@ -236,8 +240,8 @@ class Hdc005(TreeRule):
             ] in FEEDS_A_SHELL or _piped_to_a_shell(node):
                 outcome.findings.append(
                     Finding(
-                        r.line,
-                        r.col,
+                        redirect.line,
+                        redirect.col,
                         "a here-document is run as a script here; "
                         "keep the text as data",
                     )

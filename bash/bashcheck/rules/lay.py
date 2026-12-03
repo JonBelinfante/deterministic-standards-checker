@@ -31,8 +31,8 @@ from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule, plural
 def _end_line(node: Node) -> int:
     """The last line of a statement, counting the body of a here-document."""
     last = node.end_line
-    for n in node.walk():
-        for redirect in n.redirs:
+    for inner in node.walk():
+        for redirect in inner.redirs:
             if redirect.heredoc is not None:
                 last = max(last, redirect.heredoc["end_line"])
     return last
@@ -124,7 +124,9 @@ def _readonly_group(node: Node, name: str) -> str:
     """A `readonly NAME="${NAME:-default}"` is an imported value (the environment block); any other is a constant."""
     if not name:
         return "environment"
-    text = [w.text for w in node.words_[1:] if w.text.startswith(name)][
+    text = [
+        word.text for word in node.words_[1:] if word.text.startswith(name)
+    ][
         0
     ]  # `name` came from one of them
     shaped = re.match(
@@ -156,9 +158,9 @@ def _command_group(node: Node) -> str:
 def _declared_name(node: Node) -> str:
     """The variable a declaration names: the first argument that is a name or an assignment."""
     for word in node.words_[1:]:
-        m = re.match(r"^([A-Za-z_]\w*)(\+?=|$)", word.text)
-        if m:
-            return m.group(1)
+        match = re.match(r"^([A-Za-z_]\w*)(\+?=|$)", word.text)
+        if match:
+            return match.group(1)
     return ""
 
 
@@ -265,7 +267,7 @@ class Lay003(TreeRule):
                             "`;`",
                         )
                     )
-        outcome.findings.sort(key=lambda f: f.line)
+        outcome.findings.sort(key=lambda finding: finding.line)
         return outcome
 
 
@@ -275,26 +277,26 @@ def _list_findings(
     """The statements of one list: none shares a line with the opener or the command before it, none ends in `;`."""
     found = []
     previous_end = opener_line or 0
-    for s in statements:
-        if previous_end and s.line <= previous_end:
+    for statement in statements:
+        if previous_end and statement.line <= previous_end:
             found.append(
                 Finding(
-                    s.line,
-                    s.col,
+                    statement.line,
+                    statement.col,
                     "this command shares a line with another "
                     "command; put each on its own line",
                 )
             )
-        if s.semicolon is not None and not s.background:
+        if statement.semicolon is not None and not statement.background:
             found.append(
                 Finding(
-                    s.semicolon[0],
-                    s.semicolon[1],
+                    statement.semicolon[0],
+                    statement.semicolon[1],
                     "a `;` ends this command; put the next "
                     "command on its own line instead",
                 )
             )
-        previous_end = _end_line(s)
+        previous_end = _end_line(statement)
     return found
 
 
@@ -340,12 +342,16 @@ class Lay004(TreeRule):
         for opener_line, statements in _lists(tree):
             found += _list_findings(opener_line, statements)
         first: dict[int, Finding] = {}
-        for f in found:
+        for finding in found:
             first.setdefault(
-                f.line, f
+                finding.line, finding
             )  # a line that breaks the rule in two ways is reported once
         return Outcome(
-            True, sorted(first.values(), key=lambda f: (f.line, f.column))
+            True,
+            sorted(
+                first.values(),
+                key=lambda finding: (finding.line, finding.column),
+            ),
         )
 
 

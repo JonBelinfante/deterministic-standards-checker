@@ -28,7 +28,9 @@ class Doc001(TreeRule):
         Returns:
             What the rule found.
         """
-        comment_lines = {c.line for c in tree.comments if c.own_line}
+        comment_lines = {
+            comment.line for comment in tree.comments if comment.own_line
+        }
         outcome = Outcome()
         for node in tree.walk():
             if node.kind == "function":

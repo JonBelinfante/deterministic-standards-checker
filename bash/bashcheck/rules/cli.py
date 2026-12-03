@@ -105,7 +105,8 @@ class Cli001(Rule):
                 ],
             )
         in_loop = any(
-            a.kind in ("while", "until") for a in _ancestors(case, main)
+            ancestor.kind in ("while", "until")
+            for ancestor in _ancestors(case, main)
         )
         expected = [["usage"], ["return", "0"]] if in_loop else [["usage"]]
         if _body_differs(branch, expected):
@@ -188,7 +189,10 @@ class Cli002(Rule):
                 )
             )
         return Outcome(
-            True, sorted(findings, key=lambda f: (f.line, f.column))
+            True,
+            sorted(
+                findings, key=lambda finding: (finding.line, finding.column)
+            ),
         )
 
 
@@ -325,31 +329,35 @@ def _exit_constants(tree: Outline, listed: str, outcome: Outcome) -> dict:
     for node in tree.script.body:
         if node.kind != "simple" or command_name(node) != "readonly":
             continue
-        for w in assignment_words(node):
-            name = assigned_name(w)
+        for word in assignment_words(node):
+            name = assigned_name(word)
             if not name.startswith("EXIT_"):
                 continue
             outcome.applicable = True
-            number, found = _exit_value(w, name, listed)
+            number, found = _exit_value(word, name, listed)
             outcome.findings += found
             if number:
                 constants[name] = number
     return constants
 
 
-def _exit_value(w, name: str, listed: str) -> tuple:
+def _exit_value(word, name: str, listed: str) -> tuple:
     """(the number, findings) for one `EXIT_*` assignment; the number is "" when it is not from 3 to 125."""
-    value = w.static_value()
+    value = word.static_value()
     number = value.split("=", 1)[1] if value and "=" in value else ""
     if not (number.isdigit() and 3 <= int(number) <= 125):
         return "", [
-            Finding(w.line, w.col, f"`{name}` is a whole number from 3 to 125")
+            Finding(
+                word.line,
+                word.col,
+                f"`{name}` is a whole number from 3 to 125",
+            )
         ]
     if not re.search(r"(?<!\d)%s(?!\d)" % number, listed):
         return number, [
             Finding(
-                w.line,
-                w.col,
+                word.line,
+                word.col,
                 f"exit code {number} is not listed in the header",
             )
         ]
@@ -380,7 +388,7 @@ def _is_named_status(
     node: Node, arg, value: Optional[str], constants: dict
 ) -> bool:
     """The status is one `EXIT_` constant, or `status` inside `die`."""
-    names = [param_name(p) for p in expansions(arg)]
+    names = [param_name(name) for name in expansions(arg)]
     return (
         value is None
         and len(names) == 1
@@ -424,17 +432,17 @@ class Cli005(TreeRule):
         return outcome
 
 
-def _to_stderr(r) -> bool:
+def _to_stderr(redirect) -> bool:
     """`>&2`, `1>&2`, `> /dev/stderr` or `>> /dev/stderr`."""
     return (
-        r.op == ">&"
-        and r.target is not None
-        and r.target.text == "2"
-        and r.fd in (None, "1")
+        redirect.op == ">&"
+        and redirect.target is not None
+        and redirect.target.text == "2"
+        and redirect.fd in (None, "1")
     ) or (
-        r.op in (">", ">>")
-        and r.target is not None
-        and r.target.text == "/dev/stderr"
+        redirect.op in (">", ">>")
+        and redirect.target is not None
+        and redirect.target.text == "/dev/stderr"
     )
 
 
