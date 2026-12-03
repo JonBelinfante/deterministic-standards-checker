@@ -65,7 +65,7 @@ def setUpModule():
     tmp = tempfile.TemporaryDirectory()
     for name, data in SCRIPTS.items():
         path = str(Path(tmp.name, name))
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as handle:
             handle.write(data)
 

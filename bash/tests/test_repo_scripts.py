@@ -65,7 +65,9 @@ class TheRepositoryOwnScripts(unittest.TestCase):
     def test_no_function_name_rule_finds_anything(self):
         for path in repository_scripts():
             with open(path, "rb") as handle:
-                source = SourceFile(os.path.relpath(path, ROOT), handle.read())
+                source = SourceFile(
+                    str(Path(path).relative_to(ROOT)), handle.read()
+                )
             for rule in RULES:
                 with self.subTest(script=source.path, rule=rule.id):
                     found = [
@@ -110,7 +112,7 @@ class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
         for path in copies:
             with open(path, "rb") as handle:
                 source = SourceFile("runtime.sh", handle.read())
-            with self.subTest(copy=os.path.relpath(path, ROOT)):
+            with self.subTest(copy=str(Path(path).relative_to(ROOT))):
                 verdict = orchestrator.check([source])
                 self.assertEqual(
                     [
@@ -123,7 +125,7 @@ class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
     def test_all_the_copies_hold_the_same_code(self):
         for path in self.copies():
             with open(path, encoding="utf-8") as handle:
-                with self.subTest(copy=os.path.relpath(path, ROOT)):
+                with self.subTest(copy=str(Path(path).relative_to(ROOT))):
                     self.assertEqual(
                         code_of(handle.read()), canonical_lines("runtime")
                     )

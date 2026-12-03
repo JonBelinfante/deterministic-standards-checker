@@ -27,7 +27,7 @@ import unittest
 
 from tests.helpers import ROOT
 
-REPOSITORY = os.path.dirname(ROOT)
+REPOSITORY = str(Path(ROOT).parent)
 
 # The current documents. Decisions, the CHANGELOG and docs/releases are
 # history and are not read for counts.
@@ -371,7 +371,7 @@ class TheDocumentsMatchTheData(unittest.TestCase):
         for path in sorted(
             glob.glob(str(Path(REPOSITORY, "**", "*.md")), recursive=True)
         ):
-            relative = os.path.relpath(path, REPOSITORY)
+            relative = str(Path(path).relative_to(REPOSITORY))
             if (
                 relative.startswith(("bash/dist", "dist", ".git"))
                 or "/dist/" in relative
@@ -382,7 +382,7 @@ class TheDocumentsMatchTheData(unittest.TestCase):
                 broken += [
                     (relative, link)
                     for link in links_that_do_not_resolve(
-                        os.path.dirname(path), handle.read()
+                        str(Path(path).parent), handle.read()
                     )
                 ]
         self.assertEqual(broken, [])

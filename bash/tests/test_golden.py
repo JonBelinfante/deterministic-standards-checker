@@ -9,7 +9,6 @@ The cases are in testdata/golden/BSH-<ID>/pass|fail/*.sh. Each has a
 case has none.
 """
 import glob
-import os
 from pathlib import Path
 import unittest
 
@@ -18,7 +17,7 @@ from bashcheck.config import Thresholds
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile, load
-from tests.helpers import TESTDATA, read
+from tests.helpers import TESTDATA
 
 GOLDEN = str(Path(TESTDATA, "golden"))
 
@@ -75,7 +74,7 @@ class EveryCaseGivesTheRecordedResult(unittest.TestCase):
                         for handle in rule.check(source, Thresholds()).findings
                     ]
                     with self.subTest(
-                        rule=rule.id, case=os.path.relpath(path, GOLDEN)
+                        rule=rule.id, case=str(Path(path).relative_to(GOLDEN))
                     ):
                         self.assertEqual(got, expected_positions(path))
         self.assertGreaterEqual(
@@ -93,7 +92,7 @@ class EveryCaseGivesTheRecordedResult(unittest.TestCase):
         for path in sorted(
             glob.glob(str(Path(GOLDEN, "BSH-QUO-001", "fail", "*.sh")))
         ):
-            verdict = orchestrator.check(load(os.path.dirname(path), [path]))
+            verdict = orchestrator.check(load(str(Path(path).parent), [path]))
             got = [
                 (finding.line, finding.column)
                 for finding in verdict.files[0].findings
@@ -128,7 +127,7 @@ class ComfortCorpus(unittest.TestCase):
         path = str(Path(TESTDATA, "format", "constructs.sh"))
         verdict = Orchestrator(
             Catalogue.load(), all_rules(), Thresholds()
-        ).check(load(os.path.dirname(path), [path]))
+        ).check(load(str(Path(path).parent), [path]))
         # a list of constructs, not a whole script: only the rules about
         # formatting and syntax apply
         formatting = [
@@ -166,7 +165,7 @@ class ReformattedCorpus(unittest.TestCase):
         for path in paths:
             name = Path(path).name
             flagged = bool(
-                orchestrator.check(load(os.path.dirname(path), [path]))
+                orchestrator.check(load(str(Path(path).parent), [path]))
                 .files[0]
                 .findings
             )
@@ -218,7 +217,7 @@ class _WholeRunAgrees:
                 glob.glob(str(Path(GOLDEN, rule.id, "*", "*.sh")))
             ):
                 verdict = orchestrator.check(
-                    load(os.path.dirname(path), [path])
+                    load(str(Path(path).parent), [path])
                 )
                 got = [
                     (finding.line, finding.column)
@@ -226,7 +225,7 @@ class _WholeRunAgrees:
                     if finding.rule == rule.id
                 ]
                 checked += 1
-                with self.subTest(case=os.path.relpath(path, GOLDEN)):
+                with self.subTest(case=str(Path(path).relative_to(GOLDEN))):
                     self.assertEqual(got, expected_positions(path))
         self.assertGreater(checked, 0)
 
@@ -283,11 +282,11 @@ class _FindingsAreComplete:
         ):
             if number % SHARDS != self.shard:
                 continue
-            verdict = orchestrator.check(load(os.path.dirname(path), [path]))
+            verdict = orchestrator.check(load(str(Path(path).parent), [path]))
             for found in verdict.files[0].findings:
                 seen += 1
                 with self.subTest(
-                    case=os.path.relpath(path, GOLDEN), rule=found.rule
+                    case=str(Path(path).relative_to(GOLDEN)), rule=found.rule
                 ):
                     info = catalogue.rule(found.rule)
                     self.assertTrue(found.principles)

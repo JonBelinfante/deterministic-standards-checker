@@ -11,7 +11,6 @@ its recorded result; this test proves the manifests are complete: every
 rule has clauses, every clause has both cases, and no case is left out.
 """
 import glob
-import os
 from pathlib import Path
 import unittest
 
@@ -31,7 +30,7 @@ def read_manifest(rule_id):
         The clauses.
     """
     path = str(Path(GOLDEN, rule_id, "clauses.txt"))
-    if not os.path.exists(path):
+    if not Path(path).exists():
         return None
     with open(path, encoding="utf-8") as handle:
         return [

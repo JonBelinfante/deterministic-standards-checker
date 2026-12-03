@@ -105,7 +105,7 @@ class AScriptThatImportsALibrary(unittest.TestCase):
     def verdict(self, path):
         with open(path, "rb") as handle:
             source = SourceFile(
-                os.path.relpath(path, self.folder.name), handle.read()
+                str(Path(path).relative_to(self.folder.name)), handle.read()
             )
         return Orchestrator(Catalogue.load(), all_rules(), Thresholds()).check(
             [source]
@@ -136,7 +136,7 @@ class AScriptThatImportsALibrary(unittest.TestCase):
         )
 
     def test_it_finds_the_library_from_any_working_directory(self):
-        app_dir = os.path.dirname(self.app)
+        app_dir = str(Path(self.app).parent)
         for label, command, cwd in (
             ("absolute path", [BASH, self.app, "Jon"], "/"),
             ("bare name", [BASH, "app.sh", "Jon"], app_dir),
@@ -172,7 +172,7 @@ class AScriptThatImportsALibrary(unittest.TestCase):
             ],
             [],
         )
-        app_dir = os.path.dirname(path)
+        app_dir = str(Path(path).parent)
         good = self.run_app([BASH, "current.sh", "Jon"], app_dir)
         self.assertEqual((good.returncode, good.stdout), (0, "Hello, Jon.\n"))
         elsewhere = self.run_app(

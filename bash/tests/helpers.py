@@ -247,7 +247,7 @@ def find_bash():
     """
     found = shutil.which("bash")
     for path in (found,) + CANDIDATES:
-        if path and os.path.isfile(path) and is_bash_5_or_later(path):
+        if path and Path(path).is_file() and is_bash_5_or_later(path):
             return path
     return None
 

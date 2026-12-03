@@ -5,7 +5,6 @@ The registry and the rule classes: one class per rule, each with a
 catalogue entry and golden cases.
 """
 import inspect
-import re
 import unittest
 
 from bashcheck.catalogue import Catalogue

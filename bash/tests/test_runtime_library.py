@@ -188,7 +188,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         records = []
         for name in left:
             full = str(Path(logs, name))
-            if os.path.isfile(full):
+            if Path(full).is_file():
                 with open(full, encoding="utf-8") as handle:
                     records.append(
                         (
@@ -312,8 +312,8 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             text=True,
             check=False,
         ).stdout
-        here = os.path.realpath(
-            where
+        here = str(
+            Path(where).resolve()
         )  # a process started in a folder reports its physical path
         _, _, _, lines = self.start_one("normal", cwd=where)
         self.assertTrue(
@@ -386,8 +386,8 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         )
         named = done.stderr.rstrip("\n").split("\n")[-1]
         self.assertTrue(named.startswith("log: "))
-        self.assertTrue(os.path.isfile(named[len("log: ") :]))
-        self.assertEqual(os.path.dirname(named[len("log: ") :]), logs)
+        self.assertTrue(Path(named[len("log: ") :]).is_file())
+        self.assertEqual(str(Path(named[len("log: ") :]).parent), logs)
 
     @unittest.skipIf(
         hasattr(os, "geteuid") and os.geteuid() == 0,
@@ -454,7 +454,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
         )
         self.assertEqual(done.returncode, 3)
-        self.assertFalse(os.path.exists(done.stdout.strip()))
+        self.assertFalse(Path(done.stdout.strip()).exists())
         self.assertEqual(os.listdir(logs), [])
         self.assertNotIn("log:", done.stderr)
 
@@ -498,14 +498,14 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertIn("unknown option: --bogus", err)
 
     def test_a_missing_library_stops_at_the_import_with_status_1(self):
-        os.remove(str(Path(os.path.dirname(self.imported), "runtime.sh")))
+        os.remove(str(Path(str(Path(self.imported).parent), "runtime.sh")))
         try:
             status, err, _, records, _ = self.run_script(
                 self.imported, "normal"
             )
         finally:
             with open(
-                str(Path(os.path.dirname(self.imported), "runtime.sh")),
+                str(Path(str(Path(self.imported).parent), "runtime.sh")),
                 "w",
                 encoding="utf-8",
             ) as handle:
@@ -522,7 +522,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         links = str(Path(self.folder.name, "links"))
         os.makedirs(links, exist_ok=True)
         link = str(Path(links, "shape.sh"))
-        if os.path.lexists(link):
+        if Path(link).is_symlink() or Path(link).exists():
             os.remove(link)
         os.symlink(self.imported, link)
         without = self.run_script(link, "normal")
@@ -530,7 +530,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertIn("No such file or directory", without[1])
         library_link = str(Path(links, "runtime.sh"))
         os.symlink(
-            str(Path(os.path.dirname(self.imported), "runtime.sh")),
+            str(Path(str(Path(self.imported).parent), "runtime.sh")),
             library_link,
         )
         try:

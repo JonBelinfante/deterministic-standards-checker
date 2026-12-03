@@ -223,7 +223,9 @@ def modules():
         for name in sorted(names):
             if name.endswith(".py"):
                 path = str(Path(folder, name))
-                rel = os.path.relpath(path, ROOT)[:-3].replace(os.sep, ".")
+                rel = str(Path(path).relative_to(ROOT))[:-3].replace(
+                    os.sep, "."
+                )
                 yield (
                     rel[: -len(".__init__")]
                     if rel.endswith(".__init__")

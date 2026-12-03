@@ -146,7 +146,7 @@ class _EncodingVariant:
             for name, data in SAMPLES:
                 rel = f"{self.variant}/{name}.sh"
                 path = str(Path(root, rel))
-                os.makedirs(os.path.dirname(path), exist_ok=True)
+                Path(path).parent.mkdir(parents=True, exist_ok=True)
                 with open(path, "wb") as handle:
                     handle.write(change(data))
                 expected.add(rel)

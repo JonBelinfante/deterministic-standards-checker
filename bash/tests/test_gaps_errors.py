@@ -9,7 +9,6 @@ Each of these is a real way the checker can meet bad input or a failing
 file. Each test checks what the user sees: a finding, an exit status or
 an error, never a traceback.
 """
-import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -44,7 +43,7 @@ class TheCatalogueFromAPath(unittest.TestCase):
             shutil.copy(
                 str(
                     Path(
-                        os.path.dirname(TESTDATA),
+                        str(Path(TESTDATA).parent),
                         "bashcheck",
                         "data",
                         "rules.json",
@@ -112,4 +111,4 @@ class TheTrailFile(unittest.TestCase):
             missing = str(Path(folder, "no-such-folder", "trail.jsonl"))
             with self.assertRaises(OSError):
                 write_file(missing, b"{}\n")
-            self.assertFalse(os.path.exists(missing))
+            self.assertFalse(Path(missing).exists())

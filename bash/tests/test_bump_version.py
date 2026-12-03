@@ -13,7 +13,6 @@ import tempfile
 import unittest
 
 from bashcheck.version import VERSION
-from tests.helpers import ROOT
 from tools import bump_version as bump
 
 REPO = bump.REPO
@@ -46,7 +45,7 @@ class TheBump(unittest.TestCase):
         } | {bump.CHANGELOG, "bash/bashcheck/data/rules.json"}
         for relative in files:
             target = str(Path(self.root, relative))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
+            Path(target).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(str(Path(REPO, relative)), target)
         for relative, pattern, _ in bump.PLACES + bump.README_PLACES:
             text = bump.read(self.root, relative)
@@ -90,7 +89,7 @@ class TheBump(unittest.TestCase):
     def apply(self, changes):
         for relative, text in changes.items():
             target = str(Path(self.root, relative))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
+            Path(target).parent.mkdir(parents=True, exist_ok=True)
             with open(target, "w", encoding="utf-8") as handle:
                 handle.write(text)
 
@@ -276,7 +275,7 @@ class TheBump(unittest.TestCase):
 
     def test_an_existing_record_is_refused(self):
         record = str(Path(self.root, f"bash/docs/releases/{self.NEW}.md"))
-        os.makedirs(os.path.dirname(record))
+        Path(record).parent.mkdir(parents=True)
         with open(record, "w", encoding="utf-8") as handle:
             handle.write("x")
         with self.assertRaises(bump.ReleaseError):

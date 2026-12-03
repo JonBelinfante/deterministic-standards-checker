@@ -167,7 +167,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
                     err.rstrip("\n").split("\n")[-1], r"^log: .*\.log$"
                 )
                 self.assertFalse(
-                    os.path.exists(work),
+                    Path(work).exists(),
                     "the work folder of the run was left behind",
                 )
 
@@ -208,7 +208,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         self.assertTrue(
             self.log_lines(logs)[-2].endswith("ERROR interrupted by SIGTERM")
         )
-        self.assertFalse(os.path.exists(work))
+        self.assertFalse(Path(work).exists())
 
     def test_sigkill_cannot_be_handled_so_the_log_has_no_finish_line(self):
         process, logs, work = self.start("spin")
@@ -220,7 +220,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
             any("finished with status" in line for line in lines), lines
         )
         self.assertTrue(
-            os.path.exists(work), "nothing could run to remove the work folder"
+            Path(work).exists(), "nothing could run to remove the work folder"
         )
         shutil.rmtree(work)
 
@@ -234,4 +234,4 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         )
         self.assertFalse(any("interrupted" in line for line in lines))
         self.assertTrue(re.search(r"^log: ", err, re.M))
-        self.assertFalse(os.path.exists(work))
+        self.assertFalse(Path(work).exists())

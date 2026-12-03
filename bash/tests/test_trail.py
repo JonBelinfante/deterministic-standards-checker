@@ -449,13 +449,7 @@ class TheTrailCarriesLineage(unittest.TestCase):
 class TheTrailHoldsNothingThatVaries(unittest.TestCase):
     def test_no_time_host_user_environment_or_absolute_path(self):
         text = go(inputs(a_sh=BAD)).trail
-        for forbidden in (
-            os.getcwd(),
-            os.path.expanduser("~"),
-            ROOT,
-            "/r/",
-            "/t/",
-        ):
+        for forbidden in (os.getcwd(), str(Path.home()), ROOT, "/r/", "/t/"):
             self.assertNotIn(forbidden, text, forbidden)
         # A user name, a host name and the process number are short
         # words or digits that can occur in the trail by chance (a rule
@@ -556,7 +550,7 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
         }
         for name, data in cls.files.items():
             path = str(Path(cls.tmp.name, name))
-            os.makedirs(os.path.dirname(path), exist_ok=True)
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
             with open(path, "wb") as handle:
                 handle.write(data)
 
@@ -797,7 +791,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
             all_rules=lambda: [Boom()],
         )
         self.assertEqual((code, out), (3, ""))
-        self.assertFalse(os.path.exists(self.trail))
+        self.assertFalse(Path(self.trail).exists())
 
     def test_the_time_limit_leaves_no_trail(self):
         with mock.patch(
@@ -816,7 +810,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
             )
         self.assertEqual((code, out), (3, ""))
         self.assertIn("took longer than 5 seconds", err)
-        self.assertFalse(os.path.exists(self.trail))
+        self.assertFalse(Path(self.trail).exists())
 
     def test_a_usage_error_leaves_no_trail(self):
         code, out, err = self.run_cli(
@@ -830,7 +824,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
             ]
         )
         self.assertEqual((code, out), (2, ""))
-        self.assertFalse(os.path.exists(self.trail))
+        self.assertFalse(Path(self.trail).exists())
 
     def test_a_file_outside_the_root_leaves_no_trail(self):
         code, out, err = self.run_cli(
@@ -844,7 +838,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
             ]
         )
         self.assertEqual((code, out), (2, ""))
-        self.assertFalse(os.path.exists(self.trail))
+        self.assertFalse(Path(self.trail).exists())
 
 
 class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
@@ -946,7 +940,7 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
             with mock.patch("builtins.open", spy):
                 with self.assertRaises(OSError):
                     write_file(path, b"0123456789")
-            self.assertFalse(os.path.exists(path))
+            self.assertFalse(Path(path).exists())
 
     def test_a_write_that_works_leaves_the_whole_file(self):
         with tempfile.TemporaryDirectory() as folder:
