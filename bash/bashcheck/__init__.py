@@ -1,4 +1,4 @@
 # python-kind: library
-"""A checker for Bash scripts: does the code follow the house standard?"""
+"""A checker of Bash scripts against the house standard."""
 
 __all__: list[str] = []

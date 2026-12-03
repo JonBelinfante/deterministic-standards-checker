@@ -1,5 +1,8 @@
 # python-kind: library
-"""Tables pinned in the program: lists the standard names but does not spell out as rules."""
+"""Tables pinned in the program.
+
+They hold lists that the standard names but does not spell out as rules.
+"""
 from __future__ import annotations
 
 __all__ = [
@@ -37,6 +40,15 @@ LOCATION_ENDINGS = ("_file", "_path", "_dir")
 
 
 def secret_like(name: str) -> bool:
+    """Say whether a name looks as if it holds a secret.
+
+    Args:
+        name: The name to look at.
+
+    Returns:
+        True if the name contains a secret word and does not say where
+        something is.
+    """
     lowered = name.lower()
     if lowered.endswith(LOCATION_ENDINGS):
         return False
@@ -48,10 +60,12 @@ def secret_like(name: str) -> bool:
 # is not an external command.
 BUILTINS = frozenset(
     """
-. : [ alias bg bind break builtin caller cd command compgen complete compopt continue declare dirs disown echo
-enable eval exec exit export false fc fg getopts hash help history jobs kill let local logout mapfile popd printf
-pushd pwd read readarray readonly return set shift shopt source suspend test times trap true type typeset ulimit
-umask unalias unset wait
+. : [ alias bg bind break builtin caller cd command compgen complete
+compopt continue declare dirs disown echo enable eval exec exit export
+false fc fg getopts hash help history jobs kill let local logout mapfile
+popd printf pushd pwd read readarray readonly return set shift shopt
+source suspend test times trap true type typeset ulimit umask unalias
+unset wait
 """.split()
 )
 
@@ -59,13 +73,22 @@ umask unalias unset wait
 # read of the environment (CFG-005).
 BASH_VARIABLES = frozenset(
     """
-FUNCNAME LINENO RANDOM SECONDS PIPESTATUS REPLY IFS UID EUID PPID PWD OLDPWD SHLVL MAPFILE OPTARG OPTIND OPTERR
-HOSTNAME HOSTTYPE OSTYPE MACHTYPE GROUPS COLUMNS LINES SHELLOPTS EPOCHREALTIME EPOCHSECONDS
+FUNCNAME LINENO RANDOM SECONDS PIPESTATUS REPLY IFS UID EUID PPID PWD
+OLDPWD SHLVL MAPFILE OPTARG OPTIND OPTERR HOSTNAME HOSTTYPE OSTYPE
+MACHTYPE GROUPS COLUMNS LINES SHELLOPTS EPOCHREALTIME EPOCHSECONDS
 """.split()
 )
 
 
 def bash_provided(name: str) -> bool:
+    """Say whether Bash itself provides a name.
+
+    Args:
+        name: The name to look at.
+
+    Returns:
+        True if the name is one that Bash sets.
+    """
     return name in BASH_VARIABLES or name.startswith("BASH")
 
 
@@ -99,13 +122,14 @@ POST50_SHOPT = frozenset(
         "bash_source_fullpath",
     )
 )
+_ADDED_P = ("p",)
 POST50_OPTIONS = {
-    "wait": ("p",),
+    "wait": _ADDED_P,
     "local": ("I",),
     "declare": ("I",),
     "trap": ("P",),
     "ulimit": ("R",),
-    "source": ("p",),
-    ".": ("p",),
+    "source": _ADDED_P,
+    ".": _ADDED_P,
     "read": ("E",),
 }  # builtin -> option letters added after 5.0

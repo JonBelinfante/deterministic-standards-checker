@@ -1,5 +1,8 @@
 # python-kind: library
-"""The environment block: the `readonly NAME="${NAME:-default}"` lines that bring environment values in (CFG-002)."""
+"""The environment block, which brings environment values in (CFG-002).
+
+It is the `readonly NAME="${NAME:-default}"` lines.
+"""
 from __future__ import annotations
 
 __all__ = ["IMPORT", "imports"]
@@ -11,20 +14,37 @@ from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of
 
 IMPORT = re.compile(
-    r'^([A-Za-z_][A-Za-z0-9_]*)="\$\{([A-Za-z_][A-Za-z0-9_]*):-(.*)\}"$', re.S
+    r"""
+    ^([A-Za-z_][A-Za-z0-9_]*)       # the name that is set
+    ="\$\{([A-Za-z_][A-Za-z0-9_]*)    # the environment variable read
+    :-(.*)\}"$                       # the default
+    """,
+    re.S | re.VERBOSE,
 )
 
 
 def imports(source: SourceFile) -> list[tuple[Node, str, str]]:
-    """(statement, name, default text) for each `readonly NAME="${NAME:-default}"` at the top level."""
+    """Find the environment imports at the top level.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        (statement, name, default text) for each `readonly
+        NAME="${NAME:-default}"`.
+    """
     found = []
     for node in source.outline.script.body:
         if (
-            node.kind == "simple"
-            and words_of(node)[:1] == ["readonly"]
-            and len(node.words_) == 2
+            node.kind != "simple"
+            or words_of(node)[:1] != ["readonly"]
+            or len(node.words_) != 2
         ):
-            matched = IMPORT.match(node.words_[1].text)
-            if matched and matched.group(1) == matched.group(2):
-                found.append((node, matched.group(1), matched.group(3)))
+            continue
+        matched = IMPORT.match(node.words_[1].text)
+        if matched is None:
+            continue
+        name, variable, default = matched.groups()
+        if name == variable:
+            found.append((node, name, default))
     return found

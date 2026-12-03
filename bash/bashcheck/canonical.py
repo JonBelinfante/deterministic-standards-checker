@@ -1,10 +1,9 @@
 # python-kind: library
-"""The canonical blocks: the reference text of the pieces every script
-copies from the standard.
+"""The canonical blocks that every script copies from the standard.
 
-The same text is in standard/bash/canonical/*.sh (comments there are
-ignored when a script is compared). tests/test_canonical.py keeps the
-two in step.
+This is the reference text of those pieces. The same text is in
+standard/bash/canonical/*.sh (comments there are ignored when a script
+is compared). tests/test_canonical.py keeps the two in step.
 """
 from __future__ import annotations
 
