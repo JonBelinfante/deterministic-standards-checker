@@ -45,6 +45,8 @@ class Rejections(unittest.TestCase):
         ("f(x) { :; }\n", 1, "expected ')' in function definition"),
         ("f()\n", 1, "a function must have a body"),
         ("echo a ;;\n", 1, "unexpected ';;'"),
+        ("!", 1, "unexpected end of file"),
+        ("echo a | ;\n", 1, "`|` must be followed by a statement"),
         ("if a; then b; fi c\n", 1, "unexpected 'c'"),
         ("echo @(a\n", 1, "unbalanced parentheses"),
         ("echo $'abc\n", 1, "unterminated $'"),
@@ -104,6 +106,10 @@ class Acceptances(unittest.TestCase):
         self.assertEqual(
             [n.kind for n in t.script.body], ["arith", "arith", "arith"]
         )
+
+    def test_a_redirection_may_be_the_command_after_a_pipe(self):
+        t = outline.parse("echo a | >f\n")
+        self.assertEqual(len(t.script.body), 1)
 
     def test_a_node_dumps_with_its_else_branch(self):
         t = outline.parse("if a; then b; else c; fi\n")
