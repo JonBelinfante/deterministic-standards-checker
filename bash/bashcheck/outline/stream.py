@@ -1,16 +1,19 @@
-"""The token stream: what every grammar parser uses to look at tokens and report errors.
+# python-kind: library
+"""The token stream: what every grammar parser uses to look at tokens and
+report errors.
 
-One job: give the parsers the same few operations (peek, next, keyword test, expect a keyword, build and close a
-node) so that none of them touches the lexer or the cursor in its own way.
+One job: give the parsers the same few operations (peek, next, keyword
+test, expect a keyword, build and close a node) so that none of them
+touches the lexer or the cursor in its own way.
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from .cursor import Cursor
-from .lexer import Lexer
-from .nodes import Node, ParseError
-from .tokens import RESERVED, Tok
+from bashcheck.outline.cursor import Cursor
+from bashcheck.outline.lexer import Lexer
+from bashcheck.outline.nodes import Node, ParseError
+from bashcheck.outline.tokens import RESERVED, Tok
 
 
 class Stream:
@@ -55,7 +58,9 @@ class Stream:
         t = self.peek()
         if self.kw(t) != name:
             if t.kind == "eof" and opener is not None:
-                raise self.err(opener.start, f"`{opener.value}` must end with `{name}`")
+                raise self.err(
+                    opener.start, f"`{opener.value}` must end with `{name}`"
+                )
             found = t.value if t.kind != "eof" else "end of file"
             raise self.err(t.start, f"expected {name!r}, found {found!r}")
         return self.next()

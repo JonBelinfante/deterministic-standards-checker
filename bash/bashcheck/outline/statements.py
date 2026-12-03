@@ -1,25 +1,33 @@
-"""Statement lists: commands joined by `;`, `&`, newlines, `&&`, `||` and `|`.
+# python-kind: library
+"""Statement lists: commands joined by `;`, `&`, newlines, `&&`, `||` and
+`|`.
 
-One job: group commands into lists, and-or chains and pipelines. What a single command is belongs to
-`commands.py`; this module is given a function that parses one.
+One job: group commands into lists, and-or chains and pipelines. What a
+single command is belongs to `commands.py`; this module is given a
+function that parses one.
 """
 from __future__ import annotations
 
 from typing import Callable
 
-from .nodes import Node
-from .stream import Stream
-from .tokens import CLOSERS, REDIR_OPS, Tok
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.stream import Stream
+from bashcheck.outline.tokens import CLOSERS, REDIR_OPS, Tok
 
 
 class Statements:
-    def __init__(self, stream: Stream, parse_command: Callable[[], Node]) -> None:
+    def __init__(
+        self, stream: Stream, parse_command: Callable[[], Node]
+    ) -> None:
         self.st = stream
         self.parse_command = parse_command
 
     def parse_list(self, stop_words=(), stop_ops=()) -> list[Node]:
-        """Parse statements until a stop word, a stop operator or the end of the text. A statement ends at `;`,
-        `&`, a newline or the end; `&` marks a background job. Anything else after a statement is an error."""
+        """Parse statements until a stop word, a stop operator or the end
+        of the text. A statement ends at `;`, `&`, a newline or the end;
+        `&` marks a background job. Anything else after a statement is
+        an error.
+        """
         st = self.st
         st.cursor.enter(st.cursor.i)
         out: list[Node] = []
@@ -119,7 +127,9 @@ class Statements:
         if t.kind == "word" and t.value == "-p":
             st.next()
             t = st.peek()
-        ends = t.kind in ("nl", "eof") or (t.kind == "op" and t.value in (";", "&", ")", "&&", "||"))
+        ends = t.kind in ("nl", "eof") or (
+            t.kind == "op" and t.value in (";", "&", ")", "&&", "||")
+        )
         node.body_node = None if ends else self.parse_pipeline()
         return st.finish(node)
 
@@ -128,7 +138,17 @@ class Statements:
         st = self.st
         st.skip_newlines()
         t = st.peek()
-        ends = t.kind == "eof" or st.kw(t) in CLOSERS or (
-            t.kind == "op" and t.value not in ("(",) and t.value not in REDIR_OPS)
+        ends = (
+            t.kind == "eof"
+            or st.kw(t) in CLOSERS
+            or (
+                t.kind == "op"
+                and t.value not in ("(",)
+                and t.value not in REDIR_OPS
+            )
+        )
         if ends:
-            raise st.err(operator.start, f"`{operator.value}` must be followed by a statement")
+            raise st.err(
+                operator.start,
+                f"`{operator.value}` must be followed by a statement",
+            )

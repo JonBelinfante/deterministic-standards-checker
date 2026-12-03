@@ -1,17 +1,20 @@
+# python-kind: library
 """The word reader: turns the text at the cursor into a word made of parts.
 
-One job: read quotes, expansions (`$x`, `${..}`, `$(..)`, `$((..))`, backticks), process substitutions and array
-literals. Anything that needs the statement grammar (the inside of `$(..)` or backticks) is asked of a `Nesting`,
-which the composition root supplies, so this module never imports the grammar.
+One job: read quotes, expansions (`$x`, `${..}`, `$(..)`, `$((..))`,
+backticks), process substitutions and array literals. Anything that
+needs the statement grammar (the inside of `$(..)` or backticks) is
+asked of a `Nesting`, which the composition root supplies, so this
+module never imports the grammar.
 """
 from __future__ import annotations
 
 from typing import Optional, Protocol
 
-from .cursor import Cursor
-from .nodes import Node, ParseError, Part, Word
-from .scanning import arith_end, balanced_end
-from .tokens import ASSIGN, SPECIAL_PARAMS
+from bashcheck.outline.cursor import Cursor
+from bashcheck.outline.nodes import Node, ParseError, Part, Word
+from bashcheck.outline.scanning import arith_end, balanced_end
+from bashcheck.outline.tokens import ASSIGN, SPECIAL_PARAMS
 
 
 class Nesting(Protocol):
@@ -43,7 +46,11 @@ class _Run:
     def flush(self, upto: int) -> None:
         """Close the plain text collected so far, if any, as a part ending at upto."""
         if self.start is not None and upto > self.start:
-            self.parts.append(self.cursor.part("lit", self.start, upto, self.cursor.s[self.start:upto]))
+            self.parts.append(
+                self.cursor.part(
+                    "lit", self.start, upto, self.cursor.s[self.start : upto]
+                )
+            )
         self.start = None
 
 
@@ -59,7 +66,7 @@ class WordReader:
         if cur.i == start:
             raise cur.err(start, "expected a word")
         line, col = cur.pos(start)
-        return Word(parts, start, cur.i, cur.s[start:cur.i], line, col)
+        return Word(parts, start, cur.i, cur.s[start : cur.i], line, col)
 
     def read_parts(self, mode: str) -> list[Part]:
         """Read parts until the end of a word (mode word/regex/test), a closing quote (dq) or '}' (param)."""
@@ -78,7 +85,9 @@ class WordReader:
         cur.leave()
         return run.parts
 
-    def _ends_word(self, mode: str, c: str, i: int, run: _Run, depth: int) -> tuple[bool, int]:
+    def _ends_word(
+        self, mode: str, c: str, i: int, run: _Run, depth: int
+    ) -> tuple[bool, int]:
         """Whether the character at i ends what is being read in this mode, and the new regex parenthesis depth."""
         if mode == "dq":
             return c == '"', depth
@@ -96,7 +105,9 @@ class WordReader:
             return False
         if c == "(" and self._paren_in_word(run.parts, run.start, i):
             return False
-        return not (c in "<>" and self.cur.s.startswith("(", i + 1) and mode == "word")  # a process substitution
+        return not (
+            c in "<>" and self.cur.s.startswith("(", i + 1) and mode == "word"
+        )  # a process substitution
 
     @staticmethod
     def _ends_regex(c: str, depth: int) -> tuple[bool, int]:
@@ -147,7 +158,9 @@ class WordReader:
     def _read_backslash(self, i: int, run: _Run) -> None:
         cur = self.cur
         run.begin(i)
-        if cur.s.startswith("\n", i + 1):  # a line continuation inside a word: the word goes on
+        if cur.s.startswith(
+            "\n", i + 1
+        ):  # a line continuation inside a word: the word goes on
             run.flush(i)
             cur.i = i + 2
         else:
@@ -159,7 +172,7 @@ class WordReader:
         j = cur.s.find("'", i + 1)
         if j < 0:
             raise cur.err(i, "unterminated single quote")
-        run.parts.append(cur.part("sq", i, j + 1, cur.s[i:j + 1]))
+        run.parts.append(cur.part("sq", i, j + 1, cur.s[i : j + 1]))
         cur.i = j + 1
 
     def _read_double_quote(self, i: int, run: _Run) -> None:
@@ -170,7 +183,7 @@ class WordReader:
         if cur.i >= cur.n:
             raise cur.err(i, "unterminated double quote")
         cur.i += 1  # the closing quote
-        run.parts.append(cur.part("dq", i, cur.i, cur.s[i:cur.i], inner))
+        run.parts.append(cur.part("dq", i, cur.i, cur.s[i : cur.i], inner))
 
     def _read_dollar_part(self, i: int, in_dq: bool, run: _Run) -> None:
         run.flush(i)
@@ -190,8 +203,8 @@ class WordReader:
             j += 2 if s[j] == "\\" else 1
         if j >= n:
             raise cur.err(i, "unterminated backtick")
-        inner = self.nesting.backtick(s[i + 1:j], i + 1)
-        run.parts.append(cur.part("backtick", i, j + 1, s[i:j + 1], inner))
+        inner = self.nesting.backtick(s[i + 1 : j], i + 1)
+        run.parts.append(cur.part("backtick", i, j + 1, s[i : j + 1], inner))
         cur.i = j + 1
 
     def _read_process_substitution(self, i: int, run: _Run) -> None:
@@ -199,12 +212,14 @@ class WordReader:
         run.flush(i)
         cur.i = i + 2
         inner = self.nesting.substitution(i)
-        run.parts.append(cur.part("procsub", i, cur.i, cur.s[i:cur.i], inner))
+        run.parts.append(
+            cur.part("procsub", i, cur.i, cur.s[i : cur.i], inner)
+        )
 
     def _read_open_paren(self, i: int, run: _Run) -> None:
         """A `(` inside a word: an array literal `name=( ... )`, or part of an extended glob `?( ... )`."""
         cur = self.cur
-        prefix = cur.s[run.start:i] if run.start is not None else ""
+        prefix = cur.s[run.start : i] if run.start is not None else ""
         if not run.parts and ASSIGN.match(prefix) and prefix.endswith("="):
             run.flush(i)
             cur.i = i + 1
@@ -233,7 +248,7 @@ class WordReader:
                 cur.i += 1
                 break
             elems.append(self.read_word("word"))
-        part = cur.part("array", open_i, cur.i, cur.s[open_i:cur.i], elems)
+        part = cur.part("array", open_i, cur.i, cur.s[open_i : cur.i], elems)
         part.end_line, part.end_col = cur.pos(cur.i - 1)
         return part
 
@@ -268,11 +283,16 @@ class WordReader:
             return self._read_named_parameter(i)
         if nxt and nxt in SPECIAL_PARAMS:
             cur.i = i + 2
-            return cur.part("param", i, i + 2, cur.s[i:i + 2], [])
+            return cur.part("param", i, i + 2, cur.s[i : i + 2], [])
         return None
 
-    # What `$` followed by one of these characters starts: the method that reads it.
-    _DOLLAR_STARTS = {"(": "_read_dollar_paren", "[": "_read_old_arithmetic", "{": "_read_braced"}
+    # What `$` followed by one of these characters starts: the method
+    # that reads it.
+    _DOLLAR_STARTS = {
+        "(": "_read_dollar_paren",
+        "[": "_read_old_arithmetic",
+        "{": "_read_braced",
+    }
 
     @staticmethod
     def _starts_name(nxt: str) -> bool:
@@ -295,15 +315,23 @@ class WordReader:
         end = arith_end(s, i + 1) if s.startswith("((", i + 1) else None
         if end is not None:
             cur.i = end
-            return cur.part("arith", i, end, s[i:end], self.nesting.fragment_parts(s[i + 3:end - 2], i + 3))
+            return cur.part(
+                "arith",
+                i,
+                end,
+                s[i:end],
+                self.nesting.fragment_parts(s[i + 3 : end - 2], i + 3),
+            )
         cur.i = i + 2
         try:
             inner = self.nesting.substitution(i)
         except ParseError:
-            if s.startswith("((", i + 1):  # it was meant as arithmetic and never closed
+            if s.startswith(
+                "((", i + 1
+            ):  # it was meant as arithmetic and never closed
                 raise cur.err(i, "`$((` must end with `))`") from None
             raise
-        return cur.part("cmdsub", i, cur.i, s[i:cur.i], inner)
+        return cur.part("cmdsub", i, cur.i, s[i : cur.i], inner)
 
     def _read_old_arithmetic(self, i: int) -> Part:
         """The old arithmetic form `$[ ... ]` (BAN-006 bans it, but it is one word)."""
@@ -317,7 +345,13 @@ class WordReader:
                 depth -= 1
                 if depth == 0:
                     cur.i = j + 1
-                    return cur.part("arith", i, cur.i, s[i:cur.i], self.nesting.fragment_parts(s[i + 2:j], i + 2))
+                    return cur.part(
+                        "arith",
+                        i,
+                        cur.i,
+                        s[i : cur.i],
+                        self.nesting.fragment_parts(s[i + 2 : j], i + 2),
+                    )
             j += 2 if s[j] == "\\" else 1
         raise cur.err(i, "`$[` must end with `]`")
 
@@ -327,10 +361,14 @@ class WordReader:
         s, n = cur.s, cur.n
         cur.i = i + 2
         inner = self.read_parts("param")
-        if cur.i >= n:  # reported where the closing brace was expected: the end of the text
-            raise cur.err(n - 1 if s.endswith("\n") else n, "`${` must end with `}`")
+        if (
+            cur.i >= n
+        ):  # reported where the closing brace was expected: the end of the text
+            raise cur.err(
+                n - 1 if s.endswith("\n") else n, "`${` must end with `}`"
+            )
         cur.i += 1
-        return cur.part("param", i, cur.i, s[i:cur.i], inner)
+        return cur.part("param", i, cur.i, s[i : cur.i], inner)
 
     def _read_ansi_quote(self, i: int) -> Part:
         """`$'...'`."""
@@ -342,4 +380,4 @@ class WordReader:
         if j >= n:
             raise cur.err(i, "unterminated $'")
         cur.i = j + 1
-        return cur.part("ansic", i, cur.i, s[i:cur.i])
+        return cur.part("ansic", i, cur.i, s[i : cur.i])

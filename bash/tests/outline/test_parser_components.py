@@ -1,7 +1,11 @@
-"""The parser's components, one at a time, and every way the grammar rejects a file.
+# python-kind: test
+"""The parser's components, one at a time, and every way the grammar
+rejects a file.
 
-The tests in test_outline.py say what the tree holds. These say that each component does its one job, that a
-construct can be added without changing the dispatcher, and that each rejection reports its own message and place.
+The tests in test_outline.py say what the tree holds. These say that
+each component does its one job, that a construct can be added without
+changing the dispatcher, and that each rejection reports its own message
+and place.
 """
 import unittest
 
@@ -29,7 +33,11 @@ class Rejections(unittest.TestCase):
         ("case ; in\n", 1, "expected a word after case"),
         ("case x in ;; esac\n", 1, "expected a case pattern"),
         ("case x in a b) ;; esac\n", 1, "expected ')' after case pattern"),
-        ("for x in a b; echo hi; do :; done\n", 1, "expected 'do', found 'echo'"),
+        (
+            "for x in a b; echo hi; do :; done\n",
+            1,
+            "expected 'do', found 'echo'",
+        ),
         ("cat <<$x\n", 1, "here-document delimiter must be a plain word"),
         ("cat <<EOF", 1, "unclosed here-document `EOF`"),
         ("function f ( x\n", 1, "expected ')'"),
@@ -65,11 +73,16 @@ class Acceptances(unittest.TestCase):
     def test_parentheses_inside_a_test_are_items(self):
         t = outline.parse("[[ ( -n a ) ]]\n")
         test = t.script.body[0]
-        self.assertEqual([i if isinstance(i, str) else i.text for i in test.items], ["(", "-n", "a", ")"])
+        self.assertEqual(
+            [i if isinstance(i, str) else i.text for i in test.items],
+            ["(", "-n", "a", ")"],
+        )
 
     def test_comparison_operators_inside_a_test_are_items(self):
         t = outline.parse("[[ a < b && c > d ]]\n")
-        items = [i if isinstance(i, str) else i.text for i in t.script.body[0].items]
+        items = [
+            i if isinstance(i, str) else i.text for i in t.script.body[0].items
+        ]
         self.assertEqual(items, ["a", "<", "b", "&&", "c", ">", "d"])
 
     def test_an_unmatched_closing_bracket_ends_a_regex(self):
@@ -85,15 +98,19 @@ class Acceptances(unittest.TestCase):
         self.assertEqual(len(t.script.body), 1)
 
     def test_quotes_inside_arithmetic_hide_brackets(self):
-        t = outline.parse("(( x = \")\" + 1 ))\n(( y = ')' ))\n(( z = \\) ))\n")
-        self.assertEqual([n.kind for n in t.script.body], ["arith", "arith", "arith"])
+        t = outline.parse(
+            "(( x = \")\" + 1 ))\n(( y = ')' ))\n(( z = \\) ))\n"
+        )
+        self.assertEqual(
+            [n.kind for n in t.script.body], ["arith", "arith", "arith"]
+        )
 
     def test_a_node_dumps_with_its_else_branch(self):
         t = outline.parse("if a; then b; else c; fi\n")
         self.assertIn("else", outline.dump(t.script))
 
     def test_the_small_values_describe_themselves(self):
-        t = outline.parse("echo \"a\"\n")
+        t = outline.parse('echo "a"\n')
         word = t.script.body[0].words_[1]
         self.assertEqual(repr(word), "Word('\"a\"')")
         self.assertEqual(repr(word.parts[0]), "Part(dq,'\"a\"')")
@@ -113,7 +130,9 @@ class Scanning(unittest.TestCase):
     def test_arith_end_finds_the_closing_pair(self):
         self.assertEqual(scanning.arith_end("((1))", 0), 5)
 
-    def test_arith_end_is_none_for_nested_parentheses_that_are_not_arithmetic(self):
+    def test_arith_end_is_none_for_nested_parentheses_that_are_not_arithmetic(
+        self,
+    ):
         self.assertIsNone(scanning.arith_end("((a) )", 0))
 
     def test_arith_end_skips_quotes_and_escapes(self):
@@ -135,7 +154,10 @@ class CursorAndHeredocs(unittest.TestCase):
         cursor = Cursor("  # one\nx # two\n")
         self.assertEqual(cursor.take_comment(2), 7)
         cursor.take_comment(10)
-        self.assertEqual([(c.text, c.own_line) for c in cursor.comments], [("# one", True), ("# two", False)])
+        self.assertEqual(
+            [(c.text, c.own_line) for c in cursor.comments],
+            [("# one", True), ("# two", False)],
+        )
 
     def test_waiting_here_documents_can_be_set_aside_and_restored(self):
         reader = HeredocReader(Cursor(""), bodies=None)
@@ -163,19 +185,41 @@ class DataSpans(unittest.TestCase):
             spans = list(_data_spans(tree))
             for offset in range(len(text) + 2):
                 with self.subTest(text=text[:20], offset=offset):
-                    self.assertEqual(tree.in_data(offset), any(a <= offset < b for a, b in spans))
+                    self.assertEqual(
+                        tree.in_data(offset),
+                        any(a <= offset < b for a, b in spans),
+                    )
 
     def test_overlapping_adjacent_nested_and_empty_spans_are_merged(self):
-        starts, ends = _merged(sorted([(0, 5), (3, 8), (8, 10), (12, 20), (13, 15), (30, 30), (40, 41)]))
+        starts, ends = _merged(
+            sorted(
+                [
+                    (0, 5),
+                    (3, 8),
+                    (8, 10),
+                    (12, 20),
+                    (13, 15),
+                    (30, 30),
+                    (40, 41),
+                ]
+            )
+        )
         self.assertEqual((starts, ends), ([0, 12, 30, 40], [10, 20, 30, 41]))
 
     def test_a_merged_lookup_matches_the_spans_it_came_from(self):
-        spans = sorted([(0, 5), (3, 8), (8, 10), (12, 20), (13, 15), (30, 30), (40, 41)])
+        spans = sorted(
+            [(0, 5), (3, 8), (8, 10), (12, 20), (13, 15), (30, 30), (40, 41)]
+        )
         starts, ends = _merged(spans)
         import bisect
+
         for offset in range(45):
             i = bisect.bisect_right(starts, offset) - 1
-            self.assertEqual(i >= 0 and offset < ends[i], any(a <= offset < b for a, b in spans), offset)
+            self.assertEqual(
+                i >= 0 and offset < ends[i],
+                any(a <= offset < b for a, b in spans),
+                offset,
+            )
 
     def test_no_spans_means_no_data(self):
         self.assertEqual(_merged([]), ([], []))
@@ -201,10 +245,23 @@ class AddingAConstruct(unittest.TestCase):
         self.assertEqual((node.kind, seen), ("echo", ["select"]))
 
     def test_every_keyword_of_the_grammar_has_a_parser(self):
-        for keyword in ("if", "while", "until", "for", "select", "case", "{", "[[", "function", "("):
+        for keyword in (
+            "if",
+            "while",
+            "until",
+            "for",
+            "select",
+            "case",
+            "{",
+            "[[",
+            "function",
+            "(",
+        ):
             with self.subTest(keyword=keyword):
                 self.assertIn(keyword, Parser("").commands.by_keyword)
-                self.assertIsInstance(outline.parse(_example(keyword)), outline.Outline)
+                self.assertIsInstance(
+                    outline.parse(_example(keyword)), outline.Outline
+                )
 
     def test_the_base_compound_parser_refuses_to_run(self):
         with self.assertRaises(NotImplementedError):
@@ -213,10 +270,16 @@ class AddingAConstruct(unittest.TestCase):
 
 def _example(keyword):
     return {
-        "if": "if a; then b; fi\n", "while": "while a; do b; done\n", "until": "until a; do b; done\n",
-        "for": "for x in a; do b; done\n", "select": "select x in a; do b; done\n",
-        "case": "case a in b) c;; esac\n", "{": "{ a; }\n", "[[": "[[ a ]]\n",
-        "function": "function f { a; }\n", "(": "( a )\n",
+        "if": "if a; then b; fi\n",
+        "while": "while a; do b; done\n",
+        "until": "until a; do b; done\n",
+        "for": "for x in a; do b; done\n",
+        "select": "select x in a; do b; done\n",
+        "case": "case a in b) c;; esac\n",
+        "{": "{ a; }\n",
+        "[[": "[[ a ]]\n",
+        "function": "function f { a; }\n",
+        "(": "( a )\n",
     }[keyword]
 
 

@@ -1,22 +1,30 @@
-"""The lexer: cuts the text into tokens, one at a time, with one token of look-ahead.
+# python-kind: library
+"""The lexer: cuts the text into tokens, one at a time, with one token of
+look-ahead.
 
-One job: skip blanks, line continuations and comments (comments are recorded), recognise operators and
-redirections with a file descriptor, hand words to the word reader, and tell the here-document reader when a
+One job: skip blanks, line continuations and comments (comments are
+recorded), recognise operators and redirections with a file descriptor,
+hand words to the word reader, and tell the here-document reader when a
 newline is reached.
 """
 from __future__ import annotations
 
 from typing import Callable, Optional
 
-from .cursor import Cursor
-from .heredocs import HeredocReader
-from .tokens import OPS, Tok
-from .words import WordReader
+from bashcheck.outline.cursor import Cursor
+from bashcheck.outline.heredocs import HeredocReader
+from bashcheck.outline.tokens import OPS, Tok
+from bashcheck.outline.words import WordReader
 
 
 class Lexer:
-    def __init__(self, cursor: Cursor, words: WordReader, heredocs: HeredocReader,
-                 checkpoint: Optional[Callable[[], None]] = None) -> None:
+    def __init__(
+        self,
+        cursor: Cursor,
+        words: WordReader,
+        heredocs: HeredocReader,
+        checkpoint: Optional[Callable[[], None]] = None,
+    ) -> None:
         self.checkpoint = checkpoint  # called between tokens; may raise to stop the parse (the time limit)
         self.cur = cursor
         self.words = words
@@ -52,8 +60,9 @@ class Lexer:
         return Tok("word", w.text, w.start, w.end, word=w)
 
     def _lex(self) -> Tok:
-        """Return the next token. Blanks, line continuations and comments are skipped (comments are recorded), and
-        a newline also reads the here-document bodies waiting for it."""
+        """Return the next token. Blanks, line continuations and comments
+        are skipped (comments are recorded), and a newline also reads
+        the here-document bodies waiting for it."""
         token = self._skip_blanks()
         if token is not None:
             return token
@@ -75,8 +84,9 @@ class Lexer:
         return self.word_token()
 
     def _skip_blanks(self) -> Optional[Tok]:
-        """Skip blanks, line continuations and comments. Returns the end-of-file or newline token, or None when a token
-        starts at the cursor."""
+        """Skip blanks, line continuations and comments. Returns the
+        end-of-file or newline token, or None when a token starts at the
+        cursor."""
         cur = self.cur
         s, n = cur.s, cur.n
         skipping = True
@@ -109,9 +119,11 @@ class Lexer:
         while j < n and s[j].isdigit():
             j += 1
         if j > i and j < n and s[j] in "<>" and not s.startswith("(", j + 1):
-            op = self._match_op(j)  # always a redirection: `<(` and `>(` were left out above
+            op = self._match_op(
+                j
+            )  # always a redirection: `<(` and `>(` were left out above
             cur.i = j + len(op)
-            cur.record("op", i, cur.i, s[i:cur.i])
+            cur.record("op", i, cur.i, s[i : cur.i])
             return Tok("op", op, i, cur.i, fd=s[i:j])
         return None
 

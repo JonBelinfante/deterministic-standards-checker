@@ -1,14 +1,16 @@
+# python-kind: library
 """The test command `[[ ... ]]`.
 
-One job: read the items of a `[[ ]]`: words, the operators `&& || < > ( )`, and the expression after `=~`, which is
-read as one word. The inside of `[[ ]]` is not ordinary command syntax, so this parser reads the text itself instead
-of asking the lexer for tokens.
+One job: read the items of a `[[ ]]`: words, the operators `&& || < > (
+)`, and the expression after `=~`, which is read as one word. The inside
+of `[[ ]]` is not ordinary command syntax, so this parser reads the text
+itself instead of asking the lexer for tokens.
 """
 from __future__ import annotations
 
-from .nodes import Node
-from .stream import Stream
-from .words import WordReader
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.stream import Stream
+from bashcheck.outline.words import WordReader
 
 
 class DoubleBracketParser:
@@ -47,7 +49,10 @@ class DoubleBracketParser:
         """Skip spaces, tabs, newlines and line continuations."""
         cur = self.st.cursor
         s, n = cur.s, cur.n
-        while cur.i < n and (s[cur.i] in " \t\n" or (s[cur.i] == "\\" and s.startswith("\n", cur.i + 1))):
+        while cur.i < n and (
+            s[cur.i] in " \t\n"
+            or (s[cur.i] == "\\" and s.startswith("\n", cur.i + 1))
+        ):
             cur.i += 2 if s[cur.i] == "\\" else 1
 
     def _read_regex(self, node: Node) -> None:
@@ -61,7 +66,7 @@ class DoubleBracketParser:
         """`(`, `)`, `&&`, `||`, `<` and `>` inside the test: one item. Returns whether one was read."""
         cur = self.st.cursor
         s = cur.s
-        two = s[cur.i:cur.i + 2]
+        two = s[cur.i : cur.i + 2]
         if c in "()":
             text = c
         elif two in ("&&", "||"):

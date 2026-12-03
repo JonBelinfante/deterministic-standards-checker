@@ -1,7 +1,9 @@
-"""Tests for the outline: what the tree says about the constructs the rules need.
+# python-kind: test
+"""Tests for the outline: what the tree says about the constructs the rules
+need.
 
-Run from the repository root:  python3 -B -m unittest discover -s tests -t . -v
-Each scenario names the rule that depends on it.
+Run from the repository root:  python3 -B -m unittest discover -s tests
+-t . -v Each scenario names the rule that depends on it.
 """
 import glob
 import os
@@ -46,11 +48,15 @@ class BlockStructure(unittest.TestCase):
 
     def test_functions_are_found_in_all_three_spellings(self):  # STX, UNU-002
         t = tree("a() { :; }\nfunction b { :; }\nfunction c() { :; }\n")
-        self.assertEqual([(f.name, f.keyword_style) for f in kinds(t, "function")],
-                         [("a", False), ("b", True), ("c", True)])
+        self.assertEqual(
+            [(f.name, f.keyword_style) for f in kinds(t, "function")],
+            [("a", False), ("b", True), ("c", True)],
+        )
 
     def test_elif_branches_belong_to_their_own_if(self):  # FLO-001, FLO-003
-        t = tree("if a; then b\nelif c; then d\nelse\n  if e; then f; elif g; then h; fi\nfi\n")
+        t = tree(
+            "if a; then b\nelif c; then d\nelse\n  if e; then f; elif g; then h; fi\nfi\n"
+        )
         outer, inner = kinds(t, "if")
         self.assertEqual([b.kw for b in outer.branches], ["if", "elif"])
         self.assertIsNotNone(outer.else_body)
@@ -58,17 +64,29 @@ class BlockStructure(unittest.TestCase):
         self.assertIsNone(inner.else_body)  # the else belongs to the outer if
 
     def test_case_branches_and_patterns(self):  # FLO-004, CLI-003, CLI-008
-        t = tree('case "$1" in\n  -h | --help) a ;;\n  -*) b ;;\n  *) c ;;\nesac\n')
+        t = tree(
+            'case "$1" in\n  -h | --help) a ;;\n  -*) b ;;\n  *) c ;;\nesac\n'
+        )
         case = kinds(t, "case")[0]
-        self.assertEqual([[p.text for p in b.patterns] for b in case.branches],
-                         [["-h", "--help"], ["-*"], ["*"]])
-        self.assertEqual([b.terminator for b in case.branches], [";;", ";;", ";;"])
+        self.assertEqual(
+            [[p.text for p in b.patterns] for b in case.branches],
+            [["-h", "--help"], ["-*"], ["*"]],
+        )
+        self.assertEqual(
+            [b.terminator for b in case.branches], [";;", ";;", ";;"]
+        )
 
     def test_nested_case_star_belongs_to_the_right_case(self):  # FLO-004
-        t = tree("case a in\n  x)\n    case b in\n      y) : ;;\n    esac\n    ;;\n  *) : ;;\nesac\n")
+        t = tree(
+            "case a in\n  x)\n    case b in\n      y) : ;;\n    esac\n    ;;\n  *) : ;;\nesac\n"
+        )
         outer, inner = kinds(t, "case")
-        self.assertEqual([p.text for b in outer.branches for p in b.patterns], ["x", "*"])
-        self.assertEqual([p.text for b in inner.branches for p in b.patterns], ["y"])
+        self.assertEqual(
+            [p.text for b in outer.branches for p in b.patterns], ["x", "*"]
+        )
+        self.assertEqual(
+            [p.text for b in inner.branches for p in b.patterns], ["y"]
+        )
 
     def test_empty_case_branch_is_visible(self):  # FLO-005
         t = tree("case a in\n  *) ;;\nesac\n")
@@ -87,24 +105,42 @@ class BlockStructure(unittest.TestCase):
         self.assertEqual([c.words_[0].text for c in inner.body], ["break"])
 
     def test_depth_counts_blocks_inside_a_function(self):  # LAY-007
-        t = tree("f() {\n  if a; then\n    for x in y; do\n      echo z\n    done\n  fi\n}\n")
-        echo = next(n for n in kinds(t, "simple") if n.words_[0].text == "echo")
+        t = tree(
+            "f() {\n  if a; then\n    for x in y; do\n      echo z\n    done\n  fi\n}\n"
+        )
+        echo = next(
+            n for n in kinds(t, "simple") if n.words_[0].text == "echo"
+        )
         self.assertEqual(echo.depth_in_function, 2)  # if -> for
 
     def test_function_body_does_not_count_as_a_level(self):  # LAY-007
         t = tree("f() {\n  echo z\n}\n")
         self.assertEqual(kinds(t, "simple")[0].depth_in_function, 0)
 
-    def test_subshell_arithmetic_and_substitution_are_told_apart(self):  # SUB-001, SUB-002
+    def test_subshell_arithmetic_and_substitution_are_told_apart(
+        self,
+    ):  # SUB-001, SUB-002
         t = tree("( a )\n(( n = 1 ))\nx=$(b)\ny=$( (c) )\n( ( d ) )\n")
-        self.assertEqual(len(kinds(t, "subshell")), 4)  # ( a ), ( c ), outer and inner of ( ( d ) )
+        self.assertEqual(
+            len(kinds(t, "subshell")), 4
+        )  # ( a ), ( c ), outer and inner of ( ( d ) )
         self.assertEqual(len(kinds(t, "arith")), 1)
-        nested = [n for n in kinds(t, "subshell") if n.parent is not None and n.parent.kind == "subshell"]
+        nested = [
+            n
+            for n in kinds(t, "subshell")
+            if n.parent is not None and n.parent.kind == "subshell"
+        ]
         self.assertEqual(len(nested), 1)
 
-    def test_cd_inside_command_substitution_has_a_substitution_ancestor(self):  # SUB-001
+    def test_cd_inside_command_substitution_has_a_substitution_ancestor(
+        self,
+    ):  # SUB-001
         t = tree("x=$(cd /tmp && pwd)\ncd /\n")
-        cds = [n for n in kinds(t, "simple") if n.words_ and n.words_[0].text == "cd"]
+        cds = [
+            n
+            for n in kinds(t, "simple")
+            if n.words_ and n.words_[0].text == "cd"
+        ]
         self.assertEqual(len(cds), 2)
         inside, outside = cds
         self.assertEqual(inside.parent.kind, "andor")
@@ -121,11 +157,16 @@ class BlockStructure(unittest.TestCase):
         self.assertEqual([c.kind for c in body], ["andor", "simple"])
 
     def test_top_level_statements_in_order(self):  # LAY-002, STX-001
-        t = tree("set -e\nreadonly A=1\nf() { :; }\ntrap f EXIT\nmain \"$@\"\n")
-        self.assertEqual([n.kind for n in t.script.body], ["simple", "simple", "function", "simple", "simple"])
+        t = tree('set -e\nreadonly A=1\nf() { :; }\ntrap f EXIT\nmain "$@"\n')
+        self.assertEqual(
+            [n.kind for n in t.script.body],
+            ["simple", "simple", "function", "simple", "simple"],
+        )
         self.assertEqual([n.line for n in t.script.body], [1, 2, 3, 4, 5])
 
-    def test_pipeline_stages_and_list_operators(self):  # PIP-001, PIP-002, LAY-008, LAY-009
+    def test_pipeline_stages_and_list_operators(
+        self,
+    ):  # PIP-001, PIP-002, LAY-008, LAY-009
         t = tree("a | b | c\nx && y || z\n")
         pipe = kinds(t, "pipeline")[0]
         self.assertEqual(len(pipe.stages), 3)
@@ -133,7 +174,7 @@ class BlockStructure(unittest.TestCase):
         self.assertEqual(lst.ops, ["&&", "||"])
 
     def test_loop_as_pipeline_stage(self):  # PIP-006
-        t = tree("cat f | while read -r l; do echo \"$l\"; done\n")
+        t = tree('cat f | while read -r l; do echo "$l"; done\n')
         pipe = kinds(t, "pipeline")[0]
         self.assertEqual([s.kind for s in pipe.stages], ["simple", "while"])
 
@@ -149,13 +190,17 @@ class WordsAndContext(unittest.TestCase):
 
     def parts(self, text, idx=0):
         t = tree(text)
-        return [(p.kind, p.text) for p in kinds(t, "simple")[0].words_[idx].parts]
+        return [
+            (p.kind, p.text) for p in kinds(t, "simple")[0].words_[idx].parts
+        ]
 
     def test_quoted_and_unquoted_expansions_are_distinct(self):  # QUO-001
         self.assertEqual(self.parts('echo "${x}"', 1)[0][0], "dq")
         self.assertEqual(self.parts("echo ${x}", 1), [("param", "${x}")])
 
-    def test_expansion_inside_double_quotes_is_inside_the_quote(self):  # QUO-001
+    def test_expansion_inside_double_quotes_is_inside_the_quote(
+        self,
+    ):  # QUO-001
         t = tree('echo "a ${x} b"')
         dq = kinds(t, "simple")[0].words_[1].parts[0]
         self.assertEqual([p.kind for p in dq.inner], ["lit", "param", "lit"])
@@ -163,14 +208,18 @@ class WordsAndContext(unittest.TestCase):
     def test_single_quotes_hide_expansions(self):  # QUO-001, QUO-004
         self.assertEqual(self.parts("echo '${x}'", 1), [("sq", "'${x}'")])
 
-    def test_command_substitution_has_its_own_commands(self):  # REQ-002, SUB-001
+    def test_command_substitution_has_its_own_commands(
+        self,
+    ):  # REQ-002, SUB-001
         t = tree('echo "$(date +%s)"')
         names = [n.words_[0].text for n in kinds(t, "simple")]
         self.assertEqual(names, ["echo", "date"])
 
     def test_substitution_inside_a_default_value(self):  # REQ-002
         t = tree('echo "${x:-$(hostname)}"')
-        self.assertIn("hostname", [n.words_[0].text for n in kinds(t, "simple")])
+        self.assertIn(
+            "hostname", [n.words_[0].text for n in kinds(t, "simple")]
+        )
 
     def test_assignment_prefix_is_not_the_command(self):  # REQ-002
         t = tree("A=1 B=2 make all")
@@ -194,22 +243,33 @@ class WordsAndContext(unittest.TestCase):
 
     def test_redirect_targets_are_words(self):  # QUO-001
         n = kinds(tree("cat < $f > out 2>&1"), "simple")[0]
-        self.assertEqual([(r.op, r.fd, r.target.text) for r in n.redirs],
-                         [("<", None, "$f"), (">", None, "out"), (">&", "2", "1")])
+        self.assertEqual(
+            [(r.op, r.fd, r.target.text) for r in n.redirs],
+            [("<", None, "$f"), (">", None, "out"), (">&", "2", "1")],
+        )
 
     def test_regex_after_match_operator_may_hold_parentheses(self):  # QUO-005
         t = tree("[[ $a =~ ^(a|b)+$ && -n $b ]]")
-        words = [w.text for w in kinds(t, "test")[0].items if isinstance(w, outline.Word)]
+        words = [
+            w.text
+            for w in kinds(t, "test")[0].items
+            if isinstance(w, outline.Word)
+        ]
         self.assertIn("^(a|b)+$", words)
 
     def test_function_call_inside_condition(self):  # UNU-002, STX-005
         t = tree("if check_it; then :; fi\n")
-        self.assertIn("check_it", [n.words_[0].text for n in kinds(t, "simple")])
+        self.assertIn(
+            "check_it", [n.words_[0].text for n in kinds(t, "simple")]
+        )
 
     def test_arithmetic_is_not_a_command(self):  # QUO-001, UNU-001
         t = tree("(( n = ${#a[@]} + $# ))\nz=$(( n + 1 ))\n")
         self.assertEqual(len(kinds(t, "arith")), 1)
-        self.assertEqual([p.kind for p in kinds(t, "simple")[0].assigns[0].parts], ["lit", "arith"])
+        self.assertEqual(
+            [p.kind for p in kinds(t, "simple")[0].assigns[0].parts],
+            ["lit", "arith"],
+        )
 
 
 class HereDocsAndComments(unittest.TestCase):
@@ -227,7 +287,9 @@ class HereDocsAndComments(unittest.TestCase):
     def test_body_lines_and_delimiter_line(self):  # HDC-002, HDC-004
         r = kinds(tree("cat <<EOF\none\ntwo\nEOF\n"), "simple")[0].redirs[0]
         self.assertEqual(r.heredoc["body"], "one\ntwo\n")
-        self.assertEqual((r.heredoc["body_line"], r.heredoc["end_line"]), (2, 4))
+        self.assertEqual(
+            (r.heredoc["body_line"], r.heredoc["end_line"]), (2, 4)
+        )
 
     def test_tab_stripping_form(self):  # HDC-002
         r = kinds(tree("cat <<-EOF\n\tone\n\tEOF\n"), "simple")[0].redirs[0]
@@ -235,24 +297,30 @@ class HereDocsAndComments(unittest.TestCase):
 
     def test_text_in_body_is_not_code(self):  # BAN-001 and others
         t = tree("cat <<'EOF'\neval sudo `x`\nEOF\n")
-        self.assertEqual([n.words_[0].text for n in kinds(t, "simple")], ["cat"])
+        self.assertEqual(
+            [n.words_[0].text for n in kinds(t, "simple")], ["cat"]
+        )
 
     def test_two_heredocs_on_one_line(self):
         t = tree("cat <<A <<B\na\nA\nb\nB\n")
         bodies = [r.heredoc["body"] for r in kinds(t, "simple")[0].redirs]
         self.assertEqual(bodies, ["a\n", "b\n"])
 
-    def test_comments_have_position_and_kind(self):  # DOC-001, FMT-005, WSP-004
+    def test_comments_have_position_and_kind(
+        self,
+    ):  # DOC-001, FMT-005, WSP-004
         t = tree("# top\nx=1 # trailing\n  # indented\n")
-        self.assertEqual([(c.line, c.col, c.own_line) for c in t.comments],
-                         [(1, 1, True), (2, 5, False), (3, 3, True)])
+        self.assertEqual(
+            [(c.line, c.col, c.own_line) for c in t.comments],
+            [(1, 1, True), (2, 5, False), (3, 3, True)],
+        )
 
     def test_hash_inside_word_or_string_is_not_a_comment(self):
         t = tree("echo a#b '#c' \"#d\" ${#x}\n")
         self.assertEqual(t.comments, [])
 
     def test_comment_text_with_quotes_does_not_break_parsing(self):
-        tree("# it's a \"test\" `x`\necho ok\n")
+        tree('# it\'s a "test" `x`\necho ok\n')
 
     def test_columns_count_bytes(self):
         n = kinds(tree('echo "é" $x\n'), "simple")[0]
@@ -271,27 +339,44 @@ class RecordedFacts(unittest.TestCase):
     def test_where_do_and_done_are(self):  # WSP-002, LAY-003
         t = tree("while a\ndo\n  b\ndone\nfor i in 1; do\n  c\ndone\n")
         loops = [n for n in t.walk() if n.kind in ("while", "for")]
-        self.assertEqual([(n.do_pos, n.close) for n in loops], [((2, 1), (4, 1)), ((5, 13), (7, 1))])
+        self.assertEqual(
+            [(n.do_pos, n.close) for n in loops],
+            [((2, 1), (4, 1)), ((5, 13), (7, 1))],
+        )
 
     def test_the_semicolon_that_ends_a_statement(self):  # LAY-004
         t = tree("a; b\nc &\nd\n")
-        a, b, c, d = t.script.body[0], t.script.body[1], t.script.body[2], t.script.body[3]
-        self.assertEqual((a.semicolon, b.semicolon, c.semicolon, d.semicolon), ((1, 2), None, None, None))
+        a, b, c, d = (
+            t.script.body[0],
+            t.script.body[1],
+            t.script.body[2],
+            t.script.body[3],
+        )
+        self.assertEqual(
+            (a.semicolon, b.semicolon, c.semicolon, d.semicolon),
+            ((1, 2), None, None, None),
+        )
         self.assertTrue(c.background)
 
     def test_semicolons_are_listed_but_not_double_semicolons(self):  # FMT-008
-        self.assertEqual(tree("a; b\ncase x in a) : ;; esac\n").semicolons, [(1, 2)])
+        self.assertEqual(
+            tree("a; b\ncase x in a) : ;; esac\n").semicolons, [(1, 2)]
+        )
 
     def test_the_position_of_the_closing_double_bracket(self):  # WSP-005
         node = kinds(tree("[[ -n x ]]\n"), "test")[0]
         self.assertEqual((node.line, node.col, node.close), (1, 1, (1, 9)))
 
-    def test_tokens_have_file_offsets_and_nested_ones_are_in_their_own_row(self):  # WSP-003, WSP-006
+    def test_tokens_have_file_offsets_and_nested_ones_are_in_their_own_row(
+        self,
+    ):  # WSP-003, WSP-006
         t = tree("echo a  b | cat $(date +%s)\n")
         top = [x[3] for x in t.token_rows()[0]]
         self.assertEqual(top, ["echo", "a", "b", "|", "cat", "$(date +%s)"])
         inner = [x[3] for row in t.token_rows()[1:] for x in row]
-        self.assertEqual(inner, ["date", "+%s", ")"])  # the substitution's own closing parenthesis ends its row
+        self.assertEqual(
+            inner, ["date", "+%s", ")"]
+        )  # the substitution's own closing parenthesis ends its row
 
     def test_every_token_text_is_found_at_its_offset(self):
         text = read(DATA, "valid", "tricky.sh")
@@ -299,27 +384,47 @@ class RecordedFacts(unittest.TestCase):
         for kind, start, end, token_text in t.tokens:
             self.assertEqual(text[start:end], token_text)
 
-    def test_the_inside_of_arithmetic_is_parsed_for_expansions(self):  # QUO-002, QUO-003, BAN-002
-        t = tree("(( n = $a + ${b} ))\nx=$(( $(date) + 1 ))\nfor ((i = 0; i < $n; i++)); do :; done\n")
+    def test_the_inside_of_arithmetic_is_parsed_for_expansions(
+        self,
+    ):  # QUO-002, QUO-003, BAN-002
+        t = tree(
+            "(( n = $a + ${b} ))\nx=$(( $(date) + 1 ))\nfor ((i = 0; i < $n; i++)); do :; done\n"
+        )
         names = sorted(p.text for p, _ in t.parts() if p.kind == "param")
         self.assertEqual(names, ["$a", "$n", "${b}"])
-        self.assertIn("date", [n.words_[0].text for n in kinds(t, "simple") if n.words_])
+        self.assertIn(
+            "date", [n.words_[0].text for n in kinds(t, "simple") if n.words_]
+        )
 
-    def test_every_part_of_the_file_is_found_with_whether_it_is_quoted(self):  # QUO-002
+    def test_every_part_of_the_file_is_found_with_whether_it_is_quoted(
+        self,
+    ):  # QUO-002
         t = tree('echo "$a" $b "$(echo $c)"\n')
         quoted = {p.text: q for p, q in t.parts() if p.kind == "param"}
-        self.assertEqual(quoted, {"$a": True, "$b": False, "$c": False})  # a substitution starts a new context
+        self.assertEqual(
+            quoted, {"$a": True, "$b": False, "$c": False}
+        )  # a substitution starts a new context
 
     def test_the_old_arithmetic_form_is_one_part(self):  # BAN-006
-        parts = [p for p, _ in tree("x=$[ 1 + 2 ]\n").parts() if p.kind == "arith"]
+        parts = [
+            p for p, _ in tree("x=$[ 1 + 2 ]\n").parts() if p.kind == "arith"
+        ]
         self.assertEqual([p.text for p in parts], ["$[ 1 + 2 ]"])
 
-    def test_data_includes_the_tabs_before_the_closing_delimiter_of_a_dash_here_document(self):  # LAY-001
+    def test_data_includes_the_tabs_before_the_closing_delimiter_of_a_dash_here_document(
+        self,
+    ):  # LAY-001
         t = tree("cat <<-EOF\n\tx\n\tEOF\n")
-        self.assertTrue(t.in_data(t.source.text.index("\tEOF")))  # the tab before EOF
-        self.assertFalse(t.in_data(t.source.text.index("EOF\n")))  # the delimiter itself
+        self.assertTrue(
+            t.in_data(t.source.text.index("\tEOF"))
+        )  # the tab before EOF
+        self.assertFalse(
+            t.in_data(t.source.text.index("EOF\n"))
+        )  # the delimiter itself
 
-    def test_time_wraps_the_command_after_it(self):  # REQ-002 will rely on this
+    def test_time_wraps_the_command_after_it(
+        self,
+    ):  # REQ-002 will rely on this
         node = kinds(tree("time sleep 1\n"), "time")[0]
         self.assertEqual(node.body_node.words_[0].text, "sleep")
 
@@ -356,10 +461,13 @@ class Rejection(unittest.TestCase):
         self.assertEqual(first, outline.dump(tree(text).script))
 
 
-@needs(shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)")
+@needs(
+    shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)"
+)
 class _ShfmtAgreement:
-    """Independent check: shfmt's parse and the outline report the same facts. Each check is its own test class, so the
-    coverage run (covtrace) can give each to a different worker."""
+    """Independent check: shfmt's parse and the outline report the same
+    facts. Each check is its own test class, so the coverage run
+    (covtrace) can give each to a different worker."""
 
     def check(self, paths):
         self.assertTrue(paths)
@@ -377,11 +485,21 @@ class AgreesWithShfmt(_ShfmtAgreement, unittest.TestCase):
         root = ROOT
         paths = []
         for top in ("testdata", "standard"):
-            paths += glob.glob(os.path.join(root, top, "**", "*.sh"), recursive=True)
-        # `coproc cmd` is a keyword to shfmt; the outline sees an ordinary command called coproc, which is all SUB-003 needs
-        # an indented closing delimiter leaves the here-document open for shfmt; the outline reads it as the closer (HDC-002)
-        paths = [p for p in paths if not p.endswith(os.path.join("BSH-SUB-003", "fail", "coproc.sh"))
-                 and not p.endswith(os.path.join("BSH-HDC-002", "fail", "indented-closer.sh"))]
+            paths += glob.glob(
+                os.path.join(root, top, "**", "*.sh"), recursive=True
+            )
+        # `coproc cmd` is a keyword to shfmt; the outline sees an
+        # ordinary command called coproc, which is all SUB-003 needs an
+        # indented closing delimiter leaves the here-document open for
+        # shfmt; the outline reads it as the closer (HDC-002)
+        paths = [
+            p
+            for p in paths
+            if not p.endswith(os.path.join("BSH-SUB-003", "fail", "coproc.sh"))
+            and not p.endswith(
+                os.path.join("BSH-HDC-002", "fail", "indented-closer.sh")
+            )
+        ]
         self.check(sorted(paths))
 
 

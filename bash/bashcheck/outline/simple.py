@@ -1,22 +1,27 @@
+# python-kind: library
 """Simple commands and function definitions.
 
-`SimpleParser` reads assignments, words and redirections in any order. `name()` after the first word makes it a
-function definition, which `FunctionParser` finishes; `FunctionParser` also reads the `function name { }` form.
+`SimpleParser` reads assignments, words and redirections in any order.
+`name()` after the first word makes it a function definition, which
+`FunctionParser` finishes; `FunctionParser` also reads the `function
+name { }` form.
 """
 from __future__ import annotations
 
 from typing import Callable
 
-from .nodes import Node, ParseError
-from .redirects import RedirectParser
-from .stream import Stream
-from .tokens import ASSIGN, REDIR_OPS
+from bashcheck.outline.nodes import Node, ParseError
+from bashcheck.outline.redirects import RedirectParser
+from bashcheck.outline.stream import Stream
+from bashcheck.outline.tokens import ASSIGN, REDIR_OPS
 
 
 class FunctionParser:
     keywords = ("function",)
 
-    def __init__(self, stream: Stream, parse_command: Callable[[], Node]) -> None:
+    def __init__(
+        self, stream: Stream, parse_command: Callable[[], Node]
+    ) -> None:
         self.st = stream
         self.parse_command = parse_command
 
@@ -54,13 +59,20 @@ class FunctionParser:
         node.name, node.keyword_style = name_word.text, False
         st.skip_newlines()
         if st.peek().kind == "eof":
-            raise ParseError(name_word.line, name_word.col, "a function must have a body")
+            raise ParseError(
+                name_word.line, name_word.col, "a function must have a body"
+            )
         node.body_node = self.parse_command()
         return st.finish(node)
 
 
 class SimpleParser:
-    def __init__(self, stream: Stream, redirects: RedirectParser, functions: FunctionParser) -> None:
+    def __init__(
+        self,
+        stream: Stream,
+        redirects: RedirectParser,
+        functions: FunctionParser,
+    ) -> None:
         self.st = stream
         self.redirects = redirects
         self.functions = functions
@@ -84,7 +96,7 @@ class SimpleParser:
             node.words_.append(st.next().word)
             if self._is_definition(node, st.peek()):
                 return self.functions.finish_definition(node)
-        first = (node.assigns + node.words_)
+        first = node.assigns + node.words_
         if first:
             node.line, node.col = first[0].line, first[0].col
         self._reject_inline_arrays(node)
@@ -97,16 +109,27 @@ class SimpleParser:
     @staticmethod
     def _is_assignment(node: Node, t) -> bool:
         """`name=value` before the command word."""
-        return not node.words_ and bool(ASSIGN.match(t.value)) and t.word.parts[0].kind == "lit"
+        return (
+            not node.words_
+            and bool(ASSIGN.match(t.value))
+            and t.word.parts[0].kind == "lit"
+        )
 
     def _is_definition(self, node: Node, nxt) -> bool:
         """`name (` that is not `name ((`: the start of a function definition."""
-        return (len(node.words_) == 1 and not node.assigns and nxt.kind == "op" and nxt.value == "("
-                and not self.st.cursor.s.startswith("(", nxt.end))
+        return (
+            len(node.words_) == 1
+            and not node.assigns
+            and nxt.kind == "op"
+            and nxt.value == "("
+            and not self.st.cursor.s.startswith("(", nxt.end)
+        )
 
     @staticmethod
     def _reject_inline_arrays(node: Node) -> None:
         if node.words_:
             for a in node.assigns:
                 if any(p.kind == "array" for p in a.parts):
-                    raise ParseError(a.line, a.col, "inline variables cannot be arrays")
+                    raise ParseError(
+                        a.line, a.col, "inline variables cannot be arrays"
+                    )

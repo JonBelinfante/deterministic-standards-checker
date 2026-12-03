@@ -1,14 +1,16 @@
+# python-kind: library
 """Arithmetic commands: `(( ... ))`.
 
-One job: when the next token is the first `(` of `((`, take the whole expression as text and as parts.
+One job: when the next token is the first `(` of `((`, take the whole
+expression as text and as parts.
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from .scanning import arith_end
-from .stream import Stream
-from .words import Nesting
+from bashcheck.outline.scanning import arith_end
+from bashcheck.outline.stream import Stream
+from bashcheck.outline.words import Nesting
 
 
 class ArithmeticReader:
@@ -26,7 +28,7 @@ class ArithmeticReader:
         end = arith_end(cur.s, t.start)
         if end is None:
             return None
-        text = cur.s[t.start + 2:end - 2]
+        text = cur.s[t.start + 2 : end - 2]
         cur.tokens.pop()  # the "(" that was peeked is part of "((", not a token of its own
         parts = self.nesting.fragment_parts(text, t.start + 2)
         st.lexer.jump(end)

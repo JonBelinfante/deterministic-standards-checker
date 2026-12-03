@@ -1,5 +1,6 @@
-"""Pure text scans that find where a bracketed construct ends. They read text and return an offset; they
-record nothing and raise nothing."""
+# python-kind: library
+"""Pure text scans that find where a bracketed construct ends. They read
+text and return an offset; they record nothing and raise nothing."""
 from __future__ import annotations
 
 from typing import Optional

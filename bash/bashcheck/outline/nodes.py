@@ -1,11 +1,14 @@
+# python-kind: library
 """What an outline is made of: nodes, words, parts, redirects, comments.
 
-Block tree ("outline") for Bash scripts, using only the Python standard library.
+Block tree ("outline") for Bash scripts, using only the Python standard
+library.
 
-The outline is the one shared structure that the structural rules read. It records, for a whole
-file: every compound command and where it starts and ends, every simple
-command with its words broken into quoted and unquoted parts, redirections,
-here-document bodies, comments, and the parent of every node.
+The outline is the one shared structure that the structural rules read.
+It records, for a whole file: every compound command and where it starts
+and ends, every simple command with its words broken into quoted and
+unquoted parts, redirections, here-document bodies, comments, and the
+parent of every node.
 
 It never runs, sources or evaluates the input. It reads no environment.
 
@@ -42,19 +45,52 @@ class ParseError(Exception):
 class Part:
     """One piece of a word.
 
-    kind: lit | sq | dq | param | cmdsub | arith | backtick | ansic | procsub | array
-    line, col: where the part starts in the file (1-based, col in bytes)
-    inner: dq/param -> list[Part]; cmdsub/procsub/backtick -> list[Node]; array -> list[Word]
+    kind: lit | sq | dq | param | cmdsub | arith | backtick | ansic |
+    procsub | array line, col: where the part starts in the file
+    (1-based, col in bytes) inner: dq/param -> list[Part];
+    cmdsub/procsub/backtick -> list[Node]; array -> list[Word]
     """
 
-    __slots__ = ("kind", "start", "end", "text", "inner", "line", "col", "end_line", "end_col",
-                 "file_start", "file_end")
+    __slots__ = (
+        "kind",
+        "start",
+        "end",
+        "text",
+        "inner",
+        "line",
+        "col",
+        "end_line",
+        "end_col",
+        "file_start",
+        "file_end",
+    )
 
-    def __init__(self, kind: str, start: int, end: int, text: str, inner=None, line: int = 0, col: int = 0) -> None:
-        self.kind, self.start, self.end, self.text, self.inner = kind, start, end, text, inner
+    def __init__(
+        self,
+        kind: str,
+        start: int,
+        end: int,
+        text: str,
+        inner=None,
+        line: int = 0,
+        col: int = 0,
+    ) -> None:
+        self.kind, self.start, self.end, self.text, self.inner = (
+            kind,
+            start,
+            end,
+            text,
+            inner,
+        )
         self.line, self.col = line, col  # position in the file, in bytes
-        self.end_line, self.end_col = line, col  # position of the last character (set for arrays)
-        self.file_start, self.file_end = start, end  # character offsets in the whole file
+        self.end_line, self.end_col = (
+            line,
+            col,
+        )  # position of the last character (set for arrays)
+        self.file_start, self.file_end = (
+            start,
+            end,
+        )  # character offsets in the whole file
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"Part({self.kind},{self.text!r})"
@@ -63,8 +99,23 @@ class Part:
 class Word:
     __slots__ = ("parts", "start", "end", "text", "line", "col")
 
-    def __init__(self, parts: list[Part], start: int, end: int, text: str, line: int, col: int) -> None:
-        self.parts, self.start, self.end, self.text, self.line, self.col = parts, start, end, text, line, col
+    def __init__(
+        self,
+        parts: list[Part],
+        start: int,
+        end: int,
+        text: str,
+        line: int,
+        col: int,
+    ) -> None:
+        self.parts, self.start, self.end, self.text, self.line, self.col = (
+            parts,
+            start,
+            end,
+            text,
+            line,
+            col,
+        )
 
     def is_plain(self) -> bool:
         """True if the word is a single unquoted literal (a possible reserved word)."""
@@ -105,14 +156,21 @@ class Redirect:
     def __init__(self, op, fd, line, col) -> None:
         self.op, self.fd, self.line, self.col = op, fd, line, col
         self.target: Optional[Word] = None
-        self.heredoc: Optional[dict] = None  # delimiter, quoted, strip_tabs, body, body_line, end_line, parts
+        self.heredoc: Optional[dict] = (
+            None  # delimiter, quoted, strip_tabs, body, body_line, end_line, parts
+        )
 
 
 class Comment:
     __slots__ = ("line", "col", "text", "own_line")
 
     def __init__(self, line, col, text, own_line) -> None:
-        self.line, self.col, self.text, self.own_line = line, col, text, own_line
+        self.line, self.col, self.text, self.own_line = (
+            line,
+            col,
+            text,
+            own_line,
+        )
 
 
 class Node:
@@ -122,14 +180,22 @@ class Node:
         self.parent: Optional[Node] = None
         self.redirs: list[Redirect] = []
         self.background = False
-        self.close: Optional[tuple[int, int]] = None  # line, col of fi / done / esac / } / ) / ]]
-        self.semicolon: Optional[tuple[int, int]] = None  # line, col of the ; that ends this statement
-        self.do_pos: Optional[tuple[int, int]] = None  # line, col of `do` (loops)
+        self.close: Optional[tuple[int, int]] = (
+            None  # line, col of fi / done / esac / } / ) / ]]
+        )
+        self.semicolon: Optional[tuple[int, int]] = (
+            None  # line, col of the ; that ends this statement
+        )
+        self.do_pos: Optional[tuple[int, int]] = (
+            None  # line, col of `do` (loops)
+        )
 
-    # -- structure helpers -------------------------------------------------
+    # -- structure helpers
+    # -------------------------------------------------
     def body_lists(self) -> Iterator[list["Node"]]:
-        """The lists of child statements this node holds, in source order: a block's body, the condition and body
-        of each branch, the stages of a pipeline, and so on."""
+        """The lists of child statements this node holds, in source order:
+        a block's body, the condition and body of each branch, the
+        stages of a pipeline, and so on."""
         k = self.kind
         if k in ("script", "group", "subshell"):
             yield self.body
@@ -210,8 +276,10 @@ class Node:
                 yield from _word_subs(r.heredoc["parts"])
 
     def walk_outside_functions(self) -> Iterator["Node"]:
-        """This node and its descendants, but not the body of a function: a function node is yielded, not entered
-        (its body is code inside a function, which the rules that read the top level do not judge)."""
+        """This node and its descendants, but not the body of a function: a
+        function node is yielded, not entered (its body is code inside a
+        function, which the rules that read the top level do not judge).
+        """
         yield self
         if self.kind == "function":
             return
@@ -248,8 +316,25 @@ class Node:
         """Number of enclosing compound blocks since the nearest function (LAY-007)."""
         d, p = 0, self.parent
         while p is not None and p.kind not in ("function", "script"):
-            is_function_body = p.kind == "group" and p.parent is not None and p.parent.kind == "function"
-            if p.kind in ("if", "while", "until", "for", "select", "case", "group", "subshell") and not is_function_body:
+            is_function_body = (
+                p.kind == "group"
+                and p.parent is not None
+                and p.parent.kind == "function"
+            )
+            if (
+                p.kind
+                in (
+                    "if",
+                    "while",
+                    "until",
+                    "for",
+                    "select",
+                    "case",
+                    "group",
+                    "subshell",
+                )
+                and not is_function_body
+            ):
                 d += 1
             p = p.parent
         return d
@@ -262,13 +347,34 @@ class Branch:
     """An if/elif branch."""
 
     def __init__(self, kw, line, col, cond, body) -> None:
-        self.kw, self.line, self.col, self.cond, self.body = kw, line, col, cond, body
+        self.kw, self.line, self.col, self.cond, self.body = (
+            kw,
+            line,
+            col,
+            cond,
+            body,
+        )
         self.then_pos: Optional[tuple[int, int]] = None  # line, col of `then`
 
 
 class CaseBranch:
-    def __init__(self, patterns, body, terminator, line, col, term_pos=None, paren_pos=None) -> None:
-        self.patterns, self.body, self.terminator, self.line, self.col = patterns, body, terminator, line, col
+    def __init__(
+        self,
+        patterns,
+        body,
+        terminator,
+        line,
+        col,
+        term_pos=None,
+        paren_pos=None,
+    ) -> None:
+        self.patterns, self.body, self.terminator, self.line, self.col = (
+            patterns,
+            body,
+            terminator,
+            line,
+            col,
+        )
         self.term_pos = term_pos  # line, col of ;; ;& ;;&
         self.paren_pos = paren_pos  # line, col of the ) that ends the patterns
 
@@ -287,7 +393,9 @@ def _word_subs(parts: list[Part]) -> Iterator[list[Node]]:
 class Source:
     def __init__(self, text: str) -> None:
         self.text = text
-        self.line_starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"]
+        self.line_starts = [0] + [
+            i + 1 for i, c in enumerate(text) if c == "\n"
+        ]
 
     def file_offset(self, i: int) -> int:
         """Offset in the whole file of character i of this text (the same, for the file itself)."""
@@ -302,17 +410,31 @@ class Source:
 class Outline:
     """The result of parsing one file."""
 
-    def __init__(self, script: Node, comments: list[Comment], source: "Source", semicolons=None, tokens=None) -> None:
+    def __init__(
+        self,
+        script: Node,
+        comments: list[Comment],
+        source: "Source",
+        semicolons=None,
+        tokens=None,
+    ) -> None:
         self.script, self.comments, self.source = script, comments, source
-        self.tokens: list[tuple[str, int, int, str]] = tokens or []  # kind, start, end, text; offsets in the file
-        self.semicolons: list[tuple[int, int]] = semicolons or []  # line, col of every ';' separator
-        self._data_index: Optional[tuple[list[int], list[int]]] = None  # starts and ends of the data spans, merged
+        self.tokens: list[tuple[str, int, int, str]] = (
+            tokens or []
+        )  # kind, start, end, text; offsets in the file
+        self.semicolons: list[tuple[int, int]] = (
+            semicolons or []
+        )  # line, col of every ';' separator
+        self._data_index: Optional[tuple[list[int], list[int]]] = (
+            None  # starts and ends of the data spans, merged
+        )
         self._nodes: Optional[list[Node]] = None
         self._memo: dict = {}
 
     def walk(self) -> Iterator[Node]:
-        """Every node of the file in source order. The tree is not changed once it is parsed, so it is walked once and the
-        list is kept for every rule that asks."""
+        """Every node of the file in source order. The tree is not changed
+        once it is parsed, so it is walked once and the list is kept for
+        every rule that asks."""
         if self._nodes is None:
             self._nodes = list(self.script.walk())
         return iter(self._nodes)
@@ -324,21 +446,28 @@ class Outline:
         return self._memo[key]
 
     def token_rows(self) -> list[list[tuple[str, int, int, str]]]:
-        """The tokens in lists of siblings. A token inside another (a command inside `$( )` or backticks) is in
-        a list of its own, so whitespace is only ever compared between tokens at the same level."""
+        """The tokens in lists of siblings. A token inside another (a
+        command inside `$( )` or backticks) is in a list of its own, so
+        whitespace is only ever compared between tokens at the same
+        level.
+        """
         rows: dict[int, list[tuple[str, int, int, str]]] = {}
         open_tokens: list[tuple[str, int, int, str]] = []
         for token in sorted(self.tokens, key=lambda t: (t[1], -t[2])):
             while open_tokens and open_tokens[-1][2] <= token[1]:
                 open_tokens.pop()
-            rows.setdefault(id(open_tokens[-1]) if open_tokens else 0, []).append(token)
+            rows.setdefault(
+                id(open_tokens[-1]) if open_tokens else 0, []
+            ).append(token)
             open_tokens.append(token)
         return list(rows.values())
 
     def parts(self) -> Iterator[tuple[Part, bool]]:
-        """Every word part anywhere in the file, with whether it is inside double quotes. A command
-        substitution starts a new context, so quotes around it do not reach what it holds. The body of
-        a here-document is not counted as quoted."""
+        """Every word part anywhere in the file, with whether it is inside
+        double quotes. A command substitution starts a new context, so
+        quotes around it do not reach what it holds. The body of a
+        here-document is not counted as quoted."""
+
         def walk(parts, quoted):
             for p in parts:
                 yield p, quoted
@@ -358,18 +487,23 @@ class Outline:
                     yield from walk(r.heredoc["parts"], False)
 
     def in_data(self, offset: int) -> bool:
-        """True if the character at this file offset is inside a quoted string or a
-        here-document body: text that is data, not layout."""
+        """True if the character at this file offset is inside a quoted
+        string or a here-document body: text that is data, not
+        layout."""
         if self._data_index is None:
             self._data_index = _merged(sorted(_data_spans(self)))
         starts, ends = self._data_index
-        i = bisect.bisect_right(starts, offset) - 1  # the last span that starts at or before the offset
+        i = (
+            bisect.bisect_right(starts, offset) - 1
+        )  # the last span that starts at or before the offset
         return i >= 0 and offset < ends[i]
 
 
 def _merged(spans: list[tuple[int, int]]) -> tuple[list[int], list[int]]:
-    """Sorted spans joined into separate ones, as two lists (starts, ends), so that a point can be found by search.
-    A point is inside the merged spans exactly when it is inside one of the originals."""
+    """Sorted spans joined into separate ones, as two lists (starts, ends),
+    so that a point can be found by search. A point is inside the merged
+    spans exactly when it is inside one of the originals.
+    """
     starts: list[int] = []
     ends: list[int] = []
     for start, end in spans:
@@ -432,6 +566,9 @@ def _dump_if(node: Node, pad: str, indent: int) -> list[str]:
 def _dump_case(node: Node, pad: str, indent: int) -> list[str]:
     lines = []
     for b in node.branches:
-        lines.append(f"{pad}  branch {b.line}:{b.col} " + " | ".join(p.text for p in b.patterns))
+        lines.append(
+            f"{pad}  branch {b.line}:{b.col} "
+            + " | ".join(p.text for p in b.patterns)
+        )
         lines += [dump(c, indent + 2) for c in b.body]
     return lines
