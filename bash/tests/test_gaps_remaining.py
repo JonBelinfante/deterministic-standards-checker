@@ -195,7 +195,7 @@ class TheLastBranches(unittest.TestCase):
         return run_rule(BY_ID[rule_id], text, path) if path != "x.sh" else run_rule(BY_ID[rule_id], text)
 
     def test_the_first_difference_of_a_text_that_is_a_prefix_is_its_length(self):
-        from bashcheck.cstylefor import first_difference
+        from bashcheck.spacing import first_difference
         self.assertEqual(first_difference("ab", "abc"), 2)
 
     def test_lines_of_a_file_that_does_not_parse_are_still_listed(self):

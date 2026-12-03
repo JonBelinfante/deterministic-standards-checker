@@ -625,7 +625,7 @@ Several rules ask the same questions. What is the real command here? Which funct
 | `writes` | Which variables does a statement set? | NAM, UNU, OBS |
 | `header` | What kind of script is this, and what does its header declare? | HDR, REQ, CLI, ERR, FMT, WSP and others; `executable_tree` for every rule that needs a statement |
 | `blocks`, `canonical` | Does this function or statement match the reference text? | Boilerplate rules (CFG, CLI, FLO, OBS, PLT, SUB, UNU, REQ, TIR, STX, OPT, LAY, VER) |
-| `environment`, `options`, `calls`, `cstylefor` | The environment block, the options `main` accepts, the calls between functions, and spacing in a C-style `for` | CFG and STX (environment), CLI (options), many families (calls), FMT and WSP (cstylefor) |
+| `environment`, `options`, `calls`, `cstylefor`, `spacing` | The environment block, the options `main` accepts, the calls between functions, spacing in a C-style `for`, and which rule names a spacing difference | CFG and STX (environment), CLI (options), many families (calls), FMT and WSP (cstylefor, spacing) |
 | `names` | Which words are short, vague or read verbs, and what are the words of a function name? | NAM-006, NAM-007, FUN-004 |
 | `effects` | What does a function visibly do (delete, stop a process, run code it cannot see), directly and through the functions it calls? | FUN-004 |
 | `tier` | Is the script small, medium or large? | The orchestrator, and CLI, STX and TIR |
@@ -638,6 +638,7 @@ flowchart BT
         outline
         canonical
         tables
+        spacing
         catalogue
         config
         verdict
