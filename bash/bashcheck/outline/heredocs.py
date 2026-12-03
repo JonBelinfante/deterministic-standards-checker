@@ -7,9 +7,12 @@ when the lexer reaches the newline.
 """
 from __future__ import annotations
 
-from typing import Optional, Protocol
+__all__ = ["BodyParts", "HeredocReader"]
+
+from typing import Protocol
 
 from bashcheck.outline.cursor import Cursor
+from bashcheck.outline.kinds import BODY, NEWLINE
 from bashcheck.outline.nodes import ParseError, Part, Redirect
 
 
@@ -36,7 +39,7 @@ class HeredocReader:
     def restore(self, saved: list[Redirect]) -> None:
         self.pending = saved
 
-    def first_unclosed(self) -> Optional[Redirect]:
+    def first_unclosed(self) -> Redirect | None:
         return self.pending[0] if self.pending else None
 
     def read_bodies(self) -> None:
@@ -54,7 +57,7 @@ class HeredocReader:
         heredoc = redirect.heredoc
         body_start = cur.i
         lines, line_start = self._read_lines(redirect, heredoc)
-        heredoc["body"] = "\n".join(lines) + ("\n" if lines else "")
+        heredoc[BODY] = NEWLINE.join(lines) + (NEWLINE if lines else "")
         tabs = (
             len(text[line_start : cur.i])
             - len(text[line_start : cur.i].lstrip("\t"))
@@ -65,9 +68,9 @@ class HeredocReader:
             body_start
         ), cur.src.file_offset(line_start + tabs)
         heredoc["parts"] = None
-        if not heredoc["quoted"] and heredoc["body"]:
+        if not heredoc["quoted"] and heredoc[BODY]:
             heredoc["parts"] = self.bodies.heredoc_parts(
-                heredoc["body"], body_start
+                heredoc[BODY], body_start
             )
         heredoc["body_line"] = cur.pos(body_start)[0]
         heredoc["end_line"] = cur.pos(max(cur.i - 1, 0))[0]
@@ -103,7 +106,7 @@ class HeredocReader:
         """(where the line starts, its text) for the line at the cursor, and move past it."""
         cur = self.cur
         line_start = cur.i
-        newline = cur.s.find("\n", cur.i)
+        newline = cur.s.find(NEWLINE, cur.i)
         end = cur.n if newline < 0 else newline
         line = cur.s[cur.i : end]
         cur.i = min(end + 1, cur.n)

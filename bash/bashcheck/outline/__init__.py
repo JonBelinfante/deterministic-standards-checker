@@ -2,6 +2,10 @@
 """The outline: a block tree of a Bash file, built with the standard
 library only.
 
+from bashcheck import outline tree = outline.parse(text)      # raises
+outline.ParseError if the file is not well formed
+"""
+
 from __future__ import annotations
 
 __all__ = [
@@ -19,9 +23,8 @@ __all__ = [
     "parse",
 ]
 
-from bashcheck import outline tree = outline.parse(text)      # raises
-outline.ParseError if the file is not well formed
-"""
+from bashcheck.outline.document import Outline, Source
+from bashcheck.outline.dumping import dump
 from bashcheck.outline.nodes import (
     Branch,
     CaseBranch,
@@ -32,6 +35,4 @@ from bashcheck.outline.nodes import (
     Redirect,
     Word,
 )
-from bashcheck.outline.document import Outline, Source
-from bashcheck.outline.dumping import dump
 from bashcheck.outline.parser import parse

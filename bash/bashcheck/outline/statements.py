@@ -8,8 +8,17 @@ function that parses one.
 """
 from __future__ import annotations
 
+__all__ = ["Statements"]
+
 from typing import Callable
 
+from bashcheck.outline.kinds import (
+    AND_THEN,
+    BACKGROUND,
+    END_OF_FILE,
+    OP,
+    OR_ELSE,
+)
 from bashcheck.outline.nodes import Node
 from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import CLOSERS, REDIR_OPS, Tok
@@ -55,8 +64,8 @@ class Statements:
         stop_ops: tuple[str, ...],
     ) -> bool:
         """The list ends before this token: the end of the text, a stop operator or a stop word."""
-        stops = token.kind == "eof" or (
-            token.kind == "op" and token.value in stop_ops
+        stops = token.kind == END_OF_FILE or (
+            token.kind == OP and token.value in stop_ops
         )
         return stops or self.st.kw(token) in stop_words
 
@@ -69,8 +78,8 @@ class Statements:
         """Consume what ends the statement (`;`, `&` or a newline); True when the list ends here instead."""
         st = self.st
         token = st.peek()
-        if token.kind == "op" and token.value in (";", "&"):
-            if token.value == "&":
+        if token.kind == OP and token.value in (";", BACKGROUND):
+            if token.value == BACKGROUND:
                 node.background = True
             else:
                 node.semicolon = st.pos(token.start)
@@ -87,11 +96,11 @@ class Statements:
         st = self.st
         first = self.parse_pipeline()
         token = st.peek()
-        if not (token.kind == "op" and token.value in ("&&", "||")):
+        if not (token.kind == OP and token.value in (AND_THEN, OR_ELSE)):
             return first
         node = Node("andor", first.line, first.col)
         node.items, node.ops, node.op_pos = [first], [], []
-        while token.kind == "op" and token.value in ("&&", "||"):
+        while token.kind == OP and token.value in (AND_THEN, OR_ELSE):
             st.take()
             node.ops.append(token.value)
             node.op_pos.append(st.pos(token.start))
@@ -133,8 +142,9 @@ class Statements:
         if token.kind == "word" and token.value == "-p":
             st.take()
             token = st.peek()
-        ends = token.kind in ("nl", "eof") or (
-            token.kind == "op" and token.value in (";", "&", ")", "&&", "||")
+        ends = token.kind in ("nl", END_OF_FILE) or (
+            token.kind == OP
+            and token.value in (";", BACKGROUND, ")", AND_THEN, OR_ELSE)
         )
         node.body_node = None if ends else self.parse_pipeline()
         return st.finish(node)
@@ -145,10 +155,10 @@ class Statements:
         st.skip_newlines()
         token = st.peek()
         ends = (
-            token.kind == "eof"
+            token.kind == END_OF_FILE
             or st.kw(token) in CLOSERS
             or (
-                token.kind == "op"
+                token.kind == OP
                 and token.value not in ("(",)
                 and token.value not in REDIR_OPS
             )
@@ -169,4 +179,4 @@ def _is_time(token: Tok) -> bool:
 
 
 def _is_pipe(token: Tok) -> bool:
-    return token.kind == "op" and token.value in ("|", "|&")
+    return token.kind == OP and token.value in ("|", "|&")

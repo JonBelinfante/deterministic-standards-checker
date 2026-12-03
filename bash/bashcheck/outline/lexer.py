@@ -9,10 +9,13 @@ newline is reached.
 """
 from __future__ import annotations
 
-from typing import Callable, Optional
+__all__ = ["Lexer"]
+
+from typing import Callable
 
 from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.heredocs import HeredocReader
+from bashcheck.outline.kinds import NEWLINE, OP, WORD
 from bashcheck.outline.tokens import OPS, Tok
 from bashcheck.outline.words import WordReader
 
@@ -23,13 +26,13 @@ class Lexer:
         cursor: Cursor,
         words: WordReader,
         heredocs: HeredocReader,
-        checkpoint: Optional[Callable[[], None]] = None,
+        checkpoint: Callable[[], None] | None = None,
     ) -> None:
         self.checkpoint = checkpoint  # called between tokens; may raise to stop the parse (the time limit)
         self.cur = cursor
         self.words = words
         self.heredocs = heredocs
-        self.buf: Optional[Tok] = None
+        self.buf: Tok | None = None
         self.last_end = 0
 
     def peek(self) -> Tok:
@@ -54,10 +57,10 @@ class Lexer:
     def drop_lookahead(self) -> None:
         self.buf = None
 
-    def word_token(self, mode: str = "word") -> Tok:
+    def word_token(self, mode: str = WORD) -> Tok:
         word = self.words.read_word(mode)
-        self.cur.record("word", word.start, word.end, word.text)
-        return Tok("word", word.text, word.start, word.end, word=word)
+        self.cur.record(WORD, word.start, word.end, word.text)
+        return Tok(WORD, word.text, word.start, word.end, word=word)
 
     def _lex(self) -> Tok:
         """Return the next token. Blanks, line continuations and comments
@@ -81,10 +84,10 @@ class Lexer:
         cur.i = offset + len(op)
         if op == ";":
             cur.semis.append(cur.pos(offset))
-        cur.record("op", offset, cur.i, op)
-        return Tok("op", op, offset, cur.i)
+        cur.record(OP, offset, cur.i, op)
+        return Tok(OP, op, offset, cur.i)
 
-    def _skip_blanks(self) -> Optional[Tok]:
+    def _skip_blanks(self) -> Tok | None:
         """Skip blanks, line continuations and comments. Returns the
         end-of-file or newline token, or None when a token starts at the
         cursor."""
@@ -99,20 +102,20 @@ class Lexer:
             if character in " \t":
                 cur.i += 1
                 continue
-            if character == "\\" and text.startswith("\n", offset + 1):
+            if character == "\\" and text.startswith(NEWLINE, offset + 1):
                 cur.i += 2
                 continue
             if character == "#":
                 cur.i = cur.take_comment(offset)
                 continue
-            if character == "\n":
+            if character == NEWLINE:
                 cur.i += 1
                 self.heredocs.read_bodies()
-                return Tok("nl", "\n", offset, offset + 1)
+                return Tok("nl", NEWLINE, offset, offset + 1)
             skipping = False
         return None
 
-    def _fd_redirect(self, offset: int) -> Optional[Tok]:
+    def _fd_redirect(self, offset: int) -> Tok | None:
         """A redirection with a file descriptor prefix: `2>&1`, `3<file`; None when there is none at `i`."""
         cur = self.cur
         text, length = cur.s, cur.n
@@ -129,11 +132,11 @@ class Lexer:
                 end
             )  # always a redirection: `<(` and `>(` were left out above
             cur.i = end + len(op)
-            cur.record("op", offset, cur.i, text[offset : cur.i])
-            return Tok("op", op, offset, cur.i, fd=text[offset:end])
+            cur.record(OP, offset, cur.i, text[offset : cur.i])
+            return Tok(OP, op, offset, cur.i, fd=text[offset:end])
         return None
 
-    def _match_op(self, offset: int) -> Optional[str]:
+    def _match_op(self, offset: int) -> str | None:
         for op in OPS:
             if self.cur.s.startswith(op, offset):
                 return op

@@ -9,9 +9,12 @@ module never imports the grammar.
 """
 from __future__ import annotations
 
+__all__ = ["WordReader"]
+
 from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.dollar import DollarReader
 from bashcheck.outline.groups import GroupReader
+from bashcheck.outline.kinds import DOUBLE_QUOTED, OPEN, QUOTE, WORD
 from bashcheck.outline.nodes import Part, Word
 from bashcheck.outline.tokens import ASSIGN
 from bashcheck.outline.wordbase import Nesting, Run
@@ -24,7 +27,7 @@ class WordReader:
         self.dollar = DollarReader(self, cursor, nesting)
         self.groups = GroupReader(self, cursor, nesting)
 
-    def read_word(self, mode: str = "word") -> Word:
+    def read_word(self, mode: str = WORD) -> Word:
         cur = self.cur
         start = cur.i
         parts = self.read_parts(mode)
@@ -58,7 +61,7 @@ class WordReader:
         """Whether the character at i ends what is being read in this mode, and the new regex parenthesis depth."""
         if mode == "regex":
             return _ends_regex(character, depth)
-        if mode == "dq":
+        if mode == DOUBLE_QUOTED:
             ended = character == '"'
         elif mode == "heredoc":
             ended = False
@@ -74,30 +77,30 @@ class WordReader:
         """Whether a blank, an operator or a bracket ends a word or a test operand (not `(` inside a word, not `<(`)."""
         if character not in " \t\n|&;()<>":
             return False
-        if character == "(" and _paren_in_word(
+        if character == OPEN and _paren_in_word(
             self.cur.s, run.parts, run.start, offset
         ):
             return False
         return not (
             character in "<>"
-            and self.cur.s.startswith("(", offset + 1)
-            and mode == "word"
+            and self.cur.s.startswith(OPEN, offset + 1)
+            and mode == WORD
         )  # a process substitution
 
     def _read_one(
         self, mode: str, character: str, offset: int, run: Run
     ) -> None:
         """Read the construct that starts at i, or one more character of literal text."""
-        quotes_allowed = mode not in ("dq", "heredoc")
+        quotes_allowed = mode not in (DOUBLE_QUOTED, "heredoc")
         if character == "\\":
             self._read_backslash(offset, run)
         elif character == "$":
             self._read_dollar_part(offset, run, in_dq=not quotes_allowed)
         elif character == "`":
             self._read_backtick(offset, run)
-        elif quotes_allowed and character in ("'", '"'):
+        elif quotes_allowed and character in (QUOTE, '"'):
             self._read_quote(character, offset, run)
-        elif mode in ("word", "test") and _starts_group(
+        elif mode in (WORD, "test") and _starts_group(
             self.cur.s, character, offset
         ):
             self.groups.read(character, offset, run)
@@ -106,7 +109,7 @@ class WordReader:
             self.cur.i = offset + 1
 
     def _read_quote(self, character: str, offset: int, run: Run) -> None:
-        if character == "'":
+        if character == QUOTE:
             self._read_single_quote(offset, run)
         else:
             self._read_double_quote(offset, run)
@@ -125,7 +128,7 @@ class WordReader:
     def _read_single_quote(self, offset: int, run: Run) -> None:
         cur = self.cur
         run.flush(offset)
-        end = cur.s.find("'", offset + 1)
+        end = cur.s.find(QUOTE, offset + 1)
         if end < 0:
             raise cur.err(offset, "unterminated single quote")
         run.parts.append(
@@ -137,12 +140,14 @@ class WordReader:
         cur = self.cur
         run.flush(offset)
         cur.i = offset + 1
-        inner = self.read_parts("dq")
+        inner = self.read_parts(DOUBLE_QUOTED)
         if cur.i >= cur.n:
             raise cur.err(offset, "unterminated double quote")
         cur.i += 1  # the closing quote
         run.parts.append(
-            cur.part("dq", offset, cur.i, cur.s[offset : cur.i], inner)
+            cur.part(
+                DOUBLE_QUOTED, offset, cur.i, cur.s[offset : cur.i], inner
+            )
         )
 
     def _read_dollar_part(self, offset: int, run: Run, *, in_dq: bool) -> None:
@@ -177,7 +182,7 @@ def _ends_regex(character: str, depth: int) -> tuple[bool, int]:
     ended = False
     if (character in " \t\n" or character == ";") and depth == 0:
         ended = True
-    elif character == "(":
+    elif character == OPEN:
         depth += 1
     elif character == ")":
         if depth == 0:
@@ -189,8 +194,8 @@ def _ends_regex(character: str, depth: int) -> tuple[bool, int]:
 
 def _starts_group(text: str, character: str, offset: int) -> bool:
     """`(`, or `<(` and `>(` (process substitution)."""
-    return character == "(" or (
-        character in "<>" and text.startswith("(", offset + 1)
+    return character == OPEN or (
+        character in "<>" and text.startswith(OPEN, offset + 1)
     )
 
 

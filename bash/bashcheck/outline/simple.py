@@ -8,8 +8,11 @@ name { }` form.
 """
 from __future__ import annotations
 
+__all__ = ["FunctionParser", "SimpleParser"]
+
 from typing import Callable
 
+from bashcheck.outline.kinds import FUNCTION, OP, OPEN
 from bashcheck.outline.nodes import Node, ParseError
 from bashcheck.outline.redirects import RedirectParser
 from bashcheck.outline.stream import Stream
@@ -17,7 +20,7 @@ from bashcheck.outline.tokens import ASSIGN, REDIR_OPS, Tok
 
 
 class FunctionParser:
-    keywords = ("function",)
+    keywords = (FUNCTION,)
 
     def __init__(
         self, stream: Stream, parse_command: Callable[[], Node]
@@ -29,17 +32,17 @@ class FunctionParser:
         """`function name [()] body`."""
         st = self.st
         t0 = st.take()
-        node = st.node("function", t0.start)
+        node = st.node(FUNCTION, t0.start)
         node.keyword_style = True
         name = st.take()
         if name.kind != "word":
             raise st.err(t0.start, "`function` must be followed by a name")
         node.name = name.value
         token = st.peek()
-        if token.kind == "op" and token.value == "(":
+        if token.kind == OP and token.value == OPEN:
             st.take()
             close = st.take()
-            if not (close.kind == "op" and close.value == ")"):
+            if not (close.kind == OP and close.value == ")"):
                 raise st.err(close.start, "expected ')'")
         st.skip_newlines()
         if st.peek().kind == "eof":
@@ -53,9 +56,9 @@ class FunctionParser:
         name_word = simple.words_[0]
         st.take()  # (
         close = st.take()
-        if not (close.kind == "op" and close.value == ")"):
+        if not (close.kind == OP and close.value == ")"):
             raise st.err(close.start, "expected ')' in function definition")
-        node = Node("function", name_word.line, name_word.col)
+        node = Node(FUNCTION, name_word.line, name_word.col)
         node.name, node.keyword_style = name_word.text, False
         st.skip_newlines()
         if st.peek().kind == "eof":
@@ -107,14 +110,14 @@ class SimpleParser:
         return (
             len(node.words_) == 1
             and not node.assigns
-            and nxt.kind == "op"
-            and nxt.value == "("
-            and not self.st.cursor.s.startswith("(", nxt.end)
+            and nxt.kind == OP
+            and nxt.value == OPEN
+            and not self.st.cursor.s.startswith(OPEN, nxt.end)
         )
 
 
 def _is_redirect(token: Tok) -> bool:
-    return token.kind == "op" and token.value in REDIR_OPS
+    return token.kind == OP and token.value in REDIR_OPS
 
 
 def _is_assignment(node: Node, token: Tok) -> bool:

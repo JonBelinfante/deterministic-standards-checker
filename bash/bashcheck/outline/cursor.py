@@ -9,6 +9,8 @@ Nothing here knows what Bash means.
 """
 from __future__ import annotations
 
+__all__ = ["Cursor", "MAX_NESTING", "Shifted"]
+
 from bashcheck.outline.document import Source
 from bashcheck.outline.nodes import Comment, Node, ParseError, Part
 

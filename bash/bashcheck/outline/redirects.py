@@ -6,6 +6,8 @@ is read later.
 """
 from __future__ import annotations
 
+__all__ = ["RedirectParser"]
+
 from bashcheck.outline.heredocs import HeredocReader
 from bashcheck.outline.nodes import Node, Redirect
 from bashcheck.outline.stream import Stream

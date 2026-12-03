@@ -8,7 +8,8 @@ touches the lexer or the cursor in its own way.
 """
 from __future__ import annotations
 
-from typing import Optional
+__all__ = ["Stream"]
+
 
 from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.lexer import Lexer
@@ -40,7 +41,7 @@ class Stream:
         node.end_line = self.cursor.pos(max(self.lexer.last_end - 1, 0))[0]
         return node
 
-    def kw(self, token: Tok) -> Optional[str]:
+    def kw(self, token: Tok) -> str | None:
         """The reserved word the token is, if it is one."""
         if (
             token.kind == "word"
@@ -57,7 +58,7 @@ class Stream:
     def is_op(self, token: Tok, *values: str) -> bool:
         return token.kind == "op" and token.value in values
 
-    def expect_kw(self, name: str, opener: Optional[Tok] = None) -> Tok:
+    def expect_kw(self, name: str, opener: Tok | None = None) -> Tok:
         """Take the keyword `name`. If the file ends first, the error is at `opener`, where it was opened."""
         token = self.peek()
         if self.kw(token) != name:

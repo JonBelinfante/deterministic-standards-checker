@@ -6,6 +6,8 @@ expression as text and as parts.
 """
 from __future__ import annotations
 
+__all__ = ["ArithmeticReader"]
+
 from bashcheck.outline.nodes import Part
 from bashcheck.outline.scanning import arith_end
 from bashcheck.outline.stream import Stream

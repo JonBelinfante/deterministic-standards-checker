@@ -31,8 +31,33 @@ Every node also has: kind, line, col (1-based, col counted in bytes), end_line, 
 """
 from __future__ import annotations
 
+__all__ = [
+    "Branch",
+    "CaseBranch",
+    "Comment",
+    "ESCAPED",
+    "Node",
+    "ParseError",
+    "Part",
+    "Redirect",
+    "Word",
+]
+
 import re
-from typing import Callable, Iterator, Optional
+from typing import Callable, Iterator
+
+from bashcheck.outline.kinds import (
+    CASE,
+    COL,
+    FOR,
+    FUNCTION,
+    GROUP,
+    LINE,
+    LITERAL,
+    PARTS,
+    SELECT,
+    TEXT,
+)
 
 
 ESCAPED = re.compile(r"\\(.)", flags=re.S)
@@ -57,10 +82,10 @@ class Part:
         "kind",
         "start",
         "end",
-        "text",
+        TEXT,
         "inner",
-        "line",
-        "col",
+        LINE,
+        COL,
         "end_line",
         "end_col",
         "file_start",
@@ -100,7 +125,7 @@ class Part:
 
 
 class Word:
-    __slots__ = ("parts", "start", "end", "text", "line", "col")
+    __slots__ = (PARTS, "start", "end", TEXT, LINE, COL)
 
     def __init__(
         self,
@@ -123,9 +148,9 @@ class Word:
 
     def is_plain(self) -> bool:
         """True if the word is a single unquoted literal (a possible reserved word)."""
-        return len(self.parts) == 1 and self.parts[0].kind == "lit"
+        return len(self.parts) == 1 and self.parts[0].kind == LITERAL
 
-    def static_value(self) -> Optional[str]:
+    def static_value(self) -> str | None:
         """The word's value if it has no expansions, else None."""
         out = []
         for part in self.parts:
@@ -139,13 +164,15 @@ class Word:
         return f"Word({self.text!r})"
 
 
-def _plain_text(part: Part) -> Optional[str]:
+def _plain_text(part: Part) -> str | None:
     """The unescaped text of one plain part (literal or quoted literal), or None if it has an expansion."""
-    if part.kind == "lit":
+    if part.kind == LITERAL:
         return _unescape(part.text)
     if part.kind == "sq":
         return part.text[1:-1]
-    if part.kind == "dq" and all(inner.kind == "lit" for inner in part.inner):
+    if part.kind == "dq" and all(
+        inner.kind == LITERAL for inner in part.inner
+    ):
         return "".join(_unescape(inner.text) for inner in part.inner)
     return None
 
@@ -155,18 +182,18 @@ def _unescape(text: str) -> str:
 
 
 class Redirect:
-    __slots__ = ("op", "fd", "target", "line", "col", "heredoc")
+    __slots__ = ("op", "fd", "target", LINE, COL, "heredoc")
 
     def __init__(self, op: str, fd: str | None, line: int, col: int) -> None:
         self.op, self.fd, self.line, self.col = op, fd, line, col
-        self.target: Optional[Word] = None
-        self.heredoc: Optional[dict] = (
+        self.target: Word | None = None
+        self.heredoc: dict[str, object] | None = (
             None  # delimiter, quoted, strip_tabs, body, body_line, end_line, parts
         )
 
 
 class Comment:
-    __slots__ = ("line", "col", "text", "own_line")
+    __slots__ = (LINE, COL, TEXT, "own_line")
 
     def __init__(
         self, line: int, col: int, text: str, *, own_line: bool
@@ -183,18 +210,16 @@ class Node:
     def __init__(self, kind: str, line: int, col: int) -> None:
         self.kind = kind
         self.line, self.col, self.end_line = line, col, line
-        self.parent: Optional[Node] = None
+        self.parent: Node | None = None
         self.redirs: list[Redirect] = []
         self.background = False
-        self.close: Optional[tuple[int, int]] = (
+        self.close: tuple[int, int] | None = (
             None  # line, col of fi / done / esac / } / ) / ]]
         )
-        self.semicolon: Optional[tuple[int, int]] = (
+        self.semicolon: tuple[int, int] | None = (
             None  # line, col of the ; that ends this statement
         )
-        self.do_pos: Optional[tuple[int, int]] = (
-            None  # line, col of `do` (loops)
-        )
+        self.do_pos: tuple[int, int] | None = None  # line, col of `do` (loops)
 
     # -- structure helpers
     # -------------------------------------------------
@@ -216,9 +241,9 @@ class Node:
         if kind == "simple":
             yield from self.assigns
             yield from self.words_
-        elif kind in ("for", "select"):
+        elif kind in (FOR, SELECT):
             yield from _loop_words(self)
-        elif kind == "case":
+        elif kind == CASE:
             yield from _case_words(self)
         elif kind == "test":
             yield from _test_words(self)
@@ -234,8 +259,8 @@ class Node:
         for word in self.words():
             yield from _word_subs(word.parts)
         for redirect in self.redirs:
-            if redirect.heredoc is not None and redirect.heredoc.get("parts"):
-                yield from _word_subs(redirect.heredoc["parts"])
+            if redirect.heredoc is not None and redirect.heredoc.get(PARTS):
+                yield from _word_subs(redirect.heredoc[PARTS])
 
     def walk_outside_functions(self) -> Iterator[Node]:
         """This node and its descendants, but not the body of a function: a
@@ -243,7 +268,7 @@ class Node:
         function, which the rules that read the top level do not judge).
         """
         yield self
-        if self.kind == "function":
+        if self.kind == FUNCTION:
             return
         for child in self.children():
             yield from child.walk_outside_functions()
@@ -278,13 +303,13 @@ class Node:
         """Number of enclosing compound blocks since the nearest function (LAY-007)."""
         depth, ancestor = 0, self.parent
         while ancestor is not None and ancestor.kind not in (
-            "function",
+            FUNCTION,
             "script",
         ):
             is_function_body = (
-                ancestor.kind == "group"
+                ancestor.kind == GROUP
                 and ancestor.parent is not None
-                and ancestor.parent.kind == "function"
+                and ancestor.parent.kind == FUNCTION
             )
             if (
                 ancestor.kind
@@ -292,10 +317,10 @@ class Node:
                     "if",
                     "while",
                     "until",
-                    "for",
-                    "select",
-                    "case",
-                    "group",
+                    FOR,
+                    SELECT,
+                    CASE,
+                    GROUP,
                     "subshell",
                 )
                 and not is_function_body
@@ -369,15 +394,15 @@ def _andor_lists(node: Node) -> Iterator[list[Node]]:
 # Which child statements each kind of node holds.
 _BODY_LISTS = {
     "script": _block_lists,
-    "group": _block_lists,
+    GROUP: _block_lists,
     "subshell": _block_lists,
-    "for": _block_lists,
-    "select": _block_lists,
+    FOR: _block_lists,
+    SELECT: _block_lists,
     "if": _if_lists,
     "while": _loop_lists,
     "until": _loop_lists,
-    "case": _case_lists,
-    "function": _function_lists,
+    CASE: _case_lists,
+    FUNCTION: _function_lists,
     "time": _time_lists,
     "pipeline": _pipeline_lists,
     "andor": _andor_lists,
@@ -397,7 +422,7 @@ class Branch:
             cond,
             body,
         )
-        self.then_pos: Optional[tuple[int, int]] = None  # line, col of `then`
+        self.then_pos: tuple[int, int] | None = None  # line, col of `then`
 
 
 class CaseBranch:

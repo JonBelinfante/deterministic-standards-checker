@@ -2,9 +2,11 @@
 """The reader of the expansions that start with `$`."""
 from __future__ import annotations
 
-from typing import Optional
+__all__ = ["ARITH_OPENER", "DollarReader"]
+
 
 from bashcheck.outline.cursor import Cursor
+from bashcheck.outline.kinds import PARAM
 from bashcheck.outline.nodes import ParseError, Part
 from bashcheck.outline.scanning import arith_end
 from bashcheck.outline.tokens import SPECIAL_PARAMS
@@ -21,7 +23,7 @@ class DollarReader:
         self.cur = cursor
         self.nesting = nesting
 
-    def read(self, offset: int, *, in_dq: bool) -> Optional[Part]:
+    def read(self, offset: int, *, in_dq: bool) -> Part | None:
         """Read the expansion that starts with `$` at i, or None when the `$` starts nothing."""
         cur = self.cur
         nxt = cur.s[offset + 1] if offset + 1 < cur.n else ""
@@ -31,8 +33,9 @@ class DollarReader:
             "{": self._read_braced,
         }
         part = None
-        if nxt in readers:
-            part = readers[nxt](offset)
+        reader = readers.get(nxt)
+        if reader is not None:
+            part = reader(offset)
         elif nxt == "'" and not in_dq:
             part = self._read_ansi_quote(offset)
         elif _starts_name(nxt):
@@ -40,7 +43,7 @@ class DollarReader:
         elif nxt and nxt in SPECIAL_PARAMS:
             cur.i = offset + 2
             part = cur.part(
-                "param", offset, offset + 2, cur.s[offset : offset + 2], []
+                PARAM, offset, offset + 2, cur.s[offset : offset + 2], []
             )
         return part
 
@@ -52,7 +55,7 @@ class DollarReader:
         while end < cur.n and (text[end].isalnum() or text[end] == "_"):
             end += 1
         cur.i = end
-        return cur.part("param", offset, end, text[offset:end], [])
+        return cur.part(PARAM, offset, end, text[offset:end], [])
 
     def _read_dollar_paren(self, offset: int) -> Part:
         """`$((...))` arithmetic or `$(...)` command substitution."""
@@ -115,7 +118,7 @@ class DollarReader:
         cur = self.cur
         text, length = cur.s, cur.n
         cur.i = offset + 2
-        inner = self.words.read_parts("param")
+        inner = self.words.read_parts(PARAM)
         if (
             cur.i >= length
         ):  # reported where the closing brace was expected: the end of the text
@@ -124,7 +127,7 @@ class DollarReader:
                 "`${` must end with `}`",
             )
         cur.i += 1
-        return cur.part("param", offset, cur.i, text[offset : cur.i], inner)
+        return cur.part(PARAM, offset, cur.i, text[offset : cur.i], inner)
 
     def _read_ansi_quote(self, offset: int) -> Part:
         """`$'...'`."""

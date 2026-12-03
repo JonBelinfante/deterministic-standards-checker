@@ -2,9 +2,12 @@
 """The result of parsing one file: its text, tokens and tree."""
 from __future__ import annotations
 
-import bisect
-from typing import Callable, Iterator, Optional
+__all__ = ["Outline", "Source"]
 
+import bisect
+from typing import Callable, Iterator
+
+from bashcheck.outline.kinds import DOUBLE_QUOTED
 from bashcheck.outline.nodes import Comment, Node, Part
 
 
@@ -45,11 +48,11 @@ class Outline:
         self.semicolons: list[tuple[int, int]] = (
             semicolons or []
         )  # line, col of every ';' separator
-        self._data_index: Optional[tuple[list[int], list[int]]] = (
+        self._data_index: tuple[list[int], list[int]] | None = (
             None  # starts and ends of the data spans, merged
         )
-        self._nodes: Optional[list[Node]] = None
-        self._memo: dict = {}
+        self._nodes: list[Node] | None = None
+        self._memo: dict[str, object] = {}
 
     def walk(self) -> Iterator[Node]:
         """Every node of the file in source order. The tree is not changed
@@ -95,7 +98,7 @@ class Outline:
         ) -> Iterator[tuple[Part, bool]]:
             for part in parts:
                 yield part, quoted
-                if part.kind == "dq":
+                if part.kind == DOUBLE_QUOTED:
                     yield from walk(part.inner, quoted=True)
                 elif part.kind in ("param", "arith"):
                     yield from walk(part.inner or [], quoted=quoted)
@@ -144,9 +147,9 @@ def _merged(spans: list[tuple[int, int]]) -> tuple[list[int], list[int]]:
 def _data_spans(tree: Outline) -> Iterator[tuple[int, int]]:
     def walk_parts(parts: list[Part]) -> Iterator[tuple[int, int]]:
         for part in parts:
-            if part.kind in ("sq", "dq"):
+            if part.kind in ("sq", DOUBLE_QUOTED):
                 yield part.file_start, part.file_end
-            elif part.kind in ("dq", "param"):
+            elif part.kind in (DOUBLE_QUOTED, "param"):
                 yield from walk_parts(part.inner)
             elif part.kind == "array":
                 for element in part.inner:

@@ -2,6 +2,8 @@
 """A readable dump of an outline tree."""
 from __future__ import annotations
 
+__all__ = ["dump"]
+
 from bashcheck.outline.nodes import Node
 
 

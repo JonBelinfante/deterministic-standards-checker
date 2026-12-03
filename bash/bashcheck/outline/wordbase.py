@@ -2,7 +2,9 @@
 """What the readers of words share: what they ask of others, and a run."""
 from __future__ import annotations
 
-from typing import Optional, Protocol
+__all__ = ["Nesting", "PartsReader", "Run"]
+
+from typing import Protocol
 
 from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.nodes import Node, Part, Word
@@ -27,7 +29,7 @@ class Run:
     def __init__(self, cursor: Cursor) -> None:
         self.cursor = cursor
         self.parts: list[Part] = []
-        self.start: Optional[int] = None
+        self.start: int | None = None
 
     def begin(self, offset: int) -> None:
         """Plain text starts at i, unless some already has."""

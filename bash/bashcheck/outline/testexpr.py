@@ -8,6 +8,8 @@ itself instead of asking the lexer for tokens.
 """
 from __future__ import annotations
 
+__all__ = ["DoubleBracketParser"]
+
 from bashcheck.outline.nodes import Node
 from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import Tok

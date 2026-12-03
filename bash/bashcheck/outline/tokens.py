@@ -2,6 +2,16 @@
 """What the parser knows about the shape of Bash: its reserved words, operators and the token."""
 from __future__ import annotations
 
+__all__ = [
+    "ASSIGN",
+    "CLOSERS",
+    "OPS",
+    "REDIR_OPS",
+    "RESERVED",
+    "SPECIAL_PARAMS",
+    "Tok",
+]
+
 import re
 
 from bashcheck.outline.nodes import Word

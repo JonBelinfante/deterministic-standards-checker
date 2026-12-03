@@ -23,7 +23,9 @@ the same file, so line and column stay true to the file.
 """
 from __future__ import annotations
 
-from typing import Callable, Optional
+__all__ = ["Parser", "parse"]
+
+from typing import Callable
 
 from bashcheck.outline.arithmetic import ArithmeticReader
 from bashcheck.outline.commands import Commands
@@ -48,9 +50,7 @@ from bashcheck.outline.testexpr import DoubleBracketParser
 from bashcheck.outline.words import WordReader
 
 
-def parse(
-    text: str, checkpoint: Optional[Callable[[], None]] = None
-) -> Outline:
+def parse(text: str, checkpoint: Callable[[], None] | None = None) -> Outline:
     """Parse a whole file. Raises ParseError if it is not well formed.
     `checkpoint`, if given, is called between tokens and may raise to
     stop the parse."""
@@ -67,7 +67,7 @@ class Parser:
         semis: list[tuple[int, int]] | None = None,
         tokens: list[tuple[str, int, int, str]] | None = None,
         depth: int = 0,
-        checkpoint: Optional[Callable[[], None]] = None,
+        checkpoint: Callable[[], None] | None = None,
     ) -> None:
         self.checkpoint = checkpoint
         self.cursor = cursor = Cursor(
@@ -161,7 +161,7 @@ class Parser:
             checkpoint=self.checkpoint,
         ).words.read_parts("heredoc")
 
-    def _nested(self, text: str, base: int) -> "Parser":
+    def _nested(self, text: str, base: int) -> Parser:
         return Parser(
             text,
             self.cursor.src,
@@ -173,7 +173,7 @@ class Parser:
         )
 
 
-def _link(node: Node, parent: Optional[Node]) -> None:
+def _link(node: Node, parent: Node | None) -> None:
     node.parent = parent
     for lst in node.body_lists():
         for child in lst:

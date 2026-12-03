@@ -2,6 +2,8 @@
 """The reader of what opens with a bracket inside a word."""
 from __future__ import annotations
 
+__all__ = ["GroupReader"]
+
 from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.nodes import Part, Word
 from bashcheck.outline.scanning import balanced_end

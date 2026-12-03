@@ -7,7 +7,9 @@ here; this module does not change.
 """
 from __future__ import annotations
 
-from typing import Optional, Protocol
+__all__ = ["CommandParser", "Commands", "SimpleParser"]
+
+from typing import Protocol
 
 from bashcheck.outline.nodes import Node
 from bashcheck.outline.redirects import RedirectParser
@@ -34,7 +36,7 @@ class Commands:
         self.st = stream
         self.redirects = redirects
         self.by_keyword: dict[str, CommandParser] = {}
-        self.simple: Optional[SimpleParser] = None
+        self.simple: SimpleParser | None = None
 
     def register(self, parser: CommandParser) -> None:
         for keyword in parser.keywords:

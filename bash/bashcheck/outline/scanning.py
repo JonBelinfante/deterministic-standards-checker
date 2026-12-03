@@ -3,10 +3,12 @@
 text and return an offset; they record nothing and raise nothing."""
 from __future__ import annotations
 
-from typing import Optional
+__all__ = ["arith_end", "balanced_end"]
+
+from bashcheck.outline.kinds import CLOSE
 
 
-def _skip_quoted(text: str, start: int) -> Optional[int]:
+def _skip_quoted(text: str, start: int) -> int | None:
     """If a backslash or quote starts at j, the offset after what it covers; otherwise None."""
     length = len(text)
     character = text[start]
@@ -23,7 +25,7 @@ def _skip_quoted(text: str, start: int) -> Optional[int]:
     return None
 
 
-def balanced_end(text: str, start: int) -> Optional[int]:
+def balanced_end(text: str, start: int) -> int | None:
     """Offset just after the ')' matching the '(' at i (quotes respected), or None if there is none."""
     length = len(text)
     depth, offset = 0, start
@@ -35,7 +37,7 @@ def balanced_end(text: str, start: int) -> Optional[int]:
         character = text[offset]
         if character == "(":
             depth += 1
-        elif character == ")":
+        elif character == CLOSE:
             depth -= 1
             if depth == 0:
                 return offset + 1
@@ -43,7 +45,7 @@ def balanced_end(text: str, start: int) -> Optional[int]:
     return None
 
 
-def arith_end(text: str, open_i: int) -> Optional[int]:
+def arith_end(text: str, open_i: int) -> int | None:
     """For '((' at open_i: the offset after the closing '))' if this is arithmetic, else None."""
     length = len(text)
     depth, offset = 2, open_i + 2
@@ -55,9 +57,9 @@ def arith_end(text: str, open_i: int) -> Optional[int]:
         character = text[offset]
         if character == "(":
             depth += 1
-        elif character == ")":
+        elif character == CLOSE:
             depth -= 1
-            if depth == 1 and text.startswith(")", offset + 1):
+            if depth == 1 and text.startswith(CLOSE, offset + 1):
                 return offset + 2
             if depth == 0:
                 return None
