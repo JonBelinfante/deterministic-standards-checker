@@ -7,7 +7,7 @@ from ..config import Thresholds
 from ..names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
 from ..outline import Outline
 from ..sources import SourceFile
-from ..statements import writes
+from ..writes import writes
 from .base import Finding, Outcome, Rule, TreeRule
 
 LOWER_SNAKE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")

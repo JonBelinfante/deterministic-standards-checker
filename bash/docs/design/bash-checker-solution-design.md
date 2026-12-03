@@ -622,6 +622,7 @@ Several rules ask the same questions. What is the real command here? Which funct
 | `commands` | Which command does a simple command really run, looking through `sudo`, `env` and similar? | Most rule families, and `externals` and `calls` |
 | `externals`, `tables` | Which commands are not part of Bash? Which names does the standard list but not spell out as rules? | BASE, LOC, PLT, STX, REQ (externals); CFG, FUN, OBS, SEC, VER, PLT (tables) |
 | `statements` | Where does a statement sit, and what does a word assign or expand? | Most rule families |
+| `writes` | Which variables does a statement set? | NAM, UNU, OBS |
 | `header` | What kind of script is this, and what does its header declare? | HDR, REQ, CLI, ERR, FMT, WSP and others; `executable_tree` for every rule that needs a statement |
 | `blocks`, `canonical` | Does this function or statement match the reference text? | Boilerplate rules (CFG, CLI, FLO, OBS, PLT, SUB, UNU, REQ, TIR, STX, OPT, LAY, VER) |
 | `environment`, `options`, `calls`, `cstylefor` | The environment block, the options `main` accepts, the calls between functions, and spacing in a C-style `for` | CFG and STX (environment), CLI (options), many families (calls), FMT and WSP (cstylefor) |
@@ -648,6 +649,7 @@ flowchart BT
         commands
         options
         statements
+        writes
         calls
         externals
         effects

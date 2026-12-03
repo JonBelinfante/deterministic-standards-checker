@@ -6,7 +6,8 @@ import unittest
 
 from bashcheck.outline import parse
 from bashcheck.rules.registry import RULE_CLASSES
-from bashcheck.statements import next_statement, sibling_list, writes
+from bashcheck.statements import next_statement, sibling_list
+from bashcheck.writes import writes
 from tests.helpers import run_rule
 
 BY_ID = {rule.id: rule for rule in RULE_CLASSES}
