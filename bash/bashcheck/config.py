@@ -9,40 +9,85 @@ from __future__ import annotations
 
 __all__ = ["ConfigError", "NAMES", "Thresholds", "parse"]
 
-from dataclasses import dataclass, fields
+from dataclasses import asdict, dataclass, fields
 
 
 class ConfigError(Exception):
     """The configuration file is not valid."""
 
 
+# The defaults of the thresholds.
+_MAX_LINE_LENGTH = 100
+_MAX_FUNCTION_LINES = 40
+_MAX_NESTING_DEPTH = 3
+_MAX_LIST_CHAIN = 3
+_MAX_PIPELINE_STAGES = 4
+_MAX_FILE_LINES = 400
+_MAX_ELIF_BRANCHES = 2
+_MAX_HEREDOC_LINES = 20
+_MAX_FUNCTION_PARAMS = 4
+_MAX_SMALL_LINES = 20
+_MAX_MEDIUM_LINES = 99
+
+
 @dataclass(frozen=True)
 class Thresholds:
-    """The tunable limits of the Bash standard. Field order is the order in the verdict header."""
+    """The tunable limits of the Bash standard.
 
-    max_line_length: int = 100
-    max_function_lines: int = 40
-    max_nesting_depth: int = 3
-    max_list_chain: int = 3
-    max_pipeline_stages: int = 4
-    max_file_lines: int = 400
-    max_elif_branches: int = 2
-    max_heredoc_lines: int = 20
-    max_function_params: int = 4
-    max_small_lines: int = 20
-    max_medium_lines: int = 99
+    The order of the fields is the order in the verdict header.
+
+    Attributes:
+        max_line_length: The longest line.
+        max_function_lines: The most lines in a function.
+        max_nesting_depth: The deepest nesting.
+        max_list_chain: The longest chain of a list.
+        max_pipeline_stages: The most stages in a pipeline.
+        max_file_lines: The most lines in a file.
+        max_elif_branches: The most `elif` branches.
+        max_heredoc_lines: The most lines in a here-document.
+        max_function_params: The most parameters of a function.
+        max_small_lines: The most lines of a small script.
+        max_medium_lines: The most lines of a medium script.
+    """
+
+    max_line_length: int = _MAX_LINE_LENGTH
+    max_function_lines: int = _MAX_FUNCTION_LINES
+    max_nesting_depth: int = _MAX_NESTING_DEPTH
+    max_list_chain: int = _MAX_LIST_CHAIN
+    max_pipeline_stages: int = _MAX_PIPELINE_STAGES
+    max_file_lines: int = _MAX_FILE_LINES
+    max_elif_branches: int = _MAX_ELIF_BRANCHES
+    max_heredoc_lines: int = _MAX_HEREDOC_LINES
+    max_function_params: int = _MAX_FUNCTION_PARAMS
+    max_small_lines: int = _MAX_SMALL_LINES
+    max_medium_lines: int = _MAX_MEDIUM_LINES
 
     def as_dict(self) -> dict[str, int]:
-        return {item.name: getattr(self, item.name) for item in fields(self)}
+        """Give the thresholds by name.
+
+        Returns:
+            The thresholds in field order.
+        """
+        return asdict(self)
 
 
 NAMES = [item.name for item in fields(Thresholds)]
 
 
 def parse(text: str) -> Thresholds:
-    """Read a configuration over the defaults. An unknown name, a repeated
-    name, a value that is not a non-negative whole number, or any other
-    line is an error that names the line.
+    """Read a configuration over the defaults.
+
+    An unknown name, a repeated name, a value that is not a non-negative
+    whole number, or any other line is an error that names the line.
+
+    Args:
+        text: The text of the configuration file.
+
+    Returns:
+        The thresholds.
+
+    Raises:
+        ConfigError: A line is not valid.
     """
     values: dict[str, int] = {}
     for number, raw in enumerate(text.split("\n"), 1):
@@ -54,8 +99,22 @@ def parse(text: str) -> Thresholds:
     return Thresholds(**values)
 
 
-def _parse_line(number: int, line: str, values: dict) -> tuple:
-    """(name, value) of one `name = integer` line, or a ConfigError that names the line."""
+def _parse_line(
+    number: int, line: str, values: dict[str, int]
+) -> tuple[str, int]:
+    """Read one `name = integer` line.
+
+    Args:
+        number: The number of the line.
+        line: The line, trimmed.
+        values: The values read so far.
+
+    Returns:
+        (name, value).
+
+    Raises:
+        ConfigError: The line is not valid; the message names it.
+    """
     name, equals, value = line.partition("=")
     name, value = name.strip(), value.strip()
     if not equals:
@@ -64,7 +123,8 @@ def _parse_line(number: int, line: str, values: dict) -> tuple:
         )
     if name not in NAMES:
         raise ConfigError(
-            f"config line {number}: {name!r} is not a threshold; configuration can only tune thresholds"
+            f"config line {number}: {name!r} is not a threshold; "
+            "configuration can only tune thresholds"
         )
     if name in values:
         raise ConfigError(f"config line {number}: {name} is set twice")
@@ -72,6 +132,7 @@ def _parse_line(number: int, line: str, values: dict) -> tuple:
         raise ConfigError(f"config line {number}: {name}: value is missing")
     if not (value.isascii() and value.isdigit()):
         raise ConfigError(
-            f"config line {number}: {name}: {value!r} is not a non-negative whole number"
+            f"config line {number}: {name}: {value!r} is not a "
+            "non-negative whole number"
         )
     return name, int(value)
