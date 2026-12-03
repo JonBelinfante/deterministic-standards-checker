@@ -15,6 +15,7 @@ __all__ = [
 ]
 
 import re
+from typing import Iterable
 
 from bashcheck.blocks import functions
 from bashcheck.commands import (
@@ -27,11 +28,11 @@ from bashcheck.commands import (
 )
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
-from bashcheck.outline import Node, Outline
+from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import CommandRule, Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import expansions, param_name
 from bashcheck.tables import ABSENT_ON_MACOS
-from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 
 NATIVE_WINDOWS_TOOLS = (
     "docker",
@@ -46,40 +47,53 @@ SYSTEM_PATH = re.compile(r"^/(proc|sys)(/|$)|^/etc/os-release$")
 
 
 def _flag(args, letters=(), longs=()):
-    """The first argument that is one of these options (a short letter in a bundle, or a long option)."""
-    for a in args:
-        text = literal(a)
+    """The first argument that is one of these options.
+
+    An option is a short letter in a bundle, or a long option.
+
+    Args:
+        args: The arguments of the command.
+        letters: The short letters.
+        longs: The long options.
+
+    Returns:
+        The argument, or None.
+    """
+    for arg in args:
+        text = literal(arg)
         if text is None:
             continue
-        if any(has_short_option(a, letter) for letter in letters) or any(
-            text == l or text.startswith(l + "=") for l in longs
+        if any(has_short_option(arg, letter) for letter in letters) or any(
+            text == option or text.startswith(option + "=") for option in longs
         ):
-            return a
+            return arg
     return None
 
 
-def _sed_problem(node, args: list):
+def _sed_problem(node, args: list[Word]):
     problem = _flag(args, "i", ("--in-place",))
     return (
         problem
         if problem is not None
         else next(
-            (a for a in args if (literal(a) or "").startswith("-i")), None
+            (arg for arg in args if (literal(arg) or "").startswith("-i")),
+            None,
         )
     )
 
 
-def _find_problem(node, args: list):
+def _find_problem(node, args: list[Word]):
     return next(
-        (a for a in args if literal(a) in ("-printf", "-regextype")), None
+        (arg for arg in args if literal(arg) in ("-printf", "-regextype")),
+        None,
     )
 
 
-def _command_word(node, args: list):
+def _command_word(node, args: list[Word]):
     return node.words_[0]
 
 
-def _flag_problem(letters: str, longs: tuple):
+def _flag_problem(letters: str, longs: tuple[str, ...]):
     return lambda node, args: _flag(args, letters, longs)
 
 
@@ -95,8 +109,17 @@ TOOL_PROBLEMS = {
 }
 
 
-def _problem(node, name: str, args: list):
-    """The word that differs between systems in a call of a GNU or BSD tool, or None."""
+def _problem(node, name: str, args: list[Word]):
+    """The word that differs between systems in a GNU or BSD tool call.
+
+    Args:
+        node: The syntax node.
+        name: The command name.
+        args: The arguments of the command.
+
+    Returns:
+        The word, or None.
+    """
     check = TOOL_PROBLEMS.get(name)
     if check is not None:
         return check(node, args)
@@ -111,9 +134,18 @@ class Plt001(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report each use of an option that differs between GNU and BSD
-        tools, such as `sed -i`, `date -d`, `grep -P`, `find -printf`,
-        `stat` and `base64 -w`, or of a command absent from macOS.
+        """Report each use of an option that differs between systems.
+
+        Such as `sed -i`, `date -d`, `grep -P`, `find -printf`, `stat`
+        and `base64 -w`, or a command absent from macOS.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         outcome = Outcome()
         for node, name, args in external_commands(tree):
@@ -131,22 +163,29 @@ class Plt001(TreeRule):
 
 
 def _detection_outside(node: Node, inside) -> list[Finding]:
-    """`$OSTYPE`, `$MSYSTEM` and `uname` in a statement that is not inside `detect_platform`."""
+    """Platform detection outside `detect_platform`.
+
+    That is `$OSTYPE`, `$MSYSTEM` and `uname`.
+
+    Args:
+        node: The syntax node.
+        inside: The identities of the nodes inside `detect_platform`.
+
+    Returns:
+        The findings.
+    """
     found = []
     for word in node.words():
-        for part in expansions(word):
-            if (
-                param_name(part) in ("OSTYPE", "MSYSTEM")
-                and id(node) not in inside
-            ):
-                found.append(
-                    Finding(
-                        part.line,
-                        part.col,
-                        f"`{param_name(part)}` is read outside "
-                        "`detect_platform`",
-                    )
-                )
+        found += [
+            Finding(
+                part.line,
+                part.col,
+                f"`{param_name(part)}` is read outside `detect_platform`",
+            )
+            for part in expansions(word)
+            if param_name(part) in ("OSTYPE", "MSYSTEM")
+            and id(node) not in inside
+        ]
     if (
         node.kind == "simple"
         and effective_command(node)[0] == "uname"
@@ -164,19 +203,28 @@ def _detection_outside(node: Node, inside) -> list[Finding]:
 
 def _branches_on_detector(node: Node) -> bool:
     return node.kind == "test" and any(
-        command_name(c) == "detect_platform" for c in calls(node)
+        command_name(command) == "detect_platform" for command in calls(node)
     )
 
 
 def _wrong_output(detector: Node) -> list[Finding]:
-    """A `printf` or `echo` in `detect_platform` whose value is not one of the four platform names."""
+    """Output of `detect_platform` that is not a platform name.
+
+    A `printf` or `echo` must give one of the four platform names.
+
+    Args:
+        detector: The `detect_platform` function.
+
+    Returns:
+        The findings.
+    """
     found = []
     for node in calls(detector):
         if effective_command(node)[0] in ("printf", "echo"):
             args = [
-                w
-                for w in node.words_[1:]
-                if not (literal(w) or "-").startswith("-")
+                word
+                for word in node.words_[1:]
+                if not (literal(word) or "-").startswith("-")
             ]
             value = args[-1].static_value() if args else None
             if value not in PLATFORMS:
@@ -191,8 +239,27 @@ def _wrong_output(detector: Node) -> list[Finding]:
     return found
 
 
+def _branch_wanted(node: Node) -> Finding:
+    """A branch on the platform that does not use `case`.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The finding.
+    """
+    return Finding(
+        node.line,
+        node.col,
+        "branch on the result of `detect_platform` with `case`",
+    )
+
+
 class Plt002(TreeRule):
-    """Platform detection is only inside `detect_platform`, which prints `linux`, `macos`, `windows` or `unknown`."""
+    """Platform detection is only inside `detect_platform`.
+
+    That function prints `linux`, `macos`, `windows` or `unknown`.
+    """
 
     id = "BSH-PLT-002"
 
@@ -212,7 +279,9 @@ class Plt002(TreeRule):
         outcome = Outcome()
         detector = functions(source).get("detect_platform")
         inside = (
-            {id(n) for n in detector.walk()} if detector is not None else set()
+            {id(member) for member in detector.walk()}
+            if detector is not None
+            else set()
         )
         if detector is not None:
             outcome.applicable = True
@@ -222,22 +291,24 @@ class Plt002(TreeRule):
                 outcome.applicable = True
                 outcome.findings += misplaced
             if _branches_on_detector(node):
-                outcome.findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        "branch on the result of "
-                        "`detect_platform` with `case`",
-                    )
-                )
+                outcome.findings.append(_branch_wanted(node))
         if detector is not None:
             outcome.findings += _wrong_output(detector)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
 def _command_path(node) -> list[Finding]:
-    """A command written as a fixed path, such as `/usr/bin/tar`."""
+    """A command written as a fixed path, such as `/usr/bin/tar`.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     if node.kind != "simple":
         return []
     word = command_word(node)
@@ -255,7 +326,14 @@ def _command_path(node) -> list[Finding]:
 
 
 def _system_paths(node) -> list[Finding]:
-    """A word that is a path which exists on some systems only."""
+    """A word that is a path which exists on some systems only.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     return [
         Finding(
             word.line,
@@ -269,7 +347,10 @@ def _system_paths(node) -> list[Finding]:
 
 
 class Plt003(TreeRule):
-    """No absolute path to a command, and no reads of `/proc`, `/sys` or `/etc/os-release`."""
+    """No absolute path to a command, and no reads of system-only paths.
+
+    Those are `/proc`, `/sys` and `/etc/os-release`.
+    """
 
     id = "BSH-PLT-003"
 
@@ -297,12 +378,18 @@ class Plt003(TreeRule):
 
 
 class Plt004(CommandRule):
-    """A literal argument starting with `/` passed to a native Windows tool needs `MSYS_NO_PATHCONV=1` on that command."""
+    """A `/` argument to a Windows tool needs `MSYS_NO_PATHCONV=1`.
+
+    This applies to a literal argument, with the setting on that
+    command.
+    """
 
     id = "BSH-PLT-004"
     commands = NATIVE_WINDOWS_TOOLS
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-PLT-004.
 
         Args:
@@ -313,13 +400,15 @@ class Plt004(CommandRule):
         Yields:
             The findings.
         """
-        protected = any(a.text == "MSYS_NO_PATHCONV=1" for a in node.assigns)
-        for a in args:
-            value = a.static_value()
+        protected = any(
+            arg.text == "MSYS_NO_PATHCONV=1" for arg in node.assigns
+        )
+        for arg in args:
+            value = arg.static_value()
             if value is not None and value.startswith("/") and not protected:
                 yield Finding(
-                    a.line,
-                    a.col,
+                    arg.line,
+                    arg.col,
                     f"Git Bash rewrites `{value}` for `{name}`; "
                     "prefix the command with `MSYS_NO_PATHCONV=1`",
                 )
@@ -332,7 +421,9 @@ class Plt005(CommandRule):
     id = "BSH-PLT-005"
     commands = ("ln",)
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-PLT-005.
 
         Args:

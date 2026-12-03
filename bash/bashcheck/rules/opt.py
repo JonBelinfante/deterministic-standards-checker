@@ -11,17 +11,23 @@ __all__ = [
     "STRICT_MODE",
 ]
 
+from typing import Iterable
+
 from bashcheck.blocks import is_version_guard
 from bashcheck.commands import calls, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
-from bashcheck.outline import Outline
+from bashcheck.outline import Node, Outline, Word
+from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of
-from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
+
+_SHOPT = "shopt"
+_SET_OPTION = "-s"
+_INHERIT_ERREXIT = "inherit_errexit"
 
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
-ALLOWED_SHOPT = ("inherit_errexit", "nullglob")
+ALLOWED_SHOPT = (_INHERIT_ERREXIT, "nullglob")
 
 
 def _guard_index(source: SourceFile, body):
@@ -77,13 +83,19 @@ class Opt001(TreeRule):
 
 
 class Opt002(CommandRule):
-    """`shopt` is used only as `shopt -s inherit_errexit` and `shopt -s nullglob`."""
+    """`shopt` only sets `inherit_errexit` or `nullglob`.
+
+    The permitted lines are `shopt -s inherit_errexit` and `shopt -s
+    nullglob`.
+    """
 
     id = "BSH-OPT-002"
-    commands = ("shopt",)
+    commands = (_SHOPT,)
     external = False  # `shopt` is a builtin
 
-    def check_command(self, node, name, args):
+    def check_command(
+        self, node: Node, name: str, args: list[Word]
+    ) -> Iterable[Finding]:
         """Judge the file against BSH-OPT-002.
 
         Args:
@@ -94,12 +106,12 @@ class Opt002(CommandRule):
         Yields:
             The findings.
         """
-        texts = [literal(a) for a in args]
-        names = [t for t in texts[1:] if t is not None]
+        texts = [literal(arg) for arg in args]
+        names = [text for text in texts[1:] if text is not None]
         if (
-            texts[:1] != ["-s"]
+            texts[:1] != [_SET_OPTION]
             or not names
-            or any(t not in ALLOWED_SHOPT for t in texts[1:])
+            or any(text not in ALLOWED_SHOPT for text in texts[1:])
         ):
             yield Finding(
                 node.line,
@@ -110,7 +122,7 @@ class Opt002(CommandRule):
 
 def _without_guard(tree) -> list[Finding]:
     has_it = any(
-        words_of(node)[:3] == ["shopt", "-s", "inherit_errexit"]
+        words_of(node)[:3] == [_SHOPT, _SET_OPTION, _INHERIT_ERREXIT]
         for node in calls(tree)
     )
     return (
@@ -120,12 +132,12 @@ def _without_guard(tree) -> list[Finding]:
     )
 
 
-def _after_guard(body: list, guard: int) -> list[Finding]:
+def _after_guard(body: list[Node], guard: int) -> list[Finding]:
     following = body[guard + 1] if guard + 1 < len(body) else None
     if following is not None and words_of(following) == [
-        "shopt",
-        "-s",
-        "inherit_errexit",
+        _SHOPT,
+        _SET_OPTION,
+        _INHERIT_ERREXIT,
     ]:
         return []
     where = following or body[guard]
@@ -139,13 +151,23 @@ def _after_guard(body: list, guard: int) -> list[Finding]:
 
 
 class Opt003(Rule):
-    """Executables run `shopt -s inherit_errexit` straight after the version guard."""
+    """Executables set `inherit_errexit` after the version guard."""
 
     id = "BSH-OPT-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """An executable has `shopt -s inherit_errexit` straight after the
-        version guard, or anywhere in the file when it has no guard."""
+        """Judge where `inherit_errexit` is set.
+
+        An executable has `shopt -s inherit_errexit` straight after the
+        version guard, or anywhere in the file when it has no guard.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if (
             tree is None

@@ -23,11 +23,13 @@ __all__ = [
 import re
 from typing import Iterator
 
-from bashcheck.config import Thresholds
 from bashcheck.commands import first_word
+from bashcheck.config import Thresholds
 from bashcheck.outline import Node, Outline, Part, Word
-from bashcheck.sources import SourceFile
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.sources import SourceFile
+
+_PARAM = "param"
 
 DECLARATION_COMMANDS = {"declare", "typeset", "local", "readonly", "export"}
 ARITHMETIC_COMMANDS = {"let"}  # the arguments are arithmetic, which is exempt
@@ -45,9 +47,31 @@ def _array_elements(word: Word) -> Iterator[Word]:
             yield from part.inner
 
 
+def _unquoted_finding(part: Part) -> Finding | None:
+    """Judge one part of a word outside double quotes.
+
+    Args:
+        part: The part of the word.
+
+    Returns:
+        The finding, or None.
+    """
+    detail = None
+    if part.kind == _PARAM and not _always_one_word(part):
+        detail = (
+            "this expansion is not in double quotes, so the shell splits it "
+            "on spaces and expands patterns in it"
+        )
+    elif part.kind in ("cmdsub", "backtick"):
+        detail = (
+            "this command substitution is not in double quotes, so the shell "
+            "splits its output on spaces"
+        )
+    return None if detail is None else Finding(part.line, part.col, detail)
+
+
 class Quo001(Rule):
-    """Every parameter expansion and command substitution in a command word
-    is double-quoted.
+    """Expansions and substitutions in command words are double-quoted.
 
     Words checked: the command word and arguments of a simple command,
     `for` and `select` list items, the elements of an array assignment,
@@ -81,35 +105,27 @@ class Quo001(Rule):
         for node in source.outline.walk():
             for word in self._checked_words(node):
                 outcome.applicable = True
-                for part in word.parts:
-                    if part.kind == "param" and not _always_one_word(part):
-                        outcome.findings.append(
-                            Finding(
-                                part.line,
-                                part.col,
-                                "this expansion is not in double "
-                                "quotes, so the shell splits it "
-                                "on spaces and expands patterns "
-                                "in it",
-                            )
-                        )
-                    elif part.kind in ("cmdsub", "backtick"):
-                        outcome.findings.append(
-                            Finding(
-                                part.line,
-                                part.col,
-                                "this command substitution is not "
-                                "in double quotes, so the shell "
-                                "splits its output on spaces",
-                            )
-                        )
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+                found = map(_unquoted_finding, word.parts)
+                outcome.findings += [
+                    finding for finding in found if finding is not None
+                ]
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
     def _checked_words(self, node: Node) -> Iterator[Word]:
-        """The words of a statement where an unquoted expansion matters: a
-        command's words (not those of `let` and `((`), the elements of
-        an array literal, a `for` list, and redirection targets.
+        """The words of a statement where an unquoted expansion matters.
+
+        These are a command's words (not those of `let` and `((`), the
+        elements of an array literal, a `for` list, and redirection
+        targets.
+
+        Args:
+            node: The syntax node.
+
+        Yields:
+            The words.
         """
         if node.kind == "simple":
             yield from self._simple_words(node)
@@ -144,29 +160,68 @@ SUBSCRIPTED_NAME = re.compile(r"(?<![\w$])[A-Za-z_]\w*\[")
 DOUBLE_QUOTE_ESCAPE = re.compile(r"\\[$`\"\\]")
 
 
-def _arithmetic_subscripts(tree: Outline) -> bool:
-    """True if some arithmetic holds a subscripted name, such as
-    `BASH_VERSINFO[0]` in `(( BASH_VERSINFO[0] < 4 ))`. The parser
-    counts that as an expansion, so a file with one has something for
-    QUO-003 to look at. A bare name such as `count` is not an expansion
-    to it."""
+def _literal_text(parts: list[Part]) -> str:
+    """The literal text among some parts.
 
-    def literal_text(parts):
-        return " ".join(p.text for p in parts if p.kind == "lit")
+    Args:
+        parts: The parts.
+
+    Returns:
+        The text, joined by spaces.
+    """
+    return " ".join(part.text for part in parts if part.kind == "lit")
+
+
+def _arithmetic_subscripts(tree: Outline) -> bool:
+    """Whether some arithmetic holds a subscripted name.
+
+    Such as `BASH_VERSINFO[0]` in `(( BASH_VERSINFO[0] < 4 ))`. The
+    parser counts that as an expansion, so a file with one has something
+    for QUO-003 to look at. A bare name such as `count` is not an
+    expansion to it.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        True if so.
+    """
 
     for node in tree.walk():
         if node.kind == "arith" and SUBSCRIPTED_NAME.search(
-            literal_text(node.parts)
+            _literal_text(node.parts)
         ):
             return True
     return any(
-        p.kind == "arith" and SUBSCRIPTED_NAME.search(literal_text(p.inner))
-        for p, _ in tree.parts()
+        part.kind == "arith"
+        and SUBSCRIPTED_NAME.search(_literal_text(part.inner))
+        for part, _ in tree.parts()
     )
 
 
+def _joined_finding(
+    part: Part, match: re.Match, *, quoted: bool
+) -> Finding | None:
+    """What is wrong with one use of all the arguments.
+
+    Args:
+        part: The expansion.
+        match: The match of the expansion.
+        quoted: Whether it is in double quotes.
+
+    Returns:
+        The finding, or None.
+    """
+    detail = None
+    if (match.group(1) or match.group(2)) == "*":
+        detail = '`$*` joins the arguments; use `"$@"`'
+    elif not quoted:
+        detail = '`$@` must be in double quotes: `"$@"`'
+    return None if detail is None else Finding(part.line, part.col, detail)
+
+
 class Quo002(TreeRule):
-    """Use `"$@"`. Never `$*`, and never unquoted `$@`."""
+    """Use `"$@"`, never `$*` and never an unquoted `$@`."""
 
     id = "BSH-QUO-002"
 
@@ -185,34 +240,26 @@ class Quo002(TreeRule):
         """
         outcome = Outcome()
         for part, quoted in tree.parts():
-            if part.kind != "param" or HAS_INDEX.match(part.text):
+            if part.kind != _PARAM or HAS_INDEX.match(part.text):
                 continue
             outcome.applicable = True
-            m = ALL_ARGUMENTS.match(part.text)
-            if not m:
+            match = ALL_ARGUMENTS.match(part.text)
+            if not match:
                 continue
-            if (m.group(1) or m.group(2)) == "*":
-                outcome.findings.append(
-                    Finding(
-                        part.line,
-                        part.col,
-                        '`$*` joins the arguments; use `"$@"`',
-                    )
-                )
-            elif not quoted:
-                outcome.findings.append(
-                    Finding(
-                        part.line,
-                        part.col,
-                        '`$@` must be in double quotes: `"$@"`',
-                    )
-                )
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+            finding = _joined_finding(part, match, quoted=quoted)
+            if finding is not None:
+                outcome.findings.append(finding)
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
 class Quo003(TreeRule):
-    """Variables use braces (`"${name}"`), except positional and special parameters (`$1`, `$@`, `$?`, `$#`)."""
+    """Variables use braces, except positional and special parameters.
+
+    Write `"${name}"`; `$1`, `$@`, `$?` and `$#` are the exceptions.
+    """
 
     id = "BSH-QUO-003"
 
@@ -231,29 +278,40 @@ class Quo003(TreeRule):
         """
         outcome = Outcome()
         for part, _ in tree.parts():
-            if part.kind != "param":
+            if part.kind != _PARAM:
                 continue
             outcome.applicable = True
-            m = PLAIN_NAME.match(part.text)
-            if m and m.group(1) != "_":  # `$_` is a special parameter
+            match = PLAIN_NAME.match(part.text)
+            if match and match.group(1) != "_":  # `$_` is a special parameter
                 outcome.findings.append(
                     Finding(
                         part.line,
                         part.col,
-                        f"write `${{{m.group(1)}}}` instead of "
-                        f"`${m.group(1)}`",
+                        f"write `${{{match.group(1)}}}` instead of "
+                        f"`${match.group(1)}`",
                     )
                 )
         outcome.applicable = outcome.applicable or _arithmetic_subscripts(tree)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(
+            key=lambda finding: (finding.line, finding.column)
+        )
         return outcome
 
 
 def _no_expansion(part):
-    """A double-quoted string with no expansion, no `'` and no escape needs no double quotes."""
-    if not all(q.kind == "lit" for q in part.inner):
+    """Report a double-quoted string that needs no double quotes.
+
+    That is a string with no expansion, no `'` and no escape.
+
+    Args:
+        part: The part of a word.
+
+    Returns:
+        The finding or None.
+    """
+    if not all(piece.kind == "lit" for piece in part.inner):
         return None
-    text = "".join(q.text for q in part.inner)
+    text = "".join(piece.text for piece in part.inner)
     if "'" not in text and not DOUBLE_QUOTE_ESCAPE.search(text):
         return Finding(
             part.line,
@@ -264,9 +322,10 @@ def _no_expansion(part):
 
 
 class Quo004(TreeRule):
-    """Single quotes for strings with no expansion; double quotes only when
-    expanding. A double-quoted string is left alone if it holds a single
-    quote or an escape that only double quotes understand.
+    """Single quotes for fixed strings; double quotes to expand.
+
+    A double-quoted string is left alone if it holds a single quote or
+    an escape that only double quotes understand.
     """
 
     id = "BSH-QUO-004"
@@ -293,23 +352,23 @@ class Quo004(TreeRule):
                 finding = _no_expansion(part)
                 if finding is not None:
                     outcome.findings.append(finding)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        outcome.findings.sort(key=lambda entry: (entry.line, entry.column))
         return outcome
 
 
 CONSTANT_EXPANSION = re.compile(r"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$")
 
 
-def _readonly_constants(tree: Outline) -> set:
+def _readonly_constants(tree: Outline) -> set[str]:
     constants = set()
     for statement in tree.script.body:
         if first_word(statement) == "readonly":
             constants.add(
                 next(
                     (
-                        w.text.split("=")[0]
-                        for w in statement.words_[1:]
-                        if not w.text.startswith("-")
+                        word.text.split("=")[0]
+                        for word in statement.words_[1:]
+                        if not word.text.startswith("-")
                     ),
                     "",
                 )
@@ -318,52 +377,87 @@ def _readonly_constants(tree: Outline) -> set:
 
 
 def _is_constant(word: Word, constants) -> bool:
-    if len(word.parts) != 1 or word.parts[0].kind != "param":
+    if len(word.parts) != 1 or word.parts[0].kind != _PARAM:
         return False
-    m = CONSTANT_EXPANSION.match(word.parts[0].text)
+    match = CONSTANT_EXPANSION.match(word.parts[0].text)
     return (
-        bool(m)
-        and m.group(1) in constants
+        bool(match)
+        and match.group(1) in constants
         and ("{" in word.parts[0].text) == word.parts[0].text.endswith("}")
     )
 
 
+def _match_operators(tree: Outline) -> Iterator[tuple[Node, int, Word]]:
+    """Each `=~` of each test.
+
+    Args:
+        tree: The parsed file.
+
+    Yields:
+        The test, the place of the word and the word.
+    """
+    for node in tree.walk():
+        if node.kind != "test":
+            continue
+        for index, item in enumerate(node.items):
+            if (
+                isinstance(item, Word)
+                and item.is_plain()
+                and item.text == "=~"
+            ):
+                yield node, index, item
+
+
 class Quo005(TreeRule):
-    """The right-hand side of `=~` is an unquoted expansion of a `readonly`
-    pattern constant (`[[ "${v}" =~ ${INTEGER_PATTERN} ]]`), never an
-    inline literal."""
+    """The right-hand side of `=~` is an unquoted `readonly` constant.
+
+    Write `[[ "${v}" =~ ${INTEGER_PATTERN} ]]`, never an inline literal.
+    """
 
     id = "BSH-QUO-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """The pattern after `=~` is an unquoted expansion of a `readonly`
-        constant, such as `${INTEGER_PATTERN}`, so that the expression
-        is visible and named."""
+        """Judge the pattern after each `=~`.
+
+        The pattern is an unquoted expansion of a `readonly` constant,
+        such as `${INTEGER_PATTERN}`, so that the expression is visible
+        and named.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         constants = _readonly_constants(tree)
         outcome = Outcome()
-        for node in tree.walk():
-            if node.kind != "test":
-                continue
-            for index, item in enumerate(node.items):
-                if (
-                    isinstance(item, Word)
-                    and item.is_plain()
-                    and item.text == "=~"
-                ):
-                    outcome.applicable = True
-                    finding = self._pattern_finding(
-                        node, index, item, constants
-                    )
-                    if finding is not None:
-                        outcome.findings.append(finding)
-        outcome.findings.sort(key=lambda f: (f.line, f.column))
+        for node, index, item in _match_operators(tree):
+            outcome.applicable = True
+            finding = self._pattern_finding(node, index, item, constants)
+            if finding is not None:
+                outcome.findings.append(finding)
+        outcome.findings.sort(key=lambda entry: (entry.line, entry.column))
         return outcome
 
-    def _pattern_finding(self, node, i: int, item, constants: set):
-        """The pattern after `=~` must be an unquoted expansion of a readonly constant."""
-        target = node.items[i + 1] if i + 1 < len(node.items) else None
+    def _pattern_finding(self, node, index: int, item, constants: set[str]):
+        """Judge the pattern after one `=~`.
+
+        It must be an unquoted expansion of a readonly constant.
+
+        Args:
+            node: The syntax node.
+            index: The place of the operator.
+            item: The test being read.
+            constants: The names of the readonly constants.
+
+        Returns:
+            The finding, or None.
+        """
+        target = node.items[index + 1] if index + 1 < len(node.items) else None
         if isinstance(target, Word) and _is_constant(target, constants):
             return None
         where = target if isinstance(target, Word) else item

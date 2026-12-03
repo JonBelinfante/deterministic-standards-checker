@@ -10,6 +10,8 @@ from bashcheck.blocks import matches
 from bashcheck.commands import effective_command, has_short_option, literal
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
+from bashcheck.outline import Node
+from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words, param_name
 from bashcheck.tables import (
@@ -18,16 +20,29 @@ from bashcheck.tables import (
     POST50_TRANSFORMS,
     POST50_VARIABLES,
 )
-from bashcheck.rules.base import Finding, Outcome, Rule
 
 TRANSFORM = re.compile(
-    r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?@([A-Za-z])\}$"
+    r"""
+    ^\$\{
+    [A-Za-z_][A-Za-z0-9_]*  # the name
+    (\[[^\]]*\])?           # a subscript
+    @([A-Za-z])             # the transform
+    \}$
+    """,
+    re.VERBOSE,
 )
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
 
 def _expansion_findings(tree) -> list[Finding]:
-    """A later variable or an `@` transform in an expansion."""
+    """A later variable or an `@` transform in an expansion.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for part, _ in tree.parts():
         if part.kind != "param":
@@ -41,83 +56,115 @@ def _expansion_findings(tree) -> list[Finding]:
                     f"`{name}` needs a Bash newer than 5.0",
                 )
             )
-        m = TRANSFORM.match(part.text)
-        if m and m.group(2) in POST50_TRANSFORMS:
+        match = TRANSFORM.match(part.text)
+        if match and match.group(2) in POST50_TRANSFORMS:
             findings.append(
                 Finding(
                     part.line,
                     part.col,
-                    f"`@{m.group(2)}` needs a Bash newer than 5.0",
+                    f"`@{match.group(2)}` needs a Bash newer than 5.0",
                 )
             )
     return findings
 
 
 def _assignment_findings(tree) -> list[Finding]:
-    return [
-        Finding(
-            word.line,
-            word.col,
-            f"`{assigned_name(word)}` needs a Bash newer than 5.0",
-        )
-        for node in tree.walk()
-        for word in assignment_words(node)
-        if assigned_name(word) in POST50_VARIABLES
-    ]
+    findings = []
+    for node in tree.walk():
+        findings += [
+            Finding(
+                word.line,
+                word.col,
+                f"`{assigned_name(word)}` needs a Bash newer than 5.0",
+            )
+            for word in assignment_words(node)
+            if assigned_name(word) in POST50_VARIABLES
+        ]
+    return findings
 
 
 def _command_findings(node) -> list[Finding]:
-    """A `shopt` name or a command option that needs a Bash newer than 5.0."""
+    """A `shopt` name or command option that needs a newer Bash.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     findings = []
     name, args = effective_command(node)
     if name == "shopt":
         findings += [
             Finding(
-                a.line,
-                a.col,
-                f"`shopt {literal(a)}` needs a Bash newer than 5.0",
+                arg.line,
+                arg.col,
+                f"`shopt {literal(arg)}` needs a Bash newer than 5.0",
             )
-            for a in args
-            if literal(a) in POST50_SHOPT
+            for arg in args
+            if literal(arg) in POST50_SHOPT
         ]
     for letter in POST50_OPTIONS.get(name, ()):
         findings += [
             Finding(
-                a.line,
-                a.col,
+                arg.line,
+                arg.col,
                 f"`{name} -{letter}` needs a Bash newer than 5.0",
             )
-            for a in args
-            if has_short_option(a, letter)
+            for arg in args
+            if has_short_option(arg, letter)
         ]
     return findings
 
 
 class Ver001(Rule):
-    """No syntax, builtin option, special variable or `shopt` introduced after Bash 5.0."""
+    """No syntax or builtin feature introduced after Bash 5.0.
+
+    That covers options, special variables and `shopt` names.
+    """
 
     id = "BSH-VER-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report anything that needs a Bash newer than 5.0: later
-        variables, `@` transforms, `shopt` names and command options,
-        each found in an expansion, an assignment or a command.
+        """Report anything that needs a Bash newer than 5.0.
+
+        Later variables, `@` transforms, `shopt` names and command
+        options, each found in an expansion, an assignment or a command.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
         findings = _expansion_findings(tree) + _assignment_findings(tree)
         for node in (
-            n for n in tree.walk() if n.kind == "simple" and n.words_
+            command
+            for command in tree.walk()
+            if command.kind == "simple" and command.words_
         ):
             findings += _command_findings(node)
         return Outcome(
-            True, sorted(findings, key=lambda f: (f.line, f.column))
+            True,
+            sorted(
+                findings, key=lambda finding: (finding.line, finding.column)
+            ),
         )
 
 
-def _strict_mode_index(body: list):
-    """The index of the top-level `set -Eeuo pipefail`, or None."""
+def _strict_mode_index(body: list[Node]):
+    """Find the top-level `set -Eeuo pipefail`.
+
+    Args:
+        body: The top-level statements.
+
+    Returns:
+        Its index, or None.
+    """
     return next(
         (
             index
@@ -131,9 +178,21 @@ def _strict_mode_index(body: list):
 
 
 def _guard_findings(
-    source: SourceFile, body: list, index: int
+    source: SourceFile, body: list[Node], index: int
 ) -> list[Finding]:
-    """The statement after `set -Eeuo pipefail` must be the canonical version guard."""
+    """The statement after strict mode must be the canonical guard.
+
+    The statement after `set -Eeuo pipefail` must be the canonical
+    version guard.
+
+    Args:
+        source: The file being judged.
+        body: The top-level statements.
+        index: The index of the strict mode line.
+
+    Returns:
+        The findings.
+    """
     if index + 1 >= len(body):
         return [
             Finding(
@@ -155,7 +214,10 @@ def _guard_findings(
 
 
 class Ver002(Rule):
-    """The first command after `set -Eeuo pipefail` is the canonical version guard."""
+    """The command after `set -Eeuo pipefail` is the version guard.
+
+    It is the canonical text.
+    """
 
     id = "BSH-VER-002"
 
