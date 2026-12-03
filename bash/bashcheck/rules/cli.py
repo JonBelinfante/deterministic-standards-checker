@@ -38,6 +38,7 @@ from bashcheck.statements import (
 from bashcheck.tier import tier_of
 
 _DIE_WORDS = 3
+_DIGIT_RUN = re.compile(r"\d+")
 _LOWEST_EXIT = 3
 _HIGHEST_EXIT = 125
 
@@ -515,7 +516,7 @@ def _exit_value(
                 f"`{name}` is a whole number from 3 to 125",
             )
         ]
-    if not re.search(rf"(?<!\d){number}(?!\d)", listed):
+    if not number in _DIGIT_RUN.findall(listed):
         return number, [
             Finding(
                 word.line,

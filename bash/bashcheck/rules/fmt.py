@@ -79,7 +79,10 @@ class _NeedsTree(Rule):
 class Fmt001(_NeedsTree):
     """Bodies are two spaces deeper than their opener's line.
 
-    Bodies are two spaces deeper than the line holding their opener.
+    The top level starts at column 1. Every body is two spaces deeper
+    than the line holding its opener: if, elif, else, loops, case
+    patterns and branches, functions, { } groups, ( ) subshells, and the
+    elements of a multi-line array.
     """
 
     id = "BSH-FMT-001"
