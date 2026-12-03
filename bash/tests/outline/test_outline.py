@@ -1,8 +1,11 @@
 # python-kind: test
 """Tests of what the tree says about the constructs.
 
-Run from the repository root:  python3 -B -m unittest discover -s tests
--t . -v Each scenario names the rule that depends on it.
+Run from the repository root:
+
+    python3 -B -m unittest discover -s tests -t . -v
+
+Each scenario names the rule that depends on it.
 """
 import itertools
 from pathlib import Path

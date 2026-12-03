@@ -125,6 +125,11 @@ class Acceptances(unittest.TestCase):
         parsed = outline.parse("echo a | >f\n")
         self.assertEqual(len(parsed.script.body), 1)
 
+    def test_time_before_a_semicolon_stands_alone(self):
+        parsed = outline.parse("time;\n")
+        node = parsed.script.body[0]
+        self.assertEqual((node.kind, node.body_node), ("time", None))
+
     def test_a_node_dumps_with_its_else_branch(self):
         parsed = outline.parse("if a; then b; else c; fi\n")
         self.assertIn("else", outline.dump(parsed.script))
