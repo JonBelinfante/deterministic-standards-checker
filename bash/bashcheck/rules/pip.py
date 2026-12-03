@@ -1,18 +1,26 @@
+# python-kind: library
 """PIP: pipelines and chains (PIP-001, 002, 004, 005, 006). PIP-003 does not exist in the standard."""
 from __future__ import annotations
 
-from ..commands import calls, effective_command, literal
-from ..config import Thresholds
-from ..outline import Outline
-from ..sources import SourceFile
-from .base import Finding, Outcome, Rule, TreeRule
+__all__ = ["LOOPS", "Pip001", "Pip002", "Pip004", "Pip005", "Pip006"]
+
+from bashcheck.commands import calls, effective_command, literal
+from bashcheck.config import Thresholds
+from bashcheck.outline import Outline
+from bashcheck.sources import SourceFile
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 LOOPS = ("while", "until", "for", "select")
 
 
 def _rest_is_empty(source: SourceFile, line: int, column: int) -> bool:
     """True if nothing but a comment follows the pipe at this position."""
-    text = source.lines[line - 1].encode("utf-8")[column:].decode("utf-8", errors="ignore").strip()
+    text = (
+        source.lines[line - 1]
+        .encode("utf-8")[column:]
+        .decode("utf-8", errors="ignore")
+        .strip()
+    )
     return text == "" or text.startswith("#")
 
 
@@ -26,7 +34,19 @@ class Pip001(TreeRule):
 
     id = "BSH-PIP-001"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-PIP-001.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind != "pipeline" or len(node.stages) <= 2:
@@ -34,13 +54,23 @@ class Pip001(TreeRule):
             outcome.applicable = True
             base = _indent(source, node.stages[0].line)
             fault = None
-            for i, (line, col) in enumerate(node.op_pos):
+            for index, (line, col) in enumerate(node.op_pos):
                 if not _rest_is_empty(source, line, col):
-                    fault = (line, col, "the `|` is not at the end of its line")
+                    fault = (
+                        line,
+                        col,
+                        "the `|` is not at the end of its line",
+                    )
                     break
-                follower = node.stages[i + 1]  # a pipe that ends its line leaves the next stage on a later line
+                follower = node.stages[
+                    index + 1
+                ]  # a pipe that ends its line leaves the next stage on a later line
                 if follower.col != base + 3:
-                    fault = (follower.line, follower.col, "a later stage is indented two spaces from the first")
+                    fault = (
+                        follower.line,
+                        follower.col,
+                        "a later stage is indented two spaces from the first",
+                    )
                     break
             if fault:
                 outcome.findings.append(Finding(*fault))
@@ -52,15 +82,32 @@ class Pip002(TreeRule):
 
     id = "BSH-PIP-002"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-PIP-002.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind != "andor":
                 continue
             outcome.applicable = True
-            for i, op in enumerate(node.ops):
-                if op == "||" and "&&" in node.ops[:i]:
-                    outcome.findings.append(Finding(*node.op_pos[i], "`A && B || C` runs C when B fails; use an `if`"))
+            for index, op in enumerate(node.ops):
+                if op == "||" and "&&" in node.ops[:index]:
+                    outcome.findings.append(
+                        Finding(
+                            *node.op_pos[index],
+                            "`A && B || C` runs C when B fails; use an `if`",
+                        )
+                    )
                     break
         return outcome
 
@@ -70,13 +117,44 @@ class Pip004(TreeRule):
 
     id = "BSH-PIP-004"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-PIP-004.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in calls(tree):
             outcome.applicable = True
             if effective_command(node)[0] == "xargs":
-                outcome.findings.append(Finding(node.line, node.col, "`xargs` splits on spaces; use `find -exec ... +` or a `while read` loop"))
+                outcome.findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        "`xargs` splits on spaces; use `find "
+                        "-exec ... +` or a `while read` loop",
+                    )
+                )
         return outcome
+
+
+def _is_cat_of_one_file(first) -> bool:
+    """`cat file` with one argument that is not an option and no redirection."""
+    if first.kind != "simple" or first.redirs:
+        return False
+    name, args = effective_command(first)
+    return (
+        name == "cat"
+        and len(args) == 1
+        and not (literal(args[0]) or "").startswith("-")
+    )
 
 
 class Pip005(TreeRule):
@@ -84,24 +162,34 @@ class Pip005(TreeRule):
 
     id = "BSH-PIP-005"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-PIP-005.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind != "pipeline":
                 continue
             outcome.applicable = True
             first = node.stages[0]
-            if self._is_cat_of_one_file(first):
-                outcome.findings.append(Finding(first.line, first.col, "`cat file | cmd` is `cmd < file`"))
+            if _is_cat_of_one_file(first):
+                outcome.findings.append(
+                    Finding(
+                        first.line,
+                        first.col,
+                        "`cat file | cmd` is `cmd < file`",
+                    )
+                )
         return outcome
-
-    @staticmethod
-    def _is_cat_of_one_file(first) -> bool:
-        """`cat file` with one argument that is not an option and no redirection."""
-        if first.kind != "simple" or first.redirs:
-            return False
-        name, args = effective_command(first)
-        return name == "cat" and len(args) == 1 and not (literal(args[0]) or "").startswith("-")
 
 
 class Pip006(TreeRule):
@@ -109,16 +197,42 @@ class Pip006(TreeRule):
 
     id = "BSH-PIP-006"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-PIP-006.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
             if node.kind == "pipeline":
                 outcome.applicable = True
                 for stage in node.stages:
                     if stage.kind in LOOPS:
-                        outcome.findings.append(Finding(stage.line, stage.col, "a loop in a pipeline runs in a subshell; feed it with `<` or `<<<`"))
+                        outcome.findings.append(
+                            Finding(
+                                stage.line,
+                                stage.col,
+                                "a loop in a pipeline runs in a "
+                                "subshell; feed it with `<` or "
+                                "`<<<`",
+                            )
+                        )
         for part, _ in tree.parts():
             if part.kind == "procsub":
                 outcome.applicable = True
-                outcome.findings.append(Finding(part.line, part.col, "process substitution is not allowed"))
+                outcome.findings.append(
+                    Finding(
+                        part.line,
+                        part.col,
+                        "process substitution is not allowed",
+                    )
+                )
         return outcome

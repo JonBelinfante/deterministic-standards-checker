@@ -1,26 +1,43 @@
+# python-kind: library
 """FUN: functions (FUN-001 to FUN-004)."""
 from __future__ import annotations
+
+__all__ = [
+    "Fun001",
+    "Fun002",
+    "Fun003",
+    "Fun004",
+    "POSITIONAL",
+    "positional_uses",
+]
 
 import re
 from typing import Optional
 
-from ..commands import calls, command_name
-from ..config import Thresholds
-from ..effects import direct_effects, local_calls, local_functions, reached_effects
-from ..header import header_of
-from ..names import read_verb
-from ..outline import Node, Outline, Part
-from ..sources import SourceFile
-from ..statements import assignment_words, iter_parts
-from ..tables import BUILTINS, PORTABILITY_COMMANDS
-from .base import Finding, Outcome, Rule, TreeRule
+from bashcheck.commands import calls, command_name
+from bashcheck.config import Thresholds
+from bashcheck.effects import (
+    direct_effects,
+    local_calls,
+    local_functions,
+    reached_effects,
+)
+from bashcheck.header import header_of
+from bashcheck.names import read_verb
+from bashcheck.outline import Node, Outline, Part
+from bashcheck.sources import SourceFile
+from bashcheck.statements import assignment_words, iter_parts
+from bashcheck.tables import BUILTINS, PORTABILITY_COMMANDS
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 
 POSITIONAL = re.compile(r"^\$\{?[#!]?([0-9]+)")
 
 
 def positional_uses(fn: Node) -> list[tuple[Part, Optional[int], bool]]:
-    """(part, parameter number or None for `$#`/`$*`, inside the value of a `local name=` assignment) for each use of a
-    positional parameter in a function, not counting functions nested inside it."""
+    """(part, parameter number or None for `$#`/`$*`, inside the value of a
+    `local name=` assignment) for each use of a positional parameter in
+    a function, not counting functions nested inside it.
+    """
     found: list = []
     _collect_uses(fn, fn, found)
     return found
@@ -64,27 +81,55 @@ def _positional_number(part: Part):
     return None
 
 
+def _function_findings(fn: Node) -> list[Finding]:
+    """A positional parameter read outside a `local name=` assignment, and any `shift`."""
+    found = [
+        Finding(
+            part.line,
+            part.col,
+            f"`{part.text}` is read outside a `local name=` "
+            f"assignment in `{fn.name}`",
+        )
+        for part, _, in_local in positional_uses(fn)
+        if not in_local
+    ]
+    found += [
+        Finding(
+            node.line,
+            node.col,
+            "`shift` is only for the argument loop in `main`, not "
+            f"`{fn.name}`",
+        )
+        for node in calls(fn)
+        if command_name(node) == "shift"
+    ]
+    return found
+
+
 class Fun001(TreeRule):
     """Inside a function, positional parameters appear only on the right of a `local name=` assignment."""
 
     id = "BSH-FUN-001"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-FUN-001.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
-        for fn in (n for n in tree.walk() if n.kind == "function"):
+        for fn in (node for node in tree.walk() if node.kind == "function"):
             outcome.applicable = True
             if fn.name != "main":
-                outcome.findings += self._function_findings(fn)
+                outcome.findings += _function_findings(fn)
         return outcome
-
-    @staticmethod
-    def _function_findings(fn: Node) -> list[Finding]:
-        """A positional parameter read outside a `local name=` assignment, and any `shift`."""
-        found = [Finding(part.line, part.col, f"`{part.text}` is read outside a `local name=` assignment in `{fn.name}`")
-                 for part, _, in_local in positional_uses(fn) if not in_local]
-        found += [Finding(node.line, node.col, f"`shift` is only for the argument loop in `main`, not `{fn.name}`")
-                  for node in calls(fn) if command_name(node) == "shift"]
-        return found
 
 
 class Fun002(TreeRule):
@@ -92,13 +137,35 @@ class Fun002(TreeRule):
 
     id = "BSH-FUN-002"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-FUN-002.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == "function"):
             outcome.applicable = True
-            count = max([n for _, n, _ in positional_uses(fn) if n is not None], default=0)
+            count = max(
+                [n for _, n, _ in positional_uses(fn) if n is not None],
+                default=0,
+            )
             if count > config.max_function_params:
-                outcome.findings.append(Finding(fn.line, fn.col, f"`{fn.name}` takes {count} parameters; the limit is {config.max_function_params}"))
+                outcome.findings.append(
+                    Finding(
+                        fn.line,
+                        fn.col,
+                        f"`{fn.name}` takes {count} parameters; "
+                        f"the limit is {config.max_function_params}",
+                    )
+                )
         return outcome
 
 
@@ -107,13 +174,35 @@ class Fun003(TreeRule):
 
     id = "BSH-FUN-003"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-FUN-003.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         required = set(header_of(source).requires or [])
         outcome = Outcome()
-        for fn in (n for n in tree.walk() if n.kind == "function"):
+        for fn in (node for node in tree.walk() if node.kind == "function"):
             outcome.applicable = True
-            if fn.name in BUILTINS or fn.name in PORTABILITY_COMMANDS or fn.name in required:
-                outcome.findings.append(Finding(fn.line, fn.col, f"`{fn.name}` hides the command of the same name"))
+            if (
+                fn.name in BUILTINS
+                or fn.name in PORTABILITY_COMMANDS
+                or fn.name in required
+            ):
+                outcome.findings.append(
+                    Finding(
+                        fn.line,
+                        fn.col,
+                        f"`{fn.name}` hides the command of the same name",
+                    )
+                )
         return outcome
 
 
@@ -122,9 +211,14 @@ class Fun004(TreeRule):
 
     id = "BSH-FUN-004"
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report the commands in a read-verb function that delete, stop or run unseen code, and each call from it to a
-        function of the file that does (at any depth). A called read-verb function is judged on its own."""
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Report the commands in a read-verb function that delete, stop or
+        run unseen code, and each call from it to a function of the file
+        that does (at any depth). A called read-verb function is judged
+        on its own.
+        """
         functions = local_functions(tree)
         outcome = Outcome()
         for name, fn in functions.items():
@@ -133,14 +227,28 @@ class Fun004(TreeRule):
                 continue
             outcome.applicable = True
             for effect in direct_effects(fn):
-                outcome.findings.append(Finding(
-                    effect.node.line, effect.node.col, f"`{name}` starts with the read verb `{verb}` but {effect.kind}: `{effect.what}`"))
+                outcome.findings.append(
+                    Finding(
+                        effect.node.line,
+                        effect.node.col,
+                        f"`{name}` starts with the read verb "
+                        f"`{verb}` but {effect.kind}: "
+                        f"`{effect.what}`",
+                    )
+                )
             for node, callee in local_calls(fn, functions):
                 if read_verb(callee) is not None:
                     continue
                 reached = reached_effects(callee, functions, frozenset({name}))
                 if reached:
-                    outcome.findings.append(Finding(
-                        node.line, node.col,
-                        f"`{name}` starts with the read verb `{verb}` but calls `{callee}`, which {reached[0].kind}: `{reached[0].what}`"))
+                    outcome.findings.append(
+                        Finding(
+                            node.line,
+                            node.col,
+                            f"`{name}` starts with the read verb "
+                            f"`{verb}` but calls `{callee}`, which "
+                            f"{reached[0].kind}: "
+                            f"`{reached[0].what}`",
+                        )
+                    )
         return outcome

@@ -1,9 +1,12 @@
+# python-kind: library
 """PRS: can the file be read at all? (PRS-001, PRS-002)"""
 from __future__ import annotations
 
-from ..config import Thresholds
-from ..sources import SourceFile
-from .base import Finding, Outcome, Rule, plural
+__all__ = ["Prs001", "Prs002"]
+
+from bashcheck.config import Thresholds
+from bashcheck.sources import SourceFile
+from bashcheck.rules.base import Finding, Outcome, Rule, plural
 
 
 class Prs001(Rule):
@@ -12,10 +15,25 @@ class Prs001(Rule):
     id = "BSH-PRS-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-PRS-001.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome(applicable=True)
         error = source.parse_error
         if error is not None:
-            outcome.findings.append(Finding(error.line, error.col, "the file does not parse: " + error.message))
+            outcome.findings.append(
+                Finding(
+                    error.line,
+                    error.col,
+                    "the file does not parse: " + error.message,
+                )
+            )
         return outcome
 
 
@@ -25,6 +43,15 @@ class Prs002(Rule):
     id = "BSH-PRS-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-PRS-002.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         raw = source.raw
         outcome = Outcome(applicable=True)
 
@@ -39,12 +66,18 @@ class Prs002(Rule):
             add(invalid, "the file is not valid UTF-8")
         carriage_returns = raw.count(b"\r")
         if carriage_returns:
-            add(raw.index(b"\r"), f"the file contains {plural(carriage_returns, 'carriage return')}; line endings must be LF")
+            add(
+                raw.index(b"\r"),
+                "the file contains "
+                f"{plural(carriage_returns, 'carriage return')}; "
+                "line endings must be LF",
+            )
         if not raw:
             add(0, "the file is empty; it must end with a newline")
         elif not raw.endswith(b"\n"):
             add(len(raw), "the file does not end with a newline")
-        # Extra blank lines at the end of the file are WSP-002's concern.
+        # Extra blank lines at the end of the file are WSP-002's
+        # concern.
         return outcome
 
 

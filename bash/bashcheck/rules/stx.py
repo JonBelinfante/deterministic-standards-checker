@@ -1,25 +1,53 @@
+# python-kind: library
 """STX: structure (STX-001 to STX-005, STX-101 to STX-103)."""
 from __future__ import annotations
+
+__all__ = [
+    "EXACT_WORDS",
+    "FIRST_WORDS",
+    "SORT_SENSITIVE",
+    "STAGES",
+    "Stx001",
+    "Stx002",
+    "Stx003",
+    "Stx004",
+    "Stx005",
+    "Stx101",
+    "Stx102",
+    "Stx103",
+    "stage_of",
+]
 
 import re
 from typing import Optional
 
-from ..blocks import functions, is_config_load, is_version_guard
-from ..calls import call_graph
-from ..commands import calls, effective_command
-from ..config import Thresholds
-from ..environment import imports
-from ..externals import external_commands
-from ..header import executable_tree, header_of
-from ..libraries import is_import, is_runtime_path
-from ..outline import Node
-from ..sources import SourceFile
-from ..statements import assigned_name, assignment_words, words_of
-from ..tier import missing_functions, tier_of
-from .base import Finding, Outcome, Rule
+from bashcheck.blocks import functions, is_config_load, is_version_guard
+from bashcheck.calls import call_graph
+from bashcheck.commands import calls, effective_command
+from bashcheck.config import Thresholds
+from bashcheck.environment import imports
+from bashcheck.externals import external_commands
+from bashcheck.header import executable_tree, header_of
+from bashcheck.libraries import is_import, is_runtime_path
+from bashcheck.outline import Node
+from bashcheck.sources import SourceFile
+from bashcheck.statements import assigned_name, assignment_words, words_of
+from bashcheck.tier import missing_functions, tier_of
+from bashcheck.rules.base import Finding, Outcome, Rule
 
-STAGES = ("strict mode", "version guard", "shopt", "locale pin", "environment block", "other constants",
-          "library imports", "state declarations", "functions", "traps", "entry point")
+STAGES = (
+    "strict mode",
+    "version guard",
+    "shopt",
+    "locale pin",
+    "environment block",
+    "other constants",
+    "library imports",
+    "state declarations",
+    "functions",
+    "traps",
+    "entry point",
+)
 SORT_SENSITIVE = ("awk", "comm", "grep", "join", "sed", "sort", "uniq")
 
 
@@ -36,14 +64,22 @@ def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
     return _simple_stage(node, words_of(node), import_ids)
 
 
-# A top-level command that is exactly these words, or that starts with this word, and the stage it belongs to.
-EXACT_WORDS = {("set", "-Eeuo", "pipefail"): 0, ("export", "LC_COLLATE=C"): 3, ("trap_signals",): 9, ("main", '"$@"'): 10}
+# A top-level command that is exactly these words, or that starts with
+# this word, and the stage it belongs to.
+EXACT_WORDS = {
+    ("set", "-Eeuo", "pipefail"): 0,
+    ("export", "LC_COLLATE=C"): 3,
+    ("trap_signals",): 9,
+    ("main", '"$@"'): 10,
+}
 FIRST_WORDS = {"shopt": 2, "trap": 9}
 
 
 def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
     """The stage of a simple top-level command, from its words."""
-    fixed = EXACT_WORDS.get(tuple(words), FIRST_WORDS.get(words[0]) if words else None)
+    fixed = EXACT_WORDS.get(
+        tuple(words), FIRST_WORDS.get(words[0]) if words else None
+    )
     if fixed is not None:
         return fixed
     if is_import(node):
@@ -51,13 +87,30 @@ def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
     return _declaration_stage(node, words, import_ids)
 
 
-def _declaration_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
+def _declaration_stage(
+    node: Node, words: list, import_ids: set
+) -> Optional[int]:
     """The stage of a `readonly` or `declare` statement: constants and imported values, or the state declarations."""
     if words[:1] == ["readonly"]:
-        return 4 if id(node) in import_ids or words[1:2] == ['CONFIG_FILE="${CONFIG_FILE:-}"'] else 5
-    if words[:1] == ["declare"] and any(assigned_name(w) in ("RUN_LOG", "CLEANUP_PATHS") for w in assignment_words(node)):
+        return (
+            4
+            if id(node) in import_ids
+            or words[1:2] == ['CONFIG_FILE="${CONFIG_FILE:-}"']
+            else 5
+        )
+    if words[:1] == ["declare"] and any(
+        assigned_name(w) in ("RUN_LOG", "CLEANUP_PATHS")
+        for w in assignment_words(node)
+    ):
         return 7
     return None
+
+
+def _sort_sensitive(tree) -> bool:
+    """Whether any command depends on sort order."""
+    return any(
+        name in SORT_SENSITIVE for _, name, _ in external_commands(tree)
+    )
 
 
 class Stx001(Rule):
@@ -66,6 +119,15 @@ class Stx001(Rule):
     id = "BSH-STX-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-001.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
@@ -77,16 +139,27 @@ class Stx001(Rule):
             if stage is None:
                 continue
             if stage < highest:
-                findings.append(Finding(node.line, node.col, f"the {STAGES[stage]} comes before the {STAGES[highest]}"))
+                findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        f"the {STAGES[stage]} comes before the "
+                        f"{STAGES[highest]}",
+                    )
+                )
             highest = max(highest, stage)
-            if stage == 3 and not self._sort_sensitive(tree):  # asked only if there is a locale pin
-                findings.append(Finding(node.line, node.col, "the locale pin is left out when no command depends on sort order"))
+            if stage == 3 and not _sort_sensitive(
+                tree
+            ):  # asked only if there is a locale pin
+                findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        "the locale pin is left out when no "
+                        "command depends on sort order",
+                    )
+                )
         return Outcome(True, findings)
-
-    @staticmethod
-    def _sort_sensitive(tree) -> bool:
-        """Whether any command depends on sort order."""
-        return any(name in SORT_SENSITIVE for _, name, _ in external_commands(tree))
 
 
 class Stx002(Rule):
@@ -95,12 +168,26 @@ class Stx002(Rule):
     id = "BSH-STX-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-002.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
         import_ids = {id(n) for n, _, _ in imports(source)}
-        findings = [Finding(n.line, n.col, "this statement is not allowed at the top level")
-                    for n in tree.script.body if stage_of(source, n, import_ids) is None]
+        findings = [
+            Finding(
+                n.line, n.col, "this statement is not allowed at the top level"
+            )
+            for n in tree.script.body
+            if stage_of(source, n, import_ids) is None
+        ]
         return Outcome(True, findings)
 
 
@@ -110,6 +197,15 @@ class Stx003(Rule):
     id = "BSH-STX-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-003.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
@@ -117,8 +213,17 @@ class Stx003(Rule):
         if "main" not in functions(source):
             findings.append(Finding(1, 1, "there is no `main` function"))
         last = tree.script.body[-1]
-        if not (last.kind == "simple" and not last.assigns and not last.redirs and words_of(last) == ["main", '"$@"']):
-            findings.append(Finding(last.line, last.col, 'the last command is not `main "$@"`'))
+        if not (
+            last.kind == "simple"
+            and not last.assigns
+            and not last.redirs
+            and words_of(last) == ["main", '"$@"']
+        ):
+            findings.append(
+                Finding(
+                    last.line, last.col, 'the last command is not `main "$@"`'
+                )
+            )
         return Outcome(True, findings)
 
 
@@ -128,11 +233,60 @@ class Stx004(Rule):
     id = "BSH-STX-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-004.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tier = tier_of(source, config.max_small_lines, config.max_medium_lines)
         if tier is None:
             return Outcome()
-        findings = [Finding(1, 1, f"a {tier} script defines `{name}`") for name in missing_functions(source, tier)]
+        findings = [
+            Finding(1, 1, f"a {tier} script defines `{name}`")
+            for name in missing_functions(source, tier)
+        ]
         return Outcome(True, findings)
+
+
+def _defined_late(fns: dict, graph: dict) -> list[Finding]:
+    """A function defined after a function that calls it."""
+    findings = []
+    for name, fn in fns.items():
+        callers = sorted(
+            c
+            for c, called in graph.items()
+            if c in fns
+            and c != name
+            and name in called
+            and fns[c].line < fn.line
+        )
+        if callers:
+            findings.append(
+                Finding(
+                    fn.line,
+                    fn.col,
+                    f"`{name}` is defined after `{callers[0]}`, "
+                    "which calls it",
+                )
+            )
+    return findings
+
+
+def _main_not_last(fns: dict) -> list[Finding]:
+    last = max(fns.values(), key=lambda f: f.line)
+    if "main" in fns and last is not fns["main"]:
+        return [
+            Finding(
+                fns["main"].line,
+                fns["main"].col,
+                "`main` is not the last function",
+            )
+        ]
+    return []
 
 
 class Stx005(Rule):
@@ -146,30 +300,19 @@ class Stx005(Rule):
         fns = functions(source)
         if tree is None or len(fns) < 2:
             return Outcome()
-        findings = self._defined_late(fns, call_graph(tree)) + self._main_not_last(fns)
-        return Outcome(True, sorted(findings, key=lambda f: (f.line, f.column)))
-
-    @staticmethod
-    def _defined_late(fns: dict, graph: dict) -> list[Finding]:
-        """A function defined after a function that calls it."""
-        findings = []
-        for name, fn in fns.items():
-            callers = sorted(c for c, called in graph.items() if c in fns and c != name and name in called and fns[c].line < fn.line)
-            if callers:
-                findings.append(Finding(fn.line, fn.col, f"`{name}` is defined after `{callers[0]}`, which calls it"))
-        return findings
-
-    @staticmethod
-    def _main_not_last(fns: dict) -> list[Finding]:
-        last = max(fns.values(), key=lambda f: f.line)
-        if "main" in fns and last is not fns["main"]:
-            return [Finding(fns["main"].line, fns["main"].col, "`main` is not the last function")]
-        return []
+        findings = _defined_late(fns, call_graph(tree)) + _main_not_last(fns)
+        return Outcome(
+            True, sorted(findings, key=lambda f: (f.line, f.column))
+        )
 
 
 def _library_tree(source: SourceFile):
     tree = source.outline
-    return tree if tree is not None and header_of(source).kind == "library" else None
+    return (
+        tree
+        if tree is not None and header_of(source).kind == "library"
+        else None
+    )
 
 
 class Stx101(Rule):
@@ -178,11 +321,36 @@ class Stx101(Rule):
     id = "BSH-STX-101"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-101.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = _library_tree(source)
-        if tree is None or is_runtime_path(source.path):  # runtime.sh is judged by LIB-004
+        if tree is None or is_runtime_path(
+            source.path
+        ):  # runtime.sh is judged by LIB-004
             return Outcome()
-        findings = [Finding(n.line, n.col, "a library's top level is only functions and `readonly` constants")
-                    for n in tree.script.body if not (n.kind == "function" or (n.kind == "simple" and words_of(n)[:1] == ["readonly"]))]
+        findings = [
+            Finding(
+                node.line,
+                node.col,
+                "a library's top level is only functions and "
+                "`readonly` constants",
+            )
+            for node in tree.script.body
+            if not (
+                node.kind == "function"
+                or (
+                    node.kind == "simple"
+                    and words_of(node)[:1] == ["readonly"]
+                )
+            )
+        ]
         return Outcome(True, findings)
 
 
@@ -192,6 +360,15 @@ class Stx102(Rule):
     id = "BSH-STX-102"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-102.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = _library_tree(source)
         if tree is None:
             return Outcome()
@@ -202,8 +379,20 @@ class Stx102(Rule):
             for node in top.walk_outside_functions():
                 if node.kind == "function":
                     continue
-                if node.kind == "simple" and effective_command(node)[0] in ("set", "exit", "trap"):
-                    findings.append(Finding(node.line, node.col, f"a library must not call `{effective_command(node)[0]}` when it is sourced"))
+                if node.kind == "simple" and effective_command(node)[0] in (
+                    "set",
+                    "exit",
+                    "trap",
+                ):
+                    findings.append(
+                        Finding(
+                            node.line,
+                            node.col,
+                            "a library must not call "
+                            f"`{effective_command(node)[0]}` when "
+                            "it is sourced",
+                        )
+                    )
         return Outcome(True, findings)
 
 
@@ -213,14 +402,38 @@ class Stx103(Rule):
     id = "BSH-STX-103"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-STX-103.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = _library_tree(source)
-        if tree is None or is_runtime_path(source.path):  # runtime.sh is judged by LIB-004
+        if tree is None or is_runtime_path(
+            source.path
+        ):  # runtime.sh is judged by LIB-004
             return Outcome()
         stem = source.path.rsplit("/", 1)[-1]
-        stem = stem[:-len(".sh")] if stem.endswith(".sh") else stem.rsplit(".", 1)[0]
+        stem = (
+            stem[: -len(".sh")]
+            if stem.endswith(".sh")
+            else stem.rsplit(".", 1)[0]
+        )
         prefixes = (stem, stem.replace("-", "_"))
         findings = []
         for node in tree.script.body:
-            if node.kind == "function" and ("::" not in node.name or node.name.split("::", 1)[0] not in prefixes):
-                findings.append(Finding(node.line, node.col, f"`{node.name}` needs the prefix `{prefixes[1]}::`"))
+            if node.kind == "function" and (
+                "::" not in node.name
+                or node.name.split("::", 1)[0] not in prefixes
+            ):
+                findings.append(
+                    Finding(
+                        node.line,
+                        node.col,
+                        f"`{node.name}` needs the prefix `{prefixes[1]}::`",
+                    )
+                )
         return Outcome(True, findings)
