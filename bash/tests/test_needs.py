@@ -1,7 +1,10 @@
-"""A tool a test needs: skip on a developer's machine when it is missing, fail in CI (tests/helpers.py `need`, `needs`).
+# python-kind: test
+"""A tool a test needs: skip on a developer's machine when it is missing,
+fail in CI (tests/helpers.py `need`, `needs`).
 
-A pipeline that is green because a check was skipped says nothing. These tests show the rule: a missing tool is a skip
-with its reason on a developer's machine, and a failure that says where to install it in CI.
+A pipeline that is green because a check was skipped says nothing. These
+tests show the rule: a missing tool is a skip with its reason on a
+developer's machine, and a failure that says where to install it in CI.
 """
 import io
 import os
@@ -13,7 +16,9 @@ from tests.helpers import in_ci, need, needs
 
 def run_class(cls) -> unittest.TestResult:
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(cls)
-    return unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
+    return unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(
+        suite
+    )
 
 
 def a_class_that_needs(found):
@@ -38,7 +43,15 @@ class OnADevelopersMachine(unittest.TestCase):
     def test_a_tool_that_is_there_changes_nothing(self):
         self.assertIsNone(need(True, "x"))
         result = run_class(a_class_that_needs(True))
-        self.assertEqual((result.testsRun, len(result.skipped), len(result.errors), len(result.failures)), (2, 0, 0, 0))
+        self.assertEqual(
+            (
+                result.testsRun,
+                len(result.skipped),
+                len(result.errors),
+                len(result.failures),
+            ),
+            (2, 0, 0, 0),
+        )
 
     def test_a_missing_tool_is_a_skip_that_names_it(self):
         with self.assertRaises(unittest.SkipTest) as caught:
@@ -67,7 +80,10 @@ class InContinuousIntegration(unittest.TestCase):
     def test_a_tool_that_is_there_changes_nothing(self):
         self.assertIsNone(need(True, "x"))
         result = run_class(a_class_that_needs(True))
-        self.assertEqual((result.testsRun, len(result.skipped), len(result.errors)), (2, 0, 0))
+        self.assertEqual(
+            (result.testsRun, len(result.skipped), len(result.errors)),
+            (2, 0, 0),
+        )
 
     def test_a_missing_tool_is_a_failure_that_says_where_to_install_it(self):
         with self.assertRaises(AssertionError) as caught:
@@ -80,7 +96,3 @@ class InContinuousIntegration(unittest.TestCase):
         result = run_class(a_class_that_needs(None))
         self.assertEqual(len(result.skipped), 0)
         self.assertEqual(len(result.errors) + len(result.failures), 1)
-
-
-if __name__ == "__main__":
-    unittest.main()

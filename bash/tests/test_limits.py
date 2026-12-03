@@ -1,11 +1,15 @@
-"""The two limits that keep a hostile or huge file from hurting the checker (decisions 015 and 016).
+# python-kind: test
+"""The two limits that keep a hostile or huge file from hurting the checker
+(decisions 015 and 016).
 
-Nesting: the parser refuses more than 64 levels, at a fixed number, so every machine agrees. The file then fails under
-PRS-001. The time limit: one file may take five seconds. A file over it gets no verdict and exit 3, never a pass or a fail.
+Nesting: the parser refuses more than 64 levels, at a fixed number, so
+every machine agrees. The file then fails under PRS-001. The time limit:
+one file may take five seconds. A file over it gets no verdict and exit
+3, never a pass or a fail.
 """
 import functools
 import io
-import os
+from pathlib import Path
 import unittest
 from unittest import mock
 
@@ -22,14 +26,22 @@ from bashcheck.sources import SourceFile
 from tests.helpers import TESTDATA
 
 NESTED = {
-    "command substitution": lambda n: "echo " + "$(" * n + "x" + ")" * n + "\n",
+    "command substitution": lambda n: "echo "
+    + "$(" * n
+    + "x"
+    + ")" * n
+    + "\n",
     "process substitution": lambda n: "cat " + "<(" * n + "x" + ")" * n + "\n",
     "braces": lambda n: "{ " * n + "x; " + "}; " * n + "\n",
     "if": lambda n: "if a; then " * n + "x; " + "fi; " * n + "\n",
     "case": lambda n: "case a in b) " * n + "x;; " + "esac; " * n + "\n",
     "default value": lambda n: "echo " + "${a:-" * n + "x" + "}" * n + "\n",
     "arithmetic": lambda n: "echo " + "$((" * n + "1" + "))" * n + "\n",
-    "quoted substitution": lambda n: "echo " + '"$(' * n + "x" + ')"' * n + "\n",
+    "quoted substitution": lambda n: "echo "
+    + '"$(' * n
+    + "x"
+    + ')"' * n
+    + "\n",
 }
 
 
@@ -55,6 +67,7 @@ class NestingIsBounded(unittest.TestCase):
 
     def test_the_limit_does_not_depend_on_python_recursion_limit(self):
         import sys
+
         old = sys.getrecursionlimit()
         try:
             sys.setrecursionlimit(old + 500)
@@ -64,15 +77,28 @@ class NestingIsBounded(unittest.TestCase):
             sys.setrecursionlimit(old)
 
     def test_text_read_inside_other_text_counts_the_levels_it_sits_in(self):
-        # a here-document body and a backtick are read by a parser of their own, which must start at the level it is in
-        deep = "echo " + "$(" * 30 + "cat <<EOF\n$(" + "$(" * 25 + "x" + ")" * 26 + "\nEOF\n" + ")" * 30 + "\n"
+        # a here-document body and a backtick are read by a parser of
+        # their own, which must start at the level it is in
+        deep = (
+            "echo "
+            + "$(" * 30
+            + "cat <<EOF\n$("
+            + "$(" * 25
+            + "x"
+            + ")" * 26
+            + "\nEOF\n"
+            + ")" * 30
+            + "\n"
+        )
         with self.assertRaises(outline.ParseError):
             outline.parse(deep)
 
 
 class _NestedConstruct:
-    """The limit for one construct. Each construct is its own test class, so the coverage run (covtrace) can
-    give each to a different worker."""
+    """The limit for one construct. Each construct is its own test class,
+    so the coverage run (covtrace) can give each to a different
+    worker."""
+
     construct = ""
 
     def test_it_has_a_depth_that_parses_and_one_that_does_not(self):
@@ -81,7 +107,9 @@ class _NestedConstruct:
         self.assertGreaterEqual(depth, 20)  # real scripts use far fewer levels
         with self.assertRaises(outline.ParseError) as ctx:
             outline.parse(make(depth + 1))
-        self.assertIn(f"nested more than {MAX_NESTING} levels deep", str(ctx.exception))
+        self.assertIn(
+            f"nested more than {MAX_NESTING} levels deep", str(ctx.exception)
+        )
 
     def test_a_file_far_beyond_the_limit_is_refused_and_does_not_crash(self):
         with self.assertRaises(outline.ParseError):
@@ -90,15 +118,30 @@ class _NestedConstruct:
     def test_the_whole_checker_reports_prs_001_and_never_a_traceback(self):
         out, err = io.StringIO(), io.StringIO()
         text = "#!/usr/bin/env bash\n" + NESTED[self.construct](3000)
-        code = main(["check", "--root", "r", "r/deep.sh"], out, err, reader=lambda path: text.encode())
+        code = main(
+            ["check", "--root", "r", "r/deep.sh"],
+            out,
+            err,
+            reader=lambda path: text.encode(),
+        )
         self.assertEqual((code, err.getvalue()), (1, ""))
         self.assertIn("BSH-PRS-001", out.getvalue())
         self.assertIn("nested more than 64 levels deep", out.getvalue())
 
     def test_every_rule_survives_a_file_at_the_limit(self):
-        orchestrator = Orchestrator(Catalogue.load(), all_rules(), Thresholds())
-        source = SourceFile("deep.sh", ("#!/usr/bin/env bash\n" + NESTED[self.construct](deepest(self.construct))).encode())
-        verdict = orchestrator.check([source])  # a RecursionError here would be the failure
+        orchestrator = Orchestrator(
+            Catalogue.load(), all_rules(), Thresholds()
+        )
+        source = SourceFile(
+            "deep.sh",
+            (
+                "#!/usr/bin/env bash\n"
+                + NESTED[self.construct](deepest(self.construct))
+            ).encode(),
+        )
+        verdict = orchestrator.check(
+            [source]
+        )  # a RecursionError here would be the failure
         self.assertEqual(len(verdict.files), 1)
 
 
@@ -171,7 +214,9 @@ class TheDeadline(unittest.TestCase):
         self.assertIn("5 seconds", str(ctx.exception))
 
     def test_the_default_clock_is_looked_up_when_a_deadline_is_made(self):
-        with mock.patch("bashcheck.deadline.time.monotonic", side_effect=[0, 100]):
+        with mock.patch(
+            "bashcheck.deadline.time.monotonic", side_effect=[0, 100]
+        ):
             with self.assertRaises(TimeLimitExceeded):
                 Deadline().check()
 
@@ -185,23 +230,35 @@ class Slow(Rule):
 
 class OneFileOverTheLimit(unittest.TestCase):
     def orchestrator(self, step, rules=None):
-        return Orchestrator(Catalogue.load(), rules or [Slow()], Thresholds(),
-                            new_deadline=lambda: Deadline(5, FakeClock(step)))
+        return Orchestrator(
+            Catalogue.load(),
+            rules or [Slow()],
+            Thresholds(),
+            new_deadline=lambda: Deadline(5, FakeClock(step)),
+        )
 
     def test_a_file_within_the_limit_gets_its_verdict(self):
-        verdict = self.orchestrator(step=0.001).check([SourceFile("a.sh", b"echo hi\n")])
+        verdict = self.orchestrator(step=0.001).check(
+            [SourceFile("a.sh", b"echo hi\n")]
+        )
         self.assertEqual(len(verdict.files), 1)
 
     def test_a_file_over_the_limit_between_rules_is_an_internal_error(self):
         with self.assertRaises(InternalError) as ctx:
-            self.orchestrator(step=10).check([SourceFile("a.sh", b"echo hi\n")])
+            self.orchestrator(step=10).check(
+                [SourceFile("a.sh", b"echo hi\n")]
+            )
         self.assertIn("a.sh took longer than 5 seconds", str(ctx.exception))
 
     def test_a_file_over_the_limit_while_parsing_is_an_internal_error(self):
         with self.assertRaises(InternalError) as ctx:
-            self.orchestrator(step=10, rules=all_rules()[:1]).check([SourceFile("a.sh", b"echo hi\n")])
+            self.orchestrator(step=10, rules=all_rules()[:1]).check(
+                [SourceFile("a.sh", b"echo hi\n")]
+            )
         self.assertIn("took longer than 5 seconds", str(ctx.exception))
-        self.assertNotIn("failed on", str(ctx.exception))  # not blamed on a rule
+        self.assertNotIn(
+            "failed on", str(ctx.exception)
+        )  # not blamed on a rule
 
     def test_the_parse_itself_stops_between_tokens(self):
         calls = []
@@ -221,33 +278,52 @@ class OneFileOverTheLimit(unittest.TestCase):
             made.append(1)
             return Deadline(5, FakeClock(0.001))
 
-        orchestrator = Orchestrator(Catalogue.load(), [Slow()], Thresholds(), new_deadline=new_deadline)
-        orchestrator.check([SourceFile("a.sh", b"x\n"), SourceFile("b.sh", b"y\n")])
+        orchestrator = Orchestrator(
+            Catalogue.load(), [Slow()], Thresholds(), new_deadline=new_deadline
+        )
+        orchestrator.check(
+            [SourceFile("a.sh", b"x\n"), SourceFile("b.sh", b"y\n")]
+        )
         self.assertEqual(len(made), 2)
 
     def test_the_command_line_gives_no_verdict_and_exit_3(self):
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch("bashcheck.deadline.time.monotonic", side_effect=range(0, 1000, 10)):
-            code = main(["check", "--root", "r", "r/a.sh"], out, err, reader=lambda path: b"echo hi\n")
+        with mock.patch(
+            "bashcheck.deadline.time.monotonic", side_effect=range(0, 1000, 10)
+        ):
+            code = main(
+                ["check", "--root", "r", "r/a.sh"],
+                out,
+                err,
+                reader=lambda path: b"echo hi\n",
+            )
         self.assertEqual(code, 3)
         self.assertEqual(out.getvalue(), "")
-        self.assertIn("internal error: a.sh took longer than 5 seconds", err.getvalue())
+        self.assertIn(
+            "internal error: a.sh took longer than 5 seconds", err.getvalue()
+        )
 
 
 class TheTimeTarget(unittest.TestCase):
     """The 5 seconds is a promise about real work, so one realistic large input must fit well inside it."""
 
-    def test_a_file_of_about_two_thousand_lines_is_checked_inside_the_limit(self):
-        with open(os.path.join(TESTDATA, "comfort", "whole-script-proof.sh"), encoding="utf-8") as f:
-            text = f.read()
+    def test_a_file_of_about_two_thousand_lines_is_checked_inside_the_limit(
+        self,
+    ):
+        with open(
+            str(Path(TESTDATA, "comfort", "whole-script-proof.sh")),
+            encoding="utf-8",
+        ) as handle:
+            text = handle.read()
         header, body = text.split("\n", 1)
         big = header + "\n" + "\n".join([body] * 9)
         self.assertGreater(big.count("\n"), 1900)
         out, err = io.StringIO(), io.StringIO()
-        code = main(["check", "--root", "r", "r/big.sh"], out, err, reader=lambda path: big.encode())
+        code = main(
+            ["check", "--root", "r", "r/big.sh"],
+            out,
+            err,
+            reader=lambda path: big.encode(),
+        )
         self.assertIn(code, (0, 1))  # a verdict, not exit 3
         self.assertEqual(err.getvalue(), "")
-
-
-if __name__ == "__main__":
-    unittest.main()

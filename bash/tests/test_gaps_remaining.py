@@ -1,6 +1,9 @@
-"""Paths of the statement helpers and rules that no other test reached (decision 027: 100 per cent line and branch coverage).
+# python-kind: test
+"""Paths of the statement helpers and rules that no other test reached
+(decision 027: 100 per cent line and branch coverage).
 
-Each test names the situation and checks the outcome the rule text promises, not the line it reaches.
+Each test names the situation and checks the outcome the rule text
+promises, not the line it reaches.
 """
 import unittest
 
@@ -53,20 +56,33 @@ class TheStatementSiblings(unittest.TestCase):
 
 
 class TheRulesOnPlainInputs(unittest.TestCase):
-    def test_a_configuration_file_read_without_a_readonly_declaration_is_found(self):
-        findings = run_rule(BY_ID["BSH-CFG-008"], 'CONFIG_FILE="x"\nsource ./lib.sh\n').findings
+    def test_a_configuration_file_read_without_a_readonly_declaration_is_found(
+        self,
+    ):
+        findings = run_rule(
+            BY_ID["BSH-CFG-008"], 'CONFIG_FILE="x"\nsource ./lib.sh\n'
+        ).findings
         self.assertIn("is not declared as", findings[0].detail)
 
     def test_an_option_string_that_is_not_an_option_is_not_a_finding(self):
-        self.assertEqual(run_rule(BY_ID["BSH-ERR-002"], "set -e ++a\n").findings, [])
+        self.assertEqual(
+            run_rule(BY_ID["BSH-ERR-002"], "set -e ++a\n").findings, []
+        )
 
-    def test_a_run_log_written_by_a_script_that_imports_the_runtime_is_found(self):
-        findings = run_rule(BY_ID["BSH-OBS-002"], 'source "${SCRIPT_DIR}runtime.sh"\nread RUN_LOG\n').findings
+    def test_a_run_log_written_by_a_script_that_imports_the_runtime_is_found(
+        self,
+    ):
+        findings = run_rule(
+            BY_ID["BSH-OBS-002"],
+            'source "${SCRIPT_DIR}runtime.sh"\nread RUN_LOG\n',
+        ).findings
         self.assertEqual(len(findings), 1)
         self.assertIn("belongs to runtime.sh", findings[0].detail)
 
     def test_a_guessable_temporary_name_with_a_variable_is_found(self):
-        findings = run_rule(BY_ID["BSH-SEC-001"], 'f=$(mktemp "/tmp/x$y")\n').findings
+        findings = run_rule(
+            BY_ID["BSH-SEC-001"], 'f=$(mktemp "/tmp/x$y")\n'
+        ).findings
         self.assertIn("guessable", findings[-1].detail)
 
     def test_chmod_with_no_operand_is_not_applicable(self):
@@ -80,7 +96,10 @@ class TheRulesOnPlainInputs(unittest.TestCase):
 
 class TheRulesOnLoopsAndConditions(unittest.TestCase):
     def test_a_compound_condition_is_not_judged_as_a_variable_chain(self):
-        text = 'if [ "$a" = 1 ] && [ "$a" = 2 ]; then\n  x\nelif [ "$a" = 3 ]; then\n  y\nfi\n'
+        text = (
+            'if [ "$a" = 1 ] && [ "$a" = 2 ]; then\n  x\nelif [ "$a" '
+            "= 3 ]; then\n  y\nfi\n"
+        )
         self.assertEqual(run_rule(BY_ID["BSH-FLO-002"], text).findings, [])
 
     def test_a_loop_with_only_a_function_in_it_never_ends(self):
@@ -89,8 +108,13 @@ class TheRulesOnLoopsAndConditions(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("never ends", findings[0].detail)
 
-    def test_a_case_with_a_long_option_and_a_word_is_not_an_option_branch_error(self):
-        text = 'main() {\n  case "${1}" in\n    --keep) x;;\n    run) y;;\n  esac\n}\n'
+    def test_a_case_with_a_long_option_and_a_word_is_not_an_option_branch_error(
+        self,
+    ):
+        text = (
+            'main() {\n  case "${1}" in\n    --keep) x;;\n    run) '
+            "y;;\n  esac\n}\n"
+        )
         self.assertEqual(run_rule(BY_ID["BSH-CLI-008"], text).findings, [])
 
 
@@ -100,10 +124,13 @@ class TheCStyleForHeaders(unittest.TestCase):
     def faults(self, text: str):
         from bashcheck.cstylefor import header_faults
         from bashcheck.sources import SourceFile
+
         return header_faults(SourceFile("loop.sh", text.encode("utf-8")))
 
     def test_a_do_on_its_own_line_is_left_to_the_layout_rule(self):
-        self.assertEqual(self.faults("for ((i=0; i<3; i++))\ndo\n  :\ndone\n"), [])
+        self.assertEqual(
+            self.faults("for ((i=0; i<3; i++))\ndo\n  :\ndone\n"), []
+        )
 
     def test_an_expansion_in_the_header_is_judged_with_it_masked(self):
         found = self.faults("n=3\nfor ((i=0; i<${n}; i++)); do\n  :\ndone\n")
@@ -117,16 +144,21 @@ class TheCStyleForHeaders(unittest.TestCase):
         self.assertEqual(self.faults("for (( )); do\n  :\ndone\n"), [])
 
     def test_a_header_already_in_canonical_form_is_not_a_finding(self):
-        self.assertEqual(self.faults("for ((i = 0; i < 3; i++)); do\n  :\ndone\n"), [])
+        self.assertEqual(
+            self.faults("for ((i = 0; i < 3; i++)); do\n  :\ndone\n"), []
+        )
 
     def test_a_header_over_two_lines_is_not_judged(self):
-        self.assertEqual(self.faults("for ((i=0;\n i<3; i++)); do\n  :\ndone\n"), [])
+        self.assertEqual(
+            self.faults("for ((i=0;\n i<3; i++)); do\n  :\ndone\n"), []
+        )
 
 
 class TheLastGaps(unittest.TestCase):
     def test_a_file_that_does_not_parse_has_no_code_lines(self):
         from bashcheck.sources import SourceFile
         from bashcheck.tier import own_code_lines
+
         self.assertEqual(own_code_lines(SourceFile("x.sh", b"if\n")), 0)
 
     def test_a_here_document_on_a_group_is_not_a_command_feeding_a_shell(self):
@@ -135,56 +167,93 @@ class TheLastGaps(unittest.TestCase):
         self.assertEqual(outcome.findings, [])
 
     def test_a_comment_indented_with_a_tab_is_left_to_the_tab_rule(self):
-        self.assertEqual(run_rule(BY_ID["BSH-FMT-005"], "if a; then\n\t# note\n  x\nfi\n").findings, [])
+        self.assertEqual(
+            run_rule(
+                BY_ID["BSH-FMT-005"], "if a; then\n\t# note\n  x\nfi\n"
+            ).findings,
+            [],
+        )
 
-    def test_a_case_branch_without_a_leading_parenthesis_is_not_a_misplaced_paren(self):
-        self.assertEqual(run_rule(BY_ID["BSH-FMT-008"], "case x in\n  a)\n    y\n    ;;\nesac\n").findings, [])
+    def test_a_case_branch_without_a_leading_parenthesis_is_not_a_misplaced_paren(
+        self,
+    ):
+        self.assertEqual(
+            run_rule(
+                BY_ID["BSH-FMT-008"], "case x in\n  a)\n    y\n    ;;\nesac\n"
+            ).findings,
+            [],
+        )
 
     def test_a_mktemp_template_with_no_literal_end_has_no_tail(self):
         outcome = run_rule(BY_ID["BSH-SEC-001"], 'f=$(mktemp "${d}")\n')
         self.assertTrue(outcome.applicable)
 
     def test_a_function_head_split_over_lines_is_not_judged_for_spacing(self):
-        self.assertEqual(run_rule(BY_ID["BSH-WSP-005"], "f\n()\n{\n  :\n}\n").findings, [])
+        self.assertEqual(
+            run_rule(BY_ID["BSH-WSP-005"], "f\n()\n{\n  :\n}\n").findings, []
+        )
 
 
 class TheSpacingAndCasePaths(unittest.TestCase):
-    def test_a_case_pattern_split_over_two_lines_is_not_a_paren_misplacement(self):
+    def test_a_case_pattern_split_over_two_lines_is_not_a_paren_misplacement(
+        self,
+    ):
         text = "case x in\n  a | \\\n  b)\n    y\n    ;;\nesac\n"
         self.assertEqual(run_rule(BY_ID["BSH-FMT-008"], text).findings, [])
 
-    def test_empty_brackets_and_parentheses_are_not_judged_for_inner_spacing(self):
+    def test_empty_brackets_and_parentheses_are_not_judged_for_inner_spacing(
+        self,
+    ):
         for text in ("( )\n", "x=$( )\n", "if [[ ]]; then\n  :\nfi\n"):
             with self.subTest(text=text):
                 run_rule(BY_ID["BSH-WSP-005"], text)
 
-    def test_padding_after_an_assignment_to_an_array_element_is_not_judged_as_an_assignment(self):
-        self.assertEqual(run_rule(BY_ID["BSH-WSP-006"], "a[1]=  2\n").findings, [])
+    def test_padding_after_an_assignment_to_an_array_element_is_not_judged_as_an_assignment(
+        self,
+    ):
+        self.assertEqual(
+            run_rule(BY_ID["BSH-WSP-006"], "a[1]=  2\n").findings, []
+        )
 
-    def test_a_temporary_file_made_inside_a_multi_line_assignment_is_found(self):
+    def test_a_temporary_file_made_inside_a_multi_line_assignment_is_found(
+        self,
+    ):
         text = 'f="$(\n  mktemp\n)"\n'
         outcome = run_rule(BY_ID["BSH-ERR-004"], text)
         self.assertTrue(outcome.applicable)
 
-    def test_an_arithmetic_operator_at_the_edge_of_the_expression_has_no_operand_to_space(self):
+    def test_an_arithmetic_operator_at_the_edge_of_the_expression_has_no_operand_to_space(
+        self,
+    ):
         for text in ("x=$(( << 1 ))\n", "x=$((1 <))\n"):
             with self.subTest(text=text):
-                self.assertEqual(run_rule(BY_ID["BSH-WSP-006"], text).findings, [])
+                self.assertEqual(
+                    run_rule(BY_ID["BSH-WSP-006"], text).findings, []
+                )
 
 
 class TheArrayLengthOfAllElements(unittest.TestCase):
-    def test_the_length_of_an_array_with_a_star_subscript_is_not_a_joined_expansion(self):
+    def test_the_length_of_an_array_with_a_star_subscript_is_not_a_joined_expansion(
+        self,
+    ):
         outcome = run_rule(BY_ID["BSH-ARR-002"], 'a=(1 2)\necho "${#a[*]}"\n')
         self.assertEqual(outcome.findings, [])
 
 
 class TheHeredocIndentedCloser(unittest.TestCase):
     def test_an_indented_closer_ends_the_body_and_is_reported(self):
-        outcome = run_rule(BY_ID["BSH-HDC-002"], "cat <<'USAGE'\nx\n  USAGE\necho done\n")
-        self.assertEqual([(f.line, f.column) for f in outcome.findings], [(3, 1)])
+        outcome = run_rule(
+            BY_ID["BSH-HDC-002"], "cat <<'USAGE'\nx\n  USAGE\necho done\n"
+        )
+        self.assertEqual(
+            [(finding.line, finding.column) for finding in outcome.findings],
+            [(3, 1)],
+        )
 
     def test_an_indented_line_before_the_real_closer_is_body_text(self):
-        outcome = run_rule(BY_ID["BSH-HDC-002"], "cat <<'USAGE'\n  USAGE\nUSAGE\n")
+        outcome = run_rule(
+            BY_ID["BSH-HDC-002"], "cat <<'USAGE'\n  USAGE\nUSAGE\n"
+        )
         self.assertEqual(outcome.findings, [])
 
 
@@ -192,62 +261,118 @@ class TheLastBranches(unittest.TestCase):
     """The other side of a condition that the rest of the suite never took (decision 027, branch coverage)."""
 
     def rule(self, rule_id, text, path="x.sh"):
-        return run_rule(BY_ID[rule_id], text, path) if path != "x.sh" else run_rule(BY_ID[rule_id], text)
+        return (
+            run_rule(BY_ID[rule_id], text, path)
+            if path != "x.sh"
+            else run_rule(BY_ID[rule_id], text)
+        )
 
-    def test_a_for_header_on_a_line_with_other_than_ascii_text_is_placed_by_bytes(self):
+    def test_a_for_header_on_a_line_with_other_than_ascii_text_is_placed_by_bytes(
+        self,
+    ):
         from bashcheck.cstylefor import header_faults
         from bashcheck.sources import SourceFile
+
         text = "x='\u00e9'; for ((i=0; i<3; i++)); do :; done\n"
         found = header_faults(SourceFile("loop.sh", text.encode("utf-8")))
-        self.assertEqual([(rule, offset) for rule, offset, _ in found], [("FMT-008", text.index("=0"))])
+        self.assertEqual(
+            [(rule, offset) for rule, offset, _ in found],
+            [("FMT-008", text.index("=0"))],
+        )
 
     def test_a_space_before_the_parenthesis_that_closes_a_substitution(self):
         from bashcheck.spacing import inner_rule
+
         self.assertEqual(inner_rule("x=$(a )", "x=$(a)"), ("WSP-005", 5))
 
-    def test_the_body_of_a_function_that_is_not_a_group_is_that_statement(self):
+    def test_the_body_of_a_function_that_is_not_a_group_is_that_statement(
+        self,
+    ):
         from bashcheck.outline import parse
         from bashcheck.statements import function_body
-        function = parse("f() if true; then :; fi\n").script.body[0]
-        self.assertEqual([node.kind for node in function_body(function)], ["if"])
 
-    def test_a_value_taken_from_a_variable_of_another_name_is_not_an_environment_import(self):
+        function = parse("f() if true; then :; fi\n").script.body[0]
+        self.assertEqual(
+            [node.kind for node in function_body(function)], ["if"]
+        )
+
+    def test_a_value_taken_from_a_variable_of_another_name_is_not_an_environment_import(
+        self,
+    ):
         from bashcheck.environment import imports
         from bashcheck.sources import SourceFile
-        text = 'readonly A="${B:-x}"\nreadonly C="${C:-y}"\n'
-        self.assertEqual([name for _, name, _ in imports(SourceFile("x.sh", text.encode("utf-8")))], ["C"])
 
-    def test_the_first_difference_of_a_text_that_is_a_prefix_is_its_length(self):
+        text = 'readonly A="${B:-x}"\nreadonly C="${C:-y}"\n'
+        self.assertEqual(
+            [
+                name
+                for _, name, _ in imports(
+                    SourceFile("x.sh", text.encode("utf-8"))
+                )
+            ],
+            ["C"],
+        )
+
+    def test_the_first_difference_of_a_text_that_is_a_prefix_is_its_length(
+        self,
+    ):
         from bashcheck.spacing import first_difference
+
         self.assertEqual(first_difference("ab", "abc"), 2)
 
     def test_lines_of_a_file_that_does_not_parse_are_still_listed(self):
         from bashcheck.blocks import numbered_code_lines
         from bashcheck.sources import SourceFile
-        self.assertEqual(numbered_code_lines(SourceFile("x.sh", b"if\n"), 1, 1), [(1, "if")])
+
+        self.assertEqual(
+            numbered_code_lines(SourceFile("x.sh", b"if\n"), 1, 1), [(1, "if")]
+        )
 
     def test_time_with_no_command_has_no_body(self):
-        self.assertEqual([n.kind for n in parse("time\n").walk()], ["script", "time"])
+        self.assertEqual(
+            [node.kind for node in parse("time\n").walk()], ["script", "time"]
+        )
 
     def test_a_redirection_alone_is_a_command_with_no_words(self):
-        self.assertEqual([n.kind for n in parse(">f\n").walk()], ["script", "simple"])
+        self.assertEqual(
+            [node.kind for node in parse(">f\n").walk()], ["script", "simple"]
+        )
 
-    def test_an_arithmetic_expansion_with_brackets_inside_is_read_to_its_end(self):
-        self.assertEqual([n.kind for n in parse("echo $[a[1]]\n").walk()], ["script", "simple"])
+    def test_an_arithmetic_expansion_with_brackets_inside_is_read_to_its_end(
+        self,
+    ):
+        self.assertEqual(
+            [node.kind for node in parse("echo $[a[1]]\n").walk()],
+            ["script", "simple"],
+        )
 
     def test_mapfile_with_no_array_name_names_no_array(self):
         from bashcheck.rules.arr import array_names
+
         self.assertEqual(array_names(parse("mapfile -t\n")), set())
         self.assertFalse(self.rule("BSH-ARR-003", "mapfile -t\n").findings)
 
     def test_an_if_that_tests_something_else_does_not_guard_a_mapfile(self):
-        out = self.rule("BSH-ARR-001", 'out=$(x)\nif [[ -z "${out}" ]]; then\n  mapfile -t lines <<< "${out}"\nelif [[ -n "${out}" ]]; then\n  :\nfi\n')
-        self.assertEqual(out.findings, [])  # a later branch of the same `if` tests it with -n
-        out = self.rule("BSH-ARR-001", 'out=$(x)\nif [[ -n "${other}" ]]; then\n  mapfile -t lines <<< "${out}"\nfi\n')
+        out = self.rule(
+            "BSH-ARR-001",
+            'out=$(x)\nif [[ -z "${out}" ]]; then\n  mapfile -t '
+            'lines <<< "${out}"\nelif [[ -n "${out}" ]]; then\n  '
+            ":\nfi\n",
+        )
+        self.assertEqual(
+            out.findings, []
+        )  # a later branch of the same `if` tests it with -n
+        out = self.rule(
+            "BSH-ARR-001",
+            'out=$(x)\nif [[ -n "${other}" ]]; then\n  mapfile -t '
+            'lines <<< "${out}"\nfi\n',
+        )
         self.assertEqual(len(out.findings), 1)
 
     def test_an_assignment_beside_the_mktemp_one_does_not_hold_it(self):
-        out = self.rule("BSH-ERR-004", 'a=1 b=$(mktemp)\nCLEANUP_PATHS+=("${b}")\n')
+        out = self.rule(
+            "BSH-ERR-004", 'a=1 b=$(mktemp)\nCLEANUP_PATHS+=("${b}")\n'
+        )
         self.assertIsNotNone(out)
 
     def test_two_comment_faults_on_one_line_report_the_first(self):
@@ -255,15 +380,22 @@ class TheLastBranches(unittest.TestCase):
         self.assertEqual(len(out.findings), 1)
 
     def test_a_wait_in_a_condition_that_is_not_a_wait_does_not_count(self):
-        text = 'f() {\n  local pid\n  sleep 1 &\n  pid=$!\n  if true; then\n    :\n  fi\n}\n'
+        text = (
+            "f() {\n  local pid\n  sleep 1 &\n  pid=$!\n  if true; "
+            "then\n    :\n  fi\n}\n"
+        )
         self.assertTrue(self.rule("BSH-SUB-003", text).findings)
 
     def test_xargs_with_only_options_names_no_command(self):
         from bashcheck.rules.req import used_names
+
         self.assertEqual(used_names(parse("xargs -r\n")), {"xargs"})
 
-    def test_an_integer_check_of_another_variable_is_not_a_check_of_this_one(self):
+    def test_an_integer_check_of_another_variable_is_not_a_check_of_this_one(
+        self,
+    ):
         from bashcheck.rules.cfg import Cfg006
+
         tree = parse('require_integer "count" "${other}"\n')
         self.assertIsNone(Cfg006._first_check(list(tree.walk()), "count"))
 
@@ -273,20 +405,31 @@ class TheLastBranches(unittest.TestCase):
         self.assertEqual(writes(statement('mapfile -t "${x}" 1bad\n')), [])
 
     def test_a_library_that_calls_one_library_twice_lists_it_once(self):
-        text = ("# script-kind: library\n# Purpose: Text helpers.\n# Requires: none\n# Depends: other_lib\n\n"
-                "# Shout.\nshout::run() {\n  other_lib::a\n  other_lib::b\n}\n")
+        text = (
+            "# script-kind: library\n# Purpose: Text helpers.\n# Requires: none\n# Depends: other_lib\n\n"
+            "# Shout.\nshout::run() {\n  other_lib::a\n  other_lib::b\n}\n"
+        )
         self.assertEqual(self.rule("BSH-LIB-003", text).findings, [])
 
     def test_a_local_of_another_name_does_not_declare_the_job_variable(self):
-        text = "f() {\n  local other\n  sleep 1 &\n  pid=$!\n  wait \"${pid}\"\n}\n"
-        details = [f.detail for f in self.rule("BSH-SUB-003", text).findings]
-        self.assertEqual(details[0], "`pid` is not declared `local` before the job starts")
+        text = (
+            'f() {\n  local other\n  sleep 1 &\n  pid=$!\n  wait "${pid}"\n}\n'
+        )
+        details = [
+            finding.detail
+            for finding in self.rule("BSH-SUB-003", text).findings
+        ]
+        self.assertEqual(
+            details[0], "`pid` is not declared `local` before the job starts"
+        )
 
 
 class TheMultiLineBrackets(unittest.TestCase):
     """A bracket that spans lines has no one-line spacing to judge; the whitespace rules leave it alone (decision 027)."""
 
-    def test_a_gap_that_spans_a_continuation_inside_a_test_is_not_judged_by_wsp_003(self):
+    def test_a_gap_that_spans_a_continuation_inside_a_test_is_not_judged_by_wsp_003(
+        self,
+    ):
         text = "[[ (a == b) && \\\n  (c == d) ]]\n"
         self.assertEqual(run_rule(BY_ID["BSH-WSP-003"], text).findings, [])
 

@@ -1,9 +1,11 @@
-"""The reviewed behaviour of the whole checker on the hand-written awkward files (tests/data/<set>/verdicts.txt).
+# python-kind: test
+"""The reviewed behaviour of the whole checker on the hand-written awkward
+files (tests/data/<set>/verdicts.txt).
 
-Refresh after an intended change with `python3 -B -m tools.snapshot`, and look at the diff: each line was reviewed
-before it was kept.
+Refresh after an intended change with `python3 -B -m tools.snapshot`,
+and look at the diff: each line was reviewed before it was kept.
 """
-import os
+from pathlib import Path
 import unittest
 
 from tests.helpers import DATA
@@ -11,14 +13,18 @@ from tools.snapshot import FAMILIES, SETS, snapshot
 
 
 class _OneSet:
-    """One set of awkward files gives the recorded verdicts. Each set is its own test class, so the coverage run
-    (covtrace) can give each to a different worker."""
+    """One set of awkward files gives the recorded verdicts. Each set is
+    its own test class, so the coverage run (covtrace) can give each to
+    a different worker."""
+
     name = ""
 
     def test_the_set_gives_the_recorded_verdicts(self):
-        folder = os.path.join(DATA, self.name)
-        with open(os.path.join(folder, "verdicts.txt"), encoding="utf-8") as f:
-            recorded = f.read()
+        folder = str(Path(DATA, self.name))
+        with open(
+            str(Path(folder, "verdicts.txt")), encoding="utf-8"
+        ) as handle:
+            recorded = handle.read()
         self.assertEqual(snapshot(folder), recorded)
 
 
@@ -48,27 +54,34 @@ class TheWhitespaceSet(_OneSet, unittest.TestCase):
 
 class Snapshots(unittest.TestCase):
     def test_every_set_has_its_own_class(self):
-        self.assertEqual(sorted(cls.name for cls in _OneSet.__subclasses__()), sorted(SETS))
+        self.assertEqual(
+            sorted(cls.name for cls in _OneSet.__subclasses__()), sorted(SETS)
+        )
 
     def test_the_sets_are_not_empty(self):
         total = 0
         for name in SETS:
-            with open(os.path.join(DATA, name, "verdicts.txt"), encoding="utf-8") as f:
-                total += len(f.read().splitlines())
+            with open(
+                str(Path(DATA, name, "verdicts.txt")), encoding="utf-8"
+            ) as handle:
+                total += len(handle.read().splitlines())
         self.assertGreaterEqual(total, 360)
 
     def test_every_rule_family_appears_in_some_snapshot(self):
         seen = set()
         for name in SETS:
-            with open(os.path.join(DATA, name, "verdicts.txt"), encoding="utf-8") as f:
-                for token in f.read().split():
+            with open(
+                str(Path(DATA, name, "verdicts.txt")), encoding="utf-8"
+            ) as handle:
+                for token in handle.read().split():
                     if "@" in token:
                         seen.add(token.split("@")[0])
         from bashcheck.rules.registry import all_rules
-        missing = sorted(r.id.replace("BSH-", "") for r in all_rules()
-                         if r.id.split("-")[1] in FAMILIES and r.id.replace("BSH-", "") not in seen)
+
+        missing = sorted(
+            r.id.replace("BSH-", "")
+            for r in all_rules()
+            if r.id.split("-")[1] in FAMILIES
+            and r.id.replace("BSH-", "") not in seen
+        )
         self.assertEqual(missing, [], "rules that no awkward file makes fail")
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,7 +1,11 @@
-"""Every rule judges the smallest inputs without an error: an empty file and a file with only a comment.
+# python-kind: test
+"""Every rule judges the smallest inputs without an error: an empty file
+and a file with only a comment.
 
-Several rules return early on a file with no statements. Nothing else in the suite reaches those returns, so this test
-runs each rule on the two smallest inputs and requires an outcome, never an exception (decision 027, coverage).
+Several rules return early on a file with no statements. Nothing else in
+the suite reaches those returns, so this test runs each rule on the two
+smallest inputs and requires an outcome, never an exception (decision
+027, coverage).
 """
 import unittest
 

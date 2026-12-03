@@ -1,5 +1,7 @@
+# python-kind: test
 """The developer's test log (`make py-test-log`, tools/test_log.py): it keeps the output and keeps the exit status."""
 import os
+from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
@@ -9,6 +11,7 @@ from tools import test_log
 
 def make_case(passes):
     """A test case made here, not at module level, so that the suite never collects the one that fails."""
+
     class Case(unittest.TestCase):
         pass
 
@@ -25,15 +28,22 @@ Passes, Fails = True, False
 def run_on(passes):
     """Run tools.test_log on one test case, in a folder of its own. Returns the exit status and the two log files."""
     with tempfile.TemporaryDirectory() as folder:
-        suite = unittest.defaultTestLoader.loadTestsFromTestCase(make_case(passes))
-        with mock.patch.object(unittest.defaultTestLoader, "discover", return_value=suite):
-            with mock.patch("sys.stdout"), mock.patch("sys.argv", ["test_log", folder]):
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(
+            make_case(passes)
+        )
+        with mock.patch.object(
+            unittest.defaultTestLoader, "discover", return_value=suite
+        ):
+            with (
+                mock.patch("sys.stdout"),
+                mock.patch("sys.argv", ["test_log", folder]),
+            ):
                 code = test_log.main()
         names = sorted(os.listdir(folder))
         texts = {}
         for name in names:
-            with open(os.path.join(folder, name), encoding="utf-8") as f:
-                texts[name] = f.read()
+            with open(str(Path(folder, name)), encoding="utf-8") as handle:
+                texts[name] = handle.read()
     return code, names, texts
 
 
@@ -63,10 +73,8 @@ class TheTestLog(unittest.TestCase):
     def test_the_log_begins_with_when_it_started_and_what_ran_it(self):
         code, names, texts = run_on(Passes)
         head = texts["py-test-latest.log"].splitlines()[:3]
-        self.assertRegex(head[0], r"^started: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+        self.assertRegex(
+            head[0], r"^started: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"
+        )
         self.assertTrue(head[1].startswith("python: 3."))
         self.assertTrue(head[2].startswith("checker: bash-check "))
-
-
-if __name__ == "__main__":
-    unittest.main()

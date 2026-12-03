@@ -1,21 +1,28 @@
-"""PRS-001's meaning, frozen: what the outline accepts and where it reports an error must equal shfmt's.
+# python-kind: test
+"""PRS-001's meaning, frozen: what the outline accepts and where it reports
+an error must equal shfmt's.
 
-tests/data/parse_cases.txt was written from shfmt by `python3 -B -m tools.parse_cases --freeze`, so shfmt
-is not needed to run this test. Each line is: name, tab, `valid` or `line:col` of the error, tab, the text.
+tests/data/parse_cases.txt was written from shfmt by `python3 -B -m
+tools.parse_cases --freeze`, so shfmt is not needed to run this test.
+Each line is: name, tab, `valid` or `line:col` of the error, tab, the
+text.
 """
-import os
+from pathlib import Path
 import unittest
 
 from bashcheck import outline
 from tests.helpers import DATA
 
-# shfmt accepts these and the outline does not, because Bash does not either.
-STRICTER_THAN_SHFMT = {"stray-else": "shfmt reads a lone `else` as a word; Bash rejects it"}
+# shfmt accepts these and the outline does not, because Bash does not
+# either.
+STRICTER_THAN_SHFMT = {
+    "stray-else": "shfmt reads a lone `else` as a word; Bash rejects it"
+}
 
 
 def cases():
-    with open(os.path.join(DATA, "parse_cases.txt"), encoding="utf-8") as f:
-        for line in f:
+    with open(str(Path(DATA, "parse_cases.txt")), encoding="utf-8") as handle:
+        for line in handle:
             name, expected, text = line.rstrip("\n").split("\t")
             yield name, expected, text.encode("ascii").decode("unicode_escape")
 
@@ -45,7 +52,3 @@ class ParseAgreement(unittest.TestCase):
             outline.parse("x=1\nif a; then\n  :\n")
         self.assertEqual((caught.exception.line, caught.exception.col), (2, 1))
         self.assertIn("2:1", str(caught.exception))
-
-
-if __name__ == "__main__":
-    unittest.main()

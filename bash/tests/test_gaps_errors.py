@@ -1,8 +1,11 @@
-"""The error paths of the checker: a trap action that does not parse, a catalogue read from a file, a configuration that is
-not UTF-8, a time limit raised inside a rule, and a trail file that cannot be written.
+# python-kind: test
+"""The error paths of the checker: a trap action that does not parse, a
+catalogue read from a file, a configuration that is not UTF-8, a time
+limit raised inside a rule, and a trail file that cannot be written.
 
-Each of these is a real way the checker can meet bad input or a failing file. Each test checks what the user sees: a
-finding, an exit status or an error, never a traceback.
+Each of these is a real way the checker can meet bad input or a failing
+file. Each test checks what the user sees: a finding, an exit status or
+an error, never a traceback.
 """
 import os
 import shutil
@@ -36,14 +39,29 @@ class TheCatalogueFromAPath(unittest.TestCase):
     def test_a_catalogue_read_from_a_file_has_the_packed_rules(self):
         with tempfile.TemporaryDirectory() as folder:
             copy = Path(folder) / "rules.json"
-            shutil.copy(os.path.join(os.path.dirname(TESTDATA), "bashcheck", "data", "rules.json"), copy)
-            self.assertEqual(Catalogue.load(copy).rule("BSH-BAN-001").text, Catalogue.load().rule("BSH-BAN-001").text)
+            shutil.copy(
+                str(
+                    Path(
+                        os.path.dirname(TESTDATA),
+                        "bashcheck",
+                        "data",
+                        "rules.json",
+                    )
+                ),
+                copy,
+            )
+            self.assertEqual(
+                Catalogue.load(copy).rule("BSH-BAN-001").text,
+                Catalogue.load().rule("BSH-BAN-001").text,
+            )
 
 
 class TheConfigurationEncoding(unittest.TestCase):
     def test_a_configuration_that_is_not_utf_8_is_a_configuration_error(self):
         with self.assertRaises(ConfigError) as caught:
-            cli._read_config("bad.conf", lambda path: b"\xff\xfe max_small_lines=1\n")
+            cli._read_config(
+                "bad.conf", lambda path: b"\xff\xfe max_small_lines=1\n"
+            )
         self.assertIn("not valid UTF-8", str(caught.exception))
 
 
@@ -55,19 +73,27 @@ class ATimeLimitInARule(Rule):
 
 
 class TheTimeLimit(unittest.TestCase):
-    def test_a_time_limit_inside_a_rule_is_an_internal_error_not_a_verdict(self):
+    def test_a_time_limit_inside_a_rule_is_an_internal_error_not_a_verdict(
+        self,
+    ):
         source = SourceFile("hello.sh", b"#!/bin/bash\necho hi\n")
-        orchestrator = Orchestrator(Catalogue.load(), [ATimeLimitInARule()], Thresholds(),
-                                    new_deadline=Deadline)
+        orchestrator = Orchestrator(
+            Catalogue.load(),
+            [ATimeLimitInARule()],
+            Thresholds(),
+            new_deadline=Deadline,
+        )
         with self.assertRaises(InternalError) as caught:
             orchestrator._check_file(source)
         self.assertIn("took longer than 5 seconds", str(caught.exception))
 
 
 class TheTrailFile(unittest.TestCase):
-    def test_a_trail_that_cannot_be_written_is_an_error_and_leaves_nothing(self):
+    def test_a_trail_that_cannot_be_written_is_an_error_and_leaves_nothing(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as folder:
-            missing = os.path.join(folder, "no-such-folder", "trail.jsonl")
+            missing = str(Path(folder, "no-such-folder", "trail.jsonl"))
             with self.assertRaises(OSError):
                 write_file(missing, b"{}\n")
             self.assertFalse(os.path.exists(missing))
