@@ -1,18 +1,21 @@
-"""The canonical blocks: the reference text of the pieces every script copies from the standard.
+# python-kind: library
+"""The canonical blocks: the reference text of the pieces every script
+copies from the standard.
 
-The same text is in standard/bash/canonical/*.sh (comments there are ignored when a script is compared).
-tests/test_canonical.py keeps the two in step.
+The same text is in standard/bash/canonical/*.sh (comments there are
+ignored when a script is compared). tests/test_canonical.py keeps the
+two in step.
 """
 from __future__ import annotations
 
 BLOCKS = {
-    'cleanup': r"""
+    "cleanup": r"""
 cleanup() {
   local status="${?}"
   end_run_log "${status}"
 }
 """,
-    'die': r"""
+    "die": r"""
 die() {
   local status="${1:?status required}"
   local message="${2:?message required}"
@@ -20,7 +23,7 @@ die() {
   exit "${status}"
 }
 """,
-    'end_run_log': r"""
+    "end_run_log": r"""
 end_run_log() {
   local status="${1:?status required}"
   if (( ${#CLEANUP_PATHS[@]} > 0 )); then
@@ -34,7 +37,7 @@ end_run_log() {
   fi
 }
 """,
-    'log': r"""
+    "log": r"""
 log() {
   local level="${1:?level required}"
   local message="${2:?message required}"
@@ -52,7 +55,7 @@ log() {
   fi
 }
 """,
-    'log.small': r"""
+    "log.small": r"""
 log() {
   local level="${1:?level required}"
   local message="${2:?message required}"
@@ -68,7 +71,7 @@ log() {
   fi
 }
 """,
-    'on_error': r"""
+    "on_error": r"""
 on_error() {
   local status="${?}"
   local line_no="${1:?line required}"
@@ -77,7 +80,7 @@ on_error() {
   log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
 }
 """,
-    'on_signal': r"""
+    "on_signal": r"""
 on_signal() {
   local name="${1:?signal name required}"
   local number
@@ -85,7 +88,7 @@ on_signal() {
   die "$(( 128 + number ))" "interrupted by SIG${name}"
 }
 """,
-    'require_commands': r"""
+    "require_commands": r"""
 require_commands() {
   local cmd
   for cmd in "$@"; do
@@ -93,7 +96,7 @@ require_commands() {
   done
 }
 """,
-    'require_integer': r"""
+    "require_integer": r"""
 require_integer() {
   local name="${1:?name required}"
   local value="${2:?value required}"
@@ -102,7 +105,7 @@ require_integer() {
   fi
 }
 """,
-    'runtime': r"""
+    "runtime": r"""
 readonly RUN_LOG_DIR="${RUN_LOG_DIR:-${TMPDIR:-/tmp}}"
 readonly INTEGER_PATTERN='^[0-9]+$'
 declare RUN_LOG=''
@@ -209,7 +212,7 @@ trap_signals() {
   done
 }
 """,
-    'start_run_log': r"""
+    "start_run_log": r"""
 start_run_log() {
   local stamp
   local cmd
@@ -242,7 +245,7 @@ start_run_log() {
   log INFO "options${names:- none} (${others} other arguments)"
 }
 """,
-    'trap_signals': r"""
+    "trap_signals": r"""
 trap_signals() {
   local name
   for name in INT TERM HUP; do
@@ -250,13 +253,13 @@ trap_signals() {
   done
 }
 """,
-    'trap-err': r"""
+    "trap-err": r"""
 trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR
 """,
-    'trap-exit': r"""
+    "trap-exit": r"""
 trap cleanup EXIT
 """,
-    'version-guard': r"""
+    "version-guard": r"""
 if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 500 )); then
   printf '%s requires Bash 5.0 or later\n' "${0##*/}" >&2
   exit 1

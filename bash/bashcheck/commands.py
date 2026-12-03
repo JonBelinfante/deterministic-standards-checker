@@ -1,17 +1,31 @@
-"""Facts about commands that several rules need: which command a simple command really runs.
+# python-kind: library
+"""Facts about commands that several rules need: which command a simple
+command really runs.
 
-A simple command is a command word and its arguments. A command may be wrapped (`sudo rm`, `env A=1 make`),
-and the rules that care about what runs look through the wrapper. A declaration (`local x`, `readonly Y=1`) and
-`let` are not simple commands for this purpose: the parser treats them as commands of their own.
+A simple command is a command word and its arguments. A command may be
+wrapped (`sudo rm`, `env A=1 make`), and the rules that care about what
+runs look through the wrapper. A declaration (`local x`, `readonly Y=1`)
+and `let` are not simple commands for this purpose: the parser treats
+them as commands of their own.
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from .outline import Node, Outline, Word
+from bashcheck.outline import Node, Outline, Word
 
 DECLARATIONS = {"declare", "typeset", "local", "readonly", "export"}
-WRAPPERS = {"sudo", "doas", "env", "command", "exec", "builtin", "nohup", "nice", "time"}
+WRAPPERS = {
+    "sudo",
+    "doas",
+    "env",
+    "command",
+    "exec",
+    "builtin",
+    "nohup",
+    "nice",
+    "time",
+}
 SHELLS = {"sh", "bash", "dash", "zsh", "ksh", "ash"}
 
 
@@ -29,8 +43,9 @@ def _plain_text(part) -> Optional[str]:
 
 
 def literal(word: Word) -> Optional[str]:
-    """The text of a word made only of literal text and quotes around literal text, such as `read` or `'read'`;
-    None if the word contains an expansion."""
+    """The text of a word made only of literal text and quotes around
+    literal text, such as `read` or `'read'`; None if the word contains
+    an expansion."""
     out = []
     for p in word.parts:
         text = _plain_text(p)
@@ -42,7 +57,11 @@ def literal(word: Word) -> Optional[str]:
 
 def first_word(node: Node) -> Optional[str]:
     """The command word of a simple command, if it is a plain word."""
-    if node.kind != "simple" or not node.words_ or not node.words_[0].is_plain():
+    if (
+        node.kind != "simple"
+        or not node.words_
+        or not node.words_[0].is_plain()
+    ):
         return None
     return node.words_[0].text
 
@@ -57,7 +76,14 @@ def is_let(node: Node) -> bool:
 
 def calls(tree: Outline) -> list[Node]:
     """Every simple command in the file, in source order, apart from declarations and `let`."""
-    return tree.memo("calls", lambda: [n for n in tree.walk() if n.kind == "simple" and not is_declaration(n) and not is_let(n)])
+    return tree.memo(
+        "calls",
+        lambda: [
+            n
+            for n in tree.walk()
+            if n.kind == "simple" and not is_declaration(n) and not is_let(n)
+        ],
+    )
 
 
 def command_name(node: Node) -> str:
@@ -109,7 +135,13 @@ def command_word(node: Node) -> Optional[Word]:
 def has_short_option(word: Word, letter: str) -> bool:
     """True if the word is a bundle of short options containing the letter: `-r`, or `-rp` for r."""
     text = literal(word)
-    return text is not None and len(text) >= 2 and text[0] == "-" and text[1] != "-" and letter in text[1:]
+    return (
+        text is not None
+        and len(text) >= 2
+        and text[0] == "-"
+        and text[1] != "-"
+        and letter in text[1:]
+    )
 
 
 def command_chain(node: Node) -> list[str]:
@@ -131,4 +163,9 @@ def command_chain(node: Node) -> list[str]:
 def is_lookup(node: Node) -> bool:
     """`command -v tool` asks whether a tool exists; it does not run it."""
     words = node.words_
-    return bool(words) and literal(words[0]) == "command" and len(words) > 1 and literal(words[1]) in ("-v", "-V")
+    return (
+        bool(words)
+        and literal(words[0]) == "command"
+        and len(words) > 1
+        and literal(words[1]) in ("-v", "-V")
+    )

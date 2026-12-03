@@ -1,19 +1,21 @@
+# python-kind: library
 """The files to be checked, read once and described once.
 
-A SourceFile holds what a rule may look at: the raw bytes, the text, its lines, and the
-outline (parsed on first use). It never reads anything but the file it was given
-(PRD AC3), and never runs, sources or evaluates it (AC12).
+A SourceFile holds what a rule may look at: the raw bytes, the text, its
+lines, and the outline (parsed on first use). It never reads anything
+but the file it was given (PRD AC3), and never runs, sources or
+evaluates it (AC12).
 """
 from __future__ import annotations
 
 import bisect
+from functools import cached_property
 import hashlib
 import os
-from functools import cached_property
 from typing import Callable, Optional
 
-from . import outline
-from .layout import IndentPlan
+from bashcheck.layout import IndentPlan
+import bashcheck.outline as outline
 
 UTF8_BOM = b"\xef\xbb\xbf"
 
@@ -28,7 +30,8 @@ class SourceFile:
         self.raw = raw
         self.checkpoint = None  # set by the orchestrator: called while parsing, may raise to stop the run (time limit)
 
-    # -- the text -------------------------------------------------------------
+    # -- the text
+    # -------------------------------------------------------------
     @cached_property
     def sha256(self) -> str:
         """The SHA-256 of the file's bytes: which bytes were judged (the optional trail)."""
@@ -40,9 +43,11 @@ class SourceFile:
 
     @cached_property
     def text(self) -> str:
-        """The text the parser sees: no byte-order mark, LF line endings, invalid bytes replaced.
-        PRS-002 reports all three, so none of them stops the other rules (design section 5)."""
-        body = self.raw[len(UTF8_BOM):] if self.has_bom else self.raw
+        """The text the parser sees: no byte-order mark, LF line endings,
+        invalid bytes replaced. PRS-002 reports all three, so none of
+        them stops the other rules (design section 5).
+        """
+        body = self.raw[len(UTF8_BOM) :] if self.has_bom else self.raw
         return body.decode("utf-8", errors="replace").replace("\r\n", "\n")
 
     @cached_property
@@ -62,16 +67,28 @@ class SourceFile:
     def real_lines(self) -> list[tuple[int, str]]:
         """(number, text) of each line that exists: a final newline does not start another."""
         lines = self.lines[:-1] if self.text.endswith("\n") else self.lines
-        return [(i + 1, line) for i, line in enumerate(lines)] if self.text else []
+        return (
+            [(i + 1, line) for i, line in enumerate(lines)]
+            if self.text
+            else []
+        )
 
     def position(self, offset: int) -> tuple[int, int]:
         """1-based line and byte column of a character offset into the text."""
         line = bisect.bisect_right(self.line_starts, offset)
-        return line, len(self.text[self.line_starts[line - 1]:offset].encode("utf-8")) + 1
+        return (
+            line,
+            len(self.text[self.line_starts[line - 1] : offset].encode("utf-8"))
+            + 1,
+        )
 
     def offset_of(self, line: int, column: int) -> int:
         """The character offset of a 1-based line and byte column."""
-        text = self.lines[line - 1].encode("utf-8")[: column - 1].decode("utf-8", errors="ignore")
+        text = (
+            self.lines[line - 1]
+            .encode("utf-8")[: column - 1]
+            .decode("utf-8", errors="ignore")
+        )
         return self.line_starts[line - 1] + len(text)
 
     def raw_position(self, offset: int) -> tuple[int, int]:
@@ -80,14 +97,21 @@ class SourceFile:
         column = offset - (self.raw.rfind(b"\n", 0, offset) + 1) + 1
         return line, column
 
-    # -- the outline ----------------------------------------------------------------
+    # -- the outline
+    # ----------------------------------------------------------------
     @cached_property
-    def _parsed(self) -> tuple[Optional[outline.Outline], Optional[outline.ParseError]]:
+    def _parsed(
+        self,
+    ) -> tuple[Optional[outline.Outline], Optional[outline.ParseError]]:
         try:
             self.raw.decode("utf-8")
-        except UnicodeDecodeError as bad:  # bytes that are not text cannot be parsed (PRS-002 reports them too)
+        except (
+            UnicodeDecodeError
+        ) as bad:  # bytes that are not text cannot be parsed (PRS-002 reports them too)
             line, column = self.raw_position(bad.start)
-            return None, outline.ParseError(line, column, "invalid UTF-8 encoding")
+            return None, outline.ParseError(
+                line, column, "invalid UTF-8 encoding"
+            )
         try:
             return outline.parse(self.text, self.checkpoint), None
         except outline.ParseError as error:
@@ -105,7 +129,11 @@ class SourceFile:
     @cached_property
     def indent_plan(self):
         """Where each line of the file belongs (shared by FMT-001, 002, 004 and 005)."""
-        return IndentPlan(self.outline, self.lines) if self.outline is not None else None
+        return (
+            IndentPlan(self.outline, self.lines)
+            if self.outline is not None
+            else None
+        )
 
 
 Reader = Callable[[str], bytes]
@@ -145,7 +173,9 @@ def check_trail_path(trail: str, files: list[str]) -> None:
     if any(os.path.abspath(name) == here for name in files):
         raise InputError(f"the trail file {trail} is one of the input files")
     if not os.path.isdir(os.path.dirname(here)):
-        raise InputError(f"cannot write the trail {trail}: its folder does not exist")
+        raise InputError(
+            f"cannot write the trail {trail}: its folder does not exist"
+        )
 
 
 def _by_relative_path(root: str, files: list[str]) -> dict[str, str]:
@@ -161,10 +191,13 @@ def _by_relative_path(root: str, files: list[str]) -> dict[str, str]:
     return by_path
 
 
-def load(root: str, files: list[str], reader: Reader = read_file) -> list[SourceFile]:
-    """Read the declared files. Paths are made relative to the root with `/` separators, repeated
-    paths are read once, and the result is sorted by path in byte order, so output never depends on
-    the order the files were given or on the file system (PRD section 10)."""
+def load(
+    root: str, files: list[str], reader: Reader = read_file
+) -> list[SourceFile]:
+    """Read the declared files. Paths are made relative to the root with
+    `/` separators, repeated paths are read once, and the result is
+    sorted by path in byte order, so output never depends on the order
+    the files were given or on the file system (PRD section 10)."""
     if not files:
         raise InputError("no input files given")
     by_path = _by_relative_path(root, files)
@@ -173,5 +206,7 @@ def load(root: str, files: list[str], reader: Reader = read_file) -> list[Source
         try:
             sources.append(SourceFile(relative, reader(by_path[relative])))
         except OSError as error:
-            raise InputError(f"cannot read {relative}: {error.strerror or error}") from error
+            raise InputError(
+                f"cannot read {relative}: {error.strerror or error}"
+            ) from error
     return sources

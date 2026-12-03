@@ -1,4 +1,6 @@
-"""Library imports (LIB-001, LIB-002): the one way an executable pulls in the functions of another file.
+# python-kind: library
+"""Library imports (LIB-001, LIB-002): the one way an executable pulls in
+the functions of another file.
 
 An import is `source "PATH"`, and PATH is one of three forms, each ending in `name.sh`:
   './dir/name.sh'            relative to the current directory (single quotes, as it has no expansion, QUO-004; it must start
@@ -13,16 +15,21 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .commands import calls, command_name, effective_command
-from .outline import Node, Outline
-from .statements import words_of
+from bashcheck.commands import calls, command_name, effective_command
+from bashcheck.outline import Node, Outline
+from bashcheck.statements import words_of
 
-# Parts joined by `/`: each is `.`, `..` or a lower-case folder name; the last is NAM-005's file name.
+# Parts joined by `/`: each is `.`, `..` or a lower-case folder name;
+# the last is NAM-005's file name.
 FOLDERS = r"(?:(?:\.\.?|[a-z0-9][a-z0-9_-]*)/)*"
 FILE = r"([a-z][a-z0-9-]*)\.sh"
 FROM_CURRENT_DIRECTORY = re.compile(r"^'\.\.?/" + FOLDERS + FILE + "'$")
-FROM_SCRIPT_DIRECTORY = re.compile(r'^"\$\{SCRIPT_DIR\}' + FOLDERS + FILE + '"$')
-FROM_ENVIRONMENT_DIRECTORY = re.compile(r'^"\$\{(?!SCRIPT_DIR\})([A-Z][A-Z0-9_]*_DIR)\}/' + FOLDERS + FILE + '"$')
+FROM_SCRIPT_DIRECTORY = re.compile(
+    r'^"\$\{SCRIPT_DIR\}' + FOLDERS + FILE + '"$'
+)
+FROM_ENVIRONMENT_DIRECTORY = re.compile(
+    r'^"\$\{(?!SCRIPT_DIR\})([A-Z][A-Z0-9_]*_DIR)\}/' + FOLDERS + FILE + '"$'
+)
 SCRIPT_DIR_DECLARATION = ["readonly", 'SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"']
 CONFIG_ARGUMENT = '"${CONFIG_FILE}"'
 DIRECTORY_IMPORT = re.compile(r'^([A-Z][A-Z0-9_]*_DIR)="\$\{\1:-[^}]*\}"$')
@@ -30,8 +37,12 @@ DIRECTORY_IMPORT = re.compile(r'^([A-Z][A-Z0-9_]*_DIR)="\$\{\1:-[^}]*\}"$')
 
 def is_import_attempt(node: Node) -> bool:
     """Any `source` or `.` command except the one configuration-file line (CFG-008): LIB-001 judges how it is written."""
-    return (node.kind == "simple" and command_name(node) in ("source", ".") and len(node.words_) > 1
-            and node.words_[1].text != CONFIG_ARGUMENT)
+    return (
+        node.kind == "simple"
+        and command_name(node) in ("source", ".")
+        and len(node.words_) > 1
+        and node.words_[1].text != CONFIG_ARGUMENT
+    )
 
 
 def import_attempts(tree: Outline) -> list[Node]:
@@ -41,11 +52,20 @@ def import_attempts(tree: Outline) -> list[Node]:
 
 def _argument_match(node: Node):
     """The match of the permitted forms against the argument, or None."""
-    if not (is_import_attempt(node) and command_name(node) == "source" and len(node.words_) == 2
-            and not node.redirs and not node.assigns):
+    if not (
+        is_import_attempt(node)
+        and command_name(node) == "source"
+        and len(node.words_) == 2
+        and not node.redirs
+        and not node.assigns
+    ):
         return None
     text = node.words_[1].text
-    for form in (FROM_CURRENT_DIRECTORY, FROM_SCRIPT_DIRECTORY, FROM_ENVIRONMENT_DIRECTORY):
+    for form in (
+        FROM_CURRENT_DIRECTORY,
+        FROM_SCRIPT_DIRECTORY,
+        FROM_ENVIRONMENT_DIRECTORY,
+    ):
         match = form.match(text)
         if match:
             return match
@@ -60,7 +80,11 @@ def is_import(node: Node) -> bool:
 def import_directory_variable(node: Node) -> Optional[str]:
     """The environment variable an import is relative to (`LIB_DIR`), or None for the other two forms."""
     match = _argument_match(node)
-    return match.group(1) if match is not None and match.re is FROM_ENVIRONMENT_DIRECTORY else None
+    return (
+        match.group(1)
+        if match is not None and match.re is FROM_ENVIRONMENT_DIRECTORY
+        else None
+    )
 
 
 def uses_script_dir(node: Node) -> bool:
@@ -72,7 +96,11 @@ def imported_directory_variables(tree: Outline) -> set[str]:
     found = set()
     for node in tree.script.body:
         words = words_of(node)
-        if node.kind == "simple" and len(words) == 2 and words[0] == "readonly":
+        if (
+            node.kind == "simple"
+            and len(words) == 2
+            and words[0] == "readonly"
+        ):
             match = DIRECTORY_IMPORT.match(words[1])
             if match:
                 found.add(match.group(1))
@@ -96,12 +124,17 @@ def is_library_call(name: str, stems: set[str]) -> bool:
 
 
 def declares_script_dir(node: Node) -> bool:
-    return node.kind == "simple" and words_of(node)[:1] == ["readonly"] and any(
-        w.startswith("SCRIPT_DIR=") for w in words_of(node)[1:])
+    return (
+        node.kind == "simple"
+        and words_of(node)[:1] == ["readonly"]
+        and any(w.startswith("SCRIPT_DIR=") for w in words_of(node)[1:])
+    )
 
 
-# A library's own dependencies on other libraries (decision 023). A library cannot import (STX-101), so it declares
-# in its header, as `# Depends: stem stem`, the stems of the libraries whose functions it calls.
+# A library's own dependencies on other libraries (decision 023). A
+# library cannot import (STX-101), so it declares in its header, as `#
+# Depends: stem stem`, the stems of the libraries whose functions it
+# calls.
 LIBRARY_KIND = re.compile(r"^#\s*script-kind:[ \t]*library[ \t]*$")
 DEPENDS_LINE = re.compile(r"^#\s*Depends:[ \t]*(.*?)[ \t]*$")
 STEM = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -118,22 +151,39 @@ def library_function_name(name: str) -> bool:
     return bool(separator) and bool(stem) and bool(rest)
 
 
-def foreign_stem_calls(tree: Outline, own_stems: tuple) -> list[tuple[Node, str]]:
+def foreign_stem_calls(
+    tree: Outline, own_stems: tuple
+) -> list[tuple[Node, str]]:
     """(statement, stem) for each call to a `stem::function` whose stem is not the library's own."""
     found = []
     for node in calls(tree):
         name = effective_command(node)[0]
-        if library_function_name(name) and name.partition("::")[0] not in own_stems:
+        if (
+            library_function_name(name)
+            and name.partition("::")[0] not in own_stems
+        ):
             found.append((node, name.partition("::")[0]))
     return found
 
 
-# The standard's own functions, held once in the reserved library `runtime.sh` (decision 023). Only its name is special:
-# it is a library like any other, and the checker compares it with its reference text (LIB-004).
+# The standard's own functions, held once in the reserved library
+# `runtime.sh` (decision 023). Only its name is special: it is a library
+# like any other, and the checker compares it with its reference text
+# (LIB-004).
 RUNTIME_FILE = "runtime.sh"
 RUNTIME_IMPORT = ["source", '"${SCRIPT_DIR}runtime.sh"']
-RUNTIME_FUNCTIONS = ("cleanup", "die", "end_run_log", "log", "on_error", "on_signal", "require_commands",
-                     "require_integer", "start_run_log", "trap_signals")
+RUNTIME_FUNCTIONS = (
+    "cleanup",
+    "die",
+    "end_run_log",
+    "log",
+    "on_error",
+    "on_signal",
+    "require_commands",
+    "require_integer",
+    "start_run_log",
+    "trap_signals",
+)
 RUNTIME_STATE = ("CLEANUP_PATHS", "INTEGER_PATTERN", "RUN_LOG", "RUN_LOG_DIR")
 
 
@@ -144,7 +194,11 @@ def is_runtime_path(path: str) -> bool:
 
 def runtime_imports(tree: Outline) -> list[Node]:
     """The import lines that name `runtime.sh`, in whatever form (LIB-005 judges the form)."""
-    return [n for n in import_attempts(tree) if n.words_[1].text.strip("'\"").endswith(RUNTIME_FILE)]
+    return [
+        n
+        for n in import_attempts(tree)
+        if n.words_[1].text.strip("'\"").endswith(RUNTIME_FILE)
+    ]
 
 
 def imports_runtime(tree: Outline) -> bool:

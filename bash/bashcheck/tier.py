@@ -1,20 +1,34 @@
+# python-kind: library
 """A script's tier, worked out from its content (TIR-001, TIR-002).
 
-Own code is the non-blank, non-comment lines of the script that are not template: the template is the version
-guard, the `set`, `shopt` and `export` lines, the template constants, the state declarations, the canonical
-functions (found by name), the two traps and `main "$@"`. A library has no tier, nor does a file that does not parse.
+Own code is the non-blank, non-comment lines of the script that are not
+template: the template is the version guard, the `set`, `shopt` and
+`export` lines, the template constants, the state declarations, the
+canonical functions (found by name), the two traps and `main "$@"`. A
+library has no tier, nor does a file that does not parse.
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from .blocks import TEMPLATE_CONSTANTS, TEMPLATE_FUNCTIONS, functions, is_version_guard, top_level
-from .commands import calls, effective_command, first_word
-from .header import header_of
-from .libraries import RUNTIME_FUNCTIONS, RUNTIME_IMPORT, imports_runtime, runtime_imports
-from .options import option_branches
-from .outline import Node
-from .sources import SourceFile
+from bashcheck.blocks import (
+    TEMPLATE_CONSTANTS,
+    TEMPLATE_FUNCTIONS,
+    functions,
+    is_version_guard,
+    top_level,
+)
+from bashcheck.commands import calls, effective_command, first_word
+from bashcheck.header import header_of
+from bashcheck.libraries import (
+    RUNTIME_FUNCTIONS,
+    RUNTIME_IMPORT,
+    imports_runtime,
+    runtime_imports,
+)
+from bashcheck.options import option_branches
+from bashcheck.outline import Node
+from bashcheck.sources import SourceFile
 
 
 def _declared_name(node: Node) -> str:
@@ -46,14 +60,20 @@ def _is_template_command(source: SourceFile, node: Node, word: str) -> bool:
         return _declared_name(node) == "LC_COLLATE"
     if word in ("readonly", "declare"):
         name = _declared_name(node)
-        return name in TEMPLATE_CONSTANTS or (name == "SCRIPT_DIR" and imports_runtime(source.outline))
+        return name in TEMPLATE_CONSTANTS or (
+            name == "SCRIPT_DIR" and imports_runtime(source.outline)
+        )
     exact = _template_words().get(word)
     return exact is not None and [w.text for w in node.words_] == exact
 
 
 def _template_words() -> dict:
     """A top-level command that is the template's when it is exactly these words, by its first word."""
-    return {"source": RUNTIME_IMPORT, "main": ["main", '"$@"'], "trap_signals": ["trap_signals"]}
+    return {
+        "source": RUNTIME_IMPORT,
+        "main": ["main", '"$@"'],
+        "trap_signals": ["trap_signals"],
+    }
 
 
 def _template_lines(source: SourceFile) -> set[int]:
@@ -71,23 +91,33 @@ def own_code_lines(source: SourceFile) -> int:
         return 0
     template = _template_lines(source)
     comments = {c.line for c in tree.comments if c.own_line}
-    return sum(1 for number, text in source.real_lines
-               if text.strip() and number not in comments and number not in template)
+    return sum(
+        1
+        for number, text in source.real_lines
+        if text.strip() and number not in comments and number not in template
+    )
 
 
 def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
-    """TIR-002: the places that make a script at least medium, with what they are: `mktemp`, `trap`, an import of `runtime.sh`, or
-    an option that takes a value."""
+    """TIR-002: the places that make a script at least medium, with what
+    they are: `mktemp`, `trap`, an import of `runtime.sh`, or an option
+    that takes a value."""
     tree = source.outline
     found = []
     for node in calls(tree):
         name = effective_command(node)[0]
         if name in ("mktemp", "trap"):
             found.append((node, f"`{name}`"))
-    found += [(node, "an import of `runtime.sh`") for node in runtime_imports(tree)]
+    found += [
+        (node, "an import of `runtime.sh`") for node in runtime_imports(tree)
+    ]
     main = functions(source).get("main")
     if main is not None:
-        found += [(o.branch, "an option that takes a value") for o in option_branches(main) if o.takes_value]
+        found += [
+            (o.branch, "an option that takes a value")
+            for o in option_branches(main)
+            if o.takes_value
+        ]
     return found
 
 
@@ -98,10 +128,31 @@ def forces_medium(source: SourceFile) -> bool:
 # The functions each tier defines (STX-004).
 TIER_FUNCTIONS = {
     "small": ("log", "die", "usage", "main"),
-    "medium": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup", "on_signal",
-               "trap_signals"),
-    "large": ("log", "die", "usage", "main", "on_error", "start_run_log", "end_run_log", "cleanup", "on_signal",
-              "trap_signals", "require_commands"),
+    "medium": (
+        "log",
+        "die",
+        "usage",
+        "main",
+        "on_error",
+        "start_run_log",
+        "end_run_log",
+        "cleanup",
+        "on_signal",
+        "trap_signals",
+    ),
+    "large": (
+        "log",
+        "die",
+        "usage",
+        "main",
+        "on_error",
+        "start_run_log",
+        "end_run_log",
+        "cleanup",
+        "on_signal",
+        "trap_signals",
+        "require_commands",
+    ),
 }
 
 
@@ -113,7 +164,9 @@ def missing_functions(source: SourceFile, tier: str) -> list[str]:
     return [name for name in TIER_FUNCTIONS[tier] if name not in defined]
 
 
-def tier_of(source: SourceFile, max_small: int, max_medium: int) -> Optional[str]:
+def tier_of(
+    source: SourceFile, max_small: int, max_medium: int
+) -> Optional[str]:
     """small, medium or large; None for a library or a file that does not parse."""
     if source.outline is None or header_of(source).kind == "library":
         return None

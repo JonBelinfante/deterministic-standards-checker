@@ -1,28 +1,67 @@
+# python-kind: library
 """Spacing inside the header of a C-style `for ((init; cond; step))` loop.
 
-The standard says only that the spaces just inside `((` and `))` follow WSP-005. This module also wants
-`for ((i = 0; i < 3; i++))`: one space either side of an operator and after `;` and `,`, none before them, none inside
-brackets. It works out the first place a header differs from that form and which rule names it. The canonical form comes
-from `wanted_gap` and was checked against `shfmt`.
+The standard says only that the spaces just inside `((` and `))` follow
+WSP-005. This module also wants `for ((i = 0; i < 3; i++))`: one space
+either side of an operator and after `;` and `,`, none before them, none
+inside brackets. It works out the first place a header differs from that
+form and which rule names it. The canonical form comes from `wanted_gap`
+and was checked against `shfmt`.
 
-The first fault in a header is the only one reported, as for the other spacing rules.
+The first fault in a header is the only one reported, as for the other
+spacing rules.
 """
 from __future__ import annotations
 
 import re
 from typing import Optional
 
-from .sources import SourceFile
+from bashcheck.sources import SourceFile
 
-OPERATORS = ["<<=", ">>=", "**", "<<", ">>", "<=", ">=", "==", "!=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=",
-             "&=", "|=", "^="]
+OPERATORS = [
+    "<<=",
+    ">>=",
+    "**",
+    "<<",
+    ">>",
+    "<=",
+    ">=",
+    "==",
+    "!=",
+    "&&",
+    "||",
+    "++",
+    "--",
+    "+=",
+    "-=",
+    "*=",
+    "/=",
+    "%=",
+    "&=",
+    "|=",
+    "^=",
+]
 SINGLE = set("+-*/%<>=!~&|^?:,;()")
-OPERATOR_PREFIXES = ("<<<", "<<-", "<<", ">>", "&&", "||", "|&", "|", ">", "<", "&")
+OPERATOR_PREFIXES = (
+    "<<<",
+    "<<-",
+    "<<",
+    ">>",
+    "&&",
+    "||",
+    "|&",
+    "|",
+    ">",
+    "<",
+    "&",
+)
 FUNCTION_HEAD = re.compile(r"^[A-Za-z_][A-Za-z0-9_:.-]*\(\) \{")
 CASE_PATTERN = re.compile(r"^[^\s()]+(?: *\| *[^\s()]+)* *\)")
 UNARY_AFTER = {None, "op", "(", ";", ",", "?", ":"}
 
-Token = tuple[str, str, int, int]  # kind, text, start, end (offsets inside the header)
+Token = tuple[
+    str, str, int, int
+]  # kind, text, start, end (offsets inside the header)
 
 
 def tokenise(header: str) -> list[Token]:
@@ -40,7 +79,14 @@ def tokenise(header: str) -> list[Token]:
             i = j
             continue
         text = next((o for o in OPERATORS if header.startswith(o, i)), c)
-        tokens.append((_operator_kind(text, _starts_expression(tokens)), text, i, i + len(text)))
+        tokens.append(
+            (
+                _operator_kind(text, _starts_expression(tokens)),
+                text,
+                i,
+                i + len(text),
+            )
+        )
         i += len(text)
     return tokens
 
@@ -57,16 +103,23 @@ def _operand_end(header: str, i: int) -> int:
 
 
 def _starts_expression(tokens: list) -> bool:
-    """Whether the next token begins an expression: it is the first, or follows an operator, an opening `(`, `;`, `,`,
-    `?` or `:`."""
+    """Whether the next token begins an expression: it is the first, or
+    follows an operator, an opening `(`, `;`, `,`, `?` or `:`."""
     if not tokens:
         return True
-    return tokens[-1][0] in ("op", "unary", "prefix") or tokens[-1][1] in ("(", ";", ",", "?", ":")
+    return tokens[-1][0] in ("op", "unary", "prefix") or tokens[-1][1] in (
+        "(",
+        ";",
+        ",",
+        "?",
+        ":",
+    )
 
 
 def _operator_kind(text: str, start_like: bool) -> str:
-    """`prefix` or `postfix` for `++` and `--`, `unary` for a sign at the start of an expression, the text itself for
-    `(`, `)`, `;` and `,`, and `op` for anything else."""
+    """`prefix` or `postfix` for `++` and `--`, `unary` for a sign at the
+    start of an expression, the text itself for `(`, `)`, `;` and `,`,
+    and `op` for anything else."""
     if text in ("++", "--"):
         return "prefix" if start_like else "postfix"
     if text in ("+", "-", "!", "~") and start_like:
@@ -80,7 +133,12 @@ def wanted_gap(left: Optional[Token], right: Optional[Token]) -> str:
         return _edge_gap(left, right)
     if left[0] == ";" and right[0] == ";":
         return " "  # an empty part is written `(( ; ; ))`
-    if left[0] in ("(", "unary", "prefix") or right[0] in (")", ";", ",", "postfix"):
+    if left[0] in ("(", "unary", "prefix") or right[0] in (
+        ")",
+        ";",
+        ",",
+        "postfix",
+    ):
         return ""
     return " "
 
@@ -103,9 +161,9 @@ class _Gap:
     def __init__(self, orig: str, printed: str) -> None:
         self.orig, self.printed = orig, printed
         self.at = first_difference(orig, printed)
-        self.left = printed[:min(self.at, len(printed))].rstrip(" ")
-        self.right = printed[min(self.at, len(printed)):].lstrip(" ")
-        self.orig_rest = orig[min(self.at, len(orig)):]
+        self.left = printed[: min(self.at, len(printed))].rstrip(" ")
+        self.right = printed[min(self.at, len(printed)) :].lstrip(" ")
+        self.orig_rest = orig[min(self.at, len(orig)) :]
 
 
 def _line_continuation(g: _Gap) -> bool:
@@ -125,7 +183,9 @@ def _inside_brackets(g: _Gap) -> bool:
 
 
 def _inside_substitution(g: _Gap) -> bool:
-    return g.left.endswith("$(") or (g.right.startswith(")") and g.left.count("$(") > g.left.count(")"))
+    return g.left.endswith("$(") or (
+        g.right.startswith(")") and g.left.count("$(") > g.left.count(")")
+    )
 
 
 def _in_case_pattern(g: _Gap) -> bool:
@@ -138,15 +198,22 @@ def _around_assignment(g: _Gap) -> bool:
 
 
 def _around_operator(g: _Gap) -> bool:
-    return g.left.endswith(OPERATOR_PREFIXES) or g.right.startswith(OPERATOR_PREFIXES)
+    return g.left.endswith(OPERATOR_PREFIXES) or g.right.startswith(
+        OPERATOR_PREFIXES
+    )
 
 
 def _extra_space(g: _Gap) -> bool:
-    return ("  " in g.orig_rest and g.at < len(g.orig) and g.orig[g.at] == " "
-            and (g.at >= len(g.printed) or g.printed[g.at] != " "))
+    return (
+        "  " in g.orig_rest
+        and g.at < len(g.orig)
+        and g.orig[g.at] == " "
+        and (g.at >= len(g.printed) or g.printed[g.at] != " ")
+    )
 
 
-# The first test that holds names the rule, in this order (the first fault in a header is the only one reported).
+# The first test that holds names the rule, in this order (the first
+# fault in a header is the only one reported).
 _RULE_TESTS = (
     ("WSP-007", _line_continuation),
     ("WSP-004", _before_comment),
@@ -188,7 +255,7 @@ def canonical_header(header: str, tokens: list[Token]) -> str:
     sequence = [None] + tokens + [None]
     out = [wanted_gap(None, tokens[0])]
     for left, right in zip(sequence[1:], sequence[2:]):
-        out.append(header[left[2]:left[3]])
+        out.append(header[left[2] : left[3]])
         out.append(wanted_gap(left, right))
     return "".join(out)
 
@@ -204,10 +271,18 @@ def header_faults(source: SourceFile) -> list[tuple[str, int, str]]:
 
 
 def _is_judged_header(node) -> bool:
-    """A C-style `for` header on one line, with its `do` on the same line (a misplaced `do` is reported by LAY-003 and
-    nothing else on such a header)."""
-    one_line = node.kind == "for" and bool(node.arith) and bool(node.arith_parts) and "\n" not in node.arith
-    return one_line and not (node.do_pos is not None and node.do_pos[0] != node.line)
+    """A C-style `for` header on one line, with its `do` on the same line
+    (a misplaced `do` is reported by LAY-003 and nothing else on such a
+    header)."""
+    one_line = (
+        node.kind == "for"
+        and bool(node.arith)
+        and bool(node.arith_parts)
+        and "\n" not in node.arith
+    )
+    return one_line and not (
+        node.do_pos is not None and node.do_pos[0] != node.line
+    )
 
 
 def _masked_header(node, start: int) -> str:
@@ -215,7 +290,10 @@ def _masked_header(node, start: int) -> str:
     header = list(node.arith)
     for part in node.arith_parts:
         if part.kind != "lit":
-            for k in range(part.file_start - start, min(part.file_end - start, len(header))):
+            for k in range(
+                part.file_start - start,
+                min(part.file_end - start, len(header)),
+            ):
                 header[k] = "X"
     return "".join(header)
 
@@ -230,9 +308,19 @@ def _header_fault(source: SourceFile, node) -> Optional[tuple[str, int, str]]:
         return None
     line, column = source.position(start)
     text = source.lines[line - 1]
-    first = column - 1 if text.isascii() else len(text.encode("utf-8")[: column - 1].decode("utf-8", errors="ignore"))
+    first = (
+        column - 1
+        if text.isascii()
+        else len(
+            text.encode("utf-8")[: column - 1].decode("utf-8", errors="ignore")
+        )
+    )
     interior = node.arith
-    printed = text[:first] + canonical_header(interior, tokens) + text[first + len(interior):]
+    printed = (
+        text[:first]
+        + canonical_header(interior, tokens)
+        + text[first + len(interior) :]
+    )
     if printed == text:
         return None
     rule, index = inner_rule(text, printed)

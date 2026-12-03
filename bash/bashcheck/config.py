@@ -1,8 +1,9 @@
+# python-kind: library
 """Configuration: numeric thresholds, and nothing else.
 
-A configuration can tune a limit. It can never enable, disable or reshape a rule
-(PRD F10, section 12, AC5, AC8). The file format is one `name = integer` per line,
-with blank lines and `#` comments allowed.
+A configuration can tune a limit. It can never enable, disable or
+reshape a rule (PRD F10, section 12, AC5, AC8). The file format is one
+`name = integer` per line, with blank lines and `#` comments allowed.
 """
 from __future__ import annotations
 
@@ -37,8 +38,10 @@ NAMES = [f.name for f in fields(Thresholds)]
 
 
 def parse(text: str) -> Thresholds:
-    """Read a configuration over the defaults. An unknown name, a repeated name, a value that is
-    not a non-negative whole number, or any other line is an error that names the line."""
+    """Read a configuration over the defaults. An unknown name, a repeated
+    name, a value that is not a non-negative whole number, or any other
+    line is an error that names the line.
+    """
     values: dict[str, int] = {}
     for number, raw in enumerate(text.split("\n"), 1):
         line = raw.strip()
@@ -54,13 +57,19 @@ def _parse_line(number: int, line: str, values: dict) -> tuple:
     name, equals, value = line.partition("=")
     name, value = name.strip(), value.strip()
     if not equals:
-        raise ConfigError(f"config line {number}: want `name = integer`, got {line!r}")
+        raise ConfigError(
+            f"config line {number}: want `name = integer`, got {line!r}"
+        )
     if name not in NAMES:
-        raise ConfigError(f"config line {number}: {name!r} is not a threshold; configuration can only tune thresholds")
+        raise ConfigError(
+            f"config line {number}: {name!r} is not a threshold; configuration can only tune thresholds"
+        )
     if name in values:
         raise ConfigError(f"config line {number}: {name} is set twice")
     if not value:
         raise ConfigError(f"config line {number}: {name}: value is missing")
     if not (value.isascii() and value.isdigit()):
-        raise ConfigError(f"config line {number}: {name}: {value!r} is not a non-negative whole number")
+        raise ConfigError(
+            f"config line {number}: {name}: {value!r} is not a non-negative whole number"
+        )
     return name, int(value)

@@ -1,22 +1,44 @@
-"""Canonical blocks: does a function or a top-level statement match the reference text in the standard?
+# python-kind: library
+"""Canonical blocks: does a function or a top-level statement match the
+reference text in the standard?
 
-Comparison ignores comments, blank lines and the spaces at the start and end of a line, so a block that is
-the right text in the wrong layout still matches (the layout rules report the layout).
+Comparison ignores comments, blank lines and the spaces at the start and
+end of a line, so a block that is the right text in the wrong layout
+still matches (the layout rules report the layout).
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from .canonical import BLOCKS
-from .outline import Node
-from .sources import SourceFile
+from bashcheck.canonical import BLOCKS
+from bashcheck.outline import Node
+from bashcheck.sources import SourceFile
 
-TEMPLATE_FUNCTIONS = ("log", "die", "on_error", "start_run_log", "end_run_log", "cleanup", "on_signal", "trap_signals",
-                      "require_commands", "require_integer", "usage")
-TEMPLATE_CONSTANTS = ("SCRIPT_NAME", "RUN_LOG", "RUN_LOG_DIR", "INTEGER_PATTERN", "CLEANUP_PATHS")
+TEMPLATE_FUNCTIONS = (
+    "log",
+    "die",
+    "on_error",
+    "start_run_log",
+    "end_run_log",
+    "cleanup",
+    "on_signal",
+    "trap_signals",
+    "require_commands",
+    "require_integer",
+    "usage",
+)
+TEMPLATE_CONSTANTS = (
+    "SCRIPT_NAME",
+    "RUN_LOG",
+    "RUN_LOG_DIR",
+    "INTEGER_PATTERN",
+    "CLEANUP_PATHS",
+)
 
 
-def numbered_code_lines(source: SourceFile, first: int, last: int) -> list[tuple[int, str]]:
+def numbered_code_lines(
+    source: SourceFile, first: int, last: int
+) -> list[tuple[int, str]]:
     """(line number, text) of the lines first..last (1-based) with comments and blank lines removed, each trimmed."""
     tree = source.outline
     trailing = {}
@@ -33,7 +55,9 @@ def numbered_code_lines(source: SourceFile, first: int, last: int) -> list[tuple
             continue
         text = source.lines[number - 1]
         if number in trailing:
-            text = text.encode("utf-8")[: trailing[number] - 1].decode("utf-8", errors="ignore")
+            text = text.encode("utf-8")[: trailing[number] - 1].decode(
+                "utf-8", errors="ignore"
+            )
         text = text.strip()
         if text:
             out.append((number, text))
@@ -51,7 +75,9 @@ def canonical_lines(name: str) -> list[str]:
 
 def matches(source: SourceFile, node: Node, block: str) -> bool:
     """True if the statement is the canonical block of this name (`log`, `trap-err`, ...)."""
-    return code_lines(source, node.line, node.end_line) == canonical_lines(block)
+    return code_lines(source, node.line, node.end_line) == canonical_lines(
+        block
+    )
 
 
 def top_level(source: SourceFile) -> list[Node]:
@@ -68,7 +94,9 @@ def functions(source: SourceFile) -> dict[str, Node]:
     return found
 
 
-def function_is_canonical(source: SourceFile, name: str, block: Optional[str] = None) -> Optional[bool]:
+def function_is_canonical(
+    source: SourceFile, name: str, block: Optional[str] = None
+) -> Optional[bool]:
     """None if there is no top-level function of this name; else whether its text is the canonical block."""
     node = functions(source).get(name)
     if node is None:
@@ -80,15 +108,23 @@ CONFIG_LOAD = '[[ -z "${CONFIG_FILE}" ]] || source "${CONFIG_FILE}"'
 
 
 def is_version_guard(node: Node) -> bool:
-    """True if the statement is an `if` whose first condition uses `BASH_VERSINFO` (the version guard). A comment
-    that mentions the name does not count: only the words of the condition are looked at."""
-    return node.kind == "if" and any("BASH_VERSINFO" in w.text for c in node.branches[0].cond for n in c.walk()
-                                      for w in n.words())
+    """True if the statement is an `if` whose first condition uses
+    `BASH_VERSINFO` (the version guard). A comment that mentions the
+    name does not count: only the words of the condition are looked at.
+    """
+    return node.kind == "if" and any(
+        "BASH_VERSINFO" in w.text
+        for c in node.branches[0].cond
+        for n in c.walk()
+        for w in n.words()
+    )
 
 
 def is_config_load(source: SourceFile, node: Node) -> bool:
     """True if the statement is the canonical line that reads the configuration file (comments are ignored)."""
-    return " ".join(code_lines(source, node.line, node.end_line)) == CONFIG_LOAD
+    return (
+        " ".join(code_lines(source, node.line, node.end_line)) == CONFIG_LOAD
+    )
 
 
 def in_version_guard(node: Node) -> bool:

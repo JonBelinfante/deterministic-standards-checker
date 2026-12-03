@@ -1,14 +1,17 @@
-"""The options a script accepts: the branches of the argument `case` in `main`.
+# python-kind: library
+"""The options a script accepts: the branches of the argument `case` in
+`main`.
 
-A branch is an option when one of its patterns starts with `-` and is not one of the standard patterns
-(`-h`, `--help`, `--`, `-*`). It takes a value when its body reads the next argument (`${2}`) or shifts by two.
+A branch is an option when one of its patterns starts with `-` and is
+not one of the standard patterns (`-h`, `--help`, `--`, `-*`). It takes
+a value when its body reads the next argument (`${2}`) or shifts by two.
 """
 from __future__ import annotations
 
 import re
 from typing import NamedTuple
 
-from .outline import CaseBranch, Node, Word
+from bashcheck.outline import CaseBranch, Node, Word
 
 STANDARD_PATTERNS = ("-h", "--help", "--", "-*", "*")
 _SECOND = re.compile(r"\$\{?2\b")
@@ -45,7 +48,11 @@ def option_branches(main: Node) -> list[OptionBranch]:
 
 def _option_branch(node: Node, branch) -> Optional[OptionBranch]:
     """A `case` branch with option patterns (not `-h`, `--` and the like), and whether it takes a value."""
-    options = [p for p in (p.text for p in branch.patterns) if p.startswith("-") and p not in STANDARD_PATTERNS]
+    options = [
+        p
+        for p in (p.text for p in branch.patterns)
+        if p.startswith("-") and p not in STANDARD_PATTERNS
+    ]
     if not options:
         return None
     text = branch_text(branch)

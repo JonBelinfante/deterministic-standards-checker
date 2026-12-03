@@ -1,21 +1,34 @@
-"""What a function visibly does: facts for FUN-004 (a read-only name must not delete, stop or run unseen code).
+# python-kind: library
+"""What a function visibly does: facts for FUN-004 (a read-only name must
+not delete, stop or run unseen code).
 
-Only what the shell shows is counted. What an external program does with its arguments (`docker rm`, a `psql` command
-that inserts a row) is out of sight, and the standard says so (section 6). Nothing here judges: the rule does.
+Only what the shell shows is counted. What an external program does with
+its arguments (`docker rm`, a `psql` command that inserts a row) is out
+of sight, and the standard says so (section 6). Nothing here judges: the
+rule does.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .commands import command_word, effective_command, is_declaration, is_let, is_lookup, literal
-from .names import read_verb
-from .outline import Node, Outline
+from bashcheck.commands import (
+    command_word,
+    effective_command,
+    is_declaration,
+    is_let,
+    is_lookup,
+    literal,
+)
+from bashcheck.names import read_verb
+from bashcheck.outline import Node, Outline
 
 DELETERS = frozenset(("rm", "rmdir", "unlink", "shred", "truncate"))
 STOPPERS = frozenset(("kill", "pkill", "killall"))
 RUNNERS = frozenset(("eval", "source", "."))
 FIND_RUNS = frozenset(("-exec", "-execdir", "-ok", "-okdir"))
-TESTS_ONLY = frozenset(("-0", "-l", "-L"))  # `kill -0 pid` asks whether a process exists; `kill -l` lists signals
+TESTS_ONLY = frozenset(
+    ("-0", "-l", "-L")
+)  # `kill -0 pid` asks whether a process exists; `kill -l` lists signals
 
 DELETES = "deletes"
 STOPS = "stops a process"
@@ -42,7 +55,11 @@ def local_functions(tree: Outline) -> dict[str, Node]:
 
 def _commands(fn: Node) -> list[Node]:
     """Every simple command inside a function, including those in `$( )` and backticks, in source order."""
-    return [n for n in fn.walk() if n.kind == "simple" and not is_declaration(n) and not is_let(n)]
+    return [
+        n
+        for n in fn.walk()
+        if n.kind == "simple" and not is_declaration(n) and not is_let(n)
+    ]
 
 
 def direct_effects(fn: Node) -> list[Effect]:
@@ -72,7 +89,11 @@ def _effects_of(node: Node, word) -> list[Effect]:
 
 def _stop_effects(node: Node, name: str, args: list) -> list[Effect]:
     """A stopping command, unless it only tests (`exit --help`-style arguments)."""
-    return [] if args and literal(args[0]) in TESTS_ONLY else [Effect(node, STOPS, name)]
+    return (
+        []
+        if args and literal(args[0]) in TESTS_ONLY
+        else [Effect(node, STOPS, name)]
+    )
 
 
 def _find_effects(node: Node, args) -> list[Effect]:
@@ -82,12 +103,18 @@ def _find_effects(node: Node, args) -> list[Effect]:
     if "-delete" in texts:
         found.append(Effect(node, DELETES, "find -delete"))
     for i, text in enumerate(texts):
-        if text in FIND_RUNS and i + 1 < len(texts) and texts[i + 1] in DELETERS:
+        if (
+            text in FIND_RUNS
+            and i + 1 < len(texts)
+            and texts[i + 1] in DELETERS
+        ):
             found.append(Effect(node, DELETES, f"find {text} {texts[i + 1]}"))
     return found
 
 
-def local_calls(fn: Node, functions: dict[str, Node]) -> list[tuple[Node, str]]:
+def local_calls(
+    fn: Node, functions: dict[str, Node]
+) -> list[tuple[Node, str]]:
     """(the command, the function's name) for each call from this function to another function of the file."""
     found = []
     for node in _commands(fn):
@@ -99,9 +126,14 @@ def local_calls(fn: Node, functions: dict[str, Node]) -> list[tuple[Node, str]]:
     return found
 
 
-def reached_effects(name: str, functions: dict[str, Node], seen: frozenset = frozenset()) -> list[Effect]:
-    """The effects of the named function and of the functions it calls, at any depth. A called function that starts
-    with a read verb is judged on its own, so it is not followed. Calls that go round in a circle are followed once."""
+def reached_effects(
+    name: str, functions: dict[str, Node], seen: frozenset = frozenset()
+) -> list[Effect]:
+    """The effects of the named function and of the functions it calls, at
+    any depth. A called function that starts with a read verb is judged
+    on its own, so it is not followed. Calls that go round in a circle
+    are followed once.
+    """
     fn = functions.get(name)
     if fn is None or name in seen:
         return []

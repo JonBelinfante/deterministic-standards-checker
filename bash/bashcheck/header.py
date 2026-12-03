@@ -1,18 +1,31 @@
-"""The header of a script: the shebang and the comment block that declares what the script is.
+# python-kind: library
+"""The header of a script: the shebang and the comment block that declares
+what the script is.
 
-The header is the first block of comment lines before any statement (the shebang line is not part of it).
-Each line of the form `# Name: value` is a field. HDR-001 to HDR-005, REQ-001, TIR and the tier inference read it.
+The header is the first block of comment lines before any statement (the
+shebang line is not part of it). Each line of the form `# Name: value`
+is a field. HDR-001 to HDR-005, REQ-001, TIR and the tier inference read
+it.
 """
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
+import re
 from typing import Optional
 
-from .sources import SourceFile
+from bashcheck.sources import SourceFile
 
-FIELD_NAMES = ("script-kind", "Purpose", "Usage", "Requires", "Depends", "Exit codes")
-_FIELD = re.compile(r"^#\s*(script-kind|Purpose|Usage|Requires|Depends|Exit codes):[ \t]*(.*?)[ \t]*$")
+FIELD_NAMES = (
+    "script-kind",
+    "Purpose",
+    "Usage",
+    "Requires",
+    "Depends",
+    "Exit codes",
+)
+_FIELD = re.compile(
+    r"^#\s*(script-kind|Purpose|Usage|Requires|Depends|Exit codes):[ \t]*(.*?)[ \t]*$"
+)
 
 
 @dataclass(frozen=True)
@@ -67,7 +80,9 @@ def first_statement_line(source: SourceFile) -> int:
 def header_of(source: SourceFile) -> Header:
     lines = source.lines
     shebang = lines[0] if lines and lines[0].startswith("#!") else None
-    block = _comment_block(lines, 2 if shebang is not None else 1, first_statement_line(source))
+    block = _comment_block(
+        lines, 2 if shebang is not None else 1, first_statement_line(source)
+    )
     fields = []
     for number in block:
         m = _FIELD.match(lines[number - 1].strip())
@@ -92,10 +107,16 @@ def _comment_block(lines: list, start: int, limit: int) -> list[int]:
 def executable_tree(source: SourceFile):
     """The outline of an executable that has a statement, else None.
 
-    An executable is any file not declared a library. A file that does not parse, a library, and a file with no
-    statement have nothing for the executable-only rules to check, so those rules are not applicable to them.
+    An executable is any file not declared a library. A file that does
+    not parse, a library, and a file with no statement have nothing for
+    the executable-only rules to check, so those rules are not
+    applicable to them.
     """
     tree = source.outline
-    if tree is None or header_of(source).kind == "library" or not tree.script.body:
+    if (
+        tree is None
+        or header_of(source).kind == "library"
+        or not tree.script.body
+    ):
         return None
     return tree

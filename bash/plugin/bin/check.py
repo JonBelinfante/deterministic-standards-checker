@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Run the bundled Bash checker on files, after checking the file's SHA-256 (decision 019).
+# python-kind: library
+"""Run the bundled Bash checker on files, after checking the file's SHA-256
+(decision 019).
 
-    check.py [--root DIR] [--plan] FILE...    JSON verdict (or, with --plan, the findings grouped by stage and rule)
-    check.py --hook                           read a tool-call record on stdin; check a written .sh file when BASHCHECK_HOOK=1
-    check.py --verify SHA256                  compare bashcheck.pyz with the checksum published in the GitHub Release notes
+    check.py [--root DIR] [--plan] FILE...    JSON verdict (or, with
+    --plan, the findings grouped by stage and rule) check.py --hook
+    read a tool-call record on stdin; check a written .sh file when
+    BASHCHECK_HOOK=1 check.py --verify SHA256                  compare
+    bashcheck.pyz with the checksum published in the GitHub Release
+    notes
 
-The checker's output is passed through unchanged, so the bytes equal the command line's. --plan and --hook only
-regroup or select; they add no rule. Exit codes are the checker's (0 conforms, 1 does not, 2 usage, 3 internal);
-a missing or altered checker file is 3.
-The digest is written into this file at build time and must also match the checksum file beside the checker, so
-replacing the checker takes two changes. This catches damage and a careless swap; it is not protection against someone
+The checker's output is passed through unchanged, so the bytes equal the
+command line's. --plan and --hook only regroup or select; they add no
+rule. Exit codes are the checker's (0 conforms, 1 does not, 2 usage, 3
+internal); a missing or altered checker file is 3. The digest is written
+into this file at build time and must also match the checksum file
+beside the checker, so replacing the checker takes two changes. This
+catches damage and a careless swap; it is not protection against someone
 who can rewrite this whole folder (decision 019).
 """
 import hashlib
@@ -22,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHECKER = os.path.join(HERE, "bashcheck.pyz")
 STAGES = os.path.join(os.path.dirname(HERE), "data", "stages.json")
 STAGE_NAMES = {1: "Input", 2: "Format", 3: "Structure", 4: "Constructs"}
-# Written into this file by tools/build_plugin.py. In the source tree it stays "unbuilt", which never matches.
+# Written into this file by tools/build_plugin.py. In the source tree it
+# stays "unbuilt", which never matches.
 EXPECTED_SHA256 = "unbuilt"
 
 
@@ -38,15 +46,28 @@ def checker_is_intact() -> bool:
 
 
 def run_checker(root: str, files: list, form: str):
-    command = [sys.executable, "-B", CHECKER, "check", "--root", root, "--format", form] + files
+    command = [
+        sys.executable,
+        "-B",
+        CHECKER,
+        "check",
+        "--root",
+        root,
+        "--format",
+        form,
+    ] + files
     return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
 def verify(arguments: list) -> int:
     """Compare the checker file with a checksum the caller got from outside this folder (the Release notes)."""
     published = arguments[0].strip().lower() if len(arguments) == 1 else ""
-    if len(published) != 64 or any(c not in "0123456789abcdef" for c in published):
-        sys.stderr.write("usage: check.py --verify SHA256   (64 hexadecimal digits, from the GitHub Release notes)\n")
+    if len(published) != 64 or any(
+        c not in "0123456789abcdef" for c in published
+    ):
+        sys.stderr.write(
+            "usage: check.py --verify SHA256   (64 hexadecimal digits, from the GitHub Release notes)\n"
+        )
         return 2
     try:
         with open(CHECKER, "rb") as f:
@@ -55,7 +76,9 @@ def verify(arguments: list) -> int:
         sys.stderr.write("check.py: bashcheck.pyz is missing\n")
         return 3
     if actual != published:
-        sys.stderr.write(f"check.py: bashcheck.pyz is {actual}, not the published {published}\n")
+        sys.stderr.write(
+            f"check.py: bashcheck.pyz is {actual}, not the published {published}\n"
+        )
         return 3
     sys.stdout.write(f"bashcheck.pyz matches the published SHA-256 {actual}\n")
     return 0
@@ -72,11 +95,15 @@ def plan(verdict: dict) -> str:
     lines = [f"{verdict['summary']} Fix one group, then run the check again."]
     for (stage, rule), items in sorted(groups.items()):
         first = items[0][1]
-        lines.append(f"\nStage {stage} ({STAGE_NAMES[stage]}) {rule}: {len(items)} finding(s)")
+        lines.append(
+            f"\nStage {stage} ({STAGE_NAMES[stage]}) {rule}: {len(items)} finding(s)"
+        )
         lines.append(f"  Fix: {first['fix']}")
         for path, finding in items:
             where = finding["location"]
-            lines.append(f"  {path}:{where['line']}:{where['column']}  {finding['detail']}")
+            lines.append(
+                f"  {path}:{where['line']}:{where['column']}  {finding['detail']}"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -100,7 +127,9 @@ def main(argv: list) -> int:
     if argv[:1] == ["--verify"]:
         return verify(argv[1:])
     if not checker_is_intact():
-        sys.stderr.write("check.py: bashcheck.pyz is missing or does not match bashcheck.pyz.sha256\n")
+        sys.stderr.write(
+            "check.py: bashcheck.pyz is missing or does not match bashcheck.pyz.sha256\n"
+        )
         return 3
     if argv == ["--hook"]:
         return hook()

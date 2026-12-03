@@ -1,12 +1,14 @@
+# python-kind: library
 """Which function calls which, and which functions the traps run.
 
-The text of a `trap` is parsed as a script (never run) to find the commands it calls.
+The text of a `trap` is parsed as a script (never run) to find the
+commands it calls.
 """
 from __future__ import annotations
 
 
-from .commands import calls, command_name, effective_command, literal
-from .outline import Node, Outline, ParseError, parse
+from bashcheck.commands import calls, command_name, effective_command, literal
+from bashcheck.outline import Node, Outline, ParseError, parse
 
 
 def trap_actions(tree: Outline) -> list[tuple[Node, list[str]]]:
@@ -24,7 +26,11 @@ def trap_actions(tree: Outline) -> list[tuple[Node, list[str]]]:
 
 def _action_names(args: list):
     """The names of the commands that the action of a `trap` calls, or None when it has no action or does not parse."""
-    operands = [a for a in args if not (literal(a) or "").startswith("-") or literal(a) == "-"]
+    operands = [
+        a
+        for a in args
+        if not (literal(a) or "").startswith("-") or literal(a) == "-"
+    ]
     if len(operands) < 2:
         return None
     text = _action_text(operands[0])
@@ -40,7 +46,8 @@ def _names_called(text: str):
 
 
 def _action_text(word):
-    """The text of a trap's action: its value, or the inside of a double-quoted word (`"on_signal ${name}"` still calls
+    """The text of a trap's action: its value, or the inside of a
+    double-quoted word (`"on_signal ${name}"` still calls
     `on_signal`)."""
     text = word.static_value()
     if text is None and word.text.startswith('"') and word.text.endswith('"'):

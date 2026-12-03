@@ -1,21 +1,29 @@
-"""The verdict: what the checker says, in a form a machine can read and a person can read.
+# python-kind: library
+"""The verdict: what the checker says, in a form a machine can read and a
+person can read.
 
-The shape is the shared contract of PRD section 11: every finding carries its rule, principles,
-location, reason, how to fix it and its result. The wording of the overall result is "conforms to
-standard X, version Y", never "this script is good" (AC11). Pass or fail only (F4).
+The shape is the shared contract of PRD section 11: every finding
+carries its rule, principles, location, reason, how to fix it and its
+result. The wording of the overall result is "conforms to standard X,
+version Y", never "this script is good" (AC11). Pass or fail only (F4).
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
+import json
 from typing import Any, Optional
 
 PASS, FAIL = "pass", "fail"
 
-# What a rule did on a file (recorded for the optional trail, decision 017).
+# What a rule did on a file (recorded for the optional trail, decision
+# 017).
 CLEAN, FINDINGS, NOT_APPLICABLE = "clean", "findings", "not-applicable"
 # Why a rule did not apply.
-OUTSIDE_TIER, NO_TREE, NOTHING_TO_CHECK = "outside-tier", "no-tree", "nothing-to-check"
+OUTSIDE_TIER, NO_TREE, NOTHING_TO_CHECK = (
+    "outside-tier",
+    "no-tree",
+    "nothing-to-check",
+)
 
 
 @dataclass
@@ -26,7 +34,9 @@ class RuleRecord:
     stage: int
     outcome: str  # CLEAN, FINDINGS or NOT_APPLICABLE
     reason: Optional[str] = None  # only for NOT_APPLICABLE
-    at: list[tuple[int, int]] = field(default_factory=list)  # (line, column) of each finding, in order
+    at: list[tuple[int, int]] = field(
+        default_factory=list
+    )  # (line, column) of each finding, in order
 
 
 @dataclass
@@ -60,7 +70,8 @@ class FileVerdict:
     findings: list[Finding] = field(default_factory=list)
     rules_applied: list[str] = field(default_factory=list)
     rules_not_applicable: list[str] = field(default_factory=list)
-    # For the optional trail only. They are not in the text or JSON form of the verdict.
+    # For the optional trail only. They are not in the text or JSON form
+    # of the verdict.
     sha256: str = ""
     size: int = 0
     parsed: bool = True
@@ -105,13 +116,19 @@ class Verdict:
             f.result = FAIL if f.findings else PASS
             failed += bool(f.findings)
         self.result = FAIL if failed else PASS
-        self.summary = _summary(len(self.files), failed, self._standard_phrase()) + self._coverage_note()
+        self.summary = (
+            _summary(len(self.files), failed, self._standard_phrase())
+            + self._coverage_note()
+        )
 
     def _standard_phrase(self) -> str:
         return f"the {self.standard_name}, version {self.standard_version}"
 
     def _coverage_note(self) -> str:
-        if self.rules_in_standard == 0 or self.rules_checked >= self.rules_in_standard:
+        if (
+            self.rules_in_standard == 0
+            or self.rules_checked >= self.rules_in_standard
+        ):
             return ""
         return f" Rules checked: {self.rules_checked} of {self.rules_in_standard}."
 
@@ -119,9 +136,15 @@ class Verdict:
         return {
             "checker": self.checker,
             "checkerVersion": self.checker_version,
-            "standard": {"name": self.standard_name, "version": self.standard_version},
+            "standard": {
+                "name": self.standard_name,
+                "version": self.standard_version,
+            },
             "constitutionVersion": self.constitution_version,
-            "parser": {"name": self.parser_name, "version": self.parser_version},
+            "parser": {
+                "name": self.parser_name,
+                "version": self.parser_version,
+            },
             "config": self.config,
             "rulesInStandard": self.rules_in_standard,
             "rulesChecked": self.rules_checked,
@@ -131,26 +154,39 @@ class Verdict:
             "files": [f.to_dict() for f in self.files],
         }
 
-    # -- the two forms -------------------------------------------------------------------
+    # -- the two forms
+    # -------------------------------------------------------------------
     def render_json(self) -> str:
         return json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n"
 
     def render_text(self) -> str:
-        out = [f"{self.checker} {self.checker_version} | {self.standard_name} version {self.standard_version}"
-               f" | constitution version {self.constitution_version}"
-               f" | rules checked {self.rules_checked} of {self.rules_in_standard}\n"]
+        out = [
+            f"{self.checker} {self.checker_version} | {self.standard_name} version {self.standard_version}"
+            f" | constitution version {self.constitution_version}"
+            f" | rules checked {self.rules_checked} of {self.rules_in_standard}\n"
+        ]
         for f in self.files:
             for fd in f.findings:
-                principles = ", ".join(f"{p['id']} {p['name']}" for p in fd.principles)
-                out.append(f"\n{f.path}:{fd.line}:{fd.column}  {fd.rule}  ({principles})\n")
-                out.append(f"  Found: {fd.detail}\n  Why: {fd.reason}\n  Fix: {fd.fix}\n")
+                principles = ", ".join(
+                    f"{p['id']} {p['name']}" for p in fd.principles
+                )
+                out.append(
+                    f"\n{f.path}:{fd.line}:{fd.column}  {fd.rule}  ({principles})\n"
+                )
+                out.append(
+                    f"  Found: {fd.detail}\n  Why: {fd.reason}\n  Fix: {fd.fix}\n"
+                )
         out.append("\n")
         for f in self.files:
             if f.result == PASS:
-                out.append(f"{f.path} conforms to {self._standard_phrase()}.\n")
+                out.append(
+                    f"{f.path} conforms to {self._standard_phrase()}.\n"
+                )
             else:
                 n = len(f.findings)
-                out.append(f"{f.path} does not conform to {self._standard_phrase()} ({n} finding{'' if n == 1 else 's'}).\n")
+                out.append(
+                    f"{f.path} does not conform to {self._standard_phrase()} ({n} finding{'' if n == 1 else 's'}).\n"
+                )
         note = self._coverage_note().strip()
         if note:
             out.append(note + "\n")

@@ -1,15 +1,18 @@
-"""The rule catalogue: why each rule exists, how to fix it, which principles it serves.
+# python-kind: library
+"""The rule catalogue: why each rule exists, how to fix it, which
+principles it serves.
 
-Read from `bashcheck/data/rules.json`, the single source of the rule texts (PRD F10, AC5).
-A rule class holds none of this; the orchestrator joins the two.
+Read from `bashcheck/data/rules.json`, the single source of the rule
+texts (PRD F10, AC5). A rule class holds none of this; the orchestrator
+joins the two.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import json
-import pkgutil
-from dataclasses import dataclass
 from pathlib import Path
+import pkgutil
 from typing import Optional
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "data" / "rules.json"
@@ -44,17 +47,25 @@ class RuleInfo:
 
 class Catalogue:
     def __init__(self, data: dict, sha256: str = "") -> None:
-        """Check the rule data and index the rules by ID. Data that is malformed, repeats an ID, cites an unknown
-        principle, tier or profile, or leaves a text, reason or fix empty is refused (PRD F10)."""
+        """Check the rule data and index the rules by ID. Data that is
+        malformed, repeats an ID, cites an unknown principle, tier or
+        profile, or leaves a text, reason or fix empty is refused (PRD
+        F10).
+        """
         self.sha256 = sha256  # the SHA-256 of the rule data's bytes: which rule texts a result came from (the trail)
         try:
             self.standard_name: str = data["standard"]["name"]
             self.standard_version: int = data["standard"]["version"]
             self.constitution_version: int = data["constitutionVersion"]
-            self.principles: dict[str, Principle] = {p["id"]: Principle(p["id"], p["name"]) for p in data["principles"]}
+            self.principles: dict[str, Principle] = {
+                p["id"]: Principle(p["id"], p["name"])
+                for p in data["principles"]
+            }
             self.rules: list[RuleInfo] = [RuleInfo(**r) for r in data["rules"]]
         except (KeyError, TypeError) as error:
-            raise CatalogueError(f"rules.json is malformed: {error}") from error
+            raise CatalogueError(
+                f"rules.json is malformed: {error}"
+            ) from error
         self._by_id: dict[str, RuleInfo] = {}
         for rule in self.rules:
             if rule.id in self._by_id:
@@ -64,12 +75,19 @@ class Catalogue:
 
     def _check_rule(self, rule: "RuleInfo") -> None:
         """Refuse a rule whose tiers, profile or principles are not known, or whose text, reason or fix is empty."""
-        for label, value, allowed in (("tiers", rule.tiers, TIERS), ("profile", rule.profile, PROFILES)):
+        for label, value, allowed in (
+            ("tiers", rule.tiers, TIERS),
+            ("profile", rule.profile, PROFILES),
+        ):
             if value not in allowed:
-                raise CatalogueError(f"rule {rule.id}: {label} {value!r} is not one of {allowed}")
+                raise CatalogueError(
+                    f"rule {rule.id}: {label} {value!r} is not one of {allowed}"
+                )
         for principle in rule.principles:
             if principle not in self.principles:
-                raise CatalogueError(f"rule {rule.id} cites unknown principle {principle}")
+                raise CatalogueError(
+                    f"rule {rule.id} cites unknown principle {principle}"
+                )
         for field in ("text", "why", "fix"):
             if not getattr(rule, field).strip():
                 raise CatalogueError(f"rule {rule.id} has no {field}")
@@ -82,7 +100,9 @@ class Catalogue:
         else:
             with open(path, "rb") as f:
                 raw = f.read()
-        return cls(json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest())
+        return cls(
+            json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
+        )
 
     def rule(self, rule_id: str) -> RuleInfo:
         """A rule by full ID (BSH-FMT-001) or short ID (FMT-001). KeyError if there is none."""

@@ -1,4 +1,6 @@
-"""Facts about statements and words that several rules need: where a statement sits, what a word assigns or expands.
+# python-kind: library
+"""Facts about statements and words that several rules need: where a
+statement sits, what a word assigns or expands.
 
 Nothing here judges. The rules do that.
 """
@@ -7,16 +9,17 @@ from __future__ import annotations
 import re
 from typing import Iterator, Optional
 
-from .commands import literal
-from .outline import Node, Part, Word
+from bashcheck.commands import literal
+from bashcheck.outline import Node, Part, Word
 
 _ASSIGNED = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(\[[^\]]*\])?(\+?)=")
 _PARAM_NAME = re.compile(r"^\$\{?[#!]?([A-Za-z_][A-Za-z0-9_]*)")
 
 
 def iter_parts(parts) -> Iterator[Part]:
-    """Every part of a word, and every part nested inside quotes, expansions and arrays. A command inside
-    `$( )` is not entered: its commands are statements of their own."""
+    """Every part of a word, and every part nested inside quotes,
+    expansions and arrays. A command inside `$( )` is not entered: its
+    commands are statements of their own."""
     for p in parts:
         yield p
         if p.kind in ("dq", "param", "arith") and p.inner:
@@ -44,18 +47,26 @@ def assigned_name(word: Word) -> Optional[str]:
 
 
 def assignment_words(node: Node) -> list[Word]:
-    """The assignment words of a simple command: its prefix assignments and the `name=value` words after a
-    declaration command (`local x=1`)."""
+    """The assignment words of a simple command: its prefix assignments and
+    the `name=value` words after a declaration command (`local x=1`)."""
     if node.kind != "simple":
         return []
     words = list(node.assigns)
-    if node.words_ and node.words_[0].text in ("local", "declare", "typeset", "readonly", "export"):
+    if node.words_ and node.words_[0].text in (
+        "local",
+        "declare",
+        "typeset",
+        "readonly",
+        "export",
+    ):
         words += [w for w in node.words_[1:] if assigned_name(w)]
     return words
 
 
 def has_command_substitution(word: Word) -> bool:
-    return any(p.kind in ("cmdsub", "backtick") for p in iter_parts(word.parts))
+    return any(
+        p.kind in ("cmdsub", "backtick") for p in iter_parts(word.parts)
+    )
 
 
 def enclosing_simple(node: Node) -> Optional[Node]:
@@ -80,21 +91,31 @@ def sibling_list(node: Node) -> list[Node]:
 
 def next_statement(node: Node) -> Optional[Node]:
     lst = sibling_list(node)
-    index = [item is node for item in lst].index(True)  # sibling_list always holds the node
+    index = [item is node for item in lst].index(
+        True
+    )  # sibling_list always holds the node
     return lst[index + 1] if index + 1 < len(lst) else None
 
 
 def function_body(fn: Node) -> list[Node]:
     """The statements directly in a function's body."""
     body = fn.body_node
-    return list(body.body) if body is not None and body.kind in ("group", "subshell") else [body]
+    return (
+        list(body.body)
+        if body is not None and body.kind in ("group", "subshell")
+        else [body]
+    )
 
 
 def after_locals(statements: list[Node]) -> list[Node]:
     """The statements left when the leading `local` declarations are taken off."""
     i = 0
-    while i < len(statements) and statements[i].kind == "simple" and statements[i].words_ \
-            and statements[i].words_[0].text == "local":
+    while (
+        i < len(statements)
+        and statements[i].kind == "simple"
+        and statements[i].words_
+        and statements[i].words_[0].text == "local"
+    ):
         i += 1
     return statements[i:]
 
@@ -115,8 +136,9 @@ def enclosing_function(node: Node) -> Optional[str]:
 
 
 class Write:
-    """One place a statement sets a variable: its name, where, and by what (`assign`, `prefix`, `local`, `declare`,
-    `readonly`, `export`, `for`, `read`, `mapfile`, `printf`, `getopts`)."""
+    """One place a statement sets a variable: its name, where, and by what
+    (`assign`, `prefix`, `local`, `declare`, `readonly`, `export`,
+    `for`, `read`, `mapfile`, `printf`, `getopts`)."""
 
     __slots__ = ("name", "line", "col", "how")
 
@@ -132,13 +154,22 @@ _NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 def writes(node: Node) -> list[Write]:
     """The variables this statement sets (not those set inside commands nested in its words)."""
     if node.kind in ("for", "select"):
-        return [Write(node.var, node.line, node.col, "for")] if node.var else []
+        return (
+            [Write(node.var, node.line, node.col, "for")] if node.var else []
+        )
     if node.kind != "simple":
         return []
     out: list[Write] = []
     prefix = bool(node.words_)
     for w in node.assigns:
-        out.append(Write(assigned_name(w), w.line, w.col, "prefix" if prefix else "assign"))
+        out.append(
+            Write(
+                assigned_name(w),
+                w.line,
+                w.col,
+                "prefix" if prefix else "assign",
+            )
+        )
     if node.words_:
         out += _command_writes(literal(node.words_[0]) or "", node.words_[1:])
     return out
@@ -194,14 +225,21 @@ def _read_item(text: str, w: Word, args: list[Word]) -> tuple:
     if text.startswith("-") and text != "-":
         name_word = _array_name_after_a(text, w, args)
         if name_word is not None:
-            return Write(literal(name_word), name_word.line, name_word.col, "read"), True
+            return (
+                Write(
+                    literal(name_word), name_word.line, name_word.col, "read"
+                ),
+                True,
+            )
         return None, bool(text[1:] and text[-1] in _READ_VALUE_OPTIONS)
     if _NAME.match(text):
         return Write(text, w.line, w.col, "read"), False
     return None, False
 
 
-def _array_name_after_a(option: str, word: Word, args: list[Word]) -> Optional[Word]:
+def _array_name_after_a(
+    option: str, word: Word, args: list[Word]
+) -> Optional[Word]:
     """For `read -a name`: the word that names the array, when `option` ends in `a` and a plain name follows."""
     letters = option[1:]
     if not letters or letters[-1] in _READ_VALUE_OPTIONS or letters[-1] != "a":
@@ -226,7 +264,9 @@ def _mapfile_writes(args: list[Word]) -> list[Write]:
             names.append(w)
     if not names:
         return []
-    return [Write(literal(names[-1]), names[-1].line, names[-1].col, "mapfile")]
+    return [
+        Write(literal(names[-1]), names[-1].line, names[-1].col, "mapfile")
+    ]
 
 
 def _printf_writes(args: list[Word]) -> list[Write]:
