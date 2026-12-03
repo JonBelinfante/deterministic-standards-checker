@@ -26,6 +26,8 @@ from bashcheck.statements import (
     words_of,
 )
 
+_SIMPLE = "simple"
+
 
 def _inside_substitution(node: Node) -> bool:
     return enclosing_simple(node) is not None
@@ -36,7 +38,7 @@ def _in_subshell(node: Node) -> bool:
     while parent is not None:
         if parent.kind == "subshell":
             return True
-        if parent.kind == "simple":
+        if parent.kind == _SIMPLE:
             return False  # a command substitution starts a new context
         parent = parent.parent
     return False
@@ -132,7 +134,7 @@ def _pid_word(follower):
     """
     if (
         follower is not None
-        and follower.kind == "simple"
+        and follower.kind == _SIMPLE
         and len(follower.assigns) == 1
         and not follower.words_
         and follower.assigns[0].text.endswith("=$!")
@@ -151,7 +153,7 @@ def _scope(node: Node) -> Node:
 def _declared_local(scope: Node, before: Node, name: str) -> bool:
     for node in scope.walk(into_substitutions=False):
         if (
-            node.kind == "simple"
+            node.kind == _SIMPLE
             and words_of(node)[:1] == ["local"]
             and (node.line, node.col) < (before.line, before.col)
         ):
@@ -186,7 +188,7 @@ def _waited_for(scope: Node, name: str) -> bool:
 def _is_wait(n: Node, target: str) -> bool:
     while n.kind == "pipeline" and len(n.stages) == 1:
         n = n.stages[0]
-    return n.kind == "simple" and words_of(n)[:2] == ["wait", target]
+    return n.kind == _SIMPLE and words_of(n)[:2] == ["wait", target]
 
 
 def _node_waits(n: Node, target: str) -> bool:
@@ -236,7 +238,7 @@ class Sub003(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "simple":
+            if node.kind == _SIMPLE:
                 name = command_name(node)
                 if name in ("disown", "nohup", "coproc"):
                     outcome.applicable = True

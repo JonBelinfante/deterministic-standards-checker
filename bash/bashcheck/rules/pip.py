@@ -13,6 +13,10 @@ from bashcheck.outline import Outline
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 
+_LATER_STAGE_OFFSET = 3
+
+_PIPELINE = "pipeline"
+
 LOOPS = ("while", "until", "for", "select")
 
 
@@ -64,7 +68,7 @@ class Pip001(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "pipeline" or len(node.stages) <= 2:
+            if node.kind != _PIPELINE or len(node.stages) <= 2:
                 continue
             outcome.applicable = True
             base = _indent(source, node.stages[0].line)
@@ -80,7 +84,7 @@ class Pip001(TreeRule):
                 # a pipe that ends its line leaves the next stage on a
                 # later line
                 follower = node.stages[index + 1]
-                if follower.col != base + 3:
+                if follower.col != base + _LATER_STAGE_OFFSET:
                     fault = (
                         follower.line,
                         follower.col,
@@ -200,7 +204,7 @@ class Pip005(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "pipeline":
+            if node.kind != _PIPELINE:
                 continue
             outcome.applicable = True
             first = node.stages[0]
@@ -235,7 +239,7 @@ class Pip006(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "pipeline":
+            if node.kind == _PIPELINE:
                 outcome.applicable = True
                 for stage in node.stages:
                     if stage.kind in LOOPS:

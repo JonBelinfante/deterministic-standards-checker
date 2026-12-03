@@ -27,6 +27,12 @@ from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.writes import Write, writes
 
+_MIN_WORD_LENGTH = 3
+
+_FUNCTION = "function"
+_PREFIX = "prefix"
+_UNDERSCORE = "_"
+
 LOWER_SNAKE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
 NAMESPACED = re.compile(r"^[a-z][a-z0-9_]*::[a-z][a-z0-9_]*$")
@@ -55,7 +61,7 @@ class Nam001(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "function":
+            if node.kind == _FUNCTION:
                 outcome.applicable = True
                 if not (
                     LOWER_SNAKE.match(node.name) or NAMESPACED.match(node.name)
@@ -86,7 +92,7 @@ def _judged_writes(node: Node) -> list[Write]:
         w
         for w in writes(node)
         if not (
-            w.how == "prefix" or (w.how == "export" and w.name == "LC_COLLATE")
+            w.how == _PREFIX or (w.how == "export" and w.name == "LC_COLLATE")
         )
     ]
 
@@ -136,10 +142,10 @@ class Nam002(TreeRule):
         """
         outcome = Outcome()
         for top in tree.script.body:
-            if top.kind == "function":
+            if top.kind == _FUNCTION:
                 continue
             for node in top.walk_outside_functions():
-                if node.kind == "function":
+                if node.kind == _FUNCTION:
                     continue
                 for w in _judged_writes(node):
                     outcome.applicable = True
@@ -165,7 +171,7 @@ def _judge_write(fn, w, declared: set[str]) -> list[Finding]:
     """
     if w.how == "local":
         declared.add(w.name)
-        misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
+        misnamed = not LOWER_SNAKE.match(w.name) and w.name != _UNDERSCORE
         return (
             [Finding(w.line, w.col, f"`{w.name}` is not lower_snake_case")]
             if misnamed
@@ -210,11 +216,11 @@ class Nam003(TreeRule):
             What the rule found.
         """
         outcome = Outcome()
-        for fn in (n for n in tree.walk() if n.kind == "function"):
+        for fn in (n for n in tree.walk() if n.kind == _FUNCTION):
             declared = set()
             for node in fn.walk():
                 for w in writes(node):
-                    if w.how == "prefix":
+                    if w.how == _PREFIX:
                         continue
                     outcome.applicable = True
                     outcome.findings += _judge_write(fn, w, declared)
@@ -225,9 +231,9 @@ class Nam003(TreeRule):
 def _is_single_letter(w) -> bool:
     return (
         len(w.name) == 1
-        and w.name != "_"
+        and w.name != _UNDERSCORE
         and w.name not in LOOP_COUNTERS
-        and w.how != "prefix"
+        and w.how != _PREFIX
     )
 
 
@@ -251,7 +257,7 @@ class Nam004(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind == "function" and len(node.name) == 1:
+            if node.kind == _FUNCTION and len(node.name) == 1:
                 outcome.applicable = True
                 outcome.findings.append(
                     Finding(
@@ -326,7 +332,7 @@ def _problem(name: str):
 
 def _underscore_problem(name: str):
     for part in name_parts(name):
-        if part.startswith("_") or part.endswith("_"):
+        if part.startswith(_UNDERSCORE) or part.endswith(_UNDERSCORE):
             return "a function name does not start or end with an underscore"
     return None
 
@@ -337,7 +343,7 @@ def _word_problem(name: str):
             return (
                 f"`{word}` is a letter with digits, or only digits, not a word"
             )
-        if len(word) < 3 and word not in SHORT_WORDS:
+        if len(word) < _MIN_WORD_LENGTH and word not in SHORT_WORDS:
             return f"`{word}` is too short to say anything"
     return None
 
@@ -365,7 +371,7 @@ class Nam006(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "function":
+            if node.kind != _FUNCTION:
                 continue
             outcome.applicable = True
             problem = _problem(node.name)
@@ -403,7 +409,7 @@ class Nam007(TreeRule):
         """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "function":
+            if node.kind != _FUNCTION:
                 continue
             outcome.applicable = True
             vague = [

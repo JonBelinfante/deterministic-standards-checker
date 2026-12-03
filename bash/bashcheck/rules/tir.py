@@ -28,6 +28,8 @@ from bashcheck.tier import (
     tier_of,
 )
 
+_SMALL = "small"
+
 SMALL_MAIN_MESSAGE = '"unknown option: ${1} (try --help)"'
 SMALL_RUN_LOG = ["readonly", 'RUN_LOG="${RUN_LOG_DIR}/${SCRIPT_NAME}.log"']
 
@@ -57,9 +59,9 @@ class Tir001(Rule):
         by_size = (
             "large"
             if lines > config.max_medium_lines
-            else "medium" if lines > config.max_small_lines else "small"
+            else "medium" if lines > config.max_small_lines else _SMALL
         )
-        if by_size == "small":
+        if by_size == _SMALL:
             return Outcome()
         missing = missing_functions(source, by_size)
         if missing:
@@ -151,7 +153,7 @@ class Tir003(Rule):
         if (
             tree is None
             or tier_of(source, config.max_small_lines, config.max_medium_lines)
-            != "small"
+            != _SMALL
         ):
             return Outcome()
         findings = []
@@ -268,7 +270,7 @@ class Tir004(Rule):
         if (
             main is None
             or tier_of(source, config.max_small_lines, config.max_medium_lines)
-            != "small"
+            != _SMALL
         ):
             return Outcome()
         finding = _shape_finding(main)

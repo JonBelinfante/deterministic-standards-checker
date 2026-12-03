@@ -35,17 +35,27 @@ from bashcheck.statements import (
 from bashcheck.tables import secret_like
 from bashcheck.writes import writes
 
+_LOG_WORDS = 3  # `log`, the level and the message
+
+_MAIN = "main"
+_START_RUN_LOG = "start_run_log"
+_RUN_LOG = "RUN_LOG"
+_LOG = "log"
+_ON_ERROR = "on_error"
+_END_RUN_LOG = "end_run_log"
+_TRAP_SIGNALS = "trap_signals"
+
 CANONICAL_FUNCTIONS = (
-    "log",
+    _LOG,
     "die",
-    "on_error",
+    _ON_ERROR,
     "require_commands",
     "require_integer",
-    "start_run_log",
-    "end_run_log",
+    _START_RUN_LOG,
+    _END_RUN_LOG,
     "cleanup",
     "on_signal",
-    "trap_signals",
+    _TRAP_SIGNALS,
 )
 LEVELS = ("INFO", "WARN", "ERROR")
 
@@ -87,11 +97,11 @@ def _assignments(node: Node, message: str) -> list[Finding]:
     """
     findings, seen = [], set()
     for word in assignment_words(node):
-        if assigned_name(word) == "RUN_LOG":
+        if assigned_name(word) == _RUN_LOG:
             seen.add((word.line, word.col))
             findings.append(Finding(word.line, word.col, message))
     for write in writes(node):
-        if write.name == "RUN_LOG" and (write.line, write.col) not in seen:
+        if write.name == _RUN_LOG and (write.line, write.col) not in seen:
             findings.append(Finding(write.line, write.col, message))
     return findings
 
@@ -99,7 +109,7 @@ def _assignments(node: Node, message: str) -> list[Finding]:
 def _start_findings(main) -> list[Finding]:
     target = _first_statement(main)
     if not (
-        _command(target, "start_run_log")
+        _command(target, _START_RUN_LOG)
         and [w.text for w in target.words_[1:]] == ['"$@"']
     ):
         where = target or main
@@ -132,12 +142,12 @@ class Obs001(Rule):
             What the rule found.
         """
         fns = functions(source)
-        main, starter = fns.get("main"), fns.get("start_run_log")
+        main, starter = fns.get(_MAIN), fns.get(_START_RUN_LOG)
         if main is None and starter is None:
             return Outcome()
         findings = []
         if starter is not None and not matches(
-            source, starter, "start_run_log"
+            source, starter, _START_RUN_LOG
         ):
             findings.append(
                 Finding(
@@ -157,7 +167,7 @@ def _declaration(tree):
             node
             for node in tree.script.body
             if any(
-                assigned_name(w) == "RUN_LOG" for w in assignment_words(node)
+                assigned_name(w) == _RUN_LOG for w in assignment_words(node)
             )
         ),
         None,
@@ -232,7 +242,7 @@ class Obs002(Rule):
         for node in tree.walk():
             if (
                 node is declaration
-                or enclosing_function(node) == "start_run_log"
+                or enclosing_function(node) == _START_RUN_LOG
             ):
                 continue
             findings += _assignments(
@@ -253,9 +263,9 @@ def _call_findings(node: Node) -> tuple[bool, list[Finding]]:
     Returns:
         Whether the call is a logging call, and its findings.
     """
-    if command_name(node) == "log":
+    if command_name(node) == _LOG:
         level = literal(node.words_[1]) if len(node.words_) > 1 else None
-        bad = len(node.words_) != 3 or level not in LEVELS
+        bad = len(node.words_) != _LOG_WORDS or level not in LEVELS
         return True, (
             [
                 Finding(
@@ -282,7 +292,7 @@ def _run_log_writes(node) -> list[Finding]:
     Returns:
         The findings.
     """
-    if enclosing_function(node) == "log":
+    if enclosing_function(node) == _LOG:
         return []
     return [
         Finding(
@@ -292,9 +302,7 @@ def _run_log_writes(node) -> list[Finding]:
         )
         for redirect in node.redirs
         if redirect.target is not None
-        and any(
-            param_name(p) == "RUN_LOG" for p in expansions(redirect.target)
-        )
+        and any(param_name(p) == _RUN_LOG for p in expansions(redirect.target))
     ]
 
 
@@ -344,7 +352,7 @@ def _trap_findings(source: SourceFile, tree) -> list[Finding]:
             n
             for n in calls(tree)
             if effective_command(n)[0] == "trap"
-            and enclosing_function(n) != "trap_signals"
+            and enclosing_function(n) != _TRAP_SIGNALS
         ),
         key=lambda n: (n.line, n.col),
     )
@@ -382,8 +390,8 @@ class Obs004(Rule):
         if tree is None or not tree.script.body:
             return Outcome()
         findings = _trap_findings(source, tree)
-        handler = functions(source).get("on_error")
-        if handler is not None and not matches(source, handler, "on_error"):
+        handler = functions(source).get(_ON_ERROR)
+        if handler is not None and not matches(source, handler, _ON_ERROR):
             findings.append(
                 Finding(
                     handler.line,
@@ -397,7 +405,7 @@ class Obs004(Rule):
 def _end_findings(cleanup) -> list[Finding]:
     first = _first_statement(cleanup)
     if not (
-        _command(first, "end_run_log")
+        _command(first, _END_RUN_LOG)
         and [w.text for w in first.words_[1:]] == ['"${status}"']
     ):
         where = first or cleanup
@@ -434,11 +442,11 @@ class Obs005(Rule):
             What the rule found.
         """
         fns = functions(source)
-        cleanup, ender = fns.get("cleanup"), fns.get("end_run_log")
+        cleanup, ender = fns.get("cleanup"), fns.get(_END_RUN_LOG)
         if cleanup is None and ender is None:
             return Outcome()
         findings = []
-        if ender is not None and not matches(source, ender, "end_run_log"):
+        if ender is not None and not matches(source, ender, _END_RUN_LOG):
             findings.append(
                 Finding(
                     ender.line,
@@ -463,7 +471,7 @@ def _is_work_function(name: str, called: set[str]) -> bool:
         canonical function, or a `require_*` or `check_*`.
     """
     return not (
-        name == "main"
+        name == _MAIN
         or name not in called
         or name == "usage"
         or name in CANONICAL_FUNCTIONS
@@ -481,8 +489,8 @@ def _logs_info(first) -> bool:
         True if it is.
     """
     return (
-        _command(first, "log")
-        and len(first.words_) == 3
+        _command(first, _LOG)
+        and len(first.words_) == _LOG_WORDS
         and literal(first.words_[1]) == "INFO"
         and first.words_[2].static_value() is not None
     )
@@ -512,7 +520,7 @@ class Obs006(Rule):
             What the rule found.
         """
         fns = functions(source)
-        main = fns.get("main")
+        main = fns.get(_MAIN)
         if main is None:
             return Outcome()
         called = {command_name(node) for node in calls(main)}
@@ -554,7 +562,7 @@ class Obs007(TreeRule):
         """
         outcome = Outcome()
         for node in calls(tree):
-            if command_name(node) not in ("log", "die"):
+            if command_name(node) not in (_LOG, "die"):
                 continue
             outcome.applicable = True
             for word in node.words_[1:]:
@@ -585,7 +593,7 @@ def _entry(body):
         (
             index
             for index in range(len(body) - 1, -1, -1)
-            if words_of(body[index]) == ["main", '"$@"']
+            if words_of(body[index]) == [_MAIN, '"$@"']
         ),
         None,
     )
@@ -610,7 +618,7 @@ def _indexes(body, wanted) -> list[int]:
 
 def _canonical_findings(source: SourceFile) -> list[Finding]:
     findings = []
-    for name in ("on_signal", "trap_signals"):
+    for name in ("on_signal", _TRAP_SIGNALS):
         node = functions(source).get(name)
         if node is not None and not matches(source, node, name):
             findings.append(
@@ -694,7 +702,7 @@ class Obs008(Rule):
         findings = _canonical_findings(source)
         body = tree.script.body
         entry = _entry(body)
-        calls_at = _indexes(body, lambda n: words_of(n) == ["trap_signals"])
+        calls_at = _indexes(body, lambda n: words_of(n) == [_TRAP_SIGNALS])
         if not calls_at:
             findings.append(_missing_call(body, entry))
         return Outcome(True, findings + _misplaced(body, calls_at, entry))

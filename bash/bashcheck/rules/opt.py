@@ -22,8 +22,12 @@ from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of
 
+_SHOPT = "shopt"
+_SET_OPTION = "-s"
+_INHERIT_ERREXIT = "inherit_errexit"
+
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
-ALLOWED_SHOPT = ("inherit_errexit", "nullglob")
+ALLOWED_SHOPT = (_INHERIT_ERREXIT, "nullglob")
 
 
 def _guard_index(source: SourceFile, body):
@@ -86,7 +90,7 @@ class Opt002(CommandRule):
     """
 
     id = "BSH-OPT-002"
-    commands = ("shopt",)
+    commands = (_SHOPT,)
     external = False  # `shopt` is a builtin
 
     def check_command(
@@ -105,7 +109,7 @@ class Opt002(CommandRule):
         texts = [literal(a) for a in args]
         names = [t for t in texts[1:] if t is not None]
         if (
-            texts[:1] != ["-s"]
+            texts[:1] != [_SET_OPTION]
             or not names
             or any(t not in ALLOWED_SHOPT for t in texts[1:])
         ):
@@ -118,7 +122,7 @@ class Opt002(CommandRule):
 
 def _without_guard(tree) -> list[Finding]:
     has_it = any(
-        words_of(node)[:3] == ["shopt", "-s", "inherit_errexit"]
+        words_of(node)[:3] == [_SHOPT, _SET_OPTION, _INHERIT_ERREXIT]
         for node in calls(tree)
     )
     return (
@@ -131,9 +135,9 @@ def _without_guard(tree) -> list[Finding]:
 def _after_guard(body: list[Node], guard: int) -> list[Finding]:
     following = body[guard + 1] if guard + 1 < len(body) else None
     if following is not None and words_of(following) == [
-        "shopt",
-        "-s",
-        "inherit_errexit",
+        _SHOPT,
+        _SET_OPTION,
+        _INHERIT_ERREXIT,
     ]:
         return []
     where = following or body[guard]

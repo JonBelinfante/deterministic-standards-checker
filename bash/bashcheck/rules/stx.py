@@ -33,6 +33,18 @@ from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words, words_of
 from bashcheck.tier import missing_functions, tier_of
 
+# Places in STAGES.
+_LOCALE_STAGE = 3
+_ENVIRONMENT_STAGE = 4
+_CONSTANT_STAGE = 5
+_IMPORT_STAGE = 6
+_STATE_STAGE = 7
+_FUNCTION_STAGE = 8
+
+_MAIN = "main"
+_SIMPLE = "simple"
+_FUNCTION = "function"
+
 STAGES = (
     "strict mode",
     "version guard",
@@ -62,13 +74,13 @@ def stage_of(
     Returns:
         An index into STAGES, or None if it belongs nowhere.
     """
-    if node.kind == "function":
-        return 8
+    if node.kind == _FUNCTION:
+        return _FUNCTION_STAGE
     if node.kind == "if":
         return 1 if is_version_guard(node) else None
     if node.kind == "andor":
-        return 4 if is_config_load(source, node) else None
-    if node.kind != "simple":
+        return _ENVIRONMENT_STAGE if is_config_load(source, node) else None
+    if node.kind != _SIMPLE:
         return None
     return _simple_stage(node, words_of(node), import_ids)
 
@@ -79,7 +91,7 @@ EXACT_WORDS = {
     ("set", "-Eeuo", "pipefail"): 0,
     ("export", "LC_COLLATE=C"): 3,
     ("trap_signals",): 9,
-    ("main", '"$@"'): 10,
+    (_MAIN, '"$@"'): 10,
 }
 FIRST_WORDS = {"shopt": 2, "trap": 9}
 
@@ -103,7 +115,7 @@ def _simple_stage(
     if fixed is not None:
         return fixed
     if is_import(node):
-        return 6
+        return _IMPORT_STAGE
     return _declaration_stage(node, words, import_ids)
 
 
@@ -124,16 +136,16 @@ def _declaration_stage(
     """
     if words[:1] == ["readonly"]:
         return (
-            4
+            _ENVIRONMENT_STAGE
             if id(node) in import_ids
             or words[1:2] == ['CONFIG_FILE="${CONFIG_FILE:-}"']
-            else 5
+            else _CONSTANT_STAGE
         )
     if words[:1] == ["declare"] and any(
         assigned_name(w) in ("RUN_LOG", "CLEANUP_PATHS")
         for w in assignment_words(node)
     ):
-        return 7
+        return _STATE_STAGE
     return None
 
 
@@ -190,7 +202,7 @@ class Stx001(Rule):
                     )
                 )
             highest = max(highest, stage)
-            if stage == 3 and not _sort_sensitive(
+            if stage == _LOCALE_STAGE and not _sort_sensitive(
                 tree
             ):  # asked only if there is a locale pin
                 findings.append(
@@ -255,14 +267,14 @@ class Stx003(Rule):
         if tree is None:
             return Outcome()
         findings = []
-        if "main" not in functions(source):
+        if _MAIN not in functions(source):
             findings.append(Finding(1, 1, "there is no `main` function"))
         last = tree.script.body[-1]
         if not (
-            last.kind == "simple"
+            last.kind == _SIMPLE
             and not last.assigns
             and not last.redirs
-            and words_of(last) == ["main", '"$@"']
+            and words_of(last) == [_MAIN, '"$@"']
         ):
             findings.append(
                 Finding(
@@ -337,11 +349,11 @@ def _defined_late(
 
 def _main_not_last(fns: dict[str, Node]) -> list[Finding]:
     last = max(fns.values(), key=lambda f: f.line)
-    if "main" in fns and last is not fns["main"]:
+    if _MAIN in fns and last is not fns[_MAIN]:
         return [
             Finding(
-                fns["main"].line,
-                fns["main"].col,
+                fns[_MAIN].line,
+                fns[_MAIN].col,
                 "`main` is not the last function",
             )
         ]
@@ -417,10 +429,9 @@ class Stx101(Rule):
             )
             for node in tree.script.body
             if not (
-                node.kind == "function"
+                node.kind == _FUNCTION
                 or (
-                    node.kind == "simple"
-                    and words_of(node)[:1] == ["readonly"]
+                    node.kind == _SIMPLE and words_of(node)[:1] == ["readonly"]
                 )
             )
         ]
@@ -447,12 +458,12 @@ class Stx102(Rule):
             return Outcome()
         findings = []
         for top in tree.script.body:
-            if top.kind == "function":
+            if top.kind == _FUNCTION:
                 continue
             for node in top.walk_outside_functions():
-                if node.kind == "function":
+                if node.kind == _FUNCTION:
                     continue
-                if node.kind == "simple" and effective_command(node)[0] in (
+                if node.kind == _SIMPLE and effective_command(node)[0] in (
                     "set",
                     "exit",
                     "trap",
@@ -498,7 +509,7 @@ class Stx103(Rule):
         prefixes = (stem, stem.replace("-", "_"))
         findings = []
         for node in tree.script.body:
-            if node.kind == "function" and (
+            if node.kind == _FUNCTION and (
                 "::" not in node.name
                 or node.name.split("::", 1)[0] not in prefixes
             ):

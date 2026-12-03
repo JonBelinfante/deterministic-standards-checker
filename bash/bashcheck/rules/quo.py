@@ -29,6 +29,8 @@ from bashcheck.outline import Node, Outline, Part, Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 
+_PARAM = "param"
+
 DECLARATION_COMMANDS = {"declare", "typeset", "local", "readonly", "export"}
 ARITHMETIC_COMMANDS = {"let"}  # the arguments are arithmetic, which is exempt
 ONE_WORD = {"$#", "$?", "$$", "$!", "${#}", "${?}", "${$}", "${!}"}
@@ -81,7 +83,7 @@ class Quo001(Rule):
             for word in self._checked_words(node):
                 outcome.applicable = True
                 for part in word.parts:
-                    if part.kind == "param" and not _always_one_word(part):
+                    if part.kind == _PARAM and not _always_one_word(part):
                         outcome.findings.append(
                             Finding(
                                 part.line,
@@ -200,7 +202,7 @@ class Quo002(TreeRule):
         """
         outcome = Outcome()
         for part, quoted in tree.parts():
-            if part.kind != "param" or HAS_INDEX.match(part.text):
+            if part.kind != _PARAM or HAS_INDEX.match(part.text):
                 continue
             outcome.applicable = True
             m = ALL_ARGUMENTS.match(part.text)
@@ -249,7 +251,7 @@ class Quo003(TreeRule):
         """
         outcome = Outcome()
         for part, _ in tree.parts():
-            if part.kind != "param":
+            if part.kind != _PARAM:
                 continue
             outcome.applicable = True
             m = PLAIN_NAME.match(part.text)
@@ -346,7 +348,7 @@ def _readonly_constants(tree: Outline) -> set[str]:
 
 
 def _is_constant(word: Word, constants) -> bool:
-    if len(word.parts) != 1 or word.parts[0].kind != "param":
+    if len(word.parts) != 1 or word.parts[0].kind != _PARAM:
         return False
     m = CONSTANT_EXPANSION.match(word.parts[0].text)
     return (

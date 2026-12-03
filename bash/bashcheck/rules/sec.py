@@ -32,6 +32,10 @@ from bashcheck.sources import SourceFile
 from bashcheck.statements import expansions, iter_parts, param_name
 from bashcheck.tables import secret_like
 
+_PERMISSIONS_GROUP = 3
+
+_LITERAL = "lit"
+
 OCTAL_WRITABLE = re.compile(r"^[0-7]{0,1}[0-7]{3}$")
 SYMBOLIC_CLAUSE = re.compile(r"^([ugoa]*)([-+=])([rwxXst]*)$")
 
@@ -70,7 +74,7 @@ def _name_built_from_guess(word: Word) -> bool:
     if not any(_is_guess(p) for p in iter_parts(word.parts)):
         return False
     outside = "".join(
-        p.text for p in iter_parts(word.parts) if p.kind in ("lit", "sq")
+        p.text for p in iter_parts(word.parts) if p.kind in (_LITERAL, "sq")
     )
     return "/" in outside or "." in outside
 
@@ -194,12 +198,12 @@ class Sec001(TreeRule):
             The text.
         """
         for tail in template.parts[-1:]:
-            if tail.kind == "lit":
+            if tail.kind == _LITERAL:
                 return tail.text
             if (
                 tail.kind == "dq"
                 and tail.inner
-                and tail.inner[-1].kind == "lit"
+                and tail.inner[-1].kind == _LITERAL
             ):
                 return tail.inner[-1].text
         return ""
@@ -223,7 +227,7 @@ class Sec001(TreeRule):
                 for part in iter_parts(word.parts):
                     m = (
                         re.search(r"(?<![\w$.\-])/tmp/", part.text)
-                        if part.kind in ("lit", "sq")
+                        if part.kind in (_LITERAL, "sq")
                         else None
                     )
                     if m:
@@ -377,7 +381,7 @@ class Sec003(TreeRule):
             if (
                 m
                 and m.group(2) in "+="
-                and "w" in m.group(3)
+                and "w" in m.group(_PERMISSIONS_GROUP)
                 and set(m.group(1)) & {"o", "a"}
             ):
                 return True

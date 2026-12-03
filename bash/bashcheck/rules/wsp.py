@@ -25,6 +25,25 @@ from bashcheck.outline import Node, Outline
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 
+_TEXT = 3
+_ARITH_OPENER = "$(("
+# Places counted back from the backslash that ends a line.
+_BEFORE = -2
+_SECOND_BEFORE = -3
+_BRACE_GROUP = 4
+
+_ENCODING = "utf-8"
+_SPACE = " "
+_BLANKS = " \t"
+_NEWLINE = "\n"
+_OP = "op"
+_CLOSE = ")"
+_OPEN = "("
+_TEST_OPEN = "[["
+_ARITH = "arith"
+_GROUP = "group"
+_SUBSHELL = "subshell"
+
 
 class Wsp001(Rule):
     """No trailing whitespace; blank lines are empty.
@@ -52,13 +71,13 @@ class Wsp001(Rule):
         outcome = Outcome(applicable=True)
         tree = source.outline
         for number, line in source.real_lines:
-            trimmed = line.rstrip(" \t")
+            trimmed = line.rstrip(_BLANKS)
             if len(trimmed) == len(line):
                 continue
             newline_offset = source.line_starts[number - 1] + len(line)
             if tree is not None and tree.in_data(newline_offset):
                 continue  # a line inside a multi-line string ends in data
-            kept = len(trimmed.encode("utf-8"))
+            kept = len(trimmed.encode(_ENCODING))
             if kept == 0:
                 detail = (
                     "the line has only whitespace; blank lines must be empty"
@@ -114,7 +133,7 @@ def _bounds(node: Node, openers: set[int], closers: set[int]) -> None:
         closers: The set of closer lines to add to.
     """
     k = node.kind
-    if k in ("group", "subshell"):
+    if k in (_GROUP, _SUBSHELL):
         openers.add(node.line)
     elif k == "if":
         openers.update(branch.then_pos[0] for branch in node.branches)
@@ -124,16 +143,7 @@ def _bounds(node: Node, openers: set[int], closers: set[int]) -> None:
         openers.add(node.do_pos[0])
     if (
         k
-        in (
-            "group",
-            "subshell",
-            "if",
-            "while",
-            "until",
-            "for",
-            "select",
-            "case",
-        )
+        in (_GROUP, _SUBSHELL, "if", "while", "until", "for", "select", "case")
         and node.close is not None
     ):
         closers.add(node.close[0])
@@ -202,17 +212,21 @@ def _comment_faults(c, source: SourceFile) -> list[Finding]:
     """
     line_text = source.lines[c.line - 1]
     index = len(
-        line_text.encode("utf-8")[: c.col - 1].decode("utf-8", errors="ignore")
+        line_text.encode(_ENCODING)[: c.col - 1].decode(
+            _ENCODING, errors="ignore"
+        )
     )
     before = line_text[:index]
     faults = []
     if not c.own_line:  # an inline comment: one space before the #
-        gap = before[len(before.rstrip(" \t")) :]
-        if gap != " ":
+        gap = before[len(before.rstrip(_BLANKS)) :]
+        if gap != _SPACE:
             column = (
                 c.col
                 if not gap
-                else _fault_column(source, c.line, index - len(gap), gap, " ")
+                else _fault_column(
+                    source, c.line, index - len(gap), gap, _SPACE
+                )
             )
             faults.append(
                 Finding(
@@ -223,7 +237,7 @@ def _comment_faults(c, source: SourceFile) -> list[Finding]:
             )
     after = c.text[1:]
     if after and not (
-        len(after) >= 2 and after[0] == " " and after[1] not in " \t"
+        len(after) >= 2 and after[0] == _SPACE and after[1] not in _BLANKS
     ):
         faults.append(
             Finding(
@@ -293,23 +307,23 @@ def _continues(line: str) -> bool:
         True if it continues. A blank line or a comment continues
         nothing.
     """
-    stripped = line.lstrip(" \t")
+    stripped = line.lstrip(_BLANKS)
     if not stripped or stripped[0] == "#":
         return False
-    trimmed = line.rstrip(" \t")
+    trimmed = line.rstrip(_BLANKS)
     return (len(trimmed) - len(trimmed.rstrip("\\"))) % 2 == 1
 
 
 def _spacing_fault(line: str) -> str | None:
-    if len(line.rstrip(" \t")) != len(line):
+    if len(line.rstrip(_BLANKS)) != len(line):
         return (
             "the backslash is followed by whitespace, which stops it "
             "continuing the line"
         )
     if (
         len(line) < 2
-        or line[-2] != " "
-        or (len(line) >= 3 and line[-3] == " ")
+        or line[_BEFORE] != _SPACE
+        or (len(line) >= -_SECOND_BEFORE and line[_SECOND_BEFORE] == _SPACE)
     ):
         return "a continuation backslash needs exactly one space before it"
     return None
@@ -348,7 +362,9 @@ class Wsp007(Rule):
             if detail is not None:
                 outcome.findings.append(
                     Finding(
-                        number, len(line.rstrip(" \t").encode("utf-8")), detail
+                        number,
+                        len(line.rstrip(_BLANKS).encode(_ENCODING)),
+                        detail,
                     )
                 )
         return outcome
@@ -381,7 +397,7 @@ def _fault_column(
         (index for index, (a, w) in enumerate(zip(actual, wanted)) if a != w),
         min(len(actual), len(wanted)),
     )
-    return len(source.lines[line - 1][: start + k].encode("utf-8")) + 1
+    return len(source.lines[line - 1][: start + k].encode(_ENCODING)) + 1
 
 
 class _Gaps(Rule):
@@ -456,8 +472,8 @@ OWNED_ELSEWHERE = {
     ";&",
     ";;&",
     "&",
-    "(",
-    ")",
+    _OPEN,
+    _CLOSE,
 }  # FMT-008, LAY-004, WSP-005 and the case patterns
 
 
@@ -492,8 +508,8 @@ def _neighbours(
             gap = text[a[2] : b[1]]
             # the first token ended at a line continuation: the gap is
             # indentation
-            continued = a[2] > 0 and text[a[2] - 1] == "\n"
-            if "\n" not in gap and a[2] <= b[1] and not continued:
+            continued = a[2] > 0 and text[a[2] - 1] == _NEWLINE
+            if _NEWLINE not in gap and a[2] <= b[1] and not continued:
                 yield a, b, gap
 
 
@@ -510,13 +526,13 @@ def _belongs_elsewhere(
         True for a gap next to an operator, a bracket or a comment.
     """
     return (
-        a[3] in OWNED_ELSEWHERE
-        or b[3] in OWNED_ELSEWHERE
-        or a[3] in ("[[", "{")
-        or b[3] in ("]]", "}")
+        a[_TEXT] in OWNED_ELSEWHERE
+        or b[_TEXT] in OWNED_ELSEWHERE
+        or a[_TEXT] in (_TEST_OPEN, "{")
+        or b[_TEXT] in ("]]", "}")
         or _is_operator(a)
         or _is_operator(b)
-        or a[3].endswith("=")
+        or a[_TEXT].endswith("=")
     )
 
 
@@ -548,9 +564,9 @@ def _inside_test(a: tuple[str, int, int, str], inside: bool) -> bool:
     Returns:
         True if they are.
     """
-    if a[0] == "word" and a[3] == "[[":
+    if a[0] == "word" and a[_TEXT] == _TEST_OPEN:
         return True
-    if a[0] == "word" and a[3] == "]]":
+    if a[0] == "word" and a[_TEXT] == "]]":
         return False
     return inside
 
@@ -569,11 +585,11 @@ def _space_by_parenthesis(
         True for such a gap on one line.
     """
     gap = text[a[2] : b[1]]
-    if "\n" in gap:
+    if _NEWLINE in gap:
         return False
     return bool(gap) and (
-        (a[0] == "op" and a[3] == "(")
-        or (b[0] == "op" and b[3] == ")" and b[1] > a[2])
+        (a[0] == _OP and a[_TEXT] == _OPEN)
+        or (b[0] == _OP and b[_TEXT] == _CLOSE and b[1] > a[2])
     )
 
 
@@ -588,7 +604,7 @@ def _arithmetic_regions(source):
     """
     regions = []
     for node in source.outline.walk():
-        if node.kind == "arith" and "\n" not in node.text:
+        if node.kind == _ARITH and _NEWLINE not in node.text:
             regions.append(
                 (
                     source.offset_of(node.line, node.col) + 2,
@@ -598,11 +614,17 @@ def _arithmetic_regions(source):
             )
     for part, _ in source.outline.parts():
         if (
-            part.kind == "arith"
-            and part.text.startswith("$((")
-            and "\n" not in part.text
+            part.kind == _ARITH
+            and part.text.startswith(_ARITH_OPENER)
+            and _NEWLINE not in part.text
         ):
-            regions.append((part.file_start + 3, part.text[3:-2], part.inner))
+            regions.append(
+                (
+                    part.file_start + len(_ARITH_OPENER),
+                    part.text[len(_ARITH_OPENER) : -2],
+                    part.inner,
+                )
+            )
     return regions
 
 
@@ -629,9 +651,9 @@ def _mask_expansions(start, inner, parts):
 
 
 def _is_operator(token: tuple[str, int, int, str]) -> bool:
-    return token[0] == "op" and (
-        token[3] in LIST_OPERATORS
-        or _operator(token[3]) in SPACED_REDIRECTS | TIGHT_REDIRECTS
+    return token[0] == _OP and (
+        token[_TEXT] in LIST_OPERATORS
+        or _operator(token[_TEXT]) in SPACED_REDIRECTS | TIGHT_REDIRECTS
     )
 
 
@@ -666,9 +688,9 @@ class Wsp003(_Gaps):
 
     def _padding(self, source):
         for a, b, gap in _neighbours(source):
-            if gap not in ("", " ") and not _belongs_elsewhere(a, b):
+            if gap not in ("", _SPACE) and not _belongs_elsewhere(a, b):
                 yield self.fault_offset(
-                    a[2], gap, " "
+                    a[2], gap, _SPACE
                 ), "use a single space between words; do not pad or align"
 
     GROUPING_DETAIL = "no space just inside a grouping parenthesis"
@@ -708,13 +730,13 @@ def _wanted(token, pipes_in_patterns):
         The space wanted before and after, or None when this rule does
         not judge it.
     """
-    operator = _operator(token[3])
+    operator = _operator(token[_TEXT])
     if operator in LIST_OPERATORS:
-        return None if token[1] in pipes_in_patterns else (" ", " ")
+        return None if token[1] in pipes_in_patterns else (_SPACE, _SPACE)
     if operator in SPACED_REDIRECTS:
-        return " ", " "
+        return _SPACE, _SPACE
     if operator in TIGHT_REDIRECTS:
-        return " ", ""
+        return _SPACE, ""
     return None
 
 
@@ -736,7 +758,7 @@ def _case_pattern_bars(source: SourceFile) -> set[int]:
                 bars.update(
                     t[1]
                     for t in source.outline.tokens
-                    if t[0] == "op" and t[3] == "|" and low <= t[1] < high
+                    if t[0] == _OP and t[_TEXT] == "|" and low <= t[1] < high
                 )
     return bars
 
@@ -803,13 +825,13 @@ class Wsp006(_Gaps):
         before, after = masked[: m.start()], masked[m.end() :]
         if before.strip() == "" or after.strip() == "":
             return
-        gap_before = before[len(before.rstrip(" \t")) :]
-        gap_after = after[: len(after) - len(after.lstrip(" \t"))]
+        gap_before = before[len(before.rstrip(_BLANKS)) :]
+        gap_after = after[: len(after) - len(after.lstrip(_BLANKS))]
         for gap_start, gap in (
             (start + m.start() - len(gap_before), gap_before),
             (start + m.end(), gap_after),
         ):
-            offset = self.fault_offset(gap_start, gap, " ")
+            offset = self.fault_offset(gap_start, gap, _SPACE)
             if offset is not None:
                 yield offset, "use one space either side of this operator"
 
@@ -825,13 +847,15 @@ class Wsp006(_Gaps):
             The offset, or None.
         """
         token = tokens[index]
-        if index + 1 >= len(tokens) or not token[3].endswith("="):
+        if index + 1 >= len(tokens) or not token[_TEXT].endswith("="):
             return None
         gap = source.text[token[2] : tokens[index + 1][1]]
-        if gap.strip(" ") != "" or gap in ("", " ") or "\n" in gap:
+        if gap.strip(_SPACE) != "" or gap in ("", _SPACE) or _NEWLINE in gap:
             return None
-        offset = self.fault_offset(token[2], gap, " ")
-        if offset is not None and re.match(r"^[A-Za-z_]\w*\+?=$", token[3]):
+        offset = self.fault_offset(token[2], gap, _SPACE)
+        if offset is not None and re.match(
+            r"^[A-Za-z_]\w*\+?=$", token[_TEXT]
+        ):
             return offset
         return None
 
@@ -851,7 +875,7 @@ class Wsp006(_Gaps):
             The offset and detail of each fault.
         """
         for index, token in enumerate(tokens):
-            if token[0] != "op":
+            if token[0] != _OP:
                 offset = self._assignment_fault(source, tokens, index)
                 if offset is not None:
                     yield offset, "no space around `=` in an assignment"
@@ -862,15 +886,15 @@ class Wsp006(_Gaps):
             before, after = wanted
             previous = tokens[index - 1] if index else None
             following = tokens[index + 1]
-            if previous is not None and previous[3] not in OWNED_ELSEWHERE - {
-                ")"
-            } | {"[[", "{"}:
+            if previous is not None and previous[
+                _TEXT
+            ] not in OWNED_ELSEWHERE - {_CLOSE} | {_TEST_OPEN, "{"}:
                 yield from self._gap(source, previous[2], token[1], before)
             yield from self._gap(source, token[2], following[1], after)
 
     def _gap(self, source, start, end, wanted):
         gap = source.text[start:end]
-        if "\n" in gap or end < start:
+        if _NEWLINE in gap or end < start:
             return
         offset = self.fault_offset(start, gap, wanted)
         if offset is not None:
@@ -922,9 +946,9 @@ class Wsp005(_Gaps):
         """
         text, detail = source.text, self.DETAIL
         for part, _ in source.outline.parts():
-            if part.kind == "cmdsub" and "\n" not in part.text:
+            if part.kind == "cmdsub" and _NEWLINE not in part.text:
                 body = text[part.file_start + 2 : part.file_end - 1].lstrip(
-                    " \t"
+                    _BLANKS
                 )
                 # a body that starts with ( needs one space after $( to
                 # tell it from $((
@@ -932,26 +956,22 @@ class Wsp005(_Gaps):
                     text,
                     part.file_start + 2,
                     part.file_end - 1,
-                    " " if body.startswith("(") else "",
+                    _SPACE if body.startswith(_OPEN) else "",
                     detail,
                     trailing_wanted="",
                 )
             elif (
-                part.kind == "arith"
-                and part.text.startswith("$((")
-                and "\n" not in part.text
+                part.kind == _ARITH
+                and part.text.startswith(_ARITH_OPENER)
+                and _NEWLINE not in part.text
             ):
                 yield from self._inside(
-                    text, part.file_start + 3, part.file_end - 2, " ", detail
+                    text,
+                    part.file_start + len(_ARITH_OPENER),
+                    part.file_end - 2,
+                    _SPACE,
+                    detail,
                 )
-
-    KIND_FAULTS = {
-        "arith": "_arith_faults",
-        "test": "_test_faults",
-        "group": "_group_faults",
-        "subshell": "_group_faults",
-        "function": "_function_faults",
-    }
 
     def _statement_faults(self, source):
         """Spacing inside tests, arithmetic, groups and heads.
@@ -962,17 +982,24 @@ class Wsp005(_Gaps):
         Yields:
             The offset and detail of each fault.
         """
+        checks = {
+            _ARITH: self._arith_faults,
+            "test": self._test_faults,
+            _GROUP: self._group_faults,
+            _SUBSHELL: self._group_faults,
+            "function": self._function_faults,
+        }
         for node in source.outline.walk():
-            name = self.KIND_FAULTS.get(node.kind)
-            if name is not None:
-                yield from getattr(self, name)(source, node)
+            check = checks.get(node.kind)
+            if check is not None:
+                yield from check(source, node)
 
     def _arith_faults(self, source, node):
-        if "\n" in node.text:
+        if _NEWLINE in node.text:
             return
         start = source.offset_of(node.line, node.col) + 2
         yield from self._inside(
-            source.text, start, start + len(node.text), " ", self.DETAIL
+            source.text, start, start + len(node.text), _SPACE, self.DETAIL
         )
 
     def _test_faults(self, source, node):
@@ -982,7 +1009,7 @@ class Wsp005(_Gaps):
             source.text,
             source.offset_of(node.line, node.col) + 2,
             source.offset_of(*node.close),
-            " ",
+            _SPACE,
             self.DETAIL,
         )
 
@@ -1002,7 +1029,7 @@ class Wsp005(_Gaps):
             or (node.parent is not None and node.parent.kind == "function")
         ):
             return
-        wanted = " " if node.kind == "group" else ""
+        wanted = _SPACE if node.kind == _GROUP else ""
         yield from self._inside(
             source.text,
             source.offset_of(node.line, node.col) + 1,
@@ -1032,11 +1059,11 @@ class Wsp005(_Gaps):
             The offset and detail of each fault.
         """
         inner = text[start:end]  # empty if the closer comes before the opener
-        blank = "\n" in inner or not inner.strip()
+        blank = _NEWLINE in inner or not inner.strip()
         if blank:
             return
-        leading = inner[: len(inner) - len(inner.lstrip(" \t"))]
-        trailing = inner[len(inner.rstrip(" \t")) :]
+        leading = inner[: len(inner) - len(inner.lstrip(_BLANKS))]
+        trailing = inner[len(inner.rstrip(_BLANKS)) :]
         trailing_wanted = (
             wanted if trailing_wanted is None else trailing_wanted
         )
@@ -1051,13 +1078,13 @@ class Wsp005(_Gaps):
     def _function_head(self, source, node, detail):
         line = source.lines[node.line - 1]
         start = len(
-            line.encode("utf-8")[: node.col - 1].decode("utf-8")
+            line.encode(_ENCODING)[: node.col - 1].decode(_ENCODING)
         ) + len(node.name)
         # The parser accepts only `name`, `(`, `)` on one line, so the
         # head always matches here.
         m = re.match(r"^([ \t]*)\(([ \t]*)\)([ \t]*)(\{?)", line[start:])
         base = source.line_starts[node.line - 1] + start
-        wanted = ("", "", " ")
+        wanted = ("", "", _SPACE)
         positions = (
             base,
             base + len(m.group(1)) + 1,
@@ -1066,7 +1093,7 @@ class Wsp005(_Gaps):
         for index, (gap, want, where) in enumerate(
             zip(m.groups()[:3], wanted, positions)
         ):
-            if index == 2 and not m.group(4):
+            if index == 2 and not m.group(_BRACE_GROUP):
                 # no `{` on this line: FMT-003 and LAY-003 handle that
                 continue
             offset = self.fault_offset(where, gap, want)
