@@ -22,6 +22,7 @@ __all__ = [
 ]
 
 import re
+from typing import Iterator
 
 from bashcheck.config import Thresholds
 from bashcheck.cstylefor import header_faults
@@ -405,20 +406,20 @@ def _continuation_lines(node: Node, first: int) -> dict[int, list[Word]]:
     return by_line
 
 
+def _literal_word(word: Word) -> tuple[str, bool]:
+    """The text of a wholly literal word, and whether it is one."""
+    if all(part.kind == "lit" for part in word.parts):
+        return word.text, True
+    return "", False
+
+
 def _one_argument(words: list[Word]) -> bool:
     if len(words) == 1:
         return True
     if len(words) == 2:
 
-        def literal(word):
-            return (
-                (word.text, True)
-                if all(part.kind == "lit" for part in word.parts)
-                else ("", False)
-            )
-
-        option, ok = literal(words[0])
-        value, _ = literal(words[1])
+        option, ok = _literal_word(words[0])
+        value, _ = _literal_word(words[1])
         return ok and option.startswith("-") and not value.startswith("-")
     return False
 
@@ -525,16 +526,20 @@ class Fmt007(_NeedsTree):
         Returns:
             The findings.
         """
+
         found: dict[int, Finding] = {}
         for node in source.outline.walk():
-            if node.kind != "simple":
-                continue
-            for word in node.assigns + node.words_:
-                for part in word.parts:
-                    finding = self._finding(part, found)
-                    if finding is not None:
-                        found[part.line] = finding
+            if node.kind == "simple":
+                self._add_findings(node, found)
         return list(found.values())
+
+    def _add_findings(self, node: Node, found: dict[int, Finding]) -> None:
+        """Add the first fault of each line of one command's arrays."""
+        for word in node.assigns + node.words_:
+            for part in word.parts:
+                finding = self._finding(part, found)
+                if finding is not None:
+                    found[part.line] = finding
 
     def _finding(
         self, part: Part, found: dict[int, Finding]
@@ -594,10 +599,17 @@ def _semicolon_faults(source):
 def _case_pattern_faults(source):
     for node in source.outline.walk():
         if node.kind == "case":
-            for branch in node.branches:
-                fault = _pattern_fault(source.lines, branch)
-                if fault is not None:
-                    yield fault
+            yield from _faults_of_a_case(source.lines, node)
+
+
+def _faults_of_a_case(
+    lines: list[str], case: Node
+) -> Iterator[tuple[int, int, str]]:
+    """The faults in the pattern lists of one `case`."""
+    for branch in case.branches:
+        fault = _pattern_fault(lines, branch)
+        if fault is not None:
+            yield fault
 
 
 def _pattern_fault(

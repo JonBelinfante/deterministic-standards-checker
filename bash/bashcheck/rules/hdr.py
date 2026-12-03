@@ -47,21 +47,19 @@ class Hdr001(Rule):
         Returns:
             What the rule found.
         """
+
         if not source.text:
             return Outcome()
         header = header_of(source)
+        problem = None
         if header.kind == _LIBRARY:
             if header.shebang is not None:
-                return Outcome(
-                    True, [Finding(1, 1, "a library has no shebang")]
-                )
-            return Outcome(True)
-        if header.shebang != SHEBANG:
-            return Outcome(
-                True,
-                [Finding(1, 1, f"the first line is not exactly `{SHEBANG}`")],
-            )
-        return Outcome(True)
+                problem = "a library has no shebang"
+        elif header.shebang != SHEBANG:
+            problem = f"the first line is not exactly `{SHEBANG}`"
+        return Outcome(
+            True, [] if problem is None else [Finding(1, 1, problem)]
+        )
 
 
 class Hdr002(Rule):
@@ -163,15 +161,13 @@ class Hdr004(Rule):
         header = header_of(source)
         findings = []
         if header.kind != _LIBRARY:
-            for name in ("Usage", "Exit codes"):
-                if header.field(name) is None:
-                    findings.append(
-                        Finding(
-                            1,
-                            1,
-                            f"an executable's header has no `# {name}:` line",
-                        )
-                    )
+            findings = [
+                Finding(
+                    1, 1, f"an executable's header has no `# {name}:` line"
+                )
+                for name in ("Usage", "Exit codes")
+                if header.field(name) is None
+            ]
         position = -1
         for field in header.fields:
             index = FIELD_NAMES.index(field.name)

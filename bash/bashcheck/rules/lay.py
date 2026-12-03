@@ -26,6 +26,17 @@ from bashcheck.outline import Node, Outline
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule, plural
 from bashcheck.sources import SourceFile
 
+
+_DECLARED = re.compile(r"^([A-Za-z_]\w*)(\+?=|$)")
+
+_RUNTIME = "runtime"
+_GROUP_BY_COMMAND = {
+    "set": "strict",
+    "shopt": _RUNTIME,
+    "export": _RUNTIME,
+    "trap": "traps",
+}
+
 _WHILE = "while"
 _UNTIL = "until"
 _FOR = "for"
@@ -160,7 +171,7 @@ def _declaration_group(node: Node) -> str:
     if variant == "readonly":
         return _readonly_group(node, name)
     if variant == "export":
-        return "runtime"
+        return _RUNTIME
     if name in STATE_NAMES:
         return "constants"
     return "other" if name else _ENVIRONMENT
@@ -203,22 +214,18 @@ def _command_group(node: Node) -> str:
     Returns:
         The name of the group.
     """
+
     word = literal(node.words_[0])
     if word is None:
         return _ENVIRONMENT
-    if word == "set":
-        return "strict"
-    if word in ("shopt", "export"):
-        return "runtime"
-    if word == "trap":
-        return "traps"
+    group = _GROUP_BY_COMMAND.get(word, "other")
     if (
         word == "main"
         and len(node.words_) == 2
         and node.words_[1].text == '"$@"'
     ):
-        return "entry"
-    return "other"
+        group = "entry"
+    return group
 
 
 def _declared_name(node: Node) -> str:
@@ -234,7 +241,7 @@ def _declared_name(node: Node) -> str:
         The first argument that is a name or assignment, or empty.
     """
     for word in node.words_[1:]:
-        match = re.match(r"^([A-Za-z_]\w*)(\+?=|$)", word.text)
+        match = _DECLARED.match(word.text)
         if match:
             return match.group(1)
     return ""
@@ -362,17 +369,17 @@ class Lay003(TreeRule):
                 positions = [branch.then_pos for branch in node.branches]
             elif node.kind in (_WHILE, _UNTIL, _FOR, _SELECT):
                 positions = [node.do_pos]
-            for line, col in positions:
-                if source.lines[line - 1][: col - 1].strip() == "":
-                    outcome.findings.append(
-                        Finding(
-                            line,
-                            1,
-                            "put `then` or `do` on the line of "
-                            "its `if`, `while` or `for`, after a "
-                            "`;`",
-                        )
-                    )
+            outcome.findings += [
+                Finding(
+                    line,
+                    1,
+                    "put `then` or `do` on the line of "
+                    "its `if`, `while` or `for`, after a "
+                    "`;`",
+                )
+                for line, col in positions
+                if source.lines[line - 1][: col - 1].strip() == ""
+            ]
         outcome.findings.sort(key=lambda finding: finding.line)
         return outcome
 

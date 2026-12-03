@@ -37,6 +37,10 @@ from bashcheck.statements import (
 )
 from bashcheck.tier import tier_of
 
+_DIE_WORDS = 3
+_LOWEST_EXIT = 3
+_HIGHEST_EXIT = 125
+
 _MAIN = "main"
 _END = "--"
 _OPTIONS = "-*"
@@ -124,40 +128,33 @@ class Cli001(Rule):
         Returns:
             What the rule found.
         """
+
         main = functions(source).get(_MAIN)
         if main is None:
             return Outcome()
-        case = argument_case(main)
-        branch = _help_branch(case)
-        if branch is None:
-            return Outcome(
-                True,
-                [
-                    Finding(
-                        main.line,
-                        main.col,
-                        "`main` has no `-h | --help` branch",
-                    )
-                ],
-            )
-        in_loop = any(
-            ancestor.kind in ("while", "until")
-            for ancestor in _ancestors(case, main)
+        finding = _help_finding(main)
+        return Outcome(True, [] if finding is None else [finding])
+
+
+def _help_finding(main: Node) -> Finding | None:
+    """What is wrong with the help branch of `main`, if anything."""
+    case = argument_case(main)
+    branch = _help_branch(case)
+    if branch is None:
+        return Finding(
+            main.line, main.col, "`main` has no `-h | --help` branch"
         )
-        expected = [[_USAGE], ["return", "0"]] if in_loop else [[_USAGE]]
-        if _body_differs(branch, expected):
-            text = "`usage` then `return 0`" if in_loop else "`usage` alone"
-            return Outcome(
-                True,
-                [
-                    Finding(
-                        branch.line,
-                        branch.col,
-                        f"the `-h | --help` branch is {text}",
-                    )
-                ],
-            )
-        return Outcome(True)
+    in_loop = any(
+        ancestor.kind in ("while", "until")
+        for ancestor in _ancestors(case, main)
+    )
+    expected = [[_USAGE], ["return", "0"]] if in_loop else [[_USAGE]]
+    if not _body_differs(branch, expected):
+        return None
+    text = "`usage` then `return 0`" if in_loop else "`usage` alone"
+    return Finding(
+        branch.line, branch.col, f"the `-h | --help` branch is {text}"
+    )
 
 
 def _ancestors(node: Node, stop: Node):
@@ -225,20 +222,12 @@ class Cli002(Rule):
         Returns:
             What the rule found.
         """
+
         tree = source.outline
         main = functions(source).get(_MAIN)
         if tree is None or main is None:
             return Outcome()
-        findings = [
-            Finding(
-                node.line,
-                node.col,
-                "`getopts` cannot read long options; use the "
-                "`while` and `case` loop",
-            )
-            for node in calls(tree)
-            if command_name(node) == "getopts"
-        ]
+        findings = _getopts_findings(tree)
         if not _reads_arguments(main):
             findings.append(
                 Finding(
@@ -254,6 +243,20 @@ class Cli002(Rule):
                 findings, key=lambda finding: (finding.line, finding.column)
             ),
         )
+
+
+def _getopts_findings(tree: Outline) -> list[Finding]:
+    """A finding for each `getopts`."""
+    return [
+        Finding(
+            node.line,
+            node.col,
+            "`getopts` cannot read long options; use the "
+            "`while` and `case` loop",
+        )
+        for node in calls(tree)
+        if command_name(node) == "getopts"
+    ]
 
 
 def _branch_findings(
@@ -391,7 +394,7 @@ def _dies_with_2(fail: Node) -> bool:
     """
     return (
         fail.kind == _SIMPLE
-        and len(fail.words_) == 3
+        and len(fail.words_) == _DIE_WORDS
         and command_name(fail) == _DIE
         and fail.words_[1].text == _USAGE_STATUS
         and fail.words_[2].static_value() is not None
@@ -490,7 +493,7 @@ def _exit_value(
     """
     value = word.static_value()
     number = value.split("=", 1)[1] if value and "=" in value else ""
-    if not (number.isdigit() and 3 <= int(number) <= 125):
+    if not (number.isdigit() and _LOWEST_EXIT <= int(number) <= _HIGHEST_EXIT):
         return "", [
             Finding(
                 word.line,
@@ -498,7 +501,7 @@ def _exit_value(
                 f"`{name}` is a whole number from 3 to 125",
             )
         ]
-    if not re.search(r"(?<!\d)%s(?!\d)" % number, listed):
+    if not re.search(rf"(?<!\d){number}(?!\d)", listed):
         return number, [
             Finding(
                 word.line,
@@ -796,7 +799,7 @@ class Cli008(Rule):
 
 
 def _function_findings(
-    source: SourceFile, fns: dict[str, Node], small: bool
+    source: SourceFile, fns: dict[str, Node], *, small: bool
 ) -> list[Finding]:
     """Check that `log`, `die` and `usage` are canonical when present.
 
@@ -811,32 +814,22 @@ def _function_findings(
     Returns:
         The findings.
     """
-    findings = []
+
+    wrong = []
     if _LOG in fns and not small and not matches(source, fns[_LOG], _LOG):
-        findings.append(
-            Finding(
-                fns[_LOG].line,
-                fns[_LOG].col,
-                "`log` is not the canonical text",
-            )
-        )
+        wrong.append((_LOG, "`log` is not the canonical text"))
     if _DIE in fns and not matches(source, fns[_DIE], _DIE):
-        findings.append(
-            Finding(
-                fns[_DIE].line,
-                fns[_DIE].col,
-                "`die` is not the canonical text",
-            )
-        )
+        wrong.append((_DIE, "`die` is not the canonical text"))
     if _USAGE in fns and not _canonical_usage(fns[_USAGE]):
-        findings.append(
-            Finding(
-                fns[_USAGE].line,
-                fns[_USAGE].col,
+        wrong.append(
+            (
+                _USAGE,
                 "`usage` is not one `cat` of a quoted `USAGE` here-document",
             )
         )
-    return findings
+    return [
+        Finding(fns[name].line, fns[name].col, text) for name, text in wrong
+    ]
 
 
 def _canonical_usage(fn: Node) -> bool:
@@ -906,5 +899,6 @@ class Cli009(Rule):
         )
         return Outcome(
             True,
-            findings + _function_findings(source, functions(source), small),
+            findings
+            + _function_findings(source, functions(source), small=small),
         )

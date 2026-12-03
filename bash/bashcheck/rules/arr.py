@@ -41,6 +41,12 @@ from bashcheck.statements import (
     param_name,
 )
 
+_SUBSCRIPT_GROUP = 4
+
+_INDEX_PREFIX = re.compile(r"^\[[^\]]*\]\+?=")
+
+_PLAIN_NAME = re.compile(r"[A-Za-z_]\w*")
+
 _MAPFILE = "mapfile"
 _READARRAY = "readarray"
 _READONLY = "readonly"
@@ -154,7 +160,7 @@ def mapfile_target(node: Node) -> Word | None:
     plain = [
         word
         for word in node.words_[1:]
-        if re.fullmatch(r"[A-Za-z_]\w*", literal(word) or "")
+        if _PLAIN_NAME.fullmatch(literal(word) or "")
     ]
     return plain[-1] if plain else None
 
@@ -202,7 +208,7 @@ class _Text:
 
 
 def _without_subscript(part):
-    match = re.match(r"^\[[^\]]*\]\+?=", part.text)
+    match = _INDEX_PREFIX.match(part.text)
     return _Text(part.kind, part.text[match.end() :]) if match else part
 
 
@@ -220,14 +226,15 @@ def _element_findings(word: Word) -> list[Finding]:
 
 def _unsafe(element: Word) -> str | None:
     for index, part in enumerate(element.parts):
+        judged = part
         if index == 0 and part.kind == "lit":
-            part = _without_subscript(part)
-        if part.kind in (_PARAM, "cmdsub", "backtick", "arith", "procsub"):
+            judged = _without_subscript(part)
+        if judged.kind in (_PARAM, "cmdsub", "backtick", "arith", "procsub"):
             return (
                 "an array element with an unquoted expansion splits "
                 "into several elements; quote it"
             )
-        if part.kind == "lit" and GLOB.search(part.text):
+        if judged.kind == "lit" and GLOB.search(judged.text):
             return (
                 "an array element with an unquoted pattern is "
                 "expanded by the shell; quote it"
@@ -319,11 +326,10 @@ def _guarded_by_nonempty_test(node: Node, names: list[str]) -> bool:
 
 
 def _tests_nonempty(branch, names: list[str]) -> bool:
-    text = " ".join(
-        getattr(item, "text", "")
-        for node in branch.cond
-        for item in getattr(node, "items", [])
-    )
+    items = []
+    for node in branch.cond:
+        items += getattr(node, "items", [])
+    text = " ".join(getattr(item, "text", "") for item in items)
     return "-n" in text and any(name and name in text for name in names)
 
 
@@ -362,7 +368,7 @@ class Arr001(TreeRule):
         return outcome
 
 
-def _why(part, quoted: bool, names: set[str]) -> str | None:
+def _why(part, names: set[str], *, quoted: bool) -> str | None:
     if part.kind != _PARAM:
         return None
     match = SUBSCRIPTED.match(part.text)
@@ -371,14 +377,14 @@ def _why(part, quoted: bool, names: set[str]) -> str | None:
     return _problem(
         (match.group(1) or "{")[1:],
         match.group(2),
-        match.group(4),
+        match.group(_SUBSCRIPT_GROUP),
         part.text,
-        quoted,
+        quoted=quoted,
     )
 
 
 def _problem(
-    prefix: str, name: str, subscript: str | None, text: str, quoted: bool
+    prefix: str, name: str, subscript: str | None, text: str, *, quoted: bool
 ) -> str | None:
     """What is wrong with one expansion of an array, by its subscript.
 
@@ -445,7 +451,7 @@ class Arr002(TreeRule):
             return Outcome()
         outcome = Outcome(True)
         for part, quoted in tree.parts():
-            why = _why(part, quoted, names)
+            why = _why(part, names, quoted=quoted)
             if why is not None:
                 outcome.findings.append(Finding(part.line, part.col, why))
         return outcome
@@ -471,9 +477,10 @@ def _collect(
         if node.kind != _SIMPLE:
             continue
         scope = enclosing_function(node) or ""
-        for name in declared_as_array(node):
-            declared.setdefault(scope, []).append(
-                (node.line, node.col, {name})
+        names = declared_as_array(node)
+        if names:
+            declared.setdefault(scope, []).extend(
+                [(node.line, node.col, {name}) for name in names]
             )
         uses += _uses_in(node)
     return declared, uses
@@ -536,11 +543,15 @@ def _declared_before(
     Returns:
         True when its function or the top level declares it earlier.
     """
-    return any(
-        name in declaration[2] and (declaration[0], declaration[1]) < at
-        for key in {scope, ""}
-        for declaration in declared.get(key, [])
-    )
+
+    for key in {scope, ""}:
+        earlier = (
+            name in declaration[2] and (declaration[0], declaration[1]) < at
+            for declaration in declared.get(key, [])
+        )
+        if any(earlier):
+            return True
+    return False
 
 
 class Arr003(TreeRule):

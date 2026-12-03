@@ -37,6 +37,9 @@ from bashcheck.statements import (
     words_of,
 )
 
+_PLUS_OPTIONS = re.compile(r"\+[A-Za-z]+")
+_EXPANDED_NAME = re.compile(r"\$\{?(\w+)")
+
 _SIMPLE = "simple"
 
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
@@ -117,7 +120,7 @@ def _off_option(
                 )
             ]
         return []
-    if re.fullmatch(r"\+[A-Za-z]+", text) and set(text[1:]) & {"e", "u"}:
+    if _PLUS_OPTIONS.fullmatch(text) and set(text[1:]) & {"e", "u"}:
         return [
             Finding(node.line, node.col, f"`set {text}` turns strict mode off")
         ]
@@ -186,18 +189,18 @@ class Err003(TreeRule):
             ):
                 continue
             outcome.applicable = True
-            for word in assignment_words(node):
-                if has_command_substitution(word):
-                    outcome.findings.append(
-                        Finding(
-                            word.line,
-                            word.col,
-                            f"`{node.words_[0].text}` hides the status of the "
-                            "command substitution; "
-                            f"declare `{assigned_name(word)}` "
-                            "first, then assign",
-                        )
-                    )
+            outcome.findings += [
+                Finding(
+                    word.line,
+                    word.col,
+                    f"`{node.words_[0].text}` hides the status of the "
+                    "command substitution; "
+                    f"declare `{assigned_name(word)}` "
+                    "first, then assign",
+                )
+                for word in assignment_words(node)
+                if has_command_substitution(word)
+            ]
         return outcome
 
 
@@ -229,7 +232,7 @@ def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
         return []  # the run log is kept, not cleaned up (OBS-001)
     made.add(name)
     follower = next_statement(holder)
-    pattern = r'CLEANUP_PATHS\+=\(\s*"\$\{%s\}"\s*\)' % re.escape(name)
+    pattern = rf'CLEANUP_PATHS\+=\(\s*"\$\{{{re.escape(name)}\}}"\s*\)'
     if follower is None or not any(
         re.fullmatch(pattern, follow.text) for follow in follower.assigns
     ):
@@ -256,16 +259,18 @@ def _stray_additions(tree: Outline, made: set[str]) -> list[Finding]:
     Returns:
         The findings.
     """
+    assigned = []
+    for node in tree.walk():
+        assigned += [(node, word) for word in getattr(node, "assigns", ())]
     return [
         Finding(
             node.line,
             node.col,
             "only the result of a `mktemp` is added to CLEANUP_PATHS",
         )
-        for node in tree.walk()
-        for word in getattr(node, "assigns", ())
+        for node, word in assigned
         if word.text.startswith("CLEANUP_PATHS+=")
-        and not made.intersection(re.findall(r"\$\{?(\w+)", word.text))
+        and not made.intersection(_EXPANDED_NAME.findall(word.text))
     ]
 
 

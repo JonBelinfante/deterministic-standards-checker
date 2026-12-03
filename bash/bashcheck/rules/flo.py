@@ -30,6 +30,8 @@ from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import function_body, iter_parts, words_of
 
+_COMPARISON_ITEMS = 3
+
 _DASH = "-"
 _FOR = "for"
 
@@ -120,7 +122,7 @@ def _test_variable(node: Node) -> str | None:
 
 def _compares_to_a_literal(items: list[str | None], words: list[Word]) -> bool:
     return (
-        len(items) == 3
+        len(items) == _COMPARISON_ITEMS
         and items[1] in ("==", "=")
         and hasattr(words[2], "static_value")
     )
@@ -236,6 +238,14 @@ class Flo003(TreeRule):
         return outcome
 
 
+def _has_a_default(case: Node) -> bool:
+    """Whether a `case` has a branch with the pattern `*`."""
+    return any(
+        any(pattern.text == "*" for pattern in branch.patterns)
+        for branch in case.branches
+    )
+
+
 class Flo004(TreeRule):
     """Every `case` has a `*)` branch."""
 
@@ -258,11 +268,7 @@ class Flo004(TreeRule):
         for node in tree.walk():
             if node.kind == "case":
                 outcome.applicable = True
-                if not any(
-                    pattern.text == "*"
-                    for branch in node.branches
-                    for pattern in branch.patterns
-                ):
+                if not _has_a_default(node):
                     outcome.findings.append(
                         Finding(
                             node.line,
@@ -358,12 +364,27 @@ class Flo005(TreeRule):
 
 
 def _status_parts(node: Node) -> list[Part]:
-    return [
-        part
-        for word in node.words()
-        for part in iter_parts(word.parts)
-        if part.kind == "param" and part.text in ("$?", "${?}")
-    ]
+    found = []
+    for word in node.words():
+        found += [
+            part
+            for part in iter_parts(word.parts)
+            if part.kind == "param" and part.text in ("$?", "${?}")
+        ]
+    return found
+
+
+def _handler_nodes(source: SourceFile, tree: Outline) -> set[int]:
+    """The identities of every node inside a function that a trap names."""
+    handlers = trap_handlers(tree)
+    if is_runtime_path(source.path):
+        # the traps are in the importing script
+        handlers = handlers | {"on_error", "cleanup"}
+    inside = set()
+    for name, fn in functions(source).items():
+        if name in handlers:
+            inside.update(id(inner) for inner in function_body(fn)[0].walk())
+    return inside
 
 
 class Flo006(TreeRule):
@@ -387,18 +408,7 @@ class Flo006(TreeRule):
         Returns:
             What the rule found.
         """
-        handlers = trap_handlers(tree)
-        if is_runtime_path(source.path):
-            handlers = handlers | {
-                "on_error",
-                "cleanup",
-            }  # the traps are in the importing script
-        exempt = set()
-        for name, fn in functions(source).items():
-            if name in handlers:
-                exempt.update(
-                    id(inner) for inner in function_body(fn)[0].walk()
-                )
+        exempt = _handler_nodes(source, tree)
         outcome = Outcome()
         for node in tree.walk():
             if id(node) in exempt:
@@ -522,7 +532,7 @@ def _is_endless(loop: Node) -> bool:
     )
 
 
-def _exits(node: Node, nested: bool) -> bool:
+def _exits(node: Node, *, nested: bool) -> bool:
     """Whether a statement leaves the loop.
 
     `return` or `exit`, or a `break` that is not inside a loop nested in
@@ -580,15 +590,15 @@ class Flo008(TreeRule):
                 )
         return outcome
 
-    def _leaves(self, body: list[Node], nested: bool = False) -> bool:
+    def _leaves(self, body: list[Node], *, nested: bool = False) -> bool:
         for node in body:
-            if _exits(node, nested):
+            if _exits(node, nested=nested):
                 return True
             if node.kind == "function":
                 continue
             inside = nested or node.kind in (_WHILE, _UNTIL, _FOR, "select")
             for lst in node.body_lists():
-                if self._leaves(lst, inside):
+                if self._leaves(lst, nested=inside):
                     return True
         return False
 
@@ -713,12 +723,7 @@ class Flo010(TreeRule):
         Returns:
             What the rule found.
         """
-        changes = sorted(
-            (node.line, node.col, state)
-            for node in calls(tree)
-            if command_name(node) == "shopt"
-            for state in _nullglob_states(words_of(node))
-        )
+        changes = _nullglob_changes(tree)
         outcome = Outcome()
         for loop in tree.walk():
             for word in _glob_words(loop):
@@ -733,3 +738,15 @@ class Flo010(TreeRule):
                         )
                     )
         return outcome
+
+
+def _nullglob_changes(tree: Outline) -> list[tuple[int, int, bool]]:
+    """Each place a `shopt` sets or unsets nullglob, in file order."""
+    changes = []
+    for node in calls(tree):
+        if command_name(node) == "shopt":
+            changes += [
+                (node.line, node.col, state)
+                for state in _nullglob_states(words_of(node))
+            ]
+    return sorted(changes)

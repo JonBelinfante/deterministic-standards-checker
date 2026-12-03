@@ -48,6 +48,13 @@ from bashcheck.statements import (
 )
 from bashcheck.tables import bash_provided, secret_like
 
+_DEFAULT_GROUP = 3
+_DIE_WORDS = 3
+
+_PLAIN_DEFAULT = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^$`]*)?\}")
+
+_SECOND_PARAMETER = re.compile(r"\$\{?2\b")
+
 _EQUALS = "="
 _DASH = "-"
 _LOCAL = "local"
@@ -264,11 +271,10 @@ def _is_import(source: SourceFile, node: Node) -> bool:
 
 
 def _assigned_under(node: Node) -> set[str]:
-    return {
-        assigned_name(word)
-        for sub in node.walk()
-        for word in assignment_words(sub)
-    }
+    names: set[str] = set()
+    for sub in node.walk():
+        names |= {assigned_name(word) for word in assignment_words(sub)}
+    return names
 
 
 def _default_findings(node: Node) -> list[Finding]:
@@ -283,10 +289,8 @@ def _default_findings(node: Node) -> list[Finding]:
     Returns:
         The findings for this statement.
     """
-    default = IMPORT.match(node.words_[1].text).group(3)
-    if "$" in default and not re.fullmatch(
-        r"\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^$`]*)?\}", default
-    ):
+    default = IMPORT.match(node.words_[1].text).group(_DEFAULT_GROUP)
+    if "$" in default and not _PLAIN_DEFAULT.fullmatch(default):
         return [
             Finding(
                 node.words_[1].line,
@@ -363,24 +367,30 @@ class Cfg002(Rule):
         Returns:
             A finding for each such read.
         """
+
         findings = []
         for sub in node.walk():
-            if _config_line(sub):
-                continue
-            for word in sub.words():
-                for part in expansions(word):
-                    name = param_name(part)
-                    if name and name not in known and not bash_provided(name):
-                        findings.append(
-                            Finding(
-                                part.line,
-                                part.col,
-                                f"`{name}` is read from the "
-                                "environment outside the import "
-                                "block",
-                            )
-                        )
+            if not _config_line(sub):
+                findings += _unknown_reads(sub, known)
         return findings
+
+
+def _unknown_reads(node: Node, known: set[str]) -> list[Finding]:
+    """The reads in one statement's words of values nothing supplies."""
+    findings = []
+    for word in node.words():
+        for part in expansions(word):
+            name = param_name(part)
+            if name and name not in known and not bash_provided(name):
+                findings.append(
+                    Finding(
+                        part.line,
+                        part.col,
+                        f"`{name}` is read from the environment outside "
+                        "the import block",
+                    )
+                )
+    return findings
 
 
 URL = re.compile(
@@ -416,8 +426,9 @@ TLDS = (
     "me",
 )
 HOSTNAME = re.compile(
-    r"^(?:[\w.\-]+@)?((?:[a-z0-9\-]+\.)+(?:%s))(?::\d+)?(?:/.*)?$"
-    % "|".join(TLDS),
+    r"^(?:[\w.\-]+@)?((?:[a-z0-9\-]+\.)+(?:"
+    rf"{'|'.join(TLDS)}"
+    r"))(?::\d+)?(?:/.*)?$",
     re.I,
 )
 
@@ -491,7 +502,7 @@ class Cfg003(TreeRule):
                 continue
             for word in node.words():
                 outcome.applicable = True
-                what = self.address_in(word)
+                what = _address_in_word(word)
                 if what:
                     outcome.findings.append(
                         Finding(
@@ -502,26 +513,26 @@ class Cfg003(TreeRule):
                     )
         return outcome
 
-    @staticmethod
-    def address_in(word: Word) -> str | None:
-        """The first non-local address that a word holds.
 
-        Args:
-            word: The word.
+def _address_in_word(word: Word) -> str | None:
+    """The first non-local address that a word holds.
 
-        Returns:
-            The address or hostname, or None.
-        """
-        texts = [
-            part.text
-            for part in iter_parts(word.parts)
-            if part.kind in ("lit", "sq")
-        ]
-        for text in texts:
-            found = _address_in_text(text)
-            if found:
-                return found
-        return _hostname(word)
+    Args:
+        word: The word.
+
+    Returns:
+        The address or hostname, or None.
+    """
+    texts = [
+        part.text
+        for part in iter_parts(word.parts)
+        if part.kind in ("lit", "sq")
+    ]
+    for text in texts:
+        found = _address_in_text(text)
+        if found:
+            return found
+    return _hostname(word)
 
 
 def _constant_values(
@@ -633,25 +644,30 @@ def _reads_in(fn: Node, mine: set[str], top: set[str]) -> list[Finding]:
     Returns:
         A finding for each such read.
     """
+
     findings = []
     for node in fn.walk():
         for word in _words_with_heredocs(node):
-            for part in expansions(word):
-                name = param_name(part)
-                if (
-                    name
-                    and name not in mine
-                    and name not in top
-                    and not bash_provided(name)
-                ):
-                    findings.append(
-                        Finding(
-                            part.line,
-                            part.col,
-                            f"`{name}` is read from the "
-                            f"environment inside `{fn.name}`",
-                        )
-                    )
+            findings += _reads_in_word(fn.name, word, mine | top)
+    return findings
+
+
+def _reads_in_word(
+    function: str, word: Word, known: set[str]
+) -> list[Finding]:
+    """The reads in one word of a value that is not known."""
+    findings = []
+    for part in expansions(word):
+        name = param_name(part)
+        if name and name not in known and not bash_provided(name):
+            findings.append(
+                Finding(
+                    part.line,
+                    part.col,
+                    f"`{name}` is read from the environment inside "
+                    f"`{function}`",
+                )
+            )
     return findings
 
 
@@ -715,7 +731,7 @@ class Cfg005(TreeRule):
         outcome = Outcome()
         for fn in (node for node in tree.walk() if node.kind == _FUNCTION):
             outcome.applicable = True
-            outcome.findings += _reads_in(fn, self.names_in(fn), top)
+            outcome.findings += _reads_in(fn, _names_set_by(fn), top)
         outcome.findings = sorted(
             set(
                 (finding.line, finding.column, finding.detail)
@@ -725,24 +741,24 @@ class Cfg005(TreeRule):
         outcome.findings = [Finding(*values) for values in outcome.findings]
         return outcome
 
-    @staticmethod
-    def names_in(fn: Node) -> set[str]:
-        """Names a function sets itself.
 
-        Names a function sets itself: declared, assigned, or loop and
-        read targets.
+def _names_set_by(fn: Node) -> set[str]:
+    """Names a function sets itself.
 
-        Args:
-            fn: The function statement.
+    Names a function sets itself: declared, assigned, or loop and
+    read targets.
 
-        Returns:
-            The names it declares, assigns, loops over or reads.
-        """
-        names = set(targets_in(fn))
-        for node in fn.walk():
-            for word in assignment_words(node):
-                names.add(assigned_name(word))
-        return names
+    Args:
+        fn: The function statement.
+
+    Returns:
+        The names it declares, assigns, loops over or reads.
+    """
+    names = set(targets_in(fn))
+    for node in fn.walk():
+        for word in assignment_words(node):
+            names.add(assigned_name(word))
+    return names
 
 
 def _under(scope: Node, under: dict[int, list[Node]]) -> list[Node]:
@@ -788,16 +804,24 @@ def _numeric_assignments(branch: CaseBranch) -> list[tuple[str, Node]]:
     Returns:
         The (name, statement) pairs.
     """
+
     out = []
     for stmt in branch.body:
         for sub in stmt.walk():
-            for word in assignment_words(sub):
-                name = assigned_name(word)
-                if name.lower().endswith(INTEGER_SUFFIXES) and re.search(
-                    r"\$\{?2\b", word.text
-                ):
-                    out.append((name, sub))
+            out += [
+                (assigned_name(word), sub)
+                for word in assignment_words(sub)
+                if _stores_a_number(word)
+            ]
     return out
+
+
+def _stores_a_number(word: Word) -> bool:
+    """Whether an assignment stores `$2` under a numeric-looking name."""
+    name = assigned_name(word).lower()
+    return name.endswith(INTEGER_SUFFIXES) and bool(
+        _SECOND_PARAMETER.search(word.text)
+    )
 
 
 def _requires_integer(node: Node, name: str) -> bool:
@@ -817,7 +841,7 @@ def _tested_as_integer(node: Node, name: str) -> bool:
     text = " ".join(getattr(item, "text", "") for item in node.items)
     return (
         "=~" in text
-        and bool(re.search(r"\$\{?%s\b" % re.escape(name), text))
+        and bool(re.search(rf"\$\{{?{re.escape(name)}\b", text))
         and "INTEGER_PATTERN" in text
     )
 
@@ -896,7 +920,7 @@ def _arithmetic_assignment_uses(node: Node, name: str):
     for word in node.assigns:
         for part in word.parts:
             match = part.kind == _ARITH and re.search(
-                r"(?<![\w])%s\b" % re.escape(name), part.text
+                rf"(?<![\w]){re.escape(name)}\b", part.text
             )
             if match:
                 found.append(
@@ -946,7 +970,7 @@ def _uses_in_part(node: Node, part: Part, name: str) -> list[tuple[int, int]]:
     if part.kind == "param" and param_name(part) == name:
         return [(part.line or node.line, part.col or node.col)]
     bare = _in_arithmetic(node, part) and re.search(
-        r"(?<![\w${])%s\b" % re.escape(name), part.text
+        rf"(?<![\w${{]){re.escape(name)}\b", part.text
     )
     return (
         [_bare_position(node, part, part.text[: bare.start()])] if bare else []
@@ -984,7 +1008,7 @@ def _bare_position(node: Node, part: Part, before: str) -> tuple[int, int]:
     """
     line = (part.line or node.line) + before.count("\n")
     col = len(before.rsplit(_NEWLINE, 1)[-1].encode("utf-8")) + (
-        (part.col or node.col) if "\n" not in before else 1
+        (part.col or node.col) if _NEWLINE not in before else 1
     )
     return line, col
 
@@ -1170,7 +1194,7 @@ def _tested(checker: Node, name: str) -> bool:
     return any(
         node.kind == _TEST
         and [getattr(item, "text", "") for item in node.items]
-        == ["-z", '"${%s}"' % name]
+        == ["-z", f'"${{{name}}}"']
         for node in checker.walk()
     )
 
@@ -1178,7 +1202,7 @@ def _tested(checker: Node, name: str) -> bool:
 def _dies(checker: Node, name: str) -> bool:
     return any(
         node.kind == _SIMPLE
-        and len(node.words_) == 3
+        and len(node.words_) == _DIE_WORDS
         and command_name(node) == "die"
         and node.words_[1].text == "2"
         and node.words_[2].static_value() == f"{name} must be set"

@@ -41,6 +41,8 @@ from bashcheck.outline import Node, Outline, Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 
+_WHOLE_SUBSCRIPT = re.compile(r"^\[[@*]\]|^[*@]$")
+
 _SIMPLE = "simple"
 
 _DASH = "-"
@@ -93,7 +95,7 @@ class _CommandBan(TreeRule):
         """
         outcome = Outcome()
         if type(self).subject is _CommandBan.subject:
-            outcome.applicable = len(tree.script.body) > 0
+            outcome.applicable = bool(tree.script.body)
         for node in calls(tree):
             if not self.subject(node):
                 continue
@@ -289,23 +291,29 @@ class Ban005(_CommandBan):
         Returns:
             What is wrong, or empty when the command is allowed.
         """
+
         name = command_name(node)
+        problem = ""
         if name == ".":
-            return "write `source`, not `.`"
-        if name != "source" or len(node.words_) < 2:
-            # through a wrapper, or no path: the path rule is about the
-            # plain command
-            return ""
-        path = node.words_[1]
-        if len(path.parts) != 1:
-            return "the path given to `source` must be one quoted string"
-        if path.parts[0].kind not in ("dq", "sq"):
-            return (
-                "the path given to `source` must be a quoted string: "
-                "double quotes when it has an expansion, single "
-                "quotes when it has none"
-            )
-        return ""
+            problem = "write `source`, not `.`"
+        elif name == "source" and len(node.words_) >= 2:
+            # through a wrapper, or with no path, there is nothing to
+            # say: the path rule is about the plain command
+            problem = _path_problem(node.words_[1])
+        return problem
+
+
+def _path_problem(path: Word) -> str:
+    """What is wrong with the path given to `source`, or empty."""
+    if len(path.parts) != 1:
+        return "the path given to `source` must be one quoted string"
+    if path.parts[0].kind not in ("dq", "sq"):
+        return (
+            "the path given to `source` must be a quoted string: "
+            "double quotes when it has an expansion, single "
+            "quotes when it has none"
+        )
+    return ""
 
 
 def _command_finding(node):
@@ -419,9 +427,8 @@ class Ban008(_CommandBan):
         Returns:
             What is wrong, or empty when the command is allowed.
         """
-        name, args = effective_command(
-            node
-        )  # the subject is `read`, so this is a `read` command
+        # the subject is `read`, so this is a `read` command
+        _, args = effective_command(node)
         index = 0
         while index < len(args):
             text = literal(args[index])
@@ -456,23 +463,39 @@ class Ban009(_TreeBan):
         Returns:
             The findings.
         """
+
         found = []
         for node in tree.walk():
-            if node.kind != "pipeline":
-                continue
-            for stage in node.stages[1:]:
-                if stage.kind == _SIMPLE and not is_declaration(stage):
-                    name = effective_command(stage)[0]
-                    if name is not None and name.rsplit("/", 1)[-1] in SHELLS:
-                        found.append(
-                            Finding(
-                                stage.line,
-                                stage.col,
-                                f"output is piped into `{name}`, "
-                                "which runs it unchecked",
-                            )
-                        )
+            if node.kind == "pipeline":
+                found += _pipes_into_a_shell(node)
         return found
+
+
+def _pipes_into_a_shell(pipeline: Node) -> list[Finding]:
+    """The findings for the later stages of one pipeline."""
+    found = []
+    for stage in pipeline.stages[1:]:
+        name = _shell_run_by(stage)
+        if name is not None:
+            found.append(
+                Finding(
+                    stage.line,
+                    stage.col,
+                    f"output is piped into `{name}`, "
+                    "which runs it unchecked",
+                )
+            )
+    return found
+
+
+def _shell_run_by(stage: Node) -> str | None:
+    """The shell that a pipeline stage runs, or None."""
+    if stage.kind != _SIMPLE or is_declaration(stage):
+        return None
+    name = effective_command(stage)[0]
+    if name is not None and name.rsplit("/", 1)[-1] in SHELLS:
+        return name
+    return None
 
 
 NAMEREF_OPTION = re.compile(r"^-[a-zA-Z]*n[a-zA-Z]*$")
@@ -484,7 +507,7 @@ def _indirect_reads(tree) -> list[Finding]:
     for part, _ in tree.parts():
         if part.kind == "param":
             match = INDIRECT.match(part.text)
-            if match and not re.match(r"^\[[@*]\]|^[*@]$", match.group(2)):
+            if match and not _WHOLE_SUBSCRIPT.match(match.group(2)):
                 found.append(
                     Finding(
                         part.line,
@@ -499,18 +522,21 @@ def _nameref_options(tree) -> list[Finding]:
     found = []
     for node in tree.walk():
         if node.kind == _SIMPLE and is_declaration(node):
-            for word in node.words_[1:]:
-                option = literal(word)
-                if option is not None and NAMEREF_OPTION.match(option):
-                    found.append(
-                        Finding(
-                            node.line,
-                            node.col,
-                            f"namerefs (`{first_word(node)} "
-                            f"{option}`) are not allowed",
-                        )
-                    )
+            found += _namerefs_of(node)
     return found
+
+
+def _namerefs_of(node: Node) -> list[Finding]:
+    """The findings for the nameref options of one declaration."""
+    return [
+        Finding(
+            node.line,
+            node.col,
+            f"namerefs (`{first_word(node)} {option}`) are not allowed",
+        )
+        for option in map(literal, node.words_[1:])
+        if option is not None and NAMEREF_OPTION.match(option)
+    ]
 
 
 class Ban010(_TreeBan):

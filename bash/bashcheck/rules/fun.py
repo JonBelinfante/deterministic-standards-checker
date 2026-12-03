@@ -298,6 +298,7 @@ class Fun004(TreeRule):
         Returns:
             What the rule found.
         """
+
         functions = local_functions(tree)
         outcome = Outcome()
         for name, fn in functions.items():
@@ -305,29 +306,40 @@ class Fun004(TreeRule):
             if verb is None:
                 continue
             outcome.applicable = True
-            for effect in direct_effects(fn):
-                outcome.findings.append(
-                    Finding(
-                        effect.node.line,
-                        effect.node.col,
-                        f"`{name}` starts with the read verb "
-                        f"`{verb}` but {effect.kind}: "
-                        f"`{effect.what}`",
-                    )
-                )
-            for node, callee in local_calls(fn, functions):
-                if read_verb(callee) is not None:
-                    continue
-                reached = reached_effects(callee, functions, frozenset({name}))
-                if reached:
-                    outcome.findings.append(
-                        Finding(
-                            node.line,
-                            node.col,
-                            f"`{name}` starts with the read verb "
-                            f"`{verb}` but calls `{callee}`, which "
-                            f"{reached[0].kind}: "
-                            f"`{reached[0].what}`",
-                        )
-                    )
+            opening = f"`{name}` starts with the read verb `{verb}` but "
+            outcome.findings += _direct_findings(opening, fn)
+            outcome.findings += _call_findings(opening, name, fn, functions)
         return outcome
+
+
+def _direct_findings(opening: str, fn: Node) -> list[Finding]:
+    """A finding for each effect in the body of a read-verb function."""
+    return [
+        Finding(
+            effect.node.line,
+            effect.node.col,
+            f"{opening}{effect.kind}: `{effect.what}`",
+        )
+        for effect in direct_effects(fn)
+    ]
+
+
+def _call_findings(
+    opening: str, name: str, fn: Node, functions: dict[str, Node]
+) -> list[Finding]:
+    """A finding for each call that reaches an effect."""
+    findings = []
+    for node, callee in local_calls(fn, functions):
+        if read_verb(callee) is not None:
+            continue
+        reached = reached_effects(callee, functions, frozenset({name}))
+        if reached:
+            findings.append(
+                Finding(
+                    node.line,
+                    node.col,
+                    f"{opening}calls `{callee}`, which "
+                    f"{reached[0].kind}: `{reached[0].what}`",
+                )
+            )
+    return findings
