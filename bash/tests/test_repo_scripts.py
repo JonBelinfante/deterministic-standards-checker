@@ -15,14 +15,16 @@ import os
 from pathlib import Path
 import unittest
 
+from bashcheck.blocks import canonical_lines
 from bashcheck.catalogue import Catalogue
 from bashcheck.config import Thresholds
 from bashcheck.orchestrator import Orchestrator
-from bashcheck.rules.nam import Nam006, Nam007
 from bashcheck.rules.fun import Fun004
+from bashcheck.rules.nam import Nam006, Nam007
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
 from tests.helpers import ROOT
+from tools.runtime_blocks import code_of
 
 RULES = (Nam006(), Nam007(), Fun004())
 GOLDEN = str(Path(ROOT, "testdata", "golden")) + os.sep
@@ -119,9 +121,6 @@ class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
                 )
 
     def test_all_the_copies_hold_the_same_code(self):
-        from bashcheck.blocks import canonical_lines
-        from tools.runtime_blocks import code_of
-
         for path in self.copies():
             with open(path, encoding="utf-8") as handle:
                 with self.subTest(copy=os.path.relpath(path, ROOT)):

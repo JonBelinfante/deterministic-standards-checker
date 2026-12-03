@@ -10,6 +10,7 @@ and look at the diff: each line was reviewed before it was kept.
 from pathlib import Path
 import unittest
 
+from bashcheck.rules.registry import all_rules
 from tests.helpers import DATA
 from tools.snapshot import FAMILIES, SETS, snapshot
 
@@ -81,7 +82,6 @@ class Snapshots(unittest.TestCase):
                 for token in handle.read().split():
                     if "@" in token:
                         seen.add(token.split("@")[0])
-        from bashcheck.rules.registry import all_rules
 
         missing = sorted(
             rule.id.replace("BSH-", "")

@@ -10,7 +10,8 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
-from bashcheck import cli
+from bashcheck import cli, describe
+from bashcheck.catalogue import Catalogue
 from bashcheck.rules.base import Rule
 from bashcheck.rules.registry import RULE_CLASSES
 from bashcheck.version import VERSION
@@ -288,8 +289,6 @@ class Rules(unittest.TestCase):
         the path is tested and does not depend on how many rules happen
         to have code.
         """
-        from bashcheck.catalogue import Catalogue
-        from bashcheck import describe
 
         catalogue = Catalogue.load()
         items = describe.entries(

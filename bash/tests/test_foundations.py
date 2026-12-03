@@ -10,6 +10,8 @@ import unittest
 
 from bashcheck import blocks, header, options, tier
 from bashcheck.canonical import BLOCKS
+from bashcheck.config import Thresholds
+from bashcheck.rules.registry import all_rules
 from tests.helpers import ROOT, TESTDATA, read_text, source
 
 
@@ -197,9 +199,6 @@ class Tier(unittest.TestCase):
     def test_the_whole_script_proof_is_large_and_meets_the_large_only_rules(
         self,
     ):
-        from bashcheck.config import Thresholds
-        from bashcheck.rules.registry import all_rules
-
         with open(
             str(Path(TESTDATA, "comfort", "whole-script-proof.sh")),
             encoding="utf-8",

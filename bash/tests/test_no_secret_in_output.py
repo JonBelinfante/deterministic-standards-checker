@@ -11,9 +11,9 @@ position, runs the whole checker, and requires that the marker appears
 in no output: text, JSON or standard error.
 """
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from bashcheck import cli
 

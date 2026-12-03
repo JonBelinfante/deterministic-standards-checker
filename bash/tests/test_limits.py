@@ -12,6 +12,7 @@ one file may take five seconds. A file over it gets no verdict and exit
 import functools
 import io
 from pathlib import Path
+import sys
 import unittest
 from unittest import mock
 
@@ -101,8 +102,6 @@ class NestingIsBounded(unittest.TestCase):
         self.assertEqual(MAX_NESTING, 64)
 
     def test_the_limit_does_not_depend_on_python_recursion_limit(self):
-        import sys
-
         old = sys.getrecursionlimit()
         try:
             sys.setrecursionlimit(old + 500)

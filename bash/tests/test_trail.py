@@ -30,7 +30,7 @@ from bashcheck.config import Thresholds
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.rules.base import Rule
 from bashcheck.rules.registry import RULE_CLASSES, all_rules
-from bashcheck.sources import SourceFile
+from bashcheck.sources import remove_file, SourceFile, write_file
 from bashcheck.trail import RECORD_KEYS, render
 from tests.helpers import ROOT, TESTDATA, read_bytes
 
@@ -915,8 +915,6 @@ class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
 
 class AFileIsWholeOrAbsent(unittest.TestCase):
     def test_a_write_that_fails_part_way_leaves_no_file(self):
-        from bashcheck.sources import write_file
-
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder, "out.trail"))
             real_open = builtins.open
@@ -951,8 +949,6 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
             self.assertFalse(os.path.exists(path))
 
     def test_a_write_that_works_leaves_the_whole_file(self):
-        from bashcheck.sources import write_file
-
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder, "out.trail"))
             write_file(path, b"0123456789")
@@ -960,8 +956,6 @@ class AFileIsWholeOrAbsent(unittest.TestCase):
                 self.assertEqual(handle.read(), b"0123456789")
 
     def test_removing_what_is_not_there_is_fine(self):
-        from bashcheck.sources import remove_file
-
         with tempfile.TemporaryDirectory() as folder:
             remove_file(str(Path(folder, "nothing")))
 

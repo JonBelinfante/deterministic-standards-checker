@@ -7,13 +7,12 @@ where(Fmt005, "f() {\\n# note\\n  echo a\\n}\\n")               # ->
 [(2, 1)]
 """
 from __future__ import annotations
-
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import unittest
 from typing import NamedTuple, Optional, Type
+import unittest
 
 from bashcheck.config import Thresholds
 from bashcheck.rules.base import Outcome, Rule

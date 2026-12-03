@@ -6,9 +6,14 @@ bashcheck/data/rules.json, so the document cannot drift from the rules
 the checker enforces (PRD AC5).
 """
 from pathlib import Path
+import re
 import unittest
 
 from bashcheck.catalogue import Catalogue
+from bashcheck.config import Thresholds
+from bashcheck.orchestrator import Orchestrator
+from bashcheck.rules.registry import all_rules
+from bashcheck.sources import SourceFile
 from tests.helpers import ROOT
 from tools import standard_docs
 
@@ -61,10 +66,6 @@ class TheReferenceExample(unittest.TestCase):
         start = lines.index("```bash") + 1
         end = lines.index("```", start)
         text = "\n".join(lines[start:end]) + "\n"
-        from bashcheck.config import Thresholds
-        from bashcheck.orchestrator import Orchestrator
-        from bashcheck.rules.registry import all_rules
-        from bashcheck.sources import SourceFile
 
         verdict = Orchestrator(
             Catalogue.load(), all_rules(), Thresholds()
@@ -85,8 +86,6 @@ class TheReferenceExample(unittest.TestCase):
     def test_the_thresholds_in_the_standard_are_the_ones_the_checker_uses(
         self,
     ):
-        from bashcheck.config import Thresholds
-
         with open(
             str(Path(ROOT, "docs", "bash-standard.md")), encoding="utf-8"
         ) as handle:
@@ -106,8 +105,6 @@ class TheReferenceExample(unittest.TestCase):
     def test_every_rule_id_the_standard_mentions_exists_apart_from_the_withdrawn_one(
         self,
     ):
-        import re
-
         with open(
             str(Path(ROOT, "docs", "bash-standard.md")), encoding="utf-8"
         ) as handle:
@@ -130,8 +127,6 @@ class TheProseAgreesWithTheData(unittest.TestCase):
     def test_the_rules_the_standard_marks_as_tier_limited_are_the_ones_in_the_data(
         self,
     ):
-        import re
-
         text = self.document()
         paragraph = next(
             line

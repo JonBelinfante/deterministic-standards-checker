@@ -6,10 +6,9 @@ the trail of the reference scripts.
 """
 import json
 import os
+from pathlib import Path
 import tempfile
 import unittest
-
-from pathlib import Path
 
 from tests.helpers import ROOT
 from tools import release_pack as pack

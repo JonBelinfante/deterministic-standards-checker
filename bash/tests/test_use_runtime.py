@@ -12,6 +12,7 @@ is left for the checker to report. The earlier text is taken from
 tools/runtime_history.py, so the tests do not change when the current
 text does.
 """
+from contextlib import redirect_stdout
 import io
 import os
 from pathlib import Path
@@ -19,9 +20,13 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-from contextlib import redirect_stdout
 
 from bashcheck.blocks import canonical_lines
+from bashcheck.catalogue import Catalogue
+from bashcheck.config import Thresholds
+from bashcheck.orchestrator import Orchestrator
+from bashcheck.rules.registry import all_rules
+from bashcheck.sources import SourceFile
 from tools import runtime_blocks, runtime_refresh, use_runtime
 from tools.runtime_history import KNOWN
 
@@ -281,12 +286,6 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
         return text
 
     def test_the_library_and_a_script_are_brought_up_to_date_and_conform(self):
-        from bashcheck.catalogue import Catalogue
-        from bashcheck.config import Thresholds
-        from bashcheck.orchestrator import Orchestrator
-        from bashcheck.rules.registry import all_rules
-        from bashcheck.sources import SourceFile
-
         with tempfile.TemporaryDirectory() as folder:
             files = {
                 "runtime.sh": "# script-kind: library\n"

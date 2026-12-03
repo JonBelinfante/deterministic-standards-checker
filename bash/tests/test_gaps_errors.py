@@ -10,10 +10,10 @@ file. Each test checks what the user sees: a finding, an exit status or
 an error, never a traceback.
 """
 import os
+from pathlib import Path
 import shutil
 import tempfile
 import unittest
-from pathlib import Path
 
 from bashcheck import cli
 from bashcheck.calls import trap_actions
@@ -21,9 +21,9 @@ from bashcheck.catalogue import Catalogue
 from bashcheck.config import ConfigError, Thresholds
 from bashcheck.deadline import Deadline, TimeLimitExceeded
 from bashcheck.orchestrator import Orchestrator
+from bashcheck.orchestrator import InternalError
 from bashcheck.outline import parse
 from bashcheck.rules.base import Rule
-from bashcheck.orchestrator import InternalError
 from bashcheck.sources import SourceFile, write_file
 from tests.helpers import TESTDATA
 

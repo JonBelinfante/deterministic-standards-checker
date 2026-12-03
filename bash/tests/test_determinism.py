@@ -7,6 +7,7 @@ the same bytes.
 Each test runs the checker as a separate process, the way a user would,
 and compares what it printed.
 """
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -151,7 +152,6 @@ class LineEndingsAndEncodings(unittest.TestCase):
             with open(str(Path(folder, "t.sh")), "wb") as handle:
                 handle.write(raw)
             code, out, _ = run(["t.sh"], root=folder)
-        import json
 
         return code, [
             (

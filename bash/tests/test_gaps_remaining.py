@@ -9,9 +9,18 @@ promises, not the line it reaches.
 """
 import unittest
 
+from bashcheck.blocks import numbered_code_lines
+from bashcheck.cstylefor import header_faults
+from bashcheck.environment import imports
 from bashcheck.outline import parse
+from bashcheck.rules.arr import array_names
+from bashcheck.rules.cfg import Cfg006
 from bashcheck.rules.registry import RULE_CLASSES
-from bashcheck.statements import next_statement, sibling_list
+from bashcheck.rules.req import used_names
+from bashcheck.sources import SourceFile
+from bashcheck.spacing import first_difference, inner_rule
+from bashcheck.statements import function_body, next_statement, sibling_list
+from bashcheck.tier import own_code_lines
 from bashcheck.writes import writes
 from tests.helpers import run_rule
 
@@ -136,9 +145,6 @@ class TheCStyleForHeaders(unittest.TestCase):
     """
 
     def faults(self, text: str):
-        from bashcheck.cstylefor import header_faults
-        from bashcheck.sources import SourceFile
-
         return header_faults(SourceFile("loop.sh", text.encode("utf-8")))
 
     def test_a_do_on_its_own_line_is_left_to_the_layout_rule(self):
@@ -170,9 +176,6 @@ class TheCStyleForHeaders(unittest.TestCase):
 
 class TheLastGaps(unittest.TestCase):
     def test_a_file_that_does_not_parse_has_no_code_lines(self):
-        from bashcheck.sources import SourceFile
-        from bashcheck.tier import own_code_lines
-
         self.assertEqual(own_code_lines(SourceFile("x.sh", b"if\n")), 0)
 
     def test_a_here_document_on_a_group_is_not_a_command_feeding_a_shell(self):
@@ -288,9 +291,6 @@ class TheLastBranches(unittest.TestCase):
     def test_a_for_header_on_a_line_with_other_than_ascii_text_is_placed_by_bytes(
         self,
     ):
-        from bashcheck.cstylefor import header_faults
-        from bashcheck.sources import SourceFile
-
         text = "x='\u00e9'; for ((i=0; i<3; i++)); do :; done\n"
         found = header_faults(SourceFile("loop.sh", text.encode("utf-8")))
         self.assertEqual(
@@ -299,16 +299,11 @@ class TheLastBranches(unittest.TestCase):
         )
 
     def test_a_space_before_the_parenthesis_that_closes_a_substitution(self):
-        from bashcheck.spacing import inner_rule
-
         self.assertEqual(inner_rule("x=$(a )", "x=$(a)"), ("WSP-005", 5))
 
     def test_the_body_of_a_function_that_is_not_a_group_is_that_statement(
         self,
     ):
-        from bashcheck.outline import parse
-        from bashcheck.statements import function_body
-
         function = parse("f() if true; then :; fi\n").script.body[0]
         self.assertEqual(
             [node.kind for node in function_body(function)], ["if"]
@@ -317,9 +312,6 @@ class TheLastBranches(unittest.TestCase):
     def test_a_value_taken_from_a_variable_of_another_name_is_not_an_environment_import(
         self,
     ):
-        from bashcheck.environment import imports
-        from bashcheck.sources import SourceFile
-
         text = 'readonly A="${B:-x}"\nreadonly C="${C:-y}"\n'
         self.assertEqual(
             [
@@ -334,14 +326,9 @@ class TheLastBranches(unittest.TestCase):
     def test_the_first_difference_of_a_text_that_is_a_prefix_is_its_length(
         self,
     ):
-        from bashcheck.spacing import first_difference
-
         self.assertEqual(first_difference("ab", "abc"), 2)
 
     def test_lines_of_a_file_that_does_not_parse_are_still_listed(self):
-        from bashcheck.blocks import numbered_code_lines
-        from bashcheck.sources import SourceFile
-
         self.assertEqual(
             numbered_code_lines(SourceFile("x.sh", b"if\n"), 1, 1), [(1, "if")]
         )
@@ -365,8 +352,6 @@ class TheLastBranches(unittest.TestCase):
         )
 
     def test_mapfile_with_no_array_name_names_no_array(self):
-        from bashcheck.rules.arr import array_names
-
         self.assertEqual(array_names(parse("mapfile -t\n")), set())
         self.assertFalse(self.rule("BSH-ARR-003", "mapfile -t\n").findings)
 
@@ -405,15 +390,11 @@ class TheLastBranches(unittest.TestCase):
         self.assertTrue(self.rule("BSH-SUB-003", text).findings)
 
     def test_xargs_with_only_options_names_no_command(self):
-        from bashcheck.rules.req import used_names
-
         self.assertEqual(used_names(parse("xargs -r\n")), {"xargs"})
 
     def test_an_integer_check_of_another_variable_is_not_a_check_of_this_one(
         self,
     ):
-        from bashcheck.rules.cfg import Cfg006
-
         tree = parse('require_integer "count" "${other}"\n')
         self.assertIsNone(Cfg006._first_check(list(tree.walk()), "count"))
 

@@ -4,6 +4,7 @@
 The Claude plugin (decision 019, PRD AC16): built from the repository,
 carries no rules, and relays the checker unchanged.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import sys
 import tempfile
 import unittest
 
+from bashcheck.version import VERSION
 from tests.helpers import ROOT
 from tools import build_plugin, build_zipapp
 
@@ -80,8 +82,6 @@ class ThePluginBuild(BuiltPlugin):
         )
 
     def test_the_plugin_version_is_the_checker_version(self):
-        from bashcheck.version import VERSION
-
         with open(
             str(Path(ROOT, "plugin", ".claude-plugin", "plugin.json")),
             encoding="utf-8",
@@ -261,8 +261,6 @@ class TheWrapper(BuiltPlugin):
         self.assertIn("sha256", result.stderr)
 
     def test_replacing_the_checker_and_its_checksum_file_is_still_caught(self):
-        import hashlib
-
         pyz = str(Path(self.plugin, "bin", "bashcheck.pyz"))
         with open(pyz, "rb") as handle, open(pyz + ".sha256", "rb") as sums:
             original, checksum = handle.read(), sums.read()

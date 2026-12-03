@@ -5,12 +5,14 @@ The version bump (decision 022): every place that states the version
 moves together, or nothing moves.
 """
 import os
+from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
-from pathlib import Path
 
+from bashcheck.version import VERSION
 from tests.helpers import ROOT
 from tools import bump_version as bump
 
@@ -22,8 +24,6 @@ class EveryPlaceStatesTheCurrentVersion(unittest.TestCase):
         self.assertEqual(bump.check(REPO), [])
 
     def test_the_plugin_and_the_checker_agree(self):
-        from bashcheck.version import VERSION
-
         self.assertEqual(bump.current_version(REPO), VERSION)
 
 
@@ -294,9 +294,6 @@ class TheBump(unittest.TestCase):
         self.assertEqual(bump.decisions_since(self.root, ""), [])
 
     def test_the_previous_tag_is_a_bash_tag_not_that_of_another_flavour(self):
-        import subprocess
-        from pathlib import Path
-
         root = Path(self.root)
         steps = (
             ["init", "-q"],

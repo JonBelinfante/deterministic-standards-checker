@@ -7,12 +7,13 @@ fakes. (bump_version and release_pack have their own tests.)
 """
 import json
 import os
+from pathlib import Path
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from tools import bump_version, build_plugin, plugin_install, release
@@ -107,7 +108,6 @@ class TheReleaseSteps(unittest.TestCase):
             relative = os.path.relpath(out, release.ROOT)
             build_plugin.build(str(Path(out, "plugin")))
             path = release.archive_plugin("9.9.9", relative)
-            import tarfile
 
             with tarfile.open(str(Path(release.ROOT, path))) as tar:
                 names = tar.getnames()
