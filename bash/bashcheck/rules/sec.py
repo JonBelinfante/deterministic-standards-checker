@@ -26,7 +26,7 @@ from bashcheck.commands import (
     literal,
 )
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline import Node, Outline, Part, Word
 from bashcheck.rules.base import CommandRule, Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import expansions, iter_parts, param_name
@@ -79,6 +79,21 @@ def _name_built_from_guess(word: Word) -> bool:
     return "/" in outside or "." in outside
 
 
+def _runs_date(top: Node) -> bool:
+    """Whether `date` is run anywhere in a statement.
+
+    Args:
+        top: The statement.
+
+    Returns:
+        True if it is.
+    """
+    return any(
+        node.kind == "simple" and effective_command(node)[0] == "date"
+        for node in top.walk()
+    )
+
+
 def _is_guess(p) -> bool:
     """Whether a part is `$$`, `$RANDOM` or a `date` substitution.
 
@@ -91,14 +106,78 @@ def _is_guess(p) -> bool:
     if p.kind == "param":
         return p.text in ("$$", "${$}") or param_name(p) == "RANDOM"
     if p.kind in ("cmdsub", "backtick"):
-        return any(
-            effective_command(node)[0] == "date"
-            for lst in [p.inner]
-            for top in lst
-            for node in top.walk()
-            if node.kind == "simple"
-        )
+        return any(_runs_date(top) for top in p.inner)
     return False
+
+
+def _template(args: list[Word]) -> Word | None:
+    """The template of a `mktemp` command: its last operand.
+
+    Options and the directory after `-p` are skipped.
+
+    Args:
+        args: The arguments of the command.
+
+    Returns:
+        The word, or None.
+    """
+    operands = []
+    skip = False
+    for a in args:
+        text = literal(a)
+        if skip:
+            skip = False
+        elif text in ("-p", "--tmpdir"):
+            skip = text == "-p"
+        elif text is None or not text.startswith("-"):
+            operands.append(a)
+    return operands[-1] if operands else None
+
+
+def _template_tail(template: Word) -> str:
+    """The literal text the template ends with.
+
+    It looks inside a final double-quoted part.
+
+    Args:
+        template: The template word.
+
+    Returns:
+        The text.
+    """
+    for tail in template.parts[-1:]:
+        if tail.kind == _LITERAL:
+            return tail.text
+        if (
+            tail.kind == "dq"
+            and tail.inner
+            and tail.inner[-1].kind == _LITERAL
+        ):
+            return tail.inner[-1].text
+    return ""
+
+
+_TMP_PATH = re.compile(r"(?<![\w$.\-])/tmp/")
+
+
+def _tmp_finding(part: Part) -> Finding | None:
+    """A fixed path under /tmp in the literal text of one part.
+
+    Args:
+        part: The part of a word.
+
+    Returns:
+        The finding, or None.
+    """
+    if part.kind not in (_LITERAL, "sq"):
+        return None
+    found = _TMP_PATH.search(part.text)
+    if not found:
+        return None
+    column = part.col + len(part.text[: found.start()].encode("utf-8"))
+    return Finding(
+        part.line, column, "a fixed path under /tmp is guessable; use `mktemp`"
+    )
 
 
 class Sec001(TreeRule):
@@ -128,7 +207,7 @@ class Sec001(TreeRule):
                 outcome.applicable = True
                 outcome.findings += self._mktemp_findings(node)
         templates = {
-            id(self._template(effective_command(n)[1]))
+            id(_template(effective_command(n)[1]))
             for n in calls(tree)
             if effective_command(n)[0] == "mktemp"
         }
@@ -148,10 +227,8 @@ class Sec001(TreeRule):
         Returns:
             The findings.
         """
-        template = cls._template(effective_command(node)[1])
-        if template is None or not cls._template_tail(template).endswith(
-            "XXXXXX"
-        ):
+        template = _template(effective_command(node)[1])
+        if template is None or not _template_tail(template).endswith("XXXXXX"):
             return [
                 Finding(
                     node.line,
@@ -160,53 +237,6 @@ class Sec001(TreeRule):
                 )
             ]
         return []
-
-    @staticmethod
-    def _template(args: list[Word]) -> Word | None:
-        """The template of a `mktemp` command: its last operand.
-
-        Options and the directory after `-p` are skipped.
-
-        Args:
-            args: The arguments of the command.
-
-        Returns:
-            The word, or None.
-        """
-        operands = []
-        skip = False
-        for a in args:
-            text = literal(a)
-            if skip:
-                skip = False
-            elif text in ("-p", "--tmpdir"):
-                skip = text == "-p"
-            elif text is None or not text.startswith("-"):
-                operands.append(a)
-        return operands[-1] if operands else None
-
-    @staticmethod
-    def _template_tail(template: Word) -> str:
-        """The literal text the template ends with.
-
-        It looks inside a final double-quoted part.
-
-        Args:
-            template: The template word.
-
-        Returns:
-            The text.
-        """
-        for tail in template.parts[-1:]:
-            if tail.kind == _LITERAL:
-                return tail.text
-            if (
-                tail.kind == "dq"
-                and tail.inner
-                and tail.inner[-1].kind == _LITERAL
-            ):
-                return tail.inner[-1].text
-        return ""
 
     def _guessable_names(self, tree: Outline, templates: set[int]):
         """A fixed path under /tmp, or a guessable name.
@@ -224,22 +254,8 @@ class Sec001(TreeRule):
         """
         for node in tree.walk():
             for word in node.words():
-                for part in iter_parts(word.parts):
-                    m = (
-                        re.search(r"(?<![\w$.\-])/tmp/", part.text)
-                        if part.kind in (_LITERAL, "sq")
-                        else None
-                    )
-                    if m:
-                        column = part.col + len(
-                            part.text[: m.start()].encode("utf-8")
-                        )
-                        yield Finding(
-                            part.line,
-                            column,
-                            "a fixed path under /tmp is "
-                            "guessable; use `mktemp`",
-                        )
+                found = map(_tmp_finding, iter_parts(word.parts))
+                yield from (f for f in found if f is not None)
                 if id(word) not in templates and _name_built_from_guess(word):
                     yield Finding(
                         word.line,
@@ -326,6 +342,29 @@ class Sec002(CommandRule):
                 )
 
 
+def _world_writable(mode: str) -> bool:
+    """Whether a file mode lets everyone write.
+
+    Args:
+        mode: The mode, octal or symbolic.
+
+    Returns:
+        True for a world-writable mode.
+    """
+    if OCTAL_WRITABLE.match(mode):
+        return int(mode[-1]) & 2 != 0
+    for clause in mode.split(","):
+        m = SYMBOLIC_CLAUSE.match(clause)
+        if (
+            m
+            and m.group(2) in "+="
+            and "w" in m.group(_PERMISSIONS_GROUP)
+            and set(m.group(1)) & {"o", "a"}
+        ):
+            return True
+    return False
+
+
 class Sec003(TreeRule):
     """No world-writable modes in `chmod`."""
 
@@ -354,7 +393,7 @@ class Sec003(TreeRule):
                 continue
             outcome.applicable = True
             mode = literal(operands[0])
-            if mode is not None and self.world_writable(mode):
+            if mode is not None and _world_writable(mode):
                 outcome.findings.append(
                     Finding(
                         operands[0].line,
@@ -363,29 +402,6 @@ class Sec003(TreeRule):
                     )
                 )
         return outcome
-
-    @staticmethod
-    def world_writable(mode: str) -> bool:
-        """Whether a file mode lets everyone write.
-
-        Args:
-            mode: The mode, octal or symbolic.
-
-        Returns:
-            True for a world-writable mode.
-        """
-        if OCTAL_WRITABLE.match(mode):
-            return int(mode[-1]) & 2 != 0
-        for clause in mode.split(","):
-            m = SYMBOLIC_CLAUSE.match(clause)
-            if (
-                m
-                and m.group(2) in "+="
-                and "w" in m.group(_PERMISSIONS_GROUP)
-                and set(m.group(1)) & {"o", "a"}
-            ):
-                return True
-        return False
 
 
 class Sec004(TreeRule):

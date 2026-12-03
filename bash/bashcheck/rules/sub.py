@@ -156,12 +156,12 @@ def _declared_local(scope: Node, before: Node, name: str) -> bool:
             node.kind == _SIMPLE
             and words_of(node)[:1] == ["local"]
             and (node.line, node.col) < (before.line, before.col)
-        ):
-            if any(
+            and any(
                 (literal(w) or w.text).split("=", 1)[0] == name
                 for w in node.words_[1:]
-            ):
-                return True
+            )
+        ):
+            return True
     return False
 
 
@@ -191,6 +191,19 @@ def _is_wait(n: Node, target: str) -> bool:
     return n.kind == _SIMPLE and words_of(n)[:2] == ["wait", target]
 
 
+def _holds_wait(cond: list[Node], target: str) -> bool:
+    """Whether a condition holds the `wait` for the job.
+
+    Args:
+        cond: The statements of the condition.
+        target: The variable that holds the process ID.
+
+    Returns:
+        True if it does.
+    """
+    return any(_is_wait(node, target) for node in cond)
+
+
 def _node_waits(n: Node, target: str) -> bool:
     """Whether a node waits for the job as a condition.
 
@@ -208,7 +221,7 @@ def _node_waits(n: Node, target: str) -> bool:
             if n.kind == "if"
             else [n.cond]
         )
-        return any(_is_wait(node, target) for cond in conds for node in cond)
+        return any(_holds_wait(cond, target) for cond in conds)
     return n.kind == "andor" and any(
         _is_wait(item, target) for item in n.items[:-1]
     )
@@ -324,6 +337,40 @@ def _placed(body: list[Node], node, bounds: tuple[int, int]) -> bool:
     return index is not None and bounds[0] < index < bounds[1]
 
 
+def _at(node: Node, message: str) -> Finding:
+    """A finding at the start of a node.
+
+    Args:
+        node: The syntax node.
+        message: The finding message.
+
+    Returns:
+        The finding.
+    """
+    return Finding(node.line, node.col, message)
+
+
+_MISPLACED_TRAP = 'the traps go after the functions and before `main "$@"`'
+
+
+def _own_traps(tree: Outline) -> list[Node]:
+    """Every `trap` outside `trap_signals`, in order.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The commands.
+    """
+    traps = (
+        n
+        for n in calls(tree)
+        if effective_command(n)[0] == "trap"
+        and enclosing_function(n) != "trap_signals"
+    )
+    return sorted(traps, key=lambda n: (n.line, n.col))
+
+
 class Sub004(Rule):
     """The only traps are the two canonical lines, in their place.
 
@@ -381,33 +428,18 @@ class Sub004(Rule):
         """
         findings = []
         has_exit = False
-        traps = (
-            n
-            for n in calls(tree)
-            if effective_command(n)[0] == "trap"
-            and enclosing_function(n) != "trap_signals"
-        )
-        for node in sorted(traps, key=lambda n: (n.line, n.col)):
+        for node in _own_traps(tree):
             text = code_lines(source, node.line, node.end_line)
             if text not in canonical:
                 findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        "this trap is not one of the two canonical traps",
+                    _at(
+                        node, "this trap is not one of the two canonical traps"
                     )
                 )
                 continue
             has_exit = has_exit or text == canonical[1]
             if not _placed(body, node, bounds):
-                findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        "the traps go after the functions and "
-                        'before `main "$@"`',
-                    )
-                )
+                findings.append(_at(node, _MISPLACED_TRAP))
         return findings, has_exit
 
 

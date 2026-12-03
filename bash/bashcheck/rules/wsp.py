@@ -33,6 +33,10 @@ _SECOND_BEFORE = -3
 _BRACE_GROUP = 4
 
 _ENCODING = "utf-8"
+_AFTER_OPEN = re.compile(r"\(([ \t]+)\S")
+_BEFORE_CLOSE = re.compile(r"\S([ \t]+)\)")
+_ASSIGNED_NAME = re.compile(r"^[A-Za-z_]\w*\+?=$")
+_FUNCTION_HEAD = re.compile(r"^([ \t]*)\(([ \t]*)\)([ \t]*)(\{?)")
 _SPACE = " "
 _BLANKS = " \t"
 _NEWLINE = "\n"
@@ -111,17 +115,18 @@ def _detail(
         The reason, or None for an ordinary blank line between two lines
         of code.
     """
+    detail = None
     if number == 1:
-        return "the file starts with a blank line"
-    if number == total:
-        return "the file ends with a blank line"
-    if blank(number - 1):
-        return "two blank lines in a row"
-    if number - 1 in openers:
-        return "a blank line directly after an opener"
-    if number < total and number + 1 in closers:
-        return "a blank line directly before a closer"
-    return None
+        detail = "the file starts with a blank line"
+    elif number == total:
+        detail = "the file ends with a blank line"
+    elif blank(number - 1):
+        detail = "two blank lines in a row"
+    elif number - 1 in openers:
+        detail = "a blank line directly after an opener"
+    elif number < total and number + 1 in closers:
+        detail = "a blank line directly before a closer"
+    return detail
 
 
 def _bounds(node: Node, openers: set[int], closers: set[int]) -> None:
@@ -200,6 +205,35 @@ class Wsp002(Rule):
         return outcome
 
 
+def _gap_before(c, source: SourceFile, index: int) -> list[Finding]:
+    """An inline comment has exactly one space before the `#`.
+
+    Args:
+        c: The comment.
+        source: The file being judged.
+        index: The character place of the `#` in its line.
+
+    Returns:
+        The findings.
+    """
+    before = source.lines[c.line - 1][:index]
+    gap = before[len(before.rstrip(_BLANKS)) :]
+    if gap == _SPACE:
+        return []
+    column = (
+        c.col
+        if not gap
+        else _fault_column(source, c.line, index - len(gap), gap, _SPACE)
+    )
+    return [
+        Finding(
+            c.line,
+            column,
+            "an inline comment has exactly one space before `#`",
+        )
+    ]
+
+
 def _comment_faults(c, source: SourceFile) -> list[Finding]:
     """The spaces before and after an inline comment's `#`.
 
@@ -216,25 +250,7 @@ def _comment_faults(c, source: SourceFile) -> list[Finding]:
             _ENCODING, errors="ignore"
         )
     )
-    before = line_text[:index]
-    faults = []
-    if not c.own_line:  # an inline comment: one space before the #
-        gap = before[len(before.rstrip(_BLANKS)) :]
-        if gap != _SPACE:
-            column = (
-                c.col
-                if not gap
-                else _fault_column(
-                    source, c.line, index - len(gap), gap, _SPACE
-                )
-            )
-            faults.append(
-                Finding(
-                    c.line,
-                    column,
-                    "an inline comment has exactly one space before `#`",
-                )
-            )
+    faults = [] if c.own_line else _gap_before(c, source, index)
     after = c.text[1:]
     if after and not (
         len(after) >= 2 and after[0] == _SPACE and after[1] not in _BLANKS
@@ -400,6 +416,26 @@ def _fault_column(
     return len(source.lines[line - 1][: start + k].encode(_ENCODING)) + 1
 
 
+def _fault_offset(gap_start: int, actual: str, wanted: str) -> int | None:
+    """Offset of the first difference between two gaps.
+
+    Args:
+        gap_start: The offset of the gap.
+        actual: The whitespace found.
+        wanted: The whitespace wanted.
+
+    Returns:
+        The offset, or None.
+    """
+    if actual == wanted:
+        return None
+    k = next(
+        (index for index, (a, w) in enumerate(zip(actual, wanted)) if a != w),
+        min(len(actual), len(wanted)),
+    )
+    return gap_start + k
+
+
 class _Gaps(Rule):
     """A rule about whitespace between tokens on one line.
 
@@ -437,30 +473,6 @@ class _Gaps(Rule):
         return Outcome(
             True, sorted(found.values(), key=lambda f: (f.line, f.column))
         )
-
-    @staticmethod
-    def fault_offset(gap_start: int, actual: str, wanted: str) -> int | None:
-        """Offset of the first difference between two gaps.
-
-        Args:
-            gap_start: The offset of the gap.
-            actual: The whitespace found.
-            wanted: The whitespace wanted.
-
-        Returns:
-            The offset, or None.
-        """
-        if actual == wanted:
-            return None
-        k = next(
-            (
-                index
-                for index, (a, w) in enumerate(zip(actual, wanted))
-                if a != w
-            ),
-            min(len(actual), len(wanted)),
-        )
-        return gap_start + k
 
 
 LIST_OPERATORS = {"|", "||", "&&", "|&"}
@@ -549,12 +561,12 @@ def _spaces_in_tests(source):
     for tokens in source.outline.token_rows():
         inside = False
         for a, b in zip(tokens, tokens[1:]):
-            inside = _inside_test(a, inside)
+            inside = _inside_test(a, inside=inside)
             if inside and _space_by_parenthesis(text, a, b):
                 yield a[2]
 
 
-def _inside_test(a: tuple[str, int, int, str], inside: bool) -> bool:
+def _inside_test(a: tuple[str, int, int, str], *, inside: bool) -> bool:
     """Whether the tokens after this one are inside a `[[ ]]` test.
 
     Args:
@@ -602,30 +614,22 @@ def _arithmetic_regions(source):
     Returns:
         The file offset, text and parts of each.
     """
-    regions = []
-    for node in source.outline.walk():
-        if node.kind == _ARITH and _NEWLINE not in node.text:
-            regions.append(
-                (
-                    source.offset_of(node.line, node.col) + 2,
-                    node.text,
-                    node.parts,
-                )
-            )
-    for part, _ in source.outline.parts():
-        if (
-            part.kind == _ARITH
-            and part.text.startswith(_ARITH_OPENER)
-            and _NEWLINE not in part.text
-        ):
-            regions.append(
-                (
-                    part.file_start + len(_ARITH_OPENER),
-                    part.text[len(_ARITH_OPENER) : -2],
-                    part.inner,
-                )
-            )
-    return regions
+    commands = [
+        (source.offset_of(node.line, node.col) + 2, node.text, node.parts)
+        for node in source.outline.walk()
+        if node.kind == _ARITH and _NEWLINE not in node.text
+    ]
+    return commands + [
+        (
+            part.file_start + len(_ARITH_OPENER),
+            part.text[len(_ARITH_OPENER) : -2],
+            part.inner,
+        )
+        for part, _ in source.outline.parts()
+        if part.kind == _ARITH
+        and part.text.startswith(_ARITH_OPENER)
+        and _NEWLINE not in part.text
+    ]
 
 
 def _mask_expansions(start, inner, parts):
@@ -689,7 +693,7 @@ class Wsp003(_Gaps):
     def _padding(self, source):
         for a, b, gap in _neighbours(source):
             if gap not in ("", _SPACE) and not _belongs_elsewhere(a, b):
-                yield self.fault_offset(
+                yield _fault_offset(
                     a[2], gap, _SPACE
                 ), "use a single space between words; do not pad or align"
 
@@ -713,9 +717,9 @@ class Wsp003(_Gaps):
         )
         for start, inner, parts in _arithmetic_regions(source):
             masked = _mask_expansions(start, inner, parts)
-            for m in re.finditer(r"\(([ \t]+)\S", masked):
+            for m in _AFTER_OPEN.finditer(masked):
                 yield start + m.start(1), self.GROUPING_DETAIL
-            for m in re.finditer(r"\S([ \t]+)\)", masked):
+            for m in _BEFORE_CLOSE.finditer(masked):
                 yield start + m.start(1), self.GROUPING_DETAIL
 
 
@@ -831,7 +835,7 @@ class Wsp006(_Gaps):
             (start + m.start() - len(gap_before), gap_before),
             (start + m.end(), gap_after),
         ):
-            offset = self.fault_offset(gap_start, gap, _SPACE)
+            offset = _fault_offset(gap_start, gap, _SPACE)
             if offset is not None:
                 yield offset, "use one space either side of this operator"
 
@@ -852,10 +856,8 @@ class Wsp006(_Gaps):
         gap = source.text[token[2] : tokens[index + 1][1]]
         if gap.strip(_SPACE) != "" or gap in ("", _SPACE) or _NEWLINE in gap:
             return None
-        offset = self.fault_offset(token[2], gap, _SPACE)
-        if offset is not None and re.match(
-            r"^[A-Za-z_]\w*\+?=$", token[_TEXT]
-        ):
+        offset = _fault_offset(token[2], gap, _SPACE)
+        if offset is not None and _ASSIGNED_NAME.match(token[_TEXT]):
             return offset
         return None
 
@@ -896,7 +898,7 @@ class Wsp006(_Gaps):
         gap = source.text[start:end]
         if _NEWLINE in gap or end < start:
             return
-        offset = self.fault_offset(start, gap, wanted)
+        offset = _fault_offset(start, gap, wanted)
         if offset is not None:
             yield offset, (
                 "use one space either side of this operator, and none "
@@ -956,8 +958,8 @@ class Wsp005(_Gaps):
                     text,
                     part.file_start + 2,
                     part.file_end - 1,
-                    _SPACE if body.startswith(_OPEN) else "",
-                    detail,
+                    wanted=_SPACE if body.startswith(_OPEN) else "",
+                    detail=detail,
                     trailing_wanted="",
                 )
             elif (
@@ -969,8 +971,8 @@ class Wsp005(_Gaps):
                     text,
                     part.file_start + len(_ARITH_OPENER),
                     part.file_end - 2,
-                    _SPACE,
-                    detail,
+                    wanted=_SPACE,
+                    detail=detail,
                 )
 
     def _statement_faults(self, source):
@@ -999,7 +1001,11 @@ class Wsp005(_Gaps):
             return
         start = source.offset_of(node.line, node.col) + 2
         yield from self._inside(
-            source.text, start, start + len(node.text), _SPACE, self.DETAIL
+            source.text,
+            start,
+            start + len(node.text),
+            wanted=_SPACE,
+            detail=self.DETAIL,
         )
 
     def _test_faults(self, source, node):
@@ -1009,8 +1015,8 @@ class Wsp005(_Gaps):
             source.text,
             source.offset_of(node.line, node.col) + 2,
             source.offset_of(*node.close),
-            _SPACE,
-            self.DETAIL,
+            wanted=_SPACE,
+            detail=self.DETAIL,
         )
 
     def _group_faults(self, source, node):
@@ -1034,15 +1040,17 @@ class Wsp005(_Gaps):
             source.text,
             source.offset_of(node.line, node.col) + 1,
             source.offset_of(*node.close),
-            wanted,
-            self.DETAIL,
+            wanted=wanted,
+            detail=self.DETAIL,
         )
 
     def _function_faults(self, source, node):
         if not node.keyword_style:
             yield from self._function_head(source, node, self.DETAIL)
 
-    def _inside(self, text, start, end, wanted, detail, trailing_wanted=None):
+    def _inside(
+        self, text, start, end, *, wanted, detail, trailing_wanted=None
+    ):
         """The gap just inside an opener, and just inside its closer.
 
         Args:
@@ -1071,7 +1079,7 @@ class Wsp005(_Gaps):
             (start, leading, wanted),
             (end - len(trailing), trailing, trailing_wanted),
         ):
-            offset = self.fault_offset(gap_start, actual, want)
+            offset = _fault_offset(gap_start, actual, want)
             if offset is not None:
                 yield offset, detail
 
@@ -1082,7 +1090,7 @@ class Wsp005(_Gaps):
         ) + len(node.name)
         # The parser accepts only `name`, `(`, `)` on one line, so the
         # head always matches here.
-        m = re.match(r"^([ \t]*)\(([ \t]*)\)([ \t]*)(\{?)", line[start:])
+        m = _FUNCTION_HEAD.match(line[start:])
         base = source.line_starts[node.line - 1] + start
         wanted = ("", "", _SPACE)
         positions = (
@@ -1096,6 +1104,6 @@ class Wsp005(_Gaps):
             if index == 2 and not m.group(_BRACE_GROUP):
                 # no `{` on this line: FMT-003 and LAY-003 handle that
                 continue
-            offset = self.fault_offset(where, gap, want)
+            offset = _fault_offset(where, gap, want)
             if offset is not None:
                 yield offset, detail

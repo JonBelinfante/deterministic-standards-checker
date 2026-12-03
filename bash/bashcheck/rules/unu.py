@@ -12,7 +12,7 @@ from bashcheck.commands import command_name
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
 from bashcheck.libraries import RUNTIME_STATE, imports_runtime
-from bashcheck.outline import Node, Outline
+from bashcheck.outline import Node, Outline, Part
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import iter_parts, param_name
@@ -54,6 +54,64 @@ def _first_writes(tree: Outline):
     return first, exported
 
 
+_SUBSCRIPT = re.compile(r"\[([^\]]*)\]")
+
+
+def _param_names(part: Part) -> set[str]:
+    """The names read in an expansion and in its subscript.
+
+    Args:
+        part: The expansion.
+
+    Returns:
+        The names.
+    """
+    name = param_name(part)
+    if not name:
+        return set()
+    inner = _SUBSCRIPT.findall(part.text)
+    return {name}.union(*map(_WORDS.findall, inner))
+
+
+def _part_names(tree: Outline) -> set[str]:
+    """The names read in an expansion and in `$(( ))`.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The names.
+    """
+    read: set[str] = set()
+    for part, _ in tree.parts():
+        if part.kind == "param":
+            read |= _param_names(part)
+        elif part.kind == "arith":
+            read.update(
+                _WORDS.findall(
+                    "".join(p.text for p in iter_parts(part.inner or []))
+                )
+            )
+    return read
+
+
+def _tested_with_v(node) -> set[str]:
+    """The names tested with `-v` in a `[[ ]]` test.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The names.
+    """
+    words = [getattr(i, "text", "") for i in node.items]
+    return {
+        words[i + 1].strip("\"'")
+        for i, t in enumerate(words)
+        if t == "-v" and i + 1 < len(words)
+    }
+
+
 class Unu001(TreeRule):
     """Every variable assigned or declared is also read in the file."""
 
@@ -80,15 +138,13 @@ class Unu001(TreeRule):
         supplied = (
             set(RUNTIME_STATE) if imports_runtime(tree) else set()
         )  # runtime.sh reads them
-        for name, w in first.items():
-            if (
-                name not in read
-                and name not in exported
-                and name not in supplied
-            ):
-                outcome.findings.append(
-                    Finding(w.line, w.col, f"`{name}` is set but never read")
-                )
+        outcome.findings = [
+            Finding(w.line, w.col, f"`{name}` is set but never read")
+            for name, w in first.items()
+            if name not in read
+            and name not in exported
+            and name not in supplied
+        ]
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
 
@@ -105,33 +161,7 @@ class Unu001(TreeRule):
         Returns:
             The names.
         """
-        return cls._part_names(tree) | cls._node_names(tree)
-
-    @staticmethod
-    def _part_names(tree: Outline) -> set[str]:
-        """The names read in an expansion and in `$(( ))`.
-
-        Args:
-            tree: The parsed file.
-
-        Returns:
-            The names.
-        """
-        read: set[str] = set()
-        for part, _ in tree.parts():
-            if part.kind == "param":
-                name = param_name(part)
-                if name:
-                    read.add(name)
-                    for inner in re.findall(r"\[([^\]]*)\]", part.text):
-                        read.update(_WORDS.findall(inner))
-            elif part.kind == "arith":
-                read.update(
-                    _WORDS.findall(
-                        "".join(p.text for p in iter_parts(part.inner or []))
-                    )
-                )
-        return read
+        return _part_names(tree) | cls._node_names(tree)
 
     @classmethod
     def _node_names(cls, tree: Outline) -> set[str]:
@@ -152,25 +182,8 @@ class Unu001(TreeRule):
             elif node.kind == "for" and node.arith:
                 read.update(_WORDS.findall(node.arith))
             elif node.kind == "test":
-                read.update(cls._tested_with_v(node))
+                read.update(_tested_with_v(node))
         return read
-
-    @staticmethod
-    def _tested_with_v(node) -> set[str]:
-        """The names tested with `-v` in a `[[ ]]` test.
-
-        Args:
-            node: The syntax node.
-
-        Returns:
-            The names.
-        """
-        words = [getattr(i, "text", "") for i in node.items]
-        return {
-            words[i + 1].strip("\"'")
-            for i, t in enumerate(words)
-            if t == "-v" and i + 1 < len(words)
-        }
 
 
 def _called(tree: Outline) -> set[str]:
@@ -213,13 +226,12 @@ class Unu002(Rule):
         if not fns:
             return Outcome()
         called = _called(tree)
-        outcome = Outcome(True)
-        for name, fn in fns.items():
-            if name not in called:
-                outcome.findings.append(
-                    Finding(fn.line, fn.col, f"`{name}` is never called")
-                )
-        return outcome
+        findings = [
+            Finding(fn.line, fn.col, f"`{name}` is never called")
+            for name, fn in fns.items()
+            if name not in called
+        ]
+        return Outcome(True, findings)
 
 
 def _after_terminators(statements: list[Node]) -> tuple[bool, list[Finding]]:

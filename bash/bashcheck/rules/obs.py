@@ -15,6 +15,7 @@ __all__ = [
     "Obs008",
 ]
 
+
 from bashcheck.blocks import canonical_lines, code_lines, functions, matches
 from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.config import Thresholds
@@ -100,9 +101,11 @@ def _assignments(node: Node, message: str) -> list[Finding]:
         if assigned_name(word) == _RUN_LOG:
             seen.add((word.line, word.col))
             findings.append(Finding(word.line, word.col, message))
-    for write in writes(node):
-        if write.name == _RUN_LOG and (write.line, write.col) not in seen:
-            findings.append(Finding(write.line, write.col, message))
+    findings += [
+        Finding(write.line, write.col, message)
+        for write in writes(node)
+        if write.name == _RUN_LOG and (write.line, write.col) not in seen
+    ]
     return findings
 
 
@@ -542,6 +545,30 @@ class Obs006(Rule):
         return outcome
 
 
+def _logged_secrets(node: Node) -> list[Finding]:
+    """Each secret-like variable given to a logging call.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
+    found = []
+    for word in node.words_[1:]:
+        found += [
+            Finding(
+                part.line,
+                part.col,
+                f"`{param_name(part)}` looks like a secret and "
+                "is written to the log",
+            )
+            for part in expansions(word)
+            if param_name(part) and secret_like(param_name(part))
+        ]
+    return found
+
+
 class Obs007(TreeRule):
     """Log messages never expand a secret-like variable."""
 
@@ -565,18 +592,7 @@ class Obs007(TreeRule):
             if command_name(node) not in (_LOG, "die"):
                 continue
             outcome.applicable = True
-            for word in node.words_[1:]:
-                for part in expansions(word):
-                    name = param_name(part)
-                    if name and secret_like(name):
-                        outcome.findings.append(
-                            Finding(
-                                part.line,
-                                part.col,
-                                f"`{name}` looks like a secret and "
-                                "is written to the log",
-                            )
-                        )
+            outcome.findings += _logged_secrets(node)
         return outcome
 
 

@@ -74,15 +74,13 @@ def stage_of(
     Returns:
         An index into STAGES, or None if it belongs nowhere.
     """
-    if node.kind == _FUNCTION:
-        return _FUNCTION_STAGE
     if node.kind == "if":
         return 1 if is_version_guard(node) else None
     if node.kind == "andor":
         return _ENVIRONMENT_STAGE if is_config_load(source, node) else None
-    if node.kind != _SIMPLE:
-        return None
-    return _simple_stage(node, words_of(node), import_ids)
+    if node.kind == _SIMPLE:
+        return _simple_stage(node, words_of(node), import_ids)
+    return _FUNCTION_STAGE if node.kind == _FUNCTION else None
 
 
 # A top-level command that is exactly these words, or that starts with
@@ -163,6 +161,40 @@ def _sort_sensitive(tree) -> bool:
     )
 
 
+def _too_early(node: Node, stage: int, highest: int) -> Finding:
+    """A statement that comes after one of a later stage.
+
+    Args:
+        node: The syntax node.
+        stage: The stage of the statement.
+        highest: The latest stage seen before it.
+
+    Returns:
+        The finding.
+    """
+    return Finding(
+        node.line,
+        node.col,
+        f"the {STAGES[stage]} comes before the {STAGES[highest]}",
+    )
+
+
+def _needless_pin(node: Node) -> Finding:
+    """A locale pin that nothing in the file needs.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The finding.
+    """
+    return Finding(
+        node.line,
+        node.col,
+        "the locale pin is left out when no command depends on sort order",
+    )
+
+
 class Stx001(Rule):
     """The top level of a script follows the order of the standard.
 
@@ -193,26 +225,11 @@ class Stx001(Rule):
             if stage is None:
                 continue
             if stage < highest:
-                findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        f"the {STAGES[stage]} comes before the "
-                        f"{STAGES[highest]}",
-                    )
-                )
+                findings.append(_too_early(node, stage, highest))
             highest = max(highest, stage)
-            if stage == _LOCALE_STAGE and not _sort_sensitive(
-                tree
-            ):  # asked only if there is a locale pin
-                findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        "the locale pin is left out when no "
-                        "command depends on sort order",
-                    )
-                )
+            # the tree is asked only if there is a locale pin
+            if stage == _LOCALE_STAGE and not _sort_sensitive(tree):
+                findings.append(_needless_pin(node))
         return Outcome(True, findings)
 
 
@@ -507,17 +524,17 @@ class Stx103(Rule):
             else stem.rsplit(".", 1)[0]
         )
         prefixes = (stem, stem.replace("-", "_"))
-        findings = []
-        for node in tree.script.body:
-            if node.kind == _FUNCTION and (
+        findings = [
+            Finding(
+                node.line,
+                node.col,
+                f"`{node.name}` needs the prefix `{prefixes[1]}::`",
+            )
+            for node in tree.script.body
+            if node.kind == _FUNCTION
+            and (
                 "::" not in node.name
                 or node.name.split("::", 1)[0] not in prefixes
-            ):
-                findings.append(
-                    Finding(
-                        node.line,
-                        node.col,
-                        f"`{node.name}` needs the prefix `{prefixes[1]}::`",
-                    )
-                )
+            )
+        ]
         return Outcome(True, findings)

@@ -47,6 +47,29 @@ def _array_elements(word: Word) -> Iterator[Word]:
             yield from part.inner
 
 
+def _unquoted_finding(part: Part) -> Finding | None:
+    """Judge one part of a word outside double quotes.
+
+    Args:
+        part: The part of the word.
+
+    Returns:
+        The finding, or None.
+    """
+    detail = None
+    if part.kind == _PARAM and not _always_one_word(part):
+        detail = (
+            "this expansion is not in double quotes, so the shell splits it "
+            "on spaces and expands patterns in it"
+        )
+    elif part.kind in ("cmdsub", "backtick"):
+        detail = (
+            "this command substitution is not in double quotes, so the shell "
+            "splits its output on spaces"
+        )
+    return None if detail is None else Finding(part.line, part.col, detail)
+
+
 class Quo001(Rule):
     """Expansions and substitutions in command words are double-quoted.
 
@@ -82,28 +105,8 @@ class Quo001(Rule):
         for node in source.outline.walk():
             for word in self._checked_words(node):
                 outcome.applicable = True
-                for part in word.parts:
-                    if part.kind == _PARAM and not _always_one_word(part):
-                        outcome.findings.append(
-                            Finding(
-                                part.line,
-                                part.col,
-                                "this expansion is not in double "
-                                "quotes, so the shell splits it "
-                                "on spaces and expands patterns "
-                                "in it",
-                            )
-                        )
-                    elif part.kind in ("cmdsub", "backtick"):
-                        outcome.findings.append(
-                            Finding(
-                                part.line,
-                                part.col,
-                                "this command substitution is not "
-                                "in double quotes, so the shell "
-                                "splits its output on spaces",
-                            )
-                        )
+                found = map(_unquoted_finding, word.parts)
+                outcome.findings += [f for f in found if f is not None]
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
 
@@ -153,6 +156,18 @@ SUBSCRIPTED_NAME = re.compile(r"(?<![\w$])[A-Za-z_]\w*\[")
 DOUBLE_QUOTE_ESCAPE = re.compile(r"\\[$`\"\\]")
 
 
+def _literal_text(parts: list[Part]) -> str:
+    """The literal text among some parts.
+
+    Args:
+        parts: The parts.
+
+    Returns:
+        The text, joined by spaces.
+    """
+    return " ".join(p.text for p in parts if p.kind == "lit")
+
+
 def _arithmetic_subscripts(tree: Outline) -> bool:
     """Whether some arithmetic holds a subscripted name.
 
@@ -168,16 +183,13 @@ def _arithmetic_subscripts(tree: Outline) -> bool:
         True if so.
     """
 
-    def literal_text(parts):
-        return " ".join(p.text for p in parts if p.kind == "lit")
-
     for node in tree.walk():
         if node.kind == "arith" and SUBSCRIPTED_NAME.search(
-            literal_text(node.parts)
+            _literal_text(node.parts)
         ):
             return True
     return any(
-        p.kind == "arith" and SUBSCRIPTED_NAME.search(literal_text(p.inner))
+        p.kind == "arith" and SUBSCRIPTED_NAME.search(_literal_text(p.inner))
         for p, _ in tree.parts()
     )
 
@@ -358,6 +370,27 @@ def _is_constant(word: Word, constants) -> bool:
     )
 
 
+def _match_operators(tree: Outline) -> Iterator[tuple[Node, int, Word]]:
+    """Each `=~` of each test.
+
+    Args:
+        tree: The parsed file.
+
+    Yields:
+        The test, the place of the word and the word.
+    """
+    for node in tree.walk():
+        if node.kind != "test":
+            continue
+        for index, item in enumerate(node.items):
+            if (
+                isinstance(item, Word)
+                and item.is_plain()
+                and item.text == "=~"
+            ):
+                yield node, index, item
+
+
 class Quo005(TreeRule):
     """The right-hand side of `=~` is an unquoted `readonly` constant.
 
@@ -385,21 +418,11 @@ class Quo005(TreeRule):
         """
         constants = _readonly_constants(tree)
         outcome = Outcome()
-        for node in tree.walk():
-            if node.kind != "test":
-                continue
-            for index, item in enumerate(node.items):
-                if (
-                    isinstance(item, Word)
-                    and item.is_plain()
-                    and item.text == "=~"
-                ):
-                    outcome.applicable = True
-                    finding = self._pattern_finding(
-                        node, index, item, constants
-                    )
-                    if finding is not None:
-                        outcome.findings.append(finding)
+        for node, index, item in _match_operators(tree):
+            outcome.applicable = True
+            finding = self._pattern_finding(node, index, item, constants)
+            if finding is not None:
+                outcome.findings.append(finding)
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
 

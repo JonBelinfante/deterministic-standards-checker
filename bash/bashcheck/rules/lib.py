@@ -123,6 +123,19 @@ def _before_script_name(tree, declaration) -> bool:
     return bool(names) and declaration.line < names[0].line
 
 
+def _at(node: Node, message: str) -> Finding:
+    """A finding at the start of a node.
+
+    Args:
+        node: The syntax node.
+        message: The finding message.
+
+    Returns:
+        The finding.
+    """
+    return Finding(node.line, node.col, message)
+
+
 class Lib002(Rule):
     """`SCRIPT_DIR` is declared once, as the standard writes it.
 
@@ -181,28 +194,17 @@ class Lib002(Rule):
         found = []
         if words_of(node) != SCRIPT_DIR_DECLARATION or node.assigns:
             found.append(
-                Finding(
-                    node.line,
-                    node.col,
+                _at(
+                    node,
                     "SCRIPT_DIR is not declared as `readonly "
                     'SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"`',
                 )
             )
         elif position > 0:
-            found.append(
-                Finding(
-                    node.line,
-                    node.col,
-                    "SCRIPT_DIR is declared more than once",
-                )
-            )
+            found.append(_at(node, "SCRIPT_DIR is declared more than once"))
         if _before_script_name(tree, node):
             found.append(
-                Finding(
-                    node.line,
-                    node.col,
-                    "SCRIPT_DIR is declared before SCRIPT_NAME",
-                )
+                _at(node, "SCRIPT_DIR is declared before SCRIPT_NAME")
             )
         return found
 
@@ -275,6 +277,30 @@ def _form_findings(
     return findings
 
 
+def _executable_outcome(field) -> Outcome:
+    """Judge an executable, which has no `# Depends:` line.
+
+    Args:
+        field: The `# Depends:` field, or None.
+
+    Returns:
+        What the rule found.
+    """
+    if field is None:
+        return Outcome()
+    return Outcome(
+        True,
+        [
+            Finding(
+                field.line,
+                1,
+                "`# Depends:` is for libraries; an "
+                "executable imports with `source`",
+            )
+        ],
+    )
+
+
 class Lib003(Rule):
     """A library declares the libraries it calls in `# Depends:`.
 
@@ -303,19 +329,7 @@ class Lib003(Rule):
         if tree is None:
             return Outcome()
         if not is_library_tree(tree):
-            if field is None:
-                return Outcome()
-            return Outcome(
-                True,
-                [
-                    Finding(
-                        field.line,
-                        1,
-                        "`# Depends:` is for libraries; an "
-                        "executable imports with `source`",
-                    )
-                ],
-            )
+            return _executable_outcome(field)
         own = _own_stems(source.path)
         calls = foreign_stem_calls(tree, own)
         if field is None and not calls:
@@ -434,6 +448,26 @@ def _import_findings(runtime: list[Node]) -> list[Finding]:
     return findings
 
 
+def _redeclarations(node: Node) -> list[Finding]:
+    """A declaration of a name that `runtime.sh` makes read-only.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
+    return [
+        _at(
+            node,
+            f"`{assigned_name(word)}` is set by "
+            "runtime.sh; do not declare it again",
+        )
+        for word in assignment_words(node)
+        if assigned_name(word) in ("RUN_LOG_DIR", "INTEGER_PATTERN")
+    ]
+
+
 def _carried(tree: Outline) -> list[Finding]:
     """What the import supplies must not be defined again.
 
@@ -451,24 +485,14 @@ def _carried(tree: Outline) -> list[Finding]:
     for node in tree.script.body:
         if node.kind == "function" and node.name in RUNTIME_FUNCTIONS:
             findings.append(
-                Finding(
-                    node.line,
-                    node.col,
+                _at(
+                    node,
                     f"`{node.name}` comes from runtime.sh; do not "
                     "define it again",
                 )
             )
         elif node.kind == "simple":
-            for word in assignment_words(node):
-                if assigned_name(word) in ("RUN_LOG_DIR", "INTEGER_PATTERN"):
-                    findings.append(
-                        Finding(
-                            node.line,
-                            node.col,
-                            f"`{assigned_name(word)}` is set by "
-                            "runtime.sh; do not declare it again",
-                        )
-                    )
+            findings += _redeclarations(node)
     return findings
 
 

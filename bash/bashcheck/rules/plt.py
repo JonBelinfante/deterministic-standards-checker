@@ -174,19 +174,16 @@ def _detection_outside(node: Node, inside) -> list[Finding]:
     """
     found = []
     for word in node.words():
-        for part in expansions(word):
-            if (
-                param_name(part) in ("OSTYPE", "MSYSTEM")
-                and id(node) not in inside
-            ):
-                found.append(
-                    Finding(
-                        part.line,
-                        part.col,
-                        f"`{param_name(part)}` is read outside "
-                        "`detect_platform`",
-                    )
-                )
+        found += [
+            Finding(
+                part.line,
+                part.col,
+                f"`{param_name(part)}` is read outside `detect_platform`",
+            )
+            for part in expansions(word)
+            if param_name(part) in ("OSTYPE", "MSYSTEM")
+            and id(node) not in inside
+        ]
     if (
         node.kind == "simple"
         and effective_command(node)[0] == "uname"

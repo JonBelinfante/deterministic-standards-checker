@@ -22,7 +22,14 @@ from bashcheck.tables import (
 )
 
 TRANSFORM = re.compile(
-    r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?@([A-Za-z])\}$"
+    r"""
+    ^\$\{
+    [A-Za-z_][A-Za-z0-9_]*  # the name
+    (\[[^\]]*\])?           # a subscript
+    @([A-Za-z])             # the transform
+    \}$
+    """,
+    re.VERBOSE,
 )
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
@@ -62,16 +69,18 @@ def _expansion_findings(tree) -> list[Finding]:
 
 
 def _assignment_findings(tree) -> list[Finding]:
-    return [
-        Finding(
-            word.line,
-            word.col,
-            f"`{assigned_name(word)}` needs a Bash newer than 5.0",
-        )
-        for node in tree.walk()
-        for word in assignment_words(node)
-        if assigned_name(word) in POST50_VARIABLES
-    ]
+    findings = []
+    for node in tree.walk():
+        findings += [
+            Finding(
+                word.line,
+                word.col,
+                f"`{assigned_name(word)}` needs a Bash newer than 5.0",
+            )
+            for word in assignment_words(node)
+            if assigned_name(word) in POST50_VARIABLES
+        ]
+    return findings
 
 
 def _command_findings(node) -> list[Finding]:

@@ -19,6 +19,7 @@ __all__ = [
 ]
 
 import re
+from typing import Iterator
 
 from bashcheck.config import Thresholds
 from bashcheck.names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
@@ -115,6 +116,23 @@ def _write_finding(w):
     return None
 
 
+def _top_level_writes(tree: Outline) -> Iterator[Write]:
+    """The writes outside functions that a naming rule judges.
+
+    Args:
+        tree: The parsed file.
+
+    Yields:
+        Each write.
+    """
+    for top in tree.script.body:
+        if top.kind == _FUNCTION:
+            continue
+        for node in top.walk_outside_functions():
+            if node.kind != _FUNCTION:
+                yield from _judged_writes(node)
+
+
 class Nam002(TreeRule):
     """Top-level constants are `UPPER_SNAKE_CASE` and `readonly`.
 
@@ -140,19 +158,9 @@ class Nam002(TreeRule):
         Returns:
             What the rule found.
         """
-        outcome = Outcome()
-        for top in tree.script.body:
-            if top.kind == _FUNCTION:
-                continue
-            for node in top.walk_outside_functions():
-                if node.kind == _FUNCTION:
-                    continue
-                for w in _judged_writes(node):
-                    outcome.applicable = True
-                    finding = _write_finding(w)
-                    if finding is not None:
-                        outcome.findings.append(finding)
-        return outcome
+        found = list(_top_level_writes(tree))
+        findings = [f for f in map(_write_finding, found) if f is not None]
+        return Outcome(bool(found), findings)
 
 
 def _judge_write(fn, w, declared: set[str]) -> list[Finding]:
@@ -193,6 +201,19 @@ def _judge_write(fn, w, declared: set[str]) -> list[Finding]:
     return []
 
 
+def _writes_inside(fn: Node) -> Iterator[Write]:
+    """The writes in a function, but not those given to one command.
+
+    Args:
+        fn: The function node.
+
+    Yields:
+        Each write.
+    """
+    for node in fn.walk():
+        yield from (w for w in writes(node) if w.how != _PREFIX)
+
+
 class Nam003(TreeRule):
     """Variables set in functions are `local`, `lower_snake_case`."""
 
@@ -218,12 +239,9 @@ class Nam003(TreeRule):
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == _FUNCTION):
             declared = set()
-            for node in fn.walk():
-                for w in writes(node):
-                    if w.how == _PREFIX:
-                        continue
-                    outcome.applicable = True
-                    outcome.findings += _judge_write(fn, w, declared)
+            for w in _writes_inside(fn):
+                outcome.applicable = True
+                outcome.findings += _judge_write(fn, w, declared)
         outcome.findings.sort(key=lambda f: (f.line, f.column))
         return outcome
 
@@ -337,9 +355,12 @@ def _underscore_problem(name: str):
     return None
 
 
+_DIGIT_WORD = re.compile(r"[A-Za-z]\d+|\d+")
+
+
 def _word_problem(name: str):
     for word in name_words(name):
-        if re.fullmatch(r"[A-Za-z]\d+|\d+", word):
+        if _DIGIT_WORD.fullmatch(word):
             return (
                 f"`{word}` is a letter with digits, or only digits, not a word"
             )

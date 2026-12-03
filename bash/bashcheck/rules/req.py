@@ -29,21 +29,24 @@ def _problem(words: list[str]):
     Returns:
         The reason, or None.
     """
+    problem = None
     if not words:
-        return (
+        problem = (
             "the `# Requires:` line is empty; write `none` if nothing "
             "is needed"
         )
-    if words == ["none"]:
-        return None
-    if "none" in words or not all(NAME.match(w) for w in words):
-        return "`# Requires:` is command names separated by spaces, or `none`"
-    if words != sorted(set(words)):
-        return (
+    elif words == ["none"]:
+        problem = None
+    elif "none" in words or not all(NAME.match(w) for w in words):
+        problem = (
+            "`# Requires:` is command names separated by spaces, or `none`"
+        )
+    elif words != sorted(set(words)):
+        problem = (
             "the commands in `# Requires:` are not in alphabetical "
             "order, without repeats"
         )
-    return None
+    return problem
 
 
 class Req001(Rule):
