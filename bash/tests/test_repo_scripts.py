@@ -131,7 +131,11 @@ class EveryCopyOfRuntimeShIsTheStandardsText(unittest.TestCase):
 
 
 class ThePortabilityHarnessIsWrittenToTheStandard(unittest.TestCase):
-    """The harness is a Bash script of this repository, so it is held to every rule (it was converted on 12 November 2026)."""
+    """Hold the portability harness to every rule.
+
+    The harness is a Bash script of this repository, so it is held to
+    every rule (it was converted on 12 November 2026).
+    """
 
     def test_no_rule_finds_anything(self):
         path = str(Path(ROOT, "tests", "portability", "run-corpus.sh"))

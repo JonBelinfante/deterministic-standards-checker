@@ -181,8 +181,17 @@ def run_rules(rules: list[Type[Rule]], text: str) -> list[Found]:
     out = []
     for rule in rules:
         for finding in run_rule(rule, text).findings:
-            out.append(Found(rule().short_id, finding.line, finding.column, finding.detail))
-    return sorted(out, key=lambda finding: (finding.line, finding.col, finding.rule))
+            out.append(
+                Found(
+                    rule().short_id,
+                    finding.line,
+                    finding.column,
+                    finding.detail,
+                )
+            )
+    return sorted(
+        out, key=lambda finding: (finding.line, finding.col, finding.rule)
+    )
 
 
 def read(path: str) -> str:

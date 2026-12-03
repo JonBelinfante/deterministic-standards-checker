@@ -260,7 +260,9 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             cwd=cwd,
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
         )
-        names = [name for name in os.listdir(logs) if Path(logs, name).is_file()]
+        names = [
+            name for name in os.listdir(logs) if Path(logs, name).is_file()
+        ]
         path = str(Path(logs, names[0])) if names else None
         with open(path, encoding="utf-8") as handle:
             return done, logs, path, handle.read().rstrip("\n").split("\n")
@@ -293,7 +295,10 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
                 env=env,
             )
         self.assertEqual(
-            len([entry for entry in os.listdir(logs) if entry.endswith(".log")]), 2
+            len(
+                [entry for entry in os.listdir(logs) if entry.endswith(".log")]
+            ),
+            2,
         )
 
     def test_the_first_lines_say_which_execution_it_is(self):
@@ -404,7 +409,11 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             self.assertIn(
                 "WARN some temporary paths could not be removed", done.stderr
             )
-            log = [entry for entry in os.listdir(logs) if entry.startswith("shape.sh-")][0]
+            log = [
+                entry
+                for entry in os.listdir(logs)
+                if entry.startswith("shape.sh-")
+            ][0]
             with open(str(Path(logs, log)), encoding="utf-8") as handle:
                 lines = handle.read().rstrip("\n").split("\n")
             self.assertIn(
@@ -427,10 +436,14 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         script = str(Path(folder, "early.sh"))
         with open(script, "w", encoding="utf-8") as handle:
             handle.write(
-                '#!/usr/bin/env bash\nset -Eeuo pipefail\nreadonly SCRIPT_NAME="${0##*/}"\n'
-                'readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"\nsource "${SCRIPT_DIR}runtime.sh"\n'
-                'trap cleanup EXIT\nmade="$(mktemp -d "${RUN_LOG_DIR}/early.XXXXXX")"\n'
-                'CLEANUP_PATHS+=("${made}")\nprintf "%s\\n" "${made}"\nexit 3\n'
+                "#!/usr/bin/env bash\nset -Eeuo pipefail\n"
+                'readonly SCRIPT_NAME="${0##*/}"\n'
+                'readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"\n'
+                'source "${SCRIPT_DIR}runtime.sh"\n'
+                "trap cleanup EXIT\n"
+                'made="$(mktemp -d "${RUN_LOG_DIR}/early.XXXXXX")"\n'
+                'CLEANUP_PATHS+=("${made}")\nprintf "%s\\n" "${made}"\n'
+                "exit 3\n"
             )
         logs = tempfile.mkdtemp(dir=self.folder.name)
         done = subprocess.run(

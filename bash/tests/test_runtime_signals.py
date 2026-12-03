@@ -189,7 +189,11 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
     def test_a_script_sent_a_signal_while_a_command_runs_ends_when_that_command_ends(
         self,
     ):
-        """The limit the standard states: Bash runs a trap when the foreground command ends (here `sleep 3`)."""
+        """Show the limit the standard states for traps.
+
+        The limit the standard states: Bash runs a trap when the
+        foreground command ends (here `sleep 3`).
+        """
         process, logs, work = self.start("long")
         started = time.monotonic()
         os.kill(process.pid, signal.SIGTERM)

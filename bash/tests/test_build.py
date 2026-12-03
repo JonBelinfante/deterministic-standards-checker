@@ -1,5 +1,9 @@
 # python-kind: test
-"""The single-file deliverable is reproducible and behaves like the source tree (G5; PRD AC15, AC17)."""
+"""Test the single-file deliverable (G5; PRD AC15, AC17).
+
+The single-file deliverable is reproducible and behaves like the source
+tree (G5; PRD AC15, AC17).
+"""
 import hashlib
 import os
 from pathlib import Path
@@ -51,7 +55,11 @@ class ZipappTests(unittest.TestCase):
             self.assertEqual(names, sorted(names))
             self.assertIn("bashcheck/data/rules.json", names)
             self.assertFalse(
-                [name for name in names if "__pycache__" in name or name.endswith(".pyc")]
+                [
+                    name
+                    for name in names
+                    if "__pycache__" in name or name.endswith(".pyc")
+                ]
             )
             self.assertEqual(
                 {info.date_time for info in archive.infolist()},

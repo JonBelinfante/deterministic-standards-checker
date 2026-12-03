@@ -47,7 +47,11 @@ class TheStandardDocument(unittest.TestCase):
 
 
 class TheReferenceExample(unittest.TestCase):
-    """The standard says its worked example is a permanent golden case: every release passes it on every rule."""
+    """Check that the worked example passes every rule.
+
+    The standard says its worked example is a permanent golden case:
+    every release passes it on every rule.
+    """
 
     def test_the_example_in_the_standard_passes_every_rule(self):
         with open(
@@ -66,7 +70,11 @@ class TheReferenceExample(unittest.TestCase):
             Catalogue.load(), all_rules(), Thresholds()
         ).check([SourceFile("rotate-logs.sh", text.encode("utf-8"))])
         self.assertEqual(
-            [(handle.rule, handle.line, handle.column) for handle in verdict.files[0].findings], []
+            [
+                (handle.rule, handle.line, handle.column)
+                for handle in verdict.files[0].findings
+            ],
+            [],
         )
         self.assertEqual(
             len(verdict.files[0].rules_applied)
@@ -104,7 +112,9 @@ class TheReferenceExample(unittest.TestCase):
             str(Path(ROOT, "docs", "bash-standard.md")), encoding="utf-8"
         ) as handle:
             mentioned = set(re.findall(r"\b([A-Z]{3}-\d{3})\b", handle.read()))
-        known = {rule.id.replace("BSH-", "") for rule in Catalogue.load().rules}
+        known = {
+            rule.id.replace("BSH-", "") for rule in Catalogue.load().rules
+        }
         self.assertEqual(
             mentioned - known, {"PIP-003"}
         )  # PIP-003 was withdrawn when xargs was banned (PIP-004)
@@ -147,10 +157,12 @@ class TheProseAgreesWithTheData(unittest.TestCase):
             )
 
         data = {
-            rule.id.replace("BSH-", ""): rule.tiers for rule in Catalogue.load().rules
+            rule.id.replace("BSH-", ""): rule.tiers
+            for rule in Catalogue.load().rules
         }
         self.assertEqual(
-            {key for key, tier in data.items() if tier == "medium"}, ids(medium_part)
+            {key for key, tier in data.items() if tier == "medium"},
+            ids(medium_part),
         )
         self.assertEqual(
             {key for key, tier in data.items() if tier == "large"},
@@ -167,7 +179,10 @@ class TheProseAgreesWithTheData(unittest.TestCase):
             stages[1], {"PRS-001", "PRS-002", "HDR-001", "HDR-002"}
         )
         self.assertTrue(
-            all(name.split("-")[0] in ("FMT", "WSP", "LAY") for name in stages[2])
+            all(
+                name.split("-")[0] in ("FMT", "WSP", "LAY")
+                for name in stages[2]
+            )
         )
         self.assertEqual(
             {name for name in stages[2] if name.startswith("LAY")},

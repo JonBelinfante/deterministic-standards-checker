@@ -1,5 +1,9 @@
 # python-kind: test
-"""The version bump (decision 022): every place that states the version moves together, or nothing moves."""
+"""Test the version bump (decision 022).
+
+The version bump (decision 022): every place that states the version
+moves together, or nothing moves.
+"""
 import os
 import re
 import shutil
@@ -24,7 +28,11 @@ class EveryPlaceStatesTheCurrentVersion(unittest.TestCase):
 
 
 class TheBump(unittest.TestCase):
-    """Works on a copy of the repository's files set to version 1.2.3, so it never depends on the real version."""
+    """Work on a copy of the repository set to version 1.2.3.
+
+    Works on a copy of the repository's files set to version 1.2.3, so
+    it never depends on the real version.
+    """
 
     OLD = "1.2.3"
     NEW = "1.3.0"

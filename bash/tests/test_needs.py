@@ -37,6 +37,7 @@ def a_class_that_needs(found):
     Returns:
         The class.
     """
+
     @needs(found, "a tool for the test")
     class Needing(unittest.TestCase):
         def test_one(self):

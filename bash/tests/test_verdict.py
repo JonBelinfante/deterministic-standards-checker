@@ -177,9 +177,9 @@ class Wording(unittest.TestCase):
         verdict.finalise()
         return verdict.summary
 
-    def test_summary_sentences(
-        self,
-    ):  # AC11: "conforms to standard X, version Y", never "this script is good"
+    # AC11: "conforms to standard X, version Y", never "this script is
+    # good"
+    def test_summary_sentences(self):
         self.assertEqual(self.summary(1, 0), "1 file conforms to " + self.STD)
         self.assertEqual(
             self.summary(1, 1), "1 file does not conform to " + self.STD

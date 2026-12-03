@@ -1,5 +1,9 @@
 # python-kind: test
-"""The release pack (decision 022): the record plus the build facts, and the trail of the reference scripts."""
+"""Test the release pack (decision 022).
+
+The release pack (decision 022): the record plus the build facts, and
+the trail of the reference scripts.
+"""
 import json
 import os
 import tempfile

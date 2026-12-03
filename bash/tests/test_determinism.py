@@ -187,4 +187,6 @@ class LineEndingsAndEncodings(unittest.TestCase):
     def test_the_same_script_with_lf_and_crlf_differs_only_by_prs_002(self):
         _, lf = self.findings(b"f() {\n    echo $x\n}\n")
         _, crlf = self.findings(b"f() {\r\n    echo $x\r\n}\r\n")
-        self.assertEqual([found for found in crlf if found[0] != "BSH-PRS-002"], lf)
+        self.assertEqual(
+            [found for found in crlf if found[0] != "BSH-PRS-002"], lf
+        )

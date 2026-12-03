@@ -129,7 +129,11 @@ class TheRulesOnLoopsAndConditions(unittest.TestCase):
 
 
 class TheCStyleForHeaders(unittest.TestCase):
-    """`header_faults` judges one C-style `for ((...))` header at a time and skips the headers it cannot judge."""
+    """Test `header_faults` on the headers it cannot judge.
+
+    `header_faults` judges one C-style `for ((...))` header at a time
+    and skips the headers it cannot judge.
+    """
 
     def faults(self, text: str):
         from bashcheck.cstylefor import header_faults
@@ -268,7 +272,11 @@ class TheHeredocIndentedCloser(unittest.TestCase):
 
 
 class TheLastBranches(unittest.TestCase):
-    """The other side of a condition that the rest of the suite never took (decision 027, branch coverage)."""
+    """Test sides of conditions not otherwise taken.
+
+    The other side of a condition that the rest of the suite never took
+    (decision 027, branch coverage).
+    """
 
     def rule(self, rule_id, text, path="x.sh"):
         return (
@@ -416,7 +424,8 @@ class TheLastBranches(unittest.TestCase):
 
     def test_a_library_that_calls_one_library_twice_lists_it_once(self):
         text = (
-            "# script-kind: library\n# Purpose: Text helpers.\n# Requires: none\n# Depends: other_lib\n\n"
+            "# script-kind: library\n# Purpose: Text helpers.\n# Requires: "
+            "none\n# Depends: other_lib\n\n"
             "# Shout.\nshout::run() {\n  other_lib::a\n  other_lib::b\n}\n"
         )
         self.assertEqual(self.rule("BSH-LIB-003", text).findings, [])
@@ -435,7 +444,11 @@ class TheLastBranches(unittest.TestCase):
 
 
 class TheMultiLineBrackets(unittest.TestCase):
-    """A bracket that spans lines has no one-line spacing to judge; the whitespace rules leave it alone (decision 027)."""
+    """Test brackets that span lines.
+
+    A bracket that spans lines has no one-line spacing to judge; the
+    whitespace rules leave it alone (decision 027).
+    """
 
     def test_a_gap_that_spans_a_continuation_inside_a_test_is_not_judged_by_wsp_003(
         self,

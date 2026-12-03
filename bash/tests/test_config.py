@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for bashcheck/config.py: thresholds and nothing else (PRD F10, AC8)."""
+"""Tests for bashcheck/config.py (PRD F10, AC8).
+
+Tests for bashcheck/config.py: thresholds and nothing else (PRD F10,
+AC8).
+"""
 import unittest
 
 from bashcheck import config

@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for bashcheck/cli.py: arguments, output, exit codes (0 conforms, 1 does not, 2 usage or input, 3 internal)."""
+"""Tests for bashcheck/cli.py.
+
+Tests for bashcheck/cli.py: arguments, output, exit codes (0 conforms, 1
+does not, 2 usage or input, 3 internal).
+"""
 import io
 import json
 from pathlib import Path
@@ -225,7 +229,9 @@ class Rules(unittest.TestCase):
             list(data), ["standard", "constitutionVersion", "rules"]
         )
         self.assertEqual(len(data["rules"]), 170)
-        self.assertEqual(sum(entry["implemented"] for entry in data["rules"]), BUILT)
+        self.assertEqual(
+            sum(entry["implemented"] for entry in data["rules"]), BUILT
+        )
         self.assertEqual(
             list(data["rules"][0]),
             [
@@ -260,7 +266,11 @@ class Rules(unittest.TestCase):
                 self.assertIn(part, out)
 
     def test_no_rule_is_marked_as_missing_its_code(self):
-        """Every rule has code, so no row of the list starts with the dash that means `not yet implemented`."""
+        """Show that every rule has code.
+
+        Every rule has code, so no row of the list starts with the dash
+        that means `not yet implemented`.
+        """
         _, out, _ = run(["rules"])
         self.assertEqual(
             [line for line in out.splitlines() if line.startswith("- BSH-")],
@@ -322,7 +332,8 @@ class Version(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(
             out,
-            f"bash-check {VERSION}\nBash standard version 8\nconstitution version 1\n"
+            f"bash-check {VERSION}\nBash standard version 8\nconstitution "
+            f"version 1\n"
             "parser bashcheck.outline 1\nrules implemented "
             + str(BUILT)
             + " of 170\n",

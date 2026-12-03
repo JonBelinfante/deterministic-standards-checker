@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for bashcheck/sources.py: reading the declared files and describing them once."""
+"""Tests for bashcheck/sources.py.
+
+Tests for bashcheck/sources.py: reading the declared files and
+describing them once.
+"""
 import unittest
 
 from bashcheck.sources import InputError, SourceFile, load
@@ -14,6 +18,7 @@ def reader(files):
     Returns:
         The reader.
     """
+
     def read(name):
         try:
             return files[name]
@@ -36,7 +41,9 @@ class Loading(unittest.TestCase):
         files = {"/r/b.sh": b"", "/r/a.sh": b"", "/r/C.sh": b""}
         one = load("/r", ["/r/b.sh", "/r/a.sh", "/r/C.sh"], reader(files))
         two = load("/r", ["/r/C.sh", "/r/a.sh", "/r/b.sh"], reader(files))
-        self.assertEqual([loaded.path for loaded in one], [loaded.path for loaded in two])
+        self.assertEqual(
+            [loaded.path for loaded in one], [loaded.path for loaded in two]
+        )
         self.assertEqual(
             [loaded.path for loaded in one], ["C.sh", "a.sh", "b.sh"]
         )  # byte order, not locale order

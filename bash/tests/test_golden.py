@@ -141,7 +141,11 @@ class ComfortCorpus(unittest.TestCase):
 
 
 class ReformattedCorpus(unittest.TestCase):
-    """The reference scripts reformatted with shfmt options (testdata/mangled): each must be caught by some rule."""
+    """Check that every reformatted reference script is caught.
+
+    The reference scripts reformatted with shfmt options
+    (testdata/mangled): each must be caught by some rule.
+    """
 
     # Reformatting that only rules not yet ported can see (file name ->
     # the rules it waits for). Each entry must be removed when its rules
@@ -179,7 +183,9 @@ class ReformattedCorpus(unittest.TestCase):
                     )
 
 
-SHARDS = 4  # the whole-checker runs below are the slowest tests: each is split in four classes, so the traced coverage run
+# the whole-checker runs below are the slowest tests: each is split in
+# four classes, so the traced coverage run
+SHARDS = 4
 #             (tools/traced.py) can give them to different workers
 
 

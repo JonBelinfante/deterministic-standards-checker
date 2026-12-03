@@ -33,12 +33,27 @@ NESTED = {
     + "x"
     + ")" * depth
     + "\n",
-    "process substitution": lambda depth: "cat " + "<(" * depth + "x" + ")" * depth + "\n",
+    "process substitution": lambda depth: "cat "
+    + "<(" * depth
+    + "x"
+    + ")" * depth
+    + "\n",
     "braces": lambda depth: "{ " * depth + "x; " + "}; " * depth + "\n",
     "if": lambda depth: "if a; then " * depth + "x; " + "fi; " * depth + "\n",
-    "case": lambda depth: "case a in b) " * depth + "x;; " + "esac; " * depth + "\n",
-    "default value": lambda depth: "echo " + "${a:-" * depth + "x" + "}" * depth + "\n",
-    "arithmetic": lambda depth: "echo " + "$((" * depth + "1" + "))" * depth + "\n",
+    "case": lambda depth: "case a in b) " * depth
+    + "x;; "
+    + "esac; " * depth
+    + "\n",
+    "default value": lambda depth: "echo "
+    + "${a:-" * depth
+    + "x"
+    + "}" * depth
+    + "\n",
+    "arithmetic": lambda depth: "echo "
+    + "$((" * depth
+    + "1"
+    + "))" * depth
+    + "\n",
     "quoted substitution": lambda depth: "echo "
     + '"$(' * depth
     + "x"
@@ -346,7 +361,11 @@ class OneFileOverTheLimit(unittest.TestCase):
 
 
 class TheTimeTarget(unittest.TestCase):
-    """The 5 seconds is a promise about real work, so one realistic large input must fit well inside it."""
+    """Show that a large input fits well inside the time limit.
+
+    The 5 seconds is a promise about real work, so one realistic large
+    input must fit well inside it.
+    """
 
     def test_a_file_of_about_two_thousand_lines_is_checked_inside_the_limit(
         self,

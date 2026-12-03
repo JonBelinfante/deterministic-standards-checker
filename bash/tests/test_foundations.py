@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for the shared facts the rule families read: header, canonical blocks, options and tier."""
+"""Tests for the shared facts the rule families read.
+
+Tests for the shared facts the rule families read: header, canonical
+blocks, options and tier.
+"""
 import glob
 from pathlib import Path
 import unittest
@@ -32,7 +36,8 @@ class Canonical(unittest.TestCase):
 
 class Header(unittest.TestCase):
     TEXT = (
-        "#!/usr/bin/env bash\n# script-kind: executable\n# Purpose: Do it.\n# Requires: awk sed\n"
+        "#!/usr/bin/env bash\n# script-kind: executable\n# Purpose: Do it.\n# "
+        "Requires: awk sed\n"
         "# Exit codes: 0 ok\nset -Eeuo pipefail\n"
     )
 
@@ -48,7 +53,9 @@ class Header(unittest.TestCase):
                 ("Exit codes", 5),
             ],
         )
-        self.assertEqual((found.kind, found.requires), ("executable", ["awk", "sed"]))
+        self.assertEqual(
+            (found.kind, found.requires), ("executable", ["awk", "sed"])
+        )
 
     def test_requires_none(self):
         self.assertEqual(
@@ -58,7 +65,8 @@ class Header(unittest.TestCase):
     def test_no_header(self):
         found = header.header_of(source("set -e\n# Purpose: late\n"))
         self.assertEqual(
-            (found.shebang, found.fields, found.kind, found.requires), (None, [], None, None)
+            (found.shebang, found.fields, found.kind, found.requires),
+            (None, [], None, None),
         )
 
     def test_the_block_ends_at_a_blank_line(self):
@@ -71,8 +79,10 @@ class Header(unittest.TestCase):
 class Blocks(unittest.TestCase):
     def test_canonical_die_with_other_comments_and_layout(self):
         text = (
-            '# my own words\ndie() {\n    local status="${1:?status required}"\n'
-            '  local message="${2:?message required}"  # why\n\n  log ERROR "${message}"\n  exit "${status}"\n}\n'
+            "# my own words\ndie() {\n"
+            '    local status="${1:?status required}"\n'
+            '  local message="${2:?message required}"  # why\n\n'
+            '  log ERROR "${message}"\n  exit "${status}"\n}\n'
         )
         self.assertTrue(blocks.function_is_canonical(source(text), "die"))
 
@@ -92,7 +102,8 @@ class Blocks(unittest.TestCase):
         self,
     ):  # code-quality proposal 7
         body = source(
-            "if x; then # BASH_VERSINFO\n  y\nfi\nif (( BASH_VERSINFO[0] < 4 )); then\n  z\nfi\n"
+            "if x; then # BASH_VERSINFO\n  y\nfi\nif (( BASH_VERSINFO[0] < 4 "
+            ")); then\n  z\nfi\n"
             'echo "BASH_VERSINFO"\n'
         ).outline.script.body
         self.assertEqual(
@@ -110,15 +121,20 @@ class Blocks(unittest.TestCase):
         )
         parsed = source(text)
         self.assertEqual(
-            [blocks.is_config_load(parsed, node) for node in parsed.outline.script.body],
+            [
+                blocks.is_config_load(parsed, node)
+                for node in parsed.outline.script.body
+            ],
             [True, False],
         )
 
 
 class Options(unittest.TestCase):
     MAIN = (
-        'main() {\n  while (( $# > 0 )); do\n    case "${1}" in\n      -h | --help) usage ;;\n'
-        '      --keep-days) keep="${2}"; shift 2 ;;\n      -v | --verbose) v=1; shift ;;\n'
+        'main() {\n  while (( $# > 0 )); do\n    case "${1}" in\n'
+        "      -h | --help) usage ;;\n"
+        '      --keep-days) keep="${2}"; shift 2 ;;\n'
+        "      -v | --verbose) v=1; shift ;;\n"
         "      -*) die 2 x ;;\n    esac\n  done\n}\n"
     )
 
@@ -174,7 +190,8 @@ class Tier(unittest.TestCase):
     def test_the_reference_example_is_94_lines_and_medium(self):
         parsed = source(read_text(TESTDATA, "comfort", "rotate-logs.sh"))
         self.assertEqual(
-            (tier.own_code_lines(parsed), tier.tier_of(parsed, 20, 99)), (94, "medium")
+            (tier.own_code_lines(parsed), tier.tier_of(parsed, 20, 99)),
+            (94, "medium"),
         )
 
     def test_the_whole_script_proof_is_large_and_meets_the_large_only_rules(
@@ -190,7 +207,9 @@ class Tier(unittest.TestCase):
             parsed = source(handle.read())
         self.assertEqual(tier.tier_of(parsed, 20, 99), "large")
         self.assertGreaterEqual(tier.own_code_lines(parsed), 100)
-        outcomes = {rule.id: rule.check(parsed, Thresholds()) for rule in all_rules()}
+        outcomes = {
+            rule.id: rule.check(parsed, Thresholds()) for rule in all_rules()
+        }
         for rule_id in (
             "BSH-REQ-004",
             "BSH-OBS-006",
@@ -198,5 +217,10 @@ class Tier(unittest.TestCase):
             with self.subTest(rule=rule_id):
                 self.assertTrue(outcomes[rule_id].applicable)
         self.assertEqual(
-            {key: outcome.findings for key, outcome in outcomes.items() if outcome.findings}, {}
+            {
+                key: outcome.findings
+                for key, outcome in outcomes.items()
+                if outcome.findings
+            },
+            {},
         )

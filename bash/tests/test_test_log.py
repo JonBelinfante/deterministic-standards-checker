@@ -1,5 +1,9 @@
 # python-kind: test
-"""The developer's test log (`make py-test-log`, tools/test_log.py): it keeps the output and keeps the exit status."""
+"""Test the developer's test log (tools/test_log.py).
+
+The developer's test log (`make py-test-log`, tools/test_log.py): it
+keeps the output and keeps the exit status.
+"""
 import os
 from pathlib import Path
 import tempfile

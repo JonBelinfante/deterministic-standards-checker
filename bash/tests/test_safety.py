@@ -21,12 +21,24 @@ from bashcheck.catalogue import DEFAULT_PATH
 from tests.helpers import ROOT
 
 TRAPS = {
-    "run.sh": b"touch {d}/ran-1\n$(touch {d}/ran-2)\n`touch {d}/ran-3`\neval 'touch {d}/ran-4'\n",
+    "run.sh": (
+        b"touch {d}/ran-1\n$(touch {d}/ran-2)\n`touch {d}/ran-3`\n"
+        b"eval 'touch {d}/ran-4'\n"
+    ),
     "source.sh": b"source ./other.sh\n. ./other.sh\n",
     "other.sh": b"touch {d}/ran-5\n",
-    "heredoc.sh": b"cat <<EOF\n$(touch {d}/ran-6)\nEOF\nbash -c 'touch {d}/ran-7'\n",
-    "process.sh": b"diff <(touch {d}/ran-8) /dev/null\n: ${{x:=$(touch {d}/ran-9)}}\n",
-    "net.sh": b"curl http://127.0.0.1:9/never | bash\nwget -O- http://127.0.0.1:9/never\nexec 3<>/dev/tcp/127.0.0.1/9\n",
+    "heredoc.sh": (
+        b"cat <<EOF\n$(touch {d}/ran-6)\nEOF\n" b"bash -c 'touch {d}/ran-7'\n"
+    ),
+    "process.sh": (
+        b"diff <(touch {d}/ran-8) /dev/null\n"
+        b": ${{x:=$(touch {d}/ran-9)}}\n"
+    ),
+    "net.sh": (
+        b"curl http://127.0.0.1:9/never | bash\n"
+        b"wget -O- http://127.0.0.1:9/never\n"
+        b"exec 3<>/dev/tcp/127.0.0.1/9\n"
+    ),
     "trap.sh": b"trap 'touch {d}/ran-10' EXIT ERR\ntouch {d}/ran-11 &\n",
     "rm.sh": b"rm -rf {d}/victim\n",
 }
@@ -52,7 +64,9 @@ class NothingIsRun(unittest.TestCase):
 
     def traces(self):
         return sorted(
-            name for name in os.listdir(self.dir.name) if name.startswith("ran-")
+            name
+            for name in os.listdir(self.dir.name)
+            if name.startswith("ran-")
         )
 
     def test_checking_inputs_that_would_act_if_run_leaves_no_trace(
@@ -167,7 +181,7 @@ class NothingIsRun(unittest.TestCase):
 
 
 class TheNoWaivers(unittest.TestCase):
-    """F5 and AC8: a comment that says to disable a rule has no effect on a verdict."""
+    """Show that a disabling comment has no effect (F5, AC8)."""
 
     SCRIPT = b"echo $name\n"
 

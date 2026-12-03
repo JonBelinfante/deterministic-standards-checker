@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for bashcheck/orchestrator.py: running the rules, joining reasons, ordering, applicability."""
+"""Tests for bashcheck/orchestrator.py.
+
+Tests for bashcheck/orchestrator.py: running the rules, joining reasons,
+ordering, applicability.
+"""
 import unittest
 
 from bashcheck.catalogue import Catalogue
@@ -46,6 +50,7 @@ def raising(rule_id):
     Returns:
         The rule class.
     """
+
     class Raiser(Rule):
         id = rule_id
 
@@ -81,8 +86,13 @@ class Joining(unittest.TestCase):
             ("BSH-QUO-001", 3, 5, "this one"),
         )
         self.assertEqual((finding.reason, finding.fix), (info.why, info.fix))
-        self.assertEqual([principle["id"] for principle in finding.principles], info.principles)
-        self.assertTrue(all(principle["name"] for principle in finding.principles))
+        self.assertEqual(
+            [principle["id"] for principle in finding.principles],
+            info.principles,
+        )
+        self.assertTrue(
+            all(principle["name"] for principle in finding.principles)
+        )
         self.assertEqual(finding.result, "fail")
 
     def test_the_header_states_what_was_checked(self):
@@ -135,7 +145,13 @@ class Ordering(unittest.TestCase):
             for finding in check(rules).files[0].findings
         ]
         by_stage = sorted(
-            got, key=lambda found: (CATALOGUE.rule(found[0]).stage, found[1], found[2], found[0])
+            got,
+            key=lambda found: (
+                CATALOGUE.rule(found[0]).stage,
+                found[1],
+                found[2],
+                found[0],
+            ),
         )
         self.assertEqual(got, by_stage)
         self.assertEqual(
@@ -166,9 +182,15 @@ class Ordering(unittest.TestCase):
         )
 
     def test_files_keep_the_order_they_are_given_in(self):
-        orchestrator = Orchestrator(CATALOGUE, [fake("BSH-QUO-001")], Thresholds())
-        verdict = orchestrator.check([SourceFile("a.sh", b""), SourceFile("b.sh", b"")])
-        self.assertEqual([checked.path for checked in verdict.files], ["a.sh", "b.sh"])
+        orchestrator = Orchestrator(
+            CATALOGUE, [fake("BSH-QUO-001")], Thresholds()
+        )
+        verdict = orchestrator.check(
+            [SourceFile("a.sh", b""), SourceFile("b.sh", b"")]
+        )
+        self.assertEqual(
+            [checked.path for checked in verdict.files], ["a.sh", "b.sh"]
+        )
 
 
 class Applicability(unittest.TestCase):
@@ -200,7 +222,9 @@ class Applicability(unittest.TestCase):
         )
 
     def test_a_tier_limited_rule_is_never_run_on_a_file_with_no_tier(self):
-        medium = next(rule.id for rule in CATALOGUE.rules if rule.tiers == "medium")
+        medium = next(
+            rule.id for rule in CATALOGUE.rules if rule.tiers == "medium"
+        )
         verdict = check(
             [raising(medium)]
         )  # would be an internal error if it ran

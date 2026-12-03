@@ -165,7 +165,11 @@ def inputs(**named):
 
 
 class TheTrailIsComplete(unittest.TestCase):
-    """One run record, then for each file one file record and one record for each rule in ID order, then a result."""
+    """Check the order of the records.
+
+    One run record, then for each file one file record and one record
+    for each rule in ID order, then a result.
+    """
 
     def check_shape(self, ran, paths):
         records = ran.records
@@ -292,7 +296,9 @@ class TheTrailIsTrueToTheVerdict(unittest.TestCase):
                             sorted(found[record["rule"]]),
                             record["rule"],
                         )
-                        self.assertEqual(record["findings"], len(found[record["rule"]]))
+                        self.assertEqual(
+                            record["findings"], len(found[record["rule"]])
+                        )
                     else:
                         self.assertNotIn(record["rule"], found, record["rule"])
                 self.assertEqual(
@@ -352,7 +358,9 @@ class TheReasonsAreRight(unittest.TestCase):
 class TheTrailCarriesLineage(unittest.TestCase):
     def test_the_file_record_names_the_bytes_that_were_judged(self):
         record = next(
-            entry for entry in go(inputs(a_sh=BAD)).records if entry["record"] == "file"
+            entry
+            for entry in go(inputs(a_sh=BAD)).records
+            if entry["record"] == "file"
         )
         self.assertEqual(record["sha256"], hashlib.sha256(BAD).hexdigest())
         self.assertEqual(record["bytes"], len(BAD))
@@ -403,7 +411,9 @@ class TheTrailCarriesLineage(unittest.TestCase):
                 out,
                 err,
                 reader=lambda path: files[path],
-                writer=lambda path, content: written.__setitem__(path, content),
+                writer=lambda path, content: written.__setitem__(
+                    path, content
+                ),
                 remover=lambda path: None,
             )
         run = json.loads(written["/t/x"].decode().splitlines()[0])
@@ -529,7 +539,11 @@ class TheTrailHoldsNothingThatVaries(unittest.TestCase):
 
 
 class TheTrailIsTheSameEverywhere(unittest.TestCase):
-    """The same inputs give the same trail byte for byte: on repeat, in another order, another folder, another locale."""
+    """Check that the same inputs give the same trail.
+
+    The same inputs give the same trail byte for byte: on repeat, in
+    another order, another folder, another locale.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -646,7 +660,11 @@ class AskingForATrailChangesNothingElse(unittest.TestCase):
 
 
 class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
-    """Real files, in a folder of their own: what the checker opens for writing."""
+    """Check what the checker opens for writing, with real files.
+
+    Real files, in a folder of their own: what the checker opens for
+    writing.
+    """
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -1024,13 +1042,20 @@ def expected_positions(path):
 # the rule is written, and changing it is a change to the rule's
 # behaviour (decision 010).
 NEVER_CLEAN = {
-    "BSH-FLO-006": "applicable only where a `$?` is tested outside a trap handler; every such use is a finding, and a "
-    "permitted use does not make the rule applicable"
+    "BSH-FLO-006": (
+        "applicable only where a `$?` is tested outside a trap handler; "
+        "every such use is a finding, and a permitted use does not make "
+        "the rule applicable"
+    )
 }
 
 
 class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
-    """Proof of behaviour: the trail says, for each rule, what the golden cases say it must do."""
+    """Check the trail against the golden cases.
+
+    Proof of behaviour: the trail says, for each rule, what the golden
+    cases say it must do.
+    """
 
     def cases(self, kind):
         for rule in all_rules():
@@ -1047,7 +1072,8 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
             with self.subTest(rule=rule.id, case=Path(path).name):
                 self.assertEqual(record["outcome"], "findings")
                 self.assertEqual(
-                    [tuple(position) for position in record["at"]], expected_positions(path)
+                    [tuple(position) for position in record["at"]],
+                    expected_positions(path),
                 )
                 self.assertEqual(
                     record["findings"], len(expected_positions(path))
@@ -1106,17 +1132,28 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
 
 
 class TheReferenceScriptsAreShownToBeExercised(unittest.TestCase):
-    """AC13 and AC22 together: all five reference scripts pass, and the trail shows every rule ran on each."""
+    """Check the reference scripts in the trail (AC13, AC22).
+
+    AC13 and AC22 together: all five reference scripts pass, and the
+    trail shows every rule ran on each.
+    """
 
     def test_no_rule_finds_anything_and_every_rule_has_a_record(self):
         for path in COMFORT:
             ran = go({"/r/" + Path(path).name: read_bytes(path)})
-            rules = [record for record in ran.records if record["record"] == "rule"]
+            rules = [
+                record for record in ran.records if record["record"] == "rule"
+            ]
             with self.subTest(script=Path(path).name):
                 self.assertEqual(ran.code, 0)
                 self.assertEqual(len(rules), len(RULE_IDS))
                 self.assertEqual(
-                    [record for record in rules if record["outcome"] == "findings"], []
+                    [
+                        record
+                        for record in rules
+                        if record["outcome"] == "findings"
+                    ],
+                    [],
                 )
                 self.assertEqual(ran.records[-1]["result"], "pass")
 

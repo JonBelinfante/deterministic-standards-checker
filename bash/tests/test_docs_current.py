@@ -52,7 +52,8 @@ DOCUMENTS = [
 # sentence is reworded the entry stops matching and the test names the
 # line to look at.
 HISTORY = (
-    "The 1,179 clauses of the other rules",  # test strategy: what stayed unchanged when names were added
+    # test strategy: what stayed unchanged when names were added
+    "The 1,179 clauses of the other rules",
     "163 rules in all",  # standard: version 3
     "with 163 rules (decision 018)",
     "165 rules (decision 021)",  # standard: version 5
@@ -62,14 +63,20 @@ HISTORY = (
     "1,205 clauses",  # standard: version 4
     "1,236 clauses",  # standard: version 5
     "168 rules, 1,278 clauses.",  # standard: the version 6 history entry
-    "The version has 168 rules (decision 023).",  # standard: version 6 history bullet
-    "The version had 168 rules and 1,278 clauses.",  # standard: version 6 history paragraph, reworded in the writing pass
+    # standard: version 6 history bullet
+    "The version has 168 rules (decision 023).",
+    # standard: version 6 history paragraph, reworded in the writing
+    # pass
+    "The version had 168 rules and 1,278 clauses.",
     "1,278 clauses)",  # standard: version 6 history entry
-    "170 rules, 1,304 clauses. Breaking",  # standard: version 7 history entry (1,306 clauses now, in the status line)
+    # standard: version 7 history entry (1,306 clauses now, in the
+    # status line)
+    "170 rules, 1,304 clauses. Breaking",
     "the 1,672 sample scripts",
     "(14 November 2026, Bash standard version 6, with the release "
     "pack",  # CLAUDE.md: what release 0.5.0 was
-    "168 rules (LIB-003 to LIB-005 are new;",  # standard: the version 6 bullet of section 5
+    # standard: the version 6 bullet of section 5
+    "168 rules (LIB-003 to LIB-005 are new;",
 )
 
 COUNTS = (
@@ -195,7 +202,11 @@ def links_that_do_not_resolve(base: str, text: str) -> list:
 
 
 class TheGuardItself(unittest.TestCase):
-    """The guard is shown to catch a wrong count and to leave history and planned sections alone."""
+    """Show that the guard catches a wrong count.
+
+    The guard is shown to catch a wrong count and to leave history and
+    planned sections alone.
+    """
 
     REAL = {"rules": 168, "families": 29, "clauses": 1278, "standard": 7}
 
@@ -288,7 +299,8 @@ class TheGuardItself(unittest.TestCase):
         self,
     ):
         text = (
-            "## Now\n168 rules.\n### 3.13 The log (planned)\nIt will make 169 rules.\n#### Detail\nMore: 169 rules.\n"
+            "## Now\n168 rules.\n### 3.13 The log (planned)\nIt will make 169 "
+            "rules.\n#### Detail\nMore: 169 rules.\n"
             "### 3.14 Next\n167 rules.\n"
         )
         self.assertEqual(
@@ -315,12 +327,18 @@ class TheDocumentsMatchTheData(unittest.TestCase):
         self.assertEqual(
             found,
             [],
-            "a document states a count the checker does not have (file, line, text, found, real); "
-            "fix the document, or if the sentence is history add it to HISTORY with a reason",
+            "a document states a count the checker does not have (file, line, "
+            "text, found, real); "
+            "fix the document, or if the sentence is history add it to "
+            "HISTORY with a reason",
         )
 
     def test_the_documents_are_not_silent_about_the_counts(self):
-        """The guard would pass if the sentences vanished, so each main document must still state the key counts."""
+        """Require each main document to state the key counts.
+
+        The guard would pass if the sentences vanished, so each main
+        document must still state the key counts.
+        """
         real = facts()
         for name, fact in (
             ("README.md", "rules"),

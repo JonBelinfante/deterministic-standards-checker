@@ -189,9 +189,9 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
         current = runtime_blocks.current_blocks()
         current["runtime"] = (("# changed",), "new\n")
         new, refreshed = runtime_refresh.refresh(old_file, "other.sh", current)
-        self.assertNotIn(
-            "runtime", refreshed
-        )  # the file is not replaced; its functions are refreshed as in any script
+        # the file is not replaced; its functions are refreshed as in
+        # any script
+        self.assertNotIn("runtime", refreshed)
         self.assertNotEqual(new, "new\n")
 
     def test_the_history_holds_every_block_the_tool_can_refresh(self):
@@ -295,12 +295,17 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 "rotate-logs.sh": self.downgraded("rotate-logs.sh"),
             }
             for name, text in files.items():
-                with open(str(Path(folder, name)), "w", encoding="utf-8") as handle:
+                with open(
+                    str(Path(folder, name)), "w", encoding="utf-8"
+                ) as handle:
                     handle.write(text)
             out = io.StringIO()
             with redirect_stdout(out):
                 status = main_with(
-                    ["--refresh", *[str(Path(folder, script)) for script in files]]
+                    [
+                        "--refresh",
+                        *[str(Path(folder, script)) for script in files],
+                    ]
                 )
             self.assertEqual(status, 0)
             self.assertIn("refreshed runtime", out.getvalue())
@@ -385,11 +390,13 @@ class RefreshOnTheCommandLine(unittest.TestCase):
 class ConvertStillWorks(unittest.TestCase):
     def script(self) -> str:
         header = (
-            "#!/usr/bin/env bash\n# script-kind: executable\n# Purpose: x.\n# Usage: x.sh\n"
+            "#!/usr/bin/env bash\n# script-kind: executable\n# Purpose: x.\n# "
+            "Usage: x.sh\n"
             "# Requires: date mktemp rm\n# Exit codes: 0 success\n"
         )
         constants = (
-            "readonly SCRIPT_NAME=\"${0##*/}\"\nreadonly INTEGER_PATTERN='^[0-9]+$'\n"
+            'readonly SCRIPT_NAME="${0##*/}"\nreadonly '
+            "INTEGER_PATTERN='^[0-9]+$'\n"
             "declare RUN_LOG=''\ndeclare -a CLEANUP_PATHS=()\n\n"
         )
         functions = "\n".join(

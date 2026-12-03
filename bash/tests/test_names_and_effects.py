@@ -81,7 +81,9 @@ class TheListsMatchTheRuleTexts(unittest.TestCase):
     def test_nam_006_lists_exactly_the_short_words(self):
         text = CATALOGUE.rule("NAM-006").text
         listed = {
-            word for word in self.words_in(text) if re.fullmatch(r"[a-z]{2}", word)
+            word
+            for word in self.words_in(text)
+            if re.fullmatch(r"[a-z]{2}", word)
         }
         self.assertEqual(listed, set(names.SHORT_WORDS))
 
@@ -190,7 +192,9 @@ class TheFunctionsOfAFile(unittest.TestCase):
         self.assertEqual(
             [
                 (node.line, name)
-                for node, name in effects.local_calls(functions["a"], functions)
+                for node, name in effects.local_calls(
+                    functions["a"], functions
+                )
             ],
             [(2, "b")],
         )

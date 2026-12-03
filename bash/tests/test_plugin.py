@@ -1,5 +1,9 @@
 # python-kind: test
-"""The Claude plugin (decision 019, PRD AC16): built from the repository, carries no rules, and relays the checker unchanged."""
+"""Test the Claude plugin (decision 019, PRD AC16).
+
+The Claude plugin (decision 019, PRD AC16): built from the repository,
+carries no rules, and relays the checker unchanged.
+"""
 import json
 import os
 from pathlib import Path
@@ -180,7 +184,12 @@ class ThePluginBuild(BuiltPlugin):
             re.findall(r"`([\w-]+\.sh)`", section[: section.index("\n## ", 5)])
         )
         self.assertEqual(
-            named, set(script for script in os.listdir(COMFORT) if script.endswith(".sh"))
+            named,
+            set(
+                script
+                for script in os.listdir(COMFORT)
+                if script.endswith(".sh")
+            ),
         )
         for name in named:
             self.assertTrue(

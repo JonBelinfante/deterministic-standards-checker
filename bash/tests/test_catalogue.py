@@ -1,5 +1,9 @@
 # python-kind: test
-"""Tests for bashcheck/catalogue.py: the rule data the verdict draws its reasons from."""
+"""Tests for bashcheck/catalogue.py, the rule data.
+
+Tests for bashcheck/catalogue.py: the rule data the verdict draws its
+reasons from.
+"""
 import copy
 import json
 import unittest
@@ -41,7 +45,11 @@ class TheStandardsData(unittest.TestCase):
     def test_every_principle_is_served_by_at_least_one_rule(
         self,
     ):  # constitution: a principle with no rule is untested
-        served = {principle for rule in self.cat.rules for principle in rule.principles}
+        served = {
+            principle
+            for rule in self.cat.rules
+            for principle in rule.principles
+        }
         self.assertEqual(sorted(served), sorted(self.cat.principles))
 
     def test_every_rule_has_a_principle_a_reason_and_a_fix(
@@ -81,14 +89,18 @@ class Validation(unittest.TestCase):
     def test_a_rule_that_cites_an_unknown_principle(self):
         with self.assertRaisesRegex(CatalogueError, "unknown principle P9"):
             Catalogue(
-                self.broken(lambda doc: doc["rules"][0].update(principles=["P9"]))
+                self.broken(
+                    lambda doc: doc["rules"][0].update(principles=["P9"])
+                )
             )
 
     def test_the_same_rule_twice(self):
         with self.assertRaisesRegex(CatalogueError, "appears twice"):
             Catalogue(
                 self.broken(
-                    lambda doc: doc["rules"].append(copy.deepcopy(doc["rules"][0]))
+                    lambda doc: doc["rules"].append(
+                        copy.deepcopy(doc["rules"][0])
+                    )
                 )
             )
 
@@ -98,11 +110,15 @@ class Validation(unittest.TestCase):
                 self.broken(lambda doc: doc["rules"][0].update(tiers="huge"))
             )
         with self.assertRaisesRegex(CatalogueError, "profile"):
-            Catalogue(self.broken(lambda doc: doc["rules"][0].update(profile="Z")))
+            Catalogue(
+                self.broken(lambda doc: doc["rules"][0].update(profile="Z"))
+            )
 
     def test_a_rule_without_a_reason(self):
         with self.assertRaisesRegex(CatalogueError, "has no why"):
-            Catalogue(self.broken(lambda doc: doc["rules"][0].update(why="  ")))
+            Catalogue(
+                self.broken(lambda doc: doc["rules"][0].update(why="  "))
+            )
 
     def test_missing_parts(self):
         with self.assertRaisesRegex(CatalogueError, "malformed"):

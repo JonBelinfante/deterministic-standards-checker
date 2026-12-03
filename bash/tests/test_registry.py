@@ -1,5 +1,9 @@
 # python-kind: test
-"""The registry and the rule classes: one class per rule, each with a catalogue entry and golden cases."""
+"""Tests for the registry and the rule classes.
+
+The registry and the rule classes: one class per rule, each with a
+catalogue entry and golden cases.
+"""
 import inspect
 import re
 import unittest
@@ -76,7 +80,11 @@ class TheRegistry(unittest.TestCase):
 
 
 class TheRuleInterfaceIsCommon(unittest.TestCase):
-    """The orchestrator calls one method on every rule, so every rule must offer exactly that."""
+    """Check that every rule offers the one method called.
+
+    The orchestrator calls one method on every rule, so every rule must
+    offer exactly that.
+    """
 
     def test_every_rule_is_called_the_same_way(self):
         for cls in RULE_CLASSES:

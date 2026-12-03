@@ -496,7 +496,7 @@ class Determinism(unittest.TestCase):
 
 
 class TheChecksCanFail(unittest.TestCase):
-    """The tests above are only worth having if they notice a violation."""
+    """Show that the tests above notice a violation."""
 
     def test_relative_imports_are_resolved(self):
         tree = ast.parse(
@@ -522,9 +522,14 @@ class TheChecksCanFail(unittest.TestCase):
 
     def test_a_rule_importing_the_command_line_would_be_refused(self):
         allowed = allowed_for("bashcheck.rules.fmt")
-        self.assertFalse(any("bashcheck.cli".startswith(prefix) for prefix in allowed))
         self.assertFalse(
-            any("bashcheck.orchestrator".startswith(prefix) for prefix in allowed)
+            any("bashcheck.cli".startswith(prefix) for prefix in allowed)
+        )
+        self.assertFalse(
+            any(
+                "bashcheck.orchestrator".startswith(prefix)
+                for prefix in allowed
+            )
         )
 
     def test_the_outline_may_import_nothing_else_of_the_checker(self):

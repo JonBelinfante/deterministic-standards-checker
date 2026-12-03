@@ -135,7 +135,9 @@ class _EncodingVariant:
     """
 
     variant = ""
-    in_other_order = False  # the same bytes in another order are proved once, by the first variant: the order does not depend on the bytes
+    # the same bytes in another order are proved once, by the first
+    # variant: the order does not depend on the bytes
+    in_other_order = False
 
     def test_each_sample_in_this_variant(self):
         change = VARIANTS[self.variant]
