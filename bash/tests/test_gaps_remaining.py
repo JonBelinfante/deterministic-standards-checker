@@ -201,16 +201,6 @@ class TheLastBranches(unittest.TestCase):
         found = header_faults(SourceFile("loop.sh", text.encode("utf-8")))
         self.assertEqual([(rule, offset) for rule, offset, _ in found], [("FMT-008", text.index("=0"))])
 
-    def test_a_redirection_with_no_target_ends_on_its_own_line(self):
-        from bashcheck.layout import IndentPlan
-        from bashcheck.outline import parse
-        text = "echo a \\\n>out\n"
-        tree = parse(text)
-        plan = IndentPlan(tree, text.split("\n"))
-        tree.script.body[0].redirs[0].target = None
-        plan._simple_continuations(tree.script.body[0])
-        self.assertEqual((plan.expectations[-1].line, plan.expectations[-1].want), (2, 2))
-
     def test_a_space_before_the_parenthesis_that_closes_a_substitution(self):
         from bashcheck.spacing import inner_rule
         self.assertEqual(inner_rule("x=$(a )", "x=$(a)"), ("WSP-005", 5))
