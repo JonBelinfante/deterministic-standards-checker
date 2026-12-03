@@ -1,6 +1,5 @@
 # python-kind: library
-"""Facts about commands that several rules need: which command a simple
-command really runs.
+"""Facts about commands: which command a simple command really runs.
 
 A simple command is a command word and its arguments. A command may be
 wrapped (`sudo rm`, `env A=1 make`), and the rules that care about what
@@ -42,26 +41,46 @@ WRAPPERS = {
     "nice",
     "time",
 }
+_DASH = "-"
 SHELLS = {"sh", "bash", "dash", "zsh", "ksh", "ash"}
 
 
 def _plain_text(part) -> str | None:
-    """The text of one part that is plain (literal text or quoted literal text), or None if it has an expansion."""
+    """Give the text of one part that is plain.
+
+    Plain is literal text or quoted literal text.
+
+    Args:
+        part: The part of a word.
+
+    Returns:
+        The text, or None if the part has an expansion.
+    """
+    text = None
     if part.kind == "lit":
-        return part.text
-    if part.kind == "sq":
-        return part.text[1:-1]
-    if part.kind == "ansic":
-        return part.text[2:-1]
-    if part.kind == "dq" and all(piece.kind == "lit" for piece in part.inner):
-        return "".join(piece.text for piece in part.inner)
-    return None
+        text = part.text
+    elif part.kind == "sq":
+        text = part.text[1:-1]
+    elif part.kind == "ansic":
+        text = part.text[2:-1]
+    elif part.kind == "dq" and all(
+        piece.kind == "lit" for piece in part.inner
+    ):
+        text = "".join(piece.text for piece in part.inner)
+    return text
 
 
 def literal(word: Word) -> str | None:
-    """The text of a word made only of literal text and quotes around
-    literal text, such as `read` or `'read'`; None if the word contains
-    an expansion."""
+    """Give the text of a word made only of literal and quoted text.
+
+    Such a word is `read` or `'read'`.
+
+    Args:
+        word: The word to look at.
+
+    Returns:
+        The text, or None if the word contains an expansion.
+    """
     out = []
     for part in word.parts:
         text = _plain_text(part)
@@ -72,7 +91,14 @@ def literal(word: Word) -> str | None:
 
 
 def first_word(node: Node) -> str | None:
-    """The command word of a simple command, if it is a plain word."""
+    """Give the command word of a simple command.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        The word, or None if there is none or it is not plain.
+    """
     if (
         node.kind != "simple"
         or not node.words_
@@ -83,15 +109,38 @@ def first_word(node: Node) -> str | None:
 
 
 def is_declaration(node: Node) -> bool:
+    """Say whether a command is a declaration.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        True if its command word declares variables.
+    """
     return first_word(node) in DECLARATIONS
 
 
 def is_let(node: Node) -> bool:
+    """Say whether a command is `let`.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        True if its command word is `let`.
+    """
     return first_word(node) == "let"
 
 
 def calls(tree: Outline) -> list[Node]:
-    """Every simple command in the file, in source order, apart from declarations and `let`."""
+    """Find every simple command in a file.
+
+    Args:
+        tree: The outline of the file.
+
+    Returns:
+        The commands in source order, apart from declarations and `let`.
+    """
     return tree.memo(
         "calls",
         lambda: [
@@ -105,12 +154,30 @@ def calls(tree: Outline) -> list[Node]:
 
 
 def command_name(node: Node) -> str:
-    """The command a simple command runs, when it is spelled out as plain text; else an empty string."""
+    """Name the command that a simple command runs.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        The name when it is spelled out as plain text, else an empty
+        string.
+    """
     return (literal(node.words_[0]) or "") if node.words_ else ""
 
 
 def _unwrapped(node: Node) -> list[Word]:
-    """The words of a simple command once any wrappers (`sudo`, `env`, ...) and their options are taken off."""
+    """Take the wrappers off a simple command.
+
+    Wrappers are such commands as `sudo` and `env`; their options go
+    too.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        The words that remain.
+    """
     words = list(node.words_)
     while words:
         wrapper = literal(words[0])
@@ -121,7 +188,18 @@ def _unwrapped(node: Node) -> list[Word]:
 
 
 def _skip_options(words: list[Word], wrapper: str) -> list[Word]:
-    """The words after the options of a wrapper: `-u` and `-g` of `sudo` and `doas` take a value, and `env` takes `NAME=value`."""
+    """Take off the options of a wrapper.
+
+    `-u` and `-g` of `sudo` and `doas` take a value, and `env` takes
+    `NAME=value`.
+
+    Args:
+        words: The words after the wrapper.
+        wrapper: The name of the wrapper.
+
+    Returns:
+        The words after the options.
+    """
     while words:
         option = literal(words[0])
         if option is None or not _is_wrapper_option(option, wrapper):
@@ -133,11 +211,29 @@ def _skip_options(words: list[Word], wrapper: str) -> list[Word]:
 
 
 def _is_wrapper_option(option: str, wrapper: str) -> bool:
-    return option.startswith("-") or (wrapper == "env" and "=" in option)
+    """Say whether a word is an option of a wrapper.
+
+    Args:
+        option: The text of the option.
+        wrapper: The name of the wrapper.
+
+    Returns:
+        True if it is.
+    """
+    return option.startswith(_DASH) or (wrapper == "env" and "=" in option)
 
 
 def effective_command(node: Node) -> tuple[str, list[Word]]:
-    """The command a simple command really runs and its arguments, looking through wrappers like `sudo` and `env`."""
+    """Find the command that a simple command really runs.
+
+    It looks through wrappers like `sudo` and `env`.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        The name of the command and its arguments.
+    """
     words = _unwrapped(node)
     if not words:
         return "", []
@@ -145,26 +241,51 @@ def effective_command(node: Node) -> tuple[str, list[Word]]:
 
 
 def command_word(node: Node) -> Word | None:
-    """The word in command position once wrappers are taken off, spelled out or not."""
+    """Find the word in command position once wrappers are taken off.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        The word, spelled out or not, or None if there is none.
+    """
     words = _unwrapped(node)
     return words[0] if words else None
 
 
 def has_short_option(word: Word, letter: str) -> bool:
-    """True if the word is a bundle of short options containing the letter: `-r`, or `-rp` for r."""
+    """Say whether a word is a bundle of short options with a letter.
+
+    For r it matches `-r` and `-rp`.
+
+    Args:
+        word: The word to look at.
+        letter: The option letter.
+
+    Returns:
+        True if it is.
+    """
     text = literal(word)
     return (
         text is not None
         and len(text) >= 2
-        and text[0] == "-"
-        and text[1] != "-"
+        and text[0] == _DASH
+        and text[1] != _DASH
         and letter in text[1:]
     )
 
 
 def command_chain(node: Node) -> list[str]:
-    """The literal words from the start of a simple command through its wrappers to the command it runs:
-    `sudo env A=1 make` gives ['sudo', 'env', 'make']."""
+    """Give the literal words through the wrappers to the command.
+
+    `sudo env A=1 make` gives ['sudo', 'env', 'make'].
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        The words from the start of the simple command.
+    """
     chain: list[str] = []
     words = list(node.words_)
     while words:
@@ -179,7 +300,16 @@ def command_chain(node: Node) -> list[str]:
 
 
 def is_lookup(node: Node) -> bool:
-    """`command -v tool` asks whether a tool exists; it does not run it."""
+    """Say whether a command only asks whether a tool exists.
+
+    `command -v tool` does not run the tool.
+
+    Args:
+        node: The node to look at.
+
+    Returns:
+        True for such a lookup.
+    """
     words = node.words_
     return (
         bool(words)

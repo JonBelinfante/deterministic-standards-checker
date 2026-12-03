@@ -1,6 +1,5 @@
 # python-kind: library
-"""Facts about function names that several rules need (NAM-006, NAM-007 and
-FUN-004).
+"""Facts about function names (NAM-006, NAM-007 and FUN-004).
 
 The word lists are pinned here, in the program, so the verdict never
 depends on a dictionary, a language model or the machine (decision 018).
@@ -87,19 +86,42 @@ READ_VERBS = frozenset(
 
 
 def name_parts(name: str) -> list[str]:
-    """The parts of a function name: one, or two for a library's `lib_name::func`."""
+    """Split a function name into its parts.
+
+    Args:
+        name: The name of a function.
+
+    Returns:
+        One part, or two for a library's `lib_name::func`.
+    """
     return name.split("::")
 
 
 def name_words(name: str) -> list[str]:
-    """The words of a function name, in order, across all its parts. Empty pieces (from `__`) are not words."""
-    return [
-        word for part in name_parts(name) for word in part.split("_") if word
-    ]
+    """Split a function name into its words.
+
+    Args:
+        name: The name of a function.
+
+    Returns:
+        The words in order, across all parts; empty pieces (from `__`)
+        are not words.
+    """
+    words: list[str] = []
+    for part in name_parts(name):
+        words.extend(word for word in part.split("_") if word)
+    return words
 
 
 def read_verb(name: str) -> str | None:
-    """The read verb a function name starts with (the first word of its last part), or None."""
+    """Find the read verb that a function name starts with.
+
+    Args:
+        name: The name of a function.
+
+    Returns:
+        The first word of the last part if it is a read verb, else None.
+    """
     words = [word for word in name_parts(name)[-1].split("_") if word]
     if words and words[0] in READ_VERBS:
         return words[0]
