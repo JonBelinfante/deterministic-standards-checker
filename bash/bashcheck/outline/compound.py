@@ -1,6 +1,7 @@
 # python-kind: library
-"""Compound commands: `if`, `while`/`until`, `for`/`select`, `case`, `{ }`
-and `( )`.
+"""The compound commands, one parser for each.
+
+They are `if`, `while`/`until`, `for`/`select`, `case`, `{ }` and `( )`.
 
 One job each: every class parses one construct and records where its
 keywords sit. They share only the small helpers of `Compound` (a
@@ -33,13 +34,21 @@ from bashcheck.outline.kinds import (
     OPEN,
     WORD,
 )
-from bashcheck.outline.nodes import Branch, CaseBranch, Node, Word
+from bashcheck.outline.nodes import Branch, CaseBranch, Node
+from bashcheck.outline.pieces import Word
 from bashcheck.outline.statements import Statements
 from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import Tok
 
 
 class Compound:
+    """What the parsers of compound commands share.
+
+    Attributes:
+        st: The token stream.
+        lists: The parser of statement lists.
+    """
+
     keywords: tuple[str, ...] = ()
 
     def __init__(self, stream: Stream, statements: Statements) -> None:
@@ -47,7 +56,17 @@ class Compound:
         self.lists = statements
 
     def _condition(self, keyword: Tok, stop_word: str) -> list[Node]:
-        """The statements between `if`/`elif`/`while`/`until` and `then`/`do`. There must be at least one."""
+        """Read the condition before `then` or `do`.
+
+        There must be at least one statement.
+
+        Args:
+            keyword: The token of `if`, `elif`, `while` or `until`.
+            stop_word: The word that ends the condition.
+
+        Returns:
+            The statements of the condition.
+        """
         st = self.st
         token = st.peek()
         starts_nothing = (
@@ -73,7 +92,19 @@ class Compound:
         stop_words: tuple[str, ...] = (),
         stop_ops: tuple[str, ...] = (),
     ) -> list[Node]:
-        """The statements after `keyword` (then, else, do, {, (). There must be at least one."""
+        """Read the statements after a keyword.
+
+        The keyword is `then`, `else`, `do`, `{` or `(`. There must be
+        at least one statement.
+
+        Args:
+            keyword: The token the statements follow.
+            stop_words: The words that end the list.
+            stop_ops: The operators that end the list.
+
+        Returns:
+            The statements.
+        """
         body = self.lists.parse_list(stop_words=stop_words, stop_ops=stop_ops)
         if not body:
             raise self.st.err(
@@ -84,9 +115,19 @@ class Compound:
 
 
 class IfParser(Compound):
+    """Parses the `if` construct."""
+
     keywords = (IF,)
 
     def parse(self, keyword: str) -> Node:
+        """Parse an `if` with its `elif` and `else` branches.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.take()
         node = st.node(IF, t0.start)
@@ -117,9 +158,19 @@ class IfParser(Compound):
 
 
 class WhileParser(Compound):
+    """Parses `while` and `until` loops."""
+
     keywords = ("while", "until")
 
     def parse(self, keyword: str) -> Node:
+        """Parse a `while` or `until` loop.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.take()
         node = st.node(keyword, t0.start)
@@ -132,7 +183,14 @@ class WhileParser(Compound):
 
 
 class ForParser(Compound):
-    """`for name in words; do ... done`, `select`, and the C-style `for ((init; cond; step))`."""
+    """Parses `for` and `select` loops.
+
+    These are `for name in words; do ... done`, `select`, and the
+    C-style `for ((init; cond; step))`.
+
+    Attributes:
+        arithmetic: Reads the C-style header.
+    """
 
     keywords = ("for", "select")
 
@@ -146,6 +204,14 @@ class ForParser(Compound):
         self.arithmetic = arithmetic
 
     def parse(self, keyword: str) -> Node:
+        """Parse a `for` or `select` loop.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.take()
         node = st.node(keyword, t0.start)
@@ -167,7 +233,15 @@ class ForParser(Compound):
         return node
 
     def _read_header(self, node: Node, token: Tok) -> None:
-        """The C-style `(( ... ))` header, or the loop variable and its `in` list."""
+        """Read the header of a loop.
+
+        It is the C-style `(( ... ))` header, or the loop variable and
+        its `in` list.
+
+        Args:
+            node: The loop node, which is filled in.
+            token: The first token of the header.
+        """
         st = self.st
         if token.kind == OP and token.value == OPEN:
             taken = self.arithmetic.take()
@@ -188,12 +262,23 @@ class ForParser(Compound):
 
 
 class CaseParser(Compound):
-    """`case word in pattern) body ;; ... esac`: the patterns, body and
-    terminator of each branch, and where each sits."""
+    """Parses the `case` construct.
+
+    It records the patterns, body and terminator of each branch, and
+    where each sits.
+    """
 
     keywords = ("case",)
 
     def parse(self, keyword: str) -> Node:
+        """Parse a `case` construct.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.take()
         node = st.node("case", t0.start)
@@ -245,7 +330,11 @@ class CaseParser(Compound):
         )
 
     def _patterns(self) -> list[Word]:
-        """The patterns of a branch, separated by `|`."""
+        """Read the patterns of a branch, separated by `|`.
+
+        Returns:
+            The pattern words.
+        """
         st = self.st
         patterns = []
         more = True
@@ -261,7 +350,12 @@ class CaseParser(Compound):
         return patterns
 
     def _terminator(self) -> tuple[str | None, tuple[int, int] | None]:
-        """(`;;`, `;&` or `;;&`, its position), or (None, None) when the branch ends at `esac`."""
+        """Read `;;`, `;&` or `;;&` if it is next.
+
+        Returns:
+            The terminator and its position, or two Nones when the
+            branch ends at `esac`.
+        """
         st = self.st
         token = st.peek()
         if token.kind == OP and token.value in (CASE_END, ";&", ";;&"):
@@ -272,9 +366,19 @@ class CaseParser(Compound):
 
 
 class GroupParser(Compound):
+    """Parses a brace group."""
+
     keywords = ("{",)
 
     def parse(self, keyword: str) -> Node:
+        """Parse a brace group.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.take()
         node = st.node("group", t0.start)
@@ -284,7 +388,13 @@ class GroupParser(Compound):
 
 
 class ParenParser(Compound):
-    """`( ... )` is a subshell, and `(( ... ))` is arithmetic."""
+    """Parses what starts with a parenthesis.
+
+    `( ... )` is a subshell, and `(( ... ))` is arithmetic.
+
+    Attributes:
+        arithmetic: Reads `(( ... ))`.
+    """
 
     keywords = (OPEN,)
 
@@ -298,6 +408,14 @@ class ParenParser(Compound):
         self.arithmetic = arithmetic
 
     def parse(self, keyword: str) -> Node:
+        """Parse a subshell or an arithmetic command.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.peek()
         taken = self.arithmetic.take()

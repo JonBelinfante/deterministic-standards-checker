@@ -1,5 +1,8 @@
 # python-kind: library
-"""The word reader: turns the text at the cursor into a word made of parts.
+"""The word reader: turns text at the cursor into a word of parts.
+
+The expansions that start with `$` are read in dollar.py, and what
+opens with a bracket in groups.py.
 
 One job: read quotes, expansions (`$x`, `${..}`, `$(..)`, `$((..))`,
 backticks), process substitutions and array literals. Anything that
@@ -15,12 +18,21 @@ from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.dollar import DollarReader
 from bashcheck.outline.groups import GroupReader
 from bashcheck.outline.kinds import DOUBLE_QUOTED, OPEN, QUOTE, WORD
-from bashcheck.outline.nodes import Part, Word
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.outline.tokens import ASSIGN
 from bashcheck.outline.wordbase import Nesting, Run
 
 
 class WordReader:
+    """Reads words made of parts at the cursor.
+
+    Attributes:
+        cur: The cursor.
+        nesting: Reads text inside text.
+        dollar: Reads the expansions that start with `$`.
+        groups: Reads what opens with a bracket.
+    """
+
     def __init__(self, cursor: Cursor, nesting: Nesting) -> None:
         self.cur = cursor
         self.nesting = nesting
@@ -28,6 +40,17 @@ class WordReader:
         self.groups = GroupReader(self, cursor, nesting)
 
     def read_word(self, mode: str = WORD) -> Word:
+        """Read one word.
+
+        Args:
+            mode: How the word is read.
+
+        Returns:
+            The word.
+
+        Raises:
+            ParseError: If no word starts here.
+        """
         cur = self.cur
         start = cur.i
         parts = self.read_parts(mode)
@@ -39,7 +62,17 @@ class WordReader:
         )
 
     def read_parts(self, mode: str) -> list[Part]:
-        """Read parts until the end of a word (mode word/regex/test), a closing quote (dq) or '}' (param)."""
+        """Read parts up to what ends this mode.
+
+        The end is that of a word (mode word, regex or test), a closing
+        quote (dq) or `}` (param).
+
+        Args:
+            mode: How the text is read.
+
+        Returns:
+            The parts.
+        """
         cur = self.cur
         cur.enter(cur.i)
         run = Run(cur)
@@ -58,7 +91,18 @@ class WordReader:
     def _ends_word(
         self, mode: str, character: str, offset: int, run: Run, depth: int
     ) -> tuple[bool, int]:
-        """Whether the character at i ends what is being read in this mode, and the new regex parenthesis depth."""
+        """Say whether a character ends what is being read.
+
+        Args:
+            mode: How the text is read.
+            character: The character at the offset.
+            offset: The offset in this text.
+            run: The parts read so far.
+            depth: The parenthesis depth of a regular expression.
+
+        Returns:
+            Whether it ends, and the new depth.
+        """
         if mode == "regex":
             return _ends_regex(character, depth)
         if mode == DOUBLE_QUOTED:
@@ -74,7 +118,20 @@ class WordReader:
     def _ends_plain(
         self, mode: str, character: str, offset: int, run: Run
     ) -> bool:
-        """Whether a blank, an operator or a bracket ends a word or a test operand (not `(` inside a word, not `<(`)."""
+        """Say whether a character ends a word or test operand.
+
+        A blank, an operator or a bracket does, but not `(` inside a
+        word, nor `<(`.
+
+        Args:
+            mode: How the text is read.
+            character: The character at the offset.
+            offset: The offset in this text.
+            run: The parts read so far.
+
+        Returns:
+            True if it ends.
+        """
         if character not in " \t\n|&;()<>":
             return False
         if character == OPEN and _paren_in_word(
@@ -90,7 +147,14 @@ class WordReader:
     def _read_one(
         self, mode: str, character: str, offset: int, run: Run
     ) -> None:
-        """Read the construct that starts at i, or one more character of literal text."""
+        """Read one construct, or one character of literal text.
+
+        Args:
+            mode: How the text is read.
+            character: The character at the offset.
+            offset: The offset in this text.
+            run: The parts read so far.
+        """
         quotes_allowed = mode not in (DOUBLE_QUOTED, "heredoc")
         if character == "\\":
             self._read_backslash(offset, run)
@@ -178,7 +242,17 @@ class WordReader:
 
 
 def _ends_regex(character: str, depth: int) -> tuple[bool, int]:
-    """The end of a regular expression after `=~`: a space or `;` outside brackets, or an unmatched `)`."""
+    """Find the end of a regular expression after `=~`.
+
+    It ends at a space or `;` outside brackets, or at an unmatched `)`.
+
+    Args:
+        character: The character.
+        depth: The parenthesis depth.
+
+    Returns:
+        Whether it ends, and the new depth.
+    """
     ended = False
     if (character in " \t\n" or character == ";") and depth == 0:
         ended = True
@@ -193,7 +267,18 @@ def _ends_regex(character: str, depth: int) -> tuple[bool, int]:
 
 
 def _starts_group(text: str, character: str, offset: int) -> bool:
-    """`(`, or `<(` and `>(` (process substitution)."""
+    """Say whether a group starts here.
+
+    A group is `(`, or `<(` and `>(` (process substitution).
+
+    Args:
+        text: The text.
+        character: The character at the offset.
+        offset: The offset in this text.
+
+    Returns:
+        True if one does.
+    """
     return character == OPEN or (
         character in "<>" and text.startswith(OPEN, offset + 1)
     )
@@ -202,7 +287,19 @@ def _starts_group(text: str, character: str, offset: int) -> bool:
 def _paren_in_word(
     text: str, parts: list[Part], lit_start: int | None, offset: int
 ) -> bool:
-    """A '(' that belongs to the word: array literal or extended glob."""
+    """Say whether a `(` belongs to the word.
+
+    It does for an array literal or an extended glob.
+
+    Args:
+        text: The text.
+        parts: The parts read so far.
+        lit_start: Where the plain text starts.
+        offset: Where the `(` is.
+
+    Returns:
+        True if it does.
+    """
     prefix = text[lit_start:offset] if lit_start is not None else ""
     if not parts and ASSIGN.match(prefix) and prefix.endswith("="):
         return True

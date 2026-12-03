@@ -8,10 +8,18 @@ import bisect
 from typing import Callable, Iterator
 
 from bashcheck.outline.kinds import DOUBLE_QUOTED
-from bashcheck.outline.nodes import Comment, Node, Part
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Comment, Part
 
 
 class Source:
+    """The text of a whole file, for finding positions.
+
+    Attributes:
+        text: The text.
+        line_starts: The offset at which each line starts.
+    """
+
     def __init__(self, text: str) -> None:
         self.text = text
         self.line_starts = [0] + [
@@ -21,17 +29,42 @@ class Source:
         ]
 
     def file_offset(self, offset: int) -> int:
-        """Offset in the whole file of character i of this text (the same, for the file itself)."""
+        """Give where a character is in the whole file.
+
+        For the file itself this is the same offset.
+
+        Args:
+            offset: The offset in this text.
+
+        Returns:
+            The offset in the whole file.
+        """
         return offset
 
     def pos(self, offset: int) -> tuple[int, int]:
+        """Give the line and column of a character.
+
+        Args:
+            offset: The offset in this text.
+
+        Returns:
+            The line, and the column counted in bytes, both from 1.
+        """
         line = bisect.bisect_right(self.line_starts, offset) - 1
         start = self.line_starts[line]
         return line + 1, len(self.text[start:offset].encode("utf-8")) + 1
 
 
 class Outline:
-    """The result of parsing one file."""
+    """The result of parsing one file.
+
+    Attributes:
+        script: The root node.
+        comments: The comments, in order.
+        source: The text of the file.
+        tokens: The kind, start, end and text of each token.
+        semicolons: The line and column of every `;` separator.
+    """
 
     def __init__(
         self,
@@ -55,24 +88,43 @@ class Outline:
         self._memo: dict[str, object] = {}
 
     def walk(self) -> Iterator[Node]:
-        """Every node of the file in source order. The tree is not changed
-        once it is parsed, so it is walked once and the list is kept for
-        every rule that asks."""
+        """Give every node of the file in source order.
+
+        The tree is not changed once it is parsed, so it is walked once
+        and the list is kept for every rule that asks.
+
+        Returns:
+            An iterator over the nodes.
+        """
         if self._nodes is None:
             self._nodes = list(self.script.walk())
         return iter(self._nodes)
 
     def memo(self, key: str, build: Callable[[], object]) -> object:
-        """A fact about this file that several rules need, worked out once: `build()` runs the first time `key` is asked for."""
+        """Work out once a fact that several rules need.
+
+        `build()` runs the first time `key` is asked for.
+
+        Args:
+            key: The name of the fact.
+            build: Works the fact out.
+
+        Returns:
+            The fact.
+        """
         if key not in self._memo:
             self._memo[key] = build()
         return self._memo[key]
 
     def token_rows(self) -> list[list[tuple[str, int, int, str]]]:
-        """The tokens in lists of siblings. A token inside another (a
-        command inside `$( )` or backticks) is in a list of its own, so
-        whitespace is only ever compared between tokens at the same
-        level.
+        """Group the tokens into lists of siblings.
+
+        A token inside another (a command inside `$( )` or backticks) is
+        in a list of its own, so whitespace is only ever compared
+        between tokens at the same level.
+
+        Returns:
+            The lists of tokens.
         """
         rows: dict[int, list[tuple[str, int, int, str]]] = {}
         open_tokens: list[tuple[str, int, int, str]] = []
@@ -88,10 +140,15 @@ class Outline:
         return list(rows.values())
 
     def parts(self) -> Iterator[tuple[Part, bool]]:
-        """Every word part anywhere in the file, with whether it is inside
-        double quotes. A command substitution starts a new context, so
-        quotes around it do not reach what it holds. The body of a
-        here-document is not counted as quoted."""
+        """Give every word part anywhere in the file.
+
+        A command substitution starts a new context, so quotes around it
+        do not reach what it holds. The body of a here-document is not
+        counted as quoted.
+
+        Yields:
+            Each part, with whether it is inside double quotes.
+        """
 
         def walk(
             parts: list[Part], *, quoted: bool
@@ -116,9 +173,16 @@ class Outline:
                     yield from walk(redirect.heredoc["parts"], quoted=False)
 
     def in_data(self, offset: int) -> bool:
-        """True if the character at this file offset is inside a quoted
-        string or a here-document body: text that is data, not
-        layout."""
+        """Say whether a character is data, not layout.
+
+        Data is the inside of a quoted string or a here-document body.
+
+        Args:
+            offset: The offset in the file.
+
+        Returns:
+            True if the character is data.
+        """
         if self._data_index is None:
             self._data_index = _merged(sorted(_data_spans(self)))
         starts, ends = self._data_index
@@ -129,9 +193,16 @@ class Outline:
 
 
 def _merged(spans: list[tuple[int, int]]) -> tuple[list[int], list[int]]:
-    """Sorted spans joined into separate ones, as two lists (starts, ends),
-    so that a point can be found by search. A point is inside the merged
-    spans exactly when it is inside one of the originals.
+    """Join sorted spans into separate ones.
+
+    A point is inside the merged spans exactly when it is inside one of
+    the originals, so it can be found by search.
+
+    Args:
+        spans: The spans, sorted.
+
+    Returns:
+        The starts and the ends of the merged spans.
     """
     starts: list[int] = []
     ends: list[int] = []

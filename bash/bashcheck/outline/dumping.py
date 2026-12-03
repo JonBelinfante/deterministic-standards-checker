@@ -8,7 +8,15 @@ from bashcheck.outline.nodes import Node
 
 
 def dump(node: Node, indent: int = 0) -> str:
-    """Readable tree, for humans and for golden tests."""
+    """Describe a tree for humans and for golden tests.
+
+    Args:
+        node: The root of the tree.
+        indent: How many levels in it is.
+
+    Returns:
+        The lines of the description.
+    """
     pad = "  " * indent
     head = f"{pad}{node.kind} {node.line}:{node.col}-{node.end_line}"
     if node.kind == "function":

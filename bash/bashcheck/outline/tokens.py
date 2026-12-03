@@ -1,5 +1,5 @@
 # python-kind: library
-"""What the parser knows about the shape of Bash: its reserved words, operators and the token."""
+"""The shape of Bash: its reserved words, operators and the token."""
 from __future__ import annotations
 
 __all__ = [
@@ -14,7 +14,7 @@ __all__ = [
 
 import re
 
-from bashcheck.outline.nodes import Word
+from bashcheck.outline.pieces import Word
 
 RESERVED = {
     "if",
@@ -61,7 +61,16 @@ ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=")
 
 
 class Tok:
-    """One token: a word, an operator, a newline or the end of the text."""
+    """One token: a word, operator, newline or end of text.
+
+    Attributes:
+        kind: The kind of token.
+        value: Its text.
+        start: Where it starts.
+        end: Where it ends.
+        fd: The file descriptor prefix of a redirection.
+        word: The word, for a word token.
+    """
 
     __slots__ = ("kind", "value", "start", "end", "fd", "word")
 

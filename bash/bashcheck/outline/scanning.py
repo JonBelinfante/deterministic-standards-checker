@@ -1,6 +1,9 @@
 # python-kind: library
-"""Pure text scans that find where a bracketed construct ends. They read
-text and return an offset; they record nothing and raise nothing."""
+"""Text scans that find where a bracketed construct ends.
+
+They read
+text and return an offset; they record nothing and raise nothing.
+"""
 from __future__ import annotations
 
 __all__ = ["arith_end", "balanced_end"]
@@ -9,7 +12,16 @@ from bashcheck.outline.kinds import CLOSE
 
 
 def _skip_quoted(text: str, start: int) -> int | None:
-    """If a backslash or quote starts at j, the offset after what it covers; otherwise None."""
+    """Step over a backslash or a quoted string.
+
+    Args:
+        text: The text.
+        start: Where to look.
+
+    Returns:
+        The offset after what it covers, or None if neither starts
+        there.
+    """
     length = len(text)
     character = text[start]
     if character == "\\":
@@ -26,7 +38,17 @@ def _skip_quoted(text: str, start: int) -> int | None:
 
 
 def balanced_end(text: str, start: int) -> int | None:
-    """Offset just after the ')' matching the '(' at i (quotes respected), or None if there is none."""
+    """Find the `)` that matches a `(`.
+
+    Quotes are respected.
+
+    Args:
+        text: The text.
+        start: Where the `(` is.
+
+    Returns:
+        The offset just after the `)`, or None if there is none.
+    """
     length = len(text)
     depth, offset = 0, start
     while offset < length:
@@ -46,7 +68,15 @@ def balanced_end(text: str, start: int) -> int | None:
 
 
 def arith_end(text: str, open_i: int) -> int | None:
-    """For '((' at open_i: the offset after the closing '))' if this is arithmetic, else None."""
+    """Find the `))` that closes an arithmetic `((`.
+
+    Args:
+        text: The text.
+        open_i: Where the `((` is.
+
+    Returns:
+        The offset after the `))`, or None if this is not arithmetic.
+    """
     length = len(text)
     depth, offset = 2, open_i + 2
     while offset < length:

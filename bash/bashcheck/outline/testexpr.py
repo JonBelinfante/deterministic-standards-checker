@@ -1,5 +1,5 @@
 # python-kind: library
-"""The test command `[[ ... ]]`.
+"""The test command, written between double brackets.
 
 One job: read the items of a `[[ ]]`: words, the operators `&& || < > (
 )`, and the expression after `=~`, which is read as one word. The inside
@@ -17,6 +17,13 @@ from bashcheck.outline.words import WordReader
 
 
 class DoubleBracketParser:
+    """Parses the test command.
+
+    Attributes:
+        st: The token stream.
+        words: The word reader.
+    """
+
     keywords = ("[[",)
 
     def __init__(self, stream: Stream, words: WordReader) -> None:
@@ -24,7 +31,16 @@ class DoubleBracketParser:
         self.words = words
 
     def parse(self, keyword: str) -> Node:
-        """A test not closed by `]]` is an error."""
+        """Parse a test command.
+
+        A test not closed by `]]` is an error.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         cur = st.cursor
         t0 = st.take()  # the [[ word
@@ -59,14 +75,29 @@ class DoubleBracketParser:
             cur.i += 2 if text[cur.i] == "\\" else 1
 
     def _read_regex(self, node: Node) -> None:
-        """The word after `=~` is read as a regular expression."""
+        """Read the word after `=~` as a regular expression.
+
+        Args:
+            node: The test node.
+        """
         cur = self.st.cursor
         word = self.words.read_word("regex")
         cur.record("word", word.start, word.end, word.text)
         node.items.append(word)
 
     def _read_operator(self, node: Node, character: str, start: int) -> bool:
-        """`(`, `)`, `&&`, `||`, `<` and `>` inside the test: one item. Returns whether one was read."""
+        """Read an operator inside the test as one item.
+
+        The operators are `(`, `)`, `&&`, `||`, `<` and `>`.
+
+        Args:
+            node: The test node.
+            character: The character at the cursor.
+            start: Where it is.
+
+        Returns:
+            True if an operator was read.
+        """
         cur = self.st.cursor
         source = cur.s
         two = source[cur.i : cur.i + 2]
@@ -84,7 +115,16 @@ class DoubleBracketParser:
         return True
 
     def _read_test_word(self, node: Node, t0: Tok) -> tuple[bool, bool]:
-        """Read one word of the test. Returns (whether `]]` closed the test, whether the next word is a `=~` pattern)."""
+        """Read one word of the test.
+
+        Args:
+            node: The test node.
+            t0: The token of `[[`.
+
+        Returns:
+            Whether `]]` closed the test, and whether the next word is a
+            `=~` pattern.
+        """
         st = self.st
         cur = st.cursor
         word = self.words.read_word("test")

@@ -1,6 +1,7 @@
 # python-kind: library
-"""The lexer: cuts the text into tokens, one at a time, with one token of
-look-ahead.
+"""The lexer: cuts the text into tokens, one at a time.
+
+It keeps one token of look-ahead.
 
 One job: skip blanks, line continuations and comments (comments are
 recorded), recognise operators and redirections with a file descriptor,
@@ -21,6 +22,17 @@ from bashcheck.outline.words import WordReader
 
 
 class Lexer:
+    """Cuts the text into tokens, with one of look-ahead.
+
+    Attributes:
+        checkpoint: Called between tokens; may raise to stop the parse.
+        cur: The cursor.
+        words: The word reader.
+        heredocs: The here-document reader.
+        buf: The token looked at but not taken.
+        last_end: Where the last token taken ends.
+    """
+
     def __init__(
         self,
         cursor: Cursor,
@@ -28,7 +40,9 @@ class Lexer:
         heredocs: HeredocReader,
         checkpoint: Callable[[], None] | None = None,
     ) -> None:
-        self.checkpoint = checkpoint  # called between tokens; may raise to stop the parse (the time limit)
+        # Called between tokens; may raise to stop the parse (the time
+        # limit).
+        self.checkpoint = checkpoint
         self.cur = cursor
         self.words = words
         self.heredocs = heredocs
@@ -36,6 +50,11 @@ class Lexer:
         self.last_end = 0
 
     def peek(self) -> Tok:
+        """Look at the next token without taking it.
+
+        Returns:
+            The token.
+        """
         if self.buf is None:
             if self.checkpoint is not None:
                 self.checkpoint()
@@ -43,36 +62,66 @@ class Lexer:
         return self.buf
 
     def take(self) -> Tok:
+        """Take the next token.
+
+        Returns:
+            The token.
+        """
         token = self.peek()
         self.buf = None
         self.last_end = token.end
         return token
 
     def jump(self, end: int) -> None:
-        """Continue from offset `end`, as if everything before it had been read (the look-ahead is dropped)."""
+        """Continue from an offset, dropping the look-ahead.
+
+        It is as if everything before the offset had been read.
+
+        Args:
+            end: The offset to continue from.
+        """
         self.buf = None
         self.cur.i = end
         self.last_end = end
 
     def drop_lookahead(self) -> None:
+        """Forget the token looked at but not taken."""
         self.buf = None
 
     def word_token(self, mode: str = WORD) -> Tok:
+        """Read a word and record it as a token.
+
+        Args:
+            mode: How the word is read.
+
+        Returns:
+            The token.
+        """
         word = self.words.read_word(mode)
         self.cur.record(WORD, word.start, word.end, word.text)
         return Tok(WORD, word.text, word.start, word.end, word=word)
 
     def _lex(self) -> Tok:
-        """Return the next token. Blanks, line continuations and comments
-        are skipped (comments are recorded), and a newline also reads
-        the here-document bodies waiting for it."""
+        """Return the next token.
+
+        Blanks, line continuations and comments are skipped (comments
+        are recorded), and a newline also reads the here-document bodies
+        waiting for it.
+
+        Returns:
+            The token.
+        """
         token = self._skip_blanks() or self._fd_redirect(self.cur.i)
         if token is None:
             token = self._operator_or_word()
         return token
 
     def _operator_or_word(self) -> Tok:
-        """The operator at the cursor, or else the word that starts there."""
+        """Read the operator or the word at the cursor.
+
+        Returns:
+            The token.
+        """
         cur = self.cur
         text = cur.s
         offset = cur.i
@@ -88,9 +137,12 @@ class Lexer:
         return Tok(OP, op, offset, cur.i)
 
     def _skip_blanks(self) -> Tok | None:
-        """Skip blanks, line continuations and comments. Returns the
-        end-of-file or newline token, or None when a token starts at the
-        cursor."""
+        """Skip blanks, line continuations and comments.
+
+        Returns:
+            The end-of-file or newline token, or None when a token
+            starts at the cursor.
+        """
         cur = self.cur
         text, length = cur.s, cur.n
         skipping = True
@@ -116,7 +168,16 @@ class Lexer:
         return None
 
     def _fd_redirect(self, offset: int) -> Tok | None:
-        """A redirection with a file descriptor prefix: `2>&1`, `3<file`; None when there is none at `i`."""
+        """Read a redirection with a file descriptor prefix.
+
+        Examples are `2>&1` and `3<file`.
+
+        Args:
+            offset: Where to look.
+
+        Returns:
+            The token, or None when there is none there.
+        """
         cur = self.cur
         text, length = cur.s, cur.n
         end = offset

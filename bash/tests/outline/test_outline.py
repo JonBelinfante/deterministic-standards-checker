@@ -1,6 +1,5 @@
 # python-kind: test
-"""Tests for the outline: what the tree says about the constructs the rules
-need.
+"""Tests of what the tree says about the constructs.
 
 Run from the repository root:  python3 -B -m unittest discover -s tests
 -t . -v Each scenario names the rule that depends on it.
@@ -22,22 +21,64 @@ DATA = ROOT / "tests" / "data"
 
 
 def read(*parts):
+    """Read a file of the test data.
+
+    Args:
+        *parts: The path below the data folder.
+
+    Returns:
+        The text.
+    """
     return DATA.joinpath(*parts).read_text(encoding="utf-8")
 
 
 def read_path(path):
+    """Read a file.
+
+    Args:
+        path: The path.
+
+    Returns:
+        The text.
+    """
     return Path(path).read_text(encoding="utf-8")
 
 
 def tree(text):
+    """Parse a text.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The outline.
+    """
     return outline.parse(text)
 
 
 def kinds(parsed, kind):
+    """Find the nodes of one kind.
+
+    Args:
+        parsed: The outline.
+        kind: The kind.
+
+    Returns:
+        The nodes.
+    """
     return [node for node in parsed.walk() if node.kind == kind]
 
 
 def fn(parsed, name):
+    """Find a function by its name.
+
+    Args:
+        parsed: The outline.
+        name: The name.
+
+    Returns:
+        The function node.
+    """
     return next(
         node for node in kinds(parsed, "function") if node.name == name
     )
@@ -65,7 +106,8 @@ class BlockStructure(unittest.TestCase):
 
     def test_elif_branches_belong_to_their_own_if(self):  # FLO-001, FLO-003
         parsed = tree(
-            "if a; then b\nelif c; then d\nelse\n  if e; then f; elif g; then h; fi\nfi\n"
+            "if a; then b\nelif c; then d\nelse\n"
+            "  if e; then f; elif g; then h; fi\nfi\n"
         )
         outer, inner = kinds(parsed, "if")
         self.assertEqual(
@@ -95,7 +137,8 @@ class BlockStructure(unittest.TestCase):
 
     def test_nested_case_star_belongs_to_the_right_case(self):  # FLO-004
         parsed = tree(
-            "case a in\n  x)\n    case b in\n      y) : ;;\n    esac\n    ;;\n  *) : ;;\nesac\n"
+            "case a in\n  x)\n    case b in\n      y) : ;;\n"
+            "    esac\n    ;;\n  *) : ;;\nesac\n"
         )
         outer, inner = kinds(parsed, "case")
         self.assertEqual(_pattern_texts(outer), ["x", "*"])
@@ -125,7 +168,8 @@ class BlockStructure(unittest.TestCase):
 
     def test_depth_counts_blocks_inside_a_function(self):  # LAY-007
         parsed = tree(
-            "f() {\n  if a; then\n    for x in y; do\n      echo z\n    done\n  fi\n}\n"
+            "f() {\n  if a; then\n    for x in y; do\n"
+            "      echo z\n    done\n  fi\n}\n"
         )
         echo = next(
             node
@@ -200,7 +244,10 @@ class BlockStructure(unittest.TestCase):
 
 
 class WordsAndContext(unittest.TestCase):
-    """Words broken into parts (QUO-001) and command words (the 'complete command set' rules)."""
+    """Words broken into parts (QUO-001) and command words.
+
+    The command words serve the 'complete command set' rules.
+    """
 
     def parts(self, text, idx=0):
         parsed = tree(text)
@@ -365,7 +412,10 @@ class HereDocsAndComments(unittest.TestCase):
 
 
 class RecordedFacts(unittest.TestCase):
-    """Facts the whitespace and layout rules read: where keywords, semicolons and tokens are."""
+    """Facts the whitespace and layout rules read.
+
+    They are where keywords, semicolons and tokens are.
+    """
 
     def test_where_then_and_else_and_fi_are(self):  # WSP-002, LAY-003, LAY-004
         parsed = tree("if a\nthen\n  b\nelif c; then\n  d\nelse\n  e\nfi\n")
@@ -435,7 +485,8 @@ class RecordedFacts(unittest.TestCase):
         self,
     ):  # QUO-002, QUO-003, BAN-002
         parsed = tree(
-            "(( n = $a + ${b} ))\nx=$(( $(date) + 1 ))\nfor ((i = 0; i < $n; i++)); do :; done\n"
+            "(( n = $a + ${b} ))\nx=$(( $(date) + 1 ))\n"
+            "for ((i = 0; i < $n; i++)); do :; done\n"
         )
         names = sorted(
             part.text for part, _ in parsed.parts() if part.kind == "param"
@@ -471,7 +522,7 @@ class RecordedFacts(unittest.TestCase):
         ]
         self.assertEqual([part.text for part in parts], ["$[ 1 + 2 ]"])
 
-    def test_data_includes_the_tabs_before_the_closing_delimiter_of_a_dash_here_document(
+    def test_data_includes_the_tabs_before_a_dash_here_document_closer(
         self,
     ):  # LAY-001
         parsed = tree("cat <<-EOF\n\tx\n\tEOF\n")
@@ -509,7 +560,7 @@ class RecordedFacts(unittest.TestCase):
 
 
 class Rejection(unittest.TestCase):
-    """PRS-001: the file parses under this parser, or fails with a position."""
+    """PRS-001: the file parses, or fails with a position."""
 
     def test_each_broken_file_is_rejected_with_a_position(self):
         for path in sorted(str(path) for path in DATA.glob("broken/*.sh")):
@@ -540,9 +591,12 @@ class Rejection(unittest.TestCase):
     shutil.which("shfmt"), "shfmt (the CI workflow installs version 3.14.1)"
 )
 class _ShfmtAgreement(unittest.TestCase):
-    """Independent check: shfmt's parse and the outline report the same
-    facts. Each check is its own test class, so the coverage run
-    (covtrace) can give each to a different worker."""
+    """Compare the outline with the parse of shfmt.
+
+    It is an independent check: both report the same facts. Each check
+    is its own test class, so the coverage run (covtrace) can give each
+    to a different worker.
+    """
 
     def _check(self, paths):
         self.assertTrue(paths)
@@ -551,11 +605,15 @@ class _ShfmtAgreement(unittest.TestCase):
 
 
 class AgreesWithShfmtOnAwkwardFiles(_ShfmtAgreement):
+    """The two parsers agree on the awkward files."""
+
     def test_awkward_and_broken_files(self):
         self._check(sorted(str(path) for path in DATA.glob("*/*.sh")))
 
 
 class AgreesWithShfmt(_ShfmtAgreement):
+    """The two parsers agree on every script in the project."""
+
     def test_every_shell_file_in_the_project(self):
         paths = []
         for top in ("testdata", "standard"):

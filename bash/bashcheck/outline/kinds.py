@@ -1,6 +1,5 @@
 # python-kind: library
-"""The names of kinds, keywords and operators that the parser writes more
-than once."""
+"""Names of kinds, keywords and operators used often."""
 
 from __future__ import annotations
 

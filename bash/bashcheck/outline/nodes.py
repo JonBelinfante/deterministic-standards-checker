@@ -1,5 +1,5 @@
 # python-kind: library
-"""What an outline is made of: nodes, words, parts, redirects, comments.
+"""The nodes of an outline: commands, blocks and their branches.
 
 Block tree ("outline") for Bash scripts, using only the Python standard
 library.
@@ -14,7 +14,7 @@ It never runs, sources or evaluates the input. It reads no environment.
 
 Node kinds and their fields
     script    body
-    simple    assigns, words_, redirs          (words_[0] is the command word)
+    simple    assigns, words_, redirs    (words_[0] is the command word)
     pipeline  stages, negated, op_pos
     andor     items, ops, op_pos
     if        branches (kw 'if'/'elif', cond, body), else_body, else_pos
@@ -27,186 +27,37 @@ Node kinds and their fields
     time      body_node (None if `time` stands alone)
     arith     text            ( (( ... )) as a command )
     test      items           ( [[ ... ]] )
-Every node also has: kind, line, col (1-based, col counted in bytes), end_line, parent, redirs, background.
+Every node also has: kind, line, col (1-based, col counted in bytes),
+end_line, parent, redirs, background.
 """
 from __future__ import annotations
 
-__all__ = [
-    "Branch",
-    "CaseBranch",
-    "Comment",
-    "ESCAPED",
-    "Node",
-    "ParseError",
-    "Part",
-    "Redirect",
-    "Word",
-]
+__all__ = ["Branch", "CaseBranch", "Node"]
 
-import re
 from typing import Callable, Iterator
 
-from bashcheck.outline.kinds import (
-    CASE,
-    COL,
-    FOR,
-    FUNCTION,
-    GROUP,
-    LINE,
-    LITERAL,
-    PARTS,
-    SELECT,
-    TEXT,
-)
-
-
-ESCAPED = re.compile(r"\\(.)", flags=re.S)
-
-
-class ParseError(Exception):
-    def __init__(self, line: int, col: int, message: str) -> None:
-        super().__init__(f"{line}:{col}: {message}")
-        self.line, self.col, self.message = line, col, message
-
-
-class Part:
-    """One piece of a word.
-
-    kind: lit | sq | dq | param | cmdsub | arith | backtick | ansic |
-    procsub | array line, col: where the part starts in the file
-    (1-based, col in bytes) inner: dq/param -> list[Part];
-    cmdsub/procsub/backtick -> list[Node]; array -> list[Word]
-    """
-
-    __slots__ = (
-        "kind",
-        "start",
-        "end",
-        TEXT,
-        "inner",
-        LINE,
-        COL,
-        "end_line",
-        "end_col",
-        "file_start",
-        "file_end",
-    )
-
-    def __init__(
-        self,
-        kind: str,
-        start: int,
-        end: int,
-        text: str,
-        inner: list[object] | None = None,
-        *,
-        line: int = 0,
-        col: int = 0,
-    ) -> None:
-        self.kind, self.start, self.end, self.text, self.inner = (
-            kind,
-            start,
-            end,
-            text,
-            inner,
-        )
-        self.line, self.col = line, col  # position in the file, in bytes
-        self.end_line, self.end_col = (
-            line,
-            col,
-        )  # position of the last character (set for arrays)
-        self.file_start, self.file_end = (
-            start,
-            end,
-        )  # character offsets in the whole file
-
-    def __repr__(self) -> str:
-        return f"Part({self.kind},{self.text!r})"
-
-
-class Word:
-    __slots__ = (PARTS, "start", "end", TEXT, LINE, COL)
-
-    def __init__(
-        self,
-        parts: list[Part],
-        start: int,
-        end: int,
-        text: str,
-        *,
-        line: int,
-        col: int,
-    ) -> None:
-        self.parts, self.start, self.end, self.text, self.line, self.col = (
-            parts,
-            start,
-            end,
-            text,
-            line,
-            col,
-        )
-
-    def is_plain(self) -> bool:
-        """True if the word is a single unquoted literal (a possible reserved word)."""
-        return len(self.parts) == 1 and self.parts[0].kind == LITERAL
-
-    def static_value(self) -> str | None:
-        """The word's value if it has no expansions, else None."""
-        out = []
-        for part in self.parts:
-            text = _plain_text(part)
-            if text is None:
-                return None
-            out.append(text)
-        return "".join(out)
-
-    def __repr__(self) -> str:
-        return f"Word({self.text!r})"
-
-
-def _plain_text(part: Part) -> str | None:
-    """The unescaped text of one plain part (literal or quoted literal), or None if it has an expansion."""
-    if part.kind == LITERAL:
-        return _unescape(part.text)
-    if part.kind == "sq":
-        return part.text[1:-1]
-    if part.kind == "dq" and all(
-        inner.kind == LITERAL for inner in part.inner
-    ):
-        return "".join(_unescape(inner.text) for inner in part.inner)
-    return None
-
-
-def _unescape(text: str) -> str:
-    return ESCAPED.sub(r"\1", text)
-
-
-class Redirect:
-    __slots__ = ("op", "fd", "target", LINE, COL, "heredoc")
-
-    def __init__(self, op: str, fd: str | None, line: int, col: int) -> None:
-        self.op, self.fd, self.line, self.col = op, fd, line, col
-        self.target: Word | None = None
-        self.heredoc: dict[str, object] | None = (
-            None  # delimiter, quoted, strip_tabs, body, body_line, end_line, parts
-        )
-
-
-class Comment:
-    __slots__ = (LINE, COL, TEXT, "own_line")
-
-    def __init__(
-        self, line: int, col: int, text: str, *, own_line: bool
-    ) -> None:
-        self.line, self.col, self.text, self.own_line = (
-            line,
-            col,
-            text,
-            own_line,
-        )
+from bashcheck.outline.kinds import CASE, FOR, FUNCTION, GROUP, PARTS, SELECT
+from bashcheck.outline.pieces import Part, Redirect, Word
 
 
 class Node:
+    """One command or block of the tree.
+
+    The module docstring lists the kinds and the further fields of each.
+
+    Attributes:
+        kind: The kind of node.
+        line: The line it starts on.
+        col: The column it starts at, in bytes.
+        end_line: The line it ends on.
+        parent: The node that holds it.
+        redirs: Its redirections.
+        background: Whether it is a background job.
+        close: The position of its closing word or bracket.
+        semicolon: The position of the `;` that ends it.
+        do_pos: The position of `do` in a loop.
+    """
+
     def __init__(self, kind: str, line: int, col: int) -> None:
         self.kind = kind
         self.line, self.col, self.end_line = line, col, line
@@ -224,19 +75,33 @@ class Node:
     # -- structure helpers
     # -------------------------------------------------
     def body_lists(self) -> Iterator[list[Node]]:
-        """The lists of child statements this node holds, in source order:
-        a block's body, the condition and body of each branch, the
-        stages of a pipeline, and so on."""
+        """Give the lists of child statements, in source order.
+
+        They are a block's body, the condition and body of each branch,
+        the stages of a pipeline, and so on.
+
+        Yields:
+            Each list.
+        """
         lists = _BODY_LISTS.get(self.kind)
         if lists is not None:
             yield from lists(self)
 
     def children(self) -> Iterator[Node]:
+        """Give the child statements, in source order.
+
+        Yields:
+            Each child.
+        """
         for lst in self.body_lists():
             yield from lst
 
     def words(self) -> Iterator[Word]:
-        """Every word that belongs directly to this node."""
+        """Give every word that belongs directly to this node.
+
+        Yields:
+            Each word.
+        """
         kind = self.kind
         if kind == "simple":
             yield from self.assigns
@@ -255,7 +120,13 @@ class Node:
             yield redirect.target
 
     def substitutions(self) -> Iterator[list[Node]]:
-        """Statement lists inside this node's own words and here-document bodies."""
+        """Give the statement lists inside this node's words.
+
+        Those inside here-document bodies are included.
+
+        Yields:
+            Each list.
+        """
         for word in self.words():
             yield from _word_subs(word.parts)
         for redirect in self.redirs:
@@ -263,9 +134,14 @@ class Node:
                 yield from _word_subs(redirect.heredoc[PARTS])
 
     def walk_outside_functions(self) -> Iterator[Node]:
-        """This node and its descendants, but not the body of a function: a
-        function node is yielded, not entered (its body is code inside a
-        function, which the rules that read the top level do not judge).
+        """Walk the subtree without entering function bodies.
+
+        A function node is yielded, not entered: its body is code inside
+        a function, which the rules that read the top level do not
+        judge.
+
+        Yields:
+            This node and its descendants.
         """
         yield self
         if self.kind == FUNCTION:
@@ -277,14 +153,34 @@ class Node:
                 yield from node.walk_outside_functions()
 
     def memo(self, key: str, build: Callable[[], object]) -> object:
-        """A fact about this subtree that several rules need, worked out once: `build()` runs the first time `key` is asked for."""
+        """Work out once a fact that several rules need.
+
+        `build()` runs the first time `key` is asked for.
+
+        Args:
+            key: The name of the fact.
+            build: Works the fact out.
+
+        Returns:
+            The fact about this subtree.
+        """
         cache = self.__dict__.setdefault("_memo", {})
         if key not in cache:
             cache[key] = build()
         return cache[key]
 
     def walk(self, *, into_substitutions: bool = True) -> Iterator[Node]:
-        """This node and every descendant, depth first, in source order (the nodes of the substitutions after the children)."""
+        """Give this node and every descendant, depth first.
+
+        They are in source order, with the nodes of the substitutions
+        after the children.
+
+        Args:
+            into_substitutions: Whether to enter substitutions.
+
+        Returns:
+            An iterator over the nodes.
+        """
         found: list[Node] = []
         self._collect(found, into_substitutions=into_substitutions)
         return iter(found)
@@ -300,7 +196,14 @@ class Node:
 
     @property
     def depth_in_function(self) -> int:
-        """Number of enclosing compound blocks since the nearest function (LAY-007)."""
+        """Count the blocks around this node in its function.
+
+        This is the number of enclosing compound blocks since the
+        nearest function (LAY-007).
+
+        Returns:
+            The number of blocks.
+        """
         depth, ancestor = 0, self.parent
         while ancestor is not None and ancestor.kind not in (
             FUNCTION,
@@ -410,7 +313,16 @@ _BODY_LISTS = {
 
 
 class Branch:
-    """An if/elif branch."""
+    """An `if` or `elif` branch.
+
+    Attributes:
+        kw: The keyword: `if` or `elif`.
+        line: The line of the keyword.
+        col: The column of the keyword.
+        cond: The condition.
+        body: The statements.
+        then_pos: The position of `then`.
+    """
 
     def __init__(
         self, kw: str, line: int, col: int, cond: list[Node], body: list[Node]
@@ -426,6 +338,18 @@ class Branch:
 
 
 class CaseBranch:
+    """One branch of a `case`.
+
+    Attributes:
+        patterns: The pattern words.
+        body: The statements.
+        terminator: `;;`, `;&`, `;;&` or None.
+        line: The line it starts on.
+        col: The column it starts at.
+        term_pos: The position of the terminator.
+        paren_pos: The position of the `)` after the patterns.
+    """
+
     def __init__(
         self,
         patterns: list[Word],

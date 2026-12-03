@@ -1,6 +1,7 @@
 # python-kind: library
-"""Statement lists: commands joined by `;`, `&`, newlines, `&&`, `||` and
-`|`.
+"""Statement lists: commands and what joins them.
+
+They are joined by `;`, `&`, newlines, `&&`, `||` and `|`.
 
 One job: group commands into lists, and-or chains and pipelines. What a
 single command is belongs to `commands.py`; this module is given a
@@ -25,6 +26,13 @@ from bashcheck.outline.tokens import CLOSERS, REDIR_OPS, Tok
 
 
 class Statements:
+    """Groups commands into lists, chains and pipelines.
+
+    Attributes:
+        st: The token stream.
+        parse_command: Parses one command.
+    """
+
     def __init__(
         self, stream: Stream, parse_command: Callable[[], Node]
     ) -> None:
@@ -34,10 +42,17 @@ class Statements:
     def parse_list(
         self, stop_words: tuple[str, ...] = (), stop_ops: tuple[str, ...] = ()
     ) -> list[Node]:
-        """Parse statements until a stop word, a stop operator or the end
-        of the text. A statement ends at `;`, `&`, a newline or the end;
-        `&` marks a background job. Anything else after a statement is
-        an error.
+        """Parse statements up to a stop or the end.
+
+        A statement ends at `;`, `&`, a newline or the end; `&` marks a
+        background job. Anything else after a statement is an error.
+
+        Args:
+            stop_words: The words that end the list.
+            stop_ops: The operators that end the list.
+
+        Returns:
+            The statements.
         """
         st = self.st
         st.cursor.enter(st.cursor.i)
@@ -63,7 +78,16 @@ class Statements:
         stop_words: tuple[str, ...],
         stop_ops: tuple[str, ...],
     ) -> bool:
-        """The list ends before this token: the end of the text, a stop operator or a stop word."""
+        """Say whether the list ends before a token.
+
+        Args:
+            token: The next token.
+            stop_words: The words that end the list.
+            stop_ops: The operators that end the list.
+
+        Returns:
+            True at the end of the text, a stop operator or a stop word.
+        """
         stops = token.kind == END_OF_FILE or (
             token.kind == OP and token.value in stop_ops
         )
@@ -75,7 +99,21 @@ class Statements:
         stop_words: tuple[str, ...],
         stop_ops: tuple[str, ...],
     ) -> bool:
-        """Consume what ends the statement (`;`, `&` or a newline); True when the list ends here instead."""
+        """Consume what ends a statement.
+
+        This is `;`, `&` or a newline.
+
+        Args:
+            node: The statement.
+            stop_words: The words that end the list.
+            stop_ops: The operators that end the list.
+
+        Returns:
+            True when the list ends here instead.
+
+        Raises:
+            ParseError: If something else follows the statement.
+        """
         st = self.st
         token = st.peek()
         if token.kind == OP and token.value in (";", BACKGROUND):
@@ -93,6 +131,11 @@ class Statements:
         raise st.err(token.start, f"unexpected {token.value!r}")
 
     def parse_and_or(self) -> Node:
+        """Parse pipelines joined by `&&` and `||`.
+
+        Returns:
+            The node.
+        """
         st = self.st
         first = self.parse_pipeline()
         token = st.peek()
@@ -110,6 +153,11 @@ class Statements:
         return st.finish(node)
 
     def parse_pipeline(self) -> Node:
+        """Parse commands joined by pipes.
+
+        Returns:
+            The node.
+        """
         st = self.st
         token = st.peek()
         if _is_time(token):
@@ -134,7 +182,13 @@ class Statements:
         return st.finish(node)
 
     def _parse_time(self) -> Node:
-        """`time [-p] pipeline`: a keyword that wraps the command after it."""
+        """Parse `time [-p] pipeline`.
+
+        `time` is a keyword that wraps the command after it.
+
+        Returns:
+            The `time` node.
+        """
         st = self.st
         t0 = st.take()
         node = st.node("time", t0.start)
@@ -150,7 +204,14 @@ class Statements:
         return st.finish(node)
 
     def _needs_command_after(self, operator: Tok) -> None:
-        """After | && || (and any newlines) there must be a command, or the operator is where the error is."""
+        """Require a command after `|`, `&&` or `||`.
+
+        Newlines may come first. Without a command, the operator is
+        where the error is.
+
+        Args:
+            operator: The token of the operator.
+        """
         st = self.st
         st.skip_newlines()
         token = st.peek()

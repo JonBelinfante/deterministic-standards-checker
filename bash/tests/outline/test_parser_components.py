@@ -1,6 +1,5 @@
 # python-kind: test
-"""The parser's components, one at a time, and every way the grammar
-rejects a file.
+"""Tests of the parser's components and rejections.
 
 The tests in test_outline.py say what the tree holds. These say that
 each component does its one job, that a construct can be added without
@@ -26,7 +25,10 @@ def _rejected(text):
 
 
 class Rejections(unittest.TestCase):
-    """PRS-001: each broken construct fails with its own message, at the place the message names."""
+    """PRS-001: each broken construct fails in its own way.
+
+    Each has its own message, at the place the message names.
+    """
 
     CASES = (
         ("for (x); do :; done\n", 1, "expected '((' after for"),
@@ -63,7 +65,7 @@ class Rejections(unittest.TestCase):
 
 
 class Acceptances(unittest.TestCase):
-    """Constructs that look like something else and must be read as what they are."""
+    """Constructs that look like something else are read rightly."""
 
     def test_a_subshell_inside_a_subshell_is_not_arithmetic(self):
         parsed = outline.parse("((echo a); echo b)\n")
@@ -188,10 +190,17 @@ class CursorAndHeredocs(unittest.TestCase):
 
 
 class DataSpans(unittest.TestCase):
-    """`in_data` finds a point in the quoted and here-document spans by search. It must agree with a plain scan."""
+    """A search finds data spans as a plain scan does.
+
+    `in_data` finds a point in the quoted and here-document spans by
+    search.
+    """
 
     TEXTS = (
-        "echo \"a 'b' c\" 'd \"e\" f'\ncat <<EOF\nbody \"x\"\nEOF\necho $'q' \"$(echo 'z')\"\n",
+        (
+            """echo "a 'b' c" 'd "e" f'\ncat <<EOF\nbody "x"\nEOF\n"""
+            "echo $'q' \"$(echo 'z')\"\n"
+        ),
         "cat <<-EOF\n\tline\n\tEOF\nx=(\"a\" 'b')\necho ${y:-\"c\"} 'd'\n",
         "echo no quotes here\n",
         "",
@@ -242,7 +251,10 @@ class DataSpans(unittest.TestCase):
 
 
 class AddingAConstruct(unittest.TestCase):
-    """Open for extension: a parser registered for a keyword is used for it, and the dispatcher is not changed."""
+    """Open for extension: a parser can be registered for a keyword.
+
+    It is used for that keyword, and the dispatcher is not changed.
+    """
 
     def test_a_registered_parser_is_used_for_its_keyword(self):
         seen = []

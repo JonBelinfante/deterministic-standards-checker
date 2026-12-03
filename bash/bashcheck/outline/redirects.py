@@ -9,17 +9,33 @@ from __future__ import annotations
 __all__ = ["RedirectParser"]
 
 from bashcheck.outline.heredocs import HeredocReader
-from bashcheck.outline.nodes import Node, Redirect
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Redirect
 from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import REDIR_OPS
 
 
 class RedirectParser:
+    """Reads redirections.
+
+    Attributes:
+        st: The token stream.
+        heredocs: The here-document reader.
+    """
+
     def __init__(self, stream: Stream, heredocs: HeredocReader) -> None:
         self.st = stream
         self.heredocs = heredocs
 
     def parse(self) -> Redirect:
+        """Read one redirection.
+
+        Returns:
+            The redirection.
+
+        Raises:
+            ParseError: If no word follows, or a delimiter is not plain.
+        """
         st = self.st
         token = st.take()
         line, col = st.pos(token.start)
@@ -50,7 +66,13 @@ class RedirectParser:
         return redirect
 
     def trailing(self, node: Node) -> None:
-        """Redirections after a compound command belong to it."""
+        """Read the redirections after a compound command.
+
+        They belong to it.
+
+        Args:
+            node: The node of the command.
+        """
         while True:
             token = self.st.peek()
             if not (token.kind == "op" and token.value in REDIR_OPS):

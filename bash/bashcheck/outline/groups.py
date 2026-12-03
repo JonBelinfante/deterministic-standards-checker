@@ -5,13 +5,21 @@ from __future__ import annotations
 __all__ = ["GroupReader"]
 
 from bashcheck.outline.cursor import Cursor
-from bashcheck.outline.nodes import Part, Word
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.outline.scanning import balanced_end
 from bashcheck.outline.tokens import ASSIGN
 from bashcheck.outline.wordbase import Nesting, PartsReader, Run
 
 
 class GroupReader:
+    """Reads what opens with a bracket inside a word.
+
+    Attributes:
+        words: The word reader, for array elements.
+        cur: The cursor.
+        nesting: Reads text inside text.
+    """
+
     def __init__(
         self, words: PartsReader, cursor: Cursor, nesting: Nesting
     ) -> None:
@@ -20,6 +28,13 @@ class GroupReader:
         self.nesting = nesting
 
     def read(self, character: str, offset: int, run: Run) -> None:
+        """Read an array, a glob or a process substitution.
+
+        Args:
+            character: The character at the offset.
+            offset: The offset in this text.
+            run: The parts read so far.
+        """
         if character == "(":
             self._read_open_paren(offset, run)
         else:
@@ -35,7 +50,15 @@ class GroupReader:
         )
 
     def _read_open_paren(self, offset: int, run: Run) -> None:
-        """A `(` inside a word: an array literal `name=( ... )`, or part of an extended glob `?( ... )`."""
+        """Read a `(` inside a word.
+
+        It starts an array literal `name=( ... )`, or part of an
+        extended glob `?( ... )`.
+
+        Args:
+            offset: The offset in this text.
+            run: The parts read so far.
+        """
         cur = self.cur
         prefix = cur.s[run.start : offset] if run.start is not None else ""
         if not run.parts and ASSIGN.match(prefix) and prefix.endswith("="):
@@ -64,7 +87,11 @@ class GroupReader:
         return part
 
     def _skip_array_blanks(self) -> bool:
-        """Skip blanks, newlines, continuations and comments. False if the text ends first."""
+        """Skip blanks, newlines, continuations and comments.
+
+        Returns:
+            False if the text ends first.
+        """
         cur = self.cur
         text, length = cur.s, cur.n
         while cur.i < length:

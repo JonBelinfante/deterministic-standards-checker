@@ -13,13 +13,21 @@ __all__ = ["FunctionParser", "SimpleParser"]
 from typing import Callable
 
 from bashcheck.outline.kinds import FUNCTION, OP, OPEN
-from bashcheck.outline.nodes import Node, ParseError
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import ParseError
 from bashcheck.outline.redirects import RedirectParser
 from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import ASSIGN, REDIR_OPS, Tok
 
 
 class FunctionParser:
+    """Parses function definitions.
+
+    Attributes:
+        st: The token stream.
+        parse_command: Parses the body.
+    """
+
     keywords = (FUNCTION,)
 
     def __init__(
@@ -29,7 +37,14 @@ class FunctionParser:
         self.parse_command = parse_command
 
     def parse(self, keyword: str) -> Node:
-        """`function name [()] body`."""
+        """Parse `function name [()] body`.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+        """
         st = self.st
         t0 = st.take()
         node = st.node(FUNCTION, t0.start)
@@ -51,7 +66,17 @@ class FunctionParser:
         return node
 
     def finish_definition(self, simple: Node) -> Node:
-        """`name () body`: the name has been read as a simple command, and the cursor is at the `(`."""
+        """Parse the rest of `name () body`.
+
+        The name has been read as a simple command, and the cursor is at
+        the `(`.
+
+        Args:
+            simple: The command that holds the name.
+
+        Returns:
+            The function node.
+        """
         st = self.st
         name_word = simple.words_[0]
         st.take()  # (
@@ -70,6 +95,14 @@ class FunctionParser:
 
 
 class SimpleParser:
+    """Parses simple commands.
+
+    Attributes:
+        st: The token stream.
+        redirects: Reads redirections.
+        functions: Parses a definition found here.
+    """
+
     def __init__(
         self,
         stream: Stream,
@@ -81,7 +114,14 @@ class SimpleParser:
         self.functions = functions
 
     def parse(self) -> Node:
-        """An array literal cannot be an inline assignment."""
+        """Parse a simple command or a `name ()` definition.
+
+        Returns:
+            The node.
+
+        Raises:
+            ParseError: If an inline assignment is an array.
+        """
         st = self.st
         start = st.peek().start
         node = st.node("simple", start)
@@ -106,7 +146,17 @@ class SimpleParser:
         return st.finish(node)
 
     def _is_definition(self, node: Node, nxt: Tok) -> bool:
-        """`name (` that is not `name ((`: the start of a function definition."""
+        """Say whether a function definition starts here.
+
+        That is `name (` that is not `name ((`.
+
+        Args:
+            node: The command read so far.
+            nxt: The next token.
+
+        Returns:
+            True if it does.
+        """
         return (
             len(node.words_) == 1
             and not node.assigns
@@ -121,7 +171,17 @@ def _is_redirect(token: Tok) -> bool:
 
 
 def _is_assignment(node: Node, token: Tok) -> bool:
-    """`name=value` before the command word."""
+    """Say whether a word is a `name=value` assignment.
+
+    It must come before the command word.
+
+    Args:
+        node: The command read so far.
+        token: The word.
+
+    Returns:
+        True if it is.
+    """
     return (
         not node.words_
         and bool(ASSIGN.match(token.value))
