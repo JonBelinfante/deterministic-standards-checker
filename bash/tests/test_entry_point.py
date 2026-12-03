@@ -1,19 +1,25 @@
-"""The command line through `python3 -m bashcheck` (bashcheck/__main__.py), run in this process.
+# python-kind: test
+"""Test the command line through `python3 -m bashcheck`.
 
-Other tests start the checker in a child process, which the coverage trace does not follow (the coverage tool, covtrace). This one runs
-the same entry point in-process, so the lines of __main__.py are counted, and it checks the exit status and the verdict.
+The command line through `python3 -m bashcheck` (bashcheck/__main__.py),
+run in this process.
+
+Other tests start the checker in a child process, which the coverage
+trace does not follow (the coverage tool, covtrace). This one runs the
+same entry point in-process, so the lines of __main__.py are counted,
+and it checks the exit status and the verdict.
 """
 import contextlib
 import io
-import os
+from pathlib import Path
 import runpy
 import sys
 import unittest
 
 from tests.helpers import TESTDATA
 
-COMFORT = os.path.join(TESTDATA, "comfort")
-HELLO = os.path.join(COMFORT, "hello.sh")
+COMFORT = str(Path(TESTDATA, "comfort"))
+HELLO = str(Path(COMFORT, "hello.sh"))
 
 
 class ThePythonDashMEntry(unittest.TestCase):
@@ -22,8 +28,11 @@ class ThePythonDashMEntry(unittest.TestCase):
         saved = sys.argv
         sys.argv = ["bashcheck", *arguments]
         try:
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
-                    self.assertRaises(SystemExit) as caught:
+            with (
+                contextlib.redirect_stdout(out),
+                contextlib.redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit) as caught,
+            ):
                 runpy.run_module("bashcheck.__main__", run_name="__main__")
         finally:
             sys.argv = saved

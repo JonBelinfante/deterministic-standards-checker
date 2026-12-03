@@ -1,13 +1,19 @@
-"""A finding names the variable or key, never its value (security review, 21 November 2026).
+# python-kind: test
+"""Test that a finding never prints the value of a secret.
 
-The verdict goes to terminals, CI logs, the plugin hook (and so to the model) and stored JSON. A secret that sits in a script
-must never be printed back. The test plants one marker in every kind of value position, runs the whole checker, and requires
-that the marker appears in no output: text, JSON or standard error.
+A finding names the variable or key, never its value (security review,
+21 November 2026).
+
+The verdict goes to terminals, CI logs, the plugin hook (and so to the
+model) and stored JSON. A secret that sits in a script must never be
+printed back. The test plants one marker in every kind of value
+position, runs the whole checker, and requires that the marker appears
+in no output: text, JSON or standard error.
 """
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from bashcheck import cli
 
@@ -45,7 +51,18 @@ class NothingSecretIsEchoed(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "a.sh").write_text(text, encoding="utf-8")
             out, err = io.StringIO(), io.StringIO()
-            code = cli.main(["check", "--root", folder, "--format", fmt, str(Path(folder) / "a.sh")], stdout=out, stderr=err)
+            code = cli.main(
+                [
+                    "check",
+                    "--root",
+                    folder,
+                    "--format",
+                    fmt,
+                    str(Path(folder) / "a.sh"),
+                ],
+                stdout=out,
+                stderr=err,
+            )
         return code, out.getvalue(), err.getvalue()
 
     def test_a_script_full_of_secrets_never_gets_one_printed_back(self):
@@ -57,11 +74,9 @@ class NothingSecretIsEchoed(unittest.TestCase):
                     self.assertNotIn(MARK, out)
                     self.assertNotIn(MARK, err)
 
-    def test_the_planted_script_does_get_findings_so_the_test_means_something(self):
-        _, out, _ = self.run_cli("text", SCRIPT)
+    def test_the_planted_script_does_get_findings_so_the_test_means_something(
+        self,
+    ):
+        _, out, _other = self.run_cli("text", SCRIPT)
         for rule in ("BSH-CFG-001", "BSH-SEC-005", "BSH-OBS-007"):
             self.assertIn(rule, out)
-
-
-if __name__ == "__main__":
-    unittest.main()

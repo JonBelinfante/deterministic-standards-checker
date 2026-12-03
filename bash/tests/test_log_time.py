@@ -1,10 +1,16 @@
-"""The canonical `log` block writes a UTC time to the millisecond (decision 020).
+# python-kind: test
+"""Test that the canonical `log` block writes a UTC time.
 
-The block is run for real, in Bash 5, and its output is read back. The text of the block itself is held by
-tests/test_canonical.py and by the CLI-009 and TIR-003 golden samples.
+The canonical `log` block writes a UTC time to the millisecond (decision
+020).
+
+The block is run for real, in Bash 5, and its output is read back. The
+text of the block itself is held by tests/test_canonical.py and by the
+CLI-009 and TIR-003 golden samples.
 """
 import datetime
 import os
+from pathlib import Path
 import re
 import subprocess
 import tempfile
@@ -21,18 +27,29 @@ STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(\d{3})Z INFO hello$")
 class TheLogLine(unittest.TestCase):
     def log_line(self, block, **env):
         with tempfile.TemporaryDirectory() as folder:
-            run_log = os.path.join(folder, "run.log")
-            script = f"RUN_LOG={run_log!r}\nSCRIPT_NAME=t\n{BLOCKS[block]}\nlog INFO hello\n"
-            result = subprocess.run([BASH, "-c", script], capture_output=True, text=True, check=False,
-                                    env=dict(os.environ, **env))
+            run_log = str(Path(folder, "run.log"))
+            script = (
+                f"RUN_LOG={run_log!r}\nSCRIPT_NAME=t\n{BLOCKS[block]}\nlog "
+                "INFO hello\n"
+            )
+            result = subprocess.run(
+                [BASH, "-c", script],
+                capture_output=True,
+                text=True,
+                check=False,
+                env=dict(os.environ, **env),
+                timeout=600,
+            )
             self.assertEqual((result.returncode, result.stderr), (0, ""))
-            with open(run_log, encoding="utf-8") as f:
-                return f.read().rstrip("\n")
+            with open(run_log, encoding="utf-8") as handle:
+                return handle.read().rstrip("\n")
 
     def assert_now_in_utc_to_the_millisecond(self, line):
         match = STAMP.match(line)
         self.assertIsNotNone(match, line)
-        logged = datetime.datetime.strptime(match.group(1), "%Y-%m-%dT%H:%M:%S")
+        logged = datetime.datetime.strptime(
+            match.group(1), "%Y-%m-%dT%H:%M:%S"
+        )
         now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
         self.assertLess(abs((now - logged).total_seconds()), 5)
 
@@ -43,14 +60,29 @@ class TheLogLine(unittest.TestCase):
         self.assert_now_in_utc_to_the_millisecond(self.log_line("log.small"))
 
     def test_the_time_zone_of_the_machine_does_not_change_it(self):
-        self.assert_now_in_utc_to_the_millisecond(self.log_line("log", TZ="Asia/Tokyo"))
+        self.assert_now_in_utc_to_the_millisecond(
+            self.log_line("log", TZ="Asia/Tokyo")
+        )
 
     def test_a_locale_that_writes_a_decimal_comma_does_not_change_it(self):
-        locales = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=False).stdout.split()
-        comma = [name for name in locales if name.startswith("de_DE") and "utf" in name.lower().replace("-", "")]
-        need(comma, "a locale with a decimal comma (de_DE.UTF-8; the CI workflow generates it on Ubuntu)")
-        self.assert_now_in_utc_to_the_millisecond(self.log_line("log", LC_ALL=comma[0]))
-
-
-if __name__ == "__main__":
-    unittest.main()
+        locales = subprocess.run(
+            ["locale", "-a"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=600,
+        ).stdout.split()
+        comma = [
+            name
+            for name in locales
+            if name.startswith("de_DE")
+            and "utf" in name.lower().replace("-", "")
+        ]
+        need(
+            comma,
+            "a locale with a decimal comma (de_DE.UTF-8; the CI "
+            "workflow generates it on Ubuntu)",
+        )
+        self.assert_now_in_utc_to_the_millisecond(
+            self.log_line("log", LC_ALL=comma[0])
+        )
