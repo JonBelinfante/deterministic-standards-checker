@@ -39,7 +39,7 @@ class Lexer:
             self.buf = self._lex()
         return self.buf
 
-    def next(self) -> Tok:
+    def take(self) -> Tok:
         token = self.peek()
         self.buf = None
         self.last_end = token.end
@@ -63,25 +63,26 @@ class Lexer:
         """Return the next token. Blanks, line continuations and comments
         are skipped (comments are recorded), and a newline also reads
         the here-document bodies waiting for it."""
-        token = self._skip_blanks()
-        if token is not None:
-            return token
+        token = self._skip_blanks() or self._fd_redirect(self.cur.i)
+        if token is None:
+            token = self._operator_or_word()
+        return token
+
+    def _operator_or_word(self) -> Tok:
+        """The operator at the cursor, or else the word that starts there."""
         cur = self.cur
         text = cur.s
         offset = cur.i
-        token = self._fd_redirect(offset)
-        if token is not None:
-            return token
-        if text[offset] in "<>" and text.startswith("(", offset + 1):
+        op = None
+        if not (text[offset] in "<>" and text.startswith("(", offset + 1)):
+            op = self._match_op(offset)
+        if not op:
             return self.word_token()
-        op = self._match_op(offset)
-        if op:
-            cur.i = offset + len(op)
-            if op == ";":
-                cur.semis.append(cur.pos(offset))
-            cur.record("op", offset, cur.i, op)
-            return Tok("op", op, offset, cur.i)
-        return self.word_token()
+        cur.i = offset + len(op)
+        if op == ";":
+            cur.semis.append(cur.pos(offset))
+        cur.record("op", offset, cur.i, op)
+        return Tok("op", op, offset, cur.i)
 
     def _skip_blanks(self) -> Optional[Tok]:
         """Skip blanks, line continuations and comments. Returns the

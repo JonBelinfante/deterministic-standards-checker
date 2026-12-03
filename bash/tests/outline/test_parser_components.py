@@ -14,7 +14,7 @@ from bashcheck.outline import scanning
 from bashcheck.outline.compound import Compound
 from bashcheck.outline.cursor import Cursor
 from bashcheck.outline.heredocs import HeredocReader
-from bashcheck.outline.nodes import _data_spans, _merged
+from bashcheck.outline.document import _data_spans, _merged
 from bashcheck.outline.parser import Parser
 
 
@@ -253,7 +253,7 @@ class AddingAConstruct(unittest.TestCase):
 
             def parse(self, keyword):
                 seen.append(keyword)
-                parser.stream.next()
+                parser.stream.take()
                 return parser.stream.node("echo", 0)
 
         parser = Parser("select\n")
@@ -281,7 +281,7 @@ class AddingAConstruct(unittest.TestCase):
                 )
 
     def test_the_base_compound_parser_refuses_to_run(self):
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(AttributeError):
             Compound(None, None).parse("if")
 
 

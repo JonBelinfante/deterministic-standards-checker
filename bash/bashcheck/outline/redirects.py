@@ -19,7 +19,7 @@ class RedirectParser:
 
     def parse(self) -> Redirect:
         st = self.st
-        token = st.next()
+        token = st.take()
         line, col = st.pos(token.start)
         redirect = Redirect(token.value, token.fd, line, col)
         if st.peek().kind != "word":
@@ -27,7 +27,7 @@ class RedirectParser:
                 token.start + len(token.fd or ""),
                 f"`{token.value}` must be followed by a word",
             )  # at the operator, after any fd
-        word = st.next()
+        word = st.take()
         redirect.target = word.word
         if token.value in ("<<", "<<-"):
             quoted = not word.word.is_plain()

@@ -12,13 +12,13 @@ from typing import Optional, Protocol
 from bashcheck.outline.nodes import Node
 from bashcheck.outline.redirects import RedirectParser
 from bashcheck.outline.stream import Stream
-from bashcheck.outline.tokens import REDIR_OPS
+from bashcheck.outline.tokens import REDIR_OPS, Tok
 
 
 class CommandParser(Protocol):
     """Parses one kind of command. `keywords` are the reserved words it starts with, or `("(",)` for a parenthesis."""
 
-    keywords: tuple
+    keywords: tuple[str, ...]
 
     def parse(self, keyword: str) -> Node:
         """Parse the command that starts at the next token."""
@@ -57,25 +57,23 @@ class Commands:
             kw = "("
         parser = self.by_keyword.get(kw) if kw else None
         if parser is None:
-            if self._starts_simple(token):
+            if _starts_simple(token):
                 return self.simple.parse()
-            raise st.err(token.start, self._unexpected(token))
+            raise st.err(token.start, _unexpected(token))
         node = parser.parse(kw)
         self.redirects.trailing(node)
         return st.finish(node)
 
-    @staticmethod
-    def _starts_simple(token) -> bool:
-        return (
-            token.kind == "op"
-            and token.value in REDIR_OPS
-            or token.kind == "word"
-        )
 
-    @staticmethod
-    def _unexpected(token) -> str:
-        return (
-            f"unexpected {token.value!r}"
-            if token.kind != "eof"
-            else "unexpected end of file"
-        )
+def _starts_simple(token: Tok) -> bool:
+    return (
+        token.kind == "op" and token.value in REDIR_OPS or token.kind == "word"
+    )
+
+
+def _unexpected(token: Tok) -> str:
+    return (
+        f"unexpected {token.value!r}"
+        if token.kind != "eof"
+        else "unexpected end of file"
+    )

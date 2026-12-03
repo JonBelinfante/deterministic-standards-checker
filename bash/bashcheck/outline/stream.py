@@ -24,8 +24,8 @@ class Stream:
     def peek(self) -> Tok:
         return self.lexer.peek()
 
-    def next(self) -> Tok:
-        return self.lexer.next()
+    def take(self) -> Tok:
+        return self.lexer.take()
 
     def pos(self, offset: int) -> tuple[int, int]:
         return self.cursor.pos(offset)
@@ -52,7 +52,7 @@ class Stream:
 
     def skip_newlines(self) -> None:
         while self.peek().kind == "nl":
-            self.next()
+            self.take()
 
     def is_op(self, token: Tok, *values: str) -> bool:
         return token.kind == "op" and token.value in values
@@ -67,4 +67,4 @@ class Stream:
                 )
             found = token.value if token.kind != "eof" else "end of file"
             raise self.err(token.start, f"expected {name!r}, found {found!r}")
-        return self.next()
+        return self.take()

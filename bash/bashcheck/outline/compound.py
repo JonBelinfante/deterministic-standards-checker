@@ -9,23 +9,20 @@ keyword they start with.
 """
 from __future__ import annotations
 
+
 from bashcheck.outline.arithmetic import ArithmeticReader
-from bashcheck.outline.nodes import Branch, CaseBranch, Node
+from bashcheck.outline.nodes import Branch, CaseBranch, Node, Word
 from bashcheck.outline.statements import Statements
 from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import Tok
 
 
 class Compound:
-    keywords: tuple = ()
+    keywords: tuple[str, ...] = ()
 
     def __init__(self, stream: Stream, statements: Statements) -> None:
         self.st = stream
         self.lists = statements
-
-    def parse(self, keyword: str) -> Node:
-        """Parse the construct that starts at the next token; `keyword` is the word it was chosen by."""
-        raise NotImplementedError
 
     def _condition(self, keyword: Tok, stop_word: str) -> list[Node]:
         """The statements between `if`/`elif`/`while`/`until` and `then`/`do`. There must be at least one."""
@@ -47,7 +44,13 @@ class Compound:
             )
         return cond
 
-    def _body(self, keyword: Tok, *, stop_words=(), stop_ops=()) -> list[Node]:
+    def _body(
+        self,
+        keyword: Tok,
+        *,
+        stop_words: tuple[str, ...] = (),
+        stop_ops: tuple[str, ...] = (),
+    ) -> list[Node]:
         """The statements after `keyword` (then, else, do, {, (). There must be at least one."""
         body = self.lists.parse_list(stop_words=stop_words, stop_ops=stop_ops)
         if not body:
@@ -63,7 +66,7 @@ class IfParser(Compound):
 
     def parse(self, keyword: str) -> Node:
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node("if", t0.start)
         node.branches, node.else_body, node.else_pos = [], None, None
         kw, kt = "if", t0
@@ -78,11 +81,11 @@ class IfParser(Compound):
             token = st.peek()
             keyword_found = st.kw(token)
             if keyword_found == "elif":
-                kw, kt = "elif", st.next()
+                kw, kt = "elif", st.take()
                 continue
             if keyword_found == "else":
                 node.else_pos = st.pos(token.start)
-                st.next()
+                st.take()
                 node.else_body = self._body(token, stop_words=("fi",))
                 node.close = st.pos(st.expect_kw("fi", t0).start)
                 break
@@ -96,7 +99,7 @@ class WhileParser(Compound):
 
     def parse(self, keyword: str) -> Node:
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node(keyword, t0.start)
         node.cond = self._condition(t0, "do")
         do = st.expect_kw("do", t0)
@@ -122,7 +125,7 @@ class ForParser(Compound):
 
     def parse(self, keyword: str) -> Node:
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node(keyword, t0.start)
         node.var, node.items, node.arith, node.arith_parts = (
             None,
@@ -133,7 +136,7 @@ class ForParser(Compound):
         self._read_header(node, st.peek())
         token = st.peek()
         if token.kind == "op" and token.value == ";":
-            st.next()
+            st.take()
         st.skip_newlines()
         do = st.expect_kw("do", t0)
         node.do_pos = st.pos(do.start)
@@ -141,7 +144,7 @@ class ForParser(Compound):
         node.close = st.pos(st.expect_kw("done", t0).start)
         return node
 
-    def _read_header(self, node: Node, token) -> None:
+    def _read_header(self, node: Node, token: Tok) -> None:
         """The C-style `(( ... ))` header, or the loop variable and its `in` list."""
         st = self.st
         if token.kind == "op" and token.value == "(":
@@ -150,16 +153,16 @@ class ForParser(Compound):
                 raise st.err(token.start, "expected '((' after for")
             node.arith, node.arith_parts = taken
             return
-        word = st.next()
+        word = st.take()
         if word.kind != "word":
             raise st.err(word.start, "expected a loop variable")
         node.var = word.value
         st.skip_newlines()
         if st.kw(st.peek()) == "in":
-            st.next()
+            st.take()
             node.items = []
             while st.peek().kind == "word":
-                node.items.append(st.next().word)
+                node.items.append(st.take().word)
 
 
 class CaseParser(Compound):
@@ -170,9 +173,9 @@ class CaseParser(Compound):
 
     def parse(self, keyword: str) -> Node:
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node("case", t0.start)
-        subj = st.next()
+        subj = st.take()
         if subj.kind != "word":
             raise st.err(subj.start, "expected a word after case")
         node.subject = subj.word
@@ -181,14 +184,14 @@ class CaseParser(Compound):
             raise st.err(
                 t0.start, "`case` must be followed by a word and `in`"
             )
-        st.next()
+        st.take()
         node.branches = []
         while True:
             st.skip_newlines()
             token = st.peek()
             if st.kw(token) == "esac":
                 node.close = st.pos(token.start)
-                st.next()
+                st.take()
                 break
             if token.kind == "eof":
                 raise st.err(t0.start, "`case` must end with `esac`")
@@ -198,10 +201,10 @@ class CaseParser(Compound):
     def _branch(self) -> CaseBranch:
         st = self.st
         if st.is_op(st.peek(), "("):
-            st.next()
+            st.take()
         first = st.peek()
         patterns = self._patterns()
-        close = st.next()
+        close = st.take()
         if not (close.kind == "op" and close.value == ")"):
             raise st.err(close.start, "expected ')' after case pattern")
         body = self.lists.parse_list(
@@ -210,32 +213,38 @@ class CaseParser(Compound):
         term, term_pos = self._terminator()
         line, col = st.pos(first.start)
         return CaseBranch(
-            patterns, body, term, line, col, term_pos, st.pos(close.start)
+            patterns,
+            body,
+            term,
+            line=line,
+            col=col,
+            term_pos=term_pos,
+            paren_pos=st.pos(close.start),
         )
 
-    def _patterns(self) -> list:
+    def _patterns(self) -> list[Word]:
         """The patterns of a branch, separated by `|`."""
         st = self.st
         patterns = []
         more = True
         while more:
-            word = st.next()
+            word = st.take()
             if word.kind != "word":
                 raise st.err(word.start, "expected a case pattern")
             patterns.append(word.word)
             if st.is_op(st.peek(), "|"):
-                st.next()
+                st.take()
                 continue
             more = False
         return patterns
 
-    def _terminator(self) -> tuple:
+    def _terminator(self) -> tuple[str | None, tuple[int, int] | None]:
         """(`;;`, `;&` or `;;&`, its position), or (None, None) when the branch ends at `esac`."""
         st = self.st
         token = st.peek()
         if token.kind == "op" and token.value in (";;", ";&", ";;&"):
             position = st.pos(token.start)
-            st.next()
+            st.take()
             return token.value, position
         return None, None
 
@@ -245,7 +254,7 @@ class GroupParser(Compound):
 
     def parse(self, keyword: str) -> Node:
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node("group", t0.start)
         node.body = self._body(t0, stop_words=("}",))
         node.close = st.pos(st.expect_kw("}", t0).start)
@@ -280,12 +289,12 @@ class ParenParser(Compound):
             node.text = text
             node.parts = parts
             return node
-        st.next()
+        st.take()
         node = st.node("subshell", t0.start)
         node.body = self._body(t0, stop_ops=(")",))
         token = st.peek()
         if not (token.kind == "op" and token.value == ")"):
             raise st.err(t0.start, "`(` must end with `)`")
         node.close = st.pos(token.start)
-        st.next()
+        st.take()
         return node

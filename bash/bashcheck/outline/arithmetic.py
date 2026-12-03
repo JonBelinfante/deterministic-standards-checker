@@ -6,11 +6,10 @@ expression as text and as parts.
 """
 from __future__ import annotations
 
-from typing import Optional
-
+from bashcheck.outline.nodes import Part
 from bashcheck.outline.scanning import arith_end
 from bashcheck.outline.stream import Stream
-from bashcheck.outline.words import Nesting
+from bashcheck.outline.wordbase import Nesting
 
 
 class ArithmeticReader:
@@ -18,7 +17,7 @@ class ArithmeticReader:
         self.st = stream
         self.nesting = nesting
 
-    def take(self):
+    def take(self) -> tuple[str, list[Part]] | None:
         """If the peeked '(' starts '(( ... ))', consume it and return (the text between, its parts); else None."""
         st = self.st
         cur = st.cursor

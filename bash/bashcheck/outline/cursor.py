@@ -9,13 +9,14 @@ Nothing here knows what Bash means.
 """
 from __future__ import annotations
 
-from bashcheck.outline.nodes import Comment, Node, ParseError, Part, Source
+from bashcheck.outline.document import Source
+from bashcheck.outline.nodes import Comment, Node, ParseError, Part
 
 
 class Shifted:
     """Position lookup for text parsed from inside another file (backticks, here-document bodies)."""
 
-    def __init__(self, outer, base: int) -> None:
+    def __init__(self, outer: Source | Shifted, base: int) -> None:
         self.outer, self.base = outer, base
 
     def pos(self, offset: int) -> tuple[int, int]:
@@ -36,10 +37,11 @@ class Cursor:
     def __init__(
         self,
         text: str,
-        outer=None,
+        outer: Source | Shifted | None = None,
         base: int = 0,
-        semis=None,
-        tokens=None,
+        *,
+        semis: list[tuple[int, int]] | None = None,
+        tokens: list[tuple[str, int, int, str]] | None = None,
         depth: int = 0,
     ) -> None:
         self.depth = depth  # how many levels deep this text is read, counting the text it sits inside
@@ -61,10 +63,15 @@ class Cursor:
         return ParseError(line, col, message)
 
     def part(
-        self, kind: str, start: int, end: int, text: str, inner=None
+        self,
+        kind: str,
+        start: int,
+        end: int,
+        text: str,
+        inner: list[object] | None = None,
     ) -> Part:
         line, col = self.pos(start)
-        part = Part(kind, start, end, text, inner, line, col)
+        part = Part(kind, start, end, text, inner, line=line, col=col)
         part.file_start, part.file_end = self.src.file_offset(
             start
         ), self.src.file_offset(end)
@@ -107,6 +114,6 @@ class Cursor:
         line, col = self.pos(offset)
         before = text[text.rfind("\n", 0, offset) + 1 : offset]
         self.comments.append(
-            Comment(line, col, text[offset:end], before.strip() == "")
+            Comment(line, col, text[offset:end], own_line=before.strip() == "")
         )
         return end

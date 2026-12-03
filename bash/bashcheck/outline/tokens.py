@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from bashcheck.outline.nodes import Word
+
 RESERVED = {
     "if",
     "then",
@@ -53,7 +55,16 @@ class Tok:
 
     __slots__ = ("kind", "value", "start", "end", "fd", "word")
 
-    def __init__(self, kind, value, start, end, fd=None, word=None) -> None:
+    def __init__(
+        self,
+        kind: str,
+        value: str,
+        start: int,
+        end: int,
+        *,
+        fd: str | None = None,
+        word: Word | None = None,
+    ) -> None:
         self.kind, self.value, self.start, self.end, self.fd, self.word = (
             kind,
             value,

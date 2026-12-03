@@ -48,7 +48,7 @@ class HeredocReader:
             self._read_body(redirect)
         self.pending = []
 
-    def _read_body(self, redirect) -> None:
+    def _read_body(self, redirect: Redirect) -> None:
         cur = self.cur
         text = cur.s
         heredoc = redirect.heredoc
@@ -72,24 +72,16 @@ class HeredocReader:
         heredoc["body_line"] = cur.pos(body_start)[0]
         heredoc["end_line"] = cur.pos(max(cur.i - 1, 0))[0]
 
-    def _read_lines(self, redirect, heredoc) -> tuple:
+    def _read_lines(
+        self, redirect: Redirect, heredoc: dict[str, object]
+    ) -> tuple[list[str], int]:
         """The lines of one body and where its delimiter line starts. With
         no closer at column 1, an indented line that is the delimiter is
         read as the closer, so that HDC-002 can say so."""
         cur = self.cur
         lines = []
         indented = None  # the first line that is the delimiter with spaces or tabs before it: (lines before, start, end)
-        while True:
-            if cur.i >= cur.n:
-                if indented is None:
-                    raise ParseError(
-                        redirect.line,
-                        redirect.col,
-                        f"unclosed here-document `{heredoc['delimiter']}`",
-                    )
-                del lines[indented[0] :]
-                cur.i = indented[2]
-                return lines, indented[1]
+        while cur.i < cur.n:
             line_start, line = self._take_line()
             check = line.lstrip("\t") if heredoc["strip_tabs"] else line
             if check == heredoc["delimiter"]:
@@ -97,8 +89,17 @@ class HeredocReader:
             if indented is None and line.lstrip(" \t") == heredoc["delimiter"]:
                 indented = (len(lines), line_start, cur.i)
             lines.append(line)
+        if indented is None:
+            raise ParseError(
+                redirect.line,
+                redirect.col,
+                f"unclosed here-document `{heredoc['delimiter']}`",
+            )
+        del lines[indented[0] :]
+        cur.i = indented[2]
+        return lines, indented[1]
 
-    def _take_line(self) -> tuple:
+    def _take_line(self) -> tuple[int, str]:
         """(where the line starts, its text) for the line at the cursor, and move past it."""
         cur = self.cur
         line_start = cur.i

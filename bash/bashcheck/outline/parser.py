@@ -35,10 +35,11 @@ from bashcheck.outline.compound import (
     ParenParser,
     WhileParser,
 )
-from bashcheck.outline.cursor import Cursor
+from bashcheck.outline.cursor import Cursor, Shifted
+from bashcheck.outline.document import Outline, Source
 from bashcheck.outline.heredocs import HeredocReader
 from bashcheck.outline.lexer import Lexer
-from bashcheck.outline.nodes import Node, Outline, ParseError, Part
+from bashcheck.outline.nodes import Node, ParseError, Part
 from bashcheck.outline.redirects import RedirectParser
 from bashcheck.outline.simple import FunctionParser, SimpleParser
 from bashcheck.outline.statements import Statements
@@ -60,15 +61,18 @@ class Parser:
     def __init__(
         self,
         text: str,
-        outer=None,
+        outer: Source | Shifted | None = None,
         base: int = 0,
-        semis=None,
-        tokens=None,
+        *,
+        semis: list[tuple[int, int]] | None = None,
+        tokens: list[tuple[str, int, int, str]] | None = None,
         depth: int = 0,
         checkpoint: Optional[Callable[[], None]] = None,
     ) -> None:
         self.checkpoint = checkpoint
-        self.cursor = cursor = Cursor(text, outer, base, semis, tokens, depth)
+        self.cursor = cursor = Cursor(
+            text, outer, base, semis=semis, tokens=tokens, depth=depth
+        )
         self.words = words = WordReader(cursor, self)
         self.heredocs = HeredocReader(cursor, self)
         self.lexer = lexer = Lexer(cursor, words, self.heredocs, checkpoint)
@@ -137,7 +141,7 @@ class Parser:
         token = self.stream.peek()
         if not (token.kind == "op" and token.value == ")"):
             raise self.cursor.err(start, "unterminated command substitution")
-        self.stream.next()
+        self.stream.take()
         self.heredocs.restore(saved)
         return body
 
@@ -162,10 +166,10 @@ class Parser:
             text,
             self.cursor.src,
             base,
-            self.cursor.semis,
-            self.cursor.tokens,
-            self.cursor.depth,
-            self.checkpoint,
+            semis=self.cursor.semis,
+            tokens=self.cursor.tokens,
+            depth=self.cursor.depth,
+            checkpoint=self.checkpoint,
         )
 
 

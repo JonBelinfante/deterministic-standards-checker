@@ -22,7 +22,9 @@ class Statements:
         self.st = stream
         self.parse_command = parse_command
 
-    def parse_list(self, stop_words=(), stop_ops=()) -> list[Node]:
+    def parse_list(
+        self, stop_words: tuple[str, ...] = (), stop_ops: tuple[str, ...] = ()
+    ) -> list[Node]:
         """Parse statements until a stop word, a stop operator or the end
         of the text. A statement ends at `;`, `&`, a newline or the end;
         `&` marks a background job. Anything else after a statement is
@@ -46,14 +48,24 @@ class Statements:
         st.cursor.leave()
         return out
 
-    def _stops_before(self, token, stop_words, stop_ops) -> bool:
+    def _stops_before(
+        self,
+        token: Tok,
+        stop_words: tuple[str, ...],
+        stop_ops: tuple[str, ...],
+    ) -> bool:
         """The list ends before this token: the end of the text, a stop operator or a stop word."""
         stops = token.kind == "eof" or (
             token.kind == "op" and token.value in stop_ops
         )
         return stops or self.st.kw(token) in stop_words
 
-    def _ends_list_after(self, node: Node, stop_words, stop_ops) -> bool:
+    def _ends_list_after(
+        self,
+        node: Node,
+        stop_words: tuple[str, ...],
+        stop_ops: tuple[str, ...],
+    ) -> bool:
         """Consume what ends the statement (`;`, `&` or a newline); True when the list ends here instead."""
         st = self.st
         token = st.peek()
@@ -62,10 +74,10 @@ class Statements:
                 node.background = True
             else:
                 node.semicolon = st.pos(token.start)
-            st.next()
+            st.take()
             return False
         if token.kind == "nl":
-            st.next()
+            st.take()
             return False
         if self._stops_before(token, stop_words, stop_ops):
             return True
@@ -80,7 +92,7 @@ class Statements:
         node = Node("andor", first.line, first.col)
         node.items, node.ops, node.op_pos = [first], [], []
         while token.kind == "op" and token.value in ("&&", "||"):
-            st.next()
+            st.take()
             node.ops.append(token.value)
             node.op_pos.append(st.pos(token.start))
             self._needs_command_after(token)
@@ -91,47 +103,35 @@ class Statements:
     def parse_pipeline(self) -> Node:
         st = self.st
         token = st.peek()
-        if self._is_time(token):
+        if _is_time(token):
             return self._parse_time()
         negated = False
         start = token.start
         if st.kw(token) == "!":
-            st.next()
+            st.take()
             negated = True
         first = self.parse_command()
         token = st.peek()
-        if not negated and not self._is_pipe(token):
+        if not negated and not _is_pipe(token):
             return first
         node = st.node("pipeline", start)
         node.stages, node.negated, node.op_pos = [first], negated, []
-        while self._is_pipe(token):
-            st.next()
+        while _is_pipe(token):
+            st.take()
             node.op_pos.append(st.pos(token.start))
             self._needs_command_after(token)
             node.stages.append(self.parse_command())
             token = st.peek()
         return st.finish(node)
 
-    @staticmethod
-    def _is_time(token) -> bool:
-        return (
-            token.kind == "word"
-            and token.word.is_plain()
-            and token.value == "time"
-        )
-
-    @staticmethod
-    def _is_pipe(token) -> bool:
-        return token.kind == "op" and token.value in ("|", "|&")
-
     def _parse_time(self) -> Node:
         """`time [-p] pipeline`: a keyword that wraps the command after it."""
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node("time", t0.start)
         token = st.peek()
         if token.kind == "word" and token.value == "-p":
-            st.next()
+            st.take()
             token = st.peek()
         ends = token.kind in ("nl", "eof") or (
             token.kind == "op" and token.value in (";", "&", ")", "&&", "||")
@@ -158,3 +158,15 @@ class Statements:
                 operator.start,
                 f"`{operator.value}` must be followed by a statement",
             )
+
+
+def _is_time(token: Tok) -> bool:
+    return (
+        token.kind == "word"
+        and token.word.is_plain()
+        and token.value == "time"
+    )
+
+
+def _is_pipe(token: Tok) -> bool:
+    return token.kind == "op" and token.value in ("|", "|&")

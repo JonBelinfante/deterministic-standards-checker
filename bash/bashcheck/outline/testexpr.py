@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from bashcheck.outline.nodes import Node
 from bashcheck.outline.stream import Stream
+from bashcheck.outline.tokens import Tok
 from bashcheck.outline.words import WordReader
 
 
@@ -24,7 +25,7 @@ class DoubleBracketParser:
         """A test not closed by `]]` is an error."""
         st = self.st
         cur = st.cursor
-        t0 = st.next()  # the [[ word
+        t0 = st.take()  # the [[ word
         node = st.node("test", t0.start)
         node.items = []
         text, length = cur.s, cur.n
@@ -80,7 +81,7 @@ class DoubleBracketParser:
         cur.record("op", start, cur.i, text)
         return True
 
-    def _read_test_word(self, node: Node, t0) -> tuple:
+    def _read_test_word(self, node: Node, t0: Tok) -> tuple[bool, bool]:
         """Read one word of the test. Returns (whether `]]` closed the test, whether the next word is a `=~` pattern)."""
         st = self.st
         cur = st.cursor

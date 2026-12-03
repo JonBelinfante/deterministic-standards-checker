@@ -22,13 +22,13 @@ DATA = os.path.join(ROOT, "tests", "data")
 
 
 def read(*parts):
-    with open(os.path.join(DATA, *parts), encoding="utf-8") as function:
-        return function.read()
+    with open(os.path.join(DATA, *parts), encoding="utf-8") as handle:
+        return handle.read()
 
 
 def read_path(path):
-    with open(path, encoding="utf-8") as function:
-        return function.read()
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
 
 
 def tree(text):

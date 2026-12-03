@@ -13,7 +13,7 @@ from typing import Callable
 from bashcheck.outline.nodes import Node, ParseError
 from bashcheck.outline.redirects import RedirectParser
 from bashcheck.outline.stream import Stream
-from bashcheck.outline.tokens import ASSIGN, REDIR_OPS
+from bashcheck.outline.tokens import ASSIGN, REDIR_OPS, Tok
 
 
 class FunctionParser:
@@ -28,17 +28,17 @@ class FunctionParser:
     def parse(self, keyword: str) -> Node:
         """`function name [()] body`."""
         st = self.st
-        t0 = st.next()
+        t0 = st.take()
         node = st.node("function", t0.start)
         node.keyword_style = True
-        name = st.next()
+        name = st.take()
         if name.kind != "word":
             raise st.err(t0.start, "`function` must be followed by a name")
         node.name = name.value
         token = st.peek()
         if token.kind == "op" and token.value == "(":
-            st.next()
-            close = st.next()
+            st.take()
+            close = st.take()
             if not (close.kind == "op" and close.value == ")"):
                 raise st.err(close.start, "expected ')'")
         st.skip_newlines()
@@ -51,8 +51,8 @@ class FunctionParser:
         """`name () body`: the name has been read as a simple command, and the cursor is at the `(`."""
         st = self.st
         name_word = simple.words_[0]
-        st.next()  # (
-        close = st.next()
+        st.take()  # (
+        close = st.take()
         if not (close.kind == "op" and close.value == ")"):
             raise st.err(close.start, "expected ')' in function definition")
         node = Node("function", name_word.line, name_word.col)
@@ -85,37 +85,24 @@ class SimpleParser:
         node.assigns, node.words_, node.redirs = [], [], []
         while True:
             token = st.peek()
-            if self._is_redirect(token):
+            if _is_redirect(token):
                 node.redirs.append(self.redirects.parse())
                 continue
             if token.kind != "word":
                 break
-            if self._is_assignment(node, token):
-                node.assigns.append(st.next().word)
+            if _is_assignment(node, token):
+                node.assigns.append(st.take().word)
                 continue
-            node.words_.append(st.next().word)
+            node.words_.append(st.take().word)
             if self._is_definition(node, st.peek()):
                 return self.functions.finish_definition(node)
         first = node.assigns + node.words_
         if first:
             node.line, node.col = first[0].line, first[0].col
-        self._reject_inline_arrays(node)
+        _reject_inline_arrays(node)
         return st.finish(node)
 
-    @staticmethod
-    def _is_redirect(token) -> bool:
-        return token.kind == "op" and token.value in REDIR_OPS
-
-    @staticmethod
-    def _is_assignment(node: Node, token) -> bool:
-        """`name=value` before the command word."""
-        return (
-            not node.words_
-            and bool(ASSIGN.match(token.value))
-            and token.word.parts[0].kind == "lit"
-        )
-
-    def _is_definition(self, node: Node, nxt) -> bool:
+    def _is_definition(self, node: Node, nxt: Tok) -> bool:
         """`name (` that is not `name ((`: the start of a function definition."""
         return (
             len(node.words_) == 1
@@ -125,13 +112,26 @@ class SimpleParser:
             and not self.st.cursor.s.startswith("(", nxt.end)
         )
 
-    @staticmethod
-    def _reject_inline_arrays(node: Node) -> None:
-        if node.words_:
-            for assignment in node.assigns:
-                if any(part.kind == "array" for part in assignment.parts):
-                    raise ParseError(
-                        assignment.line,
-                        assignment.col,
-                        "inline variables cannot be arrays",
-                    )
+
+def _is_redirect(token: Tok) -> bool:
+    return token.kind == "op" and token.value in REDIR_OPS
+
+
+def _is_assignment(node: Node, token: Tok) -> bool:
+    """`name=value` before the command word."""
+    return (
+        not node.words_
+        and bool(ASSIGN.match(token.value))
+        and token.word.parts[0].kind == "lit"
+    )
+
+
+def _reject_inline_arrays(node: Node) -> None:
+    if node.words_:
+        for assignment in node.assigns:
+            if any(part.kind == "array" for part in assignment.parts):
+                raise ParseError(
+                    assignment.line,
+                    assignment.col,
+                    "inline variables cannot be arrays",
+                )
