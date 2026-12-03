@@ -10,9 +10,10 @@ import re
 from typing import Optional
 
 from ..config import Thresholds
-from ..cstylefor import first_difference, header_faults
+from ..cstylefor import header_faults
 from ..outline import Node, Part, Word
 from ..sources import SourceFile
+from ..spacing import first_difference
 from .base import Finding, Outcome, Rule
 from ..layout import end_line
 

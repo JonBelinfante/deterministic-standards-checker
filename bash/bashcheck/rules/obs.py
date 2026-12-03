@@ -8,8 +8,9 @@ from ..libraries import imports_runtime
 from ..outline import Outline
 from ..sources import SourceFile
 from ..statements import (after_locals, assigned_name, assignment_words, enclosing_function, expansions,
-                          function_body, param_name, words_of, writes)
+                          function_body, param_name, words_of)
 from ..tables import secret_like
+from ..writes import writes
 from .base import Finding, Outcome, Rule, TreeRule
 
 CANONICAL_FUNCTIONS = ("log", "die", "on_error", "require_commands", "require_integer", "start_run_log", "end_run_log",

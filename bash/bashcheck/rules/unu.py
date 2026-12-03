@@ -11,7 +11,8 @@ from ..libraries import RUNTIME_STATE, imports_runtime
 from ..header import header_of
 from ..outline import Outline
 from ..sources import SourceFile
-from ..statements import iter_parts, param_name, writes
+from ..statements import iter_parts, param_name
+from ..writes import writes
 from .base import Finding, Outcome, Rule, TreeRule
 
 TERMINATORS = ("return", "exit", "break", "continue")

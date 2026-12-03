@@ -6,7 +6,8 @@ import unittest
 
 from bashcheck.outline import parse
 from bashcheck.rules.registry import RULE_CLASSES
-from bashcheck.statements import next_statement, sibling_list, writes
+from bashcheck.statements import next_statement, sibling_list
+from bashcheck.writes import writes
 from tests.helpers import run_rule
 
 BY_ID = {rule.id: rule for rule in RULE_CLASSES}
@@ -193,8 +194,41 @@ class TheLastBranches(unittest.TestCase):
     def rule(self, rule_id, text, path="x.sh"):
         return run_rule(BY_ID[rule_id], text, path) if path != "x.sh" else run_rule(BY_ID[rule_id], text)
 
+    def test_a_for_header_on_a_line_with_other_than_ascii_text_is_placed_by_bytes(self):
+        from bashcheck.cstylefor import header_faults
+        from bashcheck.sources import SourceFile
+        text = "x='\u00e9'; for ((i=0; i<3; i++)); do :; done\n"
+        found = header_faults(SourceFile("loop.sh", text.encode("utf-8")))
+        self.assertEqual([(rule, offset) for rule, offset, _ in found], [("FMT-008", text.index("=0"))])
+
+    def test_a_redirection_with_no_target_ends_on_its_own_line(self):
+        from bashcheck.layout import IndentPlan
+        from bashcheck.outline import parse
+        text = "echo a \\\n>out\n"
+        tree = parse(text)
+        plan = IndentPlan(tree, text.split("\n"))
+        tree.script.body[0].redirs[0].target = None
+        plan._simple_continuations(tree.script.body[0])
+        self.assertEqual((plan.expectations[-1].line, plan.expectations[-1].want), (2, 2))
+
+    def test_a_space_before_the_parenthesis_that_closes_a_substitution(self):
+        from bashcheck.spacing import inner_rule
+        self.assertEqual(inner_rule("x=$(a )", "x=$(a)"), ("WSP-005", 5))
+
+    def test_the_body_of_a_function_that_is_not_a_group_is_that_statement(self):
+        from bashcheck.outline import parse
+        from bashcheck.statements import function_body
+        function = parse("f() if true; then :; fi\n").script.body[0]
+        self.assertEqual([node.kind for node in function_body(function)], ["if"])
+
+    def test_a_value_taken_from_a_variable_of_another_name_is_not_an_environment_import(self):
+        from bashcheck.environment import imports
+        from bashcheck.sources import SourceFile
+        text = 'readonly A="${B:-x}"\nreadonly C="${C:-y}"\n'
+        self.assertEqual([name for _, name, _ in imports(SourceFile("x.sh", text.encode("utf-8")))], ["C"])
+
     def test_the_first_difference_of_a_text_that_is_a_prefix_is_its_length(self):
-        from bashcheck.cstylefor import first_difference
+        from bashcheck.spacing import first_difference
         self.assertEqual(first_difference("ab", "abc"), 2)
 
     def test_lines_of_a_file_that_does_not_parse_are_still_listed(self):

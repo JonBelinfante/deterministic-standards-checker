@@ -1,23 +1,47 @@
-"""Where each line of a script belongs (the shared model behind FMT-001, 002, 004 and 005).
+# python-kind: library
+"""Where each line of a script belongs.
 
-FMT-001, FMT-002, FMT-004 and FMT-005 all ask the same question: is this line indented as the
-standard says? The answer comes from the shape of the script, so it is worked out once, here,
-and each rule judges its own part of it.
+This is the shared model behind FMT-001, 002, 004 and 005. They all ask
+the same question: is this line indented as the standard says? The
+answer comes from the shape of the script, so it is worked out once,
+here, and each rule judges its own part of it.
 
-Every line is measured against where it *should* be (the expected indent of its opener), not
-where the opener happens to be. One misplaced opener is therefore one finding for the opener,
-plus one for each line it drags out of place, which is also what the formatter reports.
+Every line is measured against where it *should* be (the expected indent
+of its opener), not where the opener happens to be. One misplaced opener
+is therefore one finding for the opener, plus one for each line it drags
+out of place, which is also what the formatter reports.
 
-A line indented with a tab is left to LAY-001, so it is never judged here.
+A line indented with a tab is left to LAY-001, so it is never judged
+here.
 """
 from __future__ import annotations
 
-import re
+__all__ = [
+    "BROKEN_CONTINUATION",
+    "Expectation",
+    "IndentPlan",
+    "chain_items",
+    "end_line",
+]
+
 from dataclasses import dataclass
+import re
 
-from .outline import Node, Outline, Word
+from bashcheck.outline import Node, Outline, Part, Word
 
-BROKEN_CONTINUATION = re.compile(r"\\[ \t]+$")  # a backslash, then spaces, then the end of the line
+BROKEN_CONTINUATION = re.compile(
+    r"\\[ \t]+$"
+)  # a backslash, then spaces, then the end of the line
+
+
+_BODY = "FMT-001"
+_CLOSER = "FMT-002"
+_CONTINUED = "FMT-004"
+_CHAINS = ("andor", "pipeline")
+_GROUP = "group"
+_SPACE = " "
+_TAB = "\t"
+_BLANKS = " \t"
 
 
 @dataclass(frozen=True)
@@ -31,195 +55,408 @@ class Expectation:
 
 
 def chain_items(node: Node) -> list[Node]:
+    """Give the items of an and-or list or a pipeline.
+
+    Args:
+        node: The node.
+
+    Returns:
+        The items.
+    """
     return node.items if node.kind == "andor" else node.stages
 
 
 def end_line(word: Word) -> int:
+    """Find the line on which a word ends.
+
+    Args:
+        word: The word.
+
+    Returns:
+        The number of the line.
+    """
     return word.line + word.text.count("\n")
 
 
+def _opener(node: Node) -> int:
+    """Find the line that an indented block hangs from.
+
+    The brace or parenthesis of a function body is indented as the
+    function itself.
+
+    Args:
+        node: The node.
+
+    Returns:
+        The number of the line.
+    """
+    if (
+        node.kind in (_GROUP, "subshell")
+        and node.parent is not None
+        and node.parent.kind == "function"
+    ):
+        return node.parent.line
+    return node.line
+
+
 class IndentPlan:
+    """The indent that each line of a script should have.
+
+    Attributes:
+        tree: The outline of the file.
+        lines: The lines of the file.
+        exp: The indent each checked line should have.
+        expectations: What each line that starts something should meet.
+        operator_events: Positions where an operator starts a line, in
+            the order the formatter finds them (FMT-004).
+    """
+
     def __init__(self, tree: Outline, lines: list[str]) -> None:
+        """Work out the plan for a script.
+
+        Args:
+            tree: The outline of the file.
+            lines: The lines of the file.
+        """
         self.tree = tree
         self.lines = lines
         self.exp: dict[int, int] = {}  # line -> indent it should have
         self.expectations: list[Expectation] = []
-        # Positions where an operator starts a line, in the order the formatter finds them (FMT-004).
+        # Positions where an operator starts a line, in the order the
+        # formatter finds them (FMT-004).
         self.operator_events: list[tuple[int, int]] = []
         self._operator_lines = set()
         self._indentation()
         self._continuations()
 
-    # -- facts about physical lines -------------------------------------------------
+    # -- facts about physical lines
     def indent(self, line: int) -> int:
+        """Count the spaces that start a line.
+
+        Args:
+            line: The number of the line, counted from 1.
+
+        Returns:
+            The number of spaces.
+        """
         text = self.lines[line - 1]
-        return len(text) - len(text.lstrip(" "))
+        return len(text) - len(text.lstrip(_SPACE))
 
     def leading(self, line: int) -> str:
+        """Give the spaces and tabs that start a line.
+
+        Args:
+            line: The number of the line, counted from 1.
+
+        Returns:
+            The text.
+        """
         text = self.lines[line - 1]
-        return text[: len(text) - len(text.lstrip(" \t"))]
+        return text[: len(text) - len(text.lstrip(_BLANKS))]
 
     def first_on_line(self, line: int, col: int) -> bool:
+        """Say whether only spaces come before a column.
+
+        Args:
+            line: The number of the line, counted from 1.
+            col: The column, counted from 1.
+
+        Returns:
+            True if they do.
+        """
         return self.lines[line - 1][: col - 1].strip() == ""
 
     def expected(self, line: int) -> int:
-        """Where this line belongs: its checked position, else where it is."""
+        """Say where a line belongs.
+
+        Args:
+            line: The number of the line, counted from 1.
+
+        Returns:
+            Its checked position, else where it is.
+        """
         return self.exp.get(line, self.indent(line))
 
     def misplaced(self, rule: str) -> list[tuple[int, str]]:
-        """(line, detail) for each expectation of this rule that the script does not meet."""
+        """Find the unmet expectations of a rule.
+
+        Args:
+            rule: The ID of the rule.
+
+        Returns:
+            (line, detail) for each.
+        """
         found = []
-        for e in self.expectations:
-            got = self.leading(e.line)
-            if rule == e.rule and "\t" not in got and got != " " * e.want:
-                found.append((e.line, f"{e.what} should be indented {e.want} spaces, found {len(got)}"))
+        for expectation in self.expectations:
+            got = self.leading(expectation.line)
+            if (
+                rule == expectation.rule
+                and _TAB not in got
+                and got != _SPACE * expectation.want
+            ):
+                found.append(
+                    (
+                        expectation.line,
+                        f"{expectation.what} should be indented "
+                        f"{expectation.want} spaces, found {len(got)}",
+                    )
+                )
         return found
 
-    # -- FMT-001 and FMT-002: bodies and closers ---------------------------------------
-    def _expect(self, rule: str, line: int, col: int, want: int, what: str) -> None:
+    # -- FMT-001 and FMT-002: bodies and closers
+    def _expect(
+        self, rule: str, line: int, col: int, want: int, what: str
+    ) -> None:
         if not self.first_on_line(line, col):
             return
         self.exp[line] = want
-        if rule != "FMT-004" and line > 1 and BROKEN_CONTINUATION.search(self.lines[line - 2]):
-            rule = "FMT-004"  # the line before ends "\ ", so this line reads as its continuation
+        if (
+            rule != _CONTINUED
+            and line > 1
+            and BROKEN_CONTINUATION.search(self.lines[line - 2])
+        ):
+            # The line before ends "\ ", so this one reads as its
+            # continuation.
+            rule = _CONTINUED
         self.expectations.append(Expectation(rule, line, want, what))
 
     def _body(self, statements, opener_line: int, what: str) -> None:
-        for s in statements:
-            self._expect("FMT-001", s.line, s.col, self.expected(opener_line) + 2, what)
+        for statement in statements:
+            self._expect(
+                _BODY,
+                statement.line,
+                statement.col,
+                self.expected(opener_line) + 2,
+                what,
+            )
 
     def _closer(self, pos, opener_line: int, word: str) -> None:
-        self._expect("FMT-002", pos[0], pos[1], self.expected(opener_line), f"`{word}`")
-
-    @staticmethod
-    def _opener(n) -> int:
-        """The line an indented block hangs from: the brace or parenthesis of a function body is indented as the function itself."""
-        if n.kind in ("group", "subshell") and n.parent is not None and n.parent.kind == "function":
-            return n.parent.line
-        return n.line
+        self._expect(
+            _CLOSER, pos[0], pos[1], self.expected(opener_line), f"`{word}`"
+        )
 
     def _indentation(self) -> None:
-        """FMT-001 and FMT-002: where every top-level command, and the body and closer of each block, branch, loop
-        and case, should start."""
-        for s in self.tree.script.body:
-            self._expect("FMT-001", s.line, s.col, 0, "a top-level command")
-        for n in self.tree.walk():
-            self._indent_node(n)
+        """Plan the indent of commands, bodies and closers.
 
-    def _indent_node(self, n) -> None:
-        """Where the body and closer of one block, branch, loop, case or array should start."""
-        k = n.kind
-        opener = self._opener(n)
-        if k in ("group", "subshell"):
-            self._body(n.body, opener, "a command in this block")
-            self._closer(n.close, opener, "}" if k == "group" else ")")
-        elif k == "if":
-            self._indent_if(n, opener)
-        elif k in ("while", "until", "for", "select"):
-            self._body(n.body, opener, "a command in this loop")
-            self._closer(n.close, opener, "done")
-        elif k == "case":
-            self._indent_case(n, opener)
-        elif k == "simple":
-            self._indent_arrays(n)
+        These are FMT-001 and FMT-002: every top-level command, and the
+        body and closer of each block, branch, loop and case.
+        """
+        for statement in self.tree.script.body:
+            self._expect(
+                _BODY, statement.line, statement.col, 0, "a top-level command"
+            )
+        for node in self.tree.walk():
+            self._indent_node(node)
 
-    def _indent_if(self, n: Node, opener: int) -> None:
-        for b in n.branches:
-            if b.kw == "elif":
-                self._expect("FMT-002", b.line, b.col, self.expected(opener), "`elif`")
-            self._body(b.body, b.line, "a command in this branch")
-        if n.else_body is not None:
-            line, col = n.else_pos
-            self._expect("FMT-002", line, col, self.expected(opener), "`else`")
-            self._body(n.else_body, line, "a command in this branch")
-        self._closer(n.close, opener, "fi")
+    def _indent_node(self, node) -> None:
+        """Plan the body and closer of one compound command or array.
 
-    def _indent_case(self, n: Node, opener: int) -> None:
-        for b in n.branches:
-            self._expect("FMT-001", b.line, b.col, self.expected(opener) + 2, "a case pattern")
-            self._body(b.body, b.line, "a command in this case branch")
-            if b.term_pos is not None:
-                self._expect("FMT-002", b.term_pos[0], b.term_pos[1], self.expected(b.line) + 2, f"`{b.terminator}`")
-        self._closer(n.close, opener, "esac")
+        Args:
+            node: The node.
+        """
+        kind = node.kind
+        opener = _opener(node)
+        if kind in (_GROUP, "subshell"):
+            self._body(node.body, opener, "a command in this block")
+            self._closer(node.close, opener, "}" if kind == _GROUP else ")")
+        elif kind == "if":
+            self._indent_if(node, opener)
+        elif kind in ("while", "until", "for", "select"):
+            self._body(node.body, opener, "a command in this loop")
+            self._closer(node.close, opener, "done")
+        elif kind == "case":
+            self._indent_case(node, opener)
+        elif kind == "simple":
+            self._indent_arrays(node)
 
-    def _indent_arrays(self, n: Node) -> None:
-        """The elements and the closing `)` of an array literal that spans lines."""
-        for w in n.assigns + n.words_:
-            for p in w.parts:
-                if p.kind == "array" and p.end_line > p.line:
-                    for e in p.inner:
-                        self._expect("FMT-001", e.line, e.col, self.expected(w.line) + 2, "an array element")
-                    self._expect("FMT-002", p.end_line, p.end_col, self.expected(w.line), "`)`")
+    def _indent_if(self, node: Node, opener: int) -> None:
+        for branch in node.branches:
+            if branch.kw == "elif":
+                self._expect(
+                    _CLOSER,
+                    branch.line,
+                    branch.col,
+                    self.expected(opener),
+                    "`elif`",
+                )
+            self._body(branch.body, branch.line, "a command in this branch")
+        if node.else_body is not None:
+            line, col = node.else_pos
+            self._expect(_CLOSER, line, col, self.expected(opener), "`else`")
+            self._body(node.else_body, line, "a command in this branch")
+        self._closer(node.close, opener, "fi")
 
-    # -- FMT-004: continuation lines ------------------------------------------------------------
+    def _indent_case(self, node: Node, opener: int) -> None:
+        for branch in node.branches:
+            self._expect(
+                _BODY,
+                branch.line,
+                branch.col,
+                self.expected(opener) + 2,
+                "a case pattern",
+            )
+            self._body(
+                branch.body, branch.line, "a command in this case branch"
+            )
+            if branch.term_pos is not None:
+                self._expect(
+                    _CLOSER,
+                    branch.term_pos[0],
+                    branch.term_pos[1],
+                    self.expected(branch.line) + 2,
+                    f"`{branch.terminator}`",
+                )
+        self._closer(node.close, opener, "esac")
+
+    def _indent_arrays(self, node: Node) -> None:
+        """Plan the array literals of a command that span lines.
+
+        Args:
+            node: The node.
+        """
+        for word in node.assigns + node.words_:
+            for part in word.parts:
+                if part.kind == "array" and part.end_line > part.line:
+                    self._indent_array(word, part)
+
+    def _indent_array(self, word: Word, part: Part) -> None:
+        for element in part.inner:
+            self._expect(
+                _BODY,
+                element.line,
+                element.col,
+                self.expected(word.line) + 2,
+                "an array element",
+            )
+        self._expect(
+            _CLOSER,
+            part.end_line,
+            part.end_col,
+            self.expected(word.line),
+            "`)`",
+        )
+
+    # -- FMT-004: continuation lines
     def anchor(self, node: Node) -> int:
-        """The line a continuation of `node` is indented from."""
-        while True:
-            p = node.parent
-            if p is not None and p.kind in ("andor", "pipeline"):
-                items = chain_items(p)
-                i = [x is node for x in items].index(True)
-                if i > 0 and node.line > items[i - 1].end_line and self.first_on_line(node.line, node.col):
-                    return node.line
-                node = p
-                continue
-            return node.line
+        """Find the line a continuation of a node is indented from.
+
+        Args:
+            node: The node.
+
+        Returns:
+            The number of the line.
+        """
+        while node.parent is not None and node.parent.kind in _CHAINS:
+            items = chain_items(node.parent)
+            position = [item is node for item in items].index(True)
+            if (
+                position > 0
+                and node.line > items[position - 1].end_line
+                and self.first_on_line(node.line, node.col)
+            ):
+                break
+            node = node.parent
+        return node.line
 
     def _continuation_line(self, line: int, col: int, anchor: int) -> None:
         want = self.expected(anchor) + 2
         self.exp[line] = want
-        self.expectations.append(Expectation("FMT-004", line, want, "a continuation line"))
+        self.expectations.append(
+            Expectation(_CONTINUED, line, want, "a continuation line")
+        )
 
     def _continuations(self) -> None:
-        """FMT-004: where each continuation line should start, for and-or lists, pipelines, simple commands and
-        `for` lists. An operator first on its line has its own rule."""
-        for n in self.tree.walk():
-            if n.kind in ("andor", "pipeline"):
-                self._chain_continuations(n)
-            elif n.kind == "simple":
-                self._simple_continuations(n)
-            elif n.kind in ("for", "select") and n.items:
-                self._list_continuations(n)
+        """Plan the continuation lines (FMT-004).
 
-    def _chain_continuations(self, n) -> None:
-        """The items of an and-or list or a pipeline: an operator first on its line, or an item that starts a new line."""
-        items = chain_items(n)
-        for i in range(1, len(items)):
-            op_line, op_col = n.op_pos[i - 1]
+        They are those of and-or lists, pipelines, simple commands and
+        `for` lists. An operator first on its line has its own rule.
+        """
+        for node in self.tree.walk():
+            if node.kind in _CHAINS:
+                self._chain_continuations(node)
+            elif node.kind == "simple":
+                self._simple_continuations(node)
+            elif node.kind in ("for", "select") and node.items:
+                self._list_continuations(node)
+
+    def _chain_continuations(self, node) -> None:
+        """Plan the lines of an and-or list or a pipeline.
+
+        A line starts with an operator, or an item starts a new line.
+
+        Args:
+            node: The node.
+        """
+        items = chain_items(node)
+        for index in range(1, len(items)):
+            op_line, op_col = node.op_pos[index - 1]
             if self.first_on_line(op_line, op_col):
-                self._operator_first(n, op_line)
-            elif items[i].line > items[i - 1].end_line:
-                self._continuation_line(items[i].line, items[i].col, self.anchor(n))
+                self._operator_first(node, op_line)
+            elif items[index].line > items[index - 1].end_line:
+                self._continuation_line(
+                    items[index].line, items[index].col, self.anchor(node)
+                )
 
-    def _simple_continuations(self, n) -> None:
-        """The words, assignments and redirections of a simple command that start a new line."""
-        spans = [(w.line, w.col, end_line(w)) for w in n.assigns + n.words_]
-        spans += [(r.line, r.col, end_line(r.target) if r.target is not None else r.line) for r in n.redirs]
+    def _simple_continuations(self, node) -> None:
+        """Plan the lines that continue a simple command.
+
+        Args:
+            node: The node.
+        """
+        spans = [
+            (word.line, word.col, end_line(word))
+            for word in node.assigns + node.words_
+        ]
+        spans += [
+            (
+                redirect.line,
+                redirect.col,
+                (
+                    end_line(redirect.target)
+                    if redirect.target is not None
+                    else redirect.line
+                ),
+            )
+            for redirect in node.redirs
+        ]
         latest = None
         for line, col, end in sorted(spans):
             if latest is not None and line > latest:
-                self._continuation_line(line, col, self.anchor(n))
+                self._continuation_line(line, col, self.anchor(node))
             latest = end if latest is None else max(latest, end)
 
-    def _list_continuations(self, n) -> None:
-        """The words of a `for` or `select` list that start a new line."""
-        latest = n.line
-        for w in n.items:
-            if w.line > latest:
-                self._continuation_line(w.line, w.col, n.line)
-            latest = max(latest, end_line(w))
+    def _list_continuations(self, node) -> None:
+        """Plan the lines that continue a `for` or `select` list.
+
+        Args:
+            node: The node.
+        """
+        latest = node.line
+        for word in node.items:
+            if word.line > latest:
+                self._continuation_line(word.line, word.col, node.line)
+            latest = max(latest, end_line(word))
 
     def _operator_first(self, chain: Node, op_line: int) -> None:
-        """A line that starts with | && or ||. The formatter reports the end of the line before it, and
-        the operator's own line too if that is misindented."""
+        """Plan a line that starts with `|`, `&&` or `||`.
+
+        The formatter reports the end of the line before it, and the
+        operator's own line too if that is misindented.
+
+        Args:
+            chain: The and-or list or pipeline.
+            op_line: The line that starts with the operator.
+        """
         want = self.expected(self.anchor(chain)) + 2
         self.exp[op_line] = want
         if op_line - 1 not in self._operator_lines:
             before = self.lines[op_line - 2] if op_line >= 2 else ""
-            content = before.rstrip(" \t").removesuffix("\\").rstrip(" \t")
-            self.operator_events.append((op_line - 1, len(content.encode("utf-8")) + 1))
+            content = before.rstrip(_BLANKS).removesuffix("\\").rstrip(_BLANKS)
+            self.operator_events.append(
+                (op_line - 1, len(content.encode("utf-8")) + 1)
+            )
         got = self.leading(op_line)
-        if "\t" not in got and got != " " * want:
+        if _TAB not in got and got != _SPACE * want:
             self.operator_events.append((op_line, 1))
         self.operator_events.append((op_line, len(got) + 1))
         self._operator_lines.add(op_line)
