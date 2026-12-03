@@ -75,7 +75,19 @@ class Wsp001(Rule):
 def _detail(
     number: int, total: int, blank, openers: set, closers: set
 ) -> Optional[str]:
-    """What is wrong with the blank line `number`, or None for an ordinary blank line between two lines of code."""
+    """What is wrong with one blank line.
+
+    Args:
+        number: The line number of the blank line.
+        total: The number of lines.
+        blank: The numbers of the blank lines.
+        openers: The lines that open a block.
+        closers: The lines that close a block.
+
+    Returns:
+        The reason, or None for an ordinary blank line between two lines
+        of code.
+    """
     if number == 1:
         return "the file starts with a blank line"
     if number == total:
@@ -90,7 +102,13 @@ def _detail(
 
 
 def _bounds(node: Node, openers: set, closers: set) -> None:
-    """The lines of the openers and closers of a compound command."""
+    """Add the lines of the openers and closers of a compound command.
+
+    Args:
+        node: The syntax node.
+        openers: The set of opener lines to add to.
+        closers: The set of closer lines to add to.
+    """
     k = node.kind
     if k in ("group", "subshell"):
         openers.add(node.line)
@@ -118,18 +136,29 @@ def _bounds(node: Node, openers: set, closers: set) -> None:
 
 
 class Wsp002(Rule):
-    """No blank line directly after an opener (`{`, `then`, `do`, `else`,
+    """No blank line just inside a block, and none consecutive.
+
+    No blank line directly after an opener (`{`, `then`, `do`, `else`,
     `(`) or directly before a closer (`}`, `fi`, `done`, `esac`, `)`).
-    No consecutive blank lines. No blank lines at the start or end of
-    the file.
+    No blank lines at the start or end of the file.
     """
 
     id = "BSH-WSP-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Blank lines: none at the start or end of the file, no two in a
-        row, none right after an opener or right before a closer. Blank
-        lines inside here-document bodies are data."""
+        """Judge the blank lines of the file.
+
+        None at the start or end of the file, no two in a row, none
+        right after an opener or right before a closer. Blank lines
+        inside here-document bodies are data.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         lines = source.real_lines
         if not lines:
             return Outcome()
@@ -158,7 +187,15 @@ class Wsp002(Rule):
 
 
 def _comment_faults(c, source: SourceFile) -> list[Finding]:
-    """The space before an inline comment's `#`, then the space after the `#`."""
+    """The spaces before and after an inline comment's `#`.
+
+    Args:
+        c: The comment.
+        source: The file being judged.
+
+    Returns:
+        The findings.
+    """
     line_text = source.lines[c.line - 1]
     index = len(
         line_text.encode("utf-8")[: c.col - 1].decode("utf-8", errors="ignore")
@@ -203,17 +240,31 @@ def _add(found: dict[int, Finding], finding: Finding) -> None:
 
 
 class Wsp004(TreeRule):
-    """An inline comment has exactly one space before `#`, and `#` is
-    followed by exactly one space (except `#!` on the first line)."""
+    """An inline comment has one space before `#` and one after it.
+
+    Every `#` is followed by exactly one space (except `#!` on the first
+    line).
+    """
 
     id = "BSH-WSP-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """A comment's `#` is followed by exactly one space, and an inline
+        """Judge the spaces around the `#` of each comment.
+
+        A comment's `#` is followed by exactly one space, and an inline
         comment has exactly one space before its `#`. The shebang is not
-        a comment. One finding per line."""
+        a comment. One finding per line.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         found: dict[int, Finding] = {}
         for c in tree.comments:
@@ -229,7 +280,15 @@ class Wsp004(TreeRule):
 
 
 def _continues(line: str) -> bool:
-    """The line ends in an unescaped backslash. A blank line or a comment continues nothing."""
+    """Whether the line ends in an unescaped backslash.
+
+    Args:
+        line: The line number.
+
+    Returns:
+        True if it continues. A blank line or a comment continues
+        nothing.
+    """
     stripped = line.lstrip(" \t")
     if not stripped or stripped[0] == "#":
         return False
@@ -253,14 +312,24 @@ def _spacing_fault(line: str) -> Optional[str]:
 
 
 class Wsp007(Rule):
-    """A line-continuation backslash has one space before it and nothing after it."""
+    """A continuation backslash has one space before, none after."""
 
     id = "BSH-WSP-007"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """A continuation backslash has exactly one space before it and
-        nothing after it. A backslash in a comment or here-document body
-        continues nothing and is skipped."""
+        """Judge each continuation backslash.
+
+        It has exactly one space before it and nothing after it. A
+        backslash in a comment or here-document body continues nothing
+        and is skipped.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         outcome = Outcome()
         for number, line in source.real_lines:
@@ -288,10 +357,21 @@ class Wsp007(Rule):
 def _fault_column(
     source: SourceFile, line: int, start: int, actual: str, wanted: str
 ) -> int:
-    """Byte column of the first difference between the whitespace found and
-    the whitespace wanted. `start` is the character index in the line
-    where the gap begins. If the gap is too short, it is the character
-    after it.
+    """Find the byte column of the first difference in a gap.
+
+    The difference is between the whitespace found and the whitespace
+    wanted.
+
+    Args:
+        source: The file being judged.
+        line: The line number.
+        start: The character index in the line where the gap begins.
+        actual: The whitespace found.
+        wanted: The whitespace wanted.
+
+    Returns:
+        The column. If the gap is too short, it is the column of the
+        character after it.
     """
     k = next(
         (index for index, (a, w) in enumerate(zip(actual, wanted)) if a != w),
@@ -301,13 +381,32 @@ def _fault_column(
 
 
 class _Gaps(Rule):
-    """A rule about whitespace between tokens on one line. One finding per line, at the first fault."""
+    """A rule about whitespace between tokens on one line.
+
+    One finding per line, at the first fault.
+    """
 
     def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
-        """(offset in the text, detail) of each wrong gap."""
+        """Give the offset and detail of each wrong gap.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The offsets in the text, each with its detail.
+        """
         raise NotImplementedError
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the gaps of the file, one finding for each line.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         if source.outline is None:
             return Outcome()
         found: dict[int, Finding] = {}
@@ -323,7 +422,16 @@ class _Gaps(Rule):
     def fault_offset(
         gap_start: int, actual: str, wanted: str
     ) -> Optional[int]:
-        """Offset of the first difference between a gap and the whitespace wanted there, or None."""
+        """Offset of the first difference between two gaps.
+
+        Args:
+            gap_start: The offset of the gap.
+            actual: The whitespace found.
+            wanted: The whitespace wanted.
+
+        Returns:
+            The offset, or None.
+        """
         if actual == wanted:
             return None
         k = next(
@@ -352,25 +460,47 @@ OWNED_ELSEWHERE = {
 
 
 def _operator(text: str) -> str:
-    """A redirection operator without its file-descriptor prefix: `2>&` is `>&`."""
+    """A redirection operator without its file-descriptor prefix.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The operator: `2>&` gives `>&`.
+    """
     return text.lstrip("0123456789")
 
 
 def _neighbours(source: SourceFile) -> Iterator[tuple[tuple, tuple, str]]:
-    """Each pair of tokens that sit next to each other on one line, with the whitespace between them."""
+    """Each pair of tokens next to each other on one line.
+
+    Args:
+        source: The file being judged.
+
+    Yields:
+        Each pair, with the whitespace between them.
+    """
     text = source.text
     for tokens in source.outline.token_rows():
         for a, b in zip(tokens, tokens[1:]):
             gap = text[a[2] : b[1]]
-            continued = (
-                a[2] > 0 and text[a[2] - 1] == "\n"
-            )  # the first token ended at a line continuation: the gap is indentation
+            # the first token ended at a line continuation: the gap is
+            # indentation
+            continued = a[2] > 0 and text[a[2] - 1] == "\n"
             if "\n" not in gap and a[2] <= b[1] and not continued:
                 yield a, b, gap
 
 
 def _belongs_elsewhere(a: tuple, b: tuple) -> bool:
-    """A gap next to an operator, a bracket or a comment is judged by another rule."""
+    """Whether a gap is judged by another rule.
+
+    Args:
+        a: The first token.
+        b: The second token.
+
+    Returns:
+        True for a gap next to an operator, a bracket or a comment.
+    """
     return (
         a[3] in OWNED_ELSEWHERE
         or b[3] in OWNED_ELSEWHERE
@@ -383,7 +513,14 @@ def _belongs_elsewhere(a: tuple, b: tuple) -> bool:
 
 
 def _spaces_in_tests(source):
-    """Offsets of a space just inside a parenthesis within `[[ ... ]]`, read from the tokens."""
+    """Spaces just inside a parenthesis within a `[[ ]]` test.
+
+    Args:
+        source: The file being judged.
+
+    Yields:
+        The offsets, read from the tokens.
+    """
     text = source.text
     for tokens in source.outline.token_rows():
         inside = False
@@ -394,7 +531,15 @@ def _spaces_in_tests(source):
 
 
 def _inside_test(a: tuple, inside: bool) -> bool:
-    """Whether the tokens after `a` are inside `[[ ... ]]`."""
+    """Whether the tokens after this one are inside a `[[ ]]` test.
+
+    Args:
+        a: The first token.
+        inside: Whether the tokens before it were inside.
+
+    Returns:
+        True if they are.
+    """
     if a[0] == "word" and a[3] == "[[":
         return True
     if a[0] == "word" and a[3] == "]]":
@@ -403,7 +548,16 @@ def _inside_test(a: tuple, inside: bool) -> bool:
 
 
 def _space_by_parenthesis(text: str, a: tuple, b: tuple) -> bool:
-    """A gap on one line that sits just inside a `(` or just before a `)`."""
+    """Whether a gap sits just inside a `(` or just before a `)`.
+
+    Args:
+        text: The text.
+        a: The first token.
+        b: The second token.
+
+    Returns:
+        True for such a gap on one line.
+    """
     gap = text[a[2] : b[1]]
     if "\n" in gap:
         return False
@@ -414,7 +568,14 @@ def _space_by_parenthesis(text: str, a: tuple, b: tuple) -> bool:
 
 
 def _arithmetic_regions(source):
-    """(file offset, text, parts) of each one-line `(( ... ))` and `$(( ... ))`."""
+    """Find each one-line `(( ))` and `$(( ))` region.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The file offset, text and parts of each.
+    """
     regions = []
     for node in source.outline.walk():
         if node.kind == "arith" and "\n" not in node.text:
@@ -436,7 +597,16 @@ def _arithmetic_regions(source):
 
 
 def _mask_expansions(start, inner, parts):
-    """The text with every expansion inside it replaced by `X`, so only the arithmetic itself is searched."""
+    """Replace every expansion inside the text by `X`.
+
+    Args:
+        start: The offset where it starts.
+        inner: The arithmetic text.
+        parts: The parts of the arithmetic.
+
+    Returns:
+        The text, so only the arithmetic itself is searched.
+    """
     masked = list(inner)
     for part in parts:
         if part.kind != "lit":
@@ -456,7 +626,8 @@ def _is_operator(token: tuple) -> bool:
 
 
 class Wsp003(_Gaps):
-    """No run of two or more spaces between tokens, apart from indentation.
+    """No run of two or more spaces between tokens, bar indentation.
+
     No column alignment. Whitespace next to an operator, a bracket or a
     comment belongs to the rule for that (WSP-004 to WSP-006).
     """
@@ -464,9 +635,18 @@ class Wsp003(_Gaps):
     id = "BSH-WSP-003"
 
     def faults(self, source):
-        """Report padding between words (more than one space), then spaces
-        just inside the grouping parentheses of a test or arithmetic,
-        then the C-style `for` header faults that belong to this rule.
+        """Report padding and spaces inside grouping parentheses.
+
+        Padding between words (more than one space) comes first, then
+        spaces just inside the grouping parentheses of a test or
+        arithmetic, then the C-style `for` header faults that belong to
+        this rule.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each fault.
         """
         yield from self._padding(source)
         yield from self._grouping_parentheses(source)
@@ -484,9 +664,17 @@ class Wsp003(_Gaps):
     GROUPING_DETAIL = "no space just inside a grouping parenthesis"
 
     def _grouping_parentheses(self, source):
-        """Spaces just inside `(` and `)` that group a test, `[[ ( a == b )
-        ]]`, or an arithmetic expression, `(( ( a + b ) * c ))`. They
-        are reported as WSP-003."""
+        """Spaces inside parentheses that group a test or sum.
+
+        As in `[[ ( a == b ) ]]` or `(( ( a + b ) * c ))`. They are
+        reported as WSP-003.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each.
+        """
         yield from (
             (offset, self.GROUPING_DETAIL)
             for offset in _spaces_in_tests(source)
@@ -500,7 +688,16 @@ class Wsp003(_Gaps):
 
 
 def _wanted(token, pipes_in_patterns):
-    """(the space wanted before, the space wanted after) an operator, or None when this rule does not judge it."""
+    """The space wanted around an operator.
+
+    Args:
+        token: The operator token.
+        pipes_in_patterns: The offsets of the case pattern bars.
+
+    Returns:
+        The space wanted before and after, or None when this rule does
+        not judge it.
+    """
     operator = _operator(token[3])
     if operator in LIST_OPERATORS:
         return None if token[1] in pipes_in_patterns else (" ", " ")
@@ -512,7 +709,14 @@ def _wanted(token, pipes_in_patterns):
 
 
 def _case_pattern_bars(source) -> set:
-    """Offsets of the `|` that separate case patterns (FMT-008 owns their spacing)."""
+    """Offsets of the `|` that separate case patterns.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The offsets. FMT-008 owns their spacing.
+    """
     bars = set()
     for node in source.outline.walk():
         if node.kind == "case":
@@ -528,13 +732,24 @@ def _case_pattern_bars(source) -> set:
 
 
 class Wsp006(_Gaps):
-    """One space either side of `|`, `||`, `&&`, `>`, `>>`, `<` and `<<<`.
-    None inside file-descriptor forms (`2>&1`, `>&2`) or before a
-    here-document delimiter (`<<'EOF'`)."""
+    """One space either side of pipes, lists and redirections.
+
+    That is `|`, `||`, `&&`, `>`, `>>`, `<` and `<<<`. None inside
+    file-descriptor forms (`2>&1`, `>&2`) or before a here-document
+    delimiter (`<<'EOF'`).
+    """
 
     id = "BSH-WSP-006"
 
     def faults(self, source):
+        """Report each wrong space around an operator.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         pipes_in_patterns = _case_pattern_bars(source)
         for tokens in source.outline.token_rows():
             yield from self._row(source, tokens, pipes_in_patterns)
@@ -546,7 +761,16 @@ class Wsp006(_Gaps):
     ARITHMETIC_OPERATOR = re.compile(r"<<=|>>=|<=|>=|<<|>>|&&|\|\||<|>|&|\|")
 
     def _arithmetic(self, source):
-        """The same one-space rule for `<`, `>`, `&&`, `||` and the like inside `(( ))` and `$(( ))`."""
+        """The one-space rule for operators inside `(( ))` and `$(( ))`.
+
+        Such as `<`, `>`, `&&` and `||`.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         for start, inner, parts in _arithmetic_regions(source):
             masked = _mask_expansions(
                 start, inner, parts
@@ -555,7 +779,17 @@ class Wsp006(_Gaps):
                 yield from self._operator_gaps(start, masked, m)
 
     def _operator_gaps(self, start, masked, m):
-        """The gaps either side of one operator inside arithmetic, unless the operator has nothing on one side."""
+        """The gaps either side of one operator inside arithmetic.
+
+        Args:
+            start: The offset where it starts.
+            masked: The masked arithmetic text.
+            m: The match of the operator.
+
+        Yields:
+            The offset and detail of each fault, none if the operator
+            has nothing on one side.
+        """
         before, after = masked[: m.start()], masked[m.end() :]
         if before.strip() == "" or after.strip() == "":
             return
@@ -570,7 +804,16 @@ class Wsp006(_Gaps):
                 yield offset, "use one space either side of this operator"
 
     def _assignment_fault(self, source, tokens, index):
-        """The offset of padding after the `=` of an assignment (`name= value`), or None."""
+        """Find padding after the `=` of an assignment (`name= value`).
+
+        Args:
+            source: The file being judged.
+            tokens: The tokens of one row.
+            index: The place of the token in the row.
+
+        Returns:
+            The offset, or None.
+        """
         token = tokens[index]
         if index + 1 >= len(tokens) or not token[3].endswith("="):
             return None
@@ -583,10 +826,20 @@ class Wsp006(_Gaps):
         return None
 
     def _row(self, source, tokens, pipes_in_patterns):
-        """Spacing around operators on one row of tokens: a space either
-        side of `|`, `||`, `&&` and plain redirections, a space before
-        and none after the tight ones (`>&`, `<<`), and none around the
-        `=` of an assignment."""
+        """Judge the spacing around operators on one row of tokens.
+
+        A space either side of `|`, `||`, `&&` and plain redirections, a
+        space before and none after the tight ones (`>&`, `<<`), and
+        none around the `=` of an assignment.
+
+        Args:
+            source: The file being judged.
+            tokens: The tokens of one row.
+            pipes_in_patterns: The offsets of the case pattern bars.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         for index, token in enumerate(tokens):
             if token[0] != "op":
                 offset = self._assignment_fault(source, tokens, index)
@@ -619,9 +872,11 @@ class Wsp006(_Gaps):
 
 
 class Wsp005(_Gaps):
-    """One space inside `[[ ]]`, `(( ))`, `$(( ))` and `{ ...; }`. None
-    inside `$( )` or a one-line `( )`. Function definitions are `name()
-    {`."""
+    """One space inside brackets of tests, arithmetic and brace groups.
+
+    That is `[[ ]]`, `(( ))`, `$(( ))` and `{ ...; }`. None inside `$(
+    )` or a one-line `( )`. Function definitions are `name() {`.
+    """
 
     id = "BSH-WSP-005"
 
@@ -632,6 +887,14 @@ class Wsp005(_Gaps):
     )
 
     def faults(self, source):
+        """Report each wrong space inside brackets.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         yield from self._expansion_faults(source)
         yield from (
             (o, d) for r, o, d in header_faults(source) if r == "WSP-005"
@@ -639,7 +902,14 @@ class Wsp005(_Gaps):
         yield from self._statement_faults(source)
 
     def _expansion_faults(self, source):
-        """Spacing inside `$( )` and `$(( ))`."""
+        """Spacing inside `$( )` and `$(( ))`.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         text, detail = source.text, self.DETAIL
         for part, _ in source.outline.parts():
             if part.kind == "cmdsub" and "\n" not in part.text:
@@ -674,7 +944,14 @@ class Wsp005(_Gaps):
     }
 
     def _statement_faults(self, source):
-        """Spacing inside `(( ))`, `[[ ]]`, `{ }`, `( )` and function heads."""
+        """Spacing inside tests, arithmetic, groups and heads.
+
+        Args:
+            source: The file being judged.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         for node in source.outline.walk():
             name = self.KIND_FAULTS.get(node.kind)
             if name is not None:
@@ -700,7 +977,15 @@ class Wsp005(_Gaps):
         )
 
     def _group_faults(self, source, node):
-        """A one-line `{ ...; }` or `( ... )` that is not a function's body."""
+        """A one-line group that is not a function's body.
+
+        Args:
+            source: The file being judged.
+            node: The syntax node.
+
+        Yields:
+            The offset and detail of each fault.
+        """
         if (
             node.close is None
             or node.close[0] != node.line
@@ -721,9 +1006,20 @@ class Wsp005(_Gaps):
             yield from self._function_head(source, node, self.DETAIL)
 
     def _inside(self, text, start, end, wanted, detail, trailing_wanted=None):
-        """The gap just inside an opener, and the gap just inside its
-        closer. `start` is the offset after the opener; `end` is the
-        offset of the closer (or, for a part, of its last character).
+        """The gap just inside an opener, and just inside its closer.
+
+        Args:
+            text: The text.
+            start: The offset after the opener.
+            end: The offset of the closer (or, for a part, of its last
+                character).
+            wanted: The whitespace wanted.
+            detail: The finding detail.
+            trailing_wanted: The whitespace wanted before the closer, if
+                different.
+
+        Yields:
+            The offset and detail of each fault.
         """
         inner = text[start:end]  # empty if the closer comes before the opener
         blank = "\n" in inner or not inner.strip()
@@ -761,7 +1057,8 @@ class Wsp005(_Gaps):
             zip(m.groups()[:3], wanted, positions)
         ):
             if index == 2 and not m.group(4):
-                continue  # no `{` on this line: FMT-003 and LAY-003 handle that
+                # no `{` on this line: FMT-003 and LAY-003 handle that
+                continue
             offset = self.fault_offset(where, gap, want)
             if offset is not None:
                 yield offset, detail

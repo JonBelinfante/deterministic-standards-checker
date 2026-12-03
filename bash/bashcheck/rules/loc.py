@@ -23,7 +23,14 @@ def _sort_sensitive_uses(tree) -> list:
 
 
 def _after_last_shopt(body: list):
-    """The top-level statement straight after the last `shopt`, or None."""
+    """The top-level statement straight after the last `shopt`.
+
+    Args:
+        body: The top-level statements.
+
+    Returns:
+        The statement, or None.
+    """
     last_shopt = max(
         (
             index
@@ -40,14 +47,27 @@ def _after_last_shopt(body: list):
 
 
 class Loc001(Rule):
-    """An executable that runs a sort-order or character-range command pins `LC_COLLATE=C` after the `shopt` line."""
+    """An executable that depends on sort order pins the locale.
+
+    A sort-order or character-range command needs `LC_COLLATE=C` pinned
+    after the `shopt` line.
+    """
 
     id = "BSH-LOC-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """A script that runs a command whose output depends on sort order
+        """Judge the locale pin of an executable.
+
+        A script that runs a command whose output depends on sort order
         pins the locale: `export LC_COLLATE=C` is the statement straight
         after the last `shopt`. Libraries are exempt.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         tree = source.outline
         if tree is None or header_of(source).kind == "library":

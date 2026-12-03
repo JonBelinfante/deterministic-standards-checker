@@ -52,7 +52,16 @@ SORT_SENSITIVE = ("awk", "comm", "grep", "join", "sed", "sort", "uniq")
 
 
 def stage_of(source: SourceFile, node: Node, import_ids: set) -> Optional[int]:
-    """Where a top-level statement belongs in the standard's order (an index into STAGES), or None if it belongs nowhere."""
+    """Where a top-level statement belongs in the standard's order.
+
+    Args:
+        source: The file being judged.
+        node: The syntax node.
+        import_ids: The identities of the environment imports.
+
+    Returns:
+        An index into STAGES, or None if it belongs nowhere.
+    """
     if node.kind == "function":
         return 8
     if node.kind == "if":
@@ -76,7 +85,16 @@ FIRST_WORDS = {"shopt": 2, "trap": 9}
 
 
 def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
-    """The stage of a simple top-level command, from its words."""
+    """The stage of a simple top-level command, from its words.
+
+    Args:
+        node: The syntax node.
+        words: The words of the command.
+        import_ids: The identities of the environment imports.
+
+    Returns:
+        An index into STAGES, or None.
+    """
     fixed = EXACT_WORDS.get(
         tuple(words), FIRST_WORDS.get(words[0]) if words else None
     )
@@ -90,7 +108,18 @@ def _simple_stage(node: Node, words: list, import_ids: set) -> Optional[int]:
 def _declaration_stage(
     node: Node, words: list, import_ids: set
 ) -> Optional[int]:
-    """The stage of a `readonly` or `declare` statement: constants and imported values, or the state declarations."""
+    """The stage of a `readonly` or `declare` statement.
+
+    These are constants and imported values, or the state declarations.
+
+    Args:
+        node: The syntax node.
+        words: The words of the command.
+        import_ids: The identities of the environment imports.
+
+    Returns:
+        An index into STAGES, or None.
+    """
     if words[:1] == ["readonly"]:
         return (
             4
@@ -107,14 +136,25 @@ def _declaration_stage(
 
 
 def _sort_sensitive(tree) -> bool:
-    """Whether any command depends on sort order."""
+    """Whether any command depends on sort order.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        True if one does.
+    """
     return any(
         name in SORT_SENSITIVE for _, name, _ in external_commands(tree)
     )
 
 
 class Stx001(Rule):
-    """Top-level order: strict mode, version guard, shopt, locale pin, environment, constants, state, functions, traps, entry point."""
+    """The top level of a script follows the order of the standard.
+
+    Strict mode, version guard, shopt, locale pin, environment,
+    constants, state, functions, traps, entry point.
+    """
 
     id = "BSH-STX-001"
 
@@ -192,7 +232,10 @@ class Stx002(Rule):
 
 
 class Stx003(Rule):
-    """A `main` function is defined, and the file's last command is exactly `main "$@"`."""
+    """A `main` function is defined, and the last command calls it.
+
+    That command is exactly `main "$@"`.
+    """
 
     id = "BSH-STX-003"
 
@@ -228,7 +271,11 @@ class Stx003(Rule):
 
 
 class Stx004(Rule):
-    """Each tier defines its functions: small `log die usage main`; medium adds three; large adds `require_commands`."""
+    """Each tier defines its functions.
+
+    Small: `log die usage main`; medium adds three; large adds
+    `require_commands`.
+    """
 
     id = "BSH-STX-004"
 
@@ -253,7 +300,15 @@ class Stx004(Rule):
 
 
 def _defined_late(fns: dict, graph: dict) -> list[Finding]:
-    """A function defined after a function that calls it."""
+    """A function defined after a function that calls it.
+
+    Args:
+        fns: The functions by name.
+        graph: The calls of each function.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for name, fn in fns.items():
         callers = sorted(
@@ -290,12 +345,23 @@ def _main_not_last(fns: dict) -> list[Finding]:
 
 
 class Stx005(Rule):
-    """Functions are defined before the first function that calls them, and `main` is last."""
+    """Functions come before their first caller, and `main` is last."""
 
     id = "BSH-STX-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Every function is defined before the function that calls it, and `main` is the last function."""
+        """Judge the order of the functions.
+
+        Every function is defined before the function that calls it, and
+        `main` is the last function.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         fns = functions(source)
         if tree is None or len(fns) < 2:
@@ -316,7 +382,10 @@ def _library_tree(source: SourceFile):
 
 
 class Stx101(Rule):
-    """A library's top level contains only function definitions and `readonly` constants."""
+    """The top level of a library is only functions and constants.
+
+    The constants are `readonly`.
+    """
 
     id = "BSH-STX-101"
 
@@ -355,7 +424,7 @@ class Stx101(Rule):
 
 
 class Stx102(Rule):
-    """A library never calls `set`, `exit` or `trap` at the top level."""
+    """A library never calls `set`, `exit` or `trap` at top level."""
 
     id = "BSH-STX-102"
 

@@ -37,7 +37,14 @@ SYMBOLIC_CLAUSE = re.compile(r"^([ugoa]*)([-+=])([rwxXst]*)$")
 
 
 def _operands(args: list[Word]) -> list[Word]:
-    """Arguments that are not options (everything after `--` counts)."""
+    """Arguments that are not options (everything after `--` counts).
+
+    Args:
+        args: The arguments of the command.
+
+    Returns:
+        The operands.
+    """
     out, ended = [], False
     for a in args:
         text = literal(a)
@@ -49,9 +56,17 @@ def _operands(args: list[Word]) -> list[Word]:
 
 
 def _name_built_from_guess(word: Word) -> bool:
-    """Whether a word builds a file name from something guessable
-    (`$$`, `$RANDOM` or `date`) next to a `/` or `.` of its own, so
-    that it looks like a path."""
+    """Whether a word builds a file name from something guessable.
+
+    Something guessable is `$$`, `$RANDOM` or `date`, next to a `/` or
+    `.` of its own.
+
+    Args:
+        word: The word.
+
+    Returns:
+        True if it looks like a path.
+    """
     if not any(_is_guess(p) for p in iter_parts(word.parts)):
         return False
     outside = "".join(
@@ -61,7 +76,14 @@ def _name_built_from_guess(word: Word) -> bool:
 
 
 def _is_guess(p) -> bool:
-    """`$$`, `$RANDOM`, or a command substitution that runs `date`."""
+    """Whether a part is `$$`, `$RANDOM` or a `date` substitution.
+
+    Args:
+        p: The part of a word.
+
+    Returns:
+        True if so.
+    """
     if p.kind == "param":
         return p.text in ("$$", "${$}") or param_name(p) == "RANDOM"
     if p.kind in ("cmdsub", "backtick"):
@@ -76,7 +98,10 @@ def _is_guess(p) -> bool:
 
 
 class Sec001(TreeRule):
-    """Temporary files come from `mktemp` with a template ending in `XXXXXX`; no `/tmp/...` literal."""
+    """Temporary files come from `mktemp` with an `XXXXXX` template.
+
+    There is no `/tmp/...` literal.
+    """
 
     id = "BSH-SEC-001"
 
@@ -111,7 +136,14 @@ class Sec001(TreeRule):
 
     @classmethod
     def _mktemp_findings(cls, node: Node) -> list[Finding]:
-        """A `mktemp` whose template does not end in XXXXXX."""
+        """A `mktemp` whose template does not end in XXXXXX.
+
+        Args:
+            node: The syntax node.
+
+        Returns:
+            The findings.
+        """
         template = cls._template(effective_command(node)[1])
         if template is None or not cls._template_tail(template).endswith(
             "XXXXXX"
@@ -127,7 +159,16 @@ class Sec001(TreeRule):
 
     @staticmethod
     def _template(args: list[Word]) -> Optional[Word]:
-        """The template of a `mktemp` command: its last operand, once options and the directory after `-p` are skipped."""
+        """The template of a `mktemp` command: its last operand.
+
+        Options and the directory after `-p` are skipped.
+
+        Args:
+            args: The arguments of the command.
+
+        Returns:
+            The word, or None.
+        """
         operands = []
         skip = False
         for a in args:
@@ -142,7 +183,16 @@ class Sec001(TreeRule):
 
     @staticmethod
     def _template_tail(template: Word) -> str:
-        """The literal text the template ends with, looking inside a final double-quoted part."""
+        """The literal text the template ends with.
+
+        It looks inside a final double-quoted part.
+
+        Args:
+            template: The template word.
+
+        Returns:
+            The text.
+        """
         for tail in template.parts[-1:]:
             if tail.kind == "lit":
                 return tail.text
@@ -155,10 +205,18 @@ class Sec001(TreeRule):
         return ""
 
     def _guessable_names(self, tree: Outline, templates: set):
-        """A fixed path under /tmp, or a name built from `$$`, `$RANDOM` or
-        `date`. The template of a `mktemp` is not judged for the second:
-        `mktemp` adds the random part, so `$$` in front of it only makes
-        the name easier to read.
+        """A fixed path under /tmp, or a guessable name.
+
+        Something guessable is `$$`, `$RANDOM` or `date`. The template
+        of a `mktemp` is not judged for that: `mktemp` adds the random
+        part, so `$$` in front of it only makes the name easier to read.
+
+        Args:
+            tree: The parsed file.
+            templates: The identities of the `mktemp` templates.
+
+        Yields:
+            The findings.
         """
         for node in tree.walk():
             for word in node.words():
@@ -188,23 +246,50 @@ class Sec001(TreeRule):
 
 
 def _has(args, seen: list, long: str, short: str) -> bool:
-    """The long option (alone or as `--long=value`) or its short form is among the arguments."""
+    """Whether a long option or its short form is among the arguments.
+
+    The long option may be alone or as `--long=value`.
+
+    Args:
+        args: The arguments of the command.
+        seen: The argument texts.
+        long: The long option.
+        short: The short option.
+
+    Returns:
+        True if so.
+    """
     return any(o == long or o.startswith(long + "=") for o in seen) or (
         short and any(has_short_option(a, short) for a in args)
     )
 
 
 class Sec002(CommandRule):
-    """`curl` carries `--fail` and `--max-time`; `-k` and `--insecure` are banned; `wget` carries `--timeout`."""
+    """`curl` and `wget` carry a time limit and never skip certificates.
+
+    `curl` carries `--fail` and `--max-time`; `-k` and `--insecure` are
+    banned; `wget` carries `--timeout`.
+    """
 
     id = "BSH-SEC-002"
     commands = ("curl", "wget")
     external = False
 
     def check_command(self, node, name, args):
-        """`curl` has `--fail` (or `--fail-with-body`) and `--max-time` and
+        """Judge one `curl` or `wget` command.
+
+        `curl` has `--fail` (or `--fail-with-body`) and `--max-time` and
         is never told to skip certificate checks. `wget` has `--timeout`
-        and never `--no-check-certificate`."""
+        and never `--no-check-certificate`.
+
+        Args:
+            node: The syntax node.
+            name: The command name.
+            args: The arguments of the command.
+
+        Yields:
+            The finding, or None.
+        """
         seen = [o for o in (literal(a) for a in args) if o is not None]
         if name == "curl":
             yield from self._curl(node, args, seen)
@@ -275,6 +360,14 @@ class Sec003(TreeRule):
 
     @staticmethod
     def world_writable(mode: str) -> bool:
+        """Whether a file mode lets everyone write.
+
+        Args:
+            mode: The mode, octal or symbolic.
+
+        Returns:
+            True for a world-writable mode.
+        """
         if OCTAL_WRITABLE.match(mode):
             return int(mode[-1]) & 2 != 0
         for clause in mode.split(","):
@@ -323,9 +416,13 @@ class Sec004(TreeRule):
 
 
 class Sec005(CommandRule):
-    """A secret-like variable is not expanded as an argument to an external command (definition 18)."""
+    """A secret-like variable is not an argument to an external command.
 
-    id = "BSH-SEC-005"  # every external command is in scope: `commands` is empty
+    See definition 18.
+    """
+
+    # every external command is in scope: `commands` is empty
+    id = "BSH-SEC-005"
 
     def check_command(self, node, name, args):
         """Judge the file against BSH-SEC-005.
@@ -429,7 +526,14 @@ class Sec007(CommandRule):
 
 
 def _secrets_written(node) -> list[Finding]:
-    """Each secret-like variable among the arguments of a command that writes to a file."""
+    """Each secret-like variable written to a file by a command.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     found = []
     for word in node.words_[1:]:
         for part in expansions(word):
@@ -446,7 +550,10 @@ def _secrets_written(node) -> list[Finding]:
 
 
 class Sec008(TreeRule):
-    """A secret-like variable is not written to a file unless `umask 077` (or stricter) comes earlier in the script."""
+    """A secret is not written to a file without `umask 077`.
+
+    A `umask 077`, or a stricter one, must come earlier in the script.
+    """
 
     id = "BSH-SEC-008"
     MASK = re.compile(r"^0?[0-7]77$")
@@ -479,7 +586,14 @@ class Sec008(TreeRule):
         return outcome
 
     def _restricted_lines(self, tree: Outline) -> list[int]:
-        """The lines of each `umask` that is 077 or stricter."""
+        """The lines of each `umask` that is 077 or stricter.
+
+        Args:
+            tree: The parsed file.
+
+        Returns:
+            The line numbers.
+        """
         return [
             node.line
             for node in calls(tree)

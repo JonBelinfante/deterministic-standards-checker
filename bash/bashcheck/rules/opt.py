@@ -77,7 +77,11 @@ class Opt001(TreeRule):
 
 
 class Opt002(CommandRule):
-    """`shopt` is used only as `shopt -s inherit_errexit` and `shopt -s nullglob`."""
+    """`shopt` only sets `inherit_errexit` or `nullglob`.
+
+    The permitted lines are `shopt -s inherit_errexit` and `shopt -s
+    nullglob`.
+    """
 
     id = "BSH-OPT-002"
     commands = ("shopt",)
@@ -139,13 +143,23 @@ def _after_guard(body: list, guard: int) -> list[Finding]:
 
 
 class Opt003(Rule):
-    """Executables run `shopt -s inherit_errexit` straight after the version guard."""
+    """Executables set `inherit_errexit` after the version guard."""
 
     id = "BSH-OPT-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """An executable has `shopt -s inherit_errexit` straight after the
-        version guard, or anywhere in the file when it has no guard."""
+        """Judge where `inherit_errexit` is set.
+
+        An executable has `shopt -s inherit_errexit` straight after the
+        version guard, or anywhere in the file when it has no guard.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if (
             tree is None

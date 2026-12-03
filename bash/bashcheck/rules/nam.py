@@ -36,7 +36,7 @@ FILE_NAME = re.compile(r"^[a-z][a-z0-9-]*\.sh$")
 
 
 class Nam001(TreeRule):
-    """Functions are `lower_snake_case` (a library's are `lib_name::func`)."""
+    """Functions are `lower_snake_case`, or `lib_name::func`."""
 
     id = "BSH-NAM-001"
 
@@ -71,7 +71,17 @@ class Nam001(TreeRule):
 
 
 def _judged_writes(node) -> list:
-    """The writes of a node, but not a value given to one command (a prefix) or the locale pin the template allows."""
+    """The writes of a node that a naming rule judges.
+
+    A value given to one command (a prefix) and the locale pin the
+    template allows are left out.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The writes.
+    """
     return [
         w
         for w in writes(node)
@@ -100,16 +110,30 @@ def _write_finding(w):
 
 
 class Nam002(TreeRule):
-    """Top-level constants are `UPPER_SNAKE_CASE` and `readonly`; the only mutable ones are RUN_LOG and CLEANUP_PATHS."""
+    """Top-level constants are `UPPER_SNAKE_CASE` and `readonly`.
+
+    The only mutable ones are RUN_LOG and CLEANUP_PATHS.
+    """
 
     id = "BSH-NAM-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Outside functions, a name is UPPER_SNAKE_CASE and a constant is
+        """Judge the names assigned outside functions.
+
+        Outside functions, a name is UPPER_SNAKE_CASE and a constant is
         `readonly`. Prefix assignments, the allowed mutable state and
-        the `LC_COLLATE` pin are skipped."""
+        the `LC_COLLATE` pin are skipped.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for top in tree.script.body:
             if top.kind == "function":
@@ -126,7 +150,19 @@ class Nam002(TreeRule):
 
 
 def _judge_write(fn, w, declared: set) -> list[Finding]:
-    """A `local` declaration must be lower_snake_case; any other write must follow a `local` of the same name."""
+    """Judge one write inside a function.
+
+    A `local` declaration must be lower_snake_case; any other write must
+    follow a `local` of the same name.
+
+    Args:
+        fn: The function node.
+        w: The write.
+        declared: The names declared `local` so far.
+
+    Returns:
+        The findings.
+    """
     if w.how == "local":
         declared.add(w.name)
         misnamed = not LOWER_SNAKE.match(w.name) and w.name != "_"
@@ -152,16 +188,26 @@ def _judge_write(fn, w, declared: set) -> list[Finding]:
 
 
 class Nam003(TreeRule):
-    """Variables assigned inside a function are `local` and `lower_snake_case`."""
+    """Variables set in functions are `local`, `lower_snake_case`."""
 
     id = "BSH-NAM-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Inside a function, every variable set is declared `local` first,
+        """Judge the variables set inside functions.
+
+        Inside a function, every variable set is declared `local` first,
         and is lower_snake_case. `CLEANUP_PATHS`, and `RUN_LOG` inside
         `start_run_log`, are the exceptions.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         outcome = Outcome()
         for fn in (n for n in tree.walk() if n.kind == "function"):
@@ -229,7 +275,10 @@ class Nam004(TreeRule):
 
 
 class Nam005(Rule):
-    """A file name, of an executable or of a library, matches `^[a-z][a-z0-9-]*\\.sh$`."""
+    """A file name is lower case, with hyphens, and ends in `.sh`.
+
+    It matches `^[a-z][a-z0-9-]*\\.sh$`, for an executable or a library.
+    """
 
     id = "BSH-NAM-005"
 
@@ -262,7 +311,14 @@ class Nam005(Rule):
 
 
 def _problem(name: str):
-    """Why the name does not say anything, or None. A single letter is NAM-004's."""
+    """Why the name does not say anything.
+
+    Args:
+        name: The command name.
+
+    Returns:
+        The reason, or None. A single letter is NAM-004's.
+    """
     if len(name) == 1:
         return None
     return _underscore_problem(name) or _word_problem(name)
@@ -287,7 +343,10 @@ def _word_problem(name: str):
 
 
 class Nam006(TreeRule):
-    """Every word of a function name is at least three letters, or on the short list; no `x1`; no edge underscores."""
+    """Every word of a function name is long enough, or listed.
+
+    The least length is three letters. No `x1`, and no edge underscores.
+    """
 
     id = "BSH-NAM-006"
 
@@ -322,7 +381,10 @@ class Nam006(TreeRule):
 
 
 class Nam007(TreeRule):
-    """A function name has none of the vague words (`stuff`, `helper`, `foo`, ...)."""
+    """A function name has none of the vague words.
+
+    Such words are `stuff`, `helper`, `foo` and the like.
+    """
 
     id = "BSH-NAM-007"
 

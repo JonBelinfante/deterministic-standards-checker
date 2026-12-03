@@ -61,13 +61,30 @@ def _command(node, name):
 
 
 def _first_statement(fn):
-    """The first statement of a function after its `local` lines, or None."""
+    """The first statement of a function after its `local` lines.
+
+    Args:
+        fn: The function node.
+
+    Returns:
+        The statement, or None.
+    """
     statements = after_locals(function_body(fn))
     return statements[0] if statements else None
 
 
 def _assignments(node, message: str) -> list:
-    """Each assignment of RUN_LOG in one node, as a finding with the message; a write already seen is not repeated."""
+    """Each assignment of RUN_LOG in one node, as a finding.
+
+    A write already seen is not repeated.
+
+    Args:
+        node: The syntax node.
+        message: The finding message.
+
+    Returns:
+        The findings.
+    """
     findings, seen = [], set()
     for word in assignment_words(node):
         if assigned_name(word) == "RUN_LOG":
@@ -97,12 +114,23 @@ def _start_findings(main) -> list[Finding]:
 
 
 class Obs001(Rule):
-    """`main` calls `start_run_log "$@"` first, and it is the canonical function."""
+    """`main` calls the canonical `start_run_log "$@"` first."""
 
     id = "BSH-OBS-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """`start_run_log` is the canonical text, and `main` calls it as its first statement."""
+        """Judge `start_run_log` and the call to it.
+
+        `start_run_log` is the canonical text, and `main` calls it as
+        its first statement.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         fns = functions(source)
         main, starter = fns.get("main"), fns.get("start_run_log")
         if main is None and starter is None:
@@ -154,7 +182,16 @@ def _declaration_findings(declaration) -> list[Finding]:
 
 
 def _imported(tree) -> Outcome:
-    """A script that imports `runtime.sh` neither declares nor assigns `RUN_LOG`: that file owns it."""
+    """Judge a script that imports `runtime.sh`.
+
+    It neither declares nor assigns `RUN_LOG`: that file owns it.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        What the rule found.
+    """
     findings = []
     for node in tree.walk():
         findings += _assignments(
@@ -164,13 +201,27 @@ def _imported(tree) -> Outcome:
 
 
 class Obs002(Rule):
-    """`RUN_LOG` is declared at the top as `declare RUN_LOG=''` and assigned only inside `start_run_log`."""
+    """`RUN_LOG` is declared at the top and assigned in one function.
+
+    The declaration is `declare RUN_LOG=''`; only `start_run_log`
+    assigns it.
+    """
 
     id = "BSH-OBS-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """`RUN_LOG` is declared once at the top level as `declare
-        RUN_LOG=''` and assigned only inside `start_run_log`."""
+        """Judge where `RUN_LOG` is declared and assigned.
+
+        `RUN_LOG` is declared once at the top level as `declare
+        RUN_LOG=''` and assigned only inside `start_run_log`.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
@@ -191,7 +242,17 @@ class Obs002(Rule):
 
 
 def _call_findings(node) -> tuple:
-    """(whether the call is a logging call, its findings): `log` with a literal level and one message, no `logger`."""
+    """Judge one command as a logging call.
+
+    `log` takes a literal level and one message, and `logger` is not
+    used.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        Whether the call is a logging call, and its findings.
+    """
     if command_name(node) == "log":
         level = literal(node.words_[1]) if len(node.words_) > 1 else None
         bad = len(node.words_) != 3 or level not in LEVELS
@@ -213,7 +274,14 @@ def _call_findings(node) -> tuple:
 
 
 def _run_log_writes(node) -> list[Finding]:
-    """A redirection into RUN_LOG anywhere but inside `log`."""
+    """A redirection into RUN_LOG anywhere but inside `log`.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     if enclosing_function(node) == "log":
         return []
     return [
@@ -231,16 +299,27 @@ def _run_log_writes(node) -> list[Finding]:
 
 
 class Obs003(TreeRule):
-    """All logging goes through `log LEVEL MESSAGE`, with a literal level."""
+    """All logging goes through `log LEVEL MESSAGE`, level literal."""
 
     id = "BSH-OBS-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Every `log` call takes a literal level (INFO, WARN or ERROR) and
+        """Judge every logging call and write to `RUN_LOG`.
+
+        Every `log` call takes a literal level (INFO, WARN or ERROR) and
         one message; `logger` is not used; and nothing writes to
-        `RUN_LOG` except `log` itself."""
+        `RUN_LOG` except `log` itself.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in calls(tree):
             applies, found = _call_findings(node)
@@ -251,7 +330,15 @@ class Obs003(TreeRule):
 
 
 def _trap_findings(source: SourceFile, tree) -> list[Finding]:
-    """The first trap (outside `trap_signals`) is the canonical ERR trap."""
+    """The first trap outside `trap_signals` is the ERR trap.
+
+    Args:
+        source: The file being judged.
+        tree: The parsed file.
+
+    Returns:
+        The findings.
+    """
     traps = sorted(
         (
             n
@@ -277,7 +364,7 @@ def _trap_findings(source: SourceFile, tree) -> list[Finding]:
 
 
 class Obs004(Rule):
-    """The first trap is the canonical ERR trap, and `on_error` is the canonical function."""
+    """The ERR trap comes first, and `on_error` is canonical."""
 
     id = "BSH-OBS-004"
 
@@ -325,14 +412,27 @@ def _end_findings(cleanup) -> list[Finding]:
 
 
 class Obs005(Rule):
-    """`cleanup`, the EXIT handler, ends the run through `end_run_log`, which is the canonical function."""
+    """`cleanup` ends the run through the canonical `end_run_log`.
+
+    `cleanup` is the EXIT handler.
+    """
 
     id = "BSH-OBS-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """The first statement of `cleanup` after its `local` lines is
+        """Judge `cleanup` and `end_run_log`.
+
+        The first statement of `cleanup` after its `local` lines is
         `end_run_log "${status}"`, and a function named `end_run_log` in
-        the file is the canonical text."""
+        the file is the canonical text.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         fns = functions(source)
         cleanup, ender = fns.get("cleanup"), fns.get("end_run_log")
         if cleanup is None and ender is None:
@@ -352,7 +452,16 @@ class Obs005(Rule):
 
 
 def _is_work_function(name: str, called: set) -> bool:
-    """Called by `main`, and not `main`, `usage`, a canonical function, or a `require_*` or `check_*`."""
+    """Whether a function does the work of the script.
+
+    Args:
+        name: The command name.
+        called: The functions that `main` calls.
+
+    Returns:
+        True if `main` calls it and it is not `main`, `usage`, a
+        canonical function, or a `require_*` or `check_*`.
+    """
     return not (
         name == "main"
         or name not in called
@@ -363,7 +472,14 @@ def _is_work_function(name: str, called: set) -> bool:
 
 
 def _logs_info(first) -> bool:
-    """`log INFO "literal message"`."""
+    """Whether a statement is `log INFO "literal message"`.
+
+    Args:
+        first: The statement.
+
+    Returns:
+        True if it is.
+    """
     return (
         _command(first, "log")
         and len(first.words_) == 3
@@ -373,15 +489,27 @@ def _logs_info(first) -> bool:
 
 
 class Obs006(Rule):
-    """Each work function that `main` calls logs an INFO line when it starts (definition 16)."""
+    """Each work function of `main` logs an INFO line at its start.
+
+    See definition 16.
+    """
 
     id = "BSH-OBS-006"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """In a large script, each work function that `main` calls (not
+        """Judge the first statement of each work function.
+
+        In a large script, each work function that `main` calls (not
         `usage`, the canonical functions, or `require_*` and `check_*`)
         logs a literal INFO line as its first statement after its
         `local` lines.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         fns = functions(source)
         main = fns.get("main")
@@ -445,7 +573,14 @@ class Obs007(TreeRule):
 
 
 def _entry(body):
-    """The index of the last top-level `main "$@"`, or None."""
+    """Find the last top-level `main "$@"`.
+
+    Args:
+        body: The top-level statements.
+
+    Returns:
+        Its index, or None.
+    """
     return next(
         (
             index
@@ -457,7 +592,15 @@ def _entry(body):
 
 
 def _indexes(body, wanted) -> list[int]:
-    """The indexes of the top-level simple commands that `wanted` accepts."""
+    """The indexes of the top-level simple commands that are accepted.
+
+    Args:
+        body: The top-level statements.
+        wanted: The test of a command.
+
+    Returns:
+        The indexes.
+    """
     return [
         index
         for index, node in enumerate(body)
@@ -479,7 +622,15 @@ def _canonical_findings(source: SourceFile) -> list[Finding]:
 
 
 def _missing_call(body, entry) -> Finding:
-    """Reported at `main "$@"`, or at line 1 when there is none."""
+    """Report a missing `trap_signals` call.
+
+    Args:
+        body: The top-level statements.
+        entry: The index of `main "$@"`, or None.
+
+    Returns:
+        A finding at `main "$@"`, or at line 1 when there is none.
+    """
     where = body[entry] if entry is not None else None
     return Finding(
         where.line if where else 1,
@@ -489,7 +640,18 @@ def _missing_call(body, entry) -> Finding:
 
 
 def _misplaced(body, calls_at: list, entry) -> list[Finding]:
-    """A `trap_signals` call before the last top-level `trap`, or after `main "$@"`."""
+    """A `trap_signals` call in the wrong place.
+
+    That is before the last top-level `trap`, or after `main "$@"`.
+
+    Args:
+        body: The top-level statements.
+        calls_at: The indexes of the calls.
+        entry: The index of `main "$@"`, or None.
+
+    Returns:
+        The findings.
+    """
     traps = _indexes(body, lambda n: effective_command(n)[0] == "trap")
     return [
         Finding(
@@ -503,16 +665,29 @@ def _misplaced(body, calls_at: list, entry) -> list[Finding]:
 
 
 class Obs008(Rule):
-    """A script calls `trap_signals` after its two traps and before `main "$@"`, so a signal ends the log neatly."""
+    """A script calls `trap_signals` between its traps and `main "$@"`.
+
+    So a signal ends the log neatly.
+    """
 
     id = "BSH-OBS-008"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """The top-level statement `trap_signals` (no arguments) comes
+        """Judge the call to `trap_signals` and the signal functions.
+
+        The top-level statement `trap_signals` (no arguments) comes
         after the last `trap` command and before `main "$@"`. A missing
         call is reported at `main "$@"`, or at line 1 when there is
         none. `on_signal` and `trap_signals`, when the file defines
-        them, are the canonical text."""
+        them, are the canonical text.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()

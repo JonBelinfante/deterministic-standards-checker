@@ -43,7 +43,10 @@ def _in_subshell(node: Node) -> bool:
 
 
 class Sub001(TreeRule):
-    """`cd` appears only inside a subshell or a command substitution. No `pushd` or `popd`."""
+    """`cd` appears only inside a subshell or a command substitution.
+
+    No `pushd` or `popd`.
+    """
 
     id = "BSH-SUB-001"
 
@@ -119,7 +122,14 @@ class Sub002(TreeRule):
 
 
 def _pid_word(follower):
-    """The `pid=$!` assignment that follows a background job, or None."""
+    """The `pid=$!` assignment that follows a background job.
+
+    Args:
+        follower: The statement after the job.
+
+    Returns:
+        The word, or None.
+    """
     if (
         follower is not None
         and follower.kind == "simple"
@@ -154,9 +164,18 @@ def _declared_local(scope: Node, before: Node, name: str) -> bool:
 
 
 def _waited_for(scope: Node, name: str) -> bool:
-    """Whether `scope` waits for the background job whose process ID is
-    in `name`, by `wait "${name}"` as a condition or on the left of
-    `||` or `&&`."""
+    """Whether a scope waits for the background job.
+
+    The wait is `wait "${name}"` as a condition or on the left of `||`
+    or `&&`.
+
+    Args:
+        scope: The node to search.
+        name: The variable that holds the process ID.
+
+    Returns:
+        True if it does.
+    """
     target = f'"${{{name}}}"'
     return any(
         _node_waits(node, target)
@@ -171,7 +190,16 @@ def _is_wait(n: Node, target: str) -> bool:
 
 
 def _node_waits(n: Node, target: str) -> bool:
-    """A condition of an `if`, `while` or `until` that is the `wait`, or a `wait` on the left of `||` or `&&`."""
+    """Whether a node waits for the job as a condition.
+
+    Args:
+        n: The node.
+        target: The variable that holds the process ID.
+
+    Returns:
+        True for a condition of an `if`, `while` or `until` that is the
+        `wait`, or a `wait` on the left of `||` or `&&`.
+    """
     if n.kind in ("if", "while", "until"):
         conds = (
             [branch.cond for branch in n.branches]
@@ -185,7 +213,11 @@ def _node_waits(n: Node, target: str) -> bool:
 
 
 class Sub003(TreeRule):
-    """A background job is followed by `pid=$!` into a `local`, and the same function waits for it (definition 15)."""
+    """A background job is recorded in a `local` and waited for.
+
+    `pid=$!` follows the job, and the same function waits for it
+    (definition 15).
+    """
 
     id = "BSH-SUB-003"
 
@@ -262,7 +294,14 @@ class Sub003(TreeRule):
 
 
 def _bounds(body: list) -> tuple:
-    """(the index of the last function, the index of `main "$@"` or the end): the traps go between them."""
+    """Find the part of the top level where the traps go.
+
+    Args:
+        body: The top-level statements.
+
+    Returns:
+        The index of the last function, and of `main "$@"` or the end.
+    """
     last_function = max(
         (index for index, node in enumerate(body) if node.kind == "function"),
         default=-1,
@@ -284,14 +323,27 @@ def _placed(body: list, node, bounds: tuple) -> bool:
 
 
 class Sub004(Rule):
-    """The only traps are the two canonical lines, after the functions and before `main "$@"`."""
+    """The only traps are the two canonical lines, in their place.
+
+    They come after the functions and before `main "$@"`.
+    """
 
     id = "BSH-SUB-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Only the two canonical traps are used (ERR and EXIT), both after
+        """Judge the traps of the script.
+
+        Only the two canonical traps are used (ERR and EXIT), both after
         the functions and before `main "$@"`, and the EXIT trap is
-        present."""
+        present.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
@@ -313,7 +365,18 @@ class Sub004(Rule):
         bounds: tuple,
         canonical: tuple,
     ) -> tuple:
-        """(findings, whether the EXIT trap is among them) for every trap outside `trap_signals`, in order."""
+        """Judge every trap outside `trap_signals`, in order.
+
+        Args:
+            source: The file being judged.
+            tree: The parsed file.
+            body: The top-level statements.
+            bounds: The part of the top level where the traps go.
+            canonical: The two canonical trap lines.
+
+        Returns:
+            The findings, and whether the EXIT trap is among the traps.
+        """
         findings = []
         has_exit = False
         traps = (

@@ -27,7 +27,14 @@ STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
 
 def _expansion_findings(tree) -> list[Finding]:
-    """A later variable or an `@` transform in an expansion."""
+    """A later variable or an `@` transform in an expansion.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for part, _ in tree.parts():
         if part.kind != "param":
@@ -67,7 +74,14 @@ def _assignment_findings(tree) -> list[Finding]:
 
 
 def _command_findings(node) -> list[Finding]:
-    """A `shopt` name or a command option that needs a Bash newer than 5.0."""
+    """A `shopt` name or command option that needs a newer Bash.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     findings = []
     name, args = effective_command(node)
     if name == "shopt":
@@ -94,14 +108,25 @@ def _command_findings(node) -> list[Finding]:
 
 
 class Ver001(Rule):
-    """No syntax, builtin option, special variable or `shopt` introduced after Bash 5.0."""
+    """No syntax or builtin feature introduced after Bash 5.0.
+
+    That covers options, special variables and `shopt` names.
+    """
 
     id = "BSH-VER-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report anything that needs a Bash newer than 5.0: later
-        variables, `@` transforms, `shopt` names and command options,
-        each found in an expansion, an assignment or a command.
+        """Report anything that needs a Bash newer than 5.0.
+
+        Later variables, `@` transforms, `shopt` names and command
+        options, each found in an expansion, an assignment or a command.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         tree = source.outline
         if tree is None or not tree.script.body:
@@ -117,7 +142,14 @@ class Ver001(Rule):
 
 
 def _strict_mode_index(body: list):
-    """The index of the top-level `set -Eeuo pipefail`, or None."""
+    """Find the top-level `set -Eeuo pipefail`.
+
+    Args:
+        body: The top-level statements.
+
+    Returns:
+        Its index, or None.
+    """
     return next(
         (
             index
@@ -133,7 +165,19 @@ def _strict_mode_index(body: list):
 def _guard_findings(
     source: SourceFile, body: list, index: int
 ) -> list[Finding]:
-    """The statement after `set -Eeuo pipefail` must be the canonical version guard."""
+    """The statement after strict mode must be the canonical guard.
+
+    The statement after `set -Eeuo pipefail` must be the canonical
+    version guard.
+
+    Args:
+        source: The file being judged.
+        body: The top-level statements.
+        index: The index of the strict mode line.
+
+    Returns:
+        The findings.
+    """
     if index + 1 >= len(body):
         return [
             Finding(
@@ -155,7 +199,10 @@ def _guard_findings(
 
 
 class Ver002(Rule):
-    """The first command after `set -Eeuo pipefail` is the canonical version guard."""
+    """The command after `set -Eeuo pipefail` is the version guard.
+
+    It is the canonical text.
+    """
 
     id = "BSH-VER-002"
 

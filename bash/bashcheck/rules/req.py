@@ -19,7 +19,14 @@ NAME = re.compile(r"^[A-Za-z0-9._+\-]+$")
 
 
 def _problem(words: list):
-    """What is wrong with the words of a `# Requires:` line, or None."""
+    """What is wrong with the words of a `# Requires:` line.
+
+    Args:
+        words: The words of the command.
+
+    Returns:
+        The reason, or None.
+    """
     if not words:
         return (
             "the `# Requires:` line is empty; write `none` if nothing "
@@ -38,7 +45,11 @@ def _problem(words: list):
 
 
 class Req001(Rule):
-    """The header has a `# Requires:` line: commands, space-separated, in alphabetical order, or `none`."""
+    """The header has a `# Requires:` line in the standard form.
+
+    It lists commands, space-separated, in alphabetical order, or
+    `none`.
+    """
 
     id = "BSH-REQ-001"
 
@@ -67,7 +78,15 @@ class Req001(Rule):
 
 
 def used_names(tree) -> set[str]:
-    """Commands the script runs, plus the names it hands to `find -exec` and `xargs` (listing those is allowed)."""
+    """The commands the script uses.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The commands it runs, plus the names it hands to `find -exec`
+        and `xargs` (listing those is allowed).
+    """
     names = {name for _, name, _ in external_commands(tree)}
     for node in calls(tree):
         name, args = effective_command(node)
@@ -80,7 +99,14 @@ def used_names(tree) -> set[str]:
 
 
 def _exec_names(texts: list) -> set[str]:
-    """The command named after `-exec`, `-execdir`, `-ok` or `-okdir`."""
+    """The commands named after `-exec`, `-execdir`, `-ok` or `-okdir`.
+
+    Args:
+        texts: The argument texts.
+
+    Returns:
+        The names.
+    """
     return {
         texts[index + 1]
         for index, t in enumerate(texts)
@@ -91,13 +117,20 @@ def _exec_names(texts: list) -> set[str]:
 
 
 def _xargs_names(texts: list) -> set[str]:
-    """The command `xargs` runs: its first word that is not an option."""
+    """The command `xargs` runs: its first word that is not an option.
+
+    Args:
+        texts: The argument texts.
+
+    Returns:
+        A set holding the name, or empty.
+    """
     rest = [t for t in texts if t is not None and not t.startswith("-")]
     return set(rest[:1])
 
 
 class Req002(Rule):
-    """Every external command the script runs is listed (definition 17)."""
+    """Every external command the script runs is listed (see 17)."""
 
     id = "BSH-REQ-002"
 
@@ -131,7 +164,10 @@ class Req002(Rule):
 
 
 class Req003(Rule):
-    """Every listed command is used (definition 17, with `-exec` and `xargs` names counted as used)."""
+    """Every listed command is used (definition 17).
+
+    Names given to `-exec` and `xargs` count as used.
+    """
 
     id = "BSH-REQ-003"
 
@@ -163,7 +199,14 @@ class Req003(Rule):
 
 
 def _after_loop(statements: list) -> list:
-    """The statements after the argument loop, or none when `main` has no loop."""
+    """The statements after the argument loop.
+
+    Args:
+        statements: The statements in order.
+
+    Returns:
+        The statements, or none when `main` has no loop.
+    """
     loop = next(
         (
             index
@@ -176,7 +219,16 @@ def _after_loop(statements: list) -> list:
 
 
 def _first_after_checks(after: list):
-    """The first statement that is neither a check of the arguments (an and-or list) nor `check_environment`."""
+    """The first statement that is not an argument check.
+
+    An argument check is an and-or list, or `check_environment`.
+
+    Args:
+        after: The statements after the loop.
+
+    Returns:
+        The statement, or None.
+    """
     index = 0
     while index < len(after) and (
         after[index].kind == "andor"
@@ -187,7 +239,15 @@ def _first_after_checks(after: list):
 
 
 def _calls_with_list(first, listed) -> bool:
-    """`require_commands` with exactly the `# Requires:` list."""
+    """Whether a statement calls `require_commands` with the list.
+
+    Args:
+        first: The statement.
+        listed: The commands listed.
+
+    Returns:
+        True if the list is exactly the `# Requires:` list.
+    """
     if (
         first is None
         or not _calls(first, "require_commands")
@@ -198,14 +258,27 @@ def _calls_with_list(first, listed) -> bool:
 
 
 class Req004(Rule):
-    """`main` calls `require_commands` with exactly the `Requires:` list, straight after the argument loop."""
+    """`main` calls `require_commands` with the `Requires:` list.
+
+    The call comes straight after the argument loop.
+    """
 
     id = "BSH-REQ-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """After the argument loop, the only statements before the call are
+        """Judge the call to `require_commands`.
+
+        After the argument loop, the only statements before the call are
         the check of the positional arguments (an and-or list) and the
-        call to `check_environment`."""
+        call to `check_environment`.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         main = functions(source).get("main")
         if main is None:
             return Outcome()

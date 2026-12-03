@@ -28,13 +28,27 @@ from bashcheck.statements import assigned_name, assignment_words, words_of
 from bashcheck.rules.base import Finding, Outcome, Rule
 
 FORM = (
-    'a library is imported with `source "PATH"`: one argument, no redirect, and PATH is `"./dir/name.sh"` (or `"../..."`), '
-    '`"${SCRIPT_DIR}dir/name.sh"` or `"${NAME_DIR}/dir/name.sh"`, made of `.`, `..` and lower-case folder names, then a `name.sh` file'
+    'a library is imported with `source "PATH"`: one argument, no '
+    'redirect, and PATH is `"./dir/name.sh"` (or `"../..."`), '
+    '`"${SCRIPT_DIR}dir/name.sh"` or `"${NAME_DIR}/dir/name.sh"`, made '
+    'of `.`, `..` and lower-case folder names, then a `name.sh` file'
 )
 
 
 def _finding(node, top: set, imported: set):
-    """What is wrong with one import attempt: not at the top level, not one of the forms, or its variable not imported."""
+    """What is wrong with one import attempt.
+
+    It may not be at the top level, not one of the forms, or its
+    variable not imported.
+
+    Args:
+        node: The syntax node.
+        top: The identities of the top-level statements.
+        imported: The imported variable names.
+
+    Returns:
+        The finding, or None.
+    """
     variable = import_directory_variable(node)
     if id(node) not in top:
         return Finding(
@@ -57,7 +71,10 @@ def _finding(node, top: set, imported: set):
 
 
 class Lib001(Rule):
-    """A library is imported only by a top-level `source "PATH"` line of one of the three permitted forms."""
+    """A library is imported only in one of the three permitted forms.
+
+    The import is a top-level `source "PATH"` line.
+    """
 
     id = "BSH-LIB-001"
 
@@ -105,7 +122,10 @@ def _before_script_name(tree, declaration) -> bool:
 
 
 class Lib002(Rule):
-    """`SCRIPT_DIR` is declared once, as the standard writes it, after `SCRIPT_NAME`, by a script that uses it to import."""
+    """`SCRIPT_DIR` is declared once, as the standard writes it.
+
+    It follows `SCRIPT_NAME`, in a script that uses it to import.
+    """
 
     id = "BSH-LIB-002"
 
@@ -143,7 +163,19 @@ class Lib002(Rule):
     def _declaration_findings(
         self, tree, position: int, node
     ) -> list[Finding]:
-        """One `SCRIPT_DIR` declaration: its form, that it is the only one, and that it follows `SCRIPT_NAME`."""
+        """What is wrong with one `SCRIPT_DIR` declaration.
+
+        Its form, that it is the only one, and that it follows
+        `SCRIPT_NAME`.
+
+        Args:
+            tree: The parsed file.
+            position: The place of the statement in the file.
+            node: The syntax node.
+
+        Returns:
+            The findings.
+        """
         found = []
         if words_of(node) != SCRIPT_DIR_DECLARATION or node.assigns:
             found.append(
@@ -174,7 +206,16 @@ class Lib002(Rule):
 
 
 def _call_findings(calls: list, listed: list) -> tuple:
-    """(a finding for each stem called but not listed, the stems called, each once)."""
+    """Compare the stems a library calls with the stems it lists.
+
+    Args:
+        calls: The foreign calls.
+        listed: The stems listed.
+
+    Returns:
+        A finding for each stem called but not listed, and the stems
+        called, each once.
+    """
     found, called = [], []
     for node, stem in calls:
         if stem not in called:
@@ -229,15 +270,27 @@ def _form_findings(listed: list, own: tuple, line: int) -> list:
 
 
 class Lib003(Rule):
-    """A library declares the libraries it calls in `# Depends:`; an executable has no such line."""
+    """A library declares the libraries it calls in `# Depends:`.
+
+    An executable has no such line.
+    """
 
     id = "BSH-LIB-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """The line lists well-formed stems, alphabetically, each once and
+        """Judge the `# Depends:` line against the libraries called.
+
+        The line lists well-formed stems, alphabetically, each once and
         not the library's own; every foreign stem the library calls is
         listed and every stem listed is called. A library that calls no
         other library has no line.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         tree = source.outline
         field = header_of(source).field("Depends")
@@ -305,12 +358,23 @@ def _difference(source: SourceFile):
 
 
 class Lib004(Rule):
-    """The file named `runtime.sh` is the standard's runtime library, word for word."""
+    """`runtime.sh` is the standard's runtime library, word for word."""
 
     id = "BSH-LIB-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Comments and blank lines are ignored; the first line of code that differs is reported."""
+        """Judge `runtime.sh` against the standard's text.
+
+        Comments and blank lines are ignored; the first line of code
+        that differs is reported.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         if not is_runtime_path(source.path) or source.outline is None:
             return Outcome()
         if header_of(source).kind != "library":
@@ -330,7 +394,14 @@ class Lib004(Rule):
 
 
 def _import_findings(runtime: list) -> list[Finding]:
-    """Each import of runtime.sh must be the one canonical line, and only one."""
+    """Each import of runtime.sh must be the one canonical line, once.
+
+    Args:
+        runtime: The imports of runtime.sh.
+
+    Returns:
+        The findings.
+    """
     findings = []
     for position, node in enumerate(runtime):
         if (
@@ -354,10 +425,17 @@ def _import_findings(runtime: list) -> list[Finding]:
 
 
 def _carried(tree) -> list:
-    """What the import supplies must not be defined again: a function,
-    or `RUN_LOG_DIR` and `INTEGER_PATTERN`, which `runtime.sh` makes
-    read-only (a second `readonly` would stop the script). OBS-002
-    and ERR-007 judge the rest.
+    """What the import supplies must not be defined again.
+
+    That is a function, or `RUN_LOG_DIR` and `INTEGER_PATTERN`, which
+    `runtime.sh` makes read-only (a second `readonly` would stop the
+    script). OBS-002 and ERR-007 judge the rest.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The findings.
     """
     findings = []
     for node in tree.script.body:
@@ -385,7 +463,10 @@ def _carried(tree) -> list:
 
 
 class Lib005(Rule):
-    """`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once, as the first import."""
+    """`runtime.sh` is imported only in one way, once and first.
+
+    The line is `source "${SCRIPT_DIR}runtime.sh"`.
+    """
 
     id = "BSH-LIB-005"
 

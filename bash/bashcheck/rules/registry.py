@@ -333,5 +333,9 @@ RULE_CLASSES = [
 
 
 def all_rules() -> list[Rule]:
-    """One instance of each rule, in rule ID order."""
+    """One instance of each rule, in rule ID order.
+
+    Returns:
+        The rules.
+    """
     return sorted((cls() for cls in RULE_CLASSES), key=lambda rule: rule.id)

@@ -1,5 +1,8 @@
 # python-kind: library
-"""PIP: pipelines and chains (PIP-001, 002, 004, 005, 006). PIP-003 does not exist in the standard."""
+"""PIP: pipelines and chains (PIP-001, 002, 004, 005, 006).
+
+PIP-003 does not exist in the standard.
+"""
 from __future__ import annotations
 
 __all__ = ["LOOPS", "Pip001", "Pip002", "Pip004", "Pip005", "Pip006"]
@@ -14,7 +17,16 @@ LOOPS = ("while", "until", "for", "select")
 
 
 def _rest_is_empty(source: SourceFile, line: int, column: int) -> bool:
-    """True if nothing but a comment follows the pipe at this position."""
+    """Whether nothing but a comment follows the pipe at this position.
+
+    Args:
+        source: The file being judged.
+        line: The line number.
+        column: The column.
+
+    Returns:
+        True if nothing else follows.
+    """
     text = (
         source.lines[line - 1]
         .encode("utf-8")[column:]
@@ -30,7 +42,10 @@ def _indent(source: SourceFile, line: int) -> int:
 
 
 class Pip001(TreeRule):
-    """A pipeline of more than two stages has one stage per line, `|` at the end of each line, next stage indented."""
+    """A pipeline of more than two stages has one stage on each line.
+
+    `|` ends each line and the next stage is indented.
+    """
 
     id = "BSH-PIP-001"
 
@@ -62,9 +77,9 @@ class Pip001(TreeRule):
                         "the `|` is not at the end of its line",
                     )
                     break
-                follower = node.stages[
-                    index + 1
-                ]  # a pipe that ends its line leaves the next stage on a later line
+                # a pipe that ends its line leaves the next stage on a
+                # later line
+                follower = node.stages[index + 1]
                 if follower.col != base + 3:
                     fault = (
                         follower.line,
@@ -146,7 +161,15 @@ class Pip004(TreeRule):
 
 
 def _is_cat_of_one_file(first) -> bool:
-    """`cat file` with one argument that is not an option and no redirection."""
+    """Whether a stage is `cat file` and nothing more.
+
+    Args:
+        first: The first stage.
+
+    Returns:
+        True for one argument that is not an option, with no
+        redirection.
+    """
     if first.kind != "simple" or first.redirs:
         return False
     name, args = effective_command(first)
@@ -193,7 +216,7 @@ class Pip005(TreeRule):
 
 
 class Pip006(TreeRule):
-    """A loop is never a pipeline stage, and there is no process substitution."""
+    """No loop as a pipeline stage, and no process substitution."""
 
     id = "BSH-PIP-006"
 

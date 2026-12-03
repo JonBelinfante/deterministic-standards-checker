@@ -27,11 +27,16 @@ _WORDS = re.compile(
 
 
 def _first_writes(tree: Outline):
-    """(the first write of each variable worth checking, the names that
-    are exported).
+    """Find the first write of each variable worth checking.
 
-    A prefix assignment (`X=1 cmd`) and an export are not checked,
-    nor are `_` and `IFS`.
+    A prefix assignment (`X=1 cmd`) and an export are not checked, nor
+    are `_` and `IFS`.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        Those writes, and the names that are exported.
     """
     first: dict[str, object] = {}
     exported: set[str] = set()
@@ -50,7 +55,7 @@ def _first_writes(tree: Outline):
 
 
 class Unu001(TreeRule):
-    """Every variable that is assigned or declared is also read somewhere in the file."""
+    """Every variable assigned or declared is also read in the file."""
 
     id = "BSH-UNU-001"
 
@@ -89,12 +94,29 @@ class Unu001(TreeRule):
 
     @classmethod
     def _names_read(cls, tree: Outline) -> set[str]:
-        """Every name the file reads: in an expansion, in arithmetic, or as the operand of `[[ -v name ]]`."""
+        """Every name the file reads.
+
+        It may be read in an expansion, in arithmetic, or as the operand
+        of `[[ -v name ]]`.
+
+        Args:
+            tree: The parsed file.
+
+        Returns:
+            The names.
+        """
         return cls._part_names(tree) | cls._node_names(tree)
 
     @staticmethod
     def _part_names(tree: Outline) -> set[str]:
-        """The names read in an expansion (and in its subscript) and in `$(( ))`."""
+        """The names read in an expansion and in `$(( ))`.
+
+        Args:
+            tree: The parsed file.
+
+        Returns:
+            The names.
+        """
         read: set[str] = set()
         for part, _ in tree.parts():
             if part.kind == "param":
@@ -113,7 +135,16 @@ class Unu001(TreeRule):
 
     @classmethod
     def _node_names(cls, tree: Outline) -> set[str]:
-        """The names read in `(( ))`, in a C-style `for` header, and by `[[ -v name ]]`."""
+        """The names read in `(( ))`, `for` headers and `[[ -v ]]`.
+
+        The `for` header is the C-style one.
+
+        Args:
+            tree: The parsed file.
+
+        Returns:
+            The names.
+        """
         read: set[str] = set()
         for node in tree.walk():
             if node.kind == "arith":
@@ -126,7 +157,14 @@ class Unu001(TreeRule):
 
     @staticmethod
     def _tested_with_v(node) -> set[str]:
-        """The names tested with `-v` in a `[[ ]]` test."""
+        """The names tested with `-v` in a `[[ ]]` test.
+
+        Args:
+            node: The syntax node.
+
+        Returns:
+            The names.
+        """
         words = [getattr(i, "text", "") for i in node.items]
         return {
             words[i + 1].strip("\"'")
@@ -136,7 +174,14 @@ class Unu001(TreeRule):
 
 
 def _called(tree: Outline) -> set[str]:
-    """The functions called by another function, and those a `trap` names."""
+    """The functions called by another function, or named by a `trap`.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        The names.
+    """
     called: set[str] = set(trap_handlers(tree))
     for owner, names in call_graph(tree).items():
         called |= {n for n in names if n != owner}
@@ -144,7 +189,10 @@ def _called(tree: Outline) -> set[str]:
 
 
 class Unu002(Rule):
-    """Every function is called at least once, or is named by a `trap`. Libraries are exempt."""
+    """Every function is called at least once, or is named by a `trap`.
+
+    Libraries are exempt.
+    """
 
     id = "BSH-UNU-002"
 
@@ -175,7 +223,15 @@ class Unu002(Rule):
 
 
 def _after_terminators(statements: list) -> tuple:
-    """(whether the list has a terminator, a finding for each statement that follows one)."""
+    """Find the statements that follow a terminator.
+
+    Args:
+        statements: The statements in order.
+
+    Returns:
+        Whether the list has a terminator, and a finding for each
+        statement after one.
+    """
     ends = [
         i
         for i, stmt in enumerate(statements)
@@ -195,7 +251,10 @@ def _after_terminators(statements: list) -> tuple:
 
 
 class Unu003(TreeRule):
-    """No command directly after an unconditional `return`, `exit`, `break` or `continue` in the same block."""
+    """No command directly follows an unconditional exit from its block.
+
+    That is after `return`, `exit`, `break` or `continue`.
+    """
 
     id = "BSH-UNU-003"
 

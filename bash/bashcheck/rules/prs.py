@@ -1,5 +1,5 @@
 # python-kind: library
-"""PRS: can the file be read at all? (PRS-001, PRS-002)"""
+"""PRS: whether the file can be read at all (PRS-001, PRS-002)."""
 from __future__ import annotations
 
 __all__ = ["Prs001", "Prs002"]
@@ -10,7 +10,10 @@ from bashcheck.rules.base import Finding, Outcome, Rule, plural
 
 
 class Prs001(Rule):
-    """The file must parse. Unparseable input fails under this rule (definition 1)."""
+    """The file must parse, or it fails under this rule.
+
+    See definition 1.
+    """
 
     id = "BSH-PRS-001"
 
@@ -38,7 +41,7 @@ class Prs001(Rule):
 
 
 class Prs002(Rule):
-    """UTF-8, no byte-order mark, LF line endings, and the file ends with a newline."""
+    """UTF-8, no byte-order mark, LF endings and a final newline."""
 
     id = "BSH-PRS-002"
 
@@ -82,7 +85,14 @@ class Prs002(Rule):
 
 
 def _first_invalid_utf8(raw: bytes) -> int:
-    """Offset of the first byte that is not part of valid UTF-8, or -1."""
+    """Find the first byte that is not part of valid UTF-8.
+
+    Args:
+        raw: The bytes of the file.
+
+    Returns:
+        Its offset, or -1.
+    """
     try:
         raw.decode("utf-8")
     except UnicodeDecodeError as error:

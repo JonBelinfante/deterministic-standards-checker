@@ -46,8 +46,7 @@ def _array_elements(word: Word) -> Iterator[Word]:
 
 
 class Quo001(Rule):
-    """Every parameter expansion and command substitution in a command word
-    is double-quoted.
+    """Expansions and substitutions in command words are double-quoted.
 
     Words checked: the command word and arguments of a simple command,
     `for` and `select` list items, the elements of an array assignment,
@@ -107,9 +106,17 @@ class Quo001(Rule):
         return outcome
 
     def _checked_words(self, node: Node) -> Iterator[Word]:
-        """The words of a statement where an unquoted expansion matters: a
-        command's words (not those of `let` and `((`), the elements of
-        an array literal, a `for` list, and redirection targets.
+        """The words of a statement where an unquoted expansion matters.
+
+        These are a command's words (not those of `let` and `((`), the
+        elements of an array literal, a `for` list, and redirection
+        targets.
+
+        Args:
+            node: The syntax node.
+
+        Yields:
+            The words.
         """
         if node.kind == "simple":
             yield from self._simple_words(node)
@@ -145,11 +152,19 @@ DOUBLE_QUOTE_ESCAPE = re.compile(r"\\[$`\"\\]")
 
 
 def _arithmetic_subscripts(tree: Outline) -> bool:
-    """True if some arithmetic holds a subscripted name, such as
-    `BASH_VERSINFO[0]` in `(( BASH_VERSINFO[0] < 4 ))`. The parser
-    counts that as an expansion, so a file with one has something for
-    QUO-003 to look at. A bare name such as `count` is not an expansion
-    to it."""
+    """Whether some arithmetic holds a subscripted name.
+
+    Such as `BASH_VERSINFO[0]` in `(( BASH_VERSINFO[0] < 4 ))`. The
+    parser counts that as an expansion, so a file with one has something
+    for QUO-003 to look at. A bare name such as `count` is not an
+    expansion to it.
+
+    Args:
+        tree: The parsed file.
+
+    Returns:
+        True if so.
+    """
 
     def literal_text(parts):
         return " ".join(p.text for p in parts if p.kind == "lit")
@@ -166,7 +181,7 @@ def _arithmetic_subscripts(tree: Outline) -> bool:
 
 
 class Quo002(TreeRule):
-    """Use `"$@"`. Never `$*`, and never unquoted `$@`."""
+    """Use `"$@"`, never `$*` and never an unquoted `$@`."""
 
     id = "BSH-QUO-002"
 
@@ -212,7 +227,10 @@ class Quo002(TreeRule):
 
 
 class Quo003(TreeRule):
-    """Variables use braces (`"${name}"`), except positional and special parameters (`$1`, `$@`, `$?`, `$#`)."""
+    """Variables use braces, except positional and special parameters.
+
+    Write `"${name}"`; `$1`, `$@`, `$?` and `$#` are the exceptions.
+    """
 
     id = "BSH-QUO-003"
 
@@ -250,7 +268,16 @@ class Quo003(TreeRule):
 
 
 def _no_expansion(part):
-    """A double-quoted string with no expansion, no `'` and no escape needs no double quotes."""
+    """Whether a double-quoted string needs no double quotes.
+
+    That is a string with no expansion, no `'` and no escape.
+
+    Args:
+        part: The part of a word.
+
+    Returns:
+        The finding or None.
+    """
     if not all(q.kind == "lit" for q in part.inner):
         return None
     text = "".join(q.text for q in part.inner)
@@ -264,9 +291,10 @@ def _no_expansion(part):
 
 
 class Quo004(TreeRule):
-    """Single quotes for strings with no expansion; double quotes only when
-    expanding. A double-quoted string is left alone if it holds a single
-    quote or an escape that only double quotes understand.
+    """Single quotes for fixed strings; double quotes to expand.
+
+    A double-quoted string is left alone if it holds a single quote or
+    an escape that only double quotes understand.
     """
 
     id = "BSH-QUO-004"
@@ -329,18 +357,30 @@ def _is_constant(word: Word, constants) -> bool:
 
 
 class Quo005(TreeRule):
-    """The right-hand side of `=~` is an unquoted expansion of a `readonly`
-    pattern constant (`[[ "${v}" =~ ${INTEGER_PATTERN} ]]`), never an
-    inline literal."""
+    """The right-hand side of `=~` is an unquoted `readonly` constant.
+
+    Write `[[ "${v}" =~ ${INTEGER_PATTERN} ]]`, never an inline literal.
+    """
 
     id = "BSH-QUO-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """The pattern after `=~` is an unquoted expansion of a `readonly`
-        constant, such as `${INTEGER_PATTERN}`, so that the expression
-        is visible and named."""
+        """Judge the pattern after each `=~`.
+
+        The pattern is an unquoted expansion of a `readonly` constant,
+        such as `${INTEGER_PATTERN}`, so that the expression is visible
+        and named.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         constants = _readonly_constants(tree)
         outcome = Outcome()
         for node in tree.walk():
@@ -362,7 +402,19 @@ class Quo005(TreeRule):
         return outcome
 
     def _pattern_finding(self, node, i: int, item, constants: set):
-        """The pattern after `=~` must be an unquoted expansion of a readonly constant."""
+        """Judge the pattern after one `=~`.
+
+        It must be an unquoted expansion of a readonly constant.
+
+        Args:
+            node: The syntax node.
+            i: The place of the operator.
+            item: The test being read.
+            constants: The names of the readonly constants.
+
+        Returns:
+            The finding, or None.
+        """
         target = node.items[i + 1] if i + 1 < len(node.items) else None
         if isinstance(target, Word) and _is_constant(target, constants):
             return None

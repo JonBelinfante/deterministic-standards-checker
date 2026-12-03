@@ -46,7 +46,18 @@ SYSTEM_PATH = re.compile(r"^/(proc|sys)(/|$)|^/etc/os-release$")
 
 
 def _flag(args, letters=(), longs=()):
-    """The first argument that is one of these options (a short letter in a bundle, or a long option)."""
+    """The first argument that is one of these options.
+
+    An option is a short letter in a bundle, or a long option.
+
+    Args:
+        args: The arguments of the command.
+        letters: The short letters.
+        longs: The long options.
+
+    Returns:
+        The argument, or None.
+    """
     for a in args:
         text = literal(a)
         if text is None:
@@ -96,7 +107,16 @@ TOOL_PROBLEMS = {
 
 
 def _problem(node, name: str, args: list):
-    """The word that differs between systems in a call of a GNU or BSD tool, or None."""
+    """The word that differs between systems in a GNU or BSD tool call.
+
+    Args:
+        node: The syntax node.
+        name: The command name.
+        args: The arguments of the command.
+
+    Returns:
+        The word, or None.
+    """
     check = TOOL_PROBLEMS.get(name)
     if check is not None:
         return check(node, args)
@@ -111,9 +131,18 @@ class Plt001(TreeRule):
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
-        """Report each use of an option that differs between GNU and BSD
-        tools, such as `sed -i`, `date -d`, `grep -P`, `find -printf`,
-        `stat` and `base64 -w`, or of a command absent from macOS.
+        """Report each use of an option that differs between systems.
+
+        Such as `sed -i`, `date -d`, `grep -P`, `find -printf`, `stat`
+        and `base64 -w`, or a command absent from macOS.
+
+        Args:
+            tree: The parsed file.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
         """
         outcome = Outcome()
         for node, name, args in external_commands(tree):
@@ -131,7 +160,17 @@ class Plt001(TreeRule):
 
 
 def _detection_outside(node: Node, inside) -> list[Finding]:
-    """`$OSTYPE`, `$MSYSTEM` and `uname` in a statement that is not inside `detect_platform`."""
+    """Platform detection outside `detect_platform`.
+
+    That is `$OSTYPE`, `$MSYSTEM` and `uname`.
+
+    Args:
+        node: The syntax node.
+        inside: The identities of the nodes inside `detect_platform`.
+
+    Returns:
+        The findings.
+    """
     found = []
     for word in node.words():
         for part in expansions(word):
@@ -169,7 +208,16 @@ def _branches_on_detector(node: Node) -> bool:
 
 
 def _wrong_output(detector: Node) -> list[Finding]:
-    """A `printf` or `echo` in `detect_platform` whose value is not one of the four platform names."""
+    """Output of `detect_platform` that is not a platform name.
+
+    A `printf` or `echo` must give one of the four platform names.
+
+    Args:
+        detector: The `detect_platform` function.
+
+    Returns:
+        The findings.
+    """
     found = []
     for node in calls(detector):
         if effective_command(node)[0] in ("printf", "echo"):
@@ -192,7 +240,10 @@ def _wrong_output(detector: Node) -> list[Finding]:
 
 
 class Plt002(TreeRule):
-    """Platform detection is only inside `detect_platform`, which prints `linux`, `macos`, `windows` or `unknown`."""
+    """Platform detection is only inside `detect_platform`.
+
+    That function prints `linux`, `macos`, `windows` or `unknown`.
+    """
 
     id = "BSH-PLT-002"
 
@@ -237,7 +288,14 @@ class Plt002(TreeRule):
 
 
 def _command_path(node) -> list[Finding]:
-    """A command written as a fixed path, such as `/usr/bin/tar`."""
+    """A command written as a fixed path, such as `/usr/bin/tar`.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     if node.kind != "simple":
         return []
     word = command_word(node)
@@ -255,7 +313,14 @@ def _command_path(node) -> list[Finding]:
 
 
 def _system_paths(node) -> list[Finding]:
-    """A word that is a path which exists on some systems only."""
+    """A word that is a path which exists on some systems only.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        The findings.
+    """
     return [
         Finding(
             word.line,
@@ -269,7 +334,10 @@ def _system_paths(node) -> list[Finding]:
 
 
 class Plt003(TreeRule):
-    """No absolute path to a command, and no reads of `/proc`, `/sys` or `/etc/os-release`."""
+    """No absolute path to a command, and no reads of system-only paths.
+
+    Those are `/proc`, `/sys` and `/etc/os-release`.
+    """
 
     id = "BSH-PLT-003"
 
@@ -297,7 +365,11 @@ class Plt003(TreeRule):
 
 
 class Plt004(CommandRule):
-    """A literal argument starting with `/` passed to a native Windows tool needs `MSYS_NO_PATHCONV=1` on that command."""
+    """A `/` argument to a Windows tool needs `MSYS_NO_PATHCONV=1`.
+
+    This applies to a literal argument, with the setting on that
+    command.
+    """
 
     id = "BSH-PLT-004"
     commands = NATIVE_WINDOWS_TOOLS
