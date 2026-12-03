@@ -1,13 +1,15 @@
 # python-kind: library
-"""The orchestrator: runs the rules over the files and builds the verdict.
+"""The orchestrator: runs the rules over the files for the verdict.
 
 It is the only place that knows both what a rule found (bashcheck.rules)
 and why it matters (bashcheck.catalogue). It does no I/O.
 
+The steps are these:
     for each file, for each rule in ID order:
-        a tier-limited rule on a file with no matching tier  -> not applicable
-        rule.check(...)                                      -> an Outcome
-        not applicable                                       -> not applicable
+        a tier-limited rule on a file with no matching tier: not
+            applicable
+        rule.check(...): an Outcome
+        not applicable: not applicable
         findings are joined with the rule's reason, fix and principles
     findings are ordered by stage, line, column, rule ID
 """
@@ -40,14 +42,56 @@ import bashcheck.version as version
 
 
 class SetupError(Exception):
-    """The rule set is not valid: a rule without a catalogue entry, or the same ID twice."""
+    """The rule set is not valid."""
 
 
 class InternalError(Exception):
-    """A rule failed to finish. It is never turned into a pass (PRD F4): the caller reports it."""
+    """A rule failed to finish.
+
+    It is never turned into a pass (PRD F4): the caller reports it.
+    """
+
+
+def _applies_to_tier(scope: str, tier: str | None) -> bool:
+    """Say whether a rule applies to a file of a tier.
+
+    A rule for every tier always applies. A tier-limited rule never
+    applies to a file with no tier (a library, or a file that does not
+    parse): there is nothing to measure (decision 002).
+
+    Args:
+        scope: The tiers the rule applies to.
+        tier: The tier of the file, or None.
+
+    Returns:
+        True if it applies.
+    """
+    if scope == "all":
+        return True
+    order = ("small", "medium", "large")
+    return tier in order and order.index(tier) >= order.index(scope)
+
+
+def _set_aside(
+    file: FileVerdict, rule_id: str, stage: int, reason: str
+) -> list[tuple[int, Finding]]:
+    file.rules_not_applicable.append(rule_id)
+    file.rule_records.append(
+        RuleRecord(rule_id, stage, NOT_APPLICABLE, reason)
+    )
+    return []
 
 
 class Orchestrator:
+    """Runs the rules over files and builds the verdict.
+
+    Attributes:
+        catalogue: The rule catalogue.
+        config: The thresholds.
+        new_deadline: Makes the deadline of one file.
+        rules: The rules, in ID order.
+    """
+
     def __init__(
         self,
         catalogue: Catalogue,
@@ -55,6 +99,19 @@ class Orchestrator:
         config: Thresholds,
         new_deadline: Callable[[], Deadline] = Deadline,
     ) -> None:
+        """Check the rule set and order it.
+
+        Args:
+            catalogue: The rule catalogue.
+            rules: The rules to run.
+            config: The thresholds.
+            new_deadline: Makes the deadline of one file; tests give it
+                a clock they control.
+
+        Raises:
+            SetupError: A rule has no catalogue entry, or an ID is
+                registered twice.
+        """
         self.catalogue = catalogue
         self.config = config
         self.new_deadline = (
@@ -68,7 +125,17 @@ class Orchestrator:
                 raise SetupError(f"rule {rule.id} is registered twice")
 
     def check(self, sources: list[SourceFile]) -> Verdict:
-        """Check each source. They must already be sorted by path (sources.load does this)."""
+        """Check each source file.
+
+        Args:
+            sources: The files, sorted by path (sources.load does this).
+
+        Returns:
+            The verdict.
+
+        Raises:
+            InternalError: A rule failed, or a file took too long.
+        """
         cat = self.catalogue
         verdict = Verdict(
             checker=version.NAME,
@@ -88,6 +155,17 @@ class Orchestrator:
         return verdict
 
     def _check_file(self, source: SourceFile) -> FileVerdict:
+        """Check one file within the time limit.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The verdict on the file.
+
+        Raises:
+            InternalError: A rule failed, or the file took too long.
+        """
         deadline = self.new_deadline()
         source.checkpoint = deadline.check
         try:
@@ -98,6 +176,15 @@ class Orchestrator:
     def _check_rules(
         self, source: SourceFile, deadline: Deadline
     ) -> FileVerdict:
+        """Run every rule on a file.
+
+        Args:
+            source: The file being judged.
+            deadline: The time left for the file.
+
+        Returns:
+            The verdict on the file.
+        """
         tier = tier_of(
             source, self.config.max_small_lines, self.config.max_medium_lines
         )
@@ -124,24 +211,26 @@ class Orchestrator:
         return file
 
     def _judge(
-        self, rule, source: SourceFile, tier: str, file: FileVerdict
-    ) -> list:
-        """Run one rule if it applies to the tier, record what happened, and return its findings with their stage."""
+        self, rule: Rule, source: SourceFile, tier: str, file: FileVerdict
+    ) -> list[tuple[int, Finding]]:
+        """Run one rule if it applies, and record what happened.
+
+        Args:
+            rule: The rule.
+            source: The file being judged.
+            tier: The tier of the file, or None.
+            file: The verdict on the file, which is added to.
+
+        Returns:
+            Its findings, each with its stage.
+        """
         info = self.catalogue.rule(rule.id)
-        if not self._applies_to_tier(info.tiers, tier):
-            file.rules_not_applicable.append(rule.id)
-            file.rule_records.append(
-                RuleRecord(rule.id, info.stage, NOT_APPLICABLE, OUTSIDE_TIER)
-            )
-            return []
+        if not _applies_to_tier(info.tiers, tier):
+            return _set_aside(file, rule.id, info.stage, OUTSIDE_TIER)
         outcome = self._run(rule, source)
         if not outcome.applicable:
-            file.rules_not_applicable.append(rule.id)
             reason = NO_TREE if source.outline is None else NOTHING_TO_CHECK
-            file.rule_records.append(
-                RuleRecord(rule.id, info.stage, NOT_APPLICABLE, reason)
-            )
-            return []
+            return _set_aside(file, rule.id, info.stage, reason)
         file.rules_applied.append(rule.id)
         file.rule_records.append(
             RuleRecord(
@@ -157,19 +246,42 @@ class Orchestrator:
         ]
 
     def _run(self, rule: Rule, source: SourceFile):
+        """Run the check of one rule.
+
+        Args:
+            rule: The rule.
+            source: The file being judged.
+
+        Returns:
+            The outcome.
+
+        Raises:
+            InternalError: The rule raised an error.
+            TimeLimitExceeded: The file took too long.
+        """
         try:
             return rule.check(source, self.config)
         except TimeLimitExceeded:
-            raise  # not a defect in the rule: the file is too big for the time allowed
-        except (
-            Exception
-        ) as error:  # a defect in one rule must never be read as a pass
+            # Not a defect in the rule: the file is too big for the time
+            # allowed.
+            raise
+        except Exception as error:
+            # A defect in one rule must never be read as a pass.
             raise InternalError(
                 f"rule {rule.id} failed on {source.path}: "
                 f"{type(error).__name__}: {error}"
             ) from error
 
     def _finding(self, rule: Rule, found: RuleFinding) -> Finding:
+        """Join a finding with what the catalogue says of its rule.
+
+        Args:
+            rule: The rule.
+            found: What the rule found.
+
+        Returns:
+            The finding.
+        """
         info = self.catalogue.rule(rule.id)
         principles = [
             {
@@ -187,14 +299,3 @@ class Orchestrator:
             reason=info.why,
             fix=info.fix,
         )
-
-    @staticmethod
-    def _applies_to_tier(scope: str, tier: str | None) -> bool:
-        """A rule for every tier always applies. A tier-limited rule never
-        applies to a file with no tier (a library, or a file that does
-        not parse): there is nothing to measure (decision 002).
-        """
-        if scope == "all":
-            return True
-        order = ("small", "medium", "large")
-        return tier in order and order.index(tier) >= order.index(scope)

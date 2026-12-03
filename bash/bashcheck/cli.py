@@ -1,13 +1,21 @@
 # python-kind: library
-"""The command line: arguments, calling the orchestrator, writing output,
-exit codes. Nothing else.
+"""The command line: arguments, output and exit codes.
 
+It reads the arguments, calls the orchestrator and writes the output.
+Nothing else.
+
+Usage:
     bash-check check --root DIR [--config FILE] [--format text|json]
-    [--trail FILE] FILE... bash-check rules [--format text|json]
-    bash-check explain [--format text|json] RULE-ID bash-check version
+        [--trail FILE] FILE...
+    bash-check rules [--format text|json]
+    bash-check explain [--format text|json] RULE-ID
+    bash-check version
 
-Exit codes: 0 every file conforms, 1 at least one does not, 2 usage or
-input error, 3 internal error.
+Exit codes:
+    0  every file conforms.
+    1  at least one file does not.
+    2  a usage or input error.
+    3  an internal error.
 
 `--trail FILE` also writes a record of every rule execution (decision
 017). It is written only after a complete run, and it is the only file
@@ -41,10 +49,22 @@ from bashcheck.sources import (
 import bashcheck.trail as trail
 import bashcheck.version as version
 
-EXIT_CONFORMS, EXIT_DOES_NOT, EXIT_USAGE, EXIT_INTERNAL = 0, 1, 2, 3
+EXIT_CONFORMS = 0
+EXIT_DOES_NOT = 1
+EXIT_USAGE = 2
+EXIT_INTERNAL = 3
+_FORMAT = "--format"
+_JSON = "json"
+_TEXT = "text"
+_FORMATS = (_TEXT, _JSON)
 
 
 def _parser() -> argparse.ArgumentParser:
+    """Build the parser of the arguments.
+
+    Returns:
+        The parser.
+    """
     parser = argparse.ArgumentParser(
         prog=version.NAME,
         description="Does this Bash script follow the house standard?",
@@ -60,7 +80,7 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--config", help="a file of `name = integer` thresholds"
     )
-    check.add_argument("--format", choices=("text", "json"), default="text")
+    check.add_argument(_FORMAT, choices=_FORMATS, default=_TEXT)
     check.add_argument(
         "--trail",
         metavar="FILE",
@@ -71,10 +91,10 @@ def _parser() -> argparse.ArgumentParser:
     rules = commands.add_parser(
         "rules", help="list every rule and whether it has code"
     )
-    rules.add_argument("--format", choices=("text", "json"), default="text")
+    rules.add_argument(_FORMAT, choices=_FORMATS, default=_TEXT)
 
     explain = commands.add_parser("explain", help="say what a rule is for")
-    explain.add_argument("--format", choices=("text", "json"), default="text")
+    explain.add_argument(_FORMAT, choices=_FORMATS, default=_TEXT)
     explain.add_argument("rule", metavar="RULE-ID")
 
     commands.add_parser("version", help="print versions")
@@ -82,9 +102,23 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _parse(
-    parser, argv: list[str] | None, stdout: TextIO, stderr: TextIO
-) -> tuple:
-    """(the arguments, 0), or (None, the exit code) when argparse stopped after writing its message."""
+    parser: argparse.ArgumentParser,
+    argv: list[str] | None,
+    stdout: TextIO,
+    stderr: TextIO,
+) -> tuple[argparse.Namespace | None, int]:
+    """Parse the arguments.
+
+    Args:
+        parser: The parser of the arguments.
+        argv: The arguments, or None for those of the process.
+        stdout: Where output goes.
+        stderr: Where messages go.
+
+    Returns:
+        (the arguments, 0), or (None, the exit code) when argparse
+        stopped after writing its message.
+    """
     try:
         with (
             contextlib.redirect_stdout(stdout),
@@ -102,13 +136,34 @@ def _dispatch(
     args,
     stdout: TextIO,
     stderr: TextIO,
+    *,
     reader: Reader,
     writer: Writer,
     remover: Remover,
 ) -> int:
+    """Run the command that was asked for.
+
+    Args:
+        args: The parsed arguments.
+        stdout: Where output goes.
+        stderr: Where messages go.
+        reader: Reads a file.
+        writer: Writes the trail.
+        remover: Removes a trail.
+
+    Returns:
+        The exit code.
+    """
     catalogue = Catalogue.load()
     if args.command == "check":
-        return _check(args, catalogue, stdout, reader, writer, remover)
+        return _check(
+            args,
+            catalogue,
+            stdout,
+            reader=reader,
+            writer=writer,
+            remover=remover,
+        )
     if args.command == "rules":
         return _rules(args, catalogue, stdout)
     if args.command == "explain":
@@ -121,11 +176,26 @@ def main(
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
     reader: Reader = read_file,
+    *,
     writer: Writer = write_file,
     remover: Remover = remove_file,
 ) -> int:
-    """Run the command line and return the exit code. The streams and the
-    file reader, writer and remover can be replaced for tests."""
+    """Run the command line.
+
+    The streams and the file reader, writer and remover can be replaced
+    for tests.
+
+    Args:
+        argv: The arguments, or None for those of the process.
+        stdout: Where output goes, or None for standard output.
+        stderr: Where messages go, or None for standard error.
+        reader: Reads a file.
+        writer: Writes the trail.
+        remover: Removes a trail.
+
+    Returns:
+        The exit code.
+    """
     stdout = stdout if stdout is not None else sys.stdout
     stderr = stderr if stderr is not None else sys.stderr
     parser = _parser()
@@ -135,17 +205,47 @@ def main(
     if args.command is None:
         parser.print_usage(stderr)
         return EXIT_USAGE
+    return _guarded(
+        args, stdout, stderr, reader=reader, writer=writer, remover=remover
+    )
+
+
+def _guarded(
+    args: argparse.Namespace,
+    stdout: TextIO,
+    stderr: TextIO,
+    *,
+    reader: Reader,
+    writer: Writer,
+    remover: Remover,
+) -> int:
     try:
-        return _dispatch(args, stdout, stderr, reader, writer, remover)
+        code = _dispatch(
+            args, stdout, stderr, reader=reader, writer=writer, remover=remover
+        )
     except (InputError, config_module.ConfigError) as error:
-        print(f"{version.NAME}: {error}", file=stderr)
-        return EXIT_USAGE
+        stderr.write(f"{version.NAME}: {error}\n")
+        code = EXIT_USAGE
     except (InternalError, SetupError, CatalogueError) as error:
-        print(f"{version.NAME}: internal error: {error}", file=stderr)
-        return EXIT_INTERNAL
+        stderr.write(f"{version.NAME}: internal error: {error}\n")
+        code = EXIT_INTERNAL
+    return code
 
 
 def _read_config(path: str, reader: Reader) -> config_module.Thresholds:
+    """Read the configuration file.
+
+    Args:
+        path: The path of the file.
+        reader: Reads a file.
+
+    Returns:
+        The thresholds.
+
+    Raises:
+        InputError: The file cannot be read.
+        ConfigError: The file is not valid.
+    """
     try:
         return config_module.parse(reader(path).decode("utf-8"))
     except OSError as error:
@@ -159,11 +259,19 @@ def _read_config(path: str, reader: Reader) -> config_module.Thresholds:
 
 
 def _clear_trail(args, remover: Remover) -> None:
+    """Check the trail's path and remove an old trail.
+
+    Args:
+        args: The parsed arguments.
+        remover: Removes a trail.
+
+    Raises:
+        InputError: The trail cannot be written.
+    """
     check_trail_path(args.trail, args.files)  # refused before any work is done
+    # A run that stops early must leave no trail, not an old one.
     try:
-        remover(
-            args.trail
-        )  # a run that stops early must leave no trail, not an old one
+        remover(args.trail)
     except OSError as error:
         raise InputError(
             f"cannot write the trail {args.trail}: {error.strerror or error}"
@@ -171,6 +279,16 @@ def _clear_trail(args, remover: Remover) -> None:
 
 
 def _keep_trail(path: str, verdict, writer: Writer) -> None:
+    """Write the trail of a verdict.
+
+    Args:
+        path: The path of the file.
+        verdict: The verdict.
+        writer: Writes the trail.
+
+    Raises:
+        InputError: The trail cannot be written.
+    """
     try:
         writer(path, trail.render(verdict).encode("utf-8"))
     except OSError as error:
@@ -179,44 +297,73 @@ def _keep_trail(path: str, verdict, writer: Writer) -> None:
         ) from error
 
 
+def _thresholds(path: str | None, reader: Reader) -> config_module.Thresholds:
+    return _read_config(path, reader) if path else config_module.Thresholds()
+
+
 def _check(
     args,
     catalogue: Catalogue,
     stdout: TextIO,
+    *,
     reader: Reader,
     writer: Writer,
     remover: Remover,
 ) -> int:
+    """Run the `check` command.
+
+    Args:
+        args: The parsed arguments.
+        catalogue: The rule catalogue.
+        stdout: Where output goes.
+        reader: Reads a file.
+        writer: Writes the trail.
+        remover: Removes a trail.
+
+    Returns:
+        The exit code.
+    """
     if args.trail:
         _clear_trail(args, remover)
-    thresholds = (
-        _read_config(args.config, reader)
-        if args.config
-        else config_module.Thresholds()
-    )
+    thresholds = _thresholds(args.config, reader)
     sources = load(args.root, args.files, reader)
     verdict = Orchestrator(catalogue, all_rules(), thresholds).check(sources)
-    if (
-        args.trail
-    ):  # only after a complete run, and before the verdict is printed: a trail that cannot be kept is an error
+    # Only after a complete run, and before the verdict is printed: a
+    # trail that cannot be kept is an error.
+    if args.trail:
         _keep_trail(args.trail, verdict, writer)
     stdout.write(
         verdict.render_json()
-        if args.format == "json"
+        if args.format == _JSON
         else verdict.render_text()
     )
     return EXIT_CONFORMS if verdict.result == "pass" else EXIT_DOES_NOT
 
 
-def _implemented() -> set:
+def _implemented() -> set[str]:
+    """Name the rules that have code.
+
+    Returns:
+        The IDs.
+    """
     return {rule.id for rule in all_rules()}
 
 
 def _rules(args, catalogue: Catalogue, stdout: TextIO) -> int:
+    """Run the `rules` command.
+
+    Args:
+        args: The parsed arguments.
+        catalogue: The rule catalogue.
+        stdout: Where output goes.
+
+    Returns:
+        The exit code.
+    """
     items = describe.entries(catalogue, _implemented())
     stdout.write(
         describe.list_json(catalogue, items)
-        if args.format == "json"
+        if args.format == _JSON
         else describe.list_text(catalogue, items)
     )
     return EXIT_CONFORMS
@@ -225,24 +372,43 @@ def _rules(args, catalogue: Catalogue, stdout: TextIO) -> int:
 def _explain(
     args, catalogue: Catalogue, stdout: TextIO, stderr: TextIO
 ) -> int:
+    """Run the `explain` command.
+
+    Args:
+        args: The parsed arguments.
+        catalogue: The rule catalogue.
+        stdout: Where output goes.
+        stderr: Where messages go.
+
+    Returns:
+        The exit code.
+    """
     entry = describe.find(
         describe.entries(catalogue, _implemented()), args.rule
     )
     if entry is None:
-        print(
+        stderr.write(
             f"{version.NAME}: no rule {args.rule!r}; `{version.NAME} "
-            "rules` lists them",
-            file=stderr,
+            "rules` lists them\n"
         )
         return EXIT_USAGE
     stdout.write(
         describe.explain_json(entry)
-        if args.format == "json"
+        if args.format == _JSON
         else describe.explain_text(entry)
     )
     return EXIT_CONFORMS
 
 
 def _version(catalogue: Catalogue, stdout: TextIO) -> int:
+    """Run the `version` command.
+
+    Args:
+        catalogue: The rule catalogue.
+        stdout: Where output goes.
+
+    Returns:
+        The exit code.
+    """
     stdout.write(describe.version_text(catalogue, len(all_rules())))
     return EXIT_CONFORMS
