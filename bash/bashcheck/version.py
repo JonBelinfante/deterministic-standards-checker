@@ -1,6 +1,8 @@
 # python-kind: library
 """Names and versions that appear in every verdict (PRD F8, AC10)."""
 
+__all__ = ["NAME", "PARSER_NAME", "PARSER_VERSION", "VERSION"]
+
 NAME = "bash-check"
 VERSION = "1.0.0"
 

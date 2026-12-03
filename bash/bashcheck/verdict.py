@@ -9,9 +9,11 @@ version Y", never "this script is good" (AC11). Pass or fail only (F4).
 """
 from __future__ import annotations
 
+__all__ = ["FileVerdict", "Finding", "RuleRecord", "Verdict"]
+
 from dataclasses import dataclass, field
 import json
-from typing import Any, Optional
+from typing import Any
 
 PASS, FAIL = "pass", "fail"
 
@@ -33,7 +35,7 @@ class RuleRecord:
     rule: str
     stage: int
     outcome: str  # CLEAN, FINDINGS or NOT_APPLICABLE
-    reason: Optional[str] = None  # only for NOT_APPLICABLE
+    reason: str | None = None  # only for NOT_APPLICABLE
     at: list[tuple[int, int]] = field(
         default_factory=list
     )  # (line, column) of each finding, in order
@@ -65,7 +67,7 @@ class Finding:
 @dataclass
 class FileVerdict:
     path: str
-    tier: Optional[str] = None
+    tier: str | None = None
     result: str = PASS
     findings: list[Finding] = field(default_factory=list)
     rules_applied: list[str] = field(default_factory=list)

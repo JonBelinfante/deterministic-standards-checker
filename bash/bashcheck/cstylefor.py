@@ -13,8 +13,24 @@ spacing rules.
 """
 from __future__ import annotations
 
+__all__ = [
+    "CASE_PATTERN",
+    "DETAILS",
+    "FUNCTION_HEAD",
+    "OPERATORS",
+    "OPERATOR_PREFIXES",
+    "SINGLE",
+    "Token",
+    "UNARY_AFTER",
+    "canonical_header",
+    "first_difference",
+    "header_faults",
+    "inner_rule",
+    "tokenise",
+    "wanted_gap",
+]
+
 import re
-from typing import Optional
 
 from bashcheck.sources import SourceFile
 
@@ -134,7 +150,7 @@ def _operator_kind(text: str, start_like: bool) -> str:
     return text if text in ("(", ")", ";", ",") else "op"
 
 
-def wanted_gap(left: Optional[Token], right: Optional[Token]) -> str:
+def wanted_gap(left: Token | None, right: Token | None) -> str:
     """The whitespace the canonical form puts between two tokens (None is the edge of the header)."""
     if left is None or right is None:
         return _edge_gap(left, right)
@@ -150,7 +166,7 @@ def wanted_gap(left: Optional[Token], right: Optional[Token]) -> str:
     return " "
 
 
-def _edge_gap(left: Optional[Token], right: Optional[Token]) -> str:
+def _edge_gap(left: Token | None, right: Token | None) -> str:
     """The gap at an edge of the header: none, except a space next to a `;` that opens or closes it."""
     if left is None:
         return " " if right is not None and right[0] == ";" else ""
@@ -311,7 +327,7 @@ def _masked_header(node, start: int) -> str:
     return "".join(header)
 
 
-def _header_fault(source: SourceFile, node) -> Optional[tuple[str, int, str]]:
+def _header_fault(source: SourceFile, node) -> tuple[str, int, str] | None:
     """(rule short ID, offset, detail) for the first fault in one `for` header, or None."""
     if not _is_judged_header(node):
         return None

@@ -8,12 +8,21 @@ joins the two.
 """
 from __future__ import annotations
 
+__all__ = [
+    "Catalogue",
+    "CatalogueError",
+    "DEFAULT_PATH",
+    "PROFILES",
+    "Principle",
+    "RuleInfo",
+    "TIERS",
+]
+
 from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
 import pkgutil
-from typing import Optional
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "data" / "rules.json"
 
@@ -95,7 +104,7 @@ class Catalogue:
                 raise CatalogueError(f"rule {rule.id} has no {field}")
 
     @classmethod
-    def load(cls, path: Optional[Path] = None) -> "Catalogue":
+    def load(cls, path: Path | None = None) -> Catalogue:
         """The catalogue in `path`, or, by default, the one packed with the checker (it also works from a zipapp)."""
         if path is None:
             raw = pkgutil.get_data("bashcheck", "data/rules.json")

@@ -8,11 +8,25 @@ evaluates it (AC12).
 """
 from __future__ import annotations
 
+__all__ = [
+    "InputError",
+    "Reader",
+    "Remover",
+    "SourceFile",
+    "UTF8_BOM",
+    "Writer",
+    "check_trail_path",
+    "load",
+    "read_file",
+    "remove_file",
+    "write_file",
+]
+
 import bisect
 from functools import cached_property
 import hashlib
 import os
-from typing import Callable, Optional
+from typing import Callable
 
 from bashcheck.layout import IndentPlan
 import bashcheck.outline as outline
@@ -102,7 +116,7 @@ class SourceFile:
     @cached_property
     def _parsed(
         self,
-    ) -> tuple[Optional[outline.Outline], Optional[outline.ParseError]]:
+    ) -> tuple[outline.Outline | None, outline.ParseError | None]:
         try:
             self.raw.decode("utf-8")
         except (
@@ -118,12 +132,12 @@ class SourceFile:
             return None, error
 
     @property
-    def outline(self) -> Optional[outline.Outline]:
+    def outline(self) -> outline.Outline | None:
         """The outline, or None if the file does not parse (PRS-001 reports it)."""
         return self._parsed[0]
 
     @property
-    def parse_error(self) -> Optional[outline.ParseError]:
+    def parse_error(self) -> outline.ParseError | None:
         return self._parsed[1]
 
     @cached_property

@@ -6,6 +6,8 @@ commands it calls.
 """
 from __future__ import annotations
 
+__all__ = ["call_graph", "trap_actions", "trap_handlers"]
+
 
 from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.outline import Node, Outline, ParseError, parse

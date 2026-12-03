@@ -2,6 +2,21 @@
 """Tables pinned in the program: lists the standard names but does not spell out as rules."""
 from __future__ import annotations
 
+__all__ = [
+    "ABSENT_ON_MACOS",
+    "BASH_VARIABLES",
+    "BUILTINS",
+    "LOCATION_ENDINGS",
+    "PORTABILITY_COMMANDS",
+    "POST50_OPTIONS",
+    "POST50_SHOPT",
+    "POST50_TRANSFORMS",
+    "POST50_VARIABLES",
+    "SECRET_WORDS",
+    "bash_provided",
+    "secret_like",
+]
+
 # CFG-001, OBS-007, SEC-005: a name containing any of these (in any
 # case) holds a secret.
 SECRET_WORDS = (

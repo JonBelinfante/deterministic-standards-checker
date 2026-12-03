@@ -2,8 +2,20 @@
 """What `rules`, `explain` and `version` print: the binary describing itself (PRD F10, AC5)."""
 from __future__ import annotations
 
+__all__ = [
+    "PROFILE_WORDS",
+    "TIER_WORDS",
+    "entries",
+    "explain_json",
+    "explain_text",
+    "find",
+    "list_json",
+    "list_text",
+    "version_text",
+]
+
 import json
-from typing import Any, Optional
+from typing import Any
 
 from bashcheck.catalogue import Catalogue
 import bashcheck.version as version
@@ -36,9 +48,7 @@ def entries(catalogue: Catalogue, implemented: set) -> list[dict[str, Any]]:
     ]
 
 
-def find(
-    items: list[dict[str, Any]], rule_id: str
-) -> Optional[dict[str, Any]]:
+def find(items: list[dict[str, Any]], rule_id: str) -> dict[str, Any] | None:
     wanted = rule_id.strip().upper()
     if not wanted.startswith("BSH-"):
         wanted = "BSH-" + wanted

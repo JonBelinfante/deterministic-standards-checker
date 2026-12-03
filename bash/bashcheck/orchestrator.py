@@ -13,7 +13,9 @@ and why it matters (bashcheck.catalogue). It does no I/O.
 """
 from __future__ import annotations
 
-from typing import Callable, Optional
+__all__ = ["InternalError", "Orchestrator", "SetupError"]
+
+from typing import Callable
 
 from bashcheck.catalogue import Catalogue
 from bashcheck.config import Thresholds
@@ -186,7 +188,7 @@ class Orchestrator:
         )
 
     @staticmethod
-    def _applies_to_tier(scope: str, tier: Optional[str]) -> bool:
+    def _applies_to_tier(scope: str, tier: str | None) -> bool:
         """A rule for every tier always applies. A tier-limited rule never
         applies to a file with no tier (a library, or a file that does
         not parse): there is nothing to measure (decision 002).

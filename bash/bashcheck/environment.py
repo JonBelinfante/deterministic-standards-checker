@@ -2,6 +2,8 @@
 """The environment block: the `readonly NAME="${NAME:-default}"` lines that bring environment values in (CFG-002)."""
 from __future__ import annotations
 
+__all__ = ["IMPORT", "imports"]
+
 import re
 
 from bashcheck.outline import Node

@@ -8,6 +8,14 @@ a value when its body reads the next argument (`${2}`) or shifts by two.
 """
 from __future__ import annotations
 
+__all__ = [
+    "OptionBranch",
+    "STANDARD_PATTERNS",
+    "argument_case",
+    "branch_text",
+    "option_branches",
+]
+
 import re
 from typing import NamedTuple
 
@@ -46,7 +54,7 @@ def option_branches(main: Node) -> list[OptionBranch]:
     return found
 
 
-def _option_branch(node: Node, branch) -> Optional[OptionBranch]:
+def _option_branch(node: Node, branch) -> OptionBranch | None:
     """A `case` branch with option patterns (not `-h`, `--` and the like), and whether it takes a value."""
     options = [
         pattern

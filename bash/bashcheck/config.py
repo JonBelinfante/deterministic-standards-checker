@@ -7,6 +7,8 @@ reshape a rule (PRD F10, section 12, AC5, AC8). The file format is one
 """
 from __future__ import annotations
 
+__all__ = ["ConfigError", "NAMES", "Thresholds", "parse"]
+
 from dataclasses import dataclass, fields
 
 

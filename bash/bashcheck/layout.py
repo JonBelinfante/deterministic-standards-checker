@@ -17,6 +17,14 @@ here.
 """
 from __future__ import annotations
 
+__all__ = [
+    "BROKEN_CONTINUATION",
+    "Expectation",
+    "IndentPlan",
+    "chain_items",
+    "end_line",
+]
+
 from dataclasses import dataclass
 import re
 

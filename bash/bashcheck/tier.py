@@ -9,7 +9,16 @@ library has no tier, nor does a file that does not parse.
 """
 from __future__ import annotations
 
-from typing import Optional
+__all__ = [
+    "TIER_FUNCTIONS",
+    "forces_medium",
+    "is_template",
+    "medium_triggers",
+    "missing_functions",
+    "own_code_lines",
+    "tier_of",
+]
+
 
 from bashcheck.blocks import (
     TEMPLATE_CONSTANTS,
@@ -164,9 +173,7 @@ def missing_functions(source: SourceFile, tier: str) -> list[str]:
     return [name for name in TIER_FUNCTIONS[tier] if name not in defined]
 
 
-def tier_of(
-    source: SourceFile, max_small: int, max_medium: int
-) -> Optional[str]:
+def tier_of(source: SourceFile, max_small: int, max_medium: int) -> str | None:
     """small, medium or large; None for a library or a file that does not parse."""
     if source.outline is None or header_of(source).kind == "library":
         return None

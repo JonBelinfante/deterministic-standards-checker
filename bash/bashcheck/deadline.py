@@ -11,8 +11,10 @@ length of one step.
 """
 from __future__ import annotations
 
+__all__ = ["Deadline", "LIMIT_SECONDS", "TimeLimitExceeded"]
+
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 LIMIT_SECONDS = 5
 
@@ -25,7 +27,7 @@ class Deadline:
     def __init__(
         self,
         seconds: int = LIMIT_SECONDS,
-        clock: Optional[Callable[[], Any]] = None,
+        clock: Callable[[], Any] | None = None,
     ) -> None:
         self.seconds = seconds
         self.clock = (

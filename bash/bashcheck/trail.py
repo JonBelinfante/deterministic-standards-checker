@@ -13,6 +13,8 @@ then a `result` record.
 """
 from __future__ import annotations
 
+__all__ = ["RECORD_KEYS", "render"]
+
 import hashlib
 import json
 from typing import Any

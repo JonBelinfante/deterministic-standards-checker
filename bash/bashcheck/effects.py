@@ -9,6 +9,22 @@ rule does.
 """
 from __future__ import annotations
 
+__all__ = [
+    "DELETERS",
+    "DELETES",
+    "Effect",
+    "FIND_RUNS",
+    "RUNNERS",
+    "RUNS_UNSEEN",
+    "STOPPERS",
+    "STOPS",
+    "TESTS_ONLY",
+    "direct_effects",
+    "local_calls",
+    "local_functions",
+    "reached_effects",
+]
+
 from dataclasses import dataclass
 
 from bashcheck.commands import (

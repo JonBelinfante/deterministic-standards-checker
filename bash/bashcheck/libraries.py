@@ -12,8 +12,40 @@ into that library. Whether the imported file really is a library is for its own 
 """
 from __future__ import annotations
 
+__all__ = [
+    "CONFIG_ARGUMENT",
+    "DEPENDS_LINE",
+    "DIRECTORY_IMPORT",
+    "FILE",
+    "FOLDERS",
+    "FROM_CURRENT_DIRECTORY",
+    "FROM_ENVIRONMENT_DIRECTORY",
+    "FROM_SCRIPT_DIRECTORY",
+    "LIBRARY_KIND",
+    "RUNTIME_FILE",
+    "RUNTIME_FUNCTIONS",
+    "RUNTIME_IMPORT",
+    "RUNTIME_STATE",
+    "SCRIPT_DIR_DECLARATION",
+    "STEM",
+    "declares_script_dir",
+    "foreign_stem_calls",
+    "import_attempts",
+    "import_directory_variable",
+    "imported_directory_variables",
+    "imports_runtime",
+    "is_import",
+    "is_import_attempt",
+    "is_library_call",
+    "is_library_tree",
+    "is_runtime_path",
+    "library_function_name",
+    "library_stems",
+    "runtime_imports",
+    "uses_script_dir",
+]
+
 import re
-from typing import Optional
 
 from bashcheck.commands import calls, command_name, effective_command
 from bashcheck.outline import Node, Outline
@@ -77,7 +109,7 @@ def is_import(node: Node) -> bool:
     return _argument_match(node) is not None
 
 
-def import_directory_variable(node: Node) -> Optional[str]:
+def import_directory_variable(node: Node) -> str | None:
     """The environment variable an import is relative to (`LIB_DIR`), or None for the other two forms."""
     match = _argument_match(node)
     return (

@@ -11,6 +11,8 @@ as arguments (`find -exec rm`, `command -v tool`) are not counted.
 """
 from __future__ import annotations
 
+__all__ = ["defined_functions", "external_commands"]
+
 
 from bashcheck.commands import calls, effective_command, is_lookup
 from bashcheck.libraries import (

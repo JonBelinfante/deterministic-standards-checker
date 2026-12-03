@@ -9,9 +9,17 @@ it.
 """
 from __future__ import annotations
 
+__all__ = [
+    "FIELD_NAMES",
+    "Field",
+    "Header",
+    "executable_tree",
+    "first_statement_line",
+    "header_of",
+]
+
 from dataclasses import dataclass
 import re
-from typing import Optional
 
 from bashcheck.sources import SourceFile
 
@@ -37,11 +45,11 @@ class Field:
 
 @dataclass(frozen=True)
 class Header:
-    shebang: Optional[str]  # the text of line 1 when it starts with `#!`
+    shebang: str | None  # the text of line 1 when it starts with `#!`
     comment_lines: list[int]  # line numbers of the header comment block
     fields: list[Field]  # recognised fields, in file order
 
-    def field(self, name: str) -> Optional[Field]:
+    def field(self, name: str) -> Field | None:
         """The first field with this name."""
         for entry in self.fields:
             if entry.name == name:
@@ -49,13 +57,13 @@ class Header:
         return None
 
     @property
-    def kind(self) -> Optional[str]:
+    def kind(self) -> str | None:
         """The declared script-kind, or None if the header does not declare one."""
         entry = self.field("script-kind")
         return entry.value if entry else None
 
     @property
-    def requires(self) -> Optional[list[str]]:
+    def requires(self) -> list[str] | None:
         """The commands in the `Requires:` line (an empty list for `none`), or None if there is no such line."""
         entry = self.field("Requires")
         if entry is None:
@@ -63,7 +71,7 @@ class Header:
         return [] if entry.value == "none" else entry.value.split()
 
     @property
-    def depends(self) -> Optional[list[str]]:
+    def depends(self) -> list[str] | None:
         """The library stems in the `Depends:` line, or None if there is no such line."""
         entry = self.field("Depends")
         return None if entry is None else entry.value.split()

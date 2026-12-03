@@ -6,8 +6,26 @@ Nothing here judges. The rules do that.
 """
 from __future__ import annotations
 
+__all__ = [
+    "Write",
+    "after_locals",
+    "assigned_name",
+    "assignment_words",
+    "enclosing_function",
+    "enclosing_simple",
+    "expansions",
+    "function_body",
+    "has_command_substitution",
+    "iter_parts",
+    "next_statement",
+    "param_name",
+    "sibling_list",
+    "words_of",
+    "writes",
+]
+
 import re
-from typing import Iterator, Optional
+from typing import Iterator
 
 from bashcheck.commands import literal
 from bashcheck.outline import Node, Part, Word
@@ -34,13 +52,13 @@ def expansions(word: Word) -> list[Part]:
     return [part for part in iter_parts(word.parts) if part.kind == "param"]
 
 
-def param_name(part: Part) -> Optional[str]:
+def param_name(part: Part) -> str | None:
     """The variable a parameter expansion reads: `x` for `${x:-1}` and `$x`; None for `$1`, `$@`, `${#}`."""
     found = _PARAM_NAME.match(part.text)
     return found.group(1) if found else None
 
 
-def assigned_name(word: Word) -> Optional[str]:
+def assigned_name(word: Word) -> str | None:
     """`x` for the word `x=1`, `x+=(a)` or `x[2]=1`; None if the word is not an assignment."""
     found = _ASSIGNED.match(word.text)
     return found.group(1) if found else None
@@ -69,7 +87,7 @@ def has_command_substitution(word: Word) -> bool:
     )
 
 
-def enclosing_simple(node: Node) -> Optional[Node]:
+def enclosing_simple(node: Node) -> Node | None:
     """The simple command whose word this node is inside (a command inside `$( )`), or None."""
     ancestor = node.parent
     while ancestor is not None:
@@ -89,7 +107,7 @@ def sibling_list(node: Node) -> list[Node]:
     return [node]
 
 
-def next_statement(node: Node) -> Optional[Node]:
+def next_statement(node: Node) -> Node | None:
     lst = sibling_list(node)
     index = [item is node for item in lst].index(
         True
@@ -125,7 +143,7 @@ def words_of(node: Node) -> list[str]:
     return [word.text for word in node.words_] if node.kind == "simple" else []
 
 
-def enclosing_function(node: Node) -> Optional[str]:
+def enclosing_function(node: Node) -> str | None:
     """The name of the function this node is in, or None at the top level."""
     ancestor = node.parent
     while ancestor is not None:
@@ -239,7 +257,7 @@ def _read_item(text: str, word: Word, args: list[Word]) -> tuple:
 
 def _array_name_after_a(
     option: str, word: Word, args: list[Word]
-) -> Optional[Word]:
+) -> Word | None:
     """For `read -a name`: the word that names the array, when `option` ends in `a` and a plain name follows."""
     letters = option[1:]
     if not letters or letters[-1] in _READ_VALUE_OPTIONS or letters[-1] != "a":

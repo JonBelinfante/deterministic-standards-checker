@@ -8,6 +8,8 @@ two in step.
 """
 from __future__ import annotations
 
+__all__ = ["BLOCKS"]
+
 BLOCKS = {
     "cleanup": r"""
 cleanup() {

@@ -10,7 +10,15 @@ here judges a name: the rules do that.
 """
 from __future__ import annotations
 
-from typing import Optional
+__all__ = [
+    "READ_VERBS",
+    "SHORT_WORDS",
+    "VAGUE_WORDS",
+    "name_parts",
+    "name_words",
+    "read_verb",
+]
+
 
 # Words of one or two letters that still say something. Any other word
 # is at least three letters long (NAM-006).
@@ -90,7 +98,7 @@ def name_words(name: str) -> list[str]:
     ]
 
 
-def read_verb(name: str) -> Optional[str]:
+def read_verb(name: str) -> str | None:
     """The read verb a function name starts with (the first word of its last part), or None."""
     words = [word for word in name_parts(name)[-1].split("_") if word]
     if words and words[0] in READ_VERBS:

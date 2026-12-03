@@ -10,7 +10,23 @@ them as commands of their own.
 """
 from __future__ import annotations
 
-from typing import Optional
+__all__ = [
+    "DECLARATIONS",
+    "SHELLS",
+    "WRAPPERS",
+    "calls",
+    "command_chain",
+    "command_name",
+    "command_word",
+    "effective_command",
+    "first_word",
+    "has_short_option",
+    "is_declaration",
+    "is_let",
+    "is_lookup",
+    "literal",
+]
+
 
 from bashcheck.outline import Node, Outline, Word
 
@@ -29,7 +45,7 @@ WRAPPERS = {
 SHELLS = {"sh", "bash", "dash", "zsh", "ksh", "ash"}
 
 
-def _plain_text(part) -> Optional[str]:
+def _plain_text(part) -> str | None:
     """The text of one part that is plain (literal text or quoted literal text), or None if it has an expansion."""
     if part.kind == "lit":
         return part.text
@@ -42,7 +58,7 @@ def _plain_text(part) -> Optional[str]:
     return None
 
 
-def literal(word: Word) -> Optional[str]:
+def literal(word: Word) -> str | None:
     """The text of a word made only of literal text and quotes around
     literal text, such as `read` or `'read'`; None if the word contains
     an expansion."""
@@ -55,7 +71,7 @@ def literal(word: Word) -> Optional[str]:
     return "".join(out)
 
 
-def first_word(node: Node) -> Optional[str]:
+def first_word(node: Node) -> str | None:
     """The command word of a simple command, if it is a plain word."""
     if (
         node.kind != "simple"
@@ -128,7 +144,7 @@ def effective_command(node: Node) -> tuple[str, list[Word]]:
     return literal(words[0]) or "", words[1:]
 
 
-def command_word(node: Node) -> Optional[Word]:
+def command_word(node: Node) -> Word | None:
     """The word in command position once wrappers are taken off, spelled out or not."""
     words = _unwrapped(node)
     return words[0] if words else None

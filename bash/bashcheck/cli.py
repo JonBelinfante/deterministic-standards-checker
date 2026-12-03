@@ -15,10 +15,12 @@ the checker ever writes.
 """
 from __future__ import annotations
 
+__all__ = ["main"]
+
 import argparse
 import contextlib
 import sys
-from typing import Optional, TextIO
+from typing import TextIO
 
 from bashcheck.catalogue import Catalogue, CatalogueError
 import bashcheck.config as config_module
@@ -80,7 +82,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _parse(
-    parser, argv: Optional[list[str]], stdout: TextIO, stderr: TextIO
+    parser, argv: list[str] | None, stdout: TextIO, stderr: TextIO
 ) -> tuple:
     """(the arguments, 0), or (None, the exit code) when argparse stopped after writing its message."""
     try:
@@ -115,9 +117,9 @@ def _dispatch(
 
 
 def main(
-    argv: Optional[list[str]] = None,
-    stdout: Optional[TextIO] = None,
-    stderr: Optional[TextIO] = None,
+    argv: list[str] | None = None,
+    stdout: TextIO | None = None,
+    stderr: TextIO | None = None,
     reader: Reader = read_file,
     writer: Writer = write_file,
     remover: Remover = remove_file,

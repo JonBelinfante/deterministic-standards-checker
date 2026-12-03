@@ -8,7 +8,22 @@ still matches (the layout rules report the layout).
 """
 from __future__ import annotations
 
-from typing import Optional
+__all__ = [
+    "CONFIG_LOAD",
+    "TEMPLATE_CONSTANTS",
+    "TEMPLATE_FUNCTIONS",
+    "canonical_lines",
+    "code_lines",
+    "function_is_canonical",
+    "functions",
+    "in_version_guard",
+    "is_config_load",
+    "is_version_guard",
+    "matches",
+    "numbered_code_lines",
+    "top_level",
+]
+
 
 from bashcheck.canonical import BLOCKS
 from bashcheck.outline import Node
@@ -95,8 +110,8 @@ def functions(source: SourceFile) -> dict[str, Node]:
 
 
 def function_is_canonical(
-    source: SourceFile, name: str, block: Optional[str] = None
-) -> Optional[bool]:
+    source: SourceFile, name: str, block: str | None = None
+) -> bool | None:
     """None if there is no top-level function of this name; else whether its text is the canonical block."""
     node = functions(source).get(name)
     if node is None:
