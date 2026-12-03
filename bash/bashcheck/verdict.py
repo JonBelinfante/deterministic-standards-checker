@@ -1,6 +1,5 @@
 # python-kind: library
-"""The verdict: what the checker says, in a form a machine can read and a
-person can read.
+"""The verdict: what the checker says, for a machine and a person.
 
 The shape is the shared contract of PRD section 11: every finding
 carries its rule, principles, location, reason, how to fix it and its
@@ -13,9 +12,10 @@ __all__ = ["FileVerdict", "Finding", "RuleRecord", "Verdict"]
 
 from dataclasses import dataclass, field
 import json
-from typing import Any
 
 PASS, FAIL = "pass", "fail"
+_RESULT = "result"
+_NEWLINE = "\n"
 
 # What a rule did on a file (recorded for the optional trail, decision
 # 017).
@@ -43,6 +43,19 @@ class RuleRecord:
 
 @dataclass
 class Finding:
+    """One finding of a rule.
+
+    Attributes:
+        rule: The ID of the rule.
+        principles: The principles, as {"id": "P3", "name": "..."}.
+        line: The line.
+        column: The column.
+        detail: What was found.
+        reason: Why the rule exists.
+        fix: How to fix it.
+        result: The result, which is fail.
+    """
+
     rule: str
     principles: list[dict[str, str]]  # [{"id": "P3", "name": "..."}]
     line: int
@@ -52,7 +65,12 @@ class Finding:
     fix: str
     result: str = FAIL
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
+        """Give the finding in its JSON shape.
+
+        Returns:
+            The finding.
+        """
         return {
             "rule": self.rule,
             "principle": self.principles,
@@ -60,12 +78,27 @@ class Finding:
             "detail": self.detail,
             "reason": self.reason,
             "fix": self.fix,
-            "result": self.result,
+            _RESULT: self.result,
         }
 
 
 @dataclass
 class FileVerdict:
+    """The verdict on one file.
+
+    Attributes:
+        path: The path of the file.
+        tier: The tier of the script, or None.
+        result: pass or fail.
+        findings: The findings.
+        rules_applied: The rules that applied.
+        rules_not_applicable: The rules that did not.
+        sha256: The digest of the file, for the trail only.
+        size: The size of the file in bytes, for the trail only.
+        parsed: Whether the file parsed, for the trail only.
+        rule_records: What each rule did, for the trail only.
+    """
+
     path: str
     tier: str | None = None
     result: str = PASS
@@ -79,11 +112,16 @@ class FileVerdict:
     parsed: bool = True
     rule_records: list[RuleRecord] = field(default_factory=list)
 
-    def to_dict(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"path": self.path}
+    def to_dict(self) -> dict[str, object]:
+        """Give the verdict on the file in its JSON shape.
+
+        Returns:
+            The verdict. The fields for the trail are not in it.
+        """
+        out: dict[str, object] = {"path": self.path}
         if self.tier:
             out["tier"] = self.tier
-        out["result"] = self.result
+        out[_RESULT] = self.result
         out["findings"] = [finding.to_dict() for finding in self.findings]
         out["rulesApplied"] = self.rules_applied
         out["rulesNotApplicable"] = self.rules_not_applicable
@@ -92,6 +130,26 @@ class FileVerdict:
 
 @dataclass
 class Verdict:
+    """The verdict on a run.
+
+    Attributes:
+        checker: The name of the checker.
+        checker_version: Its version.
+        standard_name: The name of the standard.
+        standard_version: The version of the standard.
+        constitution_version: The version of the constitution.
+        parser_name: The name of the parser.
+        parser_version: Its version.
+        config: The thresholds.
+        rules_in_standard: The number of rules in the standard.
+        rules_checked: The number of rules that were checked.
+        files: The verdicts on the files.
+        result: pass or fail.
+        summary: The overall result in words.
+        catalogue_sha256: The digest of the rule data, for the trail
+            only.
+    """
+
     checker: str
     checker_version: str
     standard_name: str
@@ -109,10 +167,15 @@ class Verdict:
 
     @property
     def inputs(self) -> list[str]:
+        """The paths of the files that were judged.
+
+        Returns:
+            The paths.
+        """
         return [judged.path for judged in self.files]
 
     def finalise(self) -> None:
-        """Set each file's result, the overall result and the summary."""
+        """Set the file results, the overall result and the summary."""
         failed = 0
         for judged in self.files:
             judged.result = FAIL if judged.findings else PASS
@@ -124,17 +187,35 @@ class Verdict:
         )
 
     def _standard_phrase(self) -> str:
+        """Name the standard and its version.
+
+        Returns:
+            The words.
+        """
         return f"the {self.standard_name}, version {self.standard_version}"
 
     def _coverage_note(self) -> str:
+        """Say that not every rule was checked, if that is so.
+
+        Returns:
+            The note, or an empty string.
+        """
         if (
             self.rules_in_standard == 0
             or self.rules_checked >= self.rules_in_standard
         ):
             return ""
-        return f" Rules checked: {self.rules_checked} of {self.rules_in_standard}."
+        return (
+            f" Rules checked: {self.rules_checked} of "
+            f"{self.rules_in_standard}."
+        )
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
+        """Give the verdict in its JSON shape.
+
+        Returns:
+            The verdict.
+        """
         return {
             "checker": self.checker,
             "checkerVersion": self.checker_version,
@@ -151,54 +232,89 @@ class Verdict:
             "rulesInStandard": self.rules_in_standard,
             "rulesChecked": self.rules_checked,
             "inputs": self.inputs,
-            "result": self.result,
+            _RESULT: self.result,
             "summary": self.summary,
             "files": [judged.to_dict() for judged in self.files],
         }
 
     # -- the two forms
-    # -------------------------------------------------------------------
     def render_json(self) -> str:
-        return json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n"
+        """Render the verdict as JSON.
+
+        Returns:
+            The text, ending in a newline.
+        """
+        return (
+            json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + _NEWLINE
+        )
 
     def render_text(self) -> str:
-        out = [
-            f"{self.checker} {self.checker_version} | {self.standard_name} version {self.standard_version}"
-            f" | constitution version {self.constitution_version}"
-            f" | rules checked {self.rules_checked} of {self.rules_in_standard}\n"
-        ]
+        """Render the verdict as text.
+
+        Returns:
+            The text.
+        """
+        out = [self._header_line()]
         for judged in self.files:
-            for fd in judged.findings:
-                principles = ", ".join(
-                    f"{principle['id']} {principle['name']}"
-                    for principle in fd.principles
-                )
-                out.append(
-                    f"\n{judged.path}:{fd.line}:{fd.column}  {fd.rule}  ({principles})\n"
-                )
-                out.append(
-                    f"  Found: {fd.detail}\n  Why: {fd.reason}\n  Fix: {fd.fix}\n"
-                )
-        out.append("\n")
-        for judged in self.files:
-            if judged.result == PASS:
-                out.append(
-                    f"{judged.path} conforms to {self._standard_phrase()}.\n"
-                )
-            else:
-                count = len(judged.findings)
-                out.append(
-                    f"{judged.path} does not conform to {self._standard_phrase()} ({count} finding{'' if count == 1 else 's'}).\n"
-                )
+            out.extend(
+                _finding_text(judged.path, fd) for fd in judged.findings
+            )
+        out.append(_NEWLINE)
+        out.extend(self._outcome_line(judged) for judged in self.files)
         note = self._coverage_note().strip()
         if note:
-            out.append(note + "\n")
+            out.append(note + _NEWLINE)
         return "".join(out)
+
+    def _header_line(self) -> str:
+        return (
+            f"{self.checker} {self.checker_version} | "
+            f"{self.standard_name} version {self.standard_version}"
+            f" | constitution version {self.constitution_version}"
+            f" | rules checked {self.rules_checked} of "
+            f"{self.rules_in_standard}\n"
+        )
+
+    def _outcome_line(self, judged: FileVerdict) -> str:
+        if judged.result == PASS:
+            return f"{judged.path} conforms to {self._standard_phrase()}.\n"
+        count = len(judged.findings)
+        return (
+            f"{judged.path} does not conform to "
+            f"{self._standard_phrase()} ({count} "
+            f"finding{'' if count == 1 else 's'}).\n"
+        )
+
+
+def _finding_text(path: str, finding: Finding) -> str:
+    principles = ", ".join(
+        f"{principle['id']} {principle['name']}"
+        for principle in finding.principles
+    )
+    return (
+        f"\n{path}:{finding.line}:{finding.column}  "
+        f"{finding.rule}  ({principles})\n"
+        f"  Found: {finding.detail}\n  Why: {finding.reason}\n  "
+        f"Fix: {finding.fix}\n"
+    )
 
 
 def _summary(total: int, failed: int, standard: str) -> str:
+    """Say the overall result in words.
+
+    Args:
+        total: The number of files.
+        failed: The number that do not conform.
+        standard: The words that name the standard.
+
+    Returns:
+        The sentence.
+    """
     if total == 1:
-        return f"1 file {'does not conform' if failed else 'conforms'} to {standard}."
+        return (
+            f"1 file {'does not conform' if failed else 'conforms'} to "
+            f"{standard}."
+        )
     if failed == 0:
         return f"{total} files conform to {standard}."
     if failed == 1:

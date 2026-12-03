@@ -130,7 +130,6 @@ class IndentPlan:
         self._continuations()
 
     # -- facts about physical lines
-    # -------------------------------------------------
     def indent(self, line: int) -> int:
         """Count the spaces that start a line.
 
@@ -205,7 +204,6 @@ class IndentPlan:
         return found
 
     # -- FMT-001 and FMT-002: bodies and closers
-    # ---------------------------------------
     def _expect(
         self, rule: str, line: int, col: int, want: int, what: str
     ) -> None:
@@ -339,7 +337,6 @@ class IndentPlan:
         )
 
     # -- FMT-004: continuation lines
-    # ------------------------------------------------------------
     def anchor(self, node: Node) -> int:
         """Find the line a continuation of a node is indented from.
 

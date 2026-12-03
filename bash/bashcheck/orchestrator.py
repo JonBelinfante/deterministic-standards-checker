@@ -165,7 +165,8 @@ class Orchestrator:
             Exception
         ) as error:  # a defect in one rule must never be read as a pass
             raise InternalError(
-                f"rule {rule.id} failed on {source.path}: {type(error).__name__}: {error}"
+                f"rule {rule.id} failed on {source.path}: "
+                f"{type(error).__name__}: {error}"
             ) from error
 
     def _finding(self, rule: Rule, found: RuleFinding) -> Finding:

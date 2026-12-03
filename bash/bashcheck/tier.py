@@ -40,8 +40,21 @@ from bashcheck.outline import Node
 from bashcheck.sources import SourceFile
 
 
+_MAIN = "main"
+_TRAP_SIGNALS = "trap_signals"
+
+
 def _declared_name(node: Node) -> str:
-    """`NAME` in `readonly NAME=value` or `declare -a NAME=()`."""
+    """Name what a declaration declares.
+
+    It is `NAME` in `readonly NAME=value` or `declare -a NAME=()`.
+
+    Args:
+        node: The declaration.
+
+    Returns:
+        The name, or an empty string.
+    """
     for word in node.words_[1:]:
         text = word.text
         if text.startswith("-"):
@@ -51,7 +64,15 @@ def _declared_name(node: Node) -> str:
 
 
 def is_template(source: SourceFile, node: Node) -> bool:
-    """True if a top-level statement is part of the template, so it is not the script's own code."""
+    """Say whether a top-level statement is part of the template.
+
+    Args:
+        source: The file being judged.
+        node: A top-level statement.
+
+    Returns:
+        True if it is, so it is not the script's own code.
+    """
     if node.kind == "function":
         return node.name in TEMPLATE_FUNCTIONS
     if node.kind == "if":
@@ -62,7 +83,16 @@ def is_template(source: SourceFile, node: Node) -> bool:
 
 
 def _is_template_command(source: SourceFile, node: Node, word: str) -> bool:
-    """True if a top-level simple command, by its first word, is part of the template."""
+    """Say whether a top-level simple command is in the template.
+
+    Args:
+        source: The file being judged.
+        node: A top-level statement.
+        word: The first word of the command.
+
+    Returns:
+        True if it is, judged by its first word.
+    """
     if word in ("set", "shopt", "trap"):
         return True
     if word == "export":
@@ -76,17 +106,28 @@ def _is_template_command(source: SourceFile, node: Node, word: str) -> bool:
     return exact is not None and [item.text for item in node.words_] == exact
 
 
-def _template_words() -> dict:
-    """A top-level command that is the template's when it is exactly these words, by its first word."""
+def _template_words() -> dict[str, list[str]]:
+    """Give the commands that are template when spelled exactly.
+
+    Returns:
+        The words of each, by its first word.
+    """
     return {
         "source": RUNTIME_IMPORT,
-        "main": ["main", '"$@"'],
-        "trap_signals": ["trap_signals"],
+        _MAIN: [_MAIN, '"$@"'],
+        _TRAP_SIGNALS: [_TRAP_SIGNALS],
     }
 
 
 def _template_lines(source: SourceFile) -> set[int]:
-    """The numbers of the lines that belong to the template's statements."""
+    """Find the lines of the template's statements.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The line numbers.
+    """
     template: set[int] = set()
     for node in top_level(source):
         if is_template(source, node):
@@ -95,6 +136,14 @@ def _template_lines(source: SourceFile) -> set[int]:
 
 
 def own_code_lines(source: SourceFile) -> int:
+    """Count the lines of the script's own code.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        The count, or 0 if the file does not parse.
+    """
     tree = source.outline
     if tree is None:
         return 0
@@ -108,9 +157,17 @@ def own_code_lines(source: SourceFile) -> int:
 
 
 def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
-    """TIR-002: the places that make a script at least medium, with what
-    they are: `mktemp`, `trap`, an import of `runtime.sh`, or an option
-    that takes a value."""
+    """Find the places that make a script at least medium (TIR-002).
+
+    They are `mktemp`, `trap`, an import of `runtime.sh`, or an option
+    that takes a value.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        (place, what it is) for each.
+    """
     tree = source.outline
     found = []
     for node in calls(tree):
@@ -120,7 +177,7 @@ def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
     found += [
         (node, "an import of `runtime.sh`") for node in runtime_imports(tree)
     ]
-    main = functions(source).get("main")
+    main = functions(source).get(_MAIN)
     if main is not None:
         found += [
             (option.branch, "an option that takes a value")
@@ -131,42 +188,45 @@ def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
 
 
 def forces_medium(source: SourceFile) -> bool:
+    """Say whether a script is at least medium whatever its size.
+
+    Args:
+        source: The file being judged.
+
+    Returns:
+        True if it is.
+    """
     return bool(medium_triggers(source))
 
 
 # The functions each tier defines (STX-004).
+_SMALL_FUNCTIONS = ("log", "die", "usage", _MAIN)
+_MEDIUM_FUNCTIONS = (
+    *_SMALL_FUNCTIONS,
+    "on_error",
+    "start_run_log",
+    "end_run_log",
+    "cleanup",
+    "on_signal",
+    _TRAP_SIGNALS,
+)
 TIER_FUNCTIONS = {
-    "small": ("log", "die", "usage", "main"),
-    "medium": (
-        "log",
-        "die",
-        "usage",
-        "main",
-        "on_error",
-        "start_run_log",
-        "end_run_log",
-        "cleanup",
-        "on_signal",
-        "trap_signals",
-    ),
-    "large": (
-        "log",
-        "die",
-        "usage",
-        "main",
-        "on_error",
-        "start_run_log",
-        "end_run_log",
-        "cleanup",
-        "on_signal",
-        "trap_signals",
-        "require_commands",
-    ),
+    "small": _SMALL_FUNCTIONS,
+    "medium": _MEDIUM_FUNCTIONS,
+    "large": (*_MEDIUM_FUNCTIONS, "require_commands"),
 }
 
 
 def missing_functions(source: SourceFile, tier: str) -> list[str]:
-    """The template functions the tier needs that the file does not define."""
+    """Find the template functions of a tier that the file lacks.
+
+    Args:
+        source: The file being judged.
+        tier: small, medium or large.
+
+    Returns:
+        The names.
+    """
     defined = set(functions(source))
     if source.outline is not None and imports_runtime(source.outline):
         defined |= set(RUNTIME_FUNCTIONS)  # supplied by the import
@@ -174,7 +234,17 @@ def missing_functions(source: SourceFile, tier: str) -> list[str]:
 
 
 def tier_of(source: SourceFile, max_small: int, max_medium: int) -> str | None:
-    """small, medium or large; None for a library or a file that does not parse."""
+    """Work out the tier of a script.
+
+    Args:
+        source: The file being judged.
+        max_small: The most own lines of a small script.
+        max_medium: The most own lines of a medium script.
+
+    Returns:
+        small, medium or large; None for a library or a file that does
+        not parse.
+    """
     if source.outline is None or header_of(source).kind == "library":
         return None
     lines = own_code_lines(source)

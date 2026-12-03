@@ -70,7 +70,6 @@ class SourceFile:
         self.checkpoint = None
 
     # -- the text
-    # -------------------------------------------------------------
     @cached_property
     def sha256(self) -> str:
         """The SHA-256 of the file's bytes.
@@ -192,7 +191,6 @@ class SourceFile:
         return line, column
 
     # -- the outline
-    # ----------------------------------------------------------------
     @cached_property
     def _parsed(
         self,

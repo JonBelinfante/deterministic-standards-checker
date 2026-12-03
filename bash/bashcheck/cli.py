@@ -230,7 +230,8 @@ def _explain(
     )
     if entry is None:
         print(
-            f"{version.NAME}: no rule {args.rule!r}; `{version.NAME} rules` lists them",
+            f"{version.NAME}: no rule {args.rule!r}; `{version.NAME} "
+            "rules` lists them",
             file=stderr,
         )
         return EXIT_USAGE
