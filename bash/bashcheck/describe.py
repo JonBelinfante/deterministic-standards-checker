@@ -20,19 +20,19 @@ def entries(catalogue: Catalogue, implemented: set) -> list[dict[str, Any]]:
     """Every rule, in the order of the standard, with whether it has code."""
     return [
         {
-            "id": r.id,
+            "id": rule.id,
             "principles": [
-                {"id": p, "name": catalogue.principles[p].name}
-                for p in r.principles
+                {"id": principle, "name": catalogue.principles[principle].name}
+                for principle in rule.principles
             ],
-            "text": r.text,
-            "why": r.why,
-            "fix": r.fix,
-            "profile": PROFILE_WORDS[r.profile],
-            "tiers": r.tiers,
-            "implemented": r.id in implemented,
+            "text": rule.text,
+            "why": rule.why,
+            "fix": rule.fix,
+            "profile": PROFILE_WORDS[rule.profile],
+            "tiers": rule.tiers,
+            "implemented": rule.id in implemented,
         }
-        for r in catalogue.rules
+        for rule in catalogue.rules
     ]
 
 
@@ -42,7 +42,7 @@ def find(
     wanted = rule_id.strip().upper()
     if not wanted.startswith("BSH-"):
         wanted = "BSH-" + wanted
-    return next((e for e in items if e["id"] == wanted), None)
+    return next((entry for entry in items if entry["id"] == wanted), None)
 
 
 def _json(value: Any) -> str:
@@ -63,15 +63,15 @@ def list_json(catalogue: Catalogue, items: list[dict[str, Any]]) -> str:
 
 
 def list_text(catalogue: Catalogue, items: list[dict[str, Any]]) -> str:
-    done = sum(e["implemented"] for e in items)
+    done = sum(entry["implemented"] for entry in items)
     out = [
         f"{catalogue.standard_name} version {catalogue.standard_version} | constitution version "
         f"{catalogue.constitution_version} | {len(items)} rules, {done} implemented\n\n"
     ]
-    for e in items:
-        ids = ",".join(p["id"] for p in e["principles"])
+    for entry in items:
+        ids = ",".join(principle["id"] for principle in entry["principles"])
         out.append(
-            f"{' ' if e['implemented'] else '-'} {e['id']}  {ids:<7} {e['text']}\n"
+            f"{' ' if entry['implemented'] else '-'} {entry['id']}  {ids:<7} {entry['text']}\n"
         )
     out.append(
         "\n- = not yet implemented. Run `bash-check explain RULE-ID` for the reason and the fix.\n"
@@ -79,17 +79,20 @@ def list_text(catalogue: Catalogue, items: list[dict[str, Any]]) -> str:
     return "".join(out)
 
 
-def explain_text(e: dict[str, Any]) -> str:
-    principles = ", ".join(f"{p['id']} {p['name']}" for p in e["principles"])
-    status = "implemented" if e["implemented"] else "not yet implemented"
+def explain_text(entry: dict[str, Any]) -> str:
+    principles = ", ".join(
+        f"{principle['id']} {principle['name']}"
+        for principle in entry["principles"]
+    )
+    status = "implemented" if entry["implemented"] else "not yet implemented"
     return (
-        f"{e['id']}  ({principles})\n  Rule: {e['text']}\n  Why: {e['why']}\n  Fix: {e['fix']}\n"
-        f"  Applies to: {TIER_WORDS[e['tiers']]}; {e['profile']}\n  Status: {status}\n"
+        f"{entry['id']}  ({principles})\n  Rule: {entry['text']}\n  Why: {entry['why']}\n  Fix: {entry['fix']}\n"
+        f"  Applies to: {TIER_WORDS[entry['tiers']]}; {entry['profile']}\n  Status: {status}\n"
     )
 
 
-def explain_json(e: dict[str, Any]) -> str:
-    return _json(e)
+def explain_json(entry: dict[str, Any]) -> str:
+    return _json(entry)
 
 
 def version_text(catalogue: Catalogue, built: int) -> str:

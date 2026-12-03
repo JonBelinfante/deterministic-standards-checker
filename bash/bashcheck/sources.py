@@ -68,7 +68,7 @@ class SourceFile:
         """(number, text) of each line that exists: a final newline does not start another."""
         lines = self.lines[:-1] if self.text.endswith("\n") else self.lines
         return (
-            [(i + 1, line) for i, line in enumerate(lines)]
+            [(index + 1, line) for index, line in enumerate(lines)]
             if self.text
             else []
         )
@@ -142,15 +142,15 @@ Remover = Callable[[str], None]
 
 
 def read_file(name: str) -> bytes:
-    with open(name, "rb") as f:
-        return f.read()
+    with open(name, "rb") as handle:
+        return handle.read()
 
 
 def write_file(name: str, data: bytes) -> None:
     """Write the optional trail. The file is whole or absent: if the write fails part-way it is removed."""
     try:
-        with open(name, "wb") as f:
-            f.write(data)
+        with open(name, "wb") as handle:
+            handle.write(data)
     except OSError:
         try:
             os.remove(name)
@@ -202,7 +202,7 @@ def load(
         raise InputError("no input files given")
     by_path = _by_relative_path(root, files)
     sources = []
-    for relative in sorted(by_path, key=lambda p: p.encode("utf-8")):
+    for relative in sorted(by_path, key=lambda item: item.encode("utf-8")):
         try:
             sources.append(SourceFile(relative, reader(by_path[relative])))
         except OSError as error:

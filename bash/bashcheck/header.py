@@ -43,30 +43,30 @@ class Header:
 
     def field(self, name: str) -> Optional[Field]:
         """The first field with this name."""
-        for f in self.fields:
-            if f.name == name:
-                return f
+        for entry in self.fields:
+            if entry.name == name:
+                return entry
         return None
 
     @property
     def kind(self) -> Optional[str]:
         """The declared script-kind, or None if the header does not declare one."""
-        f = self.field("script-kind")
-        return f.value if f else None
+        entry = self.field("script-kind")
+        return entry.value if entry else None
 
     @property
     def requires(self) -> Optional[list[str]]:
         """The commands in the `Requires:` line (an empty list for `none`), or None if there is no such line."""
-        f = self.field("Requires")
-        if f is None:
+        entry = self.field("Requires")
+        if entry is None:
             return None
-        return [] if f.value == "none" else f.value.split()
+        return [] if entry.value == "none" else entry.value.split()
 
     @property
     def depends(self) -> Optional[list[str]]:
         """The library stems in the `Depends:` line, or None if there is no such line."""
-        f = self.field("Depends")
-        return None if f is None else f.value.split()
+        entry = self.field("Depends")
+        return None if entry is None else entry.value.split()
 
 
 def first_statement_line(source: SourceFile) -> int:
@@ -85,9 +85,9 @@ def header_of(source: SourceFile) -> Header:
     )
     fields = []
     for number in block:
-        m = _FIELD.match(lines[number - 1].strip())
-        if m:
-            fields.append(Field(m.group(1), m.group(2), number))
+        found = _FIELD.match(lines[number - 1].strip())
+        if found:
+            fields.append(Field(found.group(1), found.group(2), number))
     return Header(shebang, block, fields)
 
 

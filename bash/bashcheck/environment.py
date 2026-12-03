@@ -22,7 +22,7 @@ def imports(source: SourceFile) -> list[tuple[Node, str, str]]:
             and words_of(node)[:1] == ["readonly"]
             and len(node.words_) == 2
         ):
-            m = IMPORT.match(node.words_[1].text)
-            if m and m.group(1) == m.group(2):
-                found.append((node, m.group(1), m.group(3)))
+            matched = IMPORT.match(node.words_[1].text)
+            if matched and matched.group(1) == matched.group(2):
+                found.append((node, matched.group(1), matched.group(3)))
     return found

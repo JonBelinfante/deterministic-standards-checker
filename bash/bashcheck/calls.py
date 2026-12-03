@@ -27,9 +27,9 @@ def trap_actions(tree: Outline) -> list[tuple[Node, list[str]]]:
 def _action_names(args: list):
     """The names of the commands that the action of a `trap` calls, or None when it has no action or does not parse."""
     operands = [
-        a
-        for a in args
-        if not (literal(a) or "").startswith("-") or literal(a) == "-"
+        arg
+        for arg in args
+        if not (literal(arg) or "").startswith("-") or literal(arg) == "-"
     ]
     if len(operands) < 2:
         return None
@@ -42,7 +42,9 @@ def _names_called(text: str):
         inner = parse(text)
     except ParseError:
         return None
-    return [n for n in (command_name(c) for c in calls(inner)) if n]
+    return [
+        name for name in (command_name(call) for call in calls(inner)) if name
+    ]
 
 
 def _action_text(word):
@@ -68,12 +70,12 @@ def call_graph(tree: Outline) -> dict[str, set[str]]:
             graph.setdefault(node.name, set())
     for node in calls(tree):
         owner = ""
-        p = node.parent
-        while p is not None:
-            if p.kind == "function":
-                owner = p.name
+        ancestor = node.parent
+        while ancestor is not None:
+            if ancestor.kind == "function":
+                owner = ancestor.name
                 break
-            p = p.parent
+            ancestor = ancestor.parent
         name = command_name(node)
         if name:
             graph.setdefault(owner, set()).add(name)

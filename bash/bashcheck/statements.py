@@ -20,30 +20,30 @@ def iter_parts(parts) -> Iterator[Part]:
     """Every part of a word, and every part nested inside quotes,
     expansions and arrays. A command inside `$( )` is not entered: its
     commands are statements of their own."""
-    for p in parts:
-        yield p
-        if p.kind in ("dq", "param", "arith") and p.inner:
-            yield from iter_parts(p.inner)
-        elif p.kind == "array":
-            for w in p.inner:
-                yield from iter_parts(w.parts)
+    for part in parts:
+        yield part
+        if part.kind in ("dq", "param", "arith") and part.inner:
+            yield from iter_parts(part.inner)
+        elif part.kind == "array":
+            for word in part.inner:
+                yield from iter_parts(word.parts)
 
 
 def expansions(word: Word) -> list[Part]:
     """The parameter expansions in a word (`$x`, `${x:-y}`, `"${x}"`), outermost and nested."""
-    return [p for p in iter_parts(word.parts) if p.kind == "param"]
+    return [part for part in iter_parts(word.parts) if part.kind == "param"]
 
 
 def param_name(part: Part) -> Optional[str]:
     """The variable a parameter expansion reads: `x` for `${x:-1}` and `$x`; None for `$1`, `$@`, `${#}`."""
-    m = _PARAM_NAME.match(part.text)
-    return m.group(1) if m else None
+    found = _PARAM_NAME.match(part.text)
+    return found.group(1) if found else None
 
 
 def assigned_name(word: Word) -> Optional[str]:
     """`x` for the word `x=1`, `x+=(a)` or `x[2]=1`; None if the word is not an assignment."""
-    m = _ASSIGNED.match(word.text)
-    return m.group(1) if m else None
+    found = _ASSIGNED.match(word.text)
+    return found.group(1) if found else None
 
 
 def assignment_words(node: Node) -> list[Word]:
@@ -59,23 +59,23 @@ def assignment_words(node: Node) -> list[Word]:
         "readonly",
         "export",
     ):
-        words += [w for w in node.words_[1:] if assigned_name(w)]
+        words += [word for word in node.words_[1:] if assigned_name(word)]
     return words
 
 
 def has_command_substitution(word: Word) -> bool:
     return any(
-        p.kind in ("cmdsub", "backtick") for p in iter_parts(word.parts)
+        part.kind in ("cmdsub", "backtick") for part in iter_parts(word.parts)
     )
 
 
 def enclosing_simple(node: Node) -> Optional[Node]:
     """The simple command whose word this node is inside (a command inside `$( )`), or None."""
-    p = node.parent
-    while p is not None:
-        if p.kind == "simple":
-            return p
-        p = p.parent
+    ancestor = node.parent
+    while ancestor is not None:
+        if ancestor.kind == "simple":
+            return ancestor
+        ancestor = ancestor.parent
     return None
 
 
@@ -109,29 +109,29 @@ def function_body(fn: Node) -> list[Node]:
 
 def after_locals(statements: list[Node]) -> list[Node]:
     """The statements left when the leading `local` declarations are taken off."""
-    i = 0
+    index = 0
     while (
-        i < len(statements)
-        and statements[i].kind == "simple"
-        and statements[i].words_
-        and statements[i].words_[0].text == "local"
+        index < len(statements)
+        and statements[index].kind == "simple"
+        and statements[index].words_
+        and statements[index].words_[0].text == "local"
     ):
-        i += 1
-    return statements[i:]
+        index += 1
+    return statements[index:]
 
 
 def words_of(node: Node) -> list[str]:
     """The text of a simple command's words."""
-    return [w.text for w in node.words_] if node.kind == "simple" else []
+    return [word.text for word in node.words_] if node.kind == "simple" else []
 
 
 def enclosing_function(node: Node) -> Optional[str]:
     """The name of the function this node is in, or None at the top level."""
-    p = node.parent
-    while p is not None:
-        if p.kind == "function":
-            return p.name
-        p = p.parent
+    ancestor = node.parent
+    while ancestor is not None:
+        if ancestor.kind == "function":
+            return ancestor.name
+        ancestor = ancestor.parent
     return None
 
 
@@ -161,12 +161,12 @@ def writes(node: Node) -> list[Write]:
         return []
     out: list[Write] = []
     prefix = bool(node.words_)
-    for w in node.assigns:
+    for word in node.assigns:
         out.append(
             Write(
-                assigned_name(w),
-                w.line,
-                w.col,
+                assigned_name(word),
+                word.line,
+                word.col,
                 "prefix" if prefix else "assign",
             )
         )
@@ -193,13 +193,13 @@ def _command_writes(command: str, args: list[Word]) -> list[Write]:
 def _declaration_writes(command: str, args: list[Word]) -> list[Write]:
     """`local x`, `declare -r y=1`, `export z`: each name that is not an option."""
     out: list[Write] = []
-    for w in args:
-        text = literal(w) if "=" not in w.text else w.text
+    for word in args:
+        text = literal(word) if "=" not in word.text else word.text
         if not text or text.startswith("-"):
             continue
         name = text.split("=", 1)[0].split("+", 1)[0]
         if _NAME.match(name):
-            out.append(Write(name, w.line, w.col, command))
+            out.append(Write(name, word.line, word.col, command))
     return out
 
 
@@ -207,23 +207,23 @@ def _read_writes(args: list[Word]) -> list[Write]:
     """`read -r a b`: each plain name, skipping options and the value that follows an option that takes one."""
     out: list[Write] = []
     skip = False
-    for w in args:
-        text = literal(w)
+    for word in args:
+        text = literal(word)
         if skip:
             skip = False
             continue
         if text is None:
             continue
-        write, skip = _read_item(text, w, args)
+        write, skip = _read_item(text, word, args)
         if write is not None:
             out.append(write)
     return out
 
 
-def _read_item(text: str, w: Word, args: list[Word]) -> tuple:
+def _read_item(text: str, word: Word, args: list[Word]) -> tuple:
     """(the variable this `read` argument sets, or None; whether the next argument is an option's value)."""
     if text.startswith("-") and text != "-":
-        name_word = _array_name_after_a(text, w, args)
+        name_word = _array_name_after_a(text, word, args)
         if name_word is not None:
             return (
                 Write(
@@ -233,7 +233,7 @@ def _read_item(text: str, w: Word, args: list[Word]) -> tuple:
             )
         return None, bool(text[1:] and text[-1] in _READ_VALUE_OPTIONS)
     if _NAME.match(text):
-        return Write(text, w.line, w.col, "read"), False
+        return Write(text, word.line, word.col, "read"), False
     return None, False
 
 
@@ -254,14 +254,14 @@ def _mapfile_writes(args: list[Word]) -> list[Write]:
     """`mapfile -t lines`: the last plain name is the array that is filled."""
     skip = False
     names = []
-    for w in args:
-        text = literal(w)
+    for word in args:
+        text = literal(word)
         if skip:
             skip = False
         elif text is not None and text.startswith("-"):
             skip = text[-1] in _MAPFILE_VALUE_OPTIONS
         elif text is not None and _NAME.match(text):
-            names.append(w)
+            names.append(word)
     if not names:
         return []
     return [
@@ -273,9 +273,11 @@ def _printf_writes(args: list[Word]) -> list[Write]:
     """`printf -v name ...`; `name[i]` sets `name`."""
     if not (args and literal(args[0]) == "-v" and len(args) > 1):
         return []
-    t = literal(args[1])
-    if t and _NAME.match(t.split("[", 1)[0]):
-        return [Write(t.split("[", 1)[0], args[1].line, args[1].col, "printf")]
+    name = literal(args[1])
+    if name and _NAME.match(name.split("[", 1)[0]):
+        return [
+            Write(name.split("[", 1)[0], args[1].line, args[1].col, "printf")
+        ]
     return []
 
 
@@ -283,7 +285,7 @@ def _getopts_writes(args: list[Word]) -> list[Write]:
     """`getopts spec name`: `name` is set on each pass."""
     if len(args) < 2:
         return []
-    t = literal(args[1])
-    if t and _NAME.match(t):
-        return [Write(t, args[1].line, args[1].col, "getopts")]
+    name = literal(args[1])
+    if name and _NAME.match(name):
+        return [Write(name, args[1].line, args[1].col, "getopts")]
     return []

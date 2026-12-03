@@ -67,39 +67,46 @@ Token = tuple[
 def tokenise(header: str) -> list[Token]:
     """operand | op | ( | ) | ; | , | unary | postfix, from a header in which expansions are already masked as `X`."""
     tokens: list[Token] = []
-    i = 0
-    while i < len(header):
-        c = header[i]
-        if c in " \t":
-            i += 1
+    index = 0
+    while index < len(header):
+        char = header[index]
+        if char in " \t":
+            index += 1
             continue
-        if _is_operand_char(c):
-            j = _operand_end(header, i)
-            tokens.append(("operand", header[i:j], i, j))
-            i = j
+        if _is_operand_char(char):
+            stop = _operand_end(header, index)
+            tokens.append(("operand", header[index:stop], index, stop))
+            index = stop
             continue
-        text = next((o for o in OPERATORS if header.startswith(o, i)), c)
+        text = next(
+            (
+                operator
+                for operator in OPERATORS
+                if header.startswith(operator, index)
+            ),
+            char,
+        )
         tokens.append(
             (
                 _operator_kind(text, _starts_expression(tokens)),
                 text,
-                i,
-                i + len(text),
+                index,
+                index + len(text),
             )
         )
-        i += len(text)
+        index += len(text)
     return tokens
 
 
-def _is_operand_char(c: str) -> bool:
-    return c.isalnum() or c in "_X$#@"
+def _is_operand_char(char: str) -> bool:
+    return char.isalnum() or char in "_X$#@"
 
 
-def _operand_end(header: str, i: int) -> int:
-    j = i
-    while j < len(header) and _is_operand_char(header[j]):
-        j += 1
-    return j
+def _operand_end(header: str, start: int) -> int:
+    stop = start
+    while stop < len(header) and _is_operand_char(header[stop]):
+        stop += 1
+    return stop
 
 
 def _starts_expression(tokens: list) -> bool:
@@ -150,9 +157,12 @@ def _edge_gap(left: Optional[Token], right: Optional[Token]) -> str:
     return " " if left[0] == ";" else ""
 
 
-def first_difference(a: str, b: str) -> int:
-    n = min(len(a), len(b))
-    return next((i for i in range(n) if a[i] != b[i]), n)
+def first_difference(first: str, second: str) -> int:
+    length = min(len(first), len(second))
+    return next(
+        (index for index in range(length) if first[index] != second[index]),
+        length,
+    )
 
 
 class _Gap:
@@ -166,49 +176,52 @@ class _Gap:
         self.orig_rest = orig[min(self.at, len(orig)) :]
 
 
-def _line_continuation(g: _Gap) -> bool:
-    return g.orig_rest.lstrip(" ") == "\\" and g.right == "\\"
+def _line_continuation(gap: _Gap) -> bool:
+    return gap.orig_rest.lstrip(" ") == "\\" and gap.right == "\\"
 
 
-def _before_comment(g: _Gap) -> bool:
-    return g.right.startswith("#") and g.left != ""
+def _before_comment(gap: _Gap) -> bool:
+    return gap.right.startswith("#") and gap.left != ""
 
 
-def _inside_array_literal(g: _Gap) -> bool:
-    return "=(" in g.printed and g.at >= g.printed.index("=(") + 1
+def _inside_array_literal(gap: _Gap) -> bool:
+    return "=(" in gap.printed and gap.at >= gap.printed.index("=(") + 1
 
 
-def _inside_brackets(g: _Gap) -> bool:
-    return g.left.endswith(("[[", "((")) or g.right.startswith(("]]", "))"))
-
-
-def _inside_substitution(g: _Gap) -> bool:
-    return g.left.endswith("$(") or (
-        g.right.startswith(")") and g.left.count("$(") > g.left.count(")")
+def _inside_brackets(gap: _Gap) -> bool:
+    return gap.left.endswith(("[[", "((")) or gap.right.startswith(
+        ("]]", "))")
     )
 
 
-def _in_case_pattern(g: _Gap) -> bool:
-    case = CASE_PATTERN.match(g.printed)
-    return bool(case) and g.at <= len(case.group(0))
+def _inside_substitution(gap: _Gap) -> bool:
+    return gap.left.endswith("$(") or (
+        gap.right.startswith(")")
+        and gap.left.count("$(") > gap.left.count(")")
+    )
 
 
-def _around_assignment(g: _Gap) -> bool:
-    return g.left.endswith(("=", "+=")) and not g.right.startswith("=")
+def _in_case_pattern(gap: _Gap) -> bool:
+    case = CASE_PATTERN.match(gap.printed)
+    return bool(case) and gap.at <= len(case.group(0))
 
 
-def _around_operator(g: _Gap) -> bool:
-    return g.left.endswith(OPERATOR_PREFIXES) or g.right.startswith(
+def _around_assignment(gap: _Gap) -> bool:
+    return gap.left.endswith(("=", "+=")) and not gap.right.startswith("=")
+
+
+def _around_operator(gap: _Gap) -> bool:
+    return gap.left.endswith(OPERATOR_PREFIXES) or gap.right.startswith(
         OPERATOR_PREFIXES
     )
 
 
-def _extra_space(g: _Gap) -> bool:
+def _extra_space(gap: _Gap) -> bool:
     return (
-        "  " in g.orig_rest
-        and g.at < len(g.orig)
-        and g.orig[g.at] == " "
-        and (g.at >= len(g.printed) or g.printed[g.at] != " ")
+        "  " in gap.orig_rest
+        and gap.at < len(gap.orig)
+        and gap.orig[gap.at] == " "
+        and (gap.at >= len(gap.printed) or gap.printed[gap.at] != " ")
     )
 
 
@@ -218,15 +231,15 @@ _RULE_TESTS = (
     ("WSP-007", _line_continuation),
     ("WSP-004", _before_comment),
     ("FMT-007", _inside_array_literal),
-    ("WSP-005", lambda g: bool(FUNCTION_HEAD.match(g.printed))),
+    ("WSP-005", lambda gap: bool(FUNCTION_HEAD.match(gap.printed))),
     ("WSP-005", _inside_brackets),
     ("WSP-005", _inside_substitution),
-    ("FMT-008", lambda g: g.right.startswith(";")),
+    ("FMT-008", lambda gap: gap.right.startswith(";")),
     ("FMT-008", _in_case_pattern),
     ("WSP-006", _around_assignment),
     ("WSP-006", _around_operator),
     ("WSP-003", _extra_space),
-    ("FMT-008", lambda g: len(g.orig) < len(g.printed)),
+    ("FMT-008", lambda gap: len(gap.orig) < len(gap.printed)),
 )
 
 
@@ -290,11 +303,11 @@ def _masked_header(node, start: int) -> str:
     header = list(node.arith)
     for part in node.arith_parts:
         if part.kind != "lit":
-            for k in range(
+            for position in range(
                 part.file_start - start,
                 min(part.file_end - start, len(header)),
             ):
-                header[k] = "X"
+                header[position] = "X"
     return "".join(header)
 
 

@@ -59,10 +59,10 @@ class Orchestrator:
             new_deadline  # one per file; tests give it a clock they control
         )
         self.rules = sorted(rules, key=lambda rule: rule.id)
-        for i, rule in enumerate(self.rules):
+        for index, rule in enumerate(self.rules):
             if not catalogue.has(rule.id):
                 raise SetupError(f"rule {rule.id} has no catalogue entry")
-            if i and self.rules[i - 1].id == rule.id:
+            if index and self.rules[index - 1].id == rule.id:
                 raise SetupError(f"rule {rule.id} is registered twice")
 
     def check(self, sources: list[SourceFile]) -> Verdict:
@@ -146,10 +146,13 @@ class Orchestrator:
                 rule.id,
                 info.stage,
                 FINDINGS if outcome.findings else CLEAN,
-                at=[(f.line, f.column) for f in outcome.findings],
+                at=[(found.line, found.column) for found in outcome.findings],
             )
         )
-        return [(info.stage, self._finding(rule, f)) for f in outcome.findings]
+        return [
+            (info.stage, self._finding(rule, found))
+            for found in outcome.findings
+        ]
 
     def _run(self, rule: Rule, source: SourceFile):
         try:
@@ -166,8 +169,11 @@ class Orchestrator:
     def _finding(self, rule: Rule, found: RuleFinding) -> Finding:
         info = self.catalogue.rule(rule.id)
         principles = [
-            {"id": p, "name": self.catalogue.principles[p].name}
-            for p in info.principles
+            {
+                "id": principle,
+                "name": self.catalogue.principles[principle].name,
+            }
+            for principle in info.principles
         ]
         return Finding(
             rule=info.id,

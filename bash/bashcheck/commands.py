@@ -37,8 +37,8 @@ def _plain_text(part) -> Optional[str]:
         return part.text[1:-1]
     if part.kind == "ansic":
         return part.text[2:-1]
-    if part.kind == "dq" and all(q.kind == "lit" for q in part.inner):
-        return "".join(q.text for q in part.inner)
+    if part.kind == "dq" and all(piece.kind == "lit" for piece in part.inner):
+        return "".join(piece.text for piece in part.inner)
     return None
 
 
@@ -47,8 +47,8 @@ def literal(word: Word) -> Optional[str]:
     literal text, such as `read` or `'read'`; None if the word contains
     an expansion."""
     out = []
-    for p in word.parts:
-        text = _plain_text(p)
+    for part in word.parts:
+        text = _plain_text(part)
         if text is None:
             return None
         out.append(text)
@@ -79,9 +79,11 @@ def calls(tree: Outline) -> list[Node]:
     return tree.memo(
         "calls",
         lambda: [
-            n
-            for n in tree.walk()
-            if n.kind == "simple" and not is_declaration(n) and not is_let(n)
+            node
+            for node in tree.walk()
+            if node.kind == "simple"
+            and not is_declaration(node)
+            and not is_let(node)
         ],
     )
 

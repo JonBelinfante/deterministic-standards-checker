@@ -47,7 +47,7 @@ def is_import_attempt(node: Node) -> bool:
 
 def import_attempts(tree: Outline) -> list[Node]:
     """Every import attempt anywhere in the file, in source order."""
-    return [n for n in tree.walk() if is_import_attempt(n)]
+    return [node for node in tree.walk() if is_import_attempt(node)]
 
 
 def _argument_match(node: Node):
@@ -127,7 +127,7 @@ def declares_script_dir(node: Node) -> bool:
     return (
         node.kind == "simple"
         and words_of(node)[:1] == ["readonly"]
-        and any(w.startswith("SCRIPT_DIR=") for w in words_of(node)[1:])
+        and any(text.startswith("SCRIPT_DIR=") for text in words_of(node)[1:])
     )
 
 
@@ -142,7 +142,9 @@ STEM = re.compile(r"^[a-z][a-z0-9_]*$")
 
 def is_library_tree(tree: Outline) -> bool:
     """True if the header declares `# script-kind: library`."""
-    return any(LIBRARY_KIND.match(c.text.strip()) for c in tree.comments)
+    return any(
+        LIBRARY_KIND.match(comment.text.strip()) for comment in tree.comments
+    )
 
 
 def library_function_name(name: str) -> bool:
@@ -195,9 +197,9 @@ def is_runtime_path(path: str) -> bool:
 def runtime_imports(tree: Outline) -> list[Node]:
     """The import lines that name `runtime.sh`, in whatever form (LIB-005 judges the form)."""
     return [
-        n
-        for n in import_attempts(tree)
-        if n.words_[1].text.strip("'\"").endswith(RUNTIME_FILE)
+        node
+        for node in import_attempts(tree)
+        if node.words_[1].text.strip("'\"").endswith(RUNTIME_FILE)
     ]
 
 

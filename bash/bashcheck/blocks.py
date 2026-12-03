@@ -44,11 +44,11 @@ def numbered_code_lines(
     trailing = {}
     own = set()
     if tree is not None:
-        for c in tree.comments:
-            if c.own_line:
-                own.add(c.line)
+        for comment in tree.comments:
+            if comment.own_line:
+                own.add(comment.line)
             else:
-                trailing[c.line] = c.col
+                trailing[comment.line] = comment.col
     out = []
     for number in range(first, last + 1):
         if number in own:
@@ -113,10 +113,10 @@ def is_version_guard(node: Node) -> bool:
     name does not count: only the words of the condition are looked at.
     """
     return node.kind == "if" and any(
-        "BASH_VERSINFO" in w.text
-        for c in node.branches[0].cond
-        for n in c.walk()
-        for w in n.words()
+        "BASH_VERSINFO" in word.text
+        for command in node.branches[0].cond
+        for inner in command.walk()
+        for word in inner.words()
     )
 
 

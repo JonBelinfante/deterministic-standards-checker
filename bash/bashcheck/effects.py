@@ -56,9 +56,11 @@ def local_functions(tree: Outline) -> dict[str, Node]:
 def _commands(fn: Node) -> list[Node]:
     """Every simple command inside a function, including those in `$( )` and backticks, in source order."""
     return [
-        n
-        for n in fn.walk()
-        if n.kind == "simple" and not is_declaration(n) and not is_let(n)
+        node
+        for node in fn.walk()
+        if node.kind == "simple"
+        and not is_declaration(node)
+        and not is_let(node)
     ]
 
 
@@ -98,17 +100,19 @@ def _stop_effects(node: Node, name: str, args: list) -> list[Effect]:
 
 def _find_effects(node: Node, args) -> list[Effect]:
     """`find -delete`, or `find -exec rm`: the ways `find` deletes. `find -exec wc` only reads."""
-    texts = [literal(a) for a in args]
+    texts = [literal(arg) for arg in args]
     found: list[Effect] = []
     if "-delete" in texts:
         found.append(Effect(node, DELETES, "find -delete"))
-    for i, text in enumerate(texts):
+    for index, text in enumerate(texts):
         if (
             text in FIND_RUNS
-            and i + 1 < len(texts)
-            and texts[i + 1] in DELETERS
+            and index + 1 < len(texts)
+            and texts[index + 1] in DELETERS
         ):
-            found.append(Effect(node, DELETES, f"find {text} {texts[i + 1]}"))
+            found.append(
+                Effect(node, DELETES, f"find {text} {texts[index + 1]}")
+            )
     return found
 
 

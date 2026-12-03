@@ -36,10 +36,10 @@ EXPECTED_SHA256 = "unbuilt"
 
 def checker_is_intact() -> bool:
     try:
-        with open(CHECKER, "rb") as f:
-            actual = hashlib.sha256(f.read()).hexdigest()
-        with open(CHECKER + ".sha256", encoding="utf-8") as f:
-            beside = f.read().split()[0]
+        with open(CHECKER, "rb") as handle:
+            actual = hashlib.sha256(handle.read()).hexdigest()
+        with open(CHECKER + ".sha256", encoding="utf-8") as handle:
+            beside = handle.read().split()[0]
     except (OSError, IndexError):
         return False
     return actual == beside == EXPECTED_SHA256
@@ -63,15 +63,15 @@ def verify(arguments: list) -> int:
     """Compare the checker file with a checksum the caller got from outside this folder (the Release notes)."""
     published = arguments[0].strip().lower() if len(arguments) == 1 else ""
     if len(published) != 64 or any(
-        c not in "0123456789abcdef" for c in published
+        char not in "0123456789abcdef" for char in published
     ):
         sys.stderr.write(
             "usage: check.py --verify SHA256   (64 hexadecimal digits, from the GitHub Release notes)\n"
         )
         return 2
     try:
-        with open(CHECKER, "rb") as f:
-            actual = hashlib.sha256(f.read()).hexdigest()
+        with open(CHECKER, "rb") as handle:
+            actual = hashlib.sha256(handle.read()).hexdigest()
     except OSError:
         sys.stderr.write("check.py: bashcheck.pyz is missing\n")
         return 3
@@ -85,8 +85,8 @@ def verify(arguments: list) -> int:
 
 
 def plan(verdict: dict) -> str:
-    with open(STAGES, encoding="utf-8") as f:
-        stages = json.load(f)
+    with open(STAGES, encoding="utf-8") as handle:
+        stages = json.load(handle)
     groups = {}
     for file in verdict["files"]:
         for finding in file["findings"]:

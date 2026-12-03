@@ -31,10 +31,10 @@ class Thresholds:
     max_medium_lines: int = 99
 
     def as_dict(self) -> dict[str, int]:
-        return {f.name: getattr(self, f.name) for f in fields(self)}
+        return {item.name: getattr(self, item.name) for item in fields(self)}
 
 
-NAMES = [f.name for f in fields(Thresholds)]
+NAMES = [item.name for item in fields(Thresholds)]
 
 
 def parse(text: str) -> Thresholds:

@@ -82,7 +82,7 @@ class FileVerdict:
         if self.tier:
             out["tier"] = self.tier
         out["result"] = self.result
-        out["findings"] = [f.to_dict() for f in self.findings]
+        out["findings"] = [finding.to_dict() for finding in self.findings]
         out["rulesApplied"] = self.rules_applied
         out["rulesNotApplicable"] = self.rules_not_applicable
         return out
@@ -107,14 +107,14 @@ class Verdict:
 
     @property
     def inputs(self) -> list[str]:
-        return [f.path for f in self.files]
+        return [judged.path for judged in self.files]
 
     def finalise(self) -> None:
         """Set each file's result, the overall result and the summary."""
         failed = 0
-        for f in self.files:
-            f.result = FAIL if f.findings else PASS
-            failed += bool(f.findings)
+        for judged in self.files:
+            judged.result = FAIL if judged.findings else PASS
+            failed += bool(judged.findings)
         self.result = FAIL if failed else PASS
         self.summary = (
             _summary(len(self.files), failed, self._standard_phrase())
@@ -151,7 +151,7 @@ class Verdict:
             "inputs": self.inputs,
             "result": self.result,
             "summary": self.summary,
-            "files": [f.to_dict() for f in self.files],
+            "files": [judged.to_dict() for judged in self.files],
         }
 
     # -- the two forms
@@ -165,27 +165,28 @@ class Verdict:
             f" | constitution version {self.constitution_version}"
             f" | rules checked {self.rules_checked} of {self.rules_in_standard}\n"
         ]
-        for f in self.files:
-            for fd in f.findings:
+        for judged in self.files:
+            for fd in judged.findings:
                 principles = ", ".join(
-                    f"{p['id']} {p['name']}" for p in fd.principles
+                    f"{principle['id']} {principle['name']}"
+                    for principle in fd.principles
                 )
                 out.append(
-                    f"\n{f.path}:{fd.line}:{fd.column}  {fd.rule}  ({principles})\n"
+                    f"\n{judged.path}:{fd.line}:{fd.column}  {fd.rule}  ({principles})\n"
                 )
                 out.append(
                     f"  Found: {fd.detail}\n  Why: {fd.reason}\n  Fix: {fd.fix}\n"
                 )
         out.append("\n")
-        for f in self.files:
-            if f.result == PASS:
+        for judged in self.files:
+            if judged.result == PASS:
                 out.append(
-                    f"{f.path} conforms to {self._standard_phrase()}.\n"
+                    f"{judged.path} conforms to {self._standard_phrase()}.\n"
                 )
             else:
-                n = len(f.findings)
+                count = len(judged.findings)
                 out.append(
-                    f"{f.path} does not conform to {self._standard_phrase()} ({n} finding{'' if n == 1 else 's'}).\n"
+                    f"{judged.path} does not conform to {self._standard_phrase()} ({count} finding{'' if count == 1 else 's'}).\n"
                 )
         note = self._coverage_note().strip()
         if note:

@@ -27,9 +27,9 @@ class OptionBranch(NamedTuple):
 def branch_text(branch: CaseBranch) -> str:
     out = []
     for stmt in branch.body:
-        for n in stmt.walk():
-            for w in n.words():
-                out.append(w.text)
+        for node in stmt.walk():
+            for word in node.words():
+                out.append(word.text)
     return " ".join(out)
 
 
@@ -49,9 +49,9 @@ def option_branches(main: Node) -> list[OptionBranch]:
 def _option_branch(node: Node, branch) -> Optional[OptionBranch]:
     """A `case` branch with option patterns (not `-h`, `--` and the like), and whether it takes a value."""
     options = [
-        p
-        for p in (p.text for p in branch.patterns)
-        if p.startswith("-") and p not in STANDARD_PATTERNS
+        pattern
+        for pattern in (pattern.text for pattern in branch.patterns)
+        if pattern.startswith("-") and pattern not in STANDARD_PATTERNS
     ]
     if not options:
         return None

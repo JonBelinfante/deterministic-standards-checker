@@ -56,24 +56,24 @@ def render(verdict: Verdict) -> str:
             "rulesChecked": verdict.rules_checked,
         }
     ]
-    for f in verdict.files:
+    for judged in verdict.files:
         lines.append(
             {
                 "record": "file",
-                "path": f.path,
-                "sha256": f.sha256,
-                "bytes": f.size,
-                "tier": f.tier,
-                "parsed": f.parsed,
+                "path": judged.path,
+                "sha256": judged.sha256,
+                "bytes": judged.size,
+                "tier": judged.tier,
+                "parsed": judged.parsed,
             }
         )
-        lines += [_rule(f.path, r) for r in f.rule_records]
+        lines += [_rule(judged.path, record) for record in judged.rule_records]
     lines.append(
         {
             "record": "result",
             "result": verdict.result,
             "files": len(verdict.files),
-            "findings": sum(len(f.findings) for f in verdict.files),
+            "findings": sum(len(judged.findings) for judged in verdict.files),
             "verdictSha256": hashlib.sha256(
                 verdict.render_json().encode("utf-8")
             ).hexdigest(),
@@ -85,18 +85,18 @@ def render(verdict: Verdict) -> str:
     )
 
 
-def _rule(path: str, r: RuleRecord) -> dict[str, Any]:
+def _rule(path: str, record: RuleRecord) -> dict[str, Any]:
     out: dict[str, Any] = {
         "record": "rule",
         "path": path,
-        "rule": r.rule,
-        "stage": r.stage,
-        "outcome": r.outcome,
+        "rule": record.rule,
+        "stage": record.stage,
+        "outcome": record.outcome,
     }
-    if r.outcome == NOT_APPLICABLE:
-        out["reason"] = r.reason
+    if record.outcome == NOT_APPLICABLE:
+        out["reason"] = record.reason
     else:
-        out["findings"] = len(r.at)
-        if r.outcome == FINDINGS:
-            out["at"] = [[line, column] for line, column in r.at]
+        out["findings"] = len(record.at)
+        if record.outcome == FINDINGS:
+            out["at"] = [[line, column] for line, column in record.at]
     return out

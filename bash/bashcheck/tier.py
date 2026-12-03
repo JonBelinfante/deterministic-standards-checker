@@ -64,7 +64,7 @@ def _is_template_command(source: SourceFile, node: Node, word: str) -> bool:
             name == "SCRIPT_DIR" and imports_runtime(source.outline)
         )
     exact = _template_words().get(word)
-    return exact is not None and [w.text for w in node.words_] == exact
+    return exact is not None and [item.text for item in node.words_] == exact
 
 
 def _template_words() -> dict:
@@ -90,7 +90,7 @@ def own_code_lines(source: SourceFile) -> int:
     if tree is None:
         return 0
     template = _template_lines(source)
-    comments = {c.line for c in tree.comments if c.own_line}
+    comments = {comment.line for comment in tree.comments if comment.own_line}
     return sum(
         1
         for number, text in source.real_lines
@@ -114,9 +114,9 @@ def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
     main = functions(source).get("main")
     if main is not None:
         found += [
-            (o.branch, "an option that takes a value")
-            for o in option_branches(main)
-            if o.takes_value
+            (option.branch, "an option that takes a value")
+            for option in option_branches(main)
+            if option.takes_value
         ]
     return found
 

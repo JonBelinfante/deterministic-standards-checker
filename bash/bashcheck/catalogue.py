@@ -58,10 +58,12 @@ class Catalogue:
             self.standard_version: int = data["standard"]["version"]
             self.constitution_version: int = data["constitutionVersion"]
             self.principles: dict[str, Principle] = {
-                p["id"]: Principle(p["id"], p["name"])
-                for p in data["principles"]
+                principle["id"]: Principle(principle["id"], principle["name"])
+                for principle in data["principles"]
             }
-            self.rules: list[RuleInfo] = [RuleInfo(**r) for r in data["rules"]]
+            self.rules: list[RuleInfo] = [
+                RuleInfo(**entry) for entry in data["rules"]
+            ]
         except (KeyError, TypeError) as error:
             raise CatalogueError(
                 f"rules.json is malformed: {error}"
@@ -98,8 +100,8 @@ class Catalogue:
         if path is None:
             raw = pkgutil.get_data("bashcheck", "data/rules.json")
         else:
-            with open(path, "rb") as f:
-                raw = f.read()
+            with open(path, "rb") as handle:
+                raw = handle.read()
         return cls(
             json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
         )

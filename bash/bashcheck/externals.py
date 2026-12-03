@@ -26,7 +26,7 @@ from bashcheck.tables import BUILTINS
 
 
 def defined_functions(tree: Outline) -> set[str]:
-    return {n.name for n in tree.walk() if n.kind == "function"}
+    return {node.name for node in tree.walk() if node.kind == "function"}
 
 
 def external_commands(tree: Outline) -> list[tuple[Node, str, list[Word]]]:
