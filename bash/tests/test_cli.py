@@ -96,7 +96,7 @@ class Check(unittest.TestCase):
         self.assertEqual(data["rulesChecked"], BUILT)
 
     def test_the_text_form_is_the_default(self):
-        _, text, _ = run(
+        _, text, _other = run(
             ["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD}
         )
         self.assertTrue(
@@ -107,7 +107,7 @@ class Check(unittest.TestCase):
         )
 
     def test_several_files_are_reported_in_path_order(self):
-        _, out, _ = run(
+        _, out, _other = run(
             [
                 "check",
                 "--root",
@@ -124,7 +124,7 @@ class Check(unittest.TestCase):
     def test_a_configuration_tunes_a_threshold(self):
         long_line = b"echo " + b"a" * 120 + b"\n"
         files = {"/r/a.sh": long_line, "/r/c.conf": b"max_line_length = 200\n"}
-        _, out, _ = run(
+        _, out, _other = run(
             [
                 "check",
                 "--root",
@@ -184,7 +184,7 @@ class UsageAndInputErrors(unittest.TestCase):
         self.assertIn("check", out)
 
     def test_an_input_error_names_the_file(self):
-        _, _, err = run(["check", "--root", "/r", "/r/missing.sh"])
+        _, _other, err = run(["check", "--root", "/r", "/r/missing.sh"])
         self.assertIn("missing.sh", err)
 
 
@@ -224,7 +224,7 @@ class Rules(unittest.TestCase):
         self.assertIn("- = not yet implemented.", out)
 
     def test_json_form_has_the_documented_shape(self):
-        _, out, _ = run(["rules", "--format", "json"])
+        _, out, _other = run(["rules", "--format", "json"])
         data = json.loads(out)
         self.assertEqual(
             list(data), ["standard", "constitutionVersion", "rules"]
@@ -272,7 +272,7 @@ class Rules(unittest.TestCase):
         Every rule has code, so no row of the list starts with the dash
         that means `not yet implemented`.
         """
-        _, out, _ = run(["rules"])
+        _, out, _other = run(["rules"])
         self.assertEqual(
             [line for line in out.splitlines() if line.startswith("- BSH-")],
             [],
@@ -316,7 +316,7 @@ class Rules(unittest.TestCase):
         )
 
     def test_explain_json(self):
-        _, out, _ = run(["explain", "--format", "json", "FMT-001"])
+        _, out, _other = run(["explain", "--format", "json", "FMT-001"])
         self.assertEqual(json.loads(out)["id"], "BSH-FMT-001")
 
     def test_explain_an_unknown_rule_is_a_usage_error(self):

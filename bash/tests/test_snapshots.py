@@ -15,7 +15,7 @@ from tests.helpers import DATA
 from tools.snapshot import FAMILIES, SETS, snapshot
 
 
-class _OneSet:
+class _OneSetMixin:
     """Check that one set of awkward files gives the recorded verdicts.
 
     One set of awkward files gives the recorded verdicts. Each set is
@@ -34,34 +34,35 @@ class _OneSet:
         self.assertEqual(snapshot(folder), recorded)
 
 
-class TheLayoutSet(_OneSet, unittest.TestCase):
+class TheLayoutSet(_OneSetMixin, unittest.TestCase):
     name = "layout"
 
 
-class TheCasesSet(_OneSet, unittest.TestCase):
+class TheCasesSet(_OneSetMixin, unittest.TestCase):
     name = "cases"
 
 
-class TheQuotingSet(_OneSet, unittest.TestCase):
+class TheQuotingSet(_OneSetMixin, unittest.TestCase):
     name = "quoting"
 
 
-class TheSecondQuotingSet(_OneSet, unittest.TestCase):
+class TheSecondQuotingSet(_OneSetMixin, unittest.TestCase):
     name = "quoting2"
 
 
-class TheBansSet(_OneSet, unittest.TestCase):
+class TheBansSet(_OneSetMixin, unittest.TestCase):
     name = "bans"
 
 
-class TheWhitespaceSet(_OneSet, unittest.TestCase):
+class TheWhitespaceSet(_OneSetMixin, unittest.TestCase):
     name = "whitespace"
 
 
 class Snapshots(unittest.TestCase):
     def test_every_set_has_its_own_class(self):
         self.assertEqual(
-            sorted(cls.name for cls in _OneSet.__subclasses__()), sorted(SETS)
+            sorted(cls.name for cls in _OneSetMixin.__subclasses__()),
+            sorted(SETS),
         )
 
     def test_the_sets_are_not_empty(self):

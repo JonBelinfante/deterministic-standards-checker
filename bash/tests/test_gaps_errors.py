@@ -32,7 +32,7 @@ class TheTrapActions(unittest.TestCase):
         self.assertEqual(trap_actions(parse("trap 'if' EXIT\n")), [])
 
     def test_a_trap_whose_action_is_a_command_names_it(self):
-        [(node, names)] = trap_actions(parse("trap 'cleanup' EXIT\n"))
+        [(_node, names)] = trap_actions(parse("trap 'cleanup' EXIT\n"))
         self.assertEqual(names, ["cleanup"])
 
 

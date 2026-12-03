@@ -38,6 +38,7 @@ class TheLogLine(unittest.TestCase):
                 text=True,
                 check=False,
                 env=dict(os.environ, **env),
+                timeout=600,
             )
             self.assertEqual((result.returncode, result.stderr), (0, ""))
             with open(run_log, encoding="utf-8") as handle:
@@ -65,7 +66,11 @@ class TheLogLine(unittest.TestCase):
 
     def test_a_locale_that_writes_a_decimal_comma_does_not_change_it(self):
         locales = subprocess.run(
-            ["locale", "-a"], capture_output=True, text=True, check=False
+            ["locale", "-a"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=600,
         ).stdout.split()
         comma = [
             name

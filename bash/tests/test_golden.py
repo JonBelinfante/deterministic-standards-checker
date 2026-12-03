@@ -188,7 +188,7 @@ SHARDS = 4
 #             (tools/traced.py) can give them to different workers
 
 
-class _WholeRunAgrees:
+class _WholeRunAgreesMixin:
     """Run the samples of every all-tier rule through the whole checker.
 
     Every pass and fail sample of every rule that applies to all tiers,
@@ -230,19 +230,19 @@ class _WholeRunAgrees:
         self.assertGreater(checked, 0)
 
 
-class TheWholeRunAgreesPartOne(_WholeRunAgrees, unittest.TestCase):
+class TheWholeRunAgreesPartOne(_WholeRunAgreesMixin, unittest.TestCase):
     shard = 0
 
 
-class TheWholeRunAgreesPartTwo(_WholeRunAgrees, unittest.TestCase):
+class TheWholeRunAgreesPartTwo(_WholeRunAgreesMixin, unittest.TestCase):
     shard = 1
 
 
-class TheWholeRunAgreesPartThree(_WholeRunAgrees, unittest.TestCase):
+class TheWholeRunAgreesPartThree(_WholeRunAgreesMixin, unittest.TestCase):
     shard = 2
 
 
-class TheWholeRunAgreesPartFour(_WholeRunAgrees, unittest.TestCase):
+class TheWholeRunAgreesPartFour(_WholeRunAgreesMixin, unittest.TestCase):
     shard = 3
 
 
@@ -258,12 +258,12 @@ class TheWholeRunIsGivenEverySample(unittest.TestCase):
             samples, 900
         )  # a floor, so no case is silently skipped
         self.assertEqual(
-            [cls.shard for cls in _WholeRunAgrees.__subclasses__()],
+            [cls.shard for cls in _WholeRunAgreesMixin.__subclasses__()],
             list(range(SHARDS)),
         )
 
 
-class _FindingsAreComplete:
+class _FindingsAreCompleteMixin:
     """Check that no finding may be unexplained.
 
     PRD section 11, AC9 and section 17: no finding may be unexplained.
@@ -298,19 +298,27 @@ class _FindingsAreComplete:
         self.assertGreater(seen, 0)
 
 
-class EveryFindingIsCompletePartOne(_FindingsAreComplete, unittest.TestCase):
+class EveryFindingIsCompletePartOne(
+    _FindingsAreCompleteMixin, unittest.TestCase
+):
     shard = 0
 
 
-class EveryFindingIsCompletePartTwo(_FindingsAreComplete, unittest.TestCase):
+class EveryFindingIsCompletePartTwo(
+    _FindingsAreCompleteMixin, unittest.TestCase
+):
     shard = 1
 
 
-class EveryFindingIsCompletePartThree(_FindingsAreComplete, unittest.TestCase):
+class EveryFindingIsCompletePartThree(
+    _FindingsAreCompleteMixin, unittest.TestCase
+):
     shard = 2
 
 
-class EveryFindingIsCompletePartFour(_FindingsAreComplete, unittest.TestCase):
+class EveryFindingIsCompletePartFour(
+    _FindingsAreCompleteMixin, unittest.TestCase
+):
     shard = 3
 
 
@@ -321,6 +329,6 @@ class EveryFailingSampleIsGivenToTheParts(unittest.TestCase):
             len(samples), 500
         )  # a floor, so no case is silently skipped
         self.assertEqual(
-            [cls.shard for cls in _FindingsAreComplete.__subclasses__()],
+            [cls.shard for cls in _FindingsAreCompleteMixin.__subclasses__()],
             list(range(SHARDS)),
         )

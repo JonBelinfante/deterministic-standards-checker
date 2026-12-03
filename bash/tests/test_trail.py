@@ -581,7 +581,12 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
         ]
         cmd += [str(Path(self.tmp.name, name)) for name in names]
         done = subprocess.run(
-            cmd, cwd=cwd, env=environment, capture_output=True
+            cmd,
+            cwd=cwd,
+            env=environment,
+            capture_output=True,
+            check=False,
+            timeout=600,
         )
         self.assertEqual(done.returncode, 1, done.stderr)
         with open(out, "rb") as handle:
@@ -779,7 +784,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
             def check(self, source, config):
                 raise RuntimeError("boom")
 
-        code, out, err = self.run_cli(
+        code, out, _err = self.run_cli(
             [
                 "check",
                 "--root",
@@ -813,7 +818,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
         self.assertFalse(Path(self.trail).exists())
 
     def test_a_usage_error_leaves_no_trail(self):
-        code, out, err = self.run_cli(
+        code, out, _err = self.run_cli(
             [
                 "check",
                 "--root",
@@ -827,7 +832,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
         self.assertFalse(Path(self.trail).exists())
 
     def test_a_file_outside_the_root_leaves_no_trail(self):
-        code, out, err = self.run_cli(
+        code, out, _err = self.run_cli(
             [
                 "check",
                 "--root",

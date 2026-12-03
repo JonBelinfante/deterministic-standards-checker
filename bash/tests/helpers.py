@@ -231,6 +231,7 @@ def is_bash_5_or_later(path):
         capture_output=True,
         text=True,
         check=False,
+        timeout=600,
     )
     return (
         probe.returncode == 0

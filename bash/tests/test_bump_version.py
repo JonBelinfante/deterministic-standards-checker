@@ -169,7 +169,7 @@ class TheBump(unittest.TestCase):
         )
         left = [
             name
-            for folder, _, names in os.walk(self.root)
+            for _folder, _, names in os.walk(self.root)
             for name in names
             if name.endswith(".bump")
         ]
@@ -190,7 +190,7 @@ class TheBump(unittest.TestCase):
         self.assertEqual(bump.current_version(self.root), self.OLD)
         left = [
             name
-            for folder, _, names in os.walk(self.root)
+            for _folder, _, names in os.walk(self.root)
             for name in names
             if name.endswith(".bump")
         ]
@@ -312,6 +312,10 @@ class TheBump(unittest.TestCase):
         )
         for step in steps:
             subprocess.run(
-                ["git", *step], cwd=root, check=True, capture_output=True
+                ["git", *step],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                timeout=600,
             )
         self.assertEqual(bump.previous_tag(root), "v1.0.0")

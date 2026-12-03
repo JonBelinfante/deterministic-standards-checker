@@ -55,6 +55,7 @@ class BuiltPlugin(unittest.TestCase):
             text=True,
             env=environment,
             check=False,
+            timeout=600,
         )
 
 
@@ -225,6 +226,7 @@ class TheWrapper(BuiltPlugin):
             capture_output=True,
             text=True,
             check=False,
+            timeout=600,
         )
         ours = self.run_check("bad.sh")
         self.assertEqual(ours.stdout, direct.stdout)

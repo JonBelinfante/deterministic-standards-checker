@@ -55,7 +55,9 @@ def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
         form,
     ]
     cmd += [str(Path(root, name)) for name in files]
-    done = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True)
+    done = subprocess.run(
+        cmd, cwd=cwd, env=env, capture_output=True, check=False, timeout=600
+    )
     return done.returncode, done.stdout, done.stderr
 
 
@@ -186,7 +188,7 @@ class LineEndingsAndEncodings(unittest.TestCase):
 
     def test_the_same_script_with_lf_and_crlf_differs_only_by_prs_002(self):
         _, lf = self.findings(b"f() {\n    echo $x\n}\n")
-        _, crlf = self.findings(b"f() {\r\n    echo $x\r\n}\r\n")
+        _status, crlf = self.findings(b"f() {\r\n    echo $x\r\n}\r\n")
         self.assertEqual(
             [found for found in crlf if found[0] != "BSH-PRS-002"], lf
         )

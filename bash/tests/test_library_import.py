@@ -133,6 +133,7 @@ class AScriptThatImportsALibrary(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=600,
         )
 
     def test_it_finds_the_library_from_any_working_directory(self):
@@ -207,6 +208,7 @@ class AScriptThatImportsALibrary(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=600,
         )
         self.assertEqual(
             (result.returncode, result.stdout), (0, "Hello, Jon.\n")

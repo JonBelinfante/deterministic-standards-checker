@@ -183,6 +183,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             text=True,
             env=env,
             check=False,
+            timeout=600,
         )
         left = sorted(os.listdir(logs))
         records = []
@@ -259,6 +260,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             check=False,
             cwd=cwd,
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
+            timeout=600,
         )
         names = [
             name for name in os.listdir(logs) if Path(logs, name).is_file()
@@ -270,7 +272,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
     def test_the_log_is_named_script_time_process_dot_log_and_nothing_else_is_left(
         self,
     ):
-        done, logs, path, lines = self.start_one("normal")
+        _done, logs, path, lines = self.start_one("normal")
         name = Path(path).name
         match = re.fullmatch(r"shape\.sh-\d{8}T\d{6}Z-(\d+)\.log", name)
         self.assertIsNotNone(match, name)
@@ -280,7 +282,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         )  # no ".XXXXXX" file, no work directory
 
     def test_the_log_is_private_to_the_user(self):
-        _, _, path, _ = self.start_one("normal")
+        _, _other, path, _extra = self.start_one("normal")
         self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
 
     def test_two_runs_make_two_logs(self):
@@ -293,6 +295,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
                 text=True,
                 check=False,
                 env=env,
+                timeout=600,
             )
         self.assertEqual(
             len(
@@ -304,18 +307,23 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
     def test_the_first_lines_say_which_execution_it_is(self):
         where = tempfile.mkdtemp(dir=self.folder.name)
         user = subprocess.run(
-            ["id", "-un"], capture_output=True, text=True, check=False
+            ["id", "-un"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=600,
         ).stdout.strip()
         host = subprocess.run(
             [BASH, "-c", 'printf %s "$HOSTNAME"'],
             capture_output=True,
             text=True,
             check=False,
+            timeout=600,
         ).stdout
         here = str(
             Path(where).resolve()
         )  # a process started in a folder reports its physical path
-        _, _, _, lines = self.start_one("normal", cwd=where)
+        _, _other, _extra, lines = self.start_one("normal", cwd=where)
         self.assertTrue(
             lines[0].endswith(
                 "INFO started shape.sh (process "
@@ -338,7 +346,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         )  # the mode, "normal"
 
     def test_options_are_recorded_by_name_and_no_value_is_ever_written(self):
-        done, logs, path, lines = self.start_one(
+        done, _logs, _path, lines = self.start_one(
             "--keep-days",
             "5",
             "--token=SECRET1",
@@ -364,7 +372,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
     ):
         for mode, status in (("normal", 0), ("die", 2), ("fail", 1)):
             with self.subTest(mode=mode):
-                code, err, _, records, _ = self.same(mode)
+                code, err, _, records, _other = self.same(mode)
                 self.assertEqual(code, status)
                 last = records[0][1].rstrip("\n").split("\n")[-1]
                 self.assertTrue(
@@ -383,6 +391,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             text=True,
             check=False,
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
+            timeout=600,
         )
         named = done.stderr.rstrip("\n").split("\n")[-1]
         self.assertTrue(named.startswith("log: "))
@@ -403,6 +412,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             text=True,
             check=False,
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
+            timeout=600,
         )
         try:
             self.assertEqual(done.returncode, 0)
@@ -452,6 +462,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             text=True,
             check=False,
             env={"PATH": os.environ["PATH"], "RUN_LOG_DIR": logs},
+            timeout=600,
         )
         self.assertEqual(done.returncode, 3)
         self.assertFalse(Path(done.stdout.strip()).exists())
@@ -459,30 +470,30 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertNotIn("log:", done.stderr)
 
     def test_die_gives_the_same_status_message_and_log(self):
-        status, err, _, records, _ = self.same("die")
+        status, err, _, records, _other = self.same("die")
         self.assertEqual(status, 2)
         self.assertIn("ERROR stop here", err)
         self.assertIn("ERROR stop here", records[0][1])
 
     def test_die_in_a_command_substitution(self):
-        status, err, _, _, _ = self.same("substitution")
+        status, err, _, _other, _extra = self.same("substitution")
         self.assertNotEqual(status, 0)
         self.assertIn("inside a substitution", err)
 
     def test_a_failing_command_in_a_function_is_traced_with_its_function(self):
-        status, err, _, records, _ = self.same("fail")
+        status, err, _, records, _other = self.same("fail")
         self.assertEqual(status, 1)
         self.assertIn("in break_down: false", err)
         self.assertIn("finished with status 1", records[0][1])
 
     def test_help_works_even_when_a_tool_the_script_needs_is_missing(self):
-        status, _, out, records, _ = self.same(
+        status, _, out, records, _other = self.same(
             "--help", environment={"EXTRA_TOOL": "no-such-tool-for-the-test"}
         )
         self.assertEqual(status, 0)
         self.assertIn("Usage: shape.sh", out)
         self.assertEqual(len(records), 1)  # a run log is made even for --help
-        status, err, _, _, _ = self.same(
+        status, err, _out, _records, _logs = self.same(
             "normal", environment={"EXTRA_TOOL": "no-such-tool-for-the-test"}
         )
         self.assertEqual(status, 1)
@@ -491,7 +502,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         )
 
     def test_a_usage_error_still_works_when_a_tool_is_missing(self):
-        status, err, _, _, _ = self.same(
+        status, err, _, _other, _extra = self.same(
             "--bogus", environment={"EXTRA_TOOL": "no-such-tool-for-the-test"}
         )
         self.assertEqual(status, 2)
@@ -500,7 +511,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
     def test_a_missing_library_stops_at_the_import_with_status_1(self):
         os.remove(str(Path(str(Path(self.imported).parent), "runtime.sh")))
         try:
-            status, err, _, records, _ = self.run_script(
+            status, err, _, records, _other = self.run_script(
                 self.imported, "normal"
             )
         finally:

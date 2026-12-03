@@ -138,12 +138,12 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
             function("cleanup"), "script.sh", current
         )
         self.assertLess(new.index("end_run_log() {"), new.index("cleanup() {"))
-        again, _ = runtime_refresh.refresh(
+        again, _report = runtime_refresh.refresh(
             function("cleanup"), "script.sh", current
         )
         self.assertEqual(new, again)
         present = "end_run_log() {\n  :\n}\n\n" + function("cleanup")
-        kept, _ = runtime_refresh.refresh(present, "script.sh", current)
+        kept, _notes = runtime_refresh.refresh(present, "script.sh", current)
         self.assertEqual(kept.count("end_run_log() {"), 1)
 
     def test_refreshing_twice_changes_nothing_the_second_time(self):
@@ -167,7 +167,7 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
         text = (
             function("die") + "\n" + function("cleanup") + "\n" + SIGNAL_STUBS
         )
-        new, refreshed = runtime_refresh.refresh(text, "script.sh", current)
+        _new, refreshed = runtime_refresh.refresh(text, "script.sh", current)
         self.assertEqual(sorted(refreshed), ["cleanup", "die"])
 
     def test_a_copy_of_runtime_sh_that_is_exactly_an_earlier_version_becomes_the_current_file(

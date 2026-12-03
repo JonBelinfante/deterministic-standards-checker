@@ -128,7 +128,7 @@ class NestingIsBounded(unittest.TestCase):
             outline.parse(deep)
 
 
-class _NestedConstruct:
+class _NestedConstructMixin:
     """Test the limit for one construct.
 
     The limit for one construct. Each construct is its own test class,
@@ -181,41 +181,43 @@ class _NestedConstruct:
         self.assertEqual(len(verdict.files), 1)
 
 
-class NestedCommandSubstitution(_NestedConstruct, unittest.TestCase):
+class NestedCommandSubstitution(_NestedConstructMixin, unittest.TestCase):
     construct = "command substitution"
 
 
-class NestedProcessSubstitution(_NestedConstruct, unittest.TestCase):
+class NestedProcessSubstitution(_NestedConstructMixin, unittest.TestCase):
     construct = "process substitution"
 
 
-class NestedBraces(_NestedConstruct, unittest.TestCase):
+class NestedBraces(_NestedConstructMixin, unittest.TestCase):
     construct = "braces"
 
 
-class NestedIf(_NestedConstruct, unittest.TestCase):
+class NestedIf(_NestedConstructMixin, unittest.TestCase):
     construct = "if"
 
 
-class NestedCase(_NestedConstruct, unittest.TestCase):
+class NestedCase(_NestedConstructMixin, unittest.TestCase):
     construct = "case"
 
 
-class NestedDefaultValue(_NestedConstruct, unittest.TestCase):
+class NestedDefaultValue(_NestedConstructMixin, unittest.TestCase):
     construct = "default value"
 
 
-class NestedArithmetic(_NestedConstruct, unittest.TestCase):
+class NestedArithmetic(_NestedConstructMixin, unittest.TestCase):
     construct = "arithmetic"
 
 
-class NestedQuotedSubstitution(_NestedConstruct, unittest.TestCase):
+class NestedQuotedSubstitution(_NestedConstructMixin, unittest.TestCase):
     construct = "quoted substitution"
 
 
 class EveryConstructIsTested(unittest.TestCase):
     def test_each_construct_has_its_own_class(self):
-        tested = {cls.construct for cls in _NestedConstruct.__subclasses__()}
+        tested = {
+            cls.construct for cls in _NestedConstructMixin.__subclasses__()
+        }
         self.assertEqual(tested, set(NESTED))
 
 

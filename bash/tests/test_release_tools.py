@@ -197,6 +197,8 @@ class TheReleaseSteps(unittest.TestCase):
             cwd=BASH,
             capture_output=True,
             text=True,
+            check=False,
+            timeout=600,
         )
         self.assertEqual(done.returncode, 1)
         self.assertIn("v and a version", done.stderr)

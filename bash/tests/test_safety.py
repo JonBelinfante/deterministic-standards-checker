@@ -101,6 +101,8 @@ class NothingIsRun(unittest.TestCase):
             env=env,
             capture_output=True,
             cwd=self.dir.name,
+            check=False,
+            timeout=600,
         )
         self.assertIn(done.returncode, (0, 1))
         self.assertEqual(self.traces(), [])

@@ -126,7 +126,7 @@ class EveryRuleSafety(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.dir.name)), self.before)
 
 
-class _EncodingVariant:
+class _EncodingVariantMixin:
     """Check one encoding variant of every sample.
 
     AC4: one variant of every sample is a failure under PRS-002 (and
@@ -170,18 +170,18 @@ class _EncodingVariant:
                     self.assertIn("BSH-PRS-001", seen[rel])
 
 
-class EveryRuleWithCrlf(_EncodingVariant, unittest.TestCase):
+class EveryRuleWithCrlf(_EncodingVariantMixin, unittest.TestCase):
     variant = "crlf"
     in_other_order = True
 
 
-class EveryRuleWithAByteOrderMark(_EncodingVariant, unittest.TestCase):
+class EveryRuleWithAByteOrderMark(_EncodingVariantMixin, unittest.TestCase):
     variant = "bom"
 
 
-class EveryRuleWithNoFinalNewline(_EncodingVariant, unittest.TestCase):
+class EveryRuleWithNoFinalNewline(_EncodingVariantMixin, unittest.TestCase):
     variant = "no-final-newline"
 
 
-class EveryRuleWithInvalidUtf8(_EncodingVariant, unittest.TestCase):
+class EveryRuleWithInvalidUtf8(_EncodingVariantMixin, unittest.TestCase):
     variant = "invalid-utf8"

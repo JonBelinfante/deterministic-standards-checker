@@ -73,14 +73,14 @@ def run_on(passes):
 
 class TheTestLog(unittest.TestCase):
     def test_a_passing_run_is_exit_0_and_is_logged(self):
-        code, names, texts = run_on(Passes)
+        code, _names, texts = run_on(Passes)
         self.assertEqual(code, 0)
         log = texts["py-test-latest.log"]
         self.assertIn("test_it_passes", log)
         self.assertIn("exit status: 0", log)
 
     def test_a_failing_run_is_exit_1_and_the_failure_is_in_the_log(self):
-        code, names, texts = run_on(Fails)
+        code, _names, texts = run_on(Fails)
         self.assertEqual(code, 1)
         log = texts["py-test-latest.log"]
         self.assertIn("FAIL: test_it_fails", log)
@@ -88,14 +88,14 @@ class TheTestLog(unittest.TestCase):
         self.assertIn("exit status: 1", log)
 
     def test_the_log_is_named_by_the_time_and_copied_to_latest(self):
-        code, names, texts = run_on(Passes)
+        _code, names, texts = run_on(Passes)
         stamped = [name for name in names if name != "py-test-latest.log"]
         self.assertEqual(len(stamped), 1)
         self.assertRegex(stamped[0], r"^py-test-\d{8}T\d{6}Z\.log$")
         self.assertEqual(texts[stamped[0]], texts["py-test-latest.log"])
 
     def test_the_log_begins_with_when_it_started_and_what_ran_it(self):
-        code, names, texts = run_on(Passes)
+        _code, _names, texts = run_on(Passes)
         head = texts["py-test-latest.log"].splitlines()[:3]
         self.assertRegex(
             head[0], r"^started: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"

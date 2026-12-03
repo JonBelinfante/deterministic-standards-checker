@@ -85,11 +85,15 @@ class ZipappTests(unittest.TestCase):
             [sys.executable, "-B", self.path] + args,
             capture_output=True,
             cwd=tempfile.gettempdir(),
+            check=False,
+            timeout=600,
         )
         source = subprocess.run(
             [sys.executable, "-B", "-m", "bashcheck"] + args,
             capture_output=True,
             cwd=ROOT,
+            check=False,
+            timeout=600,
         )
         self.assertEqual(
             (packed.returncode, packed.stdout, packed.stderr),

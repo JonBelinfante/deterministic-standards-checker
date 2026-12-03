@@ -77,6 +77,6 @@ class NothingSecretIsEchoed(unittest.TestCase):
     def test_the_planted_script_does_get_findings_so_the_test_means_something(
         self,
     ):
-        _, out, _ = self.run_cli("text", SCRIPT)
+        _, out, _other = self.run_cli("text", SCRIPT)
         for rule in ("BSH-CFG-001", "BSH-SEC-005", "BSH-OBS-007"):
             self.assertIn(rule, out)
