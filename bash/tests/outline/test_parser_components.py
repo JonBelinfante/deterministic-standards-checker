@@ -297,7 +297,7 @@ class AddingAConstruct(unittest.TestCase):
                 )
 
     def test_the_base_compound_parser_refuses_to_run(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(NotImplementedError):
             Compound(None, None).parse("if")
 
 

@@ -55,6 +55,22 @@ class Compound:
         self.st = stream
         self.lists = statements
 
+    def parse(self, keyword: str) -> Node:
+        """Parse the construct that starts at the next token.
+
+        Every parser of a compound command replaces this method.
+
+        Args:
+            keyword: The reserved word the construct was chosen by.
+
+        Returns:
+            The node of the construct.
+
+        Raises:
+            NotImplementedError: Always, in this base class.
+        """
+        raise NotImplementedError
+
     def _condition(self, keyword: Tok, stop_word: str) -> list[Node]:
         """Read the condition before `then` or `do`.
 
