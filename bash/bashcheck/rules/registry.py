@@ -51,7 +51,8 @@ from bashcheck.rules.hdr import Hdr001, Hdr002, Hdr003, Hdr004, Hdr005
 from bashcheck.rules.lay import Lay001, Lay002
 from bashcheck.rules.lay_chains import Lay008, Lay009, Lay010, Lay011
 from bashcheck.rules.lay_limits import Lay003, Lay004, Lay005, Lay006, Lay007
-from bashcheck.rules.lib import Lib001, Lib002, Lib003, Lib004, Lib005
+from bashcheck.rules.lib import Lib001, Lib002, Lib003
+from bashcheck.rules.lib_runtime import Lib004, Lib005
 from bashcheck.rules.loc import Loc001
 from bashcheck.rules.nam import (
     Nam001,
