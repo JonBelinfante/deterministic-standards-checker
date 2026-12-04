@@ -35,6 +35,7 @@ All three checkers are at **1.0.0** and are independent of each other (Compose d
 CLAUDE.md, README.md        project instructions and the introduction
 docs/                       shared by every flavour: the PRD, the constitution, the product brief, the proposal
 tools/                      repeated work as Python tools (edit_text.py, t.py, ship.py): see tools/README.md
+survey/                     a report-only survey of repeated, unused and weak Python code; no verdict, not a flavour (Repository decision 007; survey/README.md)
 vendor/                     a pinned copy of covtrace, the coverage tool kept in its own repository (Repository decision 004)
 bash/                       the Bash flavour
   bashcheck/                the product: parser, rules, orchestrator, verdict, command line; data/rules.json
