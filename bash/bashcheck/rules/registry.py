@@ -41,18 +41,8 @@ from bashcheck.rules.cli_options import Cli006, Cli007, Cli008, Cli009
 from bashcheck.rules.doc import Doc001
 from bashcheck.rules.err import Err001, Err002, Err003, Err004
 from bashcheck.rules.err_recovery import Err005, Err006, Err007
-from bashcheck.rules.flo import (
-    Flo001,
-    Flo002,
-    Flo003,
-    Flo004,
-    Flo005,
-    Flo006,
-    Flo007,
-    Flo008,
-    Flo009,
-    Flo010,
-)
+from bashcheck.rules.flo import Flo001, Flo002, Flo003, Flo004, Flo005
+from bashcheck.rules.flo_loops import Flo006, Flo007, Flo008, Flo009, Flo010
 from bashcheck.rules.fmt import (
     Fmt001,
     Fmt002,
