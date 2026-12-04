@@ -41,7 +41,7 @@ def leftovers(root):
     return found
 
 
-class TheBump(unittest.TestCase):
+class _BumpCase(unittest.TestCase):
     """Work on a copy of the repository set to version 1.2.3.
 
     Works on a copy of the repository's files set to version 1.2.3, so
@@ -107,6 +107,10 @@ class TheBump(unittest.TestCase):
             Path(target).parent.mkdir(parents=True, exist_ok=True)
             with open(target, "w", encoding="utf-8") as handle:
                 handle.write(text)
+
+
+class TheBump(_BumpCase):
+    """Move the copy to a new version, and check what is written."""
 
     def test_every_place_moves_to_the_new_version_and_stays_consistent(self):
         """Check every place moves to the new version and stays.
@@ -213,6 +217,10 @@ class TheBump(unittest.TestCase):
         self.assertEqual(
             bump.read(self.root, "bash/bashcheck/version.py"), before
         )
+
+
+class TheBumpRefusals(_BumpCase):
+    """Check what the bump refuses, and what it reads from the tags."""
 
     def test_a_version_that_is_not_higher_is_refused(self):
         for version in ("1.2.3", "1.2.2", "1.1.9", "0.9.9"):

@@ -158,7 +158,7 @@ Status: **A** automated, **D** documented check run by hand, **N** not yet.
 |---|---|---|---|
 | AC1 | Identical bytes on repeat, with shuffled files, on two systems and interpreters | `SameBytes` repeat and order tests; continuous integration (CI) matrix on Ubuntu and macOS with Python 3.9 and 3.13; the build compared twice | A |
 | AC2 | Unchanged under other locale, folder, environment, host, time | `SameBytes`: working directory, root spelling, locale, time zone, hash seed | A |
-| AC3 | No network; no file outside the inputs (and the one named trail file) | `NothingIsRun`: only declared files are opened. There is no network, and no process is started. `test_architecture.py` bans the modules. | A |
+| AC3 | No network; no file outside the inputs (and the one named trail file) | `NothingIsRun`: only declared files are opened. There is no network, and no process is started. `test_architecture_determinism.py` bans the modules. | A |
 | AC4 | Line endings and encodings handled on purpose | `LineEndingsAndEncodings`: carriage return and line feed (CRLF), byte-order mark, invalid 8-bit Unicode Transformation Format (UTF-8), no final newline | A |
 | AC5 | Every rule has an identifier (ID), a principle, a reason and a fix, and can be listed. | `test_catalogue.py`; `test_cli.py` for `rules` and `explain` | A |
 | AC6 | Passing and failing case for every rule | `EveryRuleHasPassAndFailCases`; `test_clauses.py` | A |
@@ -174,8 +174,8 @@ Status: **A** automated, **D** documented check run by hand, **N** not yet.
 | AC16 | Plugin adds no rules and gives the same verdict as a hook. | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and the plugin route and the plain route compared byte for byte with the checker file of the GitHub Release on 29 November 2026 (output and exit codes identical on every run). | A, and D |
 | AC17 | Checksum a user can verify | `test_build.py`: identical bytes, a checksum file, sorted and dated entries | A |
 | AC18 | A changed golden result needs a changelog entry. | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` (`tools/test_changelog_check.py`). | A |
-| AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict. | Section 8.2; `tests/test_trail.py` | A |
-| v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict. The limit never changes a verdict. | `tests/test_limits.py` (section 8.1); `test_architecture.py` allows only `deadline.py` to read a clock | A |
+| AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict. | Section 8.2; `tests/test_trail.py`, `tests/test_trail_*.py` | A |
+| v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict. The limit never changes a verdict. | `tests/test_limits.py` (section 8.1); `test_architecture_determinism.py` allows only `deadline.py` to read a clock | A |
 | Decision 016 | More than 64 levels of nesting fails under PRS-001, and the checker never prints a traceback. | `tests/test_limits.py` (section 8.1) | A |
 
 AC19 to AC21 belong to the Dockerfile checker.
@@ -224,7 +224,7 @@ The constitution says a rule belongs only if five things hold. Each has a check.
 | It cites its principle. | `test_catalogue.py` |
 | It states why. | `test_catalogue.py` requires a reason |
 | It says how to fix, where a fix exists. | `test_catalogue.py` requires a fix |
-| It is decided from the syntax tree, with no execution or guessing. | `test_architecture.py` and `test_safety.py` |
+| It is decided from the syntax tree, with no execution or guessing. | `test_architecture_determinism.py` and `test_safety.py` |
 | A legitimate everyday script can comply. | The comfort corpus |
 
 The fix wording must itself pass the standard. That is checked at rule review and is not yet automated (section 9).
@@ -237,8 +237,8 @@ The fix wording must itself pass the standard. That is checked at rule review an
 | P2 Explicit over implicit | The caller names the files and the root. The tool never guesses a file type. A script declares its own kind. | `test_cli.py`; HDR-002 cases |
 | P3 Readable by the next person | One class per rule, named modules, comments for maintainers | `code-quality-review.md` (review, not automated) |
 | P4 Consistent | One verdict contract and one rule shape | `test_verdict.py`; `test_registry.py` |
-| P5 Simple over clever | Standard library only, no framework | `test_architecture.py` (imports) |
-| P6 Local and self-contained | No network, no process, no file outside the inputs and the packed data | `NothingIsRun`; `test_architecture.py` |
+| P5 Simple over clever | Standard library only, no framework | `test_architecture_determinism.py` (imports) |
+| P6 Local and self-contained | No network, no process, no file outside the inputs and the packed data | `NothingIsRun`; `test_architecture_determinism.py` |
 | P7 Separate configuration from code | Configuration holds eleven numbers and cannot name a rule. | `test_config.py`; `test_cli.py` |
 | P8 Observable | Every finding names rule, principle, location and reason. No run log in the verdict. With the optional trail (decision 017), every rule execution is recorded. | `EveryFindingIsComplete`; `SameBytes`; section 8.2 |
 
@@ -253,7 +253,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | The repository's own scripts (`tests/test_repo_scripts.py`) | Every shell file outside the golden samples (reference scripts, reformatted copies, canonical blocks, the portability harness, parser inputs) is clean under NAM-006, NAM-007 and FUN-004. The portability harness is also held to the whole standard (`ThePortabilityHarnessIsWrittenToTheStandard`): it had 354 findings and was converted on 12 November 2026 |
 | Parser components (`tests/outline/test_parser_components.py`) | Each parser module on its own, every rejection message and place, and the extension point of the command dispatcher. Line coverage of `bashcheck/outline` was measured at 100% over the whole suite (Python 3.14; 3.9 differs only in four `break`/`pass` lines it does not trace). |
 | Limits (`tests/test_limits.py`) | Nesting at and beyond 64 levels on eight constructs, through the whole checker, with every rule run on a file at the limit. The five-second limit is tested with a clock the test controls, between tokens and between rules, and gives exit 3 with no verdict. One realistic large input is inside the limit (decisions 015 and 016). |
-| Architecture (`test_architecture.py`) | Only allowed imports, no banned modules, no mutable module state |
+| Architecture (`test_architecture.py`, `test_architecture_determinism.py`) | Only allowed imports, no banned modules, no mutable module state |
 | Build (`test_build.py`) | The single file is reproducible and gives the same output as the source tree |
 | Portability (`tests/portability/run-corpus.sh`) | The corpus scripts run on macOS, Alpine with Bash 5.2 and Alpine with Bash 4.4, the baseline. |
 | Continuous integration (`.github/workflows/ci.yml`) | Tests on Ubuntu and macOS with Python 3.9 and 3.13; the build twice, compared |
@@ -273,7 +273,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | It is checked while parsing, between tokens, and between rules. | A checkpoint that raises after a few tokens; an orchestrator run whose clock jumps past the limit |
 | Each file gets its own time. | A count of how many deadlines the orchestrator makes for two files |
 | The default clock is looked up when a deadline is made, so it can be replaced in a test. | `test_the_default_clock_is_looked_up_when_a_deadline_is_made` |
-| Only `deadline.py` reads a clock. | `test_architecture.py`: `time` stays banned everywhere else |
+| Only `deadline.py` reads a clock. | `test_architecture_determinism.py`: `time` stays banned everywhere else |
 | A realistic large input fits well inside the limit. | `TheTimeTarget`, below |
 | More than 64 levels of nesting fails under PRS-001, whatever the construct. | Eight constructs, at the deepest accepted level and one beyond, and at 5,000 levels |
 | The nesting limit does not depend on Python's recursion limit. | A test that raises the recursion limit and still gets the same refusal |
@@ -291,7 +291,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 ### 8.2 Testing the optional trail
 
-*Status: built and passing. These are the acceptance tests (decision 017, design section 8.3, PRD F11 and AC22), in `tests/test_trail.py`: 56 tests. The architecture test lists the only modules that may import `hashlib`, and names `trail.py` and its imports.*
+*Status: built and passing. These are the acceptance tests (decision 017, design section 8.3, PRD F11 and AC22), in `tests/test_trail.py` and `tests/test_trail_*.py`: 56 tests. The architecture test lists the only modules that may import `hashlib`, and names `trail.py` and its imports.*
 
 **Intent.** The trail is worth having only if it can be trusted. The tests prove four things. The trail is **complete**, so no rule execution is missing. It is **true**, so it says what the verdict says. It is **deterministic**, so it can be compared and audited. It is **harmless**, so asking for it changes nothing else. The tests also use the trail as evidence about the checker. That evidence is the point of keeping it: it proves behaviour.
 

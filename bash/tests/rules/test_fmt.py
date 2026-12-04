@@ -1,68 +1,17 @@
 # python-kind: test
-"""Tests for FMT-001 to FMT-008 (bashcheck/rules/fmt.py).
+"""Tests for FMT-001 to FMT-005 (bashcheck/rules/fmt.py).
+
+Some tests here run all of FMT-001 to FMT-008.
 
 Run from the repository root:  python3 -B -m unittest discover -s tests
 -t . -v Findings are written as (rule, line); `where` also gives the
 column.
 """
-import glob
-from pathlib import Path
+
 import unittest
 
-from bashcheck.rules.fmt import Fmt001, Fmt002, Fmt003, Fmt004, Fmt005
-from bashcheck.rules.fmt_spacing import Fmt006, Fmt007, Fmt008
-from tests.helpers import DATA, ROOT, TESTDATA, run_rules, where as rule_where
-
-FMT = {
-    f"FMT-00{index}": rule_class
-    for index, rule_class in enumerate(
-        [Fmt001, Fmt002, Fmt003, Fmt004, Fmt005, Fmt006, Fmt007, Fmt008], 1
-    )
-}
-
-
-def found(text, rules=("FMT-001", "FMT-002")):
-    """Return what the given rules find in the text.
-
-    Args:
-        text: The script text.
-        rules: The identifiers of the rules to run.
-
-    Returns:
-        A (rule, line) pair for each finding.
-    """
-    return [
-        (finding.rule, finding.line)
-        for finding in run_rules([FMT[rule_name] for rule_name in rules], text)
-    ]
-
-
-def where(text, rule):
-    """Return where one rule reports in the text.
-
-    Args:
-        text: The script text.
-        rule: The rule identifier.
-
-    Returns:
-        The (line, column) of each finding.
-    """
-    return rule_where(FMT[rule], text)
-
-
-def read(*parts):
-    """Return the text of a file.
-
-    Args:
-        *parts: The parts of the path.
-
-    Returns:
-        The file text.
-    """
-    return Path(*parts).read_text(encoding="utf-8")
-
-
-F1, F2 = "FMT-001", "FMT-002"
+from tests.helpers import run_rules
+from tests.rules.fmt_support import F1, F2, FMT, found, where
 
 
 class Bodies(unittest.TestCase):
@@ -109,6 +58,10 @@ class Bodies(unittest.TestCase):
             ),
             [],
         )
+
+
+class BodiesAroundOtherLines(unittest.TestCase):
+    """Tests for FMT-001 on lines it leaves alone or measures apart."""
 
     def test_comments_are_not_checked_here(self):  # FMT-005
         self.assertEqual(found("f() {\n    # off\n  echo a\n}\n"), [])
@@ -245,96 +198,6 @@ class Conventions(unittest.TestCase):
                 "a command in this block should be indented 2 spaces, found 4",
             ),
         )
-
-
-def golden_cases():
-    """Yield each golden case of the eight rules.
-
-    Yields:
-        The rule identifier and the path of the case.
-    """
-    for number in range(1, 9):
-        rule = f"FMT-00{number}"
-        for kind in ("pass", "fail"):
-            pattern = Path(TESTDATA, "golden", f"BSH-{rule}", kind, "*.sh")
-            for path in sorted(glob.glob(str(pattern))):
-                yield rule, path
-
-
-def mangled_cases():
-    """Yield each reformatted variant.
-
-    Yields:
-        The kind of change and the path of the file.
-    """
-    for kind in ("indent4", "case-not-indented", "tabs"):
-        pattern = Path(TESTDATA, "mangled", f"*.{kind}.sh")
-        for path in sorted(glob.glob(str(pattern))):
-            yield kind, path
-
-
-class AgainstTheProject(unittest.TestCase):
-    """The golden cases and reference scripts decide what is meant."""
-
-    root = ROOT
-
-    def test_golden_cases_of_all_eight_rules(self):
-        seen = 0
-        for rule, path in golden_cases():
-            seen += 1
-            want = [
-                tuple(int(number) for number in word.split(":"))
-                for word in read(path[:-3] + ".expected").split()
-            ]
-            with self.subTest(case=str(Path(path).relative_to(self.root))):
-                self.assertEqual(where(read(path), rule), want)
-        self.assertGreaterEqual(seen, 20)
-
-    def test_reference_scripts_have_no_findings(self):
-        paths = sorted(glob.glob(str(Path(TESTDATA, "comfort", "*.sh"))))
-        paths.append(str(Path(TESTDATA, "format", "constructs.sh")))
-        self.assertEqual(
-            len(paths), 7
-        )  # five comfort scripts, runtime.sh and the constructs file
-        for path in paths:
-            with self.subTest(file=Path(path).name):
-                self.assertEqual(found(read(path)), [])
-
-    def test_layout_scenarios_snapshot(self):
-        expected = {
-            "brace-next-line": [(F1, 7), (F2, 8)],
-            "case-forms": [(F1, 7), (F2, 8), (F1, 9)],
-            "comments": [],
-            "deep": [],
-            "multiline-string": [],
-            "one-liners": [],
-            "pipeline": [],
-            "semicolon-bodies": [],
-            "elif-chain": [(F2, 3), (F2, 5)],
-            "group-redirect": [(F1, 4), (F1, 10)],
-            "heredoc": [(F1, 7)],
-            "nested-subshell": [(F1, 8), (F1, 9)],
-            "substitution": [(F1, 7)],
-            "then-on-next-line": [(F2, 4), (F1, 7)],
-            "top-level": [(F1, 1), (F1, 5)],
-        }
-        for name, want in expected.items():
-            with self.subTest(file=name):
-                self.assertEqual(
-                    found(read(str(Path(DATA, "layout", name + ".sh")))), want
-                )
-
-    def test_reformatted_variants_are_all_caught_where_indentation_differs(
-        self,
-    ):
-        for kind, path in mangled_cases():
-            with self.subTest(file=Path(path).name):
-                text = read(path)
-                result = found(text)
-                if kind == "tabs":
-                    self.assertEqual(result, [])  # LAY-001 owns tabs
-                else:
-                    self.assertTrue(result)
 
 
 class Braces(unittest.TestCase):
@@ -501,159 +364,6 @@ class Comments(unittest.TestCase):
     def test_end_of_file_and_trailing_comments(self):
         self.assertEqual(where(":\n # c\n", "FMT-005"), [(2, 1)])
         self.assertEqual(where("echo a # trailing\n", "FMT-005"), [])
-
-
-class Wrapped(unittest.TestCase):
-    """FMT-006: one argument on each continuation line."""
-
-    def test_two_arguments_on_a_line(self):
-        self.assertEqual(
-            where("mycmd --one \\\n  --two --three\n", "FMT-006"), [(2, 1)]
-        )
-
-    def test_option_and_value_may_share_a_line(self):
-        self.assertEqual(
-            where(
-                'mycmd \\\n  --first "${1}" \\\n  --second "${2}"\n', "FMT-006"
-            ),
-            [],
-        )
-
-    def test_two_options_are_not_an_option_and_value(self):
-        self.assertEqual(where("cmd -a \\\n  -b\n", "FMT-006"), [])
-        self.assertEqual(where("cmd \\\n  -a -b\n", "FMT-006"), [(2, 1)])
-
-    def test_three_words_and_a_quoted_value(self):
-        self.assertEqual(where("mycmd a \\\n  b c d\n", "FMT-006"), [(2, 1)])
-        self.assertEqual(where("cmd \\\n  -x 'a b' \\\n  -y\n", "FMT-006"), [])
-
-    def test_prefix_assignments_are_on_the_first_line(self):
-        self.assertEqual(where("A=1 B=2 \\\n  mycmd x\n", "FMT-006"), [(2, 1)])
-
-    def test_a_command_on_one_line_is_not_wrapped(self):
-        self.assertEqual(where("cmd a b c d e f g\n", "FMT-006"), [])
-
-
-class Arrays(unittest.TestCase):
-    """FMT-007: name=(a b c)."""
-
-    def test_correct_forms(self):
-        for text in (
-            "a=(1 2 3)\n",
-            "a=()\n",
-            "a+=(x y)\n",
-            "d=(\n  one\n  two\n)\n",
-        ):
-            self.assertEqual(where(text, "FMT-007"), [], text)
-
-    def test_a_tab_between_elements(self):
-        self.assertEqual(where("a=(1\t2)\n", "FMT-007"), [(1, 5)])
-
-    def test_space_after_open_before_close_and_doubled(self):
-        self.assertEqual(where("a=( 1 2 3)\n", "FMT-007"), [(1, 4)])
-        self.assertEqual(where("a=(1 2 3 )\n", "FMT-007"), [(1, 9)])
-        self.assertEqual(where("a=(1  2 3)\n", "FMT-007"), [(1, 6)])
-
-    def test_empty_array_with_spaces(self):
-        self.assertEqual(where("a=(  )\n", "FMT-007"), [(1, 4)])
-        self.assertEqual(where("a=( )\n", "FMT-007"), [(1, 4)])
-
-    def test_one_finding_per_line_the_first_fault(self):
-        self.assertEqual(where("a=(  1  2  )\n", "FMT-007"), [(1, 4)])
-
-    def test_elements_with_quotes_and_substitutions(self):
-        self.assertEqual(
-            where('declare -a b=( "x y" $(cmd) )\n', "FMT-007"), [(1, 15)]
-        )
-        self.assertEqual(where('declare -a b=("x y" $(cmd))\n', "FMT-007"), [])
-
-    def test_multi_line_array_indentation_is_fmt_001_and_fmt_002(self):
-        text = "e=(\n    wide\n   narrow\n )\n"
-        self.assertEqual(found(text), [(F1, 2), (F1, 3), (F2, 4)])
-        self.assertEqual(where(text, "FMT-007"), [])
-
-
-class Spacing(unittest.TestCase):
-    """FMT-008: `; then` and `; do`, and case pattern lists."""
-
-    def test_space_before_semicolon(self):
-        self.assertEqual(
-            where("if true ; then\n  :\nfi\n", "FMT-008"), [(1, 8)]
-        )
-
-    def test_no_space_after_semicolon(self):
-        self.assertEqual(where("if true;then\n  :\nfi\n", "FMT-008"), [(1, 9)])
-
-    def test_both_faults_report_the_first(self):
-        self.assertEqual(
-            where("for i in 1 2 ;do\n  :\ndone\n", "FMT-008"), [(1, 13)]
-        )
-
-    def test_semicolon_between_commands_is_lay_004s(self):
-        self.assertEqual(where("echo a ;\necho a ; echo b\n", "FMT-008"), [])
-
-    def test_semicolon_in_a_string_or_arithmetic_for(self):
-        self.assertEqual(
-            where(
-                "echo ';' \"a ; b\"\nfor ((i = 0; i < 3; i++)); do :; done\n",
-                "FMT-008",
-            ),
-            [],
-        )
-
-    def test_case_pattern_space_before_paren(self):
-        self.assertEqual(
-            where("case x in\n  a )\n    :\n    ;;\nesac\n", "FMT-008"),
-            [(2, 4)],
-        )
-        self.assertEqual(
-            where("case x in\n  * )\n    :\n    ;;\nesac\n", "FMT-008"),
-            [(2, 4)],
-        )
-
-    def test_case_pattern_list_spacing(self):
-        self.assertEqual(
-            where("case x in\n  b|c)\n    :\n    ;;\nesac\n", "FMT-008"),
-            [(2, 4)],
-        )
-        self.assertEqual(
-            where("case x in\n  d |e )\n    :\n    ;;\nesac\n", "FMT-008"),
-            [(2, 6)],
-        )
-        self.assertEqual(
-            where("case x in\n  f | g)\n    :\n    ;;\nesac\n", "FMT-008"), []
-        )
-
-
-class IsolatedCases(unittest.TestCase):
-    """One construct per file, so each result stands alone.
-
-    The results are in tests/data/cases/expected.txt.
-    """
-
-    def test_every_case_matches_the_reviewed_results(self):
-        with open(
-            str(Path(DATA, "cases", "expected.txt")), encoding="utf-8"
-        ) as handle:
-            expected = dict(
-                line.rstrip("\n").split(": ", 1)
-                for line in handle
-                if line.strip()
-            )
-        names = sorted(
-            Path(path).name[:-3]
-            for path in glob.glob(str(Path(DATA, "cases", "*.sh")))
-        )
-        self.assertEqual(names, sorted(expected))
-        self.assertGreaterEqual(len(names), 81)
-        for name in names:
-            text = read(str(Path(DATA, "cases", name + ".sh")))
-            got = " ".join(
-                f"{finding.rule}@{finding.line}:{finding.col}"
-                for finding in run_rules(list(FMT.values()), text)
-            )
-            with self.subTest(case=name):
-                self.assertEqual(got, expected[name])
 
 
 class Conventions2(unittest.TestCase):

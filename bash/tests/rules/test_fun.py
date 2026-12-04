@@ -244,6 +244,8 @@ class Fun004Rule(unittest.TestCase):
             seen(Fun004, reader("rm x", name="get::remove_files")), (False, [])
         )
 
+
+class Fun004Calls(unittest.TestCase):
     def test_a_call_to_a_deleting_function_is_reported_at_the_call(self):
         text = "check_x() {\n  purge\n}\npurge() {\n  rm x\n}\n"
         self.assertEqual(seen(Fun004, text), (True, [(2, 3)]))
