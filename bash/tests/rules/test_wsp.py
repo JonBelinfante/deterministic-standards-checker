@@ -3,15 +3,9 @@
 import unittest
 
 from bashcheck.config import Thresholds
-from bashcheck.rules.wsp import (
-    Wsp001,
-    Wsp002,
-    Wsp003,
-    Wsp004,
-    Wsp005,
-    Wsp006,
-    Wsp007,
-)
+from bashcheck.rules.wsp import Wsp001, Wsp002, Wsp004
+from bashcheck.rules.wsp_breaks import Wsp003, Wsp007
+from bashcheck.rules.wsp_gaps import Wsp005, Wsp006
 from bashcheck.sources import SourceFile
 from tests.helpers import run_rule, where
 

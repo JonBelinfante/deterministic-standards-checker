@@ -86,15 +86,9 @@ from bashcheck.rules.sub import Sub001, Sub002, Sub003, Sub004, Sub005
 from bashcheck.rules.tir import Tir001, Tir002, Tir003, Tir004
 from bashcheck.rules.unu import Unu001, Unu002, Unu003
 from bashcheck.rules.ver import Ver001, Ver002
-from bashcheck.rules.wsp import (
-    Wsp001,
-    Wsp002,
-    Wsp003,
-    Wsp004,
-    Wsp005,
-    Wsp006,
-    Wsp007,
-)
+from bashcheck.rules.wsp import Wsp001, Wsp002, Wsp004
+from bashcheck.rules.wsp_breaks import Wsp003, Wsp007
+from bashcheck.rules.wsp_gaps import Wsp005, Wsp006
 
 RULE_CLASSES = [
     Ban001,
