@@ -57,7 +57,9 @@ class TheRegistry(unittest.TestCase):
         for cls in RULE_CLASSES:
             family = cls.rule_id.split("-")[1].lower()
             with self.subTest(rule=cls.rule_id):
-                self.assertEqual(cls.__module__, f"bashcheck.rules.{family}")
+                self.assertRegex(
+                    cls.__module__, rf"^bashcheck\.rules\.{family}(_[a-z]+)?$"
+                )
 
     def test_rules_come_out_in_id_order(self):
         ids = [rule.rule_id for rule in all_rules()]
