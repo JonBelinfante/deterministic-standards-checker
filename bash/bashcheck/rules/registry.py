@@ -71,9 +71,8 @@ from bashcheck.rules.plt import Plt001, Plt002, Plt003, Plt004, Plt005
 from bashcheck.rules.prs import Prs001, Prs002
 from bashcheck.rules.quo import Quo001, Quo002, Quo003, Quo004, Quo005
 from bashcheck.rules.req import Req001, Req002, Req003, Req004
-from bashcheck.rules.sec import (
-    Sec001,
-    Sec002,
+from bashcheck.rules.sec import Sec001, Sec002
+from bashcheck.rules.sec_commands import (
     Sec003,
     Sec004,
     Sec005,

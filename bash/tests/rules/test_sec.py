@@ -2,9 +2,8 @@
 """Tests for SEC-001 to SEC-008 (bashcheck/rules/sec.py)."""
 import unittest
 
-from bashcheck.rules.sec import (
-    Sec001,
-    Sec002,
+from bashcheck.rules.sec import Sec001, Sec002
+from bashcheck.rules.sec_commands import (
     Sec003,
     Sec004,
     Sec005,
