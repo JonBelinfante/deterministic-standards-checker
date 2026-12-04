@@ -12,19 +12,19 @@ from bashcheck.rules.base import Outcome, Rule, TreeRule
 from bashcheck.rules.registry import RULE_CLASSES, all_rules
 
 
-def _defined_by(cls):
+def _defined_by(rule_class):
     """Give the names of the attributes a class defines itself.
 
     Args:
-        cls: The class.
+        rule_class: The class.
 
     Returns:
         The names, without the inherited ones.
     """
     return {
         attribute.name
-        for attribute in inspect.classify_class_attrs(cls)
-        if attribute.defining_class is cls
+        for attribute in inspect.classify_class_attrs(rule_class)
+        if attribute.defining_class is rule_class
     }
 
 
@@ -74,8 +74,8 @@ class TheRegistry(unittest.TestCase):
         )
 
     def test_the_base_class_refuses_to_run(self):
-        with self.assertRaises(NotImplementedError):
-            Rule().check(None, None)
+        with self.assertRaises(TypeError):
+            Rule()
 
     def test_every_rule_has_a_class(self):
         self.assertGreaterEqual(len(RULE_CLASSES), 46)

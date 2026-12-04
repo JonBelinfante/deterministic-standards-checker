@@ -17,6 +17,7 @@ __all__ = [
     "STATE_NAMES",
 ]
 
+from abc import abstractmethod
 import re
 
 from bashcheck.blocks import is_version_guard
@@ -646,6 +647,7 @@ class _Chains(TreeRule):
     kind = ""
     what = ""
 
+    @abstractmethod
     def limit(self, config: Thresholds) -> int:
         """The most operands the rule allows.
 
@@ -655,7 +657,6 @@ class _Chains(TreeRule):
         Returns:
             The limit.
         """
-        raise NotImplementedError
 
     def operands(self, node: Node) -> list[Node]:
         """The operands of a chain.

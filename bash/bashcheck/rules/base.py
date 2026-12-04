@@ -14,6 +14,7 @@ from __future__ import annotations
 
 __all__ = ["CommandRule", "Finding", "Outcome", "Rule", "TreeRule", "plural"]
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Collection, Iterable
 
@@ -46,7 +47,7 @@ class Outcome:
     findings: list[Finding] = field(default_factory=list)
 
 
-class Rule:
+class Rule(ABC):
     """The base class of every rule.
 
     Base class. Set `rule_id` to the rule's full ID and override
@@ -55,6 +56,7 @@ class Rule:
 
     rule_id = ""
 
+    @abstractmethod
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge one file.
 
@@ -65,7 +67,6 @@ class Rule:
         Returns:
             What the rule found.
         """
-        raise NotImplementedError
 
     @property
     def short_id(self) -> str:
@@ -106,6 +107,7 @@ class TreeRule(Rule):
             return Outcome()
         return self.check_tree(tree, source, config)
 
+    @abstractmethod
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
     ) -> Outcome:
@@ -119,7 +121,6 @@ class TreeRule(Rule):
         Returns:
             What the rule found.
         """
-        raise NotImplementedError
 
 
 class CommandRule(TreeRule):
@@ -163,6 +164,7 @@ class CommandRule(TreeRule):
             outcome.findings.extend(self.check_command(node, name, args))
         return outcome
 
+    @abstractmethod
     def check_command(
         self, node: Node, name: str, args: list[Word]
     ) -> Iterable[Finding]:
@@ -176,7 +178,6 @@ class CommandRule(TreeRule):
         Returns:
             The findings for this use.
         """
-        raise NotImplementedError
 
 
 def plural(count: int, noun: str) -> str:
