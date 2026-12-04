@@ -39,15 +39,8 @@ from bashcheck.rules.cli import Cli001, Cli002, Cli003
 from bashcheck.rules.cli_exits import Cli004, Cli005
 from bashcheck.rules.cli_options import Cli006, Cli007, Cli008, Cli009
 from bashcheck.rules.doc import Doc001
-from bashcheck.rules.err import (
-    Err001,
-    Err002,
-    Err003,
-    Err004,
-    Err005,
-    Err006,
-    Err007,
-)
+from bashcheck.rules.err import Err001, Err002, Err003, Err004
+from bashcheck.rules.err_recovery import Err005, Err006, Err007
 from bashcheck.rules.flo import (
     Flo001,
     Flo002,

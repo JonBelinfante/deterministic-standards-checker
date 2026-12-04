@@ -2,15 +2,8 @@
 """Tests for ERR-001 to ERR-007 (bashcheck/rules/err.py)."""
 import unittest
 
-from bashcheck.rules.err import (
-    Err001,
-    Err002,
-    Err003,
-    Err004,
-    Err005,
-    Err006,
-    Err007,
-)
+from bashcheck.rules.err import Err001, Err002, Err003, Err004
+from bashcheck.rules.err_recovery import Err005, Err006, Err007
 from tests.helpers import run_rule
 
 
