@@ -7,6 +7,7 @@ where(Fmt005, "f() {\\n# note\\n  echo a\\n}\\n")               # ->
 [(2, 1)]
 """
 from __future__ import annotations
+import functools
 import os
 from pathlib import Path
 import shutil
@@ -61,6 +62,16 @@ def need(found, what: str) -> None:
     raise unittest.SkipTest(f"{what} is not installed on this machine")
 
 
+def _refuse(what: str, klass) -> None:
+    """Refuse to set up a class that needs a missing tool.
+
+    Args:
+        what: What is missing.
+        klass: The class being set up.
+    """
+    need(False, what)
+
+
 def needs(found, what: str):
     """Give the class decorator form of `need`.
 
@@ -77,11 +88,7 @@ def needs(found, what: str):
 
     def decorate(cls):
         if not found:
-
-            def set_up_class(klass):
-                need(False, what)
-
-            cls.setUpClass = classmethod(set_up_class)
+            cls.setUpClass = classmethod(functools.partial(_refuse, what))
         return cls
 
     return decorate

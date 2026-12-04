@@ -21,7 +21,7 @@ from typing import Callable
 
 from bashcheck.catalogue import Catalogue
 from bashcheck.config import Thresholds
-from bashcheck.deadline import Deadline, TimeLimitExceeded
+from bashcheck.deadline import Deadline, TimeLimitError
 from bashcheck.rules.base import Finding as RuleFinding
 from bashcheck.rules.base import Rule
 from bashcheck.sources import SourceFile
@@ -170,7 +170,7 @@ class Orchestrator:
         source.checkpoint = deadline.check
         try:
             return self._check_rules(source, deadline)
-        except TimeLimitExceeded as error:
+        except TimeLimitError as error:
             raise InternalError(f"{source.path} {error}") from error
 
     def _check_rules(
@@ -257,11 +257,11 @@ class Orchestrator:
 
         Raises:
             InternalError: The rule raised an error.
-            TimeLimitExceeded: The file took too long.
+            TimeLimitError: The file took too long.
         """
         try:
             return rule.check(source, self.config)
-        except TimeLimitExceeded:
+        except TimeLimitError:
             # Not a defect in the rule: the file is too big for the time
             # allowed.
             raise

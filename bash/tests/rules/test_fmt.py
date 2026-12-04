@@ -427,9 +427,12 @@ class Continuations(unittest.TestCase):
             where("a |\n    b |\n    c\n", "FMT-004"), [(2, 1), (3, 1)]
         )
 
-    def test_operator_starting_the_line_is_reported_at_the_end_of_the_line_before(
-        self,
-    ):
+    def test_an_operator_starting_a_line_is_reported_on_the_line_before(self):
+        """Check an operator starting a line is reported on the line.
+
+        Check that operator starting the line is reported at the end of
+        the line before.
+        """
         self.assertEqual(where("cmd a \\\n  | b\n", "FMT-004"), [(1, 6)])
 
     def test_a_run_of_operator_first_lines_is_reported_once(self):
@@ -437,9 +440,14 @@ class Continuations(unittest.TestCase):
             where("cmd a \\\n  | b \\\n  | c\n", "FMT-004"), [(1, 6)]
         )
 
-    def test_operator_first_line_that_is_also_misindented_adds_the_operator_position(
+    def test_a_misindented_operator_first_line_adds_the_operator_position(
         self,
     ):
+        """Check a misindented operator first line adds the operator.
+
+        Check that operator first line that is also misindented adds the
+        operator position.
+        """
         self.assertEqual(
             where("cmd a \\\n      | b\n", "FMT-004"), [(1, 6), (2, 7)]
         )

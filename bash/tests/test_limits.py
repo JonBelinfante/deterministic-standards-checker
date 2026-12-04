@@ -21,7 +21,7 @@ from bashcheck import outline
 from bashcheck.catalogue import Catalogue
 from bashcheck.cli import main
 from bashcheck.config import Thresholds
-from bashcheck.deadline import LIMIT_SECONDS, Deadline, TimeLimitExceeded
+from bashcheck.deadline import LIMIT_SECONDS, Deadline, TimeLimitError
 from bashcheck.orchestrator import InternalError, Orchestrator
 from bashcheck.outline.cursor import MAX_NESTING
 from bashcheck.rules.base import Outcome, Rule
@@ -250,12 +250,12 @@ class TheDeadline(unittest.TestCase):
 
     def test_over_the_limit_raises(self):
         times = iter([0, 5.001])
-        with self.assertRaises(TimeLimitExceeded):
+        with self.assertRaises(TimeLimitError):
             Deadline(5, lambda: next(times)).check()
 
     def test_the_message_names_the_limit(self):
         times = iter([0, 9])
-        with self.assertRaises(TimeLimitExceeded) as ctx:
+        with self.assertRaises(TimeLimitError) as ctx:
             Deadline(5, lambda: next(times)).check()
         self.assertIn("5 seconds", str(ctx.exception))
 
@@ -264,7 +264,7 @@ class TheDeadline(unittest.TestCase):
             mock.patch(
                 "bashcheck.deadline.time.monotonic", side_effect=[0, 100]
             ),
-            self.assertRaises(TimeLimitExceeded),
+            self.assertRaises(TimeLimitError),
         ):
             Deadline().check()
 
@@ -325,9 +325,9 @@ class OneFileOverTheLimit(unittest.TestCase):
         def checkpoint():
             calls.append(1)
             if len(calls) > 3:
-                raise TimeLimitExceeded("stop")
+                raise TimeLimitError("stop")
 
-        with self.assertRaises(TimeLimitExceeded):
+        with self.assertRaises(TimeLimitError):
             outline.parse("a\nb\nc\nd\ne\nf\n", checkpoint)
 
     def test_each_file_gets_its_own_time(self):

@@ -16,6 +16,7 @@ __all__ = [
     "Wsp007",
 ]
 
+from abc import abstractmethod
 import re
 from typing import Callable, Iterator
 
@@ -454,6 +455,7 @@ class _Gaps(Rule):
     One finding per line, at the first fault.
     """
 
+    @abstractmethod
     def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
         """Give the offset and detail of each wrong gap.
 
@@ -463,7 +465,6 @@ class _Gaps(Rule):
         Returns:
             The offsets in the text, each with its detail.
         """
-        raise NotImplementedError
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the gaps of the file, one finding for each line.

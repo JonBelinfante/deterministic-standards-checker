@@ -18,7 +18,7 @@ from bashcheck import cli
 from bashcheck.calls import trap_actions
 from bashcheck.catalogue import Catalogue
 from bashcheck.config import ConfigError, Thresholds
-from bashcheck.deadline import Deadline, TimeLimitExceeded
+from bashcheck.deadline import Deadline, TimeLimitError
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.orchestrator import InternalError
 from bashcheck.outline import parse
@@ -82,9 +82,9 @@ class ATimeLimitInARule(Rule):
             Nothing.
 
         Raises:
-            TimeLimitExceeded: Always.
+            TimeLimitError: Always.
         """
-        raise TimeLimitExceeded("took longer than 5 seconds")
+        raise TimeLimitError("took longer than 5 seconds")
 
 
 class TheTimeLimit(unittest.TestCase):

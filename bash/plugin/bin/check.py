@@ -34,12 +34,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CHECKER = os.path.join(HERE, "bashcheck.pyz")
-STAGES = os.path.join(os.path.dirname(HERE), "data", "stages.json")
+HERE = str(Path(os.path.abspath(__file__)).parent)
+CHECKER = str(Path(HERE, "bashcheck.pyz"))
+STAGES = str(Path(HERE).parent / "data" / "stages.json")
 STAGE_NAMES = {1: "Input", 2: "Format", 3: "Structure", 4: "Constructs"}
 # Written into this file by tools/build_plugin.py. In the source tree it
 # stays "unbuilt", which never matches.

@@ -151,9 +151,14 @@ class AScriptThatImportsALibrary(unittest.TestCase):
             handle.write(executable_text(**parts))
         return path
 
-    def test_an_import_relative_to_the_current_directory_conforms_and_depends_on_where_it_runs(
+    def test_an_import_from_the_current_directory_depends_on_where_it_runs(
         self,
     ):
+        """Check an import from the current directory depends on where.
+
+        Check that an import relative to the current directory conforms
+        and depends on where it runs.
+        """
         path = self.write_variant(
             "current.sh",
             import_line="source '../common/greeting.sh'\n",
@@ -176,9 +181,12 @@ class AScriptThatImportsALibrary(unittest.TestCase):
         self.assertNotEqual(elsewhere.returncode, 0)
         self.assertNotIn("Hello", elsewhere.stdout)
 
-    def test_an_import_relative_to_an_environment_directory_conforms_and_follows_the_variable(
-        self,
-    ):
+    def test_an_environment_directory_import_conforms_with_the_variable(self):
+        """Check an environment directory import conforms with the.
+
+        Check that an import relative to an environment directory
+        conforms and follows the variable.
+        """
         path = self.write_variant(
             "environment.sh",
             import_line='source "${LIB_DIR}/greeting.sh"\n',

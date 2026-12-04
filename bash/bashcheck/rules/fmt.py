@@ -21,6 +21,7 @@ __all__ = [
     "THEN_OR_DO",
 ]
 
+from abc import abstractmethod
 import re
 from typing import Iterator
 
@@ -63,6 +64,7 @@ class _NeedsTree(Rule):
             ),
         )
 
+    @abstractmethod
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find what breaks the rule in a file that parses.
 
@@ -73,7 +75,6 @@ class _NeedsTree(Rule):
         Returns:
             The findings.
         """
-        raise NotImplementedError
 
 
 class Fmt001(_NeedsTree):

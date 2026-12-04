@@ -12,6 +12,22 @@ from bashcheck.rules.base import Outcome, Rule, TreeRule
 from bashcheck.rules.registry import RULE_CLASSES, all_rules
 
 
+def _defined_by(rule_class):
+    """Give the names of the attributes a class defines itself.
+
+    Args:
+        rule_class: The class.
+
+    Returns:
+        The names, without the inherited ones.
+    """
+    return {
+        attribute.name
+        for attribute in inspect.classify_class_attrs(rule_class)
+        if attribute.defining_class is rule_class
+    }
+
+
 class TheRegistry(unittest.TestCase):
     def test_every_class_is_a_rule_with_a_well_formed_id(self):
         for cls in RULE_CLASSES:
@@ -58,8 +74,8 @@ class TheRegistry(unittest.TestCase):
         )
 
     def test_the_base_class_refuses_to_run(self):
-        with self.assertRaises(NotImplementedError):
-            Rule().check(None, None)
+        with self.assertRaises(TypeError):
+            Rule()
 
     def test_every_rule_has_a_class(self):
         self.assertGreaterEqual(len(RULE_CLASSES), 46)
@@ -104,7 +120,7 @@ class TheRuleInterfaceIsCommon(unittest.TestCase):
     def test_a_rule_overrides_one_entry_point_and_never_two(self):
         for cls in RULE_CLASSES:
             with self.subTest(rule=cls.__name__):
-                own = vars(cls)
+                own = _defined_by(cls)
                 self.assertFalse("check" in own and "check_tree" in own)
                 self.assertFalse(
                     "check_tree" in own and "check_command" in own
@@ -114,4 +130,4 @@ class TheRuleInterfaceIsCommon(unittest.TestCase):
         for cls in RULE_CLASSES:
             if issubclass(cls, TreeRule):
                 with self.subTest(rule=cls.__name__):
-                    self.assertNotIn("check", vars(cls))
+                    self.assertNotIn("check", _defined_by(cls))

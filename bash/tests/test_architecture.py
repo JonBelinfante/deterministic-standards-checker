@@ -498,6 +498,7 @@ class Determinism(unittest.TestCase):
             "__future__",
             "bisect",
             "functools",
+            "abc",
         }
         for module, name in module_imports():
             if (

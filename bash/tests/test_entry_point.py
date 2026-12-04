@@ -23,7 +23,7 @@ HELLO = str(Path(COMFORT, "hello.sh"))
 
 
 class ThePythonDashMEntry(unittest.TestCase):
-    def run_entry(self, *arguments: str):
+    def _run_entry(self, *arguments: str):
         out = io.StringIO()
         saved = sys.argv
         sys.argv = ["bashcheck", *arguments]
@@ -39,10 +39,10 @@ class ThePythonDashMEntry(unittest.TestCase):
         return caught.exception.code, out.getvalue()
 
     def test_a_conforming_script_exits_zero_with_its_verdict(self):
-        code, text = self.run_entry("check", "--root", COMFORT, HELLO)
+        code, text = self._run_entry("check", "--root", COMFORT, HELLO)
         self.assertEqual(code, 0)
         self.assertIn("conforms to the Bash standard", text)
 
     def test_no_file_is_a_usage_error(self):
-        code, _ = self.run_entry("check", "--root", COMFORT)
+        code, _ = self._run_entry("check", "--root", COMFORT)
         self.assertEqual(code, 2)

@@ -146,7 +146,14 @@ class ThePluginBuild(BuiltPlugin):
                 text = handle.read()
             with self.subTest(skill=skill):
                 head = re.match(
-                    r"---\nname: (.+)\ndescription: (.+)\n---\n", text
+                    r"""
+                        ---\n               # opens the front matter
+                        name:\ (.+)\n
+                        description:\ (.+)\n
+                        ---\n               # closes it
+                    """,
+                    text,
+                    re.VERBOSE,
                 )
                 self.assertIsNotNone(head)
                 self.assertEqual(head.group(1), skill)

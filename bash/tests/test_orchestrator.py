@@ -194,9 +194,12 @@ class Ordering(unittest.TestCase):
 
 
 class Applicability(unittest.TestCase):
-    def test_a_rule_with_nothing_to_check_is_not_applicable_and_cannot_fail_the_file(
-        self,
-    ):
+    def test_a_rule_with_nothing_to_check_is_not_applicable(self):
+        """Check a rule with nothing to check is not applicable.
+
+        Check that a rule with nothing to check is not applicable and
+        cannot fail the file.
+        """
         verdict = check(
             [fake("BSH-QUO-001", [Finding(1, 1, "x")], applicable=False)]
         )
@@ -230,9 +233,12 @@ class Applicability(unittest.TestCase):
         )  # would be an internal error if it ran
         self.assertEqual(verdict.files[0].rules_not_applicable, [medium])
 
-    def test_rules_that_need_a_tree_are_not_applicable_to_a_file_that_does_not_parse(
-        self,
-    ):
+    def test_tree_rules_are_not_applicable_to_a_file_that_does_not_parse(self):
+        """Check tree rules are not applicable to a file that does not.
+
+        Check that rules that need a tree are not applicable to a file
+        that does not parse.
+        """
         verdict = check(all_rules(), text="if a; then\n  :\n")
         skipped = verdict.files[0].rules_not_applicable
         for rule in ("BSH-FMT-001", "BSH-FMT-004", "BSH-QUO-001"):
@@ -278,7 +284,7 @@ class WhenSomethingGoesWrong(unittest.TestCase):
             )
 
 
-class Thresholds_(unittest.TestCase):
+class RulesGetTheConfiguredThresholds(unittest.TestCase):
     def test_rules_are_given_the_configured_thresholds(self):
         seen = []
 

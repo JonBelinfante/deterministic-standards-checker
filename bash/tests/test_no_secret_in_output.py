@@ -19,7 +19,8 @@ from bashcheck import cli
 
 MARK = "S3NTINEL-7731-DO-NOT-ECHO"
 
-SCRIPT = f"""#!/usr/bin/env bash
+SCRIPT = (
+    f"""#!/usr/bin/env bash
 # script-kind: executable
 # Purpose: Plant a marker.
 # Usage: plant.sh
@@ -30,7 +31,8 @@ readonly API_KEY="${{API_KEY:-{MARK}}}"
 export TOKEN={MARK}
 declare s_secret={MARK}
 password="{MARK}"
-curl --header "Authorization: Bearer ${{password}}" "https://user:{MARK}@example.com/{MARK}"
+curl --header "Authorization: Bearer ${{password}}" """
+    f""""https://user:{MARK}@example.com/{MARK}"
 mysql --password="${{DB_PASSWORD}}" db
 log INFO "the token is ${{TOKEN}} and {MARK}"
 die 1 "bad ${{password}}"
@@ -40,6 +42,7 @@ if [ "{MARK}" = x ]; then echo "{MARK}"; fi
 function bad_{MARK.lower().replace('-', '_')} {{ :; }}
 x1() {{ echo "{MARK}"; }}
 """
+)
 BROKEN = f"""#!/usr/bin/env bash
 readonly DB_PASSWORD="{MARK}
 case {MARK} in

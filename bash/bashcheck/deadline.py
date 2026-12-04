@@ -10,7 +10,7 @@ length of one step.
 """
 from __future__ import annotations
 
-__all__ = ["Deadline", "LIMIT_SECONDS", "TimeLimitExceeded"]
+__all__ = ["Deadline", "LIMIT_SECONDS", "TimeLimitError"]
 
 from numbers import Real
 import time
@@ -19,7 +19,7 @@ from typing import Callable
 LIMIT_SECONDS = 5
 
 
-class TimeLimitExceeded(Exception):
+class TimeLimitError(Exception):
     """One file took longer than the limit."""
 
 
@@ -54,7 +54,7 @@ class Deadline:
         """Stop the run if the file has taken too long.
 
         Raises:
-            TimeLimitExceeded: More than the limit has passed.
+            TimeLimitError: More than the limit has passed.
         """
         if self.clock() - self.started > self.seconds:
-            raise TimeLimitExceeded(f"took longer than {self.seconds} seconds")
+            raise TimeLimitError(f"took longer than {self.seconds} seconds")

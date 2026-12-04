@@ -239,7 +239,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             directories,
         )
 
-    def same(self, *arguments, environment=None):
+    def _same(self, *arguments, environment=None):
         one = self.run_script(
             self.imported, *arguments, environment=environment
         )
@@ -247,10 +247,15 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertEqual(one, two)
         return one
 
-    def test_a_normal_run_leaves_the_same_log_and_removes_its_temporary_directory(
+    def test_a_normal_run_leaves_the_same_log_and_removes_its_temp_folder(
         self,
     ):
-        status, _, out, records, directories = self.same("normal")
+        """Check a normal run leaves the same log and removes its temp.
+
+        Check that a normal run leaves the same log and removes its
+        temporary directory.
+        """
+        status, _, out, records, directories = self._same("normal")
         self.assertEqual(status, 0)
         self.assertIn("work in LOGS/work.NAME", out)
         self.assertEqual(
@@ -292,9 +297,12 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
                 done, logs, path, handle.read().rstrip("\n").split("\n")
             )
 
-    def test_the_log_is_named_script_time_process_dot_log_and_nothing_else_is_left(
-        self,
-    ):
+    def test_the_log_has_its_documented_name_and_nothing_else_is_left(self):
+        """Check the log has its documented name and nothing else is.
+
+        Check that the log is named script time process dot log and
+        nothing else is left.
+        """
         _done, logs, path, lines = self.start_one("normal")
         name = Path(path).name
         match = re.fullmatch(r"shape\.sh-\d{8}T\d{6}Z-(\d+)\.log", name)
@@ -390,12 +398,15 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         for secret in ("SECRET1", "SECRET2", "SECRET3", "positional"):
             self.assertNotIn(secret, everything)
 
-    def test_the_log_ends_with_the_finish_line_and_stderr_says_where_the_log_is(
-        self,
-    ):
+    def test_the_log_ends_with_the_finish_line_and_stderr_names_the_log(self):
+        """Check the log ends with the finish line and stderr names the.
+
+        Check that the log ends with the finish line and stderr says
+        where the log is.
+        """
         for mode, status in (("normal", 0), ("die", 2), ("fail", 1)):
             with self.subTest(mode=mode):
-                code, err, _, records, _other = self.same(mode)
+                code, err, _, records, _other = self._same(mode)
                 self.assertEqual(code, status)
                 last = records[0][1].rstrip("\n").split("\n")[-1]
                 self.assertTrue(
@@ -421,6 +432,29 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertTrue(Path(named[len("log: ") :]).is_file())
         self.assertEqual(str(Path(named[len("log: ") :]).parent), logs)
 
+    def _assert_warned_and_ended(self, done, logs):
+        """Check the warning and the end of the log.
+
+        Args:
+            done: The finished run.
+            logs: The folder of the log.
+        """
+        self.assertEqual(done.returncode, 0)
+        self.assertIn(
+            "WARN some temporary paths could not be removed", done.stderr
+        )
+        log = [
+            entry
+            for entry in os.listdir(logs)
+            if entry.startswith("shape.sh-")
+        ][0]
+        with open(str(Path(logs, log)), encoding="utf-8") as handle:
+            lines = handle.read().rstrip("\n").split("\n")
+        self.assertIn(
+            "WARN some temporary paths could not be removed", lines[-2]
+        )
+        self.assertIn("INFO finished with status 0", lines[-1])
+
     @unittest.skipIf(
         hasattr(os, "geteuid") and os.geteuid() == 0,
         "root can remove a path in a read-only folder",
@@ -438,29 +472,18 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             timeout=600,
         )
         try:
-            self.assertEqual(done.returncode, 0)
-            self.assertIn(
-                "WARN some temporary paths could not be removed", done.stderr
-            )
-            log = [
-                entry
-                for entry in os.listdir(logs)
-                if entry.startswith("shape.sh-")
-            ][0]
-            with open(str(Path(logs, log)), encoding="utf-8") as handle:
-                lines = handle.read().rstrip("\n").split("\n")
-            self.assertIn(
-                "WARN some temporary paths could not be removed", lines[-2]
-            )
-            self.assertIn("INFO finished with status 0", lines[-1])
+            self._assert_warned_and_ended(done, logs)
         finally:
             for root, folders, _ in os.walk(logs):
                 for folder in folders:
                     os.chmod(str(Path(root, folder)), 0o755)
 
-    def test_with_no_log_started_the_temporary_paths_are_still_removed_and_nothing_is_written(
-        self,
-    ):
+    def test_with_no_log_the_temporary_paths_are_removed_without_writes(self):
+        """Check with no log the temporary paths are removed without.
+
+        Check that with no log started the temporary paths are still
+        removed and nothing is written.
+        """
         folder = str(Path(self.folder.name, "early"))
         os.makedirs(folder)
         shutil_copy = str(Path(folder, "runtime.sh"))
@@ -493,30 +516,30 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertNotIn("log:", done.stderr)
 
     def test_die_gives_the_same_status_message_and_log(self):
-        status, err, _, records, _other = self.same("die")
+        status, err, _, records, _other = self._same("die")
         self.assertEqual(status, 2)
         self.assertIn("ERROR stop here", err)
         self.assertIn("ERROR stop here", records[0][1])
 
     def test_die_in_a_command_substitution(self):
-        status, err, _, _other, _extra = self.same("substitution")
+        status, err, _, _other, _extra = self._same("substitution")
         self.assertNotEqual(status, 0)
         self.assertIn("inside a substitution", err)
 
     def test_a_failing_command_in_a_function_is_traced_with_its_function(self):
-        status, err, _, records, _other = self.same("fail")
+        status, err, _, records, _other = self._same("fail")
         self.assertEqual(status, 1)
         self.assertIn("in break_down: false", err)
         self.assertIn("finished with status 1", records[0][1])
 
     def test_help_works_even_when_a_tool_the_script_needs_is_missing(self):
-        status, _, out, records, _other = self.same(
+        status, _, out, records, _other = self._same(
             "--help", environment={"EXTRA_TOOL": "no-such-tool-for-the-test"}
         )
         self.assertEqual(status, 0)
         self.assertIn("Usage: shape.sh", out)
         self.assertEqual(len(records), 1)  # a run log is made even for --help
-        status, err, _out, _records, _logs = self.same(
+        status, err, _out, _records, _logs = self._same(
             "normal", environment={"EXTRA_TOOL": "no-such-tool-for-the-test"}
         )
         self.assertEqual(status, 1)
@@ -525,7 +548,7 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         )
 
     def test_a_usage_error_still_works_when_a_tool_is_missing(self):
-        status, err, _, _other, _extra = self.same(
+        status, err, _, _other, _extra = self._same(
             "--bogus", environment={"EXTRA_TOOL": "no-such-tool-for-the-test"}
         )
         self.assertEqual(status, 2)
@@ -550,9 +573,12 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
             records, []
         )  # no log exists yet: the gap decision 023 lists
 
-    def test_started_through_a_soft_link_the_library_is_looked_for_beside_the_link(
-        self,
-    ):
+    def test_through_a_soft_link_the_library_is_sought_beside_the_link(self):
+        """Check through a soft link the library is sought beside the.
+
+        Check that started through a soft link the library is looked for
+        beside the link.
+        """
         links = str(Path(self.folder.name, "links"))
         os.makedirs(links, exist_ok=True)
         link = str(Path(links, "shape.sh"))

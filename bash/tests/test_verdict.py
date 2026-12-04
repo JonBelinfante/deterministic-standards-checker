@@ -209,9 +209,12 @@ class Wording(unittest.TestCase):
             for word in ("good", "correct", "works", "safe", "bug"):
                 self.assertNotIn(word, text)
 
-    def test_text_form_lists_each_finding_with_rule_principle_location_reason_and_fix(
-        self,
-    ):
+    def test_text_form_lists_each_finding_with_all_its_parts(self):
+        """Check text form lists each finding with all its parts.
+
+        Check that text form lists each finding with rule principle
+        location reason and fix.
+        """
         text = sample().render_text()
         for part in (
             "a.sh:42:14",

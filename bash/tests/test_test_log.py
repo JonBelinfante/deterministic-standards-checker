@@ -13,7 +13,7 @@ from unittest import mock
 from tools import test_log
 
 
-def make_case(passes):
+def _make_case(passes):
     """Make a test case that passes or fails.
 
     A test case made here, not at module level, so that the suite never
@@ -53,7 +53,7 @@ def run_on(passes):
     """
     with tempfile.TemporaryDirectory() as folder:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(
-            make_case(passes)
+            _make_case(passes)
         )
         with (
             mock.patch.object(

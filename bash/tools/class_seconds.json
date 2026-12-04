@@ -276,7 +276,7 @@
  "tests.test_orchestrator.Applicability": 0.0,
  "tests.test_orchestrator.Joining": 0.0,
  "tests.test_orchestrator.Ordering": 0.0,
- "tests.test_orchestrator.Thresholds_": 0.0,
+ "tests.test_orchestrator.RulesGetTheConfiguredThresholds": 0.0,
  "tests.test_orchestrator.WhenSomethingGoesWrong": 0.0,
  "tests.test_parse_cases.ParseAgreement": 0.3,
  "tests.test_plugin.ThePluginBuild": 0.1,

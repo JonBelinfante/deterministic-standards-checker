@@ -108,9 +108,12 @@ class TheBump(unittest.TestCase):
             with open(target, "w", encoding="utf-8") as handle:
                 handle.write(text)
 
-    def test_every_place_moves_to_the_new_version_and_the_tree_is_consistent_again(
-        self,
-    ):
+    def test_every_place_moves_to_the_new_version_and_stays_consistent(self):
+        """Check every place moves to the new version and stays.
+
+        Check that every place moves to the new version and the tree is
+        consistent again.
+        """
         self.apply(self.plan())
         self.assertEqual(bump.current_version(self.root), self.NEW)
         self.assertEqual(bump.check(self.root), [])
@@ -143,9 +146,12 @@ class TheBump(unittest.TestCase):
             "Previous release: none", changes[f"{bump.RELEASES}/{self.OLD}.md"]
         )
 
-    def test_a_first_release_is_refused_when_a_release_exists_or_the_version_differs(
-        self,
-    ):
+    def test_a_first_release_is_refused_if_released_or_versions_differ(self):
+        """Check a first release is refused if released or versions.
+
+        Check that a first release is refused when a release exists or
+        the version differs.
+        """
         self.set_changelog(
             f"# Changelog\n\n## {self.OLD} (in preparation)\n\nFirst.\n"
         )

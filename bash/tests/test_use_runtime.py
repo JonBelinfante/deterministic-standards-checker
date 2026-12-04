@@ -87,9 +87,12 @@ def current_with_new_cleanup() -> dict[str, tuple[list[str], str]]:
 
 
 class RefreshReplacesAnEarlierVersion(unittest.TestCase):
-    def test_a_function_that_is_exactly_the_earlier_text_is_replaced_with_its_comment(
-        self,
-    ):
+    def test_an_exact_earlier_function_is_replaced_with_its_comment(self):
+        """Check an exact earlier function is replaced with its comment.
+
+        Check that a function that is exactly the earlier text is
+        replaced with its comment.
+        """
         text = (
             "x=1\n\n"
             + function("cleanup", "Old comment.")
@@ -128,9 +131,12 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
             (text, []),
         )
 
-    def test_a_function_the_refreshed_one_now_calls_is_added_before_it_when_missing(
-        self,
-    ):
+    def test_a_newly_called_function_is_added_before_its_caller(self):
+        """Check a newly called function is added before its caller.
+
+        Check that a function the refreshed one now calls is added
+        before it when missing.
+        """
         current = current_with_new_cleanup()
         current["end_run_log"] = (
             ("end_run_log() {", "}"),
@@ -172,9 +178,12 @@ class RefreshReplacesAnEarlierVersion(unittest.TestCase):
         _new, refreshed = runtime_refresh.refresh(text, "script.sh", current)
         self.assertEqual(sorted(refreshed), ["cleanup", "die"])
 
-    def test_a_copy_of_runtime_sh_that_is_exactly_an_earlier_version_becomes_the_current_file(
-        self,
-    ):
+    def test_an_exact_earlier_runtime_sh_becomes_the_current_file(self):
+        """Check an exact earlier runtime sh becomes the current file.
+
+        Check that a copy of runtime sh that is exactly an earlier
+        version becomes the current file.
+        """
         old_file = (
             "# script-kind: library\n" + "\n".join(OLD["runtime"]) + "\n"
         )
@@ -225,9 +234,12 @@ class RefreshAddsTheSignalParts(unittest.TestCase):
         "cleanup EXIT\n"
     )
 
-    def test_the_call_is_added_after_the_exit_trap_after_a_blank_line_and_only_once(
-        self,
-    ):
+    def test_the_call_is_added_once_after_the_exit_trap_and_a_blank_line(self):
+        """Check the call is added once after the exit trap and a blank.
+
+        Check that the call is added after the exit trap after a blank
+        line and only once.
+        """
         text = "main() {\n  :\n}\n\n" + self.TRAPS + '\nmain "$@"\n'
         new, refreshed = runtime_refresh.refresh(text, "script.sh")
         self.assertEqual(refreshed, ["trap_signals call"])
@@ -240,9 +252,12 @@ class RefreshAddsTheSignalParts(unittest.TestCase):
             runtime_refresh.refresh(text, "script.sh"), (text, [])
         )
 
-    def test_a_script_that_carries_cleanup_gets_the_two_functions_just_after_it(
-        self,
-    ):
+    def test_a_script_with_cleanup_gets_the_two_functions_just_after_it(self):
+        """Check a script with cleanup gets the two functions just.
+
+        Check that a script that carries cleanup gets the two functions
+        just after it.
+        """
         text = (
             "# Done.\n"
             + "\n".join(use_runtime.canonical_lines("cleanup"))
@@ -300,7 +315,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
     rule.
     """
 
-    def downgraded(self, name: str) -> str:
+    def _downgraded(self, name: str) -> str:
         with open(
             str(Path(runtime_blocks.ROOT, "testdata", "comfort", name)),
             encoding="utf-8",
@@ -318,7 +333,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 "runtime.sh": "# script-kind: library\n"
                 + "\n".join(KNOWN["6"]["runtime"])
                 + "\n",
-                "rotate-logs.sh": self.downgraded("rotate-logs.sh"),
+                "rotate-logs.sh": self._downgraded("rotate-logs.sh"),
             }
             for name, text in files.items():
                 Path(folder, name).write_text(text, encoding="utf-8")
@@ -353,7 +368,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder, "rotate-logs.sh"))
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write(self.downgraded("rotate-logs.sh"))
+                handle.write(self._downgraded("rotate-logs.sh"))
             with redirect_stdout(io.StringIO()):
                 main_with(["--refresh", path])
             out = io.StringIO()
@@ -369,9 +384,12 @@ class RefreshOnTheCommandLine(unittest.TestCase):
             status = main_with(list(arguments))
         return status, out.getvalue()
 
-    def test_check_reports_and_changes_nothing_and_the_repository_is_already_current(
-        self,
-    ):
+    def test_check_changes_nothing_and_the_repository_is_current(self):
+        """Check check changes nothing and the repository is current.
+
+        Check that check reports and changes nothing and the repository
+        is already current.
+        """
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder, "script.sh"))
             with open(path, "w", encoding="utf-8") as handle:

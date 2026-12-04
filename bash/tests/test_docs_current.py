@@ -84,8 +84,12 @@ COUNTS = (
     (
         "rules",
         re.compile(
-            r"\b(\d{3}) (?:rules?|rule classes|rule texts)\b(?! "
-            r"for every tier)"
+            r"""
+                \b(\d{3})\   # a count of three digits
+                (?:rules?|rule\ classes|rule\ texts)\b
+                (?!\ for\ every\ tier)
+            """,
+            re.VERBOSE,
         ),
     ),
     ("rules", re.compile(r"rules checked (\d{3}) of (\d{3})")),
@@ -97,7 +101,13 @@ COUNTS = (
     ("standard", re.compile(r'"standardVersion":\s*(\d+)')),
     (
         "standard",
-        re.compile(r"Built\. Version \d+\.\d+\.\d+, standard version (\d+)"),
+        re.compile(
+            r"""
+                Built\.\ Version\ \d+\.\d+\.\d+,\   # the checker's version
+                standard\ version\ (\d+)
+            """,
+            re.VERBOSE,
+        ),
     ),  # the status row of the README
 )
 
@@ -211,7 +221,7 @@ def links_that_do_not_resolve(base: str, text: str) -> list[str]:
     for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
         if link.startswith(("http://", "https://", "mailto:")):
             continue
-        if not os.path.exists(os.path.normpath(str(Path(base, link)))):
+        if not Path(os.path.normpath(str(Path(base, link)))).exists():
             broken.append(link)
     return broken
 
@@ -311,9 +321,12 @@ class TheGuardItself(unittest.TestCase):
             1,
         )
 
-    def test_a_planned_section_is_skipped_to_the_next_heading_of_the_same_level(
-        self,
-    ):
+    def test_a_planned_section_is_skipped_to_the_next_peer_heading(self):
+        """Check a planned section is skipped to the next peer heading.
+
+        Check that a planned section is skipped to the next heading of
+        the same level.
+        """
         text = (
             "## Now\n168 rules.\n### 3.13 The log (planned)\nIt will make 169 "
             "rules.\n#### Detail\nMore: 169 rules.\n"

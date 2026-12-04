@@ -23,6 +23,7 @@ __all__ = [
     "runs_command_string",
 ]
 
+from abc import abstractmethod
 import re
 from typing import Callable
 
@@ -69,6 +70,7 @@ class _CommandBan(TreeRule):
         """
         return True
 
+    @abstractmethod
     def problem(self, node: Node) -> str:
         """Say what is wrong with a command the rule judges.
 
@@ -78,7 +80,6 @@ class _CommandBan(TreeRule):
         Returns:
             What is wrong, or empty when the command is allowed.
         """
-        raise NotImplementedError
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -116,6 +117,7 @@ class _TreeBan(Rule):
     file that has a statement.
     """
 
+    @abstractmethod
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks the rule in the file.
 
@@ -125,7 +127,6 @@ class _TreeBan(Rule):
         Returns:
             The findings.
         """
-        raise NotImplementedError
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge a file that has at least one statement.

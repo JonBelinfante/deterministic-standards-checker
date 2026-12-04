@@ -20,12 +20,19 @@ from bashcheck.canonical import BLOCKS
 from tests.helpers import need, needs
 from tests.helpers import BASH
 
-STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(\d{3})Z INFO hello$")
+STAMP = re.compile(
+    r"""
+        ^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)   # the date and time
+        \.(\d{3})Z\   # the milliseconds
+        INFO\ hello$
+    """,
+    re.VERBOSE,
+)
 
 
 @needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
 class TheLogLine(unittest.TestCase):
-    def log_line(self, block, **env):
+    def _log_line(self, block, **env):
         with tempfile.TemporaryDirectory() as folder:
             run_log = str(Path(folder, "run.log"))
             script = (
@@ -44,7 +51,7 @@ class TheLogLine(unittest.TestCase):
             with open(run_log, encoding="utf-8") as handle:
                 return handle.read().rstrip("\n")
 
-    def assert_now_in_utc_to_the_millisecond(self, line):
+    def _assert_now_in_utc_to_the_millisecond(self, line):
         match = STAMP.match(line)
         self.assertIsNotNone(match, line)
         logged = datetime.datetime.strptime(
@@ -54,14 +61,14 @@ class TheLogLine(unittest.TestCase):
         self.assertLess(abs((now - logged).total_seconds()), 5)
 
     def test_the_full_form_has_milliseconds_and_is_utc(self):
-        self.assert_now_in_utc_to_the_millisecond(self.log_line("log"))
+        self._assert_now_in_utc_to_the_millisecond(self._log_line("log"))
 
     def test_the_small_form_is_the_same(self):
-        self.assert_now_in_utc_to_the_millisecond(self.log_line("log.small"))
+        self._assert_now_in_utc_to_the_millisecond(self._log_line("log.small"))
 
     def test_the_time_zone_of_the_machine_does_not_change_it(self):
-        self.assert_now_in_utc_to_the_millisecond(
-            self.log_line("log", TZ="Asia/Tokyo")
+        self._assert_now_in_utc_to_the_millisecond(
+            self._log_line("log", TZ="Asia/Tokyo")
         )
 
     def test_a_locale_that_writes_a_decimal_comma_does_not_change_it(self):
@@ -83,6 +90,6 @@ class TheLogLine(unittest.TestCase):
             "a locale with a decimal comma (de_DE.UTF-8; the CI "
             "workflow generates it on Ubuntu)",
         )
-        self.assert_now_in_utc_to_the_millisecond(
-            self.log_line("log", LC_ALL=comma[0])
+        self._assert_now_in_utc_to_the_millisecond(
+            self._log_line("log", LC_ALL=comma[0])
         )

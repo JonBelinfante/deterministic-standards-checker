@@ -112,7 +112,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
     def tearDownClass(cls):
         cls.folder.cleanup()
 
-    def start(self, mode):
+    def _start(self, mode):
         """Start the script and wait until it says it is ready.
 
         Start the script and wait until it says it is ready: (process,
@@ -146,7 +146,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
             (signal.SIGHUP, "SIGHUP", 129),
         ):
             with self.subTest(signal=name):
-                process, logs, work = self.start("spin")
+                process, logs, work = self._start("spin")
                 os.kill(
                     process.pid, sent
                 )  # the script alone, as `kill PID` does
@@ -170,7 +170,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
                 )
 
     def test_the_log_before_the_signal_is_kept_and_complete(self):
-        process, logs, _ = self.start("spin")
+        process, logs, _ = self._start("spin")
         os.kill(process.pid, signal.SIGTERM)
         process.communicate(timeout=20)
         lines = _log_lines(logs)
@@ -184,15 +184,16 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
             sum(1 for line in lines if "finished with status" in line), 1
         )
 
-    def test_a_script_sent_a_signal_while_a_command_runs_ends_when_that_command_ends(
-        self,
-    ):
+    def test_a_signal_during_a_command_ends_the_script_after_it(self):
         """Show the limit the standard states for traps.
 
         The limit the standard states: Bash runs a trap when the
         foreground command ends (here `sleep 3`).
+
+        Check that a script sent a signal while a command runs ends when
+        that command ends.
         """
-        process, logs, work = self.start("long")
+        process, logs, work = self._start("long")
         started = time.monotonic()
         os.kill(process.pid, signal.SIGTERM)
         time.sleep(1)
@@ -209,7 +210,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         self.assertFalse(Path(work).exists())
 
     def test_sigkill_cannot_be_handled_so_the_log_has_no_finish_line(self):
-        process, logs, work = self.start("spin")
+        process, logs, work = self._start("spin")
         os.kill(process.pid, signal.SIGKILL)
         process.communicate(timeout=20)
         self.assertEqual(process.returncode, -signal.SIGKILL)
@@ -223,7 +224,7 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
         shutil.rmtree(work)
 
     def test_a_normal_run_is_unchanged_by_the_signal_traps(self):
-        process, logs, work = self.start("done")
+        process, logs, work = self._start("done")
         _, err = process.communicate(timeout=20)
         self.assertEqual(process.returncode, 0)
         lines = _log_lines(logs)

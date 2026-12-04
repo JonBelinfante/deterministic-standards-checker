@@ -72,15 +72,18 @@ log() {
   fi
 }
 """,
-    "on_error": r"""
+    "on_error": (
+        r"""
 on_error() {
   local status="${?}"
   local line_no="${1:?line required}"
   local command_text="${2:?command required}"
   local where="${FUNCNAME[1]:-main}"
-  log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
+  log ERROR "failed (status ${status}) """
+        r"""at line ${line_no} in ${where}: ${command_text}"
 }
-""",
+"""
+    ),
     "on_signal": r"""
 on_signal() {
   local name="${1:?signal name required}"
@@ -106,7 +109,8 @@ require_integer() {
   fi
 }
 """,
-    "runtime": r"""
+    "runtime": (
+        r"""
 readonly RUN_LOG_DIR="${RUN_LOG_DIR:-${TMPDIR:-/tmp}}"
 readonly INTEGER_PATTERN='^[0-9]+$'
 declare RUN_LOG=''
@@ -138,7 +142,8 @@ on_error() {
   local line_no="${1:?line required}"
   local command_text="${2:?command required}"
   local where="${FUNCNAME[1]:-main}"
-  log ERROR "failed (status ${status}) at line ${line_no} in ${where}: ${command_text}"
+  log ERROR "failed (status ${status}) """
+        r"""at line ${line_no} in ${where}: ${command_text}"
 }
 require_commands() {
   local cmd
@@ -212,7 +217,8 @@ trap_signals() {
     trap "on_signal ${name}" "${name}"
   done
 }
-""",
+"""
+    ),
     "start_run_log": r"""
 start_run_log() {
   local stamp
