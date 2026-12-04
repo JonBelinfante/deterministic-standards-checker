@@ -9,19 +9,9 @@ Run from the repository root:
 """
 import unittest
 
-from bashcheck.rules.lay import (
-    Lay001,
-    Lay002,
-    Lay003,
-    Lay004,
-    Lay005,
-    Lay006,
-    Lay007,
-    Lay008,
-    Lay009,
-    Lay010,
-    Lay011,
-)
+from bashcheck.rules.lay import Lay001, Lay002
+from bashcheck.rules.lay_chains import Lay008, Lay009, Lay010, Lay011
+from bashcheck.rules.lay_limits import Lay003, Lay004, Lay005, Lay006, Lay007
 from tests.helpers import run_rule
 
 
