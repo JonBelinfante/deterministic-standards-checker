@@ -877,7 +877,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 
 ### 8.3 The optional trail of every rule execution
 
-*Status: built. Decision 017. Tests: `tests/test_trail.py`, specified in the test strategy, section 8.2.*
+*Status: built. Decision 017. Tests: `tests/test_trail.py` and `tests/test_trail_*.py`, specified in the test strategy, section 8.2.*
 
 **Why.** The constitution's P8 is "every run leaves a trail". The verdict is the checker's record today, and it already lists which rules applied to a file. It does not say why a rule did not apply, and it does not tie the result to the exact bytes and rule text that produced it. Keeping the verdict is the caller's job. The trail closes those gaps for three uses:
 
@@ -981,7 +981,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | AC16 | A thin plugin that adds no rules | **Built and run live** (the skill loads, the installed wrapper conforms a reference script, and the hook delivered findings to the model in a nested `claude -p` run on 14 November) ([decision 019](../decisions/019-claude-plugin-built-not-committed.md)). The command line is the whole contract the plugin uses. `plugin/` holds two skills, an optional hook and a wrapper that checks the checker's digest; `tools/build_plugin.py` builds it with the checker inside. |
 | AC17 | A checksum the user can verify | `dist/bashcheck.pyz.sha256`, from a reproducible build. |
 | AC18 | A changed golden result needs a changelog entry | `CHANGELOG.md`. This is a working rule and a release check. |
-| AC22 | The optional trail is complete, true to the verdict, deterministic and harmless | `--trail FILE`, section 8.3. Tests: `tests/test_trail.py` (test strategy, section 8.2). |
+| AC22 | The optional trail is complete, true to the verdict, deterministic and harmless | `--trail FILE`, section 8.3. Tests: `tests/test_trail.py`, `tests/test_trail_*.py` (test strategy, section 8.2). |
 
 AC19 to AC21 concern the Dockerfile checker and are outside this document.
 
@@ -1021,7 +1021,7 @@ The checker reads files it did not write and cannot trust. A script may be an at
 
 | Threat | What it could do | Defence | Proved by |
 |---|---|---|---|
-| The script is run, sourced or evaluated | Run the author's code on the checker's machine | Nothing is executed. No process, `eval`, `exec` or network module may be imported; sourced files are not followed. | `test_architecture.py`; `NothingIsRun` in `test_safety.py` (scripts that would write a file or contact a host if run) |
+| The script is run, sourced or evaluated | Run the author's code on the checker's machine | Nothing is executed. No process, `eval`, `exec` or network module may be imported; sourced files are not followed. | `test_architecture_determinism.py`; `NothingIsRun` in `test_safety.py` (scripts that would write a file or contact a host if run) |
 | The script names a file outside the inputs | Read a secret or follow a path | Only the named files, inside `--root`, and the packed rule data are opened. | `test_safety.py`; `test_sources.py` |
 | Deep nesting | Exhaust Python's stack and crash with a traceback | The parser refuses more than 64 levels and the file fails under PRS-001 (decision 016). | `tests/test_limits.py`, on eight constructs, at and beyond the limit |
 | A very large or slow file | Hang a hook or an agent | Each file may take five seconds, then exit 3 with no verdict (decision 015). | `tests/test_limits.py`, with a clock the test controls |

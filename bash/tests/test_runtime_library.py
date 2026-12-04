@@ -13,6 +13,7 @@ every run. Bash 5.0 or later is needed to run the scripts; the checker's
 own verdicts are tested elsewhere.
 """
 from __future__ import annotations
+
 import os
 from pathlib import Path
 import re
@@ -21,131 +22,12 @@ import tempfile
 from typing import NamedTuple
 import unittest
 
-from tests.helpers import needs, TESTDATA
+from tests.helpers import needs
 from tests.helpers import BASH
+from tests.runtime_support import SCRIPT, pasted, runtime_text
 
-SCRIPT = """#!/usr/bin/env bash
-# script-kind: executable
-# Purpose: Show what runtime.sh does.
-# Usage: shape.sh [-h | --help] MODE
-# Requires: cat mkdir
-# Exit codes: 0 success, 1 failure, 2 usage or configuration error
-set -Eeuo pipefail
-
-shopt -s inherit_errexit
-
-readonly SCRIPT_NAME="${0##*/}"
-readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"
-
-source "${SCRIPT_DIR}runtime.sh"
-
-# Print how to run this script.
-usage() {
-  cat <<'USAGE'
-Usage: shape.sh [-h | --help] MODE
-USAGE
-}
-
-# Fail inside a function.
-break_down() {
-  log INFO 'about to fail'
-  false
-}
-
-# Script entry point.
-main() {
-  local tmp
-  local seen
-
-  start_run_log "$@"
-
-  while (( $# > 0 )); do
-    case "${1}" in
-      -h | --help)
-        usage
-        return 0
-        ;;
-      --)
-        shift
-        break
-        ;;
-      -*)
-        die 2 "unknown option: ${1} (try --help)"
-        ;;
-      *)
-        break
-        ;;
-    esac
-  done
-
-  require_commands cat mkdir ${EXTRA_TOOL:-}
-  case "${1:-}" in
-    normal)
-      tmp="$(mktemp -d "${RUN_LOG_DIR}/work.XXXXXX")"
-      CLEANUP_PATHS+=("${tmp}")
-      mkdir "${tmp}/inside"
-      log INFO 'worked'
-      printf 'work in %s\\n' "${tmp}"
-      ;;
-    die)
-      die 2 'stop here'
-      ;;
-    substitution)
-      seen="$(die 3 'inside a substitution')"
-      printf '%s\\n' "${seen}"
-      ;;
-    fail)
-      break_down
-      ;;
-    stuck)
-      tmp="$(mktemp -d "${RUN_LOG_DIR}/stuck.XXXXXX")"
-      mkdir "${tmp}/inner"
-      CLEANUP_PATHS+=("${tmp}/inner")
-      chmod 555 "${tmp}"
-      log INFO 'a path that cannot be removed'
-      ;;
-    *)
-      die 2 "unknown mode: ${1:-}"
-      ;;
-  esac
-}
-
-trap 'on_error "${LINENO}" "${BASH_COMMAND}"' ERR
-trap cleanup EXIT
-
-main "$@"
-"""
 
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z")
-
-
-def runtime_text() -> str:
-    """Read the text of runtime.sh.
-
-    Returns:
-        The text.
-    """
-    with open(
-        str(Path(TESTDATA, "comfort", "runtime.sh")), encoding="utf-8"
-    ) as handle:
-        return handle.read()
-
-
-def pasted(script: str) -> str:
-    """Paste the text of runtime.sh where the import was.
-
-    The script with the text of runtime.sh where the import was: the
-    functions are in the file itself.
-
-    Args:
-        script: The script.
-
-    Returns:
-        The new script.
-    """
-    return script.replace(
-        'source "${SCRIPT_DIR}runtime.sh"', runtime_text(), 1
-    )
 
 
 def _clean(text: str, logs: str) -> str:
@@ -180,7 +62,7 @@ class Started(NamedTuple):
 
 
 @needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
-class RuntimeLibraryBehaviour(unittest.TestCase):
+class _RuntimeRuns(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
@@ -246,6 +128,11 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         two = self.run_script(self.pasted, *arguments, environment=environment)
         self.assertEqual(one, two)
         return one
+
+
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
+class RuntimeLibraryBehaviour(_RuntimeRuns):
+    """Compare the run log of an imported and a pasted runtime.sh."""
 
     def test_a_normal_run_leaves_the_same_log_and_removes_its_temp_folder(
         self,
@@ -431,6 +318,11 @@ class RuntimeLibraryBehaviour(unittest.TestCase):
         self.assertTrue(named.startswith("log: "))
         self.assertTrue(Path(named[len("log: ") :]).is_file())
         self.assertEqual(str(Path(named[len("log: ") :]).parent), logs)
+
+
+@needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")
+class RuntimeLibraryEndings(_RuntimeRuns):
+    """Compare how a run ends with runtime.sh imported and pasted."""
 
     def _assert_warned_and_ended(self, done, logs):
         """Check the warning and the end of the log.

@@ -110,6 +110,8 @@ class _BumpCase(unittest.TestCase):
 
 
 class TheBump(_BumpCase):
+    """Move the copy to a new version, and check what is written."""
+
     def test_every_place_moves_to_the_new_version_and_stays_consistent(self):
         """Check every place moves to the new version and stays.
 
@@ -218,6 +220,8 @@ class TheBump(_BumpCase):
 
 
 class TheBumpRefusals(_BumpCase):
+    """Check what the bump refuses, and what it reads from the tags."""
+
     def test_a_version_that_is_not_higher_is_refused(self):
         for version in ("1.2.3", "1.2.2", "1.1.9", "0.9.9"):
             with (
