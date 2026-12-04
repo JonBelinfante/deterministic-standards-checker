@@ -113,7 +113,7 @@ class Cli001(Rule):
     (definition 9).
     """
 
-    id = "BSH-CLI-001"
+    rule_id = "BSH-CLI-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CLI-001.
@@ -214,7 +214,7 @@ class Cli002(Rule):
     "${1}" in ... esac; done`. No `getopts`.
     """
 
-    id = "BSH-CLI-002"
+    rule_id = "BSH-CLI-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CLI-002.
@@ -337,7 +337,7 @@ class Cli003(Rule):
     `-*` and `*` branches; the last two `die 2`.
     """
 
-    id = "BSH-CLI-003"
+    rule_id = "BSH-CLI-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CLI-003.
@@ -423,7 +423,7 @@ class Cli004(Rule):
     (definition 10).
     """
 
-    id = "BSH-CLI-004"
+    rule_id = "BSH-CLI-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CLI-004.
@@ -592,7 +592,7 @@ class Cli005(TreeRule):
     125 listed in the header.
     """
 
-    id = "BSH-CLI-005"
+    rule_id = "BSH-CLI-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -652,7 +652,7 @@ class Cli006(TreeRule):
     `end_run_log` (and the version guard).
     """
 
-    id = "BSH-CLI-006"
+    rule_id = "BSH-CLI-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -694,7 +694,7 @@ class Cli006(TreeRule):
 class Cli007(TreeRule):
     """`exit` appears only inside `die` (and the version guard)."""
 
-    id = "BSH-CLI-007"
+    rule_id = "BSH-CLI-007"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -775,7 +775,7 @@ class Cli008(Rule):
     Every option has a long form; `-h` is reserved (definition 11).
     """
 
-    id = "BSH-CLI-008"
+    rule_id = "BSH-CLI-008"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CLI-008.
@@ -893,7 +893,7 @@ class Cli009(Rule):
     form.
     """
 
-    id = "BSH-CLI-009"
+    rule_id = "BSH-CLI-009"
     SCRIPT_NAME = ("readonly", 'SCRIPT_NAME="${0##*/}"')
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:

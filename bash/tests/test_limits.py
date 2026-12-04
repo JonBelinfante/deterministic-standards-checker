@@ -272,7 +272,7 @@ class TheDeadline(unittest.TestCase):
 class Slow(Rule):
     """A rule that takes too long."""
 
-    id = "BSH-HDR-001"
+    rule_id = "BSH-HDR-001"
 
     def check(self, source, config):
         """Take longer than the time limit.

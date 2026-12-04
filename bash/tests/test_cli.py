@@ -192,7 +192,7 @@ class UsageAndInputErrors(unittest.TestCase):
 class InternalErrors(unittest.TestCase):
     def test_a_rule_that_raises_exits_3_and_says_so(self):
         class Boom(Rule):
-            id = "BSH-QUO-001"
+            rule_id = "BSH-QUO-001"
 
             def check(self, source, config):
                 raise RuntimeError("boom")

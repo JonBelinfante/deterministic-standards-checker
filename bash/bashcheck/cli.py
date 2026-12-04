@@ -346,7 +346,7 @@ def _implemented() -> set[str]:
     Returns:
         The IDs.
     """
-    return {rule.id for rule in all_rules()}
+    return {rule.rule_id for rule in all_rules()}
 
 
 def _rules(args, catalogue: Catalogue, stdout: TextIO) -> int:

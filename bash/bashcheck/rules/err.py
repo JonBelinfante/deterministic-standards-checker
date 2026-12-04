@@ -48,7 +48,7 @@ STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 class Err001(Rule):
     """An executable's first command is exactly `set -Eeuo pipefail`."""
 
-    id = "BSH-ERR-001"
+    rule_id = "BSH-ERR-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-ERR-001.
@@ -130,7 +130,7 @@ def _off_option(
 class Err002(Rule):
     """No `set +e`, `set +u` or `set +o pipefail` anywhere."""
 
-    id = "BSH-ERR-002"
+    rule_id = "BSH-ERR-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-ERR-002.
@@ -164,7 +164,7 @@ class Err003(TreeRule):
     substitution.
     """
 
-    id = "BSH-ERR-003"
+    rule_id = "BSH-ERR-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -281,7 +281,7 @@ class Err004(TreeRule):
     away, and nothing else is.
     """
 
-    id = "BSH-ERR-004"
+    rule_id = "BSH-ERR-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -378,7 +378,7 @@ class Err005(TreeRule):
     `${var:?}`.
     """
 
-    id = "BSH-ERR-005"
+    rule_id = "BSH-ERR-005"
     GUARDED = re.compile(
         r"""
         ^\$\{[A-Za-z_][A-Za-z0-9_]*    # `${name`
@@ -447,7 +447,7 @@ class Err006(TreeRule):
     Tolerated failures use an explicit `if`.
     """
 
-    id = "BSH-ERR-006"
+    rule_id = "BSH-ERR-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -500,7 +500,7 @@ class Err007(Rule):
     CLEANUP_PATHS=()`.
     """
 
-    id = "BSH-ERR-007"
+    rule_id = "BSH-ERR-007"
     DECLARATION = ("declare", "-a", "CLEANUP_PATHS=()")
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:

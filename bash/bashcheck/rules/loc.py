@@ -54,7 +54,7 @@ class Loc001(Rule):
     after the `shopt` line.
     """
 
-    id = "BSH-LOC-001"
+    rule_id = "BSH-LOC-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the locale pin of an executable.

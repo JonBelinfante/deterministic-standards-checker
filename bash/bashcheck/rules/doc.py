@@ -16,7 +16,7 @@ class Doc001(TreeRule):
     Every function is immediately preceded by at least one comment line.
     """
 
-    id = "BSH-DOC-001"
+    rule_id = "BSH-DOC-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

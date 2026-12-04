@@ -69,7 +69,7 @@ class TheConfigurationEncoding(unittest.TestCase):
 class ATimeLimitInARule(Rule):
     """A rule that runs out of time."""
 
-    id = "BSH-BAN-001"
+    rule_id = "BSH-BAN-001"
 
     def check(self, source, config):
         """Raise the time limit error.

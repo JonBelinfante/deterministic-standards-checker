@@ -242,7 +242,7 @@ def targets_in_top_level(source: SourceFile) -> set[str]:
 class Cfg001(TreeRule):
     """No literal value assigned to a secret-like name."""
 
-    id = "BSH-CFG-001"
+    rule_id = "BSH-CFG-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -327,7 +327,7 @@ class Cfg002(Rule):
     NAME="${NAME:-default}"`.
     """
 
-    id = "BSH-CFG-002"
+    rule_id = "BSH-CFG-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-CFG-002.
@@ -511,7 +511,7 @@ class Cfg003(TreeRule):
     (a risky rule).
     """
 
-    id = "BSH-CFG-003"
+    rule_id = "BSH-CFG-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -622,7 +622,7 @@ class Cfg004(TreeRule):
     by `name=value` followed later by `readonly name`.
     """
 
-    id = "BSH-CFG-004"
+    rule_id = "BSH-CFG-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -743,7 +743,7 @@ class Cfg005(TreeRule):
     (definition 13).
     """
 
-    id = "BSH-CFG-005"
+    rule_id = "BSH-CFG-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -1139,7 +1139,7 @@ class Cfg006(TreeRule):
     use (definition 14; a risky rule).
     """
 
-    id = "BSH-CFG-006"
+    rule_id = "BSH-CFG-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -1295,7 +1295,7 @@ class Cfg007(TreeRule):
     which `main` calls.
     """
 
-    id = "BSH-CFG-007"
+    rule_id = "BSH-CFG-007"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -1440,7 +1440,7 @@ class Cfg008(TreeRule):
     other imports.
     """
 
-    id = "BSH-CFG-008"
+    rule_id = "BSH-CFG-008"
     DECLARATION = (_READONLY, 'CONFIG_FILE="${CONFIG_FILE:-}"')
 
     def check_tree(

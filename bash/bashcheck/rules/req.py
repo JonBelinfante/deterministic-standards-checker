@@ -55,7 +55,7 @@ class Req001(Rule):
     `none`.
     """
 
-    id = "BSH-REQ-001"
+    rule_id = "BSH-REQ-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-REQ-001.
@@ -138,7 +138,7 @@ def _xargs_names(texts: list[str]) -> set[str]:
 class Req002(Rule):
     """Every external command the script runs is listed (see 17)."""
 
-    id = "BSH-REQ-002"
+    rule_id = "BSH-REQ-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-REQ-002.
@@ -175,7 +175,7 @@ class Req003(Rule):
     Names given to `-exec` and `xargs` count as used.
     """
 
-    id = "BSH-REQ-003"
+    rule_id = "BSH-REQ-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-REQ-003.
@@ -303,7 +303,7 @@ class Req004(Rule):
     The call comes straight after the argument loop.
     """
 
-    id = "BSH-REQ-004"
+    rule_id = "BSH-REQ-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the call to `require_commands`.

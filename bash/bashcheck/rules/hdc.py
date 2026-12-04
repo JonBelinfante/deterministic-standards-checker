@@ -61,7 +61,7 @@ def heredocs(tree: Outline) -> Iterator[tuple[Node, Redirect]]:
 class Hdc001(TreeRule):
     """The delimiter is quoted unless the body contains an expansion."""
 
-    id = "BSH-HDC-001"
+    rule_id = "BSH-HDC-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -103,7 +103,7 @@ class Hdc002(TreeRule):
     No `<<-`; the body and the closing delimiter start at column 1.
     """
 
-    id = "BSH-HDC-002"
+    rule_id = "BSH-HDC-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -150,7 +150,7 @@ class Hdc003(TreeRule):
     `EOF`.
     """
 
-    id = "BSH-HDC-003"
+    rule_id = "BSH-HDC-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -184,7 +184,7 @@ class Hdc003(TreeRule):
 class Hdc004(TreeRule):
     """A here-document has at most `max_heredoc_lines` lines."""
 
-    id = "BSH-HDC-004"
+    rule_id = "BSH-HDC-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -231,7 +231,7 @@ def _piped_to_a_shell(node: Node) -> bool:
 class Hdc005(TreeRule):
     """A here-document is never the input of a shell or remote shell."""
 
-    id = "BSH-HDC-005"
+    rule_id = "BSH-HDC-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

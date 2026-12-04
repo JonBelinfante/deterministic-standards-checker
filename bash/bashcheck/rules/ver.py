@@ -123,7 +123,7 @@ class Ver001(Rule):
     That covers options, special variables and `shopt` names.
     """
 
-    id = "BSH-VER-001"
+    rule_id = "BSH-VER-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Report anything that needs a Bash newer than 5.0.
@@ -219,7 +219,7 @@ class Ver002(Rule):
     It is the canonical text.
     """
 
-    id = "BSH-VER-002"
+    rule_id = "BSH-VER-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-VER-002.

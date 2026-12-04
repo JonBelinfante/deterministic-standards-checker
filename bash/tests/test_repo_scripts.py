@@ -69,7 +69,7 @@ class TheRepositoryOwnScripts(unittest.TestCase):
                     str(Path(path).relative_to(ROOT)), handle.read()
                 )
             for rule in RULES:
-                with self.subTest(script=source.path, rule=rule.id):
+                with self.subTest(script=source.path, rule=rule.rule_id):
                     found = [
                         (finding.line, finding.column, finding.detail)
                         for finding in rule.check(

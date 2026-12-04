@@ -117,7 +117,7 @@ def _tested_with_v(node) -> set[str]:
 class Unu001(TreeRule):
     """Every variable assigned or declared is also read in the file."""
 
-    id = "BSH-UNU-001"
+    rule_id = "BSH-UNU-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -211,7 +211,7 @@ class Unu002(Rule):
     Libraries are exempt.
     """
 
-    id = "BSH-UNU-002"
+    rule_id = "BSH-UNU-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-UNU-002.
@@ -273,7 +273,7 @@ class Unu003(TreeRule):
     That is after `return`, `exit`, `break` or `continue`.
     """
 
-    id = "BSH-UNU-003"
+    rule_id = "BSH-UNU-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

@@ -166,7 +166,7 @@ def _runs(names) -> Callable[[Node], bool]:
 class Ban001(_CommandBan):
     """No `eval`."""
 
-    id = "BSH-BAN-001"
+    rule_id = "BSH-BAN-001"
 
     def problem(self, node: Node) -> str:
         """Say what BSH-BAN-001 finds wrong with a command.
@@ -190,7 +190,7 @@ class Ban002(_TreeBan):
     Use `$(...)`.
     """
 
-    id = "BSH-BAN-002"
+    rule_id = "BSH-BAN-002"
 
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-002 in the file.
@@ -216,7 +216,7 @@ class Ban003(_CommandBan):
     Use `[[ ]]`.
     """
 
-    id = "BSH-BAN-003"
+    rule_id = "BSH-BAN-003"
 
     def problem(self, node: Node) -> str:
         """Say what BSH-BAN-003 finds wrong with a command.
@@ -240,7 +240,7 @@ class Ban004(_TreeBan):
     Use `name() {`.
     """
 
-    id = "BSH-BAN-004"
+    rule_id = "BSH-BAN-004"
 
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-004 in the file.
@@ -269,7 +269,7 @@ class Ban005(_CommandBan):
     else single (QUO-004). Sourced files are never followed.
     """
 
-    id = "BSH-BAN-005"
+    rule_id = "BSH-BAN-005"
 
     def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-005 judges a command.
@@ -347,7 +347,7 @@ class Ban006(_TreeBan):
     Use `$(( ))` or `(( ))`.
     """
 
-    id = "BSH-BAN-006"
+    rule_id = "BSH-BAN-006"
 
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-006 in the file.
@@ -377,7 +377,7 @@ class Ban007(_TreeBan):
     Use `while read -r` or `mapfile`.
     """
 
-    id = "BSH-BAN-007"
+    rule_id = "BSH-BAN-007"
 
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-007 in the file.
@@ -412,7 +412,7 @@ READ_OPTIONS_WITH_A_VALUE = "pnNtudia"
 class Ban008(_CommandBan):
     """`read` always has `-r`."""
 
-    id = "BSH-BAN-008"
+    rule_id = "BSH-BAN-008"
 
     def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-008 judges a command.
@@ -459,7 +459,7 @@ class Ban009(_TreeBan):
     Such as `curl ... | bash`.
     """
 
-    id = "BSH-BAN-009"
+    rule_id = "BSH-BAN-009"
 
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-009 in the file.
@@ -583,7 +583,7 @@ class Ban010(_TreeBan):
     names; `${!name}` and `${!array[0]}` read a variable by name.
     """
 
-    id = "BSH-BAN-010"
+    rule_id = "BSH-BAN-010"
 
     def find(self, tree: Outline) -> list[Finding]:
         """Find what breaks BSH-BAN-010 in the file.
@@ -604,7 +604,7 @@ class Ban010(_TreeBan):
 class Ban011(_CommandBan):
     """Use `command -v`, not `which`."""
 
-    id = "BSH-BAN-011"
+    rule_id = "BSH-BAN-011"
 
     def problem(self, node: Node) -> str:
         """Say what BSH-BAN-011 finds wrong with a command.
@@ -628,7 +628,7 @@ class Ban012(_CommandBan):
     Anything else uses `printf`.
     """
 
-    id = "BSH-BAN-012"
+    rule_id = "BSH-BAN-012"
 
     def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-012 judges a command.
@@ -664,7 +664,7 @@ class Ban012(_CommandBan):
 class Ban013(_CommandBan):
     """No `sh -c` or `bash -c` with a command string."""
 
-    id = "BSH-BAN-013"
+    rule_id = "BSH-BAN-013"
 
     def subject(self, node: Node) -> bool:
         """Say whether BSH-BAN-013 judges a command.

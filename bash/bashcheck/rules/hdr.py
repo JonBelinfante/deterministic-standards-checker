@@ -42,7 +42,7 @@ class Hdr001(Rule):
     A library has no shebang.
     """
 
-    id = "BSH-HDR-001"
+    rule_id = "BSH-HDR-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-HDR-001.
@@ -76,7 +76,7 @@ class Hdr002(Rule):
     library`.
     """
 
-    id = "BSH-HDR-002"
+    rule_id = "BSH-HDR-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-HDR-002.
@@ -117,7 +117,7 @@ class Hdr002(Rule):
 class Hdr003(Rule):
     """The header has a `# Purpose:` line."""
 
-    id = "BSH-HDR-003"
+    rule_id = "BSH-HDR-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-HDR-003.
@@ -151,7 +151,7 @@ class Hdr004(Rule):
     lines are in order.
     """
 
-    id = "BSH-HDR-004"
+    rule_id = "BSH-HDR-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-HDR-004.
@@ -194,7 +194,7 @@ class Hdr004(Rule):
 class Hdr005(Rule):
     """No suppression comments for any tool."""
 
-    id = "BSH-HDR-005"
+    rule_id = "BSH-HDR-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-HDR-005.

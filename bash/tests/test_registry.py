@@ -17,44 +17,44 @@ class TheRegistry(unittest.TestCase):
         for cls in RULE_CLASSES:
             with self.subTest(rule=cls.__name__):
                 self.assertTrue(issubclass(cls, Rule))
-                self.assertRegex(cls.id, r"^BSH-[A-Z]{3}-\d{3}$")
+                self.assertRegex(cls.rule_id, r"^BSH-[A-Z]{3}-\d{3}$")
 
     def test_no_id_is_registered_twice(self):
-        ids = [cls.id for cls in RULE_CLASSES]
+        ids = [cls.rule_id for cls in RULE_CLASSES]
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_every_rule_has_a_catalogue_entry(self):  # PRD F10, AC5
         catalogue = Catalogue.load()
         for rule in all_rules():
-            with self.subTest(rule=rule.id):
-                self.assertTrue(catalogue.has(rule.id))
+            with self.subTest(rule=rule.rule_id):
+                self.assertTrue(catalogue.has(rule.rule_id))
 
     def test_class_names_follow_the_id(self):
         # BSH-FMT-001 -> Fmt001, so a rule is easy to find from its ID
         # and back
         for cls in RULE_CLASSES:
-            family, number = cls.id.split("-")[1:]
-            with self.subTest(rule=cls.id):
+            family, number = cls.rule_id.split("-")[1:]
+            with self.subTest(rule=cls.rule_id):
                 self.assertEqual(cls.__name__, family.capitalize() + number)
 
     def test_a_rule_lives_in_the_module_for_its_family(self):
         for cls in RULE_CLASSES:
-            family = cls.id.split("-")[1].lower()
-            with self.subTest(rule=cls.id):
+            family = cls.rule_id.split("-")[1].lower()
+            with self.subTest(rule=cls.rule_id):
                 self.assertEqual(cls.__module__, f"bashcheck.rules.{family}")
 
     def test_rules_come_out_in_id_order(self):
-        ids = [rule.id for rule in all_rules()]
+        ids = [rule.rule_id for rule in all_rules()]
         self.assertEqual(ids, sorted(ids))
 
     def test_every_rule_has_a_one_line_summary_in_its_docstring(self):
         for cls in RULE_CLASSES:
-            with self.subTest(rule=cls.id):
+            with self.subTest(rule=cls.rule_id):
                 self.assertTrue(cls.__doc__ and cls.__doc__.strip())
 
     def test_short_id(self):
         self.assertEqual(
-            all_rules()[0].short_id, all_rules()[0].id.replace("BSH-", "")
+            all_rules()[0].short_id, all_rules()[0].rule_id.replace("BSH-", "")
         )
 
     def test_the_base_class_refuses_to_run(self):
@@ -65,7 +65,7 @@ class TheRegistry(unittest.TestCase):
         self.assertGreaterEqual(len(RULE_CLASSES), 46)
         families = {}
         for cls in RULE_CLASSES:
-            family = cls.id.split("-")[1]
+            family = cls.rule_id.split("-")[1]
             families[family] = families.get(family, 0) + 1
         for family, count in {
             "BAN": 13,

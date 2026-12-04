@@ -16,14 +16,14 @@ from bashcheck.sources import SourceFile
 CATALOGUE = Catalogue.load()
 
 
-def fake(rule_id, findings=(), applicable=True):
+def fake(full_id, findings=(), applicable=True):
     """Make a rule that reports what it is told.
 
     A rule that reports what it is told, under a real rule's ID (so the
     catalogue has its reason and stage).
 
     Args:
-        rule_id: The real rule ID.
+        full_id: The real rule ID.
         findings: What it reports.
         applicable: Whether it applies.
 
@@ -32,27 +32,27 @@ def fake(rule_id, findings=(), applicable=True):
     """
 
     class Fake(Rule):
-        id = rule_id
+        rule_id = full_id
 
         def check(self, source, config):
             return Outcome(applicable, list(findings))
 
-    Fake.__name__ = "Fake" + rule_id.replace("-", "")
+    Fake.__name__ = "Fake" + full_id.replace("-", "")
     return Fake()
 
 
-def raising(rule_id):
+def raising(full_id):
     """Make a rule that raises an error.
 
     Args:
-        rule_id: The real rule ID.
+        full_id: The real rule ID.
 
     Returns:
         The rule class.
     """
 
     class Raiser(Rule):
-        id = rule_id
+        rule_id = full_id
 
         def check(self, source, config):
             raise ValueError("boom")
@@ -283,7 +283,7 @@ class Thresholds_(unittest.TestCase):
         seen = []
 
         class Spy(Rule):
-            id = "BSH-QUO-001"
+            rule_id = "BSH-QUO-001"
 
             def check(self, source, config):
                 seen.append(config.max_line_length)

@@ -49,10 +49,11 @@ class Outcome:
 class Rule:
     """The base class of every rule.
 
-    Base class. Set `id` to the rule's full ID and override `check`.
+    Base class. Set `rule_id` to the rule's full ID and override
+    `check`.
     """
 
-    id = ""
+    rule_id = ""
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge one file.
@@ -73,10 +74,10 @@ class Rule:
         Returns:
             The short ID.
         """
-        return self.id.replace("BSH-", "", 1)
+        return self.rule_id.replace("BSH-", "", 1)
 
     def __repr__(self) -> str:
-        return f"<{type(self).__name__} {self.id}>"
+        return f"<{type(self).__name__} {self.rule_id}>"
 
 
 class TreeRule(Rule):

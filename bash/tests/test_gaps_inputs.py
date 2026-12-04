@@ -20,5 +20,5 @@ class EveryRuleJudgesTheSmallestScripts(unittest.TestCase):
     def test_an_empty_file_and_a_comment_only_file_give_an_outcome(self):
         for rule in RULE_CLASSES:
             for text in ("", "#!/bin/bash\n"):
-                with self.subTest(rule=rule.id, text=text):
+                with self.subTest(rule=rule.rule_id, text=text):
                     self.assertIsInstance(run_rule(rule, text), Outcome)

@@ -338,4 +338,6 @@ def all_rules() -> list[Rule]:
     Returns:
         The rules.
     """
-    return sorted((cls() for cls in RULE_CLASSES), key=lambda rule: rule.id)
+    return sorted(
+        (cls() for cls in RULE_CLASSES), key=lambda rule: rule.rule_id
+    )

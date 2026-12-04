@@ -163,7 +163,7 @@ class Fun001(TreeRule):
     a `local name=` assignment.
     """
 
-    id = "BSH-FUN-001"
+    rule_id = "BSH-FUN-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -192,7 +192,7 @@ class Fun002(TreeRule):
     A function has at most `max_function_params` positional parameters.
     """
 
-    id = "BSH-FUN-002"
+    rule_id = "BSH-FUN-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -237,7 +237,7 @@ class Fun003(TreeRule):
     portability table, or a `Requires:` command.
     """
 
-    id = "BSH-FUN-003"
+    rule_id = "BSH-FUN-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -278,7 +278,7 @@ class Fun004(TreeRule):
     run code it cannot see.
     """
 
-    id = "BSH-FUN-004"
+    rule_id = "BSH-FUN-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

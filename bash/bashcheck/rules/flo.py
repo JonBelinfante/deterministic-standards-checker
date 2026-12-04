@@ -66,7 +66,7 @@ def _is_colon(node: Node) -> bool:
 class Flo001(TreeRule):
     """An `if` has at most `max_elif_branches` `elif` branches."""
 
-    id = "BSH-FLO-001"
+    rule_id = "BSH-FLO-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -139,7 +139,7 @@ class Flo002(TreeRule):
     (definition 3).
     """
 
-    id = "BSH-FLO-002"
+    rule_id = "BSH-FLO-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -212,7 +212,7 @@ class Flo002(TreeRule):
 class Flo003(TreeRule):
     """An `if` with any `elif` ends with an explicit `else`."""
 
-    id = "BSH-FLO-003"
+    rule_id = "BSH-FLO-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -260,7 +260,7 @@ def _has_a_default(case: Node) -> bool:
 class Flo004(TreeRule):
     """Every `case` has a `*)` branch."""
 
-    id = "BSH-FLO-004"
+    rule_id = "BSH-FLO-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -337,7 +337,7 @@ class Flo005(TreeRule):
     No empty branch, and no branch containing only `:` (definition 4).
     """
 
-    id = "BSH-FLO-005"
+    rule_id = "BSH-FLO-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -411,7 +411,7 @@ def _handler_nodes(source: SourceFile, tree: Outline) -> set[int]:
 class Flo006(TreeRule):
     """`$?` is not tested."""
 
-    id = "BSH-FLO-006"
+    rule_id = "BSH-FLO-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -495,7 +495,7 @@ class Flo007(TreeRule):
     variable).
     """
 
-    id = "BSH-FLO-007"
+    rule_id = "BSH-FLO-007"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -580,7 +580,7 @@ class Flo008(TreeRule):
     `return` or `exit`.
     """
 
-    id = "BSH-FLO-008"
+    rule_id = "BSH-FLO-008"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -627,7 +627,7 @@ class Flo008(TreeRule):
 class Flo009(TreeRule):
     """`break` and `continue` take no numeric argument."""
 
-    id = "BSH-FLO-009"
+    rule_id = "BSH-FLO-009"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -725,7 +725,7 @@ class Flo010(TreeRule):
     risky rule).
     """
 
-    id = "BSH-FLO-010"
+    rule_id = "BSH-FLO-010"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

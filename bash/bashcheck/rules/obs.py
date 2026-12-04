@@ -129,7 +129,7 @@ def _start_findings(main) -> list[Finding]:
 class Obs001(Rule):
     """`main` calls the canonical `start_run_log "$@"` first."""
 
-    id = "BSH-OBS-001"
+    rule_id = "BSH-OBS-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge `start_run_log` and the call to it.
@@ -221,7 +221,7 @@ class Obs002(Rule):
     assigns it.
     """
 
-    id = "BSH-OBS-002"
+    rule_id = "BSH-OBS-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge where `RUN_LOG` is declared and assigned.
@@ -316,7 +316,7 @@ def _run_log_writes(node) -> list[Finding]:
 class Obs003(TreeRule):
     """All logging goes through `log LEVEL MESSAGE`, level literal."""
 
-    id = "BSH-OBS-003"
+    rule_id = "BSH-OBS-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -381,7 +381,7 @@ def _trap_findings(source: SourceFile, tree) -> list[Finding]:
 class Obs004(Rule):
     """The ERR trap comes first, and `on_error` is canonical."""
 
-    id = "BSH-OBS-004"
+    rule_id = "BSH-OBS-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-OBS-004.
@@ -432,7 +432,7 @@ class Obs005(Rule):
     `cleanup` is the EXIT handler.
     """
 
-    id = "BSH-OBS-005"
+    rule_id = "BSH-OBS-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge `cleanup` and `end_run_log`.
@@ -509,7 +509,7 @@ class Obs006(Rule):
     See definition 16.
     """
 
-    id = "BSH-OBS-006"
+    rule_id = "BSH-OBS-006"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the first statement of each work function.
@@ -576,7 +576,7 @@ def _logged_secrets(node: Node) -> list[Finding]:
 class Obs007(TreeRule):
     """Log messages never expand a secret-like variable."""
 
-    id = "BSH-OBS-007"
+    rule_id = "BSH-OBS-007"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -699,7 +699,7 @@ class Obs008(Rule):
     So a signal ends the log neatly.
     """
 
-    id = "BSH-OBS-008"
+    rule_id = "BSH-OBS-008"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the call to `trap_signals` and the signal functions.
