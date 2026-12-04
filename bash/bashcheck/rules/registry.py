@@ -1,7 +1,7 @@
 # python-kind: library
 """The rules that exist, in one list.
 
-Adding a rule: write its class in the module for its family, add it
+Adding a rule: write its class in a module of its family, add it
 here, add its entry to bashcheck/data/rules.json if it is not there, and
 add golden cases under testdata/golden/<RULE-ID>/. The tests fail until
 all three exist.

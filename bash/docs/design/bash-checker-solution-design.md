@@ -140,7 +140,7 @@ Each choice states its reason and what was given up.
 
 ### 3.3 One class per rule
 
-*Choice.* Every rule is a class in `bashcheck/rules/<family>.py`, with a `rule_id` and one method, `check(source, thresholds)`. It returns an outcome: whether the rule applied, and a list of findings, each a line, a column and a detail.
+*Choice.* Every rule is a class in a module of its family, `bashcheck/rules/<family>.py` or `<family>_<topic>.py`, with a `rule_id` and one method, `check(source, thresholds)`. It returns an outcome: whether the rule applied, and a list of findings, each a line, a column and a detail.
 
 *Why.* A person can open one class, read what one rule does, and test it alone. A rule cannot read files, the clock, the environment or another rule's result, and an architecture test enforces this. A defect in one rule cannot quietly change another.
 
@@ -228,7 +228,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 | `bashcheck/canonical.py` and `standard/bash/canonical/runtime.sh` | One more canonical text: the whole of `runtime.sh` (code lines only). The per-script blocks stay for small scripts and for scripts that carry their own. `cleanup` now removes with `rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"`, and `start_run_log` checks `date` and `mktemp` itself with a loop. |
 | `bashcheck/libraries.py` | New shared facts: `RUNTIME_FILE`, `RUNTIME_IMPORT`, `RUNTIME_FUNCTIONS` and `RUNTIME_STATE`. Also `is_runtime_path`, `runtime_imports` and `imports_runtime`. For LIB-003, `is_library_tree`, `library_function_name` and `foreign_stem_calls`. |
 | `bashcheck/blocks.py` | `numbered_code_lines`, so a difference in `runtime.sh` is reported at its line. |
-| `bashcheck/rules/lib.py` | LIB-003 (`# Depends:` is well formed, complete and used; an executable has none), LIB-004 (the file named `runtime.sh` is the standard's text word for word, and declares `script-kind: library`), LIB-005 (`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once and first. A script that imports it does not define its functions or `RUN_LOG_DIR` and `INTEGER_PATTERN` again). 170 rules in all. |
+| `bashcheck/rules/lib.py` and `lib_runtime.py` | LIB-003 (`# Depends:` is well formed, complete and used; an executable has none), LIB-004 (the file named `runtime.sh` is the standard's text word for word, and declares `script-kind: library`), LIB-005 (`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once and first. A script that imports it does not define its functions or `RUN_LOG_DIR` and `INTEGER_PATTERN` again). 170 rules in all. |
 | `bashcheck/header.py` | The `Depends` field, after `Requires` and before `Exit codes` (HDR-004). |
 | Tiers (`bashcheck/tier.py`) | `SCRIPT_DIR` and the runtime import are template, not own code (a script's tier is the same with or without the import); importing `runtime.sh` makes a script at least medium (TIR-002); the functions it supplies count as defined (STX-004). |
 | Rules that know the supplied names | Rules in `externals.py` (REQ-002 and REQ-003). The functions `log`, `die` and the rest are not external commands in a script that imports `runtime.sh`. In a library, any other library's `stem::function`, and `log`, `die` and the other runtime functions, are not external. OBS-002 and ERR-007 (a script that imports it must not declare or assign `RUN_LOG` or declare `CLEANUP_PATHS`). ARR-003 and UNU-001 (the state it declares is not reported). |
@@ -311,7 +311,7 @@ The rules engine is not one component. It is five small ones, each with one job,
 | Component | File | Its one job | It must not |
 |---|---|---|---|
 | Source | `sources.py` | Hold one file's bytes and give the text, lines, positions and (once) the parse | Judge anything |
-| Rule | `rules/<family>.py` | Say where one script breaks one rule | Read files, see other rules, or know the reason or fix |
+| Rule | `rules/<family>.py`, `rules/<family>_<topic>.py` | Say where one script breaks one rule | Read files, see other rules, or know the reason or fix |
 | Catalogue | `catalogue.py` | Hold each rule's text, reason, fix, principles, stage and tier scope, from `rules.json` | Run anything |
 | Orchestrator | `orchestrator.py` | Run every rule on every file, join findings to the catalogue, order them | Do input or output |
 | Verdict | `verdict.py` | Hold the result and render it as text or JSON | Know how a finding was found |
@@ -665,7 +665,7 @@ flowchart BT
     end
     subgraph rules["Rules"]
         base["rules.base"]
-        families["28 rule families"]
+        families["28 rule families,<br/>one or more modules each"]
     end
     subgraph engine["Engine"]
         orchestrator
@@ -679,7 +679,7 @@ flowchart BT
     rules --> engine
 ```
 
-Two rules of the staircase matter. A **rule** may import only the base, the configuration and the shared facts, never another rule, the orchestrator, the catalogue or the command line. The **parser** (`outline`) imports nothing else of the checker. It can therefore change without any rule or fact changing, as long as the outline keeps its shape.
+Two rules of the staircase matter. A **rule** may import only the base, the configuration and the shared facts, never another rule, the orchestrator, the catalogue or the command line. A family too long for one file of 500 lines is split into `<family>.py` and `<family>_<topic>.py`. What those modules share is in `<family>_shared.py`, which only that family may import. The **parser** (`outline`) imports nothing else of the checker. It can therefore change without any rule or fact changing, as long as the outline keeps its shape.
 
 ### 6.10 Stages and tiers in one run
 
