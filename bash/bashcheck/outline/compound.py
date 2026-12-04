@@ -21,8 +21,6 @@ __all__ = [
 ]
 
 
-from abc import ABC, abstractmethod
-
 from bashcheck.outline.arithmetic import ArithmeticReader
 from bashcheck.outline.kinds import (
     CASE_END,
@@ -43,7 +41,7 @@ from bashcheck.outline.stream import Stream
 from bashcheck.outline.tokens import Tok
 
 
-class Compound(ABC):
+class Compound:
     """What the parsers of compound commands share.
 
     Attributes:
@@ -57,7 +55,6 @@ class Compound(ABC):
         self.st = stream
         self.lists = statements
 
-    @abstractmethod
     def parse(self, keyword: str) -> Node:
         """Parse the construct that starts at the next token.
 
@@ -68,7 +65,11 @@ class Compound(ABC):
 
         Returns:
             The node of the construct.
+
+        Raises:
+            NotImplementedError: Always, in this base class.
         """
+        raise NotImplementedError
 
     def _condition(self, keyword: Tok, stop_word: str) -> list[Node]:
         """Read the condition before `then` or `do`.

@@ -297,8 +297,8 @@ class AddingAConstruct(unittest.TestCase):
                 )
 
     def test_the_base_compound_parser_refuses_to_run(self):
-        with self.assertRaises(TypeError):
-            Compound(None, None)
+        with self.assertRaises(NotImplementedError):
+            Compound(None, None).parse("if")
 
 
 def _example(keyword):
