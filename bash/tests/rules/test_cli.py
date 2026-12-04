@@ -2,17 +2,9 @@
 """Tests for CLI-001 to CLI-009 (bashcheck/rules/cli.py)."""
 import unittest
 
-from bashcheck.rules.cli import (
-    Cli001,
-    Cli002,
-    Cli003,
-    Cli004,
-    Cli005,
-    Cli006,
-    Cli007,
-    Cli008,
-    Cli009,
-)
+from bashcheck.rules.cli import Cli001, Cli002, Cli003
+from bashcheck.rules.cli_exits import Cli004, Cli005
+from bashcheck.rules.cli_options import Cli006, Cli007, Cli008, Cli009
 from tests.helpers import run_rule
 
 

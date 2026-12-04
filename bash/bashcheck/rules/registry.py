@@ -35,17 +35,9 @@ from bashcheck.rules.cfg import Cfg001, Cfg002, Cfg003
 from bashcheck.rules.cfg_loading import Cfg007, Cfg008
 from bashcheck.rules.cfg_numbers import Cfg006
 from bashcheck.rules.cfg_paths import Cfg004, Cfg005
-from bashcheck.rules.cli import (
-    Cli001,
-    Cli002,
-    Cli003,
-    Cli004,
-    Cli005,
-    Cli006,
-    Cli007,
-    Cli008,
-    Cli009,
-)
+from bashcheck.rules.cli import Cli001, Cli002, Cli003
+from bashcheck.rules.cli_exits import Cli004, Cli005
+from bashcheck.rules.cli_options import Cli006, Cli007, Cli008, Cli009
 from bashcheck.rules.doc import Doc001
 from bashcheck.rules.err import (
     Err001,
