@@ -40,7 +40,7 @@ def _guard_index(source: SourceFile, body):
 class Opt001(TreeRule):
     """`set` appears once, as `set -Eeuo pipefail`."""
 
-    id = "BSH-OPT-001"
+    rule_id = "BSH-OPT-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -89,7 +89,7 @@ class Opt002(CommandRule):
     nullglob`.
     """
 
-    id = "BSH-OPT-002"
+    rule_id = "BSH-OPT-002"
     commands = (_SHOPT,)
     external = False  # `shopt` is a builtin
 
@@ -153,7 +153,7 @@ def _after_guard(body: list[Node], guard: int) -> list[Finding]:
 class Opt003(Rule):
     """Executables set `inherit_errexit` after the version guard."""
 
-    id = "BSH-OPT-003"
+    rule_id = "BSH-OPT-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge where `inherit_errexit` is set.
@@ -185,7 +185,7 @@ class Opt003(Rule):
 class Opt004(TreeRule):
     """No `alias`."""
 
-    id = "BSH-OPT-004"
+    rule_id = "BSH-OPT-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

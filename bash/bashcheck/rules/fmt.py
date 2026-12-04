@@ -85,7 +85,7 @@ class Fmt001(_NeedsTree):
     elements of a multi-line array.
     """
 
-    id = "BSH-FMT-001"
+    rule_id = "BSH-FMT-001"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the lines that break BSH-FMT-001.
@@ -110,7 +110,7 @@ class Fmt002(_NeedsTree):
     else line up with their if. ;; lines up with the body of its branch.
     """
 
-    id = "BSH-FMT-002"
+    rule_id = "BSH-FMT-002"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the lines that break BSH-FMT-002.
@@ -188,7 +188,7 @@ class Fmt003(_NeedsTree):
     on one line, may sit on the line of its brace.
     """
 
-    id = "BSH-FMT-003"
+    rule_id = "BSH-FMT-003"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the places that break BSH-FMT-003.
@@ -223,7 +223,7 @@ class Fmt004(_NeedsTree):
     operator-first lines is reported once, at its first line.
     """
 
-    id = "BSH-FMT-004"
+    rule_id = "BSH-FMT-004"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the lines that break BSH-FMT-004.
@@ -342,7 +342,7 @@ class Fmt005(_NeedsTree):
     or the branch body's.
     """
 
-    id = "BSH-FMT-005"
+    rule_id = "BSH-FMT-005"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the comments that break BSH-FMT-005.
@@ -440,7 +440,7 @@ class Fmt006(Rule):
     An option and its value count as one.
     """
 
-    id = "BSH-FMT-006"
+    rule_id = "BSH-FMT-006"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-FMT-006.
@@ -524,7 +524,7 @@ class Fmt007(_NeedsTree):
     space.
     """
 
-    id = "BSH-FMT-007"
+    rule_id = "BSH-FMT-007"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the arrays that break BSH-FMT-007.
@@ -678,7 +678,7 @@ class Fmt008(_NeedsTree):
     line, at the first fault.
     """
 
-    id = "BSH-FMT-008"
+    rule_id = "BSH-FMT-008"
 
     def judge(self, source: SourceFile, config: Thresholds) -> list[Finding]:
         """Find the places that break BSH-FMT-008.

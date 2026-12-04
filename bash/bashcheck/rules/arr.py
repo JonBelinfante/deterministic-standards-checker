@@ -346,7 +346,7 @@ class Arr001(TreeRule):
     has `-t` and a captured, non-empty source.
     """
 
-    id = "BSH-ARR-001"
+    rule_id = "BSH-ARR-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -432,7 +432,7 @@ def _problem(
 class Arr002(TreeRule):
     """Arrays are expanded only as `"${name[@]}"`."""
 
-    id = "BSH-ARR-002"
+    rule_id = "BSH-ARR-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -566,7 +566,7 @@ class Arr003(TreeRule):
     Arrays are declared explicitly: `local -a`, `declare -a`, or `-A`.
     """
 
-    id = "BSH-ARR-003"
+    rule_id = "BSH-ARR-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -640,7 +640,7 @@ class Arr004(TreeRule):
     `readonly -a` (except CLEANUP_PATHS).
     """
 
-    id = "BSH-ARR-004"
+    rule_id = "BSH-ARR-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -680,7 +680,7 @@ class Arr005(TreeRule):
     other expansion is in command position.
     """
 
-    id = "BSH-ARR-005"
+    rule_id = "BSH-ARR-005"
     ARRAY_FORM = re.compile(r'^"\$\{[A-Za-z_][A-Za-z0-9_]*\[@\]\}"$')
 
     def check_tree(
@@ -720,7 +720,7 @@ class Arr005(TreeRule):
 class Arr006(TreeRule):
     """`IFS` is assigned only as a prefix to a single `read`."""
 
-    id = "BSH-ARR-006"
+    rule_id = "BSH-ARR-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

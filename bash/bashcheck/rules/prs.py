@@ -15,7 +15,7 @@ class Prs001(Rule):
     See definition 1.
     """
 
-    id = "BSH-PRS-001"
+    rule_id = "BSH-PRS-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-PRS-001.
@@ -43,7 +43,7 @@ class Prs001(Rule):
 class Prs002(Rule):
     """UTF-8, no byte-order mark, LF endings and a final newline."""
 
-    id = "BSH-PRS-002"
+    rule_id = "BSH-PRS-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-PRS-002.

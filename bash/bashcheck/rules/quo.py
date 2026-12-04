@@ -87,7 +87,7 @@ class Quo001(Rule):
     `$?`, `$$`, `$!`.
     """
 
-    id = "BSH-QUO-001"
+    rule_id = "BSH-QUO-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-QUO-001.
@@ -223,7 +223,7 @@ def _joined_finding(
 class Quo002(TreeRule):
     """Use `"$@"`, never `$*` and never an unquoted `$@`."""
 
-    id = "BSH-QUO-002"
+    rule_id = "BSH-QUO-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -261,7 +261,7 @@ class Quo003(TreeRule):
     Write `"${name}"`; `$1`, `$@`, `$?` and `$#` are the exceptions.
     """
 
-    id = "BSH-QUO-003"
+    rule_id = "BSH-QUO-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -328,7 +328,7 @@ class Quo004(TreeRule):
     an escape that only double quotes understand.
     """
 
-    id = "BSH-QUO-004"
+    rule_id = "BSH-QUO-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -414,7 +414,7 @@ class Quo005(TreeRule):
     Write `[[ "${v}" =~ ${INTEGER_PATTERN} ]]`, never an inline literal.
     """
 
-    id = "BSH-QUO-005"
+    rule_id = "BSH-QUO-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

@@ -74,7 +74,7 @@ class Lay001(Rule):
     bodies.
     """
 
-    id = "BSH-LAY-001"
+    rule_id = "BSH-LAY-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LAY-001.
@@ -283,7 +283,7 @@ class Lay002(Rule):
     to the statement under it.
     """
 
-    id = "BSH-LAY-002"
+    rule_id = "BSH-LAY-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LAY-002.
@@ -347,7 +347,7 @@ class Lay003(TreeRule):
     neither starts a line of its own.
     """
 
-    id = "BSH-LAY-003"
+    rule_id = "BSH-LAY-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -466,7 +466,7 @@ class Lay004(TreeRule):
     `;` is used only before `then` and `do`.
     """
 
-    id = "BSH-LAY-004"
+    rule_id = "BSH-LAY-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -505,7 +505,7 @@ class Lay004(TreeRule):
 class Lay005(Rule):
     """Maximum line length: the threshold `max_line_length`."""
 
-    id = "BSH-LAY-005"
+    rule_id = "BSH-LAY-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LAY-005.
@@ -547,7 +547,7 @@ class Lay006(TreeRule):
     brace: `max_function_lines`.
     """
 
-    id = "BSH-LAY-006"
+    rule_id = "BSH-LAY-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -596,7 +596,7 @@ class Lay007(TreeRule):
     inside does (definition 7).
     """
 
-    id = "BSH-LAY-007"
+    rule_id = "BSH-LAY-007"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -700,7 +700,7 @@ class _Chains(TreeRule):
 class Lay008(_Chains):
     """Maximum `&&`/`||` list length: `max_list_chain`."""
 
-    id = "BSH-LAY-008"
+    rule_id = "BSH-LAY-008"
     kind = "andor"
     what = "commands are chained with && or ||"
 
@@ -719,7 +719,7 @@ class Lay008(_Chains):
 class Lay009(_Chains):
     """Maximum pipeline stages: `max_pipeline_stages`."""
 
-    id = "BSH-LAY-009"
+    rule_id = "BSH-LAY-009"
     kind = "pipeline"
     what = "stages are piped together"
 
@@ -738,7 +738,7 @@ class Lay009(_Chains):
 class Lay010(Rule):
     """Maximum file length: `max_file_lines`."""
 
-    id = "BSH-LAY-010"
+    rule_id = "BSH-LAY-010"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LAY-010.
@@ -793,7 +793,7 @@ class Lay011(TreeRule):
     spaces, and `;;` is on its own line.
     """
 
-    id = "BSH-LAY-011"
+    rule_id = "BSH-LAY-011"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

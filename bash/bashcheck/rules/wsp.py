@@ -58,7 +58,7 @@ class Wsp001(Rule):
     is data, so every line is checked.
     """
 
-    id = "BSH-WSP-001"
+    rule_id = "BSH-WSP-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-WSP-001.
@@ -162,7 +162,7 @@ class Wsp002(Rule):
     No blank lines at the start or end of the file.
     """
 
-    id = "BSH-WSP-002"
+    rule_id = "BSH-WSP-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the blank lines of the file.
@@ -280,7 +280,7 @@ class Wsp004(TreeRule):
     line).
     """
 
-    id = "BSH-WSP-004"
+    rule_id = "BSH-WSP-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -352,7 +352,7 @@ def _spacing_fault(line: str) -> str | None:
 class Wsp007(Rule):
     """A continuation backslash has one space before, none after."""
 
-    id = "BSH-WSP-007"
+    rule_id = "BSH-WSP-007"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge each continuation backslash.
@@ -686,7 +686,7 @@ class Wsp003(_Gaps):
     comment belongs to the rule for that (WSP-004 to WSP-006).
     """
 
-    id = "BSH-WSP-003"
+    rule_id = "BSH-WSP-003"
 
     def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
         """Report padding and spaces inside grouping parentheses.
@@ -797,7 +797,7 @@ class Wsp006(_Gaps):
     delimiter (`<<'EOF'`).
     """
 
-    id = "BSH-WSP-006"
+    rule_id = "BSH-WSP-006"
 
     def faults(self, source: SourceFile) -> Iterator[tuple[int, str]]:
         """Report each wrong space around an operator.
@@ -938,7 +938,7 @@ class Wsp005(_Gaps):
     )` or a one-line `( )`. Function definitions are `name() {`.
     """
 
-    id = "BSH-WSP-005"
+    rule_id = "BSH-WSP-005"
 
     DETAIL = (
         "wrong spacing inside brackets: one space inside `[[ ]]`, `(( "

@@ -79,7 +79,7 @@ class Pip001(TreeRule):
     `|` ends each line and the next stage is indented.
     """
 
-    id = "BSH-PIP-001"
+    rule_id = "BSH-PIP-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -108,7 +108,7 @@ class Pip001(TreeRule):
 class Pip002(TreeRule):
     """`A && B || C` is not allowed."""
 
-    id = "BSH-PIP-002"
+    rule_id = "BSH-PIP-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -143,7 +143,7 @@ class Pip002(TreeRule):
 class Pip004(TreeRule):
     """No `xargs`."""
 
-    id = "BSH-PIP-004"
+    rule_id = "BSH-PIP-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -196,7 +196,7 @@ def _is_cat_of_one_file(first) -> bool:
 class Pip005(TreeRule):
     """No `cat file | cmd`."""
 
-    id = "BSH-PIP-005"
+    rule_id = "BSH-PIP-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -253,7 +253,7 @@ def _loop_stages(node: Node) -> list[Finding]:
 class Pip006(TreeRule):
     """No loop as a pipeline stage, and no process substitution."""
 
-    id = "BSH-PIP-006"
+    rule_id = "BSH-PIP-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

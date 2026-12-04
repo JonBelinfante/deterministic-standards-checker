@@ -38,7 +38,7 @@ from tests.helpers import ROOT, TESTDATA, read_bytes
 
 GOLDEN = str(Path(TESTDATA, "golden"))
 COMFORT = sorted(glob.glob(str(Path(TESTDATA, "comfort", "*.sh"))))
-RULE_IDS = sorted(cls.id for cls in RULE_CLASSES)
+RULE_IDS = sorted(cls.rule_id for cls in RULE_CLASSES)
 CATALOGUE = Catalogue.load()
 
 SMALL = read_bytes(TESTDATA, "comfort", "hello.sh")
@@ -869,7 +869,7 @@ class NoTrailForARunThatStops(unittest.TestCase):
 
     def test_a_rule_that_raises_leaves_no_trail(self):
         class Boom(Rule):
-            id = "BSH-QUO-001"
+            rule_id = "BSH-QUO-001"
 
             def check(self, source, config):
                 raise RuntimeError("boom")
@@ -1096,9 +1096,9 @@ def one_rule_trail(rule, path):
     Returns:
         The records.
     """
-    if (rule.id, path) not in _TRAILS:
-        _TRAILS[(rule.id, path)] = _one_rule_trail(rule, path)
-    return _TRAILS[(rule.id, path)]
+    if (rule.rule_id, path) not in _TRAILS:
+        _TRAILS[(rule.rule_id, path)] = _one_rule_trail(rule, path)
+    return _TRAILS[(rule.rule_id, path)]
 
 
 def _one_rule_trail(rule, path):
@@ -1150,7 +1150,9 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
 
     def cases(self, kind):
         for rule in all_rules():
-            paths = sorted(glob.glob(str(Path(GOLDEN, rule.id, kind, "*.sh"))))
+            paths = sorted(
+                glob.glob(str(Path(GOLDEN, rule.rule_id, kind, "*.sh")))
+            )
             for path in paths:
                 yield rule, path
 
@@ -1160,7 +1162,7 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
         checked = 0
         for rule, path in self.cases("fail"):
             record = one_rule_trail(rule, path)
-            with self.subTest(rule=rule.id, case=Path(path).name):
+            with self.subTest(rule=rule.rule_id, case=Path(path).name):
                 self.assertEqual(record["outcome"], "findings")
                 self.assertEqual(
                     [tuple(position) for position in record["at"]],
@@ -1178,7 +1180,7 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
         checked = 0
         for rule, path in self.cases("pass"):
             record = one_rule_trail(rule, path)
-            with self.subTest(rule=rule.id, case=Path(path).name):
+            with self.subTest(rule=rule.rule_id, case=Path(path).name):
                 self.assertIn(record["outcome"], ("clean", "not-applicable"))
                 self.assertNotIn("at", record)
             checked += 1
@@ -1188,7 +1190,7 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
         found = set()
         for rule, path in self.cases("fail"):
             if one_rule_trail(rule, path)["outcome"] == "findings":
-                found.add(rule.id)
+                found.add(rule.rule_id)
         self.assertEqual(sorted(found), RULE_IDS)
 
     def test_every_rule_is_shown_to_apply_and_find_nothing_somewhere(self):
@@ -1201,7 +1203,7 @@ class TheTrailShowsWhatEveryRuleDoes(unittest.TestCase):
         clean = set()
         for rule, path in self.cases("pass"):
             if one_rule_trail(rule, path)["outcome"] == "clean":
-                clean.add(rule.id)
+                clean.add(rule.rule_id)
         for path in COMFORT:
             ran = go({"/r/" + Path(path).name: read_bytes(path)})
             clean |= {

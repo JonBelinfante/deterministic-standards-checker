@@ -140,7 +140,7 @@ Each choice states its reason and what was given up.
 
 ### 3.3 One class per rule
 
-*Choice.* Every rule is a class in `bashcheck/rules/<family>.py`, with an `id` and one method, `check(source, thresholds)`. It returns an outcome: whether the rule applied, and a list of findings, each a line, a column and a detail.
+*Choice.* Every rule is a class in `bashcheck/rules/<family>.py`, with a `rule_id` and one method, `check(source, thresholds)`. It returns an outcome: whether the rule applied, and a list of findings, each a line, a column and a detail.
 
 *Why.* A person can open one class, read what one rule does, and test it alone. A rule cannot read files, the clock, the environment or another rule's result, and an architecture test enforces this. A defect in one rule cannot quietly change another.
 
@@ -365,7 +365,7 @@ A rule class (for example `Hdr001`) subclasses one of three bases. `Rule` is any
 
 | Part | Contract |
 |---|---|
-| `id` | A class attribute, `BSH-<FAMILY>-<NNN>`. The catalogue entry with the same ID holds the words. |
+| `rule_id` | A class attribute, `BSH-<FAMILY>-<NNN>`. The catalogue entry with the same ID holds the words. |
 | `check(source, config) -> Outcome` | The one public method. `source` is the `SourceFile` (text, lines, positions, and the parsed tree on request). `config` is the eleven thresholds. |
 | `Outcome(applicable, findings)` | `applicable` is false when the file has nothing for the rule to check, and then `findings` is empty. |
 | `Finding(line, column, detail)` | Where (1-based line, byte column) and what is wrong here. No reason, fix or principle. |

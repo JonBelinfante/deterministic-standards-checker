@@ -87,9 +87,9 @@ class Snapshots(unittest.TestCase):
                 )
 
         missing = sorted(
-            rule.id.replace("BSH-", "")
+            rule.rule_id.replace("BSH-", "")
             for rule in all_rules()
-            if rule.id.split("-")[1] in FAMILIES
-            and rule.id.replace("BSH-", "") not in seen
+            if rule.rule_id.split("-")[1] in FAMILIES
+            and rule.rule_id.replace("BSH-", "") not in seen
         )
         self.assertEqual(missing, [], "rules that no awkward file makes fail")

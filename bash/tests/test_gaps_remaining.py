@@ -24,7 +24,7 @@ from bashcheck.tier import own_code_lines
 from bashcheck.writes import writes
 from tests.helpers import run_rule
 
-BY_ID = {rule.id: rule for rule in RULE_CLASSES}
+BY_ID = {rule.rule_id: rule for rule in RULE_CLASSES}
 
 
 def statement(text: str):

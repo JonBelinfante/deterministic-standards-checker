@@ -202,7 +202,7 @@ class Stx001(Rule):
     constants, state, functions, traps, entry point.
     """
 
-    id = "BSH-STX-001"
+    rule_id = "BSH-STX-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-001.
@@ -236,7 +236,7 @@ class Stx001(Rule):
 class Stx002(Rule):
     """The only top-level commands are those the template lists."""
 
-    id = "BSH-STX-002"
+    rule_id = "BSH-STX-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-002.
@@ -270,7 +270,7 @@ class Stx003(Rule):
     That command is exactly `main "$@"`.
     """
 
-    id = "BSH-STX-003"
+    rule_id = "BSH-STX-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-003.
@@ -310,7 +310,7 @@ class Stx004(Rule):
     `require_commands`.
     """
 
-    id = "BSH-STX-004"
+    rule_id = "BSH-STX-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-004.
@@ -382,7 +382,7 @@ def _main_not_last(fns: dict[str, Node]) -> list[Finding]:
 class Stx005(Rule):
     """Functions come before their first caller, and `main` is last."""
 
-    id = "BSH-STX-005"
+    rule_id = "BSH-STX-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the order of the functions.
@@ -425,7 +425,7 @@ class Stx101(Rule):
     The constants are `readonly`.
     """
 
-    id = "BSH-STX-101"
+    rule_id = "BSH-STX-101"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-101.
@@ -463,7 +463,7 @@ class Stx101(Rule):
 class Stx102(Rule):
     """A library never calls `set`, `exit` or `trap` at top level."""
 
-    id = "BSH-STX-102"
+    rule_id = "BSH-STX-102"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-102.
@@ -505,7 +505,7 @@ class Stx102(Rule):
 class Stx103(Rule):
     """Library functions carry a namespace prefix: `lib_name::func`."""
 
-    id = "BSH-STX-103"
+    rule_id = "BSH-STX-103"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-STX-103.

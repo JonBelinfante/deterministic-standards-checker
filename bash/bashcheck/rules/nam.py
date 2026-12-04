@@ -45,7 +45,7 @@ FILE_NAME = re.compile(r"^[a-z][a-z0-9-]*\.sh$")
 class Nam001(TreeRule):
     """Functions are `lower_snake_case`, or `lib_name::func`."""
 
-    id = "BSH-NAM-001"
+    rule_id = "BSH-NAM-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -141,7 +141,7 @@ class Nam002(TreeRule):
     The only mutable ones are RUN_LOG and CLEANUP_PATHS.
     """
 
-    id = "BSH-NAM-002"
+    rule_id = "BSH-NAM-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -236,7 +236,7 @@ def _writes_inside(fn: Node) -> Iterator[Write]:
 class Nam003(TreeRule):
     """Variables set in functions are `local`, `lower_snake_case`."""
 
-    id = "BSH-NAM-003"
+    rule_id = "BSH-NAM-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -279,7 +279,7 @@ def _is_single_letter(write) -> bool:
 class Nam004(TreeRule):
     """No single-letter names except `i`, `j`, `k`."""
 
-    id = "BSH-NAM-004"
+    rule_id = "BSH-NAM-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -325,7 +325,7 @@ class Nam005(Rule):
     It matches `^[a-z][a-z0-9-]*\\.sh$`, for an executable or a library.
     """
 
-    id = "BSH-NAM-005"
+    rule_id = "BSH-NAM-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-NAM-005.
@@ -396,7 +396,7 @@ class Nam006(TreeRule):
     The least length is three letters. No `x1`, and no edge underscores.
     """
 
-    id = "BSH-NAM-006"
+    rule_id = "BSH-NAM-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -434,7 +434,7 @@ class Nam007(TreeRule):
     Such words are `stuff`, `helper`, `foo` and the like.
     """
 
-    id = "BSH-NAM-007"
+    rule_id = "BSH-NAM-007"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

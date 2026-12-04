@@ -50,7 +50,7 @@ class Sub001(TreeRule):
     No `pushd` or `popd`.
     """
 
-    id = "BSH-SUB-001"
+    rule_id = "BSH-SUB-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -95,7 +95,7 @@ class Sub001(TreeRule):
 class Sub002(TreeRule):
     """Subshells do not nest (definition 5)."""
 
-    id = "BSH-SUB-002"
+    rule_id = "BSH-SUB-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -234,7 +234,7 @@ class Sub003(TreeRule):
     (definition 15).
     """
 
-    id = "BSH-SUB-003"
+    rule_id = "BSH-SUB-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -379,7 +379,7 @@ class Sub004(Rule):
     They come after the functions and before `main "$@"`.
     """
 
-    id = "BSH-SUB-004"
+    rule_id = "BSH-SUB-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the traps of the script.
@@ -448,7 +448,7 @@ class Sub004(Rule):
 class Sub005(TreeRule):
     """`exec` appears only as the last command of `main`."""
 
-    id = "BSH-SUB-005"
+    rule_id = "BSH-SUB-005"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds

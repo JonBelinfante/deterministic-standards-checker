@@ -40,7 +40,7 @@ class Tir001(Rule):
     It carries the template of the tier its own size gives it.
     """
 
-    id = "BSH-TIR-001"
+    rule_id = "BSH-TIR-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-TIR-001.
@@ -86,7 +86,7 @@ class Tir002(Rule):
     It carries the medium template.
     """
 
-    id = "BSH-TIR-002"
+    rule_id = "BSH-TIR-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-TIR-002.
@@ -137,7 +137,7 @@ class Tir003(Rule):
     the small `log`.
     """
 
-    id = "BSH-TIR-003"
+    rule_id = "BSH-TIR-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-TIR-003.
@@ -250,7 +250,7 @@ class Tir004(Rule):
     The branches are `-h | --help`, `-*` and `*` (definition 12).
     """
 
-    id = "BSH-TIR-004"
+    rule_id = "BSH-TIR-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the shape of a small script's `main`.

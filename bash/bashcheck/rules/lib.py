@@ -77,7 +77,7 @@ class Lib001(Rule):
     The import is a top-level `source "PATH"` line.
     """
 
-    id = "BSH-LIB-001"
+    rule_id = "BSH-LIB-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LIB-001.
@@ -141,7 +141,7 @@ class Lib002(Rule):
     It follows `SCRIPT_NAME`, in a script that uses it to import.
     """
 
-    id = "BSH-LIB-002"
+    rule_id = "BSH-LIB-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LIB-002.
@@ -306,7 +306,7 @@ class Lib003(Rule):
     An executable has no such line.
     """
 
-    id = "BSH-LIB-003"
+    rule_id = "BSH-LIB-003"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the `# Depends:` line against the libraries called.
@@ -383,7 +383,7 @@ def _difference(source: SourceFile):
 class Lib004(Rule):
     """`runtime.sh` is the standard's runtime library, word for word."""
 
-    id = "BSH-LIB-004"
+    rule_id = "BSH-LIB-004"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge `runtime.sh` against the standard's text.
@@ -501,7 +501,7 @@ class Lib005(Rule):
     The line is `source "${SCRIPT_DIR}runtime.sh"`.
     """
 
-    id = "BSH-LIB-005"
+    rule_id = "BSH-LIB-005"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
         """Judge the file against BSH-LIB-005.

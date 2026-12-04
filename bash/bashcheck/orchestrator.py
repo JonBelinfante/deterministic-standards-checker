@@ -117,12 +117,12 @@ class Orchestrator:
         self.new_deadline = (
             new_deadline  # one per file; tests give it a clock they control
         )
-        self.rules = sorted(rules, key=lambda rule: rule.id)
+        self.rules = sorted(rules, key=lambda rule: rule.rule_id)
         for index, rule in enumerate(self.rules):
-            if not catalogue.has(rule.id):
-                raise SetupError(f"rule {rule.id} has no catalogue entry")
-            if index and self.rules[index - 1].id == rule.id:
-                raise SetupError(f"rule {rule.id} is registered twice")
+            if not catalogue.has(rule.rule_id):
+                raise SetupError(f"rule {rule.rule_id} has no catalogue entry")
+            if index and self.rules[index - 1].rule_id == rule.rule_id:
+                raise SetupError(f"rule {rule.rule_id} is registered twice")
 
     def check(self, sources: list[SourceFile]) -> Verdict:
         """Check each source file.
@@ -224,17 +224,17 @@ class Orchestrator:
         Returns:
             Its findings, each with its stage.
         """
-        info = self.catalogue.rule(rule.id)
+        info = self.catalogue.rule(rule.rule_id)
         if not _applies_to_tier(info.tiers, tier):
-            return _set_aside(file, rule.id, info.stage, OUTSIDE_TIER)
+            return _set_aside(file, rule.rule_id, info.stage, OUTSIDE_TIER)
         outcome = self._run(rule, source)
         if not outcome.applicable:
             reason = NO_TREE if source.outline is None else NOTHING_TO_CHECK
-            return _set_aside(file, rule.id, info.stage, reason)
-        file.rules_applied.append(rule.id)
+            return _set_aside(file, rule.rule_id, info.stage, reason)
+        file.rules_applied.append(rule.rule_id)
         file.rule_records.append(
             RuleRecord(
-                rule.id,
+                rule.rule_id,
                 info.stage,
                 FINDINGS if outcome.findings else CLEAN,
                 at=[(found.line, found.column) for found in outcome.findings],
@@ -268,7 +268,7 @@ class Orchestrator:
         except Exception as error:
             # A defect in one rule must never be read as a pass.
             raise InternalError(
-                f"rule {rule.id} failed on {source.path}: "
+                f"rule {rule.rule_id} failed on {source.path}: "
                 f"{type(error).__name__}: {error}"
             ) from error
 
@@ -282,7 +282,7 @@ class Orchestrator:
         Returns:
             The finding.
         """
-        info = self.catalogue.rule(rule.id)
+        info = self.catalogue.rule(rule.rule_id)
         principles = [
             {
                 "id": principle,

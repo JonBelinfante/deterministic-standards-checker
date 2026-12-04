@@ -55,11 +55,11 @@ def samples_of(rule_id):
 class EveryRuleIsProvedClauseByClause(unittest.TestCase):
     def test_every_rule_has_a_manifest_with_clauses(self):
         for rule in all_rules():
-            with self.subTest(rule=rule.id):
-                manifest = read_manifest(rule.id)
+            with self.subTest(rule=rule.rule_id):
+                manifest = read_manifest(rule.rule_id)
                 self.assertIsNotNone(
                     manifest,
-                    f"{rule.id} has no clauses.txt (python3 -B -m "
+                    f"{rule.rule_id} has no clauses.txt (python3 -B -m "
                     "tools.make_clauses)",
                 )
                 self.assertTrue(manifest)
@@ -68,37 +68,37 @@ class EveryRuleIsProvedClauseByClause(unittest.TestCase):
         self,
     ):
         for rule in all_rules():
-            manifest = read_manifest(rule.id) or []
+            manifest = read_manifest(rule.rule_id) or []
             short = rule.short_id
             for position, row in enumerate(manifest, 1):
-                with self.subTest(rule=rule.id, clause=position):
+                with self.subTest(rule=rule.rule_id, clause=position):
                     self.assertEqual(len(row), 4)
                     clause, text, positive, negative = row
                     self.assertEqual(clause, f"{short}.c{position}")
                     self.assertTrue(text.strip())
                     self.assertTrue(
                         Path(
-                            GOLDEN, rule.id, "pass", positive + ".sh"
+                            GOLDEN, rule.rule_id, "pass", positive + ".sh"
                         ).exists()
                     )
                     self.assertTrue(
                         Path(
-                            GOLDEN, rule.id, "fail", negative + ".sh"
+                            GOLDEN, rule.rule_id, "fail", negative + ".sh"
                         ).exists()
                     )
 
     def test_no_case_is_left_out_of_the_proof(self):
         for rule in all_rules():
-            manifest = read_manifest(rule.id) or []
+            manifest = read_manifest(rule.rule_id) or []
             used = {
                 "pass": {row[2] for row in manifest},
                 "fail": {row[3] for row in manifest},
             }
-            for kind, path in samples_of(rule.id):
+            for kind, path in samples_of(rule.rule_id):
                 name = Path(path).name[:-3]
-                with self.subTest(rule=rule.id, kind=kind, case=name):
+                with self.subTest(rule=rule.rule_id, kind=kind, case=name):
                     self.assertIn(
                         name,
                         used[kind],
-                        f"{rule.id}/{kind}/{name} proves no clause",
+                        f"{rule.rule_id}/{kind}/{name} proves no clause",
                     )

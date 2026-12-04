@@ -188,7 +188,7 @@ class Sec001(TreeRule):
     There is no `/tmp/...` literal.
     """
 
-    id = "BSH-SEC-001"
+    rule_id = "BSH-SEC-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -295,7 +295,7 @@ class Sec002(CommandRule):
     banned; `wget` carries `--timeout`.
     """
 
-    id = "BSH-SEC-002"
+    rule_id = "BSH-SEC-002"
     commands = ("curl", "wget")
     external = False
 
@@ -378,7 +378,7 @@ def _world_writable(mode: str) -> bool:
 class Sec003(TreeRule):
     """No world-writable modes in `chmod`."""
 
-    id = "BSH-SEC-003"
+    rule_id = "BSH-SEC-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -417,7 +417,7 @@ class Sec003(TreeRule):
 class Sec004(TreeRule):
     """No `sudo`, `su` or `doas`."""
 
-    id = "BSH-SEC-004"
+    rule_id = "BSH-SEC-004"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -456,7 +456,7 @@ class Sec005(CommandRule):
     """
 
     # every external command is in scope: `commands` is empty
-    id = "BSH-SEC-005"
+    rule_id = "BSH-SEC-005"
 
     def check_command(
         self, node: Node, name: str, args: list[Word]
@@ -490,7 +490,7 @@ class Sec005(CommandRule):
 class Sec006(TreeRule):
     """The format (first argument) of `printf` is a string literal."""
 
-    id = "BSH-SEC-006"
+    rule_id = "BSH-SEC-006"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -530,7 +530,7 @@ class Sec006(TreeRule):
 class Sec007(CommandRule):
     """`ssh` and `scp` do not turn off host-key checking."""
 
-    id = "BSH-SEC-007"
+    rule_id = "BSH-SEC-007"
     commands = ("ssh", "scp")
     external = False
     UNSAFE = ("stricthostkeychecking=no", "userknownhostsfile=/dev/null")
@@ -593,7 +593,7 @@ class Sec008(TreeRule):
     A `umask 077`, or a stricter one, must come earlier in the script.
     """
 
-    id = "BSH-SEC-008"
+    rule_id = "BSH-SEC-008"
     MASK = re.compile(r"^0?[0-7]77$")
 
     def check_tree(

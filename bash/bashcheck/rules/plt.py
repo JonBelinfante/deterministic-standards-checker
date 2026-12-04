@@ -129,7 +129,7 @@ def _problem(node, name: str, args: list[Word]):
 class Plt001(TreeRule):
     """No command or flag in the portability table (Appendix A)."""
 
-    id = "BSH-PLT-001"
+    rule_id = "BSH-PLT-001"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -261,7 +261,7 @@ class Plt002(TreeRule):
     That function prints `linux`, `macos`, `windows` or `unknown`.
     """
 
-    id = "BSH-PLT-002"
+    rule_id = "BSH-PLT-002"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -352,7 +352,7 @@ class Plt003(TreeRule):
     Those are `/proc`, `/sys` and `/etc/os-release`.
     """
 
-    id = "BSH-PLT-003"
+    rule_id = "BSH-PLT-003"
 
     def check_tree(
         self, tree: Outline, source: SourceFile, config: Thresholds
@@ -384,7 +384,7 @@ class Plt004(CommandRule):
     command.
     """
 
-    id = "BSH-PLT-004"
+    rule_id = "BSH-PLT-004"
     commands = NATIVE_WINDOWS_TOOLS
 
     def check_command(
@@ -418,7 +418,7 @@ class Plt004(CommandRule):
 class Plt005(CommandRule):
     """No `ln -s`."""
 
-    id = "BSH-PLT-005"
+    rule_id = "BSH-PLT-005"
     commands = ("ln",)
 
     def check_command(

@@ -207,7 +207,8 @@ class Tier(unittest.TestCase):
         self.assertEqual(tier.tier_of(parsed, 20, 99), "large")
         self.assertGreaterEqual(tier.own_code_lines(parsed), 100)
         outcomes = {
-            rule.id: rule.check(parsed, Thresholds()) for rule in all_rules()
+            rule.rule_id: rule.check(parsed, Thresholds())
+            for rule in all_rules()
         }
         for rule_id in (
             "BSH-REQ-004",

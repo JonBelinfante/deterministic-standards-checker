@@ -56,7 +56,7 @@ def golden_cases():
     for rule in all_rules():
         for kind in ("pass", "fail"):
             for path in sorted(
-                glob.glob(str(Path(GOLDEN, rule.id, kind, "*.sh")))
+                glob.glob(str(Path(GOLDEN, rule.rule_id, kind, "*.sh")))
             ):
                 yield rule, path
 
@@ -65,11 +65,14 @@ class EveryRuleHasPassAndFailCases(unittest.TestCase):
     def test_at_least_one_of_each(self):  # AC6
         for rule in all_rules():
             for kind in ("pass", "fail"):
-                cases = glob.glob(str(Path(GOLDEN, rule.id, kind, "*.sh")))
-                with self.subTest(rule=rule.id, kind=kind):
+                cases = glob.glob(
+                    str(Path(GOLDEN, rule.rule_id, kind, "*.sh"))
+                )
+                with self.subTest(rule=rule.rule_id, kind=kind):
                     self.assertTrue(
                         cases,
-                        f"{rule.id} has no {kind} case in testdata/golden",
+                        f"{rule.rule_id} has no {kind} case in "
+                        "testdata/golden",
                     )
 
     def test_a_pass_case_has_no_findings_recorded_and_a_fail_case_has_some(
@@ -93,7 +96,7 @@ class EveryCaseGivesTheRecordedResult(unittest.TestCase):
                 for finding in rule.check(source, Thresholds()).findings
             ]
             with self.subTest(
-                rule=rule.id, case=str(Path(path).relative_to(GOLDEN))
+                rule=rule.rule_id, case=str(Path(path).relative_to(GOLDEN))
             ):
                 self.assertEqual(got, expected_positions(path))
         self.assertGreaterEqual(
@@ -221,11 +224,11 @@ class _WholeRunAgreesMixin:
         for number, rule in enumerate(all_rules()):
             if (
                 number % SHARDS != self.shard
-                or catalogue.rule(rule.id).tiers != "all"
+                or catalogue.rule(rule.rule_id).tiers != "all"
             ):
                 continue
             for path in sorted(
-                glob.glob(str(Path(GOLDEN, rule.id, "*", "*.sh")))
+                glob.glob(str(Path(GOLDEN, rule.rule_id, "*", "*.sh")))
             ):
                 verdict = orchestrator.check(
                     load(str(Path(path).parent), [path])
@@ -233,7 +236,7 @@ class _WholeRunAgreesMixin:
                 got = [
                     (finding.line, finding.column)
                     for finding in verdict.files[0].findings
-                    if finding.rule == rule.id
+                    if finding.rule == rule.rule_id
                 ]
                 checked += 1
                 with self.subTest(case=str(Path(path).relative_to(GOLDEN))):
@@ -261,9 +264,9 @@ class TheWholeRunIsGivenEverySample(unittest.TestCase):
     def test_the_parts_leave_no_sample_out(self):
         catalogue = Catalogue.load()
         samples = sum(
-            len(glob.glob(str(Path(GOLDEN, rule.id, "*", "*.sh"))))
+            len(glob.glob(str(Path(GOLDEN, rule.rule_id, "*", "*.sh"))))
             for rule in all_rules()
-            if catalogue.rule(rule.id).tiers == "all"
+            if catalogue.rule(rule.rule_id).tiers == "all"
         )
         self.assertGreaterEqual(
             samples, 900
