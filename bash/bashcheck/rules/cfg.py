@@ -1132,6 +1132,29 @@ def _unchecked_use(
     )
 
 
+def _first_check(nodes: list[Node], name: str) -> int | None:
+    """The first line where a name is checked as an integer.
+
+    The first line where `name` is checked as an integer, by
+    `require_integer` or by `[[ ... =~ ${INTEGER_PATTERN} ]]`, or
+    None if it never is. `nodes` are the nodes under the place it
+    must be checked.
+
+    Args:
+        nodes: The nodes under the place it must be checked.
+        name: The variable's name.
+
+    Returns:
+        The line, or None if it never is.
+    """
+    lines = [
+        node.line
+        for node in nodes
+        if _requires_integer(node, name) or _tested_as_integer(node, name)
+    ]
+    return min(lines) if lines else None
+
+
 class Cfg006(TreeRule):
     """A numeric value is checked as an integer before first use.
 
@@ -1165,34 +1188,11 @@ class Cfg006(TreeRule):
                 continue
             check = None
             if owed.home is not None:
-                check = self._first_check(_under(owed.home, under), owed.name)
+                check = _first_check(_under(owed.home, under), owed.name)
             finding = _unchecked_use(owed, uses, check)
             if finding is not None:
                 outcome.findings.append(finding)
         return outcome
-
-    @staticmethod
-    def _first_check(nodes: list[Node], name: str) -> int | None:
-        """The first line where a name is checked as an integer.
-
-        The first line where `name` is checked as an integer, by
-        `require_integer` or by `[[ ... =~ ${INTEGER_PATTERN} ]]`, or
-        None if it never is. `nodes` are the nodes under the place it
-        must be checked.
-
-        Args:
-            nodes: The nodes under the place it must be checked.
-            name: The variable's name.
-
-        Returns:
-            The line, or None if it never is.
-        """
-        lines = [
-            node.line
-            for node in nodes
-            if _requires_integer(node, name) or _tested_as_integer(node, name)
-        ]
-        return min(lines) if lines else None
 
 
 def _required(source: SourceFile) -> list[tuple[Node, str]]:

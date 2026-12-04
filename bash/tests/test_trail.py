@@ -215,7 +215,7 @@ class TheTrailIsComplete(unittest.TestCase):
     for each rule in ID order, then a result.
     """
 
-    def check_shape(self, ran, paths):
+    def _check_shape(self, ran, paths):
         records = ran.records
         self.assertEqual(records[0]["record"], "run")
         self.assertEqual(records[-1]["record"], "result")
@@ -239,20 +239,20 @@ class TheTrailIsComplete(unittest.TestCase):
             )
 
     def test_a_passing_file(self):
-        self.check_shape(go(inputs(a_sh=SMALL)), ["a.sh"])
+        self._check_shape(go(inputs(a_sh=SMALL)), ["a.sh"])
 
     def test_a_failing_file(self):
-        self.check_shape(go(inputs(a_sh=BAD)), ["a.sh"])
+        self._check_shape(go(inputs(a_sh=BAD)), ["a.sh"])
 
     def test_a_file_that_does_not_parse(self):
-        self.check_shape(go(inputs(a_sh=BROKEN)), ["a.sh"])
+        self._check_shape(go(inputs(a_sh=BROKEN)), ["a.sh"])
 
     def test_a_library(self):
-        self.check_shape(go(inputs(a_sh=LIBRARY)), ["a.sh"])
+        self._check_shape(go(inputs(a_sh=LIBRARY)), ["a.sh"])
 
     def test_several_files_in_the_order_of_the_verdict(self):
         ran = go(inputs(b_sh=SMALL, a_sh=BAD, c_sh=BROKEN))
-        self.check_shape(ran, ["a.sh", "b.sh", "c.sh"])
+        self._check_shape(ran, ["a.sh", "b.sh", "c.sh"])
 
     def test_every_rule_appears_once_and_none_is_silently_skipped(self):
         records = [
@@ -268,8 +268,9 @@ class TheTrailIsComplete(unittest.TestCase):
     def test_every_record_has_exactly_the_documented_keys(self):
         for record in go(inputs(a_sh=BAD)).records:
             kind = record["record"]
-            if kind in RECORD_KEYS:
-                self.assertEqual(list(record), RECORD_KEYS[kind], kind)
+            expected = RECORD_KEYS.get(kind)
+            if expected is not None:
+                self.assertEqual(list(record), expected, kind)
             else:
                 allowed = {
                     "clean": [
@@ -648,7 +649,7 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def trail(self, names=None, *, cwd=ROOT, env=None, out_name="out.trail"):
+    def _trail(self, names=None, *, cwd=ROOT, env=None, out_name="out.trail"):
         names = names or sorted(self.files)
         out_dir = (
             tempfile.mkdtemp(dir=self.tmp.name + "/..")
@@ -686,31 +687,31 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
         return data
 
     def test_the_run_is_meaningful(self):
-        data = self.trail()
+        data = self._trail()
         self.assertEqual(data.count(b'"record":"rule"'), 4 * len(RULE_IDS))
 
     def test_repeat_runs(self):
-        first = self.trail()
-        self.assertEqual(self.trail(), first)
+        first = self._trail()
+        self.assertEqual(self._trail(), first)
 
     def test_files_given_in_another_order_and_repeated(self):
-        base = self.trail()
-        self.assertEqual(self.trail(list(reversed(sorted(self.files)))), base)
+        base = self._trail()
+        self.assertEqual(self._trail(list(reversed(sorted(self.files)))), base)
         self.assertEqual(
-            self.trail(sorted(self.files) + sorted(self.files)[:2]), base
+            self._trail(sorted(self.files) + sorted(self.files)[:2]), base
         )
 
     def test_another_working_directory(self):
         with tempfile.TemporaryDirectory() as elsewhere:
-            self.assertEqual(self.trail(cwd=elsewhere), self.trail())
+            self.assertEqual(self._trail(cwd=elsewhere), self._trail())
 
     def test_another_name_and_place_for_the_trail_file(self):
         self.assertEqual(
-            self.trail(out_name="elsewhere-and-other.jsonl"), self.trail()
+            self._trail(out_name="elsewhere-and-other.jsonl"), self._trail()
         )
 
     def test_another_locale_time_zone_and_hash_seed(self):
-        base = self.trail()
+        base = self._trail()
         for env in (
             {"LC_ALL": "C"},
             {"LC_ALL": "fr_FR.UTF-8", "LANG": "fr_FR.UTF-8"},
@@ -719,7 +720,7 @@ class TheTrailIsTheSameEverywhere(unittest.TestCase):
             {"PYTHONHASHSEED": "987"},
             {"HOSTNAME": "somewhere-else", "USER": "nobody"},
         ):
-            self.assertEqual(self.trail(env=env), base, env)
+            self.assertEqual(self._trail(env=env), base, env)
 
 
 class AskingForATrailChangesNothingElse(unittest.TestCase):

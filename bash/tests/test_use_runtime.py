@@ -300,7 +300,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
     rule.
     """
 
-    def downgraded(self, name: str) -> str:
+    def _downgraded(self, name: str) -> str:
         with open(
             str(Path(runtime_blocks.ROOT, "testdata", "comfort", name)),
             encoding="utf-8",
@@ -318,7 +318,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
                 "runtime.sh": "# script-kind: library\n"
                 + "\n".join(KNOWN["6"]["runtime"])
                 + "\n",
-                "rotate-logs.sh": self.downgraded("rotate-logs.sh"),
+                "rotate-logs.sh": self._downgraded("rotate-logs.sh"),
             }
             for name, text in files.items():
                 Path(folder, name).write_text(text, encoding="utf-8")
@@ -353,7 +353,7 @@ class AProjectOnVersion6UpgradesWithOneCommand(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder, "rotate-logs.sh"))
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write(self.downgraded("rotate-logs.sh"))
+                handle.write(self._downgraded("rotate-logs.sh"))
             with redirect_stdout(io.StringIO()):
                 main_with(["--refresh", path])
             out = io.StringIO()

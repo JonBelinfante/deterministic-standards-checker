@@ -14,7 +14,7 @@ from bashcheck.cstylefor import header_faults
 from bashcheck.environment import imports
 from bashcheck.outline import parse
 from bashcheck.rules.arr import array_names
-from bashcheck.rules.cfg import Cfg006
+from bashcheck.rules.cfg import _first_check
 from bashcheck.rules.registry import RULE_CLASSES
 from bashcheck.rules.req import used_names
 from bashcheck.sources import SourceFile
@@ -396,7 +396,7 @@ class TheLastBranches(unittest.TestCase):
         self,
     ):
         tree = parse('require_integer "count" "${other}"\n')
-        self.assertIsNone(Cfg006._first_check(list(tree.walk()), "count"))
+        self.assertIsNone(_first_check(list(tree.walk()), "count"))
 
     def test_a_function_that_is_a_writes_of_a_bad_name_writes_nothing(self):
         self.assertEqual(writes(statement("local 1bad\n")), [])

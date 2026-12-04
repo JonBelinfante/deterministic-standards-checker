@@ -278,7 +278,7 @@ class WhenSomethingGoesWrong(unittest.TestCase):
             )
 
 
-class Thresholds_(unittest.TestCase):
+class RulesGetTheConfiguredThresholds(unittest.TestCase):
     def test_rules_are_given_the_configured_thresholds(self):
         seen = []
 
