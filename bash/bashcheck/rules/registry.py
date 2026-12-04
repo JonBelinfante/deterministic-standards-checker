@@ -43,16 +43,8 @@ from bashcheck.rules.err import Err001, Err002, Err003, Err004
 from bashcheck.rules.err_recovery import Err005, Err006, Err007
 from bashcheck.rules.flo import Flo001, Flo002, Flo003, Flo004, Flo005
 from bashcheck.rules.flo_loops import Flo006, Flo007, Flo008, Flo009, Flo010
-from bashcheck.rules.fmt import (
-    Fmt001,
-    Fmt002,
-    Fmt003,
-    Fmt004,
-    Fmt005,
-    Fmt006,
-    Fmt007,
-    Fmt008,
-)
+from bashcheck.rules.fmt import Fmt001, Fmt002, Fmt003, Fmt004, Fmt005
+from bashcheck.rules.fmt_spacing import Fmt006, Fmt007, Fmt008
 from bashcheck.rules.fun import Fun001, Fun002, Fun003, Fun004
 from bashcheck.rules.hdc import Hdc001, Hdc002, Hdc003, Hdc004, Hdc005
 from bashcheck.rules.hdr import Hdr001, Hdr002, Hdr003, Hdr004, Hdr005
