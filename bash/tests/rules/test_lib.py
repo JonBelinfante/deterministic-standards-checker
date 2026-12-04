@@ -61,9 +61,12 @@ class Lib001Rule(unittest.TestCase):
                     seen(Lib001, f"source '{path}'\n"), (True, [])
                 )
 
-    def test_every_permitted_shape_of_a_path_relative_to_the_script_or_an_environment_directory(
-        self,
-    ):
+    def test_each_permitted_shape_of_a_script_or_environment_path(self):
+        """Check each permitted shape of a script or environment path.
+
+        Check that every permitted shape of a path relative to the
+        script or an environment directory.
+        """
         for path in (
             "${SCRIPT_DIR}a.sh",
             "${SCRIPT_DIR}./a.sh",
@@ -214,9 +217,12 @@ class Lib002Rule(unittest.TestCase):
 
 
 class LibraryPartsOfOlderRules(unittest.TestCase):
-    def test_cfg_008_leaves_a_correct_import_alone_but_still_reports_another_source(
-        self,
-    ):
+    def test_cfg_008_passes_a_correct_import_but_reports_another_source(self):
+        """Check cfg 008 passes a correct import but reports another.
+
+        Check that cfg 008 leaves a correct import alone but still
+        reports another source.
+        """
         self.assertEqual(
             seen(
                 Cfg008,

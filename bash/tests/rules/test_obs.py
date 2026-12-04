@@ -282,9 +282,12 @@ class Obs008Rule(unittest.TestCase):
             (True, [(6, 1)]),
         )
 
-    def test_the_two_functions_are_the_canonical_text_when_the_script_carries_them(
-        self,
-    ):
+    def test_the_two_functions_are_canonical_when_the_script_has_them(self):
+        """Check the two functions are canonical when the script has.
+
+        Check that the two functions are the canonical text when the
+        script carries them.
+        """
         ok = (
             BLOCKS["on_signal"].strip()
             + "\n"

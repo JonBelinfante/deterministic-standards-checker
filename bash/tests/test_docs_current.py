@@ -321,9 +321,12 @@ class TheGuardItself(unittest.TestCase):
             1,
         )
 
-    def test_a_planned_section_is_skipped_to_the_next_heading_of_the_same_level(
-        self,
-    ):
+    def test_a_planned_section_is_skipped_to_the_next_peer_heading(self):
+        """Check a planned section is skipped to the next peer heading.
+
+        Check that a planned section is skipped to the next heading of
+        the same level.
+        """
         text = (
             "## Now\n168 rules.\n### 3.13 The log (planned)\nIt will make 169 "
             "rules.\n#### Detail\nMore: 169 rules.\n"

@@ -127,9 +127,14 @@ class TheRulesOnLoopsAndConditions(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("never ends", findings[0].detail)
 
-    def test_a_case_with_a_long_option_and_a_word_is_not_an_option_branch_error(
+    def test_a_long_option_case_with_a_word_is_not_an_option_branch_error(
         self,
     ):
+        """Check a long option case with a word is not an option branch.
+
+        Check that a case with a long option and a word is not an option
+        branch error.
+        """
         text = (
             'main() {\n  case "${1}" in\n    --keep) x;;\n    run) '
             "y;;\n  esac\n}\n"
@@ -191,9 +196,12 @@ class TheLastGaps(unittest.TestCase):
             [],
         )
 
-    def test_a_case_branch_without_a_leading_parenthesis_is_not_a_misplaced_paren(
-        self,
-    ):
+    def test_a_case_branch_without_a_leading_paren_is_not_misplaced(self):
+        """Check a case branch without a leading paren is not misplaced.
+
+        Check that a case branch without a leading parenthesis is not a
+        misplaced paren.
+        """
         self.assertEqual(
             run_rule(
                 BY_ID["BSH-FMT-008"], "case x in\n  a)\n    y\n    ;;\nesac\n"
@@ -225,9 +233,12 @@ class TheSpacingAndCasePaths(unittest.TestCase):
             with self.subTest(text=text):
                 run_rule(BY_ID["BSH-WSP-005"], text)
 
-    def test_padding_after_an_assignment_to_an_array_element_is_not_judged_as_an_assignment(
-        self,
-    ):
+    def test_padding_after_an_array_element_assignment_is_not_judged(self):
+        """Check padding after an array element assignment is not.
+
+        Check that padding after an assignment to an array element is
+        not judged as an assignment.
+        """
         self.assertEqual(
             run_rule(BY_ID["BSH-WSP-006"], "a[1]=  2\n").findings, []
         )
@@ -239,9 +250,12 @@ class TheSpacingAndCasePaths(unittest.TestCase):
         outcome = run_rule(BY_ID["BSH-ERR-004"], text)
         self.assertTrue(outcome.applicable)
 
-    def test_an_arithmetic_operator_at_the_edge_of_the_expression_has_no_operand_to_space(
-        self,
-    ):
+    def test_an_arithmetic_operator_at_the_edge_has_no_operand_to_space(self):
+        """Check an arithmetic operator at the edge has no operand to.
+
+        Check that an arithmetic operator at the edge of the expression
+        has no operand to space.
+        """
         for text in ("x=$(( << 1 ))\n", "x=$((1 <))\n"):
             with self.subTest(text=text):
                 self.assertEqual(
@@ -250,9 +264,12 @@ class TheSpacingAndCasePaths(unittest.TestCase):
 
 
 class TheArrayLengthOfAllElements(unittest.TestCase):
-    def test_the_length_of_an_array_with_a_star_subscript_is_not_a_joined_expansion(
-        self,
-    ):
+    def test_the_length_of_a_star_array_is_not_a_joined_expansion(self):
+        """Check the length of a star array is not a joined expansion.
+
+        Check that the length of an array with a star subscript is not a
+        joined expansion.
+        """
         outcome = run_rule(BY_ID["BSH-ARR-002"], 'a=(1 2)\necho "${#a[*]}"\n')
         self.assertEqual(outcome.findings, [])
 
@@ -288,9 +305,12 @@ class TheLastBranches(unittest.TestCase):
             else run_rule(BY_ID[rule_id], text)
         )
 
-    def test_a_for_header_on_a_line_with_other_than_ascii_text_is_placed_by_bytes(
-        self,
-    ):
+    def test_a_for_header_after_non_ascii_text_is_placed_by_bytes(self):
+        """Check a for header after non ascii text is placed by bytes.
+
+        Check that a for header on a line with other than ascii text is
+        placed by bytes.
+        """
         text = "x='\u00e9'; for ((i=0; i<3; i++)); do :; done\n"
         found = header_faults(SourceFile("loop.sh", text.encode("utf-8")))
         self.assertEqual(
@@ -309,9 +329,12 @@ class TheLastBranches(unittest.TestCase):
             [node.kind for node in function_body(function)], ["if"]
         )
 
-    def test_a_value_taken_from_a_variable_of_another_name_is_not_an_environment_import(
-        self,
-    ):
+    def test_a_value_from_another_name_is_not_an_environment_import(self):
+        """Check a value from another name is not an environment import.
+
+        Check that a value taken from a variable of another name is not
+        an environment import.
+        """
         text = 'readonly A="${B:-x}"\nreadonly C="${C:-y}"\n'
         self.assertEqual(
             [
@@ -431,9 +454,14 @@ class TheMultiLineBrackets(unittest.TestCase):
     whitespace rules leave it alone (decision 027).
     """
 
-    def test_a_gap_that_spans_a_continuation_inside_a_test_is_not_judged_by_wsp_003(
+    def test_a_gap_over_a_continuation_in_a_test_is_not_judged_by_wsp_003(
         self,
     ):
+        """Check a gap over a continuation in a test is not judged by.
+
+        Check that a gap that spans a continuation inside a test is not
+        judged by wsp 003.
+        """
         text = "[[ (a == b) && \\\n  (c == d) ]]\n"
         self.assertEqual(run_rule(BY_ID["BSH-WSP-003"], text).findings, [])
 

@@ -102,9 +102,12 @@ class TheReferenceExample(unittest.TestCase):
                 listed[name] = int(value)
         self.assertEqual(listed, Thresholds().as_dict())
 
-    def test_every_rule_id_the_standard_mentions_exists_apart_from_the_withdrawn_one(
-        self,
-    ):
+    def test_every_rule_id_in_the_standard_exists_except_the_withdrawn(self):
+        """Check every rule id in the standard exists except the.
+
+        Check that every rule id the standard mentions exists apart from
+        the withdrawn one.
+        """
         with open(
             str(Path(ROOT, "docs", "bash-standard.md")), encoding="utf-8"
         ) as handle:
@@ -141,9 +144,12 @@ class TheProseAgreesWithTheData(unittest.TestCase):
         ) as handle:
             return handle.read()
 
-    def test_the_rules_the_standard_marks_as_tier_limited_are_the_ones_in_the_data(
-        self,
-    ):
+    def test_the_tier_limited_rules_of_the_standard_match_the_data(self):
+        """Check the tier limited rules of the standard match the data.
+
+        Check that the rules the standard marks as tier limited are the
+        ones in the data.
+        """
         text = self.document()
         paragraph = next(
             line

@@ -113,9 +113,12 @@ class Blocks(unittest.TestCase):
             [False, True, False],
         )
 
-    def test_the_configuration_line_ignores_a_trailing_comment_but_not_other_text(
-        self,
-    ):
+    def test_the_configuration_line_ignores_only_a_trailing_comment(self):
+        """Check the configuration line ignores only a trailing comment.
+
+        Check that the configuration line ignores a trailing comment but
+        not other text.
+        """
         text = (
             '[[ -z "${CONFIG_FILE}" ]] || source "${CONFIG_FILE}" # '
             'canonical\n[[ -n "${CONFIG_FILE}" ]] && source '

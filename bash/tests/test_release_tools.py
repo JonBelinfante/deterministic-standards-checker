@@ -308,9 +308,12 @@ class ThePluginInstall(unittest.TestCase):
         self.assertIn("plugin install bash-standard@bashcheck", log)
         self.assertIn("plugin uninstall", log)
 
-    def test_a_known_marketplace_is_refreshed_and_a_fresh_plugin_is_not_uninstalled(
-        self,
-    ):
+    def test_a_known_marketplace_is_refreshed_and_nothing_uninstalled(self):
+        """Check a known marketplace is refreshed and nothing.
+
+        Check that a known marketplace is refreshed and a fresh plugin
+        is not uninstalled.
+        """
         (self.dir / "markets.json").write_text(
             '[{"name": "bashcheck"}]', encoding="utf-8"
         )

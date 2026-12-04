@@ -458,9 +458,12 @@ class TheTrailCarriesLineage(unittest.TestCase):
         self.assertEqual(record["parsed"], True)
         self.assertEqual(go(inputs(a_sh=BROKEN)).records[1]["parsed"], False)
 
-    def test_the_run_record_names_the_rule_text_the_versions_and_the_thresholds(
-        self,
-    ):
+    def test_the_run_record_names_the_rule_text_versions_and_thresholds(self):
+        """Check the run record names the rule text versions and.
+
+        Check that the run record names the rule text the versions and
+        the thresholds.
+        """
         run = go(inputs(a_sh=BAD)).records[0]
         packed = pkgutil.get_data("bashcheck", "data/rules.json")
         self.assertEqual(
@@ -783,9 +786,12 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
         self.assertEqual((code, writes), (1, []))
         self.assertEqual(os.listdir(self.tmp.name), ["a.sh"])
 
-    def test_with_the_option_exactly_one_file_is_written_and_it_is_the_one_named(
-        self,
-    ):
+    def test_with_the_option_only_the_named_file_is_written(self):
+        """Check with the option only the named file is written.
+
+        Check that with the option exactly one file is written and it is
+        the one named.
+        """
         code, writes = self.opened_for_writing(
             [
                 "check",

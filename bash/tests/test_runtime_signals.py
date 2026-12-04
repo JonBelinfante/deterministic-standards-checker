@@ -184,13 +184,14 @@ class ASignalEndsTheLogNeatly(unittest.TestCase):
             sum(1 for line in lines if "finished with status" in line), 1
         )
 
-    def test_a_script_sent_a_signal_while_a_command_runs_ends_when_that_command_ends(
-        self,
-    ):
+    def test_a_signal_during_a_command_ends_the_script_after_it(self):
         """Show the limit the standard states for traps.
 
         The limit the standard states: Bash runs a trap when the
         foreground command ends (here `sleep 3`).
+
+        Check that a script sent a signal while a command runs ends when
+        that command ends.
         """
         process, logs, work = self._start("long")
         started = time.monotonic()

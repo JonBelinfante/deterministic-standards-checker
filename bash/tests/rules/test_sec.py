@@ -208,9 +208,12 @@ class Sec008Rule(unittest.TestCase):
     def test_no_redirect_to_a_file_is_not_applicable(self):
         self.assertEqual(seen(Sec008, 'echo "${db_password}"\n'), (False, []))
 
-    def test_a_secret_before_any_umask_is_reported_in_both_append_and_clobber_forms(
-        self,
-    ):
+    def test_a_secret_before_umask_is_reported_for_append_and_clobber(self):
+        """Check a secret before umask is reported for append and.
+
+        Check that a secret before any umask is reported in both append
+        and clobber forms.
+        """
         self.assertEqual(
             seen(Sec008, 'echo "${db_password}" >> f\n'), (True, [(1, 7)])
         )
@@ -236,9 +239,12 @@ class Sec008Rule(unittest.TestCase):
             (True, [(1, 7)]),
         )
 
-    def test_error_redirects_and_lengths_and_locations_are_not_secrets_to_a_file(
-        self,
-    ):
+    def test_error_redirects_lengths_and_locations_are_not_secret_writes(self):
+        """Check error redirects lengths and locations are not secret.
+
+        Check that error redirects and lengths and locations are not
+        secrets to a file.
+        """
         self.assertEqual(
             seen(Sec008, 'echo "${db_password}" 2> f\n'), (False, [])
         )

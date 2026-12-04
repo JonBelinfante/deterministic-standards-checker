@@ -50,9 +50,12 @@ class Wsp001TrailingWhitespace(unittest.TestCase):
     def test_whitespace_inside_a_multi_line_string_is_data(self):
         self.assertEqual(where(Wsp001, 'echo "a  \n  b  "\n'), [])
 
-    def test_whitespace_at_the_end_of_the_line_that_closes_a_string_is_not_data(
-        self,
-    ):
+    def test_trailing_whitespace_after_a_closing_quote_is_not_data(self):
+        """Check trailing whitespace after a closing quote is not data.
+
+        Check that whitespace at the end of the line that closes a
+        string is not data.
+        """
         self.assertEqual(where(Wsp001, 'echo "a\nb" \n'), [(2, 3)])
 
     def test_here_document_body_is_data(self):
