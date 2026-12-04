@@ -2,16 +2,10 @@
 """Tests for CFG-001 to CFG-008 (bashcheck/rules/cfg.py)."""
 import unittest
 
-from bashcheck.rules.cfg import (
-    Cfg001,
-    Cfg002,
-    Cfg003,
-    Cfg004,
-    Cfg005,
-    Cfg006,
-    Cfg007,
-    Cfg008,
-)
+from bashcheck.rules.cfg import Cfg001, Cfg002, Cfg003
+from bashcheck.rules.cfg_loading import Cfg007, Cfg008
+from bashcheck.rules.cfg_numbers import Cfg006
+from bashcheck.rules.cfg_paths import Cfg004, Cfg005
 from tests.helpers import run_rule
 
 

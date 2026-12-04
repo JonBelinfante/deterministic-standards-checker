@@ -31,16 +31,10 @@ from bashcheck.rules.ban_input import (
     Ban013,
 )
 from bashcheck.rules.base import Rule
-from bashcheck.rules.cfg import (
-    Cfg001,
-    Cfg002,
-    Cfg003,
-    Cfg004,
-    Cfg005,
-    Cfg006,
-    Cfg007,
-    Cfg008,
-)
+from bashcheck.rules.cfg import Cfg001, Cfg002, Cfg003
+from bashcheck.rules.cfg_loading import Cfg007, Cfg008
+from bashcheck.rules.cfg_numbers import Cfg006
+from bashcheck.rules.cfg_paths import Cfg004, Cfg005
 from bashcheck.rules.cli import (
     Cli001,
     Cli002,

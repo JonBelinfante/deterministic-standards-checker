@@ -14,7 +14,7 @@ from bashcheck.cstylefor import header_faults
 from bashcheck.environment import imports
 from bashcheck.outline import parse
 from bashcheck.rules.arr import array_names
-from bashcheck.rules.cfg import _first_check
+from bashcheck.rules.cfg_numbers import _first_check
 from bashcheck.rules.registry import RULE_CLASSES
 from bashcheck.rules.req import used_names
 from bashcheck.sources import SourceFile
