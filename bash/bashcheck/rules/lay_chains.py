@@ -1,5 +1,5 @@
 # python-kind: library
-"""LAY: chains, pipelines, files and case layout (LAY-008 to LAY-011)."""
+"""LAY: chains, pipelines and case layout (LAY-008 to LAY-011)."""
 from __future__ import annotations
 
 __all__ = ["Lay008", "Lay009", "Lay010", "Lay011"]

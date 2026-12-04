@@ -1,5 +1,5 @@
 # python-kind: library
-"""ARR: declarations, temporary arrays, commands and IFS (ARR-003 to ARR-006)."""
+"""ARR: declarations, commands and IFS (ARR-003 to ARR-006)."""
 from __future__ import annotations
 
 __all__ = ["Arr003", "Arr004", "Arr005", "Arr006"]

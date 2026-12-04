@@ -1,5 +1,5 @@
 # python-kind: library
-"""STX: structure (STX-001 to STX-005, STX-001 to STX-005)."""
+"""STX: structure (STX-001 to STX-005)."""
 from __future__ import annotations
 
 __all__ = [

@@ -1,5 +1,5 @@
 # python-kind: library
-"""SEC: privileges, secrets and redirected output (SEC-003 to SEC-008)."""
+"""SEC: privileges, secrets and redirections (SEC-003 to SEC-008)."""
 from __future__ import annotations
 
 __all__ = [

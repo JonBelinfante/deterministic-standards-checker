@@ -1,5 +1,5 @@
 # python-kind: library
-"""WSP: spaces inside brackets and around operators (WSP-006 and WSP-005)."""
+"""WSP: spaces by brackets and operators (WSP-005 and WSP-006)."""
 from __future__ import annotations
 
 __all__ = ["Wsp005", "Wsp006"]

@@ -1,5 +1,5 @@
 # python-kind: library
-"""CFG: absolute paths and reading the environment (CFG-004 and CFG-005)."""
+"""CFG: absolute paths and environment reads (CFG-004 and CFG-005)."""
 from __future__ import annotations
 
 __all__ = [

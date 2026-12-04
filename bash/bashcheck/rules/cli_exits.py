@@ -1,5 +1,5 @@
 # python-kind: library
-"""CLI: option values, exit codes and diagnostics (CLI-004 and CLI-005)."""
+"""CLI: option values and exit codes (CLI-004 and CLI-005)."""
 from __future__ import annotations
 
 __all__ = ["Cli004", "Cli005", "SECOND_ARGUMENT"]

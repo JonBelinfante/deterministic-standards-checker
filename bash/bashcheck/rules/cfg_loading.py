@@ -1,5 +1,5 @@
 # python-kind: library
-"""CFG: required values and the configuration file (CFG-007 and CFG-008)."""
+"""CFG: required values and the config file (CFG-007 and CFG-008)."""
 from __future__ import annotations
 
 __all__ = ["Cfg007", "Cfg008"]

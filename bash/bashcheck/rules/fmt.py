@@ -2,9 +2,8 @@
 """FMT: how the code is laid out (FMT-001 to FMT-005).
 
 FMT-001, 002, 004 and 005 depend on where each line should be, which
-comes from the shared IndentPlan (bashcheck/layout.py). FMT-003 and 006
-to 008 look at the script directly.
-
+comes from the shared IndentPlan (bashcheck/layout.py). FMT-003 looks at
+the script directly.
 """
 from __future__ import annotations
 

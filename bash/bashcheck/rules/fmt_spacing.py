@@ -1,5 +1,5 @@
 # python-kind: library
-"""FMT: continued commands, arrays and case patterns (FMT-006 to FMT-008)."""
+"""FMT: commands, arrays and case patterns (FMT-006 to FMT-008)."""
 from __future__ import annotations
 
 __all__ = ["Fmt006", "Fmt007", "Fmt008", "THEN_OR_DO"]

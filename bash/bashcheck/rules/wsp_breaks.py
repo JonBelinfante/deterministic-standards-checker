@@ -1,5 +1,5 @@
 # python-kind: library
-"""WSP: line continuations and runs of spaces (WSP-007 and WSP-003)."""
+"""WSP: line continuations and runs of spaces (WSP-003 and WSP-007)."""
 from __future__ import annotations
 
 __all__ = ["Wsp003", "Wsp007"]

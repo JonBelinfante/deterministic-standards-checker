@@ -1,5 +1,5 @@
 # python-kind: library
-"""CLI: exit, option names and the canonical functions (CLI-006 to CLI-009)."""
+"""CLI: exit, option names, canonical code (CLI-006 to CLI-009)."""
 from __future__ import annotations
 
 __all__ = [
