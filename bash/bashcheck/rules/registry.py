@@ -11,7 +11,8 @@ from __future__ import annotations
 __all__ = ["RULE_CLASSES", "all_rules"]
 
 
-from bashcheck.rules.arr import Arr001, Arr002, Arr003, Arr004, Arr005, Arr006
+from bashcheck.rules.arr import Arr001, Arr002
+from bashcheck.rules.arr_declared import Arr003, Arr004, Arr005, Arr006
 from bashcheck.rules.ban import (
     Ban001,
     Ban002,
