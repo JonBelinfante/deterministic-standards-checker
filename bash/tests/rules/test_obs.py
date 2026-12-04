@@ -3,16 +3,8 @@
 import unittest
 
 from bashcheck.canonical import BLOCKS
-from bashcheck.rules.obs import (
-    Obs001,
-    Obs002,
-    Obs003,
-    Obs004,
-    Obs005,
-    Obs006,
-    Obs007,
-    Obs008,
-)
+from bashcheck.rules.obs import Obs001, Obs002, Obs003
+from bashcheck.rules.obs_traps import Obs004, Obs005, Obs006, Obs007, Obs008
 from tests.helpers import run_rule
 
 START = BLOCKS["start_run_log"].strip() + "\n"

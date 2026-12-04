@@ -63,16 +63,8 @@ from bashcheck.rules.nam import (
     Nam006,
     Nam007,
 )
-from bashcheck.rules.obs import (
-    Obs001,
-    Obs002,
-    Obs003,
-    Obs004,
-    Obs005,
-    Obs006,
-    Obs007,
-    Obs008,
-)
+from bashcheck.rules.obs import Obs001, Obs002, Obs003
+from bashcheck.rules.obs_traps import Obs004, Obs005, Obs006, Obs007, Obs008
 from bashcheck.rules.opt import Opt001, Opt002, Opt003, Opt004
 from bashcheck.rules.pip import Pip001, Pip002, Pip004, Pip005, Pip006
 from bashcheck.rules.plt import Plt001, Plt002, Plt003, Plt004, Plt005
