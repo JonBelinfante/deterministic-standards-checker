@@ -2,7 +2,8 @@
 """Tests for ARR-001 to ARR-006 (bashcheck/rules/arr.py)."""
 import unittest
 
-from bashcheck.rules.arr import Arr001, Arr002, Arr003, Arr004, Arr005, Arr006
+from bashcheck.rules.arr import Arr001, Arr002
+from bashcheck.rules.arr_declared import Arr003, Arr004, Arr005, Arr006
 from tests.helpers import run_rule
 
 

@@ -17,6 +17,8 @@ from bashcheck.rules.ban import (
     Ban005,
     Ban006,
     Ban007,
+)
+from bashcheck.rules.ban_input import (
     Ban008,
     Ban009,
     Ban010,

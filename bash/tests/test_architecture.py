@@ -356,7 +356,8 @@ def _allowed_by_prefix(module):
     if module.startswith("bashcheck.outline"):
         allowed = {"bashcheck.outline"}
     elif module.startswith("bashcheck.rules."):
-        allowed = RULE_FAMILY_MAY_IMPORT | {module}
+        shared = module.split("_")[0] + "_shared"
+        allowed = RULE_FAMILY_MAY_IMPORT | {module, shared}
     return allowed
 
 
@@ -436,6 +437,7 @@ class Dependencies(unittest.TestCase):
                         name.startswith("bashcheck.rules.")
                         and name != "bashcheck.rules.base"
                         and name != module
+                        and name != module.split("_")[0] + "_shared"
                     )
 
 

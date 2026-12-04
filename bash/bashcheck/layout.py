@@ -125,9 +125,8 @@ class IndentPlan:
         # Positions where an operator starts a line, in the order the
         # formatter finds them (FMT-004).
         self.operator_events: list[tuple[int, int]] = []
-        self._operator_lines = set()
-        self._indentation()
-        self._continuations()
+        _Indentation(self).add_all()
+        _Continuations(self).add_all()
 
     # -- facts about physical lines
     def indent(self, line: int) -> int:
@@ -204,21 +203,55 @@ class IndentPlan:
         return found
 
     # -- FMT-001 and FMT-002: bodies and closers
+
+    # -- FMT-004: continuation lines
+    def anchor(self, node: Node) -> int:
+        """Find the line a continuation of a node is indented from.
+
+        Args:
+            node: The node.
+
+        Returns:
+            The number of the line.
+        """
+        while node.parent is not None and node.parent.kind in _CHAINS:
+            items = chain_items(node.parent)
+            position = [item is node for item in items].index(True)
+            if (
+                position > 0
+                and node.line > items[position - 1].end_line
+                and self.first_on_line(node.line, node.col)
+            ):
+                break
+            node = node.parent
+        return node.line
+
+
+class _Indentation:
+    """The planning of the block indents of one `IndentPlan`.
+
+    Attributes:
+        plan: The plan that is filled in.
+    """
+
+    def __init__(self, plan: IndentPlan) -> None:
+        self.plan = plan
+
     def _expect(
         self, rule: str, line: int, col: int, want: int, what: str
     ) -> None:
-        if not self.first_on_line(line, col):
+        if not self.plan.first_on_line(line, col):
             return
-        self.exp[line] = want
+        self.plan.exp[line] = want
         if (
             rule != _CONTINUED
             and line > 1
-            and BROKEN_CONTINUATION.search(self.lines[line - 2])
+            and BROKEN_CONTINUATION.search(self.plan.lines[line - 2])
         ):
             # The line before ends "\ ", so this one reads as its
             # continuation.
             rule = _CONTINUED
-        self.expectations.append(Expectation(rule, line, want, what))
+        self.plan.expectations.append(Expectation(rule, line, want, what))
 
     def _body(self, statements, opener_line: int, what: str) -> None:
         for statement in statements:
@@ -226,26 +259,30 @@ class IndentPlan:
                 _BODY,
                 statement.line,
                 statement.col,
-                self.expected(opener_line) + 2,
+                self.plan.expected(opener_line) + 2,
                 what,
             )
 
     def _closer(self, pos, opener_line: int, word: str) -> None:
         self._expect(
-            _CLOSER, pos[0], pos[1], self.expected(opener_line), f"`{word}`"
+            _CLOSER,
+            pos[0],
+            pos[1],
+            self.plan.expected(opener_line),
+            f"`{word}`",
         )
 
-    def _indentation(self) -> None:
+    def add_all(self) -> None:
         """Plan the indent of commands, bodies and closers.
 
         These are FMT-001 and FMT-002: every top-level command, and the
         body and closer of each block, branch, loop and case.
         """
-        for statement in self.tree.script.body:
+        for statement in self.plan.tree.script.body:
             self._expect(
                 _BODY, statement.line, statement.col, 0, "a top-level command"
             )
-        for node in self.tree.walk():
+        for node in self.plan.tree.walk():
             self._indent_node(node)
 
     def _indent_node(self, node) -> None:
@@ -276,13 +313,15 @@ class IndentPlan:
                     _CLOSER,
                     branch.line,
                     branch.col,
-                    self.expected(opener),
+                    self.plan.expected(opener),
                     "`elif`",
                 )
             self._body(branch.body, branch.line, "a command in this branch")
         if node.else_body is not None:
             line, col = node.else_pos
-            self._expect(_CLOSER, line, col, self.expected(opener), "`else`")
+            self._expect(
+                _CLOSER, line, col, self.plan.expected(opener), "`else`"
+            )
             self._body(node.else_body, line, "a command in this branch")
         self._closer(node.close, opener, "fi")
 
@@ -292,7 +331,7 @@ class IndentPlan:
                 _BODY,
                 branch.line,
                 branch.col,
-                self.expected(opener) + 2,
+                self.plan.expected(opener) + 2,
                 "a case pattern",
             )
             self._body(
@@ -303,7 +342,7 @@ class IndentPlan:
                     _CLOSER,
                     branch.term_pos[0],
                     branch.term_pos[1],
-                    self.expected(branch.line) + 2,
+                    self.plan.expected(branch.line) + 2,
                     f"`{branch.terminator}`",
                 )
         self._closer(node.close, opener, "esac")
@@ -325,53 +364,43 @@ class IndentPlan:
                 _BODY,
                 element.line,
                 element.col,
-                self.expected(word.line) + 2,
+                self.plan.expected(word.line) + 2,
                 "an array element",
             )
         self._expect(
             _CLOSER,
             part.end_line,
             part.end_col,
-            self.expected(word.line),
+            self.plan.expected(word.line),
             "`)`",
         )
 
-    # -- FMT-004: continuation lines
-    def anchor(self, node: Node) -> int:
-        """Find the line a continuation of a node is indented from.
 
-        Args:
-            node: The node.
+class _Continuations:
+    """The planning of the continuation lines of one `IndentPlan`.
 
-        Returns:
-            The number of the line.
-        """
-        while node.parent is not None and node.parent.kind in _CHAINS:
-            items = chain_items(node.parent)
-            position = [item is node for item in items].index(True)
-            if (
-                position > 0
-                and node.line > items[position - 1].end_line
-                and self.first_on_line(node.line, node.col)
-            ):
-                break
-            node = node.parent
-        return node.line
+    Attributes:
+        plan: The plan that is filled in.
+    """
+
+    def __init__(self, plan: IndentPlan) -> None:
+        self.plan = plan
+        self._operator_lines = set()
 
     def _continuation_line(self, line: int, col: int, anchor: int) -> None:
-        want = self.expected(anchor) + 2
-        self.exp[line] = want
-        self.expectations.append(
+        want = self.plan.expected(anchor) + 2
+        self.plan.exp[line] = want
+        self.plan.expectations.append(
             Expectation(_CONTINUED, line, want, "a continuation line")
         )
 
-    def _continuations(self) -> None:
+    def add_all(self) -> None:
         """Plan the continuation lines (FMT-004).
 
         They are those of and-or lists, pipelines, simple commands and
         `for` lists. An operator first on its line has its own rule.
         """
-        for node in self.tree.walk():
+        for node in self.plan.tree.walk():
             if node.kind in _CHAINS:
                 self._chain_continuations(node)
             elif node.kind == "simple":
@@ -390,11 +419,11 @@ class IndentPlan:
         items = chain_items(node)
         for index in range(1, len(items)):
             op_line, op_col = node.op_pos[index - 1]
-            if self.first_on_line(op_line, op_col):
+            if self.plan.first_on_line(op_line, op_col):
                 self._operator_first(node, op_line)
             elif items[index].line > items[index - 1].end_line:
                 self._continuation_line(
-                    items[index].line, items[index].col, self.anchor(node)
+                    items[index].line, items[index].col, self.plan.anchor(node)
                 )
 
     def _simple_continuations(self, node) -> None:
@@ -414,7 +443,7 @@ class IndentPlan:
         latest = None
         for line, col, end in sorted(spans):
             if latest is not None and line > latest:
-                self._continuation_line(line, col, self.anchor(node))
+                self._continuation_line(line, col, self.plan.anchor(node))
             latest = end if latest is None else max(latest, end)
 
     def _list_continuations(self, node) -> None:
@@ -439,16 +468,16 @@ class IndentPlan:
             chain: The and-or list or pipeline.
             op_line: The line that starts with the operator.
         """
-        want = self.expected(self.anchor(chain)) + 2
-        self.exp[op_line] = want
+        want = self.plan.expected(self.plan.anchor(chain)) + 2
+        self.plan.exp[op_line] = want
         if op_line - 1 not in self._operator_lines:
-            before = self.lines[op_line - 2] if op_line >= 2 else ""
+            before = self.plan.lines[op_line - 2] if op_line >= 2 else ""
             content = before.rstrip(_BLANKS).removesuffix("\\").rstrip(_BLANKS)
-            self.operator_events.append(
+            self.plan.operator_events.append(
                 (op_line - 1, len(content.encode("utf-8")) + 1)
             )
-        got = self.leading(op_line)
+        got = self.plan.leading(op_line)
         if _TAB not in got and got != _SPACE * want:
-            self.operator_events.append((op_line, 1))
-        self.operator_events.append((op_line, len(got) + 1))
+            self.plan.operator_events.append((op_line, 1))
+        self.plan.operator_events.append((op_line, len(got) + 1))
         self._operator_lines.add(op_line)

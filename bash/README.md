@@ -200,7 +200,7 @@ Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repos
 |---|---|
 | `bashcheck/cli.py` | Arguments, output, exit codes. Nothing else. |
 | `bashcheck/orchestrator.py` | Runs the rules over the files and orders the findings. |
-| `bashcheck/rules/` | One class per rule, one module per family; `registry.py` lists them. |
+| `bashcheck/rules/` | One class per rule, one or more modules per family; `registry.py` lists them. |
 | `bashcheck/outline/` | The parser: text in, block tree out. A set of small modules (cursor, lexer, words, here-documents, one parser for each kind of command) joined by `parser.py`; it refuses more than 64 levels of nesting. |
 | `bashcheck/deadline.py` | The time limit: five seconds for each file. The only place that reads a clock. |
 | `bashcheck/trail.py` | The optional trail (`--trail FILE`): a record of every rule execution, rendered from the verdict. |
@@ -227,7 +227,7 @@ Each rule's text is split into clauses. Every clause has a passing and a failing
 
 1. Read the rule in `bashcheck/data/rules.json` (text, why, fix, tier scope). If the text leaves a case open, write the definition with an example and ask the standard's owner. What "compliant" means is the owner's decision (decision 010).
 2. Write the golden cases first, by hand: `testdata/golden/BSH-<FAMILY>-<NNN>/pass/*.sh` and `fail/*.sh`, each with a `.expected` file listing `line:col` of that rule's findings (empty for a pass). One pair per clause (`clauses.txt` is built by `tools/make_clauses.py` from the rows in `tools/clauses/`).
-3. Write the class in `bashcheck/rules/<family>.py`, named `Family` plus the number (BSH-ERR-004 is `Err004`). Subclass `Rule`, `TreeRule` or `CommandRule`, set `rule_id`, and return `Outcome(applicable, findings)`. Report where and what; the reason and fix come from the catalogue. Put shared facts in a named module, not inside a rule.
+3. Write the class in a module of its family, `bashcheck/rules/<family>.py` or `<family>_<topic>.py` (keep each under 500 lines; what a family's modules share goes in `<family>_shared.py`), named `Family` plus the number (BSH-ERR-004 is `Err004`). Subclass `Rule`, `TreeRule` or `CommandRule`, set `rule_id`, and return `Outcome(applicable, findings)`. Report where and what; the reason and fix come from the catalogue. Put shared facts in a named module, not inside a rule.
 4. Add it to `bashcheck/rules/registry.py`. A new shared module must be added to the allowed imports in `tests/test_architecture.py`.
 5. Add a test class in `tests/rules/test_<family>.py`: a passing case, failing cases, edge cases and applicability. Positions are 1-based lines and **byte** columns.
 6. Run `make py-test`. The tests that count rules (`tests/test_registry.py`, `tests/test_cli.py`) need their numbers updated. The reference scripts (`make py-run`) must stay at zero findings.

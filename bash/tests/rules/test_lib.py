@@ -8,13 +8,15 @@ import unittest
 
 from bashcheck.config import Thresholds
 from bashcheck.libraries import is_library_call
-from bashcheck.rules.cfg import Cfg005, Cfg008
-from bashcheck.rules.err import Err007
-from bashcheck.rules.flo import Flo006
-from bashcheck.rules.lib import Lib001, Lib002, Lib003, Lib004, Lib005
+from bashcheck.rules.cfg_loading import Cfg008
+from bashcheck.rules.cfg_paths import Cfg005
+from bashcheck.rules.err_recovery import Err007
+from bashcheck.rules.flo_loops import Flo006
+from bashcheck.rules.lib import Lib001, Lib002, Lib003
+from bashcheck.rules.lib_runtime import Lib004, Lib005
 from bashcheck.rules.obs import Obs002
 from bashcheck.rules.req import Req002
-from bashcheck.rules.stx import Stx101, Stx103
+from bashcheck.rules.stx_library import Stx101, Stx103
 from bashcheck.tier import missing_functions, tier_of
 from tests.helpers import TESTDATA, run_rule, source
 

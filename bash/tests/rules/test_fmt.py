@@ -9,16 +9,8 @@ import glob
 from pathlib import Path
 import unittest
 
-from bashcheck.rules.fmt import (
-    Fmt001,
-    Fmt002,
-    Fmt003,
-    Fmt004,
-    Fmt005,
-    Fmt006,
-    Fmt007,
-    Fmt008,
-)
+from bashcheck.rules.fmt import Fmt001, Fmt002, Fmt003, Fmt004, Fmt005
+from bashcheck.rules.fmt_spacing import Fmt006, Fmt007, Fmt008
 from tests.helpers import DATA, ROOT, TESTDATA, run_rules, where as rule_where
 
 FMT = {

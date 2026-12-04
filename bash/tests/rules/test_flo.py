@@ -3,18 +3,8 @@
 import unittest
 
 from bashcheck.config import Thresholds
-from bashcheck.rules.flo import (
-    Flo001,
-    Flo002,
-    Flo003,
-    Flo004,
-    Flo005,
-    Flo006,
-    Flo007,
-    Flo008,
-    Flo009,
-    Flo010,
-)
+from bashcheck.rules.flo import Flo001, Flo002, Flo003, Flo004, Flo005
+from bashcheck.rules.flo_loops import Flo006, Flo007, Flo008, Flo009, Flo010
 from tests.helpers import run_rule
 
 
