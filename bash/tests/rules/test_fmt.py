@@ -110,6 +110,10 @@ class Bodies(unittest.TestCase):
             [],
         )
 
+
+class BodiesAroundOtherLines(unittest.TestCase):
+    """Tests for FMT-001 on lines it leaves alone or measures apart."""
+
     def test_comments_are_not_checked_here(self):  # FMT-005
         self.assertEqual(found("f() {\n    # off\n  echo a\n}\n"), [])
 
