@@ -18,16 +18,8 @@ from bashcheck.rules.nam import (
     Nam006,
     Nam007,
 )
-from bashcheck.rules.stx import (
-    Stx001,
-    Stx002,
-    Stx003,
-    Stx004,
-    Stx005,
-    Stx101,
-    Stx102,
-    Stx103,
-)
+from bashcheck.rules.stx import Stx001, Stx002, Stx003, Stx004, Stx005
+from bashcheck.rules.stx_library import Stx101, Stx102, Stx103
 from bashcheck.rules.unu import Unu001, Unu002, Unu003
 from bashcheck.sources import SourceFile
 

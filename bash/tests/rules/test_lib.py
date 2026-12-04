@@ -16,7 +16,7 @@ from bashcheck.rules.lib import Lib001, Lib002, Lib003
 from bashcheck.rules.lib_runtime import Lib004, Lib005
 from bashcheck.rules.obs import Obs002
 from bashcheck.rules.req import Req002
-from bashcheck.rules.stx import Stx101, Stx103
+from bashcheck.rules.stx_library import Stx101, Stx103
 from bashcheck.tier import missing_functions, tier_of
 from tests.helpers import TESTDATA, run_rule, source
 

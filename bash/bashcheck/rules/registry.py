@@ -80,16 +80,8 @@ from bashcheck.rules.sec_commands import (
     Sec007,
     Sec008,
 )
-from bashcheck.rules.stx import (
-    Stx001,
-    Stx002,
-    Stx003,
-    Stx004,
-    Stx005,
-    Stx101,
-    Stx102,
-    Stx103,
-)
+from bashcheck.rules.stx import Stx001, Stx002, Stx003, Stx004, Stx005
+from bashcheck.rules.stx_library import Stx101, Stx102, Stx103
 from bashcheck.rules.sub import Sub001, Sub002, Sub003, Sub004, Sub005
 from bashcheck.rules.tir import Tir001, Tir002, Tir003, Tir004
 from bashcheck.rules.unu import Unu001, Unu002, Unu003
