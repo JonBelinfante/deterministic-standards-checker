@@ -555,8 +555,7 @@ class TheTrailHoldsNothingThatVaries(unittest.TestCase):
         ):
             self.assertIsNone(
                 re.search(
-                    r"(?<![A-Za-z0-9_.-])%s(?![A-Za-z0-9_.-])"
-                    % re.escape(name),
+                    rf"(?<![A-Za-z0-9_.-]){re.escape(name)}(?![A-Za-z0-9_.-])",
                     text,
                 ),
                 name,

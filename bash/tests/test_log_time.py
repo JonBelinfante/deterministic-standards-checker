@@ -20,7 +20,14 @@ from bashcheck.canonical import BLOCKS
 from tests.helpers import need, needs
 from tests.helpers import BASH
 
-STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(\d{3})Z INFO hello$")
+STAMP = re.compile(
+    r"""
+        ^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)   # the date and time
+        \.(\d{3})Z\   # the milliseconds
+        INFO\ hello$
+    """,
+    re.VERBOSE,
+)
 
 
 @needs(BASH, "Bash 5.0 or later (on macOS: brew install bash)")

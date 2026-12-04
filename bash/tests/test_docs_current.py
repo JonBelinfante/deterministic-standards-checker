@@ -84,8 +84,12 @@ COUNTS = (
     (
         "rules",
         re.compile(
-            r"\b(\d{3}) (?:rules?|rule classes|rule texts)\b(?! "
-            r"for every tier)"
+            r"""
+                \b(\d{3})\   # a count of three digits
+                (?:rules?|rule\ classes|rule\ texts)\b
+                (?!\ for\ every\ tier)
+            """,
+            re.VERBOSE,
         ),
     ),
     ("rules", re.compile(r"rules checked (\d{3}) of (\d{3})")),
@@ -97,7 +101,13 @@ COUNTS = (
     ("standard", re.compile(r'"standardVersion":\s*(\d+)')),
     (
         "standard",
-        re.compile(r"Built\. Version \d+\.\d+\.\d+, standard version (\d+)"),
+        re.compile(
+            r"""
+                Built\.\ Version\ \d+\.\d+\.\d+,\   # the checker's version
+                standard\ version\ (\d+)
+            """,
+            re.VERBOSE,
+        ),
     ),  # the status row of the README
 )
 
@@ -211,7 +221,7 @@ def links_that_do_not_resolve(base: str, text: str) -> list[str]:
     for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
         if link.startswith(("http://", "https://", "mailto:")):
             continue
-        if not os.path.exists(os.path.normpath(str(Path(base, link)))):
+        if not Path(os.path.normpath(str(Path(base, link)))).exists():
             broken.append(link)
     return broken
 
