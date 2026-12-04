@@ -71,7 +71,8 @@ class EveryRuleHasPassAndFailCases(unittest.TestCase):
                 with self.subTest(rule=rule.rule_id, kind=kind):
                     self.assertTrue(
                         cases,
-                        f"{rule.rule_id} has no {kind} case in testdata/golden",
+                        f"{rule.rule_id} has no {kind} case in "
+                        "testdata/golden",
                     )
 
     def test_a_pass_case_has_no_findings_recorded_and_a_fail_case_has_some(
