@@ -1,28 +1,42 @@
 #!/usr/bin/env python3
-# python-kind: library
-"""Run the bundled Docker Compose checker on files, after checking the
-file's SHA-256 (decision 012, as decision 019).
+# python-kind: script
+"""Run the bundled Docker Compose checker after checking its SHA-256.
 
-    check.py [--root DIR] [--env-file FILE] [--plan] FILE...   JSON verdict (or, with --plan, findings grouped by stage and rule)
-    check.py --hook                                          read a tool-call record on stdin; check a written .yaml or .yml
-                                                             file when COMPOSECHECK_HOOK=1
-    check.py --verify SHA256                                 compare composecheck.pyz with the checksum published in the
-                                                             GitHub Release notes
+This is decision 012, as decision 019.
+
+Usage:
+    check.py [--root DIR] [--env-file FILE] [--plan] FILE...
+        JSON verdict (or, with --plan, the findings grouped by stage and
+        rule).
+    check.py --hook
+        read a tool-call record on stdin; check a written .yaml or
+        .yml file when COMPOSECHECK_HOOK=1.
+    check.py --verify SHA256
+        compare composecheck.pyz with the checksum published in the
+        GitHub Release notes.
+
+Exit codes:
+    0  every file conforms.
+    1  a file does not conform.
+    2  a usage or input error.
+    3  the checker did not run, or a missing or altered checker file.
 
 The checker's output is passed through unchanged, so the bytes equal the
 command line's. --plan and --hook only regroup or select; they add no
-rule. Exit codes are the checker's (0 conforms, 1 does not, 2 usage or
-input error, 3 the checker did not run); a missing or altered checker
-file is 3. The digest is written into this file at build time and must
-also match the checksum file beside the checker, so replacing the
-checker takes two changes. This catches damage and a careless swap; it
-is not protection against someone who can rewrite this whole folder.
+rule. The exit codes are the checker's. The digest is written into this
+file at build time and must also match the checksum file beside the
+checker, so replacing the checker takes two changes. This catches damage
+and a careless swap; it is not protection against someone who can
+rewrite this whole folder.
 """
+from __future__ import annotations
+
 import hashlib
 import json
 import os
 import subprocess
 import sys
+from typing import NamedTuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECKER = os.path.join(HERE, "composecheck.pyz")
@@ -31,20 +45,52 @@ STAGE_NAMES = {1: "Input", 2: "Format", 3: "Structure", 4: "Constructs"}
 # Written into this file by tools/build_plugin.py. In the source tree it
 # stays "unbuilt", which never matches.
 EXPECTED_SHA256 = "unbuilt"
+EXIT_USAGE = 2
+EXIT_INTERNAL = 3
+_DIGEST_LENGTH = 64
+_LAST_STAGE = 4
+
+
+class _Arguments(NamedTuple):
+    """The options and files of a check."""
+
+    root: str
+    env_file: str | None
+    show_plan: bool
+    files: list[str]
 
 
 def checker_is_intact() -> bool:
+    """Say whether the checker file is the one this wrapper holds.
+
+    Returns:
+        True if it matches the checksum beside it and the one written
+        here.
+    """
     try:
-        with open(CHECKER, "rb") as f:
-            actual = hashlib.sha256(f.read()).hexdigest()
-        with open(CHECKER + ".sha256", encoding="utf-8") as f:
-            beside = f.read().split()[0]
+        with open(CHECKER, "rb") as handle:
+            actual = hashlib.sha256(handle.read()).hexdigest()
+        with open(CHECKER + ".sha256", encoding="utf-8") as handle:
+            beside = handle.read().split()[0]
     except (OSError, IndexError):
         return False
     return actual == beside == EXPECTED_SHA256
 
 
-def run_checker(root: str, env_file, files: list, form: str):
+def run_checker(
+    root: str, env_file: str | None, files: list[str], form: str
+) -> subprocess.CompletedProcess[str]:
+    """Run the checker on files.
+
+    Args:
+        root: The directory that paths are relative to.
+        env_file: The env file to pass on, or None.
+        files: The files to check.
+        form: The format of the verdict, `text` or `json`.
+
+    Returns:
+        The finished process, with its output.
+    """
     command = [
         sys.executable,
         "-B",
@@ -61,66 +107,89 @@ def run_checker(root: str, env_file, files: list, form: str):
     return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
-def verify(arguments: list) -> int:
-    """Compare the checker file with a checksum the caller got from outside this folder (the Release notes)."""
+def verify(arguments: list[str]) -> int:
+    """Compare the checker file with a published checksum.
+
+    The caller got the checksum from outside this folder (the Release
+    notes).
+
+    Args:
+        arguments: The arguments after `--verify`.
+
+    Returns:
+        The exit code.
+    """
     published = arguments[0].strip().lower() if len(arguments) == 1 else ""
-    if len(published) != 64 or any(
-        c not in "0123456789abcdef" for c in published
+    if len(published) != _DIGEST_LENGTH or any(
+        char not in "0123456789abcdef" for char in published
     ):
         sys.stderr.write(
-            "usage: check.py --verify SHA256   (64 hexadecimal digits, from the GitHub Release notes)\n"
+            "usage: check.py --verify SHA256   (64 hexadecimal "
+            "digits, from the GitHub Release notes)\n"
         )
-        return 2
+        return EXIT_USAGE
     try:
-        with open(CHECKER, "rb") as f:
-            actual = hashlib.sha256(f.read()).hexdigest()
+        with open(CHECKER, "rb") as handle:
+            actual = hashlib.sha256(handle.read()).hexdigest()
     except OSError:
         sys.stderr.write("check.py: composecheck.pyz is missing\n")
-        return 3
+        return EXIT_INTERNAL
     if actual != published:
         sys.stderr.write(
-            f"check.py: composecheck.pyz is {actual}, not the published {published}\n"
+            f"check.py: composecheck.pyz is {actual}, not the published "
+            f"{published}\n"
         )
-        return 3
+        return EXIT_INTERNAL
     sys.stdout.write(
         f"composecheck.pyz matches the published SHA-256 {actual}\n"
     )
     return 0
 
 
-def plan(verdict: dict) -> str:
-    with open(STAGES, encoding="utf-8") as f:
-        stages = json.load(f)
+def plan(verdict: dict[str, object]) -> str:
+    """Group the findings of a verdict by stage and rule.
+
+    Args:
+        verdict: The checker's JSON verdict.
+
+    Returns:
+        The text of the plan.
+    """
+    with open(STAGES, encoding="utf-8") as handle:
+        stages = json.load(handle)
     groups = {}
     for file in verdict["files"]:
         for finding in file["findings"]:
-            key = (stages.get(finding["rule"], 4), finding["rule"])
+            key = (stages.get(finding["rule"], _LAST_STAGE), finding["rule"])
             groups.setdefault(key, []).append((file["path"], finding))
     lines = [
-        f"Result: {verdict['result']}. Fix one group, then run the check again."
+        f"Result: {verdict['result']}. Fix one group, then run the check "
+        "again."
     ]
     for (stage, rule), items in sorted(groups.items()):
         first = items[0][1]
         lines.append(
-            f"\nStage {stage} ({STAGE_NAMES[stage]}) {rule}: {len(items)} finding(s)"
+            f"\nStage {stage} ({STAGE_NAMES[stage]}) {rule}: "
+            f"{len(items)} finding(s)"
         )
         lines.append(f"  Fix: {first['fix']}")
         for path, finding in items:
             where = finding["location"]
             lines.append(
-                f"  {path}:{where['line']}:{where['column']}  {finding['detail']}"
+                f"  {path}:{where['line']}:{where['column']}  "
+                f"{finding['detail']}"
             )
     return "\n".join(lines) + "\n"
 
 
 def hook() -> int:
-    if os.environ.get("COMPOSECHECK_HOOK") != "1":
-        return 0
-    try:
-        path = json.load(sys.stdin)["tool_input"]["file_path"]
-    except (ValueError, KeyError, TypeError):
-        return 0
-    if not path.endswith((".yaml", ".yml")) or not os.path.isfile(path):
+    """Check the Compose file that a tool call has written.
+
+    Returns:
+        0 if there is nothing to report, 2 with the findings on stderr.
+    """
+    path = _hooked_file()
+    if path is None:
         return 0
     result = run_checker(
         os.path.dirname(path), None, [os.path.basename(path)], "text"
@@ -128,35 +197,42 @@ def hook() -> int:
     if result.returncode == 0:
         return 0
     sys.stderr.write(result.stdout or result.stderr)
-    return 2
+    return EXIT_USAGE
 
 
-def main(argv: list) -> int:
-    if argv[:1] == ["--verify"]:
-        return verify(argv[1:])
-    if not checker_is_intact():
-        sys.stderr.write(
-            "check.py: composecheck.pyz is missing or does not match composecheck.pyz.sha256\n"
-        )
-        return 3
-    if argv == ["--hook"]:
-        return hook()
-    root, env_file, show_plan, files = os.getcwd(), None, False, []
-    args = iter(argv)
-    for arg in args:
-        if arg == "--root":
-            root = next(args, "")
-        elif arg == "--env-file":
-            env_file = next(args, "")
-        elif arg == "--plan":
-            show_plan = True
-        else:
-            files.append(arg)
+def _hooked_file() -> str | None:
+    """Find the YAML file that the hook should check.
+
+    Returns:
+        Its path, or None if the hook is off or there is no such file.
+    """
+    path = ""
+    if os.environ.get("COMPOSECHECK_HOOK") == "1":
+        try:
+            path = json.load(sys.stdin)["tool_input"]["file_path"]
+        except (ValueError, KeyError, TypeError):
+            path = ""
+    if not path.endswith((".yaml", ".yml")) or not os.path.isfile(path):
+        return None
+    return path
+
+
+def check(arguments: list[str]) -> int:
+    """Check the files named on the command line.
+
+    Args:
+        arguments: The arguments of the run.
+
+    Returns:
+        The exit code.
+    """
+    root, env_file, show_plan, files = _read_arguments(arguments)
     if not files or not root:
         sys.stderr.write(
-            "usage: check.py [--root DIR] [--env-file FILE] [--plan] FILE...\n"
+            "usage: check.py [--root DIR] [--env-file FILE] [--plan] "
+            "FILE...\n"
         )
-        return 2
+        return EXIT_USAGE
     result = run_checker(root, env_file, files, "json")
     if show_plan and result.returncode in (0, 1):
         sys.stdout.write(plan(json.loads(result.stdout)))
@@ -166,5 +242,56 @@ def main(argv: list) -> int:
     return result.returncode
 
 
+def _read_arguments(
+    arguments: list[str],
+) -> _Arguments:
+    """Read the options and files of a check.
+
+    Args:
+        arguments: The arguments of the run.
+
+    Returns:
+        The root, the env file or None, whether to plan, and the files.
+    """
+    root, env_file, show_plan, files = os.getcwd(), None, False, []
+    remaining = iter(arguments)
+    for argument in remaining:
+        if argument == "--root":
+            root = next(remaining, "")
+        elif argument == "--env-file":
+            env_file = next(remaining, "")
+        elif argument == "--plan":
+            show_plan = True
+        else:
+            files.append(argument)
+    return _Arguments(root, env_file, show_plan, files)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the wrapper.
+
+    Args:
+        argv: The arguments of the run, or None for those of the
+            process.
+
+    Returns:
+        The exit code.
+    """
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--verify"]:
+        code = verify(argv[1:])
+    elif not checker_is_intact():
+        sys.stderr.write(
+            "check.py: composecheck.pyz is missing or does not match "
+            "composecheck.pyz.sha256\n"
+        )
+        code = EXIT_INTERNAL
+    elif argv == ["--hook"]:
+        code = hook()
+    else:
+        code = check(argv)
+    return code
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())
