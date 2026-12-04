@@ -298,13 +298,6 @@ class TheLastBranches(unittest.TestCase):
     (decision 027, branch coverage).
     """
 
-    def rule(self, rule_id, text, path="x.sh"):
-        return (
-            run_rule(BY_ID[rule_id], text, path)
-            if path != "x.sh"
-            else run_rule(BY_ID[rule_id], text)
-        )
-
     def test_a_for_header_after_non_ascii_text_is_placed_by_bytes(self):
         """Check a for header after non ascii text is placed by bytes.
 
@@ -372,6 +365,17 @@ class TheLastBranches(unittest.TestCase):
         self.assertEqual(
             [node.kind for node in parse("echo $[a[1]]\n").walk()],
             ["script", "simple"],
+        )
+
+
+class TheLastRuleBranches(unittest.TestCase):
+    """Test the other sides that need one rule run on a script."""
+
+    def rule(self, rule_id, text, path="x.sh"):
+        return (
+            run_rule(BY_ID[rule_id], text, path)
+            if path != "x.sh"
+            else run_rule(BY_ID[rule_id], text)
         )
 
     def test_mapfile_with_no_array_name_names_no_array(self):
