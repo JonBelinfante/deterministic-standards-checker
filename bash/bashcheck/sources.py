@@ -27,7 +27,7 @@ import contextlib
 from functools import cached_property
 import hashlib
 import os
-from typing import Callable
+from typing import Callable, Protocol
 
 from bashcheck.layout import IndentPlan
 import bashcheck.outline as outline
@@ -250,7 +250,20 @@ class SourceFile:
         )
 
 
-Reader = Callable[[str], bytes]
+class Reader(Protocol):
+    """Something that reads a file, as `read_file` does."""
+
+    def __call__(self, name: str, /) -> bytes:
+        """Read the bytes of a file.
+
+        Args:
+            name: The name of the file.
+
+        Returns:
+            The bytes.
+        """
+
+
 Writer = Callable[[str, bytes], None]
 Remover = Callable[[str], None]
 
