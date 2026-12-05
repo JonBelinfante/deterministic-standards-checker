@@ -63,7 +63,10 @@ class Hdc003Rule(unittest.TestCase):
     def test_both_patterns_accept_exactly_upper_snake_case(self):
         for name, expected in short_upper_names():
             self.assertEqual(
-                [bool(p.match(name)) for p in (UPPER_SNAKE, nam.UPPER_SNAKE)],
+                [
+                    bool(each.match(name))
+                    for each in (UPPER_SNAKE, nam.UPPER_SNAKE)
+                ],
                 [expected, expected],
                 name,
             )
