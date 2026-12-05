@@ -21,12 +21,11 @@ product. What it deliberately leaves alone:
 from __future__ import annotations
 import glob
 import json
-import os
 from pathlib import Path
 import re
 import unittest
 
-from tests.helpers import ROOT
+from tests.helpers import lexical_absolute, ROOT
 
 REPOSITORY = str(Path(ROOT).parent)
 
@@ -221,7 +220,7 @@ def links_that_do_not_resolve(base: str, text: str) -> list[str]:
     for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
         if link.startswith(("http://", "https://", "mailto:")):
             continue
-        if not Path(os.path.normpath(str(Path(base, link)))).exists():
+        if not Path(lexical_absolute(str(Path(base, link)))).exists():
             broken.append(link)
     return broken
 

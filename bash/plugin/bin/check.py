@@ -38,7 +38,29 @@ from pathlib import Path
 import subprocess
 import sys
 
-HERE = str(Path(os.path.abspath(__file__)).parent)
+
+def _lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
+
+
+HERE = str(Path(_lexical_absolute(__file__)).parent)
 CHECKER = str(Path(HERE, "bashcheck.pyz"))
 STAGES = str(Path(HERE).parent / "data" / "stages.json")
 STAGE_NAMES = {1: "Input", 2: "Format", 3: "Structure", 4: "Constructs"}

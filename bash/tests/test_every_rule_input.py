@@ -25,7 +25,7 @@ from unittest import mock
 
 from bashcheck import cli
 from bashcheck.catalogue import DEFAULT_PATH
-from tests.helpers import TESTDATA, read_bytes
+from tests.helpers import TESTDATA, lexical_absolute, read_bytes
 
 
 def samples():
@@ -105,7 +105,7 @@ class EveryRuleSafety(unittest.TestCase):
         real_open = builtins.open
 
         def spy(file, *args, **kwargs):
-            opened.append(os.path.abspath(str(file)))
+            opened.append(lexical_absolute(str(file)))
             return real_open(file, *args, **kwargs)
 
         with (
@@ -121,8 +121,8 @@ class EveryRuleSafety(unittest.TestCase):
         self.assertEqual(err, "")
         self.assertLessEqual(
             set(opened),
-            {os.path.abspath(path) for path in self.paths}
-            | {os.path.abspath(str(DEFAULT_PATH))},
+            {lexical_absolute(path) for path in self.paths}
+            | {lexical_absolute(str(DEFAULT_PATH))},
         )
         self.assertEqual(sorted(os.listdir(self.dir.name)), self.before)
 

@@ -18,6 +18,7 @@ __all__ = [
     "find_bash",
     "in_ci",
     "is_bash_5_or_later",
+    "lexical_absolute",
     "need",
     "needs",
     "read",
@@ -51,6 +52,27 @@ _UTF8 = "utf-8"
 _BASH_5 = 500
 
 _PROBE_SECONDS = 600
+
+
+def lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
 
 
 def in_ci() -> bool:

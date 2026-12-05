@@ -371,7 +371,7 @@ def check_trail_path(trail: str, files: list[str]) -> None:
     here = _lexical_absolute(trail)
     if any(_lexical_absolute(name) == here for name in files):
         raise InputError(f"the trail file {trail} is one of the input files")
-    if not os.path.isdir(os.path.dirname(here)):
+    if not os.path.isdir(Path(here).parent):
         raise InputError(
             f"cannot write the trail {trail}: its folder does not exist"
         )
