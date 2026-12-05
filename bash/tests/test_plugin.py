@@ -357,6 +357,19 @@ class TheWrapper(BuiltPlugin):
             self.hook("hello.sh", BASHCHECK_HOOK="1").returncode, 0
         )
 
+    def test_the_hook_does_nothing_when_the_path_is_not_text(self):
+        for given in ({"file_path": None}, {"file_path": 7}, {}):
+            with self.subTest(given=given):
+                result = self.run_check(
+                    "--hook",
+                    stdin=json.dumps({"tool_input": given}),
+                    env={"BASHCHECK_HOOK": "1"},
+                )
+                self.assertEqual(
+                    (result.returncode, result.stdout, result.stderr),
+                    (0, "", ""),
+                )
+
     def test_the_hook_ignores_other_files_and_bad_records(self):
         self.assertEqual(
             self.run_check(

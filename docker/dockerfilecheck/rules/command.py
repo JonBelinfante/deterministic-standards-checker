@@ -14,7 +14,6 @@ from dockerfilecheck.rules.base import (
     InstructionRule,
     Outcome,
     StageRule,
-    override,
 )
 from dockerfilecheck.shellfacts import SHELL_PROGRAMS
 from dockerfilecheck.sources import SourceFile
@@ -29,7 +28,6 @@ class Cmd001(InstructionRule):
     rule_id = "DKF-CMD-001"
     keyword = START
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -37,6 +35,17 @@ class Cmd001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-CMD-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if instruction.form == EXEC:
             return Outcome(True)
         return Outcome(
@@ -64,7 +73,6 @@ class Cmd002(InstructionRule):
     rule_id = "DKF-CMD-002"
     keyword = START
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -72,6 +80,17 @@ class Cmd002(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-CMD-002.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         words = instruction.json
         if words is None:
             return Outcome()
@@ -94,10 +113,19 @@ class Cmd003(StageRule):
 
     rule_id = "DKF-CMD-003"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-CMD-003.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = []
         applicable = False
         for name in START:

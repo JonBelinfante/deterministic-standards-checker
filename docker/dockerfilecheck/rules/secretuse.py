@@ -20,7 +20,6 @@ from dockerfilecheck.rules.base import (
     Finding,
     InstructionRule,
     Outcome,
-    override,
 )
 from dockerfilecheck.sensitive import is_literal, is_sensitive
 from dockerfilecheck.shellfacts import call, commands
@@ -130,7 +129,6 @@ class Sec005(InstructionRule):
     rule_id = "DKF-SEC-005"
     keyword = COMMAND_INSTRUCTIONS
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -138,6 +136,17 @@ class Sec005(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-SEC-005.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = []
         for command in commands(instruction):
             found += _command_findings(command)

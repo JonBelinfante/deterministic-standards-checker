@@ -30,7 +30,7 @@ from dockerfilecheck.parser.tree import (
     ShellCommand,
     Stage,
 )
-from dockerfilecheck.rules.base import Finding, Outcome, RunRule, override
+from dockerfilecheck.rules.base import Finding, Outcome, RunRule
 from dockerfilecheck.shellfacts import (
     call,
     calls,
@@ -69,7 +69,6 @@ class Run001(RunRule):
 
     rule_id = "DKF-RUN-001"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -77,6 +76,17 @@ class Run001(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         count = len(commands(instruction))
         if count <= COMMAND_LIMIT:
             return Outcome(True)
@@ -98,7 +108,6 @@ class Run002(RunRule):
 
     rule_id = "DKF-RUN-002"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -106,6 +115,17 @@ class Run002(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-002.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = []
         constructs = instruction.shell.constructs if instruction.shell else ()
         for construct in constructs:
@@ -128,7 +148,6 @@ class Run003(RunRule):
 
     rule_id = "DKF-RUN-003"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -136,6 +155,17 @@ class Run003(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-003.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         constructs = instruction.shell.constructs if instruction.shell else ()
         found = [
             Finding(item.line, item.column, "this RUN has a here-document")
@@ -150,7 +180,6 @@ class Run004(RunRule):
 
     rule_id = "DKF-RUN-004"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -158,6 +187,17 @@ class Run004(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-004.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = [
             at(right, "a pipe runs its input in a shell")
             for _, right in pipes(instruction)
@@ -188,7 +228,6 @@ class Run005(RunRule):
 
     rule_id = "DKF-RUN-005"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -196,6 +235,17 @@ class Run005(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-005.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return _uses(instruction, "eval", "this RUN uses eval")
 
 
@@ -204,7 +254,6 @@ class Run006(RunRule):
 
     rule_id = "DKF-RUN-006"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -212,6 +261,17 @@ class Run006(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-006.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return _uses(instruction, "sudo", "this RUN uses sudo")
 
 
@@ -220,7 +280,6 @@ class Run007(RunRule):
 
     rule_id = "DKF-RUN-007"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -228,6 +287,17 @@ class Run007(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-007.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return _uses(instruction, "cd", "this RUN uses cd; use WORKDIR")
 
 
@@ -251,7 +321,6 @@ class Run008(RunRule):
 
     rule_id = "DKF-RUN-008"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -259,6 +328,17 @@ class Run008(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-008.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         fetches = _fetches(instruction)
         if not fetches:
             return Outcome()
@@ -275,7 +355,6 @@ class Run009(RunRule):
 
     rule_id = "DKF-RUN-009"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -283,6 +362,17 @@ class Run009(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-RUN-009.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         pairs = pipes(instruction)
         if not pairs:
             return Outcome()

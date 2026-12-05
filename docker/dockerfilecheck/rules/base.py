@@ -23,7 +23,6 @@ __all__ = [
     "TreeRule",
     "judge_instructions",
     "merge",
-    "override",
 ]
 
 from abc import ABC, abstractmethod
@@ -73,23 +72,6 @@ class Outcome:
 
     applicable: bool = False
     findings: list[Finding] = field(default_factory=list)
-
-
-def override(
-    method: Callable[..., Outcome],
-) -> Callable[..., Outcome]:
-    """Mark a method that overrides a hook of a base class.
-
-    This is `typing.override` for Python 3.9, which the checker still
-    supports. The hook is documented once, in the base class.
-
-    Args:
-        method: The method.
-
-    Returns:
-        The method, unchanged.
-    """
-    return method
 
 
 def merge(outcomes: list[Outcome]) -> Outcome:

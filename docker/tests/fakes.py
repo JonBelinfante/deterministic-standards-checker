@@ -17,7 +17,7 @@ __all__ = [
 ]
 
 from dockerfilecheck.catalogue import Catalogue
-from dockerfilecheck.rules.base import Finding, Outcome, Rule, override
+from dockerfilecheck.rules.base import Finding, Outcome, Rule
 from dockerfilecheck.sources import SourceFile
 
 TEST = "TEST"
@@ -97,8 +97,15 @@ class Fixed(Rule):
         self.outcome = outcome
         self.calls: list[str] = []
 
-    @override
     def check_source(self, source: SourceFile) -> Outcome:
+        """Judge the file as this fake does.
+
+        Args:
+            source: The file.
+
+        Returns:
+            The outcome it was given.
+        """
         self.calls.append(source.path)
         return self.outcome
 
@@ -118,8 +125,15 @@ class Raises(Rule):
         """
         self.rule_id = rule_id
 
-    @override
     def check_source(self, source: SourceFile) -> Outcome:
+        """Judge the file as this fake does.
+
+        Args:
+            source: The file.
+
+        Returns:
+            Nothing: it always raises.
+        """
         raise ValueError("a defect in the rule")
 
 
@@ -168,8 +182,15 @@ class Advances(Rule):
         self.clock = clock
         self.step = step
 
-    @override
     def check_source(self, source: SourceFile) -> Outcome:
+        """Judge the file as this fake does.
+
+        Args:
+            source: The file.
+
+        Returns:
+            An outcome that applies, with no finding.
+        """
         self.clock.now += self.step
         return Outcome(True)
 

@@ -199,6 +199,8 @@ def _hooked_file() -> str | None:
             path = json.load(sys.stdin)["tool_input"]["file_path"]
         except (ValueError, KeyError, TypeError):
             path = ""
+    if not isinstance(path, str):
+        return None
     name = os.path.basename(path)
     if not _is_dockerfile(name) or not os.path.isfile(path):
         return None

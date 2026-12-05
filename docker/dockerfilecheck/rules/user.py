@@ -14,7 +14,6 @@ from dockerfilecheck.rules.base import (
     Finding,
     Outcome,
     StageRule,
-    override,
 )
 from dockerfilecheck.sources import SourceFile
 
@@ -28,10 +27,19 @@ class User001(StageRule):
     rule_id = "DKF-USER-001"
     final_only = True
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-USER-001.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if any(
             instruction.name == USER for instruction in stage.instructions
         ):
@@ -55,10 +63,19 @@ class User002(StageRule):
     rule_id = "DKF-USER-002"
     final_only = True
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-USER-002.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         users = [
             instruction
             for instruction in stage.instructions

@@ -14,7 +14,6 @@ from dockerfilecheck.rules.base import (
     InstructionRule,
     Outcome,
     TreeRule,
-    override,
 )
 from dockerfilecheck.sources import SourceFile
 from dockerfilecheck.stages import copy_source
@@ -28,10 +27,18 @@ class Stage001(TreeRule):
 
     rule_id = "DKF-STAGE-001"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-STAGE-001.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         named = [
             stage for stage in dockerfile.stages if stage.name is not None
         ]
@@ -62,7 +69,6 @@ class Stage002(InstructionRule):
     rule_id = "DKF-STAGE-002"
     keyword = "COPY"
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -70,6 +76,17 @@ class Stage002(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-STAGE-002.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         kind, _ = copy_source(dockerfile, stage, instruction)
         if kind == NO_FLAG:
             return Outcome()

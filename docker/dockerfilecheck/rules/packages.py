@@ -28,7 +28,7 @@ from dockerfilecheck.parser.tree import (
     ShellCommand,
     Stage,
 )
-from dockerfilecheck.rules.base import Finding, Outcome, RunRule, override
+from dockerfilecheck.rules.base import Finding, Outcome, RunRule
 from dockerfilecheck.shellfacts import calls, operands
 from dockerfilecheck.sources import SourceFile
 
@@ -121,7 +121,6 @@ class Pkg001(RunRule):
 
     rule_id = "DKF-PKG-001"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -129,6 +128,17 @@ class Pkg001(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         installs = apt_installs(instruction)
         return Outcome(
             bool(installs),
@@ -153,7 +163,6 @@ class Pkg002(RunRule):
 
     rule_id = "DKF-PKG-002"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -161,6 +170,17 @@ class Pkg002(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-002.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         installs = apt_installs(instruction)
         if not installs:
             return Outcome()
@@ -183,7 +203,6 @@ class Pkg003(RunRule):
 
     rule_id = "DKF-PKG-003"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -191,6 +210,17 @@ class Pkg003(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-003.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         updates = [
             command
             for command, args in calls(instruction, APT)
@@ -222,7 +252,6 @@ class Pkg004(RunRule):
 
     rule_id = "DKF-PKG-004"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -230,6 +259,17 @@ class Pkg004(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-004.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         installs = [
             (command, args)
             for command, args in calls(instruction, "pip")
@@ -254,7 +294,6 @@ class Pkg005(RunRule):
 
     rule_id = "DKF-PKG-005"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -262,6 +301,17 @@ class Pkg005(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-005.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         npm = [
             (command, args)
             for command, args in calls(instruction, "npm")
@@ -280,7 +330,6 @@ class Pkg006(RunRule):
 
     rule_id = "DKF-PKG-006"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -288,6 +337,17 @@ class Pkg006(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-006.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         adds = [
             (command, args)
             for command, args in calls(instruction, "apk")
@@ -324,7 +384,6 @@ class Pkg007(RunRule):
 
     rule_id = "DKF-PKG-007"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -332,6 +391,17 @@ class Pkg007(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-PKG-007.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         judged = [
             (command, args)
             for command, args in calls(instruction, "go")

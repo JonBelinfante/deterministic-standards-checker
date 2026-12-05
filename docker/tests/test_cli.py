@@ -23,7 +23,7 @@ from dockerfilecheck.exits import (
     EXIT_DOES_NOT_CONFORM,
     EXIT_INPUT_ERROR,
 )
-from dockerfilecheck.rules.base import Finding, Outcome, Rule, override
+from dockerfilecheck.rules.base import Finding, Outcome, Rule
 from dockerfilecheck.rules.registry import RULES
 from dockerfilecheck.version import __version__
 from tests.fakes import catalogue, entry
@@ -35,24 +35,42 @@ class Flags(Rule):
     """A rule that reports line 2 of any file."""
     rule_id = "DKF-TEST-001"
 
-    @override
     def check_source(self, source):
+        """Judge the file against DKF-TEST-001.
+
+        Args:
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(True, [Finding(2, 1, "the second line is wrong")])
 
 
 class _Quiet(Rule):
     rule_id = "DKF-TEST-001"
 
-    @override
     def check_source(self, source):
+        """Judge the file against DKF-TEST-001.
+
+        Args:
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(True)
 
 
 class _Defect(Rule):
     rule_id = "DKF-TEST-001"
 
-    @override
     def check_source(self, source):
+        """Judge the file against DKF-TEST-001.
+
+        Args:
+            source: The file.
+        """
         raise RuntimeError("boom")
 
 

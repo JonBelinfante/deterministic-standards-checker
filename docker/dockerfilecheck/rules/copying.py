@@ -28,7 +28,6 @@ from dockerfilecheck.rules.base import (
     InstructionRule,
     Outcome,
     StageRule,
-    override,
 )
 from dockerfilecheck.rules.packages import PIP_VALUE_OPTIONS
 from dockerfilecheck.shellfacts import calls, operands
@@ -84,7 +83,6 @@ class Copy001(InstructionRule):
     rule_id = "DKF-COPY-001"
     keyword = ADD
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -92,6 +90,17 @@ class Copy001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-COPY-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         local = [
             word for word in copy_sources(instruction) if not is_url(word)
         ]
@@ -114,7 +123,6 @@ class Copy002(InstructionRule):
     rule_id = "DKF-COPY-002"
     keyword = ADD
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -122,6 +130,17 @@ class Copy002(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-COPY-002.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if any(is_url(word) for word in copy_sources(instruction)):
             return Outcome(True, [_at(instruction, "ADD fetches a URL")])
         return Outcome(True)
@@ -152,7 +171,6 @@ class Copy003(InstructionRule):
     keyword = COPY
     final_only = True
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -160,6 +178,17 @@ class Copy003(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-COPY-003.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if copies_whole_context(instruction):
             return Outcome(
                 True,
@@ -258,10 +287,19 @@ class Layer001(StageRule):
 
     rule_id = "DKF-LAYER-001"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-LAYER-001.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         whole = None
         installed_first = False
         found = []
