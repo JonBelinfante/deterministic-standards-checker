@@ -19,7 +19,8 @@ from typing import Iterator
 
 from bashcheck.commands import SHELLS, effective_command
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline, Redirect
+from bashcheck.outline import Node, Outline
+from bashcheck.outline.pieces import Redirect
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 

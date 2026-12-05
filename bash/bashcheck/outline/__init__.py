@@ -18,7 +18,6 @@ __all__ = [
     "Outline",
     "ParseError",
     "Part",
-    "Redirect",
     "Source",
     "Word",
     "dump",
@@ -29,4 +28,4 @@ from bashcheck.outline.document import Outline, Source
 from bashcheck.outline.dumping import dump
 from bashcheck.outline.nodes import Branch, CaseBranch, Node
 from bashcheck.outline.parser import parse
-from bashcheck.outline.pieces import Comment, ParseError, Part, Redirect, Word
+from bashcheck.outline.pieces import Comment, ParseError, Part, Word
