@@ -7,6 +7,7 @@ overrides `check`, and is in the catalogue once.
 
 from __future__ import annotations
 
+import inspect
 import unittest
 
 from composecheck.catalogue import Catalogue
@@ -17,15 +18,32 @@ from composecheck.sources import SourceFile
 HOOKS = ("check_source", "check_tree", "check_service")
 
 
+def _defined_by(rule_class):
+    """Give the names a class defines itself.
+
+    Args:
+        rule_class: The class.
+
+    Returns:
+        The names, without the inherited ones.
+    """
+    return {
+        attribute.name
+        for attribute in inspect.classify_class_attrs(rule_class)
+        if attribute.defining_class is rule_class
+    }
+
+
 def _defects(cls):
     # The reasons a rule class breaks the interface; empty when it keeps
     # it.
     found = []
     if not issubclass(cls, Rule):
         found.append("is not a Rule")
-    if "check" in vars(cls):
+    own = _defined_by(cls)
+    if "check" in own:
         found.append("overrides check")
-    defined = [hook for hook in HOOKS if hook in vars(cls)]
+    defined = [hook for hook in HOOKS if hook in own]
     if len(defined) != 1:
         found.append(f"defines {len(defined)} hooks, not one")
     return found
@@ -87,7 +105,7 @@ class TheTreeBase(unittest.TestCase):
                 return Outcome(True)
 
         self.assertFalse(
-            AnyTree().check(
-                SourceFile("f.yaml", b"", "complete", tree=None)
-            ).applicable
+            AnyTree()
+            .check(SourceFile("f.yaml", b"", "complete", tree=None))
+            .applicable
         )

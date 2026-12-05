@@ -56,9 +56,10 @@ def defects(rule_class):
     found = []
     if not issubclass(rule_class, Rule):
         found.append("is not a Rule")
-    if "check" in _defined_by(rule_class):
+    own = _defined_by(rule_class)
+    if "check" in own:
         found.append("overrides check")
-    defined = [hook for hook in HOOKS if hook in vars(rule_class)]
+    defined = [hook for hook in HOOKS if hook in own]
     if len(defined) != 1:
         found.append(f"defines {len(defined)} hooks, not one")
     return found
