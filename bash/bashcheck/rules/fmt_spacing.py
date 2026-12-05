@@ -4,6 +4,7 @@ from __future__ import annotations
 
 __all__ = ["Fmt006", "Fmt007", "Fmt008", "THEN_OR_DO"]
 
+import bisect
 import re
 from typing import Iterator
 
@@ -57,11 +58,17 @@ def _judge(node: Node) -> tuple[bool, list[Finding]]:
 
 
 def _continuation_lines(node: Node, first: int) -> dict[int, list[Word]]:
-    by_line: dict[int, list[Word]] = {}
-    for word in node.words_:
-        if word.line != first:
-            by_line.setdefault(word.line, []).append(word)
-    return by_line
+    later = sorted(
+        (word for word in node.words_ if word.line != first),
+        key=lambda word: word.line,
+    )
+    lines = [word.line for word in later]
+    return {
+        line: later[
+            bisect.bisect_left(lines, line) : bisect.bisect_right(lines, line)
+        ]
+        for line in dict.fromkeys(lines)
+    }
 
 
 def _literal_word(word: Word) -> tuple[str, bool]:
