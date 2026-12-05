@@ -173,7 +173,7 @@ def hook() -> int:
     path = _hooked_script()
     if path is None:
         return 0
-    result = run_checker(os.path.dirname(path), [path], "text")
+    result = run_checker(str(Path(path).parent), [path], "text")
     if result.returncode == 0:
         return 0
     sys.stderr.write(result.stdout or result.stderr)

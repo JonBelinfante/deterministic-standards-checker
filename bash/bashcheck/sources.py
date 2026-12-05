@@ -27,6 +27,7 @@ import contextlib
 from functools import cached_property
 import hashlib
 import os
+from pathlib import Path
 from typing import Callable, Protocol
 
 from bashcheck.layout import IndentPlan
@@ -315,6 +316,27 @@ def remove_file(name: str) -> None:
         os.remove(name)
 
 
+def _lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
+
+
 def check_trail_path(trail: str, files: list[str]) -> None:
     """Check the trail's path before any work is done.
 
@@ -327,8 +349,8 @@ def check_trail_path(trail: str, files: list[str]) -> None:
     Raises:
         InputError: The path cannot be used.
     """
-    here = os.path.abspath(trail)
-    if any(os.path.abspath(name) == here for name in files):
+    here = _lexical_absolute(trail)
+    if any(_lexical_absolute(name) == here for name in files):
         raise InputError(f"the trail file {trail} is one of the input files")
     if not os.path.isdir(os.path.dirname(here)):
         raise InputError(

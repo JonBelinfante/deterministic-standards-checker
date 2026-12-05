@@ -246,6 +246,13 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
             code = cli.main(argv, io.StringIO(), io.StringIO())
         return code, writes
 
+    def test_an_input_spelled_with_dot_dot_is_still_refused(self):
+        spelled = f"/..{self.tmp.name}/gone/../a.sh"
+        code, writes = self.opened_for_writing(
+            ["check", "--root", self.tmp.name, "--trail", spelled, self.script]
+        )
+        self.assertEqual((code, writes), (2, []))
+
     def test_without_the_option_nothing_is_written(self):
         code, writes = self.opened_for_writing(
             ["check", "--root", self.tmp.name, self.script]
