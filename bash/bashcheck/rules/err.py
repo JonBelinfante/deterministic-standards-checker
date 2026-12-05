@@ -23,6 +23,11 @@ from bashcheck.statements import (
 )
 
 
+# An addition to CLEANUP_PATHS, with the expanded name captured.
+_CLEANUP_ADDITION = re.compile(
+    r'CLEANUP_PATHS\+=\(\s*"\$\{(.*)\}"\s*\)', re.DOTALL
+)
+
 _PLUS_OPTIONS = re.compile(r"\+[A-Za-z]+")
 
 _EXPANDED_NAME = re.compile(r"\$\{?(\w+)")
@@ -189,6 +194,20 @@ class Err003(TreeRule):
         return outcome
 
 
+def _adds_for_cleanup(text: str, name: str) -> bool:
+    """Whether an assignment adds a variable to CLEANUP_PATHS.
+
+    Args:
+        text: The assignment.
+        name: The variable's name.
+
+    Returns:
+        True if it does.
+    """
+    found = _CLEANUP_ADDITION.fullmatch(text)
+    return found is not None and found[1] == name
+
+
 def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
     """Check that one `mktemp` result is stored and marked for cleanup.
 
@@ -217,9 +236,8 @@ def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
         return []  # the run log is kept, not cleaned up (OBS-001)
     made.add(name)
     follower = next_statement(holder)
-    pattern = rf'CLEANUP_PATHS\+=\(\s*"\$\{{{re.escape(name)}\}}"\s*\)'
     if follower is None or not any(
-        re.fullmatch(pattern, follow.text) for follow in follower.assigns
+        _adds_for_cleanup(follow.text, name) for follow in follower.assigns
     ):
         return [
             Finding(

@@ -16,7 +16,6 @@ import io
 import json
 import os
 from pathlib import Path
-import re
 import tempfile
 import unittest
 from unittest import mock
@@ -24,7 +23,15 @@ from unittest import mock
 from bashcheck import cli
 from bashcheck.rules.base import Rule
 from tests.helpers import ROOT
-from tests.trail_support import BAD, BROKEN, RULE_IDS, SMALL, go, inputs
+from tests.trail_support import (
+    BAD,
+    BROKEN,
+    RULE_IDS,
+    SMALL,
+    go,
+    inputs,
+    whole_token,
+)
 
 
 def _split_by_outcome(rules):
@@ -149,13 +156,7 @@ class TheTrailHoldsNothingThatVaries(unittest.TestCase):
             os.uname().nodename,
             str(os.getpid()),
         ):
-            self.assertIsNone(
-                re.search(
-                    rf"(?<![A-Za-z0-9_.-]){re.escape(name)}(?![A-Za-z0-9_.-])",
-                    text,
-                ),
-                name,
-            )
+            self.assertIsNone(whole_token(text, name), name)
 
     def test_it_does_not_name_its_own_path(self):
         self.assertNotIn("out.trail", go(inputs(a_sh=BAD)).trail)
