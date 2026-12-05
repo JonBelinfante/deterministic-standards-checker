@@ -7,7 +7,6 @@ the same bytes.
 Each test runs the checker as a separate process, the way a user would,
 and compares what it printed.
 """
-import functools
 import json
 import os
 from pathlib import Path
@@ -28,27 +27,6 @@ SCRIPTS = {
 }
 
 
-@functools.cache
-def shared_folder():
-    """Make the temporary folder the tests share, once.
-
-    It is removed with the module's cleanups, and made afresh if it is
-    asked for again.
-
-    Returns:
-        The path of the folder.
-    """
-    folder = tempfile.TemporaryDirectory()
-    unittest.addModuleCleanup(shared_folder.cache_clear)
-    unittest.addModuleCleanup(folder.cleanup)
-    for name, data in SCRIPTS.items():
-        path = str(Path(folder.name, name))
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as handle:
-            handle.write(data)
-    return folder.name
-
-
 def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
     """Run the checker as a separate process.
 
@@ -64,7 +42,7 @@ def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
     """
     env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": ROOT}
     env.update(env_extra or {})
-    root = root or shared_folder()
+    root = root or tmp.name
     cmd = [
         sys.executable,
         "-B",
@@ -81,6 +59,22 @@ def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
         cmd, cwd=cwd, env=env, capture_output=True, check=False, timeout=600
     )
     return done.returncode, done.stdout, done.stderr
+
+
+def setUpModule():
+    """Make the temporary folder the tests share."""
+    global tmp
+    tmp = tempfile.TemporaryDirectory()
+    for name, data in SCRIPTS.items():
+        path = str(Path(tmp.name, name))
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(data)
+
+
+def tearDownModule():
+    """Remove the temporary folder."""
+    tmp.cleanup()
 
 
 class SameBytes(unittest.TestCase):
@@ -114,7 +108,7 @@ class SameBytes(unittest.TestCase):
     def test_a_different_root_path_spelling(
         self,
     ):  # AC2: paths in the output are relative to the declared root
-        code, out, _ = run(self.NAMES, root=shared_folder() + "/./")
+        code, out, _ = run(self.NAMES, root=tmp.name + "/./")
         self.assertEqual((code, out), self.baseline()[:2])
 
     def test_different_locale_time_zone_and_hash_seed(self):  # AC2
