@@ -43,6 +43,17 @@ class EverySecurityRule(unittest.TestCase):
 
 
 class TheSecurityRules(unittest.TestCase):
+    def test_a_module_collection_may_list_a_bare_temporary_folder(self):
+        text = LIB + ("A: tuple[str, ...]\n"
+                      "B = C = ('/tmp', *A, 1)\n"
+                      "D = '/var/tmp', '/tmp'\n")
+        self.assertEqual(_positions(security.FixedTemporaryPath(), text), [])
+
+    def test_only_the_bare_folder_in_a_listing_is_allowed(self):
+        text = LIB + "A = ['/tmp', '/tmp/x']\nA += ['/tmp']\n"
+        self.assertEqual(_positions(security.FixedTemporaryPath(), text),
+                         [(2, 14), (3, 7)])
+
     def test_the_finding_for_a_secret_names_the_variable_not_the_value(self):
         text = LIB + "DB_PASSWORD = 'hunter2'\n"
         outcome = security.SecretsInSource().check(_source_of(text))

@@ -31,7 +31,7 @@ XML_PARSERS = frozenset(
     {"parse", "fromstring", "XML", "iterparse", "parseString"})
 DEBUGGERS = frozenset({"pdb", "ipdb"})
 SQL_WORDS = frozenset({"SELECT", "INSERT", "UPDATE", "DELETE", "WITH"})
-TEMPORARY = tuple("/" + name for name in ("tmp", "var/tmp"))
+TEMPORARY = ("/tmp", "/var/tmp")
 ANY_ADDRESS = ".".join("0000")
 UNVERIFIED = "ssl._create_unverified_context"
 
@@ -284,16 +284,45 @@ def _is_temporary(node: ast.Constant) -> bool:
         for place in TEMPORARY)
 
 
+def _is_assigned_whole(statement: ast.stmt) -> bool:
+    # Does a statement assign its value to names, without unpacking it?
+    match statement:
+        case ast.Assign(targets=targets):
+            return all(isinstance(target, ast.Name) for target in targets)
+        case ast.AnnAssign(target=ast.Name()):
+            return True
+        case _:
+            return False
+
+
+def _collection_items(statement: ast.stmt) -> list[ast.expr]:
+    # Give the elements of a collection that a statement assigns whole.
+    if not _is_assigned_whole(statement):
+        return []
+    if isinstance(statement.value, ast.Tuple | ast.List | ast.Set):
+        return statement.value.elts
+    return []
+
+
+def _listed_folders(tree: ast.Module) -> set[ast.expr]:
+    # Give the bare folders that a module-level collection lists.
+    items = itertools.chain.from_iterable(map(_collection_items, tree.body))
+    return {
+        item for item in items
+        if isinstance(item, ast.Constant) and item.value in TEMPORARY}
+
+
 class FixedTemporaryPath(base.TreeRule):
-    """SEC-011: no literal path under `/tmp`."""
+    """SEC-011: no literal path under `/tmp`, except a listed one."""
 
     rule_id = "PYT-SEC-011"
 
     @override
     def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        listed = _listed_folders(tree)
         return base.report(
             [node for node in base.find(tree, (ast.Constant,))
-             if _is_temporary(node)],
+             if _is_temporary(node) and node not in listed],
             source, "a fixed path under a temporary folder")
 
 
