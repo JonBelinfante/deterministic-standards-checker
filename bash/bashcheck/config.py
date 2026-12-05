@@ -7,7 +7,15 @@ reshape a rule (PRD F10, section 12, AC5, AC8). The file format is one
 """
 from __future__ import annotations
 
-__all__ = ["ConfigError", "NAMES", "Thresholds", "parse"]
+__all__ = [
+    "ConfigError",
+    "ConstructLimits",
+    "LayoutLimits",
+    "NAMES",
+    "Thresholds",
+    "TierLimits",
+    "parse",
+]
 
 from dataclasses import asdict, dataclass, fields
 
@@ -31,10 +39,8 @@ _MAX_MEDIUM_LINES = 99
 
 
 @dataclass(frozen=True)
-class Thresholds:
-    """The tunable limits of the Bash standard.
-
-    The order of the fields is the order in the verdict header.
+class LayoutLimits:
+    """The limits on the size and shape of the code.
 
     Attributes:
         max_line_length: The longest line.
@@ -43,11 +49,6 @@ class Thresholds:
         max_list_chain: The longest chain of a list.
         max_pipeline_stages: The most stages in a pipeline.
         max_file_lines: The most lines in a file.
-        max_elif_branches: The most `elif` branches.
-        max_heredoc_lines: The most lines in a here-document.
-        max_function_params: The most parameters of a function.
-        max_small_lines: The most lines of a small script.
-        max_medium_lines: The most lines of a medium script.
     """
 
     max_line_length: int = _MAX_LINE_LENGTH
@@ -56,22 +57,98 @@ class Thresholds:
     max_list_chain: int = _MAX_LIST_CHAIN
     max_pipeline_stages: int = _MAX_PIPELINE_STAGES
     max_file_lines: int = _MAX_FILE_LINES
+
+
+@dataclass(frozen=True)
+class ConstructLimits:
+    """The limits on single constructs.
+
+    Attributes:
+        max_elif_branches: The most `elif` branches.
+        max_heredoc_lines: The most lines in a here-document.
+        max_function_params: The most parameters of a function.
+    """
+
     max_elif_branches: int = _MAX_ELIF_BRANCHES
     max_heredoc_lines: int = _MAX_HEREDOC_LINES
     max_function_params: int = _MAX_FUNCTION_PARAMS
+
+
+@dataclass(frozen=True)
+class TierLimits:
+    """The limits that decide the size tier of a script.
+
+    Attributes:
+        max_small_lines: The most lines of a small script.
+        max_medium_lines: The most lines of a medium script.
+    """
+
     max_small_lines: int = _MAX_SMALL_LINES
     max_medium_lines: int = _MAX_MEDIUM_LINES
+
+
+# The groups of thresholds, by their attribute of `Thresholds`.
+_GROUPS = {
+    "layout": LayoutLimits,
+    "constructs": ConstructLimits,
+    "tiers": TierLimits,
+}
+
+
+@dataclass(frozen=True)
+class Thresholds:
+    """The tunable limits of the Bash standard.
+
+    The order of the groups, and of the fields in each, is the order in
+    the verdict header.
+
+    Attributes:
+        layout: The limits on the size and shape of the code.
+        constructs: The limits on single constructs.
+        tiers: The limits of the size tiers.
+    """
+
+    layout: LayoutLimits = LayoutLimits()
+    constructs: ConstructLimits = ConstructLimits()
+    tiers: TierLimits = TierLimits()
 
     def as_dict(self) -> dict[str, int]:
         """Give the thresholds by name.
 
         Returns:
-            The thresholds in field order.
+            The thresholds in field order, without their groups.
         """
-        return asdict(self)
+        return {
+            **asdict(self.layout),
+            **asdict(self.constructs),
+            **asdict(self.tiers),
+        }
 
 
-NAMES = [item.name for item in fields(Thresholds)]
+NAMES = list(Thresholds().as_dict())
+
+
+def _grouped(values: dict[str, int]) -> Thresholds:
+    """Put values by name into their groups, over the defaults.
+
+    Args:
+        values: Thresholds by name.
+
+    Returns:
+        The thresholds.
+    """
+    return Thresholds(
+        **{
+            attribute: group(
+                **{
+                    item.name: values[item.name]
+                    for item in fields(group)
+                    if item.name in values
+                }
+            )
+            for attribute, group in _GROUPS.items()
+        }
+    )
 
 
 def parse(text: str) -> Thresholds:
@@ -96,7 +173,7 @@ def parse(text: str) -> Thresholds:
             continue
         name, value = _parse_line(number, line, values)
         values[name] = value
-    return Thresholds(**values)
+    return _grouped(values)
 
 
 def _parse_line(

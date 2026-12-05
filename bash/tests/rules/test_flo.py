@@ -2,7 +2,7 @@
 """Tests for FLO-001 to FLO-010 (bashcheck/rules/flo.py)."""
 import unittest
 
-from bashcheck.config import Thresholds
+from bashcheck.config import ConstructLimits, Thresholds
 from bashcheck.rules.flo import Flo001, Flo002, Flo003, Flo004, Flo005
 from bashcheck.rules.flo_loops import Flo006, Flo007, Flo008, Flo009, Flo010
 from tests.helpers import run_rule
@@ -30,11 +30,19 @@ class Flo001Rule(unittest.TestCase):
 
     def test_limit_is_a_threshold(self):
         self.assertEqual(
-            seen(Flo001, self.CHAIN, Thresholds(max_elif_branches=0)),
+            seen(
+                Flo001,
+                self.CHAIN,
+                Thresholds(constructs=ConstructLimits(max_elif_branches=0)),
+            ),
             (True, [(3, 1)]),
         )
         self.assertEqual(
-            seen(Flo001, self.CHAIN, Thresholds(max_elif_branches=1)),
+            seen(
+                Flo001,
+                self.CHAIN,
+                Thresholds(constructs=ConstructLimits(max_elif_branches=1)),
+            ),
             (True, []),
         )
 

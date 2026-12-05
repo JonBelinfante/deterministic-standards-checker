@@ -353,7 +353,11 @@ class Cli009(Rule):
                 )
             )
         small = (
-            tier_of(source, config.max_small_lines, config.max_medium_lines)
+            tier_of(
+                source,
+                config.tiers.max_small_lines,
+                config.tiers.max_medium_lines,
+            )
             == "small"
         )
         return Outcome(

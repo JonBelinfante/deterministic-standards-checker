@@ -91,7 +91,7 @@ class Lay008(_Chains):
         Returns:
             The limit.
         """
-        return config.max_list_chain
+        return config.layout.max_list_chain
 
 
 class Lay009(_Chains):
@@ -110,7 +110,7 @@ class Lay009(_Chains):
         Returns:
             The limit.
         """
-        return config.max_pipeline_stages
+        return config.layout.max_pipeline_stages
 
 
 class Lay010(Rule):
@@ -132,13 +132,13 @@ class Lay010(Rule):
         if not count:
             return Outcome()
         outcome = Outcome(applicable=True)
-        if count > config.max_file_lines:
+        if count > config.layout.max_file_lines:
             outcome.findings.append(
                 Finding(
-                    config.max_file_lines + 1,
+                    config.layout.max_file_lines + 1,
                     1,
                     f"the file is {count} lines; the limit is "
-                    f"{config.max_file_lines}",
+                    f"{config.layout.max_file_lines}",
                 )
             )
         return outcome

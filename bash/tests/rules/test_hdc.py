@@ -2,7 +2,7 @@
 """Tests for HDC-001 to HDC-005 (bashcheck/rules/hdc.py)."""
 import unittest
 
-from bashcheck.config import Thresholds
+from bashcheck.config import ConstructLimits, Thresholds
 from bashcheck.rules import nam
 from bashcheck.rules.hdc import (
     UPPER_SNAKE,
@@ -93,18 +93,28 @@ class Hdc004Rule(unittest.TestCase):
 
     def test_threshold(self):
         self.assertEqual(
-            seen(Hdc004, self.BODY, Thresholds(max_heredoc_lines=2)),
+            seen(
+                Hdc004,
+                self.BODY,
+                Thresholds(constructs=ConstructLimits(max_heredoc_lines=2)),
+            ),
             (True, [(1, 5)]),
         )
         self.assertEqual(
-            seen(Hdc004, self.BODY, Thresholds(max_heredoc_lines=3)),
+            seen(
+                Hdc004,
+                self.BODY,
+                Thresholds(constructs=ConstructLimits(max_heredoc_lines=3)),
+            ),
             (True, []),
         )
 
     def test_blank_lines_count(self):
         self.assertEqual(
             seen(
-                Hdc004, "cat <<'U'\n\n\n\nU\n", Thresholds(max_heredoc_lines=2)
+                Hdc004,
+                "cat <<'U'\n\n\n\nU\n",
+                Thresholds(constructs=ConstructLimits(max_heredoc_lines=2)),
             ),
             (True, [(1, 5)]),
         )

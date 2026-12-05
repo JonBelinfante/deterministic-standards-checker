@@ -52,14 +52,16 @@ class Tir001(Rule):
         Returns:
             What the rule found.
         """
-        tier = tier_of(source, config.max_small_lines, config.max_medium_lines)
+        tier = tier_of(
+            source, config.tiers.max_small_lines, config.tiers.max_medium_lines
+        )
         if tier is None:
             return Outcome()
         lines = own_code_lines(source)
         by_size = (
             "large"
-            if lines > config.max_medium_lines
-            else "medium" if lines > config.max_small_lines else _SMALL
+            if lines > config.tiers.max_medium_lines
+            else "medium" if lines > config.tiers.max_small_lines else _SMALL
         )
         if by_size == _SMALL:
             return Outcome()
@@ -98,7 +100,9 @@ class Tir002(Rule):
         Returns:
             What the rule found.
         """
-        tier = tier_of(source, config.max_small_lines, config.max_medium_lines)
+        tier = tier_of(
+            source, config.tiers.max_small_lines, config.tiers.max_medium_lines
+        )
         if tier is None:
             return Outcome()
         triggers = medium_triggers(source)
@@ -152,7 +156,11 @@ class Tir003(Rule):
         tree = source.outline
         if (
             tree is None
-            or tier_of(source, config.max_small_lines, config.max_medium_lines)
+            or tier_of(
+                source,
+                config.tiers.max_small_lines,
+                config.tiers.max_medium_lines,
+            )
             != _SMALL
         ):
             return Outcome()
@@ -269,7 +277,11 @@ class Tir004(Rule):
         main = functions(source).get("main")
         if (
             main is None
-            or tier_of(source, config.max_small_lines, config.max_medium_lines)
+            or tier_of(
+                source,
+                config.tiers.max_small_lines,
+                config.tiers.max_medium_lines,
+            )
             != _SMALL
         ):
             return Outcome()
