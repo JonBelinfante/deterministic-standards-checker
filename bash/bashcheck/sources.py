@@ -28,7 +28,7 @@ from functools import cached_property
 import hashlib
 import os
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Protocol
 
 from bashcheck.layout import IndentPlan
 import bashcheck.outline as outline
@@ -265,8 +265,27 @@ class Reader(Protocol):
         """
 
 
-Writer = Callable[[str, bytes], None]
-Remover = Callable[[str], None]
+class Writer(Protocol):
+    """Something that writes a file, as `write_file` does."""
+
+    def __call__(self, name: str, data: bytes, /) -> None:
+        """Write a file.
+
+        Args:
+            name: The name of the file.
+            data: The bytes to write.
+        """
+
+
+class Remover(Protocol):
+    """Something that removes a file, as `remove_file` does."""
+
+    def __call__(self, name: str, /) -> None:
+        """Remove a file.
+
+        Args:
+            name: The name of the file.
+        """
 
 
 def read_file(name: str) -> bytes:
