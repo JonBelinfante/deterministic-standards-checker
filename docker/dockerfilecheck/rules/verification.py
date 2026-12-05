@@ -29,7 +29,6 @@ from dockerfilecheck.rules.base import (
     Finding,
     InstructionRule,
     Outcome,
-    override,
 )
 from dockerfilecheck.shellfacts import call, commands
 from dockerfilecheck.sources import SourceFile
@@ -209,7 +208,6 @@ class Sec006(InstructionRule):
     rule_id = "DKF-SEC-006"
     keyword = ("RUN", ENV)
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -217,6 +215,17 @@ class Sec006(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-SEC-006.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if instruction.name == ENV:
             found = [
                 Finding(

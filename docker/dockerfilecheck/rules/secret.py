@@ -24,7 +24,6 @@ from dockerfilecheck.rules.base import (
     Outcome,
     RunRule,
     TreeRule,
-    override,
 )
 from dockerfilecheck.rules.copying import copy_sources
 from dockerfilecheck.sensitive import (
@@ -68,7 +67,6 @@ class Sec001(InstructionRule):
     keyword = ("ENV", "ARG")
     include_preamble = True
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -76,6 +74,17 @@ class Sec001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-SEC-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = [
             _at_instruction(
                 instruction,
@@ -92,10 +101,18 @@ class Sec002(TreeRule):
 
     rule_id = "DKF-SEC-002"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-SEC-002.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if not dockerfile.instructions:
             return Outcome()
         return Outcome(
@@ -135,7 +152,6 @@ class Sec003(InstructionRule):
     rule_id = "DKF-SEC-003"
     keyword = ("COPY", "ADD")
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -143,6 +159,17 @@ class Sec003(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-SEC-003.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if any(flag.name == "from" for flag in instruction.flags):
             return Outcome(True)
         if any(map(is_secrets_file, copy_sources(instruction))):
@@ -163,7 +190,6 @@ class Sec004(RunRule):
 
     rule_id = "DKF-SEC-004"
 
-    @override
     def check_run(
         self,
         instruction: Instruction,
@@ -171,6 +197,17 @@ class Sec004(RunRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-SEC-004.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = [
             Finding(item.line, item.column, "this RUN sets a password")
             for item in commands(instruction)

@@ -14,7 +14,6 @@ from dockerfilecheck.rules.base import (
     RunRule,
     StageRule,
     TreeRule,
-    override,
 )
 from dockerfilecheck.sources import SourceFile, parsed
 
@@ -27,16 +26,31 @@ def _source(text):
 class _Bytes(Rule):
     rule_id = "DKF-TEST-001"
 
-    @override
     def check_source(self, source):
+        """Judge the file against DKF-TEST-001.
+
+        Args:
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(True, [Finding(1, 1, "x")])
 
 
 class _Whole(TreeRule):
     rule_id = "DKF-TEST-002"
 
-    @override
     def check_tree(self, dockerfile, source):
+        """Judge the file against DKF-TEST-002.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(
             True, [Finding(1, 1, f"{len(dockerfile.stages)} stages")]
         )
@@ -45,8 +59,17 @@ class _Whole(TreeRule):
 class _EachStage(StageRule):
     rule_id = "DKF-TEST-003"
 
-    @override
     def check_stage(self, stage, dockerfile, source):
+        """Judge one stage against DKF-TEST-003.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(
             True,
             [Finding(stage.from_instruction.line, 1, f"stage {stage.index}")],
@@ -61,8 +84,18 @@ class _Runs(InstructionRule):
     rule_id = "DKF-TEST-004"
     keyword = "RUN"
 
-    @override
     def check_instruction(self, instruction, stage, dockerfile, source):
+        """Judge one instruction against DKF-TEST-004.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(
             True, [Finding(instruction.line, 1, f"run in {stage.index}")]
         )
@@ -73,8 +106,18 @@ class _Several(InstructionRule):
     keyword = ("ARG", "ENV")
     include_preamble = True
 
-    @override
     def check_instruction(self, instruction, stage, dockerfile, source):
+        """Judge one instruction against DKF-TEST-005.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(
             True,
             [
@@ -90,8 +133,18 @@ class _Several(InstructionRule):
 class _Shell(RunRule):
     rule_id = "DKF-TEST-006"
 
-    @override
     def check_run(self, instruction, stage, dockerfile, source):
+        """Judge one instruction against DKF-TEST-006.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(True, [Finding(instruction.line, 1, "judged")])
 
 

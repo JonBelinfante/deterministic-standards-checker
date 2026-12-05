@@ -238,6 +238,19 @@ class TheWrapper(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0)
 
+    def test_the_hook_does_nothing_when_the_path_is_not_text(self):
+        for given in ({"file_path": None}, {"file_path": 7}, {}):
+            with self.subTest(given=given):
+                result = self.run_wrapper(
+                    "--hook",
+                    stdin=json.dumps({"tool_input": given}),
+                    env={"DOCKERFILECHECK_HOOK": "1"},
+                )
+                self.assertEqual(
+                    (result.returncode, result.stdout, result.stderr),
+                    (0, "", ""),
+                )
+
     def test_verify_compares_the_checker_with_a_published_checksum(self):
         checksum = (
             self.out

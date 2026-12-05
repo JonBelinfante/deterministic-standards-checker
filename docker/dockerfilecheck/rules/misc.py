@@ -32,7 +32,6 @@ from dockerfilecheck.rules.base import (
     StageRule,
     TreeRule,
     merge,
-    override,
 )
 from dockerfilecheck.shellfacts import call, commands
 from dockerfilecheck.sources import SourceFile
@@ -82,7 +81,6 @@ class Hlth001(InstructionRule):
     rule_id = "DKF-HLTH-001"
     keyword = "HEALTHCHECK"
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -90,6 +88,17 @@ class Hlth001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-HLTH-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if instruction.subcommand != CMD:
             return Outcome()
         if _always_passes(instruction):
@@ -120,7 +129,6 @@ class Label001(InstructionRule):
     rule_id = "DKF-LABEL-001"
     keyword = "LABEL"
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -128,6 +136,17 @@ class Label001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-LABEL-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = [
             _at(
                 instruction,
@@ -146,7 +165,6 @@ class Env001(InstructionRule):
     rule_id = "DKF-ENV-001"
     keyword = "ENV"
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -154,6 +172,17 @@ class Env001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-ENV-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if is_legacy_form(instruction):
             return Outcome(
                 True,
@@ -180,10 +209,19 @@ class Env002(StageRule):
 
     rule_id = "DKF-ENV-002"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-ENV-002.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         globals_ = global_args(dockerfile)
         if not globals_:
             return Outcome()
@@ -284,10 +322,18 @@ class Mode001(TreeRule):
 
     rule_id = "DKF-MODE-001"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-MODE-001.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         judges = {
             COPY: _flag_findings,
             ADD: _flag_findings,
@@ -307,7 +353,6 @@ class Misc001(InstructionRule):
     rule_id = "DKF-MISC-001"
     keyword = "WORKDIR"
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -315,6 +360,17 @@ class Misc001(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-MISC-001.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         path = (split_words(instruction.args) or [""])[0]
         if path.startswith(ABSOLUTE_OR_VARIABLE):
             return Outcome(True)
@@ -329,7 +385,6 @@ class Misc002(InstructionRule):
     rule_id = "DKF-MISC-002"
     keyword = (COPY, ADD)
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -337,6 +392,17 @@ class Misc002(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-MISC-002.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if instruction.json is not None:
             words = list(instruction.json)
         else:
@@ -382,7 +448,6 @@ class Misc003(InstructionRule):
     rule_id = "DKF-MISC-003"
     keyword = "EXPOSE"
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -390,6 +455,17 @@ class Misc003(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-MISC-003.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if any(map(names_admin_port, split_words(instruction.args))):
             return Outcome(
                 True,

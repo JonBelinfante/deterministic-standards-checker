@@ -4,6 +4,10 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
+- **Fixed: the plugin's editing hook no longer crashes on a record whose `file_path` is not text** (null or a number). It now does nothing and exits 0, as for a record with no path. No verdict changed.
+
+- **Internal only: the package and its tests meet the house Python standard.** The `override` decorator of `rules/base.py` is removed, and each overriding method has its own docstring. Rule bases are abstract classes and a rule's ID is `rule_id`. The verdicts on every sample file are byte-identical.
+
 - **Internal only: `dockerfile-release.yml` attaches `LICENSE` and `NOTICE` when it creates the Release itself,** as `release.py` does.
 
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.

@@ -24,7 +24,6 @@ from dockerfilecheck.rules.base import (
     Finding,
     Outcome,
     StageRule,
-    override,
 )
 from dockerfilecheck.sources import SourceFile
 from dockerfilecheck.stages import base_stage, global_args
@@ -153,10 +152,19 @@ class Base001(StageRule):
 
     rule_id = "DKF-BASE-001"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-BASE-001.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return judge(stage, dockerfile, untagged)
 
 
@@ -165,10 +173,19 @@ class Base002(StageRule):
 
     rule_id = "DKF-BASE-002"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-BASE-002.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return judge(stage, dockerfile, latest)
 
 
@@ -177,10 +194,19 @@ class Base003(StageRule):
 
     rule_id = "DKF-BASE-003"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-BASE-003.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return judge(stage, dockerfile, unversioned)
 
 
@@ -189,10 +215,19 @@ class Base004(StageRule):
 
     rule_id = "DKF-BASE-004"
 
-    @override
     def check_stage(
         self, stage: Stage, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge one stage against DKF-BASE-004.
+
+        Args:
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         defaults = global_args(dockerfile)
         used = variables(stage.base)
         if not used:

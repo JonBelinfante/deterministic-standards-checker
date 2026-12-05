@@ -27,7 +27,6 @@ from dockerfilecheck.rules.base import (
     Outcome,
     Rule,
     TreeRule,
-    override,
 )
 from dockerfilecheck.sources import SourceFile
 from dockerfilecheck.target import windows_location
@@ -47,8 +46,15 @@ class Struct001(Rule):
 
     rule_id = "DKF-STRUCT-001"
 
-    @override
     def check_source(self, source: SourceFile) -> Outcome:
+        """Judge the file against DKF-STRUCT-001.
+
+        Args:
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         error = source.parse_error
         if error is None:
             return Outcome(True)
@@ -103,8 +109,15 @@ class Struct002(Rule):
 
     rule_id = "DKF-STRUCT-002"
 
-    @override
     def check_source(self, source: SourceFile) -> Outcome:
+        """Judge the file against DKF-STRUCT-002.
+
+        Args:
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         raw = source.raw
         return Outcome(
             True, _encoding_findings(raw) + _line_ending_findings(raw)
@@ -116,10 +129,18 @@ class Struct003(TreeRule):
 
     rule_id = "DKF-STRUCT-003"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-STRUCT-003.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if not dockerfile.instructions:
             return Outcome()
         first = dockerfile.instructions[0]
@@ -157,10 +178,18 @@ class Struct004(TreeRule):
 
     rule_id = "DKF-STRUCT-004"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-STRUCT-004.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if not dockerfile.instructions:
             return Outcome()
         found = []
@@ -196,10 +225,18 @@ class Struct005(TreeRule):
 
     rule_id = "DKF-STRUCT-005"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-STRUCT-005.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         uses = [
             use
             for use in map(buildkit_use, dockerfile.instructions)
@@ -235,7 +272,6 @@ class Struct006(InstructionRule):
     keyword = "ONBUILD"
     include_preamble = True
 
-    @override
     def check_instruction(
         self,
         instruction: Instruction,
@@ -243,6 +279,17 @@ class Struct006(InstructionRule):
         dockerfile: Dockerfile,
         source: SourceFile,
     ) -> Outcome:
+        """Judge one instruction against DKF-STRUCT-006.
+
+        Args:
+            instruction: The instruction.
+            stage: The stage.
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         return Outcome(
             True,
             [Finding(instruction.line, instruction.column, "ONBUILD is used")],
@@ -254,10 +301,18 @@ class Struct007(TreeRule):
 
     rule_id = "DKF-STRUCT-007"
 
-    @override
     def check_tree(
         self, dockerfile: Dockerfile, source: SourceFile
     ) -> Outcome:
+        """Judge the file against DKF-STRUCT-007.
+
+        Args:
+            dockerfile: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         where = windows_location(dockerfile)
         if where is None:
             return Outcome(True)
