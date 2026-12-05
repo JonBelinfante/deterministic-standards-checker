@@ -17,7 +17,7 @@ __all__ = [
 
 from bashcheck.blocks import functions, matches
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of

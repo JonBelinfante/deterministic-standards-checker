@@ -14,7 +14,8 @@ from bashcheck.libraries import (
     is_runtime_path,
     runtime_imports,
 )
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.lib_shared import _at
 from bashcheck.sources import SourceFile

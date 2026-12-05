@@ -36,7 +36,9 @@ from bashcheck.commands import (
     literal,
 )
 from bashcheck.names import read_verb
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 
 DELETERS = frozenset(("rm", "rmdir", "unlink", "shred", "truncate"))
 STOPPERS = frozenset(("kill", "pkill", "killall"))

@@ -21,7 +21,7 @@ from bashcheck.config import ConfigError, Thresholds
 from bashcheck.deadline import Deadline, TimeLimitError
 from bashcheck.orchestrator import Orchestrator
 from bashcheck.orchestrator import InternalError
-from bashcheck.outline import parse
+from bashcheck.outline.parser import parse
 from bashcheck.rules.base import Rule
 from bashcheck.sources import SourceFile, write_file
 from tests.helpers import TESTDATA

@@ -9,7 +9,8 @@ import re
 from bashcheck.commands import calls, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.err_shared import _SIMPLE
 from bashcheck.sources import SourceFile

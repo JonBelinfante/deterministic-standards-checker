@@ -10,7 +10,8 @@ from typing import Iterator
 from bashcheck.config import Thresholds
 from bashcheck.cstylefor import header_faults
 from bashcheck.layout import end_line
-from bashcheck.outline import CaseBranch, Node, Part, Word
+from bashcheck.outline.nodes import CaseBranch, Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.fmt_shared import _SPACE, _NeedsTree
 from bashcheck.sources import SourceFile

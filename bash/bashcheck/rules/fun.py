@@ -23,7 +23,9 @@ from bashcheck.effects import (
 )
 from bashcheck.header import header_of
 from bashcheck.names import read_verb
-from bashcheck.outline import Node, Outline, Part
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assignment_words, iter_parts

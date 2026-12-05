@@ -7,7 +7,8 @@ __all__ = ["Wsp001", "Wsp002", "Wsp004"]
 from typing import Callable
 
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.wsp_shared import (
     _BLANKS,

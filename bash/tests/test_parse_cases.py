@@ -12,7 +12,8 @@ text.
 from pathlib import Path
 import unittest
 
-from bashcheck import outline
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError
 from tests.helpers import DATA
 
 # shfmt accepts these and the outline does not, because Bash does not
@@ -40,9 +41,9 @@ class ParseAgreement(unittest.TestCase):
         for name, expected, text in cases():
             count += 1
             try:
-                outline.parse(text)
+                parse(text)
                 got = "valid"
-            except outline.ParseError as error:
+            except ParseError as error:
                 got = f"{error.line}:{error.col}"
             with self.subTest(case=name):
                 if name in STRICTER_THAN_SHFMT:
@@ -55,7 +56,7 @@ class ParseAgreement(unittest.TestCase):
         self.assertEqual(set(STRICTER_THAN_SHFMT), {"stray-else"})
 
     def test_a_parse_error_names_the_line_and_column(self):
-        with self.assertRaises(outline.ParseError) as caught:
-            outline.parse("x=1\nif a; then\n  :\n")
+        with self.assertRaises(ParseError) as caught:
+            parse("x=1\nif a; then\n  :\n")
         self.assertEqual((caught.exception.line, caught.exception.col), (2, 1))
         self.assertIn("2:1", str(caught.exception))

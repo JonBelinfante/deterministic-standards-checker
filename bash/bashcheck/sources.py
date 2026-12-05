@@ -31,7 +31,9 @@ from pathlib import Path
 from typing import Protocol
 
 from bashcheck.layout import IndentPlan
-import bashcheck.outline as outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError
 
 UTF8_BOM = b"\xef\xbb\xbf"
 
@@ -195,7 +197,7 @@ class SourceFile:
     @cached_property
     def _parsed(
         self,
-    ) -> tuple[outline.Outline | None, outline.ParseError | None]:
+    ) -> tuple[Outline | None, ParseError | None]:
         """Parse the file once.
 
         Returns:
@@ -207,16 +209,14 @@ class SourceFile:
             # Bytes that are not text cannot be parsed (PRS-002 reports
             # them too).
             line, column = self.raw_position(bad.start)
-            return None, outline.ParseError(
-                line, column, "invalid UTF-8 encoding"
-            )
+            return None, ParseError(line, column, "invalid UTF-8 encoding")
         try:
-            return outline.parse(self.text, self.checkpoint), None
-        except outline.ParseError as error:
+            return parse(self.text, self.checkpoint), None
+        except ParseError as error:
             return None, error
 
     @property
-    def outline(self) -> outline.Outline | None:
+    def outline(self) -> Outline | None:
         """The outline, or None if the file does not parse.
 
         PRS-001 reports that.
@@ -227,7 +227,7 @@ class SourceFile:
         return self._parsed[0]
 
     @property
-    def parse_error(self) -> outline.ParseError | None:
+    def parse_error(self) -> ParseError | None:
         """Why the file does not parse.
 
         Returns:

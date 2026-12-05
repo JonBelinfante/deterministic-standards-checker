@@ -17,13 +17,14 @@ import sys
 import unittest
 from unittest import mock
 
-from bashcheck import outline
 from bashcheck.catalogue import Catalogue
 from bashcheck.cli import main
 from bashcheck.config import Thresholds
 from bashcheck.deadline import LIMIT_SECONDS, Deadline, TimeLimitError
 from bashcheck.orchestrator import InternalError, Orchestrator
 from bashcheck.outline.cursor import MAX_NESTING
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError
 from bashcheck.rules.base import Outcome, Rule
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
@@ -75,8 +76,8 @@ def deepest_accepted(make):
     """
     for depth in itertools.count(1):
         try:
-            outline.parse(make(depth + 1))
-        except outline.ParseError:
+            parse(make(depth + 1))
+        except ParseError:
             break
     return depth
 
@@ -105,8 +106,8 @@ class NestingIsBounded(unittest.TestCase):
         old = sys.getrecursionlimit()
         try:
             sys.setrecursionlimit(old + 500)
-            with self.assertRaises(outline.ParseError):
-                outline.parse(NESTED["command substitution"](400))
+            with self.assertRaises(ParseError):
+                parse(NESTED["command substitution"](400))
         finally:
             sys.setrecursionlimit(old)
 
@@ -124,8 +125,8 @@ class NestingIsBounded(unittest.TestCase):
             + ")" * 30
             + "\n"
         )
-        with self.assertRaises(outline.ParseError):
-            outline.parse(deep)
+        with self.assertRaises(ParseError):
+            parse(deep)
 
 
 class _NestedConstructMixin:
@@ -141,15 +142,15 @@ class _NestedConstructMixin:
         make = NESTED[self.construct]
         depth = deepest(self.construct)
         self.assertGreaterEqual(depth, 20)  # real scripts use far fewer levels
-        with self.assertRaises(outline.ParseError) as ctx:
-            outline.parse(make(depth + 1))
+        with self.assertRaises(ParseError) as ctx:
+            parse(make(depth + 1))
         self.assertIn(
             f"nested more than {MAX_NESTING} levels deep", str(ctx.exception)
         )
 
     def test_a_file_far_beyond_the_limit_is_refused_and_does_not_crash(self):
-        with self.assertRaises(outline.ParseError):
-            outline.parse(NESTED[self.construct](5000))
+        with self.assertRaises(ParseError):
+            parse(NESTED[self.construct](5000))
 
     def test_the_whole_checker_reports_prs_001_and_never_a_traceback(self):
         out, err = io.StringIO(), io.StringIO()
@@ -328,7 +329,7 @@ class OneFileOverTheLimit(unittest.TestCase):
                 raise TimeLimitError("stop")
 
         with self.assertRaises(TimeLimitError):
-            outline.parse("a\nb\nc\nd\ne\nf\n", checkpoint)
+            parse("a\nb\nc\nd\ne\nf\n", checkpoint)
 
     def test_each_file_gets_its_own_time(self):
         made = []

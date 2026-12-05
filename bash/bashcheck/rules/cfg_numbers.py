@@ -11,7 +11,9 @@ from bashcheck.blocks import functions
 from bashcheck.commands import command_name
 from bashcheck.config import Thresholds
 from bashcheck.environment import imports
-from bashcheck.outline import CaseBranch, Node, Outline, Part, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import CaseBranch, Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.rules.cfg_shared import (
     _CHECKER,

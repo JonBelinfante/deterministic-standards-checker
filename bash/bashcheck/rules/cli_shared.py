@@ -18,7 +18,7 @@ __all__ = [
 
 from bashcheck.blocks import functions
 from bashcheck.options import argument_case
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.sources import SourceFile
 
 

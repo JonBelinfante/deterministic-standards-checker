@@ -25,7 +25,7 @@ __all__ = [
 
 
 from bashcheck.canonical import BLOCKS
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.sources import SourceFile
 
 TEMPLATE_FUNCTIONS = (

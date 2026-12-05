@@ -10,7 +10,10 @@ __all__ = ["call_graph", "trap_actions", "trap_handlers"]
 
 
 from bashcheck.commands import calls, command_name, effective_command, literal
-from bashcheck.outline import Node, Outline, ParseError, parse, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError, Word
 
 
 def trap_actions(tree: Outline) -> list[tuple[Node, list[str]]]:

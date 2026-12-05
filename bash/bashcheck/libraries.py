@@ -60,7 +60,8 @@ __all__ = [
 import re
 
 from bashcheck.commands import calls, command_name, effective_command
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.statements import words_of
 
 # Parts joined by `/`: each is `.`, `..` or a lower-case folder name;

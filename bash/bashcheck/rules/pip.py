@@ -9,7 +9,8 @@ __all__ = ["LOOPS", "Pip001", "Pip002", "Pip004", "Pip005", "Pip006"]
 
 from bashcheck.commands import calls, effective_command, literal
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 

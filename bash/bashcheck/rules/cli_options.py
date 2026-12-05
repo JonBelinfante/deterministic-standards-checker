@@ -17,7 +17,8 @@ from bashcheck.blocks import functions, in_version_guard, matches
 from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.cli_shared import (
     _DIE,

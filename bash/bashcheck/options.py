@@ -19,7 +19,7 @@ __all__ = [
 import re
 from typing import NamedTuple
 
-from bashcheck.outline import CaseBranch, Node
+from bashcheck.outline.nodes import CaseBranch, Node
 
 STANDARD_PATTERNS = ("-h", "--help", "--", "-*", "*")
 _SECOND = re.compile(r"\$\{?2\b")

@@ -12,7 +12,7 @@ import unittest
 from bashcheck.blocks import numbered_code_lines
 from bashcheck.cstylefor import header_faults
 from bashcheck.environment import imports
-from bashcheck.outline import parse
+from bashcheck.outline.parser import parse
 from bashcheck.rules.arr import array_names
 from bashcheck.rules.cfg_numbers import _first_check
 from bashcheck.rules.registry import RULE_CLASSES

@@ -14,7 +14,8 @@ import sys
 import unittest
 from unittest import mock
 
-from bashcheck import outline
+from bashcheck.outline.dumping import dump
+from bashcheck.outline.pieces import ParseError, Word
 from tests.helpers import needs
 from tests.outline.outline_support import (
     DATA,
@@ -279,7 +280,7 @@ class WordsAndContext(unittest.TestCase):
         words = [
             word.text
             for word in kinds(parsed, "test")[0].items
-            if isinstance(word, outline.Word)
+            if isinstance(word, Word)
         ]
         self.assertIn("^(a|b)+$", words)
 
@@ -373,7 +374,7 @@ class Rejection(unittest.TestCase):
     def test_each_broken_file_is_rejected_with_a_position(self):
         for path in sorted(str(path) for path in DATA.glob("broken/*.sh")):
             with self.subTest(file=Path(path).name):
-                with self.assertRaises(outline.ParseError) as ctx:
+                with self.assertRaises(ParseError) as ctx:
                     tree(read_path(path))
                 self.assertGreaterEqual(ctx.exception.line, 1)
 
@@ -391,8 +392,8 @@ class Rejection(unittest.TestCase):
 
     def test_same_input_same_tree(self):
         text = read("valid", "tricky.sh")
-        first = outline.dump(tree(text).script)
-        self.assertEqual(first, outline.dump(tree(text).script))
+        first = dump(tree(text).script)
+        self.assertEqual(first, dump(tree(text).script))
 
 
 @needs(

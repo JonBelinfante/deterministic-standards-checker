@@ -20,7 +20,7 @@ __all__ = [
 from dataclasses import dataclass
 import re
 
-from bashcheck.outline import Outline
+from bashcheck.outline.document import Outline
 from bashcheck.sources import SourceFile
 
 FIELD_NAMES = (

@@ -25,7 +25,9 @@ from typing import Iterator
 
 from bashcheck.commands import first_word
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline, Part, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 

@@ -8,7 +8,8 @@ from bashcheck.blocks import functions
 from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
 from bashcheck.options import argument_case
-from bashcheck.outline import CaseBranch, Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import CaseBranch, Node
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.cli_shared import (
     _DIE,

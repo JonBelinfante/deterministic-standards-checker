@@ -4,7 +4,7 @@ from __future__ import annotations
 
 __all__ = ["_at"]
 
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding
 
 

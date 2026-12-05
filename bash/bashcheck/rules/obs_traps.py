@@ -14,7 +14,8 @@ __all__ = [
 from bashcheck.blocks import canonical_lines, code_lines, functions, matches
 from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.obs_shared import (
     _LOG,

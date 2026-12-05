@@ -9,7 +9,9 @@ from bashcheck.calls import trap_handlers
 from bashcheck.commands import calls, command_name, literal
 from bashcheck.config import Thresholds
 from bashcheck.libraries import is_runtime_path
-from bashcheck.outline import Node, Outline, Part, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.rules.flo_shared import GLOB, _FOR, _SIMPLE, _UNTIL, _WHILE
 from bashcheck.sources import SourceFile

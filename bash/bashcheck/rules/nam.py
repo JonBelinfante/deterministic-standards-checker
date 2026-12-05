@@ -23,7 +23,8 @@ from typing import Iterator
 
 from bashcheck.config import Thresholds
 from bashcheck.names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.writes import Write, writes

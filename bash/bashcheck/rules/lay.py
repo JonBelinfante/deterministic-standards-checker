@@ -9,7 +9,7 @@ import re
 from bashcheck.blocks import is_version_guard
 from bashcheck.commands import is_declaration, is_let, literal
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, plural
 from bashcheck.rules.lay_shared import _FUNCTION, _IF, _end_line
 from bashcheck.sources import SourceFile

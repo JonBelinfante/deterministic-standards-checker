@@ -27,7 +27,9 @@ __all__ = [
 from dataclasses import dataclass
 import re
 
-from bashcheck.outline import Node, Outline, Part, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part, Word
 
 BROKEN_CONTINUATION = re.compile(
     r"\\[ \t]+$"

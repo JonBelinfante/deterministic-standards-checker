@@ -22,7 +22,7 @@ from bashcheck.environment import imports
 from bashcheck.externals import external_commands
 from bashcheck.header import executable_tree
 from bashcheck.libraries import is_import
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.stx_shared import _FUNCTION, _SIMPLE
 from bashcheck.sources import SourceFile

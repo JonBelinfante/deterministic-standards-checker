@@ -5,7 +5,7 @@ from __future__ import annotations
 __all__ = ["Doc001"]
 
 from bashcheck.config import Thresholds
-from bashcheck.outline import Outline
+from bashcheck.outline.document import Outline
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 
