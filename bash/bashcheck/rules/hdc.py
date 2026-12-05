@@ -40,7 +40,7 @@ GENERIC_DELIMITERS = (
     "STOP",
     "MSG",
 )
-UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
+UPPER_SNAKE = re.compile(r"^(?!.*__)[A-Z][A-Z0-9_]*(?<!_)$")
 FEEDS_A_SHELL = tuple(SHELLS) + ("ssh", "eval")
 
 

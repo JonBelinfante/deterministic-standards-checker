@@ -38,7 +38,7 @@ from bashcheck.tier import tier_of
 
 _LOG = "log"
 
-LONG_OPTION = re.compile(r"^--[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+LONG_OPTION = re.compile(r"^--(?!.*--)[a-z][a-z0-9-]*(?<!-)$")
 
 SHORT_OPTION = re.compile(r"^-[A-Za-z]$")
 
