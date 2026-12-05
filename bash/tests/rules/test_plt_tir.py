@@ -2,7 +2,7 @@
 """Tests for PLT-001..005 (plt.py) and TIR-001..004 (tir.py)."""
 import unittest
 
-from bashcheck.config import Thresholds
+from bashcheck.config import Thresholds, TierLimits
 from bashcheck.rules.plt import Plt001, Plt002, Plt003, Plt004, Plt005
 from bashcheck.rules.tir import Tir001, Tir002, Tir003, Tir004
 from tests.helpers import run_rule
@@ -162,17 +162,27 @@ class TierRules(unittest.TestCase):
     def test_tir_001_threshold(self):
         text = "echo 1\necho 2\n"
         self.assertEqual(
-            seen(Tir001, text, Thresholds(max_small_lines=1)), (True, [(1, 1)])
+            seen(
+                Tir001, text, Thresholds(tiers=TierLimits(max_small_lines=1))
+            ),
+            (True, [(1, 1)]),
         )
         self.assertEqual(
-            seen(Tir001, text, Thresholds(max_small_lines=2)), (False, [])
+            seen(
+                Tir001, text, Thresholds(tiers=TierLimits(max_small_lines=2))
+            ),
+            (False, []),
         )
 
     def test_tir_001_large_needs_require_commands(self):
         text = functions_text(MEDIUM) + "echo 1\necho 2\n"
         self.assertEqual(
             seen(
-                Tir001, text, Thresholds(max_small_lines=1, max_medium_lines=1)
+                Tir001,
+                text,
+                Thresholds(
+                    tiers=TierLimits(max_small_lines=1, max_medium_lines=1)
+                ),
             ),
             (True, [(1, 1)]),
         )

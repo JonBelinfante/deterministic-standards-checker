@@ -2,7 +2,7 @@
 """Tests for FUN-001 to FUN-004 (bashcheck/rules/fun.py)."""
 import unittest
 
-from bashcheck.config import Thresholds
+from bashcheck.config import ConstructLimits, Thresholds
 from bashcheck.rules.fun import Fun001, Fun002, Fun003, Fun004
 from bashcheck.sources import SourceFile
 from tests.helpers import run_rule
@@ -60,11 +60,20 @@ class Fun002Rule(unittest.TestCase):
     def test_threshold(self):
         text = 'f() {\n  local a="${1}" b="${2}"\n}\n'
         self.assertEqual(
-            seen(Fun002, text, Thresholds(max_function_params=1)),
+            seen(
+                Fun002,
+                text,
+                Thresholds(constructs=ConstructLimits(max_function_params=1)),
+            ),
             (True, [(1, 1)]),
         )
         self.assertEqual(
-            seen(Fun002, text, Thresholds(max_function_params=2)), (True, [])
+            seen(
+                Fun002,
+                text,
+                Thresholds(constructs=ConstructLimits(max_function_params=2)),
+            ),
+            (True, []),
         )
 
     def test_highest_number_counts(self):

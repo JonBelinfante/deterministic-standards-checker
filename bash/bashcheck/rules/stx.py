@@ -324,7 +324,9 @@ class Stx004(Rule):
         Returns:
             What the rule found.
         """
-        tier = tier_of(source, config.max_small_lines, config.max_medium_lines)
+        tier = tier_of(
+            source, config.tiers.max_small_lines, config.tiers.max_medium_lines
+        )
         if tier is None:
             return Outcome()
         findings = [

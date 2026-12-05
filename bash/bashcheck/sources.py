@@ -40,6 +40,7 @@ UTF8_BOM = b"\xef\xbb\xbf"
 
 _UTF8 = "utf-8"
 _NEWLINE = "\n"
+_PARENT = ".."
 
 
 class InputError(Exception):
@@ -349,11 +350,28 @@ def _lexical_absolute(name: str) -> str:
     path = Path(name).absolute()
     kept: list[str] = []
     for part in path.parts[1:]:
-        if part != "..":
+        if part != _PARENT:
             kept.append(part)
         elif kept:
             kept.pop()
     return str(Path(path.anchor, *kept))
+
+
+def _is_folder(path: Path) -> bool:
+    """Say whether a path names a folder, links followed.
+
+    A path that cannot be looked up for any reason is not a folder.
+
+    Args:
+        path: The path.
+
+    Returns:
+        True if it is a folder.
+    """
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
 
 
 def check_trail_path(trail: str, files: list[str]) -> None:
@@ -371,10 +389,39 @@ def check_trail_path(trail: str, files: list[str]) -> None:
     here = _lexical_absolute(trail)
     if any(_lexical_absolute(name) == here for name in files):
         raise InputError(f"the trail file {trail} is one of the input files")
-    if not os.path.isdir(Path(here).parent):
+    if not _is_folder(Path(here).parent):
         raise InputError(
             f"cannot write the trail {trail}: its folder does not exist"
         )
+
+
+def _relative_name(name: str, root: str) -> str:
+    """Write a path relative to a root, with `/` separators.
+
+    It works on the text alone: both are made absolute, and no link is
+    followed.
+
+    Args:
+        name: A path.
+        root: The directory that it is to be relative to.
+
+    Returns:
+        The relative path; `.` if both are the same.
+
+    Raises:
+        ValueError: The path is empty.
+    """
+    if not name:
+        raise ValueError("no path specified")
+    target = Path(_lexical_absolute(name)).parts[1:]
+    start = Path(_lexical_absolute(root)).parts[1:]
+    common = min(len(target), len(start))
+    shared = next(
+        (index for index in range(common) if target[index] != start[index]),
+        common,
+    )
+    parts = [_PARENT] * (len(start) - shared) + list(target[shared:])
+    return "/".join(parts) or "."
 
 
 def _by_relative_path(root: str, files: list[str]) -> dict[str, str]:
@@ -392,8 +439,8 @@ def _by_relative_path(root: str, files: list[str]) -> dict[str, str]:
     """
     by_path: dict[str, str] = {}
     for name in files:
-        relative = os.path.relpath(name, root).replace(os.sep, "/")
-        if relative == ".." or relative.startswith("../"):
+        relative = _relative_name(name, root)
+        if relative == _PARENT or relative.startswith("../"):
             raise InputError(f"{name} is outside root {root}")
         if relative == ".":
             raise InputError(f"{name} is the root itself, not a file")

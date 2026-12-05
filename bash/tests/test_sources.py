@@ -6,7 +6,7 @@ describing them once.
 """
 import unittest
 
-from bashcheck.sources import InputError, SourceFile, load
+from bashcheck.sources import check_trail_path, InputError, SourceFile, load
 
 
 def reader(files):
@@ -67,6 +67,15 @@ class Loading(unittest.TestCase):
             load("/r", ["/elsewhere/a.sh"], reader({"/elsewhere/a.sh": b""}))
         with self.assertRaisesRegex(InputError, "outside root"):
             load("/r", ["/r/../a.sh"], reader({}))
+
+    def test_a_trail_folder_that_cannot_be_looked_up_is_missing(self):
+        with self.assertRaises(InputError) as caught:
+            check_trail_path("a" * 5000 + "/out.trail", [])
+        self.assertIn("folder does not exist", str(caught.exception))
+
+    def test_an_empty_name_is_not_a_path(self):
+        with self.assertRaisesRegex(ValueError, "no path specified"):
+            load(".", [""])
 
     def test_the_root_itself_is_not_a_file(self):
         with self.assertRaisesRegex(InputError, "root itself"):

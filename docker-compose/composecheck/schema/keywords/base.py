@@ -8,7 +8,14 @@ added.
 
 from __future__ import annotations
 
-__all__ = ["ANNOTATIONS", "Context", "Keyword", "at", "matches"]
+__all__ = [
+    "ANNOTATIONS",
+    "Context",
+    "Keyword",
+    "PINNED_PATTERNS",
+    "at",
+    "matches",
+]
 
 from abc import ABC, abstractmethod
 import re
@@ -19,17 +26,45 @@ from composecheck.yaml.tree import Mapping, Node
 
 # Keywords that describe a schema and judge nothing: they are read and
 # ignored.
-ANNOTATIONS = frozenset({
-    "$schema",
-    "$id",
-    "$defs",
-    "$comment",
-    "title",
-    "description",
-    "default",
-    "deprecated",
-    "examples",
-})
+ANNOTATIONS = frozenset(
+    {
+        "$schema",
+        "$id",
+        "$defs",
+        "$comment",
+        "title",
+        "description",
+        "default",
+        "deprecated",
+        "examples",
+    }
+)
+
+
+# Every pattern of the pinned schema, by its text there, compiled. A new
+# pin that brings a new pattern needs a line here.
+PINNED_PATTERNS: dict[str, re.Pattern[str]] = {
+    r".+": re.compile(r".+"),
+    r"[a-zA-Z0-9][a-zA-Z0-9_.-]+": re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]+"),
+    r"^.+$": re.compile(r"^.+$"),
+    r"^[a-zA-Z0-9._-]+$": re.compile(r"^[a-zA-Z0-9._-]+$"),
+    r"^[a-z]+$": re.compile(r"^[a-z]+$"),
+    r"^x-": re.compile(r"^x-"),
+    # The pull policy. A period, such as every_1d12h, is written here
+    # without the schema's repeated group: it is a digit, then digits or
+    # a unit followed by a digit, then a unit.
+    (
+        r"^(always|never|build|if_not_present|missing|refresh|daily|"
+        r"weekly|every_([0-9]+[wdhms])+)$"
+    ): re.compile(
+        r"""
+        ^(always|never|build|if_not_present|missing|refresh
+        |daily|weekly
+        |every_[0-9](?:[0-9]|[wdhms][0-9])*[wdhms])$
+        """,
+        re.VERBOSE,
+    ),
+}
 
 
 class Context(Protocol):
@@ -138,14 +173,16 @@ def at(node: Node, path: str, message: str) -> Problem:
 def matches(pattern: str, text: str) -> bool:
     """Say whether a pattern of the schema is found in a text.
 
-    The patterns come from the pinned schema, so they are known only at
-    run time.
+    Only the patterns of `PINNED_PATTERNS` can be used.
 
     Args:
-        pattern: The pattern.
+        pattern: The pattern, as the schema writes it.
         text: The text.
 
     Returns:
         True when it is found.
+
+    Raises:
+        KeyError: The pattern has no compiled form.
     """
-    return re.search(pattern, text) is not None
+    return PINNED_PATTERNS[pattern].search(text) is not None

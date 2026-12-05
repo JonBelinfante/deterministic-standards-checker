@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import builtins
 import io
+import itertools
 import json
+import operator
 import os
 from pathlib import Path
 import tempfile
@@ -65,12 +67,16 @@ def _positions_by_rule(entry):
     Returns:
         The positions, by rule.
     """
-    found = {}
-    for finding in entry["findings"]:
-        found.setdefault(finding["rule"], []).append(
+    rule_of = operator.itemgetter("rule")
+    return {
+        rule: [
             (finding["location"]["line"], finding["location"]["column"])
+            for finding in findings
+        ]
+        for rule, findings in itertools.groupby(
+            sorted(entry["findings"], key=rule_of), rule_of
         )
-    return found
+    }
 
 
 def _with_findings(rules):
@@ -102,10 +108,15 @@ class TheTrailIsTrueToTheVerdict(unittest.TestCase):
         files = inputs(a_sh=BAD, b_sh=SMALL, c_sh=BROKEN)
         ran = go(files, form="json")
         verdict = json.loads(ran.out)
-        by_file = {}
-        for record in ran.records:
-            if record["record"] == "rule":
-                by_file.setdefault(record["path"], []).append(record)
+        path_of = operator.itemgetter("path")
+        of_rules = sorted(
+            (record for record in ran.records if record["record"] == "rule"),
+            key=path_of,
+        )
+        by_file = {
+            path: list(records)
+            for path, records in itertools.groupby(of_rules, path_of)
+        }
         for entry in verdict["files"]:
             rules = by_file[entry["path"]]
             with self.subTest(file=entry["path"]):

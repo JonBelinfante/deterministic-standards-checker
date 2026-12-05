@@ -72,14 +72,14 @@ class Flo001(TreeRule):
         for node in _ifs(tree):
             outcome.applicable = True
             elifs = [branch for branch in node.branches if branch.kw == "elif"]
-            if len(elifs) > config.max_elif_branches:
-                extra = elifs[config.max_elif_branches]
+            if len(elifs) > config.constructs.max_elif_branches:
+                extra = elifs[config.constructs.max_elif_branches]
                 outcome.findings.append(
                     Finding(
                         extra.line,
                         extra.col,
                         f"{len(elifs)} `elif` branches; the limit "
-                        f"is {config.max_elif_branches}",
+                        f"is {config.constructs.max_elif_branches}",
                     )
                 )
         return outcome

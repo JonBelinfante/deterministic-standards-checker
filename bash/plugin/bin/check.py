@@ -19,7 +19,8 @@ Exit codes:
     0  every file conforms.
     1  a file does not conform.
     2  a usage error.
-    3  an internal error, or a missing or altered checker file.
+    3  an internal error, a missing or altered checker file, or no
+       verdict within 600 seconds.
 
 The checker's output is passed through unchanged, so the bytes equal the
 command line's. --plan and --hook only regroup or select; they add no
@@ -35,6 +36,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 
@@ -71,6 +73,7 @@ EXIT_USAGE = 2
 EXIT_INTERNAL = 3
 _DIGEST_LENGTH = 64
 _LAST_STAGE = 4
+_TIMEOUT_SECONDS = 600
 
 
 def checker_is_intact() -> bool:
@@ -101,7 +104,9 @@ def run_checker(
         form: The format of the verdict, `text` or `json`.
 
     Returns:
-        The finished process, with its output.
+        The finished process, with its output. A run that does not
+        finish in time is given as one that exited 3, with a
+        message on stderr and no output.
     """
     command = [
         sys.executable,
@@ -113,7 +118,34 @@ def run_checker(
         "--format",
         form,
     ] + files
-    return subprocess.run(command, capture_output=True, text=True, check=False)
+    try:
+        return subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return _unfinished(command)
+
+
+def _unfinished(command: list[str]) -> subprocess.CompletedProcess[str]:
+    """Give the result of a run that did not finish in time.
+
+    Args:
+        command: The command that was run.
+
+    Returns:
+        A run that exited 3, with a message on stderr and no output.
+    """
+    return subprocess.CompletedProcess(
+        command,
+        EXIT_INTERNAL,
+        "",
+        "check.py: the checker did not finish within "
+        f"{_TIMEOUT_SECONDS} seconds, so there is no verdict\n",
+    )
 
 
 def verify(arguments: list[str]) -> int:
@@ -216,9 +248,28 @@ def _hooked_script() -> str | None:
             path = ""
     if not isinstance(path, str):
         return None
-    if not path.endswith(".sh") or not os.path.isfile(path):
+    if not path.endswith(".sh") or not _is_file(path):
         return None
     return path
+
+
+def _is_file(name: str) -> bool:
+    """Say whether a name is that of a regular file, links followed.
+
+    The name is used as given: a trailing `/` is not dropped. A name
+    that cannot be looked up for any reason is not a file.
+
+    Args:
+        name: The name.
+
+    Returns:
+        True if it is a regular file.
+    """
+    try:
+        mode = os.stat(name).st_mode
+    except (OSError, ValueError):
+        return False
+    return stat.S_ISREG(mode)
 
 
 def check(arguments: list[str]) -> int:

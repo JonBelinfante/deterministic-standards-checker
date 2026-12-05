@@ -205,13 +205,13 @@ class Hdc004(TreeRule):
         for _, redirect in heredocs(tree):
             outcome.applicable = True
             lines = redirect.heredoc[_END_LINE] - redirect.heredoc[_BODY_LINE]
-            if lines > config.max_heredoc_lines:
+            if lines > config.constructs.max_heredoc_lines:
                 outcome.findings.append(
                     Finding(
                         redirect.line,
                         redirect.col,
                         f"the here-document is {lines} lines; the "
-                        f"limit is {config.max_heredoc_lines}",
+                        f"limit is {config.constructs.max_heredoc_lines}",
                     )
                 )
         return outcome

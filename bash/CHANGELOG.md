@@ -4,6 +4,8 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+- **Changed: the plugin's wrapper gives up on a checker run after 600 seconds.** `check.py` then behaves as for a checker that exited 3: it prints no verdict, says on standard error that the checker did not finish within 600 seconds, and exits 3 (the editing hook passes the message back and exits 2, as for any failed run). Before, it waited without limit. No verdict changed.
+
 - **Fixed: the plugin's editing hook no longer crashes on a record whose `file_path` is not text** (null or a number). It now does nothing and exits 0, as for a record with no path. No verdict changed.
 
 - **Internal only: `release.yml` titles the Release it creates "Bash checker X.Y.Z" and attaches `LICENSE` and `NOTICE`,** as `release.py` does. The release workflows of Compose and Dockerfile attach them too.

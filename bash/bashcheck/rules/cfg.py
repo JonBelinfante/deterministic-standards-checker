@@ -7,7 +7,7 @@ __all__ = [
     "Cfg001",
     "Cfg002",
     "Cfg003",
-    "HOSTNAME",
+    "HOST_ADDRESS",
     "IPV4",
     "TLDS",
     "URL",
@@ -267,12 +267,35 @@ TLDS = (
     "me",
 )
 
-HOSTNAME = re.compile(
-    r"^(?:[\w.\-]+@)?((?:[a-z0-9\-]+\.)+(?:"
-    rf"{'|'.join(TLDS)}"
-    r"))(?::\d+)?(?:/.*)?$",
-    re.I,
+HOST_ADDRESS = re.compile(
+    r"""
+    ^(?:[\w.\-]+@)?        # a user
+    ([a-z0-9.\-]+)         # the host
+    (?::\d+)?(?:/.*)?$     # a port and a path
+    """,
+    re.IGNORECASE | re.VERBOSE,
 )
+# The letters outside ASCII that match an ASCII letter when case is
+# ignored.
+_AS_ASCII = str.maketrans("\u0130\u0131\u017f\u212a", "iisk")
+
+
+def _is_domain(host: str) -> bool:
+    """Say whether a host is a name under a known top-level domain.
+
+    Args:
+        host: Letters, digits, `-` and `.`.
+
+    Returns:
+        True for two or more labels, none empty, the last a domain of
+        `TLDS` in any case.
+    """
+    labels = host.split(".")
+    return (
+        len(labels) > 1
+        and all(labels)
+        and labels[-1].translate(_AS_ASCII).lower() in TLDS
+    )
 
 
 def _address_in_text(text: str) -> str | None:
@@ -310,9 +333,10 @@ def _hostname(word: Word) -> str | None:
     """
     static = word.static_value()
     if static is not None:
-        match = HOSTNAME.match(static)
-        if match and match.group(1).lower() not in ALLOWED_HOSTS:
-            return match.group(1)
+        match = HOST_ADDRESS.match(static)
+        host = match.group(1) if match else ""
+        if _is_domain(host) and host.lower() not in ALLOWED_HOSTS:
+            return host
     return None
 
 

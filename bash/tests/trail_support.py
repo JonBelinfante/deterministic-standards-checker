@@ -108,9 +108,7 @@ def _patched(rules):
     Yields:
         Nothing.
     """
-    patches = [
-        mock.patch("bashcheck.sources.os.path.isdir", return_value=True)
-    ]
+    patches = [mock.patch("bashcheck.sources.Path.is_dir", return_value=True)]
     if rules is not None:
         patches.append(mock.patch.object(cli, "all_rules", return_value=rules))
     for patch in patches:

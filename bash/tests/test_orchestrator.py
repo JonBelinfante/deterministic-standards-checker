@@ -7,7 +7,7 @@ ordering, applicability.
 import unittest
 
 from bashcheck.catalogue import Catalogue
-from bashcheck.config import Thresholds
+from bashcheck.config import LayoutLimits, Thresholds
 from bashcheck.orchestrator import InternalError, Orchestrator, SetupError
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.registry import all_rules
@@ -292,10 +292,12 @@ class RulesGetTheConfiguredThresholds(unittest.TestCase):
             rule_id = "BSH-QUO-001"
 
             def check(self, source, config):
-                seen.append(config.max_line_length)
+                seen.append(config.layout.max_line_length)
                 return Outcome(True)
 
-        Orchestrator(CATALOGUE, [Spy()], Thresholds(max_line_length=77)).check(
-            [SourceFile("a.sh", b"")]
-        )
+        Orchestrator(
+            CATALOGUE,
+            [Spy()],
+            Thresholds(layout=LayoutLimits(max_line_length=77)),
+        ).check([SourceFile("a.sh", b"")])
         self.assertEqual(seen, [77])

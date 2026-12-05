@@ -74,7 +74,7 @@ class ATrailThatCannotBeKeptIsAnError(unittest.TestCase):
     def test_a_trail_that_cannot_be_removed_is_an_error(self):
         out, err = io.StringIO(), io.StringIO()
 
-        with mock.patch("bashcheck.sources.os.path.isdir", return_value=True):
+        with mock.patch("bashcheck.sources.Path.is_dir", return_value=True):
             code = cli.main(
                 [
                     "check",

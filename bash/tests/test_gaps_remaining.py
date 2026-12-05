@@ -220,6 +220,17 @@ class TheLastGaps(unittest.TestCase):
 
 
 class TheSpacingAndCasePaths(unittest.TestCase):
+    def test_a_long_line_of_bars_is_read_as_a_pattern_or_not_at_once(self):
+        bars = "a|" * 5000
+        for end, rule in (
+            (")", "FMT-008"),
+            ("(", "WSP-003"),
+            ("", "WSP-003"),  # the line ends with no `)`
+        ):
+            with self.subTest(end=end):
+                found = inner_rule(bars + "b  " + end, bars + "b " + end)
+                self.assertEqual(found[0], rule)
+
     def test_a_case_pattern_split_over_two_lines_is_not_a_paren_misplacement(
         self,
     ):

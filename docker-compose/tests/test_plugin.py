@@ -7,14 +7,18 @@ mode. The wrapper runs in a separate process, as Claude Code runs it.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from composecheck.version import __version__
 from tools import build_plugin
@@ -23,6 +27,34 @@ ROOT = Path(__file__).resolve().parent.parent
 COMFORT = ROOT / "testdata" / "comfort"
 FAILING = ROOT / "testdata" / "reference" / "invalid"
 TIMEOUT = 120
+
+
+def _unfinished_run(main, arguments, record):
+    """Run the wrapper with a checker that never finishes.
+
+    Args:
+        main: The wrapper's `main`.
+        arguments: The arguments of the run.
+        record: The text on standard input.
+
+    Returns:
+        The exit code, (stdout, stderr) and the options of the run.
+    """
+    out, err = io.StringIO(), io.StringIO()
+    stopped = subprocess.TimeoutExpired("check", 600)
+    with mock.patch(
+        "subprocess.run", side_effect=stopped
+    ) as ran, mock.patch.dict(
+        os.environ, {"COMPOSECHECK_HOOK": "1"}
+    ), mock.patch(
+        "sys.stdin", io.StringIO(record)
+    ), contextlib.redirect_stdout(
+        out
+    ), contextlib.redirect_stderr(
+        err
+    ):
+        code = main(arguments)
+    return code, (out.getvalue(), err.getvalue()), ran.call_args[1]
 
 
 class ThePluginBuild(unittest.TestCase):
@@ -147,6 +179,28 @@ class TheWrapper(unittest.TestCase):
             check=False,
             timeout=TIMEOUT,
         )
+
+    def test_a_checker_that_does_not_finish_gives_no_verdict(self):
+        main = runpy.run_path(str(self.wrapper))["main"]
+        written = str(COMFORT / "small.yaml")
+        record = json.dumps({"tool_input": {"file_path": written}})
+        message = (
+            "check.py: the checker did not finish within 600 seconds, "
+            "so there is no verdict\n"
+        )
+        for arguments, expected in (
+            (["--root", str(COMFORT), "small.yaml"], 3),
+            (["--plan", "--root", str(COMFORT), "small.yaml"], 3),
+            (["--hook"], 2),
+        ):
+            with self.subTest(arguments=arguments[0]):
+                code, printed, options = _unfinished_run(
+                    main, arguments, record
+                )
+                self.assertEqual((code, printed), (expected, ("", message)))
+                self.assertEqual(
+                    (options["timeout"], options["check"]), (600, False)
+                )
 
     def test_a_conforming_file_exits_zero_with_the_json_verdict(self):
         result = self.run_wrapper(

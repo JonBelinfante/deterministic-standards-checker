@@ -134,7 +134,9 @@ class TheReleaseSteps(unittest.TestCase):
 
     def test_the_plugin_archive_holds_the_marketplace(self):
         with tempfile.TemporaryDirectory() as out:
-            relative = os.path.relpath(out, release.ROOT)
+            # up from the root of the repository to `/`, then down
+            ups = [".."] * (len(Path(release.ROOT).parts) - 1)
+            relative = str(Path(*ups, *Path(out).parts[1:]))
             build_plugin.build(str(Path(out, "plugin")))
             path = release.archive_plugin("9.9.9", relative)
 

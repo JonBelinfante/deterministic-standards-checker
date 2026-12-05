@@ -21,6 +21,18 @@ LIB_DIR = 'readonly LIB_DIR="${LIB_DIR:-}"\n'
 
 
 class Lib001Rule(unittest.TestCase):
+    def test_every_part_of_the_path_must_be_permitted(self):
+        for path, found in (
+            ("./a/../b-1_c/d.sh", []),
+            ("./a//d.sh", [(1, 1)]),
+            ("./A/d.sh", [(1, 1)]),
+            ("./a/d_e.sh", [(1, 1)]),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    seen(Lib001, f"source '{path}'\n"), (True, found)
+                )
+
     def test_every_permitted_shape_of_a_path_relative_to_the_current_directory(
         self,
     ):

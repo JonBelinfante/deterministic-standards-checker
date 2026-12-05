@@ -28,8 +28,6 @@ __all__ = [
     "CONFIG_ARGUMENT",
     "DEPENDS_LINE",
     "DIRECTORY_IMPORT",
-    "FILE",
-    "FOLDERS",
     "FROM_CURRENT_DIRECTORY",
     "FROM_ENVIRONMENT_DIRECTORY",
     "FROM_SCRIPT_DIRECTORY",
@@ -58,23 +56,28 @@ __all__ = [
 ]
 
 import re
+from typing import NamedTuple
 
 from bashcheck.commands import calls, command_name, effective_command
 from bashcheck.outline.document import Outline
 from bashcheck.outline.nodes import Node
 from bashcheck.statements import words_of
 
-# Parts joined by `/`: each is `.`, `..` or a lower-case folder name;
-# the last is NAM-005's file name.
-FOLDERS = r"(?:(?:\.\.?|[a-z0-9][a-z0-9_-]*)/)*"
-FILE = r"([a-z][a-z0-9-]*)\.sh"
-FROM_CURRENT_DIRECTORY = re.compile(r"^'\.\.?/" + FOLDERS + FILE + "'$")
-FROM_SCRIPT_DIRECTORY = re.compile(
-    r'^"\$\{SCRIPT_DIR\}' + FOLDERS + FILE + '"$'
-)
+# The three forms of an import argument; the last group of each is the
+# path.
+FROM_CURRENT_DIRECTORY = re.compile(r"^'\.\.?/([^']*)'$")
+FROM_SCRIPT_DIRECTORY = re.compile(r'^"\$\{SCRIPT_DIR\}([^"]*)"$')
 FROM_ENVIRONMENT_DIRECTORY = re.compile(
-    r'^"\$\{(?!SCRIPT_DIR\})([A-Z][A-Z0-9_]*_DIR)\}/' + FOLDERS + FILE + '"$'
+    r"""
+    ^"\$\{(?!SCRIPT_DIR\})([A-Z][A-Z0-9_]*_DIR)\}  # the variable
+    /([^"]*)"$                                     # the path
+    """,
+    re.VERBOSE,
 )
+# The parts of a path, joined by `/`: each is `.`, `..` or a lower-case
+# folder name; the last is NAM-005's file name.
+_FOLDER = re.compile(r"\.\.?|[a-z0-9][a-z0-9_-]*")
+_FILE = re.compile(r"([a-z][a-z0-9-]*)\.sh")
 _READONLY = "readonly"
 _SOURCE = "source"
 _SIMPLE = "simple"
@@ -122,14 +125,42 @@ def import_attempts(tree: Outline) -> list[Node]:
     return [node for node in tree.walk() if is_import_attempt(node)]
 
 
-def _argument_match(node: Node):
+class _Imported(NamedTuple):
+    """What a correct import names.
+
+    Attributes:
+        variable: The environment variable it is relative to, or None.
+        stem: The file name without `.sh`.
+    """
+
+    variable: str | None
+    stem: str
+
+
+def _file_stem(path: str) -> str | None:
+    """Read the path of an import.
+
+    Args:
+        path: Folder names and a file name, joined by `/`.
+
+    Returns:
+        The file name without `.sh`, or None if a part is not permitted.
+    """
+    *folders, name = path.split("/")
+    if not all(_FOLDER.fullmatch(folder) for folder in folders):
+        return None
+    match = _FILE.fullmatch(name)
+    return match.group(1) if match else None
+
+
+def _argument_match(node: Node) -> _Imported | None:
     """Match the argument of an import against the permitted forms.
 
     Args:
         node: The node to look at.
 
     Returns:
-        The match, or None.
+        What it names, or None.
     """
     if not (
         is_import_attempt(node)
@@ -139,15 +170,28 @@ def _argument_match(node: Node):
         and not node.assigns
     ):
         return None
-    text = node.words_[1].text
+    return _read_argument(node.words_[1].text)
+
+
+def _read_argument(text: str) -> _Imported | None:
+    """Read the argument of an import by the three forms.
+
+    Args:
+        text: The argument as written.
+
+    Returns:
+        What it names, or None if it has none of the forms.
+    """
     for form in (
         FROM_CURRENT_DIRECTORY,
         FROM_SCRIPT_DIRECTORY,
         FROM_ENVIRONMENT_DIRECTORY,
     ):
         match = form.match(text)
-        if match:
-            return match
+        stem = _file_stem(match.group(form.groups)) if match else None
+        if stem is not None:
+            variable = form is FROM_ENVIRONMENT_DIRECTORY
+            return _Imported(match.group(1) if variable else None, stem)
     return None
 
 
@@ -175,12 +219,8 @@ def import_directory_variable(node: Node) -> str | None:
     Returns:
         The name (`LIB_DIR`), or None for the other two forms.
     """
-    match = _argument_match(node)
-    return (
-        match.group(1)
-        if match is not None and match.re is FROM_ENVIRONMENT_DIRECTORY
-        else None
-    )
+    imported = _argument_match(node)
+    return None if imported is None else imported.variable
 
 
 def uses_script_dir(node: Node) -> bool:
@@ -227,9 +267,9 @@ def library_stems(tree: Outline) -> set[str]:
     """
     stems = set()
     for node in tree.script.body:
-        match = _argument_match(node)
-        if match is not None:
-            stems.add(match.group(match.re.groups).replace("-", "_"))
+        imported = _argument_match(node)
+        if imported is not None:
+            stems.add(imported.stem.replace("-", "_"))
     return stems
 
 

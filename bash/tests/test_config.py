@@ -14,30 +14,34 @@ class Defaults(unittest.TestCase):
         thresholds = config.Thresholds()
         self.assertEqual(
             (
-                thresholds.max_line_length,
-                thresholds.max_function_lines,
-                thresholds.max_nesting_depth,
+                thresholds.layout.max_line_length,
+                thresholds.layout.max_function_lines,
+                thresholds.layout.max_nesting_depth,
             ),
             (100, 40, 3),
         )
         self.assertEqual(
             (
-                thresholds.max_list_chain,
-                thresholds.max_pipeline_stages,
-                thresholds.max_file_lines,
+                thresholds.layout.max_list_chain,
+                thresholds.layout.max_pipeline_stages,
+                thresholds.layout.max_file_lines,
             ),
             (3, 4, 400),
         )
         self.assertEqual(
             (
-                thresholds.max_elif_branches,
-                thresholds.max_heredoc_lines,
-                thresholds.max_function_params,
+                thresholds.constructs.max_elif_branches,
+                thresholds.constructs.max_heredoc_lines,
+                thresholds.constructs.max_function_params,
             ),
             (2, 20, 4),
         )
         self.assertEqual(
-            (thresholds.max_small_lines, thresholds.max_medium_lines), (20, 99)
+            (
+                thresholds.tiers.max_small_lines,
+                thresholds.tiers.max_medium_lines,
+            ),
+            (20, 99),
         )
 
     def test_order_is_the_order_in_the_verdict_header(self):
@@ -62,22 +66,23 @@ class Defaults(unittest.TestCase):
 class Parsing(unittest.TestCase):
     def test_a_value_overrides_the_default(self):
         self.assertEqual(
-            config.parse("max_line_length = 80\n").max_line_length, 80
+            config.parse("max_line_length = 80\n").layout.max_line_length, 80
         )
         self.assertEqual(
-            config.parse("max_line_length=80").max_line_length, 80
+            config.parse("max_line_length=80").layout.max_line_length, 80
         )
 
     def test_comments_and_blank_lines_are_allowed(self):
         thresholds = config.parse("# a comment\n\n  max_file_lines = 500  \n")
-        self.assertEqual(thresholds.max_file_lines, 500)
+        self.assertEqual(thresholds.layout.max_file_lines, 500)
 
     def test_an_empty_file_gives_the_defaults(self):
         self.assertEqual(config.parse(""), config.Thresholds())
 
     def test_zero_is_a_valid_value(self):
         self.assertEqual(
-            config.parse("max_elif_branches = 0").max_elif_branches, 0
+            config.parse("max_elif_branches = 0").constructs.max_elif_branches,
+            0,
         )
 
     def test_only_thresholds_can_be_set(self):
@@ -117,4 +122,4 @@ class Parsing(unittest.TestCase):
 
     def test_the_result_cannot_be_changed(self):
         with self.assertRaises(Exception):
-            config.Thresholds().max_line_length = 1
+            config.Thresholds().layout.max_line_length = 1

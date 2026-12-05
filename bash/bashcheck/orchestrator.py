@@ -189,7 +189,9 @@ class Orchestrator:
             The verdict on the file.
         """
         tier = tier_of(
-            source, self.config.max_small_lines, self.config.max_medium_lines
+            source,
+            self.config.tiers.max_small_lines,
+            self.config.tiers.max_medium_lines,
         )
         file = FileVerdict(
             path=source.path,

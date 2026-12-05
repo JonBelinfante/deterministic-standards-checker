@@ -11,10 +11,13 @@ from decimal import Decimal
 import hashlib
 import json
 import pkgutil
+import re
 import unittest
+from unittest import mock
 
 from composecheck.exits import DidNotRunError
 from composecheck.schema import pin
+from composecheck.schema.keywords import base
 from composecheck.schema.registry import default_registry
 from composecheck.schema.validator import Validator
 from composecheck.schema.values import type_of
@@ -24,8 +27,10 @@ from composecheck.yaml.parser import parse
 def _check(text, schema):
     validator = Validator(schema, default_registry())
     return [
-        (problem.path, problem.message) for problem
-        in validator.validate(parse(text.encode("utf-8")).tree, schema)
+        (problem.path, problem.message)
+        for problem in validator.validate(
+            parse(text.encode("utf-8")).tree, schema
+        )
     ]
 
 
@@ -36,14 +41,15 @@ class TheKeywords(unittest.TestCase):
         )
         self.assertEqual(
             _check("a: x\n", {"properties": {"a": {"type": "integer"}}}),
-                         [("/a", "expected an integer, found string")])
+            [("/a", "expected an integer, found string")],
+        )
 
     def test_type_lists_and_null(self):
         schema = {"properties": {"a": {"type": ["string", "null"]}}}
         self.assertEqual(_check("a:\n", schema), [])
         self.assertEqual(
             _check("a: [1]\n", schema),
-            [("/a", "expected a string or a null, found array")]
+            [("/a", "expected a string or a null, found array")],
         )
 
     def test_enum(self):
@@ -58,8 +64,9 @@ class TheKeywords(unittest.TestCase):
 
     def test_minimum_and_maximum(self):
         schema = {
-            "properties":
-                {"a": {"type": "integer", "minimum": 1, "maximum": 10}}
+            "properties": {
+                "a": {"type": "integer", "minimum": 1, "maximum": 10}
+            }
         }
         self.assertEqual(_check("a: 5\n", schema), [])
         self.assertEqual(len(_check("a: 11\n", schema)), 1)
@@ -69,21 +76,21 @@ class TheKeywords(unittest.TestCase):
             "type": "object",
             "required": ["a"],
             "properties": {"a": {}},
-            "additionalProperties": False
+            "additionalProperties": False,
         }
         self.assertEqual(_check("a: 1\n", schema), [])
         self.assertEqual(
-            _check("b: 1\n", schema), [("", "is missing the required key a"),
-                                                    (
-                                                        "/b",
-                                                        "is not allowed here"
-                                                    )
-                                                ])
+            _check("b: 1\n", schema),
+            [
+                ("", "is missing the required key a"),
+                ("/b", "is not allowed here"),
+            ],
+        )
 
     def test_pattern_properties(self):
         schema = {
             "patternProperties": {"^x-": {"type": "integer"}},
-            "additionalProperties": False
+            "additionalProperties": False,
         }
         self.assertEqual(_check("x-a: 1\n", schema), [])
         self.assertEqual(len(_check("x-a: y\n", schema)), 1)
@@ -91,7 +98,7 @@ class TheKeywords(unittest.TestCase):
     def test_unevaluated_properties_counts_what_allof_evaluated(self):
         schema = {
             "allOf": [{"properties": {"a": {}}}],
-            "unevaluatedProperties": False
+            "unevaluatedProperties": False,
         }
         self.assertEqual(_check("a: 1\n", schema), [])
         self.assertEqual(
@@ -100,20 +107,18 @@ class TheKeywords(unittest.TestCase):
 
     def test_items_and_unique_items(self):
         schema = {
-            "properties":
-                {
-                    "a":
-                        {
-                            "type": "array",
-                            "items": {"type": "integer"},
-                            "uniqueItems": True
-                        }
+            "properties": {
+                "a": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "uniqueItems": True,
                 }
+            }
         }
         self.assertEqual(_check("a: [1, 2]\n", schema), [])
         self.assertEqual(
             _check("a: [1, 1]\n", schema),
-            [("/a/1", "duplicates an earlier item")]
+            [("/a/1", "duplicates an earlier item")],
         )
         self.assertEqual(len(_check("a: [1, x]\n", schema)), 1)
 
@@ -125,8 +130,9 @@ class TheKeywords(unittest.TestCase):
 class TheCombiningKeywords(unittest.TestCase):
     def test_all_of(self):
         schema = {"allOf": [{"type": "string"}, {"pattern": "^a"}]}
-        self.assertEqual(_check("abc\n", schema), [])
-        self.assertEqual(len(_check("bcd\n", schema)), 1)
+        with mock.patch.dict(base.PINNED_PATTERNS, {"^a": re.compile(r"^a")}):
+            self.assertEqual(_check("abc\n", schema), [])
+            self.assertEqual(len(_check("bcd\n", schema)), 1)
 
     def test_any_of(self):
         schema = {"anyOf": [{"type": "string"}, {"type": "integer"}]}
@@ -139,14 +145,14 @@ class TheCombiningKeywords(unittest.TestCase):
         schema = {"oneOf": [{"type": "integer"}, {"type": "number"}]}
         self.assertEqual(
             _check("1\n", schema),
-            [("", "matches more than one of the allowed forms")]
+            [("", "matches more than one of the allowed forms")],
         )
         self.assertEqual(_check("1.5\n", schema), [])
 
     def test_ref_into_defs(self):
         schema = {
             "$defs": {"port": {"type": "integer"}},
-            "properties": {"a": {"$ref": "#/$defs/port"}}
+            "properties": {"a": {"$ref": "#/$defs/port"}},
         }
         self.assertEqual(_check("a: 80\n", schema), [])
         self.assertEqual(len(_check("a: x\n", schema)), 1)
@@ -171,11 +177,39 @@ class TheCombiningKeywords(unittest.TestCase):
             _check(
                 "a: &x 1\nb: *x\n", {"properties": {"b": {"type": "object"}}}
             ),
-            []
+            [],
         )
 
 
 class ThePin(unittest.TestCase):
+    def test_every_pattern_of_the_pinned_schema_is_compiled(self):
+        self.assertEqual(_patterns_in(pin.load()), set(base.PINNED_PATTERNS))
+        for text, compiled in base.PINNED_PATTERNS.items():
+            if compiled.flags & re.VERBOSE:
+                continue  # the pull policy, judged below
+            with self.subTest(pattern=text):
+                self.assertEqual(compiled.pattern, text)
+
+    def test_the_pull_policy_pattern_takes_whole_periods_only(self):
+        (policy,) = [text for text in base.PINNED_PATTERNS if "every_" in text]
+        for value, taken in (
+            ("always", True),
+            ("every_1w", True),
+            ("every_12h30m5s", True),
+            ("every_", False),
+            ("every_1", False),
+            ("every_d", False),
+            ("every_1dh", False),
+            ("every_1d2", False),
+            ("sometimes", False),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(base.matches(policy, value), taken)
+
+    def test_a_pattern_with_no_compiled_form_is_an_error(self):
+        with self.assertRaises(KeyError):
+            base.matches("^not pinned$", "x")
+
     def test_the_packaged_schema_is_the_pinned_one(self):
         self.assertEqual(
             hashlib.sha256(_open_packaged()).hexdigest(), pin.SHA256
@@ -209,9 +243,12 @@ class TheScalarDecisions(unittest.TestCase):
     """
 
     def test_plain_scalars_are_typed_as_yaml_core_values(self):
-        types = {key: type_of(node)[0] for key, node in parse(
-            b'a: true\nb: 1\nc: 1.5\nd: ~\ne:\nf: "8080"\ng: x\nh: 1e3\n'
-        ).tree.items()}
+        types = {
+            key: type_of(node)[0]
+            for key, node in parse(
+                b'a: true\nb: 1\nc: 1.5\nd: ~\ne:\nf: "8080"\ng: x\nh: 1e3\n'
+            ).tree.items()
+        }
         self.assertEqual(
             types,
             {
@@ -223,7 +260,7 @@ class TheScalarDecisions(unittest.TestCase):
                 "f": "string",
                 "g": "string",
                 "h": "number",
-            }
+            },
         )
 
     def test_a_quoted_number_is_a_string(self):
@@ -237,8 +274,29 @@ class TheScalarDecisions(unittest.TestCase):
     def test_a_number_is_an_exact_decimal(self):
         self.assertEqual(
             type_of(parse(b"a: 1.5\n").tree.get("a")),
-            ("number", Decimal("1.5"))
+            ("number", Decimal("1.5")),
         )
+
+
+def _patterns_in(schema):
+    """Find every pattern that a schema holds.
+
+    Args:
+        schema: A schema, or a part of one.
+
+    Returns:
+        The texts of the patterns.
+    """
+    found = set()
+    if isinstance(schema, dict):
+        if isinstance(schema.get("pattern"), str):
+            found.add(schema["pattern"])
+        found.update(schema.get("patternProperties", {}))
+        schema = list(schema.values())
+    if isinstance(schema, list):
+        for part in schema:
+            found |= _patterns_in(part)
+    return found
 
 
 def _open_packaged():
@@ -247,8 +305,8 @@ def _open_packaged():
 
 def _problems(text, schema):
     return [
-        problem.message for problem
-        in Validator(schema, default_registry()).validate(
+        problem.message
+        for problem in Validator(schema, default_registry()).validate(
             parse(text.encode()).tree, schema
         )
     ]

@@ -220,13 +220,14 @@ class Fun002(TreeRule):
                 ],
                 default=0,
             )
-            if count > config.max_function_params:
+            limit = config.constructs.max_function_params
+            if count > limit:
                 outcome.findings.append(
                     Finding(
                         fn.line,
                         fn.col,
                         f"`{fn.name}` takes {count} parameters; "
-                        f"the limit is {config.max_function_params}",
+                        f"the limit is {limit}",
                     )
                 )
         return outcome

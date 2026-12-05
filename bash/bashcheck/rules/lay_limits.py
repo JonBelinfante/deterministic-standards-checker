@@ -200,7 +200,7 @@ class Lay005(Rule):
         """
         if not source.real_lines:
             return Outcome()
-        tree, limit = source.outline, config.max_line_length
+        tree, limit = source.outline, config.layout.max_line_length
         outcome = Outcome(applicable=True)
         for number, line in source.real_lines:
             # a line that starts inside a here-document or a multi-line
@@ -248,14 +248,14 @@ class Lay006(TreeRule):
             if node.kind == _FUNCTION:
                 outcome.applicable = True
                 lines = node.end_line - node.line + 1
-                if lines > config.max_function_lines:
+                if lines > config.layout.max_function_lines:
                     outcome.findings.append(
                         Finding(
                             node.line,
                             node.col,
                             f"function {node.name} is {lines} "
                             "lines; the limit is "
-                            f"{config.max_function_lines}",
+                            f"{config.layout.max_function_lines}",
                         )
                     )
         return outcome
@@ -292,7 +292,7 @@ class Lay007(TreeRule):
         Returns:
             What the rule found.
         """
-        outcome, limit = Outcome(), config.max_nesting_depth
+        outcome, limit = Outcome(), config.layout.max_nesting_depth
 
         def visit(node: Node, depth: int) -> None:
             if _adds_level(node):
