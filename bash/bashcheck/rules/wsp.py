@@ -7,7 +7,8 @@ __all__ = ["Wsp001", "Wsp002", "Wsp004"]
 from typing import Callable
 
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.wsp_shared import (
     _BLANKS,
@@ -17,6 +18,7 @@ from bashcheck.rules.wsp_shared import (
     _SUBSHELL,
 )
 from bashcheck.sources import SourceFile
+from bashcheck.spacing import first_difference
 
 
 class Wsp001(Rule):
@@ -310,12 +312,5 @@ def _fault_column(
         The column. If the gap is too short, it is the column of the
         character after it.
     """
-    differs = next(
-        (
-            index
-            for index, (found, expected) in enumerate(zip(actual, wanted))
-            if found != expected
-        ),
-        min(len(actual), len(wanted)),
-    )
+    differs = first_difference(actual, wanted)
     return len(source.lines[line - 1][: start + differs].encode(_ENCODING)) + 1

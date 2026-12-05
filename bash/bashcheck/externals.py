@@ -23,7 +23,9 @@ from bashcheck.libraries import (
     library_function_name,
     library_stems,
 )
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.tables import BUILTINS
 
 

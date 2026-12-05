@@ -17,7 +17,9 @@ from bashcheck.blocks import is_version_guard
 from bashcheck.commands import calls, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import CommandRule, Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of

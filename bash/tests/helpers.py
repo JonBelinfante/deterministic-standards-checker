@@ -1,4 +1,4 @@
-# python-kind: test
+# python-kind: library
 """Helpers for testing a rule on a script.
 
 from tests.helpers import run_rule, where run_rule(Fmt005, "f() {\\n#
@@ -7,12 +7,35 @@ where(Fmt005, "f() {\\n# note\\n  echo a\\n}\\n")               # ->
 [(2, 1)]
 """
 from __future__ import annotations
+
+__all__ = [
+    "BASH",
+    "CANDIDATES",
+    "DATA",
+    "Found",
+    "ROOT",
+    "TESTDATA",
+    "find_bash",
+    "in_ci",
+    "is_bash_5_or_later",
+    "lexical_absolute",
+    "need",
+    "needs",
+    "read",
+    "read_bytes",
+    "read_text",
+    "run_rule",
+    "run_rules",
+    "source",
+    "where",
+]
+
 import functools
 import os
 from pathlib import Path
 import shutil
 import subprocess
-from typing import NamedTuple
+from typing import Callable, NamedTuple
 import unittest
 
 from bashcheck.config import Thresholds
@@ -22,6 +45,34 @@ from bashcheck.sources import SourceFile
 ROOT = str(Path(__file__).absolute().parent.parent)
 DATA = str(Path(ROOT, "tests", "data"))  # inputs used only by the Python tests
 TESTDATA = str(Path(ROOT, "testdata"))  # golden cases and corpora
+
+_UTF8 = "utf-8"
+
+# BASH_VERSINFO as major * 100 + minor.
+_BASH_5 = 500
+
+_PROBE_SECONDS = 600
+
+
+def lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
 
 
 def in_ci() -> bool:
@@ -36,7 +87,7 @@ def in_ci() -> bool:
     return bool(os.environ.get("CI"))
 
 
-def need(found, what: str) -> None:
+def need(found: object, what: str) -> None:
     """Stop a test, or a class, when a tool it needs is missing.
 
     Stop a test, or a whole class from its setUpClass, when a tool it
@@ -62,7 +113,7 @@ def need(found, what: str) -> None:
     raise unittest.SkipTest(f"{what} is not installed on this machine")
 
 
-def _refuse(what: str, klass) -> None:
+def _refuse(what: str, klass: type[unittest.TestCase]) -> None:
     """Refuse to set up a class that needs a missing tool.
 
     Args:
@@ -72,7 +123,9 @@ def _refuse(what: str, klass) -> None:
     need(False, what)
 
 
-def needs(found, what: str):
+def needs(
+    found: object, what: str
+) -> Callable[[type[unittest.TestCase]], type[unittest.TestCase]]:
     """Give the class decorator form of `need`.
 
     A class decorator form of `need`: the class is skipped (or, in CI,
@@ -103,7 +156,7 @@ def read_text(*parts: str) -> str:
     Returns:
         The text.
     """
-    with open(str(Path(*parts)), encoding="utf-8") as handle:
+    with open(str(Path(*parts)), encoding=_UTF8) as handle:
         return handle.read()
 
 
@@ -130,7 +183,7 @@ def source(text: str, path: str = "test.sh") -> SourceFile:
     Returns:
         The source file.
     """
-    return SourceFile(path, text.encode("utf-8"))
+    return SourceFile(path, text.encode(_UTF8))
 
 
 def run_rule(
@@ -206,7 +259,7 @@ def read(path: str) -> str:
     Returns:
         The text.
     """
-    with open(path, encoding="utf-8") as handle:
+    with open(path, encoding=_UTF8) as handle:
         return handle.read()
 
 
@@ -218,7 +271,7 @@ CANDIDATES = (
 )
 
 
-def is_bash_5_or_later(path):
+def is_bash_5_or_later(path: str) -> bool:
     """Say whether a Bash is version 5.0 or later.
 
     The runtime library needs Bash 5.0 (the baseline of the standard);
@@ -235,16 +288,16 @@ def is_bash_5_or_later(path):
         capture_output=True,
         text=True,
         check=False,
-        timeout=600,
+        timeout=_PROBE_SECONDS,
     )
     return (
         probe.returncode == 0
         and probe.stdout.strip().isdigit()
-        and int(probe.stdout) >= 500
+        and int(probe.stdout) >= _BASH_5
     )
 
 
-def find_bash():
+def find_bash() -> str | None:
     """Find a Bash of version 5.0 or later.
 
     Returns:

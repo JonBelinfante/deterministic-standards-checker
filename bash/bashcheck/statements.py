@@ -26,7 +26,8 @@ import re
 from typing import Iterator
 
 from bashcheck.commands import DECLARATIONS
-from bashcheck.outline import Node, Part, Word
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part, Word
 
 _ASSIGNED = re.compile(
     r"""

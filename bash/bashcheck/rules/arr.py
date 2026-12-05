@@ -8,7 +8,9 @@ import re
 
 from bashcheck.commands import command_name, literal
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.arr_shared import (
     _DASH,
     _MAPFILE,

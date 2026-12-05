@@ -21,7 +21,9 @@ from typing import Collection, Iterable
 from bashcheck.commands import calls, effective_command
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.sources import SourceFile
 
 

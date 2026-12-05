@@ -9,13 +9,16 @@ import re
 from bashcheck.blocks import is_version_guard
 from bashcheck.commands import is_declaration, is_let, literal
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, plural
 from bashcheck.rules.lay_shared import _FUNCTION, _IF, _end_line
 from bashcheck.sources import SourceFile
 
 
 _DECLARED = re.compile(r"^([A-Za-z_]\w*)(\+?=|$)")
+
+# The assignment sign and the opening of the expansion, after the name.
+_IMPORT_OPENING = re.compile(r'\+?="?\$\{')
 
 _RUNTIME = "runtime"
 
@@ -139,6 +142,22 @@ def _declaration_group(node: Node) -> str:
     return "other" if name else _ENVIRONMENT
 
 
+def _is_imported(rest: str, name: str) -> bool:
+    """Whether a name is given its own value, or else a default.
+
+    Args:
+        rest: The word after the name.
+        name: The variable's name.
+
+    Returns:
+        True if it does.
+    """
+    opening = _IMPORT_OPENING.match(rest)
+    if opening is None:
+        return False
+    return rest.startswith((f"{name}:-", f"{name}:?"), opening.end())
+
+
 def _readonly_group(node: Node, name: str) -> str:
     """The group of one `readonly` statement.
 
@@ -159,10 +178,9 @@ def _readonly_group(node: Node, name: str) -> str:
     ][
         0
     ]  # `name` came from one of them
-    shaped = re.match(
-        re.escape(name) + r'\+?=["]?\$\{' + re.escape(name) + r":[-?]", text
+    return (
+        _ENVIRONMENT if _is_imported(text[len(name) :], name) else "constants"
     )
-    return _ENVIRONMENT if shaped else "constants"
 
 
 def _command_group(node: Node) -> str:
@@ -262,7 +280,8 @@ class Lay002(Rule):
             return Outcome()
         statements = tree.script.body
         outcome = Outcome(applicable=True)
-        for previous, current in zip(statements, statements[1:]):
+        for index in range(1, len(statements)):
+            previous, current = statements[index - 1], statements[index]
             want = 0 if _group(previous) == _group(current) else 1
             got = self._blank_lines(source, previous, current)
             if got != want:

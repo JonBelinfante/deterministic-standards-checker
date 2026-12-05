@@ -8,8 +8,9 @@ The shared facts behind NAM-006, NAM-007 and FUN-004: the word lists
 import re
 import unittest
 
-from bashcheck import effects, names, outline
+from bashcheck import effects, names
 from bashcheck.catalogue import Catalogue
+from bashcheck.outline.parser import parse
 
 CATALOGUE = Catalogue.load()
 
@@ -23,7 +24,7 @@ def tree(text):
     Returns:
         The tree.
     """
-    return outline.parse(text)
+    return parse(text)
 
 
 def fn(text, name):

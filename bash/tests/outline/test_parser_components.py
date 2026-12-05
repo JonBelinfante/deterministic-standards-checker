@@ -9,18 +9,19 @@ and place.
 import bisect
 import unittest
 
-from bashcheck import outline
 from bashcheck.outline import scanning
 from bashcheck.outline.compound import Compound
 from bashcheck.outline.cursor import Cursor
-from bashcheck.outline.document import _data_spans, _merged
+from bashcheck.outline.document import Outline, _data_spans, _merged
+from bashcheck.outline.dumping import dump
 from bashcheck.outline.heredocs import HeredocReader
-from bashcheck.outline.parser import Parser
+from bashcheck.outline.parser import Parser, parse
+from bashcheck.outline.pieces import ParseError
 
 
 def _rejected(text):
-    with unittest.TestCase().assertRaises(outline.ParseError) as ctx:
-        outline.parse(text)
+    with unittest.TestCase().assertRaises(ParseError) as ctx:
+        parse(text)
     return ctx.exception
 
 
@@ -68,19 +69,19 @@ class Acceptances(unittest.TestCase):
     """Constructs that look like something else are read rightly."""
 
     def test_a_subshell_inside_a_subshell_is_not_arithmetic(self):
-        parsed = outline.parse("((echo a); echo b)\n")
+        parsed = parse("((echo a); echo b)\n")
         self.assertEqual(
             [node.kind for node in parsed.script.body], ["subshell"]
         )
 
     def test_a_group_of_parentheses_with_spaces_is_not_arithmetic(self):
-        parsed = outline.parse("((a) )\n")
+        parsed = parse("((a) )\n")
         self.assertEqual(
             [node.kind for node in parsed.script.body], ["subshell"]
         )
 
     def test_parentheses_inside_a_test_are_items(self):
-        parsed = outline.parse("[[ ( -n a ) ]]\n")
+        parsed = parse("[[ ( -n a ) ]]\n")
         test = parsed.script.body[0]
         self.assertEqual(
             [
@@ -91,7 +92,7 @@ class Acceptances(unittest.TestCase):
         )
 
     def test_comparison_operators_inside_a_test_are_items(self):
-        parsed = outline.parse("[[ a < b && c > d ]]\n")
+        parsed = parse("[[ a < b && c > d ]]\n")
         items = [
             item if isinstance(item, str) else item.text
             for item in parsed.script.body[0].items
@@ -99,43 +100,41 @@ class Acceptances(unittest.TestCase):
         self.assertEqual(items, ["a", "<", "b", "&&", "c", ">", "d"])
 
     def test_an_unmatched_closing_bracket_ends_a_regex(self):
-        parsed = outline.parse("[[ ( a =~ b) ]]\n")
+        parsed = parse("[[ ( a =~ b) ]]\n")
         self.assertEqual(parsed.script.body[0].kind, "test")
 
     def test_an_array_may_hold_a_continuation_and_a_comment(self):
-        parsed = outline.parse("a=(\n  x \\\n  y # note\n)\n")
+        parsed = parse("a=(\n  x \\\n  y # note\n)\n")
         self.assertEqual(
             [comment.text for comment in parsed.comments], ["# note"]
         )
 
     def test_quotes_inside_an_extended_glob_hide_brackets(self):
-        parsed = outline.parse("echo @(a\\)|'b)'|\"c)\")\n")
+        parsed = parse("echo @(a\\)|'b)'|\"c)\")\n")
         self.assertEqual(len(parsed.script.body), 1)
 
     def test_quotes_inside_arithmetic_hide_brackets(self):
-        parsed = outline.parse(
-            "(( x = \")\" + 1 ))\n(( y = ')' ))\n(( z = \\) ))\n"
-        )
+        parsed = parse("(( x = \")\" + 1 ))\n(( y = ')' ))\n(( z = \\) ))\n")
         self.assertEqual(
             [node.kind for node in parsed.script.body],
             ["arith", "arith", "arith"],
         )
 
     def test_a_redirection_may_be_the_command_after_a_pipe(self):
-        parsed = outline.parse("echo a | >f\n")
+        parsed = parse("echo a | >f\n")
         self.assertEqual(len(parsed.script.body), 1)
 
     def test_time_before_a_semicolon_stands_alone(self):
-        parsed = outline.parse("time;\n")
+        parsed = parse("time;\n")
         node = parsed.script.body[0]
         self.assertEqual((node.kind, node.body_node), ("time", None))
 
     def test_a_node_dumps_with_its_else_branch(self):
-        parsed = outline.parse("if a; then b; else c; fi\n")
-        self.assertIn("else", outline.dump(parsed.script))
+        parsed = parse("if a; then b; else c; fi\n")
+        self.assertIn("else", dump(parsed.script))
 
     def test_the_small_values_describe_themselves(self):
-        parsed = outline.parse('echo "a"\n')
+        parsed = parse('echo "a"\n')
         word = parsed.script.body[0].words_[1]
         self.assertEqual(repr(word), "Word('\"a\"')")
         self.assertEqual(repr(word.parts[0]), "Part(dq,'\"a\"')")
@@ -213,7 +212,7 @@ class DataSpans(unittest.TestCase):
 
     def test_every_offset_agrees_with_a_plain_scan(self):
         for text in self.TEXTS:
-            tree = outline.parse(text)
+            tree = parse(text)
             spans = list(_data_spans(tree))
             for offset in range(len(text) + 2):
                 with self.subTest(text=text[:20], offset=offset):
@@ -292,9 +291,7 @@ class AddingAConstruct(unittest.TestCase):
         ):
             with self.subTest(keyword=keyword):
                 self.assertIn(keyword, Parser("").commands.by_keyword)
-                self.assertIsInstance(
-                    outline.parse(_example(keyword)), outline.Outline
-                )
+                self.assertIsInstance(parse(_example(keyword)), Outline)
 
     def test_the_base_compound_parser_refuses_to_run(self):
         with self.assertRaises(TypeError):

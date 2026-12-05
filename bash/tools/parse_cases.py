@@ -25,7 +25,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from bashcheck import outline
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "tests" / "data" / "parse_cases.txt"
@@ -57,7 +58,7 @@ CASES = [
     ("array-unclosed", "a=(1 2\n"),
     ("test-unclosed", "[[ -n x\n"),
     ("arith-unclosed", "echo $((1 + 2\n"),
-    ("dquote-unclosed", "echo \"abc\n"),
+    ("dquote-unclosed", 'echo "abc\n'),
     ("squote-unclosed", "echo 'abc\n"),
     ("backtick-unclosed", "x=`date\n"),
     ("heredoc-unclosed", "x=1\ncat <<EOF\nbody\n"),
@@ -162,8 +163,13 @@ def shfmt_result(text: str) -> tuple[int, int] | None:
         error.
     """
     run = subprocess.run(
-        ["shfmt", "-ln", "bash"], input=text, capture_output=True,
-        text=True, check=False, timeout=SHFMT_SECONDS)
+        ["shfmt", "-ln", "bash"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=SHFMT_SECONDS,
+    )
     if run.returncode == 0:
         return None
     first = run.stderr.strip().splitlines()[:1]
@@ -185,8 +191,8 @@ def outline_result(text: str) -> tuple[int, int] | None:
         of its error.
     """
     try:
-        outline.parse(text)
-    except outline.ParseError as error:
+        parse(text)
+    except ParseError as error:
         return error.line, error.col
     return None
 
@@ -235,8 +241,10 @@ def main() -> int:
         rows.append((name, want, text))
         if want != got:
             differ += 1
-            print(f"{name:{NAME_WIDTH}} shfmt: "
-                  f"{show(want):{RESULT_WIDTH}} outline: {show(got)}")
+            print(
+                f"{name:{NAME_WIDTH}} shfmt: "
+                f"{show(want):{RESULT_WIDTH}} outline: {show(got)}"
+            )
     print(f"{len(CASES)} cases, {differ} differ")
     if arguments.freeze:
         freeze(rows)

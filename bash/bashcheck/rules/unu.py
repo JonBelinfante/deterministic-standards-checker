@@ -12,7 +12,9 @@ from bashcheck.commands import command_name
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
 from bashcheck.libraries import RUNTIME_STATE, imports_runtime
-from bashcheck.outline import Node, Outline, Part
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import iter_parts, param_name

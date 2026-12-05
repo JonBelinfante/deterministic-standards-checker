@@ -13,6 +13,7 @@ __all__ = [
     "LIBRARY",
     "go",
     "inputs",
+    "whole_token",
 ]
 
 import contextlib
@@ -20,6 +21,7 @@ import glob
 import io
 import json
 from pathlib import Path
+import string
 from unittest import mock
 
 from bashcheck import cli
@@ -27,6 +29,8 @@ from bashcheck.catalogue import Catalogue
 from bashcheck.rules.base import Rule
 from bashcheck.rules.registry import RULE_CLASSES
 from tests.helpers import TESTDATA, read_bytes
+
+_NAME_CHARACTERS = frozenset(string.ascii_letters + string.digits + "_.-")
 
 
 DISK_FULL = 28  # the error number of a full disk
@@ -214,3 +218,22 @@ def inputs(**named: bytes) -> dict[str, bytes]:
     return {
         "/r/" + name.replace("_", "."): data for name, data in named.items()
     }
+
+
+def whole_token(text: str, name: str) -> int | None:
+    """Find a name that has a name character on neither side.
+
+    Args:
+        text: The text to search.
+        name: The name, any characters.
+
+    Returns:
+        Where it first stands so, or None.
+    """
+    at = text.find(name)
+    while at >= 0:
+        beside = (text[:at][-1:], text[at + len(name) :][:1])
+        if _NAME_CHARACTERS.isdisjoint(beside):
+            return at
+        at = text.find(name, at + 1) if at < len(text) else -1
+    return None

@@ -36,7 +36,7 @@ from bashcheck.libraries import (
     runtime_imports,
 )
 from bashcheck.options import option_branches
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.sources import SourceFile
 
 

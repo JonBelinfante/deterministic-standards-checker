@@ -27,7 +27,9 @@ __all__ = [
 ]
 
 
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 
 DECLARATIONS = {"declare", "typeset", "local", "readonly", "export"}
 WRAPPERS = {

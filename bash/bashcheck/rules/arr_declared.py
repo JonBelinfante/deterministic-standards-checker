@@ -15,7 +15,8 @@ from bashcheck.commands import (
 )
 from bashcheck.config import Thresholds
 from bashcheck.libraries import RUNTIME_STATE, imports_runtime
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.arr_shared import (
     DECLARERS,
     _MAPFILE,

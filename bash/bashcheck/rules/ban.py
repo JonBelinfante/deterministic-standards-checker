@@ -18,7 +18,9 @@ from bashcheck.commands import (
     first_word,
     is_declaration,
 )
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.ban_shared import _SIMPLE, _CommandBan, _TreeBan, _runs
 from bashcheck.rules.base import Finding
 

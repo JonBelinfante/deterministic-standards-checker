@@ -29,6 +29,7 @@ from bashcheck.rules.wsp_shared import (
     _fault_offset,
     _mask_expansions,
     _operator,
+    pairs,
 )
 from bashcheck.sources import SourceFile
 
@@ -131,7 +132,7 @@ def _neighbours(
     """
     text = source.text
     for tokens in source.outline.token_rows():
-        for left, right in zip(tokens, tokens[1:]):
+        for left, right in pairs(tokens):
             gap = text[left[2] : right[1]]
             # the first token ended at a line continuation: the gap is
             # indentation
@@ -175,7 +176,7 @@ def _spaces_in_tests(source):
     text = source.text
     for tokens in source.outline.token_rows():
         inside = False
-        for left, right in zip(tokens, tokens[1:]):
+        for left, right in pairs(tokens):
             inside = _inside_test(left, inside=inside)
             if inside and _space_by_parenthesis(text, left, right):
                 yield left[2]

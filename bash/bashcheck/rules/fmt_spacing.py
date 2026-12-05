@@ -10,7 +10,8 @@ from typing import Iterator
 from bashcheck.config import Thresholds
 from bashcheck.cstylefor import header_faults
 from bashcheck.layout import end_line
-from bashcheck.outline import CaseBranch, Node, Part, Word
+from bashcheck.outline.nodes import CaseBranch, Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.fmt_shared import _SPACE, _NeedsTree
 from bashcheck.sources import SourceFile
@@ -159,7 +160,8 @@ def _wrong_gap(text: str, edges: list[tuple[int, int]]) -> int | None:
     Returns:
         Its offset, or None.
     """
-    for (_, previous_end), (next_start, _) in zip(edges, edges[1:]):
+    for index in range(1, len(edges)):
+        previous_end, next_start = edges[index - 1][1], edges[index][0]
         gap = text[previous_end:next_start]
         if gap != _SPACE:
             return (
@@ -215,7 +217,7 @@ class Fmt007(_NeedsTree):
     ) -> Finding | None:
         if (
             part.kind != "array"
-            or part.end_line != part.line
+            or part.last.line != part.line
             or part.line in found
         ):
             return None

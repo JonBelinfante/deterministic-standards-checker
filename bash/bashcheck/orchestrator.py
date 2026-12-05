@@ -35,6 +35,7 @@ from bashcheck.verdict import (
     OUTSIDE_TIER,
     FileVerdict,
     Finding,
+    Identity,
     RuleRecord,
     Verdict,
 )
@@ -138,13 +139,15 @@ class Orchestrator:
         """
         cat = self.catalogue
         verdict = Verdict(
-            checker=version.NAME,
-            checker_version=version.VERSION,
-            standard_name=cat.standard_name,
-            standard_version=cat.standard_version,
-            constitution_version=cat.constitution_version,
-            parser_name=version.PARSER_NAME,
-            parser_version=version.PARSER_VERSION,
+            identity=Identity(
+                checker=version.NAME,
+                checker_version=version.VERSION,
+                standard_name=cat.standard_name,
+                standard_version=cat.standard_version,
+                constitution_version=cat.constitution_version,
+                parser_name=version.PARSER_NAME,
+                parser_version=version.PARSER_VERSION,
+            ),
             config=self.config.as_dict(),
             rules_in_standard=len(cat.rules),
             rules_checked=len(self.rules),

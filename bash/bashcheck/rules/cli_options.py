@@ -17,7 +17,8 @@ from bashcheck.blocks import functions, in_version_guard, matches
 from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.cli_shared import (
     _DIE,
@@ -38,7 +39,7 @@ from bashcheck.tier import tier_of
 
 _LOG = "log"
 
-LONG_OPTION = re.compile(r"^--[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+LONG_OPTION = re.compile(r"^--(?!.*--)[a-z][a-z0-9-]*(?<!-)$")
 
 SHORT_OPTION = re.compile(r"^-[A-Za-z]$")
 

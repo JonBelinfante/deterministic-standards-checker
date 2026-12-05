@@ -27,10 +27,13 @@ import contextlib
 from functools import cached_property
 import hashlib
 import os
-from typing import Callable
+from pathlib import Path
+from typing import Protocol
 
 from bashcheck.layout import IndentPlan
-import bashcheck.outline as outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError
 
 UTF8_BOM = b"\xef\xbb\xbf"
 
@@ -194,7 +197,7 @@ class SourceFile:
     @cached_property
     def _parsed(
         self,
-    ) -> tuple[outline.Outline | None, outline.ParseError | None]:
+    ) -> tuple[Outline | None, ParseError | None]:
         """Parse the file once.
 
         Returns:
@@ -206,16 +209,14 @@ class SourceFile:
             # Bytes that are not text cannot be parsed (PRS-002 reports
             # them too).
             line, column = self.raw_position(bad.start)
-            return None, outline.ParseError(
-                line, column, "invalid UTF-8 encoding"
-            )
+            return None, ParseError(line, column, "invalid UTF-8 encoding")
         try:
-            return outline.parse(self.text, self.checkpoint), None
-        except outline.ParseError as error:
+            return parse(self.text, self.checkpoint), None
+        except ParseError as error:
             return None, error
 
     @property
-    def outline(self) -> outline.Outline | None:
+    def outline(self) -> Outline | None:
         """The outline, or None if the file does not parse.
 
         PRS-001 reports that.
@@ -226,7 +227,7 @@ class SourceFile:
         return self._parsed[0]
 
     @property
-    def parse_error(self) -> outline.ParseError | None:
+    def parse_error(self) -> ParseError | None:
         """Why the file does not parse.
 
         Returns:
@@ -250,9 +251,41 @@ class SourceFile:
         )
 
 
-Reader = Callable[[str], bytes]
-Writer = Callable[[str, bytes], None]
-Remover = Callable[[str], None]
+class Reader(Protocol):
+    """Something that reads a file, as `read_file` does."""
+
+    def __call__(self, name: str, /) -> bytes:
+        """Read the bytes of a file.
+
+        Args:
+            name: The name of the file.
+
+        Returns:
+            The bytes.
+        """
+
+
+class Writer(Protocol):
+    """Something that writes a file, as `write_file` does."""
+
+    def __call__(self, name: str, data: bytes, /) -> None:
+        """Write a file.
+
+        Args:
+            name: The name of the file.
+            data: The bytes to write.
+        """
+
+
+class Remover(Protocol):
+    """Something that removes a file, as `remove_file` does."""
+
+    def __call__(self, name: str, /) -> None:
+        """Remove a file.
+
+        Args:
+            name: The name of the file.
+        """
 
 
 def read_file(name: str) -> bytes:
@@ -302,6 +335,27 @@ def remove_file(name: str) -> None:
         os.remove(name)
 
 
+def _lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
+
+
 def check_trail_path(trail: str, files: list[str]) -> None:
     """Check the trail's path before any work is done.
 
@@ -314,10 +368,10 @@ def check_trail_path(trail: str, files: list[str]) -> None:
     Raises:
         InputError: The path cannot be used.
     """
-    here = os.path.abspath(trail)
-    if any(os.path.abspath(name) == here for name in files):
+    here = _lexical_absolute(trail)
+    if any(_lexical_absolute(name) == here for name in files):
         raise InputError(f"the trail file {trail} is one of the input files")
-    if not os.path.isdir(os.path.dirname(here)):
+    if not os.path.isdir(Path(here).parent):
         raise InputError(
             f"cannot write the trail {trail}: its folder does not exist"
         )

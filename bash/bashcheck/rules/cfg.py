@@ -17,7 +17,9 @@ import re
 
 from bashcheck.config import Thresholds
 from bashcheck.environment import IMPORT, imports
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.cfg_shared import (
     _FUNCTION,

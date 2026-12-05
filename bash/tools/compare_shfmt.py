@@ -24,7 +24,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from bashcheck import outline
+from bashcheck.outline.parser import parse
+from bashcheck.outline.pieces import ParseError
 
 SHFMT_SECONDS = 60
 EXIT_OK = 0
@@ -44,10 +45,18 @@ COLUMN = "Col"
 ENCODING = "utf-8"
 SHOWN = 6
 SHFMT_KINDS = {
-    "IfClause": IF, "WhileClause": LOOP, "ForClause": FOR,
-    "CaseClause": "case", "Block": "group", "Subshell": "subshell",
-    "FuncDecl": "function", "ArithmCmd": "arith", "TestClause": "test",
-    SIMPLE_CALL: CALL, "DeclClause": CALL, "LetClause": CALL,
+    "IfClause": IF,
+    "WhileClause": LOOP,
+    "ForClause": FOR,
+    "CaseClause": "case",
+    "Block": "group",
+    "Subshell": "subshell",
+    "FuncDecl": "function",
+    "ArithmCmd": "arith",
+    "TestClause": "test",
+    SIMPLE_CALL: CALL,
+    "DeclClause": CALL,
+    "LetClause": CALL,
 }
 LOOP_NAMES = {"while": LOOP, "until": LOOP, "for": FOR, "select": FOR}
 PLAIN_KINDS = ("case", "group", "subshell", "function", "arith", "test")
@@ -132,9 +141,13 @@ def from_shfmt(
         The facts and None, or None and the error.
     """
     run = subprocess.run(
-        ["shfmt", "-ln", "bash", "--to-json"], input=text,
-        capture_output=True, text=True, check=False,
-        timeout=SHFMT_SECONDS)
+        ["shfmt", "-ln", "bash", "--to-json"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=SHFMT_SECONDS,
+    )
     if run.returncode != 0:
         return None, run.stderr.strip()
     facts: list[tuple[str, int, int]] = []
@@ -171,8 +184,7 @@ def kind_facts(node: object) -> list[tuple[str, int, int]]:
         has_words = node.assigns or node.words_
         return [(CALL, node.line, node.col)] if has_words else []
     if node.kind == IF:
-        return [(IF, branch.line, branch.col)
-                for branch in node.branches]
+        return [(IF, branch.line, branch.col) for branch in node.branches]
     if node.kind in ("pipeline", "andor"):
         return [(OP, line, col) for line, col in node.op_pos]
     return plain_facts(node)
@@ -190,15 +202,17 @@ def from_outline(
         The facts and None, or None and the error.
     """
     try:
-        tree = outline.parse(text)
-    except outline.ParseError as error:
+        tree = parse(text)
+    except ParseError as error:
         return None, str(error)
     facts: list[tuple[str, int, int]] = []
     for node in tree.walk():
         facts += kind_facts(node)
-        facts += [(HEREDOC, redirect.line, redirect.col)
-                  for redirect in node.redirs
-                  if redirect.heredoc is not None]
+        facts += [
+            (HEREDOC, redirect.line, redirect.col)
+            for redirect in node.redirs
+            if redirect.heredoc is not None
+        ]
     return sorted(facts), None
 
 
@@ -223,8 +237,9 @@ def readable_text(path: str) -> str | None:
     return text
 
 
-def disagree_on_rejection(path: str, shfmt_error: str | None,
-                          outline_error: str | None) -> int:
+def disagree_on_rejection(
+    path: str, shfmt_error: str | None, outline_error: str | None
+) -> int:
     """Compare the rejections of the two parsers.
 
     A file that one parser rejects must be rejected by both.
@@ -241,8 +256,10 @@ def disagree_on_rejection(path: str, shfmt_error: str | None,
         return 0
     shfmt_says = "rejects" if shfmt_error else "accepts"
     outline_says = "rejects" if outline_error else "accepts"
-    print(f"MISMATCH {path}: shfmt={shfmt_says} outline={outline_says} "
-          f"({shfmt_error or outline_error})")
+    print(
+        f"MISMATCH {path}: shfmt={shfmt_says} outline={outline_says} "
+        f"({shfmt_error or outline_error})"
+    )
     return 1
 
 
@@ -264,8 +281,10 @@ def compare(path: str, text: str) -> int:
         return 0
     only_shfmt = [fact for fact in want if fact not in got]
     only_outline = [fact for fact in got if fact not in want]
-    print(f"DIFF {path}\n  only shfmt:   {only_shfmt[:SHOWN]}\n"
-          f"  only outline: {only_outline[:SHOWN]}")
+    print(
+        f"DIFF {path}\n  only shfmt:   {only_shfmt[:SHOWN]}\n"
+        f"  only outline: {only_outline[:SHOWN]}"
+    )
     return 1
 
 
@@ -284,8 +303,10 @@ def main() -> int:
             skipped += 1
         else:
             bad += compare(path, text)
-    print(f"{len(paths)} files ({skipped} skipped: not UTF-8, CRLF or "
-          f"BOM), {bad} differences")
+    print(
+        f"{len(paths)} files ({skipped} skipped: not UTF-8, CRLF or "
+        f"BOM), {bad} differences"
+    )
     return EXIT_DIFFER if bad else EXIT_OK
 
 

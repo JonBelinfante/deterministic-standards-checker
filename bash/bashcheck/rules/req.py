@@ -11,7 +11,8 @@ from bashcheck.commands import calls, command_name, effective_command, literal
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
 from bashcheck.header import header_of
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import after_locals, function_body

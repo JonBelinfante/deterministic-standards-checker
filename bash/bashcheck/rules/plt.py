@@ -28,7 +28,9 @@ from bashcheck.commands import (
 )
 from bashcheck.config import Thresholds
 from bashcheck.externals import external_commands
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import CommandRule, Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import expansions, param_name

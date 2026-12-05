@@ -5,6 +5,7 @@ Every rule is a subclass of one hook base, overrides one hook, never
 overrides `check`, and is in the catalogue once. Every catalogue rule is
 registered.
 """
+import inspect
 import unittest
 
 from dockerfilecheck.catalogue import Catalogue
@@ -27,6 +28,22 @@ HOOKS = (
 )
 
 
+def _defined_by(rule_class):
+    """Give the names a class defines itself.
+
+    Args:
+        rule_class: The class.
+
+    Returns:
+        The names, without the inherited ones.
+    """
+    return {
+        attribute.name
+        for attribute in inspect.classify_class_attrs(rule_class)
+        if attribute.defining_class is rule_class
+    }
+
+
 def defects(rule_class):
     """Give the reasons a rule class breaks the interface.
 
@@ -39,9 +56,10 @@ def defects(rule_class):
     found = []
     if not issubclass(rule_class, Rule):
         found.append("is not a Rule")
-    if "check" in vars(rule_class):
+    own = _defined_by(rule_class)
+    if "check" in own:
         found.append("overrides check")
-    defined = [hook for hook in HOOKS if hook in vars(rule_class)]
+    defined = [hook for hook in HOOKS if hook in own]
     if len(defined) != 1:
         found.append(f"defines {len(defined)} hooks, not one")
     return found

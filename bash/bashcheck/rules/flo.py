@@ -15,7 +15,9 @@ __all__ = [
 import re
 
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.rules.flo_shared import GLOB, _FOR, _SIMPLE, _UNTIL, _WHILE
 from bashcheck.sources import SourceFile

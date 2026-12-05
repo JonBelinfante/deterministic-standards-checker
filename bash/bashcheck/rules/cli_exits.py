@@ -10,7 +10,9 @@ from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
 from bashcheck.options import branch_text
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.cli_shared import (
     _DIE,

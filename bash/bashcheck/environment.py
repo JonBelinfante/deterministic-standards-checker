@@ -9,7 +9,7 @@ __all__ = ["IMPORT", "imports"]
 
 import re
 
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.sources import SourceFile
 from bashcheck.statements import words_of
 

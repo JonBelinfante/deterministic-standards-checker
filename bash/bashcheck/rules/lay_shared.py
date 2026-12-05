@@ -4,7 +4,7 @@ from __future__ import annotations
 
 __all__ = ["_FUNCTION", "_CASE", "_IF", "_end_line"]
 
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 
 
 _FUNCTION = "function"

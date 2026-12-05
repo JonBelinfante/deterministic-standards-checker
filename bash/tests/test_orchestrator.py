@@ -102,9 +102,9 @@ class Joining(unittest.TestCase):
         )
         self.assertEqual(
             (
-                verdict.standard_name,
-                verdict.standard_version,
-                verdict.constitution_version,
+                verdict.identity.standard_name,
+                verdict.identity.standard_version,
+                verdict.identity.constitution_version,
             ),
             ("Bash standard", 8, 1),
         )

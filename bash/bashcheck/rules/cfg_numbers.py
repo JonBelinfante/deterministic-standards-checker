@@ -5,13 +5,15 @@ from __future__ import annotations
 __all__ = ["Cfg006", "INTEGER_SUFFIXES"]
 
 import re
-from typing import NamedTuple
+from typing import Iterator, NamedTuple
 
 from bashcheck.blocks import functions
 from bashcheck.commands import command_name
 from bashcheck.config import Thresholds
 from bashcheck.environment import imports
-from bashcheck.outline import CaseBranch, Node, Outline, Part, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import CaseBranch, Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.rules.cfg_shared import (
     _CHECKER,
@@ -34,6 +36,12 @@ from bashcheck.statements import (
 
 
 _SECOND_PARAMETER = re.compile(r"\$\{?2\b")
+
+# `$name` or `${name`, with the whole name captured.
+_VARIABLE_USE = re.compile(r"\$\{?([A-Za-z_]\w*)")
+
+# A whole run of name characters.
+_WORD_RUN = re.compile(r"\w+")
 
 _NEWLINE = "\n"
 
@@ -139,7 +147,7 @@ def _tested_as_integer(node: Node, name: str) -> bool:
     text = " ".join(getattr(item, "text", "") for item in node.items)
     return (
         "=~" in text
-        and bool(re.search(rf"\$\{{?{re.escape(name)}\b", text))
+        and any(found[1] == name for found in _VARIABLE_USE.finditer(text))
         and "INTEGER_PATTERN" in text
     )
 
@@ -201,6 +209,38 @@ def _words_to_search(node: Node):
     return []
 
 
+def _runs_of(text: str, name: str) -> Iterator[re.Match[str]]:
+    """The places where a name stands whole in a text.
+
+    Args:
+        text: The text.
+        name: The variable's name, made of name characters only.
+
+    Yields:
+        Each run of name characters that is the name, in order.
+    """
+    for found in _WORD_RUN.finditer(text):
+        if found[0] == name:
+            yield found
+
+
+def _bare_use(text: str, name: str) -> re.Match[str] | None:
+    """The first place where a name stands with no expansion sign.
+
+    Args:
+        text: The arithmetic text.
+        name: The variable's name, made of name characters only.
+
+    Returns:
+        The first whole run that is the name and does not follow `$` or
+        `{`, or None.
+    """
+    for found in _runs_of(text, name):
+        if text[: found.start()][-1:] not in ("$", "{"):
+            return found
+    return None
+
+
 def _arithmetic_assignment_uses(node: Node, name: str):
     """Uses made by arithmetic in an assignment, not by a plain copy.
 
@@ -217,8 +257,8 @@ def _arithmetic_assignment_uses(node: Node, name: str):
     found = []
     for word in node.assigns:
         for part in word.parts:
-            match = part.kind == _ARITH and re.search(
-                rf"(?<![\w]){re.escape(name)}\b", part.text
+            match = part.kind == _ARITH and next(
+                _runs_of(part.text, name), None
             )
             if match:
                 found.append(
@@ -267,9 +307,7 @@ def _uses_in_part(node: Node, part: Part, name: str) -> list[tuple[int, int]]:
     """
     if part.kind == "param" and param_name(part) == name:
         return [(part.line or node.line, part.col or node.col)]
-    bare = _in_arithmetic(node, part) and re.search(
-        rf"(?<![\w${{]){re.escape(name)}\b", part.text
-    )
+    bare = _in_arithmetic(node, part) and _bare_use(part.text, name)
     return (
         [_bare_position(node, part, part.text[: bare.start()])] if bare else []
     )

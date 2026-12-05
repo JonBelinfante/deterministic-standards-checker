@@ -12,7 +12,7 @@ __all__ = ["COMMENT_BEFORE", "Fmt001", "Fmt002", "Fmt003", "Fmt004", "Fmt005"]
 import re
 
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding
 from bashcheck.rules.fmt_shared import _SPACE, _NeedsTree
 from bashcheck.sources import SourceFile

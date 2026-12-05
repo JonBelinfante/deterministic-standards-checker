@@ -16,15 +16,22 @@ import io
 import json
 import os
 from pathlib import Path
-import re
 import tempfile
 import unittest
 from unittest import mock
 
 from bashcheck import cli
 from bashcheck.rules.base import Rule
-from tests.helpers import ROOT
-from tests.trail_support import BAD, BROKEN, RULE_IDS, SMALL, go, inputs
+from tests.helpers import lexical_absolute, ROOT
+from tests.trail_support import (
+    BAD,
+    BROKEN,
+    RULE_IDS,
+    SMALL,
+    go,
+    inputs,
+    whole_token,
+)
 
 
 def _split_by_outcome(rules):
@@ -149,13 +156,7 @@ class TheTrailHoldsNothingThatVaries(unittest.TestCase):
             os.uname().nodename,
             str(os.getpid()),
         ):
-            self.assertIsNone(
-                re.search(
-                    rf"(?<![A-Za-z0-9_.-]){re.escape(name)}(?![A-Za-z0-9_.-])",
-                    text,
-                ),
-                name,
-            )
+            self.assertIsNone(whole_token(text, name), name)
 
     def test_it_does_not_name_its_own_path(self):
         self.assertNotIn("out.trail", go(inputs(a_sh=BAD)).trail)
@@ -239,12 +240,19 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
 
         def spy(file, mode="r", *args, **kwargs):
             if any(letter in str(mode) for letter in "wax+"):
-                writes.append(os.path.abspath(str(file)))
+                writes.append(lexical_absolute(str(file)))
             return real_open(file, mode, *args, **kwargs)
 
         with mock.patch("builtins.open", spy):
             code = cli.main(argv, io.StringIO(), io.StringIO())
         return code, writes
+
+    def test_an_input_spelled_with_dot_dot_is_still_refused(self):
+        spelled = f"/..{self.tmp.name}/gone/../a.sh"
+        code, writes = self.opened_for_writing(
+            ["check", "--root", self.tmp.name, "--trail", spelled, self.script]
+        )
+        self.assertEqual((code, writes), (2, []))
 
     def test_without_the_option_nothing_is_written(self):
         code, writes = self.opened_for_writing(
@@ -269,7 +277,7 @@ class OnlyTheNamedFileIsEverWritten(unittest.TestCase):
                 self.script,
             ]
         )
-        self.assertEqual((code, writes), (1, [os.path.abspath(self.trail)]))
+        self.assertEqual((code, writes), (1, [lexical_absolute(self.trail)]))
         self.assertEqual(
             sorted(os.listdir(self.tmp.name)), ["a.sh", "out.trail"]
         )

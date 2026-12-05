@@ -10,6 +10,7 @@ from bashcheck.canonical import BLOCKS
 from bashcheck.config import Thresholds
 from bashcheck.rules.doc import Doc001
 from bashcheck.rules.nam import (
+    LOWER_SNAKE,
     Nam001,
     Nam002,
     Nam003,
@@ -22,6 +23,7 @@ from bashcheck.rules.stx import Stx001, Stx002, Stx003, Stx004, Stx005
 from bashcheck.rules.stx_library import Stx101, Stx102, Stx103
 from bashcheck.rules.unu import Unu001, Unu002, Unu003
 from bashcheck.sources import SourceFile
+from tests.lower_snake_support import short_names
 
 GUARD = BLOCKS["version-guard"].strip() + "\n"
 
@@ -66,6 +68,10 @@ class Doc001Rule(unittest.TestCase):
 
 
 class Nam001Rule(unittest.TestCase):
+    def test_the_pattern_accepts_exactly_lower_snake_case(self):
+        for name, expected in short_names():
+            self.assertEqual(bool(LOWER_SNAKE.match(name)), expected, name)
+
     def test_digits_are_allowed_but_not_leading(self):
         self.assertEqual(
             seen(Nam001, "step2() {\n  :\n}\n2step() {\n  :\n}\n"),

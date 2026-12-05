@@ -23,7 +23,8 @@ from typing import Iterator
 
 from bashcheck.config import Thresholds
 from bashcheck.names import SHORT_WORDS, VAGUE_WORDS, name_parts, name_words
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.writes import Write, writes
@@ -34,8 +35,8 @@ _FUNCTION = "function"
 _PREFIX = "prefix"
 _UNDERSCORE = "_"
 
-LOWER_SNAKE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
-UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
+LOWER_SNAKE = re.compile(r"^(?!.*__)[a-z][a-z0-9_]*(?<!_)$")
+UPPER_SNAKE = re.compile(r"^(?!.*__)[A-Z][A-Z0-9_]*(?<!_)$")
 NAMESPACED = re.compile(r"^[a-z][a-z0-9_]*::[a-z][a-z0-9_]*$")
 MUTABLE_STATE = ("RUN_LOG", "CLEANUP_PATHS")
 LOOP_COUNTERS = ("i", "j", "k")

@@ -9,7 +9,8 @@ from bashcheck.commands import calls, command_name
 from bashcheck.config import Thresholds
 from bashcheck.environment import imports
 from bashcheck.libraries import is_import
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.rules.cfg_shared import _CHECKER, _READONLY, _SIMPLE, _TEST
 from bashcheck.sources import SourceFile

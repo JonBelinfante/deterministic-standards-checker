@@ -14,7 +14,9 @@ from bashcheck.commands import (
     literal,
 )
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline, Part, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Part, Word
 from bashcheck.rules.base import CommandRule, Finding, Outcome, TreeRule
 from bashcheck.sources import SourceFile
 from bashcheck.statements import iter_parts, param_name

@@ -80,13 +80,13 @@ def _run_record(verdict: Verdict) -> dict[str, Any]:
     """
     return {
         _RECORD: "run",
-        "checker": verdict.checker,
-        "checkerVersion": verdict.checker_version,
-        "standardVersion": verdict.standard_version,
-        "constitutionVersion": verdict.constitution_version,
+        "checker": verdict.identity.checker,
+        "checkerVersion": verdict.identity.checker_version,
+        "standardVersion": verdict.identity.standard_version,
+        "constitutionVersion": verdict.identity.constitution_version,
         "parser": {
-            "name": verdict.parser_name,
-            "version": verdict.parser_version,
+            "name": verdict.identity.parser_name,
+            "version": verdict.identity.parser_version,
         },
         "catalogueSha256": verdict.catalogue_sha256,
         "config": verdict.config,

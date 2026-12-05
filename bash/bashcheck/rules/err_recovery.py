@@ -15,7 +15,8 @@ from bashcheck.commands import (
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree
 from bashcheck.libraries import imports_runtime
-from bashcheck.outline import Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.err_shared import _SIMPLE
 from bashcheck.sources import SourceFile

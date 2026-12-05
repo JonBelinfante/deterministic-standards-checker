@@ -8,7 +8,8 @@ __all__ = ["Write", "writes"]
 import re
 
 from bashcheck.commands import DECLARATIONS, literal
-from bashcheck.outline import Node, Word
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.statements import assigned_name
 
 _DASH = "-"

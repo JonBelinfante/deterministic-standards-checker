@@ -18,7 +18,7 @@ from unittest import mock
 
 from bashcheck import cli
 from bashcheck.catalogue import DEFAULT_PATH
-from tests.helpers import ROOT
+from tests.helpers import lexical_absolute, ROOT
 
 TRAPS = {
     "run.sh": (
@@ -120,7 +120,7 @@ class NothingIsRun(unittest.TestCase):
         real_open = builtins.open
 
         def spy(file, *args, **kwargs):
-            opened.append(os.path.abspath(str(file)))
+            opened.append(lexical_absolute(str(file)))
             return real_open(file, *args, **kwargs)
 
         only = str(Path(self.dir.name, "source.sh"))
@@ -131,7 +131,7 @@ class NothingIsRun(unittest.TestCase):
                 io.StringIO(),
             )
         self.assertNotIn(
-            os.path.abspath(str(Path(self.dir.name, "other.sh"))), opened
+            lexical_absolute(str(Path(self.dir.name, "other.sh"))), opened
         )
 
     def test_only_the_declared_files_and_the_rule_data_are_opened(self):  # AC3
@@ -139,7 +139,7 @@ class NothingIsRun(unittest.TestCase):
         real_open = builtins.open
 
         def spy(file, *args, **kwargs):
-            opened.append(os.path.abspath(str(file)))
+            opened.append(lexical_absolute(str(file)))
             return real_open(file, *args, **kwargs)
 
         with mock.patch.object(builtins, "open", spy):
@@ -148,13 +148,13 @@ class NothingIsRun(unittest.TestCase):
                 io.StringIO(),
                 io.StringIO(),
             )
-        allowed = {os.path.abspath(path) for path in self.files} | {
-            os.path.abspath(str(DEFAULT_PATH))
+        allowed = {lexical_absolute(path) for path in self.files} | {
+            lexical_absolute(str(DEFAULT_PATH))
         }
         self.assertLessEqual(set(opened), allowed)
         self.assertEqual(
-            {os.path.abspath(path) for path in self.files},
-            set(opened) & {os.path.abspath(path) for path in self.files},
+            {lexical_absolute(path) for path in self.files},
+            set(opened) & {lexical_absolute(path) for path in self.files},
         )
 
     def test_no_network_is_used(self):  # AC3

@@ -4,8 +4,15 @@ import unittest
 
 from bashcheck.rules.cli import Cli001, Cli002, Cli003
 from bashcheck.rules.cli_exits import Cli004, Cli005
-from bashcheck.rules.cli_options import Cli006, Cli007, Cli008, Cli009
+from bashcheck.rules.cli_options import (
+    LONG_OPTION,
+    Cli006,
+    Cli007,
+    Cli008,
+    Cli009,
+)
 from tests.helpers import run_rule
+from tests.lower_snake_support import short_long_options
 
 
 def seen(rule, text):
@@ -152,6 +159,10 @@ class Cli006Rule(unittest.TestCase):
 
 
 class Cli007Rule(unittest.TestCase):
+    def test_the_pattern_accepts_exactly_the_long_options(self):
+        for option, expected in short_long_options():
+            self.assertEqual(bool(LONG_OPTION.match(option)), expected, option)
+
     def test_exit_in_a_subshell(self):
         self.assertEqual(seen(Cli007, "( exit 1 )\n"), (True, [(1, 3)]))
 

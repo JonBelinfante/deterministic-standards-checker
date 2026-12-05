@@ -12,7 +12,9 @@ __all__ = [
 
 from bashcheck.config import Thresholds
 from bashcheck.libraries import is_runtime_path
-from bashcheck.outline import Node, Outline, Word
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.rules.base import Finding, Outcome, TreeRule
 from bashcheck.rules.cfg_shared import (
     _DASH,

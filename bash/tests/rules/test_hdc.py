@@ -3,8 +3,17 @@
 import unittest
 
 from bashcheck.config import Thresholds
-from bashcheck.rules.hdc import Hdc001, Hdc002, Hdc003, Hdc004, Hdc005
+from bashcheck.rules import nam
+from bashcheck.rules.hdc import (
+    UPPER_SNAKE,
+    Hdc001,
+    Hdc002,
+    Hdc003,
+    Hdc004,
+    Hdc005,
+)
 from tests.helpers import run_rule
+from tests.lower_snake_support import short_upper_names
 
 
 def seen(rule, text, config=None):
@@ -51,6 +60,17 @@ class Hdc002Rule(unittest.TestCase):
 
 
 class Hdc003Rule(unittest.TestCase):
+    def test_both_patterns_accept_exactly_upper_snake_case(self):
+        for name, expected in short_upper_names():
+            self.assertEqual(
+                [
+                    bool(each.match(name))
+                    for each in (UPPER_SNAKE, nam.UPPER_SNAKE)
+                ],
+                [expected, expected],
+                name,
+            )
+
     def test_digits_and_underscores(self):
         self.assertEqual(
             seen(Hdc003, "cat <<'HELP_TEXT_2'\nx\nHELP_TEXT_2\n"), (True, [])

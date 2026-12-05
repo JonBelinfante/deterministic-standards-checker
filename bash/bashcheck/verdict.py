@@ -8,7 +8,7 @@ version Y", never "this script is good" (AC11). Pass or fail only (F4).
 """
 from __future__ import annotations
 
-__all__ = ["FileVerdict", "Finding", "RuleRecord", "Verdict"]
+__all__ = ["FileVerdict", "Finding", "Identity", "RuleRecord", "Verdict"]
 
 from dataclasses import dataclass, field
 import json
@@ -128,9 +128,9 @@ class FileVerdict:
         return out
 
 
-@dataclass
-class Verdict:
-    """The verdict on a run.
+@dataclass(frozen=True)
+class Identity:
+    """What judged the files: the checker, the standard and the parser.
 
     Attributes:
         checker: The name of the checker.
@@ -140,6 +140,32 @@ class Verdict:
         constitution_version: The version of the constitution.
         parser_name: The name of the parser.
         parser_version: Its version.
+    """
+
+    checker: str
+    checker_version: str
+    standard_name: str
+    standard_version: int
+    constitution_version: int
+    parser_name: str
+    parser_version: str
+
+    @property
+    def standard_phrase(self) -> str:
+        """The standard and its version, in words.
+
+        Returns:
+            The words.
+        """
+        return f"the {self.standard_name}, version {self.standard_version}"
+
+
+@dataclass
+class Verdict:
+    """The verdict on a run.
+
+    Attributes:
+        identity: What judged the files.
         config: The thresholds.
         rules_in_standard: The number of rules in the standard.
         rules_checked: The number of rules that were checked.
@@ -150,13 +176,7 @@ class Verdict:
             only.
     """
 
-    checker: str
-    checker_version: str
-    standard_name: str
-    standard_version: int
-    constitution_version: int
-    parser_name: str
-    parser_version: str
+    identity: Identity
     config: dict[str, int]
     rules_in_standard: int
     rules_checked: int
@@ -182,17 +202,9 @@ class Verdict:
             failed += bool(judged.findings)
         self.result = FAIL if failed else PASS
         self.summary = (
-            _summary(len(self.files), failed, self._standard_phrase())
+            _summary(len(self.files), failed, self.identity.standard_phrase)
             + self._coverage_note()
         )
-
-    def _standard_phrase(self) -> str:
-        """Name the standard and its version.
-
-        Returns:
-            The words.
-        """
-        return f"the {self.standard_name}, version {self.standard_version}"
 
     def _coverage_note(self) -> str:
         """Say that not every rule was checked, if that is so.
@@ -217,16 +229,16 @@ class Verdict:
             The verdict.
         """
         return {
-            "checker": self.checker,
-            "checkerVersion": self.checker_version,
+            "checker": self.identity.checker,
+            "checkerVersion": self.identity.checker_version,
             "standard": {
-                "name": self.standard_name,
-                "version": self.standard_version,
+                "name": self.identity.standard_name,
+                "version": self.identity.standard_version,
             },
-            "constitutionVersion": self.constitution_version,
+            "constitutionVersion": self.identity.constitution_version,
             "parser": {
-                "name": self.parser_name,
-                "version": self.parser_version,
+                "name": self.identity.parser_name,
+                "version": self.identity.parser_version,
             },
             "config": self.config,
             "rulesInStandard": self.rules_in_standard,
@@ -267,21 +279,24 @@ class Verdict:
         return "".join(out)
 
     def _header_line(self) -> str:
+        who = self.identity
         return (
-            f"{self.checker} {self.checker_version} | "
-            f"{self.standard_name} version {self.standard_version}"
-            f" | constitution version {self.constitution_version}"
+            f"{who.checker} {who.checker_version} | "
+            f"{who.standard_name} version {who.standard_version}"
+            f" | constitution version {who.constitution_version}"
             f" | rules checked {self.rules_checked} of "
             f"{self.rules_in_standard}\n"
         )
 
     def _outcome_line(self, judged: FileVerdict) -> str:
         if judged.result == PASS:
-            return f"{judged.path} conforms to {self._standard_phrase()}.\n"
+            return (
+                f"{judged.path} conforms to {self.identity.standard_phrase}.\n"
+            )
         count = len(judged.findings)
         return (
             f"{judged.path} does not conform to "
-            f"{self._standard_phrase()} ({count} "
+            f"{self.identity.standard_phrase} ({count} "
             f"finding{'' if count == 1 else 's'}).\n"
         )
 

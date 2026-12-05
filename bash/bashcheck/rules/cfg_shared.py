@@ -23,7 +23,8 @@ __all__ = [
 import re
 
 from bashcheck.commands import command_name, literal
-from bashcheck.outline import Node, Word
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.pieces import Word
 from bashcheck.statements import iter_parts
 
 

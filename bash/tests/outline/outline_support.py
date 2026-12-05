@@ -14,7 +14,9 @@ __all__ = [
 
 from pathlib import Path
 
-from bashcheck import outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.outline.parser import parse
 
 
 HERE = Path(__file__).absolute().parent
@@ -36,7 +38,7 @@ def read(*parts: str) -> str:
     return DATA.joinpath(*parts).read_text(encoding="utf-8")
 
 
-def tree(text: str) -> outline.Outline:
+def tree(text: str) -> Outline:
     """Parse a text.
 
     Args:
@@ -45,10 +47,10 @@ def tree(text: str) -> outline.Outline:
     Returns:
         The outline.
     """
-    return outline.parse(text)
+    return parse(text)
 
 
-def kinds(parsed: outline.Outline, kind: str) -> list[outline.Node]:
+def kinds(parsed: Outline, kind: str) -> list[Node]:
     """Find the nodes of one kind.
 
     Args:
@@ -61,7 +63,7 @@ def kinds(parsed: outline.Outline, kind: str) -> list[outline.Node]:
     return [node for node in parsed.walk() if node.kind == kind]
 
 
-def fn(parsed: outline.Outline, name: str) -> outline.Node:
+def fn(parsed: Outline, name: str) -> Node:
     """Find a function by its name.
 
     Args:

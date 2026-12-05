@@ -34,13 +34,36 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 from typing import NamedTuple
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CHECKER = os.path.join(HERE, "composecheck.pyz")
-STAGES = os.path.join(os.path.dirname(HERE), "data", "stages.json")
+
+def _lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
+
+
+HERE = str(Path(_lexical_absolute(__file__)).parent)
+CHECKER = str(Path(HERE, "composecheck.pyz"))
+STAGES = str(Path(HERE).parent / "data" / "stages.json")
 STAGE_NAMES = {1: "Input", 2: "Format", 3: "Structure", 4: "Constructs"}
 # Written into this file by tools/build_plugin.py. In the source tree it
 # stays "unbuilt", which never matches.
@@ -192,7 +215,7 @@ def hook() -> int:
     if path is None:
         return 0
     result = run_checker(
-        os.path.dirname(path), None, [os.path.basename(path)], "text"
+        str(Path(path).parent), None, [Path(path).name], "text"
     )
     if result.returncode == 0:
         return 0

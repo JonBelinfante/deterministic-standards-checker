@@ -7,7 +7,8 @@ __all__ = ["Lay008", "Lay009", "Lay010", "Lay011"]
 from abc import abstractmethod
 
 from bashcheck.config import Thresholds
-from bashcheck.outline import Node, Outline
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
 from bashcheck.rules.lay_shared import _CASE, _end_line
 from bashcheck.sources import SourceFile
