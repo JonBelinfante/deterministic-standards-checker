@@ -35,6 +35,9 @@ from bashcheck.statements import (
 
 _SECOND_PARAMETER = re.compile(r"\$\{?2\b")
 
+# `$name` or `${name`, with the whole name captured.
+_VARIABLE_USE = re.compile(r"\$\{?([A-Za-z_]\w*)")
+
 _NEWLINE = "\n"
 
 _ARITH = "arith"
@@ -139,7 +142,7 @@ def _tested_as_integer(node: Node, name: str) -> bool:
     text = " ".join(getattr(item, "text", "") for item in node.items)
     return (
         "=~" in text
-        and bool(re.search(rf"\$\{{?{re.escape(name)}\b", text))
+        and any(found[1] == name for found in _VARIABLE_USE.finditer(text))
         and "INTEGER_PATTERN" in text
     )
 
