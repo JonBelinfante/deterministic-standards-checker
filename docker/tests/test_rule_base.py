@@ -89,7 +89,7 @@ class _Runs(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
@@ -111,7 +111,7 @@ class _Several(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 

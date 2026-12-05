@@ -92,7 +92,7 @@ class Hlth001(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
@@ -140,7 +140,7 @@ class Label001(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
@@ -176,7 +176,7 @@ class Env001(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
@@ -364,7 +364,7 @@ class Misc001(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
@@ -396,7 +396,7 @@ class Misc002(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
@@ -459,7 +459,7 @@ class Misc003(InstructionRule):
 
         Args:
             instruction: The instruction.
-            stage: The stage.
+            stage: Its stage, or None before the first `FROM`.
             dockerfile: The parsed file.
             source: The file.
 
