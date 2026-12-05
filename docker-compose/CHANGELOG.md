@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Changed: the plugin's wrapper gives up on a checker run after 600 seconds.** `check.py` then behaves as for a checker that exited 3: it prints no verdict, says on standard error that the checker did not finish within 600 seconds, and exits 3 (the editing hook passes the message back and exits 2, as for any failed run). Before, it waited without limit. No verdict changed.
+
 - **Fixed: the plugin's editing hook no longer crashes on a record whose `file_path` is not text** (null or a number). It now does nothing and exits 0, as for a record with no path. No verdict changed.
 
 - **Internal only: the package and its tests meet the house Python standard**, except PYT-TYPE-009 on the parser's own `Mapping` and `Sequence` classes, PYT-RE-001 and PYT-RE-003 on the patterns of the pinned schema, and PYT-DYN-005 in `tests/test_registry.py`. Rule bases are abstract classes, a rule's ID is `rule_id`, `DidNotRun` is `DidNotRunError`, `rules/secrets.py` and `rules/struct.py` are now `secret.py` and `structure.py`, and `rules/ports.py` and `rules/declared.py` are split off. The verdicts on every sample file are byte-identical.

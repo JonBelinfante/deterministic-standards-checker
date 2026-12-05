@@ -19,7 +19,8 @@ Exit codes:
     0  every file conforms.
     1  a file does not conform.
     2  a usage or input error.
-    3  the checker did not run, or a missing or altered checker file.
+    3  the checker did not run or did not finish within 600 seconds, or
+       a missing or altered checker file.
 
 The checker's output is passed through unchanged, so the bytes equal the
 command line's. --plan and --hook only regroup or select; they add no
@@ -73,6 +74,7 @@ EXIT_USAGE = 2
 EXIT_INTERNAL = 3
 _DIGEST_LENGTH = 64
 _LAST_STAGE = 4
+_TIMEOUT_SECONDS = 600
 
 
 class _Arguments(NamedTuple):
@@ -113,7 +115,9 @@ def run_checker(
         form: The format of the verdict, `text` or `json`.
 
     Returns:
-        The finished process, with its output.
+        The finished process, with its output. A run that does not
+        finish in time is given as one that exited 3, with a
+        message on stderr and no output.
     """
     command = [
         sys.executable,
@@ -128,7 +132,34 @@ def run_checker(
     if env_file is not None:
         command += ["--env-file", env_file]
     command += files
-    return subprocess.run(command, capture_output=True, text=True, check=False)
+    try:
+        return subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return _unfinished(command)
+
+
+def _unfinished(command: list[str]) -> subprocess.CompletedProcess[str]:
+    """Give the result of a run that did not finish in time.
+
+    Args:
+        command: The command that was run.
+
+    Returns:
+        A run that exited 3, with a message on stderr and no output.
+    """
+    return subprocess.CompletedProcess(
+        command,
+        EXIT_INTERNAL,
+        "",
+        "check.py: the checker did not finish within "
+        f"{_TIMEOUT_SECONDS} seconds, so there is no verdict\n",
+    )
 
 
 def verify(arguments: list[str]) -> int:

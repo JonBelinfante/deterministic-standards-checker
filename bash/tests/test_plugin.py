@@ -4,21 +4,49 @@
 The Claude plugin (decision 019, PRD AC16): built from the repository,
 carries no rules, and relays the checker unchanged.
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from bashcheck.version import VERSION
 from tests.helpers import ROOT
 from tools import build_plugin, build_zipapp
 
 COMFORT = str(Path(ROOT, "testdata", "comfort"))
+
+
+def _unfinished_run(main, arguments, record):
+    """Run the wrapper with a checker that never finishes.
+
+    Args:
+        main: The wrapper's `main`.
+        arguments: The arguments of the run.
+        record: The text on standard input.
+
+    Returns:
+        The exit code, (stdout, stderr) and the options of the run.
+    """
+    out, err = io.StringIO(), io.StringIO()
+    stopped = subprocess.TimeoutExpired("check", 600)
+    with (
+        mock.patch("subprocess.run", side_effect=stopped) as ran,
+        mock.patch.dict(os.environ, {"BASHCHECK_HOOK": "1"}),
+        mock.patch("sys.stdin", io.StringIO(record)),
+        contextlib.redirect_stdout(out),
+        contextlib.redirect_stderr(err),
+    ):
+        code = main(arguments)
+    return code, (out.getvalue(), err.getvalue()), ran.call_args[1]
 
 
 class BuiltPlugin(unittest.TestCase):
@@ -212,6 +240,37 @@ class ThePluginBuild(BuiltPlugin):
                     name,
                 ).is_file()
             )
+
+    def test_a_checker_that_does_not_finish_gives_no_verdict(self):
+        main = runpy.run_path(self.check)["main"]
+        record = json.dumps(
+            {"tool_input": {"file_path": str(Path(self.work, "bad.sh"))}}
+        )
+        message = (
+            "check.py: the checker did not finish within 600 seconds, "
+            "so there is no verdict\n"
+        )
+        for arguments, expected in (
+            (["--root", self.work, str(Path(self.work, "bad.sh"))], 3),
+            (
+                [
+                    "--plan",
+                    "--root",
+                    self.work,
+                    str(Path(self.work, "bad.sh")),
+                ],
+                3,
+            ),
+            (["--hook"], 2),
+        ):
+            with self.subTest(arguments=arguments[0]):
+                code, printed, options = _unfinished_run(
+                    main, arguments, record
+                )
+                self.assertEqual((code, printed), (expected, ("", message)))
+                self.assertEqual(
+                    (options["timeout"], options["check"]), (600, False)
+                )
 
 
 class TheWrapper(BuiltPlugin):
