@@ -370,7 +370,7 @@ def _is_folder(path: Path) -> bool:
     """
     try:
         return path.is_dir()
-    except (OSError, ValueError):
+    except OSError:
         return False
 
 

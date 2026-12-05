@@ -70,8 +70,12 @@ class Loading(unittest.TestCase):
 
     def test_a_trail_folder_that_cannot_be_looked_up_is_missing(self):
         with self.assertRaises(InputError) as caught:
-            check_trail_path("a\0b/out.trail", [])
+            check_trail_path("a" * 5000 + "/out.trail", [])
         self.assertIn("folder does not exist", str(caught.exception))
+
+    def test_an_empty_name_is_not_a_path(self):
+        with self.assertRaisesRegex(ValueError, "no path specified"):
+            load(".", [""])
 
     def test_the_root_itself_is_not_a_file(self):
         with self.assertRaisesRegex(InputError, "root itself"):
