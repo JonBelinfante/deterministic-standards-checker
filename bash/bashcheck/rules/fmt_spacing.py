@@ -215,7 +215,7 @@ class Fmt007(_NeedsTree):
     ) -> Finding | None:
         if (
             part.kind != "array"
-            or part.end_line != part.line
+            or part.last.line != part.line
             or part.line in found
         ):
             return None

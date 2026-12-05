@@ -355,7 +355,7 @@ class _Indentation:
         """
         for word in node.assigns + node.words_:
             for part in word.parts:
-                if part.kind == "array" and part.end_line > part.line:
+                if part.kind == "array" and part.last.line > part.line:
                     self._indent_array(word, part)
 
     def _indent_array(self, word: Word, part: Part) -> None:
@@ -369,8 +369,8 @@ class _Indentation:
             )
         self._expect(
             _CLOSER,
-            part.end_line,
-            part.end_col,
+            part.last.line,
+            part.last.col,
             self.plan.expected(word.line),
             "`)`",
         )

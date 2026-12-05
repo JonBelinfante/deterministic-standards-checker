@@ -3,9 +3,18 @@
 
 from __future__ import annotations
 
-__all__ = ["Comment", "ESCAPED", "ParseError", "Part", "Redirect", "Word"]
+__all__ = [
+    "Comment",
+    "ESCAPED",
+    "ParseError",
+    "Part",
+    "Position",
+    "Redirect",
+    "Word",
+]
 
 import re
+from typing import NamedTuple
 
 from bashcheck.outline.kinds import COL, LINE, LITERAL, PARTS, TEXT
 
@@ -27,6 +36,18 @@ class ParseError(Exception):
         self.line, self.col, self.message = line, col, message
 
 
+class Position(NamedTuple):
+    """A place in the file.
+
+    Attributes:
+        line: The line.
+        col: The column, in bytes.
+    """
+
+    line: int
+    col: int
+
+
 class Part:
     """One piece of a word.
 
@@ -42,8 +63,7 @@ class Part:
         inner: What the part holds.
         line: The line it starts on.
         col: The column it starts at, in bytes.
-        end_line: The line of its last character (set for arrays).
-        end_col: The column of its last character (set for arrays).
+        last: Where its last character is (set for arrays).
         file_start: Where it starts in the whole file.
         file_end: Where it ends in the whole file.
     """
@@ -56,8 +76,7 @@ class Part:
         "inner",
         LINE,
         COL,
-        "end_line",
-        "end_col",
+        "last",
         "file_start",
         "file_end",
     )
@@ -81,10 +100,7 @@ class Part:
             inner,
         )
         self.line, self.col = line, col  # position in the file, in bytes
-        self.end_line, self.end_col = (
-            line,
-            col,
-        )  # position of the last character (set for arrays)
+        self.last = Position(line, col)  # set again for arrays
         self.file_start, self.file_end = (
             start,
             end,

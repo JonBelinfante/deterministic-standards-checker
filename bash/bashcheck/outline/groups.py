@@ -5,7 +5,7 @@ from __future__ import annotations
 __all__ = ["GroupReader"]
 
 from bashcheck.outline.cursor import Cursor
-from bashcheck.outline.pieces import Part, Word
+from bashcheck.outline.pieces import Part, Position, Word
 from bashcheck.outline.scanning import balanced_end
 from bashcheck.outline.tokens import ASSIGN
 from bashcheck.outline.wordbase import Nesting, PartsReader, Run
@@ -83,7 +83,7 @@ class GroupReader:
                 break
             elems.append(self.words.read_word("word"))
         part = cur.part("array", open_i, cur.i, cur.s[open_i : cur.i], elems)
-        part.end_line, part.end_col = cur.pos(cur.i - 1)
+        part.last = Position(*cur.pos(cur.i - 1))
         return part
 
     def _skip_array_blanks(self) -> bool:

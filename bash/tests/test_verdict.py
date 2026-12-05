@@ -12,10 +12,28 @@ from pathlib import Path
 import unittest
 
 from bashcheck.config import Thresholds
-from bashcheck.verdict import FAIL, PASS, FileVerdict, Finding, Verdict
+from bashcheck.verdict import (
+    FAIL,
+    PASS,
+    FileVerdict,
+    Finding,
+    Identity,
+    Verdict,
+)
 from tests.helpers import TESTDATA, read
 
 P2 = {"id": "P2", "name": "Explicit over implicit"}
+
+
+SAMPLE_IDENTITY = Identity(
+    checker="bash-check",
+    checker_version="1.0.0",
+    standard_name="Bash standard",
+    standard_version=2,
+    constitution_version=1,
+    parser_name="bashcheck.outline",
+    parser_version="1",
+)
 
 
 def sample() -> Verdict:
@@ -25,13 +43,7 @@ def sample() -> Verdict:
         The verdict.
     """
     verdict = Verdict(
-        checker="bash-check",
-        checker_version="1.0.0",
-        standard_name="Bash standard",
-        standard_version=2,
-        constitution_version=1,
-        parser_name="bashcheck.outline",
-        parser_version="1",
+        identity=SAMPLE_IDENTITY,
         config=Thresholds().as_dict(),
         rules_in_standard=160,
         rules_checked=3,
@@ -156,13 +168,15 @@ class Wording(unittest.TestCase):
 
     def summary(self, total, failed, checked=160):
         verdict = Verdict(
-            checker="c",
-            checker_version="1",
-            standard_name="Bash standard",
-            standard_version=2,
-            constitution_version=1,
-            parser_name="p",
-            parser_version="1",
+            identity=Identity(
+                checker="c",
+                checker_version="1",
+                standard_name="Bash standard",
+                standard_version=2,
+                constitution_version=1,
+                parser_name="p",
+                parser_version="1",
+            ),
             config={},
             rules_in_standard=160,
             rules_checked=checked,
