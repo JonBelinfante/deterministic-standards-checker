@@ -34,7 +34,7 @@ _FUNCTION = "function"
 _PREFIX = "prefix"
 _UNDERSCORE = "_"
 
-LOWER_SNAKE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
+LOWER_SNAKE = re.compile(r"^(?!.*__)[a-z][a-z0-9_]*(?<!_)$")
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
 NAMESPACED = re.compile(r"^[a-z][a-z0-9_]*::[a-z][a-z0-9_]*$")
 MUTABLE_STATE = ("RUN_LOG", "CLEANUP_PATHS")
