@@ -29,9 +29,9 @@ from bashcheck.rules.wsp_shared import (
     _fault_offset,
     _mask_expansions,
     _operator,
+    pairs,
 )
 from bashcheck.sources import SourceFile
-from bashcheck.spacing import pairs
 
 
 # Places counted back from the backslash that ends a line.

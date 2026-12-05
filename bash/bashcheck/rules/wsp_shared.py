@@ -25,10 +25,11 @@ __all__ = [
     "_operator",
     "_arithmetic_regions",
     "_mask_expansions",
+    "pairs",
 ]
 
 from abc import abstractmethod
-from typing import Iterator
+from typing import Iterator, Sequence
 
 from bashcheck.config import Thresholds
 from bashcheck.rules.base import Finding, Outcome, Rule
@@ -61,6 +62,21 @@ _ARITH = "arith"
 _GROUP = "group"
 
 _SUBSHELL = "subshell"
+
+
+def pairs(
+    items: Sequence[tuple[str, int, int, str]],
+) -> Iterator[tuple[tuple[str, int, int, str], tuple[str, int, int, str]]]:
+    """Each token with the one after it.
+
+    Args:
+        items: The tokens of one line.
+
+    Yields:
+        Each pair, in order.
+    """
+    for index in range(1, len(items)):
+        yield items[index - 1], items[index]
 
 
 def _fault_offset(gap_start: int, actual: str, wanted: str) -> int | None:

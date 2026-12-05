@@ -13,7 +13,6 @@ from bashcheck.outline import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, plural
 from bashcheck.rules.lay_shared import _FUNCTION, _IF, _end_line
 from bashcheck.sources import SourceFile
-from bashcheck.spacing import pairs
 
 
 _DECLARED = re.compile(r"^([A-Za-z_]\w*)(\+?=|$)")
@@ -263,7 +262,8 @@ class Lay002(Rule):
             return Outcome()
         statements = tree.script.body
         outcome = Outcome(applicable=True)
-        for previous, current in pairs(statements):
+        for index in range(1, len(statements)):
+            previous, current = statements[index - 1], statements[index]
             want = 0 if _group(previous) == _group(current) else 1
             got = self._blank_lines(source, previous, current)
             if got != want:
