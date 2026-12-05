@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import io
 from pathlib import Path
+import re
 import runpy
 import sys
 import tempfile
@@ -33,6 +34,7 @@ from composecheck.rules.service import Service005, Service006
 from composecheck.rules.structure import Struct006
 from composecheck.schema import pin
 from composecheck.schema import values as schema_values
+from composecheck.schema.keywords import base
 from composecheck.schema.keywords.arrays import UniqueItemsKeyword
 from composecheck.schema.keywords.base import Keyword
 from composecheck.schema.keywords.objects import RequiredKeyword
@@ -68,9 +70,10 @@ class TheEntryPoint(unittest.TestCase):
         argv = sys.argv
         sys.argv = ["composecheck", "version"]
         try:
-            with mock.patch(
-                "sys.stdout", out
-            ), self.assertRaises(SystemExit) as caught:
+            with (
+                mock.patch("sys.stdout", out),
+                self.assertRaises(SystemExit) as caught,
+            ):
                 runpy.run_module("composecheck", run_name="__main__")
         finally:
             sys.argv = argv
@@ -86,9 +89,11 @@ class TheEntryPoint(unittest.TestCase):
                 "/no/such/root",
                 "--env-file",
                 ".env",
-                "a.yaml"
+                "a.yaml",
             ],
-                        out=io.StringIO(), err=err)
+            out=io.StringIO(),
+            err=err,
+        )
         self.assertEqual(code, 2)
         self.assertIn("is not a directory", err.getvalue())
 
@@ -126,8 +131,9 @@ class TheCatalogueChecks(unittest.TestCase):
 
     def test_a_bad_stage_tier_or_profile_is_refused(self):
         for change in ({"stage": 9}, {"tiers": "some"}, {"profile": "X"}):
-            with self.subTest(change=change), self.assertRaises(
-                CatalogueError
+            with (
+                self.subTest(change=change),
+                self.assertRaises(CatalogueError),
             ):
                 Catalogue(self.data(**change))
 
@@ -150,10 +156,13 @@ class TheOrchestratorAndRules(unittest.TestCase):
                 raise DidNotRunError("the rule stopped")
 
         cat = Catalogue(
-            {"standard": {"name": "T", "version": 1}, "constitutionVersion": 1,
-                         "principles": [{"id": "P1", "name": "One"}],
-                         "rules": [entry("CMP-TEST-001")]
-                     })
+            {
+                "standard": {"name": "T", "version": 1},
+                "constitutionVersion": 1,
+                "principles": [{"id": "P1", "name": "One"}],
+                "rules": [entry("CMP-TEST-001")],
+            }
+        )
         orchestrator = Orchestrator(
             cat, [Stops()], lambda: Deadline(lambda: 0)
         )
@@ -222,10 +231,10 @@ class TheDefinitions(unittest.TestCase):
         )
         self.assertEqual(
             [
-                name for name,
-                _ in references(parse(text.encode()).tree, "secrets")
+                name
+                for name, _ in references(parse(text.encode()).tree, "secrets")
             ],
-            ["api"]
+            ["api"],
         )
 
 
@@ -241,7 +250,7 @@ class TheResourceBranches(unittest.TestCase):
             _run_rule(
                 Secret003(), "secrets:\n  db:\n    external: true\n"
             ).findings,
-            []
+            [],
         )
 
     def test_a_secret_that_is_only_a_scalar_names_no_source(self):
@@ -282,15 +291,13 @@ class TheEnvironmentBranches(unittest.TestCase):
 
     def test_a_port_with_too_many_fields_is_not_readable(self):
         [finding] = _run_rule(
-            Env005(),
-            'services:\n  web:\n    ports:\n      - "a:b:c:d"\n'
+            Env005(), 'services:\n  web:\n    ports:\n      - "a:b:c:d"\n'
         ).findings
         self.assertIn("not in a form", finding.detail)
 
     def test_a_port_variable_with_no_value_is_reported(self):
         [finding] = _run_rule(
-            Env005(),
-            "services:\n  web:\n    environment:\n      APP_PORT:\n"
+            Env005(), "services:\n  web:\n    environment:\n      APP_PORT:\n"
         ).findings
         self.assertIn("has no value", finding.detail)
 
@@ -299,39 +306,38 @@ class TheEnvironmentBranches(unittest.TestCase):
 
     def test_the_split_keeps_braces_together(self):
         self.assertEqual(
-            split_outside_braces("${A:-1:2}:3", ":"),
-            ["${A:-1:2}", "3"]
+            split_outside_braces("${A:-1:2}:3", ":"), ["${A:-1:2}", "3"]
         )
-        self.assertEqual(
-            split_outside_braces("a}b:c", ":"), ["a}b", "c"]
-        )
+        self.assertEqual(split_outside_braces("a}b:c", ":"), ["a}b", "c"])
 
 
 class TheSchemaBranches(unittest.TestCase):
     def check(self, text, schema):
         return [
-            (problem.path, problem.message) for problem in Validator(
-                schema, default_registry()
-            ).validate(
-            parse(text.encode()).tree, schema)]
+            (problem.path, problem.message)
+            for problem in Validator(schema, default_registry()).validate(
+                parse(text.encode()).tree, schema
+            )
+        ]
 
     def test_additional_properties_with_a_schema_checks_each_extra_key(self):
         schema = {
-            "properties": {}, "additionalProperties": {"type": "integer"}
+            "properties": {},
+            "additionalProperties": {"type": "integer"},
         }
         self.assertEqual(
             self.check("x: y\n", schema),
-            [("/x", "expected an integer, found string")]
+            [("/x", "expected an integer, found string")],
         )
 
     def test_unevaluated_properties_checks_each_other_key(self):
         schema = {
             "properties": {"a": {}},
-            "unevaluatedProperties": {"type": "integer"}
+            "unevaluatedProperties": {"type": "integer"},
         }
         self.assertEqual(
             self.check("a: x\nb: y\n", schema),
-            [("/b", "expected an integer, found string")]
+            [("/b", "expected an integer, found string")],
         )
 
     def test_required_on_a_scalar_is_not_judged(self):
@@ -345,10 +351,15 @@ class TheSchemaBranches(unittest.TestCase):
         self.assertEqual(
             self.check("a: ${X}\n", {"properties": {"a": {"enum": ["p"]}}}), []
         )
-        self.assertEqual(
-            self.check("a: ${X}\n", {"properties": {"a": {"pattern": "^p$"}}}),
-            []
-        )
+        with mock.patch.dict(
+            base.PINNED_PATTERNS, {"^p$": re.compile(r"^p$")}
+        ):
+            self.assertEqual(
+                self.check(
+                    "a: ${X}\n", {"properties": {"a": {"pattern": "^p$"}}}
+                ),
+                [],
+            )
         self.assertEqual(
             self.check("a: ${X}\n", {"properties": {"a": {"minimum": 3}}}), []
         )
@@ -359,7 +370,7 @@ class TheSchemaBranches(unittest.TestCase):
             self.check(
                 "a: &x 1\nb: *x\n", {"properties": {"b": {"enum": ["p"]}}}
             ),
-            []
+            [],
         )
 
     def test_a_minimum_is_checked(self):
@@ -376,7 +387,7 @@ class TheSchemaBranches(unittest.TestCase):
     def test_to_python_of_mappings_and_sequences(self):
         self.assertEqual(
             schema_values.to_python(parse(b"a: [1, b]\n").tree),
-            {"a": [1, "b"]}
+            {"a": [1, "b"]},
         )
 
     def test_the_validator_evaluates_extras_and_combinators(self):
@@ -384,13 +395,13 @@ class TheSchemaBranches(unittest.TestCase):
         mapping = parse(b"a: 1\nb: 2\n").tree
         self.assertEqual(
             validator.evaluated(mapping, {"additionalProperties": True}),
-            {"a", "b"}
+            {"a", "b"},
         )
         self.assertEqual(
             validator.evaluated(
                 mapping, {"anyOf": [{"properties": {"a": {}}}]}
             ),
-            {"a"}
+            {"a"},
         )
 
     def test_a_keyword_name_can_be_registered_once_only(self):
