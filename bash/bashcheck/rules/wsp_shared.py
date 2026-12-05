@@ -25,16 +25,15 @@ __all__ = [
     "_operator",
     "_arithmetic_regions",
     "_mask_expansions",
-    "common_length",
-    "pairs",
 ]
 
 from abc import abstractmethod
-from typing import Iterator, Sequence
+from typing import Iterator
 
 from bashcheck.config import Thresholds
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.sources import SourceFile
+from bashcheck.spacing import first_difference
 
 
 _TEXT = 3
@@ -64,38 +63,6 @@ _GROUP = "group"
 _SUBSHELL = "subshell"
 
 
-def pairs(
-    items: Sequence[tuple[str, int, int, str]],
-) -> Iterator[tuple[tuple[str, int, int, str], tuple[str, int, int, str]]]:
-    """Each token with the one after it.
-
-    Args:
-        items: The tokens of one line.
-
-    Yields:
-        Each pair, in order.
-    """
-    for index in range(1, len(items)):
-        yield items[index - 1], items[index]
-
-
-def common_length(first: str, second: str) -> int:
-    """How many characters two texts agree on from their start.
-
-    Args:
-        first: One text.
-        second: The other.
-
-    Returns:
-        The length of the common prefix.
-    """
-    length = 0
-    limit = min(len(first), len(second))
-    while length < limit and first[length] == second[length]:
-        length += 1
-    return length
-
-
 def _fault_offset(gap_start: int, actual: str, wanted: str) -> int | None:
     """Offset of the first difference between two gaps.
 
@@ -109,7 +76,7 @@ def _fault_offset(gap_start: int, actual: str, wanted: str) -> int | None:
     """
     if actual == wanted:
         return None
-    return gap_start + common_length(actual, wanted)
+    return gap_start + first_difference(actual, wanted)
 
 
 class _Gaps(Rule):

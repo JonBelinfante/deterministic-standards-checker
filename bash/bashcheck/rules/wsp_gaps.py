@@ -423,9 +423,8 @@ class Wsp005(_Gaps):
             base + len(match.group(1)) + 1,
             base + len(match.group(1)) + 1 + len(match.group(2)) + 1,
         )
-        for index, (gap, want, where) in enumerate(
-            zip(match.groups()[:3], wanted, positions)
-        ):
+        for index, want in enumerate(wanted):
+            gap, where = match.groups()[index], positions[index]
             if index == 2 and not match.group(_BRACE_GROUP):
                 # no `{` on this line: FMT-003 and LAY-003 handle that
                 continue

@@ -10,9 +10,13 @@ __all__ = [
     "OPERATOR_PREFIXES",
     "first_difference",
     "inner_rule",
+    "pairs",
 ]
 
 import re
+from typing import Iterator, Sequence, TypeVar
+
+_Item = TypeVar("_Item")
 
 _SPACE = " "
 _SEMICOLON = ";"
@@ -41,6 +45,19 @@ FUNCTION_HEAD = re.compile(r"^[A-Za-z_][A-Za-z0-9_:.-]*\(\) \{")
 
 
 CASE_PATTERN = re.compile(r"^[^\s()]+(?: *\| *[^\s()]+)* *\)")
+
+
+def pairs(items: Sequence[_Item]) -> Iterator[tuple[_Item, _Item]]:
+    """Each item with the one after it.
+
+    Args:
+        items: The items, in order.
+
+    Yields:
+        Each pair, in order.
+    """
+    for index in range(1, len(items)):
+        yield items[index - 1], items[index]
 
 
 def first_difference(first: str, second: str) -> int:
