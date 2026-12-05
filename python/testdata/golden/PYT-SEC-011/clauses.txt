@@ -9,3 +9,15 @@ SEC-011.c8	A file in `/tmp` fails.	tempfile	a_file_in_tmp
 SEC-011.c9	`/var/tmp` fails.	tempfile	var_tmp
 SEC-011.c10	A file in `/var/tmp` fails.	tempfile	a_file_in_var_tmp
 SEC-011.c11	A path given as an argument fails.	tempfile	an_argument
+SEC-011.c12	A bare `/tmp` or `/var/tmp` in a module-level tuple is allowed.	a_module_tuple	tmp
+SEC-011.c13	A bare folder in a module-level list is allowed.	a_module_list	a_dict
+SEC-011.c14	A bare folder in a module-level set is allowed.	a_module_set	a_frozenset
+SEC-011.c15	A bare folder in an annotated assignment is allowed.	an_annotated_tuple	var_tmp
+SEC-011.c16	A folder with a trailing slash in a collection fails.	a_module_tuple	a_trailing_slash_in_a_tuple
+SEC-011.c17	A path under a folder in a collection fails.	a_module_tuple	a_file_in_a_tuple
+SEC-011.c18	A folder in a nested collection fails.	a_module_tuple	a_nested_tuple
+SEC-011.c19	A folder in a collection inside a function fails.	a_module_tuple	a_tuple_in_a_function
+SEC-011.c20	A folder in a collection inside a class fails.	a_module_tuple	a_tuple_in_a_class
+SEC-011.c21	A collection that is not directly in the module body fails.	a_module_tuple	a_tuple_in_a_block
+SEC-011.c22	A folder in a collection passed to a call fails.	a_module_tuple	a_tuple_as_an_argument
+SEC-011.c23	A collection that is only part of the value fails.	a_module_tuple	a_concatenation

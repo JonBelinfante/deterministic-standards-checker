@@ -591,7 +591,7 @@ Known hazardous calls, arguments and literals. The checker judges how the code i
 | SEC-008 | No `breakpoint()`, and no import of `pdb` or `ipdb`. | A debugger left in stops the program in production. | Remove it. | P1 | all |
 | SEC-009 | No SQL built by string formatting: an f-string, `%`, `.format()` or `+` whose literal part starts with `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `WITH` passed to `execute`. | A query built by text is open to injection. | Pass the values as parameters. | P1, P7 | all |
 | SEC-010 | No `"0.0.0.0"` literal. | `0.0.0.0` binds to every interface. | Bind to `127.0.0.1`, or take the address as an input. | P1, P7 | all |
-| SEC-011 | No literal path under `/tmp` or `/var/tmp`; use `tempfile`. | A fixed name under `/tmp` can be taken by another user. | Use `tempfile`. | P1 | all |
+| SEC-011 | No literal path under `/tmp` or `/var/tmp`; use `tempfile`. A bare `/tmp` or `/var/tmp` listed in a module-level tuple, list or set is data and is allowed. | A fixed name under `/tmp` can be taken by another user. | Use `tempfile`. | P1 | all |
 <!-- rules:end SEC -->
 
 ## 22. Scope (SCOPE rules)
