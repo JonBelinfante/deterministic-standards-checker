@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 __all__ = [
-    "CASE_PATTERN",
     "DETAILS",
     "FUNCTION_HEAD",
     "OPERATOR_PREFIXES",
@@ -40,7 +39,60 @@ OPERATOR_PREFIXES = (
 FUNCTION_HEAD = re.compile(r"^[A-Za-z_][A-Za-z0-9_:.-]*\(\) \{")
 
 
-CASE_PATTERN = re.compile(r"^[^\s()]+(?: *\| *[^\s()]+)* *\)")
+# Where a reading of a `case` pattern may stand: before it, in a word,
+# in the spaces after a word, or after a `|` that separates two words.
+_START = "start"
+_WORD = "word"
+_AFTER_WORD = "after word"
+_AFTER_BAR = "after bar"
+_ENDINGS = frozenset({_WORD, _AFTER_WORD})
+
+
+def _read_character(states: set[str], char: str) -> set[str]:
+    """Take one character of a `case` pattern, before its `)`.
+
+    A word is any run of characters other than white space and brackets,
+    so a `|` may be part of a word or separate two; both readings are
+    kept.
+
+    Args:
+        states: Where the reading may stand.
+        char: The next character.
+
+    Returns:
+        Where it may stand after it; nowhere if this is no pattern.
+    """
+    if char == " ":
+        spaced = {_AFTER_WORD} if states & _ENDINGS else set()
+        return spaced | (states & {_AFTER_BAR})
+    if char == "(" or char.isspace():
+        return set()
+    after = {_WORD} if states & {_START, _WORD, _AFTER_BAR} else set()
+    if char == "|" and states & _ENDINGS:
+        after.add(_AFTER_BAR)
+    return after
+
+
+def _case_pattern_length(text: str) -> int | None:
+    """Measure the `case` pattern that starts a line.
+
+    That is words separated by `|`, with spaces allowed around each `|`
+    and before the `)`. It takes time in proportion to the length.
+
+    Args:
+        text: The line.
+
+    Returns:
+        The length up to and including the `)`, or None.
+    """
+    states = {_START}
+    for index, char in enumerate(text):
+        if char == ")":
+            return index + 1 if states & _ENDINGS else None
+        states = _read_character(states, char)
+        if not states:
+            break
+    return None
 
 
 def first_difference(first: str, second: str) -> int:
@@ -154,8 +206,8 @@ def _in_case_pattern(gap: _Gap) -> bool:
     Returns:
         True if it is.
     """
-    case = CASE_PATTERN.match(gap.printed)
-    return bool(case) and gap.at <= len(case.group(0))
+    length = _case_pattern_length(gap.printed)
+    return length is not None and gap.at <= length
 
 
 def _around_assignment(gap: _Gap) -> bool:

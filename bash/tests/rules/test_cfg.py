@@ -77,6 +77,14 @@ class Cfg002Rule(unittest.TestCase):
 
 
 class Cfg003Rule(unittest.TestCase):
+    def test_a_host_name_needs_whole_labels_before_a_known_domain(self):
+        for text, found in (
+            ("ping u@db.example.COM:22/x\n", [(1, 6)]),
+            ("ping .com a..com com example.comx\n", []),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(seen(Cfg003, text), (True, found))
+
     def test_other_schemes(self):
         self.assertEqual(
             seen(Cfg003, "git clone ssh://git@example.org/r\n"),
