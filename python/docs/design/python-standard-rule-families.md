@@ -336,7 +336,7 @@ Banning these is what makes the scope and import rules sound.
 | SEC-008 | No `breakpoint()`, and no import of `pdb` or `ipdb`. | all |
 | SEC-009 | No SQL built by string formatting: an f-string, `%`, `.format()` or `+` whose literal part starts with `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `WITH` passed to `execute`. | all |
 | SEC-010 | No `"0.0.0.0"` literal. | all |
-| SEC-011 | No literal path under `/tmp` or `/var/tmp`; use `tempfile`. A bare `/tmp` or `/var/tmp` listed in a module-level tuple, list or set is data and is allowed. | all |
+| SEC-011 | No literal path under `/tmp` or `/var/tmp`; use `tempfile`. A bare `/tmp` or `/var/tmp` listed in a module-level tuple, list or set that is assigned whole to a name is data and is allowed. | all |
 
 ## 21. Scope (SCOPE)
 

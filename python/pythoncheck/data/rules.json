@@ -1757,7 +1757,7 @@
       "family": "SEC",
       "stage": 4,
       "principles": ["P1"],
-      "text": "No literal path under `/tmp` or `/var/tmp`; use `tempfile`. A bare `/tmp` or `/var/tmp` listed in a module-level tuple, list or set is data and is allowed.",
+      "text": "No literal path under `/tmp` or `/var/tmp`; use `tempfile`. A bare `/tmp` or `/var/tmp` listed in a module-level tuple, list or set that is assigned whole to a name is data and is allowed.",
       "why": "A fixed name under `/tmp` can be taken by another user.",
       "fix": "Use `tempfile`.",
       "profiles": ["S", "L", "T"]

@@ -21,3 +21,5 @@ SEC-011.c20	A folder in a collection inside a class fails.	a_module_tuple	a_tupl
 SEC-011.c21	A collection that is not directly in the module body fails.	a_module_tuple	a_tuple_in_a_block
 SEC-011.c22	A folder in a collection passed to a call fails.	a_module_tuple	a_tuple_as_an_argument
 SEC-011.c23	A collection that is only part of the value fails.	a_module_tuple	a_concatenation
+SEC-011.c24	A collection unpacked into several names fails.	a_module_tuple	an_unpacked_tuple
+SEC-011.c25	A collection assigned to an attribute fails.	a_module_tuple	an_attribute_target

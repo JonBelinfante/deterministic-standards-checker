@@ -171,4 +171,18 @@ CLAUSES = [
         MODULE_TUPLE,
         "a_concatenation",
     ),
+    (
+        SEC_011,
+        0,
+        "A collection unpacked into several names fails.",
+        MODULE_TUPLE,
+        "an_unpacked_tuple",
+    ),
+    (
+        SEC_011,
+        0,
+        "A collection assigned to an attribute fails.",
+        MODULE_TUPLE,
+        "an_attribute_target",
+    ),
 ]

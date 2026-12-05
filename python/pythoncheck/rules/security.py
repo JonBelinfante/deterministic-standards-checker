@@ -284,9 +284,20 @@ def _is_temporary(node: ast.Constant) -> bool:
         for place in TEMPORARY)
 
 
+def _is_assigned_whole(statement: ast.stmt) -> bool:
+    # Does a statement assign its value to names, without unpacking it?
+    match statement:
+        case ast.Assign(targets=targets):
+            return all(isinstance(target, ast.Name) for target in targets)
+        case ast.AnnAssign(target=ast.Name()):
+            return True
+        case _:
+            return False
+
+
 def _collection_items(statement: ast.stmt) -> list[ast.expr]:
-    # Give the elements of a collection that a statement assigns.
-    if not isinstance(statement, ast.Assign | ast.AnnAssign):
+    # Give the elements of a collection that a statement assigns whole.
+    if not _is_assigned_whole(statement):
         return []
     if isinstance(statement.value, ast.Tuple | ast.List | ast.Set):
         return statement.value.elts
