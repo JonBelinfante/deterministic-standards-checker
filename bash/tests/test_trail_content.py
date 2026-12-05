@@ -204,7 +204,7 @@ class TheTrailCarriesLineage(unittest.TestCase):
     def test_the_thresholds_in_force_are_recorded(self):
         files = {"/r/a.sh": BAD, "/r/c.cfg": b"max_line_length = 60\n"}
         out, err, written = io.StringIO(), io.StringIO(), {}
-        with mock.patch("bashcheck.sources.os.path.isdir", return_value=True):
+        with mock.patch("bashcheck.sources.Path.is_dir", return_value=True):
             cli.main(
                 [
                     "check",

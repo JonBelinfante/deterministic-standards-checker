@@ -35,6 +35,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 from typing import NamedTuple
@@ -237,9 +238,28 @@ def _hooked_file() -> str | None:
             path = ""
     if not isinstance(path, str):
         return None
-    if not path.endswith((".yaml", ".yml")) or not os.path.isfile(path):
+    if not path.endswith((".yaml", ".yml")) or not _is_file(path):
         return None
     return path
+
+
+def _is_file(name: str) -> bool:
+    """Say whether a name is that of a regular file, links followed.
+
+    The name is used as given: a trailing `/` is not dropped. A name
+    that cannot be looked up for any reason is not a file.
+
+    Args:
+        name: The name.
+
+    Returns:
+        True if it is a regular file.
+    """
+    try:
+        mode = os.stat(name).st_mode
+    except (OSError, ValueError):
+        return False
+    return stat.S_ISREG(mode)
 
 
 def check(arguments: list[str]) -> int:
