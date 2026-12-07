@@ -10,10 +10,10 @@ name: python-test
 
 on:
   pull_request:
-    paths: ["python/**", "vendor/**", ".github/workflows/python-test.yml"]
+    paths: ["python/**", "!python/docs/design/**", "vendor/**", ".github/workflows/python-test.yml"]
   push:
     branches: [main]
-    paths: ["python/**", "vendor/**", ".github/workflows/python-test.yml"]
+    paths: ["python/**", "!python/docs/design/**", "vendor/**", ".github/workflows/python-test.yml"]
   workflow_dispatch:
 
 concurrency:

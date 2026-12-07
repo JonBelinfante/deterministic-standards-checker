@@ -8,10 +8,10 @@ name: dockerfile-test
 
 on:
   pull_request:
-    paths: ["docker/**", "vendor/**", ".github/workflows/dockerfile-test.yml"]
+    paths: ["docker/**", "!docker/docs/design/**", "vendor/**", ".github/workflows/dockerfile-test.yml"]
   push:
     branches: [main]
-    paths: ["docker/**", "vendor/**", ".github/workflows/dockerfile-test.yml"]
+    paths: ["docker/**", "!docker/docs/design/**", "vendor/**", ".github/workflows/dockerfile-test.yml"]
   workflow_dispatch:
 
 concurrency:
