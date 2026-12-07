@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.1.0 (7 December 2026)
+
 - **Internal only: no rule module imports another.** The findings for names that services use and no section defines moved from `rules/resources.py` to the helper `rules/undefined.py`, which `rules/resources.py` and `rules/declared.py` both use. No verdict changed.
 
 - **Changed: the plugin's wrapper gives up on a checker run after 600 seconds.** `check.py` then behaves as for a checker that exited 3: it prints no verdict, says on standard error that the checker did not finish within 600 seconds, and exits 3 (the editing hook passes the message back and exits 2, as for any failed run). Before, it waited without limit. No verdict changed. The patterns of the pinned schema are now compiled from literals, so the PYT-RE-001 and PYT-RE-003 exceptions noted below are cleared; a pattern with no compiled form stops the run.
