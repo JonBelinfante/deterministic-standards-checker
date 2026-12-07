@@ -183,7 +183,6 @@ python3 -m pythoncheck check --root testdata/comfort inventory.py
 
 ```
 inventory.py: conforms to the Python standard, version 2
-pythoncheck 1.0.0; constitution 1; 189 of 189 rules checked
 ```
 
 A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose, Dockerfile and Python output have the same shape.

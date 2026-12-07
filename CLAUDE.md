@@ -16,8 +16,8 @@ All four checkers are released (7 December 2026): Bash, Docker Compose and Docke
 |---|---|---|---|---|
 | Folder, package | `bash/`, `bashcheck` | `docker-compose/`, `composecheck` | `docker/`, `dockerfilecheck` | `python/`, `pythoncheck` |
 | Version, tag | 1.1.0, `v1.1.0` | 1.1.0, `compose-v1.1.0` | 1.1.0, `dockerfile-v1.1.0` | 1.0.0, `python-v1.0.0` |
-| Standard | version 8, 170 rules in 29 families | version 1, 43 rules in 9 families | version 1, 52 rules in fifteen families | version 2, 189 rules in 23 families |
-| Clauses, tests | 1,307 clauses, 1,585 tests | 219 clauses, 450 tests | 223 clauses, 482 tests | 2,242 clauses, 1,127 tests |
+| Standard | version 8, 170 rules in 29 families | version 1, 43 rules in 9 families | version 1, 52 rules in fifteen families | version 2, 189 Python rules in 23 rule families |
+| Clauses, tests | 1,307 clauses, 1,585 tests | 219 clauses, 450 tests | 223 clauses, 482 tests | 2,242 Python clauses, 1,127 tests |
 | Coverage | 2,974 arcs, 11,538 lines | 808 arcs, 3,320 lines | 618 arcs, 3,212 lines | 1,296 arcs, 6,587 lines |
 | Single file, plugin | `bashcheck.pyz`, `bash-standard` | `composecheck.pyz`, `compose-standard` | `dockerfilecheck.pyz`, `dockerfile-standard` | `pythoncheck.pyz`, `python-standard` |
 | Decisions | `bash/docs/decisions/` (001 to 027) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) | `python/docs/decisions/` |
