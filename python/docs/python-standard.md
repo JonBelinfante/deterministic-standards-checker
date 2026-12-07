@@ -45,7 +45,7 @@
 
 <!-- tocstop -->
 
-Status: **version 1**. Jon Belinfante approved the standard on 30 November 2026 (Repository decision 006). There are 189 rules in 23 families. Nothing in this document is checked by code yet, because no checker exists. What changed in each version, and why, is in the [version history](#version-history). Owner and approver: Jon Belinfante.
+Status: **version 2**, 7 December 2026. Jon Belinfante approved version 1 on 30 November 2026 (Repository decision 006) and version 2 on 7 December 2026. There are 189 rules in 23 families, and the checker, `pythoncheck`, checks every one of them. It is not yet released. What changed in each version, and why, is in the [version history](#version-history). Owner and approver: Jon Belinfante.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -70,7 +70,7 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Annotate public functions and methods, in current syntax, with no `Any` in a public signature | TYPE-001 to TYPE-009 |
 | Document each public function, class and method in Google form, with the arguments, result and attributes listed | DOC-001 to DOC-008 |
 | Keep functions short and simple: complexity 8, 40 lines, 5 parameters, nesting 3, 4 returns, no mutable default | FUNC-001 to FUNC-011 |
-| Keep classes small and plain | CLS-001 to CLS-011, DATA-001 to DATA-006 |
+| Keep classes small and plain | CLS-001 to CLS-011, DATA-001 to DATA-003, DATA-006 |
 | Use plain control flow and the standard idioms | FLOW-001 to FLOW-015, IDIOM-001 to IDIOM-017, PERF-001 to PERF-006 |
 | Name its numbers and repeated strings | NUM-001, NUM-002 |
 | Write regular expressions as raw literals that compile | RE-001 to RE-006 |
@@ -82,9 +82,9 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Define every name it reads, and use every name it binds | SCOPE-001 to SCOPE-005, SCOPE-007, SCOPE-008 |
 | Test: name the exception a test expects | TEST-001 |
 
-**The rule tables are not yet generated.** The tables between the `rules:begin` and `rules:end` markers are written by hand, as the tables of the Dockerfile standard were while its checker was built. When the checker is built they move into its `rules.json`, and a test fails if one is edited by hand.
+**The rule tables are generated.** The tables between the `rules:begin` and `rules:end` markers are written from `python/pythoncheck/data/rules.json` by `make py-docs`, and a test fails if they differ from that file.
 
-**Every rule runs on every file of the profile it names.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding.
+**Every rule runs on every file of the profile it names.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. The one exception is a file that does not parse: it is judged by STRUCT-001 only, and every other rule is not applicable to it. A file passes only if no rule has a finding.
 
 **Applicability.** A rule applies only where the file has something for it to check, and only in the profiles it names. A rule with nothing to check, or one of another profile, is *not applicable*. It produces no finding and cannot fail the file. The result lists it under `rulesNotApplicable`, so nothing is skipped silently. This is not a waiver. Nothing a file says can switch a rule off (F5).
 
@@ -98,7 +98,7 @@ A file is judged as a `script`, a `library` or a `test`. A rule says where it ap
 
 - **Script.** A file that is run: it has `main()` and a `__main__` guard.
 - **Library.** A file that is imported: it declares `__all__` and runs nothing on import.
-- **Test.** A file of tests. It is exempt from the docstring rules (HDR-002, DOC-001), the annotation rules (TYPE-001, TYPE-002), and the rule on `assert` (ERR-009).
+- **Test.** A file of tests. It needs no module docstring (HDR-002), no annotations (TYPE-001, TYPE-002), and no docstring on its test classes, `test...` functions and `unittest` hooks (DOC-001). It may use `assert` (ERR-009). The Profiles column of the rule tables says which other rules apply.
 
 ### Public
 
@@ -145,7 +145,7 @@ These numbers are fixed in the checker. There is no configuration (PRD section 1
 
 ## 1. What good looks like
 
-Every example in this section is meant to pass every rule that applies to its profile. They have been read against the rules by hand, not run, since there is no checker yet. They are the first candidates for the comfort corpus.
+Every example in this section is meant to pass every rule that applies to its profile. The checker passed all three on 5 December 2026. No test holds them to that; the reference files that a test does hold are in `python/testdata/comfort/`.
 
 ### 1.1 A script
 
@@ -246,7 +246,7 @@ Make sure the file parses, is laid out in a fixed order and has one clear entry 
 <!-- rules:begin STRUCT -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 |---|---|---|---|---|---|
-| STRUCT-001 | The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4). | A file the parser cannot read cannot be judged, and Python would reject it too. | Correct the syntax at the reported line. | P1 | all |
+| STRUCT-001 | The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4). | A file the parser cannot read cannot be judged, and Python would reject it too. | Find the syntax error and correct it. The finding is always at line 1, column 1; `python3.12 -m py_compile FILE` names the line. | P1 | all |
 | STRUCT-002 | No syntax newer than 3.12, judged identically on every supported interpreter. The checker rejects three forms by name, found from the tokens and the tree: type-parameter defaults (`def f[T=int]()`), template strings (`t"..."`) and `except A, B:` without parentheses. | The same file must get the same verdict on every supported interpreter, and a newer interpreter accepts syntax that 3.12 rejects. | Rewrite the construct in 3.12 syntax. | P1, P4 | all |
 | STRUCT-003 | A script has one `main()` function and ends with `if __name__ == "__main__":` calling `sys.exit(main())` or `raise SystemExit(main())`. | A script with one entry point can be read from the bottom up and imported by a test without running. | Put the logic in `main()` and end the file with the guard. | P3, P5 | S |
 | STRUCT-004 | A library or test has no `if __name__ == "__main__":` block, and no statements at module level other than imports, constants, definitions and `__all__`. | A library or test that runs code when imported has side effects the importer did not ask for. | Move the statements into a function. | P1, P5 | L, T |
@@ -355,7 +355,7 @@ Presence and shape. Nothing judges whether a docstring says anything useful.
 <!-- rules:begin DOC -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 |---|---|---|---|---|---|
-| DOC-001 | Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules, test classes and `test_` functions need none (Google 3.8.2.1). | A public name is used by others, who need to know what it does without reading its body. | Add a docstring. | P3 | all |
+| DOC-001 | Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules need none, nor do test classes (a class named `Test...` or derived from a `...TestCase`) and what is defined directly in them, functions named `test...`, and the `unittest` hooks `setUp`, `tearDown`, `setUpClass` and `tearDownClass` (Google 3.8.2.1). | A public name is used by others, who need to know what it does without reading its body. | Add a docstring. | P3 | all |
 | DOC-002 | A docstring uses `"""`. Its summary is one sentence ending in a full stop. A one-line docstring closes on the same line (PEP 257). | One form for a docstring lets tools and readers find the summary. | Write the summary as one sentence in `"""` ending in a full stop. | P3, P4 | all |
 | DOC-003 | A multi-line docstring has a blank line after the summary, and its closing `"""` is on its own line (PEP 257). | The blank line and the closing quotes on their own line are how tools find the summary and the body. | Add the blank line, and put the closing `"""` on its own line. | P3, P4 | all |
 | DOC-004 | Sections use Google form: `Args:`, `Returns:`, `Yields:`, `Raises:`, in that order, each followed by indented entries (E1). | One section form lets tools and readers find arguments, results and errors. | Use `Args:`, `Returns:`, `Yields:` and `Raises:`, in that order. | P3, P4 | all |
@@ -470,11 +470,11 @@ A closed list of non-idiomatic shapes. Each has one fix.
 | IDIOM-006 | Do not write `map` or `filter` with a lambda. | A lambda inside `map` or `filter` is harder to read than the comprehension. | Write a comprehension. | P3, P5 | all |
 | IDIOM-007 | Do not write `dict.keys()` in a membership test or loop. | `in d.keys()` builds a view for no gain. | Test the dict itself. | P5 | all |
 | IDIOM-008 | Do not write `if k in d:` then `d[k]`, else a default. | Two lookups do what `get` does in one. | Use `d.get(k, default)`. | P5 | all |
-| IDIOM-009 | Do not write A file, socket, lock or connection opened outside `with`. | A resource that is not closed on every path leaks. | Open it in a `with`. | P1 | all |
+| IDIOM-009 | Do not open a file, socket, lock or connection outside `with`. | A resource that is not closed on every path leaks. | Open it in a `with`. | P1 | all |
 | IDIOM-010 | Do not write `datetime.utcnow()`, or `datetime.now()` with no `tz`. | A naive time has no zone, and `utcnow` is deprecated. | Write `datetime.now(UTC)`. | P1, P2 | all |
 | IDIOM-011 | Do not write `a < b and b < c`. | A chained comparison says it in one expression. | Write `a < b < c`. | P5 | all |
 | IDIOM-012 | Do not write `not x is None`, `not x in y`. | `not x is None` reads as `(not x) is None` to a careless eye. | Write `x is not None` or `x not in y`. | P3 | all |
-| IDIOM-013 | Do not write A slice compared to a string (`s[:3] == "abc"`). | A slice and a comparison build a string to test its start. | Use `startswith` or `endswith`. | P5 | all |
+| IDIOM-013 | Do not compare a slice to a string (`s[:3] == "abc"`). | A slice and a comparison build a string to test its start. | Use `startswith` or `endswith`. | P5 | all |
 | IDIOM-014 | Do not write `is` or `is not` with a literal other than `None`, `True` or `False`. | `is` on a literal tests identity, and gives a result that depends on the implementation. | Use `==`. | P1 | all |
 | IDIOM-015 | Do not write `str()` or `repr()` inside an f-string field. | `str(x)` inside an f-string field repeats a conversion the f-string has. | Write `{x!s}` or `{x!r}`. | P5 | all |
 | IDIOM-016 | Do not write `dict()`, `list()` or `tuple()` with no arguments. | `dict()` with no arguments is the long way to write `{}`. | Write `{}`, `[]` or `()`. | P4, P5 | all |
@@ -502,7 +502,7 @@ Pattern form, placement and validity.
 | RE-001 | A pattern passed to `re` is a string literal or a module-level constant, never built at run time. A call in the body of a `try` whose handler catches `re.error` is exempt: it tests whether a pattern compiles, and does not use it. | A pattern built at run time cannot be read or checked in advance, and is an injection risk. Code that catches `re.error` is checking a pattern, not using it, so the pattern may come from outside. | Write the pattern as a literal or a module-level constant. | P1, P7 | all |
 | RE-002 | A pattern literal is a raw string. | In a normal string a backslash is an escape, so the pattern means something else. | Write `r"..."`. | P1, P2 | all |
 | RE-003 | A pattern used in a function is compiled once at module level with `re.compile`. A call in the body of a `try` whose handler catches `re.error` is exempt, as in RE-001. | Compiling in a function repeats the work on every call. Code that catches `re.error` is checking a pattern, not using it, so the pattern may come from outside. | Compile once at module level. | P3, P5 | S, L |
-| RE-004 | The pattern compiles. The checker calls `re.compile` on the literal, treating the pattern as data, not code (A4; a decision note will record this under F9 and AC12). | A pattern that does not compile fails at run time, and only on the path that uses it. | Correct the pattern. | P1 | all |
+| RE-004 | The pattern compiles. The checker calls `re.compile` on the literal, treating the pattern as data, not code (A4; recorded in decision 002 under F9 and AC12). | A pattern that does not compile fails at run time, and only on the path that uses it. | Correct the pattern. | P1 | all |
 | RE-005 | A pattern longer than 40 characters uses `re.VERBOSE` (G11). | A long pattern on one line cannot be read. | Use `re.VERBOSE` and lay the pattern out with comments. | P3 | all |
 | RE-006 | No nested unbounded quantifiers (`(a+)+`, `(a*)*`, `(.*)*`), from a small fixed list of catastrophic shapes. | A nested unbounded quantifier can take exponential time on a crafted input. | Rewrite the pattern without the nesting. | P1 | all |
 <!-- rules:end RE -->
@@ -622,7 +622,7 @@ Real performance is never judged. These shapes are always slower and no clearer.
 | PERF-003 | Do not write `len(x) == 0`, `len(x) > 0`, `if len(x):` as a condition. | `len(x) == 0` says in three parts what `not x` says in one. | Write `not x` or `x`. | P5 | all |
 | PERF-004 | Do not write `any([...])`, `all([...])`. | A list is built in full before `any` or `all` can stop. | Pass a generator. | P5 | all |
 | PERF-005 | Do not write `list(...)` around a comprehension, or `list(x)` in `for ... in`. | `list` around a comprehension builds the list twice. | Write the comprehension, or loop over `x`. | P5 | all |
-| PERF-006 | Do not write String `+=` in a loop. | A string is copied at each `+=`, so a long loop is quadratic. | Collect the parts in a list and `"".join` them. | P5 | all |
+| PERF-006 | Do not use string `+=` in a loop. | A string is copied at each `+=`, so a long loop is quadratic. | Collect the parts in a list and `"".join` them. | P5 | all |
 <!-- rules:end PERF -->
 
 ## 24. Tests (TEST rules)
@@ -637,7 +637,7 @@ Test-only shapes.
 
 ## Open questions
 
-None. Jon approved the standard on 30 November 2026, and every question raised while drafting is settled. The decisions are in `python/docs/design/python-standard-decisions.md`: STRUCT-002 names the three newer forms; IMP-004 has two groups; CMT-001 is narrowed; SEC-006 matches whole name parts; the file declares its profile (STRUCT-009); there is no run-log rule for scripts in version 1; and IMP-003, IDIOM-003, FLOW-009 and ERR-009 stand as drafted (recommended on the evidence there; Jon confirms when approving the standard). P8 is served by only 11 rules, P6 by 5 and P7 by 8 (see the table below), and will be revisited with a real script as evidence.
+None. Jon approved the standard on 30 November 2026, and every question raised while drafting is settled. The decisions are in `python/docs/design/python-standard-decisions.md`: STRUCT-002 names the three newer forms; IMP-004 has two groups; CMT-001 is narrowed; SEC-006 matches whole name parts; the file declares its profile (STRUCT-009); there is no run-log rule for scripts in version 1; and IMP-003, IDIOM-003, FLOW-009 and ERR-009 stand as drafted (recommended on the evidence there, and confirmed by the approval). P8 is served by only 11 rules, P6 by 5 and P7 by 8 (see the table below), and will be revisited with a real script as evidence.
 
 ## Principles
 
@@ -670,3 +670,9 @@ The proxy test (`python/docs/design/python-standard-proxy-test.md`) removed four
 ## Version history
 
 - **Version 1** (30 November 2026): the initial standard, 189 rules in 23 families, drawn from the design documents in `python/docs/design/` and approved by Jon the same day. The decisions behind it are in `python/docs/design/python-standard-decisions.md` and `python/docs/decisions/`. IMP-003, IDIOM-003, FLOW-009 and ERR-009 were recommended on the evidence of the house checkers and are confirmed by this approval. LAY-008 was reworded the same day, at Jon's approval, so that it names the checker's own pinned list and not another tool's (Python decision 006).
+
+- **Version 2** (7 December 2026): rules amended, each approved by Jon, and no rule added or removed (189 rules).
+  - **RE-001 and RE-003** (amended 1 December 2026): a call in the body of a `try` whose handler catches `re.error` is exempt, because it tests whether a pattern compiles and does not use it.
+  - **SEC-011** (amended 5 December 2026): a bare `/tmp` or `/var/tmp` listed in a module-level tuple, list or set that is assigned whole to a name is data and is allowed.
+  - **DOC-001** (amended 7 December 2026): the text now says what the checker already did in the test profile. Test classes and what is defined directly in them, functions named `test...` and the `unittest` hooks need no docstring, and not only test modules, test classes and `test_` functions.
+  - **STRUCT-001, RE-004, IDIOM-009, IDIOM-013 and PERF-006** (reworded 7 December 2026): STRUCT-001's fix says the error is reported at 1:1 and how to find the line; RE-004 cites decision 002; the other three no longer begin "Do not write A…". No behaviour changes.

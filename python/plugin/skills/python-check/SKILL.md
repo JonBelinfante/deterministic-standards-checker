@@ -16,7 +16,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan file.py [other.py ...]
 - Run from the directory that holds the files, or pass `--root DIR`. Every file must be inside the root, and the names are relative to it.
 - You choose the files. For a project, pass each `.py` file; each is judged on its own. The checker never guesses which files to judge and never opens a file that a file names.
 - Drop `--plan` to get the full JSON verdict: file, profile, line, column, rule, principle, what was found, why, how to fix.
-- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or one outside the root). 3: the checker did not run, or the checker file is damaged. Stop and report that.
+- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or one outside the root). 3: there is no verdict, because the checker did not run, the checker file is damaged, or the run did not finish in time (5 seconds for a file, 120 seconds for the whole run). Stop and report that.
 - A finding names the line, the column and the rule, and never prints a value. Do not paste secret values into the chat to explain a finding.
 - A file that does not parse gets STRUCT-001 only. Nothing else is judged on it until it parses.
 
@@ -60,4 +60,4 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 
 ## Finish
 
-Stop when the exit code is 0. Say "conforms to the Python standard, version 1" using the version in the output header. That is a statement about the standard only, not about whether the code works.
+Stop when the exit code is 0. Say "conforms to the Python standard, version 2" using the version in the output header. That is a statement about the standard only, not about whether the code works.

@@ -265,7 +265,7 @@ A closed list. Each shape has one fix.
 | RE-001 | A pattern passed to `re` is a string literal or a module-level constant, never built at run time. | all |
 | RE-002 | A pattern literal is a raw string. | all |
 | RE-003 | A pattern used in a function is compiled once at module level with `re.compile`. | L, S |
-| RE-004 | The pattern compiles. The checker calls `re.compile` on the literal, treating the pattern as data, not code (A4; a decision note will record this under F9 and AC12). | all |
+| RE-004 | The pattern compiles. The checker calls `re.compile` on the literal, treating the pattern as data, not code (A4; recorded in decision 002 under F9 and AC12). | all |
 | RE-005 | A pattern longer than 40 characters uses `re.VERBOSE` (G11). | all |
 | RE-006 | No nested unbounded quantifiers (`(a+)+`, `(a*)*`, `(.*)*`), from a small fixed list of catastrophic shapes. | all |
 

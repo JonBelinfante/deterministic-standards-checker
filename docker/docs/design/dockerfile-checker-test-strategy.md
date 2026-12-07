@@ -40,7 +40,7 @@ Test names use the rule identifiers (IDs) of `dockerfilecheck/data/rules.json` (
 
 1. The PRD says a file conforms only if no rule has a violation (section 11).
 2. So the 52 rule results fully decide the verdict on a Dockerfile. There is nothing else to test at that level.
-3. Each rule's text is split into **clauses**: single, separately checkable statements, listed in `docker/tools/clauses/`. The number is known only when phase D writes them; the estimate is about 220.
+3. Each rule's text is split into **clauses**: single, separately checkable statements, listed in `docker/tools/clauses/`. There are 223.
 4. Each clause has a **positive sample** (a Dockerfile that satisfies it, so the rule reports nothing). It also has a **negative sample** (one that breaks it, so the rule reports the exact line and column).
 5. The whole-file verdict is correct by construction when two things hold. Every clause of every rule is proved this way. The rules are independent and all run on every file.
 6. Whole-file tests then check the argument itself. Complete compliant Dockerfiles pass. A whole bad Dockerfile reports every problem. The 132-file sample corpus gives the result that its manifest records.
@@ -171,7 +171,7 @@ The corpus (`docker/corpus/`, 132 Dockerfiles) is an input to the tests, not onl
 
 The test also fails if a rule has no failing file or if a failing file maps to no rule (the phase B rule). This keeps the corpus and the standard from drifting apart. A change to a corpus file is a change to the standard's evidence and goes with a `CHANGELOG.md` entry.
 
-The script `docker/corpus/paper_audit.py` is the rough script that did this on paper before the checker existed. It is deleted when `test_corpus.py` passes, so there is one source of truth.
+The script `docker/corpus/paper_audit.py` is the rough script that did this on paper before the checker existed. It was deleted when `test_corpus.py` passed, so there is one source of truth.
 
 ## 7. Schema and external reference tests
 
@@ -181,12 +181,12 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 
 - **Time:** a file that takes longer than 5 seconds gives exit 3 and no verdict (decision 015 for Bash; the same limit here).
 - **Nesting:** `$(...)` nested deeper than 64 fails STRUCT-001 (test at the limit and one above, on every construct that nests).
-- **Size:** the checker judges a Dockerfile of 5,000 instructions within the time limit. The tests measure this rather than assume it.
+- **Size:** the checker judges a Dockerfile of 3,000 instructions within the time limit. The tests measure this rather than assume it.
 - **The clock.** The tests control it, as in Bash section 8.1; only one test uses real time, as a canary.
 
 ## 9. Requirement mapping
 
-"Done" means the test exists and passes in `make py-test` (479 tests, 29 November 2026).
+"Done" means the test exists and passes in `make py-test` (482 tests, 7 December 2026).
 
 | AC / F | Requirement | Test | Status |
 |---|---|---|---|
@@ -226,7 +226,7 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 
 `.github/workflows/dockerfile-test.yml`, on pull requests and pushes to `main` when `docker/` changes:
 
-1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-branch` (line and branch coverage, 100 per cent). It runs `make py-run` (the comfort corpus). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
+1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-branch` (line and branch coverage, 100 per cent). It runs `make py-run` (the comfort corpus) and `make py-scripts` (the Bash checker on the corpus scripts). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): the job checks the artifact's checksum and runs the built file with `python3 -I` on the comfort corpus (AC15).
 
 The release workflow `dockerfile-release.yml` rebuilds on a `dockerfile-v*.*.*` tag and compares the checksum, as the Bash and Compose workflows do.
@@ -250,7 +250,7 @@ These are stated so that the claim "validated" is not larger than the evidence.
 
 ## 12. Coverage: lines and branches
 
-As for Compose (`docker-compose/docs/design/compose-checker-test-strategy.md`, section 12): `make py-coverage` (the vendored `covtrace`) must report 100 per cent of executable lines run by the suite, and `make py-branch` (the vendored `covtrace`) 100 per cent of the arcs of each `if`, `for` and `while`. Branch coverage shows that a path was walked, not that the outcome is right. The golden and unit tests judge the result. The two tools are the flavour's own copies (decision 003).
+As for Compose (`docker-compose/docs/design/compose-checker-test-strategy.md`, section 12): `make py-coverage` (the vendored `covtrace`) must report 100 per cent of executable lines run by the suite, and `make py-branch` (the vendored `covtrace`) 100 per cent of the arcs of each `if`, `for` and `while`. Branch coverage shows that a path was walked, not that the outcome is right. The golden and unit tests judge the result. The two tools are the one vendored `covtrace`, shared by every flavour (Repository decision 004).
 
 ## 13. Test pyramid and release readiness
 
@@ -258,15 +258,15 @@ The checker is tested in layers, from the many small tests at the base to the fe
 
 | Level | What it proves | Where |
 |---|---|---|
-| Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser*`, `test_shell`, `test_stages`, `test_images`, `test_sensitive`, `test_target`, `test_sources`, `test_catalogue` |
-| Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails. | `test_golden`, `test_make_clauses`, `test_clauses`; `testdata/golden/` |
-| Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_standard_docs`, `test_cli` |
-| System | The whole program as a user runs it: encodings, limits, determinism, safety, the comfort corpus, the sample corpus, the built file | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_comfort`, `test_corpus`, `test_build` |
+| Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser*`, `test_shell`, `test_facts`, `test_sources`, `test_catalogue`, `test_rule_base`, `test_exits_deadline` |
+| Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails. | `test_golden`, `test_make_clauses`, `test_clauses`, `test_struct`, `test_phase4_rules` to `test_phase7_rules`; `testdata/golden/` |
+| Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard_docs`, `test_cli`, `test_plugin*`, `test_release*` |
+| System | The whole program as a user runs it: encodings, limits, determinism, safety, the comfort corpus, the sample corpus, the built file | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_no_secret_in_output`, `test_comfort`, `test_corpus`, `test_docker_cross_check`, `test_build` |
 | Architecture and quality gates | The layering holds. Line and branch coverage are 100 per cent. The standard's tables match the data. | `test_architecture`, `make py-coverage`, `make py-branch` and `make py-docs` |
 | Validation (after the build) | The checker agrees with Docker on the overlapping rules and does not over-fire on real files. | by hand, section 5 and gap 2 |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested. | CI `clean` job; `docs/releasing.md` |
 
-Before a release, `make py-release` must pass. It runs every level in order. For version 1.0.0 the platform runs of gap 7, the validation on real files and the fix-wording check (gap 9) are deferred by Jon's decision of 29 November 2026, and Windows (gap 6) is out of scope; the clause lists (gap 1) are approved. The record is [Repository decision 005](../../../docs/decisions/005-version-1-0-0.md). Before this, the platforms of gap 7
+Before a release, `make py-release` must pass. It runs every level in order. For version 1.0.0 the platform runs of gap 7, the validation on real files and the fix-wording check (gap 9) are deferred by Jon's decision of 29 November 2026, and Windows (gap 6) is out of scope; the clause lists (gap 1) are approved. The record is [Repository decision 005](../../../docs/decisions/005-version-1-0-0.md).
 
 ## References
 

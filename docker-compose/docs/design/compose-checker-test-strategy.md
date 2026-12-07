@@ -109,7 +109,7 @@ Every golden sample is checked with `--env-file` pointing at a sample env file, 
 
 - **Time:** A file that takes longer than 5 seconds gives exit 3 and no verdict (decision 015 for Bash; the same limit here).
 - **Nesting:** A file nested deeper than the limit fails STRUCT-001 (limit 64, decision 009; test at the limit and one above).
-- **Size:** A file of one megabyte is judged within the time limit. This is measured, not assumed.
+- **Size:** No size limit is set beyond the time limit and the nesting limit. The tests do not measure a file of one megabyte.
 
 ## 6. Comfort corpus
 
@@ -127,9 +127,9 @@ Rule: The corpus files are copies of the standard's examples. A change to one is
 - `composecheck` never imports `bashcheck`, and nothing under `bash/` is changed for Compose (decision 001).
 - An explicit table of allowed imports per module (as in `bash/tests/test_architecture.py`) is checked against every module's imports. A module may always import itself; anything else not in its row fails the test. The layers of solution design 4.4 are the table's order.
 - Rule modules import only the rule base and the shared facts (solution design 4.4), never another rule, the registry, the orchestrator or the command-line interface (CLI).
-- `yaml/` imports nothing outside `yaml/`, `names` and `standard`.
+- `yaml/` imports nothing outside `yaml/`.
 - No module except `deadline.py` reads the clock. No module starts a process, opens a network connection or reads the environment. `float` and `eval` are not used.
-- Only `sources.py`, `values.py` and `catalogue.py` (and `schema/pin.py`) open files, and only for the inputs they are given.
+- Only `sources.py` and `catalogue.py` open files, and only for the inputs they are given.
 - The verdict module does not import rule modules.
 
 ## 7a. Interface tests (`tests/test_registry.py`)
@@ -145,7 +145,7 @@ Rule: The corpus files are copies of the standard's examples. A change to one is
 
 ## 9. Requirement mapping
 
-Status as of 29 November 2026 (436 tests). "Done" means the test exists and passes in `make py-test`.
+Status as of 5 December 2026 (450 tests). "Done" means the test exists and passes in `make py-test`.
 
 | AC / F | Requirement | Test | Status |
 |---|---|---|---|
@@ -194,9 +194,9 @@ Still open (the full list is section 5 of [definition-of-done.md](../definition-
 
 ## 12. Coverage: lines and branches
 
-**Line coverage** asks whether each line of the checker's code ran during the suite. The `make py-coverage` command (the vendored `covtrace`) measures it with the standard library. The executable lines come from the compiled code, and the lines that ran come from a trace of the suite. It must be 100 per cent. Result: 2,387 executable lines, all run.
+**Line coverage** asks whether each line of the checker's code ran during the suite. The `make py-coverage` command (the vendored `covtrace`) measures it with the standard library. The executable lines come from the compiled code, and the lines that ran come from a trace of the suite. It must be 100 per cent. Result: 3,320 executable lines, all run.
 
-**Branch coverage** asks whether each outcome of each decision ran. An **arc** is a step the program can take from one line of code to the next. A decision (an `if`, a `for` or a `while`) has arcs to each place it can go. For example, `if x:` at line 10 with its body at line 11 and its `else` at line 14 has two arcs, 10 to 11 and 10 to 14. A loop has an arc into its body, an arc out when it ends, and an arc back from the end of its body to its header. A branch is covered when its arc has been taken. The `make py-branch` command (the vendored `covtrace`) must report 100 per cent. Result: 833 arcs, all taken.
+**Branch coverage** asks whether each outcome of each decision ran. An **arc** is a step the program can take from one line of code to the next. A decision (an `if`, a `for` or a `while`) has arcs to each place it can go. For example, `if x:` at line 10 with its body at line 11 and its `else` at line 14 has two arcs, 10 to 11 and 10 to 14. A loop has an arc into its body, an arc out when it ends, and an arc back from the end of its body to its header. A branch is covered when its arc has been taken. The `make py-branch` command (the vendored `covtrace`) must report 100 per cent. Result: 808 arcs, all taken.
 
 What branch coverage tests, and what it does not:
 
@@ -228,24 +228,25 @@ The checker is tested in layers, from the many small tests at the base to the fe
 
 | Level | What it proves | Where | Tests | Status |
 |---|---|---|---|---|
-| Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser`, `test_schema`, `test_interpolation`, `test_sources`, `test_definitions`, `test_names`, `test_branches_yaml`, `test_branches_core`, `test_branches_last` | 215 | Done; 100 per cent line and branch |
+| Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser`, `test_schema`, `test_interpolation`, `test_sources`, `test_definitions`, `test_names`, `test_env_selection`, `test_secrets`, `test_opaque_environment`, `test_branches_yaml`, `test_branches_core`, `test_branches_last`, `test_branches_split` | 263 | Done; 100 per cent line and branch |
 | Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails. | `test_golden`, `test_make_clauses`, `test_coverage`, `test_clauses`; `testdata/golden/` | 43 rules, 219 clauses, 244 sample files; 16 tests | Done |
 | Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_standard_docs`, `test_cli`, `test_branches_arcs` | 61 | Done |
-| System | The whole program, as a user runs it: encodings, limits, determinism, safety, random input, the comfort corpus, the built file, the plugin's wrapper | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_parser_fuzz`, `test_comfort`, `test_build`, `test_reference`, `test_plugin` | 43 | Done. The built file is run from another folder with the interpreter alone. The plugin's wrapper runs in its own process, as Claude Code runs it. |
-| Architecture and quality gates | The layering holds; line and branch coverage are 100 per cent; the standard's tables match the data. | `test_architecture`, `make py-coverage`, `make py-branch` and `make py-docs` | 6, plus three gates | Done |
+| System | The whole program, as a user runs it: encodings, limits, determinism, safety, random input, the comfort corpus, the built file, the plugin's wrapper | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_no_secret_in_output`, `test_parser_fuzz`, `test_comfort`, `test_build`, `test_reference`, `test_plugin`, `test_plugin_install`, `test_plugin_skills` | 69 | Done. The built file is run from another folder with the interpreter alone. The plugin's wrapper runs in its own process, as Claude Code runs it. |
+| Release tools | The release steps and tools behave as documented, against fakes. | `test_release_steps`, `test_release_tools` | 34 | Done |
+| Architecture and quality gates | The layering holds; line and branch coverage are 100 per cent; the standard's tables match the data. | `test_architecture`, `make py-branch` and `make py-docs` | 7, plus two gates | Done |
 | Reference | The schema validator reports the same failing paths as the official JSON Schema validator. | `test_reference` (in the system row above); `make py-reference` (the official run is repeated on demand) | 30 files | Done; rerun when the schema changes |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested. | CI `clean` job; `docs/releasing.md` | 1 job | Clean job done for Ubuntu; see the gaps below. |
 
 What was needed before a release, and where it stands for version 1.0.0 ([Repository decision 005](../../../docs/decisions/005-version-1-0-0.md) records the decisions; Windows is out of scope):
 
-1. **Platforms.** The standard names Linux, macOS and Windows as targets. CI runs Ubuntu only. The README says Python 3.9 or later, but only 3.9 is run. Before a release, run the suite once on macOS and once on Python 3.13, by hand or in a single release job. Running macOS on every push costs 10 times the Linux rate on this private repo, so it is not run per push. Windows has no machine here; it is a stated limit until one is available.
+1. **Platforms.** The standard names Linux, macOS and Windows as targets. CI runs Ubuntu only. The README says Python 3.9 or later, but only 3.9 is run. Before a release, run the suite once on macOS and once on Python 3.13, by hand or in a single release job. Windows has no machine here; it is a stated limit until one is available.
 2. **Parser robustness.** Done: `tests/test_parser_fuzz.py` gives the parser seeded random bytes, random pieces of YAML, mutated real files, every cut of a real file, and deep and long input. Only a tree or a `ParseError` comes out; any other exception would become exit 3, which is a checker fault and not a finding.
 3. **Mutation check (optional).** Break a rule on purpose and check that the golden tests fail. This shows the tests catch wrong rules, which coverage cannot show. Not done.
 4. **Owner's review.** The standard was approved by Jon on 28 November 2026; the rule texts and the standard's examples were his to accept. Decisions 010 and 011 were agreed by Jon on 16 November 2026.
 5. **Licence.** The checker is under the Apache License 2.0 (`LICENSE`, `NOTICE`); the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
 6. **Releases.** Made only when Jon asks (`docs/releasing.md`); `compose-v1.0.0` is the current one.
 
-Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-coverage` and `make py-branch` (the gates), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker-compose/.refvenv`). The `make plugin-build` command builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover. The reference run must be current, and gaps 2 to 6 must be closed or accepted by Jon.
+Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-branch` (the gate for lines and branches), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker-compose/.refvenv`). The `make plugin-build` command builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover. The reference run must be current, and gaps 2 to 6 must be closed or accepted by Jon.
 
 ## References
 

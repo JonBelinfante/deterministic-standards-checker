@@ -57,7 +57,7 @@
 
 Status: current for version 1.0.0 · 29 November 2026 · Owner: Jon Belinfante. Where the build differs from this design, the decisions in `bash/docs/decisions/` say so.
 
-Read with: the [Product Requirements Document (PRD) v1.5](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md), the [Bash standard](../bash-standard.md) and the [test strategy](bash-checker-test-strategy.md).
+Read with: the [Product Requirements Document (PRD) v1.7](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md), the [Bash standard](../bash-standard.md) and the [test strategy](bash-checker-test-strategy.md).
 
 The PRD says **what** the checker must do and why. The standard says **what good looks like** for a Bash script. This document says **how** the checker is designed to deliver both, and why each choice was made.
 
@@ -178,7 +178,7 @@ Three small base classes remove the boilerplate. `Rule` covers any rule. `TreeRu
 
 ### 3.8 Tiers, so small scripts stay small
 
-*Choice.* The checker works out whether an executable is small, medium or large from its content (TIR-001) and applies the template that tier needs. Twelve rules are limited to the medium or large tier. All others apply to every tier.
+*Choice.* The checker works out whether an executable is small, medium or large from its content (TIR-001) and applies the template that tier needs. Thirteen rules are limited to the medium or large tier (eleven to medium, two to large). All others apply to every tier.
 
 *Why.* Boilerplate should be in proportion to need. A twelve-line helper should not carry the failure-trace machinery of a hundred-line operations script.
 
@@ -190,7 +190,7 @@ Three small base classes remove the boilerplate. `Rule` covers any rule. `TreeRu
 
 ### 3.10 Other decisions
 
-Rule applicability (002), strict with coaching (003), the standard's baseline (004), the contract proof by clause (010), standard version 2 (011), the build and cross-platform proof (013), one folder per flavour (014), the time limit of five seconds (015), the nesting limit (016), the optional trail (017), function names (018), the Claude plugin (019), the Bash 5.0 baseline and millisecond log time (020), library imports (021), the version bump and release pack (022) the runtime library (023, section 3.12) and the run log (024, section 3.13, planned) are recorded in `docs/decisions/`.
+Rule applicability (002), strict with coaching (003), the standard's baseline (004), the contract proof by clause (010), standard version 2 (011), the build and cross-platform proof (013), one folder per flavour (014), the time limit of five seconds (015), the nesting limit (016), the optional trail (017), function names (018), the Claude plugin (019), the Bash 5.0 baseline and millisecond log time (020), library imports (021), the version bump and release pack (022) the runtime library (023, section 3.12), the run log (024, section 3.13), secrets as files (025), release tools in Python (026) and the coverage and release gate (027) are recorded in `docs/decisions/`.
 
 ### 3.11 Alternatives considered
 
@@ -243,7 +243,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 ### 3.13 The run log and signals (decision 024, standard version 7)
 
-*Status: built, tested and released in 0.7.1. It refines section 3.12 and needed no change to the constitution or the PRD.*
+*Status: built, tested and released in 0.7.0. It refines section 3.12 and needed no change to the constitution or the PRD.*
 
 **The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
 
@@ -323,7 +323,7 @@ Two supporting groups sit beside them. Shared facts (`layout.py`, `tier.py`, `he
 ```mermaid
 classDiagram
     class Rule {
-        +id
+        +rule_id
         +check(source, config) Outcome
     }
     class TreeRule {
@@ -419,7 +419,7 @@ sequenceDiagram
 - **Order versus judgement.** Rules run in ID order and the orchestrator sorts the findings. No rule can affect another's result or the order.
 - **Applicability is explicit.** A rule returns `Outcome(applicable=False)` when there is nothing to check; the orchestrator also skips tier-limited rules. Neither can fail the file.
 - **Faults are loud.** An exception inside a rule becomes `InternalError` (exit 3) and is never read as a pass.
-- **The orchestrator is small.** It is about 100 lines, holds no rule logic and does no input or output.
+- **The orchestrator is small.** It holds no rule logic and does no input or output.
 - **Where the size is.** The engine is simple. The bulk is in the parser and in the 170 rule classes, which are kept apart one class each. The parser is split the same way (section 6.5).
 
 ### 6.5 The parser's components
@@ -474,7 +474,7 @@ The file is parsed once, the first time any rule asks for the tree, and every la
 ```mermaid
 sequenceDiagram
     participant Orch as orchestrator
-    participant Rule as tree rule (any of 90)
+    participant Rule as tree rule (any of 94)
     participant Src as SourceFile
     participant Par as parser
     participant Prs as PRS-001
@@ -686,14 +686,14 @@ Two rules of the staircase matter. A **rule** may import only the base, the conf
 Two settings decide what the report looks like. Neither changes whether a rule *can* find a fault.
 
 - **Tier** decides which rules apply. The tier comes from the script's own code: the non-blank, non-comment lines that are not part of the standard's template. Up to 20 lines is small, up to 99 is medium, above that is large (`max_small_lines`, `max_medium_lines`). A script that runs `mktemp` or `trap`, or has an option that takes a value, is at least medium whatever its size. A library, or a file that does not parse, has no tier. Of the 170 rules, 151 apply to every tier, 10 to medium and large (OBS-001, 002, 004 and 005, ERR-004 and 007, SUB-004, CLI-002 to 004), and 2 to large only (OBS-006, REQ-004).
-- **Stage** decides the order of findings. Stage 1 is input (4 rules: the shebang, the `script-kind` line, parsing and encoding). Stage 2 is format (20). Stage 3 is structure (49). Stage 4 is constructs (90). A person or an agent clears them in that order. Bytes and parsing come first, then layout and structure, and finally the individual constructs.
+- **Stage** decides the order of findings. Stage 1 is input (4 rules: the shebang, the `script-kind` line, parsing and encoding). Stage 2 is format (20). Stage 3 is structure (55). Stage 4 is constructs (91). A person or an agent clears them in that order. Bytes and parsing come first, then layout and structure, and finally the individual constructs.
 
 A worked example, for the file `broken.sh` whose body is `if then`:
 
 ```mermaid
 flowchart TD
     file["broken.sh<br/>shebang + 'if then'"] --> tier["tier_of: the file does not parse<br/>so tier = none"]
-    tier --> all["156 rules for every tier: run<br/>13 tier-limited rules: not applicable"]
+    tier --> all["157 rules for every tier: run<br/>13 tier-limited rules: not applicable"]
     all --> tree["tree rules get no tree<br/>not applicable"]
     all --> byte["byte and header rules run"]
     byte --> f1["HDR-002 (stage 1): no script-kind line<br/>and the other header rules"]
@@ -788,7 +788,7 @@ The JSON form carries the same facts as fields (shortened here):
 {
   "checker": "bash-check",
   "checkerVersion": "1.0.0",
-  "standard": { "name": "Bash standard", "version": 3 },
+  "standard": { "name": "Bash standard", "version": 8 },
   "constitutionVersion": 1,
   "parser": { "name": "bashcheck.outline", "version": "1" },
   "config": { "max_line_length": 100, "...": "eleven thresholds" },
@@ -892,7 +892,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 **What it contains.** JSON Lines, one record per line, in a fixed order. It holds one `run` record. Then, for each file in the sorted order of the verdict, it holds one `file` record followed by one `rule` record for each rule in ID order. Last, it holds one `result` record.
 
 ```json
-{"record":"run","checker":"bash-check","checkerVersion":"1.0.0","standardVersion":8,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":168,"rulesChecked":163}
+{"record":"run","checker":"bash-check","checkerVersion":"1.0.0","standardVersion":8,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":170,"rulesChecked":170}
 {"record":"file","path":"bad.sh","sha256":"…","bytes":28,"tier":"small","parsed":true}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-001","stage":1,"outcome":"findings","findings":1,"at":[[1,1]]}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-005","stage":1,"outcome":"clean","findings":0}
@@ -936,7 +936,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | The trail file cannot be written | Exit 2, with a message, and **no verdict is printed**. This applies even when the verdict is a pass, because a caller who asked for an audit record must not believe they have one. If the write fails part-way the file is removed, so it is whole or absent. |
 | A trail from an earlier run is already there | It is removed before the work starts, so a run that stops early leaves none rather than a stale one. |
 
-**Size.** Measured on the 1,672 sample scripts: 274,210 lines and 43 MB. That is 168 rule records for each file, plus a few. The verdict printed with it is byte-identical to the verdict printed without it. That is why the trail is optional.
+**Size.** Measured on the 1,672 sample scripts: 274,210 lines and 43 MB. That is 170 rule records for each file, plus a few. The verdict printed with it is byte-identical to the verdict printed without it. That is why the trail is optional.
 
 **What it does not do.** It is not a signature: a hash shows which bytes were judged, not who ran the checker. It is not a log of the checker's internals or of time. It does not replace the verdict, which is still the contract for people and agents.
 
@@ -949,7 +949,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | ID | In plain terms | How the design meets it |
 |---|---|---|
 | F1 | Take files and settings, and run the rules | `cli.py` and `sources.py` feed the orchestrator. |
-| F2 | Rules read a tree, not text | The parser builds the tree and rules read it. Eleven rule modules also read raw lines for layout, header comments and here-document ends, where the tree has no node. This is a known exception (section 11). |
+| F2 | Rules read a tree, not text | The parser builds the tree and rules read it. Rule modules for layout, header comments, spacing and here-document ends also read raw lines, where the tree has no node. This is a known exception (section 11). |
 | F3 | A machine form and a human form | One `Verdict` object renders as JSON or text. |
 | F4 | Every concern is a failure, with no warnings | Pass or fail only. Unparseable input fails PRS-001. |
 | F5 | No waivers | No comment is read as a switch. Configuration holds numbers only. |
@@ -976,7 +976,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | AC11 | Wording is "conforms to standard X, version Y" | Fixed in the verdict renderer. It makes no claim about correctness. |
 | AC12 | The checker never runs the input | Tested with scripts that would act if run. |
 | AC13 | Everyday compliant scripts all pass | The comfort corpus, run in every test run. |
-| AC14 | The checker meets its own standard where that applies | Not applicable: the Bash standard does not apply to Python. Revisit when a Python flavour exists. |
+| AC14 | The checker meets its own standard where that applies | Not applicable: the Bash standard does not apply to Python. The Python checker has its own standard, and AC14 applies to it (Python decision 004). |
 | AC15 | Runs on a clean machine with only Python | The single file uses the standard library only. |
 | AC16 | A thin plugin that adds no rules | **Built and run live** (the skill loads, the installed wrapper conforms a reference script, and the hook delivered findings to the model in a nested `claude -p` run on 14 November) ([decision 019](../decisions/019-claude-plugin-built-not-committed.md)). The command line is the whole contract the plugin uses. `plugin/` holds two skills, an optional hook and a wrapper that checks the checker's digest; `tools/build_plugin.py` builds it with the checker inside. |
 | AC17 | A checksum the user can verify | `dist/bashcheck.pyz.sha256`, from a reproducible build. |
@@ -1001,11 +1001,11 @@ How each is proved is set out in the [test strategy](bash-checker-test-strategy.
 
 ## 10. Reuse by the other flavours
 
-The verdict, catalogue, orchestrator and command line carry no Bash knowledge. A Dockerfile checker would need its own rules and parser, and a way to hand embedded shell to the Bash rules under the fragment profile (110 of the 170 rules are marked as applying to fragments). Nothing is built for that yet, and nothing here prevents it.
+The verdict, catalogue, orchestrator and command line carry no Bash knowledge. A Dockerfile checker would need its own rules and parser, and a way to hand embedded shell to the Bash rules under the fragment profile (111 of the 170 rules are marked as applying to fragments). Nothing is built for that yet, and nothing here prevents it.
 
 ## 11. Known limits and open points
 
-- **Parse, do not grep (F2).** Eleven rule modules read lines of text where the tree has no node. [code-quality-review.md](code-quality-review.md) lists them.
+- **Parse, do not grep (F2).** Some rule modules read lines of text where the tree has no node (layout, spacing, header comments and here-document ends). [code-quality-review.md](code-quality-review.md) lists them.
 - **Empty executable.** A file declared an executable that has no statement is not applicable to any rule that needs one. One function, `executable_tree` in `header.py`, decides this for every rule.
 - **Platforms.** The suite passed on Python 3.9 to 3.14 on macOS and Linux with an identical verdict on 1,672 sample scripts and an identical single-file build on 12 November ([decision 013](../decisions/013-single-file-build-and-cross-platform-proof.md)); continuous integration (CI) now runs it on Ubuntu and macOS with Python 3.9 and 3.13, and `release.yml` rebuilds each release on a clean runner and compares the checksum. The portability corpus (baseline Bash 5.0) passed on macOS, Bash 5.0.18, Debian 13 and Alpine 3.24 on 14 November with the runtime library. Windows with Git Bash has not been run; the owner accepted reasoning as cover for it.
 - **Names and promises.** NAM-006, NAM-007 and FUN-004 judge pinned word lists and what the shell shows. They cannot tell whether a well-formed name is the right one, and an external program's effects are out of sight (section 6.11).
@@ -1088,9 +1088,7 @@ These are known to be needed or likely. None has a design, and none is to be sta
 
 | Item | What exists | What is not decided | Constraint from the PRD and this design |
 |---|---|---|---|
-| **Claude plugin (AC16)** | The command line is the whole contract: `check`, `rules`, `explain`, `version`, JSON output, exit codes. | The plugin is a Claude Code plugin built by `tools/build_plugin.py`. It finds the single file as `bin/bashcheck.pyz` next to `bin/check.py`, which checks its SHA-256 first. Its output reaches the user as the checker's own bytes, and `--plan` regroups them by stage. | It carries no rules and no opinions. It runs the checker and relays the verdict bytes. Proof: run the plugin route and a plain pre-commit hook on the corpus and compare the bytes. |
-| **Other flavours (Dockerfile, Compose, Python, Java)** | The verdict, catalogue, orchestrator and command line know nothing about Bash. 110 of the 170 rules are marked as applying to fragments. | A parser for each format. How embedded shell is handed to the Bash rules under the fragment profile, and how a nested location is reported. In a Dockerfile, shell state resets for each build stage, which needs a real build to test. | One verdict contract for all flavours. Each flavour is its own single file. The Bash rule library stays separable. Do not start until asked. |
-| **Automatic changelog check (AC18)** | `CHANGELOG.md`, kept by discipline. | A CI step that fails when `testdata/golden` changes and `CHANGELOG.md` does not. | A golden change always needs an entry stating what changed and why. |
-| **First release** | A reproducible `dist/bashcheck.pyz` and its SHA-256. | Recording the checksum and tagging is done by `tools/release.py`. That step is built, and `v0.2.0` to `v0.4.1` are cut. | The checksum changes whenever the package changes, so it is recorded at each release. |
 | **Git Bash on Windows** | `tests/portability/run-corpus.sh`, ready to run. | Whether the PLT rules behave as the standard says there. | Covered by reasoning, which the owner accepted, until a Windows machine is available. |
 | **Fix wording check** | A review step when rule texts are written. | A machine check that each fix text itself passes the standard. | The fix must itself pass the standard (section 7). |
+
+The Claude plugin (decision 019), the Compose, Dockerfile and Python checkers, the changelog check (AC18) and the release tools (decisions 022 and 026) are built. They are described in their own documents and in section 10. Java is built only when the owner asks.

@@ -20,7 +20,7 @@ from collections.abc import Sequence
 
 from composecheck.definitions import attribute, defined, is_external, key_node
 from composecheck.rules.base import Finding, Outcome, TreeRule
-from composecheck.rules.resources import undefined_findings
+from composecheck.rules.undefined import undefined_findings
 from composecheck.sources import SourceFile
 from composecheck.yaml.tree import Mapping, Node, Scalar
 

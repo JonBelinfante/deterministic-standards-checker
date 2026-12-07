@@ -4,7 +4,7 @@
     "checkerVersion": "0.1.0",
     "constitutionVersion": 1,
     "standard": "Python standard",
-    "standardVersion": 1,
+    "standardVersion": 2,
     "rulesInStandard": 189,
     "rulesChecked": 189,
     "inputs": [

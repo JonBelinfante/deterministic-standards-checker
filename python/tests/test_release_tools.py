@@ -159,7 +159,7 @@ class TheBump(unittest.TestCase):
     def test_the_facts_count_rules_and_clauses(self):
         found = bump_version.facts(self.root)
         self.assertEqual(found["clauses"], 2)
-        self.assertEqual(found["standard"], 1)
+        self.assertEqual(found["standard"], 2)
 
     def test_a_missing_changelog_heading_and_a_wrong_count_are_seen(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n",

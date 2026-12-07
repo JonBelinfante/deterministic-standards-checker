@@ -15,20 +15,18 @@ __all__ = [
     "Volume003",
     "Volume004",
     "Volume005",
-    "undefined_findings",
 ]
 
 from composecheck.definitions import (
     attribute,
-    DEFAULT_NETWORK,
     defined,
     is_external,
     is_path,
     key_node,
     labels,
-    references,
 )
 from composecheck.rules.base import Finding, Outcome, TreeRule
+from composecheck.rules.undefined import undefined_findings
 from composecheck.services import service_entries
 from composecheck.sources import SourceFile
 from composecheck.standard import RESERVED_PREFIX
@@ -36,29 +34,6 @@ from composecheck.yaml.tree import Node, Scalar, Sequence
 
 NETWORKS = "networks"
 VOLUMES = "volumes"
-
-
-def undefined_findings(tree: Node, section: str) -> list[Finding]:
-    """Find the names services use that a section does not define.
-
-    Args:
-        tree: The parsed file.
-        section: The name of the section.
-
-    Returns:
-        A finding for each undefined name.
-    """
-    names = defined(tree, section)
-    found = []
-    for name, node in references(tree, section):
-        provided = section == NETWORKS and name == DEFAULT_NETWORK
-        if name not in names and not provided:
-            detail = (
-                f"`{name}` is not defined in the top-level `{section}:` "
-                "section"
-            )
-            found.append(Finding(node.line, node.column, detail))
-    return found
 
 
 def _reserved_label_findings(tree: Node, section: str) -> list[Finding]:

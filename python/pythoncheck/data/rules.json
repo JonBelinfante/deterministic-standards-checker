@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Python standard", "version": 1 },
+  "standard": { "name": "Python standard", "version": 2 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -19,7 +19,7 @@
       "principles": ["P1"],
       "text": "The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4).",
       "why": "A file the parser cannot read cannot be judged, and Python would reject it too.",
-      "fix": "Correct the syntax at the reported line.",
+      "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1; `python3.12 -m py_compile FILE` names the line.",
       "profiles": ["S", "L", "T"]
     },
     {
@@ -567,7 +567,7 @@
       "family": "DOC",
       "stage": 3,
       "principles": ["P3"],
-      "text": "Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules, test classes and `test_` functions need none (Google 3.8.2.1).",
+      "text": "Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules need none, nor do test classes (a class named `Test...` or derived from a `...TestCase`) and what is defined directly in them, functions named `test...`, and the `unittest` hooks `setUp`, `tearDown`, `setUpClass` and `tearDownClass` (Google 3.8.2.1).",
       "why": "A public name is used by others, who need to know what it does without reading its body.",
       "fix": "Add a docstring.",
       "profiles": ["S", "L", "T"]
@@ -1177,7 +1177,7 @@
       "family": "IDIOM",
       "stage": 4,
       "principles": ["P1"],
-      "text": "Do not write A file, socket, lock or connection opened outside `with`.",
+      "text": "Do not open a file, socket, lock or connection outside `with`.",
       "why": "A resource that is not closed on every path leaks.",
       "fix": "Open it in a `with`.",
       "profiles": ["S", "L", "T"]
@@ -1217,7 +1217,7 @@
       "family": "IDIOM",
       "stage": 4,
       "principles": ["P5"],
-      "text": "Do not write A slice compared to a string (`s[:3] == \"abc\"`).",
+      "text": "Do not compare a slice to a string (`s[:3] == \"abc\"`).",
       "why": "A slice and a comparison build a string to test its start.",
       "fix": "Use `startswith` or `endswith`.",
       "profiles": ["S", "L", "T"]
@@ -1317,7 +1317,7 @@
       "family": "RE",
       "stage": 4,
       "principles": ["P1"],
-      "text": "The pattern compiles. The checker calls `re.compile` on the literal, treating the pattern as data, not code (A4; a decision note will record this under F9 and AC12).",
+      "text": "The pattern compiles. The checker calls `re.compile` on the literal, treating the pattern as data, not code (A4; recorded in decision 002 under F9 and AC12).",
       "why": "A pattern that does not compile fails at run time, and only on the path that uses it.",
       "fix": "Correct the pattern.",
       "profiles": ["S", "L", "T"]
@@ -1887,7 +1887,7 @@
       "family": "PERF",
       "stage": 4,
       "principles": ["P5"],
-      "text": "Do not write String `+=` in a loop.",
+      "text": "Do not use string `+=` in a loop.",
       "why": "A string is copied at each `+=`, so a long loop is quadratic.",
       "fix": "Collect the parts in a list and `\"\".join` them.",
       "profiles": ["S", "L", "T"]

@@ -268,7 +268,7 @@ class TheRealChecker(WithFolder):
         (self.root / "test_a.py").write_text(text, encoding="utf-8")
         done = self._run_module("check", "--root", ".", "test_a.py")
         self.assertEqual(done.returncode, 0)
-        self.assertIn("test_a.py: conforms to the Python standard, version 1",
+        self.assertIn("test_a.py: conforms to the Python standard, version 2",
                       done.stdout)
 
     def test_a_usage_error_through_a_process(self):

@@ -28,7 +28,7 @@
 
 <!-- tocstop -->
 
-Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026; phase C of the plan in `CLAUDE.md`). Built and released as 1.0.0 (section 10 records where the build differs). Owner and approver: Jon Belinfante.
+Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026). Built and released as 1.0.0 (section 10 records where the build differs). Owner and approver: Jon Belinfante.
 
 The rules are in [dockerfile-standard.md](../dockerfile-standard.md) (version 1, 52 rules, approved 21 November 2026) and live in `dockerfilecheck/data/rules.json`. This document says how the checker is built. It follows the pattern of the Bash and Compose checkers; it does not share code with them (decision 003). **It rests on the Product Requirements Document (PRD) amendment of decision 002, approved by Jon and applied as PRD v1.6 on 21 November 2026.**
 
@@ -67,29 +67,30 @@ The module design keeps that of the Bash and Compose checkers (Bash design secti
 
 | Component | Module | Its one job | It must not |
 |---|---|---|---|
-| Parser | `parser/` (`lines`, `directives`, `instructions`, `heredoc`, `jsonform`, `shell`, `tree`, `errors`, `parser`) | Turn bytes into a tree of instructions with positions | Know the standard; resolve, expand or run anything |
+| Parser | `parser/` (`lines`, `directives`, `instructions`, `heredoc`, `jsonform`, `quoting`, `shellstate`, `shell`, `words`, `tree`, `errors`, `parser`) | Turn bytes into a tree of instructions with positions | Know the standard; resolve, expand or run anything |
 | Source | `sources.py` | Hold one file's bytes, text, lines and (once) its tree; the only module that reads the input files | Judge anything |
-| Shared facts | `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`, `standard.py` | Answer one question each (4.4) | Judge anything |
+| Shared facts | `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`, `names.py`, `standard.py` | Answer one question each (4.4) | Judge anything |
 | Rule | `rules/<family>.py` | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
 | Registry | `rules/registry.py` | List the rule classes | Hold any rule logic |
 | Catalogue | `catalogue.py` | Hold each rule's text, why, fix, principles, stage and target from `rules.json` | Run anything |
 | Deadline | `deadline.py` | The per-file 5-second limit; the only clock | Anything else |
 | Orchestrator | `orchestrator.py` | Run every rule on every file, join findings to the catalogue, order them | Do input or output |
 | Verdict | `verdict.py` | Hold the result and render it as text or JSON | Know how a finding was found |
-| Command-line interface (CLI) | `cli.py`, `__main__.py` | Arguments, output, exit codes; the composition root that builds the objects above | Anything else |
+| Command-line interface (CLI) | `cli.py`, `__main__.py`, `exits.py` | Arguments, output, exit codes (`exits.py` holds the four values); the composition root that builds the objects above | Anything else |
 
 `standard.py` holds the lists the rule texts quote (sensitive words, location and checksum endings, secrets file names, administration ports, the tag pattern, the five-command limit, the shell keywords). A test fails if a list and its rule text disagree.
 
 ### 4.2 The rule interface
 
-Every rule is a class with an `id` and one hook. The base class owns `check`, so a rule cannot override it.
+Every rule is a class with a `rule_id` and one hook. The base class owns `check`, so a rule cannot override it.
 
 | Base | A rule writes | The base supplies |
 |---|---|---|
 | `Rule` | `check_source(source) -> Outcome` | The target guard. For the byte rules (STRUCT-002). |
 | `TreeRule` | `check_tree(dockerfile, source) -> Outcome` | The parse guard (not applicable when the file does not parse) and the target guard. For whole-file rules (BASE, STAGE-002, STRUCT-003 to 007, LAYER). |
 | `StageRule` | `check_stage(stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over stages; `final_only = True` restricts it to the final stage (USER, CMD, COPY-003). |
-| `InstructionRule` | `check_instruction(instruction, stage, dockerfile, source) -> Outcome` | `StageRule`'s guards and the walk over the instructions of one keyword (`keyword = "RUN"`); `RunRule` further supplies the analysed shell (4.4). For PKG, RUN, SEC, MODE, MISC, ENV, LABEL. |
+| `InstructionRule` | `check_instruction(instruction, stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over the instructions of one keyword or a tuple of keywords (`keyword = "RUN"`), described by a `Scope` (`keywords`, `include_preamble`, `final_only`). For the COPY, SEC, STRUCT, STAGE, CMD, MISC and verification rules. |
+| `RunRule` | `check_run(instruction, stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over each `RUN`, judged only when its effective shell is `/bin/sh` or bash; it supplies the analysed shell (4.4). For PKG, RUN and SEC. |
 
 `Outcome(applicable, findings)` and `Finding(line, column, detail)` are the only values a rule returns. A rule's `check` never sees another rule, the catalogue, the clock or the environment. The `targets` attribute of a rule (`linux` or `any`) comes from the catalogue; the base turns a mismatch into `applicable=False`.
 
@@ -118,8 +119,8 @@ The layering, from the bottom up:
 
 1. **Foundation:** `parser/`, `standard`. Import nothing of the checker (the parser imports `standard` for the instruction list only).
 2. **Input:** `sources`, `catalogue`, `deadline`. Import the foundation.
-3. **Shared facts:** `stages`, `images`, `shellfacts`, `sensitive`, `target`. Import the foundation and the tree.
-4. **Rule base and rules:** `rules/base`, `rules/<family>`, `rules/registry`. A rule imports the base and the facts only, never another rule.
+3. **Shared facts:** `stages`, `images`, `shellfacts`, `sensitive`, `target`, `names`. Import the foundation and the tree.
+4. **Rule base and rules:** `rules/base`, `rules/<family>`, `rules/registry`. A rule imports the base and the facts, and never another rule. Two imports between rule modules are accepted, as shipped in 1.0.0: `rules/copying` takes `PIP_VALUE_OPTIONS` from `rules/packages`, and `rules/secret` takes `copy_sources` from `rules/copying`.
 5. **Run:** `orchestrator`, `verdict`.
 6. **Interface:** `cli`, `__main__`. The only composition root.
 
@@ -129,21 +130,23 @@ The layering, from the bottom up:
 
 ```mermaid
 classDiagram
-    class Rule { +id +targets +check_source(source) Outcome }
+    class Rule { +rule_id +targets +check_source(source) Outcome }
     class TreeRule { +check_tree(dockerfile, source) Outcome }
     class StageRule { +final_only +check_stage(stage, dockerfile, source) Outcome }
-    class InstructionRule { +keyword +check_instruction(instruction, stage, dockerfile, source) Outcome }
+    class InstructionRule { +keyword +include_preamble +final_only +check_instruction(instruction, stage, dockerfile, source) Outcome }
+    class RunRule { +check_run(instruction, stage, dockerfile, source) Outcome }
     class Outcome { +applicable +findings }
     class Finding { +line +column +detail }
-    class Dockerfile { +directives +stages +instructions +target }
-    class Stage { +name +base +instructions +is_final }
-    class Instruction { +keyword +flags +args +form +line +column +heredocs }
+    class Dockerfile { +directives +comments +preamble +stages +instructions }
+    class Stage { +index +name +base +from_instruction +instructions +is_final }
+    class Instruction { +keyword +flags +args +at +args_at +command +heredocs +onbuild }
     class Orchestrator { +check(sources) Verdict }
     class Catalogue { +rule(id) RuleInfo +has(id) }
     class Verdict
     Rule <|-- TreeRule
     TreeRule <|-- StageRule
-    StageRule <|-- InstructionRule
+    TreeRule <|-- InstructionRule
+    TreeRule <|-- RunRule
     Rule ..> Outcome : returns
     Outcome o-- Finding
     Dockerfile o-- Stage
@@ -283,7 +286,7 @@ flowchart BT
     cli --> input
 ```
 
-A rule imports the base and the facts, never another rule. `tests/test_architecture.py` fails on any other import.
+A rule imports the base and the facts, never another rule, with the two exceptions of 4.4. `tests/test_architecture.py` holds the table of allowed imports and fails on any other.
 
 ### 4.11 Rule stages and report order
 
@@ -311,8 +314,8 @@ Findings are reported in four fixed stages, then by file and position, so the ou
 A rule reports where and what. The orchestrator adds the reason and the fix from the catalogue:
 
 ```
-docker/bad.Dockerfile:2:1  DKF-BASE-001  (P1, P2)
-  Found: `FROM python` has no tag
+docker/bad.Dockerfile:1:6  DKF-BASE-001  (P1, P2)
+  Found: the base image of stage 1 has no tag or digest
   Why: An untagged image means `latest`, which changes without notice.
   Fix: Add a version tag, for example `python:3.12.4-slim-bookworm`.
 ```
@@ -372,7 +375,7 @@ The checker does not defend against two things. The first is a Dockerfile that i
 
 ## 10. Built, and where the build differs from this design
 
-Phase 0 (tooling and the package skeleton) is built: `dockerfilecheck/version.py`, the Makefile, the clause tool, the coverage tools and the architecture test. Phase 1 (the parser) is built: `parser/` as in 4.8, with `standard.py`; see the delivery plan, section 6, for the three small changes from this design. Phase 0b (the shared facts) is built: `standard.py`, `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`. Phase 2 (source, catalogue, rule base, deadline, verdict, orchestrator, command line) phase 3 (the STRUCT rules) and phase 4 (BASE, STAGE, USER, CMD) phase 5 (PKG, COPY, LAYER) phase 6 (RUN) and phase 7 (SEC, HLTH, LABEL, ENV, MODE, MISC) are built: all 52 rules; phases 8 (acceptance) and 9 (build, CI and release) are built too. Phase 10 is partly done. The Claude plugin (decision 008), the cross-check with `docker buildx build --check` and the Bash check of the corpus scripts (`make py-scripts`) are built. Validation on real public Dockerfiles is not done. The delivery plan, section 6, is the status.
+Phase 0 (tooling and the package skeleton) is built: `dockerfilecheck/version.py`, the Makefile, the clause tool, the shared coverage tool (vendored; Repository decision 004) and the architecture test. Phase 1 (the parser) is built: `parser/` as in 4.8, with `standard.py`; see the delivery plan, section 6, for the three small changes from this design. Phase 0b (the shared facts) is built: `standard.py`, `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`. Phase 2 (source, catalogue, rule base, deadline, verdict, orchestrator, command line) phase 3 (the STRUCT rules) and phase 4 (BASE, STAGE, USER, CMD) phase 5 (PKG, COPY, LAYER) phase 6 (RUN) and phase 7 (SEC, HLTH, LABEL, ENV, MODE, MISC) are built: all 52 rules; phases 8 (acceptance) and 9 (build, CI and release) are built too. Phase 10 is partly done. The Claude plugin (decision 008), the cross-check with `docker buildx build --check` and the Bash check of the corpus scripts (`make py-scripts`) are built. Validation on real public Dockerfiles is not done. The delivery plan, section 6, is the status.
 
 ## References
 

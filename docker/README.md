@@ -34,7 +34,7 @@ Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checke
 
 A finding names the instruction, the variable, the flag or the fact, and never prints a value back: a secret in a Dockerfile does not reach a terminal, a continuous integration (CI) log or a model.
 
-Build the Claude plugin `dockerfile-standard` (decision 008) with `make plugin-build` into `dist/plugin/`, and install it with `make plugin-install`. It has two skills: one for writing to the standard, and one for checking and fixing. The wrapper `bin/check.py` verifies `dockerfilecheck.pyz` against its checksum and a digest written at build time, and then runs the checker. It accepts `--plan`, `--hook` and `--verify SHA256`. An optional hook, switched on with `DOCKERFILECHECK_HOOK=1`, checks a written `Dockerfile`, `*.Dockerfile` or `Dockerfile.*`.
+Build the Claude plugin `dockerfile-standard` (decision 008) with `make plugin-build` into `dist/plugin/`, and install it with `make plugin-install`. It has two skills: one for writing to the standard, and one for checking and fixing. The wrapper `bin/check.py` verifies `dockerfilecheck.pyz` against its checksum and a digest written at build time, and then runs the checker. If a run has not finished after 600 seconds, it gives no verdict and exits 3. It accepts `--plan`, `--hook` and `--verify SHA256`. An optional hook, switched on with `DOCKERFILECHECK_HOOK=1`, checks a written `Dockerfile`, `*.Dockerfile` or `Dockerfile.*`.
 
 `make py-build` builds the single file `dist/dockerfilecheck.pyz`, with its checksum in `dist/dockerfilecheck.pyz.sha256`. The same source gives the same bytes.
 
@@ -60,6 +60,7 @@ Run from this folder. Use Python 3.9, which CI also uses.
 | `make release TAG=dockerfile-vX.Y.Z [DRY=--dry-run]` | check, test, build, tag and publish a release |
 | `make plugin-build` | build `dist/plugin/`, the Claude plugin with the checker built in |
 | `make plugin-install` | install the plugin into Claude Code and verify it (needs `claude` on PATH) |
+| `make ship-release VERSION=X.Y.Z` | the whole release in one command (`docs/releasing.md`) |
 | `make py-release` | the whole test pyramid, in order, as the release gate (test strategy, section 13) |
 
 The layout is in `docs/design/dockerfile-checker-solution-design.md` (section 4). The parser is `dockerfilecheck/parser/`. The facts that the

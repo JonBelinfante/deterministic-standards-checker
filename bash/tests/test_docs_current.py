@@ -69,9 +69,11 @@ HISTORY = (
     # pass
     "The version had 168 rules and 1,278 clauses.",
     "1,278 clauses)",  # standard: version 6 history entry
-    # standard: version 7 history entry (1,306 clauses now, in the
-    # status line)
-    "170 rules, 1,304 clauses. Breaking",
+    # standard: the version 7 and 8 history entries and the version 7
+    # decision
+    "169 rules, 1,293 clauses. Breaking",
+    "(decision 024). The version has 169 rules.",
+    "The version had 170 rules and 1,304 clauses.",
     "the 1,672 sample scripts",
     "(14 November 2026, Bash standard version 6, with the release "
     "pack",  # CLAUDE.md: what release 0.5.0 was

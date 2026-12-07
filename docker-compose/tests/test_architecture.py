@@ -77,6 +77,7 @@ ALLOWED = {
     "rules/resources": {
         "definitions",
         "rules/base",
+        "rules/undefined",
         "services",
         "sources",
         "standard",
@@ -95,6 +96,7 @@ ALLOWED = {
         "yaml/tree",
     },
     "rules/opaque": {"definitions", "rules/base", "yaml/tree"},
+    "rules/undefined": {"definitions", "rules/base", "yaml/tree"},
     "rules/secret": {
         "definitions",
         "rules/base",
@@ -183,7 +185,7 @@ ALLOWED = {
         "yaml/tree",
     },
     "rules/declared": {
-        "definitions", "rules/base", "rules/resources", "sources", "yaml/tree",
+        "definitions", "rules/base", "rules/undefined", "sources", "yaml/tree",
     },
     "rules/ports": {
         "definitions",
