@@ -1,0 +1,186 @@
+# python-kind: library
+"""The clauses of NAME-004, one for each statement."""
+
+__all__ = ["CLAUSES"]
+
+NAME_004 = "NAME-004"
+ORDINARY_NAMES = "ordinary_names"
+A_PARAMETER = "a_parameter"
+
+CLAUSES = [
+    (
+        NAME_004,
+        0,
+        "A parameter does not hide a builtin.",
+        ORDINARY_NAMES,
+        A_PARAMETER,
+    ),
+    (
+        NAME_004,
+        0,
+        "A local variable does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_local_variable",
+    ),
+    (
+        NAME_004,
+        0,
+        "A function does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_function",
+    ),
+    (
+        NAME_004,
+        0,
+        "A class does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_class",
+    ),
+    (
+        NAME_004,
+        0,
+        "A loop variable does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_loop_variable",
+    ),
+    (
+        NAME_004,
+        0,
+        "An import alias does not hide a builtin.",
+        ORDINARY_NAMES,
+        "an_import_alias",
+    ),
+    (
+        NAME_004,
+        0,
+        "A name imported with `from` does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_from_import",
+    ),
+    (
+        NAME_004,
+        0,
+        "An `except` name does not hide a builtin.",
+        ORDINARY_NAMES,
+        "an_except_name",
+    ),
+    (
+        NAME_004,
+        0,
+        "A `with` name does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_with_target",
+    ),
+    (
+        NAME_004,
+        0,
+        "A class attribute does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_class_attribute",
+    ),
+    (
+        NAME_004,
+        0,
+        "A method does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_method",
+    ),
+    (
+        NAME_004,
+        0,
+        "A lambda parameter does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_lambda_parameter",
+    ),
+    (
+        NAME_004,
+        0,
+        "A comprehension variable does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_comprehension_variable",
+    ),
+    (
+        NAME_004,
+        0,
+        "A module variable does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_module_variable",
+    ),
+    (
+        NAME_004,
+        0,
+        "A keyword-only parameter does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_keyword_only_parameter",
+    ),
+    (
+        NAME_004,
+        0,
+        "A `*args` name does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_vararg",
+    ),
+    (
+        NAME_004,
+        0,
+        "A walrus name does not hide a builtin.",
+        ORDINARY_NAMES,
+        "a_walrus",
+    ),
+    (
+        NAME_004,
+        0,
+        "A builtin of a newer Python is hidden too.",
+        ORDINARY_NAMES,
+        "a_newer_builtin",
+    ),
+    (
+        NAME_004,
+        0,
+        "A builtin class name is hidden too.",
+        ORDINARY_NAMES,
+        "a_capital_builtin",
+    ),
+    (
+        NAME_004,
+        0,
+        "A class named like a builtin type fails.",
+        ORDINARY_NAMES,
+        "a_type_parameter_is_not_a_builtin_but_a_class_can_be",
+    ),
+    (
+        NAME_004,
+        0,
+        "An attribute does not bind a name.",
+        "an_attribute_named_like_a_builtin",
+        A_PARAMETER,
+    ),
+    (
+        NAME_004,
+        0,
+        "A keyword argument does not bind a name.",
+        "a_keyword_argument",
+        A_PARAMETER,
+    ),
+    (
+        NAME_004,
+        0,
+        "A name that only contains a builtin is allowed.",
+        "names_that_contain_a_builtin",
+        A_PARAMETER,
+    ),
+    (
+        NAME_004,
+        0,
+        "A module attribute is not a bound name.",
+        "a_module_attribute",
+        A_PARAMETER,
+    ),
+    (
+        NAME_004,
+        0,
+        "A dunder name is judged by NAME-010.",
+        "a_dunder_name",
+        A_PARAMETER,
+    ),
+]

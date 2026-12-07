@@ -55,9 +55,9 @@
 
 <!-- tocstop -->
 
-Status: current for version 1.0.0 · 29 November 2026 · Owner: Jon Belinfante. Where the build differs from this design, the decisions in `bash/docs/decisions/` say so.
+Status: current for version 1.0.0 · checked against the code on 7 December 2026 · Owner: Jon Belinfante. Where the build differs from this design, the decisions in `bash/docs/decisions/` say so.
 
-Read with: the [Product Requirements Document (PRD) v1.5](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md), the [Bash standard](../bash-standard.md) and the [test strategy](bash-checker-test-strategy.md).
+Read with: the [Product Requirements Document (PRD) v1.7](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md), the [Bash standard](../bash-standard.md) and the [test strategy](bash-checker-test-strategy.md).
 
 The PRD says **what** the checker must do and why. The standard says **what good looks like** for a Bash script. This document says **how** the checker is designed to deliver both, and why each choice was made.
 
@@ -140,7 +140,7 @@ Each choice states its reason and what was given up.
 
 ### 3.3 One class per rule
 
-*Choice.* Every rule is a class in `bashcheck/rules/<family>.py`, with an `id` and one method, `check(source, thresholds)`. It returns an outcome: whether the rule applied, and a list of findings, each a line, a column and a detail.
+*Choice.* Every rule is a class in a module of its family, `bashcheck/rules/<family>.py` or `<family>_<topic>.py`, with a `rule_id` and one method, `check(source, config)`. It returns an outcome: whether the rule applied, and a list of findings, each a line, a column and a detail.
 
 *Why.* A person can open one class, read what one rule does, and test it alone. A rule cannot read files, the clock, the environment or another rule's result, and an architecture test enforces this. A defect in one rule cannot quietly change another.
 
@@ -178,7 +178,7 @@ Three small base classes remove the boilerplate. `Rule` covers any rule. `TreeRu
 
 ### 3.8 Tiers, so small scripts stay small
 
-*Choice.* The checker works out whether an executable is small, medium or large from its content (TIR-001) and applies the template that tier needs. Twelve rules are limited to the medium or large tier. All others apply to every tier.
+*Choice.* The checker works out whether an executable is small, medium or large from its content (TIR-001) and applies the template that tier needs. Thirteen rules are limited to the medium or large tier (eleven to medium, two to large). All others apply to every tier.
 
 *Why.* Boilerplate should be in proportion to need. A twelve-line helper should not carry the failure-trace machinery of a hundred-line operations script.
 
@@ -190,7 +190,7 @@ Three small base classes remove the boilerplate. `Rule` covers any rule. `TreeRu
 
 ### 3.10 Other decisions
 
-Rule applicability (002), strict with coaching (003), the standard's baseline (004), the contract proof by clause (010), standard version 2 (011), the build and cross-platform proof (013), one folder per flavour (014), the time limit of five seconds (015), the nesting limit (016), the optional trail (017), function names (018), the Claude plugin (019), the Bash 5.0 baseline and millisecond log time (020), library imports (021), the version bump and release pack (022) the runtime library (023, section 3.12) and the run log (024, section 3.13, planned) are recorded in `docs/decisions/`.
+Rule applicability (002), strict with coaching (003), the standard's baseline (004), the contract proof by clause (010), standard version 2 (011), the build and cross-platform proof (013), one folder per flavour (014), the time limit of five seconds (015), the nesting limit (016), the optional trail (017), function names (018), the Claude plugin (019), the Bash 5.0 baseline and millisecond log time (020), library imports (021), the version bump and release pack (022) the runtime library (023, section 3.12), the run log (024, section 3.13), secrets as files (025), release tools in Python (026) and the coverage and release gate (027) are recorded in `docs/decisions/`.
 
 ### 3.11 Alternatives considered
 
@@ -228,7 +228,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 | `bashcheck/canonical.py` and `standard/bash/canonical/runtime.sh` | One more canonical text: the whole of `runtime.sh` (code lines only). The per-script blocks stay for small scripts and for scripts that carry their own. `cleanup` now removes with `rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"`, and `start_run_log` checks `date` and `mktemp` itself with a loop. |
 | `bashcheck/libraries.py` | New shared facts: `RUNTIME_FILE`, `RUNTIME_IMPORT`, `RUNTIME_FUNCTIONS` and `RUNTIME_STATE`. Also `is_runtime_path`, `runtime_imports` and `imports_runtime`. For LIB-003, `is_library_tree`, `library_function_name` and `foreign_stem_calls`. |
 | `bashcheck/blocks.py` | `numbered_code_lines`, so a difference in `runtime.sh` is reported at its line. |
-| `bashcheck/rules/lib.py` | LIB-003 (`# Depends:` is well formed, complete and used; an executable has none), LIB-004 (the file named `runtime.sh` is the standard's text word for word, and declares `script-kind: library`), LIB-005 (`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once and first. A script that imports it does not define its functions or `RUN_LOG_DIR` and `INTEGER_PATTERN` again). 170 rules in all. |
+| `bashcheck/rules/lib.py` and `lib_runtime.py` | LIB-003 (`# Depends:` is well formed, complete and used; an executable has none), LIB-004 (the file named `runtime.sh` is the standard's text word for word, and declares `script-kind: library`), LIB-005 (`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once and first. A script that imports it does not define its functions or `RUN_LOG_DIR` and `INTEGER_PATTERN` again). 170 rules in all. |
 | `bashcheck/header.py` | The `Depends` field, after `Requires` and before `Exit codes` (HDR-004). |
 | Tiers (`bashcheck/tier.py`) | `SCRIPT_DIR` and the runtime import are template, not own code (a script's tier is the same with or without the import); importing `runtime.sh` makes a script at least medium (TIR-002); the functions it supplies count as defined (STX-004). |
 | Rules that know the supplied names | Rules in `externals.py` (REQ-002 and REQ-003). The functions `log`, `die` and the rest are not external commands in a script that imports `runtime.sh`. In a library, any other library's `stem::function`, and `log`, `die` and the other runtime functions, are not external. OBS-002 and ERR-007 (a script that imports it must not declare or assign `RUN_LOG` or declare `CLEANUP_PATHS`). ARR-003 and UNU-001 (the state it declares is not reported). |
@@ -243,7 +243,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 
 ### 3.13 The run log and signals (decision 024, standard version 7)
 
-*Status: built, tested and released in 0.7.1. It refines section 3.12 and needed no change to the constitution or the PRD.*
+*Status: built, tested and released in 0.7.0. It refines section 3.12 and needed no change to the constitution or the PRD.*
 
 **The aim.** Every run of a medium or large script leaves one file that ends in `.log`, can be traced back to the execution that made it, and ends neatly however the script ends. The work is in the runtime library (`runtime.sh`), and in the same text for a script that carries its own blocks. Small scripts are not affected.
 
@@ -311,7 +311,7 @@ The rules engine is not one component. It is five small ones, each with one job,
 | Component | File | Its one job | It must not |
 |---|---|---|---|
 | Source | `sources.py` | Hold one file's bytes and give the text, lines, positions and (once) the parse | Judge anything |
-| Rule | `rules/<family>.py` | Say where one script breaks one rule | Read files, see other rules, or know the reason or fix |
+| Rule | `rules/<family>.py`, `rules/<family>_<topic>.py` | Say where one script breaks one rule | Read files, see other rules, or know the reason or fix |
 | Catalogue | `catalogue.py` | Hold each rule's text, reason, fix, principles, stage and tier scope, from `rules.json` | Run anything |
 | Orchestrator | `orchestrator.py` | Run every rule on every file, join findings to the catalogue, order them | Do input or output |
 | Verdict | `verdict.py` | Hold the result and render it as text or JSON | Know how a finding was found |
@@ -323,7 +323,7 @@ Two supporting groups sit beside them. Shared facts (`layout.py`, `tier.py`, `he
 ```mermaid
 classDiagram
     class Rule {
-        +id
+        +rule_id
         +check(source, config) Outcome
     }
     class TreeRule {
@@ -331,6 +331,7 @@ classDiagram
     }
     class CommandRule {
         +commands
+        +external
         +check_command(node, name, args)
     }
     class Outcome {
@@ -359,13 +360,13 @@ classDiagram
     Orchestrator --> Verdict : builds
 ```
 
-A rule class (for example `Hdr001`) subclasses one of three bases. `Rule` is any rule. `TreeRule` adds the guard that makes the rule not applicable when the file does not parse. `CommandRule` adds a walk over the commands a rule is about, looking through wrappers such as `sudo` and `env`.
+A rule class (for example `Hdr001`) subclasses one of three bases (76 use `Rule`, 88 `TreeRule` and 6 `CommandRule`). `Rule` is any rule. `TreeRule` adds the guard that makes the rule not applicable when the file does not parse. `CommandRule` adds a walk over the commands a rule is about, looking through wrappers such as `sudo` and `env`.
 
 **The interface every rule offers.** All 170 rules are used the same way, and the orchestrator calls nothing else.
 
 | Part | Contract |
 |---|---|
-| `id` | A class attribute, `BSH-<FAMILY>-<NNN>`. The catalogue entry with the same ID holds the words. |
+| `rule_id` | A class attribute, `BSH-<FAMILY>-<NNN>`. The catalogue entry with the same ID holds the words. |
 | `check(source, config) -> Outcome` | The one public method. `source` is the `SourceFile` (text, lines, positions, and the parsed tree on request). `config` is the eleven thresholds. |
 | `Outcome(applicable, findings)` | `applicable` is false when the file has nothing for the rule to check, and then `findings` is empty. |
 | `Finding(line, column, detail)` | Where (1-based line, byte column) and what is wrong here. No reason, fix or principle. |
@@ -419,7 +420,7 @@ sequenceDiagram
 - **Order versus judgement.** Rules run in ID order and the orchestrator sorts the findings. No rule can affect another's result or the order.
 - **Applicability is explicit.** A rule returns `Outcome(applicable=False)` when there is nothing to check; the orchestrator also skips tier-limited rules. Neither can fail the file.
 - **Faults are loud.** An exception inside a rule becomes `InternalError` (exit 3) and is never read as a pass.
-- **The orchestrator is small.** It is about 100 lines, holds no rule logic and does no input or output.
+- **The orchestrator is small.** It holds no rule logic and does no input or output.
 - **Where the size is.** The engine is simple. The bulk is in the parser and in the 170 rule classes, which are kept apart one class each. The parser is split the same way (section 6.5).
 
 ### 6.5 The parser's components
@@ -432,7 +433,11 @@ flowchart TD
     parser --> grammar
     lexer["lexer<br/>tokens, comments, operators"] --> words["words<br/>quotes, expansions, arrays"]
     lexer --> heredocs["heredocs<br/>here-document bodies"]
+    words --> dollar["dollar<br/>expansions that start with $"]
+    words --> groups["groups<br/>arrays, globs, process substitutions"]
     words --> cursor["cursor<br/>text, position, line and column"]
+    dollar --> cursor
+    groups --> cursor
     heredocs --> cursor
     lexer --> cursor
     subgraph grammar["grammar"]
@@ -455,9 +460,11 @@ flowchart TD
     compound --> statements
 ```
 
-- **Single responsibility.** `cursor` knows positions and nothing about Bash. `words` reads words. `lexer` cuts tokens. Each construct (`if`, `case`, `[[ ]]`, a simple command) is its own class.
+- **Single responsibility.** `cursor` knows positions and nothing about Bash. `words` reads words, with `dollar` and `groups` for what starts with `$` or a bracket. `lexer` cuts tokens. Each construct (`if`, `case`, `[[ ]]`, a simple command) is its own class.
 - **Open for extension.** `commands.py` looks a command up by its first keyword in a table that each construct registers itself in. A new construct is a new class and one line in `parser.py`; `commands.py` does not change.
-- **Dependency inversion.** `words` and `heredocs` need the statement grammar for the inside of `$(..)`, backticks and `$((..))`. They ask a small `Nesting` interface instead. The `Parser` class implements it, so they never import the grammar.
+- **Reading the diagram.** The arrows inside `grammar` are the calls at run time. The modules do not all import each other: `parser.py` wires them together.
+- **What is built.** `tokens` holds the token type and `scanning` the character scans shared by the readers. `pieces` holds words, parts, redirects and comments; `nodes` holds the nodes and branches; `document` holds the parsed file; `dumping` prints a tree. `kinds` names the strings used often, and `wordbase` holds what the word readers share.
+- **Dependency inversion.** The word readers and `heredocs` need the statement grammar for the inside of `$(..)`, backticks and `$((..))`. They ask a small `Nesting` interface instead. The `Parser` class implements it, so they never import the grammar.
 - **Interface segregation.** Each parser is given only what it uses: `FunctionParser` and `Statements` receive the one function `parse_command` rather than the whole command parser.
 - **Wiring.** `Parser` is the only place where the parts are built and joined. Text inside text is read by a nested `Parser` over the same file, so lines and columns stay true to the file.
 - **Proof.** The refactor changed no verdict: the 1,050 tests, the snapshots and the comparison with `shfmt` are unchanged.
@@ -469,19 +476,19 @@ The file is parsed once, the first time any rule asks for the tree, and every la
 ```mermaid
 sequenceDiagram
     participant Orch as orchestrator
-    participant Rule as tree rule (any of 90)
+    participant Rule as tree rule (any of 94)
     participant Src as SourceFile
-    participant Par as parser
+    participant Psr as parser
     participant Prs as PRS-001
     Orch->>Rule: check(source, config)
     Rule->>Src: outline
     alt first use
-        Src->>Par: parse(text)
+        Src->>Psr: parse(text)
         alt well formed
-            Par-->>Src: Outline (kept for later rules)
+            Psr-->>Src: Outline (kept for later rules)
         else not well formed
-            Par-->>Src: ParseError(line, column, message)
-            Note over Src: kept as parse_error; outline is None
+            Psr-->>Src: ParseError(line, column, message)
+            Note over Src: kept as parse_error, outline is None
         end
     end
     alt tree available
@@ -617,10 +624,12 @@ Several rules ask the same questions. What is the real command here? Which funct
 | `commands` | Which command does a simple command really run, looking through `sudo`, `env` and similar? | Most rule families, and `externals` and `calls` |
 | `externals`, `tables` | Which commands are not part of Bash? Which names does the standard list but not spell out as rules? | BASE, LOC, PLT, STX, REQ (externals); CFG, FUN, OBS, SEC, VER, PLT (tables) |
 | `statements` | Where does a statement sit, and what does a word assign or expand? | Most rule families |
+| `writes` | Which variables does a statement set? | NAM, UNU, OBS |
 | `header` | What kind of script is this, and what does its header declare? | HDR, REQ, CLI, ERR, FMT, WSP and others; `executable_tree` for every rule that needs a statement |
 | `blocks`, `canonical` | Does this function or statement match the reference text? | Boilerplate rules (CFG, CLI, FLO, OBS, PLT, SUB, UNU, REQ, TIR, STX, OPT, LAY, VER) |
-| `environment`, `options`, `calls`, `cstylefor` | The environment block, the options `main` accepts, the calls between functions, and spacing in a C-style `for` | CFG and STX (environment), CLI (options), many families (calls), FMT and WSP (cstylefor) |
+| `environment`, `options`, `calls`, `cstylefor`, `spacing` | The environment block, the options `main` accepts, the calls between functions, spacing in a C-style `for`, and which rule names a spacing difference | CFG and STX (environment), CLI (options), many families (calls), FMT and WSP (cstylefor, spacing) |
 | `names` | Which words are short, vague or read verbs, and what are the words of a function name? | NAM-006, NAM-007, FUN-004 |
+| `libraries` | Is this `runtime.sh`, how is it imported, and what does a library call? | LIB rules, `externals`, `tier` |
 | `effects` | What does a function visibly do (delete, stop a process, run code it cannot see), directly and through the functions it calls? | FUN-004 |
 | `tier` | Is the script small, medium or large? | The orchestrator, and CLI, STX and TIR |
 
@@ -632,20 +641,24 @@ flowchart BT
         outline
         canonical
         tables
+        spacing
         catalogue
         config
         verdict
         version
         names
+        deadline
     end
     subgraph facts["Facts over the tree"]
         layout
         commands
         options
         statements
+        writes
         calls
         externals
         effects
+        libraries
     end
     subgraph source["Facts over the file"]
         sources
@@ -657,7 +670,7 @@ flowchart BT
     end
     subgraph rules["Rules"]
         base["rules.base"]
-        families["28 rule families"]
+        families["29 rule families,<br/>one or more modules each"]
     end
     subgraph engine["Engine"]
         orchestrator
@@ -671,21 +684,21 @@ flowchart BT
     rules --> engine
 ```
 
-Two rules of the staircase matter. A **rule** may import only the base, the configuration and the shared facts, never another rule, the orchestrator, the catalogue or the command line. The **parser** (`outline`) imports nothing else of the checker. It can therefore change without any rule or fact changing, as long as the outline keeps its shape.
+Two rules of the staircase matter. A **rule** may import only the base, the configuration and the shared facts, never another rule, the orchestrator, the catalogue or the command line. A family too long for one file of 500 lines is split into `<family>.py` and `<family>_<topic>.py`. What those modules share is in `<family>_shared.py`, which only that family may import. The **parser** (`outline`) imports nothing else of the checker. It can therefore change without any rule or fact changing, as long as the outline keeps its shape.
 
 ### 6.10 Stages and tiers in one run
 
 Two settings decide what the report looks like. Neither changes whether a rule *can* find a fault.
 
-- **Tier** decides which rules apply. The tier comes from the script's own code: the non-blank, non-comment lines that are not part of the standard's template. Up to 20 lines is small, up to 99 is medium, above that is large (`max_small_lines`, `max_medium_lines`). A script that runs `mktemp` or `trap`, or has an option that takes a value, is at least medium whatever its size. A library, or a file that does not parse, has no tier. Of the 170 rules, 151 apply to every tier, 10 to medium and large (OBS-001, 002, 004 and 005, ERR-004 and 007, SUB-004, CLI-002 to 004), and 2 to large only (OBS-006, REQ-004).
-- **Stage** decides the order of findings. Stage 1 is input (4 rules: the shebang, the `script-kind` line, parsing and encoding). Stage 2 is format (20). Stage 3 is structure (49). Stage 4 is constructs (90). A person or an agent clears them in that order. Bytes and parsing come first, then layout and structure, and finally the individual constructs.
+- **Tier** decides which rules apply. The tier comes from the script's own code: the non-blank, non-comment lines that are not part of the standard's template. Up to 20 lines is small, up to 99 is medium, above that is large (`max_small_lines`, `max_medium_lines`). A script that runs `mktemp` or `trap`, or has an option that takes a value, is at least medium whatever its size. A library, or a file that does not parse, has no tier. Of the 170 rules, 157 apply to every tier, 11 to medium and large (OBS-001, 002, 004, 005 and 008, ERR-004 and 007, SUB-004, CLI-002 to 004), and 2 to large only (OBS-006, REQ-004).
+- **Stage** decides the order of findings. Stage 1 is input (4 rules: the shebang, the `script-kind` line, parsing and encoding). Stage 2 is format (20). Stage 3 is structure (55). Stage 4 is constructs (91). A person or an agent clears them in that order. Bytes and parsing come first, then layout and structure, and finally the individual constructs.
 
 A worked example, for the file `broken.sh` whose body is `if then`:
 
 ```mermaid
 flowchart TD
     file["broken.sh<br/>shebang + 'if then'"] --> tier["tier_of: the file does not parse<br/>so tier = none"]
-    tier --> all["156 rules for every tier: run<br/>13 tier-limited rules: not applicable"]
+    tier --> all["157 rules for every tier: run<br/>13 tier-limited rules: not applicable"]
     all --> tree["tree rules get no tree<br/>not applicable"]
     all --> byte["byte and header rules run"]
     byte --> f1["HDR-002 (stage 1): no script-kind line<br/>and the other header rules"]
@@ -746,7 +759,7 @@ bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
   Fix: Make line 1 exactly `#!/usr/bin/env bash` for an executable, or remove the shebang from a library.
 ```
 
-In JavaScript Object Notation (JSON) the same finding carries `rule`, `principle` (ID and name), `location` (line and column), `detail`, `reason`, `fix` and `result`. A nested location is reserved for embedded shell in later flavours.
+In JavaScript Object Notation (JSON) the same finding carries `rule`, `principle` (ID and name), `location` (line and column), `detail`, `reason`, `fix` and `result`. No flavour uses a nested location: the Dockerfile checker does not judge embedded shell through these rules (Dockerfile decision 002).
 
 The design rules for this step are:
 
@@ -780,7 +793,7 @@ The JSON form carries the same facts as fields (shortened here):
 {
   "checker": "bash-check",
   "checkerVersion": "1.0.0",
-  "standard": { "name": "Bash standard", "version": 3 },
+  "standard": { "name": "Bash standard", "version": 8 },
   "constitutionVersion": 1,
   "parser": { "name": "bashcheck.outline", "version": "1" },
   "config": { "max_line_length": 100, "...": "eleven thresholds" },
@@ -813,7 +826,7 @@ The JSON form carries the same facts as fields (shortened here):
 | Header: checker, checker version, standard version, constitution version, parser, thresholds, inputs | Reproduce the run. The same header and the same inputs give the same bytes (AC1, AC10). |
 | `rulesChecked` of `rulesInStandard` | Shows that the checker ran every rule in the standard it names. |
 | Per file: `tier`, `result`, `findings`, `rulesApplied`, `rulesNotApplicable` | The verdict. It also names the rules that had something to check. A rule that was not applicable could not fail the file. |
-| Per finding: rule, principle(s), location, detail, reason, fix, result | A finding is complete or it does not exist (AC9). `location` is flat today; a nested location is reserved for embedded shell in later flavours. |
+| Per finding: rule, principle(s), location, detail, reason, fix, result | A finding is complete or it does not exist (AC9). `location` is flat: no flavour nests it. |
 | Wording | "conforms to the Bash standard, version 8". It never says a script is good or correct (AC11). |
 
 ### 7.2 Exit codes and failure modes
@@ -869,7 +882,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 
 ### 8.3 The optional trail of every rule execution
 
-*Status: built. Decision 017. Tests: `tests/test_trail.py`, specified in the test strategy, section 8.2.*
+*Status: built. Decision 017. Tests: `tests/test_trail.py` and `tests/test_trail_*.py`, specified in the test strategy, section 8.2.*
 
 **Why.** The constitution's P8 is "every run leaves a trail". The verdict is the checker's record today, and it already lists which rules applied to a file. It does not say why a rule did not apply, and it does not tie the result to the exact bytes and rule text that produced it. Keeping the verdict is the caller's job. The trail closes those gaps for three uses:
 
@@ -884,7 +897,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 **What it contains.** JSON Lines, one record per line, in a fixed order. It holds one `run` record. Then, for each file in the sorted order of the verdict, it holds one `file` record followed by one `rule` record for each rule in ID order. Last, it holds one `result` record.
 
 ```json
-{"record":"run","checker":"bash-check","checkerVersion":"1.0.0","standardVersion":8,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":168,"rulesChecked":163}
+{"record":"run","checker":"bash-check","checkerVersion":"1.0.0","standardVersion":8,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":170,"rulesChecked":170}
 {"record":"file","path":"bad.sh","sha256":"…","bytes":28,"tier":"small","parsed":true}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-001","stage":1,"outcome":"findings","findings":1,"at":[[1,1]]}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-005","stage":1,"outcome":"clean","findings":0}
@@ -928,7 +941,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | The trail file cannot be written | Exit 2, with a message, and **no verdict is printed**. This applies even when the verdict is a pass, because a caller who asked for an audit record must not believe they have one. If the write fails part-way the file is removed, so it is whole or absent. |
 | A trail from an earlier run is already there | It is removed before the work starts, so a run that stops early leaves none rather than a stale one. |
 
-**Size.** Measured on the 1,672 sample scripts: 274,210 lines and 43 MB. That is 168 rule records for each file, plus a few. The verdict printed with it is byte-identical to the verdict printed without it. That is why the trail is optional.
+**Size.** Measured on the 1,672 sample scripts: 274,210 lines and 43 MB. That is 170 rule records for each file, plus a few. The verdict printed with it is byte-identical to the verdict printed without it. That is why the trail is optional.
 
 **What it does not do.** It is not a signature: a hash shows which bytes were judged, not who ran the checker. It is not a log of the checker's internals or of time. It does not replace the verdict, which is still the contract for people and agents.
 
@@ -941,7 +954,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | ID | In plain terms | How the design meets it |
 |---|---|---|
 | F1 | Take files and settings, and run the rules | `cli.py` and `sources.py` feed the orchestrator. |
-| F2 | Rules read a tree, not text | The parser builds the tree and rules read it. Eleven rule modules also read raw lines for layout, header comments and here-document ends, where the tree has no node. This is a known exception (section 11). |
+| F2 | Rules read a tree, not text | The parser builds the tree and rules read it. Rule modules for layout, header comments, spacing and here-document ends also read raw lines, where the tree has no node. This is a known exception (section 11). |
 | F3 | A machine form and a human form | One `Verdict` object renders as JSON or text. |
 | F4 | Every concern is a failure, with no warnings | Pass or fail only. Unparseable input fails PRS-001. |
 | F5 | No waivers | No comment is read as a switch. Configuration holds numbers only. |
@@ -968,12 +981,12 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 | AC11 | Wording is "conforms to standard X, version Y" | Fixed in the verdict renderer. It makes no claim about correctness. |
 | AC12 | The checker never runs the input | Tested with scripts that would act if run. |
 | AC13 | Everyday compliant scripts all pass | The comfort corpus, run in every test run. |
-| AC14 | The checker meets its own standard where that applies | Not applicable: the Bash standard does not apply to Python. Revisit when a Python flavour exists. |
+| AC14 | The checker meets its own standard where that applies | Not applicable: the Bash standard does not apply to Python. The Python checker has its own standard, and AC14 applies to it (Python decision 004). |
 | AC15 | Runs on a clean machine with only Python | The single file uses the standard library only. |
 | AC16 | A thin plugin that adds no rules | **Built and run live** (the skill loads, the installed wrapper conforms a reference script, and the hook delivered findings to the model in a nested `claude -p` run on 14 November) ([decision 019](../decisions/019-claude-plugin-built-not-committed.md)). The command line is the whole contract the plugin uses. `plugin/` holds two skills, an optional hook and a wrapper that checks the checker's digest; `tools/build_plugin.py` builds it with the checker inside. |
 | AC17 | A checksum the user can verify | `dist/bashcheck.pyz.sha256`, from a reproducible build. |
-| AC18 | A changed golden result needs a changelog entry | `CHANGELOG.md`. This is a working rule and a release check. |
-| AC22 | The optional trail is complete, true to the verdict, deterministic and harmless | `--trail FILE`, section 8.3. Tests: `tests/test_trail.py` (test strategy, section 8.2). |
+| AC18 | A changed golden result needs a changelog entry | `CHANGELOG.md`, checked on every pull request by `tools/changelog_check.py` (`changelog-check.yml`). |
+| AC22 | The optional trail is complete, true to the verdict, deterministic and harmless | `--trail FILE`, section 8.3. Tests: `tests/test_trail.py`, `tests/test_trail_*.py` (test strategy, section 8.2). |
 
 AC19 to AC21 concern the Dockerfile checker and are outside this document.
 
@@ -987,19 +1000,34 @@ PRD section 17 asks for a yes or no for every file, the same every time. Its fiv
 | Network or out-of-scope file access | zero | Safety tests and the architecture test. |
 | Findings with no rule, principle or reason | zero | Completeness test on every failing sample. |
 | Comfort corpus pass rate | 100% | Run in every test run. |
-| Golden change without a changelog entry | zero | Release check. |
+| Golden change without a changelog entry | zero | `changelog-check.yml` on every pull request. |
 
 How each is proved is set out in the [test strategy](bash-checker-test-strategy.md).
 
 ## 10. Reuse by the other flavours
 
-The verdict, catalogue, orchestrator and command line carry no Bash knowledge. A Dockerfile checker would need its own rules and parser, and a way to hand embedded shell to the Bash rules under the fragment profile (110 of the 170 rules are marked as applying to fragments). Nothing is built for that yet, and nothing here prevents it.
+The other flavours (Docker Compose, Dockerfile and Python) reuse the pattern, not the code: each has its own copy of what it needs and never imports `bashcheck`. All share the constitution, the verdict contract and the exit codes.
+
+```mermaid
+flowchart TD
+    shared["Shared: constitution, PRD, verdict contract, exit codes"]
+    shared --> bash["bashcheck"]
+    shared --> compose["composecheck"]
+    shared --> docker["dockerfilecheck"]
+    shared --> python["pythoncheck"]
+    cov["vendor/: covtrace, a development tool"] -.-> bash
+    cov -.-> compose
+    cov -.-> docker
+    cov -.-> python
+```
+
+111 of the 170 rules carry the fragment profile, reserved for shell embedded in another format. Nothing uses it: the Dockerfile checker judges simple shell in a `RUN` with its own rules and expects anything more to be a script that this checker judges as a file (Dockerfile decision 002).
 
 ## 11. Known limits and open points
 
-- **Parse, do not grep (F2).** Eleven rule modules read lines of text where the tree has no node. [code-quality-review.md](code-quality-review.md) lists them.
+- **Parse, do not grep (F2).** Some rule modules read lines of text where the tree has no node (layout, spacing, header comments and here-document ends). [code-quality-review.md](code-quality-review.md) lists them.
 - **Empty executable.** A file declared an executable that has no statement is not applicable to any rule that needs one. One function, `executable_tree` in `header.py`, decides this for every rule.
-- **Platforms.** The suite passed on Python 3.9 to 3.14 on macOS and Linux with an identical verdict on 1,672 sample scripts and an identical single-file build on 12 November ([decision 013](../decisions/013-single-file-build-and-cross-platform-proof.md)); continuous integration (CI) now runs it on Ubuntu and macOS with Python 3.9 and 3.13, and `release.yml` rebuilds each release on a clean runner and compares the checksum. The portability corpus (baseline Bash 5.0) passed on macOS, Bash 5.0.18, Debian 13 and Alpine 3.24 on 14 November with the runtime library. Windows with Git Bash has not been run; the owner accepted reasoning as cover for it.
+- **Platforms.** The suite passed on Python 3.9 to 3.14 on macOS and Linux with an identical verdict on 1,672 sample scripts and an identical single-file build on 12 November ([decision 013](../decisions/013-single-file-build-and-cross-platform-proof.md)); continuous integration (CI) now runs it with Python 3.9 (Ubuntu on a branch; Ubuntu and macOS on `main` and on demand), and `release.yml` rebuilds each release on a clean runner and compares the checksum. The portability corpus (baseline Bash 5.0) passed on macOS, Bash 5.0.18, Debian 13 and Alpine 3.24 on 14 November with the runtime library. Windows with Git Bash has not been run; the owner accepted reasoning as cover for it.
 - **Names and promises.** NAM-006, NAM-007 and FUN-004 judge pinned word lists and what the shell shows. They cannot tell whether a well-formed name is the right one, and an external program's effects are out of sight (section 6.11).
 - **Time limit.** Five seconds is checked between tokens and between rules, so a run may overrun by the length of one step. On a development machine the limit falls at roughly 15,000 lines. There is no setting for it. Section 12.3 defines the limit precisely.
 - **Plugin (AC16).** Built (decision 019) and run live in Claude Code on 13 and 14 November 2026. The plugin route and a plain command-line route were compared byte for byte on 29 November 2026 and were identical.
@@ -1013,7 +1041,7 @@ The checker reads files it did not write and cannot trust. A script may be an at
 
 | Threat | What it could do | Defence | Proved by |
 |---|---|---|---|
-| The script is run, sourced or evaluated | Run the author's code on the checker's machine | Nothing is executed. No process, `eval`, `exec` or network module may be imported; sourced files are not followed. | `test_architecture.py`; `NothingIsRun` in `test_safety.py` (scripts that would write a file or contact a host if run) |
+| The script is run, sourced or evaluated | Run the author's code on the checker's machine | Nothing is executed. No process, `eval`, `exec` or network module may be imported; sourced files are not followed. | `test_architecture_determinism.py`; `NothingIsRun` in `test_safety.py` (scripts that would write a file or contact a host if run) |
 | The script names a file outside the inputs | Read a secret or follow a path | Only the named files, inside `--root`, and the packed rule data are opened. | `test_safety.py`; `test_sources.py` |
 | Deep nesting | Exhaust Python's stack and crash with a traceback | The parser refuses more than 64 levels and the file fails under PRS-001 (decision 016). | `tests/test_limits.py`, on eight constructs, at and beyond the limit |
 | A very large or slow file | Hang a hook or an agent | Each file may take five seconds, then exit 3 with no verdict (decision 015). | `tests/test_limits.py`, with a clock the test controls |
@@ -1080,9 +1108,7 @@ These are known to be needed or likely. None has a design, and none is to be sta
 
 | Item | What exists | What is not decided | Constraint from the PRD and this design |
 |---|---|---|---|
-| **Claude plugin (AC16)** | The command line is the whole contract: `check`, `rules`, `explain`, `version`, JSON output, exit codes. | The plugin is a Claude Code plugin built by `tools/build_plugin.py`. It finds the single file as `bin/bashcheck.pyz` next to `bin/check.py`, which checks its SHA-256 first. Its output reaches the user as the checker's own bytes, and `--plan` regroups them by stage. | It carries no rules and no opinions. It runs the checker and relays the verdict bytes. Proof: run the plugin route and a plain pre-commit hook on the corpus and compare the bytes. |
-| **Other flavours (Dockerfile, Compose, Python, Java)** | The verdict, catalogue, orchestrator and command line know nothing about Bash. 110 of the 170 rules are marked as applying to fragments. | A parser for each format. How embedded shell is handed to the Bash rules under the fragment profile, and how a nested location is reported. In a Dockerfile, shell state resets for each build stage, which needs a real build to test. | One verdict contract for all flavours. Each flavour is its own single file. The Bash rule library stays separable. Do not start until asked. |
-| **Automatic changelog check (AC18)** | `CHANGELOG.md`, kept by discipline. | A CI step that fails when `testdata/golden` changes and `CHANGELOG.md` does not. | A golden change always needs an entry stating what changed and why. |
-| **First release** | A reproducible `dist/bashcheck.pyz` and its SHA-256. | Recording the checksum and tagging is done by `tools/release.py`. That step is built, and `v0.2.0` to `v0.4.1` are cut. | The checksum changes whenever the package changes, so it is recorded at each release. |
 | **Git Bash on Windows** | `tests/portability/run-corpus.sh`, ready to run. | Whether the PLT rules behave as the standard says there. | Covered by reasoning, which the owner accepted, until a Windows machine is available. |
 | **Fix wording check** | A review step when rule texts are written. | A machine check that each fix text itself passes the standard. | The fix must itself pass the standard (section 7). |
+
+The Claude plugin (decision 019), the Compose, Dockerfile and Python checkers, the changelog check (AC18) and the release tools (decisions 022 and 026) are built. They are described in their own documents and in section 10. Java is built only when the owner asks.

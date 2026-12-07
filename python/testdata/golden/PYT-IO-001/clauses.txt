@@ -1,0 +1,23 @@
+IO-001.c1	`open` with an encoding is allowed.	open_with_an_encoding	open_with_no_encoding
+IO-001.c2	`open` in binary mode is allowed.	open_in_binary	open_with_no_encoding
+IO-001.c3	`open` in binary mode by keyword is allowed.	open_in_binary_by_keyword	open_for_writing
+IO-001.c4	`open` with a positional encoding is allowed.	open_with_a_positional_encoding	open_for_reading
+IO-001.c5	`read_text` with an encoding is allowed.	read_text_with_an_encoding	read_text_with_no_encoding
+IO-001.c6	`write_text` with a positional encoding is allowed.	write_text_with_a_positional_encoding	write_text_with_no_encoding
+IO-001.c7	`Path.open` in binary mode is allowed.	path_open_in_binary	path_open_for_writing
+IO-001.c8	`Path.open` with a positional encoding is allowed.	path_open_with_a_positional_encoding	path_open_with_no_encoding
+IO-001.c9	Keywords that are passed on are allowed.	hidden_keywords	open_with_no_encoding
+IO-001.c10	Arguments that are passed on are allowed.	hidden_arguments	open_with_no_encoding
+IO-001.c11	An `open` method of another name is allowed.	a_method_of_another_name	path_open_with_no_encoding
+IO-001.c12	`os.open` is allowed.	os_open	open_with_no_encoding
+IO-001.c13	`open` with no encoding fails.	open_with_an_encoding	open_with_no_encoding
+IO-001.c14	`open` for reading with no encoding fails.	open_with_an_encoding	open_for_reading
+IO-001.c15	`open` for writing with no encoding fails.	open_with_an_encoding	open_for_writing
+IO-001.c16	`open` with a mode that is not a literal fails.	open_with_an_encoding	open_with_a_mode_that_is_not_literal
+IO-001.c17	`read_text` with no encoding fails.	open_with_an_encoding	read_text_with_no_encoding
+IO-001.c18	`write_text` with no encoding fails.	open_with_an_encoding	write_text_with_no_encoding
+IO-001.c19	`Path.open` with no encoding fails.	open_with_an_encoding	path_open_with_no_encoding
+IO-001.c20	`Path.open` for writing fails.	open_with_an_encoding	path_open_for_writing
+IO-001.c21	`io.open` with no encoding fails.	open_with_an_encoding	io_open
+IO-001.c22	`open` of an attribute path fails.	open_with_an_encoding	an_attribute_path
+IO-001.c23	`open` of a `pathlib.Path` fails.	open_with_an_encoding	a_pathlib_path

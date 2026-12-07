@@ -1,0 +1,9 @@
+ERR-012.c1	A subclass of `OSError` is allowed.	a_subclass	errno_equal
+ERR-012.c2	Another attribute is allowed.	another_attribute	errno_equal
+ERR-012.c3	A name called `errno` is allowed.	a_name_called_errno	errno_equal
+ERR-012.c4	A constant of the `errno` module is allowed.	the_errno_module	errno_equal
+ERR-012.c5	`exc.errno == n` fails.	a_subclass	errno_equal
+ERR-012.c6	`n == exc.errno` fails.	a_subclass	errno_on_the_right
+ERR-012.c7	`exc.errno in (...)` fails.	a_subclass	errno_in_a_tuple
+ERR-012.c8	`exc.errno != n` in an `if` fails.	a_subclass	errno_in_an_if
+ERR-012.c9	`.errno` in a chain fails.	a_subclass	errno_in_a_chain

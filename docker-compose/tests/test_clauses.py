@@ -1,18 +1,29 @@
-"""The clause lists in tools/clauses/ name the tests to write: every rule has clauses, with a pass case and a fail case each
-(PRD AC6). The golden samples are checked against them when they exist."""
-import glob
+# python-kind: test
+"""The clause lists name the tests to write (PRD AC6).
+
+Every rule has clauses in tools/clauses/, with a pass case and a fail
+case each. The golden samples are checked against them when they exist.
+"""
+
+from __future__ import annotations
+
 import importlib.util
-import os
+from pathlib import Path
 import unittest
 
 from composecheck.catalogue import ID_PREFIX, Catalogue
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 
 
-def load():
+def load() -> list[tuple[str, ...]]:
+    """Read the clause lists of tools/clauses/.
+
+    Returns:
+        The rows, in file order.
+    """
     rows = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "tools", "clauses", "*.py"))):
+    for path in sorted((ROOT / "tools" / "clauses").glob("*.py")):
         spec = importlib.util.spec_from_file_location("clauses", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -42,7 +53,3 @@ class TheClauseLists(unittest.TestCase):
             with self.subTest(rule=rule, text=text):
                 self.assertNotIn((rule, text), seen)
                 seen.add((rule, text))
-
-
-if __name__ == "__main__":
-    unittest.main()

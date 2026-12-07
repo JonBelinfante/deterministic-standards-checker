@@ -1,0 +1,17 @@
+DYN-007.c1	A read of `sys.path` is allowed.	a_read_of_the_path	a_path_append
+DYN-007.c2	A read of `sys.argv` is allowed.	argv	a_path_append
+DYN-007.c3	A list called `path` is allowed.	a_list_called_path	a_path_append
+DYN-007.c4	A read of `sys.modules` is allowed.	a_read_of_modules	a_module_assignment
+DYN-007.c5	`sys.exit` is allowed.	an_exit	a_path_append
+DYN-007.c6	A read of an item of `sys.modules` is allowed.	an_item_read	a_module_assignment
+DYN-007.c7	`sys.path.append` fails.	a_read_of_the_path	a_path_append
+DYN-007.c8	`sys.path.insert` fails.	a_read_of_the_path	a_path_insert
+DYN-007.c9	An assignment to `sys.path` fails.	a_read_of_the_path	a_path_assignment
+DYN-007.c10	An augmented assignment to `sys.path` fails.	a_read_of_the_path	an_augmented_path
+DYN-007.c11	An assignment to `sys.modules` fails.	a_read_of_the_path	a_module_assignment
+DYN-007.c12	A delete from `sys.modules` fails.	a_read_of_the_path	a_module_delete
+DYN-007.c13	`sys.meta_path.append` fails.	a_read_of_the_path	a_meta_path_append
+DYN-007.c14	`sys._getframe` fails.	a_read_of_the_path	a_frame
+DYN-007.c15	An imported `path` fails.	a_read_of_the_path	an_imported_path
+DYN-007.c16	An alias of `sys` fails.	a_read_of_the_path	an_alias
+DYN-007.c17	An item of `sys.path` fails.	a_read_of_the_path	a_path_item

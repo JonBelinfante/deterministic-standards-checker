@@ -1,0 +1,6 @@
+SCOPE-007.c1	Another name in the body is allowed.	another_name	an_assignment
+SCOPE-007.c2	A name set after the loop is allowed.	a_name_set_after_the_loop	an_assignment
+SCOPE-007.c3	A target that is only read is allowed.	a_loop_target_used_only	an_assignment
+SCOPE-007.c4	An assignment to the target fails.	another_name	an_assignment
+SCOPE-007.c5	An augmented assignment to the target fails.	another_name	an_augmented_assignment
+SCOPE-007.c6	An assignment to a part of a tuple target fails.	another_name	a_part_of_a_tuple

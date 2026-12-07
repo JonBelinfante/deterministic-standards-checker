@@ -1,0 +1,13 @@
+SCOPE-001.c1	An import that is used is allowed.	a_used_import	an_unused_import
+SCOPE-001.c2	An import used in a function is allowed.	used_in_a_function	an_unused_import
+SCOPE-001.c3	An import listed in `__all__` is allowed.	listed_in_all	an_unused_import
+SCOPE-001.c4	A `__future__` import is allowed.	a_future_import	an_unused_import
+SCOPE-001.c5	An import used in an annotation is allowed.	used_in_an_annotation	an_unused_import
+SCOPE-001.c6	A submodule import that is used is allowed.	a_submodule_used	an_unused_submodule
+SCOPE-001.c7	An alias that is used is allowed.	used_by_an_alias	an_unused_alias
+SCOPE-001.c8	An unused import fails.	a_used_import	an_unused_import
+SCOPE-001.c9	An unused `from` import fails.	a_used_import	an_unused_from_import
+SCOPE-001.c10	An unused alias fails.	a_used_import	an_unused_alias
+SCOPE-001.c11	An unused import in a function fails.	a_used_import	an_unused_import_in_a_function
+SCOPE-001.c12	An unused submodule import fails.	a_used_import	an_unused_submodule
+SCOPE-001.c13	One unused name of two fails.	a_used_import	one_of_two_used

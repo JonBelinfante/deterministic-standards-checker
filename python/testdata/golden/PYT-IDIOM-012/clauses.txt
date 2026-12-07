@@ -1,0 +1,9 @@
+IDIOM-012.c1	`is not` is allowed.	is_not	not_is
+IDIOM-012.c2	`not in` is allowed.	not_in	not_in
+IDIOM-012.c3	A plain `not` is allowed.	a_plain_not	not_is
+IDIOM-012.c4	`not a == b` is allowed.	not_of_an_equality	not_is
+IDIOM-012.c5	`not` of a call is allowed.	not_of_a_call	not_is
+IDIOM-012.c6	`not x is y` fails.	is_not	not_is
+IDIOM-012.c7	`not x in y` fails.	is_not	not_in
+IDIOM-012.c8	`not (x is y)` fails.	is_not	not_with_brackets
+IDIOM-012.c9	A negated test in an `if` fails.	is_not	in_an_if

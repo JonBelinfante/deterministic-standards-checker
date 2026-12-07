@@ -17,7 +17,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan compose.yaml [more.yaml ...]
 - Run from the directory that holds the files, or pass `--root DIR`. Every file must be inside the root.
 - You choose the files. For a project, pass each Compose file; each is judged on its own, and the checker never combines them.
 - Drop `--plan` to get the full JSON verdict: file, line, column, rule, principle, what was found, why, how to fix.
-- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or an env file outside the root). 3: the checker did not run, or the checker file is damaged. Stop and report that.
+- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or an env file outside the root). 3: there is no verdict, because the checker did not run, the checker file is damaged, or the run did not finish within 600 seconds. Stop and report that.
 
 ## Fix in this order
 

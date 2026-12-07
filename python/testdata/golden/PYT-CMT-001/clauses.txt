@@ -1,0 +1,24 @@
+CMT-001.c1	A comment that is prose is allowed.	prose	an_assignment
+CMT-001.c2	A comment that says `return value` is not code.	return_value	an_assignment
+CMT-001.c3	Words that look like code but do not parse are allowed.	words_that_look_like_code	a_call
+CMT-001.c4	An assignment fails.	prose	an_assignment
+CMT-001.c5	An augmented assignment fails.	prose	an_augmented_assignment
+CMT-001.c6	An annotated assignment with a value fails.	prose	an_annotated_assignment_with_a_value
+CMT-001.c7	An annotation with no value is not an assignment.	an_annotation_without_a_value	an_annotated_assignment_with_a_value
+CMT-001.c8	An assignment to a tuple fails.	prose	an_assignment_to_a_tuple
+CMT-001.c9	An assignment to an attribute fails.	prose	an_assignment_to_an_attribute
+CMT-001.c10	A call with arguments fails.	prose	a_call
+CMT-001.c11	A call with no arguments fails.	prose	a_call_with_no_arguments
+CMT-001.c12	A method call fails.	prose	a_method_call
+CMT-001.c13	A `def` header fails.	prose	a_def_header
+CMT-001.c14	A `class` header fails.	prose	a_class_header
+CMT-001.c15	An `if` header fails.	prose	an_if_header
+CMT-001.c16	A `for` header fails.	prose	a_for_header
+CMT-001.c17	A `while` header fails.	prose	a_while_header
+CMT-001.c18	An expression that is not a call is not code.	an_expression_that_is_not_a_call	an_assignment
+CMT-001.c19	An inline comment is judged too.	prose	an_inline_comment_that_is_code
+CMT-001.c20	An indented comment is judged too.	prose	an_indented_comment_that_is_code
+CMT-001.c21	More than one hash does not hide the code.	prose	a_comment_with_two_hashes
+CMT-001.c22	A note for later is not code.	a_note_for_later	an_assignment
+CMT-001.c23	An empty comment and a banner are not code.	empty_and_banner_comments	an_assignment
+CMT-001.c24	Every comment of code is reported.	prose	every_line_is_reported

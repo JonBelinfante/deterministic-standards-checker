@@ -1,4 +1,11 @@
-"""DNS label names (F-3) at their boundaries, and the placeholder list against NAMING-001 (F-1)."""
+# python-kind: test
+"""DNS label names (F-3) at their boundaries.
+
+The placeholder list is also checked against NAMING-001 (F-1).
+"""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck import standard
@@ -29,14 +36,12 @@ class TheDnsLabel(unittest.TestCase):
 
 class ThePlaceholderList(unittest.TestCase):
     def test_the_placeholder_words_are_in_the_naming_text(self):
-        self.assertTrue(in_order(text_of("CMP-NAMING-001"), standard.PLACEHOLDER_WORDS))
+        self.assertTrue(
+            in_order(text_of("CMP-NAMING-001"), standard.PLACEHOLDER_WORDS)
+        )
 
     def test_the_sections_are_named_in_the_naming_text(self):
         text = text_of("CMP-NAMING-001")
         for noun in ("service", "network", "volume", "secret", "config"):
             self.assertIn(noun, text)
         self.assertEqual(len(standard.NAME_SECTIONS), 5)
-
-
-if __name__ == "__main__":
-    unittest.main()

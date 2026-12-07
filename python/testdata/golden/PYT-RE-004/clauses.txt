@@ -1,0 +1,13 @@
+RE-004.c1	A pattern that compiles is allowed.	a_pattern_that_compiles	an_open_group
+RE-004.c2	A verbose pattern is compiled as verbose.	a_verbose_pattern	an_open_group
+RE-004.c3	`re.X` counts as `re.VERBOSE`.	a_verbose_pattern_with_x	an_open_group
+RE-004.c4	A constant that compiles is allowed.	a_constant_that_compiles	a_constant
+RE-004.c5	A parameter is not judged.	a_parameter_is_not_judged	an_open_group
+RE-004.c6	A bytes pattern that compiles is allowed.	a_bytes_pattern	an_open_group
+RE-004.c7	An open group fails.	a_pattern_that_compiles	an_open_group
+RE-004.c8	An open class fails.	a_pattern_that_compiles	an_open_class
+RE-004.c9	The escape `\z` fails on every interpreter.	a_pattern_that_compiles	a_newer_escape
+RE-004.c10	A pattern in a `match` fails.	a_pattern_that_compiles	a_match
+RE-004.c11	A constant that does not compile fails.	a_pattern_that_compiles	a_constant
+RE-004.c12	A bytes pattern that does not compile fails.	a_pattern_that_compiles	a_bytes_pattern
+RE-004.c13	A repeat with nothing to repeat fails.	a_pattern_that_compiles	a_bad_repeat

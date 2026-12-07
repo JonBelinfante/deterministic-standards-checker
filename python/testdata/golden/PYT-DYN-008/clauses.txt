@@ -1,0 +1,9 @@
+DYN-008.c1	A property is allowed.	a_property	get
+DYN-008.c2	Other special methods are allowed.	other_methods	get
+DYN-008.c3	A function outside a class is allowed.	a_function_outside_a_class	get
+DYN-008.c4	A function in a method is allowed.	a_function_in_a_method	get
+DYN-008.c5	`__get__` fails.	a_property	get
+DYN-008.c6	`__set__` fails.	a_property	set
+DYN-008.c7	`__delete__` fails.	a_property	delete
+DYN-008.c8	`__set_name__` fails.	a_property	set_name
+DYN-008.c9	An async `__get__` fails.	a_property	async_get

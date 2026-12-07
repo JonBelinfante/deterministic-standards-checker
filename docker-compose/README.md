@@ -36,7 +36,7 @@ Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checke
 
 ## Claude plugin
 
-`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012). The marketplace holds the skills, the wrapper `bin/check.py`, the standard and the comfort examples. The wrapper verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. `make plugin-install` builds the marketplace under `~/.claude/local-marketplaces/composecheck`, installs the plugin into Claude Code and checks it works (decision 015).
+`make plugin-build` builds `dist/plugin/`, a marketplace holding the plugin `compose-standard` (decision 012). The marketplace holds the skills, the wrapper `bin/check.py`, the standard and the comfort examples. The wrapper verifies `composecheck.pyz` against its checksum and a digest written at build time before it runs the checker. The wrapper runs `--env-file FILE [--root DIR] [--plan] FILE...`, `--verify SHA256` and `--hook`. The hook is off unless `COMPOSECHECK_HOOK=1` is set. If a run has not finished after 600 seconds, the wrapper gives no verdict and exits 3. `make plugin-install` builds the marketplace under `~/.claude/local-marketplaces/composecheck`, installs the plugin into Claude Code and checks it works (decision 015).
 
 ## Develop
 
@@ -52,14 +52,15 @@ Run from this folder. Use Python 3.9, which continuous integration (CI) also use
 | `make py-docs` | regenerate the rule tables of the standard from `composecheck/data/rules.json` |
 | `make py-clauses` | regenerate `testdata/golden/CMP-*/clauses.txt` from `tools/clauses/` |
 | `make py-snapshot` | record the verdict on the comfort corpus (read the diff before committing it) |
-| `make py-clauses` | regenerate the clause manifests (also listed above) |
 | `make py-build` | build `dist/composecheck.pyz` and its checksum |
 | `make py-reference` | rerun the schema reference run (makes `docker-compose/.refvenv/`, git-ignored, with the pinned validator) |
 | `make release-check` | the file is reproducible and runs alone with the interpreter on the corpus |
 | `make bump VERSION=X.Y.Z` | raise the version everywhere, roll the CHANGELOG, write `docs/releases/X.Y.Z.md` (decision 015) |
 | `make versions` | say whether every place that states the version agrees |
 | `make release TAG=compose-vX.Y.Z [DRY=--dry-run]` | check, test, build, tag and publish a release |
-| `make plugin-install` | install the plugin into Claude Code and verify it |
+| `make plugin-build` | build `dist/plugin/`, the Claude plugin with the checker built in |
+| `make plugin-install` | install the plugin into Claude Code and verify it (needs `claude` on PATH) |
+| `make ship-release VERSION=X.Y.Z` | the whole release in one command (`docs/releasing.md`) |
 | `make py-release` | the whole test pyramid, in order, as the release gate (test strategy, section 13) |
 
 The layout is in `docs/design/compose-checker-solution-design.md` (section 4). The rules are one class each in
@@ -77,7 +78,7 @@ A rule is not done until all of these exist.
 
 Any change to a golden result needs a `CHANGELOG.md` entry.
 
-The schema validator's reference results (`testdata/reference/`) were recorded by `tools/reference_run.py`, which needs jsonschema and PyYAML. Those are not used by the checker or the suite. Run it only when the schema changes.
+The schema validator's reference results (`testdata/reference/`) were recorded by `tools/reference_run.py`, which needs jsonschema and PyYAML. Those are not used by the checker or the suite. Run it only when the schema changes. `python3 -B -m tools.reference_current` says, with the standard library alone, whether a rerun is needed.
 
 ## Tools each test needs
 

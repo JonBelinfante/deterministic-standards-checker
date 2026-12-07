@@ -1,13 +1,20 @@
-"""A finding names the variable or key, never its value (Compose decision 007 / security review, 21 November 2026).
+# python-kind: test
+"""A finding names the variable or key, never its value.
 
-The verdict goes to terminals, CI logs, the plugin hook (and so to the model) and stored JSON. A secret that sits in a value
-must never be printed back. The test plants one marker in every kind of value position, runs the whole checker, and requires
-that the marker appears in no output: text, JSON or standard error.
+See Compose decision 007 and the security review of 21 November 2026.
+The verdict goes to terminals, CI logs, the plugin hook (and so to the
+model) and stored JSON. A secret that sits in a value must never be
+printed back. The test plants one marker in every kind of value
+position, runs the whole checker, and requires that the marker appears
+in no output: text, JSON or standard error.
 """
+
+from __future__ import annotations
+
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import cli
 
@@ -55,7 +62,11 @@ class NothingSecretIsEchoed(unittest.TestCase):
             (root / "a.yaml").write_text(FILE, encoding="utf-8")
             (root / ".env").write_text(ENV, encoding="utf-8")
             out, err = io.StringIO(), io.StringIO()
-            code = cli.main(["check", "--root", folder, "--format", fmt, "a.yaml"], out=out, err=err)
+            code = cli.main(
+                ["check", "--root", folder, "--format", fmt, "a.yaml"],
+                out=out,
+                err=err
+            )
         return code, out.getvalue(), err.getvalue()
 
     def test_text_output_never_carries_a_value(self):
@@ -71,10 +82,8 @@ class NothingSecretIsEchoed(unittest.TestCase):
         self.assertNotIn(MARK, err)
 
     def test_the_file_does_get_findings_so_the_test_means_something(self):
-        _, out, _ = self.run_cli("text")
-        for rule in ("CMP-SECRET-005", "CMP-SECRET-007", "CMP-ENV-005", "CMP-ENV-001"):
+        out = self.run_cli("text")[1]
+        for rule in (
+            "CMP-SECRET-005", "CMP-SECRET-007", "CMP-ENV-005", "CMP-ENV-001"
+        ):
             self.assertIn(rule, out)
-
-
-if __name__ == "__main__":
-    unittest.main()

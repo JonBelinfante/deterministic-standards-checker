@@ -1,0 +1,11 @@
+FLOW-004.c1	Three branches are allowed.	three_branches	four_branches
+FLOW-004.c2	Four branches on one name fail.	three_branches	four_branches
+FLOW-004.c3	Six branches on one name fail, once.	three_branches	six_branches
+FLOW-004.c4	Four `isinstance` branches fail.	three_branches	four_isinstance_branches
+FLOW-004.c5	Branches on a string literal fail.	three_branches	string_literals
+FLOW-004.c6	A chain with an `else` fails.	three_branches	with_an_else
+FLOW-004.c7	Equality and `isinstance` on one name fail together.	three_branches	a_mixed_chain_of_one_name
+FLOW-004.c8	A `match` is allowed.	a_match	four_branches
+FLOW-004.c9	Branches on different names are allowed.	different_names	four_branches
+FLOW-004.c10	Comparisons with values that are not literals are allowed.	not_literals	four_branches
+FLOW-004.c11	Other comparisons are allowed.	other_comparisons	four_branches

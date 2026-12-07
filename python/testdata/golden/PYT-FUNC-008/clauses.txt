@@ -1,0 +1,6 @@
+FUNC-008.c1	Four returns are allowed.	four_returns	five_returns
+FUNC-008.c2	Five returns fail.	four_returns	five_returns
+FUNC-008.c3	A method is judged.	four_returns	a_method
+FUNC-008.c4	An async function is judged.	four_returns	an_async_function
+FUNC-008.c5	A return in a nested function belongs to it.	a_nested_function_has_its_own	five_returns
+FUNC-008.c6	One return is allowed.	one_return	five_returns

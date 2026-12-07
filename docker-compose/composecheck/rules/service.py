@@ -1,113 +1,252 @@
-"""Service rules: SERVICE-001 (image or build), SERVICE-003 (container_name and replicas), SERVICE-004 (relative build
-context), SERVICE-005 (one Dockerfile source), SERVICE-006 (long-form depends_on). SERVICE-002 is in names.py.
-Each service is judged on its own; SERVICE-006 also reads the other services of the file."""
+# python-kind: library
+"""Service rules.
+
+They are SERVICE-001 (image or build), SERVICE-003 (container_name and
+replicas), SERVICE-004 (relative build context), SERVICE-005 (one
+Dockerfile source) and SERVICE-006 (long-form depends_on). SERVICE-002
+is in names.py. Each service is judged on its own; SERVICE-006 also
+reads the other services of the file.
+"""
+
+from __future__ import annotations
+
+__all__ = [
+    "Service001",
+    "Service003",
+    "Service004",
+    "Service005",
+    "Service006",
+]
+
 import re
-from ..services import service_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, ServiceRule
+
+from composecheck.definitions import attribute
+from composecheck.rules.base import Finding, Outcome, ServiceRule
+from composecheck.services import service_entries
+from composecheck.sources import SourceFile
+from composecheck.yaml.tree import Mapping, Node, Scalar, Sequence
 
 CONTAINER_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
-CONDITIONS = ("service_started", "service_healthy", "service_completed_successfully")
-
-
-def _get(node, key: str):
-    return node.get(key) if isinstance(node, Mapping) else None
+CONDITIONS = (
+    "service_started",
+    "service_healthy",
+    "service_completed_successfully",
+)
+BUILD = "build"
+DOCKERFILE_INLINE = "dockerfile_inline"
+DEPENDS_ON = "depends_on"
 
 
 class Service001(ServiceRule):
-    """In a complete file, each service has `image` or `build`, or both."""
+    """In a complete file, each service has `image`, `build` or both."""
 
-    id = "CMP-SERVICE-001"
+    rule_id = "CMP-SERVICE-001"
     complete_only = True
 
-    def check_service(self, name, service, source):
-        if "image" in service or "build" in service:
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Require an image or a build.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        if "image" in service or BUILD in service:
             return Outcome(True)
-        return Outcome(True, [Finding(service.line, service.column, f"`{name}` has neither `image` nor `build`")])
+        detail = f"`{name}` has neither `image` nor `build`"
+        return Outcome(True, [Finding(service.line, service.column, detail)])
+
+
+def _name_findings(container: Node) -> list[Finding]:
+    # What is wrong with a container name.
+    if isinstance(container, Scalar) and CONTAINER_NAME.fullmatch(
+        container.value
+    ):
+        return []
+    detail = (
+        "`container_name` must start with a letter or digit and use only "
+        "letters, digits, `_`, `.` and `-`"
+    )
+    return [Finding(container.line, container.column, detail)]
+
+
+def _replica_findings(service: Mapping) -> list[Finding]:
+    # A named container cannot be replicated.
+    replicas = attribute(attribute(service, "deploy"), "replicas")
+    if replicas is None:
+        return []
+    if isinstance(replicas, Scalar) and replicas.value == "1":
+        return []
+    detail = "`container_name` cannot be used with more than one replica"
+    return [Finding(replicas.line, replicas.column, detail)]
 
 
 class Service003(ServiceRule):
-    """A service with `container_name` has a valid name and is not replicated (deploy.replicas is 1 or absent)."""
+    """A service with `container_name` has a valid name, not replicated.
 
-    id = "CMP-SERVICE-003"
+    Not replicated means that deploy.replicas is 1 or absent.
+    """
 
-    def check_service(self, name, service, source):
-        container = _get(service, "container_name")
+    rule_id = "CMP-SERVICE-003"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the container name and the replicas.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        container = attribute(service, "container_name")
         if container is None:
             return Outcome()
-        findings = []
-        if not (isinstance(container, Scalar) and CONTAINER_NAME.fullmatch(container.value)):
-            findings.append(Finding(container.line, container.column,
-                                    "`container_name` must start with a letter or digit and use only letters, "
-                                    "digits, `_`, `.` and `-`"))
-        replicas = _get(_get(service, "deploy"), "replicas")
-        if replicas is not None and not (isinstance(replicas, Scalar) and replicas.value == "1"):
-            findings.append(Finding(replicas.line, replicas.column,
-                                    "`container_name` cannot be used with more than one replica"))
+        findings = _name_findings(container) + _replica_findings(service)
         return Outcome(True, findings)
 
 
 class Service004(ServiceRule):
-    """A build context is a relative path, not an absolute one or one starting with `~`."""
+    """A build context is a relative path.
 
-    id = "CMP-SERVICE-004"
+    It is not an absolute one or one starting with `~`.
+    """
 
-    def check_service(self, name, service, source):
-        build = _get(service, "build")
-        context = _get(build, "context") if isinstance(build, Mapping) else build
+    rule_id = "CMP-SERVICE-004"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the build context.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        build = attribute(service, BUILD)
+        context = (
+            attribute(build, "context")
+            if isinstance(build, Mapping)
+            else build
+        )
         if not isinstance(context, Scalar):
             return Outcome()
-        if context.value.startswith(("/", "~")):
-            return Outcome(True, [Finding(context.line, context.column,
-                                          f"the build context `{context.value}` must be a relative path")])
-        return Outcome(True)
+        if not context.value.startswith(("/", "~")):
+            return Outcome(True)
+        detail = f"the build context `{context.value}` must be a relative path"
+        return Outcome(True, [Finding(context.line, context.column, detail)])
 
 
 class Service005(ServiceRule):
     """A build gives `dockerfile` or `dockerfile_inline`, not both."""
 
-    id = "CMP-SERVICE-005"
+    rule_id = "CMP-SERVICE-005"
 
-    def check_service(self, name, service, source):
-        build = _get(service, "build")
-        if not isinstance(build, Mapping) or "dockerfile" not in build or "dockerfile_inline" not in build:
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the sources of the Dockerfile.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        build = attribute(service, BUILD)
+        if not isinstance(build, Mapping):
             return Outcome()
-        key = next(name for name, _ in build.entries if name.value == "dockerfile_inline")
-        return Outcome(True, [Finding(key.line, key.column,
-                                      "`dockerfile` and `dockerfile_inline` cannot both be given")])
+        if "dockerfile" not in build or DOCKERFILE_INLINE not in build:
+            return Outcome()
+        key = next(
+            entry for entry, _ in build.entries
+            if entry.value == DOCKERFILE_INLINE
+        )
+        detail = "`dockerfile` and `dockerfile_inline` cannot both be given"
+        return Outcome(True, [Finding(key.line, key.column, detail)])
+
+
+def _dependency_finding(
+    key: Scalar, entry: Node, defined: dict[str, Mapping]
+) -> Finding | None:
+    # What is wrong with one dependency.
+    condition = attribute(entry, "condition")
+    if condition is None:
+        detail = f"the dependency `{key.value}` has no `condition`"
+        return Finding(key.line, key.column, detail)
+    if not isinstance(condition, Scalar) or condition.value not in CONDITIONS:
+        detail = (
+            "the condition must be service_started, service_healthy or "
+            "service_completed_successfully"
+        )
+        return Finding(condition.line, condition.column, detail)
+    waits = condition.value == "service_healthy" and key.value in defined
+    if waits and "healthcheck" not in defined[key.value]:
+        return _unchecked_finding(key)
+    return None
+
+
+def _unchecked_finding(key: Scalar) -> Finding:
+    # A dependency waited on as healthy that cannot become healthy.
+    detail = (
+        f"`{key.value}` is waited on as healthy but defines no `healthcheck`"
+    )
+    return Finding(key.line, key.column, detail)
 
 
 class Service006(ServiceRule):
-    """`depends_on` uses the long form with one of the three conditions. A `service_healthy` dependency defined in
-    this file needs a `healthcheck` on that service."""
+    """`depends_on` uses the long form with a known condition.
 
-    id = "CMP-SERVICE-006"
+    A `service_healthy` dependency defined in this file needs a
+    `healthcheck` on that service.
+    """
 
-    def check_service(self, name, service, source):
-        depends = _get(service, "depends_on")
+    rule_id = "CMP-SERVICE-006"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the dependencies.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        depends = attribute(service, DEPENDS_ON)
         if depends is None:
             return Outcome()
         if isinstance(depends, Sequence):
-            return Outcome(True, [Finding(depends.line, depends.column,
-                                          "the short list form of `depends_on` is not used; give each dependency a condition")])
+            detail = (
+                "the short list form of `depends_on` is not used; give each "
+                "dependency a condition"
+            )
+            finding = Finding(depends.line, depends.column, detail)
+            return Outcome(True, [finding])
         if not isinstance(depends, Mapping):
             return Outcome(True)
-        defined = {key.value: value for key, value in service_entries(source.tree)}
-        findings = []
-        for key, entry in depends.entries:
-            finding = self._dependency_finding(key, entry, defined)
-            if finding is not None:
-                findings.append(finding)
-        return Outcome(True, findings)
-
-    @staticmethod
-    def _dependency_finding(key, entry, defined: dict):
-        condition = _get(entry, "condition")
-        if condition is None:
-            return Finding(key.line, key.column, f"the dependency `{key.value}` has no `condition`")
-        if not (isinstance(condition, Scalar) and condition.value in CONDITIONS):
-            return Finding(condition.line, condition.column,
-                           "the condition must be service_started, service_healthy or service_completed_successfully")
-        if condition.value == "service_healthy" and key.value in defined and "healthcheck" not in defined[key.value]:
-            return Finding(key.line, key.column, f"`{key.value}` is waited on as healthy but defines no `healthcheck`")
-        return None
+        defined = {
+            key.value: value for key, value in service_entries(source.tree)
+        }
+        findings = (
+            _dependency_finding(key, entry, defined)
+            for key, entry in depends.entries
+        )
+        return Outcome(True, [item for item in findings if item is not None])

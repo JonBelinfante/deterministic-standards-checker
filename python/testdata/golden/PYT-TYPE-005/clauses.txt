@@ -1,0 +1,15 @@
+TYPE-005.c1	A type alias statement is allowed.	type_statements	a_bare_tuple_alias
+TYPE-005.c2	An alias annotated `TypeAlias` is allowed.	a_type_alias_annotation	a_bare_tuple_alias
+TYPE-005.c3	A bare assignment of a built-in generic fails.	type_statements	a_bare_tuple_alias
+TYPE-005.c4	A bare assignment of a list type fails.	type_statements	a_bare_list_alias
+TYPE-005.c5	A bare assignment of a union of builtins fails.	type_statements	a_bare_union_of_builtins
+TYPE-005.c6	A bare assignment of a type or `None` fails.	type_statements	a_bare_optional
+TYPE-005.c7	A bare assignment of `Optional[X]` fails.	type_statements	an_optional_alias
+TYPE-005.c8	A bare assignment of `Callable[...]` fails.	type_statements	a_callable_alias
+TYPE-005.c9	A bare assignment of `Literal[...]` fails.	type_statements	a_literal_alias
+TYPE-005.c10	A `TypeVar` call fails, since type parameters exist.	type_parameters	a_type_variable
+TYPE-005.c11	A `ParamSpec` call fails.	type_parameters	a_param_spec
+TYPE-005.c12	A `TypeVarTuple` call fails.	type_parameters	a_type_variable_tuple
+TYPE-005.c13	A dotted `typing.TypeVar` call fails.	type_parameters	a_dotted_type_variable
+TYPE-005.c14	A union of classes in Pascal case is a type.	type_statements	a_union_of_classes
+TYPE-005.c15	Values, and a union of constants, are not types.	ordinary_assignments	a_bare_tuple_alias

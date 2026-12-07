@@ -1,0 +1,10 @@
+ERR-003.c1	A handler that returns is allowed.	a_handler_that_returns	a_handler_with_pass
+ERR-003.c2	A handler that prints is allowed.	a_handler_that_prints	a_handler_with_pass
+ERR-003.c3	A handler that raises is allowed.	a_handler_that_raises	a_handler_with_pass
+ERR-003.c4	`pass` with another statement is allowed.	pass_and_another_statement	a_handler_with_pass
+ERR-003.c5	A string statement is allowed.	a_string_statement	a_handler_with_pass
+ERR-003.c6	A handler with only `pass` fails.	a_handler_that_returns	a_handler_with_pass
+ERR-003.c7	A handler with only `...` fails.	a_handler_that_returns	a_handler_with_an_ellipsis
+ERR-003.c8	A handler with only `continue` fails.	a_handler_that_returns	a_handler_with_continue
+ERR-003.c9	A handler with `pass` and `...` fails.	a_handler_that_returns	pass_and_an_ellipsis
+ERR-003.c10	A bare handler with only `pass` fails.	a_handler_that_returns	a_bare_handler_with_pass

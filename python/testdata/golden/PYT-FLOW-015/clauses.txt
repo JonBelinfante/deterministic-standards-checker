@@ -1,0 +1,7 @@
+FLOW-015.c1	A `zip` with `strict=` is allowed.	zip_with_strict	zip_with_no_strict
+FLOW-015.c2	A `zip` with no `strict=` fails.	zip_with_strict	zip_with_no_strict
+FLOW-015.c3	A `zip` of one iterable fails.	zip_with_strict	zip_with_one_argument
+FLOW-015.c4	A `zip` in a loop fails.	zip_with_strict	zip_in_a_loop
+FLOW-015.c5	Another keyword is not `strict=`.	zip_with_strict	zip_with_other_keywords
+FLOW-015.c6	Each call is judged.	zip_with_strict	two_calls
+FLOW-015.c7	A function that is not `zip` is allowed.	another_function	zip_with_no_strict

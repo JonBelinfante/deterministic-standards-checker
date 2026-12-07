@@ -1,0 +1,5 @@
+DATA-001.c1	A `typing.NamedTuple` class is allowed.	a_named_tuple_class	a_namedtuple_call
+DATA-001.c2	A call of `namedtuple` fails.	a_named_tuple_class	a_namedtuple_call
+DATA-001.c3	A dotted `collections.namedtuple` fails.	a_named_tuple_class	a_dotted_call
+DATA-001.c4	A call in a function fails.	a_named_tuple_class	in_a_function
+DATA-001.c5	The functional `typing.NamedTuple` is allowed.	the_functional_named_tuple	a_namedtuple_call

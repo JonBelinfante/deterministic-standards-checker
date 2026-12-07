@@ -1,0 +1,9 @@
+IDIOM-011.c1	A chained comparison is allowed.	a_chain	less_than
+IDIOM-011.c2	Two comparisons with different middles are allowed.	different_middles	less_than
+IDIOM-011.c3	An `or` is allowed.	an_or	less_than
+IDIOM-011.c4	A test of equality is allowed.	an_equality	less_than
+IDIOM-011.c5	Three joined parts are allowed.	three_parts	less_than
+IDIOM-011.c6	`a < b and b < c` fails.	a_chain	less_than
+IDIOM-011.c7	`a > b and b > c` fails.	a_chain	greater_than
+IDIOM-011.c8	A mix of `<=` and `<` fails.	a_chain	mixed_operators
+IDIOM-011.c9	A middle that is an expression fails.	a_chain	an_expression_in_the_middle

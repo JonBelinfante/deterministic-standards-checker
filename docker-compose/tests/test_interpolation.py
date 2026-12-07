@@ -1,4 +1,11 @@
-"""Interpolation references (F-2; decision 011): every form ENV-001 names is read, and nothing is expanded."""
+# python-kind: test
+"""Interpolation references (F-2; decision 011).
+
+Every form ENV-001 names is read, and nothing is expanded.
+"""
+
+from __future__ import annotations
+
 import unittest
 
 from composecheck.interpolation import references, whole_reference
@@ -7,8 +14,13 @@ from composecheck.interpolation import references, whole_reference
 class TheReferences(unittest.TestCase):
     def test_each_braced_form(self):
         cases = {
-            "${A}": ("A", ""), "${A:-x}": ("A", ":-x"), "${A-x}": ("A", "-x"), "${A:?x}": ("A", ":?x"),
-            "${A?x}": ("A", "?x"), "${A:+x}": ("A", ":+x"), "${A+x}": ("A", "+x"),
+            "${A}": ("A", ""),
+            "${A:-x}": ("A", ":-x"),
+            "${A-x}": ("A", "-x"),
+            "${A:?x}": ("A", ":?x"),
+            "${A?x}": ("A", "?x"),
+            "${A:+x}": ("A", ":+x"),
+            "${A+x}": ("A", "+x"),
         }
         for text, (name, rest) in cases.items():
             with self.subTest(text=text):
@@ -19,7 +31,9 @@ class TheReferences(unittest.TestCase):
 
     def test_bare_form(self):
         [ref] = references("$NAME")
-        self.assertEqual((ref.name, ref.braced, ref.valid), ("NAME", False, True))
+        self.assertEqual(
+            (ref.name, ref.braced, ref.valid), ("NAME", False, True)
+        )
 
     def test_escaped_dollar_is_not_a_reference(self):
         self.assertEqual(references("$$HOME"), [])
@@ -42,7 +56,3 @@ class TheReferences(unittest.TestCase):
         self.assertIsNone(whole_reference("x${PORT}"))
         self.assertIsNone(whole_reference("${A}${B}"))
         self.assertIsNone(whole_reference("$PORT"))
-
-
-if __name__ == "__main__":
-    unittest.main()

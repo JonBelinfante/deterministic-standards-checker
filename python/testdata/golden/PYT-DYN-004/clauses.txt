@@ -1,0 +1,14 @@
+DYN-004.c1	An attribute of `self` is allowed.	an_attribute_of_self	a_module_attribute
+DYN-004.c2	An attribute of a local name is allowed.	an_attribute_of_a_local	a_module_attribute
+DYN-004.c3	A read of a module attribute is allowed.	a_read	a_module_attribute
+DYN-004.c4	A name that gets a module attribute is allowed.	a_name_assigned	a_module_attribute
+DYN-004.c5	A subscript of a module attribute is allowed.	a_subscript	a_module_attribute
+DYN-004.c6	A test is not judged.	a_test	a_module_attribute
+DYN-004.c7	An attribute of a module fails.	an_attribute_of_self	a_module_attribute
+DYN-004.c8	An attribute of a submodule fails.	an_attribute_of_self	a_submodule_attribute
+DYN-004.c9	An attribute of an imported class fails.	an_attribute_of_self	an_imported_class
+DYN-004.c10	An augmented assignment fails.	an_attribute_of_self	an_augmented_assignment
+DYN-004.c11	An annotated assignment fails.	an_attribute_of_self	an_annotated_assignment
+DYN-004.c12	An attribute of an alias fails.	an_attribute_of_self	an_alias
+DYN-004.c13	An assignment in a function fails.	an_attribute_of_self	in_a_function
+DYN-004.c14	Each target of a tuple is judged.	an_attribute_of_self	a_tuple_of_targets

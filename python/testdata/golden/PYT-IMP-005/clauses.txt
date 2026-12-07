@@ -1,0 +1,5 @@
+IMP-005.c1	One module for each `import` is allowed.	one_module_each	two_modules
+IMP-005.c2	An `import` of two modules fails.	one_module_each	two_modules
+IMP-005.c3	An `import` of three modules fails.	one_module_each	three_modules
+IMP-005.c4	An `import` of two aliased modules fails.	one_module_each	two_modules_with_aliases
+IMP-005.c5	A `from` import of two names is allowed.	one_module_each	two_modules

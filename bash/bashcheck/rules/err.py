@@ -1,17 +1,37 @@
-"""ERR: failure handling (ERR-001 to ERR-007)."""
+# python-kind: library
+"""ERR: failure handling (ERR-001 to ERR-004)."""
 from __future__ import annotations
+
+__all__ = ["Err001", "Err002", "Err003", "Err004", "STRICT_MODE"]
 
 import re
 
-from ..commands import calls, effective_command, has_short_option, literal
-from ..config import Thresholds
-from ..libraries import imports_runtime
-from ..header import executable_tree
-from ..outline import Outline
-from ..sources import SourceFile
-from ..statements import (assigned_name, assignment_words, enclosing_simple, expansions, has_command_substitution,
-                          next_statement, words_of)
-from .base import Finding, Outcome, Rule, TreeRule
+from bashcheck.commands import calls, effective_command, literal
+from bashcheck.config import Thresholds
+from bashcheck.header import executable_tree
+from bashcheck.outline.document import Outline
+from bashcheck.outline.nodes import Node
+from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
+from bashcheck.rules.err_shared import _SIMPLE
+from bashcheck.sources import SourceFile
+from bashcheck.statements import (
+    assigned_name,
+    assignment_words,
+    enclosing_simple,
+    has_command_substitution,
+    next_statement,
+    words_of,
+)
+
+
+# An addition to CLEANUP_PATHS, with the expanded name captured.
+_CLEANUP_ADDITION = re.compile(
+    r'CLEANUP_PATHS\+=\(\s*"\$\{(.*)\}"\s*\)', re.DOTALL
+)
+
+_PLUS_OPTIONS = re.compile(r"\+[A-Za-z]+")
+
+_EXPANDED_NAME = re.compile(r"\$\{?(\w+)")
 
 STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 
@@ -19,26 +39,104 @@ STRICT_MODE = ["set", "-Eeuo", "pipefail"]
 class Err001(Rule):
     """An executable's first command is exactly `set -Eeuo pipefail`."""
 
-    id = "BSH-ERR-001"
+    rule_id = "BSH-ERR-001"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
+        """Judge the file against BSH-ERR-001.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = executable_tree(source)
         if tree is None:
             return Outcome()
         first = tree.script.body[0]
-        if first.kind == "simple" and not first.assigns and not first.redirs and words_of(first) == STRICT_MODE:
+        if (
+            first.kind == _SIMPLE
+            and not first.assigns
+            and not first.redirs
+            and words_of(first) == STRICT_MODE
+        ):
             return Outcome(True)
-        return Outcome(True, [Finding(first.line, first.col, "the first command is not `set -Eeuo pipefail`")])
+        return Outcome(
+            True,
+            [
+                Finding(
+                    first.line,
+                    first.col,
+                    "the first command is not `set -Eeuo pipefail`",
+                )
+            ],
+        )
+
+
+def _strict_off(node: Node, texts: list[str | None]) -> list[Finding]:
+    """The options of one `set` command that turn strict mode off.
+
+    Args:
+        node: The `set` command.
+        texts: The literal text of its arguments.
+
+    Returns:
+        The findings.
+    """
+    found = []
+    for index, text in enumerate(texts):
+        if text == "--":
+            break  # what follows are positional parameters, not options
+        if text is None or not text.startswith("+") or text.startswith("++"):
+            continue
+        found += _off_option(node, texts, index, text)
+    return found
+
+
+def _off_option(
+    node: Node, texts: list[str | None], index: int, text: str
+) -> list[Finding]:
+    if text == "+o":
+        if index + 1 < len(texts) and texts[index + 1] in (
+            "pipefail",
+            "errexit",
+            "nounset",
+        ):
+            return [
+                Finding(
+                    node.line,
+                    node.col,
+                    f"`set +o {texts[index + 1]}` turns strict mode off",
+                )
+            ]
+        return []
+    if _PLUS_OPTIONS.fullmatch(text) and set(text[1:]) & {"e", "u"}:
+        return [
+            Finding(node.line, node.col, f"`set {text}` turns strict mode off")
+        ]
+    return []
 
 
 class Err002(Rule):
     """No `set +e`, `set +u` or `set +o pipefail` anywhere."""
 
-    id = "BSH-ERR-002"
+    rule_id = "BSH-ERR-002"
 
     def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        """Report each `set +e`, `set +u`, `set +eu` and `set +o errexit|nounset|pipefail`, which turn strict mode
-        off. Words after `--` are positional parameters and are skipped."""
+        """Judge the file against BSH-ERR-002.
+
+        Report each `set +e`, `set +u`, `set +eu` and `set +o
+        errexit|nounset|pipefail`, which turn strict mode off. Words
+        after `--` are positional parameters and are skipped.
+
+        Args:
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         tree = source.outline
         if tree is None or not tree.script.body:
             return Outcome()
@@ -46,198 +144,201 @@ class Err002(Rule):
         for node in calls(tree):
             name, args = effective_command(node)
             if name == "set":
-                findings += self._strict_off(node, [literal(a) for a in args])
+                findings += _strict_off(node, [literal(word) for word in args])
         return Outcome(True, findings)
-
-    @staticmethod
-    def _strict_off(node, texts: list) -> list[Finding]:
-        """The options of one `set` command that turn strict mode off."""
-        found = []
-        for i, text in enumerate(texts):
-            if text == "--":
-                break  # what follows are positional parameters, not options
-            if text is None or not text.startswith("+") or text.startswith("++"):
-                continue
-            found += Err002._off_option(node, texts, i, text)
-        return found
-
-    @staticmethod
-    def _off_option(node, texts: list, i: int, text: str) -> list[Finding]:
-        if text == "+o":
-            if i + 1 < len(texts) and texts[i + 1] in ("pipefail", "errexit", "nounset"):
-                return [Finding(node.line, node.col, f"`set +o {texts[i + 1]}` turns strict mode off")]
-            return []
-        if re.fullmatch(r"\+[A-Za-z]+", text) and set(text[1:]) & {"e", "u"}:
-            return [Finding(node.line, node.col, f"`set {text}` turns strict mode off")]
-        return []
 
 
 class Err003(TreeRule):
-    """Declare and assign separately when assigning from a command substitution."""
+    """Declare and assign separately for a command substitution.
 
-    id = "BSH-ERR-003"
+    Declare and assign separately when assigning from a command
+    substitution.
+    """
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    rule_id = "BSH-ERR-003"
+
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-ERR-003.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
         for node in tree.walk():
-            if node.kind != "simple" or not node.words_ or node.words_[0].text not in (
-                    "local", "declare", "typeset", "readonly", "export"):
+            if (
+                node.kind != _SIMPLE
+                or not node.words_
+                or node.words_[0].text
+                not in ("local", "declare", "typeset", "readonly", "export")
+            ):
                 continue
             outcome.applicable = True
-            for word in assignment_words(node):
-                if has_command_substitution(word):
-                    outcome.findings.append(Finding(
-                        word.line, word.col,
-                        f"`{node.words_[0].text}` hides the status of the command substitution; "
-                        f"declare `{assigned_name(word)}` first, then assign"))
+            outcome.findings += [
+                Finding(
+                    word.line,
+                    word.col,
+                    f"`{node.words_[0].text}` hides the status of the "
+                    "command substitution; "
+                    f"declare `{assigned_name(word)}` "
+                    "first, then assign",
+                )
+                for word in assignment_words(node)
+                if has_command_substitution(word)
+            ]
         return outcome
 
 
+def _adds_for_cleanup(text: str, name: str) -> bool:
+    """Whether an assignment adds a variable to CLEANUP_PATHS.
+
+    Args:
+        text: The assignment.
+        name: The variable's name.
+
+    Returns:
+        True if it does.
+    """
+    found = _CLEANUP_ADDITION.fullmatch(text)
+    return found is not None and found[1] == name
+
+
+def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
+    """Check that one `mktemp` result is stored and marked for cleanup.
+
+    One `mktemp`: stored in a variable, and that variable appended to
+    `CLEANUP_PATHS` on the next line.
+
+    Args:
+        node: The `mktemp` command.
+        made: The names that hold a `mktemp` result, added to here.
+
+    Returns:
+        The findings.
+    """
+    holder = enclosing_simple(node)
+    word = _word_holding(holder, node) if holder is not None else None
+    if word is None:
+        return [
+            Finding(
+                node.line,
+                node.col,
+                "the result of `mktemp` is not stored in a variable",
+            )
+        ]
+    name = assigned_name(word)
+    if name == "RUN_LOG":
+        return []  # the run log is kept, not cleaned up (OBS-001)
+    made.add(name)
+    follower = next_statement(holder)
+    if follower is None or not any(
+        _adds_for_cleanup(follow.text, name) for follow in follower.assigns
+    ):
+        return [
+            Finding(
+                holder.line,
+                holder.col,
+                f"`{name}` is not added to CLEANUP_PATHS on the next line",
+            )
+        ]
+    return []
+
+
+def _stray_additions(tree: Outline, made: set[str]) -> list[Finding]:
+    """Additions to `CLEANUP_PATHS` that are not `mktemp` results.
+
+    An addition to `CLEANUP_PATHS` of something that is not the result
+    of a `mktemp`.
+
+    Args:
+        tree: The parsed script.
+        made: The names that hold a `mktemp` result.
+
+    Returns:
+        The findings.
+    """
+    assigned = []
+    for node in tree.walk():
+        assigned += [(node, word) for word in getattr(node, "assigns", ())]
+    return [
+        Finding(
+            node.line,
+            node.col,
+            "only the result of a `mktemp` is added to CLEANUP_PATHS",
+        )
+        for node, word in assigned
+        if word.text.startswith("CLEANUP_PATHS+=")
+        and not made.intersection(_EXPANDED_NAME.findall(word.text))
+    ]
+
+
 class Err004(TreeRule):
-    """Every result of `mktemp` is appended to `CLEANUP_PATHS` straight away, and nothing else is."""
+    """Every `mktemp` result is marked for cleanup, and nothing else.
 
-    id = "BSH-ERR-004"
+    Every result of `mktemp` is appended to `CLEANUP_PATHS` straight
+    away, and nothing else is.
+    """
 
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
+    rule_id = "BSH-ERR-004"
+
+    def check_tree(
+        self, tree: Outline, source: SourceFile, config: Thresholds
+    ) -> Outcome:
+        """Judge the file against BSH-ERR-004.
+
+        Args:
+            tree: The parsed script.
+            source: The file being judged.
+            config: The thresholds.
+
+        Returns:
+            What the rule found.
+        """
         outcome = Outcome()
-        made: set[str] = set()  # the variables that hold the result of a `mktemp`
+        made: set[str] = (
+            set()
+        )  # the variables that hold the result of a `mktemp`
         for node in calls(tree):
             if effective_command(node)[0] != "mktemp":
                 continue
             outcome.applicable = True
-            outcome.findings += self._judge_mktemp(node, made)
-        stray = self._stray_additions(tree, made)
+            outcome.findings += _judge_mktemp(node, made)
+        stray = _stray_additions(tree, made)
         outcome.applicable = outcome.applicable or bool(stray)
         outcome.findings += stray
         return outcome
 
-    @staticmethod
-    def _judge_mktemp(node, made: set) -> list[Finding]:
-        """One `mktemp`: stored in a variable, and that variable appended to `CLEANUP_PATHS` on the next line."""
-        holder = enclosing_simple(node)
-        word = _word_holding(holder, node) if holder is not None else None
-        if word is None:
-            return [Finding(node.line, node.col, "the result of `mktemp` is not stored in a variable")]
-        name = assigned_name(word)
-        if name == "RUN_LOG":
-            return []  # the run log is kept, not cleaned up (OBS-001)
-        made.add(name)
-        follower = next_statement(holder)
-        pattern = r'CLEANUP_PATHS\+=\(\s*"\$\{%s\}"\s*\)' % re.escape(name)
-        if follower is None or not any(re.fullmatch(pattern, w.text) for w in follower.assigns):
-            return [Finding(holder.line, holder.col, f"`{name}` is not added to CLEANUP_PATHS on the next line")]
-        return []
-
-    @staticmethod
-    def _stray_additions(tree: Outline, made: set) -> list[Finding]:
-        """An addition to `CLEANUP_PATHS` of something that is not the result of a `mktemp`."""
-        return [Finding(node.line, node.col, "only the result of a `mktemp` is added to CLEANUP_PATHS")
-                for node in tree.walk() for word in getattr(node, "assigns", ())
-                if word.text.startswith("CLEANUP_PATHS+=") and not made.intersection(re.findall(r"\$\{?(\w+)", word.text))]
-
 
 def _word_holding(holder, node):
-    """The assignment word of a statement that contains this command, or None."""
-    for w in assignment_words(holder):
-        last_line = w.line + w.text.count("\n")
-        if w.line == last_line:
-            inside = node.line == w.line and w.col < node.col < w.col + len(w.text.encode("utf-8"))
+    """The assignment word of a statement that contains this command.
+
+    The assignment word of a statement that contains this command, or
+    None.
+
+    Args:
+        holder: The enclosing statement.
+        node: The command.
+
+    Returns:
+        The word, or None.
+    """
+    for word in assignment_words(holder):
+        last_line = word.line + word.text.count("\n")
+        if word.line == last_line:
+            inside = (
+                node.line == word.line
+                and word.col
+                < node.col
+                < word.col + len(word.text.encode("utf-8"))
+            )
         else:
-            inside = w.line <= node.line <= last_line
+            inside = word.line <= node.line <= last_line
         if inside:
-            return w
+            return word
     return None
-
-
-class Err005(TreeRule):
-    """`rm -r` and `rm -rf` targets that contain a variable must use `${var:?}`."""
-
-    id = "BSH-ERR-005"
-    GUARDED = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*(\[[@*]\])?:\?")
-
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        """For each recursive `rm`, report an operand whose expansion can be empty. Only `${name:?message}` (or
-        `${name[@]:?message}` for an array), which stops the script when it is empty, is accepted."""
-        outcome = Outcome()
-        for node in calls(tree):
-            name, args = effective_command(node)
-            if name != "rm" or not self._recursive(args):
-                continue
-            outcome.applicable = True
-            for operand in self._operands(args):
-                finding = self._unguarded(operand)
-                if finding is not None:
-                    outcome.findings.append(finding)
-        return outcome
-
-    @staticmethod
-    def _recursive(args: list) -> bool:
-        return any(has_short_option(a, "r") or has_short_option(a, "R") or literal(a) == "--recursive" for a in args)
-
-    @staticmethod
-    def _operands(args: list) -> list:
-        """The arguments that are not options: everything after `--`, and any word that does not start with `-`."""
-        operands, ended = [], False
-        for a in args:
-            text = literal(a)
-            if not ended and text == "--":
-                ended = True
-            elif ended or text is None or not text.startswith("-"):
-                operands.append(a)
-        return operands
-
-    def _unguarded(self, operand) -> Optional[Finding]:
-        """The first expansion in an operand that is not written `${name:?message}`."""
-        for part in expansions(operand):
-            if not self.GUARDED.match(part.text):
-                return Finding(part.line, part.col, f"`{part.text}` can be empty; write `${{name:?message}}` so `rm -r` cannot reach `/`")
-        return None
-
-
-class Err006(TreeRule):
-    """No `|| true` or `|| :`. Tolerated failures use an explicit `if`."""
-
-    id = "BSH-ERR-006"
-
-    def check_tree(self, tree: Outline, source: SourceFile, config: Thresholds) -> Outcome:
-        outcome = Outcome()
-        for node in tree.walk():
-            if node.kind != "andor":
-                continue
-            for i, op in enumerate(node.ops):
-                if op != "||":
-                    continue
-                outcome.applicable = True
-                item = node.items[i + 1]
-                if item.kind == "simple" and not item.assigns and words_of(item) in (["true"], [":"]):
-                    outcome.findings.append(Finding(item.line, item.col, f"`|| {item.words_[0].text}` hides a failure"))
-        return outcome
-
-
-class Err007(Rule):
-    """`CLEANUP_PATHS` is declared at the top as `declare -a CLEANUP_PATHS=()`."""
-
-    id = "BSH-ERR-007"
-    DECLARATION = ["declare", "-a", "CLEANUP_PATHS=()"]
-
-    def check(self, source: SourceFile, config: Thresholds) -> Outcome:
-        tree = executable_tree(source)
-        if tree is None:
-            return Outcome()
-        if imports_runtime(tree):
-            return Outcome(True, [Finding(n.line, n.col, "CLEANUP_PATHS belongs to runtime.sh; do not declare it")
-                                  for n in tree.script.body if self._declares(n)])
-        return Outcome(True, self._declaration_findings(tree))
-
-    @staticmethod
-    def _declares(node) -> bool:
-        return node.kind == "simple" and any(assigned_name(w) == "CLEANUP_PATHS" for w in assignment_words(node))
-
-    def _declaration_findings(self, tree) -> list[Finding]:
-        """The first top-level statement that assigns `CLEANUP_PATHS` is the canonical declaration, or there is none."""
-        for node in tree.script.body:
-            if self._declares(node):
-                if words_of(node) == self.DECLARATION and not node.assigns:
-                    return []
-                return [Finding(node.line, node.col, "CLEANUP_PATHS is not declared as `declare -a CLEANUP_PATHS=()`")]
-        return [Finding(1, 1, "CLEANUP_PATHS is not declared at the top level")]

@@ -62,7 +62,7 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Namespace label keys, write `ENV KEY=value`, and declare an `ARG` in the stage that uses it | LABEL-001, ENV-001, ENV-002 |
 | Not make anything world-writable, use an absolute `WORKDIR`, set `WORKDIR` before relative paths, and not expose an administration port | MODE-001, MISC-001 to MISC-003 |
 
-**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `dockerfilecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker/`); a test fails if a table is edited by hand. While the checker is being built (phase D), the tables of families not yet built are edited by hand. Each such family moves to `rules.json` with its rules (delivery plan, section 3).
+**The rule tables are generated.** Each table between the `rules:begin` and `rules:end` markers is written from `dockerfilecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs` (from `docker/`); a test fails if a table is edited by hand. Every family is built, so every table is generated.
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding.
 

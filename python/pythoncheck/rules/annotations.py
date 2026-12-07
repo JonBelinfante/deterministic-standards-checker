@@ -1,0 +1,349 @@
+# python-kind: library
+"""The typing rules (TYPE).
+
+They judge the annotations of public functions, the forms of a type,
+type aliases, string annotations, type comments and optional parameters.
+"""
+
+__all__ = [
+    "NoAnyInSignatures",
+    "NoImplicitOptional",
+    "NoStringAnnotations",
+    "NoTypeComments",
+    "PublicParametersAnnotated",
+    "PublicReturnsAnnotated",
+    "RULES",
+]
+
+import ast
+
+from pythoncheck import literals, nodes, publicity, standard
+from pythoncheck.rules import base
+from pythoncheck.sources import Source
+
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+SELF_NAMES = ("self", "cls")
+TYPE_FACTORY_CALLS = frozenset({"TypeVar", "ParamSpec", "TypeVarTuple"})
+BUILTIN_TYPES = frozenset(
+    {"int", "str", "float", "bool", "bytes", "complex", "object", "list",
+     "dict", "set", "frozenset", "tuple", "type"}
+)
+ALIAS_BASES = standard.BARE_GENERICS | standard.TYPING_NAMES | {
+    "Literal", "Annotated", "ClassVar", "Final", "Awaitable", "Coroutine",
+    "AsyncIterator", "AsyncIterable", "MutableMapping", "MutableSequence",
+}
+
+
+def public_functions(tree: ast.Module) -> list[ast.AST]:
+    """List the public functions and methods of a module.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The public functions and methods of a module.
+    """
+    return [
+        item.node for item in publicity.definitions(tree)
+        if item.public and item.kind != "class"
+    ]
+
+
+def parameters(function: ast.AST) -> list[ast.arg]:
+    """List every parameter of a function, in the order written.
+
+    Args:
+        function: The function definition.
+
+    Returns:
+        Every parameter of a function, in the order written.
+    """
+    arguments = function.args
+    found = arguments.posonlyargs + arguments.args
+    found = found + [arguments.vararg] + arguments.kwonlyargs
+    return [item for item in found + [arguments.kwarg] if item is not None]
+
+
+class PublicParametersAnnotated(base.TreeRule):
+    """TYPE-001: a public function annotates every parameter."""
+
+    rule_id = "PYT-TYPE-001"
+    profiles = ("S", "L")
+
+    def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        """Report each parameter of a public function with no type.
+
+        A first `self` or `cls` is left out.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each parameter of a public function with no type.
+        """
+        found = []
+        for function in public_functions(tree):
+            items = parameters(function)
+            if items and items[0].arg in SELF_NAMES and (
+                items[0] in function.args.posonlyargs + function.args.args
+            ):
+                items = items[1:]
+            found += [
+                base.at_node(source, item, "a parameter with no annotation")
+                for item in items if item.annotation is None
+            ]
+        return base.Outcome(True, tuple(found))
+
+
+class PublicReturnsAnnotated(base.TreeRule):
+    """TYPE-002: every public function has a return annotation."""
+
+    rule_id = "PYT-TYPE-002"
+    profiles = ("S", "L")
+
+    def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        """Report each public function with no return annotation.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each public function with no return annotation.
+        """
+        return base.Outcome(True, tuple(
+            base.at_node(source, function, "a function with no return "
+                         "annotation")
+            for function in public_functions(tree)
+            if function.returns is None
+        ))
+
+
+def is_any(node: ast.AST) -> bool:
+    """Say whether a node is the name `Any`, or `typing.Any`.
+
+    Args:
+        node: The syntax node.
+
+    Returns:
+        True when a node is the name `Any`, or `typing.Any`.
+    """
+    if isinstance(node, ast.Name):
+        return node.id == "Any"
+    return isinstance(node, ast.Attribute) and node.attr == "Any"
+
+
+class NoAnyInSignatures(base.TreeRule):
+    """TYPE-003: no `Any` in the signature of a public function."""
+
+    rule_id = "PYT-TYPE-003"
+
+    def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        """Report each `Any` in a parameter or return annotation.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each `Any` in a parameter or return annotation.
+        """
+        found = []
+        for function in public_functions(tree):
+            roots = [i.annotation for i in parameters(function)]
+            roots.append(function.returns)
+            for root in filter(None, roots):
+                found += [
+                    base.at_node(source, part, "`Any` in a signature")
+                    for part in ast.walk(root) if is_any(part)
+                ]
+        return base.Outcome(True, tuple(found))
+
+
+def strings_to_judge(root: ast.AST) -> list[ast.Constant]:
+    """List the string constants of an annotation that name a type.
+
+    The strings inside `Literal[...]` and `Annotated[...]` are values,
+    and not types.
+
+    Args:
+        root: The root folder.
+
+    Returns:
+        The string constants of an annotation that name a type.
+    """
+    found = []
+    pending = [root]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, ast.Subscript) and nodes.call_name(
+            node.value
+        ) in ("Literal", "Annotated"):
+            continue
+        if nodes.is_text_constant(node):
+            found.append(node)
+        pending.extend(ast.iter_child_nodes(node))
+    return found
+
+
+def later_definitions(tree: ast.Module) -> dict[str, int]:
+    """Give the line where each module-level name is defined.
+
+    Args:
+        tree: The syntax tree of a file.
+
+    Returns:
+        The line where each module-level name is defined.
+    """
+    found: dict[str, int] = {}
+    for statement in tree.body:
+        if isinstance(statement, nodes.DEFINITIONS):
+            name = nodes.defined_names(ast.Module([statement], []))
+            found.update({item: statement.lineno for item in name})
+    return found
+
+
+class NoStringAnnotations(base.TreeRule):
+    """TYPE-006: no string annotation, but for a name defined later."""
+
+    rule_id = "PYT-TYPE-006"
+
+    def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        """Report a string annotation that names something not defined.
+
+        Each name in the annotation must be defined further down in the
+        file.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            Each string annotation whose names are not all defined
+            further down in the file.
+        """
+        defined = later_definitions(tree)
+        found = []
+        for root in nodes.all_annotations(tree):
+            for text in strings_to_judge(root):
+                wanted = literals.expression_names(text.value)
+                if not wanted or any(
+                    defined.get(name, 0) <= text.lineno for name in wanted
+                ):
+                    found.append(base.at_node(
+                        source, text, "a string annotation"))
+        return base.Outcome(True, tuple(found))
+
+
+class NoTypeComments(base.TokenRule):
+    """TYPE-007: no `# type:` comment."""
+
+    rule_id = "PYT-TYPE-007"
+
+    def check_tokens(
+        self, found: tuple[object, ...], source: Source
+    ) -> base.Outcome:
+        """Report each comment that starts with `type:`.
+
+        Args:
+            found: The tokens of the file.
+            source: The file being judged.
+
+        Returns:
+            Each comment that starts with `type:`.
+        """
+        return base.Outcome(True, tuple(
+            base.at_token(token, "a `# type:` comment")
+            for token in found
+            if token.kind == "COMMENT"
+            and token.text.lstrip("#").strip().startswith("type:")
+        ))
+
+
+def is_none_default(default: ast.AST | None) -> bool:
+    """Say whether a default is the constant `None`.
+
+    Args:
+        default: The value to use when there is none.
+
+    Returns:
+        True when a default is the constant `None`.
+    """
+    return isinstance(default, ast.Constant) and default.value is None
+
+
+def accepts_none(annotation: ast.AST) -> bool:
+    """Say whether an annotation lists `None`, as in `str | None`.
+
+    Args:
+        annotation: The annotation.
+
+    Returns:
+        True when an annotation lists `None`, as in `str | None`.
+    """
+    return any(
+        isinstance(part, ast.Constant) and part.value is None
+        for part in ast.walk(annotation)
+    )
+
+
+def defaulted(
+    function: ast.AST,
+) -> list[tuple[ast.arg, ast.AST | None]]:
+    """List the parameters of a function with their defaults.
+
+    Args:
+        function: The function definition.
+
+    Returns:
+        The parameters of a function with their defaults.
+    """
+    arguments = function.args
+    positional = arguments.posonlyargs + arguments.args
+    pairs = list(
+        zip(reversed(positional), reversed(arguments.defaults), strict=False)
+    )
+    return pairs + list(
+        zip(arguments.kwonlyargs, arguments.kw_defaults, strict=False)
+    )
+
+
+class NoImplicitOptional(base.TreeRule):
+    """TYPE-008: a parameter that defaults to `None` lists `None`."""
+
+    rule_id = "PYT-TYPE-008"
+
+    def check_tree(self, tree: ast.Module, source: Source) -> base.Outcome:
+        """Report a bare `None` default that the annotation forbids.
+
+        The annotation does not list `None`.
+
+        Args:
+            tree: The syntax tree of a file.
+            source: The file being judged.
+
+        Returns:
+            An annotated parameter that defaults to a bare `None`.
+        """
+        found = []
+        for function in ast.walk(tree):
+            if not isinstance(function, FUNCTIONS):
+                continue
+            found += [
+                base.at_node(source, item, "an implicit optional parameter")
+                for item, default in defaulted(function)
+                if is_none_default(default) and item.annotation is not None
+                and not accepts_none(item.annotation)
+            ]
+        return base.Outcome(True, tuple(found))
+
+
+RULES = (
+    PublicParametersAnnotated,
+    PublicReturnsAnnotated,
+    NoAnyInSignatures,
+    NoStringAnnotations,
+    NoTypeComments,
+    NoImplicitOptional,
+)

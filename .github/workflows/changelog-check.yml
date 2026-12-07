@@ -4,7 +4,7 @@ name: changelog-check
 # same flavour's CHANGELOG.md must change too (tools/changelog_check.py).
 on:
   pull_request:
-    paths: ["bash/testdata/golden/**", "docker-compose/testdata/golden/**", "docker/testdata/golden/**", "tools/changelog_check.py", ".github/workflows/changelog-check.yml"]
+    paths: ["bash/testdata/golden/**", "docker-compose/testdata/golden/**", "docker/testdata/golden/**", "python/testdata/golden/**", "tools/changelog_check.py", ".github/workflows/changelog-check.yml"]
   workflow_dispatch:
 
 concurrency:

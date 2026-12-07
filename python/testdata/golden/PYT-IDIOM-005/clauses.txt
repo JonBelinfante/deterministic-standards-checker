@@ -1,0 +1,8 @@
+IDIOM-005.c1	`isinstance` is allowed.	isinstance	type_equals
+IDIOM-005.c2	`type(x) is T` is allowed.	type_is	type_equals
+IDIOM-005.c3	A three-argument `type` call is allowed.	type_with_three_arguments	type_equals
+IDIOM-005.c4	A comparison without `type` is allowed.	a_name_called_type_later	type_equals
+IDIOM-005.c5	`type(x) == T` fails.	isinstance	type_equals
+IDIOM-005.c6	`type(x) != T` fails.	isinstance	type_not_equal
+IDIOM-005.c7	`T == type(x)` fails.	isinstance	type_on_the_right
+IDIOM-005.c8	`type(a) == type(b)` fails.	isinstance	type_of_two_values

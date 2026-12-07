@@ -1,9 +1,15 @@
-"""The input files (P2-1, P2-2; PRD section 10): root-relative paths, byte order, repeats, the kind line, and refusals.
-Each test writes into its own temporary directory."""
-import os
+# python-kind: test
+"""The input files (P2-1, P2-2; PRD section 10).
+
+It covers root-relative paths, byte order, repeats, the kind line, and
+refusals. Each test writes into its own temporary directory.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from composecheck import sources
 from composecheck.exits import InputError
@@ -39,7 +45,7 @@ class TheSources(unittest.TestCase):
 
     def test_an_absolute_path_outside_the_root_is_refused(self):
         with self.assertRaises(InputError):
-            sources.load(self.root, [os.path.abspath(__file__)])
+            sources.load(self.root, [str(Path(__file__).resolve())])
 
     def test_a_symlink_that_leaves_the_root_is_refused(self):
         outside = tempfile.TemporaryDirectory()
@@ -60,10 +66,13 @@ class TheSources(unittest.TestCase):
         for name in names:
             self.write(name)
         found = sources.load(self.root, names)
-        self.assertEqual([source.path for source in found], ["B.yaml", "a.yaml", "b.yaml", "é.yaml"])
+        self.assertEqual(
+            [source.path for source in found],
+            ["B.yaml", "a.yaml", "b.yaml", "é.yaml"]
+        )
 
     def test_subfolder_paths_use_forward_slashes(self):
-        name = self.write(os.path.join("sub", "dir", "c.yaml"))
+        name = self.write(str(Path("sub", "dir", "c.yaml")))
         [source] = sources.load(self.root, [name])
         self.assertEqual(source.path, "sub/dir/c.yaml")
 
@@ -84,7 +93,10 @@ class TheSources(unittest.TestCase):
                 self.assertEqual(source.kind, kind)
 
     def test_the_env_file_must_exist_and_be_inside_the_root(self):
-        self.assertEqual(sources.require_env_file(self.root, self.write(".env", b"A=1\n")), ".env")
+        self.assertEqual(
+            sources.require_env_file(self.root, self.write(".env", b"A=1\n")),
+            ".env"
+        )
         with self.assertRaises(InputError):
             sources.require_env_file(self.root, "missing.env")
         with self.assertRaises(InputError):
@@ -94,7 +106,3 @@ class TheSources(unittest.TestCase):
         name = self.write("bad.yaml", b"\xff\xfe")
         [source] = sources.load(self.root, [name])
         self.assertIsNone(source.text)
-
-
-if __name__ == "__main__":
-    unittest.main()

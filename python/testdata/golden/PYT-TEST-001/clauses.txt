@@ -1,0 +1,12 @@
+TEST-001.c1	A class with `match=` is allowed.	a_class_and_match	no_match
+TEST-001.c2	A tuple of classes with `match=` is allowed.	a_tuple_and_match	a_tuple_with_exception
+TEST-001.c3	Keywords that are passed on are allowed.	hidden_keywords	no_match
+TEST-001.c4	A `raises` of another name is allowed.	another_call	exception
+TEST-001.c5	An imported `raises` with `match=` is allowed.	an_imported_raises	an_imported_raises
+TEST-001.c6	A library is not judged.	a_library	exception
+TEST-001.c7	`Exception` fails.	a_class_and_match	exception
+TEST-001.c8	`BaseException` fails.	a_class_and_match	base_exception
+TEST-001.c9	A call with no `match=` fails.	a_class_and_match	no_match
+TEST-001.c10	A tuple with `Exception` fails.	a_class_and_match	a_tuple_with_exception
+TEST-001.c11	An imported `raises` with no `match=` fails.	a_class_and_match	an_imported_raises
+TEST-001.c12	Another keyword is not `match=`.	a_class_and_match	a_match_on_another_keyword

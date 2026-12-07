@@ -1,0 +1,12 @@
+RE-002.c1	A raw string is allowed.	a_raw_string	a_plain_string
+RE-002.c2	A raw bytes literal is allowed.	a_raw_bytes	a_bytes_string
+RE-002.c3	An upper-case `R` is allowed.	an_upper_case_prefix	a_plain_string
+RE-002.c4	A raw constant is allowed.	a_raw_constant	a_plain_constant
+RE-002.c5	A raw string with a second part is allowed.	a_raw_string_with_a_second_part	a_plain_string
+RE-002.c6	An f-string is left to RE-001.	an_f_string_is_for_re_001	a_plain_string
+RE-002.c7	A string with an escaped backslash fails.	a_raw_string	an_escaped_backslash
+RE-002.c8	A plain string fails.	a_raw_string	a_plain_string
+RE-002.c9	A bytes string fails.	a_raw_string	a_bytes_string
+RE-002.c10	A plain constant fails.	a_raw_string	a_plain_constant
+RE-002.c11	A string in a `match` fails.	a_raw_string	a_match
+RE-002.c12	A string with the `u` prefix fails.	a_raw_string	a_unicode_prefix

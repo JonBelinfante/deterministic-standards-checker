@@ -1,0 +1,10 @@
+IMP-007.c1	A type-checking block of imports is allowed.	imports_only	a_call
+IMP-007.c2	A call in the block fails.	imports_only	a_call
+IMP-007.c3	An assignment in the block fails.	imports_only	an_assignment
+IMP-007.c4	A `pass` in the block fails.	imports_only	a_pass
+IMP-007.c5	A function in the block fails.	imports_only	a_function
+IMP-007.c6	Code in the `else` of the block fails.	imports_only	code_in_the_else
+IMP-007.c7	The form `typing.TYPE_CHECKING` is a block too.	the_attribute_form	the_attribute_form_with_code
+IMP-007.c8	Another `if` may hold code.	another_if_may_hold_code	an_assignment
+IMP-007.c9	Every statement is reported.	imports_only	every_statement_is_reported
+IMP-007.c10	A file with no block has nothing to judge.	no_block	an_assignment

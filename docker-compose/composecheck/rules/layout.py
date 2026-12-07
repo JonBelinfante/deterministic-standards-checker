@@ -1,29 +1,49 @@
-"""LAYOUT rules: the canonical order of the top-level sections (LAYOUT-001) and of a service's keys (LAYOUT-002)
-(PRD section 14; decision 008). A key that is not in the list may appear anywhere."""
-from typing import Callable, Optional
+# python-kind: library
+"""LAYOUT rules: the canonical order of sections and keys.
 
-from ..standard import EXTENSION_PREFIX, SERVICE_ORDER, TOP_LEVEL_ORDER
-from ..sources import SourceFile
-from ..yaml.tree import Mapping
-from .base import Finding, Outcome, Rule, ServiceRule, TreeRule
+LAYOUT-001 orders the top-level sections and LAYOUT-002 the keys of a
+service (PRD section 14; decision 008). A key that is not in the list
+may appear anywhere.
+"""
+
+from __future__ import annotations
+
+__all__ = ["Layout001", "Layout002"]
+
+from collections.abc import Callable
+
+from composecheck.rules.base import Finding, Outcome, ServiceRule, TreeRule
+from composecheck.sources import SourceFile
+from composecheck.standard import (
+    EXTENSION_PREFIX,
+    SERVICE_ORDER,
+    TOP_LEVEL_ORDER,
+)
+from composecheck.yaml.tree import Mapping, Node
 
 
-def _out_of_order(entries, rank: Callable[[str], Optional[int]]):
-    """Each (key, name) whose rank is lower than a rank already seen, with the key it should come before."""
+def _out_of_order(
+    mapping: Mapping, rank: Callable[[str], int | None]
+) -> list[Finding]:
+    # A finding for each key whose rank is lower than a rank already
+    # seen, naming the key it should come before.
     found = []
-    highest = None  # (rank, name) of the latest-ranked key so far
-    for key, name in entries:
-        position = rank(name)
+    # The rank and name of the latest-ranked key so far.
+    highest: tuple[int, str] | None = None
+    for key, _ in mapping.entries:
+        position = rank(key.value)
         if position is None:
             continue
         if highest is not None and position < highest[0]:
-            found.append((key, name, highest[1]))
+            detail = f"`{key.value}` must come before `{highest[1]}`"
+            found.append(Finding(key.line, key.column, detail))
         elif highest is None or position > highest[0]:
-            highest = (position, name)
+            highest = (position, key.value)
     return found
 
 
-def _top_rank(name: str) -> Optional[int]:
+def _top_rank(name: str) -> int | None:
+    # Where a top-level key belongs.
     if name.startswith(EXTENSION_PREFIX):
         return 0
     if name in TOP_LEVEL_ORDER:
@@ -31,36 +51,53 @@ def _top_rank(name: str) -> Optional[int]:
     return None
 
 
-def _service_rank(name: str) -> Optional[int]:
+def _service_rank(name: str) -> int | None:
+    # Where a key of a service belongs.
     if name in SERVICE_ORDER:
         return SERVICE_ORDER.index(name) + 1
     return None
 
 
 class Layout001(TreeRule):
-    """The top-level keys that are present appear in the order services, networks, volumes, configs, secrets, with
-    the `x-` keys first."""
+    """The top-level keys that are present are in the standard's order.
 
-    id = "CMP-LAYOUT-001"
+    The order is services, networks, volumes, configs, secrets, with the
+    `x-` keys first.
+    """
 
-    def check_tree(self, tree, source: SourceFile) -> Outcome:
+    rule_id = "CMP-LAYOUT-001"
+
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the order of the top-level keys.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         if not isinstance(tree, Mapping):
             return Outcome(True)
-        entries = [(key, key.value) for key, _ in tree.entries]
-        return Outcome(True, [
-            Finding(key.line, key.column, f"`{name}` must come before `{earlier}`")
-            for key, name, earlier in _out_of_order(entries, _top_rank)
-        ])
+        return Outcome(True, _out_of_order(tree, _top_rank))
 
 
 class Layout002(ServiceRule):
-    """The keys of a service that are present appear in the order of the standard's list."""
+    """The keys of a service are in the order of the standard's list."""
 
-    id = "CMP-LAYOUT-002"
+    rule_id = "CMP-LAYOUT-002"
 
-    def check_service(self, name, service, source: SourceFile) -> Outcome:
-        entries = [(key, key.value) for key, _ in service.entries]
-        return Outcome(True, [
-            Finding(key.line, key.column, f"`{key_name}` must come before `{earlier}`")
-            for key, key_name, earlier in _out_of_order(entries, _service_rank)
-        ])
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the order of the keys of one service.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, _out_of_order(service, _service_rank))

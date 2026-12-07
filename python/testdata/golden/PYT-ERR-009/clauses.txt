@@ -1,0 +1,8 @@
+ERR-009.c1	A raise is allowed.	a_raise	an_assert
+ERR-009.c2	A file with no `assert` is allowed.	no_assert	an_assert
+ERR-009.c3	An `assert` in a test is allowed.	an_assert_in_a_test	an_assert
+ERR-009.c4	An `assert` in a library fails.	a_raise	an_assert
+ERR-009.c5	An `assert` with a message fails.	a_raise	an_assert_with_a_message
+ERR-009.c6	An `assert` at module level fails.	a_raise	an_assert_at_module_level
+ERR-009.c7	An `assert` in a method fails.	a_raise	an_assert_in_a_method
+ERR-009.c8	An `assert` in a script fails.	a_raise	an_assert_in_a_script

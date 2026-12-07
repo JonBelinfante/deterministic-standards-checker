@@ -1,261 +1,436 @@
-"""Version 2 clauses for CFG, ERR, OBS and SEC (the rules not already in v2_01). Row: rule, 0, what that part of the
-rule text requires, a passing sample, a failing sample."""
+# python-kind: library
+"""Clauses for CFG, ERR, OBS and SEC.
+
+Version 2 clauses for CFG, ERR, OBS and SEC (the rules not already in
+v2_01). Row: rule, 0, what that part of the rule text requires, a
+passing sample, a failing sample.
+"""
+
+__all__ = ["CLAUSES"]
+
+CFG_002 = "CFG-002"
+IMPORTS_ONLY = "imports-only"
+PLAIN_READ = "plain-read"
+CFG_003 = "CFG-003"
+PLAIN_WORDS = "plain-words"
+URL = "url"
+FILE_NAMES = "file-names"
+HOSTNAME = "hostname"
+CFG_004 = "CFG-004"
+FIXED_DIRECTORY = "fixed-directory"
+VARIABLES_ARE_NOT_CONSTANTS = "variables-are-not-constants"
+CFG_005 = "CFG-005"
+TOP_LEVEL_CONSTANT = "top-level-constant"
+READS_HOME = "reads-home"
+CFG_006 = "CFG-006"
+CHECKED_FIRST = "checked-first"
+NEVER_CHECKED = "never-checked"
+ARITHMETIC_AFTER_CHECK = "arithmetic-after-check"
+
 CLAUSES = [
-    # CFG-002: environment values are imported once, near the top, as `readonly NAME="${NAME:-default}"`.
-    ("CFG-002", 0, "Imports written `readonly NAME=\"${NAME:-default}\"` are accepted.", "imports-only", "not-readonly-import"),
-    ("CFG-002", 0, "An import that is not `readonly` is reported.", "imports-only", "not-readonly-import"),
-    ("CFG-002", 0, "A default that runs a command is reported; it must be a literal or another environment value.", "imports-only", "default-is-a-command"),
-    ("CFG-002", 0, "A default that is another environment value with its own default (`${TMPDIR:-/tmp}`) is accepted.", "import-with-a-second-variable-default", "default-is-a-command"),
-    ("CFG-002", 0, "Any other read of an environment variable at the top level is reported.", "imports-only", "plain-read"),
-    ("CFG-002", 0, "A read inside a command substitution at the top level counts as well.", "imports-only", "command-substitution-reads-count"),
-    ("CFG-002", 0, "Reading a name the script has already set is not a read of the environment.", "reads-of-names-the-script-set-are-fine", "plain-read"),
-    ("CFG-002", 0, "Names that Bash provides, such as `BASH_VERSINFO` and `PWD`, are not environment reads.", "bash-provided-names", "plain-read"),
-    ("CFG-002", 0, "The variable of a top-level loop is set by the loop and may be read.", "loop-variable-is-set-by-the-loop", "plain-read"),
-    ("CFG-002", 0, "Function bodies are left to CFG-005.", "function-bodies-are-not-this-rules-business", "plain-read"),
+    # CFG-002: environment values are imported once, near the top, as
+    # `readonly NAME="${NAME:-default}"`.
+    (
+        CFG_002, 0,
+        "Imports written `readonly NAME=\"${NAME:-default}\"` are accepted.",
+        IMPORTS_ONLY,
+        "not-readonly-import",
+    ),
+    (
+        CFG_002, 0,
+        "An import that is not `readonly` is reported.",
+        IMPORTS_ONLY,
+        "not-readonly-import",
+    ),
+    (
+        CFG_002, 0,
+        "A default that runs a command is reported; it must be a literal or "
+        "another environment value.",
+        IMPORTS_ONLY,
+        "default-is-a-command",
+    ),
+    (
+        CFG_002, 0,
+        "A default that is another environment value with its own default "
+        "(`${TMPDIR:-/tmp}`) is accepted.",
+        "import-with-a-second-variable-default",
+        "default-is-a-command",
+    ),
+    (
+        CFG_002, 0,
+        "Any other read of an environment variable at the top level is "
+        "reported.",
+        IMPORTS_ONLY,
+        PLAIN_READ,
+    ),
+    (
+        CFG_002, 0,
+        "A read inside a command substitution at the top level counts as "
+        "well.",
+        IMPORTS_ONLY,
+        "command-substitution-reads-count",
+    ),
+    (
+        CFG_002, 0,
+        "Reading a name the script has already set is not a read of the "
+        "environment.",
+        "reads-of-names-the-script-set-are-fine",
+        PLAIN_READ,
+    ),
+    (
+        CFG_002, 0,
+        "Names that Bash provides, such as `BASH_VERSINFO` and `PWD`, are "
+        "not environment reads.",
+        "bash-provided-names",
+        PLAIN_READ,
+    ),
+    (
+        CFG_002, 0,
+        "The variable of a top-level loop is set by the loop and may be read.",
+        "loop-variable-is-set-by-the-loop",
+        PLAIN_READ,
+    ),
+    (
+        CFG_002, 0,
+        "Function bodies are left to CFG-005.",
+        "function-bodies-are-not-this-rules-business",
+        PLAIN_READ,
+    ),
     # CFG-003 (a risky rule): no literal URL, IP address or host name.
-    ("CFG-003", 0, "A URL with a scheme in an argument is reported.", "plain-words", "url"),
-    ("CFG-003", 0, "A URL with another scheme, such as `ssh://`, is reported.", "plain-words", "other-schemes"),
-    ("CFG-003", 0, "An IPv4 address is reported.", "version-number-three-parts", "ip-address"),
-    ("CFG-003", 0, "Four numbers separated by dots where a number is above 255 are not an address.", "bad-octets-are-not-an-address", "ip-address"),
-    ("CFG-003", 0, "A host name whose last part is a known top-level domain is reported.", "file-names", "hostname"),
-    ("CFG-003", 0, "A host name with a `user@` in front is reported.", "file-names", "host-with-user"),
-    ("CFG-003", 0, "A host name with a `:port` after it is reported.", "file-names", "host-with-port"),
-    ("CFG-003", 0, "A host name with a path after it is reported.", "file-names", "host-with-path"),
-    ("CFG-003", 0, "A name whose last part is not on the pinned list of endings is not a host name.", "host-name-with-unlisted-ending", "hostname"),
-    ("CFG-003", 0, "File names such as `report.txt` are not host names.", "file-names-are-not-host-names", "hostname"),
-    ("CFG-003", 0, "`localhost`, `127.0.0.1` and `::1` are allowed.", "local-addresses", "local-and-remote"),
-    ("CFG-003", 0, "The loopback forms with a port or brackets are allowed.", "loopback-forms", "local-and-remote"),
-    ("CFG-003", 0, "A literal in a constant is checked as well as one in an argument.", "constant-localhost", "constant-url"),
-    ("CFG-003", 0, "An address inside a double-quoted string is reported.", "plain-words", "address-in-a-double-quoted-string"),
-    ("CFG-003", 0, "Comments and here-document bodies are not arguments and are not checked.", "comment-and-here-document", "url"),
-    ("CFG-003", 0, "The same holds when comments and here-documents are written together.", "comments-and-here-documents-are-not-arguments", "url"),
-    ("CFG-003", 0, "An IPv6 address inside a URL is reported, and `[::1]` is allowed.", "plain-words", "ipv6-in-a-url"),
-    # CFG-004 (a risky rule): no absolute path literal assigned to a `readonly` constant.
-    ("CFG-004", 0, "A fixed absolute path assigned to a constant is reported.", "relative-and-computed-paths", "fixed-directory"),
-    ("CFG-004", 0, "The plain-text default inside an import (`${DIR:-/var/log}`) is checked.", "relative-default", "fixed-default"),
-    ("CFG-004", 0, "`/dev/null`, `/dev/stdin`, `/dev/stdout`, `/dev/stderr` and `/tmp` itself are allowed.", "allowed-paths", "tmp-subdirectory"),
-    ("CFG-004", 0, "The `/dev` paths are allowed.", "dev-paths", "fixed-directory"),
-    ("CFG-004", 0, "A path under `/tmp`, such as `/tmp/app`, is reported.", "allowed-paths", "tmp-subdirectory"),
-    ("CFG-004", 0, "Ordinary variables, not made constant, are not covered.", "variables-are-not-constants", "fixed-directory"),
-    ("CFG-004", 0, "`declare -r` makes a constant, and its fixed path is reported.", "variables-are-not-constants", "declare-r-constant"),
-    ("CFG-004", 0, "`typeset -r` makes a constant, and its fixed path is reported.", "variables-are-not-constants", "typeset-r-constant"),
-    ("CFG-004", 0, "A variable that is set and later made `readonly` is a constant, and its fixed path is reported.", "variables-are-not-constants", "assigned-then-readonly"),
-    ("CFG-004", 0, "`declare` without `-r`, and a name whose last value before `readonly` is not a fixed path, are not reported.", "declare-without-r-and-reassigned", "assigned-then-readonly"),
-    ("CFG-004", 0, "Variables assigned inside functions are not constants.", "only-constants-are-checked", "fixed-directory"),
+    (
+        CFG_003, 0,
+        "A URL with a scheme in an argument is reported.",
+        PLAIN_WORDS,
+        URL,
+    ),
+    (
+        CFG_003, 0,
+        "A URL with another scheme, such as `ssh://`, is reported.",
+        PLAIN_WORDS,
+        "other-schemes",
+    ),
+    (
+        CFG_003, 0,
+        "An IPv4 address is reported.",
+        "version-number-three-parts",
+        "ip-address",
+    ),
+    (
+        CFG_003, 0,
+        "Four numbers separated by dots where a number is above 255 are not "
+        "an address.",
+        "bad-octets-are-not-an-address",
+        "ip-address",
+    ),
+    (
+        CFG_003, 0,
+        "A host name whose last part is a known top-level domain is reported.",
+        FILE_NAMES,
+        HOSTNAME,
+    ),
+    (
+        CFG_003, 0,
+        "A host name with a `user@` in front is reported.",
+        FILE_NAMES,
+        "host-with-user",
+    ),
+    (
+        CFG_003, 0,
+        "A host name with a `:port` after it is reported.",
+        FILE_NAMES,
+        "host-with-port",
+    ),
+    (
+        CFG_003, 0,
+        "A host name with a path after it is reported.",
+        FILE_NAMES,
+        "host-with-path",
+    ),
+    (
+        CFG_003, 0,
+        "A name whose last part is not on the pinned list of endings is not "
+        "a host name.",
+        "host-name-with-unlisted-ending",
+        HOSTNAME,
+    ),
+    (
+        CFG_003, 0,
+        "File names such as `report.txt` are not host names.",
+        "file-names-are-not-host-names",
+        HOSTNAME,
+    ),
+    (
+        CFG_003, 0,
+        "`localhost`, `127.0.0.1` and `::1` are allowed.",
+        "local-addresses",
+        "local-and-remote",
+    ),
+    (
+        CFG_003, 0,
+        "The loopback forms with a port or brackets are allowed.",
+        "loopback-forms",
+        "local-and-remote",
+    ),
+    (
+        CFG_003, 0,
+        "A literal in a constant is checked as well as one in an argument.",
+        "constant-localhost",
+        "constant-url",
+    ),
+    (
+        CFG_003, 0,
+        "An address inside a double-quoted string is reported.",
+        PLAIN_WORDS,
+        "address-in-a-double-quoted-string",
+    ),
+    (
+        CFG_003, 0,
+        "Comments and here-document bodies are not arguments and are not "
+        "checked.",
+        "comment-and-here-document",
+        URL,
+    ),
+    (
+        CFG_003, 0,
+        "The same holds when comments and here-documents are written "
+        "together.",
+        "comments-and-here-documents-are-not-arguments",
+        URL,
+    ),
+    (
+        CFG_003, 0,
+        "An IPv6 address inside a URL is reported, and `[::1]` is allowed.",
+        PLAIN_WORDS,
+        "ipv6-in-a-url",
+    ),
+    # CFG-004 (a risky rule): no absolute path literal assigned to a
+    # `readonly` constant.
+    (
+        CFG_004, 0,
+        "A fixed absolute path assigned to a constant is reported.",
+        "relative-and-computed-paths",
+        FIXED_DIRECTORY,
+    ),
+    (
+        CFG_004, 0,
+        "The plain-text default inside an import (`${DIR:-/var/log}`) is "
+        "checked.",
+        "relative-default",
+        "fixed-default",
+    ),
+    (
+        CFG_004, 0,
+        "`/dev/null`, `/dev/stdin`, `/dev/stdout`, `/dev/stderr` and `/tmp` "
+        "itself are allowed.",
+        "allowed-paths",
+        "tmp-subdirectory",
+    ),
+    (
+        CFG_004, 0,
+        "The `/dev` paths are allowed.",
+        "dev-paths",
+        FIXED_DIRECTORY,
+    ),
+    (
+        CFG_004, 0,
+        "A path under `/tmp`, such as `/tmp/app`, is reported.",
+        "allowed-paths",
+        "tmp-subdirectory",
+    ),
+    (
+        CFG_004, 0,
+        "Ordinary variables, not made constant, are not covered.",
+        VARIABLES_ARE_NOT_CONSTANTS,
+        FIXED_DIRECTORY,
+    ),
+    (
+        CFG_004, 0,
+        "`declare -r` makes a constant, and its fixed path is reported.",
+        VARIABLES_ARE_NOT_CONSTANTS,
+        "declare-r-constant",
+    ),
+    (
+        CFG_004, 0,
+        "`typeset -r` makes a constant, and its fixed path is reported.",
+        VARIABLES_ARE_NOT_CONSTANTS,
+        "typeset-r-constant",
+    ),
+    (
+        CFG_004, 0,
+        "A variable that is set and later made `readonly` is a constant, and "
+        "its fixed path is reported.",
+        VARIABLES_ARE_NOT_CONSTANTS,
+        "assigned-then-readonly",
+    ),
+    (
+        CFG_004, 0,
+        "`declare` without `-r`, and a name whose last value before "
+        "`readonly` is not a fixed path, are not reported.",
+        "declare-without-r-and-reassigned",
+        "assigned-then-readonly",
+    ),
+    (
+        CFG_004, 0,
+        "Variables assigned inside functions are not constants.",
+        "only-constants-are-checked",
+        FIXED_DIRECTORY,
+    ),
     # CFG-005: functions do not read the environment directly.
-    ("CFG-005", 0, "A name set at the top level may be read inside a function.", "top-level-constant", "reads-home"),
-    ("CFG-005", 0, "A name that is not set in the script, such as `${HOME}`, is a read of the environment and is reported.", "top-level-constant", "reads-home"),
-    ("CFG-005", 0, "A default does not make it local: `${TMPDIR:-/tmp}` is still reported.", "top-level-constant", "tmpdir-default"),
-    ("CFG-005", 0, "A local, a loop variable or a `read` target of the function may be read.", "locals-loop-variables-and-read-targets", "reads-home"),
-    ("CFG-005", 0, "A variable the function sets without `local` may be read by that function.", "variable-set-without-local-in-the-same-function", "reads-home"),
-    ("CFG-005", 0, "A name set by a different function does not count.", "variable-set-without-local-in-the-same-function", "set-by-another-function-is-not-this-ones"),
-    ("CFG-005", 0, "A read inside a here-document body in a function is reported.", "top-level-constant", "here-document-in-a-function"),
-    ("CFG-005", 0, "Positional and special parameters, `FUNCNAME` and `LINENO` are provided by Bash and may be read.", "special-parameters", "reads-home"),
-    ("CFG-005", 0, "`EPOCHREALTIME` and `EPOCHSECONDS`, which Bash provides, may be read.", "epoch-clock", "reads-home"),
-    ("CFG-005", 0, "A script with no functions has nothing to check.", "no-functions", "reads-home"),
-    ("CFG-005", 0, 'The file `runtime.sh` may read `SCRIPT_NAME`, which the importing script declares (decision 023).', "runtime", "reads-home"),
-    # CFG-006 (a risky rule): numeric values are checked before first use.
-    ("CFG-006", 0, "An option value used before it is checked is reported.", "checked-first", "used-before-check"),
-    ("CFG-006", 0, "An option value that is never checked is reported.", "checked-first", "never-checked"),
-    ("CFG-006", 0, "An environment value used without a check in `check_environment` is reported.", "env-checked", "env-unchecked"),
-    ("CFG-006", 0, "A check written as a `[[ =~ ${INTEGER_PATTERN} ]]` test counts.", "check-by-pattern", "never-checked"),
-    ("CFG-006", 0, "Copying a value to another name is not a use.", "copy-is-not-a-use", "never-checked"),
-    ("CFG-006", 0, "Using the value in arithmetic is a use.", "arithmetic-after-check", "arithmetic-use"),
-    ("CFG-006", 0, "Using the value inside `$(( ))` is a use as well, with or without `${ }`.", "arithmetic-after-check", "arithmetic-expansion"),
-    ("CFG-006", 0, "Arithmetic on the right of an assignment is a use.", "arithmetic-after-check", "arithmetic-in-an-assignment"),
-    ("CFG-006", 0, "A check in only one branch counts.", "check-in-one-branch", "env-unchecked"),
-    ("CFG-006", 0, "The ending of the name may be in any case.", "lower-case-name-checked", "lower-case-name-unchecked"),
-    ("CFG-006", 0, "Only names ending `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` or `_PERCENT` are covered.", "other-names", "never-checked"),
-    ("CFG-006", 0, "An imported value with another name is not tracked.", "other-names-are-not-tracked", "never-checked"),
-    ("CFG-006", 0, "Each of the nine endings is covered: `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` and `_PERCENT`.", "checked-first", "all-nine-endings"),
-    # CFG-007: required environment values are checked in `check_environment`.
-    ("CFG-007", 0, "A required value that `check_environment` tests with `[[ -z ]]` and `die 2` is accepted.", "checked-and-called", "not-checked"),
-    ("CFG-007", 0, "A required value that is not tested in `check_environment` is reported.", "checked-and-called", "not-checked"),
-    ("CFG-007", 0, "The message must be exactly `NAME must be set`.", "checked-and-called", "wrong-message"),
-    ("CFG-007", 0, "`main` must call `check_environment`.", "checked-and-called", "never-called"),
-    ("CFG-007", 0, "The call must come after the argument loop.", "checked", "called-before-arguments"),
-    ("CFG-007", 0, "A value with a default is not required.", "defaults-are-not-required-values", "not-checked"),
-    ("CFG-007", 0, "`CONFIG_FILE` is optional and needs no check.", "config-file-is-optional", "not-checked"),
-    ("CFG-007", 0, "A script with a check and no `main` is left to STX-003.", "no-main", "never-called"),
-        # CFG-008: reading a configuration file.
-    ("CFG-008", 0, "The two canonical lines, in the right place, are accepted.", "canonical-lines", "source-without-declaration"),
-    ("CFG-008", 0, "A `source` of the configuration file without the `CONFIG_FILE` declaration is reported.", "canonical-lines", "source-without-declaration"),
-    ("CFG-008", 0, "`CONFIG_FILE` declared after other imports is reported.", "canonical-lines", "after-other-imports"),
-    ("CFG-008", 0, "Any other `source` is reported.", "canonical-lines", "other-source"),
-    ("CFG-008", 0, "The `.` command is reported as well.", "canonical-lines", "dot-command"),
-    ("CFG-008", 0, "A `CONFIG_FILE` that is declared and never read is reported.", "canonical-lines", "declared-but-never-read"),
-    ("CFG-008", 0, "A load line that is not exactly the canonical one is reported.", "canonical-lines", "other-text-in-the-load-line"),
-    ("CFG-008", 0, "A library import is left to LIB-001.", "library-import-is-lib-001s", "other-source"),
-    ("CFG-008", 0, "A script that reads no configuration file is not affected.", "no-configuration-file", "source-without-declaration"),
-    ("CFG-008", 0, "A script with nothing to source has nothing to check.", "nothing-to-check", "source-without-declaration"),
-    # ERR-001: the first statement is `set -Eeuo pipefail`.
-    ("ERR-001", 0, "`set -Eeuo pipefail` as the first statement is accepted.", "strict-mode-first", "missing"),
-    ("ERR-001", 0, "A first statement that is something else is reported.", "strict-mode-first", "something-else-first"),
-    ("ERR-001", 0, "Weaker options such as `set -eu` are reported.", "strict-mode-first", "weaker-options"),
-    ("ERR-001", 0, "The same options in another order are reported.", "strict-mode-first", "other-order"),
-    ("ERR-001", 0, "An extra word after the options is reported.", "strict-mode-first", "set-with-extra-word"),
-    ("ERR-001", 0, "A library, which sets nothing for its caller, is not checked.", "library-is-exempt", "missing"),
-    ("ERR-001", 0, "A library that has statements of its own is still not checked.", "library-with-statements", "missing"),
-    ("ERR-001", 0, "A file with only comments has no first statement.", "comments-only", "missing"),
-    # ERR-002: strict mode is not relaxed.
-    ("ERR-002", 0, "`set +e` is reported.", "no-relaxing", "set-plus-e"),
-    ("ERR-002", 0, "`set +eu`, a bundle that includes `e` or `u`, is reported.", "no-relaxing", "set-plus-eu"),
-    ("ERR-002", 0, "`set +o pipefail` is reported.", "no-relaxing", "set-plus-o-pipefail"),
-    ("ERR-002", 0, "Several relaxations in one file are each reported.", "no-relaxing", "options-off"),
-    ("ERR-002", 0, "A relaxation behind a wrapper or inside a function is reported.", "no-relaxing", "through-a-wrapper-and-in-function"),
-    ("ERR-002", 0, "Other `+` options, and words after `--`, are not relaxations of strict mode.", "other-plus-options-are-fine", "set-plus-e"),
-    ("ERR-002", 0, "The text `set +e` as an argument to another command is not a command.", "text-is-not-a-command", "set-plus-e"),
-    ("ERR-002", 0, "`set +o errexit` and `set +o nounset` are reported.", "no-relaxing", "relaxing-errexit-and-nounset-by-name"),
-    # ERR-003: declare and assign separately.
-    ("ERR-003", 0, "`local x; x=\"$(cmd)\"` is accepted.", "declare-then-assign", "local-with-substitution"),
-    ("ERR-003", 0, "`local x=\"$(cmd)\"` is reported, because `local` hides the status of `cmd`.", "declare-then-assign", "local-with-substitution"),
-    ("ERR-003", 0, "`readonly NAME=\"$(cmd)\"` is reported.", "declare-then-assign", "readonly-with-substitution"),
-    ("ERR-003", 0, "`export` with a command substitution is reported.", "declare-then-assign", "export-with-backticks-in-text"),
-    ("ERR-003", 0, "Every declaration command is covered, one finding for each assignment.", "declare-then-assign", "each-declaration-command"),
-    ("ERR-003", 0, "A substitution inside a longer word is still a command substitution.", "declare-then-assign", "substitution-inside-a-longer-word"),
-    ("ERR-003", 0, "Arithmetic `$(( ))` and plain literals are not command substitutions.", "literal-and-arithmetic", "local-with-substitution"),
-    ("ERR-003", 0, "A plain assignment, with no declaration command, is accepted.", "plain-assignment-is-fine", "local-with-substitution"),
-    ("ERR-003", 0, "A declaration with no value is accepted.", "declaration-without-value", "local-with-substitution"),
-    ("ERR-003", 0, "`typeset` with a command substitution is reported.", "declare-then-assign", "typeset-with-a-substitution"),
-    ("ERR-003", 0, "An unquoted command substitution in a declaration is reported.", "declare-then-assign", "unquoted-substitution"),
-    ("ERR-003", 0, "A flag before the name, as in `declare -r`, does not hide the substitution.", "declare-then-assign", "declare-with-a-flag"),
-    # ERR-004: every `mktemp` result is added to CLEANUP_PATHS straight away.
-    ("ERR-004", 0, "A result added on the very next statement is accepted.", "added-straight-away", "never-added"),
-    ("ERR-004", 0, "A result that is never added is reported.", "added-straight-away", "never-added"),
-    ("ERR-004", 0, "A result added later, not on the next statement, is reported.", "added-straight-away", "added-late"),
-    ("ERR-004", 0, "A different variable added on the next statement is reported.", "added-straight-away", "different-variable-added"),
-    ("ERR-004", 0, "A `mktemp` whose result is not stored in a variable is reported.", "added-straight-away", "not-stored"),
-    ("ERR-004", 0, "A `mktemp` that is the last statement of a block is reported.", "added-straight-away", "last-statement-in-block"),
-    ("ERR-004", 0, "`mktemp` behind a wrapper is checked.", "added-straight-away", "through-a-wrapper"),
-    ("ERR-004", 0, "The run log, which is kept, is exempt.", "run-log-exempt", "never-added"),
-    ("ERR-004", 0, "The run log made by `start_run_log` is exempt.", "run-log-is-kept", "never-added"),
-    ("ERR-004", 0, "The word `mktemp` written as text is not a command.", "mktemp-as-text", "never-added"),
-    ("ERR-004", 0, "`mktemp -d` followed by the append is accepted.", "mktemp-d", "assignment-instead-of-append"),
-    ("ERR-004", 0, "The path must be appended quoted as `\"${tmp}\"`.", "added-straight-away", "unquoted-path-in-the-append"),
-    ("ERR-004", 0, "`CLEANUP_PATHS=(...)` in place of `+=` is reported.", "added-straight-away", "assignment-instead-of-append"),
-    # ERR-006 (a risky rule): no `|| true` and no `|| :`.
-    ("ERR-006", 0, "`|| true` is reported.", "explicit-if", "or-true"),
-    ("ERR-006", 0, "`|| :` is reported.", "explicit-if", "or-colon"),
-    ("ERR-006", 0, "`|| true` at the end of a longer chain is reported.", "or-with-a-real-handler", "in-a-chain"),
-    ("ERR-006", 0, "`|| true` inside a function is reported.", "explicit-if", "inside-a-function"),
-    ("ERR-006", 0, "Both `true` and `:` are caught in one file.", "explicit-if", "true-and-colon"),
-    ("ERR-006", 0, "Only `||` is covered: `&& true` is accepted.", "and-true", "or-true"),
-    ("ERR-006", 0, "An `&&` list is accepted.", "and-list-is-fine", "or-true"),
-    ("ERR-006", 0, "A fallback that is a real command, such as `|| die 1 failed`, is accepted.", "other-fallback-is-fine", "or-true"),
-    # ERR-007: CLEANUP_PATHS is declared at the top level.
-    ("ERR-007", 0, "`declare -a CLEANUP_PATHS=()` at the top level is accepted; a script that never declares it is reported at line 1.", "declared", "missing"),
-    ("ERR-007", 0, "Any other form, such as `CLEANUP_PATHS=()`, is reported.", "declared", "other-form"),
-    ("ERR-007", 0, "`readonly -a CLEANUP_PATHS=()` is reported, since the array is appended to.", "declared", "readonly"),
-    ("ERR-007", 0, "A declaration with the wrong form is reported where it is written.", "declared", "wrong-form"),
-    ("ERR-007", 0, "A declaration inside a function is not a top-level declaration.", "declared", "declared-inside-a-function-is-not-at-the-top"),
-    ("ERR-007", 0, "A library is not checked.", "library-not-applicable", "missing"),
-    ("ERR-007", 0, 'A script that imports `runtime.sh` does not declare `CLEANUP_PATHS`; if it does it is reported (decision 023).', "imported-and-not-declared", "declared-in-a-script-that-imports"),
-    # OBS-001: `main` calls `start_run_log` straight after `require_commands`.
-    ("OBS-001", 0, '`start_run_log "$@"` as the first statement after the `local` lines is accepted.', "first-in-main", "late"),
-    ("OBS-001", 0, '`start_run_log "$@"` before `require_commands` is accepted: the arguments and the tools are checked after the log exists (decision 023).', "before-require-commands", "after-require-commands"),
-    ("OBS-001", 0, '`start_run_log` straight after `require_commands` is reported: `require_commands` no longer comes first.', "first-in-main", "after-require-commands"),
-    ("OBS-001", 0, 'A call that comes later than the first statement is reported.', "first-in-main", "late"),
-    ("OBS-001", 0, 'A `main` that never calls it is reported.', "first-in-main", "never-called"),
-    ("OBS-001", 0, 'A call with arguments other than `"$@"` is reported.', "first-in-main", "called-with-arguments"),
-    ("OBS-001", 0, 'A call without `"$@"` is reported: the log records the names of the options (decision 024).', "first-in-main", "called-without-the-arguments"),
-    ("OBS-001", 0, 'A `start_run_log` that is not the canonical function is reported.', "first-in-main", "changed-function"),
-    ("OBS-001", 0, 'A file with neither `main` nor `start_run_log` has nothing to check.', "no-main-and-no-function", "late"),
-    # OBS-002: RUN_LOG is declared at the top and assigned only in `start_run_log`.
-    ("OBS-002", 0, "`declare RUN_LOG=''` at the top, assigned only in `start_run_log`, is accepted.", "declared-and-set-in-start", "not-declared"),
-    ("OBS-002", 0, "A script that does not declare it is reported.", "declared-and-set-in-start", "not-declared"),
-    ("OBS-002", 0, "An assignment outside `start_run_log` is reported.", "declared-and-set-in-start", "assigned-elsewhere"),
-    ("OBS-002", 0, "An assignment through a declaration command elsewhere is reported.", "declared-and-set-in-start", "assigned-by-a-declaration-elsewhere"),
-    ("OBS-002", 0, "A declaration that is not `declare RUN_LOG=''`, such as `readonly`, is reported.", "declared-and-set-in-start", "readonly-form"),
-    ("OBS-002", 0, "A different variable with a similar name is not RUN_LOG.", "other-name-is-fine", "assigned-elsewhere"),
-    ("OBS-002", 0, "`read RUN_LOG` outside `start_run_log` is reported.", "declared-and-set-in-start", "read-into-run-log"),
-    ("OBS-002", 0, "`printf -v RUN_LOG` outside `start_run_log` is reported.", "declared-and-set-in-start", "printf-v-into-run-log"),
-    ("OBS-002", 0, "`mapfile RUN_LOG` outside `start_run_log` is reported.", "declared-and-set-in-start", "mapfile-into-run-log"),
-    ("OBS-002", 0, "`RUN_LOG` as a `for` loop variable outside `start_run_log` is reported.", "declared-and-set-in-start", "run-log-as-a-loop-variable"),
-    ("OBS-002", 0, 'A script that imports `runtime.sh` does not declare `RUN_LOG`; if it does it is reported (decision 023).', "imported-and-not-declared", "declared-in-a-script-that-imports"),
-    # OBS-003: all logging goes through `log LEVEL MESSAGE`.
-    ("OBS-003", 0, "`log INFO`, `log WARN` and `log ERROR` with one message word are accepted.", "literal-levels", "variable-level"),
-    ("OBS-003", 0, "A level held in a variable is reported.", "literal-levels", "variable-level"),
-    ("OBS-003", 0, "A level other than INFO, WARN and ERROR is reported.", "literal-levels", "unknown-level"),
-    ("OBS-003", 0, "More than one message word is reported.", "literal-levels", "message-word-count"),
-    ("OBS-003", 0, "A quoted level is accepted.", "quoted-level", "variable-level"),
-    ("OBS-003", 0, "`logger` is reported.", "literal-levels", "logger"),
-    ("OBS-003", 0, "A write to `RUN_LOG` outside `log` is reported.", "literal-levels", "direct-write"),
-    ("OBS-003", 0, "The write inside `log` itself is accepted.", "redirect-inside-log-is-allowed", "direct-write"),
-    ("OBS-003", 0, "The definition of `log` is not a call.", "function-definition-is-not-a-call", "variable-level"),
-    ("OBS-003", 0, "A level in lower case is reported.", "literal-levels", "lowercase-level"),
-    ("OBS-003", 0, "A call with no message is reported.", "literal-levels", "no-message"),
-    ("OBS-003", 0, "`printf` redirected to `RUN_LOG` outside `log` is reported.", "literal-levels", "printf-to-run-log"),
-    # OBS-004: the first trap is the canonical ERR trap.
-    ("OBS-004", 0, "The canonical ERR trap with the canonical `on_error` is accepted.", "canonical-trap", "no-trap"),
-    ("OBS-004", 0, "A script with no trap is reported.", "canonical-trap", "no-trap"),
-    ("OBS-004", 0, "A first trap that is something else is reported.", "canonical-trap", "other-first-trap"),
-    ("OBS-004", 0, "The right handler on the wrong signal is reported.", "canonical-trap", "wrong-signal"),
-    ("OBS-004", 0, "An `on_error` that is not the canonical text is reported.", "canonical-trap", "changed-on-error"),
-    ("OBS-004", 0, "Indentation and a trailing comment do not matter.", "indent-and-comments-do-not-matter", "wrong-signal"),
-    ("OBS-004", 0, "Only the first trap is judged here; later traps are left to SUB-004.", "second-trap-is-not-this-rules-business", "other-first-trap"),
-    ("OBS-004", 0, "The canonical trap line is accepted even when the file has no `on_error` function (a missing function is left to STX-004).", "canonical", "no-trap"),
-    ('OBS-004', 0, 'The `trap` command inside `trap_signals` is not the first trap of the script.', 'the-trap-inside-trap-signals-is-not-the-first', 'changed-on-error'),
-    # OBS-005: `cleanup` first logs the final status.
-    ("OBS-005", 0, '`cleanup` whose first statement after the `local` lines is `end_run_log "${status}"` is accepted.', "logs-first", "logs-nothing"),
-    ("OBS-005", 0, 'A `cleanup` that does something else first is reported.', "logs-first", "logs-nothing"),
-    ("OBS-005", 0, 'A `cleanup` that writes `finished with status` itself with `log`, and not through `end_run_log`, is reported (decision 024).', "logs-first", "logs-directly"),
-    ("OBS-005", 0, '`end_run_log` must be called with `"${status}"` and nothing else.', "logs-first", "wrong-arguments"),
-    ("OBS-005", 0, 'The `local` lines may come first.', "after-locals", "logs-nothing"),
-    ("OBS-005", 0, 'A script with neither `cleanup` nor `end_run_log` is left to STX-004.', "no-cleanup", "logs-nothing"),
-    ("OBS-005", 0, 'A function named `end_run_log` that is not the canonical text is reported.', "logs-first", "changed-end-run-log"),
-    # OBS-007: log messages never expand a secret-like variable.
-    ("OBS-007", 0, "A message that expands a secret-like variable is reported.", "safe-message", "secret-in-log"),
-    ("OBS-007", 0, "A `die` message that expands one is reported too, since `die` logs it.", "safe-message", "secret-in-die"),
-    ("OBS-007", 0, "Names are matched in any letter case.", "safe-message", "secret-names-in-any-case"),
-    ("OBS-007", 0, "A name that merely contains the word, such as `tokenizer`, is reported.", "safe-message", "names-that-merely-contain-the-word"),
-    ("OBS-007", 0, "Writing the word `password` in the message text is not an expansion.", "the-name-not-the-value-is-fine", "secret-in-log"),
-    ("OBS-007", 0, "Commands other than `log` and `die` are not log messages.", "other-commands-are-not-log-messages", "secret-in-log"),
-    ("OBS-007", 0, "`passwd`, `secret`, `credential`, `private_key` and `apikey` in a name are reported.", "safe-message", "other-secret-names"),
-    ("OBS-007", 0, "Any form of expansion counts, such as `${secret:-none}`.", "safe-message", "default-form"),
-    ("OBS-007", 0, "A secret-like name expanded inside a command substitution in the message is not reported: the substitution is its own command.", "command-substitution-is-its-own-command", "default-form"),
-    # SEC-001: temporary files come from `mktemp` with a template ending in XXXXXX.
-    ("SEC-001", 0, "A template ending in `XXXXXX` is accepted.", "template", "no-template"),
-    ("SEC-001", 0, "`mktemp` with no template is reported.", "template", "no-template"),
-    ("SEC-001", 0, "A template with fewer than six X characters is reported.", "template", "short-template"),
-    ("SEC-001", 0, "A template that does not end in the X characters is reported.", "template", "template-that-does-not-end-in-x"),
-    ("SEC-001", 0, "A fixed path under `/tmp/` is reported.", "template", "literal-tmp-path"),
-    ("SEC-001", 0, "A file name built from `$$` is reported.", "template", "pid-name"),
-    ("SEC-001", 0, "File names built from `$RANDOM` or `date` are reported.", "template", "random-and-date"),
-    ("SEC-001", 0, "A template inside quotes, and options before it, are read correctly.", "template-in-quotes", "no-template"),
-    ("SEC-001", 0, "Options such as `-d` and `-p` before the template are skipped.", "options-before-the-template", "no-template"),
-    ("SEC-001", 0, "`/tmp` itself, as in `${TMPDIR:-/tmp}`, is not a file under `/tmp/`.", "tmp-itself-is-not-a-file", "literal-tmp-path"),
-    ("SEC-001", 0, "A timestamp in a message is not a file name.", "a-timestamp-in-a-message-is-not-a-file-name", "random-and-date"),
-    ("SEC-001", 0, "Text in a here-document is not checked.", "text-in-a-here-document", "literal-tmp-path"),
-    ("SEC-001", 0, "A `$$` in the template given to `mktemp` is allowed: `mktemp` adds the random part (decision 024); in any other file name it is still reported.", "process-number-in-the-template", "pid-name"),
-    # SEC-004: no `sudo`, `su` or `doas`.
-    ("SEC-004", 0, "`sudo` is reported.", "no-privilege-change", "sudo"),
-    ("SEC-004", 0, "`su` and `doas` are reported.", "no-privilege-change", "su-and-doas"),
-    ("SEC-004", 0, "`sudo` behind a wrapper such as `env` is reported.", "no-privilege-change", "behind-env"),
-    ("SEC-004", 0, "`sudo` inside a command substitution is reported.", "no-privilege-change", "inside-a-substitution"),
-    ("SEC-004", 0, "The word `sudo` written as text is not a command.", "text-is-not-a-command", "sudo"),
-    # SEC-005 (a risky rule): a secret-like variable is not passed as an argument.
-    ("SEC-005", 0, "A secret in a header argument of an external command is reported.", "on-standard-input", "in-a-header"),
-    ("SEC-005", 0, "A secret as a plain argument is reported.", "on-standard-input", "plain-argument"),
-    ("SEC-005", 0, "An external command behind a wrapper is checked.", "on-standard-input", "through-a-wrapper"),
-    ("SEC-005", 0, "Builtins and functions are not external commands.", "builtins-and-functions", "in-a-header"),
-    ("SEC-005", 0, "A value given in the command's own environment is allowed.", "environment-prefix", "plain-argument"),
-    ("SEC-005", 0, "Names are matched in any case and as part of a longer name.", "unrelated-names", "mixed-case-name"),
-    ("SEC-005", 0, "Copies to another variable are not followed (a stated limit of the rule).", "copy-is-not-followed", "plain-argument"),
-    ("SEC-005", 0, "A script that runs no external command has nothing to check.", "nothing-external", "plain-argument"),
-    ("SEC-005", 0, "The length of a secret, `${#name}`, is not the secret and is accepted.", "length-only", "plain-argument"),
-    ("SEC-005", 0, "The default form `${name:-}` expands the secret and is reported.", "length-only", "default-form"),
-    ("SEC-005", 0, "An element of a secret array is reported.", "length-only", "array-element"),
-    ("SEC-005", 0, "A command run through `sudo` and `env` is checked as the command.", "environment-prefix", "through-sudo-and-env"),
-    ("SEC-005", 0, "A here-string is standard input and is accepted.", "here-string", "plain-argument"),
-    ("SEC-005", 0, "A secret inside a command substitution is not followed (a stated limit of the rule).", "command-substitution-is-not-followed", "plain-argument"),
-    ("SEC-005", 0, "A name that merely contains a secret word, such as `token_count`, is reported, as in CFG-001.", "unrelated-names", "name-containing-the-word"),
-    # SEC-006: the `printf` format is a string literal.
-    ("SEC-006", 0, "A literal format is accepted.", "literal-format", "variable-format"),
-    ("SEC-006", 0, "A format held in a variable is reported.", "literal-format", "variable-format"),
-    ("SEC-006", 0, "A double-quoted format with an expansion in it is reported.", "literal-format", "format-with-expansion"),
-    ("SEC-006", 0, "A command substitution as the format is reported.", "literal-format", "command-substitution-as-format"),
-    ("SEC-006", 0, "Percent signs and backslashes in a single-quoted format are fine.", "single-quoted-with-percent-and-backslash", "variable-format"),
-    ("SEC-006", 0, "`printf` with no format has nothing to check.", "no-format-at-all", "variable-format"),
-    ("SEC-006", 0, "The format is the first argument after `-v name` and `--`: an expansion there is reported.", "literal-format", "format-after-v-and-dashes"),
-    ("SEC-006", 0, "A literal format after `-v name` is accepted.", "literal-format-after-v", "format-after-v-and-dashes"),
+    (
+        CFG_005, 0,
+        "A name set at the top level may be read inside a function.",
+        TOP_LEVEL_CONSTANT,
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "A name that is not set in the script, such as `${HOME}`, is a read "
+        "of the environment and is reported.",
+        TOP_LEVEL_CONSTANT,
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "A default does not make it local: `${TMPDIR:-/tmp}` is still "
+        "reported.",
+        TOP_LEVEL_CONSTANT,
+        "tmpdir-default",
+    ),
+    (
+        CFG_005, 0,
+        "A local, a loop variable or a `read` target of the function may be "
+        "read.",
+        "locals-loop-variables-and-read-targets",
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "A variable the function sets without `local` may be read by that "
+        "function.",
+        "variable-set-without-local-in-the-same-function",
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "A name set by a different function does not count.",
+        "variable-set-without-local-in-the-same-function",
+        "set-by-another-function-is-not-this-ones",
+    ),
+    (
+        CFG_005, 0,
+        "A read inside a here-document body in a function is reported.",
+        TOP_LEVEL_CONSTANT,
+        "here-document-in-a-function",
+    ),
+    (
+        CFG_005, 0,
+        "Positional and special parameters, `FUNCNAME` and `LINENO` are "
+        "provided by Bash and may be read.",
+        "special-parameters",
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "`EPOCHREALTIME` and `EPOCHSECONDS`, which Bash provides, may be "
+        "read.",
+        "epoch-clock",
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "A script with no functions has nothing to check.",
+        "no-functions",
+        READS_HOME,
+    ),
+    (
+        CFG_005, 0,
+        "The file `runtime.sh` may read `SCRIPT_NAME`, which the importing "
+        "script declares (decision 023).",
+        "runtime",
+        READS_HOME,
+    ),
+    # CFG-006 (a risky rule): numeric values are checked before first
+    # use.
+    (
+        CFG_006, 0,
+        "An option value used before it is checked is reported.",
+        CHECKED_FIRST,
+        "used-before-check",
+    ),
+    (
+        CFG_006, 0,
+        "An option value that is never checked is reported.",
+        CHECKED_FIRST,
+        NEVER_CHECKED,
+    ),
+    (
+        CFG_006, 0,
+        "An environment value used without a check in `check_environment` is "
+        "reported.",
+        "env-checked",
+        "env-unchecked",
+    ),
+    (
+        CFG_006, 0,
+        "A check written as a `[[ =~ ${INTEGER_PATTERN} ]]` test counts.",
+        "check-by-pattern",
+        NEVER_CHECKED,
+    ),
+    (
+        CFG_006, 0,
+        "Copying a value to another name is not a use.",
+        "copy-is-not-a-use",
+        NEVER_CHECKED,
+    ),
+    (
+        CFG_006, 0,
+        "Using the value in arithmetic is a use.",
+        ARITHMETIC_AFTER_CHECK,
+        "arithmetic-use",
+    ),
+    (
+        CFG_006, 0,
+        "Using the value inside `$(( ))` is a use as well, with or without "
+        "`${ }`.",
+        ARITHMETIC_AFTER_CHECK,
+        "arithmetic-expansion",
+    ),
+    (
+        CFG_006, 0,
+        "Arithmetic on the right of an assignment is a use.",
+        ARITHMETIC_AFTER_CHECK,
+        "arithmetic-in-an-assignment",
+    ),
+    (
+        CFG_006, 0,
+        "A check in only one branch counts.",
+        "check-in-one-branch",
+        "env-unchecked",
+    ),
+    (
+        CFG_006, 0,
+        "The ending of the name may be in any case.",
+        "lower-case-name-checked",
+        "lower-case-name-unchecked",
+    ),
+    (
+        CFG_006, 0,
+        "Only names ending `_DAYS`, `_COUNT`, `_SECONDS`, `_PORT`, `_SIZE`, "
+        "`_LIMIT`, `_MAX`, `_MIN` or `_PERCENT` are covered.",
+        "other-names",
+        NEVER_CHECKED,
+    ),
+    (
+        CFG_006, 0,
+        "An imported value with another name is not tracked.",
+        "other-names-are-not-tracked",
+        NEVER_CHECKED,
+    ),
+    (
+        CFG_006, 0,
+        "Each of the nine endings is covered: `_DAYS`, `_COUNT`, `_SECONDS`, "
+        "`_PORT`, `_SIZE`, `_LIMIT`, `_MAX`, `_MIN` and `_PERCENT`.",
+        CHECKED_FIRST,
+        "all-nine-endings",
+    ),
 ]

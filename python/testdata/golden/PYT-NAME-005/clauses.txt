@@ -1,0 +1,26 @@
+NAME-005.c1	A parameter is not one letter.	names_of_two_letters	a_parameter
+NAME-005.c2	A variable is not one letter.	names_of_two_letters	a_variable
+NAME-005.c3	A function is not named with one letter.	names_of_two_letters	a_function
+NAME-005.c4	A class is not named with one letter.	names_of_two_letters	a_class
+NAME-005.c5	`l` is never used.	loop_counters	the_letter_l
+NAME-005.c6	A loop counter is `i`, `j` or `k`.	loop_counters	a_loop_counter_of_another_letter
+NAME-005.c7	A comprehension variable of one letter is `i`, `j` or `k`.	loop_counters	a_comprehension_variable
+NAME-005.c8	`e` is allowed in `except ... as e`.	an_except_name	an_except_name_of_another_letter
+NAME-005.c9	`e` is not allowed as a variable.	an_except_name	e_as_a_variable
+NAME-005.c10	`i` is not allowed in `except`.	an_except_name	i_as_an_except_name
+NAME-005.c11	`f` is allowed in `with ... as f`.	a_with_name	a_with_name_of_another_letter
+NAME-005.c12	`f` is not allowed as a variable.	a_with_name	f_as_a_variable
+NAME-005.c13	`i` is not allowed as a variable.	loop_counters	i_as_a_variable
+NAME-005.c14	`j` is not allowed as a parameter.	loop_counters	j_as_a_parameter
+NAME-005.c15	The underscore is allowed.	the_underscore	a_variable
+NAME-005.c16	A single capital letter is allowed as a type variable.	type_variables	a_single_capital_that_is_not_a_type_variable
+NAME-005.c17	`O` is never used, even as a type variable.	type_variables	an_upper_o_type_variable
+NAME-005.c18	`I` is never used, even as a type variable.	type_variables	an_upper_i_type_variable
+NAME-005.c19	A capital loop counter is not allowed.	loop_counters	an_upper_l_loop_counter
+NAME-005.c20	A lambda parameter is not one letter.	names_of_two_letters	a_lambda_parameter
+NAME-005.c21	A keyword-only parameter is not one letter.	names_of_two_letters	a_keyword_only_parameter
+NAME-005.c22	A `*args` name is not one letter.	names_of_two_letters	a_vararg
+NAME-005.c23	An annotated variable is not one letter.	names_of_two_letters	an_annotated_variable
+NAME-005.c24	An attribute is not a name that this rule judges.	an_attribute	a_variable
+NAME-005.c25	A keyword argument is not a name that this rule judges.	a_keyword_argument	a_parameter
+NAME-005.c26	An import alias is not judged here.	an_import_alias	a_variable

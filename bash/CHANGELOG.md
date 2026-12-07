@@ -4,6 +4,14 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+- **Internal only: the package and its tests meet the house Python standard,** with no finding. Rule families and the parser are split into more modules (a family may span several `rules/<family>_<topic>.py` files), `Verdict` takes an `Identity`, a rule's ID is `rule_id`, `plural(n, ...)` is `plural(count, ...)` and `TimeLimitExceeded` is `TimeLimitError`. The verdicts on every sample file are byte-identical; no rule text or golden result changed.
+
+- **Documentation: the standard states version 8.** `docs/bash-standard.md` still said version 7. Its status line, decisions and version history now record version 8 (decision 025, 20 November 2026), and the counts of version 7 are as released in 0.7.0 (169 rules, 1,293 clauses). No rule text, verdict or golden result changed.
+
+- **Changed: the plugin's wrapper gives up on a checker run after 600 seconds.** `check.py` then behaves as for a checker that exited 3: it prints no verdict, says on standard error that the checker did not finish within 600 seconds, and exits 3 (the editing hook passes the message back and exits 2, as for any failed run). Before, it waited without limit. No verdict changed.
+
+- **Fixed: the plugin's editing hook no longer crashes on a record whose `file_path` is not text** (null or a number). It now does nothing and exits 0, as for a record with no path. No verdict changed.
+
 - **Internal only: `release.yml` titles the Release it creates "Bash checker X.Y.Z" and attaches `LICENSE` and `NOTICE`,** as `release.py` does. The release workflows of Compose and Dockerfile attach them too.
 
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.

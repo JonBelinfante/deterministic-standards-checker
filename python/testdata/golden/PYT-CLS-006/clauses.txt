@@ -1,0 +1,12 @@
+CLS-006.c1	A getter that only returns `self._x` fails.	a_getter_with_logic	a_plain_getter
+CLS-006.c2	A setter that only assigns `self._x` fails.	a_setter_with_checks	a_plain_setter
+CLS-006.c3	A getter with a docstring fails.	a_getter_with_logic	a_getter_with_a_docstring
+CLS-006.c4	A setter with a docstring fails.	a_setter_with_checks	a_setter_with_a_docstring
+CLS-006.c5	An async getter fails.	a_getter_with_logic	an_async_getter
+CLS-006.c6	A longer name is matched with its attribute.	a_getter_with_logic	a_longer_name
+CLS-006.c7	A getter with logic is allowed.	a_getter_with_logic	a_plain_getter
+CLS-006.c8	A property is allowed.	a_property	a_plain_getter
+CLS-006.c9	A getter of another attribute is allowed.	a_getter_of_another_attribute	a_plain_getter
+CLS-006.c10	A method named `get` is not a getter.	a_method_named_get	a_plain_getter
+CLS-006.c11	A function outside a class is not judged.	a_function_outside_a_class	a_plain_getter
+CLS-006.c12	Another prefix is not an accessor.	another_prefix	a_plain_getter

@@ -46,13 +46,14 @@
   - [Decided (Jon Belinfante, 6 November 2026)](#decided-jon-belinfante-6-november-2026)
   - [Decided (Jon Belinfante, 12 November 2026)](#decided-jon-belinfante-12-november-2026)
   - [Decided (Jon Belinfante, 13 and 14 November 2026)](#decided-jon-belinfante-13-and-14-november-2026)
-  - [Still open](#still-open)
+  - [Decided (Jon Belinfante, 20 November 2026)](#decided-jon-belinfante-20-november-2026)
+  - [Closed (Jon Belinfante, 7 December 2026)](#closed-jon-belinfante-7-december-2026)
 - [6. Known gaps](#6-known-gaps)
 - [7. Version history](#7-version-history)
 
 <!-- tocstop -->
 
-Status: **version 7**, amended 15 November 2026 (170 rules, 1,307 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
+Status: **version 8**, amended 20 November 2026 (170 rules, 1,307 clauses, baseline Bash 5.0). Owner and approver: Jon Belinfante. What changed in each version, and why, is in [section 7](#7-version-history).
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -1071,12 +1072,16 @@ What the results show:
 
 - **Version 4:** The baseline is Bash 5.0, and every log line carries a UTC time to the millisecond. No rule is added (decision 020).
 - **Version 5:** An executable may import a library by one fixed `source` line. A library is named `name.sh`. The version has 165 rules (decision 021).
-- **Version 7:** The run log of a medium or large script is traceable, and it always ends neatly, also when a signal ends the run (decision 024). The version has 170 rules. See section 7.
+- **Version 7:** The run log of a medium or large script is traceable, and it always ends neatly, also when a signal ends the run (decision 024). The version has 169 rules. See section 7.
 - **Version 6:** The standard's own functions are held once in the reserved library `runtime.sh`. Medium and large scripts import it only as `source "${SCRIPT_DIR}runtime.sh"`, and small scripts keep their own copies. A library may call another library if it lists that library in `# Depends:`. In a large script, `require_commands` comes after the argument loop, so `--help` works when a tool is missing. Clean-up also removes temporary directories (`rm -rf`), and BAN-013 reports `-c` only as an option of the shell. The version has 168 rules (decision 023). LIB-003 to LIB-005 are new. These rules changed: OBS-001, REQ-002, REQ-004, ERR-004, ERR-005, HDR-004, BAN-013, TIR-002, STX-004, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006.
 
-### Still open
+### Decided (Jon Belinfante, 20 November 2026)
 
-1. **Kind declaration form and principles.** The kind declaration `# script-kind: executable`, and whether P1 to P8 are the right principles. These two are all that stand between this draft and approval, apart from the checks listed in the known gaps.
+- **Version 8:** Secrets are handled as files, not as visible text. A name ending in `_file`, `_path` or `_dir` is a location, not a secret. A secret is redirected to a file only after a `umask` that restricts it (SEC-008, new). The version has 170 rules (decision 025).
+
+### Closed (Jon Belinfante, 7 December 2026)
+
+- **The kind declaration `# script-kind: executable` and the principles P1 to P8 stand.** The standard is no longer a draft. The checks listed under the known gaps remain.
 
 ## 6. Known gaps
 
@@ -1096,7 +1101,9 @@ What the results show:
 
 ## 7. Version history
 
-Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. `start_run_log "$@"` creates `SCRIPT-UTCSTAMP-PID.log` and records who and what ran, by option names only (OBS-001); `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (OBS-005, CLI-006); `trap_signals` and `on_signal` end the log with the true status when a signal ends the run (OBS-008). SEC-001 lets a `mktemp` template contain `$$`. STX-004 and LIB-004 name the new functions. 170 rules, 1,304 clauses. Breaking for medium and large scripts: the README ("Upgrading from 0.5.0") says how to move them with `tools/use_runtime.py --refresh`.
+Version 8 (20 November 2026) was an amendment approved by Jon Belinfante ([decision 025](decisions/025-secrets-as-files.md); the constitution and the PRD did not change): secrets are handled as files, not as visible text. In CFG-001, OBS-007 and SEC-005, a name ending in `_file`, `_path` or `_dir` (any case) is a location, not a secret. SEC-008 is new: a command that redirects standard output to a file does not expand a secret-like variable unless an earlier `umask` leaves the group and other bits at 7. The version had 170 rules and 1,304 clauses.
+
+Version 7 (15 November 2026) was an amendment on Jon Belinfante's instruction ([decision 024](decisions/024-run-log.md); the constitution and the PRD did not change): the run log of a medium or large script is a traceable `.log` file that always ends neatly. `start_run_log "$@"` creates `SCRIPT-UTCSTAMP-PID.log` and records who and what ran, by option names only (OBS-001); `end_run_log`, called by `cleanup`, removes the temporary paths, writes the last line and says where the log is (OBS-005, CLI-006); `trap_signals` and `on_signal` end the log with the true status when a signal ends the run (OBS-008). SEC-001 lets a `mktemp` template contain `$$`. STX-004 and LIB-004 name the new functions. 169 rules, 1,293 clauses. Breaking for medium and large scripts: the README ("Upgrading from 0.5.0") says how to move them with `tools/use_runtime.py --refresh`.
 
 Version 6 (14 November 2026) was an amendment on Jon Belinfante's instruction. It was a change request, reviewed against the constitution and the PRD, neither of which changed. The standard's own functions were held once in a reserved library `runtime.sh` ([decision 023](decisions/023-runtime-library.md)). The version had 168 rules and 1,278 clauses.
 

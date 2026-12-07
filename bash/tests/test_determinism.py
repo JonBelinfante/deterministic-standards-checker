@@ -1,8 +1,15 @@
-"""Determinism (PRD section 10, AC1, AC2, AC4): the same inputs always give the same bytes.
+# python-kind: test
+"""Test determinism: the same inputs always give the same bytes.
 
-Each test runs the checker as a separate process, the way a user would, and compares what it printed.
+Determinism (PRD section 10, AC1, AC2, AC4): the same inputs always give
+the same bytes.
+
+Each test runs the checker as a separate process, the way a user would,
+and compares what it printed.
 """
+import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
@@ -20,35 +27,69 @@ SCRIPTS = {
 }
 
 
-def run(files, *, cwd=ROOT, env_extra=None, form="json", root=None):
+def run(files, *, root, cwd=ROOT, env_extra=None, form="json"):
+    """Run the checker as a separate process.
+
+    Args:
+        files: The files to check.
+        root: The declared root.
+        cwd: The folder to run in.
+        env_extra: More environment variables.
+        form: The output form.
+
+    Returns:
+        The finished process.
+    """
     env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": ROOT}
     env.update(env_extra or {})
-    root = root or tmp.name
-    cmd = [sys.executable, "-B", "-m", "bashcheck", "check", "--root", root, "--format", form]
-    cmd += [os.path.join(root, f) for f in files]
-    done = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True)
+    cmd = [
+        sys.executable,
+        "-B",
+        "-m",
+        "bashcheck",
+        "check",
+        "--root",
+        root,
+        "--format",
+        form,
+    ]
+    cmd += [str(Path(root, name)) for name in files]
+    done = subprocess.run(
+        cmd, cwd=cwd, env=env, capture_output=True, check=False, timeout=600
+    )
     return done.returncode, done.stdout, done.stderr
-
-
-def setUpModule():
-    global tmp
-    tmp = tempfile.TemporaryDirectory()
-    for name, data in SCRIPTS.items():
-        path = os.path.join(tmp.name, name)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(data)
-
-
-def tearDownModule():
-    tmp.cleanup()
 
 
 class SameBytes(unittest.TestCase):
     NAMES = sorted(SCRIPTS)
 
+    @classmethod
+    def setUpClass(cls):
+        """Make the temporary folder the tests share."""
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.folder = folder.name
+        for name, data in SCRIPTS.items():
+            path = Path(folder.name, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+    def check_scripts(self, files, **options):
+        """Run the checker on files of the shared folder.
+
+        Args:
+            files: The files to check.
+            **options: Other arguments of `run`; the shared folder is
+                the root unless one is given.
+
+        Returns:
+            What `run` returns.
+        """
+        options.setdefault("root", self.folder)
+        return run(files, **options)
+
     def baseline(self, form="json"):
-        return run(self.NAMES, form=form)
+        return self.check_scripts(self.NAMES, form=form)
 
     def test_the_run_is_meaningful(self):
         code, out, err = self.baseline()
@@ -63,30 +104,61 @@ class SameBytes(unittest.TestCase):
             self.assertEqual(self.baseline(), first)
 
     def test_files_given_in_a_different_order(self):  # AC1
-        self.assertEqual(run(list(reversed(self.NAMES))), self.baseline())
-        self.assertEqual(run(self.NAMES + self.NAMES[:2]), self.baseline())  # and repeated paths
+        self.assertEqual(
+            self.check_scripts(list(reversed(self.NAMES))), self.baseline()
+        )
+        self.assertEqual(
+            self.check_scripts(self.NAMES + self.NAMES[:2]), self.baseline()
+        )  # and repeated paths
 
     def test_a_different_working_directory(self):  # AC2
         with tempfile.TemporaryDirectory() as elsewhere:
-            self.assertEqual(run(self.NAMES, cwd=elsewhere), self.baseline())
+            self.assertEqual(
+                self.check_scripts(self.NAMES, cwd=elsewhere), self.baseline()
+            )
 
-    def test_a_different_root_path_spelling(self):  # AC2: paths in the output are relative to the declared root
-        code, out, _ = run(self.NAMES, root=tmp.name + "/./")
+    def test_a_different_root_path_spelling(
+        self,
+    ):  # AC2: paths in the output are relative to the declared root
+        code, out, _ = self.check_scripts(self.NAMES, root=self.folder + "/./")
         self.assertEqual((code, out), self.baseline()[:2])
 
     def test_different_locale_time_zone_and_hash_seed(self):  # AC2
         base = self.baseline()
-        for extra in ({"LC_ALL": "C"}, {"LC_ALL": "en_GB.UTF-8", "LANG": "en_GB.UTF-8"}, {"LC_ALL": "tr_TR.UTF-8"},
-                      {"TZ": "Asia/Tokyo"}, {"TZ": "America/Los_Angeles"}, {"PYTHONHASHSEED": "0"},
-                      {"PYTHONHASHSEED": "1"}, {"PYTHONHASHSEED": "987654"}, {"PYTHONIOENCODING": "ascii"},
-                      {"HOSTNAME": "elsewhere", "USER": "someone", "HOME": "/nonexistent"}):
+        for extra in (
+            {"LC_ALL": "C"},
+            {"LC_ALL": "en_GB.UTF-8", "LANG": "en_GB.UTF-8"},
+            {"LC_ALL": "tr_TR.UTF-8"},
+            {"TZ": "Asia/Tokyo"},
+            {"TZ": "America/Los_Angeles"},
+            {"PYTHONHASHSEED": "0"},
+            {"PYTHONHASHSEED": "1"},
+            {"PYTHONHASHSEED": "987654"},
+            {"PYTHONIOENCODING": "ascii"},
+            {
+                "HOSTNAME": "elsewhere",
+                "USER": "someone",
+                "HOME": "/nonexistent",
+            },
+        ):
             with self.subTest(env=extra):
-                self.assertEqual(run(self.NAMES, env_extra=extra), base)
+                self.assertEqual(
+                    self.check_scripts(self.NAMES, env_extra=extra), base
+                )
 
     def test_text_form_too(self):
         base = self.baseline("text")
-        self.assertEqual(run(list(reversed(self.NAMES)), form="text"), base)
-        self.assertEqual(run(self.NAMES, form="text", env_extra={"LC_ALL": "C", "PYTHONHASHSEED": "7"}), base)
+        self.assertEqual(
+            self.check_scripts(list(reversed(self.NAMES)), form="text"), base
+        )
+        self.assertEqual(
+            self.check_scripts(
+                self.NAMES,
+                form="text",
+                env_extra={"LC_ALL": "C", "PYTHONHASHSEED": "7"},
+            ),
+            base,
+        )
         self.assertEqual(base[0], 1)
 
 
@@ -94,13 +166,21 @@ class LineEndingsAndEncodings(unittest.TestCase):
     """AC4: documented, tested handling, not accident."""
 
     def findings(self, raw):
-        with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, "t.sh"), "wb") as f:
-                f.write(raw)
-            code, out, _ = run(["t.sh"], root=d)
-        import json
-        return code, [(x["rule"], x["location"]["line"], x["location"]["column"]) for x in json.loads(out)["files"][0]["findings"]
-                      if x["rule"].split("-")[1] in ("PRS", "WSP", "FMT", "LAY", "BAN", "QUO")]  # the other families need a whole script
+        with tempfile.TemporaryDirectory() as folder:
+            with open(str(Path(folder, "t.sh")), "wb") as handle:
+                handle.write(raw)
+            code, out, _ = run(["t.sh"], root=folder)
+
+        return code, [
+            (
+                finding["rule"],
+                finding["location"]["line"],
+                finding["location"]["column"],
+            )
+            for finding in json.loads(out)["files"][0]["findings"]
+            if finding["rule"].split("-")[1]
+            in ("PRS", "WSP", "FMT", "LAY", "BAN", "QUO")
+        ]  # the other families need a whole script
 
     def test_crlf_is_reported_once_and_does_not_hide_other_findings(self):
         code, found = self.findings(b"echo a\r\necho $b\r\n")
@@ -114,7 +194,9 @@ class LineEndingsAndEncodings(unittest.TestCase):
 
     def test_invalid_utf8_fails_under_its_own_rules(self):
         _, found = self.findings(b"echo ok\necho \xff\n")
-        self.assertEqual(sorted(found), [("BSH-PRS-001", 2, 6), ("BSH-PRS-002", 2, 6)])
+        self.assertEqual(
+            sorted(found), [("BSH-PRS-001", 2, 6), ("BSH-PRS-002", 2, 6)]
+        )
 
     def test_no_final_newline(self):
         _, found = self.findings(b"echo a")
@@ -122,9 +204,7 @@ class LineEndingsAndEncodings(unittest.TestCase):
 
     def test_the_same_script_with_lf_and_crlf_differs_only_by_prs_002(self):
         _, lf = self.findings(b"f() {\n    echo $x\n}\n")
-        _, crlf = self.findings(b"f() {\r\n    echo $x\r\n}\r\n")
-        self.assertEqual([x for x in crlf if x[0] != "BSH-PRS-002"], lf)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        _status, crlf = self.findings(b"f() {\r\n    echo $x\r\n}\r\n")
+        self.assertEqual(
+            [found for found in crlf if found[0] != "BSH-PRS-002"], lf
+        )

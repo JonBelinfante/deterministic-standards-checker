@@ -4,6 +4,12 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
+- **Changed: the plugin's wrapper gives up on a checker run after 600 seconds.** `check.py` then behaves as for a checker that exited 3: it prints no verdict, says on standard error that the checker did not finish within 600 seconds, and exits 3 (the editing hook passes the message back and exits 2, as for any failed run). Before, it waited without limit. No verdict changed. With this and the wrapper's file test no longer using `os.path`, the PYT-IO-003 and PYT-IDIOM-003 exceptions noted below are cleared.
+
+- **Fixed: the plugin's editing hook no longer crashes on a record whose `file_path` is not text** (null or a number). It now does nothing and exits 0, as for a record with no path. No verdict changed.
+
+- **Internal only: the package and its tests meet the house Python standard,** with no finding. The `override` decorator of `rules/base.py` is removed, and each overriding method has its own docstring. Rule bases are abstract classes and a rule's ID is `rule_id`. The verdicts on every sample file are byte-identical.
+
 - **Internal only: `dockerfile-release.yml` attaches `LICENSE` and `NOTICE` when it creates the Release itself,** as `release.py` does.
 
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.

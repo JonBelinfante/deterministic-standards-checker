@@ -1,0 +1,3 @@
+CLS-008.c1	A class with no `__del__` is allowed.	no_del	a_del_method
+CLS-008.c2	A `__del__` method fails.	no_del	a_del_method
+CLS-008.c3	A `__del__` in a nested class fails.	no_del	in_a_nested_class

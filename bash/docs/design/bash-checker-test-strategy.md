@@ -34,9 +34,9 @@
 
 <!-- tocstop -->
 
-Status: current for version 1.0.0 · 29 November 2026 · Owner: Jon Belinfante. The requirement-by-requirement verification, with the open items, is in [definition-of-done.md](../definition-of-done.md).
+Status: current for version 1.0.0 · checked against the code on 7 December 2026 · Owner: Jon Belinfante. The requirement-by-requirement verification, with the open items, is in [definition-of-done.md](../definition-of-done.md).
 
-Read with: the [solution design](bash-checker-solution-design.md), the [product requirements (PRD) v1.5](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md) and [decision 010](../decisions/010-contract-proof-and-rule-amendment.md).
+Read with: the [solution design](bash-checker-solution-design.md), the [product requirements (PRD) v1.7](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md) and [decision 010](../decisions/010-contract-proof-and-rule-amendment.md).
 
 ## 1. Purpose
 
@@ -69,10 +69,19 @@ The weakest link is step 3, because a person decides what the clauses are. The s
 | Whole file | A full run agrees with the rules, and everyday scripts pass. | `tests/test_golden.py`, `tests/test_cli.py`, `testdata/comfort/` |
 | Contract | Verdict, catalogue and configuration keep their promises. | `tests/test_verdict.py`, `test_catalogue.py`, `test_config.py` |
 | Product | Determinism, safety, encodings, delivery | `tests/test_determinism.py`, `test_safety.py`, `test_build.py` |
-| Structure | Modules import only what they may. | `tests/test_architecture.py` |
+| Structure | Modules import only what they may, and only the allowed modules read the clock or the environment. | `tests/test_architecture.py`, `tests/test_architecture_determinism.py` |
 | Portability | The reference scripts run on the supported platforms. | `tests/portability/` |
 
-All tests use the standard library only (`unittest`). `make py-test` runs every level in about 20 seconds.
+All tests use the standard library only (`unittest`). `make py-test` runs every level in about a minute (1,585 tests on 7 December 2026).
+
+```mermaid
+flowchart BT
+    C["Clause: golden pass and fail samples"] --> R["Rule: tests/rules/"]
+    F["Shared fact: tests/outline/, test_foundations.py"] --> R
+    R --> W["Whole file: golden whole runs, comfort corpus"]
+    W --> K["Contract and product: verdict, determinism, safety, build"]
+    K --> G["Gates: architecture, coverage, portability"]
+```
 
 ## 4. Testing one rule: positive and negative cases
 
@@ -92,6 +101,16 @@ Both are needed. A rule that always passes satisfies every positive case. A rule
 3. `tools/make_clauses.py` writes `clauses.txt` for the rule, linking each clause to its two samples.
 4. Write a test class in `tests/rules/` for edge cases that the samples do not cover: boundaries, unusual spellings, applicability, and positions.
 5. Run `make py-test`. The suite fails if any step above is missing (section 4.4).
+
+```mermaid
+flowchart LR
+    Text["rule text in rules.json"] --> Clauses["tools/clauses/"]
+    Clauses --> Samples["pass/ and fail/ .sh with .expected"]
+    Clauses -->|"tools.make_clauses"| Man["clauses.txt"]
+    Samples --> Golden["test_golden: rule result at the recorded positions"]
+    Man --> TC["test_clauses: both samples for every clause"]
+    Golden --> Whole["rules for every tier: also through the whole checker"]
+```
 
 ### 4.3 What each kind of sample must show
 
@@ -115,7 +134,7 @@ Golden samples are fragments of scripts. A positive result means only that **the
 | Every rule gives the recorded result on every sample. | `test_golden.py::EveryCaseGivesTheRecordedResult` |
 | Every clause has a description, a positive and a negative sample. | `test_clauses.py` |
 | No sample exists that belongs to no clause. | `test_clauses.py` |
-| Every finding from every negative sample is complete. | `test_golden.py::EveryFindingIsComplete` |
+| Every finding from every negative sample is complete. | `test_golden.py::EveryFindingIsComplete` (four classes, `PartOne` to `PartFour`, so the workers share the work) |
 
 ### 4.5 Changing a rule
 
@@ -141,7 +160,7 @@ A rule's behaviour changes only by amending its text, with the owner's approval 
 
 ### 5.3 Negative tests on whole files
 
-- Every golden sample, positive and negative, of every rule that applies to all tiers (156 of the 168) is also run through the **whole checker**, not only the rule. The whole run must report that rule at exactly the recorded positions. This shows that the verdict is `fail` where it should be. It also shows that nothing in the full run adds or hides a finding.
+- Every golden sample, positive and negative, of every rule that applies to all tiers (157 of the 170) is also run through the **whole checker**, not only the rule. The whole run must report that rule at exactly the recorded positions. This shows that the verdict is `fail` where it should be. It also shows that nothing in the full run adds or hides a finding.
 - Every finding from every negative sample must carry its reason and fix (`EveryFindingIsComplete`).
 - The corpus scripts are reformatted in 24 ways (`testdata/mangled`). Each variant must be flagged by some rule (`test_golden.py::ReformattedCorpus`), which shows that damaging a compliant script's layout does not go unnoticed.
 - Hand-written awkward files have their full reviewed verdicts recorded as snapshots (`tools/snapshot.py`, `test_snapshots.py`), so any change of behaviour shows as a failing test.
@@ -156,9 +175,9 @@ Status: **A** automated, **D** documented check run by hand, **N** not yet.
 
 | AC | Criterion in brief | How it is tested | Status |
 |---|---|---|---|
-| AC1 | Identical bytes on repeat, with shuffled files, on two systems and interpreters | `SameBytes` repeat and order tests; continuous integration (CI) matrix on Ubuntu and macOS with Python 3.9 and 3.13; the build compared twice | A |
+| AC1 | Identical bytes on repeat, with shuffled files, on two systems and interpreters | `SameBytes` repeat and order tests; continuous integration (CI) with Python 3.9 on Ubuntu and macOS (`main` and on demand); Python 3.9 to 3.14 by hand (decision 013); the build compared twice | A, and D |
 | AC2 | Unchanged under other locale, folder, environment, host, time | `SameBytes`: working directory, root spelling, locale, time zone, hash seed | A |
-| AC3 | No network; no file outside the inputs (and the one named trail file) | `NothingIsRun`: only declared files are opened. There is no network, and no process is started. `test_architecture.py` bans the modules. | A |
+| AC3 | No network; no file outside the inputs (and the one named trail file) | `NothingIsRun`: only declared files are opened. There is no network, and no process is started. `test_architecture_determinism.py` bans the modules. | A |
 | AC4 | Line endings and encodings handled on purpose | `LineEndingsAndEncodings`: carriage return and line feed (CRLF), byte-order mark, invalid 8-bit Unicode Transformation Format (UTF-8), no final newline | A |
 | AC5 | Every rule has an identifier (ID), a principle, a reason and a fix, and can be listed. | `test_catalogue.py`; `test_cli.py` for `rules` and `explain` | A |
 | AC6 | Passing and failing case for every rule | `EveryRuleHasPassAndFailCases`; `test_clauses.py` | A |
@@ -174,8 +193,8 @@ Status: **A** automated, **D** documented check run by hand, **N** not yet.
 | AC16 | Plugin adds no rules and gives the same verdict as a hook. | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and the plugin route and the plain route compared byte for byte with the checker file of the GitHub Release on 29 November 2026 (output and exit codes identical on every run). | A, and D |
 | AC17 | Checksum a user can verify | `test_build.py`: identical bytes, a checksum file, sorted and dated entries | A |
 | AC18 | A changed golden result needs a changelog entry. | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` (`tools/test_changelog_check.py`). | A |
-| AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict. | Section 8.2; `tests/test_trail.py` | A |
-| v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict. The limit never changes a verdict. | `tests/test_limits.py` (section 8.1); `test_architecture.py` allows only `deadline.py` to read a clock | A |
+| AC22 | The optional trail has a record for every rule on every file, agrees with the verdict, holds nothing machine-dependent and never changes the verdict. | Section 8.2; `tests/test_trail.py`, `tests/test_trail_*.py` | A |
+| v1.4, section 10 | A file over five seconds ends the run with exit 3 and no verdict. The limit never changes a verdict. | `tests/test_limits.py` (section 8.1); `test_architecture_determinism.py` allows only `deadline.py` to read a clock | A |
 | Decision 016 | More than 64 levels of nesting fails under PRS-001, and the checker never prints a traceback. | `tests/test_limits.py` (section 8.1) | A |
 
 AC19 to AC21 belong to the Dockerfile checker.
@@ -188,7 +207,7 @@ AC19 to AC21 belong to the Dockerfile checker.
 | Network or out-of-scope file access | zero | AC3 tests |
 | Findings without rule, principle or reason | zero | `EveryFindingIsComplete` |
 | Comfort corpus pass rate | 100% | AC13 test |
-| Golden change without a changelog entry | zero | AC18 (not yet automated) |
+| Golden change without a changelog entry | zero | AC18 (`tools/changelog_check.py`, run on every pull request) |
 
 ## 7. Verifying the constitution
 
@@ -198,14 +217,14 @@ The constitution is satisfied in two ways. **The standard's rules express each p
 
 | Principle | Rules citing it | Mainly in families | Evidence |
 |---|---|---|---|
-| P1 Fail predictably | 61 | ERR, SEC, FLO, ARR, CLI | Rule-level positive and negative cases; reference script has strict mode and traps |
-| P2 Explicit over implicit | 21 | QUO, ARR, REQ, CFG | The same; negative cases for each undeclared or implicit form |
+| P1 Fail predictably | 63 | ERR, SEC, FLO, ARR, CLI | Rule-level positive and negative cases; reference script has strict mode and traps |
+| P2 Explicit over implicit | 24 | QUO, ARR, REQ, CFG | The same; negative cases for each undeclared or implicit form |
 | P3 Readable by the next person | 38 | LAY, FMT, CLI, FLO, UNU | The same; layout cases check exact positions |
-| P4 Consistent across the codebase | 47 | FMT, BAN, WSP, CLI, NAM | The same; canonical blocks compared with the reference text |
+| P4 Consistent across the codebase | 51 | FMT, BAN, WSP, CLI, NAM | The same; canonical blocks compared with the reference text |
 | P5 Simple over clever | 26 | BAN, LAY, OPT, SUB, PIP | The same; limits on length, nesting and chains have boundary cases |
-| P6 Local and self-contained | 12 | BAN, SEC, PLT | The same; no fetching, no `eval`, no following of `source` |
-| P7 Separate configuration from code | 10 | CFG | The same; secrets and addresses in code are negative cases |
-| P8 Observable | 10 | OBS | Log, trace and final-status shape checked at the right tiers |
+| P6 Local and self-contained | 14 | BAN, SEC, PLT | The same; no fetching, no `eval`, no following of `source` |
+| P7 Separate configuration from code | 11 | CFG | The same; secrets and addresses in code are negative cases |
+| P8 Observable | 12 | OBS | Log, trace and final-status shape checked at the right tiers |
 
 A rule may cite more than one principle, so the counts overlap.
 
@@ -224,7 +243,7 @@ The constitution says a rule belongs only if five things hold. Each has a check.
 | It cites its principle. | `test_catalogue.py` |
 | It states why. | `test_catalogue.py` requires a reason |
 | It says how to fix, where a fix exists. | `test_catalogue.py` requires a fix |
-| It is decided from the syntax tree, with no execution or guessing. | `test_architecture.py` and `test_safety.py` |
+| It is decided from the syntax tree, with no execution or guessing. | `test_architecture_determinism.py` and `test_safety.py` |
 | A legitimate everyday script can comply. | The comfort corpus |
 
 The fix wording must itself pass the standard. That is checked at rule review and is not yet automated (section 9).
@@ -237,8 +256,8 @@ The fix wording must itself pass the standard. That is checked at rule review an
 | P2 Explicit over implicit | The caller names the files and the root. The tool never guesses a file type. A script declares its own kind. | `test_cli.py`; HDR-002 cases |
 | P3 Readable by the next person | One class per rule, named modules, comments for maintainers | `code-quality-review.md` (review, not automated) |
 | P4 Consistent | One verdict contract and one rule shape | `test_verdict.py`; `test_registry.py` |
-| P5 Simple over clever | Standard library only, no framework | `test_architecture.py` (imports) |
-| P6 Local and self-contained | No network, no process, no file outside the inputs and the packed data | `NothingIsRun`; `test_architecture.py` |
+| P5 Simple over clever | Standard library only, no framework | `test_architecture_determinism.py` (imports) |
+| P6 Local and self-contained | No network, no process, no file outside the inputs and the packed data | `NothingIsRun`; `test_architecture_determinism.py` |
 | P7 Separate configuration from code | Configuration holds eleven numbers and cannot name a rule. | `test_config.py`; `test_cli.py` |
 | P8 Observable | Every finding names rule, principle, location and reason. No run log in the verdict. With the optional trail (decision 017), every rule execution is recorded. | `EveryFindingIsComplete`; `SameBytes`; section 8.2 |
 
@@ -253,10 +272,10 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | The repository's own scripts (`tests/test_repo_scripts.py`) | Every shell file outside the golden samples (reference scripts, reformatted copies, canonical blocks, the portability harness, parser inputs) is clean under NAM-006, NAM-007 and FUN-004. The portability harness is also held to the whole standard (`ThePortabilityHarnessIsWrittenToTheStandard`): it had 354 findings and was converted on 12 November 2026 |
 | Parser components (`tests/outline/test_parser_components.py`) | Each parser module on its own, every rejection message and place, and the extension point of the command dispatcher. Line coverage of `bashcheck/outline` was measured at 100% over the whole suite (Python 3.14; 3.9 differs only in four `break`/`pass` lines it does not trace). |
 | Limits (`tests/test_limits.py`) | Nesting at and beyond 64 levels on eight constructs, through the whole checker, with every rule run on a file at the limit. The five-second limit is tested with a clock the test controls, between tokens and between rules, and gives exit 3 with no verdict. One realistic large input is inside the limit (decisions 015 and 016). |
-| Architecture (`test_architecture.py`) | Only allowed imports, no banned modules, no mutable module state |
+| Architecture (`test_architecture.py`, `test_architecture_determinism.py`) | Only allowed imports, no banned modules, no mutable module state |
 | Build (`test_build.py`) | The single file is reproducible and gives the same output as the source tree |
-| Portability (`tests/portability/run-corpus.sh`) | The corpus scripts run on macOS, Alpine with Bash 5.2 and Alpine with Bash 4.4, the baseline. |
-| Continuous integration (`.github/workflows/ci.yml`) | Tests on Ubuntu and macOS with Python 3.9 and 3.13; the build twice, compared |
+| Portability (`tests/portability/run-corpus.sh`) | The corpus scripts run on macOS, Debian, Alpine and Bash 5.0, the baseline (results in `tests/portability/README.md`). |
+| Continuous integration (`.github/workflows/ci.yml`) | With Python 3.9: the tests, the comfort corpus and the build twice, compared. Ubuntu on a branch; Ubuntu and macOS on `main` and on demand. No coverage in CI (decision 027). |
 
 ### 8.1 Why the limits are tested the way they are
 
@@ -273,7 +292,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | It is checked while parsing, between tokens, and between rules. | A checkpoint that raises after a few tokens; an orchestrator run whose clock jumps past the limit |
 | Each file gets its own time. | A count of how many deadlines the orchestrator makes for two files |
 | The default clock is looked up when a deadline is made, so it can be replaced in a test. | `test_the_default_clock_is_looked_up_when_a_deadline_is_made` |
-| Only `deadline.py` reads a clock. | `test_architecture.py`: `time` stays banned everywhere else |
+| Only `deadline.py` reads a clock. | `test_architecture_determinism.py`: `time` stays banned everywhere else |
 | A realistic large input fits well inside the limit. | `TheTimeTarget`, below |
 | More than 64 levels of nesting fails under PRS-001, whatever the construct. | Eight constructs, at the deepest accepted level and one beyond, and at 5,000 levels |
 | The nesting limit does not depend on Python's recursion limit. | A test that raises the recursion limit and still gets the same refusal |
@@ -291,7 +310,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 ### 8.2 Testing the optional trail
 
-*Status: built and passing. These are the acceptance tests (decision 017, design section 8.3, PRD F11 and AC22), in `tests/test_trail.py`: 56 tests. The architecture test lists the only modules that may import `hashlib`, and names `trail.py` and its imports.*
+*Status: built and passing. These are the acceptance tests (decision 017, design section 8.3, PRD F11 and AC22), in `tests/test_trail.py` and `tests/test_trail_*.py`: 57 tests. The architecture test lists the only modules that may import `hashlib`, and names `trail.py` and its imports.*
 
 **Intent.** The trail is worth having only if it can be trusted. The tests prove four things. The trail is **complete**, so no rule execution is missing. It is **true**, so it says what the verdict says. It is **deterministic**, so it can be compared and audited. It is **harmless**, so asking for it changes nothing else. The tests also use the trail as evidence about the checker. That evidence is the point of keeping it: it proves behaviour.
 
@@ -317,7 +336,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 **The trail as proof of behaviour.** Once the trail exists the suite can ask questions about the checker that need no knowledge of any one rule:
 
 - **Every rule can run.** Over the comfort corpus and the golden samples, each of the 170 rules appears at least once as `clean` and at least once as `findings`. A rule that is only ever `not-applicable` is dead code, or it has a sample that never reaches it.
-- **No rule is silently skipped.** For every file the count of `rule` records is 168. This replaces trust in the orchestrator's loop with a check of its output.
+- **No rule is silently skipped.** For every file the count of `rule` records is 170. This replaces trust in the orchestrator's loop with a check of its output.
 - **The comfort corpus is proved to be exercised.** The five reference scripts together must show every rule as `clean` or `not-applicable` for a stated reason, and none as `findings` (AC13).
 
 **Release evidence.** For each release the trail of the comfort corpus is generated, checksummed and kept with the release (the `.pyz` checksum already is). An auditor can then see which rules ran on which reference scripts and that all of them passed, without running anything. The trail is also uploaded as a build artefact in CI, so every run of the pipeline leaves one. This answers the earlier gap that test runs leave no record (gap 9).
@@ -361,7 +380,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | Clause | A passing and a failing sample for every new and amended clause: LIB-003 (10 clauses), LIB-004 (1) and LIB-005 (8); and for the amended rules BAN-013 (4 new), OBS-001 (rewritten), REQ-002, REQ-004 (rewritten), ERR-004, ERR-005, HDR-004, STX-004, TIR-002, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006. Amended clauses are in the v2 tables (`tools/clauses/`); the new rules are in `v6_01_runtime_library.py`. |
 | Rule | `tests/rules/test_lib.py` has a class each for LIB-003, LIB-004 and LIB-005 and one for the other rules' view of an import. LIB-004 keys on the file name, which a golden sample shares. So the golden pair is the one `runtime.sh` in `pass/` and in `fail/`. Its other cases (another folder, comments and blank lines, another name, a changed line, a missing function, an extra line, the wrong kind, the exemptions in other rules) are rule tests with an explicit path. `tests/rules/test_ban.py`, `test_obs.py`, `test_req.py` and `test_err.py` cover BAN-013, OBS-001, REQ-004 and ERR-004. |
 | Whole file | `testdata/comfort/` holds `runtime.sh` and the five reference scripts: `hello.sh` (small) keeps its own `log` and `die`; the other four import `runtime.sh`. All pass every rule (`make py-run`), and `runtime.sh` is checked in the same run. The example in the standard stays self-contained and still passes. The repository's own scripts (`tools/release.py`, `tests/portability/run-corpus.sh`) carry the blocks themselves and pass too. |
-| Behaviour | `tests/test_runtime_library.py` (8 tests, needing Bash 5.0 or later) runs one small script twice: once importing `runtime.sh`, and once with its text pasted in. For a normal run, the two agree on exit status, standard error, standard output, the run log and what is left on disk. Times, line numbers and temporary names are replaced first, and the `mktemp -d` directory is removed. The two also agree for `die`, for `die` inside a command substitution and for a failing command inside a function. It also shows `--help` and a usage error working when a required tool is missing. A missing `runtime.sh` stops the script at the import with status 1 and no log. A script started through a soft link looks for the library beside the link. |
+| Behaviour | `tests/test_runtime_library.py` (17 tests, needing Bash 5.0 or later; signals are in `test_runtime_signals.py`, 5 tests) runs one small script twice: once importing `runtime.sh`, and once with its text pasted in. For a normal run, the two agree on exit status, standard error, standard output, the run log and what is left on disk. Times, line numbers and temporary names are replaced first, and the `mktemp -d` directory is removed. The two also agree for `die`, for `die` inside a command substitution and for a failing command inside a function. It also shows `--help` and a usage error working when a required tool is missing. A missing `runtime.sh` stops the script at the import with status 1 and no log. A script started through a soft link looks for the library beside the link. |
 | Product | The existing determinism, safety and every-rule-input suites run the new samples. The checker never opens an imported file (`test_library_import.py`, `test_safety.py`). |
 | Contract | The counts of rules (168), the standard version (6) and the generated tables are updated in the tests; snapshots were refreshed and read. |
 | Portability | The 33-check corpus was re-run with the rewritten scripts on macOS (Bash 5.3.20), Bash 5.0.18, Debian 13 (5.2.37) and Alpine 3.24 (5.3.9) on 14 November 2026: 33 passed on each. Git Bash is still covered by reasoning. |
@@ -377,7 +396,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 
 **Intent.** The checker can only check the text of `runtime.sh` and the call in each script (PRD F9). What the log holds when a script really runs is shown by running real scripts, with the same method as section 8.4: a small script that imports `runtime.sh`, run under Bash 5.0 or later.
 
-| Level | What will be tested |
+| Level | What is tested |
 |---|---|
 | Behaviour: the file | The name ends in `.log` and holds the script name, a UTC stamp and the process ID. Two runs make two files. The file is private (mode 600). The directory is `RUN_LOG_DIR`. No `.XXXXXX` file is left behind. |
 | Behaviour: the trace | The first lines name the process, user, host, directory and script path. The options are listed by name with a count of the other arguments. A value given as `--token SECRET` appears nowhere in the log, and a positional argument does not either. |
@@ -385,7 +404,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 | Behaviour: signals | A real signal is sent from Python to a running script. SIGTERM, SIGINT and SIGHUP each give a last line `interrupted by SIG...`, then `finished with status 143, 130 or 129`, the right exit status, and no temporary files. SIGINT is sent so that it is not ignored (a background job ignores it). SIGKILL leaves no `finished` line. A script sent SIGTERM alone while a foreground command runs ends when that command ends, and the test says so. |
 | Rule and clause | A passing and a failing sample for each changed or new clause: OBS-001 (the call with `"$@"`), OBS-004 and SUB-004 (the three trap statements), OBS-005, CLI-006 (`>&2` in `end_run_log`), STX-004, and the new OBS-008. The LIB-004 pair holds the new text. |
 | Whole file | The reference scripts are regenerated by the migration tool and still pass every rule; `runtime.sh` is checked with them. |
-| Migration | `tests/test_use_runtime.py` (12 tests, built first so the later rewrites are mechanical) shows the tool converting a script. `--refresh` replaces a block or a copy of `runtime.sh` that is exactly an earlier version's text, leaves an edited block alone, and does nothing the second time. The earlier texts come from `tools/runtime_history.py`, so the tests do not change when the current text does. The steps that edit a call (`start_run_log "$@"`, the `trap_signals` line) are added, with their tests, in the commits that change those calls. |
+| Migration | `tests/test_use_runtime.py` (21 tests, built first so the later rewrites were mechanical) shows the tool converting a script. `--refresh` replaces a block or a copy of `runtime.sh` that is exactly an earlier version's text, leaves an edited block alone, and does nothing the second time. The earlier texts come from `tools/runtime_history.py`, so the tests do not change when the current text does. The steps that edit a call (`start_run_log "$@"`, the `trap_signals` line) are added, with their tests, in the commits that change those calls. |
 | Documentation | `tests/test_docs_current.py` checks the rule count, the clause count, the family count, the standard version and the checker version in the documents against the data. It also checks that every link resolves. So a commit that changes a count without its documents fails. |
 | Portability | The 33-check corpus is re-run on macOS, Bash 5.0, Debian and Alpine; its expectations about the log file names are updated. |
 
@@ -400,12 +419,12 @@ These are stated so that the claim "validated" is not larger than the evidence.
 1. **Clause lists are written by the author of the tests.** The owner has reviewed every rule's clause list, in eight rounds, and the behaviour it settled is in the baseline of `CHANGELOG.md`. Step 3 of the argument in section 2 therefore rests on the owner's reading, not only on the author's.
 2. **Few whole compliant scripts.** The corpus has five. Rules are strongly tested one by one, but few complete scripts show them working together. A wider corpus of real scripts would strengthen section 5.2. Generated scripts were declined.
 3. **One large script.** The large tier is proved by rule-level samples and by one whole script.
-4. **Platforms.** Windows with Git Bash has not been run. The owner accepted reasoning as cover for it. Python 3.9 to 3.14 were run on 12 November (decision 013). CI runs 3.9 and 3.13 on Ubuntu and macOS on every push. `tests/test_every_rule_input.py` passes one passing and one failing sample of every rule through the side-effect and encoding guards (AC4, AC12).
-5. **AC16 and AC18.** The plugin is built and tested (`tests/test_plugin.py`: the build, the digest check, the wrapper's bytes against the command line, the hook). It has been run live (13 and 14 November 2026). The installed skill loads, the installed wrapper conforms a reference script, and the hook delivered the checker's findings to the model in a nested `claude -p` run with `BASHCHECK_HOOK=1`. The plugin route and a plain command-line route were compared byte for byte on 29 November 2026 and were identical. The changelog check runs in CI (`changelog-check.yml`). `tools/release.py` is Python (Bash decision 026). It is tested against fakes in `tests/test_release_tools.py`. Its tag, push and Release steps were first run by hand against a throwaway clone, with a local remote and a stand-in `gh`. They were then run for real for `v0.2.0` to `v0.4.1`. `.github/workflows/release.yml` (rebuild on a tag, check or create the Release) ran successfully for `v0.4.1`. It checked the Release that `release.sh` (the earlier shell tool) had made. Its path that creates the Release itself is unproven.
+4. **Platforms.** Windows with Git Bash has not been run. The owner accepted reasoning as cover for it. Python 3.9 to 3.14 were run on 12 November (decision 013). CI runs 3.9 only: Ubuntu on a branch, Ubuntu and macOS on `main` and on demand. `tests/test_every_rule_input.py` passes one passing and one failing sample of every rule through the side-effect and encoding guards (AC4, AC12).
+5. **AC16 and AC18.** The plugin is built and tested (`tests/test_plugin.py`: the build, the digest check, the wrapper's bytes against the command line, the hook). It has been run live (13 and 14 November 2026). The installed skill loads, the installed wrapper conforms a reference script, and the hook delivered the checker's findings to the model in a nested `claude -p` run with `BASHCHECK_HOOK=1`. The plugin route and a plain command-line route were compared byte for byte on 29 November 2026 and were identical. The changelog check runs in CI (`changelog-check.yml`). `tools/release.py` is Python (Bash decision 026). It is tested against fakes in `tests/test_release_tools.py`. Its tag, push and Release steps were first run by hand against a throwaway clone, with a local remote and a stand-in `gh`. They were then run for real for `v0.2.0` to `v0.4.1`. `.github/workflows/release.yml` (rebuild on a tag, check or create the Release) ran successfully for `v0.4.1`. It checked the Release that `release.sh` (the earlier shell tool) had made. Its path that creates the Release itself passed a test run on 29 November 2026. The later change that aligned the title and attachments with `release.py` has not been run end to end.
 6. **Fix wording is not machine-checked** against the standard.
 7. **Appendix A of the standard** (the portability table) is mostly unverified on real systems. It does not change any verdict, but it is advice the standard gives.
 8. **Growth with the size of the file is not tested.** `TheTimeTarget` would catch a slowdown of several times at 2,000 lines. It would not catch a rule that grows with the square of the file, which is slow only on files of 5,000 lines or more. The figures in the design are measured by hand. An automatic check would compare the time for a file and for the same file doubled. It is not written, because the ratio of two real timings is itself machine-dependent.
-9. **Test runs are recorded only on a developer's machine.** `make py-test` prints to the terminal and keeps nothing. `make py-test-log` runs the same tests with each test named and keeps the output, with the time it started, in `bash/logs/py-test-<UTC time>.log` (not in git); `tools/test_log.py`, tested by `tests/test_test_log.py`. That log is a developer's record, with a clock in it. It is not the checker's trail, which records what the *checker* did on its inputs and holds no times. CI does not yet keep a test log, and the release-evidence pack and the CI upload described in section 8.2 are not set up yet.
+9. **Test runs are recorded only on a developer's machine.** `make py-test` prints to the terminal and keeps nothing. `make py-test-log` runs the same tests with each test named and keeps the output, with the time it started, in `bash/logs/py-test-<UTC time>.log` (not in git); `tools/test_log.py`, tested by `tests/test_test_log.py`. That log is a developer's record, with a clock in it. It is not the checker's trail, which records what the *checker* did on its inputs and holds no times. The release pack is built by `tools/release_pack.py` and attached to each Release, but CI still does not keep a test log.
 
 10. **The name rules are checked against three small sets of real names.** The reference corpus (23 names), the converted project (54) and its originals (14). A larger, independent set of everyday scripts could show a good name that the rules refuse, or a bad one that they accept. The lists can be changed only by a release (decision 018).
 11. **A library's behaviour is not judged.** The checker checks the import line of a script and `runtime.sh` as a file of its own, and never follows an import (PRD F9). A script that passes has a correct import, not a proven `log`. The behaviour tests in section 8.4 compare a script that imports `runtime.sh` with one that carries the functions. They cannot show which file a deployed script loads.
@@ -431,5 +450,26 @@ make py-test     # every test
 make py-test-log # the same, each test named, output kept in logs/py-test-<UTC time>.log
 make py-run      # check the comfort corpus
 make py-docs     # regenerate the rule tables in the standard
+make py-branch   # line and branch coverage, 100 per cent (JOBS=4 workers)
 make py-build    # the single file and its checksum
+make py-release  # the release gate
+```
+
+**Coverage.** `make py-branch` runs the suite once under the vendored `covtrace` (Repository decision 004) and requires 100 per cent of lines and branch arcs. It runs in the release gate, not in CI. Coverage shows that a path was walked, not that the result is right. The test classes are shared among the workers using the timings in `tools/class_seconds.json`.
+
+```mermaid
+flowchart LR
+    T["tools/class_seconds.json"] --> S["share test classes among 4 workers"]
+    S --> W["each worker: traced run"]
+    W --> M["merge lines and arcs"]
+    M --> G{"100 per cent?"}
+    G -- no --> Fail["stop the release gate"]
+    G -- yes --> Pass["continue"]
+```
+
+**The release gate.**
+
+```mermaid
+flowchart LR
+    A["py-test"] --> B["py-branch"] --> C["py-run"] --> D["py-build"] --> E["release-check"] --> F["plugin-build"]
 ```

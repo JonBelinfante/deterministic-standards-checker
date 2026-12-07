@@ -1,0 +1,6 @@
+ERR-001.c1	A named exception is allowed.	a_named_exception	a_bare_except
+ERR-001.c2	A tuple of exceptions is allowed.	a_tuple_of_exceptions	a_bare_except
+ERR-001.c3	A `try` with no handler is allowed.	no_handler	a_bare_except
+ERR-001.c4	A bare `except:` fails.	a_named_exception	a_bare_except
+ERR-001.c5	A bare `except:` after a named one fails.	a_named_exception	a_bare_except_after_a_named_one
+ERR-001.c6	A bare `except:` in a handler fails.	a_named_exception	a_bare_except_in_a_handler

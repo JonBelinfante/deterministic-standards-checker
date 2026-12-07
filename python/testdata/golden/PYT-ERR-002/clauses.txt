@@ -1,0 +1,12 @@
+ERR-002.c1	A specific exception is allowed.	a_specific_exception	exception_with_no_raise
+ERR-002.c2	A broad handler that raises again is allowed.	a_bare_raise	exception_with_no_raise
+ERR-002.c3	A broad handler that raises another exception is allowed.	a_raise_from	exception_with_no_raise
+ERR-002.c4	A `BaseException` handler that raises is allowed.	a_base_exception_that_raises	base_exception_with_no_raise
+ERR-002.c5	A bare `except:` is left to ERR-001.	a_bare_except	exception_with_no_raise
+ERR-002.c6	A script is not judged.	a_script	exception_with_no_raise
+ERR-002.c7	`except Exception` with no raise fails.	a_bare_raise	exception_with_no_raise
+ERR-002.c8	`except BaseException` with no raise fails.	a_bare_raise	base_exception_with_no_raise
+ERR-002.c9	A tuple that holds `Exception` fails.	a_bare_raise	a_tuple_with_exception
+ERR-002.c10	A qualified `builtins.Exception` fails.	a_bare_raise	a_qualified_name
+ERR-002.c11	A raise in an inner handler does not count.	a_bare_raise	a_raise_in_an_inner_handler
+ERR-002.c12	A raise in an inner function does not count.	a_bare_raise	a_raise_in_an_inner_function

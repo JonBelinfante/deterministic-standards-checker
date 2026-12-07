@@ -1,0 +1,12 @@
+DYN-003.c1	A literal name is allowed.	a_literal_name	a_name
+DYN-003.c2	A literal name with a default is allowed.	a_literal_name_and_default	a_name
+DYN-003.c3	`hasattr` with a literal is allowed.	hasattr_with_a_literal	hasattr_with_an_f_string
+DYN-003.c4	`setattr` with a literal is allowed.	setattr_with_a_literal	setattr_with_a_name
+DYN-003.c5	`delattr` with a literal is allowed.	delattr_with_a_literal	delattr_with_a_sum
+DYN-003.c6	A method called `getattr` is allowed.	a_method_called_getattr	a_name
+DYN-003.c7	A call with one argument is allowed.	one_argument	a_name
+DYN-003.c8	`getattr` with a name fails.	a_literal_name	a_name
+DYN-003.c9	`setattr` with a name fails.	a_literal_name	setattr_with_a_name
+DYN-003.c10	`hasattr` with an f-string fails.	a_literal_name	hasattr_with_an_f_string
+DYN-003.c11	`delattr` with a sum fails.	a_literal_name	delattr_with_a_sum
+DYN-003.c12	Bytes are not a literal name.	a_literal_name	bytes_as_the_name

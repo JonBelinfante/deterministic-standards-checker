@@ -1,184 +1,312 @@
-"""Block structure: mappings and sequences by indentation, and the nodes that hang from them (design 4.8).
+# python-kind: library
+"""Block structure: mappings and sequences by indentation.
 
-Each function is entered with the cursor on the first character of its node. A container reads its entries while
-the lines stay at its indentation, and leaves the cursor on the first line it does not own (see Cursor.next_content_line).
+It also reads the nodes that hang from them (design 4.8). Each function
+is entered with the cursor on the first character of its node. A
+container reads its entries while the lines stay at its indentation, and
+leaves the cursor on the first line it does not own (see
+Cursor.next_content_line).
 """
-from typing import Optional
 
-from .cursor import Cursor
-from .flow import read_flow
-from .scalars import read_block_scalar, read_name, read_plain_block, read_quoted
-from .tree import Alias, Mapping, Scalar, Sequence
+from __future__ import annotations
+
+__all__ = ["read_below", "read_key", "read_mapping", "read_node",
+           "read_sequence"]
+
+from typing import NamedTuple
+
+from composecheck.yaml.cursor import at_document_boundary, Cursor
+from composecheck.yaml.flow import read_flow
+from composecheck.yaml.scalars import (
+    read_block_scalar,
+    read_name,
+    read_plain_block,
+    read_quoted,
+)
+from composecheck.yaml.tree import Alias, Mapping, Node, Scalar, Sequence
 
 _BLANK_AFTER = ("", " ", "\t", "\n")
+NEWLINE = "\n"
+BLANKS = " \t"
+COMMENT = "#"
+COLON = ":"
+DASH = "-"
+QUOTES = ("'", '"')
+TAG = "!"
+ANCHOR_OR_TAG = ("&", TAG)
+PLAIN = "plain"
+NO_COLON = "expected ':' after the key"
+NO_ENTRY_NAME = "expected a key"
+NO_COMPLEX_ENTRY = "complex keys are not supported"
+BAD_INDENTATION = "bad indentation"
+
+
+class _Place(NamedTuple):
+    # Where a node begins, and whether a collection may begin there.
+    line: int
+    column: int
+    indent: int
+    depth: int
+    compact: bool
 
 
 def _is_dash(cur: Cursor) -> bool:
-    return cur.char() == "-" and cur.char(cur.pos + 1) in _BLANK_AFTER
+    # A dash that starts a sequence item.
+    return cur.char() == DASH and cur.char(cur.pos + 1) in _BLANK_AFTER
 
 
-def _find_colon(cur: Cursor) -> Optional[int]:
-    """The position of a `: ` (or a colon at the end of the line) on this line, before any comment."""
-    text = cur.text
+def _find_colon(cur: Cursor) -> int | None:
+    # The position of a `: ` (or a colon at the end of the line) on
+    # this line, before any comment.
     start = cur.pos
-    i = start
-    while i < cur.size and text[i] != "\n":
-        if _starts_comment(text, i, start):
+    index = start
+    while index < cur.size and cur.text[index] != NEWLINE:
+        if _starts_comment(cur.text, index, start):
             return None
-        if _is_colon_here(cur, i):
-            return i
-        i += 1
+        if _is_colon_here(cur, index):
+            return index
+        index += 1
     return None
 
 
-def _starts_comment(text: str, i: int, start: int) -> bool:
-    return text[i] == "#" and i > start and text[i - 1] in " \t"
+def _starts_comment(text: str, index: int, start: int) -> bool:
+    # A `#` after a blank starts a comment.
+    return text[index] == COMMENT and index > start and (
+        text[index - 1] in BLANKS
+    )
 
 
-def _is_colon_here(cur: Cursor, i: int) -> bool:
-    """A `:` followed by a blank or the end of the line."""
-    return cur.text[i] == ":" and (i + 1 >= cur.size or cur.text[i + 1] in " \t\n")
+def _is_colon_here(cur: Cursor, index: int) -> bool:
+    # A `:` followed by a blank or the end of the line.
+    return cur.text[index] == COLON and cur.char(index + 1) in _BLANK_AFTER
 
 
 def read_key(cur: Cursor) -> Scalar:
-    """A mapping key. Leaves the cursor on the colon after it."""
+    """Read a mapping key, leaving the cursor on the colon after it.
+
+    Args:
+        cur: The cursor.
+
+    Returns:
+        The key.
+    """
     start = cur.pos
     line, column = cur.where()
-    c = cur.char()
-    _reject_key_start(cur, c, start)
-    if c in ("'", '"'):
-        value, style = read_quoted(cur, c)
+    char = cur.char()
+    _reject_key_start(cur, char, start)
+    if char in QUOTES:
+        value, style = read_quoted(cur, char)
         cur.skip_spaces()
-        if cur.char() != ":":
-            cur.error("expected ':' after the key")
+        if cur.char() != COLON:
+            cur.error(NO_COLON)
         return Scalar(line, column, value, style)
-    i = _plain_key_end(cur, start)
-    if cur.char(i) != ":":
-        cur.error("expected ':' after the key", i)
-    value = cur.text[start:i].rstrip(" \t")
+    end = _plain_key_end(cur, start)
+    if cur.char(end) != COLON:
+        cur.error(NO_COLON, end)
+    value = cur.text[start:end].rstrip(BLANKS)
     if not value:
-        cur.error("expected a key")
-    cur.pos = i
-    return Scalar(line, column, value, "plain")
+        cur.error(NO_ENTRY_NAME)
+    cur.pos = end
+    return Scalar(line, column, value, PLAIN)
 
 
-def _reject_key_start(cur: Cursor, c: str, start: int) -> None:
-    """A key cannot be a complex key, an anchor, alias or tag, a dash, or start with a flow or special character."""
-    if c == "?" and cur.char(start + 1) in _BLANK_AFTER:
-        cur.error("complex keys are not supported")
-    if c in ("&", "*", "!"):
+def _reject_key_start(cur: Cursor, char: str, start: int) -> None:
+    # A key cannot be a complex key, an anchor, alias or tag, a dash, or
+    # start with a flow or special character.
+    if char == "?" and cur.char(start + 1) in _BLANK_AFTER:
+        cur.error(NO_COMPLEX_ENTRY)
+    if char in ("&", "*", TAG):
         cur.error("anchors, aliases and tags cannot be used on a key")
-    if _is_dash(cur) or c in ",]}[{%@`|>":
-        cur.error("expected a key")
+    if _is_dash(cur) or char in ",]}[{%@`|>":
+        cur.error(NO_ENTRY_NAME)
 
 
 def _plain_key_end(cur: Cursor, start: int) -> int:
-    """Where a plain key ends: at its `:` followed by a blank, at a ` #` comment, or at the end of the line."""
-    i = start
-    text = cur.text
-    while i < cur.size and text[i] != "\n":
-        if text[i] == ":" and cur.char(i + 1) in _BLANK_AFTER:
+    # Where a plain key ends: at its `:` followed by a blank, at a ` #`
+    # comment, or at the end of the line.
+    end = start
+    while end < cur.size and cur.text[end] != NEWLINE:
+        if _is_colon_here(cur, end) or _starts_comment(cur.text, end, start):
             break
-        if text[i] == "#" and i > start and text[i - 1] in " \t":
-            break
-        i += 1
-    return i
+        end += 1
+    return end
 
 
 def _read_entry(cur: Cursor, node: Mapping, indent: int, depth: int) -> None:
-    """One `key: value` of a block mapping."""
+    # One `key: value` of a block mapping.
     key_start = cur.pos
     key = read_key(cur)
     if key.value in node:
         cur.error(f"duplicate key {key.value!r}", key_start)
-    if key.style == "plain" and key.value == "<<":
+    if key.style == PLAIN and key.value == "<<":
         cur.marks.add("merge", key.line, key.column, "merge key")
-    cur.pos += 1  # the colon
-    value = read_node(cur, indent, depth + 1, allow_compact=False, same_indent_sequence=True)
+    # Step over the colon.
+    cur.pos += 1
+    value = read_node(
+        cur, indent, depth + 1, allow_compact=False, same_indent_sequence=True
+    )
     node.add(key, value)
 
 
+def _same_block(cur: Cursor, indent: int) -> bool:
+    # Move to the next content line; True when it is at the indentation
+    # of the block, False when the block has ended.
+    following = cur.next_content_line()
+    if following is None or at_document_boundary(cur) or following < indent:
+        return False
+    if following > indent:
+        cur.error(BAD_INDENTATION)
+    return True
+
+
 def read_mapping(cur: Cursor, indent: int, depth: int) -> Mapping:
+    """Read a block mapping.
+
+    Args:
+        cur: The cursor, on the first key.
+        indent: The indentation of its keys.
+        depth: Its nesting level.
+
+    Returns:
+        The mapping.
+    """
     cur.enter(depth)
     line, column = cur.where()
     node = Mapping(line, column)
-    while True:
+    more = True
+    while more:
         _read_entry(cur, node, indent, depth)
-        nxt = cur.next_content_line()
-        if nxt is None or cur.at_document_boundary() or nxt < indent:
-            return node
-        if nxt > indent:
-            cur.error("bad indentation")
+        more = _same_block(cur, indent)
+    return node
 
 
 def read_sequence(cur: Cursor, indent: int, depth: int) -> Sequence:
+    """Read a block sequence.
+
+    Args:
+        cur: The cursor, on the first dash.
+        indent: The indentation of its dashes.
+        depth: Its nesting level.
+
+    Returns:
+        The sequence.
+    """
     cur.enter(depth)
     line, column = cur.where()
     node = Sequence(line, column)
-    while True:
-        cur.pos += 1  # the dash
-        cur.skip_spaces()
-        if cur.at_line_end():
-            cur.end_of_value()
-            item = read_below(cur, indent, depth + 1, same_indent_sequence=False)
-        else:
-            item = read_node(cur, indent, depth + 1, allow_compact=True)
-        node.append(item)
-        nxt = cur.next_content_line()
-        if nxt is None or cur.at_document_boundary() or nxt < indent:
-            return node
-        if nxt > indent:
-            cur.error("bad indentation")
-        if not _is_dash(cur):
-            return node
+    more = True
+    while more:
+        node.append(_read_item(cur, indent, depth))
+        more = _same_block(cur, indent) and _is_dash(cur)
+    return node
 
 
-def read_below(cur: Cursor, parent_indent: int, depth: int, same_indent_sequence: bool):
-    """The value of a key or dash that ends its line: the deeper block below it, or nothing."""
+def _read_item(cur: Cursor, indent: int, depth: int) -> Node:
+    # The item after the dash at the cursor.
+    cur.pos += 1
+    cur.skip_spaces()
+    if cur.at_line_end():
+        cur.end_of_value()
+        return read_below(cur, indent, depth + 1, same_indent_sequence=False)
+    return read_node(cur, indent, depth + 1, allow_compact=True)
+
+
+def read_below(
+    cur: Cursor,
+    parent_indent: int,
+    depth: int,
+    *,
+    same_indent_sequence: bool,
+) -> Node:
+    """Read the value of a key or dash that ends its line.
+
+    Args:
+        cur: The cursor.
+        parent_indent: The indentation of the key or dash.
+        depth: The nesting level of the value.
+        same_indent_sequence: Whether a sequence at the same indentation
+            belongs to the key.
+
+    Returns:
+        The deeper block below, or an empty scalar.
+    """
     line, column = cur.where()
-    nxt = cur.next_content_line()
-    if nxt is not None and not cur.at_document_boundary():
-        if nxt > parent_indent:
+    following = cur.next_content_line()
+    if following is not None and not at_document_boundary(cur):
+        if following > parent_indent:
             return read_node(cur, parent_indent, depth, allow_compact=True)
-        if nxt == parent_indent and same_indent_sequence and _is_dash(cur):
-            return read_sequence(cur, nxt, depth)
+        level = following == parent_indent and same_indent_sequence
+        if level and _is_dash(cur):
+            return read_sequence(cur, following, depth)
     return Scalar(line, column, "", "empty")
 
 
-def read_node(cur: Cursor, parent_indent: int, depth: int, allow_compact: bool,
-              same_indent_sequence: bool = False):
-    """A node whose first character is at the cursor, or on a later line if it is a block that starts there.
+def read_node(
+    cur: Cursor,
+    parent_indent: int,
+    depth: int,
+    *,
+    allow_compact: bool,
+    same_indent_sequence: bool = False,
+) -> Node:
+    """Read a node at the cursor, or a block that starts below it.
 
-    `allow_compact` is True where a mapping or sequence may begin on the same line (a dash item, or the document):
-    `- a: 1` and `- - x`. It is False after a key, where `key: a: 1` is an error.
+    `allow_compact` is True where a mapping or sequence may begin on the
+    same line (a dash item, or the document): `- a: 1` and `- - x`. It
+    is False after a key, where `key: a: 1` is an error.
+
+    Args:
+        cur: The cursor.
+        parent_indent: The indentation of the containing node.
+        depth: The nesting level of the node.
+        allow_compact: Whether a collection may begin on this line.
+        same_indent_sequence: Whether a sequence at the same indentation
+            belongs to the key.
+
+    Returns:
+        The node.
     """
     cur.skip_spaces()
     _skip_anchors(cur)
     if cur.at_line_end():
         cur.end_of_value()
-        return read_below(cur, parent_indent, depth, same_indent_sequence)
-
+        return read_below(
+            cur,
+            parent_indent,
+            depth,
+            same_indent_sequence=same_indent_sequence,
+        )
     line, column = cur.where()
-    indent_here = cur.indent()
-    c = cur.char()
-    if c == "*":
-        return _read_alias(cur, line, column)
-    if c in ("|", ">"):
+    place = _Place(line, column, cur.indent(), depth, allow_compact)
+    return _read_here(cur, parent_indent, place)
+
+
+def _read_here(cur: Cursor, parent_indent: int, place: _Place) -> Node:
+    # The node that starts at the cursor.
+    char = cur.char()
+    if char == "*":
+        return _read_alias(cur, place.line, place.column)
+    if char in ("|", ">"):
         value, style = read_block_scalar(cur, parent_indent)
-        return Scalar(line, column, value, style)
-    if c in ("[", "{"):
-        node = read_flow(cur, depth)
-        cur.end_of_value()
-        return node
-    if c in ("'", '"'):
-        return _read_quoted_node(cur, c, line, column, indent_here, depth, allow_compact)
-    return _read_block_or_plain(cur, c, line, column, indent_here, depth, allow_compact)
+        return Scalar(place.line, place.column, value, style)
+    if char in ("[", "{"):
+        return _read_flow_node(cur, place.depth)
+    reader = _read_quoted_node if char in QUOTES else _read_block_or_plain
+    return reader(cur, char, place)
+
+
+def _read_flow_node(cur: Cursor, depth: int) -> Node:
+    # A flow collection that is the whole value.
+    node = read_flow(cur, depth)
+    cur.end_of_value()
+    return node
 
 
 def _skip_anchors(cur: Cursor) -> None:
-    """Read the `&anchor` marks in front of a node; a tag (`!`) is not supported."""
-    while cur.char() in ("&", "!"):
-        if cur.char() == "!":
+    # Read the `&anchor` marks in front of a node; a tag is not
+    # supported.
+    while cur.char() in ANCHOR_OR_TAG:
+        if cur.char() == TAG:
             cur.error("explicit tags are not supported")
         start = cur.pos
         cur.pos += 1
@@ -191,6 +319,7 @@ def _skip_anchors(cur: Cursor) -> None:
 
 
 def _read_alias(cur: Cursor, line: int, column: int) -> Alias:
+    # An alias that is the whole value.
     start = cur.pos
     cur.pos += 1
     name = read_name(cur)
@@ -201,35 +330,40 @@ def _read_alias(cur: Cursor, line: int, column: int) -> Alias:
     return Alias(line, column, name)
 
 
-def _read_quoted_node(cur: Cursor, c: str, line: int, column: int, indent_here: int, depth: int, allow_compact: bool):
-    """A quoted scalar, or the mapping that starts with a quoted key."""
+def _read_quoted_node(cur: Cursor, quote: str, place: _Place) -> Node:
+    # A quoted scalar, or the mapping that starts with a quoted key.
     quote_start = cur.pos
-    value, style = read_quoted(cur, c)
+    value, style = read_quoted(cur, quote)
     cur.skip_spaces()
-    if cur.char() == ":":
-        if not allow_compact:
+    if cur.char() == COLON:
+        if not place.compact:
             cur.error("a mapping cannot start on this line")
         cur.pos = quote_start
-        return read_mapping(cur, indent_here, depth)
+        return read_mapping(cur, place.indent, place.depth)
     cur.end_of_value()
-    return Scalar(line, column, value, style)
+    return Scalar(place.line, place.column, value, style)
 
 
-def _read_block_or_plain(cur: Cursor, c: str, line: int, column: int, indent_here: int, depth: int, allow_compact: bool):
-    """A sequence, a mapping or a plain scalar."""
+def _read_block_or_plain(cur: Cursor, char: str, place: _Place) -> Node:
+    # A sequence, a mapping or a plain scalar.
     if _is_dash(cur):
-        if not allow_compact:
+        if not place.compact:
             cur.error("a sequence cannot start on this line")
-        return read_sequence(cur, indent_here, depth)
+        return read_sequence(cur, place.indent, place.depth)
     colon = _find_colon(cur)
     if colon is not None:
-        if not allow_compact:
+        if not place.compact:
             cur.error("a mapping cannot start on this line", colon)
-        return read_mapping(cur, indent_here, depth)
-    if c in ",]}%@`":
+        return read_mapping(cur, place.indent, place.depth)
+    return _read_plain(cur, char, place)
+
+
+def _read_plain(cur: Cursor, char: str, place: _Place) -> Scalar:
+    # A plain scalar that is the whole value.
+    if char in ",]}%@`":
         cur.error("this character cannot start a plain scalar")
-    if c == "?" and cur.char(cur.pos + 1) in _BLANK_AFTER:
-        cur.error("complex keys are not supported")
+    if char == "?" and cur.char(cur.pos + 1) in _BLANK_AFTER:
+        cur.error(NO_COMPLEX_ENTRY)
     value = read_plain_block(cur)
     cur.end_of_value()
-    return Scalar(line, column, value, "plain")
+    return Scalar(place.line, place.column, value, PLAIN)

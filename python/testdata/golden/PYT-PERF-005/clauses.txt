@@ -1,0 +1,12 @@
+PERF-005.c1	A comprehension is allowed.	a_comprehension	a_list_of_a_comprehension
+PERF-005.c2	A list of a name is allowed.	a_list_of_a_name	a_list_of_a_comprehension
+PERF-005.c3	A loop over the name is allowed.	a_loop_over_the_name	a_loop_over_a_list
+PERF-005.c4	A list of a set comprehension is allowed.	a_set_comprehension	a_list_of_a_comprehension
+PERF-005.c5	A list of a call is allowed.	a_list_of_a_call	a_list_of_a_comprehension
+PERF-005.c6	A list with a keyword is allowed.	a_list_with_a_keyword	a_list_of_a_comprehension
+PERF-005.c7	`list` around a list comprehension fails.	a_comprehension	a_list_of_a_comprehension
+PERF-005.c8	`list` around a generator fails.	a_comprehension	a_list_of_a_generator
+PERF-005.c9	A loop over `list(x)` fails.	a_comprehension	a_loop_over_a_list
+PERF-005.c10	An async loop over `list(x)` fails.	a_comprehension	an_async_loop_over_a_list
+PERF-005.c11	A comprehension over `list(x)` fails.	a_comprehension	a_comprehension_over_a_list
+PERF-005.c12	A call that breaks both forms has one finding.	a_comprehension	both_in_one_loop

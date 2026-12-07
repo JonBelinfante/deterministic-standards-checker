@@ -1,31 +1,40 @@
-"""Branches of the core, the rules and the schema validator that the other tests do not reach (coverage, PRD AC6)."""
+# python-kind: test
+"""Branches of the core, the rules and the validator (PRD AC6).
+
+They are the ones that the other tests do not reach.
+"""
+
+from __future__ import annotations
+
 import hashlib
 import io
+from pathlib import Path
+import re
 import runpy
 import sys
 import tempfile
-import unittest
-from pathlib import Path
 from unittest import mock
+import unittest
 
 from composecheck import cli, sources, values
 from composecheck.catalogue import Catalogue, CatalogueError
-from composecheck.definitions import defined, references
 from composecheck.deadline import Deadline
-from composecheck.exits import DidNotRun, InputError
+from composecheck.definitions import defined, references
+from composecheck.exits import DidNotRunError, InputError
 from composecheck.interpolation import whole_reference
 from composecheck.orchestrator import Orchestrator
-from composecheck.rules import environment as env_rules
 from composecheck.rules.base import Outcome, Rule, ServiceRule, TreeRule
+from composecheck.rules.declared import Config003, Secret003
+from composecheck.rules.environment import Secret005
 from composecheck.rules.layout import Layout001
 from composecheck.rules.names import Naming001
+from composecheck.rules.ports import Env005, split_outside_braces
 from composecheck.rules.registry import RULES
-from composecheck.rules.environment import Secret005
-from composecheck.rules.resources import Config003, Secret003
 from composecheck.rules.service import Service005, Service006
-from composecheck.rules.struct import Struct006
+from composecheck.rules.structure import Struct006
 from composecheck.schema import pin
 from composecheck.schema import values as schema_values
+from composecheck.schema.keywords import base
 from composecheck.schema.keywords.arrays import UniqueItemsKeyword
 from composecheck.schema.keywords.base import Keyword
 from composecheck.schema.keywords.objects import RequiredKeyword
@@ -40,14 +49,19 @@ from composecheck.yaml.tree import Alias, Scalar
 from tests.fakes import entry
 
 
-def source_of(text, kind="complete"):
+def _source_of(text, kind="complete"):
     raw = text.encode("utf-8")
     document = parse(raw)
     return SourceFile("a.yaml", raw, kind, document.tree, None, document.marks)
 
 
-def run_rule(rule, text, kind="complete"):
-    return rule.check(source_of(text, kind))
+def _run_rule(rule, text, kind="complete"):
+    return rule.check(_source_of(text, kind))
+
+
+class _Bare(ServiceRule):
+    def check_service(self, name, service, source):
+        return Outcome()
 
 
 class TheEntryPoint(unittest.TestCase):
@@ -56,7 +70,10 @@ class TheEntryPoint(unittest.TestCase):
         argv = sys.argv
         sys.argv = ["composecheck", "version"]
         try:
-            with mock.patch("sys.stdout", out), self.assertRaises(SystemExit) as caught:
+            with (
+                mock.patch("sys.stdout", out),
+                self.assertRaises(SystemExit) as caught,
+            ):
                 runpy.run_module("composecheck", run_name="__main__")
         finally:
             sys.argv = argv
@@ -65,8 +82,18 @@ class TheEntryPoint(unittest.TestCase):
 
     def test_a_root_that_is_not_a_directory_is_exit_two(self):
         err = io.StringIO()
-        code = cli.main(["check", "--root", "/no/such/root", "--env-file", ".env", "a.yaml"],
-                        out=io.StringIO(), err=err)
+        code = cli.main(
+            [
+                "check",
+                "--root",
+                "/no/such/root",
+                "--env-file",
+                ".env",
+                "a.yaml",
+            ],
+            out=io.StringIO(),
+            err=err,
+        )
         self.assertEqual(code, 2)
         self.assertIn("is not a directory", err.getvalue())
 
@@ -104,7 +131,10 @@ class TheCatalogueChecks(unittest.TestCase):
 
     def test_a_bad_stage_tier_or_profile_is_refused(self):
         for change in ({"stage": 9}, {"tiers": "some"}, {"profile": "X"}):
-            with self.subTest(change=change), self.assertRaises(CatalogueError):
+            with (
+                self.subTest(change=change),
+                self.assertRaises(CatalogueError),
+            ):
                 Catalogue(self.data(**change))
 
     def test_an_unknown_principle_is_refused(self):
@@ -120,30 +150,42 @@ class TheCatalogueChecks(unittest.TestCase):
 class TheOrchestratorAndRules(unittest.TestCase):
     def test_a_rule_that_raises_did_not_run_is_passed_through(self):
         class Stops(Rule):
-            id = "CMP-TEST-001"
+            rule_id = "CMP-TEST-001"
 
-            def check(self, source):
-                raise DidNotRun("the rule stopped")
+            def check_source(self, source):
+                raise DidNotRunError("the rule stopped")
 
-        cat = Catalogue({"standard": {"name": "T", "version": 1}, "constitutionVersion": 1,
-                         "principles": [{"id": "P1", "name": "One"}], "rules": [entry("CMP-TEST-001")]})
-        orchestrator = Orchestrator(cat, [Stops()], lambda: Deadline(lambda: 0))
-        with self.assertRaises(DidNotRun) as caught:
+        cat = Catalogue(
+            {
+                "standard": {"name": "T", "version": 1},
+                "constitutionVersion": 1,
+                "principles": [{"id": "P1", "name": "One"}],
+                "rules": [entry("CMP-TEST-001")],
+            }
+        )
+        orchestrator = Orchestrator(
+            cat, [Stops()], lambda: Deadline(lambda: 0)
+        )
+        with self.assertRaises(DidNotRunError) as caught:
             orchestrator.check([SourceFile("a.yaml", b"", None)])
         self.assertEqual(caught.exception.reason, "the rule stopped")
 
     def test_the_base_hooks_must_be_written_by_each_rule(self):
-        with self.assertRaises(NotImplementedError):
-            Rule().check_source(None)
-        with self.assertRaises(NotImplementedError):
-            TreeRule().check_tree({}, None)
-        with self.assertRaises(NotImplementedError):
-            ServiceRule().check_service("x", None, None)
-        self.assertEqual(repr(Rule()), "<Rule >")
-        self.assertEqual(Rule().short_id, "")
+        for base in (Rule, TreeRule, ServiceRule):
+            first_context = self.subTest(base=base.__name__)
+            with first_context, self.assertRaises(TypeError):
+                base()
+        self.assertEqual(repr(_Bare()), "<_Bare >")
+        self.assertEqual(_Bare().short_id, "")
+
+    def test_an_abstract_hook_itself_gives_nothing(self):
+        self.assertIsNone(Rule.check_source(_Bare(), None))
+        self.assertIsNone(TreeRule.check_tree(_Bare(), {}, None))
+        self.assertIsNone(ServiceRule.check_service(_Bare(), "x", None, None))
+        self.assertIsNone(Keyword.check(None, None, {}, "", None))
 
     def test_a_service_rule_on_a_file_with_no_services_is_not_applicable(self):
-        self.assertFalse(Service005().check(source_of("a: 1\n")).applicable)
+        self.assertFalse(Service005().check(_source_of("a: 1\n")).applicable)
 
     def test_an_outcome_defaults_to_not_applicable(self):
         self.assertFalse(Outcome().applicable)
@@ -151,17 +193,20 @@ class TheOrchestratorAndRules(unittest.TestCase):
 
 class TheStructuralRules(unittest.TestCase):
     def test_a_scalar_root_gives_no_findings_to_the_structure_rules(self):
-        self.assertEqual(run_rule(Struct006(), "just text\n").findings, [])
-        self.assertEqual(run_rule(Layout001(), "just text\n").findings, [])
-        self.assertEqual(run_rule(Naming001(), "just text\n").findings, [])
+        self.assertEqual(_run_rule(Struct006(), "just text\n").findings, [])
+        self.assertEqual(_run_rule(Layout001(), "just text\n").findings, [])
+        self.assertEqual(_run_rule(Naming001(), "just text\n").findings, [])
 
-    def test_a_dependency_written_as_a_string_is_not_judged_by_the_service_rule(self):
+    def test_a_dependency_written_as_a_string_is_not_judged(self):
         text = "services:\n  web:\n    image: x\n    depends_on: db\n"
-        self.assertEqual(run_rule(Service006(), text).findings, [])
+        self.assertEqual(_run_rule(Service006(), text).findings, [])
 
     def test_a_dockerfile_and_an_inline_dockerfile_together_are_reported(self):
-        text = "services:\n  web:\n    build:\n      dockerfile: a\n      dockerfile_inline: FROM x\n"
-        [finding] = run_rule(Service005(), text).findings
+        text = (
+            "services:\n  web:\n    build:\n      dockerfile: a\n      "
+            "dockerfile_inline: FROM x\n"
+        )
+        [finding] = _run_rule(Service005(), text).findings
         self.assertIn("cannot both", finding.detail)
 
 
@@ -173,12 +218,24 @@ class TheDefinitions(unittest.TestCase):
         self.assertEqual(defined(parse(b"networks: x\n").tree, "networks"), {})
 
     def test_a_long_volume_that_is_not_a_volume_names_nothing(self):
-        text = "services:\n  web:\n    volumes:\n      - type: bind\n        source: ./data\n        target: /x\n"
+        text = (
+            "services:\n  web:\n    volumes:\n      - type: bind\n        "
+            "source: ./data\n        target: /x\n"
+        )
         self.assertEqual(references(parse(text.encode()).tree, "volumes"), [])
 
     def test_a_long_secret_with_a_source_is_a_reference(self):
-        text = "services:\n  web:\n    secrets:\n      - source: api\n        target: k\n"
-        self.assertEqual([name for name, _ in references(parse(text.encode()).tree, "secrets")], ["api"])
+        text = (
+            "services:\n  web:\n    secrets:\n      - source: api\n        "
+            "target: k\n"
+        )
+        self.assertEqual(
+            [
+                name
+                for name, _ in references(parse(text.encode()).tree, "secrets")
+            ],
+            ["api"],
+        )
 
 
 class TheServices(unittest.TestCase):
@@ -189,66 +246,99 @@ class TheServices(unittest.TestCase):
 
 class TheResourceBranches(unittest.TestCase):
     def test_an_external_secret_is_not_judged_for_its_source(self):
-        self.assertEqual(run_rule(Secret003(), "secrets:\n  db:\n    external: true\n").findings, [])
+        self.assertEqual(
+            _run_rule(
+                Secret003(), "secrets:\n  db:\n    external: true\n"
+            ).findings,
+            [],
+        )
 
     def test_a_secret_that_is_only_a_scalar_names_no_source(self):
-        [finding] = run_rule(Secret003(), "secrets:\n  db: x\n").findings
+        [finding] = _run_rule(Secret003(), "secrets:\n  db: x\n").findings
         self.assertIn("names no source", finding.detail)
 
     def test_a_config_with_content_may_not_also_have_a_file(self):
         text = "configs:\n  app:\n    content: a\n    file: ./a\n"
-        [finding] = run_rule(Config003(), text).findings
+        [finding] = _run_rule(Config003(), text).findings
         self.assertIn("exactly one", finding.detail)
 
     def test_no_secrets_section_is_not_applicable(self):
-        self.assertFalse(run_rule(Secret003(), "services: {}\n").applicable)
+        self.assertFalse(_run_rule(Secret003(), "services: {}\n").applicable)
 
 
 class TheEnvironmentBranches(unittest.TestCase):
-    def test_an_environment_value_with_no_text_is_no_value_and_is_reported(self):
+    def test_an_environment_value_with_no_text_is_reported(self):
         text = "services:\n  web:\n    environment:\n      DB_PASSWORD:\n"
-        [finding] = run_rule(Secret005(), text).findings
+        [finding] = _run_rule(Secret005(), text).findings
         self.assertIn("path under /run/secrets/", finding.detail)
 
     def test_a_non_scalar_environment_value_is_a_literal(self):
-        text = "services:\n  web:\n    environment:\n      DB_PASSWORD:\n        a: 1\n"
-        [finding] = run_rule(Secret005(), text).findings
+        text = (
+            "services:\n  web:\n    environment:\n      DB_PASSWORD:\n        "
+            "a: 1\n"
+        )
+        [finding] = _run_rule(Secret005(), text).findings
         self.assertIn("literal", finding.detail)
 
-    def test_a_port_with_an_ip_address_judges_the_host_and_container_ports(self):
-        text = 'services:\n  web:\n    ports:\n      - "127.0.0.1:${WEB_PORT}:${WEB_CONTAINER_PORT}"\n'
-        source = source_of(text)
+    def test_a_port_with_an_address_judges_both_ports(self):
+        text = (
+            "services:\n  web:\n    ports:\n      - "
+            '"127.0.0.1:${WEB_PORT}:${WEB_CONTAINER_PORT}"\n'
+        )
+        source = _source_of(text)
         source.env.update({"WEB_PORT": "8080", "WEB_CONTAINER_PORT": "80"})
-        self.assertEqual(env_rules.Env005().check(source).findings, [])
+        self.assertEqual(Env005().check(source).findings, [])
 
-    def test_a_port_with_too_many_fields_is_not_in_a_form_the_checker_reads(self):
-        [finding] = run_rule(env_rules.Env005(), 'services:\n  web:\n    ports:\n      - "a:b:c:d"\n').findings
+    def test_a_port_with_too_many_fields_is_not_readable(self):
+        [finding] = _run_rule(
+            Env005(), 'services:\n  web:\n    ports:\n      - "a:b:c:d"\n'
+        ).findings
         self.assertIn("not in a form", finding.detail)
 
     def test_a_port_variable_with_no_value_is_reported(self):
-        [finding] = run_rule(env_rules.Env005(), "services:\n  web:\n    environment:\n      APP_PORT:\n").findings
+        [finding] = _run_rule(
+            Env005(), "services:\n  web:\n    environment:\n      APP_PORT:\n"
+        ).findings
         self.assertIn("has no value", finding.detail)
 
     def test_a_plain_word_is_not_a_reference(self):
         self.assertIsNone(whole_reference("plain"))
 
     def test_the_split_keeps_braces_together(self):
-        self.assertEqual(env_rules.split_outside_braces("${A:-1:2}:3", ":"), ["${A:-1:2}", "3"])
-        self.assertEqual(env_rules.split_outside_braces("a}b:c", ":"), ["a}b", "c"])
+        self.assertEqual(
+            split_outside_braces("${A:-1:2}:3", ":"), ["${A:-1:2}", "3"]
+        )
+        self.assertEqual(split_outside_braces("a}b:c", ":"), ["a}b", "c"])
 
 
 class TheSchemaBranches(unittest.TestCase):
     def check(self, text, schema):
-        return [(p.path, p.message) for p in Validator(schema, default_registry()).validate(
-            parse(text.encode()).tree, schema)]
+        return [
+            (problem.path, problem.message)
+            for problem in Validator(schema, default_registry()).validate(
+                parse(text.encode()).tree, schema
+            )
+        ]
 
     def test_additional_properties_with_a_schema_checks_each_extra_key(self):
-        schema = {"properties": {}, "additionalProperties": {"type": "integer"}}
-        self.assertEqual(self.check("x: y\n", schema), [("/x", "expected an integer, found string")])
+        schema = {
+            "properties": {},
+            "additionalProperties": {"type": "integer"},
+        }
+        self.assertEqual(
+            self.check("x: y\n", schema),
+            [("/x", "expected an integer, found string")],
+        )
 
-    def test_unevaluated_properties_with_a_schema_checks_each_key_not_evaluated(self):
-        schema = {"properties": {"a": {}}, "unevaluatedProperties": {"type": "integer"}}
-        self.assertEqual(self.check("a: x\nb: y\n", schema), [("/b", "expected an integer, found string")])
+    def test_unevaluated_properties_checks_each_other_key(self):
+        schema = {
+            "properties": {"a": {}},
+            "unevaluatedProperties": {"type": "integer"},
+        }
+        self.assertEqual(
+            self.check("a: x\nb: y\n", schema),
+            [("/b", "expected an integer, found string")],
+        )
 
     def test_required_on_a_scalar_is_not_judged(self):
         self.assertEqual(self.check("x\n", {"required": ["a"]}), [])
@@ -257,28 +347,62 @@ class TheSchemaBranches(unittest.TestCase):
         schema = {"type": "array", "uniqueItems": True}
         self.assertEqual(self.check("- *x\n- *y\n", schema), [])
 
-    def test_bare_references_and_aliases_are_not_judged_by_value_keywords(self):
-        self.assertEqual(self.check("a: ${X}\n", {"properties": {"a": {"enum": ["p"]}}}), [])
-        self.assertEqual(self.check("a: ${X}\n", {"properties": {"a": {"pattern": "^p$"}}}), [])
-        self.assertEqual(self.check("a: ${X}\n", {"properties": {"a": {"minimum": 3}}}), [])
-        self.assertEqual(self.check("a: 1\n", {"properties": {"a": {"pattern": "^p$"}}}), [])
-        self.assertEqual(self.check("a: &x 1\nb: *x\n", {"properties": {"b": {"enum": ["p"]}}}), [])
+    def test_value_keywords_do_not_judge_references_or_aliases(self):
+        self.assertEqual(
+            self.check("a: ${X}\n", {"properties": {"a": {"enum": ["p"]}}}), []
+        )
+        with mock.patch.dict(
+            base.PINNED_PATTERNS, {"^p$": re.compile(r"^p$")}
+        ):
+            self.assertEqual(
+                self.check(
+                    "a: ${X}\n", {"properties": {"a": {"pattern": "^p$"}}}
+                ),
+                [],
+            )
+        self.assertEqual(
+            self.check("a: ${X}\n", {"properties": {"a": {"minimum": 3}}}), []
+        )
+        self.assertEqual(
+            self.check("a: 1\n", {"properties": {"a": {"pattern": "^p$"}}}), []
+        )
+        self.assertEqual(
+            self.check(
+                "a: &x 1\nb: *x\n", {"properties": {"b": {"enum": ["p"]}}}
+            ),
+            [],
+        )
 
     def test_a_minimum_is_checked(self):
-        self.assertEqual(len(self.check("a: 0\n", {"properties": {"a": {"minimum": 1}}})), 1)
+        self.assertEqual(
+            len(self.check("a: 0\n", {"properties": {"a": {"minimum": 1}}})), 1
+        )
 
     def test_type_of_an_alias_and_of_a_null_word(self):
         self.assertEqual(schema_values.type_of(Alias(1, 1, "x"))[0], "alias")
-        self.assertEqual(schema_values.type_of(Scalar(1, 1, "~", "plain")), ("null", None))
+        self.assertEqual(
+            schema_values.type_of(Scalar(1, 1, "~", "plain")), ("null", None)
+        )
 
     def test_to_python_of_mappings_and_sequences(self):
-        self.assertEqual(schema_values.to_python(parse(b"a: [1, b]\n").tree), {"a": [1, "b"]})
+        self.assertEqual(
+            schema_values.to_python(parse(b"a: [1, b]\n").tree),
+            {"a": [1, "b"]},
+        )
 
-    def test_the_validator_evaluates_additional_properties_and_combinators(self):
+    def test_the_validator_evaluates_extras_and_combinators(self):
         validator = Validator({}, default_registry())
         mapping = parse(b"a: 1\nb: 2\n").tree
-        self.assertEqual(validator.evaluated(mapping, {"additionalProperties": True}), {"a", "b"})
-        self.assertEqual(validator.evaluated(mapping, {"anyOf": [{"properties": {"a": {}}}]}), {"a"})
+        self.assertEqual(
+            validator.evaluated(mapping, {"additionalProperties": True}),
+            {"a", "b"},
+        )
+        self.assertEqual(
+            validator.evaluated(
+                mapping, {"anyOf": [{"properties": {"a": {}}}]}
+            ),
+            {"a"},
+        )
 
     def test_a_keyword_name_can_be_registered_once_only(self):
         registry = KeywordRegistry()
@@ -287,26 +411,30 @@ class TheSchemaBranches(unittest.TestCase):
             registry.register(RequiredKeyword())
 
     def test_the_keyword_interface_must_be_written(self):
-        with self.assertRaises(NotImplementedError):
-            Keyword().check(None, {}, "", None)
-        self.assertEqual(repr(UniqueItemsKeyword()), "<UniqueItemsKeyword uniqueItems>")
+        with self.assertRaises(TypeError):
+            Keyword()
+        self.assertEqual(
+            repr(UniqueItemsKeyword()), "<UniqueItemsKeyword uniqueItems>"
+        )
 
 
 class TheSchemaPin(unittest.TestCase):
     def test_a_schema_that_is_not_an_object_is_refused(self):
         data = b"[1]"
-        with self.assertRaises(DidNotRun):
+        with self.assertRaises(DidNotRunError):
             pin.check_bytes(data, hashlib.sha256(data).hexdigest())
 
     def test_a_missing_packaged_schema_is_refused(self):
-        saved = pin._cache
-        pin._cache = None
+        pin.load.cache_clear()
         try:
-            with mock.patch("composecheck.schema.pin.pkgutil.get_data", return_value=None):
-                with self.assertRaises(DidNotRun):
-                    pin.load()
+            patched = mock.patch(
+                "composecheck.schema.pin.pkgutil.get_data", return_value=None
+            )
+            refusal = self.assertRaises(DidNotRunError)
+            with patched, refusal:
+                pin.load()
         finally:
-            pin._cache = saved
+            pin.load.cache_clear()
 
 
 class TheValuesFile(unittest.TestCase):
@@ -326,22 +454,24 @@ class TheSourcesReadErrors(unittest.TestCase):
         self._dir.cleanup()
 
     def test_a_file_that_cannot_be_read_is_an_input_error(self):
-        with mock.patch("pathlib.Path.read_bytes", side_effect=OSError("denied")):
-            with self.assertRaises(InputError) as caught:
-                sources.load(self.root, ["a.yaml"])
+        patched = mock.patch(
+            "pathlib.Path.read_bytes", side_effect=OSError("denied")
+        )
+        refusal = self.assertRaises(InputError)
+        with patched, refusal as caught:
+            sources.load(self.root, ["a.yaml"])
         self.assertIn("cannot be read", str(caught.exception))
 
     def test_an_env_file_that_cannot_be_opened_is_an_input_error(self):
-        with mock.patch("pathlib.Path.open", side_effect=OSError("denied")):
-            with self.assertRaises(InputError) as caught:
-                sources.require_env_file(self.root, ".env")
+        patched = mock.patch(
+            "pathlib.Path.open", side_effect=OSError("denied")
+        )
+        refusal = self.assertRaises(InputError)
+        with patched, refusal as caught:
+            sources.require_env_file(self.root, ".env")
         self.assertIn("cannot be read", str(caught.exception))
 
 
 class TheMarks(unittest.TestCase):
     def test_a_mark_records_its_kind_and_place(self):
         self.assertEqual(Mark("alias", 1, 2, "x").kind, "alias")
-
-
-if __name__ == "__main__":
-    unittest.main()

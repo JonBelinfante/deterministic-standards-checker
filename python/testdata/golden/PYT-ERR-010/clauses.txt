@@ -1,0 +1,11 @@
+ERR-010.c1	A specific class is allowed.	a_specific_class	exception_with_a_call
+ERR-010.c2	A bare `raise` is allowed.	a_bare_raise	exception_with_a_call
+ERR-010.c3	A raise of a name is allowed.	a_name	exception_with_a_call
+ERR-010.c4	A class of another module is allowed.	a_qualified_class_of_another_module	exception_with_a_call
+ERR-010.c5	A custom exception is allowed.	a_custom_exception	exception_with_a_call
+ERR-010.c6	A call of an attribute is allowed.	a_call_of_an_attribute	exception_with_a_call
+ERR-010.c7	`raise Exception(...)` fails.	a_specific_class	exception_with_a_call
+ERR-010.c8	`raise Exception` fails.	a_specific_class	exception_with_no_call
+ERR-010.c9	`raise BaseException(...)` fails.	a_specific_class	base_exception
+ERR-010.c10	`raise builtins.Exception(...)` fails.	a_specific_class	a_qualified_builtin
+ERR-010.c11	A raise of `Exception` with `from` fails.	a_specific_class	raise_from

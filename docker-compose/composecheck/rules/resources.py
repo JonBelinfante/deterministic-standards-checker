@@ -1,219 +1,220 @@
-"""Network, volume, secret and config rules of Phase 7: references (NETWORK-001, VOLUME-001, SECRET-001, CONFIG-001),
-label prefixes (NETWORK-003, VOLUME-003), external volumes (VOLUME-004), bind mounts (VOLUME-005), and the sources of
-secrets and configs (SECRET-003, SECRET-004, CONFIG-003, CONFIG-004). Names are judged in NAMING and *-002 rules."""
-from ..definitions import DEFAULT_NETWORK, attribute, defined, is_external, is_path, key_node, labels, references
-from ..services import service_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, TreeRule
+# python-kind: library
+"""Network and volume rules, and the references to definitions.
 
-from ..standard import RESERVED_PREFIX
+They are the references (NETWORK-001, VOLUME-001), label prefixes
+(NETWORK-003, VOLUME-003), external volumes (VOLUME-004) and bind mounts
+(VOLUME-005). Names are judged in NAMING and *-002 rules.
+"""
+
+from __future__ import annotations
+
+__all__ = [
+    "Network001",
+    "Network003",
+    "Volume001",
+    "Volume003",
+    "Volume004",
+    "Volume005",
+]
+
+from composecheck.definitions import (
+    attribute,
+    defined,
+    is_external,
+    is_path,
+    key_node,
+    labels,
+)
+from composecheck.rules.base import Finding, Outcome, TreeRule
+from composecheck.rules.undefined import undefined_findings
+from composecheck.services import service_entries
+from composecheck.sources import SourceFile
+from composecheck.standard import RESERVED_PREFIX
+from composecheck.yaml.tree import Node, Scalar, Sequence
+
+NETWORKS = "networks"
+VOLUMES = "volumes"
 
 
-def undefined_findings(tree, section: str):
-    names = defined(tree, section)
+def _reserved_label_findings(tree: Node, section: str) -> list[Finding]:
+    # The labels of the section's definitions with the reserved prefix.
     found = []
-    for name, node in references(tree, section):
-        if name in names or (section == "networks" and name == DEFAULT_NETWORK):
-            continue
-        found.append(Finding(node.line, node.column, f"`{name}` is not defined in the top-level `{section}:` section"))
+    for _, node in defined(tree, section).values():
+        found += [
+            Finding(
+                where.line,
+                where.column,
+                f"the label `{label}` uses the reserved prefix "
+                f"`{RESERVED_PREFIX}`",
+            )
+            for label, where in labels(node)
+            if label.startswith(RESERVED_PREFIX)
+        ]
     return found
 
 
-def reserved_label_findings(tree, section: str):
+def _external_volume_findings(tree: Node) -> list[Finding]:
+    # What an external volume gives that it cannot.
     found = []
-    for _, (_, node) in defined(tree, section).items():
-        for label, where in labels(node):
-            if label.startswith(RESERVED_PREFIX):
-                found.append(Finding(where.line, where.column,
-                                     f"the label `{label}` uses the reserved prefix `{RESERVED_PREFIX}`"))
-    return found
-
-
-def source_findings(tree, section: str, allowed):
-    """Exactly one source of a secret or config (`file`, `environment`, or `content` where allowed)."""
-    entries = defined(tree, section)
-    if not entries:
-        return None
-    found = []
-    for name, (key, node) in entries.items():
-        if not is_external(node):
-            found += _source_problems(name, key, node, allowed)
-    return found
-
-
-def _source_problems(name: str, key, node, allowed) -> list:
-    """What is wrong with one secret or config that is not external: no source, `content` where it is not allowed, or
-    not exactly one source."""
-    if not isinstance(node, Mapping):
-        return [Finding(key.line, key.column, f"`{name}` names no source")]
-    found = []
-    if "content" in node and "content" not in allowed:
-        where = key_node(node, "content")
-        found.append(Finding(where.line, where.column, f"`{name}` cannot take `content`"))
-    present = [attr for attr in allowed if attribute(node, attr) is not None]
-    if len(present) != 1:
-        found.append(Finding(key.line, key.column, f"`{name}` must give exactly one of {' or '.join(allowed)}"))
-    return found
-
-
-def absolute_file_findings(tree, section: str):
-    found = []
-    for name, (_, node) in defined(tree, section).items():
-        value = attribute(node, "file")
-        if isinstance(value, Scalar) and value.value.startswith(("/", "~")):
-            found.append(Finding(value.line, value.column, f"the file `{value.value}` of `{name}` must be a relative path"))
-    return found
-
-
-def external_volume_findings(tree):
-    found = []
-    for name, (_, node) in defined(tree, "volumes").items():
+    for name, (_, node) in defined(tree, VOLUMES).items():
         if not is_external(node):
             continue
         for forbidden in ("driver", "driver_opts", "labels"):
             where = key_node(node, forbidden)
             if where is not None:
-                found.append(Finding(where.line, where.column,
-                                     f"the external volume `{name}` cannot give `{forbidden}`"))
+                detail = (
+                    f"the external volume `{name}` cannot give `{forbidden}`"
+                )
+                found.append(Finding(where.line, where.column, detail))
     return found
 
 
-def bind_findings(tree):
-    found = []
+def _volume_items(tree: Node) -> list[Node]:
+    # The items of every service's `volumes:` list.
+    found: list[Node] = []
     for _, service in service_entries(tree):
-        volumes = attribute(service, "volumes")
-        for item in volumes.items if isinstance(volumes, Sequence) else []:
-            source, where = _bind_source(item)
-            if source is not None and is_path(source) and not source.startswith(("./", "../")):
-                found.append(Finding(where.line, where.column, "a bind mount source must start with `./` or `../`"))
+        volumes = attribute(service, VOLUMES)
+        if isinstance(volumes, Sequence):
+            found += volumes.items
     return found
 
 
-def _bind_source(item) -> tuple:
-    """(the source text, the node to report at) of a volume item that can name a host path, else (None, item):
-    `source:target` in the short form, or `source` of a `type: bind` item in the long form."""
+def _bind_findings(tree: Node) -> list[Finding]:
+    # The bind mount sources that are not relative.
+    found = []
+    for item in _volume_items(tree):
+        source = _bind_source(item)
+        if source is None:
+            continue
+        text, where = source
+        if is_path(text) and not text.startswith(("./", "../")):
+            detail = "a bind mount source must start with `./` or `../`"
+            found.append(Finding(where.line, where.column, detail))
+    return found
+
+
+def _bind_source(item: Node) -> tuple[str, Node] | None:
+    # The source text, and the node to report at, of a volume item that
+    # can name a host path: `source:target` in the short form, or
+    # `source` of a `type: bind` item in the long form.
     if isinstance(item, Scalar) and ":" in item.value:
         return item.value.split(":", 1)[0], item
-    if isinstance(item, Mapping):
-        kind, long_source = attribute(item, "type"), attribute(item, "source")
-        if isinstance(kind, Scalar) and kind.value == "bind" and isinstance(long_source, Scalar):
-            return long_source.value, long_source
-    return None, item
-
-
-def _outcome(findings):
-    return Outcome(True, findings)
+    kind, source = attribute(item, "type"), attribute(item, "source")
+    if not isinstance(kind, Scalar) or kind.value != "bind":
+        return None
+    if not isinstance(source, Scalar):
+        return None
+    return source.value, source
 
 
 class Network001(TreeRule):
-    """In a complete file, a network a service names is defined at the top level."""
+    """In a complete file, a network a service names is defined."""
 
-    id = "CMP-NETWORK-001"
+    rule_id = "CMP-NETWORK-001"
     complete_only = True
 
-    def check_tree(self, tree, source):
-        return _outcome(undefined_findings(tree, "networks"))
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the network references.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, undefined_findings(tree, NETWORKS))
 
 
 class Network003(TreeRule):
-    """A network label does not use the reserved `com.docker.compose.` prefix."""
+    """A network label does not use the reserved prefix."""
 
-    id = "CMP-NETWORK-003"
+    rule_id = "CMP-NETWORK-003"
 
-    def check_tree(self, tree, source):
-        return _outcome(reserved_label_findings(tree, "networks"))
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the network labels.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, _reserved_label_findings(tree, NETWORKS))
 
 
 class Volume001(TreeRule):
-    """In a complete file, a named volume a service mounts is defined at the top level."""
+    """In a complete file, a named volume that is mounted is defined."""
 
-    id = "CMP-VOLUME-001"
+    rule_id = "CMP-VOLUME-001"
     complete_only = True
 
-    def check_tree(self, tree, source):
-        return _outcome(undefined_findings(tree, "volumes"))
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the volume references.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, undefined_findings(tree, VOLUMES))
 
 
 class Volume003(TreeRule):
-    """A volume label does not use the reserved `com.docker.compose.` prefix."""
+    """A volume label does not use the reserved prefix."""
 
-    id = "CMP-VOLUME-003"
+    rule_id = "CMP-VOLUME-003"
 
-    def check_tree(self, tree, source):
-        return _outcome(reserved_label_findings(tree, "volumes"))
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the volume labels.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, _reserved_label_findings(tree, VOLUMES))
 
 
 class Volume004(TreeRule):
-    """An external volume gives only `external` and `name`: no driver, driver_opts or labels."""
+    """An external volume gives only `external` and `name`.
 
-    id = "CMP-VOLUME-004"
+    It gives no driver, driver_opts or labels.
+    """
 
-    def check_tree(self, tree, source):
-        return _outcome(external_volume_findings(tree))
+    rule_id = "CMP-VOLUME-004"
+
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the external volumes.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, _external_volume_findings(tree))
 
 
 class Volume005(TreeRule):
     """A bind mount source is relative: it starts with `./` or `../`."""
 
-    id = "CMP-VOLUME-005"
+    rule_id = "CMP-VOLUME-005"
 
-    def check_tree(self, tree, source):
-        return _outcome(bind_findings(tree))
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the bind mounts.
 
+        Args:
+            tree: The parsed file.
+            source: The file.
 
-class Secret001(TreeRule):
-    """In a complete file, a secret a service names is defined at the top level."""
-
-    id = "CMP-SECRET-001"
-    complete_only = True
-
-    def check_tree(self, tree, source):
-        return _outcome(undefined_findings(tree, "secrets"))
-
-
-class Secret003(TreeRule):
-    """A secret has exactly one of `file` or `environment`, and no `content`."""
-
-    id = "CMP-SECRET-003"
-
-    def check_tree(self, tree, source):
-        findings = source_findings(tree, "secrets", ("file", "environment"))
-        return Outcome() if findings is None else _outcome(findings)
-
-
-class Secret004(TreeRule):
-    """A secret's `file:` path is relative."""
-
-    id = "CMP-SECRET-004"
-
-    def check_tree(self, tree, source):
-        return _outcome(absolute_file_findings(tree, "secrets"))
-
-
-class Config001(TreeRule):
-    """In a complete file, a config a service names is defined at the top level."""
-
-    id = "CMP-CONFIG-001"
-    complete_only = True
-
-    def check_tree(self, tree, source):
-        return _outcome(undefined_findings(tree, "configs"))
-
-
-class Config003(TreeRule):
-    """A config has exactly one of `file`, `environment` or `content`."""
-
-    id = "CMP-CONFIG-003"
-
-    def check_tree(self, tree, source):
-        findings = source_findings(tree, "configs", ("file", "environment", "content"))
-        return Outcome() if findings is None else _outcome(findings)
-
-
-class Config004(TreeRule):
-    """A config's `file:` path is relative."""
-
-    id = "CMP-CONFIG-004"
-
-    def check_tree(self, tree, source):
-        return _outcome(absolute_file_findings(tree, "configs"))
+        Returns:
+            What the rule found.
+        """
+        return Outcome(True, _bind_findings(tree))

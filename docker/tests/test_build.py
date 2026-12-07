@@ -1,12 +1,16 @@
-"""The single-file deliverable (P9-1; PRD AC15, AC17): the same bytes on every build, it runs from any folder
-with only the interpreter (python3 -I), and it carries the rule data."""
+# python-kind: test
+"""The single-file deliverable (P9-1; PRD AC15, AC17).
+
+It is the same bytes on every build, it runs from any folder with only
+the interpreter (python3 -I), and it carries the rule data.
+"""
 import hashlib
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
-from pathlib import Path
 
 from tools import build_zipapp
 
@@ -26,15 +30,21 @@ class TheSingleFile(unittest.TestCase):
         first = build_zipapp.build(str(self.out / "one"))
         second = build_zipapp.build(str(self.out / "two"))
         self.assertEqual(first, second)
-        self.assertEqual((self.out / "one" / "dockerfilecheck.pyz").read_bytes(),
-                         (self.out / "two" / "dockerfilecheck.pyz").read_bytes())
+        self.assertEqual(
+            (self.out / "one" / "dockerfilecheck.pyz").read_bytes(),
+            (self.out / "two" / "dockerfilecheck.pyz").read_bytes(),
+        )
 
     def test_the_checksum_file_matches_the_bytes(self):
         digest = build_zipapp.build(str(self.out))
         data = (self.out / "dockerfilecheck.pyz").read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
-        self.assertEqual((self.out / "dockerfilecheck.pyz.sha256").read_text(),
-                         f"{digest}  dockerfilecheck.pyz\n")
+        self.assertEqual(
+            (self.out / "dockerfilecheck.pyz.sha256").read_text(
+                encoding="utf-8"
+            ),
+            f"{digest}  dockerfilecheck.pyz\n",
+        )
 
     def test_it_carries_the_packaged_data_and_the_notice(self):
         build_zipapp.build(str(self.out))
@@ -48,12 +58,21 @@ class TheSingleFile(unittest.TestCase):
     def test_it_runs_from_another_folder_with_only_the_interpreter(self):
         build_zipapp.build(str(self.out))
         run = subprocess.run(
-            [sys.executable, "-I", str(self.out / "dockerfilecheck.pyz"), "check", "--root", str(COMFORT),
-             "small.Dockerfile", "medium.Dockerfile", "large.Dockerfile", "bash-runner.Dockerfile"],
-            cwd=self._dir.name, capture_output=True, text=True)
+            [
+                sys.executable,
+                "-I",
+                str(self.out / "dockerfilecheck.pyz"),
+                "check",
+                "--root",
+                str(COMFORT),
+                "small.Dockerfile",
+                "medium.Dockerfile",
+                "large.Dockerfile",
+                "bash-runner.Dockerfile",
+            ],
+            cwd=self._dir.name,
+            capture_output=True,
+            text=True,
+         check=False, timeout=120)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)
-
-
-if __name__ == "__main__":
-    unittest.main()

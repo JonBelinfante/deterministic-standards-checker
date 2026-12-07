@@ -1,0 +1,7 @@
+SCOPE-005.c1	A default argument is allowed.	a_default_argument	a_lambda_in_a_loop
+SCOPE-005.c2	A function made outside the loop is allowed.	a_function_outside_the_loop	a_function_in_a_loop
+SCOPE-005.c3	A loop that makes no function is allowed.	a_loop_that_makes_no_function	a_lambda_in_a_loop
+SCOPE-005.c4	A lambda that does not read the variable is allowed.	a_lambda_that_does_not_read_the_variable	a_lambda_in_a_loop
+SCOPE-005.c5	A lambda in a loop that reads the variable fails.	a_default_argument	a_lambda_in_a_loop
+SCOPE-005.c6	A function in a loop that reads the variable fails.	a_default_argument	a_function_in_a_loop
+SCOPE-005.c7	A lambda in a comprehension fails.	a_default_argument	a_lambda_in_a_comprehension

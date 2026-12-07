@@ -1,0 +1,16 @@
+IMP-003.c1	An import at the top is allowed.	imports_at_the_top	in_a_function
+IMP-003.c2	An import in a function fails.	imports_at_the_top	in_a_function
+IMP-003.c3	A `from` import in a function fails.	imports_at_the_top	a_from_import_in_a_function
+IMP-003.c4	An import in a class fails.	imports_at_the_top	in_a_class
+IMP-003.c5	An import in a `try` fails.	imports_at_the_top	in_a_try
+IMP-003.c6	An import in an `if` fails.	imports_at_the_top	in_an_if
+IMP-003.c7	An import in an `else` fails.	imports_at_the_top	in_an_else
+IMP-003.c8	An import in a loop fails.	imports_at_the_top	in_a_loop
+IMP-003.c9	An import in a `with` fails.	imports_at_the_top	in_a_with
+IMP-003.c10	An import after an assignment fails.	imports_at_the_top	after_an_assignment
+IMP-003.c11	An import after a function fails.	imports_at_the_top	after_a_function
+IMP-003.c12	An import after a call fails.	imports_at_the_top	after_a_call
+IMP-003.c13	A type-checking block at the top is allowed.	a_type_checking_block_at_the_top	in_a_type_checking_block_after_code
+IMP-003.c14	A type-checking block after code fails.	a_type_checking_block_at_the_top	in_a_type_checking_block_after_code
+IMP-003.c15	An `if` that is not for type checking fails.	imports_at_the_top	in_an_if_that_is_not_type_checking
+IMP-003.c16	A file with no import is allowed.	no_imports	in_a_function

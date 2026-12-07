@@ -1,0 +1,6 @@
+# python-kind: test
+import unittest
+
+
+class Check(unittest.TestCase):
+    pass

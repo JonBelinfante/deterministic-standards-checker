@@ -1,9 +1,13 @@
-"""The clause manifests (P0-3; test strategy section 1): the committed clauses.txt files are what the tool writes, and
-the tool refuses a clause with a missing sample and a sample that proves no clause."""
-import os
+# python-kind: test
+"""The clause manifests (P0-3; test strategy section 1).
+
+The committed clauses.txt files are what the tool writes, and the tool
+refuses a clause with a missing sample and a sample that proves no
+clause.
+"""
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from tools import make_clauses
 
@@ -18,7 +22,7 @@ class TheManifests(unittest.TestCase):
     def test_the_committed_manifests_match_the_tool(self):
         manifests, _ = make_clauses.render()
         for path, text in manifests.items():
-            with self.subTest(path=os.path.relpath(path, ROOT)):
+            with self.subTest(path=Path(path).relative_to(ROOT)):
                 self.assertEqual(Path(path).read_text(encoding="utf-8"), text)
 
     def test_every_clause_has_two_samples(self):
@@ -35,7 +39,9 @@ class TheRefusals(unittest.TestCase):
         clauses = self.tmp / "clauses"
         clauses.mkdir()
         (clauses / "v1.py").write_text(
-            'CLAUSES = [("STRUCT-001", 0, "A clause.", "good", "bad")]\n', encoding="utf-8")
+            'CLAUSES = [("STRUCT-001", 0, "A clause.", "good", "bad")]\n',
+            encoding="utf-8",
+        )
         self.golden = self.tmp / "golden"
 
     def tearDown(self):
@@ -44,7 +50,9 @@ class TheRefusals(unittest.TestCase):
     def sample(self, kind, name):
         folder = self.golden / "DKF-STRUCT-001" / kind
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / (name + ".Dockerfile")).write_text("FROM scratch\n", encoding="utf-8")
+        (folder / (name + ".Dockerfile")).write_text(
+            "FROM scratch\n", encoding="utf-8"
+        )
 
     def test_a_missing_sample_is_a_problem(self):
         self.sample("pass", "good")
@@ -57,16 +65,16 @@ class TheRefusals(unittest.TestCase):
         self.sample("fail", "bad")
         self.sample("fail", "orphan")
         _, problems = make_clauses.render(self.golden, self.tmp / "clauses")
-        self.assertEqual(problems, ["STRUCT-001: the fail sample orphan proves no clause"])
+        self.assertEqual(
+            problems, ["STRUCT-001: the fail sample orphan proves no clause"]
+        )
 
     def test_complete_samples_give_no_problem(self):
         self.sample("pass", "good")
         self.sample("fail", "bad")
-        manifests, problems = make_clauses.render(self.golden, self.tmp / "clauses")
+        manifests, problems = make_clauses.render(
+            self.golden, self.tmp / "clauses"
+        )
         self.assertEqual(problems, [])
         [text] = manifests.values()
         self.assertEqual(text, "STRUCT-001.c1\tA clause.\tgood\tbad\n")
-
-
-if __name__ == "__main__":
-    unittest.main()

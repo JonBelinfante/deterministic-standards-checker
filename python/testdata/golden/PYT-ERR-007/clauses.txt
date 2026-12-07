@@ -1,0 +1,8 @@
+ERR-007.c1	A class that derives from `Exception` is allowed.	from_exception	from_base_exception
+ERR-007.c2	A class that derives from a subclass is allowed.	from_a_subclass	from_base_exception
+ERR-007.c3	A class with no base is allowed.	no_base	from_base_exception
+ERR-007.c4	A class that derives from `KeyboardInterrupt` is allowed.	from_keyboard_interrupt	from_base_exception
+ERR-007.c5	A class that derives from `BaseException` fails.	from_exception	from_base_exception
+ERR-007.c6	A class that derives from `builtins.BaseException` fails.	from_exception	from_a_qualified_name
+ERR-007.c7	A class with `BaseException` among two bases fails.	from_exception	from_two_bases
+ERR-007.c8	A nested class is judged.	from_exception	a_nested_class

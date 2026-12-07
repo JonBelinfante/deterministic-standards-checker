@@ -1,0 +1,14 @@
+SEC-001.c1	`verify=True` is allowed.	verify_true	verify_false
+SEC-001.c2	`verify=` with a path is allowed.	verify_a_path	verify_false
+SEC-001.c3	A default context is allowed.	a_default_context	an_unverified_context
+SEC-001.c4	A hostname check that is on is allowed.	hostname_checked	hostname_not_checked
+SEC-001.c5	A mode that requires a certificate is allowed.	certificate_required	no_verification_mode
+SEC-001.c6	Another keyword is allowed.	another_keyword	verify_false
+SEC-001.c7	`verify=False` fails.	verify_true	verify_false
+SEC-001.c8	`verify=False` on a client fails.	verify_true	verify_false_on_a_client
+SEC-001.c9	An unverified context fails.	a_default_context	an_unverified_context
+SEC-001.c10	An unverified default context fails.	a_default_context	an_unverified_default
+SEC-001.c11	A hostname check that is off fails.	hostname_checked	hostname_not_checked
+SEC-001.c12	A mode of `CERT_NONE` fails.	certificate_required	no_verification_mode
+SEC-001.c13	An imported unverified context fails.	a_default_context	an_imported_unverified_context
+SEC-001.c14	An alias of `ssl` fails.	a_default_context	an_alias

@@ -1,0 +1,11 @@
+CLS-010.c1	A class has one base.	one_base	two_bases
+CLS-010.c2	Three bases fail.	one_base	three_bases
+CLS-010.c3	Two bases and a mixin fail.	a_base_and_a_mixin	two_bases_and_a_mixin
+CLS-010.c4	Dotted bases are read by their last name.	one_base	dotted_bases
+CLS-010.c5	A nested class is judged.	one_base	a_nested_class
+CLS-010.c6	`ABC` may be a second base.	a_base_and_abc	two_bases
+CLS-010.c7	`Protocol` may be a second base.	a_base_and_a_protocol	two_bases
+CLS-010.c8	A mixin may be a second base.	a_base_and_a_mixin	two_bases
+CLS-010.c9	Mixins only are allowed.	two_mixins	two_bases
+CLS-010.c10	A keyword is not a base.	a_keyword_is_not_a_base	two_bases
+CLS-010.c11	A class with no base is allowed.	no_bases	two_bases

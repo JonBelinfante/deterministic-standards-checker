@@ -1,21 +1,39 @@
-"""Branches of the YAML subset parser and its tree that the other tests do not reach (coverage, PRD AC6 and P1-5).
-Each input is the smallest one that takes the branch; the error tests check the message and the line and column."""
+# python-kind: test
+"""Branches of the YAML subset parser and its tree (PRD AC6, P1-5).
+
+The other tests do not reach them. Each input is the smallest one that
+takes the branch; the error tests check the message and the line and
+column.
+"""
+
+from __future__ import annotations
+
 import unittest
 
-from composecheck.yaml import cursor as cursor_module
 from composecheck.yaml.cursor import Cursor
 from composecheck.yaml.errors import ParseError
 from composecheck.yaml.marks import MarkList
 from composecheck.yaml.parser import parse
-from composecheck.yaml.tree import Mapping, Scalar, Sequence
 
 
-def fails(text, message=None):
+def fails(text: str | bytes, message: str | None = None) -> ParseError:
+    """Parse a text that must not parse.
+
+    Args:
+        text: The text or bytes.
+        message: Words that the error must hold.
+
+    Returns:
+        The error.
+
+    Raises:
+        AssertionError: It parsed, or the error says something else.
+    """
     try:
         parse(text if isinstance(text, bytes) else text.encode("utf-8"))
     except ParseError as error:
-        if message is not None:
-            assert message in error.message, error.message
+        if message is not None and message not in error.message:
+            raise AssertionError(error.message) from error
         return error
     raise AssertionError(f"no ParseError for {text!r}")
 
@@ -28,7 +46,7 @@ class TheKeysAndMappings(unittest.TestCase):
         fails("a: 1\n&b: 2\n", "cannot be used on a key")
 
     def test_a_quoted_key_is_read_in_block_form(self):
-        root = parse(b'"a": 1\n\'b\': 2\n').tree
+        root = parse(b"\"a\": 1\n'b': 2\n").tree
         self.assertEqual(root.keys(), ["a", "b"])
 
     def test_a_quoted_key_must_be_followed_by_a_colon(self):
@@ -43,6 +61,8 @@ class TheKeysAndMappings(unittest.TestCase):
     def test_a_mapping_cannot_start_after_a_quoted_key_on_the_same_line(self):
         fails('a: "b": c\n', "cannot start on this line")
 
+
+class TheItemsAndValues(unittest.TestCase):
     def test_a_sequence_item_with_an_anchor_and_a_mapping(self):
         root = parse(b"- &x a: 1\n     b: 2\n").tree
         self.assertEqual(root.items[0].keys(), ["a", "b"])
@@ -99,7 +119,7 @@ class TheFlowCollections(unittest.TestCase):
         fails("a: {? b: 1}\n", "complex keys")
 
     def test_a_quoted_key_in_a_flow_mapping(self):
-        root = parse(b'a: {"b": 1, \'c\': 2}\n').tree
+        root = parse(b"a: {\"b\": 1, 'c': 2}\n").tree
         self.assertEqual(root.get("a").keys(), ["b", "c"])
 
     def test_a_flow_key_cannot_be_missing(self):
@@ -111,7 +131,7 @@ class TheFlowCollections(unittest.TestCase):
 
     def test_the_merge_key_is_marked_in_a_flow_mapping(self):
         document = parse(b"a: {<<: {x: 1}}\n")
-        self.assertEqual([m.kind for m in document.marks], ["merge"])
+        self.assertEqual([mark.kind for mark in document.marks], ["merge"])
 
     def test_a_flow_key_without_a_colon_has_an_empty_value(self):
         root = parse(b"a: {b}\n").tree
@@ -143,7 +163,7 @@ class TheDocumentMarkers(unittest.TestCase):
 
     def test_two_start_markers_at_the_start_mark_the_second_document(self):
         document = parse(b"---\n---\na: 1\n")
-        self.assertEqual([m.kind for m in document.marks], ["document"])
+        self.assertEqual([mark.kind for mark in document.marks], ["document"])
 
     def test_a_document_end_marker_at_the_start_is_refused(self):
         fails("...\na: 1\n", "end marker")
@@ -187,7 +207,9 @@ class TheScalars(unittest.TestCase):
 class TheTree(unittest.TestCase):
     def test_a_mapping_lists_its_items_and_a_sequence_iterates(self):
         root = parse(b"a: 1\nb: 2\n").tree
-        self.assertEqual(root.items(), [("a", root.get("a")), ("b", root.get("b"))])
+        self.assertEqual(
+            root.items(), [("a", root.get("a")), ("b", root.get("b"))]
+        )
         sequence = parse(b"- x\n- y\n").tree
         self.assertEqual([item.value for item in sequence], ["x", "y"])
 
@@ -205,7 +227,3 @@ class TheCursorAndMarks(unittest.TestCase):
     def test_the_cursor_ignores_a_byte_order_mark_in_its_indent(self):
         cur = Cursor("\ufeffa: 1\n")
         self.assertEqual(cur.indent(1), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

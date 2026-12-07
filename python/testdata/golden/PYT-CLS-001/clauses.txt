@@ -1,0 +1,10 @@
+CLS-001.c1	A class of 15 methods is allowed.	fifteen_methods	sixteen_methods
+CLS-001.c2	A class of 16 methods fails.	fifteen_methods	sixteen_methods
+CLS-001.c3	A class of 10 public attributes is allowed.	ten_public_attributes	eleven_public_attributes
+CLS-001.c4	A class of 11 public attributes fails.	ten_public_attributes	eleven_public_attributes
+CLS-001.c5	Attributes that `__init__` sets count.	ten_public_attributes	attributes_set_on_self
+CLS-001.c6	Async methods count.	fifteen_methods	async_methods_count
+CLS-001.c7	Annotated attributes count.	ten_public_attributes	annotated_attributes_count
+CLS-001.c8	Private attributes are not counted.	private_attributes_are_not_counted	eleven_public_attributes
+CLS-001.c9	A nested class is counted on its own.	a_nested_class_is_counted_on_its_own	sixteen_methods
+CLS-001.c10	Both limits are reported.	fifteen_methods	both_faults

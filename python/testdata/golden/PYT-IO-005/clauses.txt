@@ -1,0 +1,18 @@
+IO-005.c1	`urlopen` with a timeout is allowed.	urlopen_with_a_timeout	urlopen_with_no_timeout
+IO-005.c2	`urlopen` with a positional timeout is allowed.	urlopen_with_a_positional_timeout	urlopen_with_data_only
+IO-005.c3	`create_connection` with a timeout is allowed.	create_connection_with_a_timeout	create_connection_with_no_timeout
+IO-005.c4	`create_connection` with a positional timeout is allowed.	create_connection_with_a_positional_timeout	create_connection_with_no_timeout
+IO-005.c5	`requests.get` with a timeout is allowed.	requests_with_a_timeout	requests_get
+IO-005.c6	`httpx.post` with a timeout is allowed.	httpx_with_a_timeout	httpx_get
+IO-005.c7	A session is allowed.	a_session	requests_get
+IO-005.c8	Keywords that are passed on are allowed.	hidden_keywords	requests_get
+IO-005.c9	A `get` of another name is allowed.	another_call	requests_get
+IO-005.c10	`urlopen` with no timeout fails.	urlopen_with_a_timeout	urlopen_with_no_timeout
+IO-005.c11	`urlopen` with data and no timeout fails.	urlopen_with_a_timeout	urlopen_with_data_only
+IO-005.c12	`create_connection` with no timeout fails.	urlopen_with_a_timeout	create_connection_with_no_timeout
+IO-005.c13	`requests.get` with no timeout fails.	urlopen_with_a_timeout	requests_get
+IO-005.c14	`requests.post` with no timeout fails.	urlopen_with_a_timeout	requests_post_with_data
+IO-005.c15	`httpx.get` with no timeout fails.	urlopen_with_a_timeout	httpx_get
+IO-005.c16	`httpx.stream` with no timeout fails.	urlopen_with_a_timeout	httpx_stream
+IO-005.c17	An imported `urlopen` fails.	urlopen_with_a_timeout	an_imported_urlopen
+IO-005.c18	An alias of `requests` fails.	urlopen_with_a_timeout	an_alias

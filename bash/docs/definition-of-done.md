@@ -42,9 +42,9 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 
 | Gate | Required | Result (29 November 2026) | Command |
 |---|---|---|---|
-| The whole suite | Every test passes, none skipped by the product's state | 1,562 tests pass | `make py-test` |
-| Line coverage of `bashcheck/` | 100 per cent | 8,073 of 8,073 lines | `make py-branch` |
-| Branch coverage of `bashcheck/` | 100 per cent | 3,021 of 3,021 arcs | `make py-branch` |
+| The whole suite | Every test passes, none skipped by the product's state | 1,585 tests pass | `make py-test` |
+| Line coverage of `bashcheck/` | 100 per cent | 11,538 of 11,538 lines | `make py-branch` |
+| Branch coverage of `bashcheck/` | 100 per cent | 2,974 of 2,974 arcs | `make py-branch` |
 | Comfort corpus | No findings | 170 of 170 rules checked, every script conforms | `make py-run` |
 | Verdict unchanged by a refactor | Byte-identical JSON on every sample | 1,445 sample files identical across the refactor of 27 to 28 November | `tools/refactor_check.py` |
 | Code complexity | No function over 8 | 0 of 1,895 functions over 8 | `python3 tools/complexity.py` |
@@ -62,7 +62,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | ID | Requirement | Evidence | Status |
 |---|---|---|---|
 | F1 | Accept declared input files and a configuration | `tests/test_cli.py`, `tests/test_config.py` | Met |
-| F2 | Rules read a syntax tree, not text | the parser in `bashcheck/outline/`; `tests/test_architecture.py` keeps rules pure (no file, clock, environment or other rule) but allows `re`, so text patterns are limited to the stated exceptions (layout, comments, byte-level input) by review | Met, by review |
+| F2 | Rules read a syntax tree, not text | the parser in `bashcheck/outline/`; `tests/test_architecture.py` and `tests/test_architecture_determinism.py` keep rules pure (no file, clock, environment or other rule) but allows `re`, so text patterns are limited to the stated exceptions (layout, comments, byte-level input) by review | Met, by review |
 | F3 | A structured verdict and a human rendering of the same findings | `tests/test_verdict.py`, `tests/test_cli.py` | Met |
 | F4 | No warning tier; unparseable input fails under its own rule | `tests/test_parse_cases.py`, `tests/test_gaps_inputs.py` (PRS-001) | Met |
 | F5 | No inline waivers | `TheNoWaivers` in `tests/test_safety.py` (a disable comment, before or after the line, does not hide a finding) | Met |
@@ -71,7 +71,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | F8 | Checker and constitution version in every verdict | `tests/test_verdict.py` | Met |
 | F9 | Never execute, source or evaluate input | `tests/test_safety.py` | Met |
 | F10 | Each rule carries its ID, principle, reason and fix in the binary | `tests/test_catalogue.py` | Met |
-| F11 | An optional trail, written only to the file the caller names | `tests/test_trail.py` | Met |
+| F11 | An optional trail, written only to the file the caller names | `tests/test_trail.py`, `tests/test_trail_*.py` | Met |
 
 ### Acceptance criteria
 
@@ -79,7 +79,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 |---|---|---|---|
 | AC1 | Identical bytes on repeat, shuffled files, two systems and interpreters | `SameBytes` in `tests/test_determinism.py`; CI on Ubuntu and macOS with Python 3.9 and 3.13; the build compared twice | Met |
 | AC2 | Unchanged by locale, folder, environment, host and time | `tests/test_determinism.py` | Met |
-| AC3 | No network; no file outside the inputs and the one named trail file | `NothingIsRun` in `tests/test_safety.py`; `tests/test_architecture.py` bans the modules | Met |
+| AC3 | No network; no file outside the inputs and the one named trail file | `NothingIsRun` in `tests/test_safety.py`; `tests/test_architecture_determinism.py` bans the modules | Met |
 | AC4 | Line endings and encodings handled on purpose | `tests/test_determinism.py` (`LineEndingsAndEncodings`), `tests/test_every_rule_input.py` | Met |
 | AC5 | Every rule has an ID, principle, reason and fix, and can be listed | `tests/test_catalogue.py`, `tests/test_cli.py` (`rules`, `explain`) | Met |
 | AC6 | A passing and a failing case for every rule | `tests/test_golden.py` | Met |
@@ -95,7 +95,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and compared byte for byte on 29 November 2026: the installed plugin's `bin/check.py` against the checker file of the GitHub Release run as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the release file. 1,445 sample files in 344 runs, 26.7 MB of output, no difference in output or exit code | Met, by hand |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries `bashcheck.pyz.sha256` | Met |
 | AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
-| AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py` | Met |
+| AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py`, `tests/test_trail_*.py` | Met |
 | Section 10 | A file over five seconds ends the run with exit 3 and no verdict | `tests/test_limits.py`; only `deadline.py` reads a clock | Met |
 | Decision 016 | More than 64 levels of nesting fails under PRS-001, never a traceback | `tests/test_limits.py` | Met |
 
@@ -119,8 +119,8 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 | Whole script, compliant and not (section 5) | reference scripts and awkward files | five scripts and `runtime.sh`; six snapshot sets |
 | Acceptance criteria (section 6) | AC1 to AC18 and AC22 | the table above |
 | Constitution (section 7) | rules cite principles; five tests for admitting a rule | `test_catalogue.py`, `test_registry.py`; the owner reviewed every rule's clause list in eight rounds |
-| Limits, trail, names, runtime library, run log (section 8) | each with its own tests | `test_limits`, `test_trail`, `test_names_and_effects`, `test_runtime_library`, `test_runtime_signals` |
-| Architecture | layering and determinism by test | `test_architecture.py` |
+| Limits, trail, names, runtime library, run log (section 8) | each with its own tests | `test_limits`, `test_trail` and `test_trail_*`, `test_names_and_effects`, `test_runtime_library`, `test_runtime_signals` |
+| Architecture | layering and determinism by test | `test_architecture.py`, `test_architecture_determinism.py` |
 | Release | build, plugin, release tools, clean-runner rebuild | `test_build`, `test_plugin`, `test_release_tools`; `release.yml` |
 
 ## 5. Open items and accepted gaps

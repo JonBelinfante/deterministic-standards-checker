@@ -1,240 +1,287 @@
-"""Environment rules of Phase 8: interpolation syntax (ENV-001), environment-specific values (ENV-002), env_file paths
-(ENV-003), mapping form (ENV-004), port numbers from the env file (ENV-005), and sensitive or user values (SECRET-005,
-SECRET-006). The name decides which rule applies; the verdict is on the value, as the file is written."""
-import re
-from typing import Optional
+# python-kind: library
+"""Environment rules of Phase 8.
 
-from ..definitions import attribute, defined, labels
-from ..interpolation import references, whole_reference
-from ..services import service_entries
-from ..sensitive import is_sensitive
-from ..standard import (
-    ENVIRONMENT_HOST_SUFFIXES, ENVIRONMENT_NAME_SUFFIXES, PORT_RANGE, PORT_SUFFIX, SECRETS_DIR, USER_NAMES,
+They are interpolation syntax (ENV-001), environment-specific values
+(ENV-002), env_file paths (ENV-003), mapping form (ENV-004), and
+sensitive or user values (SECRET-005, SECRET-006). The port rule
+(ENV-005) is in ports.py. The name decides which rule applies; the
+verdict is on the value, as the file is written.
+"""
+
+from __future__ import annotations
+
+__all__ = [
+    "Env001",
+    "Env002",
+    "Env003",
+    "Env004",
+    "Secret005",
+    "Secret006",
+]
+
+from collections.abc import Iterator
+
+from composecheck.definitions import attribute
+from composecheck.interpolation import references, whole_reference
+from composecheck.rules.base import Finding, Outcome, ServiceRule, TreeRule
+from composecheck.rules.opaque import opaque_findings
+from composecheck.sensitive import is_sensitive
+from composecheck.services import service_entries
+from composecheck.sources import SourceFile
+from composecheck.standard import (
+    ENVIRONMENT_HOST_SUFFIXES,
+    ENVIRONMENT_NAME_SUFFIXES,
+    SECRETS_DIR,
+    USER_NAMES,
 )
-from ..variables import environment_entries
-from ..yaml.tree import Mapping, Scalar, Sequence
-from .base import Finding, Outcome, ServiceRule, TreeRule
-from .opaque import opaque_findings
+from composecheck.variables import environment_entries, Variable
+from composecheck.yaml.tree import Mapping, Node, Scalar, Sequence
 
 DEFAULT_OPERATORS = ("-", ":-", "+", ":+")
-WHOLE_NUMBER = re.compile(r"[0-9]+")
+ENVIRONMENT = "environment"
 
 
-def walk_values(node):
-    """Every scalar value in the tree (not the keys)."""
+def _walk_values(node: Node) -> Iterator[Scalar]:
+    # Every scalar value in the tree (not the keys).
     if isinstance(node, Scalar):
         yield node
     elif isinstance(node, Mapping):
         for _, value in node.entries:
-            yield from walk_values(value)
+            yield from _walk_values(value)
     elif isinstance(node, Sequence):
         for item in node.items:
-            yield from walk_values(item)
-
-
-def opaque_environment_findings(service):
-    """The environment of a service when it is an alias or has a merge key (see rules/opaque.py)."""
-    return opaque_findings(service, "environment")
-
-
-def split_outside_braces(text: str, separator: str) -> list:
-    parts, current, depth = [], "", 0
-    for char in text:
-        if char == "{":
-            depth += 1
-        elif char == "}":
-            depth = max(depth - 1, 0)
-        if char == separator and depth == 0:
-            parts.append(current)
-            current = ""
-        else:
-            current += char
-    return parts + [current]
+            yield from _walk_values(item)
 
 
 def _is_user(name: str) -> bool:
+    # True for a variable that names a user.
     upper = name.upper()
-    return upper in USER_NAMES or upper.endswith(tuple("_" + word for word in USER_NAMES))
+    suffixes = tuple("_" + word for word in USER_NAMES)
+    return upper in USER_NAMES or upper.endswith(suffixes)
 
 
-def _no_literal(value: Optional[str]) -> bool:
+def _no_literal(value: str | None) -> bool:
+    # True when the value is absent, or a reference with no default.
     if value is None:
         return True
     reference = whole_reference(value)
-    return reference is not None and reference.operator not in DEFAULT_OPERATORS
-
-
-def _judge_port(text: str, node, env: dict, label: str):
-    """One port field must be a bare reference with no default, and its value in the env file a whole number in range."""
-    reference = whole_reference(text)
     if reference is None:
-        return [Finding(node.line, node.column, f"the {label} must be a bare ${{VAR}} reference, not a literal")]
-    if reference.operator in DEFAULT_OPERATORS:
-        return [Finding(node.line, node.column, f"the {label} has a default, which is not allowed")]
-    if reference.name not in env:
-        return [Finding(node.line, node.column, f"`{reference.name}` has no value in the env file")]
-    value = env[reference.name]
-    low, high = PORT_RANGE
-    if not WHOLE_NUMBER.fullmatch(value) or not low <= int(value) <= high:
-        return [Finding(node.line, node.column,
-                        f"`{reference.name}` must be a whole number from {low} to {high}")]
-    return []
+        return False
+    return reference.operator not in DEFAULT_OPERATORS
 
 
-def _short_port(item: Scalar, env: dict):
-    body = item.value.split("/", 1)[0]
-    fields = split_outside_braces(body, ":")
-    if len(fields) == 3:
-        fields = fields[1:]  # the IP address is not a port
-    if len(fields) > 2:
-        return [Finding(item.line, item.column, f"the port `{item.value}` is not in a form the checker reads")]
-    found = []
-    for field in fields:
-        found += _judge_port(field, item, env, "port")
-    return found
+def _at(variable: Variable, detail: str) -> Finding:
+    # A finding where a variable is written.
+    return Finding(variable.node.line, variable.node.column, detail)
 
 
 class Env001(TreeRule):
-    """Interpolation is `${NAME}` with an optional operator; a bare `$NAME` or a malformed reference is reported."""
+    """Interpolation is `${NAME}` with an optional operator.
 
-    id = "CMP-ENV-001"
+    A bare `$NAME` or a malformed reference is reported.
+    """
 
-    def check_tree(self, tree, source):
+    rule_id = "CMP-ENV-001"
+
+    def check_tree(self, tree: Node, source: SourceFile) -> Outcome:
+        """Judge the interpolation in every value.
+
+        Args:
+            tree: The parsed file.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         found = []
-        for value in walk_values(tree):
-            for reference in references(value.value):
-                if not reference.valid or not reference.braced:
-                    text = value.value[reference.start:reference.end]
-                    found.append(Finding(value.line, value.column,
-                                         "this value is not valid interpolation; write it as ${NAME}"))
+        for value in _walk_values(tree):
+            found += [
+                Finding(
+                    value.line,
+                    value.column,
+                    "this value is not valid interpolation; write it as "
+                    "${NAME}",
+                )
+                for reference in references(value.value)
+                if not reference.valid or not reference.braced
+            ]
         return Outcome(True, found)
+
+
+def _is_allowed_name(variable: Variable, services: set[str]) -> bool:
+    # True when ENV-002 accepts the variable.
+    if not variable.name.endswith(ENVIRONMENT_NAME_SUFFIXES):
+        return True
+    value = variable.value
+    if value is not None and whole_reference(value) is not None:
+        return True
+    host = variable.name.endswith(ENVIRONMENT_HOST_SUFFIXES)
+    return host and value in services
 
 
 class Env002(ServiceRule):
-    """A host, name, URL or version variable is a bare reference, or a service of this file for a host."""
+    """A host, name, URL or version variable is a bare reference.
 
-    id = "CMP-ENV-002"
+    A host may instead name a service of this file.
+    """
 
-    def check_service(self, name, service, source):
+    rule_id = "CMP-ENV-002"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the variables that differ between environments.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         services = {key.value for key, _ in service_entries(source.tree)}
-        found = opaque_environment_findings(service)
-        for variable, value, node in environment_entries(service):
-            if not variable.endswith(ENVIRONMENT_NAME_SUFFIXES):
-                continue
-            if value is not None and whole_reference(value) is not None:
-                continue
-            if variable.endswith(ENVIRONMENT_HOST_SUFFIXES) and value in services:
-                continue
-            found.append(Finding(node.line, node.column,
-                                 f"`{variable}` must be a bare ${{VAR}} reference, not a literal value"))
+        found = opaque_findings(service, ENVIRONMENT)
+        found += [
+            _at(
+                variable,
+                f"`{variable.name}` must be a bare ${{VAR}} reference, not a "
+                "literal value",
+            )
+            for variable in environment_entries(service)
+            if not _is_allowed_name(variable, services)
+        ]
         return Outcome(True, found)
 
 
+def _env_file_path(item: Node | None) -> Node | None:
+    # The path of one `env_file:` item, in either form.
+    return attribute(item, "path") if isinstance(item, Mapping) else item
+
+
 class Env003(ServiceRule):
-    """A relative `env_file:` path, in the string, list and long forms."""
+    """An `env_file:` path is relative.
 
-    id = "CMP-ENV-003"
+    This holds in the string, list and long forms.
+    """
 
-    def check_service(self, name, service, source):
+    rule_id = "CMP-ENV-003"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the paths of the env files.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
         env_file = attribute(service, "env_file")
-        items = env_file.items if isinstance(env_file, Sequence) else [env_file]
+        items = (
+            env_file.items if isinstance(env_file, Sequence) else [env_file]
+        )
         found = []
         for item in items:
-            path = attribute(item, "path") if isinstance(item, Mapping) else item
+            path = _env_file_path(item)
             if isinstance(path, Scalar) and path.value.startswith(("/", "~")):
-                found.append(Finding(path.line, path.column, f"the env file `{path.value}` must be a relative path"))
+                detail = f"the env file `{path.value}` must be a relative path"
+                found.append(Finding(path.line, path.column, detail))
         return Outcome(True, found)
 
 
 class Env004(ServiceRule):
     """`environment:` is a mapping of name to value, not a list."""
 
-    id = "CMP-ENV-004"
+    rule_id = "CMP-ENV-004"
 
-    def check_service(self, name, service, source):
-        env = attribute(service, "environment")
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the form of the environment.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        env = attribute(service, ENVIRONMENT)
         if isinstance(env, Sequence):
-            return Outcome(True, [Finding(env.line, env.column, "`environment:` must be a mapping, not a list")])
-        return Outcome(True, opaque_environment_findings(service))
-
-
-class Env005(ServiceRule):
-    """Every port number is a bare reference, with no default, whose value in the env file is a whole number from 1
-    to 65535. This covers ports (short and long syntax), expose, and environment variables ending `_PORT`."""
-
-    id = "CMP-ENV-005"
-
-    def check_service(self, name, service, source):
-        env = source.env
-        ports = attribute(service, "ports")
-        expose = attribute(service, "expose")
-        port_variables = [(variable, value, node) for variable, value, node in environment_entries(service)
-                          if variable.upper().endswith(PORT_SUFFIX)]
-        found = opaque_environment_findings(service)
-        if ports is None and expose is None and not port_variables:
-            return Outcome(True, found) if found else Outcome()
-        found += self._ports_findings(ports, env) + self._expose_findings(expose, env)
-        for variable, value, node in port_variables:
-            found += self._variable_findings(variable, value, node, env)
-        return Outcome(True, found)
-
-    @staticmethod
-    def _expose_findings(expose, env) -> list:
-        """Each exposed port, with any `/tcp` or `/udp` protocol taken off."""
-        if not isinstance(expose, Sequence):
-            return []
-        return [f for item in expose.items if isinstance(item, Scalar)
-                for f in _judge_port(item.value.split("/", 1)[0], item, env, "expose entry")]
-
-    @staticmethod
-    def _ports_findings(ports, env) -> list:
-        """The short form (`8080:80`) and the `published` and `target` of the long form."""
-        if not isinstance(ports, Sequence):
-            return []
-        found = []
-        for item in ports.items:
-            if isinstance(item, Scalar):
-                found += _short_port(item, env)
-            elif isinstance(item, Mapping):
-                found += Env005._long_port(item, env)
-        return found
-
-    @staticmethod
-    def _long_port(item, env) -> list:
-        values = [(field, attribute(item, field)) for field in ("published", "target")]
-        return [f for field, value in values if isinstance(value, Scalar) for f in _judge_port(value.value, value, env, field)]
-
-    @staticmethod
-    def _variable_findings(variable, value, node, env) -> list:
-        if value is None:
-            return [Finding(node.line, node.column, f"`{variable}` has no value")]
-        return _judge_port(value, node, env, f"`{variable}`")
+            detail = "`environment:` must be a mapping, not a list"
+            return Outcome(True, [Finding(env.line, env.column, detail)])
+        return Outcome(True, opaque_findings(service, ENVIRONMENT))
 
 
 class Secret005(ServiceRule):
-    """A sensitive variable (a word such as PASSWORD or KEY as one part of its name) has as its value a path under
-    /run/secrets/. A literal, a reference to the host environment, or no value is reported."""
+    """A sensitive variable has a path under /run/secrets/ as value.
 
-    id = "CMP-SECRET-005"
+    A word such as PASSWORD or KEY as one part of the name makes it
+    sensitive. A literal, a reference to the host environment, or no
+    value is reported.
+    """
 
-    def check_service(self, name, service, source):
-        found = opaque_environment_findings(service)
-        for variable, value, node in environment_entries(service):
-            if is_sensitive(variable) and not (value is not None and value.startswith(SECRETS_DIR)):
-                found.append(Finding(node.line, node.column,
-                                     f"`{variable}` must be a path under {SECRETS_DIR}, not a literal, a reference "
-                                     f"or no value"))
+    rule_id = "CMP-SECRET-005"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the sensitive variables.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        found = opaque_findings(service, ENVIRONMENT)
+        for variable in environment_entries(service):
+            value = variable.value
+            mounted = value is not None and value.startswith(SECRETS_DIR)
+            if is_sensitive(variable.name) and not mounted:
+                detail = (
+                    f"`{variable.name}` must be a path under {SECRETS_DIR}, "
+                    "not a literal, a reference or no value"
+                )
+                found.append(_at(variable, detail))
         return Outcome(True, found)
 
 
 class Secret006(ServiceRule):
-    """A user variable (USER, USERNAME, or ending _USER or _USERNAME) has no literal or default value."""
+    """A user variable has no literal or default value.
 
-    id = "CMP-SECRET-006"
+    It is USER, USERNAME, or a name that ends in _USER or _USERNAME.
+    """
 
-    def check_service(self, name, service, source):
-        found = opaque_environment_findings(service)
-        for variable, value, node in environment_entries(service):
-            if _is_user(variable) and not _no_literal(value):
-                found.append(Finding(node.line, node.column, f"`{variable}` must not have a literal value"))
+    rule_id = "CMP-SECRET-006"
+
+    def check_service(
+        self, name: str, service: Mapping, source: SourceFile
+    ) -> Outcome:
+        """Judge the user variables.
+
+        Args:
+            name: The name of the service.
+            service: Its mapping.
+            source: The file.
+
+        Returns:
+            What the rule found.
+        """
+        found = opaque_findings(service, ENVIRONMENT)
+        found += [
+            _at(
+                variable,
+                f"`{variable.name}` must not have a literal value",
+            )
+            for variable in environment_entries(service)
+            if _is_user(variable.name) and not _no_literal(variable.value)
+        ]
         return Outcome(True, found)

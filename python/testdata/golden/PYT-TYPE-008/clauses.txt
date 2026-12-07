@@ -1,0 +1,11 @@
+TYPE-008.c1	A parameter that defaults to `None` lists `None`.	optional_with_none	an_implicit_optional
+TYPE-008.c2	A keyword-only parameter lists `None`.	keyword_only_optional	a_keyword_only_parameter
+TYPE-008.c3	A method parameter lists `None`.	optional_with_none	a_method
+TYPE-008.c4	A private function is judged too.	optional_with_none	a_private_function
+TYPE-008.c5	A generic lists `None` too.	a_generic_that_lists_none	a_generic
+TYPE-008.c6	An async function is judged too.	optional_with_none	an_async_function
+TYPE-008.c7	A positional-only parameter lists `None`.	optional_with_none	a_positional_only_parameter
+TYPE-008.c8	The second parameter is judged on its own.	optional_with_none	the_second_parameter
+TYPE-008.c9	A default that is not `None` is not judged.	no_none_default	an_implicit_optional
+TYPE-008.c10	A parameter with no annotation is judged by TYPE-001.	an_unannotated_none_default	an_implicit_optional
+TYPE-008.c11	`None` itself as the annotation is allowed.	a_none_annotation	an_implicit_optional

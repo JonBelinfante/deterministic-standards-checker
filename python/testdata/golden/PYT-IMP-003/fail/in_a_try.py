@@ -1,0 +1,5 @@
+# python-kind: library
+try:
+    import yaml
+except ImportError:
+    yaml = None

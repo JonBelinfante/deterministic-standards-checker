@@ -1,0 +1,20 @@
+SEC-006.c1	The empty string is allowed.	an_empty_string	a_password
+SEC-006.c2	A name with `KEY` inside a part is not sensitive.	a_name_that_has_key_inside	a_password
+SEC-006.c3	A path to a key is not a secret.	a_path_to_a_key	a_cache_key
+SEC-006.c4	A value from the environment is allowed.	a_value_from_the_environment	a_password
+SEC-006.c5	A name that is not sensitive is allowed.	a_name_that_is_not_sensitive	a_password
+SEC-006.c6	A number is allowed.	a_number	a_password
+SEC-006.c7	A keyword given a name is allowed.	a_keyword_that_is_a_name	a_keyword_argument
+SEC-006.c8	A digest is not a secret.	a_digest	a_password
+SEC-006.c9	An f-string is allowed.	an_f_string	a_password
+SEC-006.c10	A test is not judged.	a_test	a_password
+SEC-006.c11	A string given to a password fails.	an_empty_string	a_password
+SEC-006.c12	`CACHE_KEY` fails.	an_empty_string	a_cache_key
+SEC-006.c13	An attribute fails.	an_empty_string	an_attribute
+SEC-006.c14	An annotated name fails.	an_empty_string	an_annotated_name
+SEC-006.c15	A lower-case name fails.	an_empty_string	lower_case
+SEC-006.c16	A mixed-case name fails.	an_empty_string	mixed_case
+SEC-006.c17	A keyword argument fails.	an_empty_string	a_keyword_argument
+SEC-006.c18	`CREDENTIALS` fails.	an_empty_string	a_credential
+SEC-006.c19	A name in a function fails.	an_empty_string	in_a_function
+SEC-006.c20	Each name of a chain is reported.	an_empty_string	two_names

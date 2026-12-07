@@ -1,26 +1,58 @@
-"""Cross-check with Docker (delivery plan P10-3; test strategy section 7): run `docker buildx build --check` over the sample
-corpus and the reference Dockerfiles, record which of Docker's own build checks fire on each file, and compare them with the
-rules of this checker that name the same defect.
+#!/usr/bin/env python3
+# python-kind: script
+"""Cross-check the checker with Docker's own build checks.
 
-    python3 -B -m tools.docker_cross_check            run Docker over every file and rewrite corpus/docker-check.json
-    python3 -B -m tools.docker_cross_check --report   read corpus/docker-check.json and print the comparison
+Usage:
+    python3 -B -m tools.docker_cross_check
+    python3 -B -m tools.docker_cross_check --report
 
-Run by hand, on a machine that has Docker (it loads each base image's metadata from the registry, so it needs the network).
-Nothing is built or run: `--check` only evaluates Docker's build checks. This tool is not part of the checker, is not in the
-package whose coverage is held at 100 per cent, and the test suite never runs Docker; a test only reads the recorded file.
+The first form runs `docker buildx build --check` over the sample
+corpus and the reference Dockerfiles. It records which of Docker's
+build checks fire on each file, and rewrites corpus/docker-check.json.
+The second form reads that file and prints the comparison with the
+rules of this checker that name the same defect (delivery plan P10-3;
+test strategy section 7).
+
+Run it by hand, on a machine that has Docker. It loads the metadata of
+each base image from the registry, so it needs the network. Nothing is
+built or run: `--check` only evaluates Docker's build checks. This tool
+is not part of the checker, and the test suite never runs Docker. A
+test only reads the recorded file.
+
+Exit codes:
+    0  the record was written, or the report was printed.
 """
+
+from __future__ import annotations
+
+import argparse
 import json
-import os
+from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESULT = os.path.join(ROOT, "corpus", "docker-check.json")
-WARNING = re.compile(r"^WARNING: (\w+) - ", re.M)
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = "corpus"
+COMFORT = "testdata/comfort"
+RESULT = ROOT / CORPUS / "docker-check.json"
+EXPECTED = ROOT / CORPUS / "expected.json"
+SUFFIX = ".Dockerfile"
+ENCODING = "utf-8"
+NEWLINE = "\n"
+WARNING = re.compile(r"^WARNING: (\w+) - ", re.MULTILINE)
+EXIT_OK = 0
+DOCKER_SECONDS = 600
+BOTH = "both"
+ONLY_DOCKER = "only_docker"
+ONLY_OURS = "only_ours"
+BASE_004 = "DKF-BASE-004"
+WARNINGS = "warnings"
+FILES = "files"
 
-# Docker build check -> the rules of this checker that name the same defect (standard, rule texts).
+# Docker build check -> the rules of this checker that name the same
+# defect (standard, rule texts).
 SAME_DEFECT = {
     "ConsistentInstructionCasing": ["DKF-STRUCT-004"],
     "DuplicateStageName": ["DKF-STAGE-001"],
@@ -28,88 +60,188 @@ SAME_DEFECT = {
     "JSONArgsRecommended": ["DKF-CMD-001"],
     "LegacyKeyValueFormat": ["DKF-ENV-001"],
     "SecretsUsedInArgOrEnv": ["DKF-SEC-001"],
-    "InvalidDefaultArgInFrom": ["DKF-BASE-004"],
-    "UndefinedArgInFrom": ["DKF-BASE-004"],
+    "InvalidDefaultArgInFrom": [BASE_004],
+    "UndefinedArgInFrom": [BASE_004],
     "UndefinedVar": ["DKF-ENV-002"],
     "WorkdirRelativePath": ["DKF-MISC-001"],
 }
 
 
-def files():
-    found = []
-    for folder, dirs, names in os.walk(os.path.join(ROOT, "corpus")):
-        dirs.sort()
-        found += [os.path.join(folder, n) for n in sorted(names) if n.endswith(".Dockerfile")]
-    comfort = os.path.join(ROOT, "testdata", "comfort")
-    found += [os.path.join(comfort, n) for n in sorted(os.listdir(comfort)) if n.endswith(".Dockerfile")]
-    return found
+def files() -> list[Path]:
+    """List the Dockerfiles to check.
+
+    Returns:
+        The files of the corpus, then the reference files.
+    """
+    pattern = "*" + SUFFIX
+    found = sorted((ROOT / CORPUS).rglob(pattern))
+    return found + sorted((ROOT / COMFORT).glob(pattern))
 
 
-def check(path: str, context: str) -> dict:
-    done = subprocess.run(["docker", "buildx", "build", "--check", "--progress=plain", "-f", path, context],
-                          capture_output=True, text=True, check=False)
+def check(path: Path, context: str) -> dict[str, object]:
+    """Run Docker's build checks on one file.
+
+    Args:
+        path: The Dockerfile.
+        context: The folder to use as the build context.
+
+    Returns:
+        The exit code, the checks that warned and whether it failed.
+    """
+    done = subprocess.run(
+        ["docker", "buildx", "build", "--check", "--progress=plain",
+         "-f", str(path), context],
+        capture_output=True, text=True, check=False,
+        timeout=DOCKER_SECONDS)
     output = done.stdout + done.stderr
-    return {"exit": done.returncode, "warnings": sorted(set(WARNING.findall(output))),
+    return {"exit": done.returncode,
+            WARNINGS: sorted(set(WARNING.findall(output))),
             "error": "ERROR:" in output}
 
 
 def record() -> int:
-    results = {}
+    """Run Docker over every file and write the record.
+
+    Returns:
+        The exit code.
+    """
+    results: dict[str, dict[str, object]] = {}
     with tempfile.TemporaryDirectory() as context:
         for path in files():
-            name = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            name = path.relative_to(ROOT).as_posix()
             results[name] = check(path, context)
-            print(name, results[name]["exit"], ",".join(results[name]["warnings"]), flush=True)
-    version = subprocess.run(["docker", "buildx", "version"], capture_output=True, text=True, check=False).stdout.strip()
-    with open(RESULT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"tool": version, "files": results}, f, indent=2, sort_keys=True)
-        f.write("\n")
-    return 0
+            print(name, results[name]["exit"],
+                  ",".join(results[name][WARNINGS]), flush=True)
+    version = subprocess.run(
+        ["docker", "buildx", "version"], capture_output=True, text=True,
+        check=False, timeout=DOCKER_SECONDS).stdout.strip()
+    text = json.dumps({"tool": version, FILES: results}, indent=2,
+                      sort_keys=True)
+    with RESULT.open("w", encoding=ENCODING, newline=NEWLINE) as handle:
+        handle.write(text + NEWLINE)
+    return EXIT_OK
 
 
-def expected_rules() -> dict:
-    with open(os.path.join(ROOT, "corpus", "expected.json"), encoding="utf-8") as f:
-        return json.load(f)
+def expected_rules() -> dict[str, list[str]]:
+    """Read the rules that each corpus file is expected to break.
+
+    Returns:
+        The rules, by file.
+    """
+    return json.loads(EXPECTED.read_text(encoding=ENCODING))
 
 
-def compare(data: dict, expected: dict) -> dict:
-    """For each Docker check that has a counterpart: the files where only Docker warned and where only this checker did."""
-    report = {}
-    for docker_rule, ours in SAME_DEFECT.items():
-        only_docker, only_ours, both = [], [], []
-        for name, result in sorted(data["files"].items()):
-            key = name[len("corpus/"):] if name.startswith("corpus/") else None
-            if key is not None:
-                kind = _agreement(docker_rule in result["warnings"], any(rule in expected.get(key, []) for rule in ours))
-                {"both": both, "only_docker": only_docker, "only_ours": only_ours}.get(kind, []).append(key)
-        report[docker_rule] = {"ours": ours, "both": both, "only_docker": only_docker, "only_ours": only_ours}
-    return report
+def agreement(docker_says: bool, we_say: bool) -> str:
+    """Say who reported a defect.
 
+    Args:
+        docker_says: Whether Docker warned.
+        we_say: Whether this checker reported it.
 
-def _agreement(docker_says: bool, we_say: bool) -> str:
-    """`both`, `only_docker`, `only_ours`, or `none`: who reported the defect."""
+    Returns:
+        `both`, `only_docker`, `only_ours`, or `none`.
+    """
     if docker_says and we_say:
-        return "both"
+        return BOTH
     if docker_says:
-        return "only_docker"
-    return "only_ours" if we_say else "none"
+        return ONLY_DOCKER
+    return ONLY_OURS if we_say else "none"
+
+
+def compare_one(docker_rule: str, ours: list[str],
+                data: dict[str, object],
+                expected: dict[str, list[str]]) -> dict[str, list[str]]:
+    """Compare one Docker check with the rules that match it.
+
+    Args:
+        docker_rule: The name of the Docker check.
+        ours: The rules of this checker that name the same defect.
+        data: The recorded Docker results.
+        expected: The rules that each corpus file is expected to break.
+
+    Returns:
+        The corpus files, by who reported the defect.
+    """
+    found: dict[str, list[str]] = {BOTH: [], ONLY_DOCKER: [], ONLY_OURS: []}
+    for name, result in sorted(data[FILES].items()):
+        key = name.removeprefix(CORPUS + "/")
+        if key == name:
+            continue
+        broken = expected.get(key, [])
+        kind = agreement(docker_rule in result[WARNINGS],
+                         any(rule in broken for rule in ours))
+        found.get(kind, []).append(key)
+    return found
+
+
+def compare(data: dict[str, object],
+            expected: dict[str, list[str]]) -> dict[str, dict[str, object]]:
+    """Compare every Docker check that has a counterpart rule.
+
+    Args:
+        data: The recorded Docker results.
+        expected: The rules that each corpus file is expected to break.
+
+    Returns:
+        For each Docker check: the rules, and the files where both,
+        only Docker or only this checker reported the defect.
+    """
+    return {
+        docker_rule: {"ours": ours,
+                      **compare_one(docker_rule, ours, data, expected)}
+        for docker_rule, ours in SAME_DEFECT.items()
+    }
+
+
+def fired_checks(data: dict[str, object]) -> set[str]:
+    """Find the Docker checks that warned on any file.
+
+    Args:
+        data: The recorded Docker results.
+
+    Returns:
+        The names of the checks.
+    """
+    fired: set[str] = set()
+    for result in data[FILES].values():
+        fired.update(result[WARNINGS])
+    return fired
 
 
 def print_report() -> int:
-    with open(RESULT, encoding="utf-8") as f:
-        data = json.load(f)
+    """Print the comparison of the recorded results.
+
+    Returns:
+        The exit code.
+    """
+    data = json.loads(RESULT.read_text(encoding=ENCODING))
     report = compare(data, expected_rules())
     print(data["tool"])
     for docker_rule, found in report.items():
-        print(f"\n{docker_rule} <-> {', '.join(found['ours'])}: both {len(found['both'])}, "
-              f"only Docker {len(found['only_docker'])}, only this checker {len(found['only_ours'])}")
-        for label in ("only_docker", "only_ours"):
+        print(f"\n{docker_rule} <-> {', '.join(found['ours'])}: "
+              f"both {len(found[BOTH])}, only Docker "
+              f"{len(found[ONLY_DOCKER])}, only this checker "
+              f"{len(found[ONLY_OURS])}")
+        for label in (ONLY_DOCKER, ONLY_OURS):
             for key in found[label]:
                 print(f"   {label.replace('_', ' ')}: {key}")
-    extra = sorted({w for r in data["files"].values() for w in r["warnings"]} - set(SAME_DEFECT))
-    print("\nDocker checks with no counterpart rule that fired somewhere:", ", ".join(extra) or "none")
-    return 0
+    extra = sorted(fired_checks(data) - set(SAME_DEFECT))
+    print("\nDocker checks with no counterpart rule that fired "
+          "somewhere:", ", ".join(extra) or "none")
+    return EXIT_OK
+
+
+def main() -> int:
+    """Record or report, as the command line asks.
+
+    Returns:
+        The exit code.
+    """
+    parser = argparse.ArgumentParser(prog="docker_cross_check")
+    parser.add_argument("--report", action="store_true")
+    arguments = parser.parse_args()
+    return print_report() if arguments.report else record()
 
 
 if __name__ == "__main__":
-    sys.exit(print_report() if "--report" in sys.argv[1:] else record())
+    sys.exit(main())

@@ -6,7 +6,7 @@
 
 ## What this is
 
-A local, deterministic checker judges whether code is **written to a house standard**. It is grounded in the eight principles of the [constitution](docs/deterministic-standards-constitution.md). It never runs code and never judges whether code works. The requirements are in the [Product Requirements Document (PRD)](docs/prd-deterministic-standards-checker.md), version 1.6. The owner and approver is Jon Belinfante.
+A local, deterministic checker judges whether code is **written to a house standard**. It is grounded in the eight principles of the [constitution](docs/deterministic-standards-constitution.md). It never runs code and never judges whether code works. The requirements are in the [Product Requirements Document (PRD)](docs/prd-deterministic-standards-checker.md), version 1.7. The owner and approver is Jon Belinfante.
 
 ## Current state
 
@@ -17,8 +17,8 @@ All three checkers are at **1.0.0** and are independent of each other (Compose d
 | Folder, package | `bash/`, `bashcheck` | `docker-compose/`, `composecheck` | `docker/`, `dockerfilecheck` |
 | Version, tag | 1.0.0, `v1.0.0` | 1.0.0, `compose-v1.0.0` | 1.0.0, `dockerfile-v1.0.0` |
 | Standard | version 8, 170 rules in 29 families | version 1, 43 rules in 9 families | version 1, 52 rules in fifteen families |
-| Clauses, tests | 1,307 clauses, 1,562 tests | 219 clauses, 436 tests | 223 clauses, 479 tests |
-| Coverage | 3,021 arcs, 8,073 lines | 855 arcs, 2,604 lines | 601 arcs, 2,134 lines |
+| Clauses, tests | 1,307 clauses, 1,585 tests | 219 clauses, 450 tests | 223 clauses, 482 tests |
+| Coverage | 2,974 arcs, 11,538 lines | 808 arcs, 3,320 lines | 618 arcs, 3,212 lines |
 | Single file, plugin | `bashcheck.pyz`, `bash-standard` | `composecheck.pyz`, `compose-standard` | `dockerfilecheck.pyz`, `dockerfile-standard` |
 | Decisions | `bash/docs/decisions/` (001 to 027) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) |
 | Workflows | `ci.yml`, `release.yml` | `docker-compose-test.yml`, `docker-compose-release.yml` | `dockerfile-test.yml`, `dockerfile-release.yml` |
@@ -26,6 +26,8 @@ All three checkers are at **1.0.0** and are independent of each other (Compose d
 - **Bash.** **Version 1.0.0, Bash standard version 8** is the latest release. The baseline is Bash 5.0 (Bash decision 020) and the constitution is version 1. The standard's own functions live once, in the reserved library `runtime.sh`: medium and large scripts import it as `source "${SCRIPT_DIR}runtime.sh"`, small scripts keep their own copies, and libraries that call libraries say `# Depends:`. A medium or large script keeps a private run log (`start_run_log "$@"`, `end_run_log`, `trap_signals`; Bash decision 024). The parser refuses nesting beyond 64 levels (016) and a file that takes more than 5 seconds gets exit 3 and no verdict (015). `--trail FILE` writes an optional per-rule trail (017). Five reference scripts and `runtime.sh` in `bash/testdata/comfort/` pass all 170 rules. `bash/tools/use_runtime.py` converts scripts to import `runtime.sh` (`--refresh` brings older blocks up to date). The plugin source is `bash/plugin/`, with the checker built in and pinned by digest.
 - **Docker Compose.** One class per rule, its own standard-library YAML parser, no configuration (Compose decision 004). STRUCT-002 validates against a pinned Compose Specification schema built into the checker. Docker is never used. The env file is found beside each checked file (decision 013). The standard was approved by Jon on 28 November 2026; the `compose-v1.0.0` release still carries the earlier "not yet approved" line, and the next release carries the approved text. Documents: `docker-compose/docs/compose-standard.md`, the design, test strategy and delivery plan in `docker-compose/docs/design/`, and `docker-compose/README.md`.
 - **Dockerfile.** Version 1 judges Linux images only; a Windows file fails STRUCT-007 as unsupported. A `RUN` may hold only simple shell (below). Four reference Dockerfiles in `docker/testdata/comfort/` pass every rule, and 132 sample Dockerfiles are an oracle (`docker/corpus/expected.json`, manifest `docker/corpus/FAILURES.md`). `make py-scripts` runs the Bash checker on the corpus scripts. The `docker buildx build --check` cross-check is recorded in `docker/docs/design/dockerfile-checker-docker-cross-check.md`. Documents: `docker/docs/dockerfile-standard.md`, `docker/docs/design/dockerfile-checker-*.md` and `docker/README.md`.
+- **Python (built, not released, on `feature/python-standard`).** The standard is version 2 (189 Python rules in 23 rule families; version 1 approved 30 November 2026, version 2 on 7 December 2026 with the DOC-001 text widened and five rule texts corrected) in `python/docs/python-standard.md`. Every one of the 189 Python rules is built, with 2,242 Python clauses, 1,122 tests, 100 per cent line and branch coverage (1,296 arcs, 6,587 lines), a corpus of 269 files in `python/corpus/`, the single file `pythoncheck.pyz` (`make py-build`), the release tools and the workflows `python-test.yml` and `python-release.yml`. The checker meets its own standard (an empty baseline in `python/tests/`). It needs Python 3.12 or later (the other three stay at 3.9), a file declares its profile with `# python-kind:`, and the coverage run uses four workers (`make py-branch`). Package `pythoncheck`, prefix `PYT-`, tag `python-vX.Y.Z`, plugin `python-standard` (built, source in `python/plugin/`). Still to do: validation on real public files (D-2, waits for Jon) and the release (D-3, only when Jon asks). Documents: `python/README.md`, `python/docs/`, the delivery plan in `python/docs/design/`.
+- **The repository's own Python (5 December 2026).** Every tracked Python file outside `vendor/`, `testdata/` and `corpus/` passes the Python checker: 868 files, no findings. `vendor/` is left as it is (385 findings in 10 files). The verdicts on the sample files of Bash, Docker Compose and Dockerfile are unchanged. Unreleased since 1.0.0, in all three: the plugin wrapper gives up after 600 seconds (exit 3, no verdict), and the editing hook no longer crashes on a `file_path` that is not text. PYT-SEC-011 now allows a bare `/tmp` or `/var/tmp` in a module-level tuple, list or set assigned whole to a name (approved by Jon).
 - **Record keeping.** AC14 (the checker meets its own standard) is not applicable to any flavour: Python and the Compose spec are outside the Bash standard. Each requirement is mapped to its test in the flavour's test strategy.
 
 ## Repository layout
@@ -34,6 +36,7 @@ All three checkers are at **1.0.0** and are independent of each other (Compose d
 CLAUDE.md, README.md        project instructions and the introduction
 docs/                       shared by every flavour: the PRD, the constitution, the product brief, the proposal
 tools/                      repeated work as Python tools (edit_text.py, t.py, ship.py): see tools/README.md
+survey/                     a report-only survey of repeated, unused and weak Python code; no verdict, not a flavour (Repository decision 007; survey/README.md)
 vendor/                     a pinned copy of covtrace, the coverage tool kept in its own repository (Repository decision 004)
 bash/                       the Bash flavour
   bashcheck/                the product: parser, rules, orchestrator, verdict, command line; data/rules.json
@@ -78,7 +81,7 @@ Run modules as `python3 -B -m ...`. Keep the repository on a local disk. In a cl
 ## How the code is organised (Bash flavour)
 
 - The design is [bash/docs/design/bash-checker-solution-design.md](bash/docs/design/bash-checker-solution-design.md); the test strategy is [bash/docs/design/bash-checker-test-strategy.md](bash/docs/design/bash-checker-test-strategy.md). Read it before changing the code.
-- One class per rule in `bashcheck/rules/<family>.py` (`Rule`, `TreeRule` or `CommandRule`). The orchestrator, verdict, command line and parser are separate modules with one job each. `tests/test_architecture.py` enforces what may import what.
+- One class per rule in `bashcheck/rules/<family>.py` or `<family>_<topic>.py` (`Rule`, `TreeRule` or `CommandRule`). The orchestrator, verdict, command line and parser are separate modules with one job each. `tests/test_architecture.py` enforces what may import what.
 - Rule text, reason, fix and principles live in `bashcheck/data/rules.json`; the rule tables of the standard are generated from it (`make py-docs`), and a test fails if they are edited by hand.
 - Adding a rule: the checklist is in [bash/README.md](bash/README.md). A rule is not done until it has a class, a catalogue entry, golden cases (pass and fail) and a test class.
 
@@ -121,7 +124,7 @@ These shape every design choice. Treat a violation as a defect.
 
 - Prefer simple over clever, the same principle the product enforces. Choose the option that is easiest to read and to reproduce.
 - Every Python function is at most 8 in cyclomatic complexity (Repository decision 003). `python3 tools/complexity.py` lists any over the limit, and the ratchet test `tools/test_complexity.py` fails on one (the baseline `tools/complexity-baseline.json` is empty). For a behaviour-preserving refactor use `tools/refactor_loop.py` and `tools/refactor_check.py`: the verdicts must stay byte-identical.
-- A release is one command per flavour, `make ship-release VERSION=X.Y.Z` (Repository decision 002; `FIRST=1` for a first release). It stops before the tag on any failure. `tools/test_drift.py` fails when the three copies of the release tools drift apart. CI does not run coverage; the release gate (`make py-release`) does. Coverage is measured by `covtrace`, kept in https://github.com/JonBelinfante/python_code_coverage_check and vendored in `vendor/python_code_coverage_check/` (Repository decision 004): change it in its repository, commit there, and run `tools/vendor_covtrace.py`; `tools/test_vendored.py` checks the copy against `SOURCE`. The Bash coverage run shares the test classes among workers, balanced by `bash/tools/class_seconds.json`; it logs each class with a UTC time, its duration and the load, and ends with a table of how each worker spent the run. A new slow test class should be split so the workers can share it, and the timings table refreshed with `--record`.
+- A release is one command per flavour, `make ship-release VERSION=X.Y.Z` (Repository decision 002; `FIRST=1` for a first release). It stops before the tag on any failure. `tools/test_drift.py` fails when the three copies of the release tools drift apart. The test workflows do not run coverage; the release gate (`make py-release`) does, and the Compose, Dockerfile and Python release workflows run it again. Coverage is measured by `covtrace`, kept in https://github.com/JonBelinfante/python_code_coverage_check and vendored in `vendor/python_code_coverage_check/` (Repository decision 004): change it in its repository, commit there, and run `tools/vendor_covtrace.py`; `tools/test_vendored.py` checks the copy against `SOURCE`. The Bash coverage run shares the test classes among workers, balanced by `bash/tools/class_seconds.json`; it logs each class with a UTC time, its duration and the load, and ends with a table of how each worker spent the run. A new slow test class should be split so the workers can share it, and the timings table refreshed with `--record`.
 - Give a recommendation with a short reason, not an option survey, when a decision is needed. Ask the user only for choices that are genuinely theirs: what "compliant" means (a rule text or its behaviour), the principle set, scope.
 - A change to a rule's text or behaviour needs Jon's approval and a changelog entry (Bash decision 010). Tests-only additions that match the text do not.
 - Keep design notes short and in the repo (for example `bash/docs/decisions/NNN-title.md`), one decision per file.
@@ -136,7 +139,18 @@ These shape every design choice. Treat a violation as a defect.
 - **Embedded shell.** A `RUN` may hold only simple shell: at most five commands chained with `&&`, and no `if`, `for`, `while`, `case`, functions, here-documents, `eval`, `sudo` or `cd`. A pipe into a shell (`sh`, `bash`, `eval`) is never allowed, and a pipe is allowed only under `pipefail` (PRD v1.6, Dockerfile decision 002). Anything more is a script held outside the Dockerfile and copied in with `COPY`; the Bash checker judges that script as a separate file the caller chooses, and the Dockerfile rules judge only the *call* to it (absolute path, exec bit set by `COPY --chmod` or a prior `RUN chmod`, no `sh -c` wrapper). The Dockerfile checker never imports or runs `bashcheck`.
 - **Dialect.** BuildKit syntax (`# syntax=`, heredocs, `RUN --mount`) is parsed, and only what the standard names is judged.
 - **Scope of a run.** One named file at a time, chosen by the caller. A `.dockerignore` rule would be a cross-file check, so it is a later version.
-- **Targets.** The rule set is selectable by target, and the caller chooses the profile. Windows images are out of scope (Jon, 29 November 2026): a Windows file fails STRUCT-007 as unsupported, and no Windows profile is planned.
+- **Targets.** The rule set is selectable by target, and the caller chooses the profile. Windows images are out of scope for version 1 (Jon, 29 November 2026): a Windows file fails STRUCT-007 as unsupported. A Windows profile stays on the plan for a future release (Jon, 7 December 2026), and the STRUCT-007 text and the Dockerfile design say so.
+
+## Gaps to close (7 December 2026)
+
+The work is on `feature/python-standard` (pushed at `0ba7998`; `feature/python-fix` holds earlier commits). It is not merged into `main`.
+
+- **Out-of-date documents.** Done on 7 December 2026: every flavour's README, standard, solution design, test strategy, definition of done and delivery plan, the root `README.md` and `tools/README.md`. The decision notes are dated records and stay as written.
+- **Changelogs and skills.** Done on 7 December 2026: the Bash entry for the conversion to the Python standard, the Compose and Dockerfile "Unreleased" entries rewritten to the final state, and the exit 3 wording of the Compose and Dockerfile check skills.
+- **No guard against new findings.** Only `python/` has a test that fails on a new Python-standard finding (`python/tests/test_own_standard.py`). Nothing stops one in the other folders.
+- **CI has not run on this branch.** The test workflows run on `main` and on pull requests, and no pull request is open for it.
+- **Local tidy-up.** The worktrees `../checker-wt-trials` and `../checker-wt-sec011` and their merged branches can be removed.
+- **Python release.** Validation on real public files (D-2) and the release (D-3) wait for Jon.
 
 ## Open items
 
@@ -147,7 +161,7 @@ The open items below are deferred, not planned or out of scope by Jon's decision
 - **Dockerfile.** Validation on real public Dockerfiles (P10-2, with the source URL, commit and licence recorded beside each; Jon has none at the moment).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Publication.** The repository is public under the Apache License 2.0 (`LICENSE`, `NOTICE`, `CITATION.cff`). Feedback and suggestions are welcome as issues and in Discussions; changes are not accepted (`CONTRIBUTING.md`), though anyone may clone and fork. `main` is protected against force pushes and deletion, and a repository rule ("Release tags are fixed") stops release tags being updated or deleted; there is an issue form for a concern about a rule, and Discussions is on. Before a release, scan with `gitleaks git --no-banner .`: the four planted fake tokens of the Dockerfile corpus are listed in `.gitleaksignore`. The clean-runner rebuild of each release can be run on demand: `gh workflow run release.yml -f tag=v1.0.0` (`docker-compose-release.yml` and `dockerfile-release.yml` likewise).
-- **Further flavours.** Python and Java, only when Jon asks.
+- **Further flavours.** Java, only when Jon asks. Python is built and unreleased (above).
 - Later releases follow `docs/releasing.md` and are made only when Jon asks. Work only on the flavour asked for; a change to `bash/` is not part of work on Compose or Dockerfile.
 
 ## Definition of done

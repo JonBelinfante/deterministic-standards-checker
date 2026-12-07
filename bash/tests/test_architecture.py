@@ -1,29 +1,30 @@
-"""The structure, enforced: what each module may depend on, and what the checker may never use.
+# python-kind: test
+"""Test the structure: what each module may depend on and use.
 
-Separation of concerns and determinism are requirements (PRD section 10, CLAUDE.md), so they are tested
-rather than hoped for. Every module under bashcheck/ is read as source and checked.
+The structure, enforced: what each module may depend on, and what the
+checker may never use.
+
+Separation of concerns and determinism are requirements (PRD section 10,
+CLAUDE.md), so they are tested rather than hoped for. Every module under
+bashcheck/ is read as source and checked.
 """
+
 import ast
-import os
 import unittest
 
-from tests.helpers import ROOT
+from tests.architecture_support import (
+    BANNED_ATTRIBUTES,
+    BANNED_MODULES,
+    BANNED_NAMES,
+    imports,
+    module_imports,
+    modules,
+    parse,
+)
 
-PACKAGE = os.path.join(ROOT, "bashcheck")
 
-# Nothing that reads the clock, the network, the machine, other processes or randomness (PRD section 10).
-BANNED_MODULES = {
-    "time", "datetime", "random", "secrets", "socket", "ssl", "http", "urllib", "ftplib", "smtplib", "subprocess",
-    "multiprocessing", "threading", "concurrent", "asyncio", "locale", "uuid", "platform", "getpass", "tempfile",
-    "shutil", "glob", "ctypes", "signal", "pickle", "shelve", "sched", "gc", "importlib", "runpy", "code", "codeop",
-}
-# The one place that may read a clock: the per-file time limit (decision 015, PRD section 10 as amended in v1.4).
-MAY_USE_CLOCK = {"bashcheck.deadline"}
-BANNED_NAMES = {"eval", "exec", "compile", "__import__", "input", "float"}  # float: no floating-point in a verdict
-BANNED_ATTRIBUTES = {"environ", "getenv", "putenv", "getcwd", "chdir", "getlogin", "uname", "urandom", "system", "popen",
-                     "spawn", "fork", "kill", "listdir", "scandir", "walk", "glob", "expanduser", "expandvars"}
-
-# Which parts of the checker each part may import. A part may always import itself.
+# Which parts of the checker each part may import. A part may always
+# import itself.
 ALLOWED = {
     "bashcheck.version": set(),
     "bashcheck.config": set(),
@@ -36,94 +37,154 @@ ALLOWED = {
     "bashcheck.layout": {"bashcheck.outline"},
     "bashcheck.commands": {"bashcheck.outline"},
     "bashcheck.names": set(),
-    "bashcheck.libraries": {"bashcheck.commands", "bashcheck.outline", "bashcheck.statements"},
-    "bashcheck.effects": {"bashcheck.commands", "bashcheck.names", "bashcheck.outline"},
+    "bashcheck.libraries": {
+        "bashcheck.commands",
+        "bashcheck.outline",
+        "bashcheck.statements",
+    },
+    "bashcheck.effects": {
+        "bashcheck.commands",
+        "bashcheck.names",
+        "bashcheck.outline",
+    },
     "bashcheck.sources": {"bashcheck.outline", "bashcheck.layout"},
     "bashcheck.canonical": set(),
-    "bashcheck.header": {"bashcheck.sources"},
-    "bashcheck.blocks": {"bashcheck.canonical", "bashcheck.outline", "bashcheck.sources"},
+    "bashcheck.header": {"bashcheck.outline", "bashcheck.sources"},
+    "bashcheck.blocks": {
+        "bashcheck.canonical",
+        "bashcheck.outline",
+        "bashcheck.sources",
+    },
     "bashcheck.options": {"bashcheck.outline"},
     "bashcheck.statements": {"bashcheck.commands", "bashcheck.outline"},
     "bashcheck.tables": set(),
-    "bashcheck.cstylefor": {"bashcheck.sources"},
-    "bashcheck.environment": {"bashcheck.outline", "bashcheck.sources", "bashcheck.statements"},
+    "bashcheck.writes": {
+        "bashcheck.commands",
+        "bashcheck.outline",
+        "bashcheck.statements",
+    },
+    "bashcheck.spacing": set(),
+    "bashcheck.cstylefor": {"bashcheck.sources", "bashcheck.spacing"},
+    "bashcheck.environment": {
+        "bashcheck.outline",
+        "bashcheck.sources",
+        "bashcheck.statements",
+    },
     "bashcheck.calls": {"bashcheck.commands", "bashcheck.outline"},
-    "bashcheck.externals": {"bashcheck.commands", "bashcheck.libraries", "bashcheck.outline", "bashcheck.tables"},
-    "bashcheck.tier": {"bashcheck.blocks", "bashcheck.commands", "bashcheck.header", "bashcheck.libraries",
-                       "bashcheck.options", "bashcheck.outline", "bashcheck.sources"},
-    "bashcheck.rules.base": {"bashcheck.commands", "bashcheck.config", "bashcheck.externals", "bashcheck.outline",
-                             "bashcheck.sources"},
+    "bashcheck.externals": {
+        "bashcheck.commands",
+        "bashcheck.libraries",
+        "bashcheck.outline",
+        "bashcheck.tables",
+    },
+    "bashcheck.tier": {
+        "bashcheck.blocks",
+        "bashcheck.commands",
+        "bashcheck.header",
+        "bashcheck.libraries",
+        "bashcheck.options",
+        "bashcheck.outline",
+        "bashcheck.sources",
+    },
+    "bashcheck.rules.base": {
+        "bashcheck.commands",
+        "bashcheck.config",
+        "bashcheck.externals",
+        "bashcheck.outline",
+        "bashcheck.sources",
+    },
     "bashcheck.rules.registry": {"bashcheck.rules"},
-    "bashcheck.orchestrator": {"bashcheck.version", "bashcheck.catalogue", "bashcheck.config", "bashcheck.deadline",
-                               "bashcheck.rules.base",
-                               "bashcheck.sources", "bashcheck.tier", "bashcheck.verdict"},
-    "bashcheck.cli": {"bashcheck.config", "bashcheck.version", "bashcheck.catalogue", "bashcheck.describe",
-                      "bashcheck.orchestrator", "bashcheck.rules.registry", "bashcheck.sources", "bashcheck.trail"},
+    "bashcheck.orchestrator": {
+        "bashcheck.version",
+        "bashcheck.catalogue",
+        "bashcheck.config",
+        "bashcheck.deadline",
+        "bashcheck.rules.base",
+        "bashcheck.sources",
+        "bashcheck.tier",
+        "bashcheck.verdict",
+    },
+    "bashcheck.cli": {
+        "bashcheck.config",
+        "bashcheck.version",
+        "bashcheck.catalogue",
+        "bashcheck.describe",
+        "bashcheck.orchestrator",
+        "bashcheck.rules.registry",
+        "bashcheck.sources",
+        "bashcheck.trail",
+    },
     "bashcheck.__main__": {"bashcheck.cli"},
 }
-RULE_FAMILY_MAY_IMPORT = {"bashcheck.rules.base", "bashcheck.config", "bashcheck.sources", "bashcheck.outline", "bashcheck.layout",
-                          "bashcheck.commands", "bashcheck.header", "bashcheck.blocks", "bashcheck.options", "bashcheck.statements", "bashcheck.tables", "bashcheck.externals", "bashcheck.calls", "bashcheck.tier", "bashcheck.environment", "bashcheck.cstylefor",
-                          "bashcheck.tier", "bashcheck.names", "bashcheck.effects", "bashcheck.libraries"}
-# The only parts that hash bytes: the input file, the rule data and the trail (decision 017). Hashing is deterministic
-# and has no I/O, but a rule has no business with it.
-MAY_HASH = {"bashcheck.sources", "bashcheck.catalogue", "bashcheck.trail"}
-# Only these may touch the file system, and only to read a file they were told to.
-MAY_OPEN_FILES = {"bashcheck.sources", "bashcheck.catalogue"}
-MAY_USE_SYS = {"bashcheck.cli", "bashcheck.__main__"}
+
+RULE_FAMILY_MAY_IMPORT = {
+    "bashcheck.rules.base",
+    "bashcheck.config",
+    "bashcheck.sources",
+    "bashcheck.outline",
+    "bashcheck.layout",
+    "bashcheck.commands",
+    "bashcheck.header",
+    "bashcheck.blocks",
+    "bashcheck.options",
+    "bashcheck.statements",
+    "bashcheck.tables",
+    "bashcheck.externals",
+    "bashcheck.calls",
+    "bashcheck.tier",
+    "bashcheck.environment",
+    "bashcheck.cstylefor",
+    "bashcheck.tier",
+    "bashcheck.names",
+    "bashcheck.effects",
+    "bashcheck.libraries",
+    "bashcheck.writes",
+    "bashcheck.spacing",
+}
 
 
-def modules():
-    for folder, _, names in sorted(os.walk(PACKAGE)):
-        for name in sorted(names):
-            if name.endswith(".py"):
-                path = os.path.join(folder, name)
-                rel = os.path.relpath(path, ROOT)[:-3].replace(os.sep, ".")
-                yield (rel[: -len(".__init__")] if rel.endswith(".__init__") else rel), path
+def _allowed_by_prefix(module):
+    """Give what a module that is not listed by name may import.
 
+    Args:
+        module: The module name.
 
-def parse(path):
-    with open(path, encoding="utf-8") as f:
-        return ast.parse(f.read(), path)
-
-
-def imports(module, path, tree):
-    """The dotted names this module imports, with relative imports resolved."""
-    is_package = os.path.basename(path) == "__init__.py"
-    package = module if is_package or "." not in module else module.rsplit(".", 1)[0]
-    found = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            found += [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            if node.level:
-                parts = package.split(".")
-                parts = parts[: len(parts) - (node.level - 1)]
-                base = ".".join(parts + ([node.module] if node.module else []))
-            if node.module is None:
-                found += [f"{base}.{a.name}" for a in node.names]
-            else:
-                found.append(base)
-    return found
+    Returns:
+        The allowed names, or None for an unknown module.
+    """
+    allowed = None
+    if module.startswith("bashcheck.outline"):
+        allowed = {"bashcheck.outline"}
+    elif module.startswith("bashcheck.rules."):
+        shared = module.split("_")[0] + "_shared"
+        allowed = RULE_FAMILY_MAY_IMPORT | {module, shared}
+    return allowed
 
 
 def allowed_for(module):
+    """Give what a module may import.
+
+    Args:
+        module: The module name.
+
+    Returns:
+        The allowed names.
+    """
     if module in ("bashcheck", "bashcheck.rules"):
-        return {module}  # the packages themselves: they hold no code of their own
+        return {module}  # the packages themselves: no code of their own
     if module in ALLOWED:
         return ALLOWED[module] | {module}
-    if module.startswith("bashcheck.outline"):
-        return {"bashcheck.outline"}
-    if module.startswith("bashcheck.rules.") and module not in ALLOWED:
-        return RULE_FAMILY_MAY_IMPORT | {module}
-    return None
+    return _allowed_by_prefix(module)
 
 
 class Dependencies(unittest.TestCase):
     def test_every_module_is_known_to_this_test(self):
         for module, _ in modules():
             with self.subTest(module=module):
-                self.assertIsNotNone(allowed_for(module), "add this module to ALLOWED in tests/test_architecture.py")
+                self.assertIsNotNone(
+                    allowed_for(module),
+                    "add this module to ALLOWED in tests/test_architecture.py",
+                )
 
     def test_each_part_imports_only_what_it_may(self):
         for module, path in modules():
@@ -132,96 +193,70 @@ class Dependencies(unittest.TestCase):
                 if not name.startswith("bashcheck"):
                     continue
                 with self.subTest(module=module, imports=name):
-                    self.assertTrue(any(name == a or name.startswith(a + ".") for a in allowed),
-                                    f"{module} may not import {name}")
+                    self.assertTrue(
+                        any(
+                            name == prefix or name.startswith(prefix + ".")
+                            for prefix in allowed
+                        ),
+                        f"{module} may not import {name}",
+                    )
 
     def test_rules_do_not_depend_on_each_other(self):
-        for module, path in modules():
-            if module.startswith("bashcheck.rules.") and module not in ("bashcheck.rules.base", "bashcheck.rules.registry"):
-                for name in imports(module, path, parse(path)):
-                    with self.subTest(module=module, imports=name):
-                        self.assertFalse(name.startswith("bashcheck.rules.") and name != "bashcheck.rules.base" and name != module)
-
-
-class Determinism(unittest.TestCase):
-    def test_no_banned_module_is_imported(self):
-        for module, path in modules():
-            for name in imports(module, path, parse(path)):
+        for module, name in module_imports():
+            if module.startswith("bashcheck.rules.") and module not in (
+                "bashcheck.rules.base",
+                "bashcheck.rules.registry",
+            ):
                 with self.subTest(module=module, imports=name):
-                    if module in MAY_USE_CLOCK and name == "time":
-                        continue
-                    self.assertNotIn(name.split(".")[0], BANNED_MODULES)
-
-    def test_only_the_parts_that_need_it_hash_bytes(self):
-        for module, path in modules():
-            for name in imports(module, path, parse(path)):
-                if name.split(".")[0] == "hashlib":
-                    with self.subTest(module=module):
-                        self.assertIn(module, MAY_HASH)
-
-    def test_no_banned_names_or_machine_queries(self):
-        for module, path in modules():
-            for node in ast.walk(parse(path)):
-                if isinstance(node, ast.Name) and node.id in BANNED_NAMES:
-                    self.fail(f"{module}:{node.lineno} uses {node.id}")
-                if (isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRIBUTES
-                        and isinstance(node.value, ast.Name) and node.value.id in {"os", "sys", "posix"}):
-                    self.fail(f"{module}:{node.lineno} uses {node.value.id}.{node.attr}")
-                if isinstance(node, ast.Constant) and isinstance(node.value, float):
-                    self.fail(f"{module}:{node.lineno} has a floating-point number")
-
-    def test_only_the_loaders_open_files(self):  # PRD AC3
-        for module, path in modules():
-            for node in ast.walk(parse(path)):
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open":
-                    self.assertIn(module, MAY_OPEN_FILES, f"{module}:{node.lineno} opens a file")
-
-    def test_only_the_command_line_touches_sys(self):
-        for module, path in modules():
-            for name in imports(module, path, parse(path)):
-                if name == "sys":
-                    self.assertIn(module, MAY_USE_SYS, f"{module} imports sys")
-
-    def test_rules_import_only_pure_helpers(self):
-        pure = {"re", "typing", "dataclasses", "__future__", "bisect", "functools"}
-        for module, path in modules():
-            if module.startswith("bashcheck.rules.") or module.startswith("bashcheck.outline") or module == "bashcheck.layout":
-                for name in imports(module, path, parse(path)):
-                    if not name.startswith("bashcheck"):
-                        with self.subTest(module=module, imports=name):
-                            self.assertIn(name.split(".")[0], pure)
-
-    def test_no_mutable_module_level_state(self):
-        for module, path in modules():
-            for node in parse(path).body:
-                if isinstance(node, ast.Assign) and isinstance(node.value, (ast.List, ast.Dict, ast.Set)):
-                    names = [t.id for t in node.targets if isinstance(t, ast.Name)]
-                    # constants in CAPITALS are tables that are never changed; anything else is state
-                    for name in names:
-                        with self.subTest(module=module, name=name):
-                            self.assertTrue(name == "__all__" or name.isupper() or name.startswith("_") and name[1:].isupper(),
-                                            f"{module}.{name}")
+                    self.assertFalse(
+                        name.startswith("bashcheck.rules.")
+                        and name != "bashcheck.rules.base"
+                        and name != module
+                        and name != module.split("_")[0] + "_shared"
+                    )
 
 
 class TheChecksCanFail(unittest.TestCase):
-    """The tests above are only worth having if they notice a violation."""
+    """Show that the tests above notice a violation."""
 
     def test_relative_imports_are_resolved(self):
-        tree = ast.parse("from .base import Rule\nfrom ..cli import main\nfrom .. import config\nimport time")
-        self.assertEqual(imports("bashcheck.rules.fmt", "fmt.py", tree),
-                         ["bashcheck.rules.base", "bashcheck.cli", "bashcheck.config", "time"])
+        tree = ast.parse(
+            "from .base import Rule\nfrom ..cli import main\nfrom "
+            ".. import config\nimport time"
+        )
+        self.assertEqual(
+            imports("bashcheck.rules.fmt", "fmt.py", tree),
+            [
+                "bashcheck.rules.base",
+                "bashcheck.cli",
+                "bashcheck.config",
+                "time",
+            ],
+        )
 
     def test_a_package_init_resolves_from_the_package_itself(self):
         tree = ast.parse("from .nodes import Node")
-        self.assertEqual(imports("bashcheck.outline", "__init__.py", tree), ["bashcheck.outline.nodes"])
+        self.assertEqual(
+            imports("bashcheck.outline", "__init__.py", tree),
+            ["bashcheck.outline.nodes"],
+        )
 
     def test_a_rule_importing_the_command_line_would_be_refused(self):
         allowed = allowed_for("bashcheck.rules.fmt")
-        self.assertFalse(any("bashcheck.cli".startswith(a) for a in allowed))
-        self.assertFalse(any("bashcheck.orchestrator".startswith(a) for a in allowed))
+        self.assertFalse(
+            any("bashcheck.cli".startswith(prefix) for prefix in allowed)
+        )
+        self.assertFalse(
+            any(
+                "bashcheck.orchestrator".startswith(prefix)
+                for prefix in allowed
+            )
+        )
 
     def test_the_outline_may_import_nothing_else_of_the_checker(self):
-        self.assertEqual(allowed_for("bashcheck.outline.parser"), {"bashcheck.outline"})
+        self.assertEqual(
+            allowed_for("bashcheck.outline.parser"), {"bashcheck.outline"}
+        )
 
     def test_banned_things_are_in_the_lists(self):
         for name in ("time", "socket", "subprocess", "random", "locale"):
@@ -229,7 +264,3 @@ class TheChecksCanFail(unittest.TestCase):
         for name in ("environ", "getenv", "getcwd"):
             self.assertIn(name, BANNED_ATTRIBUTES)
         self.assertIn("float", BANNED_NAMES)
-
-
-if __name__ == "__main__":
-    unittest.main()

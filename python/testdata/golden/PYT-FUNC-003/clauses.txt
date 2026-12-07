@@ -1,0 +1,9 @@
+FUNC-003.c1	Five parameters are allowed.	five_parameters	six_parameters
+FUNC-003.c2	Six parameters fail.	five_parameters	six_parameters
+FUNC-003.c3	`*args` and `**kwargs` count.	five_parameters	args_and_kwargs_count
+FUNC-003.c4	Positional-only parameters count.	five_parameters	positional_only_parameters
+FUNC-003.c5	A first `self` is not counted.	self_is_not_counted	six_with_self
+FUNC-003.c6	A first `cls` is not counted.	cls_is_not_counted	six_parameters
+FUNC-003.c7	Keyword-only parameters are not counted.	more_keyword_only_parameters	six_parameters
+FUNC-003.c8	An async function is judged.	five_parameters	an_async_function
+FUNC-003.c9	A function with no parameters is allowed.	no_parameters	six_parameters

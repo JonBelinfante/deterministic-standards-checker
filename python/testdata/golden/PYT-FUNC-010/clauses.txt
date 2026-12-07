@@ -1,0 +1,8 @@
+FUNC-010.c1	A loop is allowed.	a_loop	a_dotted_call
+FUNC-010.c2	`functools.reduce` fails.	a_loop	a_dotted_call
+FUNC-010.c3	An imported `reduce` fails.	a_loop	an_imported_name
+FUNC-010.c4	A call in a function fails.	a_loop	in_a_function
+FUNC-010.c5	Each call is reported.	a_loop	two_calls
+FUNC-010.c6	A method named `reduce` of another object is allowed.	another_reduce	a_dotted_call
+FUNC-010.c7	A function named `reduce` that is not imported is allowed.	a_reduce_that_is_not_imported	an_imported_name
+FUNC-010.c8	Other calls of `functools` are allowed.	functools_other_calls	a_dotted_call

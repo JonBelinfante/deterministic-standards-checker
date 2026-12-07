@@ -11,3 +11,5 @@ bash/logs/
 bash/docs/design/clause-coverage.md
 docker-compose/logs/
 docker-compose/.refvenv/
+python/logs/
+!python/plugin/bin/

@@ -1,17 +1,25 @@
-"""The single-file deliverable (P10 B-1, B-3; PRD AC15, AC17): the same bytes on every build, it runs from any folder
-with only the interpreter (python3 -I), and it carries the schema notice."""
+# python-kind: test
+"""The single-file deliverable (P10 B-1, B-3; PRD AC15, AC17).
+
+The same bytes come from every build, it runs from any folder with only
+the interpreter (python3 -I), and it carries the schema notice.
+"""
+
+from __future__ import annotations
+
 import hashlib
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
-from pathlib import Path
 
 from tools import build_zipapp
 
 ROOT = Path(__file__).resolve().parent.parent
 COMFORT = ROOT / "testdata" / "comfort"
+TIMEOUT = 120
 
 
 class TheSingleFile(unittest.TestCase):
@@ -33,7 +41,9 @@ class TheSingleFile(unittest.TestCase):
         digest = build_zipapp.build(str(self.out))
         data = (self.out / "composecheck.pyz").read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
-        self.assertEqual((self.out / "composecheck.pyz.sha256").read_text(),
+        self.assertEqual((self.out / "composecheck.pyz.sha256").read_text(
+            encoding="utf-8"
+        ),
                          f"{digest}  composecheck.pyz\n")
 
     def test_it_carries_the_packaged_data_and_the_notice(self):
@@ -50,13 +60,22 @@ class TheSingleFile(unittest.TestCase):
     def test_it_runs_from_another_folder_with_only_the_interpreter(self):
         build_zipapp.build(str(self.out))
         run = subprocess.run(
-            [sys.executable, "-I", str(self.out / "composecheck.pyz"), "check", "--root", str(COMFORT),
-             "--env-file", ".env.example", "small.yaml", "medium.yaml", "large.yaml",
+            [
+                sys.executable,
+                "-I",
+                str(self.out / "composecheck.pyz"),
+                "check",
+                "--root",
+                str(COMFORT),
+             "--env-file",
+             ".env.example",
+             "small.yaml",
+             "medium.yaml",
+             "large.yaml",
              "compose.override.yaml", "compose.prod.yaml"],
-            cwd=self._dir.name, capture_output=True, text=True)
+            cwd=self._dir.name, capture_output=True, text=True,
+            check=False,
+            timeout=TIMEOUT,
+        )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)
-
-
-if __name__ == "__main__":
-    unittest.main()

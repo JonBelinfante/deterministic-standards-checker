@@ -1,4 +1,17 @@
-"""Exit codes and the two errors that stop a run (PRD section 11; the same codes as the Bash checker)."""
+# python-kind: library
+"""The exit codes and the two errors that stop a run.
+
+See PRD section 11. The codes are those of the Bash checker.
+"""
+
+__all__ = [
+    "DidNotRunError",
+    "EXIT_CONFORMS",
+    "EXIT_DID_NOT_RUN",
+    "EXIT_DOES_NOT_CONFORM",
+    "EXIT_INPUT_ERROR",
+    "InputError",
+]
 
 EXIT_CONFORMS = 0
 EXIT_DOES_NOT_CONFORM = 1
@@ -7,12 +20,26 @@ EXIT_DID_NOT_RUN = 3
 
 
 class InputError(Exception):
-    """A usage or input error (exit 2). No report is written."""
+    """A usage or input error.
+
+    The exit code is 2, and no report is written.
+    """
 
 
-class DidNotRun(Exception):
-    """The checker did not finish (exit 3): a rule failed, or the time limit was reached. No verdict is given."""
+class DidNotRunError(Exception):
+    """The checker did not finish (exit 3), so it gives no verdict.
+
+    A rule failed, or the time limit was reached.
+
+    Attributes:
+        reason: A sentence that says why.
+    """
 
     def __init__(self, reason: str) -> None:
+        """Keep the reason.
+
+        Args:
+            reason: A sentence that says why the run stopped.
+        """
         super().__init__(reason)
         self.reason = reason

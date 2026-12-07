@@ -1,0 +1,15 @@
+FUNC-005.c1	An immutable default is allowed.	immutable_defaults	a_list
+FUNC-005.c2	A list default fails.	immutable_defaults	a_list
+FUNC-005.c3	A dict default fails.	immutable_defaults	a_dict
+FUNC-005.c4	A set display default fails.	immutable_defaults	a_set_display
+FUNC-005.c5	A `set()` default fails.	immutable_defaults	a_set_call
+FUNC-005.c6	A `dict()` default fails.	immutable_defaults	a_dict_call
+FUNC-005.c7	A call as a default fails.	immutable_defaults	a_call
+FUNC-005.c8	A list comprehension default fails.	immutable_defaults	a_list_comprehension
+FUNC-005.c9	A dict comprehension default fails.	immutable_defaults	a_dict_comprehension
+FUNC-005.c10	A keyword-only default is judged.	immutable_defaults	a_keyword_only_default
+FUNC-005.c11	A method default is judged.	immutable_defaults	a_method
+FUNC-005.c12	An async function default is judged.	immutable_defaults	an_async_function
+FUNC-005.c13	A nested list default fails.	immutable_defaults	a_nested_list
+FUNC-005.c14	A name as a default is allowed.	a_name_as_a_default	a_list
+FUNC-005.c15	A function with no default is allowed.	no_defaults	a_list

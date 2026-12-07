@@ -1,0 +1,12 @@
+ERR-011.c1	A raised exception is allowed.	a_raise	a_built_error
+ERR-011.c2	An exception that is assigned is allowed.	an_assignment	a_built_error
+ERR-011.c3	An exception that is returned is allowed.	a_return	a_built_error
+ERR-011.c4	A call of another name is allowed.	another_call	a_built_error
+ERR-011.c5	A method called `error` is allowed.	a_method_called_error	a_built_error
+ERR-011.c6	A name with no call is allowed.	a_name_alone	a_built_error
+ERR-011.c7	A built `Error` fails.	a_raise	a_built_error
+ERR-011.c8	A built `KeyboardInterrupt` fails.	a_raise	a_built_keyboard_interrupt
+ERR-011.c9	A built qualified error fails.	a_raise	a_qualified_error
+ERR-011.c10	A built warning fails.	a_raise	a_built_warning
+ERR-011.c11	A built `Exception` class fails.	a_raise	a_built_exception
+ERR-011.c12	A built `ExceptionGroup` fails.	a_raise	a_built_exception_group

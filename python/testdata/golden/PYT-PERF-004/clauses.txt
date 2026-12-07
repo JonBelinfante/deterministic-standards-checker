@@ -1,0 +1,9 @@
+PERF-004.c1	A generator is allowed.	a_generator	any_of_a_comprehension
+PERF-004.c2	A name is allowed.	a_name	all_of_a_comprehension
+PERF-004.c3	A call with two arguments is allowed.	two_arguments	any_of_a_comprehension
+PERF-004.c4	Another call with a list is allowed.	another_call	any_of_a_comprehension
+PERF-004.c5	A tuple is allowed.	a_tuple	any_of_a_list
+PERF-004.c6	`any` of a list comprehension fails.	a_generator	any_of_a_comprehension
+PERF-004.c7	`all` of a list comprehension fails.	a_generator	all_of_a_comprehension
+PERF-004.c8	`any` of a list display fails.	a_generator	any_of_a_list
+PERF-004.c9	`all` of an empty list fails.	a_generator	all_of_an_empty_list

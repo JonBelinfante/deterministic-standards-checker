@@ -16,7 +16,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan Dockerfile [other.Dockerfile
 - Run from the directory that holds the files, or pass `--root DIR`. Every file must be inside the root.
 - You choose the files. For a project, pass each Dockerfile; each is judged on its own. The checker never guesses which files are Dockerfiles, and never reads a file a Dockerfile names.
 - Drop `--plan` to get the full JSON verdict: file, target, line, column, rule, principle, what was found, why, how to fix.
-- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or one outside the root). 3: the checker did not run, or the checker file is damaged. Stop and report that.
+- Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or one outside the root). 3: there is no verdict, because the checker did not run, the checker file is damaged, or the run did not finish within 600 seconds. Stop and report that.
 - A finding names the instruction, variable or flag, never a value. Do not paste secret values into the chat to explain a finding.
 
 ## Fix in this order

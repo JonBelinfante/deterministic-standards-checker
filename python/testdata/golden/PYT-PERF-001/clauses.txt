@@ -1,0 +1,9 @@
+PERF-001.c1	`min` and `max` are allowed.	min_and_max	the_first
+PERF-001.c2	Another index is allowed.	another_index	the_first
+PERF-001.c3	A slice is allowed.	a_slice	the_first
+PERF-001.c4	A call of another name is allowed.	another_call	the_first
+PERF-001.c5	A sorted list that is kept is allowed.	sorted_kept	the_first
+PERF-001.c6	`sorted(x)[0]` fails.	min_and_max	the_first
+PERF-001.c7	`sorted(x)[-1]` fails.	min_and_max	the_last
+PERF-001.c8	A sort with a key fails.	min_and_max	with_a_key
+PERF-001.c9	A sort in reverse order fails.	min_and_max	reversed_order

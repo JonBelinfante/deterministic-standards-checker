@@ -1,0 +1,10 @@
+SEC-008.c1	Another import is allowed.	another_import	import_pdb
+SEC-008.c2	A function with a similar name is allowed.	a_function_with_a_similar_name	a_breakpoint
+SEC-008.c3	A method called `breakpoint` is allowed.	a_method_called_breakpoint	a_breakpoint
+SEC-008.c4	A module with `pdb` in its name is allowed.	a_module_with_pdb_in_its_name	import_pdb
+SEC-008.c5	`breakpoint()` fails.	another_import	a_breakpoint
+SEC-008.c6	`import pdb` fails.	another_import	import_pdb
+SEC-008.c7	`import ipdb` fails.	another_import	import_ipdb
+SEC-008.c8	`from pdb import` fails.	another_import	from_pdb
+SEC-008.c9	A submodule of `pdb` fails.	another_import	import_a_submodule
+SEC-008.c10	An import of `pdb` among others fails.	another_import	import_with_others

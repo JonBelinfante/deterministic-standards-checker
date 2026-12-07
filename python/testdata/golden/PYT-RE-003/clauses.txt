@@ -1,0 +1,15 @@
+RE-003.c1	A pattern compiled at module level is allowed.	compiled_at_module_level	a_compile_in_a_function
+RE-003.c2	A `match` at module level is allowed.	a_match_at_module_level	a_match_in_a_function
+RE-003.c3	A pattern compiled in a class body is allowed.	compiled_in_a_class_body	a_compile_in_a_function
+RE-003.c4	A method of a compiled pattern is allowed.	a_method_of_a_compiled_pattern	a_match_in_a_function
+RE-003.c5	A test is not judged.	a_test	a_compile_in_a_function
+RE-003.c6	A `match` in a function fails.	compiled_at_module_level	a_match_in_a_function
+RE-003.c7	A `compile` in a function fails.	compiled_at_module_level	a_compile_in_a_function
+RE-003.c8	A `sub` in a method fails.	compiled_at_module_level	a_sub_in_a_method
+RE-003.c9	A `match` in a lambda fails.	compiled_at_module_level	a_lambda
+RE-003.c10	A `search` in a nested function fails.	compiled_at_module_level	a_nested_function
+RE-003.c11	A `split` in an async function fails.	compiled_at_module_level	an_async_function
+RE-003.c12	An imported `match` in a function fails.	compiled_at_module_level	an_imported_function
+RE-003.c13	A call in a `try` that catches `re.error` is not judged.	a_test_of_a_pattern_in_a_function	a_test_that_catches_another_error
+RE-003.c14	A handler for another error does not count.	a_test_of_a_pattern_in_a_function	a_test_that_catches_another_error
+RE-003.c15	A call after the `try` is judged.	a_test_of_a_pattern_in_a_function	a_call_after_the_try

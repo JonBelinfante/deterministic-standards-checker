@@ -1,302 +1,464 @@
-"""Raise the version everywhere it is written, roll the CHANGELOG, and write the release record (decision 022).
+#!/usr/bin/env python3
+# python-kind: script
+"""Raise the Bash checker's version where it is written.
 
-    python3 -B -m tools.bump_version --version X.Y.Z [--date YYYY-MM-DD]     make the change (no commit)
-    python3 -B -m tools.bump_version --version X.Y.Z --dry-run                show what would change, change nothing
-    python3 -B -m tools.bump_version --check                                  say whether every place holds the current version
-    python3 -B -m tools.bump_version --version X.Y.Z --first                  the first release: date the CHANGELOG heading, keep the version
+Usage:
+    python3 -B -m tools.bump_version --version X.Y.Z [--date DATE]
+    python3 -B -m tools.bump_version --version X.Y.Z --dry-run
+    python3 -B -m tools.bump_version --check
+    python3 -B -m tools.bump_version --version X.Y.Z --first
 
-Run from the bash/ folder, on a clean tree. Nothing is written unless every place matches exactly as expected, so a
-half-finished bump cannot happen. The tool never commits and never tags: review the diff, then use tools/release.py.
+The tool raises the version in every place that states it, rolls the
+CHANGELOG and writes the release record in docs/releases. With `--first`
+it dates the CHANGELOG heading of a first release and keeps the version.
+Run it from `bash/` on a clean tree. Nothing is written unless every
+place matches as expected. The tool never commits and never tags.
+
+Exit codes:
+    0  the change was made, or every place states the version.
+    1  something is wrong and nothing was written.
+    2  a usage error.
 """
+
+from __future__ import annotations
+
 import argparse
 import datetime
 import json
-import os
+from pathlib import Path
 import re
-import subprocess
 import sys
+import unittest
 
-BASH_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = os.path.dirname(BASH_DIR)
-VERSION = r"(\d+\.\d+\.\d+)"
-MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
-          "December")
+from tools import release_text
+from tools.release_common import (
+    ENCODING, NEWLINE, REPO, ReleaseError, git, read, write,
+)
+from tools.release_places import PLACES, README_PLACES, VERSION_FILE
 
-# Every place that states the current version: (file, pattern whose second group is the version, how many matches).
-# A statement about a past release does not belong here. Each must match exactly, or the tool stops.
-PLACES = [
-    ("bash/bashcheck/version.py", r'(VERSION = ")' + VERSION + '(")', 1),
-    ("bash/plugin/.claude-plugin/plugin.json", r'("version": ")' + VERSION + '(")', 1),
-    ("README.md", r"(bash-check )" + VERSION + r"( \|)", 1),
-    ("README.md", r"(\| Latest release \| `v)" + VERSION + "(`)", 1),
-    ("CLAUDE.md", r"(Version )" + VERSION + "(, Bash standard version)", 1),
-    ("bash/README.md", r"(?m)^(Version )" + VERSION + "( ·)", 1),
-    ("bash/docs/design/bash-checker-solution-design.md", r"(bash-check )" + VERSION + r"( \|)", 1),
-    ("bash/docs/design/bash-checker-solution-design.md", r'("checkerVersion": ")' + VERSION + '(")', 1),
-    ("bash/docs/design/bash-checker-solution-design.md", r'("checkerVersion":")' + VERSION + '(")', 1),
-]
-# The release table of the root README also states the date, in group 4 (group 3 is what comes before it, group 5 after).
-README_PLACES = [
-    ("README.md", r"(\| Bash \| `v)" + VERSION + r"(` \()(\d+ \w+ \d{4})(\))", 1),
-]
-CHANGELOG = "bash/CHANGELOG.md"
+STORE = "store_true"
+EXIT_OK = 0
+EXIT_PROBLEM = 1
+THIS = re.compile(r'VERSION = "(\d+\.\d+\.\d+)"')
+RULES_FILE = "bash/bashcheck/data/rules.json"
+GOLDEN = "bash/testdata/golden"
 RELEASES = "bash/docs/releases"
+DECISIONS = "bash/docs/decisions"
+CHANGELOG = release_text.CHANGELOG
+THREE_NUMBERS = re.compile(r"\d+\.\d+\.\d+")
+
+def rewrite(text: str, pattern: re.Pattern[str], new: str,
+            iso: str) -> str:
+    """Put a new version into every match of a pattern.
+
+    A place that also states a date (the groups `date` and `end`) gets
+    the new date too.
+
+    Args:
+        text: The text of the file.
+        pattern: A pattern with the groups head, version and tail.
+        new: The version.
+        iso: The date as `YYYY-MM-DD`.
+
+    Returns:
+        The new text.
+    """
+    def swap(found: re.Match[str]) -> str:
+        head = found["head"] + new + found["tail"]
+        if "date" not in found.groupdict():
+            return head
+        return head + release_text.long_date(iso) + found["end"]
+
+    return pattern.sub(swap, text)
 
 
-class Problem(Exception):
-    """Something is wrong, and nothing was written."""
+def as_tuple(version: str) -> tuple[int, ...]:
+    """Split a version into numbers, so that versions can be compared.
 
+    Args:
+        version: Three numbers with dots between them.
 
-def read(root: str, relative: str) -> str:
-    with open(os.path.join(root, relative), encoding="utf-8") as f:
-        return f.read()
-
-
-def as_tuple(version: str) -> tuple:
+    Returns:
+        The numbers.
+    """
     return tuple(int(part) for part in version.split("."))
 
 
-def current_version(root: str) -> str:
-    match = re.search(r'VERSION = "' + VERSION + '"', read(root, "bash/bashcheck/version.py"))
+def current_version(root: Path) -> str:
+    """Read the version that the package states.
+
+    Args:
+        root: The project folder.
+
+    Returns:
+        The version.
+
+    Raises:
+        ReleaseError: The file states no release version.
+    """
+    match = THIS.search(read(root, VERSION_FILE))
     if match is None:
-        raise Problem("bash/bashcheck/version.py has no VERSION")
+        message = f"{VERSION_FILE} has no release version"
+        raise ReleaseError(message)
     return match.group(1)
 
 
-def check(root: str = REPO, first: bool = False) -> list:
-    """Every place that does not state the current version, or the CHANGELOG heading that is missing. The root README's places
-    are skipped for a first release: its text is written by hand once (before it, the README says "in preparation")."""
-    current = current_version(root)
-    problems = []
-    for relative, pattern, count in PLACES + ([] if first else README_PLACES):
-        found = [m.group(2) for m in re.finditer(pattern, read(root, relative))]
+def place_problems(root: Path, current: str, *,
+                   first: bool) -> list[str]:
+    """Find the places that do not state the current version.
+
+    The places of the root README are skipped for a first release. Its
+    text is written by hand once, and before that it says "in
+    preparation".
+
+    Args:
+        root: The project folder.
+        current: The version that every place must state.
+        first: Whether this is the first release.
+
+    Returns:
+        A sentence for each fault.
+    """
+    problems: list[str] = []
+    places = PLACES if first else PLACES + README_PLACES
+    for relative, pattern, count in places:
+        found = [item["version"]
+                 for item in pattern.finditer(read(root, relative))]
         if len(found) != count:
-            problems.append(f"{relative}: expected {count} match(es) of {pattern!r}, found {len(found)}")
-        problems += [f"{relative}: says {v}, not {current}" for v in found if v != current]
-    if not re.search(r"(?m)^## " + re.escape(current) + r"\b", read(root, CHANGELOG)):
+            problems.append(f"{relative}: expected {count} match(es), "
+                            f"found {len(found)}")
+        problems.extend(f"{relative}: says {version}, not {current}"
+                        for version in found if version != current)
+    return problems
+
+
+def check(root: Path = REPO, *, first: bool = False) -> list[str]:
+    """Find every place that does not state the current version.
+
+    Args:
+        root: The project folder.
+        first: Whether this is the first release.
+
+    Returns:
+        A sentence for each fault, and one for a missing heading.
+    """
+    current = current_version(root)
+    problems = place_problems(root, current, first=first)
+    lines = read(root, CHANGELOG).split(NEWLINE)
+    if not release_text.has_heading(lines, current):
         problems.append(f"{CHANGELOG}: no heading for {current}")
     return problems
 
 
-def long_date(iso: str) -> str:
-    day = datetime.date.fromisoformat(iso)
-    return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
+def decisions_since(root: Path, tag: str) -> list[tuple[str, str]]:
+    """Find the decision notes added since the previous release.
 
+    Args:
+        root: The project folder.
+        tag: The tag of the previous release, or an empty string.
 
-def rewrite(text: str, pattern: str, new: str, iso: str) -> str:
-    """The text with the version in every match of the pattern replaced; a dated place (five groups) gets the date too."""
-    def swap(match):
-        head = match.group(1) + new + match.group(3)
-        return head if match.lastindex == 3 else head + long_date(iso) + match.group(5)
-    return re.sub(pattern, swap, text)
-
-
-def date_first_heading(text: str, new: str, iso: str) -> tuple:
-    """The CHANGELOG with the heading of a first release dated, and the text under it (a first release has no Unreleased)."""
-    pattern = r"(?m)^## " + re.escape(new) + r" \(in preparation[^)]*\)$"
-    if len(re.findall(pattern, text)) != 1:
-        raise Problem(f"{CHANGELOG} needs exactly one '## {new} (in preparation ...)' heading for a first release")
-    rolled = re.sub(pattern, f"## {new} ({long_date(iso)})", text)
-    headings = list(re.finditer(r"(?m)^## .*$", rolled))
-    start = [h for h in headings if h.group(0).startswith(f"## {new} (")][0]
-    later = [h for h in headings if h.start() > start.start()]
-    return rolled, rolled[start.end(): later[0].start() if later else len(rolled)].strip("\n")
-
-
-def roll_changelog(text: str, new: str, iso: str) -> tuple:
-    """The CHANGELOG with `## Unreleased` turned into the new release, and the text that was under it."""
-    headings = list(re.finditer(r"(?m)^## .*$", text))
-    start = _unreleased_heading(headings, new)
-    following = [h for h in headings if h.start() > start.start()]
-    body = text[start.end(): following[0].start() if following else len(text)].strip("\n")
-    if not body.strip() or body.strip() == "Nothing yet.":
-        raise Problem(f"{CHANGELOG} has nothing under '## Unreleased' to release")
-    rolled = text[: start.start()] + f"## Unreleased\n\nNothing yet.\n\n## {new} ({long_date(iso)})" + text[start.end():]
-    return rolled, body
-
-
-def _unreleased_heading(headings: list, new: str):
-    """The one `## Unreleased` heading; refused when there is not exactly one or the new version already has a heading."""
-    unreleased = [h for h in headings if h.group(0) == "## Unreleased"]
-    if len(unreleased) != 1:
-        raise Problem(f"{CHANGELOG} needs exactly one '## Unreleased' section, found {len(unreleased)}")
-    if any(re.match(r"## " + re.escape(new) + r"\b", h.group(0)) for h in headings):
-        raise Problem(f"{CHANGELOG} already has a heading for {new}")
-    return unreleased[0]
-
-
-def decisions_since(root: str, tag: str) -> list:
-    """The decision notes added since the previous release's tag, as (file name, title)."""
+    Returns:
+        The file name and the title of each note.
+    """
     if not tag:
         return []
-    out = subprocess.run(["git", "-C", root, "diff", "--name-only", "--diff-filter=A", f"{tag}..HEAD", "--", "bash/docs/decisions"],
-                         capture_output=True, text=True, check=False).stdout.split()
+    added = git(root, "diff", "--name-only", "--diff-filter=A",
+                f"{tag}..HEAD", "--", str(root / DECISIONS)).stdout.split()
+    top = Path(git(root, "rev-parse", "--show-toplevel").stdout.strip())
     found = []
-    for relative in sorted(out):
-        title = read(root, relative).split("\n", 1)[0].lstrip("# ").strip()
-        found.append((os.path.basename(relative), title))
+    for relative in sorted(added):
+        first = (top / relative).read_text(encoding=ENCODING).split(
+            NEWLINE, 1)[0]
+        found.append((Path(relative).name, first.lstrip("# ").strip()))
     return found
 
 
-def facts(root: str) -> dict:
-    with open(os.path.join(root, "bash/bashcheck/data/rules.json"), encoding="utf-8") as f:
-        data = json.load(f)
-    clauses = 0
-    golden = os.path.join(root, "bash/testdata/golden")
-    for name in os.listdir(golden):
-        path = os.path.join(golden, name, "clauses.txt")
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                clauses += sum(1 for line in f if line.strip())
-    return {"standard": data["standard"]["version"], "constitution": data["constitutionVersion"],
+def clause_count(path: Path) -> int:
+    """Count the clauses that a manifest lists.
+
+    Args:
+        path: The manifest.
+
+    Returns:
+        The number of lines that are not blank.
+    """
+    lines = path.read_text(encoding=ENCODING).splitlines()
+    return sum(1 for line in lines if line.strip())
+
+
+def facts(root: Path) -> dict[str, int]:
+    """Count what the release record states.
+
+    Args:
+        root: The project folder.
+
+    Returns:
+        The standard version, the constitution version, and the numbers
+        of rules and clauses.
+    """
+    data = json.loads(read(root, RULES_FILE))
+    manifests = (root / GOLDEN).glob("*/clauses.txt")
+    clauses = sum(clause_count(path) for path in manifests)
+    return {"standard": data["standard"]["version"],
+            "constitution": data["constitutionVersion"],
             "rules": len(data["rules"]), "clauses": clauses}
 
 
-def record(new: str, iso: str, previous: str, body: str, numbers: dict, decisions: list) -> str:
-    """The release record kept in git (docs/releases/X.Y.Z.md): what is known before the release is built."""
-    lines = [f"# Release {new}", "", f"Date: {long_date(iso)}. Previous release: {previous or 'none'}.", "",
-             f"Checker {new} · Bash standard version {numbers['standard']} · constitution version {numbers['constitution']} · "
-             f"{numbers['rules']} rules · {numbers['clauses']:,} clauses · {numbers['tests']:,} tests.", "",
-             "## What changed (from the CHANGELOG)", "", body.strip(), "", f"## Decisions since {previous or 'the start'}", ""]
-    lines += [f"- [{title}](../decisions/{name})" for name, title in decisions] or ["- None."]
-    lines += ["", "## What the release carries", "",
-              f"`bashcheck.pyz` and `bashcheck.pyz.sha256`, `bash-standard-plugin-{new}.tar.gz`, and the release pack: "
-              f"`release-pack-{new}.md` (this record with the checksums, the commit, the tag and the machine that built it) and "
-              f"`comfort-trail-{new}.jsonl` (what every rule did on the five reference scripts). They are on the GitHub Release, "
-              "not in git: the checksums depend on the build.", "",
-              "## How it is checked", "",
-              "`tools/release.py` runs the tests and the reference scripts, builds the checker and the plugin, tags, and creates the "
-              "Release. `release.yml` then rebuilds on a clean runner and checks that the checksum in the Release equals its own. "
-              "See `docs/releasing.md`.", ""]
-    return "\n".join(lines)
+def count_tests(root: Path) -> int:
+    """Count the tests of the project.
+
+    Args:
+        root: The project folder.
+
+    Returns:
+        The number of test cases.
+    """
+    loader = unittest.defaultTestLoader
+    folder = root / "bash"
+    suite = loader.discover(str(folder / "tests"),
+                            top_level_dir=str(folder))
+    return suite.countTestCases()
 
 
-def count_tests(root: str) -> int:
-    import unittest
-    here = os.getcwd()
-    os.chdir(os.path.join(root, "bash"))
-    sys.path.insert(0, os.getcwd())
-    try:
-        return unittest.defaultTestLoader.discover("tests", top_level_dir=".").countTestCases()
-    finally:
-        sys.path.pop(0)
-        os.chdir(here)
+def previous_tag(root: Path) -> str:
+    """Find the tag of the previous release.
+
+    Args:
+        root: The project folder.
+
+    Returns:
+        The tag, or an empty string when there is none. Only a Bash tag
+        (`vX.Y.Z`) counts, not that of another flavour.
+    """
+    done = git(root, "describe", "--tags", "--abbrev=0",
+               "--match", "v[0-9]*")
+    return done.stdout.strip() if done.returncode == 0 else ""
 
 
-def previous_tag(root: str) -> str:
-    out = subprocess.run(["git", "-C", root, "describe", "--tags", "--abbrev=0"], capture_output=True, text=True, check=False)
-    return out.stdout.strip() if out.returncode == 0 else ""
+def validate_order(new: str, current: str, tag: str, *,
+                   first: bool) -> None:
+    """Refuse a version that is not in the right order.
 
+    Args:
+        new: The version asked for.
+        current: The version in the package.
+        tag: The previous tag, or an empty string.
+        first: Whether this is the first release.
 
-def plan(root: str, new: str, iso: str, tests: int, tag: str, first: bool = False) -> dict:
-    """The new text of every file the bump changes, keyed by path; raises Problem if anything is not as expected.
-
-    A first release (first=True) keeps the version the files already state: it dates the CHANGELOG heading and writes the record."""
-    _validate(root, new, tag, first)
-    changes, body = _replacements(root, new, iso, first)
-    path = f"{RELEASES}/{new}.md"
-    if os.path.exists(os.path.join(root, path)):
-        raise Problem(f"{path} already exists")
-    numbers = dict(facts(root), tests=tests)
-    changes[path] = record(new, iso, tag, body, numbers, decisions_since(root, tag))
-    return changes
-
-
-def _validate(root: str, new: str, tag: str, first: bool) -> None:
-    """The version is three numbers, comes in the right order, and every place that states it agrees."""
-    if not re.fullmatch(VERSION, new):
-        raise Problem(f"the version must be three numbers such as 0.4.0, got: {new}")
-    _validate_order(new, current_version(root), tag, first)
-    problems = check(root, first)
-    if problems:
-        raise Problem("the places that state the version already disagree:\n  " + "\n  ".join(problems))
-
-
-def _validate_order(new: str, current: str, tag: str, first: bool) -> None:
+    Raises:
+        ReleaseError: The order is wrong.
+    """
     if first and (new != current or tag):
-        raise Problem(f"--first is for the first release: the version must be the current {current}, and no earlier release may exist"
-                      + (f" (found {tag})" if tag else ""))
+        message = (f"--first is for the first release: the version must "
+                   f"be the current {current}, and no earlier release "
+                   f"may exist (found {tag or 'none'})")
+        raise ReleaseError(message)
     if not first and as_tuple(new) <= as_tuple(current):
-        raise Problem(f"{new} is not higher than the current version {current}")
+        message = f"{new} is not higher than the current version {current}"
+        raise ReleaseError(message)
 
 
-def _replacements(root: str, new: str, iso: str, first: bool) -> tuple:
-    """(the new text of the CHANGELOG and, unless this is a first release, of each place; the text released)."""
-    changes = {}
+def validate(root: Path, new: str, tag: str, *, first: bool) -> None:
+    """Refuse a bump that cannot be made.
+
+    Args:
+        root: The project folder.
+        new: The version asked for.
+        tag: The previous tag, or an empty string.
+        first: Whether this is the first release.
+
+    Raises:
+        ReleaseError: The version is not three numbers, is out of
+            order, or
+            the places that state it disagree.
+    """
+    if not THREE_NUMBERS.fullmatch(new):
+        message = f"the version must be three numbers, got: {new}"
+        raise ReleaseError(message)
+    validate_order(new, current_version(root), tag, first=first)
+    problems = check(root, first=first)
+    if problems:
+        listing = "\n  ".join(problems)
+        message = f"the places that state the version disagree:\n  {listing}"
+        raise ReleaseError(message)
+
+
+def replacements(root: Path, new: str, iso: str, *,
+                 first: bool) -> tuple[dict[str, str], str]:
+    """Work out the new text of every file that the bump changes.
+
+    Args:
+        root: The project folder.
+        new: The version.
+        iso: The date as `YYYY-MM-DD`.
+        first: Whether this is the first release.
+
+    Returns:
+        The new text of each file, and the text released.
+    """
+    changes: dict[str, str] = {}
     if first:
-        changes[CHANGELOG], body = date_first_heading(read(root, CHANGELOG), new, iso)
-        return changes, body
+        text = read(root, CHANGELOG)
+        changelog, body = release_text.date_first_heading(text, new, iso)
+        return {CHANGELOG: changelog}, body
     for relative, pattern, _ in PLACES + README_PLACES:
         text = changes.get(relative, read(root, relative))
         changes[relative] = rewrite(text, pattern, new, iso)
-    changes[CHANGELOG], body = roll_changelog(read(root, CHANGELOG), new, iso)
+    text = read(root, CHANGELOG)
+    changes[CHANGELOG], body = release_text.roll_changelog(text, new, iso)
     return changes, body
 
 
-def write_all(root: str, changes: dict) -> None:
-    """Write every file or none: each goes to a temporary name first, and they are renamed into place only when all are written."""
-    written = []
+def plan(root: Path, new: str, iso: str, tests: int, tag: str, *,
+         first: bool = False) -> dict[str, str]:
+    """Work out every change, and refuse if anything is not as expected.
+
+    Args:
+        root: The project folder.
+        new: The version.
+        iso: The date as `YYYY-MM-DD`.
+        tests: The number of tests, for the record.
+        tag: The previous tag, or an empty string.
+        first: Whether this is the first release.
+
+    Returns:
+        The new text of every file, by path.
+
+    Raises:
+        ReleaseError: The record already exists, or a check failed.
+    """
+    validate(root, new, tag, first=first)
+    changes, body = replacements(root, new, iso, first=first)
+    path = f"{RELEASES}/{new}.md"
+    if (root / path).exists():
+        message = f"{path} already exists"
+        raise ReleaseError(message)
+    numbers = {**facts(root), "tests": tests}
+    stated = release_text.Release(new, iso, tag, body, numbers,
+                                  decisions_since(root, tag))
+    changes[path] = release_text.record(stated)
+    return changes
+
+
+def write_all(root: Path, changes: dict[str, str]) -> None:
+    """Write every file or none of them.
+
+    Each file goes to a temporary name first. They are renamed
+    into place only when all of them are written.
+
+    Args:
+        root: The project folder.
+        changes: The new text of each file, by path.
+
+    Raises:
+        OSError: A file could not be written. None is changed.
+    """
+    written: list[Path] = []
     try:
         for relative, text in changes.items():
-            target = os.path.join(root, relative)
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target + ".bump", "w", encoding="utf-8", newline="\n") as f:
-                f.write(text)
-            written.append(target)
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temporary = target.with_name(target.name + ".bump")
+            write(temporary, text)
+            written.append(temporary)
     except OSError:
-        for target in written:
-            os.remove(target + ".bump")
+        for temporary in written:
+            temporary.unlink()
         raise
-    for target in written:
-        os.replace(target + ".bump", target)
+    for temporary in written:
+        temporary.replace(temporary.with_name(temporary.name[:-5]))
 
 
-def clean_tree(root: str) -> bool:
-    out = subprocess.run(["git", "-C", root, "status", "--porcelain"], capture_output=True, text=True, check=False)
-    return out.returncode == 0 and not out.stdout.strip()
+def clean_tree(root: Path) -> bool:
+    """Say whether the working tree has no change.
+
+    Args:
+        root: The project folder.
+
+    Returns:
+        True when git reports nothing for the folder.
+    """
+    done = git(root, "status", "--porcelain")
+    return done.returncode == 0 and not done.stdout.strip()
 
 
-def main(argv: list) -> int:
-    parser = argparse.ArgumentParser(prog="bump_version", description=__doc__.split("\n")[0])
+def report_check(root: Path) -> int:
+    """Say whether every place states the current version.
+
+    Args:
+        root: The project folder.
+
+    Returns:
+        The exit code.
+    """
+    problems = check(root)
+    print(NEWLINE.join(problems) if problems
+          else f"every place states {current_version(root)}")
+    return EXIT_PROBLEM if problems else EXIT_OK
+
+
+def planned_changes(arguments: argparse.Namespace,
+                    root: Path) -> dict[str, str]:
+    """Work out the changes that the arguments ask for.
+
+    Args:
+        arguments: The command line.
+        root: The project folder.
+
+    Returns:
+        The new text of every file, by path.
+
+    Raises:
+        ReleaseError: There is no version, or the tree is not clean.
+    """
+    if not arguments.version:
+        message = "--version is required (or --check)"
+        raise ReleaseError(message)
+    if not arguments.dry_run and not clean_tree(root):
+        message = "the working tree is not clean: commit or stash first"
+        raise ReleaseError(message)
+    return plan(root, arguments.version, arguments.date,
+                count_tests(root), previous_tag(root), first=arguments.first)
+
+
+def parse(argv: list[str]) -> argparse.Namespace:
+    """Read the command line.
+
+    Args:
+        argv: The arguments.
+
+    Returns:
+        The options.
+    """
+    parser = argparse.ArgumentParser(prog="bump_version")
     parser.add_argument("--version")
     parser.add_argument("--date", default=datetime.date.today().isoformat())
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--first", action="store_true", help="the first release: date the CHANGELOG heading, keep the version")
-    args = parser.parse_args(argv)
+    parser.add_argument("--dry-run", action=STORE)
+    parser.add_argument("--check", action=STORE)
+    parser.add_argument("--first", action=STORE)
+    return parser.parse_args(argv)
+
+
+def main() -> int:
+    """Make the change, show it, or check the places.
+
+    Returns:
+        The exit code.
+    """
+    arguments = parse(sys.argv[1:])
     try:
-        if args.check:
-            return _report_check(REPO)
-        changes = _planned_changes(parser, args, REPO)
-    except Problem as problem:
-        print(f"bump_version: {problem}", file=sys.stderr)
-        return 1
-    for relative in sorted(changes):
-        print(("would change " if args.dry_run else "changed ") + relative)
-    if not args.dry_run:
-        try:
+        if arguments.check:
+            return report_check(REPO)
+        changes = planned_changes(arguments, REPO)
+        if not arguments.dry_run:
             write_all(REPO, changes)
-        except OSError as error:
-            print(f"bump_version: nothing was changed: {error}", file=sys.stderr)
-            return 1
-    return 0
-
-
-def _report_check(root: str) -> int:
-    """`--check`: say whether every place states the current version."""
-    problems = check(root)
-    print("\n".join(problems) if problems else f"every place states {current_version(root)}")
-    return 1 if problems else 0
-
-
-def _planned_changes(parser, args, root: str) -> dict:
-    """The changes the arguments ask for; the tree must be clean unless this is a dry run."""
-    if not args.version:
-        parser.error("--version is required (or --check)")
-    if not args.dry_run and not clean_tree(root):
-        raise Problem("the working tree is not clean: commit or stash first, so the bump is a change of its own")
-    return plan(root, args.version, args.date, count_tests(root), previous_tag(root), args.first)
+    except (ReleaseError, OSError) as error:
+        print(f"bump_version: {error}", file=sys.stderr)
+        return EXIT_PROBLEM
+    verb = "would change " if arguments.dry_run else "changed "
+    print(NEWLINE.join(verb + relative for relative in sorted(changes)))
+    return EXIT_OK
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

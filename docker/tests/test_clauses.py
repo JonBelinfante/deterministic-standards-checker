@@ -1,18 +1,26 @@
-"""The clause lists in tools/clauses/ name the tests to write: every rule has clauses, with a pass case and a fail case each
-(PRD AC6). The golden samples are checked against them when they exist."""
-import glob
+# python-kind: test
+"""The clause lists in tools/clauses/ name the tests to write.
+
+Every rule has clauses, with a pass case and a fail case each (PRD AC6).
+The golden samples are checked against them when they exist.
+"""
 import importlib.util
-import os
+from pathlib import Path
 import unittest
 
 from dockerfilecheck.catalogue import ID_PREFIX, Catalogue
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def load():
+    """Read every clause of the clause files.
+
+    Returns:
+        The rows of the clause files, in the order of the files.
+    """
     rows = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "tools", "clauses", "*.py"))):
+    for path in sorted((ROOT / "tools" / "clauses").glob("*.py")):
         spec = importlib.util.spec_from_file_location("clauses", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -42,7 +50,3 @@ class TheClauseLists(unittest.TestCase):
             with self.subTest(rule=rule, text=text):
                 self.assertNotIn((rule, text), seen)
                 seen.add((rule, text))
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,0 +1,25 @@
+NAME-004.c1	A parameter does not hide a builtin.	ordinary_names	a_parameter
+NAME-004.c2	A local variable does not hide a builtin.	ordinary_names	a_local_variable
+NAME-004.c3	A function does not hide a builtin.	ordinary_names	a_function
+NAME-004.c4	A class does not hide a builtin.	ordinary_names	a_class
+NAME-004.c5	A loop variable does not hide a builtin.	ordinary_names	a_loop_variable
+NAME-004.c6	An import alias does not hide a builtin.	ordinary_names	an_import_alias
+NAME-004.c7	A name imported with `from` does not hide a builtin.	ordinary_names	a_from_import
+NAME-004.c8	An `except` name does not hide a builtin.	ordinary_names	an_except_name
+NAME-004.c9	A `with` name does not hide a builtin.	ordinary_names	a_with_target
+NAME-004.c10	A class attribute does not hide a builtin.	ordinary_names	a_class_attribute
+NAME-004.c11	A method does not hide a builtin.	ordinary_names	a_method
+NAME-004.c12	A lambda parameter does not hide a builtin.	ordinary_names	a_lambda_parameter
+NAME-004.c13	A comprehension variable does not hide a builtin.	ordinary_names	a_comprehension_variable
+NAME-004.c14	A module variable does not hide a builtin.	ordinary_names	a_module_variable
+NAME-004.c15	A keyword-only parameter does not hide a builtin.	ordinary_names	a_keyword_only_parameter
+NAME-004.c16	A `*args` name does not hide a builtin.	ordinary_names	a_vararg
+NAME-004.c17	A walrus name does not hide a builtin.	ordinary_names	a_walrus
+NAME-004.c18	A builtin of a newer Python is hidden too.	ordinary_names	a_newer_builtin
+NAME-004.c19	A builtin class name is hidden too.	ordinary_names	a_capital_builtin
+NAME-004.c20	A class named like a builtin type fails.	ordinary_names	a_type_parameter_is_not_a_builtin_but_a_class_can_be
+NAME-004.c21	An attribute does not bind a name.	an_attribute_named_like_a_builtin	a_parameter
+NAME-004.c22	A keyword argument does not bind a name.	a_keyword_argument	a_parameter
+NAME-004.c23	A name that only contains a builtin is allowed.	names_that_contain_a_builtin	a_parameter
+NAME-004.c24	A module attribute is not a bound name.	a_module_attribute	a_parameter
+NAME-004.c25	A dunder name is judged by NAME-010.	a_dunder_name	a_parameter

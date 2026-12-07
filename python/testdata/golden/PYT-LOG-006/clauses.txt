@@ -1,0 +1,16 @@
+LOG-006.c1	`exception` in a handler is allowed.	exception_in_a_handler	exception_outside_a_handler
+LOG-006.c2	`error` in a handler that raises again is allowed.	error_with_a_raise	error_in_a_handler
+LOG-006.c3	`error` outside a handler is allowed.	error_outside_a_handler	error_in_a_handler
+LOG-006.c4	A handler that does not log is allowed.	a_handler_that_does_not_log	error_in_a_handler
+LOG-006.c5	A handler that calls `exception` and `error` is allowed.	exception_and_error	error_in_a_handler
+LOG-006.c6	A log call in an inner function is allowed.	a_log_in_an_inner_function	error_in_a_handler
+LOG-006.c7	`exception` in a function in a handler is allowed.	exception_in_a_function_in_a_handler	exception_outside_a_handler
+LOG-006.c8	A call that is not a log call is allowed.	a_call_that_is_not_a_log	error_in_a_handler
+LOG-006.c9	`exception` outside a handler fails.	exception_in_a_handler	exception_outside_a_handler
+LOG-006.c10	`error` in a handler that does not raise fails.	exception_in_a_handler	error_in_a_handler
+LOG-006.c11	`info` in a handler that does not raise fails.	exception_in_a_handler	info_in_a_handler
+LOG-006.c12	`warning` in a bare handler fails.	exception_in_a_handler	warning_in_a_bare_handler
+LOG-006.c13	A root logger call in a handler fails.	exception_in_a_handler	the_root_logger_in_a_handler
+LOG-006.c14	`exception` in the body of a `try` fails.	exception_in_a_handler	exception_in_the_body_of_a_try
+LOG-006.c15	An inner handler is judged on its own.	exception_in_a_handler	an_inner_handler_is_judged_on_its_own
+LOG-006.c16	Only the first log call of a handler is reported.	exception_in_a_handler	only_the_first_log_of_a_handler

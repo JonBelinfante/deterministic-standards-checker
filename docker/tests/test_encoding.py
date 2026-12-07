@@ -1,9 +1,14 @@
-"""Line endings, encodings and paths at the command line (P8-3; PRD AC4). The golden samples judge each rule; these tests check the
-whole run: nothing crashes on bad bytes, the byte rule reports them, and an outside-root path is exit 2."""
+# python-kind: test
+"""Line endings, encodings and paths at the command line (P8-3).
+
+See PRD AC4. The golden samples judge each rule. These tests check the
+whole run: nothing crashes on bad bytes, the byte rule reports them, and
+an outside-root path is exit 2.
+"""
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from dockerfilecheck import cli
 from dockerfilecheck.exits import EXIT_DOES_NOT_CONFORM, EXIT_INPUT_ERROR
@@ -23,7 +28,9 @@ class TheEncodingCases(unittest.TestCase):
         (self.root / name).parent.mkdir(parents=True, exist_ok=True)
         (self.root / name).write_bytes(data)
         out, err = io.StringIO(), io.StringIO()
-        code = cli.main(["check", "--root", str(self.root), name], out=out, err=err)
+        code = cli.main(
+            ["check", "--root", str(self.root), name], out=out, err=err
+        )
         return code, out.getvalue(), err.getvalue()
 
     def test_each_encoding_fault_fails_structure_and_does_not_crash(self):
@@ -43,12 +50,16 @@ class TheEncodingCases(unittest.TestCase):
                 self.assertEqual(err, "")
 
     def test_a_crlf_file_is_still_judged_by_the_other_rules(self):
-        code, out, _ = self.check("crlf.Dockerfile", b"FROM python\r\nUSER app\r\n")
+        out = self.check(
+            "crlf.Dockerfile", b"FROM python\r\nUSER app\r\n"
+        )[1]
         self.assertIn("DKF-STRUCT-002", out)
         self.assertIn("DKF-BASE-001", out)
 
-    def test_an_empty_file_conforms_to_the_byte_rule_and_has_nothing_to_judge(self):
-        code, out, _ = self.check("empty.Dockerfile", b"")
+    def test_an_empty_file_conforms_to_the_byte_rule_and_has_nothing_to_judge(
+        self
+    ):
+        code = self.check("empty.Dockerfile", b"")[0]
         self.assertEqual(code, 0)
 
     def test_binary_input_gives_a_verdict_not_a_traceback(self):
@@ -64,14 +75,14 @@ class TheEncodingCases(unittest.TestCase):
         self.assertIn("outside the root", err)
 
     def test_paths_are_reported_relative_to_the_root_with_slashes(self):
-        code, out, _ = self.check("services/api/Dockerfile", CLEAN.replace(b"app", b"root"))
+        out = self.check(
+            "services/api/Dockerfile", CLEAN.replace(b"app", b"root")
+        )[1]
         self.assertIn("services/api/Dockerfile:2:1", out)
         self.assertNotIn(str(self.root), out)
 
     def test_a_non_ascii_path_is_read_and_reported(self):
-        code, out, _ = self.check("café/Dockerfile", CLEAN.replace(b"app", b"root"))
+        out = self.check(
+            "café/Dockerfile", CLEAN.replace(b"app", b"root")
+        )[1]
         self.assertIn("café/Dockerfile:2:1", out)
-
-
-if __name__ == "__main__":
-    unittest.main()

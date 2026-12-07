@@ -1,0 +1,17 @@
+TYPE-001.c1	A parameter is annotated.	all_annotated	a_parameter
+TYPE-001.c2	Every parameter is annotated, not only the first.	all_annotated	a_second_parameter
+TYPE-001.c3	A `*args` parameter is annotated.	all_annotated	a_vararg
+TYPE-001.c4	A `**kwargs` parameter is annotated.	all_annotated	a_keyword_arguments
+TYPE-001.c5	A keyword-only parameter is annotated.	all_annotated	a_keyword_only_parameter
+TYPE-001.c6	A positional-only parameter is annotated.	all_annotated	a_positional_only_parameter
+TYPE-001.c7	A method parameter is annotated.	self_and_cls_are_left_out	a_method_parameter
+TYPE-001.c8	An `__init__` parameter is annotated.	self_and_cls_are_left_out	an_init_parameter
+TYPE-001.c9	A first `self` or `cls` is not annotated.	self_and_cls_are_left_out	a_method_parameter
+TYPE-001.c10	A `self` that is not first is annotated.	all_annotated	self_that_is_not_first
+TYPE-001.c11	An async function is judged too.	all_annotated	an_async_function
+TYPE-001.c12	A private function is not judged.	a_private_function	a_parameter
+TYPE-001.c13	A method of a private class is not judged.	a_private_class	a_method_parameter
+TYPE-001.c14	A function inside a function is not judged.	a_function_inside_a_function	a_parameter
+TYPE-001.c15	A function with no parameters has nothing to annotate.	no_parameters	a_parameter
+TYPE-001.c16	A test is exempt.	a_test_is_exempt	a_parameter
+TYPE-001.c17	Every parameter is reported.	all_annotated	every_parameter_is_reported
