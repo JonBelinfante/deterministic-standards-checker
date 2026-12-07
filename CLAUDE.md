@@ -143,11 +143,10 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Gaps to close (7 December 2026)
 
-The work is on `feature/python-standard` (pushed at `dd72e67`; `feature/python-fix` holds earlier commits). It is not merged into `main`.
+The work is on `feature/python-standard` (pushed at `0ba7998`; `feature/python-fix` holds earlier commits). It is not merged into `main`.
 
-- **Out-of-date documents.** Done on 7 December 2026: the root `README.md`, every flavour's README, standard, solution design and test strategy, and `tools/README.md`. Not reviewed: each flavour's `docs/definition-of-done.md`, the delivery plans (the Python plan's build status still names `feature/python-checker-delivery` and gives the plugin as next) and the decision notes. Whether the Compose, Dockerfile and Python designs should mention `<family>_<topic>.py` where a family is split is also open.
-- **Changelogs.** `bash/CHANGELOG.md` has no entry for the conversion to the Python standard. The Compose and Dockerfile "Unreleased" entries list exceptions and then say they are cleared; rewrite them to the final state.
-- **Skill text.** The Compose and Dockerfile check skills say exit 3 is "did not run, or the checker file is damaged", which does not name a run that did not finish in time. The Bash skill does.
+- **Out-of-date documents.** Done on 7 December 2026: every flavour's README, standard, solution design, test strategy, definition of done and delivery plan, the root `README.md` and `tools/README.md`. The decision notes are dated records and stay as written.
+- **Changelogs and skills.** Done on 7 December 2026: the Bash entry for the conversion to the Python standard, the Compose and Dockerfile "Unreleased" entries rewritten to the final state, and the exit 3 wording of the Compose and Dockerfile check skills.
 - **No guard against new findings.** Only `python/` has a test that fails on a new Python-standard finding (`python/tests/test_own_standard.py`). Nothing stops one in the other folders.
 - **CI has not run on this branch.** The test workflows run on `main` and on pull requests, and no pull request is open for it.
 - **Local tidy-up.** The worktrees `../checker-wt-trials` and `../checker-wt-sec011` and their merged branches can be removed.

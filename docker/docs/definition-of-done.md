@@ -45,9 +45,9 @@ Re-check everything with `make py-release` from `docker/` (about 15 seconds), th
 
 | Gate | Required | Result (29 November 2026) | Command |
 |---|---|---|---|
-| The whole suite | Every test passes | 479 tests pass | `make py-test` |
-| Line coverage of `dockerfilecheck/` | 100 per cent | 2,134 of 2,134 lines | `make py-branch` |
-| Branch coverage of `dockerfilecheck/` | 100 per cent | 601 of 601 arcs | `make py-branch` |
+| The whole suite | Every test passes | 482 tests pass | `make py-test` |
+| Line coverage of `dockerfilecheck/` | 100 per cent | 3,212 of 3,212 lines | `make py-branch` |
+| Branch coverage of `dockerfilecheck/` | 100 per cent | 618 of 618 arcs | `make py-branch` |
 | Comfort corpus | No findings | all four conform | `make py-run` |
 | Sample corpus | Matches its manifest | 132 files as recorded | `tests/test_corpus.py` |
 | Corpus scripts | The Bash checker passes the scripts the corpus copies in | pass | `make py-scripts` |

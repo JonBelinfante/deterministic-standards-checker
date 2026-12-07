@@ -70,7 +70,7 @@ The module design keeps that of the Bash and Compose checkers (Bash design secti
 | Parser | `parser/` (`lines`, `directives`, `instructions`, `heredoc`, `jsonform`, `quoting`, `shellstate`, `shell`, `words`, `tree`, `errors`, `parser`) | Turn bytes into a tree of instructions with positions | Know the standard; resolve, expand or run anything |
 | Source | `sources.py` | Hold one file's bytes, text, lines and (once) its tree; the only module that reads the input files | Judge anything |
 | Shared facts | `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`, `names.py`, `standard.py` | Answer one question each (4.4) | Judge anything |
-| Rule | `rules/<family>.py` | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
+| Rule | `rules/<topic>.py`, one module for one or more families (`baseimage`, `copying`, `packages`, `run`, `secret`, `structure` and others) | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
 | Registry | `rules/registry.py` | List the rule classes | Hold any rule logic |
 | Catalogue | `catalogue.py` | Hold each rule's text, why, fix, principles, stage and target from `rules.json` | Run anything |
 | Deadline | `deadline.py` | The per-file 5-second limit; the only clock | Anything else |
@@ -120,7 +120,7 @@ The layering, from the bottom up:
 1. **Foundation:** `parser/`, `standard`. Import nothing of the checker (the parser imports `standard` for the instruction list only).
 2. **Input:** `sources`, `catalogue`, `deadline`. Import the foundation.
 3. **Shared facts:** `stages`, `images`, `shellfacts`, `sensitive`, `target`, `names`. Import the foundation and the tree.
-4. **Rule base and rules:** `rules/base`, `rules/<family>`, `rules/registry`. A rule imports the base and the facts, and never another rule. Two imports between rule modules are accepted, as shipped in 1.0.0: `rules/copying` takes `PIP_VALUE_OPTIONS` from `rules/packages`, and `rules/secret` takes `copy_sources` from `rules/copying`.
+4. **Rule base and rules:** `rules/base`, `rules/<topic>`, `rules/registry`. A rule imports the base and the facts, and never another rule. Two imports between rule modules are accepted, as shipped in 1.0.0: `rules/copying` takes `PIP_VALUE_OPTIONS` from `rules/packages`, and `rules/secret` takes `copy_sources` from `rules/copying`.
 5. **Run:** `orchestrator`, `verdict`.
 6. **Interface:** `cli`, `__main__`. The only composition root.
 

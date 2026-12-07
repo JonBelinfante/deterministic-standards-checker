@@ -4,6 +4,8 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+- **Internal only: the package and its tests meet the house Python standard,** with no finding. Rule families and the parser are split into more modules (a family may span several `rules/<family>_<topic>.py` files), `Verdict` takes an `Identity`, a rule's ID is `rule_id`, `plural(n, ...)` is `plural(count, ...)` and `TimeLimitExceeded` is `TimeLimitError`. The verdicts on every sample file are byte-identical; no rule text or golden result changed.
+
 - **Documentation: the standard states version 8.** `docs/bash-standard.md` still said version 7. Its status line, decisions and version history now record version 8 (decision 025, 20 November 2026), and the counts of version 7 are as released in 0.7.0 (169 rules, 1,293 clauses). No rule text, verdict or golden result changed.
 
 - **Changed: the plugin's wrapper gives up on a checker run after 600 seconds.** `check.py` then behaves as for a checker that exited 3: it prints no verdict, says on standard error that the checker did not finish within 600 seconds, and exits 3 (the editing hook passes the message back and exits 2, as for any failed run). Before, it waited without limit. No verdict changed.

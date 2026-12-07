@@ -42,9 +42,9 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 
 | Gate | Required | Result (29 November 2026) | Command |
 |---|---|---|---|
-| The whole suite | Every test passes, none skipped by the product's state | 1,562 tests pass | `make py-test` |
-| Line coverage of `bashcheck/` | 100 per cent | 8,073 of 8,073 lines | `make py-branch` |
-| Branch coverage of `bashcheck/` | 100 per cent | 3,021 of 3,021 arcs | `make py-branch` |
+| The whole suite | Every test passes, none skipped by the product's state | 1,585 tests pass | `make py-test` |
+| Line coverage of `bashcheck/` | 100 per cent | 11,538 of 11,538 lines | `make py-branch` |
+| Branch coverage of `bashcheck/` | 100 per cent | 2,974 of 2,974 arcs | `make py-branch` |
 | Comfort corpus | No findings | 170 of 170 rules checked, every script conforms | `make py-run` |
 | Verdict unchanged by a refactor | Byte-identical JSON on every sample | 1,445 sample files identical across the refactor of 27 to 28 November | `tools/refactor_check.py` |
 | Code complexity | No function over 8 | 0 of 1,895 functions over 8 | `python3 tools/complexity.py` |

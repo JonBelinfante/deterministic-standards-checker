@@ -42,9 +42,9 @@ Re-check everything with `make py-release` from `docker-compose/` (about 10 seco
 
 | Gate | Required | Result (29 November 2026) | Command |
 |---|---|---|---|
-| The whole suite | Every test passes | 436 tests pass | `make py-test` |
-| Line coverage of `composecheck/` | 100 per cent | 2,604 of 2,604 lines | `make py-branch` |
-| Branch coverage of `composecheck/` | 100 per cent | 855 of 855 arcs | `make py-branch` |
+| The whole suite | Every test passes | 450 tests pass | `make py-test` |
+| Line coverage of `composecheck/` | 100 per cent | 3,320 of 3,320 lines | `make py-branch` |
+| Branch coverage of `composecheck/` | 100 per cent | 808 of 808 arcs | `make py-branch` |
 | Comfort corpus | No findings | every reference file conforms | `make py-run` |
 | Official validator agreement | The same failing paths on 30 invalid files | agrees | `make py-reference` |
 | Code complexity | No function over 8 | 0 of 1,895 functions over 8 | `python3 tools/complexity.py` |
