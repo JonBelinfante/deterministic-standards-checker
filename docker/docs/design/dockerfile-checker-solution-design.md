@@ -68,9 +68,9 @@ The module design keeps that of the Bash and Compose checkers (Bash design secti
 | Component | Module | Its one job | It must not |
 |---|---|---|---|
 | Parser | `parser/` (`lines`, `directives`, `instructions`, `heredoc`, `jsonform`, `quoting`, `shellstate`, `shell`, `words`, `tree`, `errors`, `parser`) | Turn bytes into a tree of instructions with positions | Know the standard; resolve, expand or run anything |
-| Source | `sources.py` | Hold one file's bytes, text, lines and (once) its tree; the only module that reads the input files | Judge anything |
+| Source | `sources.py` | Hold one file's path, bytes, text and tree (or parse error); parse each file as it is read, under its time limit; the only module that reads the input files | Judge anything |
 | Shared facts | `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`, `names.py`, `standard.py` | Answer one question each (4.4) | Judge anything |
-| Rule | `rules/<topic>.py`, one module for one or more families (`baseimage`, `copying`, `packages`, `run`, `secret`, `structure` and others) | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
+| Rule | `rules/<topic>.py`, one module for one or more families (`baseimage`, `command`, `copying`, `misc`, `packages`, `run`, `secret`, `secretuse`, `stage`, `structure`, `user`, `verification`) | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
 | Registry | `rules/registry.py` | List the rule classes | Hold any rule logic |
 | Catalogue | `catalogue.py` | Hold each rule's text, why, fix, principles, stage and target from `rules.json` | Run anything |
 | Deadline | `deadline.py` | The per-file 5-second limit; the only clock | Anything else |
@@ -86,13 +86,13 @@ Every rule is a class with a `rule_id` and one hook. The base class owns `check`
 
 | Base | A rule writes | The base supplies |
 |---|---|---|
-| `Rule` | `check_source(source) -> Outcome` | The target guard. For the byte rules (STRUCT-002). |
-| `TreeRule` | `check_tree(dockerfile, source) -> Outcome` | The parse guard (not applicable when the file does not parse) and the target guard. For whole-file rules (BASE, STAGE-002, STRUCT-003 to 007, LAYER). |
-| `StageRule` | `check_stage(stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over stages; `final_only = True` restricts it to the final stage (USER, CMD, COPY-003). |
-| `InstructionRule` | `check_instruction(instruction, stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over the instructions of one keyword or a tuple of keywords (`keyword = "RUN"`), described by a `Scope` (`keywords`, `include_preamble`, `final_only`). For the COPY, SEC, STRUCT, STAGE, CMD, MISC and verification rules. |
-| `RunRule` | `check_run(instruction, stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over each `RUN`, judged only when its effective shell is `/bin/sh` or bash; it supplies the analysed shell (4.4). For PKG, RUN and SEC. |
+| `Rule` | `check_source(source) -> Outcome` | Nothing. For STRUCT-001 (the parse error) and STRUCT-002 (the bytes). |
+| `TreeRule` | `check_tree(dockerfile, source) -> Outcome` | The parse guard (not applicable when the file does not parse). For whole-file rules (STRUCT-003, 004, 005 and 007, STAGE-001, SEC-002, MODE-001). |
+| `StageRule` | `check_stage(stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over stages; `final_only = True` restricts it to the final stage (USER-001, USER-002). For BASE, USER, CMD-003, LAYER-001 and ENV-002. |
+| `InstructionRule` | `check_instruction(instruction, stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over the instructions of one keyword or a tuple of keywords (`keyword = "RUN"`), described by a `Scope` (`keywords`, `include_preamble`, `final_only`). For CMD-001 and 002, COPY, HLTH-001, LABEL-001, ENV-001, MISC, STRUCT-006, STAGE-002 and SEC-001, 003, 005 and 006. |
+| `RunRule` | `check_run(instruction, stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over each `RUN`, judged only when its effective shell is `/bin/sh` or bash. For PKG, RUN and SEC-004. |
 
-`Outcome(applicable, findings)` and `Finding(line, column, detail)` are the only values a rule returns. A rule's `check` never sees another rule, the catalogue, the clock or the environment. The `targets` attribute of a rule (`linux` or `any`) comes from the catalogue; the base turns a mismatch into `applicable=False`.
+`Outcome(applicable, findings)` and `Finding(line, column, detail)` are the only values a rule returns. A rule's `check` never sees another rule, the catalogue, the clock or the environment. The target of a rule (`linux` or `any`) is in the catalogue, not on the class. The orchestrator reads the file's target (`target.target_of`) and records a rule of another target as not applicable without calling it. 47 rules are `linux`; 5 are `any`.
 
 ### 4.3 SOLID, applied
 
@@ -111,15 +111,16 @@ Several rule families ask the same question. Each answer is computed once, in on
 | `stages` | What are the stages, their names, their base references, the final stage? Which `ARG`s are global and which a stage declares? Is a `WORKDIR` set at this point (or inherited from a named stage)? Which stage does `COPY --from` name? | STAGE, USER, CMD, COPY, ENV-002, MISC-002, BASE-004 |
 | `images` | What are the registry, name, tag and digest of a reference, resolved with the `ARG` defaults? Is it pinned (major.minor, a date stamp or a digest)? | BASE-001 to BASE-004 |
 | `shellfacts` | For a `RUN` (shell or exec form): how many commands? Which constructs does it contain? Which pipes does it have, and into what? Which words are `curl`, `wget`, `eval`, `sudo`, `cd`, `chmod`, `apt-get`, `apk`, `pip`, `npm`, `go`? Is the effective shell `/bin/sh` or bash? | RUN, PKG, MODE, SEC-002, SEC-004 |
-| `sensitive` | Is a name sensitive (a whole `_` part is PASSWORD, KEY, ...)? Does it end in a location or checksum word? | SEC-001 |
-| `target` | Is this file `linux` or `windows` (base image, `escape` directive)? | the target guard; STRUCT-007 |
+| `sensitive` | Is a name sensitive (a whole `_` part is PASSWORD, KEY, ...)? Does it end in a location or checksum word? | SEC rules (`rules/secret`, `rules/secretuse`) |
+| `names` | Is this a Domain Name System (DNS) label, and why not? | `rules/misc` |
+| `target` | Is this file `linux` or `windows` (base image, `escape` directive)? | the orchestrator; STRUCT-007 |
 | `standard` | The house lists quoted in rule texts | all of the above |
 
 The layering, from the bottom up:
 
 1. **Foundation:** `parser/`, `standard`. Import nothing of the checker (the parser imports `standard` for the instruction list only).
 2. **Input:** `sources`, `catalogue`, `deadline`. Import the foundation.
-3. **Shared facts:** `stages`, `images`, `shellfacts`, `sensitive`, `target`, `names`. Import the foundation and the tree.
+3. **Shared facts:** `stages`, `images`, `shellfacts`, `sensitive`, `target`, `names`. Import the foundation and each other.
 4. **Rule base and rules:** `rules/base`, `rules/<topic>`, `rules/registry`. A rule imports the base and the facts, and never another rule. Two imports between rule modules are accepted, as shipped in 1.0.0: `rules/copying` takes `PIP_VALUE_OPTIONS` from `rules/packages`, and `rules/secret` takes `copy_sources` from `rules/copying`.
 5. **Run:** `orchestrator`, `verdict`.
 6. **Interface:** `cli`, `__main__`. The only composition root.
@@ -130,17 +131,18 @@ The layering, from the bottom up:
 
 ```mermaid
 classDiagram
-    class Rule { +rule_id +targets +check_source(source) Outcome }
+    class Rule { +rule_id +check(source) Outcome +check_source(source) Outcome }
     class TreeRule { +check_tree(dockerfile, source) Outcome }
     class StageRule { +final_only +check_stage(stage, dockerfile, source) Outcome }
     class InstructionRule { +keyword +include_preamble +final_only +check_instruction(instruction, stage, dockerfile, source) Outcome }
     class RunRule { +check_run(instruction, stage, dockerfile, source) Outcome }
     class Outcome { +applicable +findings }
     class Finding { +line +column +detail }
-    class Dockerfile { +directives +comments +preamble +stages +instructions }
+    class Dockerfile { +directives +comments +preamble +stages +instructions +ended_with_newline }
     class Stage { +index +name +base +from_instruction +instructions +is_final }
-    class Instruction { +keyword +flags +args +at +args_at +command +heredocs +onbuild }
-    class Orchestrator { +check(sources) Verdict }
+    class Instruction { +keyword +flags +args +at +args_at +command +heredocs +onbuild +end_line }
+    class Orchestrator { +check(sources) FileResults +check_file(source) FileResult }
+    class FileResult { +path +target +applied +not_applicable +reports }
     class Catalogue { +rule(id) RuleInfo +has(id) }
     class Verdict
     Rule <|-- TreeRule
@@ -153,7 +155,8 @@ classDiagram
     Stage o-- Instruction
     Orchestrator o-- Rule : runs in ID order
     Orchestrator --> Catalogue : joins reason and fix
-    Orchestrator --> Verdict : builds
+    Orchestrator ..> FileResult : returns
+    Verdict o-- FileResult
 ```
 
 ### 4.6 How the components interact for one file
@@ -163,29 +166,32 @@ sequenceDiagram
     participant CLI as cli
     participant Src as sources
     participant Orch as orchestrator
+    participant Tgt as target
     participant Rule as rule (each, in ID order)
     participant Cat as catalogue
     participant Ver as verdict
-    CLI->>Src: load(root, files)
+    CLI->>Src: load(root, files, deadline_factory)
+    Src->>Src: read each file once and parse it
     Src-->>CLI: sorted SourceFile list (bytes, tree or parse error)
     CLI->>Orch: check(sources)
     loop each file
+        Orch->>Tgt: target_of(tree), linux if there is no tree
         loop each rule
-            Orch->>Cat: rule(id): stage, targets
-            Orch->>Rule: check(source) (hook chosen by base)
-            alt not applicable (no tree, other target, nothing to check)
-                Rule-->>Orch: Outcome(applicable=False)
-                Orch->>Orch: record in rulesNotApplicable
+            Orch->>Cat: rule(id): targets, stage, why, fix, principles
+            alt the rule is for another target
+                Orch->>Orch: record as not applicable
             else
-                Rule-->>Orch: Outcome(applicable, findings)
-                Orch->>Cat: why, fix, principles
-                Orch->>Orch: build complete findings
+                Orch->>Rule: check(source)
+                Rule-->>Orch: Outcome
+                Orch->>Orch: record as applied (with reports) or not applicable
             end
         end
         Orch->>Orch: sort by stage, line, column, rule
     end
-    Orch->>Ver: finalise header and findings
-    Ver-->>CLI: render text or JSON
+    Orch-->>CLI: FileResult list
+    CLI->>Ver: build(catalogue, results, header values)
+    CLI->>Ver: render_text or render_json
+    Ver-->>CLI: the output
 ```
 
 ### 4.7 Separation of concerns
@@ -202,18 +208,23 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Bytes[bytes] --> Parser[parser.py: the only entry point]
-    Parser --> Lines[lines.py: physical lines, continuations, comments, escape character]
-    Parser --> Directives[directives.py: syntax, escape, check]
-    Lines --> Instr[instructions.py: keyword, flags, arguments, ONBUILD]
-    Instr --> Heredoc[heredoc.py: bodies of RUN, COPY, ADD]
-    Instr --> Json[jsonform.py: exec form or shell form]
-    Instr --> Shell[shell.py: commands, pipes, constructs of a shell-form RUN]
-    Parser --> Errors[errors.py: ParseError with line and column]
-    Parser --> Tree[tree.py: Dockerfile, Stage, Instruction, Heredoc, ShellCommand]
+    Bytes["bytes, decoded by sources"] --> Parser["parser.py: the only entry point"]
+    Parser --> Directives["directives.py: syntax, escape, check"]
+    Parser --> Lines["lines.py: physical lines, continuations, comments"]
+    Parser --> Heredoc["heredoc.py: here-document bodies"]
+    Parser --> Instr["instructions.py: keyword, flags, arguments, ONBUILD"]
+    Instr --> Json["jsonform.py: exec form or shell form"]
+    Instr --> Shell["shell.py: commands, pipes, constructs"]
+    Instr --> Lines
+    Heredoc --> Lines
+    Shell --> Quoting["quoting.py: quotes and substitutions"]
+    Shell --> State["shellstate.py: tokeniser state"]
+    Quoting --> State
+    Parser --> Tree["tree.py: Dockerfile, Stage, Instruction, Heredoc, ShellCommand"]
+    Parser --> Errors["errors.py: ParseError with line and column"]
 ```
 
-Each module has one construct. `shell.py` is a tokeniser, not an interpreter (decision 005). It splits commands and recognises the listed constructs. It never expands, evaluates or sources. The parser alone counts the nesting limit (64, for command substitution).
+The arrows are the main imports; most modules also import `tree` and `errors`. `parser/words.py` splits words for `stages` and `rules/misc`. Each module has one construct. `shell.py` is a tokeniser, not an interpreter (decision 005). It splits commands and recognises the listed constructs. It never expands, evaluates or sources. The parser alone counts the nesting limit (64, for command substitution, in `quoting.py`).
 
 ### 4.9 Workflow of a rule against the tree
 
@@ -223,65 +234,83 @@ sequenceDiagram
     participant Rule as InstructionRule
     participant Src as source
     participant Shared as shared fact (stages, shellfacts)
+    Orch->>Orch: the rule's target matches the file's
     Orch->>Rule: check(source)
-    Rule->>Src: tree? (None if the file does not parse)
-    alt no tree, or the file's target is not the rule's
+    Rule->>Src: tree (None if the file does not parse)
+    alt no tree
         Rule-->>Orch: Outcome(applicable=False)
     else
-        loop each stage (final only if final_only), each instruction of the keyword
+        loop each instruction of the keyword in scope
             Rule->>Shared: question (e.g. "commands of this RUN")
             Shared-->>Rule: answer, with positions
         end
-        Rule-->>Orch: Outcome(applicable if any instruction was seen, findings)
+        Rule-->>Orch: Outcome(applicable if any instruction was judged, findings)
     end
 ```
 
-The guards live in the base classes, so a rule author cannot forget them. An `InstructionRule` is applicable when the file has at least one instruction of its keyword in scope: a file with no `RUN` gives RUN-001 nothing to check.
+The target guard is in the orchestrator and the parse guard in the base classes, so a rule author cannot forget either. An `InstructionRule` is applicable when the file has at least one instruction of its keyword in scope: a file with no `RUN` gives RUN-001 nothing to check.
 
 ### 4.10 Layering
 
 ```mermaid
 flowchart BT
-    subgraph foundation["Foundation: imports nothing of the checker"]
-        parser[parser/]
-        standard[standard]
+    subgraph foundation["Foundation"]
+        parser["parser/"]
+        standard["standard"]
+        exits["exits"]
     end
     subgraph input["Input"]
-        sources[sources]
-        catalogue[catalogue]
-        deadline[deadline]
+        sources["sources"]
+        catalogue["catalogue"]
+        deadline["deadline"]
     end
     subgraph facts["Shared facts"]
-        stages[stages]
-        images[images]
-        shellfacts[shellfacts]
-        sensitive[sensitive]
-        target[target]
+        stages["stages"]
+        images["images"]
+        shellfacts["shellfacts"]
+        sensitive["sensitive"]
+        target["target"]
+        names["names"]
     end
     subgraph rules["Rule base and rules"]
-        base[rules/base]
-        family[rules/family]
-        registry[rules/registry]
+        base["rules/base"]
+        family["rules/(topic)"]
+        registry["rules/registry"]
     end
     subgraph run["Run"]
-        orch[orchestrator]
-        verdict[verdict]
+        orch["orchestrator"]
+        verdict["verdict"]
     end
     subgraph iface["Interface"]
-        cli[cli, __main__]
+        cli["cli, __main__"]
     end
+    parser --> standard
     input --> foundation
-    facts --> foundation
-    base --> facts
-    base --> input
+    stages --> parser
+    shellfacts --> parser
+    sensitive --> standard
+    target --> stages
+    target --> images
+    target --> parser
+    target --> standard
+    base --> stages
+    base --> shellfacts
+    base --> sources
+    base --> parser
     family --> base
     family --> facts
+    family --> sources
+    family --> foundation
     registry --> family
     orch --> base
     orch --> catalogue
     orch --> deadline
+    orch --> sources
+    orch --> target
     verdict --> orch
+    verdict --> catalogue
     cli --> orch
+    cli --> verdict
     cli --> registry
     cli --> input
 ```
@@ -301,13 +330,13 @@ Findings are reported in four fixed stages, then by file and position, so the ou
 
 ## 5. The flow for one file
 
-1. `sources.load` reads the declared files (paths relative to the root, `/` separators, sorted by path in byte order, repeated paths read once). An unreadable file or a file outside the root is exit 2.
+1. `sources.load` reads the declared files (paths relative to the root, `/` separators, sorted by path in byte order, repeated paths read once) and parses each under a time limit. An unreadable file or a file outside the root is exit 2.
 2. The orchestrator takes each file in turn, with its own time limit.
-3. The byte rule runs on the raw bytes (STRUCT-002).
-4. The parser builds the tree. If it fails, the file fails STRUCT-001 and every tree rule is not applicable.
-5. The target is read from the tree. A Windows file gets the generic rules; the Linux rules are not applicable (decision 006).
-6. The other rules run on the tree.
-7. Findings are joined to the catalogue, ordered, and rendered.
+3. The target is read from the tree. A Windows file gets the generic rules; the Linux rules are not applicable (decision 006).
+4. The rules run in ID order. STRUCT-002 reads the raw bytes.
+5. A file that did not parse fails STRUCT-001, and every tree rule is not applicable.
+6. Findings are joined to the catalogue and ordered.
+7. The command line builds the verdict and renders it.
 
 ## 6. The verdict
 

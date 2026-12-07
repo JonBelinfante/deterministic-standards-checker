@@ -59,6 +59,16 @@ python/testdata/golden/PYT-DOC-001/
   fail/a_function.expected  # one line:column for each finding of this rule
 ```
 
+```mermaid
+flowchart LR
+    Src["tools/clauses/"] -->|"tools.make_clauses"| Man["testdata/golden/PYT-ID/clauses.txt"]
+    Samples["pass/ and fail/: .py and .expected"] --> Man
+    Src --> TC["test_clauses: every rule has clauses"]
+    Samples --> TG["test_golden: line and column match .expected"]
+    Man --> TG
+    TG --> Both["the rule alone, and the same in a whole run"]
+```
+
 - A sample is a whole file, with its own `# python-kind:` declaration.
 - The golden runner (`tests/test_golden.py`) judges the named rule alone. Other rules may report on a sample, so a passing sample does not mean a compliant file. The same test checks that a rule gives the same result in a whole run as it does alone.
 - It fails on a missing `.expected` file, a passing sample that expects findings, a failing sample that expects none, and a folder that belongs to no rule.
@@ -74,6 +84,15 @@ The rules also have unit tests, one file for each family or topic (`tests/test_r
 Across interpreters:
 - `tests/test_syntax_digest.py` compares the facts of the syntax module on each fixture with a recorded digest, on whichever Python runs the suite.
 - The `compare` job of `python-test.yml` runs the corpus on Ubuntu and macOS with Python 3.12, 3.13 and 3.14, and fails unless all six verdicts are the same bytes.
+
+```mermaid
+flowchart LR
+    C["corpus/"] --> M["6 cells: Ubuntu and macOS, each on 3.12, 3.13, 3.14"]
+    M --> V["verdict.json from each cell"]
+    V --> Cmp{"compare job: same bytes?"}
+    Cmp -- yes --> OK["pass"]
+    Cmp -- no --> Bad["fail (AC1)"]
+```
 
 ## 4. Safety tests
 
@@ -115,6 +134,14 @@ The corpus is in `python/corpus/`: 269 files, in five sets. `tools/make_corpus.p
 | `legacy` | 8 | Fail. |
 
 The test also fails if the record or the manifest on disk is not what the tool writes. The record is what the checker gives now, so a change to it must be read before it is committed.
+
+```mermaid
+flowchart LR
+    C["corpus/: 269 files in five sets"] -->|"make py-corpus"| Rec["expected.json and manifest.md"]
+    C --> T["test_corpus"]
+    Rec --> T
+    T --> Q["record matches the checker; each set behaves as the table says"]
+```
 
 Four reference files in `testdata/comfort/` must conform (`test_comfort.py`, `make py-run`), and their verdict is recorded in `expected.json`.
 
@@ -165,6 +192,17 @@ Four reference files in `testdata/comfort/` must conform (`test_comfort.py`, `ma
 2. Job `compare` fails unless the six verdicts are the same bytes.
 3. Job `clean` runs on a fresh runner with no Python setup step. It checks the checksum and runs the built file with `python3 -I` on the reference files.
 
+```mermaid
+flowchart LR
+    subgraph test["Job test: 6 cells"]
+        direction LR
+        A["py-test and corpus verdict, every cell"]
+        G["Ubuntu 3.12 only: py-complexity, py-branch, py-run, py-docs, py-build twice"]
+    end
+    A --> Cmp["Job compare"]
+    G --> Cl["Job clean: checksum, python3 -I on the reference files"]
+```
+
 Coverage runs in CI for this flavour. The release workflow, `python-release.yml`, rebuilds on a `python-v*.*.*` tag and compares the checksum.
 
 ## 11. Known gaps
@@ -185,6 +223,16 @@ These are stated so that the claim "validated" is not larger than the evidence.
 
 ## 13. Test pyramid and release readiness
 
+```mermaid
+flowchart BT
+    U["Unit: modules and rule families (814 tests)"] --> G["Rule, golden (20)"]
+    G --> I["Integration (117)"]
+    I --> S["System (58)"]
+    S --> D["Delivery: single file, release tools, plugin (90)"]
+```
+
+Beside the pyramid: the own-standard tests (9) and the architecture tests (14). In all, 1,122 tests.
+
 | Level | What it proves | Where |
 |---|---|---|
 | Unit | Each module does its job on small inputs. | `test_syntax_*`, `test_names`, `test_imports`, `test_publicity`, `test_complexity`, `test_scopes`, `test_scope_queries`, `test_sensitive`, `test_literals`, `test_regex`, `test_sources`, `test_catalogue`, `test_deadline`, `test_exits`, `test_version`, `test_rules_*` |
@@ -196,6 +244,11 @@ These are stated so that the claim "validated" is not larger than the evidence.
 | Architecture and quality gates | The layering holds, complexity is at most 8, coverage is 100 per cent. | `test_architecture`, `make py-complexity`, `make py-branch` |
 
 Before a release, `make py-release` must pass: `py-test`, `py-branch`, `py-complexity`, `py-run`, `py-build`, `release-check`, `plugin-build`, then a check that the standard's tables and the corpus record are unchanged.
+
+```mermaid
+flowchart LR
+    A["py-test"] --> B["py-branch"] --> C["py-complexity"] --> D["py-run"] --> E["py-build"] --> F["release-check"] --> G["plugin-build"] --> H["standard_docs --check"] --> I["make_corpus --check"]
+```
 
 ## References
 

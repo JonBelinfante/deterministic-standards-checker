@@ -41,7 +41,7 @@ Test names use the rule identifiers (IDs) of `dockerfilecheck/data/rules.json` (
 1. The PRD says a file conforms only if no rule has a violation (section 11).
 2. So the 52 rule results fully decide the verdict on a Dockerfile. There is nothing else to test at that level.
 3. Each rule's text is split into **clauses**: single, separately checkable statements, listed in `docker/tools/clauses/`. There are 223.
-4. Each clause has a **positive sample** (a Dockerfile that satisfies it, so the rule reports nothing). It also has a **negative sample** (one that breaks it, so the rule reports the exact line and column).
+4. Each clause has a **positive sample** (a Dockerfile that satisfies it, so the rule reports nothing). It also has a **negative sample** (one that breaks it, so the rule reports at least one finding). Exact lines, columns and wording are asserted by the rule tests (`test_struct.py`, `test_phase4_rules.py` to `test_phase7_rules.py`).
 5. The whole-file verdict is correct by construction when two things hold. Every clause of every rule is proved this way. The rules are independent and all run on every file.
 6. Whole-file tests then check the argument itself. Complete compliant Dockerfiles pass. A whole bad Dockerfile reports every problem. The 132-file sample corpus gives the result that its manifest records.
 
@@ -53,13 +53,22 @@ The weakest link is step 3, because a person decides what the clauses are. The o
 
 ```
 docker/testdata/golden/DKF-BASE-001/
+  clauses.txt                  # one clause per line
   pass/
-    tagged.Dockerfile          # FROM python:3.12.4-slim-bookworm
-    scratch-and-stage.Dockerfile
-    clauses.txt                # one clause per line
+    tagged.Dockerfile
+    scratch.Dockerfile
   fail/
-    untagged.Dockerfile        # FROM python
-    clauses.txt
+    untagged.Dockerfile
+```
+
+```mermaid
+flowchart LR
+    Src["tools/clauses/"] -->|"make py-clauses"| Man["testdata/golden/DKF-ID/clauses.txt"]
+    Samples["pass/ and fail/ samples"] --> Man
+    Src --> TC["test_clauses: every rule has clauses"]
+    Src --> TG["test_golden: pass has no finding, fail has one"]
+    Samples --> TG
+    TG --> Orch["orchestrator running one rule"]
 ```
 
 A golden sample is a complete small Dockerfile (the parser needs a whole file). It is written so that **only the rule under test can be affected**. The other rules may report on it, but the golden runner checks the named rule alone. A positive sample means that rule reports nothing; it does not mean the file is a compliant Dockerfile.
@@ -110,7 +119,7 @@ A golden sample is a complete small Dockerfile (the parser needs a whole file). 
 
 **Applicability tests:** a rule about `apt-get` on a file that never runs it returns not applicable and appears in `rulesNotApplicable`. A Linux rule on a Windows file is not applicable. A file with no `RUN` gives every RUN rule nothing to check.
 
-**Target:** the golden runner passes each sample under the target its rule names. A Linux rule's samples are Linux files. STRUCT-007's fail sample is the Windows file.
+**Target:** the golden runner does not set a target; the orchestrator reads it from each sample, as for any file. A Linux rule's samples are therefore Linux files. STRUCT-007's fail sample is the Windows file.
 
 ## 3. Determinism tests
 
@@ -126,11 +135,11 @@ A golden sample is a complete small Dockerfile (the parser needs a whole file). 
 - **Nothing is opened but the named files:** a Dockerfile with `COPY secrets.txt /` and `COPY ./script.sh /`: a file-access trace shows neither was opened (F9).
 - **`# check=skip=` is not a waiver:** a Dockerfile with the directive still reports the rule it names skipped (F5, AC8).
 - **No side effects:** no file is created, modified or deleted in the working directory, the root, or `$HOME` (AC3). The test lists the tree before and after.
-- **No network:** the test runs with network access blocked, where the platform allows it (AC3).
+- **No network or process:** the test replaces the socket and process functions with ones that fail (AC3).
 - **No secret is printed back** (`tests/test_no_secret_in_output.py`; the same test exists for Bash and Compose): the test plants one marker string in every kind of value position (a sensitive `ENV` and `ARG`, a URL with a user and password, a `RUN` command line, a `LABEL`, a `CMD` argument, an unparseable line) and runs the whole checker with text and JavaScript Object Notation (JSON) output. The marker must appear in no standard output, no standard error and no exit 2 or 3 message, while the file does produce the findings that make the test meaningful.
 - **Encoding:** Unicode Transformation Format 8-bit (UTF-8) with a byte-order mark fails STRUCT-002. A file with carriage return and line feed (CRLF) endings fails STRUCT-002. Invalid UTF-8 fails STRUCT-002 and does not crash (AC4).
 - **Missing inputs:** an unreadable file and a file outside the root are exit 2, with no report.
-- **No Bash:** the checker is run with `bashcheck` made unimportable and still works (decision 003).
+- **No Bash:** `test_architecture.py` fails if any module imports `bashcheck` or `composecheck` (decision 003).
 
 ## 5. Parser tests (`tests/test_parser*.py`)
 
@@ -149,7 +158,7 @@ The parser is the part with no mature independent reference available here (no D
 | `FROM` references resolve with `ARG` defaults only | `${V}`, `$V`, `${V:-d}`, an undefined name, a name declared after the first `FROM` |
 | The effective shell follows `SHELL`. | Cases: the default, bash and PowerShell. A `SHELL` in one stage does not carry to the next. |
 | `ONBUILD` parses one level and `ONBUILD ONBUILD` is a finding. | Both cases |
-| Positions are line and column of the first character of the keyword, the flag or the word. | Golden positions in every `fail` sample's `.expected` file |
+| Positions are line and column of the first character of the keyword, the flag or the word. | Positions asserted in `test_parser.py` and `test_shell.py`, and per rule in the rule tests |
 | The shell tokeniser counts commands at `&&`, `\|\|`, `;`, `\|` and newline, reads quotes and `$(...)`, and finds the listed constructs. | A table of 60 or more command lines with the expected count and constructs, including quoted text that looks like a construct (`echo "for x"`), `$(...)` containing `eval`, and a `name()` definition |
 | The tokeniser never expands, evaluates or sources. | The same table with `$(touch x)` and backticks: no file is created. |
 | Nesting beyond 64 in `$(...)` is a finding, never a traceback. | `tests/test_limits.py` |
@@ -159,7 +168,19 @@ The parser is the part with no mature independent reference available here (no D
 
 ## 6. The sample corpus as a test
 
-The corpus (`docker/corpus/`, 132 Dockerfiles) is an input to the tests, not only to the standard. The script `docker/corpus/make_failures.py` writes `docker/corpus/expected.json`: for each file, the rule IDs it must trigger (and for a good file or a near-miss, none). The test `tests/test_corpus.py` runs the real checker on every file and compares.
+The corpus (`docker/corpus/`, 132 Dockerfiles) is an input to the tests, not only to the standard. The file `docker/corpus/expected.json` records, for each file that breaks a rule, the rule IDs it must trigger; a file that is not listed must break none. The script `docker/corpus/make_failures.py` rebuilds the single-defect, near-miss and legacy files and `FAILURES.md` from the good files. The test `tests/test_corpus.py` runs the real checker on every file and compares.
+
+```mermaid
+flowchart LR
+    Good["good corpus files"] -->|"make_failures.py"| Derived["failures/, near-miss/, legacy/, FAILURES.md"]
+    Good --> Run["test_corpus: run the checker on all 132"]
+    Derived --> Run
+    Oracle["expected.json"] --> Run
+    Good -->|"make py-scripts"| Bash["corpus/scripts checked by bashcheck, as a separate process"]
+    Good -.->|"by hand: tools/docker_cross_check.py"| Docker["corpus/docker-check.json"]
+    Derived -.-> Docker
+    Docker --> Cross["test_docker_cross_check"]
+```
 
 | Set | Count | Must |
 |---|---|---|
@@ -182,7 +203,7 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 - **Time:** a file that takes longer than 5 seconds gives exit 3 and no verdict (decision 015 for Bash; the same limit here).
 - **Nesting:** `$(...)` nested deeper than 64 fails STRUCT-001 (test at the limit and one above, on every construct that nests).
 - **Size:** the checker judges a Dockerfile of 3,000 instructions within the time limit. The tests measure this rather than assume it.
-- **The clock.** The tests control it, as in Bash section 8.1; only one test uses real time, as a canary.
+- **The clock.** The limit tests control it, as in Bash section 8.1, so none depends on real time. `test_exits_deadline.py` checks that the default clock is the system monotonic clock.
 
 ## 9. Requirement mapping
 
@@ -224,10 +245,23 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 
 ## 10. CI
 
-`.github/workflows/dockerfile-test.yml`, on pull requests and pushes to `main` when `docker/` changes:
+`.github/workflows/dockerfile-test.yml`, on pull requests and pushes to `main` when `docker/`, `vendor/` or the workflow changes, and on demand:
 
 1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-branch` (line and branch coverage, 100 per cent). It runs `make py-run` (the comfort corpus) and `make py-scripts` (the Bash checker on the corpus scripts). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): the job checks the artifact's checksum and runs the built file with `python3 -I` on the comfort corpus (AC15).
+
+```mermaid
+flowchart LR
+    subgraph test["Job test: Ubuntu, Python 3.9"]
+        direction LR
+        A["py-test"] --> B["py-branch"] --> C["py-run"] --> S["py-scripts"] --> D["py-docs, no diff"] --> E["py-build twice, checksum"] --> F["upload artifact"]
+    end
+    subgraph clean["Job clean: fresh runner"]
+        direction LR
+        G["checksum"] --> H["python3 -I on the comfort corpus"]
+    end
+    F --> G
+```
 
 The release workflow `dockerfile-release.yml` rebuilds on a `dockerfile-v*.*.*` tag and compares the checksum, as the Bash and Compose workflows do.
 
@@ -256,6 +290,16 @@ As for Compose (`docker-compose/docs/design/compose-checker-test-strategy.md`, s
 
 The checker is tested in layers, from the many small tests at the base to the few whole-system tests at the top. A level passes only when the levels beneath it pass.
 
+```mermaid
+flowchart BT
+    U["Unit: one module at a time (139 tests)"] --> G["Rule: golden and per-rule tests (154)"]
+    G --> I["Integration, plugin and release tools (124)"]
+    I --> S["System: whole program (57)"]
+    S --> R["Release acceptance: clean runner, by-hand validation"]
+```
+
+Beside the pyramid: the architecture tests (7) and the version test (1). In all, 482 tests.
+
 | Level | What it proves | Where |
 |---|---|---|
 | Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser*`, `test_shell`, `test_facts`, `test_sources`, `test_catalogue`, `test_rule_base`, `test_exits_deadline` |
@@ -266,7 +310,13 @@ The checker is tested in layers, from the many small tests at the base to the fe
 | Validation (after the build) | The checker agrees with Docker on the overlapping rules and does not over-fire on real files. | by hand, section 5 and gap 2 |
 | Release acceptance | The built file works on a clean machine with only the interpreter; the release is the one that was tested. | CI `clean` job; `docs/releasing.md` |
 
-Before a release, `make py-release` must pass. It runs every level in order. For version 1.0.0 the platform runs of gap 7, the validation on real files and the fix-wording check (gap 9) are deferred by Jon's decision of 29 November 2026, and Windows (gap 6) is out of scope; the clause lists (gap 1) are approved. The record is [Repository decision 005](../../../docs/decisions/005-version-1-0-0.md).
+Before a release, `make py-release` must pass. It runs every level in order:
+
+```mermaid
+flowchart LR
+    A["py-test"] --> B["py-branch"] --> C["py-run"] --> S["py-scripts"] --> D["py-build"] --> E["release-check"] --> F["plugin-build"]
+```
+ For version 1.0.0 the platform runs of gap 7, the validation on real files and the fix-wording check (gap 9) are deferred by Jon's decision of 29 November 2026, and Windows (gap 6) is out of scope; the clause lists (gap 1) are approved. The record is [Repository decision 005](../../../docs/decisions/005-version-1-0-0.md).
 
 ## References
 

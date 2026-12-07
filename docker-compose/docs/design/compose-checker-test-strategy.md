@@ -35,15 +35,24 @@ Test names use the rule identifiers (IDs) of `composecheck/data/rules.json` (`CM
 
 ```
 docker-compose/testdata/golden/CMP-SECRET-005/
+  clauses.txt                  # one clause per line: id, text, pass case, fail case
   pass/
-    env-injected.yaml          # DATABASE_PASSWORD: ${DB_PASSWORD}
-    clauses.txt                # one clause per line
+    password-file-path.yaml
   fail/
-    literal-value.yaml         # DATABASE_PASSWORD: super_secret_123
-    clauses.txt
+    password-literal.yaml
 ```
 
-Every golden sample is checked with `--env-file` pointing at a sample env file, so ENV-005 has its values.
+A sample that needs env values has a file of the same name with the suffix `.env` beside it, read as `--env-file` would be (for ENV-005). Each sample is run through the orchestrator with its one rule. A sample with no clause, or a clause with no sample, fails.
+
+```mermaid
+flowchart LR
+    Src["tools/clauses/v1_*.py"] -->|"make py-clauses"| Man["testdata/golden/CMP-ID/clauses.txt"]
+    Samples["pass/ and fail/ samples"] --> Man
+    Src --> TC["test_clauses: every rule has clauses"]
+    Src --> TG["test_golden: pass passes, fail fails"]
+    Samples --> TG
+    TG --> Orch["orchestrator running one rule"]
+```
 
 **Examples of the corrected cases** (the v0.1 examples used "warn", which the standard does not have):
 
@@ -104,6 +113,18 @@ Every golden sample is checked with `--env-file` pointing at a sample env file, 
 - **Components** are validated like complete files.
 - **Pin:** The vendored file's SHA-256 equals the one recorded in the catalogue (`d549057e...`).
 - **Reference results:** The standard's examples all pass. For a sample of 30 invalid files, the failing keys match the official schema's validator, run once outside the suite and recorded as the expected result.
+
+```mermaid
+flowchart LR
+    Inputs["pinned schema and testdata/reference/invalid/ (30 files)"] --> Current{"tools.reference_current: input digest unchanged?"}
+    Current -- no --> Run["tools.reference_run in .refvenv (jsonschema 4.23.0)"]
+    Run --> Rec["official.json and expected.json"]
+    Current -- yes --> Rec
+    Rec --> Test["tests/test_reference.py: same failing paths"]
+    Inputs --> Test
+```
+
+`make py-reference` does all of this; the suite alone runs only `test_reference`.
 
 ## 5. Limits
 
@@ -177,10 +198,23 @@ Section 4, reference results: done. The official JSON Schema validator (jsonsche
 
 ## 10. CI
 
-`.github/workflows/docker-compose-test.yml`, on pull requests and pushes to `main` when `docker-compose/` changes:
+`.github/workflows/docker-compose-test.yml`, on pull requests and pushes to `main` when `docker-compose/`, `vendor/` or the workflow changes, and on demand:
 
 1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`, `make py-branch` (line and branch coverage, 100 per cent) and `make py-run` (the comfort corpus). It then runs `make py-docs` followed by `git diff --exit-code`, which checks that the standard's tables are unchanged. `make py-build` runs twice, and the checksum is checked (reproducible). The job uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): it checks the artifact's checksum, and it runs the built file with `python3 -I` on the comfort corpus (AC15).
+
+```mermaid
+flowchart LR
+    subgraph test["Job test: Ubuntu, Python 3.9"]
+        direction LR
+        A["py-test"] --> B["py-branch"] --> C["py-run"] --> D["py-docs, no diff"] --> E["py-build twice, checksum"] --> F["upload artifact"]
+    end
+    subgraph clean["Job clean: fresh runner"]
+        direction LR
+        G["checksum"] --> H["python3 -I on the comfort corpus"]
+    end
+    F --> G
+```
 
 Acceptance: all golden tests pass. Determinism and safety tests pass, the comfort corpus passes 100%, and line coverage is 100 per cent. There are no file side effects or network calls, and a run takes under 5 seconds per file (the time limit).
 
@@ -189,7 +223,7 @@ Acceptance: all golden tests pass. Determinism and safety tests pass, the comfor
 Done: the golden samples, the clause manifests, the comfort corpus, the reference results of section 4, every test in section 9, the CI jobs, the single-file build, the plugin, the release tools and the release (`compose-v1.0.0`).
 
 Still open (the full list is section 5 of [definition-of-done.md](../definition-of-done.md)):
-1. Branch coverage is an approximation (the vendored `covtrace`): the arcs of each if, for, while and try, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
+1. Branch coverage is an approximation (the vendored `covtrace`): the arcs of each if, for and while, not the parts of a boolean expression or the paths of an exception. A coverage tool that counts those would report differently.
 2. Platforms other than Ubuntu with Python 3.9 (section 13).
 
 ## 12. Coverage: lines and branches
@@ -205,26 +239,21 @@ What branch coverage tests, and what it does not:
 - It does not count the parts of a boolean expression (each side of `and` or `or`), the paths of an exception, or the code run by a subprocess. The built file's subprocess run (`test_build.py`) runs the same code the in-process tests run.
 - The measure is an approximation (the vendored `covtrace`). It takes the possible arcs from the syntax tree and the taken arcs from a line trace. It corrects three effects of how CPython reports lines. First, an `if` body continues after the whole `if`. Second, `while True:` has no line event of its own and is not a decision. Third, a multi-line statement and a `continue` report a line other than the one the arc is named by. A coverage tool that counts boolean parts and exception paths will report slightly differently.
 
-Where the arcs are taken: the golden tests take most of them; `tests/test_branches_yaml.py`, `tests/test_branches_core.py`, `tests/test_branches_last.py` and `tests/test_branches_arcs.py` take the rest. Each test in those files names the arc it takes, as `file_line_to_line` or the file's own description. The gate runs in CI (`make py-branch`, the `test` job).
+Where the arcs are taken: the golden tests take most of them; `tests/test_branches_yaml.py`, `tests/test_branches_core.py`, `tests/test_branches_last.py`, `tests/test_branches_split.py` and `tests/test_branches_arcs.py` take the rest. Each test in those files names the arc it takes, as `file_line_to_line` or the file's own description. The gate runs in CI (`make py-branch`, the `test` job).
 
 ## 13. Test pyramid and release readiness
 
 The checker is tested in layers, from the many small tests at the base to the few whole-system tests at the top. A level passes only when the levels beneath it pass. Each level proves something the level below cannot.
 
+```mermaid
+flowchart BT
+    U["Unit: one module at a time (263 tests)"] --> G["Rule, golden: one rule at a time (16 tests, 219 clauses)"]
+    G --> I["Integration: rules with orchestrator, verdict, registry (61)"]
+    I --> S["System: CLI, built file, comfort corpus, determinism, safety (69)"]
+    S --> R["Release acceptance: clean runner, reference run, owner's review"]
 ```
-                    /\
-                   /  \           Release acceptance: clean runner, reference run,
-                  /    \          platforms, owner's review of the standard
-                 /------\
-                / System \        Whole program: the CLI, the built file, the comfort corpus,
-               /----------\      determinism, limits, safety
-              / Integration \    Rules with the orchestrator, the verdict and the registry
-             /--------------\
-            / Rule (golden)  \   One rule at a time, each clause a pass and a fail sample
-           /------------------\
-          / Unit                \  One module at a time: parser, cursor, keywords, values,
-         /________________________\  definitions, names, interpolation, catalogue
-```
+
+Beside the pyramid: the release tool tests (34) and the architecture tests (7). In all, 450 tests.
 
 | Level | What it proves | Where | Tests | Status |
 |---|---|---|---|---|
@@ -247,6 +276,11 @@ What was needed before a release, and where it stands for version 1.0.0 ([Reposi
 6. **Releases.** Made only when Jon asks (`docs/releasing.md`); `compose-v1.0.0` is the current one.
 
 Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-branch` (the gate for lines and branches), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker-compose/.refvenv`). The `make plugin-build` command builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover. The reference run must be current, and gaps 2 to 6 must be closed or accepted by Jon.
+
+```mermaid
+flowchart LR
+    A["py-test"] --> B["py-branch"] --> C["py-run"] --> D["py-build"] --> E["release-check"] --> F["plugin-build"] --> G["py-reference"]
+```
 
 ## References
 

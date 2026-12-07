@@ -125,7 +125,9 @@ classDiagram
     class Finding { +line +column +detail }
     class Source { +path +data +parsed +text +lines +profile }
     class Parsed { +decoded +profile +tokens +newer +tree +error +module }
-    class Orchestrator { +check(sources) FileResults }
+    class Orchestrator { +check(sources) FileResults +check_file(source) FileResult }
+    class FileResult { +path +profile +reports +applied +not_applicable }
+    class Report { +rule +principles +line +column +detail +reason +fix }
     class Catalogue { +rule(id) RuleInfo +has(id) }
     Rule <|-- TokenRule
     Rule <|-- TreeRule
@@ -136,7 +138,11 @@ classDiagram
     Source o-- Parsed
     Orchestrator o-- Rule : runs in ID order
     Orchestrator --> Catalogue : joins reason and fix
+    Orchestrator ..> FileResult : returns
+    FileResult o-- Report
 ```
+
+Of the 189 rules, 157 are `TreeRule`, 16 are `Rule`, 9 are `TokenRule` and 7 are `NodeRule`. `FileResult` and `Report` are in `verdict.py`.
 
 ### 4.4 SOLID, applied
 
@@ -208,10 +214,16 @@ flowchart BT
     orchestrator --> base
     orchestrator --> input
     orchestrator --> verdict
+    orchestrator --> foundation
     verdict --> catalogue
+    verdict --> foundation
+    family --> input
+    family --> foundation
     cli --> orchestrator
     cli --> registry
     cli --> verdict
+    cli --> input
+    cli --> foundation
 ```
 
 ### 4.6 Public names
@@ -236,7 +248,7 @@ sequenceDiagram
     participant Rule as rule (each, in ID order)
     participant Cat as catalogue
     participant Ver as verdict
-    CLI->>Src: load(root, files)
+    CLI->>Src: load(root, files, deadline_factory)
     Src->>Syn: parse(bytes)
     Syn-->>Src: Parsed
     Src-->>CLI: sorted Source list
@@ -253,6 +265,7 @@ sequenceDiagram
         end
         Orch->>Orch: sort the findings
     end
+    Orch-->>CLI: FileResult for each file
     CLI->>Ver: build and render text or JSON
 ```
 
