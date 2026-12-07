@@ -19,6 +19,12 @@ add no rule. The exit codes are the checker's: 0 conforms, 1 does not,
 2 is a usage or input error, 3 means the checker did not run. A missing
 or altered checker file is 3.
 
+The wrapper starts on Python 3.9 or later. The checker needs 3.12 or
+later: when the wrapper runs on an older one, it uses `python3.12`,
+`python3.13` or `python3.14` from PATH. With none of them, and for a run
+that does not finish in time, there is no verdict and the exit code
+is 3.
+
 The digest is written into this file when the plugin is built, and must
 also match the checksum file beside the checker, so replacing the
 checker takes two changes. This catches damage and a careless swap. It
@@ -28,13 +34,16 @@ Exit codes:
     0  every file conforms.
     1  a file does not conform.
     2  a usage or input error.
-    3  the checker did not run, or its file is damaged.
+    3  the checker did not run, did not finish, or its file is damaged.
 """
+
+from __future__ import annotations
 
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -51,6 +60,8 @@ HOOK_SWITCH = "PYTHONCHECK_HOOK"
 DIGEST_LENGTH = 64
 HEX = "0123456789abcdef"
 RUN_SECONDS = 120
+MINIMUM = (3, 12)
+CANDIDATES = ("python3.12", "python3.13", "python3.14")
 EXIT_OK = 0
 EXIT_USAGE = 2
 EXIT_BROKEN = 3
@@ -84,6 +95,32 @@ def checker_is_intact() -> bool:
     return actual == beside == EXPECTED_SHA256
 
 
+def interpreter() -> str | None:
+    """Find a Python that can run the checker.
+
+    Returns:
+        The one that runs this wrapper when it is new enough, otherwise
+        the first candidate on PATH, or None.
+    """
+    if sys.version_info >= MINIMUM:
+        return sys.executable
+    found = (shutil.which(name) for name in CANDIDATES)
+    return next((path for path in found if path), None)
+
+
+def no_verdict(reason: str) -> subprocess.CompletedProcess[str]:
+    """Give the result of a run that produced no verdict.
+
+    Args:
+        reason: Why there is none.
+
+    Returns:
+        A run that exited 3, with the reason on stderr and no output.
+    """
+    return subprocess.CompletedProcess(
+        [], EXIT_BROKEN, "", f"check.py: {reason}\n")
+
+
 def run_checker(root: str, files: list[str],
                 form: str) -> subprocess.CompletedProcess[str]:
     """Run the checker.
@@ -94,12 +131,21 @@ def run_checker(root: str, files: list[str],
         form: `json` or `text`.
 
     Returns:
-        The finished process.
+        The finished process, or one that exited 3 when there is no
+        Python to run it or it did not finish in time.
     """
-    command = [sys.executable, "-B", str(CHECKER), "check", "--root", root,
+    python = interpreter()
+    if python is None:
+        return no_verdict("the checker needs Python 3.12 or later, and none "
+                          "was found on PATH")
+    command = [python, "-B", str(CHECKER), "check", "--root", root,
                FORMAT, form, *files]
-    return subprocess.run(command, capture_output=True, text=True,
-                          check=False, timeout=RUN_SECONDS)
+    try:
+        return subprocess.run(command, capture_output=True, text=True,
+                              check=False, timeout=RUN_SECONDS)
+    except subprocess.TimeoutExpired:
+        return no_verdict(f"the checker did not finish within {RUN_SECONDS} "
+                          "seconds")
 
 
 def verify(arguments: list[str]) -> int:

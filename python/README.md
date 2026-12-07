@@ -44,7 +44,7 @@ gives the same bytes.
 
 Build the Claude plugin `python-standard` with `make plugin-build` into `dist/plugin/`, and install it with `make plugin-install`. It has two
 skills: `python-standard` for writing to the standard, and `python-check` for checking and fixing. The wrapper `bin/check.py` verifies
-`pythoncheck.pyz` against its checksum and a digest written at build time, and then runs the checker, passing its output on unchanged. If a run has not finished after 120 seconds, the wrapper gives no verdict and exits 3. It
+`pythoncheck.pyz` against its checksum and a digest written at build time, and then runs the checker, passing its output on unchanged. If a run has not finished after 120 seconds, the wrapper gives no verdict and exits 3. The wrapper starts on Python 3.9 or later; where `python3` is older than 3.12 it runs the checker with `python3.12`, `python3.13` or `python3.14` from PATH, and with none it exits 3. It
 accepts `--plan`, `--hook` and `--verify SHA256`. An optional hook, switched on with `PYTHONCHECK_HOOK=1`, checks a written `.py` file.
 
 ## Develop

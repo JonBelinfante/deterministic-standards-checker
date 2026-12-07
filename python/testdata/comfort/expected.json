@@ -1,7 +1,7 @@
 {
   "header": {
     "checker": "pythoncheck",
-    "checkerVersion": "0.1.0",
+    "checkerVersion": "1.0.0",
     "constitutionVersion": 1,
     "standard": "Python standard",
     "standardVersion": 2,

@@ -7,6 +7,7 @@ are the same bytes (AC16).
 """
 
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from pythoncheck import version
 from tools import build_plugin
@@ -203,6 +205,61 @@ class TheWrapper(Built):
                          .returncode, 0)
         self.assertEqual(self.run_wrapper("--verify", "0" * 64).returncode, 3)
         self.assertEqual(self.run_wrapper("--verify", "no").returncode, 2)
+
+
+class TheInterpreter(Built):
+    """Which Python runs the checker, and when there is no verdict."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        spec = importlib.util.spec_from_file_location("check", cls.wrapper)
+        cls.module = importlib.util.module_from_spec(spec)
+        with mock.patch.object(sys, "dont_write_bytecode", True):
+            spec.loader.exec_module(cls.module)
+
+    def old_python(self, on_path: dict[str, str]):
+        """Pretend that the wrapper runs on Python 3.9.
+
+        Args:
+            on_path: The path of each interpreter that PATH holds.
+
+        Returns:
+            The patches, as one context manager each.
+        """
+        return (mock.patch.object(sys, "version_info", (3, 9, 6)),
+                mock.patch.object(self.module.shutil, "which", on_path.get))
+
+    def test_the_wrapper_loads_before_python_3_10(self):
+        text = self.wrapper.read_text(encoding=ENCODING)
+        self.assertIn("\nfrom __future__ import annotations\n", text)
+
+    def test_a_new_enough_python_runs_the_checker_itself(self):
+        self.assertEqual(self.module.interpreter(), sys.executable)
+
+    def test_an_older_python_takes_one_from_the_path(self):
+        version_patch, path_patch = self.old_python(
+            {"python3.13": "/opt/python3.13"})
+        with version_patch, path_patch:
+            found = self.module.interpreter()
+        self.assertEqual(found, "/opt/python3.13")
+
+    def test_no_new_enough_python_is_exit_three(self):
+        version_patch, path_patch = self.old_python({})
+        with version_patch, path_patch:
+            result = self.module.run_checker(str(COMFORT), [GOOD_NAME],
+                                             "json")
+        self.assertEqual((result.returncode, result.stdout), (3, ""))
+        self.assertIn("Python 3.12 or later", result.stderr)
+
+    def test_a_run_that_does_not_finish_is_exit_three(self):
+        expired = subprocess.TimeoutExpired("check", 120)
+        with mock.patch.object(self.module.subprocess, "run",
+                               side_effect=expired):
+            result = self.module.run_checker(str(COMFORT), [GOOD_NAME],
+                                             "json")
+        self.assertEqual((result.returncode, result.stdout), (3, ""))
+        self.assertIn("did not finish", result.stderr)
 
 
 class TheHook(Built):

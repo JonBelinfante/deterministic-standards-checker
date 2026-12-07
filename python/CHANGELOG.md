@@ -2,8 +2,10 @@
 
 Each entry says what changed and why. A change to a golden result needs an entry (PRD AC18). Dates are written in words.
 
-## Unreleased
+## 1.0.0 (in preparation)
 
+- **Fixed: the plugin's wrapper works where `python3` is older than 3.12.** It stopped with a `TypeError` on Python 3.9, on every call, including the editing hook when it was switched off. It now starts on 3.9 or later and runs the checker with `python3.12`, `python3.13` or `python3.14` from PATH; with none, it says so and exits 3. No verdict changed.
+- **Fixed: a run that does not finish within 120 seconds exits 3 with no verdict,** as the documentation says. The wrapper stopped with a traceback and exit code 1, which means that a file does not conform. No verdict changed.
 - **Five rule texts corrected** (approved by Jon, 7 December 2026; part of standard version 2). STRUCT-001's fix said "at the reported line", but a syntax error is always reported at 1:1; it now says so and names `python3.12 -m py_compile` for the line. RE-004 said a decision note "will record" the choice; it now cites decision 002. IDIOM-009, IDIOM-013 and PERF-006 began "Do not write A file…", "Do not write A slice…" and "Do not write String `+=`…"; they now read "Do not open…", "Do not compare…" and "Do not use…". No behaviour, verdict or golden result changes.
 - **The Python standard is now version 2** (approved by Jon, 7 December 2026). No rule is added or removed. The version counts the amendments below: RE-001 and RE-003, SEC-011, DOC-001, and the five reworded texts. Every verdict header now says "version 2", and the comfort snapshot is updated.
 - **DOC-001: the text now says what the checker already did in the test profile** (approved by Jon, 7 December 2026). Test classes and what is defined directly in them, functions named `test...` and the `unittest` hooks need no docstring. Before, the text named only test modules, test classes and `test_` functions, while the checker also excused the other methods of a test class and the hooks (clause DOC-001.c13). No verdict and no golden result changes.

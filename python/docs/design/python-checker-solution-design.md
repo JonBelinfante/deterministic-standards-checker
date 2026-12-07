@@ -415,7 +415,7 @@ The checker does not defend against two things. The first is a file that is vali
 - **Single file.** `make py-build` (`tools/build_zipapp.py`) builds `dist/pythoncheck.pyz` and its checksum. The same source gives the same bytes. Its only requirement on the target machine is Python 3.12 or later (AC15).
 - **Release.** `tools/bump_version.py`, `release.py`, `release_pack.py` and `release_check.py` are the Python copy of the release tools. `python-release.yml` rebuilds on a `python-v*.*.*` tag and compares the checksum. See [releasing.md](../releasing.md).
 - **CI.** `python-test.yml` runs the tests on Ubuntu and macOS with Python 3.12, 3.13 and 3.14, compares the six verdicts on the corpus, and runs the built file alone on a fresh runner.
-- **Plugin.** `make plugin-build` builds the Claude plugin `python-standard`: two skills, an optional hook (`PYTHONCHECK_HOOK=1`) and a wrapper, `bin/check.py`, that verifies the checker against its checksum and a digest written at build time and passes its output on unchanged. The wrapper gives up after 120 seconds and exits 3. The plugin adds no rules (AC16).
+- **Plugin.** `make plugin-build` builds the Claude plugin `python-standard`: two skills, an optional hook (`PYTHONCHECK_HOOK=1`) and a wrapper, `bin/check.py`, that verifies the checker against its checksum and a digest written at build time and passes its output on unchanged. The wrapper gives up after 120 seconds and exits 3. It starts on Python 3.9 or later; where that is older than 3.12 it runs the checker with `python3.12`, `python3.13` or `python3.14` from PATH, and with none it exits 3. The plugin adds no rules (AC16).
 
 ## 10. The checker meets its own standard
 
