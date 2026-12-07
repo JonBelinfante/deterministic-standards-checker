@@ -131,7 +131,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 | Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. | Python files (`.py`) written for Python 3.12. |
 | Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) | [python/](python/README.md) |
 | Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families |
-| Latest release | `v1.0.0` (Bash standard version 8) | `compose-v1.0.0` (Compose standard version 1) | `dockerfile-v1.0.0` (Dockerfile standard version 1) | None yet (checker 0.1.0, Python standard version 2) |
+| Latest release | `v1.1.0` (Bash standard version 8) | `compose-v1.0.0` (Compose standard version 1) | `dockerfile-v1.0.0` (Dockerfile standard version 1) | None yet (checker 0.1.0, Python standard version 2) |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` | `python-standard` |
 | Tests | 1,585; 1,307 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,122; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
@@ -148,7 +148,7 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 1.0.0 | Bash standard version 8 | constitution version 1 | rules checked 170 of 170
+bash-check 1.1.0 | Bash standard version 8 | constitution version 1 | rules checked 170 of 170
 
 hello.sh conforms to the Bash standard, version 8.
 ```
@@ -271,7 +271,7 @@ Each released flavour has a Definition of Done ([Bash](bash/docs/definition-of-d
 
 | Flavour | Latest release | Claude plugin |
 |---|---|---|
-| Bash | `v1.0.0` (28 November 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)). It has two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. |
+| Bash | `v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)). It has two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. |
 | Docker Compose | `compose-v1.0.0` (28 November 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)). It has the same shape for Compose files. |
 | Dockerfile | `dockerfile-v1.0.0` (28 November 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. |
 | Python | Built and not released (checker 0.1.0, on the branch `feature/python-standard`). | `python-standard` (two skills, a wrapper and an optional hook; built, not yet installed from a release). |
