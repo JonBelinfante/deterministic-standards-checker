@@ -169,7 +169,7 @@ class TheBump(unittest.TestCase):
         with self.assertRaises(ReleaseError):
             bump_version.check(self.root)
         (self.root / "CHANGELOG.md").write_text(CHANGELOG, encoding="utf-8")
-        path.write_text(f'__version__ = "{CURRENT}"\n__version__ = "1.0.0"\n',
+        path.write_text(f'__version__ = "{CURRENT}"\n__version__ = "0.0.1"\n',
                         encoding="utf-8")
         self.assertEqual(len(bump_version.check(self.root)), 2)
 
