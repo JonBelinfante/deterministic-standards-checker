@@ -3,6 +3,7 @@ name: docker-compose-test
 # The Docker Compose checker (docker-compose/). Runs when docker-compose/ or this file changes, on pull requests and on pushes to main.
 # Cost control (see ci.yml): one Ubuntu job on Python 3.9; the clean-machine job is short and runs on a fresh runner.
 #   test   the tests, the comfort corpus, the standard's tables, and the single-file build (checksum published)
+#   No coverage here: it runs in the release gate (make py-release) and in the release workflow.
 #   clean  the built file, run with only the interpreter (python3 -I) on a fresh runner (AC15)
 
 on:
@@ -34,8 +35,6 @@ jobs:
           python-version: "3.9"
       - name: Test the Compose checker
         run: make py-test
-      - name: Line and branch coverage of the package are 100 per cent
-        run: make py-branch
       - name: The comfort corpus conforms
         run: make py-run
       - name: The standard's tables match rules.json (make py-docs leaves the file unchanged)

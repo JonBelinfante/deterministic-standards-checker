@@ -188,7 +188,7 @@ Four reference files in `testdata/comfort/` must conform (`test_comfort.py`, `ma
 
 `.github/workflows/python-test.yml` runs on pull requests and on pushes to `main` when `python/`, `vendor/` or the workflow changes, and by hand.
 
-1. Job `test` runs on Ubuntu and macOS, each with Python 3.12, 3.13 and 3.14: `make py-test`, the verdict on the corpus, and its upload. On Ubuntu with 3.12 only, it also runs `make py-complexity`, `make py-branch`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
+1. Job `test` runs on Ubuntu and macOS, each with Python 3.12, 3.13 and 3.14: `make py-test`, the verdict on the corpus, and its upload. On Ubuntu with 3.12 only, it also runs `make py-complexity`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
 2. Job `compare` fails unless the six verdicts are the same bytes.
 3. Job `clean` runs on a fresh runner with no Python setup step. It checks the checksum and runs the built file with `python3 -I` on the reference files.
 
@@ -197,13 +197,13 @@ flowchart LR
     subgraph test["Job test: 6 cells"]
         direction LR
         A["py-test and corpus verdict, every cell"]
-        G["Ubuntu 3.12 only: py-complexity, py-branch, py-run, py-docs, py-build twice"]
+        G["Ubuntu 3.12 only: py-complexity, py-run, py-docs, py-build twice"]
     end
     A --> Cmp["Job compare"]
     G --> Cl["Job clean: checksum, python3 -I on the reference files"]
 ```
 
-Coverage runs in CI for this flavour. The release workflow, `python-release.yml`, rebuilds on a `python-v*.*.*` tag and compares the checksum.
+This workflow does not run coverage. The release workflow, `python-release.yml`, runs `make py-branch` on a `python-v*.*.*` tag, rebuilds and compares the checksum.
 
 ## 11. Known gaps
 
@@ -214,7 +214,7 @@ These are stated so that the claim "validated" is not larger than the evidence.
 3. **Some rules have thin evidence from real code.** The proxy test (`python-standard-proxy-test.md`) found no application samples for SEC-007 and DYN-006.
 4. **The position of a syntax error.** It is reported at line 1, column 1, because the position differs between interpreters (Python decision 005).
 5. **Future interpreters.** The list of newer forms is complete for Python 3.14. Until a release of the checker follows a new Python, a file with new grammar may get a different verdict on it.
-6. **Platforms.** CI covers Ubuntu and macOS. Windows is not covered. The workflow has not yet run on the unmerged branch that holds the checker.
+6. **Platforms.** CI covers Ubuntu and macOS. Windows is not covered.
 7. **Fix wording is not machine-checked** against what the rule accepts.
 
 ## 12. Coverage: lines and branches

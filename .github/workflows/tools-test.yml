@@ -4,6 +4,8 @@ name: tools-test
 # flavours' copies of their tools, and the complexity ratchet. Runs when a package, any tools/
 # folder or this file changes, on pull requests and on pushes to main.
 # One Ubuntu job on Python 3.9; the tests use fakes, so no git remote or GitHub login is needed.
+# Python 3.12 is installed too: a test of tools/t.py runs the Python flavour's suite with python3.12. 3.9 is listed last, so it
+# stays the default python3.
 on:
   pull_request:
     paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", ".github/workflows/tools-test.yml"]
@@ -27,6 +29,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.9"
+          python-version: |
+            3.12
+            3.9
       - name: Test the tools
         run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity tools.test_vendored tools.test_changelog_check

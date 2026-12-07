@@ -192,7 +192,7 @@ Status as of 5 December 2026 (450 tests). "Done" means the test exists and passe
 | F5 | No inline waivers | `test_safety.py` (`TheNoWaivers`) | Done |
 | F10 | Rule text from data only | `test_standard_docs.py`, `test_registry.py`, `test_coverage.py` | Done |
 | AC22 | The optional trail | Not built for Compose in version 1 | Not applicable |
-| (coverage) | Line and branch coverage 100 per cent | `make py-branch` (the vendored `covtrace`), CI `test` job | Done |
+| (coverage) | Line and branch coverage 100 per cent | `make py-branch` (the vendored `covtrace`), in `make py-release` and the release workflow | Done |
 
 Section 4, reference results: done. The official JSON Schema validator (jsonschema 4.23.0, draft 2020-12) was run once on 30 invalid files against the pinned schema, outside the suite (`docker-compose/tools/reference_run.py`). The checker reports the same failing paths for all 30 (`tests/test_reference.py`). The two normalisations are in the tool's docstring. They cover where an unknown key or a duplicate item is reported, and an `unevaluatedProperties` error that the official validator adds when a key inside a service is wrong.
 
@@ -200,14 +200,14 @@ Section 4, reference results: done. The official JSON Schema validator (jsonsche
 
 `.github/workflows/docker-compose-test.yml`, on pull requests and pushes to `main` when `docker-compose/`, `vendor/` or the workflow changes, and on demand:
 
-1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`, `make py-branch` (line and branch coverage, 100 per cent) and `make py-run` (the comfort corpus). It then runs `make py-docs` followed by `git diff --exit-code`, which checks that the standard's tables are unchanged. `make py-build` runs twice, and the checksum is checked (reproducible). The job uploads the file and the corpus as an artifact.
+1. Job `test` (Ubuntu, Python 3.9) runs `make py-test` and `make py-run` (the comfort corpus). It then runs `make py-docs` followed by `git diff --exit-code`, which checks that the standard's tables are unchanged. `make py-build` runs twice, and the checksum is checked (reproducible). The job uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): it checks the artifact's checksum, and it runs the built file with `python3 -I` on the comfort corpus (AC15).
 
 ```mermaid
 flowchart LR
     subgraph test["Job test: Ubuntu, Python 3.9"]
         direction LR
-        A["py-test"] --> B["py-branch"] --> C["py-run"] --> D["py-docs, no diff"] --> E["py-build twice, checksum"] --> F["upload artifact"]
+        A["py-test"] --> C["py-run"] --> D["py-docs, no diff"] --> E["py-build twice, checksum"] --> F["upload artifact"]
     end
     subgraph clean["Job clean: fresh runner"]
         direction LR
@@ -239,7 +239,7 @@ What branch coverage tests, and what it does not:
 - It does not count the parts of a boolean expression (each side of `and` or `or`), the paths of an exception, or the code run by a subprocess. The built file's subprocess run (`test_build.py`) runs the same code the in-process tests run.
 - The measure is an approximation (the vendored `covtrace`). It takes the possible arcs from the syntax tree and the taken arcs from a line trace. It corrects three effects of how CPython reports lines. First, an `if` body continues after the whole `if`. Second, `while True:` has no line event of its own and is not a decision. Third, a multi-line statement and a `continue` report a line other than the one the arc is named by. A coverage tool that counts boolean parts and exception paths will report slightly differently.
 
-Where the arcs are taken: the golden tests take most of them; `tests/test_branches_yaml.py`, `tests/test_branches_core.py`, `tests/test_branches_last.py`, `tests/test_branches_split.py` and `tests/test_branches_arcs.py` take the rest. Each test in those files names the arc it takes, as `file_line_to_line` or the file's own description. The gate runs in CI (`make py-branch`, the `test` job).
+Where the arcs are taken: the golden tests take most of them; `tests/test_branches_yaml.py`, `tests/test_branches_core.py`, `tests/test_branches_last.py`, `tests/test_branches_split.py` and `tests/test_branches_arcs.py` take the rest. Each test in those files names the arc it takes, as `file_line_to_line` or the file's own description. The gate (`make py-branch`) runs in `make py-release` and in the release workflow, not on pull requests.
 
 ## 13. Test pyramid and release readiness
 

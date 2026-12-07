@@ -247,14 +247,14 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 
 `.github/workflows/dockerfile-test.yml`, on pull requests and pushes to `main` when `docker/`, `vendor/` or the workflow changes, and on demand:
 
-1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-branch` (line and branch coverage, 100 per cent). It runs `make py-run` (the comfort corpus) and `make py-scripts` (the Bash checker on the corpus scripts). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
+1. Job `test` (Ubuntu, Python 3.9) runs `make py-test`. It then runs `make py-run` (the comfort corpus) and `make py-scripts` (the Bash checker on the corpus scripts). It runs `make py-docs` followed by `git diff --exit-code` (the standard's tables are unchanged). It runs `make py-build` twice, with the checksum checked (reproducible). The workflow uploads the file and the corpus as an artifact.
 2. Job `clean` (a fresh Ubuntu runner, no Python setup step): the job checks the artifact's checksum and runs the built file with `python3 -I` on the comfort corpus (AC15).
 
 ```mermaid
 flowchart LR
     subgraph test["Job test: Ubuntu, Python 3.9"]
         direction LR
-        A["py-test"] --> B["py-branch"] --> C["py-run"] --> S["py-scripts"] --> D["py-docs, no diff"] --> E["py-build twice, checksum"] --> F["upload artifact"]
+        A["py-test"] --> C["py-run"] --> S["py-scripts"] --> D["py-docs, no diff"] --> E["py-build twice, checksum"] --> F["upload artifact"]
     end
     subgraph clean["Job clean: fresh runner"]
         direction LR
@@ -263,7 +263,7 @@ flowchart LR
     F --> G
 ```
 
-The release workflow `dockerfile-release.yml` rebuilds on a `dockerfile-v*.*.*` tag and compares the checksum, as the Bash and Compose workflows do.
+The release workflow `dockerfile-release.yml` rebuilds on a `dockerfile-v*.*.*` tag and compares the checksum, as the Bash and Compose workflows do. It also runs the coverage gate (`make py-branch`), which the test workflow does not.
 
 Acceptance: all golden tests pass. The corpus contract passes. Determinism and safety tests pass. The comfort corpus passes 100%. Line and branch coverage are 100 per cent. There are no file side effects and no network calls. A run takes under 5 seconds per file.
 
