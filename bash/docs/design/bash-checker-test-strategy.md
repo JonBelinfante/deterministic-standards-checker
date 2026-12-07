@@ -34,7 +34,7 @@
 
 <!-- tocstop -->
 
-Status: current for version 1.0.0 · checked against the code on 7 December 2026 · Owner: Jon Belinfante. The requirement-by-requirement verification, with the open items, is in [definition-of-done.md](../definition-of-done.md).
+Status: current for version 1.1.0 · checked against the code on 7 December 2026 · Owner: Jon Belinfante. The requirement-by-requirement verification, with the open items, is in [definition-of-done.md](../definition-of-done.md).
 
 Read with: the [solution design](bash-checker-solution-design.md), the [product requirements (PRD) v1.7](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md) and [decision 010](../decisions/010-contract-proof-and-rule-amendment.md).
 

@@ -27,7 +27,7 @@
 
 <!-- tocstop -->
 
-Version 1.0, released as 1.0.0 (implemented; the design of sections 4 to 8a is built as written, with the changes listed in section 10). Owner and approver: Jon Belinfante.
+Version 1.0, released as 1.0.0 and now 1.1.0 (implemented; the design of sections 4 to 8a is built as written, with the changes listed in section 10). Owner and approver: Jon Belinfante.
 
 The rules are in [compose-standard.md](../compose-standard.md) and `composecheck/data/rules.json`. This document says how the checker is built. It follows the pattern of the Bash checker; it does not share code with it (decision 001).
 

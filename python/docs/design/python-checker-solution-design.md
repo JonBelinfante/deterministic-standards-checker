@@ -358,7 +358,7 @@ util.py:7:1  PYT-DOC-001  (P3)
   Why: A public name is used by others, who need to know what it does without reading its body.
   Fix: Add a docstring.
 util.py: does not conform to the Python standard, version 2
-pythoncheck 0.1.0; constitution 1; 189 of 189 rules checked
+pythoncheck 1.0.0; constitution 1; 189 of 189 rules checked
 ```
 
 **No value is ever printed back.** The verdict goes to terminals, continuous integration (CI) logs, the plugin hook and stored JSON. A finding names things and never quotes the text of a value. The same holds for standard error and the exit 2 and 3 messages. `tests/test_no_secret_in_output.py` plants a marker and requires that it appears in no output.
@@ -440,7 +440,7 @@ Acceptance criterion AC14 says a checker passes its own standard where the stand
 
 ## 12. Status
 
-Built and not released: every module above and all 189 rules, the single file, the release tools, the workflows and the plugin. The checker version is 0.1.0. Still to do, in [the delivery plan](python-checker-delivery-plan.md): validation on real public files (D-2) and the release (D-3).
+Built and released as 1.0.0 (`python-v1.0.0`, 7 December 2026): every module above and all 189 rules, the single file, the release tools, the workflows and the plugin. Still to do, in [the delivery plan](python-checker-delivery-plan.md): validation on real public files (D-2).
 
 ## References
 

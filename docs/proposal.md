@@ -31,7 +31,7 @@
 
 **Deterministic Standards Checker** · Draft · 6 November 2026 · Prepared by Jon Belinfante
 
-> Status note: this is the proposal written before the build. The product is built: Bash, Docker Compose and Dockerfile are released at version 1.0.0, and each has a [definition of done](../bash/docs/definition-of-done.md) that checks its requirements. The text below describes what the Bash release was specified to do and the tests that prove it. Items in [square brackets] are to be completed before this goes to a client.
+> Status note: this is the proposal written before the build. The product is built: Bash, Docker Compose, Dockerfile and Python are released, and Bash, Compose and Dockerfile each have a [definition of done](../bash/docs/definition-of-done.md) that checks its requirements. The text below describes what the Bash release was specified to do and the tests that prove it. Items in [square brackets] are to be completed before this goes to a client.
 >
 > Update 12 November 2026: the Bash release is built, in Python (standard library only), and delivered as one checksum-verified file that needs a supported Python. Read "binary" below as that file (Product Requirements Document (PRD) v1.3, decision 008).
 

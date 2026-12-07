@@ -55,7 +55,7 @@
 
 <!-- tocstop -->
 
-Status: current for version 1.0.0 · checked against the code on 7 December 2026 · Owner: Jon Belinfante. Where the build differs from this design, the decisions in `bash/docs/decisions/` say so.
+Status: current for version 1.1.0 · checked against the code on 7 December 2026 · Owner: Jon Belinfante. Where the build differs from this design, the decisions in `bash/docs/decisions/` say so.
 
 Read with: the [Product Requirements Document (PRD) v1.7](../../../docs/prd-deterministic-standards-checker.md), the [constitution](../../../docs/deterministic-standards-constitution.md), the [Bash standard](../bash-standard.md) and the [test strategy](bash-checker-test-strategy.md).
 
