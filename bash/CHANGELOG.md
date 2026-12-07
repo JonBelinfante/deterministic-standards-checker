@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.1.0 (7 December 2026)
+
 - **Internal only: the package and its tests meet the house Python standard,** with no finding. Rule families and the parser are split into more modules (a family may span several `rules/<family>_<topic>.py` files), `Verdict` takes an `Identity`, a rule's ID is `rule_id`, `plural(n, ...)` is `plural(count, ...)` and `TimeLimitExceeded` is `TimeLimitError`. The verdicts on every sample file are byte-identical; no rule text or golden result changed.
 
 - **Documentation: the standard states version 8.** `docs/bash-standard.md` still said version 7. Its status line, decisions and version history now record version 8 (decision 025, 20 November 2026), and the counts of version 7 are as released in 0.7.0 (169 rules, 1,293 clauses). No rule text, verdict or golden result changed.
