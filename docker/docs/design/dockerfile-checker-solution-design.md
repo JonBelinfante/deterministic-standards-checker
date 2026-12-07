@@ -28,7 +28,7 @@
 
 <!-- tocstop -->
 
-Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026). Built and released as 1.0.0 (section 10 records where the build differs). Owner and approver: Jon Belinfante.
+Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026). Built and released as 1.0.0, now 1.1.0 (section 10 records where the build differs). Owner and approver: Jon Belinfante.
 
 The rules are in [dockerfile-standard.md](../dockerfile-standard.md) (version 1, 52 rules, approved 21 November 2026) and live in `dockerfilecheck/data/rules.json`. This document says how the checker is built. It follows the pattern of the Bash and Compose checkers; it does not share code with them (decision 003). **It rests on the Product Requirements Document (PRD) amendment of decision 002, approved by Jon and applied as PRD v1.6 on 21 November 2026.**
 

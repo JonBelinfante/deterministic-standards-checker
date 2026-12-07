@@ -45,7 +45,7 @@
 
 <!-- tocstop -->
 
-Status: **version 2**, 7 December 2026. Jon Belinfante approved version 1 on 30 November 2026 (Repository decision 006) and version 2 on 7 December 2026. There are 189 rules in 23 families, and the checker, `pythoncheck`, checks every one of them. It is not yet released. What changed in each version, and why, is in the [version history](#version-history). Owner and approver: Jon Belinfante.
+Status: **version 2**, 7 December 2026. Jon Belinfante approved version 1 on 30 November 2026 (Repository decision 006) and version 2 on 7 December 2026. There are 189 rules in 23 families, and the checker, `pythoncheck`, checks every one of them. It is released as `python-v1.0.0`. What changed in each version, and why, is in the [version history](#version-history). Owner and approver: Jon Belinfante.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 

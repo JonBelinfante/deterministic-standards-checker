@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Version 1.0 (approved by Jon on 21 November 2026), released as 1.0.0. The status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`), the Compose test strategy (`docker-compose/docs/design/compose-checker-test-strategy.md`) and the decisions in `docker/docs/decisions/`. Pass or fail only: there are no warnings in the tests. It rests on the Product Requirements Document (PRD) amendment of decision 002 (approved; PRD v1.6, 21 November 2026); the rows that changed are marked in section 9.
+Version 1.0 (approved by Jon on 21 November 2026), released as 1.0.0 and now 1.1.0. The status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). Follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`), the Compose test strategy (`docker-compose/docs/design/compose-checker-test-strategy.md`) and the decisions in `docker/docs/decisions/`. Pass or fail only: there are no warnings in the tests. It rests on the Product Requirements Document (PRD) amendment of decision 002 (approved; PRD v1.6, 21 November 2026); the rows that changed are marked in section 9.
 
 ## Overview
 

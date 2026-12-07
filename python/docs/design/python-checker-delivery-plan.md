@@ -26,7 +26,7 @@
 - [6. Milestones](#6-milestones)
 - [7. Critical path and parallel work](#7-critical-path-and-parallel-work)
 - [8. Open items](#8-open-items)
-- [9. Status (30 November 2026)](#9-status-30-november-2026)
+- [9. Status (7 December 2026)](#9-status-7-december-2026)
 - [10. References](#10-references)
 
 <!-- tocstop -->
@@ -39,7 +39,7 @@ The standard is [python-standard.md](../python-standard.md) (version 1, 189 rule
 
 - **One task, one agent run, one commit-ready tree.** A task ends with `make py-test` green and a message that lists the task identifier (ID) and anything that differs from this plan. A task never leaves a test skipped or failing.
 - **Commits follow the phase.** Jon's standing preference is one commit and push for each phase, and a task is the unit of work inside it. Jon may ask for one commit per task instead. No agent commits, pushes or merges without Jon's request.
-- **Branch.** The documents on `feature/python-standard` go to `main` first. The code was built on `feature/python-checker-delivery` and now sits on `feature/python-standard` with the documents.
+- **Branch.** The documents and the code were built on branches (`feature/python-standard` and `feature/python-checker-delivery`) and are now on `main`.
 - **Python 3.12.** Code and tests run on Python 3.12, 3.13 and 3.14. Agents run `python3.12 -B -m unittest` or `make py-test`. The repository tools in `tools/` keep running on Python 3.9 and never read the `python/` folder (change C3 in section 5).
 - **Only `python/` changes.** A task changes nothing under `bash/`, `docker-compose/` or `docker/`. The exceptions are the shared tools and the workflows named in phases 0 and 13.
 - **A rule task contains** the template in section 3. It touches no other rule.
@@ -271,7 +271,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 |---|---|---|---|
 | D-1 | The Claude plugin `python-standard`: the skills `python-standard` and `python-check`, the wrapper and the optional hook, `plugin_install.py`, `make plugin-build`, and a test that runs the skills' examples through every rule | B-1 | As for the other plugins. The plugin and a plain hook give byte-identical verdicts (AC16). |
 | D-2 | Validation on real public Python files, with the source, commit and licence recorded (corpus plan, section 5) | B-1, Jon | A written report. Rule changes go to Jon. Deferred until Jon names the files, as for Dockerfile. |
-| D-3 | The release: `make ship-release VERSION=1.0.0 FIRST=1` | B-6, Jon | Only when Jon asks. |
+| D-3 | The release: `make ship-release VERSION=1.0.0 FLAGS="--first"` | B-6, Jon | Only when Jon asks. |
 
 ## 5. Changes from the earlier documents
 
@@ -315,12 +315,11 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 |---|---|---|
 | The clause lists | Written with each family. Jon reviews them. | Jon |
 | Real public Python files | Jon names them. | Jon |
-| Merging `feature/python-standard` to `main` | A request | Jon |
 | Whether to commit per task or per phase | Decided by Jon on 30 November 2026: one commit for each task. | Jon |
 
-## 9. Status (30 November 2026)
+## 9. Status (7 December 2026)
 
-Built (status at 7 December 2026, on `feature/python-standard`): phases 0 to 14 except the validation. All 189 rules, with 2,242 clauses and 1,122 tests, and 100 per cent line and branch coverage (1,296 arcs, 6,587 lines). The acceptance tasks A-1 to A-8 (the comfort files, determinism, safety, encoding and limits tests, and the own-standard test with an empty baseline) and the corpus of 269 files (K-1 to K-7). The build and release tasks B-1 to B-6: the single file, continuous integration with a compare job and a clean job, the documentation, the fourth copy of the release tools (a rewrite to the Python standard, so `tools/test_drift.py` compares function names for it and not code), the release workflow and `make py-release`. The plugin `python-standard` (D-1) is built. Still to do: validation on real public files (D-2) and the release (D-3); both wait for Jon. The tests pass on Python 3.12, 3.13 and 3.14. The standard is version 2 (three amendments and five reworded texts after approval on 30 November 2026; see the standard's version history). The checker's own source and every other tracked Python file outside `vendor/`, `testdata/` and `corpus/` have no finding.
+Built, merged to `main` and released as 1.0.0 (`python-v1.0.0`): phases 0 to 14 except the validation. All 189 rules, with 2,242 clauses and 1,127 tests, and 100 per cent line and branch coverage (1,296 arcs, 6,587 lines). The acceptance tasks A-1 to A-8 (the comfort files, determinism, safety, encoding and limits tests, and the own-standard test with an empty baseline) and the corpus of 269 files (K-1 to K-7). The build and release tasks B-1 to B-6: the single file, continuous integration with a compare job and a clean job, the documentation, the fourth copy of the release tools (a rewrite to the Python standard, so `tools/test_drift.py` compares function names for it and not code), the release workflow and `make py-release`. The plugin `python-standard` (D-1) is built. The release (D-3) is done. Still to do: validation on real public files (D-2), which waits for Jon. The tests pass on Python 3.12, 3.13 and 3.14. The standard is version 2 (three amendments and five reworded texts after approval on 30 November 2026; see the standard's version history). The checker's own source and every other tracked Python file outside `vendor/`, `testdata/` and `corpus/` have no finding.
 
 Four findings changed the design, and each is in decision 005: the limits of the checker (Python's own limits differ), the position of syntax errors (it differs between versions), the tokens of a file with a newer form (they differ on 3.14), and the `\z` escape of regular expressions (3.14 only). A file the parser rejects is reported at line 1, column 0, so no difference remains.
 

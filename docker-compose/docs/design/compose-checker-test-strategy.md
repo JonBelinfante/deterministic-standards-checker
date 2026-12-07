@@ -21,7 +21,7 @@
 
 <!-- tocstop -->
 
-Version 1.0, released as 1.0.0 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). This strategy follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker-compose/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
+Version 1.0, released as 1.0.0 and now 1.1.0 (implemented; Docker dropped, decision 002). Status of each requirement is in section 9; the verification against the requirements, with the open items, is in [definition-of-done.md](../definition-of-done.md). This strategy follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`) and the decisions in `docker-compose/docs/decisions/`. Pass or fail only: there are no warnings in the tests.
 
 ## Overview
 
@@ -273,7 +273,7 @@ What was needed before a release, and where it stands for version 1.0.0 ([Reposi
 3. **Mutation check (optional).** Break a rule on purpose and check that the golden tests fail. This shows the tests catch wrong rules, which coverage cannot show. Not done.
 4. **Owner's review.** The standard was approved by Jon on 28 November 2026; the rule texts and the standard's examples were his to accept. Decisions 010 and 011 were agreed by Jon on 16 November 2026.
 5. **Licence.** The checker is under the Apache License 2.0 (`LICENSE`, `NOTICE`); the bundled schema licence is in place (`composecheck/data/LICENSE-2.0.txt`).
-6. **Releases.** Made only when Jon asks (`docs/releasing.md`); `compose-v1.0.0` is the current one.
+6. **Releases.** Made only when Jon asks (`docs/releasing.md`); `compose-v1.1.0` is the current one.
 
 Before a release, `make py-release` must pass. It runs every level in order: `make py-test` (unit, golden, integration, system), `make py-branch` (the gate for lines and branches), `make py-run` (the comfort corpus), `make py-build` and `release-check` (the single file is reproducible and runs alone with the interpreter), and `make py-reference` (the reference run, with the pinned validator in `docker-compose/.refvenv`). The `make plugin-build` command builds the Claude plugin (decision 012) into `dist/plugin/`. It must pass on the platforms in gap 1, which the target does not cover. The reference run must be current, and gaps 2 to 6 must be closed or accepted by Jon.
 
