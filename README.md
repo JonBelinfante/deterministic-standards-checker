@@ -48,7 +48,7 @@ The tool therefore has two jobs, and both use the same rules.
 - **A guide to writing.** The standard, with the reason behind every rule and the way to comply, is a skill. An agent or a person reads it before writing.
 - **A deterministic check.** A program runs the same rules and gives the same pass or fail every time. "Good" stops being an opinion, and it stops costing tokens to find.
 
-The last realisation was that this is a pattern, not a one-off. Writing a script, a Compose file or a Dockerfile to a standard follows a family of rules. Each rule is kept with an explanation of **why it is there** and **how to comply**. The result can then be reused, with the same constitution, the same verdict format and the same shape of checker for each new language. That is why there are three flavours today, and why Python and Java are planned.
+The last realisation was that this is a pattern, not a one-off. Writing a script, a Compose file or a Dockerfile to a standard follows a family of rules. Each rule is kept with an explanation of **why it is there** and **how to comply**. The result can then be reused, with the same constitution, the same verdict format and the same shape of checker for each new language. That is why there are four flavours today (three released, one built and not yet released), and why Java is planned.
 
 ## What it is
 
@@ -58,7 +58,7 @@ The same rules, files and version give byte-identical output on any machine, tod
 
 The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
 
-Three flavours are built, tested and released at version 1.0.0: **Bash**, **Docker Compose** and **Dockerfile**. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All three share one constitution and one verdict format. The Python flavour is built and not yet released (see `python/README.md`); Java is planned and has not been started.
+Four flavours are built and tested. Three are released at version 1.0.0: **Bash**, **Docker Compose** and **Dockerfile**. The fourth, **Python**, is built and not yet released (checker 0.1.0; see `python/README.md`). Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All four share one constitution and one verdict format. Java is planned and has not been started.
 
 **What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
 
@@ -83,7 +83,14 @@ The Product Requirements Document (PRD) has the full use cases in [section 5](do
 
 ## The foundation: the constitution
 
-Every rule in every standard traces to one or more of eight principles. The [constitution](docs/deterministic-standards-constitution.md) defines them. It is at version 1 and applies to every language. The principles describe **how code is written**, not what it does when run.
+The [constitution](docs/deterministic-standards-constitution.md) is a short document of eight principles. Every rule in every standard traces to one or more of them. It applies to every language, and it describes **how code is written**, not what the code does when run. Jon Belinfante approved version 1 on 6 November 2026. The version is a plain integer, and any change to a principle makes version 2. Every verdict names the constitution version it was judged against.
+
+**Why it is there.**
+
+- **A rule needs a reason beyond taste.** Without a shared foundation, each rule is one person's preference, and a standard grows by argument. With it, a rule must name the principle it serves and say why, in plain words, so a failure explains itself and a rule that cannot justify itself is not admitted.
+- **The flavours stay consistent.** Bash, Compose, Dockerfile and Python files are different things. The same eight principles sit under all four, so a new flavour inherits the foundation and does not start again. A finding in one flavour reads like a finding in another.
+- **It limits what a standard can ask.** Each principle is about how code is written, so the checker can decide it from the syntax tree, without running anything or guessing at intent. This keeps the rules few, explainable and the same on every run.
+- **It makes a change visible.** The principles are the part that rarely moves. A rule that proves wrong is fixed in a new release of its flavour. A principle changes only as a new version of the constitution.
 
 | | Principle | In short |
 |---|---|---|
@@ -132,7 +139,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 
 ## Try it
 
-You need Python 3.9 or later and nothing else. The checkers use only the standard library.
+You need Python 3.9 or later (3.12 or later for the Python checker) and nothing else. The checkers use only the standard library.
 
 **Bash**, from `bash/`:
 
@@ -168,7 +175,17 @@ small.Dockerfile: conforms to the Dockerfile standard, version 1
 dockerfilecheck 1.0.0; constitution 1; 52 of 52 rules checked
 ```
 
-A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose and Dockerfile output have the same shape.
+**Python**, from `python/`, with Python 3.12 or later:
+
+```
+python3 -m pythoncheck check --root testdata/comfort inventory.py
+```
+
+```
+inventory.py: conforms to the Python standard, version 2
+```
+
+A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose, Dockerfile and Python output have the same shape.
 
 ```
 f.sh:3:6  BSH-QUO-001  (P2 Explicit over implicit)
@@ -177,7 +194,7 @@ f.sh:3:6  BSH-QUO-001  (P2 Explicit over implicit)
   Fix: Wrap the expansion in double quotes: `"${name}"`.
 ```
 
-All three checkers use the same exit codes.
+All four checkers use the same exit codes.
 
 - `0`: every file conforms.
 - `1`: at least one file does not conform.
@@ -188,13 +205,15 @@ The option `--format json` gives the same verdict in a machine-readable form (Ja
 
 ## What it enforces
 
-Every rule in the three standards cites its principle (P1 to P8, above). Each flavour covers the following.
+Every rule in the four standards cites its principle (P1 to P8, above). Each flavour covers the following.
 
 **Bash** (170 rules, 29 families). The rules cover safe, readable scripts. They address quoting, error handling, logging and a traceable run log. They also address configuration kept out of code, security, banned constructs, control flow, functions and their names, layout and whitespace, and portability to Bash 5.0. The standard's own runtime library has rules for its imports. The [Bash standard](bash/docs/bash-standard.md) holds a complete reference script, the dictionary of rule families, and every rule with its reason and its fix.
 
 **Docker Compose** (43 rules, 9 families). The rules cover predictable, secure Compose files. They address structure and a fixed key order (STRUCT, LAYOUT), services and their dependencies (SERVICE), and networks, volumes, secrets and configs (NETWORK, VOLUME, SECRET, CONFIG). They also address reverse-DNS labels and meaningful names (NAMING), and environment values written as `${VAR}` references with ports checked against the env file (ENV). Secrets management is the priority. A sensitive variable points at a file under `/run/secrets/` that the service mounts. No secret goes in a build argument, a command line or a label. The [Compose standard](docker-compose/docs/compose-standard.md) has a one-page "what every file must do", worked examples, and every rule with its reason and its fix.
 
 **Dockerfile** (52 rules, fifteen families). The rules cover reproducible, small, non-root images that carry no secret. They address structure and a readable file (STRUCT), pinned base images (BASE), stages (STAGE), a non-root user (USER) and exec-form commands (CMD). They also address package installs (PKG), `COPY` over `ADD` (COPY), layer order for the build cache (LAYER), simple shell in `RUN` (RUN) and secrets (SEC). The remaining families cover health checks, labels, environment, file modes, working directory and ports. Secrets management is the priority here too, and a finding never prints a value back. A `RUN` instruction holds only simple shell, with at most five commands and no branches or loops. Anything more is a script outside the Dockerfile, and the Bash checker checks it. Version 1 judges Linux images. The [Dockerfile standard](docker/docs/dockerfile-standard.md) has a one-page "what every Dockerfile must do", worked examples, and every rule with its reason and its fix.
+
+**Python** (189 Python rules, 23 rule families). The rules cover plain, safe, readable Python 3.12. They address parsing and a fixed file structure with a declared profile of script, library or test (STRUCT, HDR), layout and comments (LAY, CMT), names and imports (NAME, IMP), annotations and docstrings (TYPE, DOC), and short, simple functions and small classes (FUNC, CLS, DATA). They also address plain control flow and idioms (FLOW, IDIOM, NUM, PERF), precise exceptions and logging (ERR, LOG), no code or names built at run time (DYN, SCOPE), regular expressions that compile (RE), files and processes opened safely (IO), and the known hazardous calls and secrets in source (SEC). A test file has its own rule (TEST). The [Python standard](python/docs/python-standard.md) has a one-page "what every Python file must do", worked examples, and every rule with its reason and its fix.
 
 ## How it is built
 
@@ -204,7 +223,7 @@ All flavours share the following design.
 - **Rules live in the program.** Each rule's ID, principle, reason and fix are compiled in. Settings can never switch a rule on or off, and an input cannot waive a rule.
 - **Pass or fail only.** There is no warning level. A file that cannot be parsed fails under its own rule.
 - **Never executes the input.** The checker runs, sources, follows and fetches nothing. It uses no network and reads only the named files.
-- **Safe on hostile input.** Nesting deeper than 64 levels fails under its own rule. A file that takes more than 5 seconds to check stops the run with an error and no verdict.
+- **Safe on hostile input.** A file past a stated limit, such as Bash nesting deeper than 64 levels, fails under its own rule. A file that takes more than 5 seconds to check stops the run with an error and no verdict.
 - **One file to ship.** The command `make py-build` produces the checker and its checksum, using the Secure Hash Algorithm 256-bit (SHA-256). The build is reproducible, so the same source gives the same bytes on macOS and Linux. A clean CI runner rebuilds each release and compares the checksum.
 
 Each flavour adds its own parts.
@@ -212,6 +231,7 @@ Each flavour adds its own parts.
 - **Bash.** It has a Bash parser. Settings tune eleven numeric limits only. Fixed word lists judge a function name, not a language model. The option `--trail FILE` writes a record of every rule execution, with the hash of each input, for audit.
 - **Dockerfile.** It has its own instruction parser. The parser reads continuations, parser directives, here-documents, and exec and shell form. A small tokeniser handles the shell in `RUN`. It splits and recognises words but never expands or runs them. The file itself shows the target, Linux or Windows. A Windows file is reported as unsupported, not as wrong. No setting exists at all.
 - **Docker Compose.** It has its own parser for the YAML data format (YAML Ain't Markup Language). A Compose Specification schema is pinned by commit and checksum. It is built into the checker with its own validator (STRUCT-002), so Docker is not needed. Anchors, aliases and merge keys are reported, never resolved. Each file declares on line 1 whether it is a complete file or a component. Each file is judged on its own, and the `.env` file beside it supplies the port rule.
+- **Python.** It reads a file with the standard library's own parser and tokeniser (`ast` and `tokenize`), and never imports or runs it. A file declares its profile on its first lines (`# python-kind: script`, `library` or `test`), and the profile decides which rules apply. A file that does not parse, or that uses syntax newer than Python 3.12, fails STRUCT-001. No setting exists at all. The checker needs Python 3.12 or later, and its own code, tools and tests meet its standard.
 
 ## Is it safe to run?
 
@@ -221,7 +241,7 @@ The checkers are designed and tested so that running one on a file is safe, but 
 - **They make no network call and start no process.** Architecture tests ban the modules that could.
 - **They touch only the files you name.** The one file a checker writes is the trail file, and only if you ask for it with `--trail`.
 - **They use the Python standard library only**, so there are no third-party packages to be compromised.
-- **They are bounded against hostile input.** A file that takes more than 5 seconds stops the run with an error and no verdict, and nesting deeper than 64 levels fails under its own rule.
+- **They are bounded against hostile input.** A file that takes more than 5 seconds stops the run with an error and no verdict, and a file past a stated limit, such as Bash nesting deeper than 64 levels, fails under its own rule.
 - **They never print a secret back.** A planted value appears in no output.
 
 To check a download, compare it with the `.sha256` file beside it. The builds are reproducible, so you can also rebuild from the tag and get the same bytes.
@@ -245,7 +265,7 @@ The results for each flavour follow.
 - **Docker Compose.** There are 450 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 - **Python (built, not released).** There are 1,122 tests and 2,242 Python clauses, with 100 per cent line and branch coverage of the package. Four reference files conform to all 189 Python rules. A corpus of 269 files behaves as recorded, and the checker's own code, tools and tests conform to its standard. A planted secret appears in no output. Validation on real public files is still to do.
 
-Each flavour has a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md).
+Each released flavour has a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md).
 
 ## Releases and plugins
 
@@ -257,7 +277,7 @@ Each flavour has a Definition of Done ([Bash](bash/docs/definition-of-done.md), 
 | Python | Built and not released (checker 0.1.0, on the branch `feature/python-standard`). | `python-standard` (two skills, a wrapper and an optional hook; built, not yet installed from a release). |
 | Java | Planned. It will get its own folder and reuse the verdict format. | |
 
-The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md) and [Dockerfile](docker/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, and Dockerfile uses `dockerfile-vX.Y.Z`.
+The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md) and [Dockerfile](docker/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, Dockerfile uses `dockerfile-vX.Y.Z`, and Python will use `python-vX.Y.Z`.
 
 ## Questions, feedback and contributions
 
@@ -286,8 +306,9 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 | [bash/](bash/README.md) | The Bash flavour: the checker, its tests, the standard, the design and the decisions. |
 | [docker-compose/](docker-compose/README.md) | The Docker Compose flavour: the checker, its tests, the standard, the design and the decisions. |
 | [docker/](docker/README.md) | The Dockerfile flavour: the checker, its tests, the standard, the sample corpus, the design and the decisions. |
+| [python/](python/README.md) | The Python flavour (built, not released): the checker, its tests, the standard, the sample corpus, the design, the delivery plan and the decisions. |
 | [docs/](docs/) | The documents shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md). |
-| [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all three flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
+| [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all four flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Why outside changes are not accepted, and how to raise a concern about a rule. |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability privately, what counts as one, and how to verify a download. |
 | [CITATION.cff](CITATION.cff) | How to cite the project. |
