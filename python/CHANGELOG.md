@@ -2,7 +2,7 @@
 
 Each entry says what changed and why. A change to a golden result needs an entry (PRD AC18). Dates are written in words.
 
-## 1.0.0 (in preparation)
+## 1.0.0 (7 December 2026)
 
 - **Fixed: the plugin's wrapper works where `python3` is older than 3.12.** It stopped with a `TypeError` on Python 3.9, on every call, including the editing hook when it was switched off. It now starts on 3.9 or later and runs the checker with `python3.12`, `python3.13` or `python3.14` from PATH; with none, it says so and exits 3. No verdict changed.
 - **Fixed: a run that does not finish within 120 seconds exits 3 with no verdict,** as the documentation says. The wrapper stopped with a traceback and exit code 1, which means that a file does not conform. No verdict changed.
