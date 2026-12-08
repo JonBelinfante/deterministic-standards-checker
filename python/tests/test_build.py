@@ -23,6 +23,8 @@ COMFORT = ROOT / "testdata" / "comfort"
 TIMEOUT = 60
 FILES = ("inventory.py", "line_report.py", "test_text_stats.py",
          "text_stats.py")
+AS_3_9 = ("import runpy, sys; sys.version_info = (3, 9, 0, 'final', 0); "
+          "runpy.run_path(sys.argv[1], run_name='__main__')")
 
 
 class TheSingleFile(unittest.TestCase):
@@ -69,6 +71,20 @@ class TheSingleFile(unittest.TestCase):
             timeout=TIMEOUT)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("conforms", run.stdout)
+
+    def test_an_older_interpreter_gets_no_verdict_and_exit_3(self):
+        build_zipapp.build(self.out)
+        run = subprocess.run(
+            [sys.executable, "-I", "-c", AS_3_9,
+             str(self.out / "pythoncheck.pyz")],
+            cwd=self.out, capture_output=True, text=True, check=False,
+            timeout=TIMEOUT)
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertEqual(
+            run.stderr,
+            "pythoncheck: Python 3.12 or later is needed, this is 3.9: "
+            "no verdict\n")
 
     def test_the_command_line_builds_where_it_is_told(self):
         with (mock.patch.object(sys, "argv", ["build", str(self.out)]),

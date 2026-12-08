@@ -2,6 +2,10 @@
 
 Each entry says what changed and why. A change to a golden result needs an entry (PRD AC18). Dates are written in words.
 
+## Unreleased
+
+- **Fixed: an interpreter older than Python 3.12 gets a message and exit 3, with no verdict** (approved by Jon, 8 December 2026). `pythoncheck.pyz` stopped with an `ImportError` traceback and exit code 1, which means that a file does not conform. No rule, verdict or golden result changes.
+
 ## 1.0.0 (7 December 2026)
 
 - **Fixed: the plugin's wrapper works where `python3` is older than 3.12.** It stopped with a `TypeError` on Python 3.9, on every call, including the editing hook when it was switched off. It now starts on 3.9 or later and runs the checker with `python3.12`, `python3.13` or `python3.14` from PATH; with none, it says so and exits 3. No verdict changed.

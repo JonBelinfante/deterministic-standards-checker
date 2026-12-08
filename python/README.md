@@ -18,6 +18,29 @@ its tests are judged by the rules they define (`tests/test_own_standard.py`, an 
 
 Python 3.12 or later. No other tool is needed at run time.
 
+**Download** the single file and its checksum. Set `v` to the version you want, from the
+[Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (tags `python-vX.Y.Z`):
+
+```
+v=1.0.0
+base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/python-v$v
+curl -fLO "$base/pythoncheck.pyz" -O "$base/pythoncheck.pyz.sha256"
+shasum -a 256 -c pythoncheck.pyz.sha256
+```
+
+On Linux, `sha256sum -c` does the same as `shasum -a 256 -c`. If your `python3` is older than 3.12, write `python3.12` in the
+commands below. Version 1.0.0 stops there with an `ImportError` and exit code 1; later versions say so and exit 3.
+
+**Where the file is.** There are two ways to get it, and the commands below say `pythoncheck.pyz` for either:
+
+- **Downloaded:** in the folder where you ran `curl`.
+- **Built from a clone of this repository:** `make py-build`, run in `python/`, writes `python/dist/pythoncheck.pyz`. The
+  `dist/` folder is not in git, so a fresh clone does not have it until you build.
+
+From any other folder, give the full path, for example `python3 -I /path/to/deterministic-standards-checker/python/dist/pythoncheck.pyz`.
+
+**Run it:**
+
 ```
 python3 -I pythoncheck.pyz check --root DIR FILE...
 python3 -I pythoncheck.pyz check --root DIR --format json FILE...
@@ -28,6 +51,13 @@ python3 -I pythoncheck.pyz version
 
 - `--root` is the directory that the file names are relative to. Each file is judged on its own; a file outside the root is an error.
   The caller names the files: the checker never guesses which files are Python.
+- A file name is read relative to `--root`, not to the folder you are in: with `--root src`, write `a.py`, not `src/a.py`.
+- The checker does not search folders: a folder name is an input error. To check a folder and its subfolders, run this from
+  its top (give the path to `pythoncheck.pyz`):
+
+  ```
+  find . -name '*.py' -not -path '*/.venv/*' -print0 | xargs -0 python3 -I pythoncheck.pyz check --root .
+  ```
 - A file declares its profile in a header comment, `# python-kind: script`, `library` or `test`. A file with no declaration is
   judged by the rules that apply to every profile.
 - No option names a rule or a limit. Nothing inside a file switches a rule off.
