@@ -3,11 +3,16 @@ PYTHON ?= python3.12
 # The coverage tool is kept in its own repository and vendored (vendor/python_code_coverage_check/SOURCE; Repository decision 004).
 COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package pythoncheck
 LOGS ?= logs
+# black for the fixers, installed by `make fixer-env` (dist/ is not in git). Only black is put on PATH, from
+# its own folder, so that no other command runs with the interpreter or the packages of that environment.
+FIXER_ENV = dist/fixer-env
+FIXER_BIN = dist/fixer-bin
+export PATH := $(CURDIR)/$(FIXER_BIN):$(PATH)
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build release-check py-release bump versions release ship-release plugin-build plugin-install
+.PHONY: fixer-env py-fixer-branch py-test py-test-log py-coverage py-branch py-clauses py-complexity py-docs py-import py-run py-snapshot py-corpus py-build release-check py-release bump versions release ship-release plugin-build plugin-install
 
 # Every test.
 py-test:
@@ -26,6 +31,17 @@ py-coverage:
 JOBS ?= 4
 py-branch:
 	$(COVTRACE) --jobs $(JOBS)
+
+# The pinned black that `pyfix fix` and `strsplit` need.
+fixer-env:
+	$(PYTHON) -m venv $(FIXER_ENV)
+	$(FIXER_ENV)/bin/pip install --require-hashes --only-binary :all: -r tools/fixer/requirements.txt
+	mkdir -p $(FIXER_BIN)
+	ln -sf ../fixer-env/bin/black $(FIXER_BIN)/black
+
+# Line and branch coverage of the fixers must both be 100 per cent. Needs black (make fixer-env).
+py-fixer-branch:
+	PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package tools/fixer --tests tests/fixer
 
 # Regenerate the clause manifests (testdata/golden/PYT-*/clauses.txt) from tools/clauses/.
 py-clauses:
@@ -64,7 +80,7 @@ release-check:
 	$(PYTHON) -B -m tools.release_check
 
 # The whole test pyramid, in order, as the release gate. The standard's tables and the corpus record must be unchanged.
-py-release: py-test py-branch py-complexity py-run py-build release-check plugin-build
+py-release: py-test py-branch py-fixer-branch py-complexity py-run py-build release-check plugin-build
 	$(PYTHON) -B -m tools.standard_docs --check
 	$(PYTHON) -B -m tools.make_corpus --check
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms (CI covers Ubuntu and macOS on 3.12 to 3.14)."

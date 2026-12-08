@@ -79,6 +79,8 @@ accepts `--plan`, `--hook` and `--verify SHA256`. An optional hook, switched on 
 
 ## Develop
 
+**Fixing findings:** the tools in [tools/fixer/](tools/fixer/README.md) make the mechanical fixes. Their README says which to run for which finding.
+
 Run from this folder. Use Python 3.12, the baseline; CI also runs 3.13 and 3.14, on Ubuntu and macOS.
 
 | Command | What it does |
@@ -87,6 +89,8 @@ Run from this folder. Use Python 3.12, the baseline; CI also runs 3.13 and 3.14,
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
 | `make py-coverage` | Line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |
 | `make py-branch` | Line and branch coverage must both be 100 per cent, from one traced run in four worker processes (`JOBS=1` for one). |
+| `make py-fixer-branch` | Line and branch coverage of `tools/fixer` must be 100 per cent (needs black). |
+| `make fixer-env` | Install the pinned black, for the fixers and their tests, into `dist/fixer-env/`. |
 | `make py-complexity` | No function may be over a complexity of 8. |
 | `make py-run` | The reference files (`testdata/comfort/`) must report no findings. |
 | `make py-docs` | regenerate the rule tables of the standard from `pythoncheck/data/rules.json` (the standard must not change) |

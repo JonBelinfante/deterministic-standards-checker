@@ -182,13 +182,13 @@ Four reference files in `testdata/comfort/` must conform (`test_comfort.py`, `ma
 | F2 | Rules parse and do not search text. | `test_architecture` (only `regex` imports `re`) |
 | F9 | Never follows referenced files. | `test_safety` |
 | F10 | Rule text comes from data. | `test_standard`, `test_standard_docs`, `test_registry` |
-| (coverage) | Line and branch coverage of 100 per cent. | `make py-branch` |
+| (coverage) | Line and branch coverage of 100 per cent, of the package and of `tools/fixer`. | `make py-branch`, `make py-fixer-branch` |
 
 ## 10. CI
 
 `.github/workflows/python-test.yml` runs on pull requests and on pushes to `main` when `python/`, `vendor/` or the workflow changes, and by hand.
 
-1. Job `test` runs on Ubuntu and macOS, each with Python 3.12, 3.13 and 3.14: `make py-test`, the verdict on the corpus, and its upload. On Ubuntu with 3.12 only, it also runs `make py-complexity`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
+1. Job `test` runs on Ubuntu and macOS, each with Python 3.12, 3.13 and 3.14: install the pinned black (for the fixer tests), `make py-test`, the verdict on the corpus, and its upload. On Ubuntu with 3.12 only, it also runs `make py-complexity`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
 2. Job `compare` fails unless the six verdicts are the same bytes.
 3. Job `clean` runs on a fresh runner with no Python setup step. It checks the checksum and runs the built file with `python3 -I` on the reference files.
 
@@ -203,7 +203,7 @@ flowchart LR
     G --> Cl["Job clean: checksum, python3 -I on the reference files"]
 ```
 
-This workflow does not run coverage. The release workflow, `python-release.yml`, runs `make py-branch` on a `python-v*.*.*` tag, rebuilds and compares the checksum.
+This workflow does not run coverage. The release workflow, `python-release.yml`, runs `make py-branch` and `make py-fixer-branch` on a `python-v*.*.*` tag, rebuilds and compares the checksum.
 
 ## 11. Known gaps
 
@@ -231,7 +231,7 @@ flowchart BT
     S --> D["Delivery: single file, release tools, plugin (96)"]
 ```
 
-Beside the pyramid: the own-standard tests (9) and the architecture tests (14). In all, 1,128 tests.
+Beside the pyramid: the own-standard tests (9) and the architecture tests (14). The fixers in `tools/fixer/` have their own tests (80, in `tests/fixer/`). In all, 1,208 tests.
 
 | Level | What it proves | Where |
 |---|---|---|
@@ -243,11 +243,11 @@ Beside the pyramid: the own-standard tests (9) and the architecture tests (14). 
 | Own standard | The checker passes the Python standard. | `test_own_standard` |
 | Architecture and quality gates | The layering holds, complexity is at most 8, coverage is 100 per cent. | `test_architecture`, `make py-complexity`, `make py-branch` |
 
-Before a release, `make py-release` must pass: `py-test`, `py-branch`, `py-complexity`, `py-run`, `py-build`, `release-check`, `plugin-build`, then a check that the standard's tables and the corpus record are unchanged.
+Before a release, `make py-release` must pass: `py-test`, `py-branch`, `py-fixer-branch`, `py-complexity`, `py-run`, `py-build`, `release-check`, `plugin-build`, then a check that the standard's tables and the corpus record are unchanged.
 
 ```mermaid
 flowchart LR
-    A["py-test"] --> B["py-branch"] --> C["py-complexity"] --> D["py-run"] --> E["py-build"] --> F["release-check"] --> G["plugin-build"] --> H["standard_docs --check"] --> I["make_corpus --check"]
+    A["py-test"] --> B["py-branch"] --> B2["py-fixer-branch"] --> C["py-complexity"] --> D["py-run"] --> E["py-build"] --> F["release-check"] --> G["plugin-build"] --> H["standard_docs --check"] --> I["make_corpus --check"]
 ```
 
 ## References

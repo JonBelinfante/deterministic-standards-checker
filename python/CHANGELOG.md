@@ -4,6 +4,8 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
+- **Internal only: tools that fix findings are added in `tools/fixer/`** (8 December 2026), with a README that says which to run for which finding. They meet the standard and have 100 per cent line and branch coverage, which `make py-release` and the release workflow now require (`make py-fixer-branch`). Their tests need black 25.1.0, pinned by hash in `tools/fixer/requirements.txt` (Repository decision 008). Two faults of the earlier scripts are fixed: `namemap` now sees a parameter that is passed by keyword and leaves its name, and `docs apply` accepts `*args` worded with its stars. The checker, its rules, its verdicts and the released files are unchanged.
+
 Nothing yet.
 
 ## 1.0.1 (8 December 2026)

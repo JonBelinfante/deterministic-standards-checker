@@ -134,7 +134,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 | Latest release | `v1.1.0` (Bash standard version 8) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.0.1` (Python standard version 2) |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` | `python-standard` |
-| Tests | 1,585; 1,307 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,128; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
+| Tests | 1,585; 1,307 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,208; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
 | Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. | None. |
 
 ## Try it
@@ -203,6 +203,10 @@ All four checkers use the same exit codes.
 
 The option `--format json` gives the same verdict in a machine-readable form (JavaScript Object Notation, JSON). The commands `rules` and `explain RULE-ID` list and describe the rules.
 
+## Fixing Python findings
+
+The checker only judges. For Python, the repository also holds tools that make the mechanical fixes, such as adding the profile line, making imports absolute, renaming one-letter names, moving static methods and laying out docstrings. [python/tools/fixer/README.md](python/tools/fixer/README.md) is the reference for which tool to run for which finding, in what order, and what each one refuses to change. They are used from a clone of this repository. They are not part of the checker file or the plugin, and the other three languages have no such tools.
+
 ## What it enforces
 
 Every rule in the four standards cites its principle (P1 to P8, above). Each flavour covers the following.
@@ -263,7 +267,7 @@ The results for each flavour follow.
 - **Bash.** There are 1,585 tests and 1,307 clauses, with 100 per cent line and branch coverage of the package. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9. Other Python versions and Git Bash on Windows are covered by reasoning, not by regular runs.
 - **Dockerfile.** There are 482 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. It is cross-checked with `docker buildx build --check`. Validation on real public Dockerfiles is still to do.
 - **Docker Compose.** There are 450 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
-- **Python.** There are 1,128 tests and 2,242 Python clauses, with 100 per cent line and branch coverage of the package. Four reference files conform to all 189 Python rules. A corpus of 269 files behaves as recorded, and the checker's own code, tools and tests conform to its standard. A planted secret appears in no output. Validation on real public files is still to do.
+- **Python.** There are 1,208 tests and 2,242 Python clauses, with 100 per cent line and branch coverage of the package. Four reference files conform to all 189 Python rules. A corpus of 269 files behaves as recorded, and the checker's own code, tools and tests conform to its standard. A planted secret appears in no output. Validation on real public files is still to do.
 
 Bash, Compose and Dockerfile each have a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md). Python has no Definition of Done yet; its [delivery plan](python/docs/design/python-checker-delivery-plan.md) records what is built and what is still to do.
 

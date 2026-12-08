@@ -41,10 +41,17 @@ jobs:
           echo "tag ${TAG}, checker ${checker}"
           test "${checker}" = "${version}"
           python3 -B -m tools.bump_version --check
+      - name: Install the pinned black, which the tests of tools/fixer need
+        # A tag from before the fixers has no list: the on-demand rebuild of such a tag must still run.
+        run: |
+          if test -f tools/fixer/requirements.txt; then
+            python3 -m pip install --require-hashes --only-binary :all: -r tools/fixer/requirements.txt
+          fi
       - name: Tests, coverage and the reference files
         run: |
           make py-test PYTHON=python3
           make py-branch PYTHON=python3
+          if test -d tools/fixer; then make py-fixer-branch PYTHON=python3; fi
           make py-run PYTHON=python3
       - name: Build the checker and the plugin
         run: |
