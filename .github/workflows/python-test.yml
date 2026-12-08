@@ -42,7 +42,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the pinned black, which the tests of tools/fixer need
-        run: python3 -m pip install --require-hashes --only-binary :all: -r tools/fixer/requirements.txt
+        run: |
+          python3 -m pip install --require-hashes --only-binary :all: -r tools/fixer/requirements.txt
       - name: Test the Python checker
         run: make py-test PYTHON=python3
       - name: No function is over a complexity of 8
