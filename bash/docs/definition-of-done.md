@@ -77,7 +77,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 
 | ID | Criterion in brief | Evidence | Status |
 |---|---|---|---|
-| AC1 | Identical bytes on repeat, shuffled files, two systems and interpreters | `SameBytes` in `tests/test_determinism.py`; CI on Ubuntu and macOS with Python 3.9 and 3.13; the build compared twice | Met |
+| AC1 | Identical bytes on repeat, shuffled files, two systems and interpreters | `SameBytes` in `tests/test_determinism.py`; CI on Ubuntu and macOS with Python 3.9; the build compared twice | Met |
 | AC2 | Unchanged by locale, folder, environment, host and time | `tests/test_determinism.py` | Met |
 | AC3 | No network; no file outside the inputs and the one named trail file | `NothingIsRun` in `tests/test_safety.py`; `tests/test_architecture_determinism.py` bans the modules | Met |
 | AC4 | Line endings and encodings handled on purpose | `tests/test_determinism.py` (`LineEndingsAndEncodings`), `tests/test_every_rule_input.py` | Met |
@@ -131,7 +131,7 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 |---|---|---|
 | 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
 | 2 | **Clean-runner rebuild of `v1.0.0`.** Done: `release.yml` run on 29 November 2026 on a clean runner passed (`gh workflow run release.yml -f tag=v1.0.0`). | Closed. |
-| 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 and 3.13 on Ubuntu and macOS. Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
+| 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 on Ubuntu and macOS (it also ran 3.13 on the date of verification). Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
 | 4 | **AC18** | Closed on 29 November 2026: the changelog check runs in CI. |
 | 5 | **The path of `release.yml` that creates a Release itself.** | Closed on 29 November 2026: run in a throwaway repository with no Release present, it created one with the same `bashcheck.pyz` checksum. It then made the title "1.0.0" and attached no `LICENSE` or `NOTICE`; the workflows of all three flavours now title the Release like `release.py` and attach both files. That change passes a syntax check and has not been run end to end. |
 | 6 | **Fix wording** is not checked against the standard by machine. | Tried on 29 November 2026 and not built as a test: 123 of 170 Bash fix texts contain code, but most snippets are keywords or placeholders, and some show the wrong form on purpose. Of the 53 complete, recommended Bash snippets, put on one line of a conforming script, 41 drew findings, almost all for their context (an undefined variable, a command not listed in `Requires`, an unused variable, the position of a `source` or `trap`). A machine cannot tell these from a real conflict without a hand-written context for each snippet. The worked examples that the skills teach are already tested to conform. A curated list of snippets with their context would make it a real check. |

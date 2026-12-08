@@ -126,6 +126,34 @@ def check_state(branch: str) -> tuple[bool, str]:
     return bool(counts.get("pass")) and set(counts) <= PASSING, text
 
 
+def settled_state(branch: str, attempts: int = 6,
+                  pause: int = 30) -> tuple[bool, str]:
+    """Wait until the checks are finished and the list stops changing.
+
+    A dependent job is registered only after the job it needs ends, so
+    the watch can return before every check is listed. Two readings, a
+    pause apart, must agree and hold nothing pending.
+
+    Args:
+        branch: The pull request, or its branch.
+        attempts: How many times to watch.
+        pause: The seconds between the two readings.
+
+    Returns:
+        Whether they passed, and a summary of the counts. They have not
+        passed if they never settled.
+    """
+    text = ""
+    for _ in range(attempts):
+        wait_for_checks(branch)
+        first = check_state(branch)
+        time.sleep(pause)
+        passed, text = check_state(branch)
+        if first == (passed, text) and "pending" not in text:
+            return passed, text
+    return False, text
+
+
 def commit_staged(title: str, branch: str, *, stage_all: bool) -> None:
     """Commit what is staged, or refuse when changes are not staged.
 
@@ -209,8 +237,7 @@ def ship(title: str, body: str, *, stage_all: bool,
     address = pull_request(branch, title, body)
     print(f"pull request: {address}")
     print("waiting for the checks")
-    wait_for_checks(address)
-    passed, text = check_state(address)
+    passed, text = settled_state(address)
     print(f"checks: {text}")
     if not passed:
         raise ShipError("a check failed or did not finish: not merging")
