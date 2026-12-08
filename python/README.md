@@ -22,7 +22,7 @@ Python 3.12 or later. No other tool is needed at run time.
 [Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (tags `python-vX.Y.Z`):
 
 ```
-v=1.0.0
+v=1.0.1
 base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/python-v$v
 curl -fLO "$base/pythoncheck.pyz" -O "$base/pythoncheck.pyz.sha256"
 shasum -a 256 -c pythoncheck.pyz.sha256
