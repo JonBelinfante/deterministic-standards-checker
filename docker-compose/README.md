@@ -18,6 +18,28 @@ never judges whether the application works. Pass or fail only: there is no warni
 
 Python 3.9 or later. No other tool is needed at run time.
 
+**Download** the single file and its checksum. Set `v` to the version you want, from the
+[Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (tags `compose-vX.Y.Z`):
+
+```
+v=X.Y.Z   # put the version here, for example 1.2.3
+base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/compose-v$v
+curl -fLO "$base/composecheck.pyz" -O "$base/composecheck.pyz.sha256"
+shasum -a 256 -c composecheck.pyz.sha256
+```
+
+On Linux, `sha256sum -c` does the same as `shasum -a 256 -c`.
+
+**Where the file is.** There are two ways to get it, and the commands below say `composecheck.pyz` for either:
+
+- **Downloaded:** in the folder where you ran `curl`.
+- **Built from a clone of this repository:** `make py-build`, run in `docker-compose/`, writes `docker-compose/dist/composecheck.pyz`. The
+  `dist/` folder is not in git, so a fresh clone does not have it until you build.
+
+From any other folder, give the full path, for example `python3 -I /path/to/deterministic-standards-checker/docker-compose/dist/composecheck.pyz`.
+
+**Run it:**
+
 ```
 python3 -I composecheck.pyz check --root DIR FILE...
 python3 -I composecheck.pyz check --root DIR --env-file SHARED.env --format json FILE...

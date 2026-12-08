@@ -41,9 +41,9 @@ Steps 2 to 6 are `make ship-release VERSION=1.1.0` (add `FLAGS="--dry-run"` to s
 
 | Change | Raise |
 |---|---|
-| The Bash standard changes: a rule is added, removed or changed, or the baseline moves (its version goes up by one). | the minor number (0.3.0 to 1.1.0) |
+| The Bash standard changes: a rule is added, removed or changed, or the baseline moves (its version goes up by one). | the minor number (1.2.3 to 1.3.0) |
 | A new feature of the command line or the plugin, with no change to the standard | the minor number |
-| A fix, or tooling, documents or tests, with no change to any verdict | the patch number (1.1.0 to 0.4.1) |
+| A fix, or tooling, documents or tests, with no change to any verdict | the patch number (1.2.3 to 1.2.4) |
 | An incompatible change to the command line, the verdict format or the exit codes (not used before 1.0) | the major number |
 
 This is the rule that has been followed so far. The owner can change it.

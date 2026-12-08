@@ -168,7 +168,7 @@ def wait_for_run(workflow: str, sha: str, event: str = "push",
     if done.returncode != 0:
         raise ShipReleaseError(
             f"{workflow} did not succeed for commit {sha[:SHOWN]}:\n"
-            f"{done.stdout[-TAIL:]}"
+            f"{done.stdout[-TAIL:]}{done.stderr[-TAIL:]}"
         )
 
 
