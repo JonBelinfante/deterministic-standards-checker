@@ -17,6 +17,28 @@ Checks a Dockerfile against the Dockerfile standard (`docs/dockerfile-standard.m
 
 Python 3.9 or later. No other tool is needed at run time.
 
+**Download** the single file and its checksum. Set `v` to the version you want, from the
+[Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (tags `dockerfile-vX.Y.Z`):
+
+```
+v=X.Y.Z   # put the version here, for example 1.2.3
+base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/dockerfile-v$v
+curl -fLO "$base/dockerfilecheck.pyz" -O "$base/dockerfilecheck.pyz.sha256"
+shasum -a 256 -c dockerfilecheck.pyz.sha256
+```
+
+On Linux, `sha256sum -c` does the same as `shasum -a 256 -c`.
+
+**Where the file is.** There are two ways to get it, and the commands below say `dockerfilecheck.pyz` for either:
+
+- **Downloaded:** in the folder where you ran `curl`.
+- **Built from a clone of this repository:** `make py-build`, run in `docker/`, writes `docker/dist/dockerfilecheck.pyz`. The
+  `dist/` folder is not in git, so a fresh clone does not have it until you build.
+
+From any other folder, give the full path, for example `python3 -I /path/to/deterministic-standards-checker/docker/dist/dockerfilecheck.pyz`.
+
+**Run it:**
+
 ```
 python3 -I dockerfilecheck.pyz check --root DIR FILE...
 python3 -I dockerfilecheck.pyz check --root DIR --format json FILE...

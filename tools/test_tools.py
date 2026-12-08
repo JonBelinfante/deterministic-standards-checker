@@ -460,6 +460,18 @@ class TheShipRelease(unittest.TestCase):
         ):
             ship_release.wait_for_run("ci.yml", "abc")
 
+    def test_a_failed_watch_keeps_what_it_said_on_stderr(self):
+        failed = subprocess.CompletedProcess([], 1, "", "HTTP 502")
+        with (
+            mock.patch.object(ship_release, "run",
+                              return_value='[{"databaseId": 7}]'),
+            mock.patch.object(ship_release.subprocess, "run",
+                              return_value=failed),
+            self.assertRaisesRegex(ship_release.ShipReleaseError,
+                                   "HTTP 502"),
+        ):
+            ship_release.wait_for_run("ci.yml", "abc")
+
     def test_a_command_that_fails_is_refused(self):
         with self.assertRaises(ship_release.ShipReleaseError):
             ship_release.run(["python3", "-c", "raise SystemExit(3)"])

@@ -40,7 +40,18 @@ python3 -m bashcheck version
 
 **Settings.** `--config FILE` takes one `name = integer` per line, with `#` comments. The eleven names are the limits in section 4 of the [standard](docs/bash-standard.md) (`max_line_length`, `max_function_lines`, `max_nesting_depth`, `max_list_chain`, `max_pipeline_stages`, `max_file_lines`, `max_elif_branches`, `max_heredoc_lines`, `max_function_params`, `max_small_lines`, `max_medium_lines`). An unknown or repeated name is an error. Settings cannot enable, disable or change a rule.
 
-**The single file.**
+**The single file.** Download it with its checksum. Set `v` to a version from the
+[Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (Bash tags are `vX.Y.Z`):
+
+```
+v=X.Y.Z   # put the version here, for example 1.2.3
+base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/v$v
+curl -fLO "$base/bashcheck.pyz" -O "$base/bashcheck.pyz.sha256"
+shasum -a 256 -c bashcheck.pyz.sha256
+python3 -I bashcheck.pyz check --root DIR FILE...
+```
+
+Or build it from a clone, in `bash/`. The `dist/` folder is not in git:
 
 ```
 make py-build           # writes dist/bashcheck.pyz and dist/bashcheck.pyz.sha256
