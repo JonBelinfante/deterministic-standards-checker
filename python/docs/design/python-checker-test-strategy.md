@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Version 2.0, 5 December 2026. This describes the tests as built. It replaces version 1.0 of 30 November 2026, which was written before any code. Owner and approver: Jon Belinfante. On 7 December 2026 the suite held 1,127 tests, and coverage was 100 per cent of 1,296 branch arcs and 6,587 lines.
+Version 2.0, 5 December 2026. This describes the tests as built. It replaces version 1.0 of 30 November 2026, which was written before any code. Owner and approver: Jon Belinfante. On 8 December 2026 the suite held 1,128 tests, and coverage was 100 per cent of 1,296 branch arcs and 6,587 lines.
 
 This strategy follows the Bash test strategy (`bash/docs/design/bash-checker-test-strategy.md`), the Compose test strategy (`docker-compose/docs/design/compose-checker-test-strategy.md`) and the Dockerfile test strategy (`docker/docs/design/dockerfile-checker-test-strategy.md`). The design is [python-checker-solution-design.md](python-checker-solution-design.md) and the rules are in [python-standard.md](../python-standard.md). Pass or fail only: there are no warnings in the tests.
 
@@ -228,10 +228,10 @@ flowchart BT
     U["Unit: modules and rule families (814 tests)"] --> G["Rule, golden (20)"]
     G --> I["Integration (117)"]
     I --> S["System (58)"]
-    S --> D["Delivery: single file, release tools, plugin (95)"]
+    S --> D["Delivery: single file, release tools, plugin (96)"]
 ```
 
-Beside the pyramid: the own-standard tests (9) and the architecture tests (14). In all, 1,127 tests.
+Beside the pyramid: the own-standard tests (9) and the architecture tests (14). In all, 1,128 tests.
 
 | Level | What it proves | Where |
 |---|---|---|

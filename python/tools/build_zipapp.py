@@ -26,8 +26,16 @@ ARCHIVE = "pythoncheck.pyz"
 CHECKSUM = ".sha256"
 ENCODING = "utf-8"
 SHEBANG = b"#!/usr/bin/env python3\n"
+# The entry refuses an older interpreter before it imports the package,
+# which such an interpreter cannot load.
 MAIN = (
-    b"import sys\n\nfrom pythoncheck.cli import main\n\n"
+    b"import sys\n\n"
+    b"if sys.version_info < (3, 12):\n"
+    b"    sys.stderr.write('pythoncheck: Python 3.12 or later is needed, '\n"
+    b"                     'this is %d.%d: no verdict\\n'\n"
+    b"                     % tuple(sys.version_info[:2]))\n"
+    b"    sys.exit(3)\n\n"
+    b"from pythoncheck.cli import main\n\n"
     b"sys.exit(main(sys.argv[1:]))\n"
 )
 KEEP = (".py", ".json")
