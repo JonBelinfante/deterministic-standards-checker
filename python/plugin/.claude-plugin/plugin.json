@@ -1,7 +1,7 @@
 {
   "name": "python-standard",
   "description": "Write Python to the house standard and check it with a deterministic checker: a skill that explains the standard, a skill that runs the checker and guides the fixes, and an optional hook.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": {
     "name": "Jon Belinfante"
   }
