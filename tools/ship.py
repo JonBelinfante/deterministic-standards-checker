@@ -130,9 +130,9 @@ def settled_state(branch: str, attempts: int = 6,
                   pause: int = 30) -> tuple[bool, str]:
     """Wait until the checks are finished and the list stops changing.
 
-    A job that depends on another is registered only after that one ends,
-    so the watch can return before every check is listed. Two readings,
-    a pause apart, must agree and hold nothing pending.
+    A dependent job is registered only after the job it needs ends, so
+    the watch can return before every check is listed. Two readings, a
+    pause apart, must agree and hold nothing pending.
 
     Args:
         branch: The pull request, or its branch.

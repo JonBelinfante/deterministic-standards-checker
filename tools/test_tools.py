@@ -172,34 +172,6 @@ class TheShip(unittest.TestCase):
             watched = ship.wait_for_checks("b", attempts=3, pause=1)
         self.assertEqual(watched.returncode, 0)
 
-    def settle(self, *readings):
-        """Settle on checks that read as given, one reading after another.
-
-        Args:
-            *readings: What each reading of the checks answers.
-
-        Returns:
-            What `ship.settled_state` returns.
-        """
-        with (
-            mock.patch.object(ship, "wait_for_checks"),
-            mock.patch.object(ship, "check_state", side_effect=readings),
-            mock.patch.object(ship.time, "sleep"),
-        ):
-            return ship.settled_state("b", attempts=2, pause=1)
-
-    def test_a_check_registered_late_is_waited_for(self):
-        early = (True, "2 pass")
-        pending = (False, "1 pending, 2 pass")
-        done = (True, "3 pass")
-        self.assertEqual(self.settle(early, pending, done, done), done)
-
-    def test_checks_that_never_settle_have_not_passed(self):
-        early = (True, "2 pass")
-        later = (True, "3 pass")
-        self.assertEqual(self.settle(early, later, early, later),
-                         (False, "3 pass"))
-
     def test_it_refuses_to_run_on_main(self):
         with (
             mock.patch.object(ship, "run", return_value="main"),
@@ -314,6 +286,36 @@ class TheShip(unittest.TestCase):
         self.assertEqual(
             ship.run(["python3", "-c", "raise SystemExit(3)"],
                      check=False), "")
+
+
+class TheSettling(unittest.TestCase):
+    def settle(self, *readings):
+        """Settle on checks that give these readings in turn.
+
+        Args:
+            *readings: What each reading of the checks answers.
+
+        Returns:
+            What `ship.settled_state` returns.
+        """
+        with (
+            mock.patch.object(ship, "wait_for_checks"),
+            mock.patch.object(ship, "check_state", side_effect=readings),
+            mock.patch.object(ship.time, "sleep"),
+        ):
+            return ship.settled_state("b", attempts=2, pause=1)
+
+    def test_a_check_registered_late_is_waited_for(self):
+        early = (True, "2 pass")
+        pending = (False, "1 pending, 2 pass")
+        done = (True, "3 pass")
+        self.assertEqual(self.settle(early, pending, done, done), done)
+
+    def test_checks_that_never_settle_have_not_passed(self):
+        early = (True, "2 pass")
+        later = (True, "3 pass")
+        self.assertEqual(self.settle(early, later, early, later),
+                         (False, "3 pass"))
 
 
 class TheShipRelease(unittest.TestCase):
