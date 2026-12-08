@@ -4,6 +4,10 @@ Each entry says what changed and why. A change to a golden result needs an entry
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0.1 (8 December 2026)
+
 - **Fixed: an interpreter older than Python 3.12 gets a message and exit 3, with no verdict** (approved by Jon, 8 December 2026). `pythoncheck.pyz` stopped with an `ImportError` traceback and exit code 1, which means that a file does not conform. No rule, verdict or golden result changes.
 
 ## 1.0.0 (7 December 2026)
