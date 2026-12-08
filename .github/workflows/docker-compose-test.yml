@@ -8,10 +8,10 @@ name: docker-compose-test
 
 on:
   pull_request:
-    paths: ["docker-compose/**", "vendor/**", ".github/workflows/docker-compose-test.yml"]
+    paths: ["docker-compose/**", "!docker-compose/docs/design/**", "vendor/**", ".github/workflows/docker-compose-test.yml"]
   push:
     branches: [main]
-    paths: ["docker-compose/**", "vendor/**", ".github/workflows/docker-compose-test.yml"]
+    paths: ["docker-compose/**", "!docker-compose/docs/design/**", "vendor/**", ".github/workflows/docker-compose-test.yml"]
   workflow_dispatch:
 
 concurrency:
