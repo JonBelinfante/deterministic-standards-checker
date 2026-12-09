@@ -32,5 +32,9 @@ jobs:
           python-version: |
             3.12
             3.9
+      - name: Install the pinned black, which a test of tools/t.py needs
+        run: |
+          python3.12 -m pip install --require-hashes --only-binary :all: -r python/tools/fixer/requirements.txt
+          python3.12 -c 'import sysconfig; print(sysconfig.get_path("scripts"))' >> "$GITHUB_PATH"
       - name: Test the tools
         run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity tools.test_vendored tools.test_changelog_check
