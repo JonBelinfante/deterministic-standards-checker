@@ -146,7 +146,6 @@ These shape every design choice. Treat a violation as a defect.
 
 - **No guard against new findings.** Only `python/` has a test that fails on a new Python-standard finding (`python/tests/test_own_standard.py`). Nothing stops one in the other folders.
 - **Python validation.** Validation on real public files (D-2) waits for Jon.
-- **Local tidy-up.** The worktrees `../checker-wt-trials` and `../checker-wt-sec011` and their merged branches can be removed.
 
 ## Open items
 
