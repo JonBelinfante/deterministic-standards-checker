@@ -1,7 +1,7 @@
 # Bash checker: crash, temp-file and interactive-script remediation plan
 
 Branch: `feature/bash-interactive-and-crash-fixes`. Scope: `bash/` only. Nothing under `docker-compose/`, `docker/` or `python/` changes.
-Trigger: the review of `mac_cleanup.sh` (9 December 2026). Status: T1 to T9 done on the branch (1,619 tests, 100 per cent coverage); uncommitted, for Jon to review. Rule and standard changes (T3, T4, T5) need Jon's approval and a CHANGELOG entry (Bash decision 010, AC18).
+Trigger: the review of `mac_cleanup.sh` (9 December 2026). Status: T1 to T9 done, merged (PR #33) and released as 1.2.0 on 10 December 2026 (1,625 tests, 100 per cent coverage). Rule and standard changes (T3, T4, T5) need Jon's approval and a CHANGELOG entry (Bash decision 010, AC18).
 
 ## Findings that drive the plan
 
@@ -66,7 +66,7 @@ Order matters: T1 and T2 are defects and go first. T3 to T6 each need an agreed 
 - **Done when:** counts quoted in the documents match a fresh run; no document describes removed behaviour; a reader can follow the definition of done from a clean checkout; Jon has reviewed the diff of the standard.
 
 ### T9. Close-out
-- **Objective:** the branch is ready for Jon to review and, when he asks, to release.
+- **Objective:** the branch is ready for Jon to review and, when he asks, to release. Done: merged and released as 1.2.0.
 - **Expectations:** `bash/CHANGELOG.md` (every golden change, AC18), `bash/README.md`, root `README.md` and `CLAUDE.md` current (the "Current state" table, counts and the gaps list). Full suite, `make py-branch` at 100 per cent, `make py-run` and the comfort corpus run, and the results reported as they are. No commit until Jon asks; release only when Jon asks.
 
 ## Proposed order and checkpoints
