@@ -4,6 +4,10 @@ Every change to a golden result is recorded here with what changed and why (PRD 
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.2.0 (10 December 2026)
+
 - **Fixed: BSH-ERR-004 no longer fails with an internal error when the statement after a `mktemp` is compound** (`for`, `while`, `if`, `case`, a group and so on). It read the assignments of the next statement as if it were always a simple command. Found on 9 December 2026 when checking `mac_cleanup.sh`; an internal error gives exit 3 and no verdict. A `mktemp` followed by a compound statement is now judged like any other: marked for cleanup on the next statement it passes, otherwise it is reported. One new clause (ERR-004.c14, 1,308 clauses), with a passing and a failing sample.
 
 - **Changed: a rule that fails inside the checker no longer hides the other rules** (decision 028, approved by Jon on 9 December 2026). Before, such a rule stopped the run with exit 3, no output and a message on standard error. Now the other rules still run and their findings are printed, each file with a failure ends with a `NO VERDICT` line that names the rule, the error and where it was raised, and the JSON form has `"result": "incomplete"` and a `ruleFailures` list for the file. The exit code stays 3, no trail is written, and a run without a failure has the same output as before. A time-limit stop is unchanged (decision 015). No verdict on a complete run changed.
