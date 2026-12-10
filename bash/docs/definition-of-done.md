@@ -152,4 +152,4 @@ Items 3, 6, 7 and 8 are deferred by Jon's decision of 29 November 2026 (see [Rep
 | Verified against | release `v1.2.0`, 10 December 2026 |
 | Result | every requirement is Met or Not applicable |
 | Owner's decision on the open items | |
-| Signed | Jon Belinfante, date: |
+| Signed | Jon Belinfante, date: 10 December 2026 (version 1.2.0) |
