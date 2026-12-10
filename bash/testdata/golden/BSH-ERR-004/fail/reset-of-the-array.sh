@@ -1,0 +1,2 @@
+declare -a CLEANUP_PATHS=()
+CLEANUP_PATHS=()

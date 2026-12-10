@@ -1,0 +1,5 @@
+INT-004.c1	`paint` is the way to write colour.	paint-only	escape-sequence
+INT-004.c2	An escape sequence in the text of a word is reported.	paint-only	escape-sequence
+INT-004.c3	An escape sequence in `$'...'` is reported.	paint-only	ansi-c-quote
+INT-004.c4	`tput` with a colour or a style is reported.	paint-only	tput-colour
+INT-004.c5	`tput` for something else, such as `cols`, is not colour.	tput-cols-is-not-colour	tput-colour

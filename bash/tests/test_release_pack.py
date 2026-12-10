@@ -74,8 +74,8 @@ class TheReleasePack(unittest.TestCase):
             records = [json.loads(line) for line in handle]
         self.assertEqual(records[0]["record"], "run")
         self.assertEqual(
-            sum(1 for record in records if record["record"] == "file"), 6
-        )  # five scripts and runtime.sh
+            sum(1 for record in records if record["record"] == "file"), 8
+        )  # six scripts, runtime.sh and interactive.sh
         self.assertEqual(records[-1]["record"], "result")
 
     def test_the_trail_is_the_same_each_time(self):

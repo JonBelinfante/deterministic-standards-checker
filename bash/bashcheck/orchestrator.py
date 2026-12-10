@@ -17,6 +17,8 @@ from __future__ import annotations
 
 __all__ = ["InternalError", "Orchestrator", "SetupError"]
 
+from pathlib import PurePath
+import traceback
 from typing import Callable
 
 from bashcheck.catalogue import Catalogue
@@ -33,9 +35,11 @@ from bashcheck.verdict import (
     NOT_APPLICABLE,
     NOTHING_TO_CHECK,
     OUTSIDE_TIER,
+    FileFacts,
     FileVerdict,
     Finding,
     Identity,
+    RuleFailure,
     RuleRecord,
     Verdict,
 )
@@ -46,11 +50,43 @@ class SetupError(Exception):
     """The rule set is not valid."""
 
 
-class InternalError(Exception):
-    """A rule failed to finish.
+class RuleFailedError(Exception):
+    """A rule raised an error; `_judge` records it (decision 028).
 
-    It is never turned into a pass (PRD F4): the caller reports it.
+    Attributes:
+        failure: What failed.
     """
+
+    def __init__(self, failure: RuleFailure) -> None:
+        """Keep what failed.
+
+        Args:
+            failure: What failed.
+        """
+        super().__init__(failure.sentence())
+        self.failure = failure
+
+
+class InternalError(Exception):
+    """The run cannot give a verdict: a file took too long.
+
+    It is never turned into a pass (PRD F4): the caller reports it. A
+    rule that fails is not this: the run goes on and the failure is
+    recorded in the verdict (decision 028).
+    """
+
+
+def _raised_at(error: Exception) -> str:
+    """Say where an error was raised.
+
+    Args:
+        error: The error.
+
+    Returns:
+        The module and line, for example `err.py:241`.
+    """
+    last = traceback.extract_tb(error.__traceback__)[-1]
+    return f"{PurePath(last.filename).name}:{last.lineno}"
 
 
 def _applies_to_tier(scope: str, tier: str | None) -> bool:
@@ -135,7 +171,7 @@ class Orchestrator:
             The verdict.
 
         Raises:
-            InternalError: A rule failed, or a file took too long.
+            InternalError: A file took too long.
         """
         cat = self.catalogue
         verdict = Verdict(
@@ -167,7 +203,7 @@ class Orchestrator:
             The verdict on the file.
 
         Raises:
-            InternalError: A rule failed, or the file took too long.
+            InternalError: The file took too long.
         """
         deadline = self.new_deadline()
         source.checkpoint = deadline.check
@@ -196,9 +232,11 @@ class Orchestrator:
         file = FileVerdict(
             path=source.path,
             tier=tier,
-            sha256=source.sha256,
-            size=len(source.raw),
-            parsed=source.outline is not None,
+            facts=FileFacts(
+                sha256=source.sha256,
+                size=len(source.raw),
+                parsed=source.outline is not None,
+            ),
         )
         staged: list[tuple[int, Finding]] = []
         for rule in self.rules:
@@ -232,7 +270,11 @@ class Orchestrator:
         info = self.catalogue.rule(rule.rule_id)
         if not _applies_to_tier(info.tiers, tier):
             return _set_aside(file, rule.rule_id, info.stage, OUTSIDE_TIER)
-        outcome = self._run(rule, source)
+        try:
+            outcome = self._run(rule, source)
+        except RuleFailedError as failed:
+            file.rule_failures.append(failed.failure)
+            return []
         if not outcome.applicable:
             reason = NO_TREE if source.outline is None else NOTHING_TO_CHECK
             return _set_aside(file, rule.rule_id, info.stage, reason)
@@ -253,6 +295,10 @@ class Orchestrator:
     def _run(self, rule: Rule, source: SourceFile):
         """Run the check of one rule.
 
+        A rule that raises an error is recorded as a failure and the
+        other rules still run (decision 028); it is never read as a
+        pass.
+
         Args:
             rule: The rule.
             source: The file being judged.
@@ -261,7 +307,7 @@ class Orchestrator:
             The outcome.
 
         Raises:
-            InternalError: The rule raised an error.
+            RuleFailedError: The rule raised an error.
             TimeLimitError: The file took too long.
         """
         try:
@@ -271,10 +317,12 @@ class Orchestrator:
             # allowed.
             raise
         except Exception as error:
-            # A defect in one rule must never be read as a pass.
-            raise InternalError(
-                f"rule {rule.rule_id} failed on {source.path}: "
-                f"{type(error).__name__}: {error}"
+            raise RuleFailedError(
+                RuleFailure(
+                    rule.rule_id,
+                    f"{type(error).__name__}: {error}",
+                    _raised_at(error),
+                )
             ) from error
 
     def _finding(self, rule: Rule, found: RuleFinding) -> Finding:

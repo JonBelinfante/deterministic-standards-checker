@@ -1,0 +1,5 @@
+INT-002.c1	`ask` and `confirm` are the way to ask.	ask-and-confirm	read-p
+INT-002.c2	A `read` of a file or a here-string for data is not a prompt.	a-data-read-is-not-a-prompt	read-p
+INT-002.c3	`read -p` is reported.	ask-and-confirm	read-p
+INT-002.c4	`select` is reported.	ask-and-confirm	select-menu
+INT-002.c5	The word `/dev/tty` is reported.	ask-and-confirm	terminal

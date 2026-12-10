@@ -25,6 +25,7 @@ from bashcheck.sources import SourceFile
 
 FIELD_NAMES = (
     "script-kind",
+    "Interactive",
     "Purpose",
     "Usage",
     "Requires",
@@ -34,7 +35,7 @@ FIELD_NAMES = (
 _FIELD = re.compile(
     r"""
     ^\#\s*
-    (script-kind|Purpose|Usage|Requires|Depends|Exit[ ]codes)
+    (script-kind|Interactive|Purpose|Usage|Requires|Depends|Exit[ ]codes)
     :[ \t]*(.*?)[ \t]*$
     """,
     re.VERBOSE,
@@ -93,6 +94,15 @@ class Header:
         """
         entry = self.field("script-kind")
         return entry.value if entry else None
+
+    @property
+    def interactive(self) -> Field | None:
+        """The `Interactive:` line, or None if there is none.
+
+        Returns:
+            The field, or None.
+        """
+        return self.field("Interactive")
 
     @property
     def requires(self) -> list[str] | None:

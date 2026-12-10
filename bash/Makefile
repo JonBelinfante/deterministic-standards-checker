@@ -6,7 +6,7 @@ COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtr
 
 LOGS ?= logs
 
-.PHONY: ship-release py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-release plugin-build plugin-install release bump versions
+.PHONY: ship-release py-test py-test-log py-run py-docs py-coverage py-branch py-build release-check py-release plugin-build plugin-compare plugin-install release bump versions
 
 # All Python tests: unit, golden, determinism, safety, architecture.
 py-test:
@@ -51,6 +51,11 @@ py-release: py-test py-branch py-run py-build release-check plugin-build
 # The Claude plugin (decision 019): dist/plugin/ is a marketplace holding the plugin, with the checker built into it.
 plugin-build:
 	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# AC16: the plugin and the plain checker file give the same bytes on every folder of samples (about 3 minutes).
+# Before a release: make plugin-compare, or with the Release file: python3 -B -m tools.plugin_compare --checker FILE
+plugin-compare:
+	$(PYTHON) -B -m tools.plugin_compare
 
 # Install the plugin into Claude Code (marketplace under $$HOME/.claude/local-marketplaces/bashcheck) and verify it
 # (decision 026). By hand instead: python3 -B -m tools.build_plugin --install [DIR], then add the marketplace in Claude Code.

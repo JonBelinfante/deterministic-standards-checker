@@ -74,6 +74,12 @@ CLAUSES = [
     ),
     (
         SEC_001, 0,
+        "`mktemp -u`, which only makes up a name, is reported.",
+        TEMPLATE,
+        "dry-run-name",
+    ),
+    (
+        SEC_001, 0,
         "A template that does not end in the X characters is reported.",
         TEMPLATE,
         "template-that-does-not-end-in-x",

@@ -48,10 +48,12 @@ from bashcheck.rules.fmt_spacing import Fmt006, Fmt007, Fmt008
 from bashcheck.rules.fun import Fun001, Fun002, Fun003, Fun004
 from bashcheck.rules.hdc import Hdc001, Hdc002, Hdc003, Hdc004, Hdc005
 from bashcheck.rules.hdr import Hdr001, Hdr002, Hdr003, Hdr004, Hdr005
+from bashcheck.rules.int_prompts import Int001, Int002, Int003, Int004, Int005
 from bashcheck.rules.lay import Lay001, Lay002
 from bashcheck.rules.lay_chains import Lay008, Lay009, Lay010, Lay011
 from bashcheck.rules.lay_limits import Lay003, Lay004, Lay005, Lay006, Lay007
 from bashcheck.rules.lib import Lib001, Lib002, Lib003
+from bashcheck.rules.lib_interactive import Lib006, Lib007
 from bashcheck.rules.lib_runtime import Lib004, Lib005
 from bashcheck.rules.loc import Loc001
 from bashcheck.rules.nam import (
@@ -154,6 +156,13 @@ RULE_CLASSES = [
     Lib003,
     Lib004,
     Lib005,
+    Lib006,
+    Lib007,
+    Int001,
+    Int002,
+    Int003,
+    Int004,
+    Int005,
     Doc001,
     Nam001,
     Nam002,

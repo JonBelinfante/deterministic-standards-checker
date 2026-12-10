@@ -13,9 +13,9 @@
 
 <!-- tocstop -->
 
-The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 170 rules in 29 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
+The Bash flavour of the [deterministic standards checker](../README.md). It judges whether a Bash script is written to the [Bash standard](docs/bash-standard.md): 177 rules in 30 families, each tied to a principle in the [constitution](../docs/deterministic-standards-constitution.md). It never runs the script and never judges whether it works.
 
-Version 1.1.0 · Bash standard version 8 · constitution version 1 · Python 3.9 or later, standard library only.
+Version 1.1.0 · Bash standard version 9 · constitution version 1 · Python 3.9 or later, standard library only.
 
 ## Use
 
@@ -34,9 +34,9 @@ python3 -m bashcheck version
 - Exit codes: `0` every file conforms, `1` at least one does not, `2` usage or input error, `3` internal error. A file that takes longer than 5 seconds to check is also an internal error and gets no verdict.
 - You choose which files to check. The checker does not guess file types or search for files.
 
-**The verdict.** Each finding has the file, line and column, the rule identifier (ID), the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 8". The JavaScript Object Notation (JSON) form carries the same fields.
+**The verdict.** Each finding has the file, line and column, the rule identifier (ID), the principle, what was found, why it matters and how to fix it. The header names the checker, its version, the standard version, the constitution version and the input list. A passing file reads "conforms to the Bash standard, version 9". The JavaScript Object Notation (JSON) form carries the same fields.
 
-**The trail.** `--trail FILE` writes JSON Lines, one record per line. The first record is a `run` record (versions, thresholds, a hash of the rule data). Each file then has a `file` record (its size, its tier, whether it parsed, and its Secure Hash Algorithm 256-bit (SHA-256)) and one `rule` record for each of the 170 rules in ID order. Last, a `result` record includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run. A run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
+**The trail.** `--trail FILE` writes JSON Lines, one record per line. The first record is a `run` record (versions, thresholds, a hash of the rule data). Each file then has a `file` record (its size, its tier, whether it parsed, and its Secure Hash Algorithm 256-bit (SHA-256)) and one `rule` record for each of the 177 rules in ID order. Last, a `result` record includes a hash of the verdict. A rule is `clean`, `findings` (with the line and column of each) or `not-applicable` with a reason: `outside-tier`, `no-tree` (the file does not parse) or `nothing-to-check`. The trail has no time, host, user or absolute path, so the same inputs give the same trail byte for byte. It is written only after a complete run. A run that stops (exit 2 or 3) leaves no trail, and an old one is removed first. A trail that cannot be written is exit 2 and prints no verdict. It never changes the verdict or the exit code. About 160 lines for each file checked.
 
 **Settings.** `--config FILE` takes one `name = integer` per line, with `#` comments. The eleven names are the limits in section 4 of the [standard](docs/bash-standard.md) (`max_line_length`, `max_function_lines`, `max_nesting_depth`, `max_list_chain`, `max_pipeline_stages`, `max_file_lines`, `max_elif_branches`, `max_heredoc_lines`, `max_function_params`, `max_small_lines`, `max_medium_lines`). An unknown or repeated name is an error. Settings cannot enable, disable or change a rule.
 

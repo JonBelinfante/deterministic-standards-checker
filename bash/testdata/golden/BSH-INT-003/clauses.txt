@@ -1,0 +1,5 @@
+INT-003.c1	`confirm "${assume_yes}" 'Question?'` with a `--yes` branch is accepted.	confirm-with-yes	no-yes-option
+INT-003.c2	A script that does not call `confirm` needs no `--yes`.	no-confirm	no-yes-option
+INT-003.c3	A script that calls `confirm` and has no `--yes` branch is reported.	confirm-with-yes	no-yes-option
+INT-003.c4	A first argument that is a fixed word is reported.	confirm-with-yes	fixed-first-argument
+INT-003.c5	A call with one argument is reported.	confirm-with-yes	one-argument

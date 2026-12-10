@@ -15,7 +15,7 @@
 
 <!-- tocstop -->
 
-Version 1.0.0 (release `v1.0.0`, Bash standard version 8). Verified 29 November 2026. Owner and approver: Jon Belinfante.
+Release 1.1.0 plus the branch `feature/bash-interactive-and-crash-fixes` (Bash standard version 9). Numbers re-run on 10 December 2026; the AC16 comparison and the clean-runner builds are those of 29 November 2026 and are repeated at the next release (`make plugin-compare` runs the AC16 comparison). Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -27,9 +27,9 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 
 | Expected | Delivered | Evidence |
 |---|---|---|
-| A Bash standard with rules grouped by family, each with an ID, principle, reason and fix | 170 rules in 29 families, one class per rule, all in `bashcheck/data/rules.json`; the tables of [bash-standard.md](bash-standard.md) are generated from it | `tests/test_catalogue.py`, `tests/test_registry.py`, `tests/test_standard_docs.py`; `make py-docs` leaves no diff |
-| Every rule proved on examples | 1,307 clauses, each with a passing and a failing golden sample (1,412 sample files) | `tests/test_golden.py`, `tests/test_clauses.py` |
-| Whole scripts that conform | Five reference scripts and the `runtime.sh` library pass all 170 rules | `make py-run` reports "rules checked 170 of 170" and every script conforming |
+| A Bash standard with rules grouped by family, each with an ID, principle, reason and fix | 177 rules in 30 families, one class per rule, all in `bashcheck/data/rules.json`; the tables of [bash-standard.md](bash-standard.md) are generated from it | `tests/test_catalogue.py`, `tests/test_registry.py`, `tests/test_standard_docs.py`; `make py-docs` leaves no diff |
+| Every rule proved on examples | 1,355 clauses, each with a passing and a failing golden sample (1,465 sample scripts) | `tests/test_golden.py`, `tests/test_clauses.py` |
+| Whole scripts that conform | Six reference scripts (one interactive) and the libraries `runtime.sh` and `interactive.sh` pass all 177 rules | `make py-run` reports "rules checked 177 of 177" and every script conforming |
 | Awkward real-world shapes | Six sets of hand-written awkward files with reviewed verdicts | `tests/test_snapshots.py` (`tools/snapshot.py` refreshes them) |
 | A command line and verdict contract | `check`, `rules`, `explain`, `version`; text and JSON; exit codes 0, 1, 2, 3; optional `--trail FILE` | `tests/test_cli.py`, `tests/test_verdict.py`, `tests/test_trail.py` |
 | Safe on hostile input | A 5-second limit per file (exit 3, no verdict) and a nesting limit of 64 (fails under PRS-001) | `tests/test_limits.py` |
@@ -42,16 +42,21 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 
 | Gate | Required | Result (29 November 2026) | Command |
 |---|---|---|---|
-| The whole suite | Every test passes, none skipped by the product's state | 1,585 tests pass | `make py-test` |
-| Line coverage of `bashcheck/` | 100 per cent | 11,538 of 11,538 lines | `make py-branch` |
-| Branch coverage of `bashcheck/` | 100 per cent | 2,974 of 2,974 arcs | `make py-branch` |
-| Comfort corpus | No findings | 170 of 170 rules checked, every script conforms | `make py-run` |
+| The whole suite | Every test passes, none skipped by the product's state | 1,625 tests pass | `make py-test` |
+| Line coverage of `bashcheck/` | 100 per cent | 12,032 of 12,032 lines | `make py-branch` |
+| Branch coverage of `bashcheck/` | 100 per cent | 3,083 of 3,083 arcs | `make py-branch` |
+| Comfort corpus | No findings | 177 of 177 rules checked, every script conforms | `make py-run` |
 | Verdict unchanged by a refactor | Byte-identical JSON on every sample | 1,445 sample files identical across the refactor of 27 to 28 November | `tools/refactor_check.py` |
-| Code complexity | No function over 8 | 0 of 1,895 functions over 8 | `python3 tools/complexity.py` |
+| Code complexity | No function over 8 | 0 of 2,304 functions over 8 | `python3 tools/complexity.py` |
 | Rule tables current | The standard matches the data | no diff | `make py-docs` |
 | Reproducible build | The same bytes twice | identical | `make py-build` |
 | Documents current | Counts and versions in the documents are right | pass | `tests/test_docs_current.py`, `make versions` |
-| Release gate | Every level, in order | passed for `v1.0.0` | `make py-release` |
+| Release gate | Every level, in order | passed for `v1.1.0` | `make py-release` |
+| An internal error is never a verdict | A rule that raises leaves `incomplete`, exit 3, no trail, and the other rules still run (AC9, F4) | pass | `tests/test_orchestrator.py`, `tests/test_cli.py`, `tests/test_trail.py` (decision 028) |
+| The crash sweep | Every rule runs on every ordered pair of 37 statement kinds in three places without an internal error (F4, AC12) | pass | `tests/test_crash_sweep.py` |
+| Temporary files are cleaned up | The rules on `CLEANUP_PATHS` and `mktemp` hold, and the sample that leaks fails (P1) | pass | `tests/test_temporary_cleanup.py` (decision 029) |
+| Interactive scripts | The interactive reference script and library pass; each INT and LIB-006/007 clause has its samples (F7, AC13) | pass | `tests/test_golden.py`, `tests/rules/test_interactive.py`, `make py-run` (decision 030) |
+| Report layout is stable | The text groups findings by principle, P1 first; the same bytes on every run; the JSON is unchanged (AC1, AC9) | pass | `tests/test_verdict.py`, `tests/test_determinism.py` (decision 031) |
 
 ## 3. Requirements
 
@@ -92,7 +97,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | AC13 | The comfort corpus passes in full | `tests/test_golden.py` (`ComfortCorpus`); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: Python is outside the Bash standard | N/A |
 | AC15 | Runs on a clean machine with only Python | the single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | Met, by hand |
-| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and compared byte for byte on 29 November 2026: the installed plugin's `bin/check.py` against the checker file of the GitHub Release run as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the release file. 1,445 sample files in 344 runs, 26.7 MB of output, no difference in output or exit code | Met, by hand |
+| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and compared byte for byte (now one command, `make plugin-compare`, `tools/plugin_compare.py`) on 29 November 2026: the installed plugin's `bin/check.py` against the checker file of the GitHub Release run as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the release file. 1,445 sample files in 344 runs, 26.7 MB of output, no difference in output or exit code | Met, by hand |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries `bashcheck.pyz.sha256` | Met |
 | AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py`, `tests/test_trail_*.py` | Met |
@@ -115,7 +120,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 
 | Level of the [test strategy](design/bash-checker-test-strategy.md) | Planned | Done |
 |---|---|---|
-| Rule: a passing and a failing sample per clause (section 4) | every clause of 170 rules | 1,307 clauses, `test_golden`, `test_clauses` |
+| Rule: a passing and a failing sample per clause (section 4) | every clause of 177 rules | 1,355 clauses, `test_golden`, `test_clauses` |
 | Whole script, compliant and not (section 5) | reference scripts and awkward files | five scripts and `runtime.sh`; six snapshot sets |
 | Acceptance criteria (section 6) | AC1 to AC18 and AC22 | the table above |
 | Constitution (section 7) | rules cite principles; five tests for admitting a rule | `test_catalogue.py`, `test_registry.py`; the owner reviewed every rule's clause list in eight rounds |

@@ -1,0 +1,6 @@
+INT-005.c1	A script with no prompt and no `# Interactive:` line is accepted.	no-prompt	read-p
+INT-005.c2	A script that declares it is judged by INT-001 and INT-002, not by this rule.	declared	read-p
+INT-005.c3	`read -p` without the line is reported.	no-prompt	read-p
+INT-005.c4	`select` without the line is reported.	no-prompt	select-menu
+INT-005.c5	The word `/dev/tty` without the line is reported.	no-prompt	terminal
+INT-005.c6	An import of `interactive.sh` without the line is reported.	no-prompt	import

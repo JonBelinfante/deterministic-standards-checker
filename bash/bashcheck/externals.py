@@ -16,7 +16,9 @@ __all__ = ["defined_functions", "external_commands"]
 
 from bashcheck.commands import calls, effective_command, is_lookup
 from bashcheck.libraries import (
+    INTERACTIVE_FUNCTIONS,
     RUNTIME_FUNCTIONS,
+    imports_interactive,
     imports_runtime,
     is_library_call,
     is_library_tree,
@@ -65,6 +67,8 @@ def _external_commands(tree: Outline) -> list[tuple[Node, str, list[Word]]]:
     functions = defined_functions(tree) | (
         set(RUNTIME_FUNCTIONS) if imports_runtime(tree) else set()
     )
+    if imports_interactive(tree):
+        functions |= set(INTERACTIVE_FUNCTIONS)
     stems = library_stems(tree)
     in_library = is_library_tree(tree)
     found = []

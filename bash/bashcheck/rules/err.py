@@ -12,7 +12,11 @@ from bashcheck.header import executable_tree
 from bashcheck.outline.document import Outline
 from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule, TreeRule
-from bashcheck.rules.err_shared import _SIMPLE
+from bashcheck.rules.err_shared import (
+    _SIMPLE,
+    misplaced_additions,
+    tampering,
+)
 from bashcheck.sources import SourceFile
 from bashcheck.statements import (
     assigned_name,
@@ -209,6 +213,26 @@ def _adds_for_cleanup(text: str, name: str) -> bool:
     return found is not None and found[1] == name
 
 
+def _whole_statement(holder: Node) -> Node:
+    """Give the statement that a command is the first part of.
+
+    In `tmp="$(mktemp)" || die`, it is the whole `||` list: the append
+    follows that, not the `die`.
+
+    Args:
+        holder: The command.
+
+    Returns:
+        The `||` or `&&` list that starts with it, or the command.
+    """
+    parent = holder.parent
+    if parent is not None and parent.kind == "andor" and (
+        parent.items[0] is holder
+    ):
+        return parent
+    return holder
+
+
 def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
     """Check that one `mktemp` result is stored and marked for cleanup.
 
@@ -236,9 +260,10 @@ def _judge_mktemp(node: Node, made: set[str]) -> list[Finding]:
     if name == "RUN_LOG":
         return []  # the run log is kept, not cleaned up (OBS-001)
     made.add(name)
-    follower = next_statement(holder)
+    follower = next_statement(_whole_statement(holder))
     if follower is None or not any(
-        _adds_for_cleanup(follow.text, name) for follow in follower.assigns
+        _adds_for_cleanup(follow.text, name)
+        for follow in assignment_words(follower)
     ):
         return [
             Finding(
@@ -312,6 +337,9 @@ class Err004(TreeRule):
         stray = _stray_additions(tree, made)
         outcome.applicable = outcome.applicable or bool(stray)
         outcome.findings += stray
+        placed = misplaced_additions(tree) + tampering(tree)
+        outcome.applicable = outcome.applicable or bool(placed)
+        outcome.findings += placed
         return outcome
 
 

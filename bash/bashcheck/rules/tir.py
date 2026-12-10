@@ -111,13 +111,13 @@ class Tir002(Rule):
         missing = missing_functions(source, "medium")
         if not missing:
             return Outcome(True)
-        node, what = triggers[0]
+        line, column, what = triggers[0]
         return Outcome(
             True,
             [
                 Finding(
-                    node.line,
-                    node.col,
+                    line,
+                    column,
                     f"{what} makes this a medium script, which also needs "
                     + ", ".join(f"`{name}`" for name in missing),
                 )

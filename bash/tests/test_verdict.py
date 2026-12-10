@@ -239,3 +239,53 @@ class Wording(unittest.TestCase):
             "Fix:",
         ):
             self.assertIn(part, text)
+
+
+P1 = {"id": "P1", "name": "Fail predictably"}
+P10 = {"id": "P10", "name": "Tenth"}
+
+
+def _finding(
+    rule: str, principles: list[dict[str, str]], line: int
+) -> Finding:
+    return Finding(rule, principles, line, 1, "found", "why", "fix")
+
+
+class GroupedByPrinciple(unittest.TestCase):
+    """The text groups findings by first principle, P1 first."""
+
+    def render(self) -> tuple[str, Verdict]:
+        verdict = sample()
+        verdict.files[0].findings = [
+            _finding("BSH-A-001", [P2], 1),
+            _finding("BSH-B-001", [P10, P1], 2),
+            _finding("BSH-C-001", [P1], 3),
+            _finding("BSH-D-001", [P2], 4),
+        ]
+        return verdict.render_text(), verdict
+
+    def test_groups_run_from_p1_with_a_count_and_keep_the_order_inside(self):
+        text, _ = self.render()
+        order = [
+            text.index(word)
+            for word in (
+                "== a.sh: P1 Fail predictably (1 finding) ==",
+                "BSH-C-001",
+                "== a.sh: P2 Explicit over implicit (2 findings) ==",
+                "BSH-A-001",
+                "BSH-D-001",
+                "== a.sh: P10 Tenth (1 finding) ==",
+                "BSH-B-001",
+            )
+        ]
+        self.assertEqual(order, sorted(order))
+
+    def test_the_json_keeps_the_report_order(self):
+        _, verdict = self.render()
+        rules = [
+            finding["rule"]
+            for finding in verdict.to_dict()["files"][0]["findings"]
+        ]
+        self.assertEqual(
+            rules, ["BSH-A-001", "BSH-B-001", "BSH-C-001", "BSH-D-001"]
+        )

@@ -74,6 +74,10 @@ HISTORY = (
     "169 rules, 1,293 clauses. Breaking",
     "(decision 024). The version has 169 rules.",
     "The version had 170 rules and 1,304 clauses.",
+    "The version has 170 rules (decision 025).",  # standard: version 8
+    # CLAUDE.md: the last release, before version 9
+    "Version 1.1.0, Bash standard version 8** is the latest release",
+    "The version has 177 rules (decision 030).",  # standard: version 9
     "the 1,672 sample scripts",
     "(14 November 2026, Bash standard version 6, with the release "
     "pack",  # CLAUDE.md: what release 0.5.0 was

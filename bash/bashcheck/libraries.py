@@ -31,6 +31,10 @@ __all__ = [
     "FROM_CURRENT_DIRECTORY",
     "FROM_ENVIRONMENT_DIRECTORY",
     "FROM_SCRIPT_DIRECTORY",
+    "INTERACTIVE_FILE",
+    "INTERACTIVE_FUNCTIONS",
+    "INTERACTIVE_IMPORT",
+    "INTERACTIVE_STATE",
     "LIBRARY_KIND",
     "RUNTIME_FILE",
     "RUNTIME_FUNCTIONS",
@@ -43,11 +47,14 @@ __all__ = [
     "import_attempts",
     "import_directory_variable",
     "imported_directory_variables",
+    "imports_interactive",
     "imports_runtime",
+    "interactive_imports",
     "is_import",
     "is_import_attempt",
     "is_library_call",
     "is_library_tree",
+    "is_reserved_path",
     "is_runtime_path",
     "library_function_name",
     "library_stems",
@@ -55,6 +62,7 @@ __all__ = [
     "uses_script_dir",
 ]
 
+from pathlib import PurePosixPath
 import re
 from typing import NamedTuple
 
@@ -429,3 +437,56 @@ def imports_runtime(tree: Outline) -> bool:
         True if it does.
     """
     return bool(runtime_imports(tree))
+
+
+# The functions for a script that talks to a person, held once in the
+# reserved library `interactive.sh` (decision 030). It is compared with
+# its reference text (LIB-006) and imported like `runtime.sh` (LIB-007).
+INTERACTIVE_FILE = "interactive.sh"
+INTERACTIVE_IMPORT = [_SOURCE, '"${SCRIPT_DIR}interactive.sh"']
+INTERACTIVE_FUNCTIONS = ("ask", "confirm", "paint", "require_terminal")
+INTERACTIVE_STATE = ("TERM",)
+
+
+def is_reserved_path(path: str) -> bool:
+    """Say whether a file is one of the standard's two own libraries.
+
+    That is `runtime.sh` or `interactive.sh`, in whatever folder.
+
+    Args:
+        path: The path of the file.
+
+    Returns:
+        True if it is.
+    """
+    return PurePosixPath(path).name in (RUNTIME_FILE, INTERACTIVE_FILE)
+
+
+def interactive_imports(tree: Outline) -> list[Node]:
+    """Find the import lines that name `interactive.sh`.
+
+    The form may be any: LIB-007 judges it.
+
+    Args:
+        tree: The outline of the file.
+
+    Returns:
+        The commands.
+    """
+    return [
+        node
+        for node in import_attempts(tree)
+        if node.words_[1].text.strip("'\"").endswith(INTERACTIVE_FILE)
+    ]
+
+
+def imports_interactive(tree: Outline) -> bool:
+    """Say whether a script imports `interactive.sh`.
+
+    Args:
+        tree: The outline of the file.
+
+    Returns:
+        True if it does.
+    """
+    return bool(interactive_imports(tree))

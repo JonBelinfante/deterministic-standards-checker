@@ -38,6 +38,70 @@ end_run_log() {
   fi
 }
 """,
+    "interactive": r"""
+readonly TERM="${TERM:-dumb}"
+require_terminal() {
+local message="${1:?message required}"
+if ! : 2> /dev/null < /dev/tty; then
+die 2 "no terminal to ask: ${message} (use --yes)"
+fi
+}
+ask() {
+local message="${1:?message required}"
+local default="${2:?default required}"
+local answer=''
+require_terminal "${message}"
+printf '%s [%s] ' "${message}" "${default}" > /dev/tty
+read -r answer < /dev/tty || answer=''
+printf '%s\n' "${answer:-${default}}"
+}
+confirm() {
+local assume="${1:?assume required}"
+local message="${2:?message required}"
+local answer=''
+if [[ "${assume}" == '1' ]]; then
+return 0
+fi
+require_terminal "${message}"
+printf '%s [y/N] ' "${message}" > /dev/tty
+read -r answer < /dev/tty || answer=''
+case "${answer}" in
+y | Y | yes | YES | Yes)
+return 0
+;;
+*)
+return 1
+;;
+esac
+}
+paint() {
+local colour="${1:?colour required}"
+local text="${2:?text required}"
+local code
+case "${colour}" in
+red)
+code='31'
+;;
+green)
+code='32'
+;;
+yellow)
+code='33'
+;;
+bold)
+code='1'
+;;
+*)
+die 2 "unknown colour: ${colour}"
+;;
+esac
+if [[ -t 1 && ! -v NO_COLOR && "${TERM}" != 'dumb' ]]; then
+printf '\033[%sm%s\033[0m\n' "${code}" "${text}"
+else
+printf '%s\n' "${text}"
+fi
+}
+""",
     "log": r"""
 log() {
   local level="${1:?level required}"

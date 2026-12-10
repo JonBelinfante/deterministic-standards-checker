@@ -377,7 +377,8 @@ class NoTrailForARunThatStops(unittest.TestCase):
             ],
             all_rules=lambda: [Boom()],
         )
-        self.assertEqual((code, out), (3, ""))
+        self.assertEqual(code, 3)
+        self.assertIn("NO VERDICT", out)
         self.assertFalse(Path(self.trail).exists())
 
     def test_the_time_limit_leaves_no_trail(self):

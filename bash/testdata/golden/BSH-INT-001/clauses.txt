@@ -1,0 +1,6 @@
+INT-001.c1	`# Interactive: yes` in a script that imports the library and calls one of its functions is accepted.	declared-and-used	no-import
+INT-001.c2	A script with no `# Interactive:` line is not affected.	no-line	not-yes
+INT-001.c3	A value other than `yes` is reported at the line.	declared-and-used	not-yes
+INT-001.c4	The line in a library is reported: only an executable is interactive.	declared-and-used	in-a-library
+INT-001.c5	A script that declares it and does not import `interactive.sh` is reported.	declared-and-used	no-import
+INT-001.c6	A script that declares it and imports the library, but calls none of `ask`, `confirm` and `paint`, is reported.	declared-and-used	no-use

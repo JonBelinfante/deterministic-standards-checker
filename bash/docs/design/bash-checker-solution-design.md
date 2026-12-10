@@ -84,7 +84,7 @@ The checker reads Bash scripts and answers one question for each: *is this writt
 
 Five ideas carry the design.
 
-1. **One rule is one small class.** Each of the 170 rules is a Python class that looks at one script and says where it breaks that rule. It decides nothing else.
+1. **One rule is one small class.** Each of the 177 rules is a Python class that looks at one script and says where it breaks that rule. It decides nothing else.
 2. **The words live in data.** Each rule's text, reason, fix and principles are in one file, `bashcheck/data/rules.json`. The standard document is generated from the same file, so the document and the checker cannot disagree.
 3. **The script is parsed once.** A parser inside the checker turns the text into a tree (the *outline*). Rules read the tree and shared facts about it. They never run the script.
 4. **An orchestrator joins the pieces.** It runs every rule on every file in a fixed order, attaches each rule's reason and fix to what the rule found, and orders the result.
@@ -97,7 +97,7 @@ flowchart LR
     files[/"Script files<br/>named by the caller"/] --> sources["sources<br/>read bytes, sort, relative paths"]
     sources --> parser["parser (outline)<br/>text to tree"]
     parser --> facts["shared facts<br/>layout, tier, header, commands"]
-    facts --> rules["170 rule classes<br/>where, and what is wrong"]
+    facts --> rules["177 rule classes<br/>where, and what is wrong"]
     json[("rules.json<br/>text, why, fix, principles")] --> catalogue["catalogue<br/>joins words to findings"]
     rules --> orch["orchestrator<br/>order, tiers, applicability"]
     catalogue --> orch
@@ -158,7 +158,7 @@ Three small base classes remove the boilerplate. `Rule` covers any rule. `TreeRu
 
 ### 3.5 Rule families and stages
 
-*Choice.* The 170 rules fall into 29 families by subject, for example QUO quoting, ERR failure handling, OBS observability and LAY layout. Each rule serves one or more of the eight constitution principles. Each rule also has a **stage** from 1 to 4: input, format, structure, constructs.
+*Choice.* The 177 rules fall into 30 families by subject, for example QUO quoting, ERR failure handling, OBS observability and LAY layout. Each rule serves one or more of the eight constitution principles. Each rule also has a **stage** from 1 to 4: input, format, structure, constructs.
 
 *Why.* Families let a reader find a rule and let the standard be taught in sections. Stages fix the order of the report. Cheap-to-fix format problems come before deeper structure, so an agent or person can clear them in sequence. Stages decide order only, never whether a rule runs.
 
@@ -228,7 +228,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 | `bashcheck/canonical.py` and `standard/bash/canonical/runtime.sh` | One more canonical text: the whole of `runtime.sh` (code lines only). The per-script blocks stay for small scripts and for scripts that carry their own. `cleanup` now removes with `rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"`, and `start_run_log` checks `date` and `mktemp` itself with a loop. |
 | `bashcheck/libraries.py` | New shared facts: `RUNTIME_FILE`, `RUNTIME_IMPORT`, `RUNTIME_FUNCTIONS` and `RUNTIME_STATE`. Also `is_runtime_path`, `runtime_imports` and `imports_runtime`. For LIB-003, `is_library_tree`, `library_function_name` and `foreign_stem_calls`. |
 | `bashcheck/blocks.py` | `numbered_code_lines`, so a difference in `runtime.sh` is reported at its line. |
-| `bashcheck/rules/lib.py` and `lib_runtime.py` | LIB-003 (`# Depends:` is well formed, complete and used; an executable has none), LIB-004 (the file named `runtime.sh` is the standard's text word for word, and declares `script-kind: library`), LIB-005 (`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once and first. A script that imports it does not define its functions or `RUN_LOG_DIR` and `INTEGER_PATTERN` again). 170 rules in all. |
+| `bashcheck/rules/lib.py` and `lib_runtime.py` | LIB-003 (`# Depends:` is well formed, complete and used; an executable has none), LIB-004 (the file named `runtime.sh` is the standard's text word for word, and declares `script-kind: library`), LIB-005 (`runtime.sh` is imported only as `source "${SCRIPT_DIR}runtime.sh"`, once and first. A script that imports it does not define its functions or `RUN_LOG_DIR` and `INTEGER_PATTERN` again). 177 rules in all. |
 | `bashcheck/header.py` | The `Depends` field, after `Requires` and before `Exit codes` (HDR-004). |
 | Tiers (`bashcheck/tier.py`) | `SCRIPT_DIR` and the runtime import are template, not own code (a script's tier is the same with or without the import); importing `runtime.sh` makes a script at least medium (TIR-002); the functions it supplies count as defined (STX-004). |
 | Rules that know the supplied names | Rules in `externals.py` (REQ-002 and REQ-003). The functions `log`, `die` and the rest are not external commands in a script that imports `runtime.sh`. In a library, any other library's `stem::function`, and `log`, `die` and the other runtime functions, are not external. OBS-002 and ERR-007 (a script that imports it must not declare or assign `RUN_LOG` or declare `CLEANUP_PATHS`). ARR-003 and UNU-001 (the state it declares is not reported). |
@@ -276,6 +276,22 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 **Limits stated in the standard.** (1) SIGKILL cannot be handled. (2) A trap waits for a foreground command. If only the script is sent SIGTERM while an external command such as `sleep 30` runs, Bash runs the trap when that command ends. Ctrl-C reaches both, so the trap runs promptly. (3) `$$` is the process of the main shell, also in a subshell. A process identifier (PID) reused within the same second would replace the file. (4) The log directory defaults to the temporary directory, which the system may clear. A project sets `RUN_LOG_DIR` to keep logs.
 
 **Alternatives considered.** The `tee` command was not chosen: it needs a dependency and a subshell, and another process writes the file. A file descriptor opened once with `exec` was not chosen, because `exec` is banned (SUB-005). One folder per run holding `SCRIPT.log` was not chosen: it is heavier, and nothing else would use the folder. Showing every level on the terminal, or only when standard error is a terminal, was not chosen: the owner chose to keep WARN and ERROR, plus the path at the end. Capturing `"$@"` when the library loads, instead of passing it, was not chosen: it is implicit and against P2. Three `trap` lines in each script, instead of one call, was not chosen: they would add more lines to every script, and the owner chose the call.
+
+### 3.14 A rule that fails does not hide the others (decision 028)
+
+*Status: built. It changes no rule and no verdict that was reachable before.*
+
+The orchestrator runs each rule inside one guard. A rule that raises is recorded as a `RuleFailure` (rule, file, error, where) on the `FileVerdict`, and the other rules still run. The result is then `incomplete`, not `fail`: the text has a "NO VERDICT" line, the JSON has `ruleFailures`, the exit code is 3, no trail is written and the sentences go to standard error. An internal error is never read as a pass or as a finding. The 5-second limit (decision 015) is separate and still gives exit 3 with no output.
+
+### 3.15 Interactive scripts (decision 030, standard version 9)
+
+*Status: built. Design note: [interactive-scripts.md](interactive-scripts.md).*
+
+A script that waits for a person declares `# Interactive: yes` (second header line, HDR-004); the checker never guesses it. A second reserved library, `interactive.sh` (`require_terminal`, `ask`, `confirm`, `paint`, the constant `TERM`), is held word for word like `runtime.sh` (LIB-006, LIB-007; canonical text in `canonical.py`). Prompts read from and write to `/dev/tty`, so a pipe is never an answer, and with no terminal and no `--yes` the script stops with status 2. The family INT (`int_prompts.py`, `int_shared.py`) checks header and code in both directions (INT-001, INT-005), prompts (INT-002), `confirm` with `--yes` (INT-003) and colour only through `paint` (INT-004). An interactive script is at least medium (TIR-002; `tier.medium_triggers`). `runtime.sh` is unchanged.
+
+### 3.16 The text report is grouped by principle (decision 031)
+
+*Status: built.* `Verdict.render_text` groups the findings of each file by the first principle each names, P1 first, under a heading with a count (`_by_principle`, `_group_heading` in `verdict.py`). The order inside a group is the report order of section 6.10. The JSON form is unchanged and has no groups. There is no severity: a principle heading is not a grade.
 
 ## 4. How the standard's "what good looks like" is achieved
 
@@ -362,7 +378,7 @@ classDiagram
 
 A rule class (for example `Hdr001`) subclasses one of three bases (76 use `Rule`, 88 `TreeRule` and 6 `CommandRule`). `Rule` is any rule. `TreeRule` adds the guard that makes the rule not applicable when the file does not parse. `CommandRule` adds a walk over the commands a rule is about, looking through wrappers such as `sudo` and `env`.
 
-**The interface every rule offers.** All 170 rules are used the same way, and the orchestrator calls nothing else.
+**The interface every rule offers.** All 177 rules are used the same way, and the orchestrator calls nothing else.
 
 | Part | Contract |
 |---|---|
@@ -421,7 +437,7 @@ sequenceDiagram
 - **Applicability is explicit.** A rule returns `Outcome(applicable=False)` when there is nothing to check; the orchestrator also skips tier-limited rules. Neither can fail the file.
 - **Faults are loud.** An exception inside a rule becomes `InternalError` (exit 3) and is never read as a pass.
 - **The orchestrator is small.** It holds no rule logic and does no input or output.
-- **Where the size is.** The engine is simple. The bulk is in the parser and in the 170 rule classes, which are kept apart one class each. The parser is split the same way (section 6.5).
+- **Where the size is.** The engine is simple. The bulk is in the parser and in the 177 rule classes, which are kept apart one class each. The parser is split the same way (section 6.5).
 
 ### 6.5 The parser's components
 
@@ -690,7 +706,7 @@ Two rules of the staircase matter. A **rule** may import only the base, the conf
 
 Two settings decide what the report looks like. Neither changes whether a rule *can* find a fault.
 
-- **Tier** decides which rules apply. The tier comes from the script's own code: the non-blank, non-comment lines that are not part of the standard's template. Up to 20 lines is small, up to 99 is medium, above that is large (`max_small_lines`, `max_medium_lines`). A script that runs `mktemp` or `trap`, or has an option that takes a value, is at least medium whatever its size. A library, or a file that does not parse, has no tier. Of the 170 rules, 157 apply to every tier, 11 to medium and large (OBS-001, 002, 004, 005 and 008, ERR-004 and 007, SUB-004, CLI-002 to 004), and 2 to large only (OBS-006, REQ-004).
+- **Tier** decides which rules apply. The tier comes from the script's own code: the non-blank, non-comment lines that are not part of the standard's template. Up to 20 lines is small, up to 99 is medium, above that is large (`max_small_lines`, `max_medium_lines`). A script that runs `mktemp` or `trap`, or has an option that takes a value, is at least medium whatever its size. A library, or a file that does not parse, has no tier. Of the 177 rules, 157 apply to every tier, 11 to medium and large (OBS-001, 002, 004, 005 and 008, ERR-004 and 007, SUB-004, CLI-002 to 004), and 2 to large only (OBS-006, REQ-004).
 - **Stage** decides the order of findings. Stage 1 is input (4 rules: the shebang, the `script-kind` line, parsing and encoding). Stage 2 is format (20). Stage 3 is structure (55). Stage 4 is constructs (91). A person or an agent clears them in that order. Bytes and parsing come first, then layout and structure, and finally the individual constructs.
 
 A worked example, for the file `broken.sh` whose body is `if then`:
@@ -753,6 +769,8 @@ A rule class reports only **where** and **what is wrong here**. For example, `Hd
 The orchestrator then adds the fixed words from the catalogue:
 
 ```
+== bad.sh: P4 Consistent across the codebase (N findings) ==
+
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
   Found: the first line is not exactly `#!/usr/bin/env bash`
   Why: `env bash` finds Bash wherever it is installed, instead of assuming `/bin/bash`. ...
@@ -773,7 +791,7 @@ The design rules for this step are:
 The same `Verdict` object renders as text or JSON. This is the checker's own output for a script whose first line is `#!/bin/sh` (the full run reports more findings; two are shown):
 
 ```
-bash-check 1.1.0 | Bash standard version 8 | constitution version 1 | rules checked 170 of 170
+bash-check 1.1.0 | Bash standard version 9 | constitution version 1 | rules checked 177 of 177
 
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
   Found: the first line is not exactly `#!/usr/bin/env bash`
@@ -784,7 +802,7 @@ bad.sh:1:1  BSH-HDR-002  (P2 Explicit over implicit)
   Found: the header does not declare `# script-kind:`
   ...
 
-bad.sh does not conform to the Bash standard, version 8 (N findings).
+bad.sh does not conform to the Bash standard, version 9 (N findings).
 ```
 
 The JSON form carries the same facts as fields (shortened here):
@@ -793,15 +811,15 @@ The JSON form carries the same facts as fields (shortened here):
 {
   "checker": "bash-check",
   "checkerVersion": "1.1.0",
-  "standard": { "name": "Bash standard", "version": 8 },
+  "standard": { "name": "Bash standard", "version": 9 },
   "constitutionVersion": 1,
   "parser": { "name": "bashcheck.outline", "version": "1" },
   "config": { "max_line_length": 100, "...": "eleven thresholds" },
-  "rulesInStandard": 170,
-  "rulesChecked": 170,
+  "rulesInStandard": 177,
+  "rulesChecked": 177,
   "inputs": ["bad.sh"],
   "result": "fail",
-  "summary": "1 file does not conform to the Bash standard, version 8.",
+  "summary": "1 file does not conform to the Bash standard, version 9.",
   "files": [{
     "path": "bad.sh",
     "tier": "small",
@@ -827,7 +845,7 @@ The JSON form carries the same facts as fields (shortened here):
 | `rulesChecked` of `rulesInStandard` | Shows that the checker ran every rule in the standard it names. |
 | Per file: `tier`, `result`, `findings`, `rulesApplied`, `rulesNotApplicable` | The verdict. It also names the rules that had something to check. A rule that was not applicable could not fail the file. |
 | Per finding: rule, principle(s), location, detail, reason, fix, result | A finding is complete or it does not exist (AC9). `location` is flat: no flavour nests it. |
-| Wording | "conforms to the Bash standard, version 8". It never says a script is good or correct (AC11). |
+| Wording | "conforms to the Bash standard, version 9". It never says a script is good or correct (AC11). |
 
 ### 7.2 Exit codes and failure modes
 
@@ -836,7 +854,7 @@ The JSON form carries the same facts as fields (shortened here):
 | 0 | Every file conforms | `cli.py`, from the verdict |
 | 1 | At least one file does not conform | `cli.py`, from the verdict |
 | 2 | Usage or input error: no files, a file outside the root or unreadable, a bad or repeated setting name, an unknown option | `InputError`, `ConfigError`, argument parsing |
-| 3 | Internal error: the checker itself failed | `InternalError`, `SetupError`, `CatalogueError` |
+| 3 | Internal error: the checker itself failed, or a rule failed and the result is `incomplete` (decision 028) | `InternalError`, `SetupError`, `CatalogueError`, `RuleFailure` |
 
 Each way the checker can go wrong has one defined outcome, and none of them is "pass":
 
@@ -846,7 +864,7 @@ Each way the checker can go wrong has one defined outcome, and none of them is "
 | The file is not LF-terminated UTF-8 text (CRLF, byte-order mark, no final newline) | Fails under PRS-002; exit 1. Invalid UTF-8 also fails PRS-001. |
 | A named file is outside `--root`, unreadable or missing | No verdict; exit 2 and a message on standard error. |
 | A setting names an unknown or repeated threshold, or is not an integer | No verdict; exit 2. A setting can never name a rule. |
-| A rule raises an exception | No verdict; exit 3 with the rule and the file named. It is never read as a pass. |
+| A rule raises an exception | The other rules still run. Result `incomplete`, "NO VERDICT" in the text, `ruleFailures` in the JSON, exit 3, no trail, the rule and file named on standard error. It is never read as a pass (decision 028). |
 | Checking one file takes longer than five seconds | No verdict; exit 3 and a message such as `big.sh took longer than 5 seconds` (section 12). |
 | The script nests more than 64 levels deep | Fails under PRS-001 with `nested more than 64 levels deep`; exit 1. The checker never fails with a traceback. |
 | A rule class has no catalogue entry, or two share an ID | The checker refuses to start; exit 3. |
@@ -897,7 +915,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 **What it contains.** JSON Lines, one record per line, in a fixed order. It holds one `run` record. Then, for each file in the sorted order of the verdict, it holds one `file` record followed by one `rule` record for each rule in ID order. Last, it holds one `result` record.
 
 ```json
-{"record":"run","checker":"bash-check","checkerVersion":"1.1.0","standardVersion":8,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":170,"rulesChecked":170}
+{"record":"run","checker":"bash-check","checkerVersion":"1.1.0","standardVersion":9,"constitutionVersion":1,"parser":{"name":"bashcheck.outline","version":"1"},"catalogueSha256":"…","config":{"max_line_length":100,"…":"…"},"rulesInStandard":170,"rulesChecked":170}
 {"record":"file","path":"bad.sh","sha256":"…","bytes":28,"tier":"small","parsed":true}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-001","stage":1,"outcome":"findings","findings":1,"at":[[1,1]]}
 {"record":"rule","path":"bad.sh","rule":"BSH-HDR-005","stage":1,"outcome":"clean","findings":0}
@@ -1021,7 +1039,7 @@ flowchart TD
     cov -.-> python
 ```
 
-111 of the 170 rules carry the fragment profile, reserved for shell embedded in another format. Nothing uses it: the Dockerfile checker judges simple shell in a `RUN` with its own rules and expects anything more to be a script that this checker judges as a file (Dockerfile decision 002).
+111 of the 177 rules carry the fragment profile, reserved for shell embedded in another format. Nothing uses it: the Dockerfile checker judges simple shell in a `RUN` with its own rules and expects anything more to be a script that this checker judges as a file (Dockerfile decision 002).
 
 ## 11. Known limits and open points
 
