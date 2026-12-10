@@ -58,7 +58,7 @@ The same rules, files and version give byte-identical output on any machine, tod
 
 The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
 
-Four flavours are built, tested and released: **Bash**, **Docker Compose** and **Dockerfile** at version 1.1.0, and **Python** at version 1.1.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All four share one constitution and one verdict format. Java is planned and has not been started.
+Four flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, and **Python** at version 1.1.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All four share one constitution and one verdict format. Java is planned and has not been started.
 
 **What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
 

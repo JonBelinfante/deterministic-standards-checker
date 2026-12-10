@@ -15,7 +15,7 @@
 
 <!-- tocstop -->
 
-Release 1.1.0 plus the branch `feature/bash-interactive-and-crash-fixes` (Bash standard version 9). Numbers re-run on 10 December 2026; the AC16 comparison and the clean-runner builds are those of 29 November 2026 and are repeated at the next release (`make plugin-compare` runs the AC16 comparison). Owner and approver: Jon Belinfante.
+Release 1.2.0 (Bash standard version 9), 10 December 2026. Numbers re-run on 10 December 2026. The AC16 comparison was repeated on 10 December 2026 and the clean-runner build of `v1.2.0` (`release.yml`) passed. Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -40,7 +40,7 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 
 ## 2. Quality gates
 
-| Gate | Required | Result (29 November 2026) | Command |
+| Gate | Required | Result (10 December 2026) | Command |
 |---|---|---|---|
 | The whole suite | Every test passes, none skipped by the product's state | 1,625 tests pass | `make py-test` |
 | Line coverage of `bashcheck/` | 100 per cent | 12,032 of 12,032 lines | `make py-branch` |
@@ -97,7 +97,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 | AC13 | The comfort corpus passes in full | `tests/test_golden.py` (`ComfortCorpus`); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: Python is outside the Bash standard | N/A |
 | AC15 | Runs on a clean machine with only Python | the single file run in clean `python:3.9` and `python:3.13` containers (decision 013) | Met, by hand |
-| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and compared byte for byte (now one command, `make plugin-compare`, `tools/plugin_compare.py`) on 29 November 2026: the installed plugin's `bin/check.py` against the checker file of the GitHub Release run as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the release file. 1,445 sample files in 344 runs, 26.7 MB of output, no difference in output or exit code | Met, by hand |
+| AC16 | The plugin adds no rules and gives the same verdict as a hook | `tests/test_plugin.py` (the build, the digest, the wrapper's bytes against the command line, the hook), run live in Claude Code, and compared byte for byte on 29 November 2026 and again on 10 December 2026 (now one command, `make plugin-compare`, `tools/plugin_compare.py`): the plugin's `bin/check.py` against the checker file as `check --format json`, one run per folder of samples; the bundled checker is byte-identical to the checker file. On 10 December 2026 the plugin built from `main` was compared with the `v1.2.0` Release file: 357 folders, no difference in output or exit code (29 November 2026: 1,445 sample files in 344 runs, 26.7 MB of output) | Met, by hand |
 | AC17 | A checksum a user can verify | `tests/test_build.py`; the release carries `bashcheck.pyz.sha256` | Met |
 | AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py` | Met |
 | AC22 | The optional trail has a record for every rule on every file and never changes the verdict | `tests/test_trail.py`, `tests/test_trail_*.py` | Met |
@@ -134,7 +134,7 @@ These are stated so that "done" is not larger than the evidence. Each needs the 
 
 | # | Item | What would close it |
 |---|---|---|
-| 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
+| 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026 and repeated for `v1.2.0` on 10 December 2026: identical on every run (see AC16). |
 | 2 | **Clean-runner rebuild of `v1.0.0`.** Done: `release.yml` run on 29 November 2026 on a clean runner passed (`gh workflow run release.yml -f tag=v1.0.0`). | Closed. |
 | 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 on Ubuntu and macOS (it also ran 3.13 on the date of verification). Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
 | 4 | **AC18** | Closed on 29 November 2026: the changelog check runs in CI. |
@@ -149,7 +149,7 @@ Items 3, 6, 7 and 8 are deferred by Jon's decision of 29 November 2026 (see [Rep
 
 | | |
 |---|---|
-| Verified against | release `v1.0.0`, 29 November 2026 |
+| Verified against | release `v1.2.0`, 10 December 2026 |
 | Result | every requirement is Met or Not applicable |
 | Owner's decision on the open items | |
 | Signed | Jon Belinfante, date: |

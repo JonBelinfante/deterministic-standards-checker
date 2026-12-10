@@ -10,17 +10,17 @@ A local, deterministic checker judges whether code is **written to a house stand
 
 ## Current state
 
-All four checkers are released: Bash, Docker Compose and Dockerfile at **1.1.0**, Python at **1.1.0** (8 December 2026; the other three, 7 December 2026). They are independent of each other (Compose decision 001; each has its own copy of what it needs). Each is one standard-library Python package, one checksum-verifiable file and one Claude plugin. Coverage is 100 per cent of lines and branches in each, and the four share one coverage tool (Repository decision 004).
+All four checkers are released: Bash at **1.2.0** (10 December 2026), Docker Compose and Dockerfile at **1.1.0** (7 December 2026), Python at **1.1.0** (8 December 2026). They are independent of each other (Compose decision 001; each has its own copy of what it needs). Each is one standard-library Python package, one checksum-verifiable file and one Claude plugin. Coverage is 100 per cent of lines and branches in each, and the four share one coverage tool (Repository decision 004).
 
 | | Bash | Docker Compose | Dockerfile | Python |
 |---|---|---|---|---|
 | Folder, package | `bash/`, `bashcheck` | `docker-compose/`, `composecheck` | `docker/`, `dockerfilecheck` | `python/`, `pythoncheck` |
-| Version, tag | 1.1.0, `v1.1.0` | 1.1.0, `compose-v1.1.0` | 1.1.0, `dockerfile-v1.1.0` | 1.1.0, `python-v1.1.0` |
+| Version, tag | 1.2.0, `v1.2.0` | 1.1.0, `compose-v1.1.0` | 1.1.0, `dockerfile-v1.1.0` | 1.1.0, `python-v1.1.0` |
 | Standard | version 9, 177 rules in 30 families | version 1, 43 rules in 9 families | version 1, 52 rules in fifteen families | version 2, 189 Python rules in 23 rule families |
 | Clauses, tests | 1,355 clauses, 1,625 tests | 219 clauses, 450 tests | 223 clauses, 482 tests | 2,242 Python clauses, 1,208 tests |
 | Coverage | 3,083 arcs, 12,032 lines | 808 arcs, 3,320 lines | 618 arcs, 3,212 lines | 1,296 arcs, 6,587 lines |
 | Single file, plugin | `bashcheck.pyz`, `bash-standard` | `composecheck.pyz`, `compose-standard` | `dockerfilecheck.pyz`, `dockerfile-standard` | `pythoncheck.pyz`, `python-standard` |
-| Decisions | `bash/docs/decisions/` (001 to 027) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) | `python/docs/decisions/` |
+| Decisions | `bash/docs/decisions/` (001 to 031) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) | `python/docs/decisions/` |
 | Workflows | `ci.yml`, `release.yml` | `docker-compose-test.yml`, `docker-compose-release.yml` | `dockerfile-test.yml`, `dockerfile-release.yml` | `python-test.yml`, `python-release.yml` |
 
 - **Bash.** **Version 1.2.0, Bash standard version 9** is the latest release, with 177 rules (interactive scripts and the second reserved library `interactive.sh`, decision 030; `CLEANUP_PATHS` rules, decision 029; a failed rule gives `incomplete` and exit 3, decision 028; the text report grouped by principle, decision 031). The baseline is Bash 5.0 (Bash decision 020) and the constitution is version 1. The standard's own functions live once, in the reserved library `runtime.sh`: medium and large scripts import it as `source "${SCRIPT_DIR}runtime.sh"`, small scripts keep their own copies, and libraries that call libraries say `# Depends:`. A medium or large script keeps a private run log (`start_run_log "$@"`, `end_run_log`, `trap_signals`; Bash decision 024). The parser refuses nesting beyond 64 levels (016) and a file that takes more than 5 seconds gets exit 3 and no verdict (015). `--trail FILE` writes an optional per-rule trail (017). Six reference scripts and the libraries `runtime.sh` and `interactive.sh` in `bash/testdata/comfort/` pass all 177 rules. `bash/tools/use_runtime.py` converts scripts to import `runtime.sh` (`--refresh` brings older blocks up to date). The plugin source is `bash/plugin/`, with the checker built in and pinned by digest.
