@@ -16,7 +16,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan path/to/script.sh [more.sh .
 - Run from the directory that holds the scripts, or pass `--root DIR`. Every file must be inside the root.
 - You choose the files; the checker does not search. For a folder, pass `dir/*.sh`.
 - Drop `--plan` to get the full JSON verdict (file, line, column, rule, principle, what was found, why, how to fix).
-- Exit code 0: every file conforms. 1: at least one does not. 2: usage error. 3: internal error, a damaged checker file, or a run that did not finish within 600 seconds, which means there is no verdict: stop and report it.
+- Exit code 0: every file conforms. 1: at least one does not. 2: usage error. 3: internal error (including a rule that failed, shown as "NO VERDICT"), a damaged checker file, or a run that did not finish within 600 seconds, which means there is no verdict: stop and report it.
 
 ## Fix in this order
 

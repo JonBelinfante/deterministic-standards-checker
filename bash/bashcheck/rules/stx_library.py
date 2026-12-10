@@ -7,7 +7,7 @@ __all__ = ["Stx101", "Stx102", "Stx103"]
 from bashcheck.commands import effective_command
 from bashcheck.config import Thresholds
 from bashcheck.header import header_of
-from bashcheck.libraries import is_runtime_path
+from bashcheck.libraries import is_reserved_path
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.stx_shared import _FUNCTION, _SIMPLE
 from bashcheck.sources import SourceFile
@@ -42,9 +42,9 @@ class Stx101(Rule):
             What the rule found.
         """
         tree = _library_tree(source)
-        if tree is None or is_runtime_path(
+        if tree is None or is_reserved_path(
             source.path
-        ):  # runtime.sh is judged by LIB-004
+        ):  # runtime.sh and interactive.sh are judged by LIB-004 and LIB-006
             return Outcome()
         findings = [
             Finding(
@@ -122,9 +122,9 @@ class Stx103(Rule):
             What the rule found.
         """
         tree = _library_tree(source)
-        if tree is None or is_runtime_path(
+        if tree is None or is_reserved_path(
             source.path
-        ):  # runtime.sh is judged by LIB-004
+        ):  # runtime.sh and interactive.sh are judged by LIB-004 and LIB-006
             return Outcome()
         stem = source.path.rsplit("/", 1)[-1]
         stem = (

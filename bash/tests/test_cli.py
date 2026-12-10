@@ -56,7 +56,7 @@ class Check(unittest.TestCase):
             ["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD}
         )
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("a.sh conforms to the Bash standard, version 8.", out)
+        self.assertIn("a.sh conforms to the Bash standard, version 9.", out)
 
     def test_a_file_that_does_not_conform_exits_1(self):
         code, out, _ = run(
@@ -102,7 +102,7 @@ class Check(unittest.TestCase):
         )
         self.assertTrue(
             text.startswith(
-                f"bash-check {VERSION} | Bash standard version 8 | "
+                f"bash-check {VERSION} | Bash standard version 9 | "
                 "constitution version 1"
             )
         )
@@ -190,7 +190,7 @@ class UsageAndInputErrors(unittest.TestCase):
 
 
 class InternalErrors(unittest.TestCase):
-    def test_a_rule_that_raises_exits_3_and_says_so(self):
+    def run_with_a_failing_rule(self, extra=()):
         class Boom(Rule):
             rule_id = "BSH-QUO-001"
 
@@ -198,12 +198,24 @@ class InternalErrors(unittest.TestCase):
                 raise RuntimeError("boom")
 
         with mock.patch.object(cli, "all_rules", return_value=[Boom()]):
-            code, out, err = run(
-                ["check", "--root", "/r", "/r/a.sh"], {"/r/a.sh": GOOD}
+            return run(
+                ["check", "--root", "/r", *extra, "/r/a.sh"],
+                {"/r/a.sh": GOOD},
             )
-        self.assertEqual((code, out), (3, ""))
+
+    def test_a_rule_that_raises_exits_3_and_says_so(self):
+        code, out, err = self.run_with_a_failing_rule()
+        self.assertEqual(code, 3)
+        self.assertIn("a.sh: NO VERDICT.", out)
+        self.assertNotIn("conforms", out)
         self.assertIn("internal error", err)
-        self.assertIn("boom", err)
+        self.assertIn("rule BSH-QUO-001 failed (RuntimeError: boom", err)
+        self.assertIn("on a.sh", err)
+
+    def test_the_json_form_says_incomplete_and_exits_3(self):
+        code, out, _ = self.run_with_a_failing_rule(["--format", "json"])
+        self.assertEqual(code, 3)
+        self.assertEqual(json.loads(out)["result"], "incomplete")
 
 
 class Rules(unittest.TestCase):
@@ -213,12 +225,12 @@ class Rules(unittest.TestCase):
         lines = out.splitlines()
         self.assertEqual(
             lines[0],
-            "Bash standard version 8 | constitution version 1 | 170 rules, "
+            "Bash standard version 9 | constitution version 1 | 177 rules, "
             + str(BUILT)
             + " implemented",
         )
         rows = [line for line in lines if "BSH-" in line]
-        self.assertEqual(len(rows), 170)
+        self.assertEqual(len(rows), 177)
         self.assertTrue(
             any(line.startswith("  BSH-FMT-001  P3,P4   ") for line in rows)
         )  # built: a space
@@ -230,7 +242,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(
             list(data), ["standard", "constitutionVersion", "rules"]
         )
-        self.assertEqual(len(data["rules"]), 170)
+        self.assertEqual(len(data["rules"]), 177)
         self.assertEqual(
             sum(entry["implemented"] for entry in data["rules"]), BUILT
         )
@@ -332,9 +344,9 @@ class Version(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(
             out,
-            f"bash-check {VERSION}\nBash standard version 8\nconstitution "
+            f"bash-check {VERSION}\nBash standard version 9\nconstitution "
             f"version 1\n"
             "parser bashcheck.outline 1\nrules implemented "
             + str(BUILT)
-            + " of 170\n",
+            + " of 177\n",
         )

@@ -18,6 +18,22 @@ from tests.helpers import ROOT
 from tools import standard_docs
 
 
+STRUCTURE_FAMILIES = {
+    "HDR",
+    "TIR",
+    "REQ",
+    "CLI",
+    "VER",
+    "OPT",
+    "LOC",
+    "ERR",
+    "OBS",
+    "LIB",
+    "INT",
+    "STX",
+}
+
+
 class TheStandardDocument(unittest.TestCase):
     def test_the_tables_are_exactly_what_the_rule_data_generates(self):
         with open(
@@ -80,7 +96,7 @@ class TheReferenceExample(unittest.TestCase):
         self.assertEqual(
             len(verdict.files[0].rules_applied)
             + len(verdict.files[0].rules_not_applicable),
-            170,
+            177,
         )
 
     def test_the_thresholds_in_the_standard_are_the_ones_the_checker_uses(
@@ -191,22 +207,7 @@ class TheProseAgreesWithTheData(unittest.TestCase):
             {"LAY-001", "LAY-002", "LAY-003", "LAY-004", "LAY-011"},
         )
         families3 = {name.split("-")[0] for name in stages[3]}
-        self.assertEqual(
-            families3,
-            {
-                "HDR",
-                "TIR",
-                "REQ",
-                "CLI",
-                "VER",
-                "OPT",
-                "LOC",
-                "ERR",
-                "OBS",
-                "LIB",
-                "STX",
-            },
-        )
+        self.assertEqual(families3, STRUCTURE_FAMILIES)
         self.assertTrue(
             stages[3] >= {"HDR-003", "HDR-004", "HDR-005"}
             and not (stages[3] & {"HDR-001", "HDR-002"})

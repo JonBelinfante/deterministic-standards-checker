@@ -8,12 +8,23 @@ version Y", never "this script is good" (AC11). Pass or fail only (F4).
 """
 from __future__ import annotations
 
-__all__ = ["FileVerdict", "Finding", "Identity", "RuleRecord", "Verdict"]
+__all__ = [
+    "FileFacts",
+    "FileVerdict",
+    "Finding",
+    "Identity",
+    "RuleFailure",
+    "RuleRecord",
+    "Verdict",
+]
 
 from dataclasses import dataclass, field
 import json
 
 PASS, FAIL = "pass", "fail"
+# Only when a rule failed inside the checker (decision 028). It is never
+# a verdict on the code, and the exit code is 3.
+INCOMPLETE = "incomplete"
 _RESULT = "result"
 _NEWLINE = "\n"
 
@@ -39,6 +50,40 @@ class RuleRecord:
     at: list[tuple[int, int]] = field(
         default_factory=list
     )  # (line, column) of each finding, in order
+
+
+@dataclass(frozen=True)
+class RuleFailure:
+    """A rule that failed inside the checker, on one file.
+
+    It is a defect in the checker, not a finding about the code, so
+    it is kept apart from the findings (decision 028).
+
+    Attributes:
+        rule: The ID of the rule.
+        error: The kind of error and its message.
+        where: The module and line where the error was raised.
+    """
+
+    rule: str
+    error: str
+    where: str
+
+    def to_dict(self) -> dict[str, str]:
+        """Give the failure in its JSON shape.
+
+        Returns:
+            The failure.
+        """
+        return {"rule": self.rule, "error": self.error, "where": self.where}
+
+    def sentence(self) -> str:
+        """Say what failed.
+
+        Returns:
+            The sentence, without a full stop.
+        """
+        return f"rule {self.rule} failed ({self.error}, at {self.where})"
 
 
 @dataclass
@@ -82,6 +127,21 @@ class Finding:
         }
 
 
+@dataclass(frozen=True)
+class FileFacts:
+    """What the trail records of a file, besides its verdict.
+
+    Attributes:
+        sha256: The digest of the file.
+        size: The size of the file in bytes.
+        parsed: Whether the file parsed.
+    """
+
+    sha256: str = ""
+    size: int = 0
+    parsed: bool = True
+
+
 @dataclass
 class FileVerdict:
     """The verdict on one file.
@@ -91,11 +151,10 @@ class FileVerdict:
         tier: The tier of the script, or None.
         result: pass or fail.
         findings: The findings.
+        rule_failures: The rules that failed inside the checker.
         rules_applied: The rules that applied.
         rules_not_applicable: The rules that did not.
-        sha256: The digest of the file, for the trail only.
-        size: The size of the file in bytes, for the trail only.
-        parsed: Whether the file parsed, for the trail only.
+        facts: What the trail records of the file, for the trail only.
         rule_records: What each rule did, for the trail only.
     """
 
@@ -103,13 +162,12 @@ class FileVerdict:
     tier: str | None = None
     result: str = PASS
     findings: list[Finding] = field(default_factory=list)
+    rule_failures: list[RuleFailure] = field(default_factory=list)
     rules_applied: list[str] = field(default_factory=list)
     rules_not_applicable: list[str] = field(default_factory=list)
     # For the optional trail only. They are not in the text or JSON form
     # of the verdict.
-    sha256: str = ""
-    size: int = 0
-    parsed: bool = True
+    facts: FileFacts = field(default_factory=lambda: FileFacts())
     rule_records: list[RuleRecord] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
@@ -125,6 +183,10 @@ class FileVerdict:
         out["findings"] = [finding.to_dict() for finding in self.findings]
         out["rulesApplied"] = self.rules_applied
         out["rulesNotApplicable"] = self.rules_not_applicable
+        if self.rule_failures:
+            out["ruleFailures"] = [
+                failure.to_dict() for failure in self.rule_failures
+            ]
         return out
 
 
@@ -170,7 +232,7 @@ class Verdict:
         rules_in_standard: The number of rules in the standard.
         rules_checked: The number of rules that were checked.
         files: The verdicts on the files.
-        result: pass or fail.
+        result: pass or fail, or incomplete if a rule failed.
         summary: The overall result in words.
         catalogue_sha256: The digest of the rule data, for the trail
             only.
@@ -194,17 +256,31 @@ class Verdict:
         """
         return [judged.path for judged in self.files]
 
+    @property
+    def incomplete(self) -> bool:
+        """Say whether a rule failed inside the checker.
+
+        Returns:
+            True if the run has no verdict (decision 028).
+        """
+        return self.result == INCOMPLETE
+
     def finalise(self) -> None:
         """Set the file results, the overall result and the summary."""
         failed = 0
+        broken = 0
         for judged in self.files:
             judged.result = FAIL if judged.findings else PASS
             failed += bool(judged.findings)
+            broken += bool(judged.rule_failures)
         self.result = FAIL if failed else PASS
         self.summary = (
             _summary(len(self.files), failed, self.identity.standard_phrase)
             + self._coverage_note()
         )
+        if broken:
+            self.result = INCOMPLETE
+            self.summary = _incomplete_summary(broken, failed)
 
     def _coverage_note(self) -> str:
         """Say that not every rule was checked, if that is so.
@@ -268,9 +344,9 @@ class Verdict:
         """
         out = [self._header_line()]
         for judged in self.files:
-            out.extend(
-                _finding_text(judged.path, fd) for fd in judged.findings
-            )
+            for principle, group in _by_principle(judged.findings):
+                out.append(_group_heading(judged.path, principle, group))
+                out.extend(_finding_text(judged.path, fd) for fd in group)
         out.append(_NEWLINE)
         out.extend(self._outcome_line(judged) for judged in self.files)
         note = self._coverage_note().strip()
@@ -289,6 +365,8 @@ class Verdict:
         )
 
     def _outcome_line(self, judged: FileVerdict) -> str:
+        if judged.rule_failures:
+            return _incomplete_text(judged)
         if judged.result == PASS:
             return (
                 f"{judged.path} conforms to {self.identity.standard_phrase}.\n"
@@ -299,6 +377,87 @@ class Verdict:
             f"{self.identity.standard_phrase} ({count} "
             f"finding{'' if count == 1 else 's'}).\n"
         )
+
+
+def _incomplete_text(judged: FileVerdict) -> str:
+    """Say that a file has no verdict because a rule failed.
+
+    Args:
+        judged: The verdict on the file.
+
+    Returns:
+        The lines, ending in a newline.
+    """
+    count = len(judged.findings)
+    plural = "" if count == 1 else "s"
+    made = f"{count} finding{plural} made by the other rules"
+    lines = [
+        f"{judged.path}: NO VERDICT. The checker failed inside "
+        f"{len(judged.rule_failures)} "
+        f"rule{'' if len(judged.rule_failures) == 1 else 's'} "
+        f"and the list of findings may be incomplete ({made}).\n"
+    ]
+    lines += [f"  {failure.sentence()}\n" for failure in judged.rule_failures]
+    return "".join(lines)
+
+
+def _incomplete_summary(broken: int, failed: int) -> str:
+    """Say in words that the run has no verdict.
+
+    Args:
+        broken: The number of files in which a rule failed.
+        failed: The number of files with findings.
+
+    Returns:
+        The sentence.
+    """
+    return (
+        f"No verdict: the checker failed inside a rule on {broken} "
+        f"file{'' if broken == 1 else 's'}, so the findings may be "
+        f"incomplete ({failed} file{'' if failed == 1 else 's'} with "
+        "findings). This is a defect in the checker, not in the code."
+    )
+
+
+def _by_principle(
+    findings: list[Finding],
+) -> list[tuple[dict[str, str], list[Finding]]]:
+    """Group the findings of a file by their first principle, P1 first.
+
+    The order inside a group is the order the findings already have.
+
+    Args:
+        findings: The findings of one file, in report order.
+
+    Returns:
+        Each principle that has findings, with those findings.
+    """
+    groups: dict[int, tuple[dict[str, str], list[Finding]]] = {}
+    for finding in findings:
+        first = finding.principles[0]
+        number = int(first["id"][1:])  # so that P2 sorts before P10
+        groups.setdefault(number, (first, []))[1].append(finding)
+    return [groups[number] for number in sorted(groups)]
+
+
+def _group_heading(
+    path: str, principle: dict[str, str], group: list[Finding]
+) -> str:
+    """Write the heading above one principle's findings in a file.
+
+    Args:
+        path: The file.
+        principle: The principle, as {"id": "P3", "name": "..."}.
+        group: The findings under it.
+
+    Returns:
+        The heading, with its blank line before.
+    """
+    count = len(group)
+    return (
+        f"\n== {path}: {principle['id']} {principle['name']} "
+        f"({count} finding{'' if count == 1 else 's'}) ==\n"
+    )
 
 
 def _finding_text(path: str, finding: Finding) -> str:

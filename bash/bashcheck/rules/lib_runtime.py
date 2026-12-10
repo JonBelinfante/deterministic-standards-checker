@@ -4,7 +4,6 @@ from __future__ import annotations
 
 __all__ = ["Lib004", "Lib005"]
 
-from bashcheck.blocks import canonical_lines, numbered_code_lines
 from bashcheck.config import Thresholds
 from bashcheck.header import executable_tree, header_of
 from bashcheck.libraries import (
@@ -17,30 +16,9 @@ from bashcheck.libraries import (
 from bashcheck.outline.document import Outline
 from bashcheck.outline.nodes import Node
 from bashcheck.rules.base import Finding, Outcome, Rule
-from bashcheck.rules.lib_shared import _at
+from bashcheck.rules.lib_shared import _at, import_findings, text_difference
 from bashcheck.sources import SourceFile
 from bashcheck.statements import assigned_name, assignment_words
-
-
-def _difference(source: SourceFile):
-    have = numbered_code_lines(source, 1, len(source.lines))
-    want = canonical_lines("runtime")
-    for index, expected in enumerate(want):
-        if index >= len(have) or have[index][1] != expected:
-            line = have[index][0] if index < len(have) else len(source.lines)
-            return Finding(
-                line,
-                1,
-                "`runtime.sh` differs from the standard's text; "
-                f"expected: {expected}",
-            )
-    if len(have) > len(want):
-        return Finding(
-            have[len(want)][0],
-            1,
-            "`runtime.sh` has code the standard's text does not have",
-        )
-    return None
 
 
 class Lib004(Rule):
@@ -75,39 +53,8 @@ class Lib004(Rule):
                     )
                 ],
             )
-        finding = _difference(source)
+        finding = text_difference(source, "runtime", "runtime.sh")
         return Outcome(True, [finding] if finding is not None else [])
-
-
-def _import_findings(runtime: list[Node]) -> list[Finding]:
-    """Each import of runtime.sh must be the one canonical line, once.
-
-    Args:
-        runtime: The imports of runtime.sh.
-
-    Returns:
-        The findings.
-    """
-    findings = []
-    for position, node in enumerate(runtime):
-        if (
-            [word.text for word in node.words_] != RUNTIME_IMPORT
-            or node.redirs
-            or node.assigns
-        ):
-            findings.append(
-                Finding(
-                    node.line,
-                    node.col,
-                    "runtime.sh is imported only as `source "
-                    '"${SCRIPT_DIR}runtime.sh"`',
-                )
-            )
-        elif position > 0:
-            findings.append(
-                Finding(node.line, node.col, "runtime.sh is imported once")
-            )
-    return findings
 
 
 def _redeclarations(node: Node) -> list[Finding]:
@@ -182,7 +129,7 @@ class Lib005(Rule):
         runtime = runtime_imports(tree)
         if not runtime:
             return Outcome()
-        findings = _import_findings(runtime)
+        findings = import_findings(runtime, RUNTIME_IMPORT, "runtime.sh")
         first = import_attempts(tree)[0]
         if first is not runtime[0]:
             findings.append(

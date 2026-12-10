@@ -1,0 +1,9 @@
+LIB-007.c1	`source "${SCRIPT_DIR}interactive.sh"` straight after the import of `runtime.sh` is accepted.	after-runtime	not-straight-after-runtime
+LIB-007.c2	A script that does not import `interactive.sh` is not affected.	no-interactive-import	current-directory-form
+LIB-007.c3	The current-directory form, `source './interactive.sh'`, is reported.	after-runtime	current-directory-form
+LIB-007.c4	A folder in the path, `${SCRIPT_DIR}lib/interactive.sh`, is reported.	after-runtime	folder-in-the-path
+LIB-007.c5	An import of `interactive.sh` without `runtime.sh` before it is reported, because its functions call `die`.	after-runtime	without-runtime
+LIB-007.c6	`interactive.sh` imported after another library is reported.	after-runtime	not-straight-after-runtime
+LIB-007.c7	`interactive.sh` imported twice is reported at the second.	after-runtime	imported-twice
+LIB-007.c8	A script that imports `interactive.sh` and defines one of its functions again is reported at the definition.	after-runtime	defines-a-library-function
+LIB-007.c9	`TERM` declared again in a script that imports `interactive.sh` is reported: the library makes it read-only.	after-runtime	declares-term

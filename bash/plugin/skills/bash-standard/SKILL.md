@@ -1,6 +1,6 @@
 ---
 name: bash-standard
-description: Write or change a Bash script so it conforms to the house Bash standard (170 rules checked by a deterministic checker). Use whenever you create, edit or review a .sh file or a Bash script, before writing any code.
+description: Write or change a Bash script so it conforms to the house Bash standard (177 rules checked by a deterministic checker). Use whenever you create, edit or review a .sh file or a Bash script, before writing any code.
 ---
 
 # Writing Bash to the house standard
@@ -16,10 +16,13 @@ Do not write from memory. Copy the closest one in `references/examples/` and cha
 | up to 20 | small | `hello.sh` |
 | up to 99 | medium | `count-lines.sh`, `disk-check.sh` or `rotate-logs.sh` |
 | 100 or more | large | `whole-script-proof.sh` |
+| waits for a person (a prompt or colour) | at least medium | `clear-cache.sh` with its library `interactive.sh` |
 
 These scripts pass every rule. The tier is worked out from the script's content; you do not declare it. Keep the template parts the tier carries and leave the rest out.
 
 **The standard's own functions live in `runtime.sh`.** A medium or large script does not carry `log`, `die`, `on_error`, `require_commands`, `require_integer`, `start_run_log`, `end_run_log`, `cleanup`, `on_signal` or `trap_signals`, nor the state they use (`RUN_LOG`, `CLEANUP_PATHS`, `INTEGER_PATTERN`, `RUN_LOG_DIR`): it imports them from `runtime.sh`, which sits in the same folder as the script. Copy `runtime.sh` from the examples, unchanged: the checker compares it with the standard word for word (LIB-004), so check it in the same run as your scripts. A small script (`hello.sh`) keeps its own `log` and `die` and does not import it. A script that does not import `runtime.sh` may still carry the blocks itself, copied exactly.
+
+**A script that waits for a person** (a prompt, a menu, colour) says so with `# Interactive: yes` straight after `# script-kind:`, imports `interactive.sh` straight after `runtime.sh`, and asks and colours only through `ask`, `confirm` and `paint`. Give it a `--yes` option and call `confirm "${assume_yes}" 'Question?'`. Copy `interactive.sh` unchanged (LIB-006). A script that does not declare it must not prompt (INT-005).
 
 ## The shape of an executable
 

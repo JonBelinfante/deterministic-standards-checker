@@ -68,8 +68,8 @@ class AgainstTheProject(unittest.TestCase):
         paths = sorted(glob.glob(str(Path(TESTDATA, "comfort", "*.sh"))))
         paths.append(str(Path(TESTDATA, "format", "constructs.sh")))
         self.assertEqual(
-            len(paths), 7
-        )  # five comfort scripts, runtime.sh and the constructs file
+            len(paths), 9
+        )  # seven comfort scripts, runtime.sh and the constructs file
         for path in paths:
             with self.subTest(file=Path(path).name):
                 self.assertEqual(found(read(path)), [])

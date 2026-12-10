@@ -33,11 +33,11 @@ class TheStandardsData(unittest.TestCase):
                 self.cat.standard_version,
                 self.cat.constitution_version,
             ),
-            ("Bash standard", 8, 1),
+            ("Bash standard", 9, 1),
         )
 
-    def test_there_are_170_rules_and_8_principles(self):
-        self.assertEqual(len(self.cat.rules), 170)
+    def test_there_are_177_rules_and_8_principles(self):
+        self.assertEqual(len(self.cat.rules), 177)
         self.assertEqual(
             sorted(self.cat.principles), [f"P{index}" for index in range(1, 9)]
         )

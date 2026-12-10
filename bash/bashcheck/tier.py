@@ -156,34 +156,42 @@ def own_code_lines(source: SourceFile) -> int:
     )
 
 
-def medium_triggers(source: SourceFile) -> list[tuple[Node, str]]:
+def medium_triggers(source: SourceFile) -> list[tuple[int, int, str]]:
     """Find the places that make a script at least medium (TIR-002).
 
-    They are `mktemp`, `trap`, an import of `runtime.sh`, or an option
-    that takes a value.
+    They are `mktemp`, `trap`, an import of `runtime.sh`, an option that
+    takes a value, or the header line `# Interactive: yes`.
 
     Args:
         source: The file being judged.
 
     Returns:
-        (place, what it is) for each.
+        (line, column, what it is) for each.
     """
     tree = source.outline
     found = []
     for node in calls(tree):
         name = effective_command(node)[0]
         if name in ("mktemp", "trap"):
-            found.append((node, f"`{name}`"))
+            found.append((node.line, node.col, f"`{name}`"))
     found += [
-        (node, "an import of `runtime.sh`") for node in runtime_imports(tree)
+        (node.line, node.col, "an import of `runtime.sh`")
+        for node in runtime_imports(tree)
     ]
     main = functions(source).get(_MAIN)
     if main is not None:
         found += [
-            (option.branch, "an option that takes a value")
+            (
+                option.branch.line,
+                option.branch.col,
+                "an option that takes a value",
+            )
             for option in option_branches(main)
             if option.takes_value
         ]
+    interactive = header_of(source).interactive
+    if interactive is not None:
+        found.append((interactive.line, 1, "`# Interactive: yes`"))
     return found
 
 

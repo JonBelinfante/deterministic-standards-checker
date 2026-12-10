@@ -102,6 +102,22 @@ def _template(args: list[Word]) -> Word | None:
     return operands[-1] if operands else None
 
 
+def _dry_run(text: str | None) -> bool:
+    """Say whether an argument of `mktemp` asks for a name only.
+
+    Args:
+        text: The literal text of the argument, or None.
+
+    Returns:
+        True for `--dry-run`, or a group of short options with `u`.
+    """
+    if text is None:
+        return False
+    if text == "--dry-run":
+        return True
+    return text.startswith("-") and not text.startswith("--") and "u" in text
+
+
 def _template_tail(template: Word) -> str:
     """The literal text the template ends with.
 
@@ -195,16 +211,27 @@ class Sec001(TreeRule):
         Returns:
             The findings.
         """
-        template = _template(effective_command(node)[1])
+        args = effective_command(node)[1]
+        found = []
+        if any(_dry_run(literal(arg)) for arg in args):
+            found.append(
+                Finding(
+                    node.line,
+                    node.col,
+                    "`mktemp -u` only makes up a name, so the file is never "
+                    "made or cleaned up",
+                )
+            )
+        template = _template(args)
         if template is None or not _template_tail(template).endswith("XXXXXX"):
-            return [
+            found.append(
                 Finding(
                     node.line,
                     node.col,
                     "`mktemp` needs a template ending in XXXXXX",
                 )
-            ]
-        return []
+            )
+        return found
 
     def _guessable_names(self, tree: Outline, templates: set[int]):
         """A fixed path under /tmp, or a guessable name.

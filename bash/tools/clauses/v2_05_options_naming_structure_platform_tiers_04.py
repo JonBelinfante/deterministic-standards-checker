@@ -330,4 +330,12 @@ CLAUSES = [
         "runtime-import-supplies-the-medium-functions",
         "runtime-import-without-usage",
     ),
+    (
+        TIR_002, 0,
+        "A script that declares `# Interactive: yes` is at least medium, "
+        "and is reported at the line when it lacks the medium template "
+        "(decision 030).",
+        "interactive-with-the-runtime",
+        "interactive-in-a-small-script",
+    ),
 ]

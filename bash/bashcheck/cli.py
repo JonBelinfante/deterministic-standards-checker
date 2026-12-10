@@ -15,7 +15,9 @@ Exit codes:
     0  every file conforms.
     1  at least one file does not.
     2  a usage or input error.
-    3  an internal error.
+    3  an internal error. If a rule failed inside the checker, the
+       findings of the other rules are still printed, with a note that
+       there is no verdict (decision 028).
 
 `--trail FILE` also writes a record of every rule execution (decision
 017). It is written only after a complete run, and it is the only file
@@ -160,6 +162,7 @@ def _dispatch(
             args,
             catalogue,
             stdout,
+            stderr,
             reader=reader,
             writer=writer,
             remover=remover,
@@ -305,6 +308,7 @@ def _check(
     args,
     catalogue: Catalogue,
     stdout: TextIO,
+    stderr: TextIO,
     *,
     reader: Reader,
     writer: Writer,
@@ -316,6 +320,7 @@ def _check(
         args: The parsed arguments.
         catalogue: The rule catalogue.
         stdout: Where output goes.
+        stderr: Where messages go.
         reader: Reads a file.
         writer: Writes the trail.
         remover: Removes a trail.
@@ -330,14 +335,35 @@ def _check(
     verdict = Orchestrator(catalogue, all_rules(), thresholds).check(sources)
     # Only after a complete run, and before the verdict is printed: a
     # trail that cannot be kept is an error.
-    if args.trail:
+    if args.trail and not verdict.incomplete:
         _keep_trail(args.trail, verdict, writer)
     stdout.write(
         verdict.render_json()
         if args.format == _JSON
         else verdict.render_text()
     )
-    return EXIT_CONFORMS if verdict.result == "pass" else EXIT_DOES_NOT
+    return _exit_code(verdict, stderr)
+
+
+def _exit_code(verdict, stderr: TextIO) -> int:
+    """Give the exit code of a run, naming any rule that failed.
+
+    Args:
+        verdict: The verdict.
+        stderr: Where messages go.
+
+    Returns:
+        The exit code.
+    """
+    if not verdict.incomplete:
+        return EXIT_CONFORMS if verdict.result == "pass" else EXIT_DOES_NOT
+    for judged in verdict.files:
+        for failure in judged.rule_failures:
+            stderr.write(
+                f"{version.NAME}: internal error: "
+                f"{failure.sentence()} on {judged.path}\n"
+            )
+    return EXIT_INTERNAL
 
 
 def _implemented() -> set[str]:

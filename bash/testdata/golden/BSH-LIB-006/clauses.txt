@@ -1,0 +1,2 @@
+LIB-006.c1	`interactive.sh` equal to the standard's text is accepted.	interactive	interactive
+LIB-006.c2	A line of code that differs from the standard's text is reported.	interactive	interactive

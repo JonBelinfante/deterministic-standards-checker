@@ -107,10 +107,10 @@ def _file_record(judged: FileVerdict) -> dict[str, Any]:
     return {
         _RECORD: "file",
         _PATH: judged.path,
-        "sha256": judged.sha256,
-        "bytes": judged.size,
+        "sha256": judged.facts.sha256,
+        "bytes": judged.facts.size,
         "tier": judged.tier,
-        "parsed": judged.parsed,
+        "parsed": judged.facts.parsed,
     }
 
 

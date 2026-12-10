@@ -396,6 +396,51 @@ CLAUSES = [
         ADDED_STRAIGHT_AWAY,
         "assignment-instead-of-append",
     ),
+    (
+        ERR_004, 0,
+        "A statement that follows the `mktemp` may be a compound command.",
+        "followed-by-a-loop",
+        "unmarked-before-a-loop",
+    ),
+    (
+        ERR_004, 0,
+        "`tmp=\"$(mktemp)\" || die ...` followed by the append is accepted.",
+        "mktemp-or-die",
+        "never-added",
+    ),
+    (
+        ERR_004, 0,
+        "An addition to CLEANUP_PATHS inside a subshell is reported.",
+        ADDED_STRAIGHT_AWAY,
+        "added-in-a-subshell",
+    ),
+    (
+        ERR_004, 0,
+        "A function that adds to CLEANUP_PATHS is called as a plain "
+        "statement, not in a command substitution.",
+        "function-called-as-a-statement",
+        "function-called-in-a-substitution",
+    ),
+    (
+        ERR_004, 0,
+        "A function that adds to CLEANUP_PATHS is not called in a pipeline "
+        "or a background job.",
+        "function-called-as-a-statement",
+        "function-called-in-a-pipeline",
+    ),
+    (
+        ERR_004, 0,
+        "`unset` of CLEANUP_PATHS is reported.",
+        ADDED_STRAIGHT_AWAY,
+        "unset-of-the-array",
+    ),
+    (
+        ERR_004, 0,
+        "Only the declaration `declare -a CLEANUP_PATHS=()` may assign to "
+        "CLEANUP_PATHS; a later reset is reported.",
+        "declared-at-the-top",
+        "reset-of-the-array",
+    ),
     # ERR-006 (a risky rule): no `|| true` and no `|| :`.
     (
         ERR_006, 0,

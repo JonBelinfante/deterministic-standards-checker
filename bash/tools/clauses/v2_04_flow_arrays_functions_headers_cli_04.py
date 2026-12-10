@@ -179,6 +179,13 @@ CLAUSES = [
         "depends-after-requires",
         "depends-before-requires",
     ),
+    (
+        HDR_004, 0,
+        "`Interactive:` after `script-kind:` and before `Purpose:` is in "
+        "order (decision 030).",
+        "interactive-in-order",
+        "interactive-after-purpose",
+    ),
     # HDR-005: no suppression comments.
     (
         HDR_005, 0,

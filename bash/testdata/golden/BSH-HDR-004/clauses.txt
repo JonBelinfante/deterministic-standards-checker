@@ -5,3 +5,4 @@ HDR-004.c4	Each line that comes too late is reported.	complete-and-in-order	each
 HDR-004.c5	`Requires:` between `Usage:` and `Exit codes:` is in order.	requires-between-usage-and-exit-codes	out-of-order
 HDR-004.c6	A library needs no `Usage:` or `Exit codes:` line.	library-needs-no-usage	no-usage-or-exit-codes
 HDR-004.c7	A library's `Depends:` line comes after `Requires:` and before `Exit codes:` (decision 023).	depends-after-requires	depends-before-requires
+HDR-004.c8	`Interactive:` after `script-kind:` and before `Purpose:` is in order (decision 030).	interactive-in-order	interactive-after-purpose

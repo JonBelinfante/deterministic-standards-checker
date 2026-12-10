@@ -130,11 +130,11 @@ Some things are out of scope by design. The checker does not judge correctness, 
 |---|---|---|---|---|
 | Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. | Python files (`.py`) written for Python 3.12. |
 | Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) | [python/](python/README.md) |
-| Standard | [Bash standard](bash/docs/bash-standard.md): 170 rules in 29 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families |
-| Latest release | `v1.1.0` (Bash standard version 8) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.1.0` (Python standard version 2) |
+| Standard | [Bash standard](bash/docs/bash-standard.md): 177 rules in 30 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families |
+| Latest release | `v1.1.0` (Bash standard version 9) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.1.0` (Python standard version 2) |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` | `python-standard` |
-| Tests | 1,585; 1,307 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,208; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
+| Tests | 1,625; 1,355 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,208; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage |
 | Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. | None. |
 
 ## Try it
@@ -148,9 +148,9 @@ python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
 ```
-bash-check 1.1.0 | Bash standard version 8 | constitution version 1 | rules checked 170 of 170
+bash-check 1.1.0 | Bash standard version 9 | constitution version 1 | rules checked 177 of 177
 
-hello.sh conforms to the Bash standard, version 8.
+hello.sh conforms to the Bash standard, version 9.
 ```
 
 **Docker Compose**, from `docker-compose/`:
@@ -211,7 +211,7 @@ The checker only judges. For Python, the repository also holds tools that make t
 
 Every rule in the four standards cites its principle (P1 to P8, above). Each flavour covers the following.
 
-**Bash** (170 rules, 29 families). The rules cover safe, readable scripts. They address quoting, error handling, logging and a traceable run log. They also address configuration kept out of code, security, banned constructs, control flow, functions and their names, layout and whitespace, and portability to Bash 5.0. The standard's own runtime library has rules for its imports. The [Bash standard](bash/docs/bash-standard.md) holds a complete reference script, the dictionary of rule families, and every rule with its reason and its fix.
+**Bash** (177 rules, 30 families). The rules cover safe, readable scripts. They address quoting, error handling, logging and a traceable run log. They also address configuration kept out of code, security, banned constructs, control flow, functions and their names, layout and whitespace, and portability to Bash 5.0. The standard's own runtime library has rules for its imports. The [Bash standard](bash/docs/bash-standard.md) holds a complete reference script, the dictionary of rule families, and every rule with its reason and its fix.
 
 **Docker Compose** (43 rules, 9 families). The rules cover predictable, secure Compose files. They address structure and a fixed key order (STRUCT, LAYOUT), services and their dependencies (SERVICE), and networks, volumes, secrets and configs (NETWORK, VOLUME, SECRET, CONFIG). They also address reverse-DNS labels and meaningful names (NAMING), and environment values written as `${VAR}` references with ports checked against the env file (ENV). Secrets management is the priority. A sensitive variable points at a file under `/run/secrets/` that the service mounts. No secret goes in a build argument, a command line or a label. The [Compose standard](docker-compose/docs/compose-standard.md) has a one-page "what every file must do", worked examples, and every rule with its reason and its fix.
 
@@ -264,7 +264,7 @@ Every flavour has the following tests.
 
 The results for each flavour follow.
 
-- **Bash.** There are 1,585 tests and 1,307 clauses, with 100 per cent line and branch coverage of the package. Five complete reference scripts conform to all 170 rules. They come in small, medium and large sizes, and four import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9. Other Python versions and Git Bash on Windows are covered by reasoning, not by regular runs.
+- **Bash.** There are 1,625 tests and 1,355 clauses, with 100 per cent line and branch coverage of the package. Six complete reference scripts conform to all 177 rules. They come in small, medium and large sizes, and five import the standard's `runtime.sh`. They run correctly on macOS, Debian, Alpine and Bash 5.0. CI runs the suite on Ubuntu and macOS with Python 3.9. Other Python versions and Git Bash on Windows are covered by reasoning, not by regular runs.
 - **Dockerfile.** There are 482 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. It is cross-checked with `docker buildx build --check`. Validation on real public Dockerfiles is still to do.
 - **Docker Compose.** There are 450 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 - **Python.** There are 1,208 tests and 2,242 Python clauses, with 100 per cent line and branch coverage of the package. Four reference files conform to all 189 Python rules. A corpus of 269 files behaves as recorded, and the checker's own code, tools and tests conform to its standard. A planted secret appears in no output. Validation on real public files is still to do.

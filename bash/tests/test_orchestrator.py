@@ -4,11 +4,12 @@
 Tests for bashcheck/orchestrator.py: running the rules, joining reasons,
 ordering, applicability.
 """
+import json
 import unittest
 
 from bashcheck.catalogue import Catalogue
 from bashcheck.config import LayoutLimits, Thresholds
-from bashcheck.orchestrator import InternalError, Orchestrator, SetupError
+from bashcheck.orchestrator import Orchestrator, SetupError
 from bashcheck.rules.base import Finding, Outcome, Rule
 from bashcheck.rules.registry import all_rules
 from bashcheck.sources import SourceFile
@@ -98,7 +99,7 @@ class Joining(unittest.TestCase):
     def test_the_header_states_what_was_checked(self):
         verdict = check([fake("BSH-QUO-001")])
         self.assertEqual(
-            (verdict.rules_checked, verdict.rules_in_standard), (1, 170)
+            (verdict.rules_checked, verdict.rules_in_standard), (1, 177)
         )
         self.assertEqual(
             (
@@ -106,11 +107,11 @@ class Joining(unittest.TestCase):
                 verdict.identity.standard_version,
                 verdict.identity.constitution_version,
             ),
-            ("Bash standard", 8, 1),
+            ("Bash standard", 9, 1),
         )
         self.assertEqual(verdict.config, Thresholds().as_dict())
         self.assertEqual(verdict.inputs, ["a.sh"])
-        self.assertTrue(verdict.summary.endswith("Rules checked: 1 of 170."))
+        self.assertTrue(verdict.summary.endswith("Rules checked: 1 of 177."))
 
     def test_a_file_without_findings_passes(self):
         verdict = check([fake("BSH-QUO-001")])
@@ -261,15 +262,56 @@ class Applicability(unittest.TestCase):
 
 
 class WhenSomethingGoesWrong(unittest.TestCase):
-    def test_a_rule_that_raises_is_an_internal_error_never_a_pass(self):
-        with self.assertRaisesRegex(
-            InternalError, "BSH-QUO-001.*ValueError.*boom"
-        ):
-            check([raising("BSH-QUO-001")])
+    def test_a_rule_that_raises_is_recorded_and_never_read_as_a_pass(self):
+        verdict = check([raising("BSH-QUO-001")])
+        self.assertEqual(verdict.result, "incomplete")
+        self.assertTrue(verdict.incomplete)
+        failure = verdict.files[0].rule_failures[0]
+        self.assertEqual(failure.rule, "BSH-QUO-001")
+        self.assertEqual(failure.error, "ValueError: boom")
+        self.assertRegex(failure.where, r"^test_orchestrator\.py:\d+$")
 
-    def test_the_error_names_the_file(self):
-        with self.assertRaisesRegex(InternalError, "a.sh"):
-            check([raising("BSH-QUO-001")])
+    def test_the_other_rules_still_run_and_their_findings_are_kept(self):
+        found = Finding(1, 1, "x")
+        verdict = check(
+            [raising("BSH-QUO-001"), fake("BSH-QUO-002", [found])]
+        )
+        judged = verdict.files[0]
+        rules = [item.rule for item in judged.findings]
+        self.assertEqual(rules, ["BSH-QUO-002"])
+        self.assertEqual(judged.result, "fail")
+        self.assertEqual(verdict.result, "incomplete")
+        self.assertNotIn("BSH-QUO-001", judged.rules_applied)
+
+    def test_the_failure_is_named_in_both_forms(self):
+        verdict = check([raising("BSH-QUO-001")])
+        text = verdict.render_text()
+        self.assertIn("a.sh: NO VERDICT.", text)
+        self.assertIn("rule BSH-QUO-001 failed (ValueError: boom, at ", text)
+        self.assertNotIn("conforms", text)
+        data = json.loads(verdict.render_json())
+        self.assertEqual(data["result"], "incomplete")
+        self.assertEqual(
+            data["files"][0]["ruleFailures"][0]["rule"], "BSH-QUO-001"
+        )
+        self.assertIn("No verdict", data["summary"])
+
+    def test_a_run_without_a_failure_has_no_failure_field(self):
+        verdict = check([fake("BSH-QUO-001")])
+        self.assertNotIn("ruleFailures", verdict.files[0].to_dict())
+        self.assertFalse(verdict.incomplete)
+
+    def test_the_output_is_the_same_every_time(self):
+        first = check([raising("BSH-QUO-001")]).render_json()
+        second = check([raising("BSH-QUO-001")]).render_json()
+        self.assertEqual(first, second)
+
+    def test_the_failures_of_several_files_are_all_named(self):
+        verdict = Orchestrator(
+            CATALOGUE, [raising("BSH-QUO-001")], Thresholds()
+        ).check([SourceFile("a.sh", b"a\n"), SourceFile("b.sh", b"b\n")])
+        self.assertIn("2 files", verdict.summary)
+        self.assertIn("b.sh: NO VERDICT.", verdict.render_text())
 
     def test_a_rule_without_a_catalogue_entry_is_refused(self):  # F10
         with self.assertRaisesRegex(SetupError, "no catalogue entry"):
