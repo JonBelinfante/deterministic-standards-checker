@@ -4,7 +4,7 @@
 __all__ = ["NAME", "PARSER_NAME", "PARSER_VERSION", "VERSION"]
 
 NAME = "bash-check"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # The parser is part of the checker (PRD section 10), so it is versioned
 # with it.
