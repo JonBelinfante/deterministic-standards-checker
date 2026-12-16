@@ -1,6 +1,6 @@
 # 11. Verifier
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/verifier.md](../../.claude/agents/verifier.md). Not yet trialled.
 
 ## Purpose
 

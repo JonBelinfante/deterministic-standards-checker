@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026, not yet built.** No agent here exists yet: there is no file in `.claude/agents/` for any of them. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
+Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and have not yet been trialled. The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
 
 ## Phase T: building the agents and tools
 

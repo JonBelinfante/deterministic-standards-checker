@@ -68,3 +68,9 @@ Tried with throwaway agents rather than reasoned from the documentation:
 Fixed alongside: `golden_freeze` also freezes the files that decide how the work is tested (the implementer could otherwise have weakened the golden test); the hook protects the freeze manifests; and a new tool, `clause_check`, refuses a clause list that is anything but data, because the orchestrator executes those files.
 
 Next: agents 9, 10 and 11.
+
+### 16 December 2026 — agents 9, 10 and 11 created
+
+Wrote the clause author, the rule implementer and the verifier into `.claude/agents/`, from the proposed definitions in their design documents. Each was started once in a fresh session: the clause author read the standard and was refused rule code, the implementer was refused a write to a golden sample, and the verifier loaded without `Write` or `Edit`. None has done real work yet.
+
+That finishes Phase T, step 1. Next: the trial on the Python DOC family.

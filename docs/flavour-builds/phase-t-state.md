@@ -2,9 +2,9 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 1. The tools and the hook are built.
+**Now:** step 1 is finished. Next is step 2, the trial.
 
-**Next action:** write agents 9, 10 and 11 in `.claude/agents/`, then build the trial copy.
+**Next action:** build the trial copy, and write the trial's steps and briefs.
 
 **Waiting on Jon:** nothing.
 
@@ -15,7 +15,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | `rules_lint`, `mutate` | Done, commit `01f6c5c5` |
 | `--root` on `gate`, `golden_lint`, `rules_lint` | Done |
 | Hook `guard.py`: policies `clause-author`, `golden-protected` | Done, tested, including in live agents |
-| Agents 9, 10, 11 in `.claude/agents/` | Not started |
+| Agents 9, 10, 11 in `.claude/agents/` | Done, each smoke-tested in a fresh session |
 
 | Later | Status |
 |---|---|

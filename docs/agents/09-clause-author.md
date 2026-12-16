@@ -1,6 +1,6 @@
 # 9. Clause author
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/clause-author.md](../../.claude/agents/clause-author.md). Not yet trialled.
 
 ## Purpose
 

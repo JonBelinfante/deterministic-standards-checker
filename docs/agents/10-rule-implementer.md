@@ -1,6 +1,6 @@
 # 10. Rule implementer
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/rule-implementer.md](../../.claude/agents/rule-implementer.md). Not yet trialled.
 
 ## Purpose
 
