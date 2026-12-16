@@ -2,11 +2,11 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 1 is finished. Next is step 2, the trial.
+**Now:** step 2. The trial copy is built; the trial has not run.
 
-**Next action:** build the trial copy, and write the trial's steps and briefs.
+**Next action:** settle the read fence below, then Jon starts a new Claude Code session in `~/sourceCode/checker-trial-doc` and says: follow TRIAL.md.
 
-**Waiting on Jon:** nothing.
+**Waiting on Jon:** whether to fence the implementer and verifier in before the trial. Only the clause author's reads are restricted today. The other two have `Read` and `Bash`, and this machine holds the answers: this repository, the installed plugin's checker, session transcripts, and GitHub. Recommended: a `guard.py` policy that allows their reads only inside the trial copy and refuses `Bash` commands naming paths outside it, `.pyz`, `curl` or `gh`.
 
 | Step 1 | Status |
 |---|---|
@@ -19,12 +19,12 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 
 | Later | Status |
 |---|---|
-| Step 2: trial on the Python DOC family | Not started |
+| Step 2: trial on the Python DOC family | Copy built; not run |
 | Step 3: the remaining tools, hooks and agents | Not started |
 
 **Blockers for the trial:** none. All were settled on 16 December 2026; what was learnt is in the journal.
 
-**To start the trial (needs Jon once):** it must run in a new Claude Code session started inside the trial copy. The copy's committed `.claude/settings.json` needs `"worktree": {"baseRef": "head"}`. Before the first real agent, check that an agent's worktree shows the copy's HEAD in `git log -1`.
+**The trial's files** are in [phase-t-trial/](phase-t-trial/): `build_trial.py` rebuilds the copy from HEAD, `runbook.md` becomes the copy's `TRIAL.md`, and `score_trial.py TREE` answers pass bars 2 and 3 from this repository once the trial has finished. Before any agent runs, the copy's Python suite has exactly two failing tests (`test_every_file_passes_every_rule`, `test_the_stage_table_names_every_rule`); with the original DOC code dropped back in, every gate passes.
 
 **For Jon, before a real flavour build (not the trial):** whether to set `worktree.baseRef` to `head` in this repository's settings. It would also change how Jon's own `--worktree` sessions branch.
 

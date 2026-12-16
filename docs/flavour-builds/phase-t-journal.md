@@ -74,3 +74,9 @@ Next: agents 9, 10 and 11.
 Wrote the clause author, the rule implementer and the verifier into `.claude/agents/`, from the proposed definitions in their design documents. Each was started once in a fresh session: the clause author read the standard and was refused rule code, the implementer was refused a write to a golden sample, and the verifier loaded without `Write` or `Edit`. None has done real work yet.
 
 That finishes Phase T, step 1. Next: the trial on the Python DOC family.
+
+### 16 December 2026 — trial copy built
+
+Built `~/sourceCode/checker-trial-doc` with a script, so a failed trial can start again from an identical copy. Besides the DOC code, tests, samples and clause lists, it leaves out the corpus, the Python fixers (their docstring parser is most of four of the rules) and the design and release notes that describe how DOC behaves. The standard's plugins are switched off in it, or the released checker could answer for the agents.
+
+Checked before handing it over: with the original DOC code dropped back into a clone of the copy, the full suite and every gate pass, so a correct rebuild can pass. The scoring script was written before there are results, and run with this repository as the trial it reports no differences.
