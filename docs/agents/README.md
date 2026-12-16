@@ -271,7 +271,9 @@ As a second safeguard, every hook definition sets `onFailure: block` and a `time
 | Policy | Refuses | Used by | Built |
 |---|---|---|---|
 | `clause-author` | `Read`, `Grep` or `Glob` of anything but a flavour's standard, `rules-approved.json`, golden samples and clause lists, including a search with no path or a pattern that could climb out. `Write` or `Edit` outside the golden samples and clause lists. Paths are resolved first, so `..`, links and copies in other worktrees are refused. | 9 Clause author | Yes |
-| `golden-protected` | `Write` or `Edit` of golden samples or clause lists in any checkout, of `rules-approved.json`, of `tools/agent_tools/` and of `.claude/` | 10 Rule implementer, 12 Hardener | Yes |
+| `golden-protected` | `Write` or `Edit` outside the agent's checkout, of golden samples or clause lists in any checkout, of `rules-approved.json`, of `tools/agent_tools/`, `.claude/` and `.agent/` | 12 Hardener | Yes |
+| `rule-implementer` | As `golden-protected`, and also `Read`, `Grep` or `Glob` outside the repository and any `Bash` command that names an outside path, `..`, the home folder, the network or a built checker. The check on `Bash` reads the command's text, so it stops an agent that goes looking and not one determined to get round it | 10 Rule implementer | Yes |
+| `verifier` | The same reads and commands, and every `Write` or `Edit` | 11 Verifier | Yes |
 | `corpus-author` | Reading or writing outside the standard, the corpus plan, the corpus and the comfort folder | 8 Corpus author | No, step 3 |
 | `release-engineer` | A `Bash` command that tags, pushes, opens or merges a pull request, releases or installs | 13 Release engineer | No, step 3 |
 | `dod-auditor` | `Write` to any file but the flavour's `docs/definition-of-done.md` | 14 Auditor | No, step 3 |

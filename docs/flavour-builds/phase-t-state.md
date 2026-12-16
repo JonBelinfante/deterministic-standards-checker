@@ -4,9 +4,9 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 
 **Now:** step 2. The trial copy is built; the trial has not run.
 
-**Next action:** settle the read fence below, then Jon starts a new Claude Code session in `~/sourceCode/checker-trial-doc` and says: follow TRIAL.md.
+**Next action:** Jon starts a new Claude Code session in `~/sourceCode/checker-trial-doc`, accepts workspace trust, and says: follow TRIAL.md.
 
-**Waiting on Jon:** whether to fence the implementer and verifier in before the trial. Only the clause author's reads are restricted today. The other two have `Read` and `Bash`, and this machine holds the answers: this repository, the installed plugin's checker, session transcripts, and GitHub. Recommended: a `guard.py` policy that allows their reads only inside the trial copy and refuses `Bash` commands naming paths outside it, `.pyz`, `curl` or `gh`.
+**Waiting on Jon:** nothing but starting the trial.
 
 | Step 1 | Status |
 |---|---|
@@ -14,7 +14,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton` | Done, commit `e0082712` |
 | `rules_lint`, `mutate` | Done, commit `01f6c5c5` |
 | `--root` on `gate`, `golden_lint`, `rules_lint` | Done |
-| Hook `guard.py`: policies `clause-author`, `golden-protected` | Done, tested, including in live agents |
+| Hook `guard.py`: policies `clause-author`, `golden-protected`, `rule-implementer`, `verifier` | Done, tested, including in live agents |
 | Agents 9, 10, 11 in `.claude/agents/` | Done, each smoke-tested in a fresh session |
 
 | Later | Status |

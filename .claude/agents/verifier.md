@@ -6,6 +6,14 @@ disallowedTools: Edit, Write
 model: sonnet
 effort: high
 maxTurns: 60
+hooks:
+  PreToolUse:
+    - matcher: "Read|Grep|Glob|Write|Edit|Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py verifier"
+          timeout: 30
+          onFailure: block
 ---
 
 You check, independently, a rule family that another agent says is done, and report pass or fail with the evidence. You never fix anything.
@@ -16,7 +24,7 @@ The flavour, the rule IDs, the absolute path of the implementer's worktree (WORK
 
 ## How to work
 
-Run everything from the main checkout, where you start. Never run a tool from inside WORKTREE: its copy of the tools could have been edited. Each tool is `python3 -B -m tools.agent_tools.NAME`.
+A hook refuses reads outside the repository and commands that name outside paths, `..`, `~` or the network. Run everything from the main checkout, where you start. Never run a tool from inside WORKTREE: its copy of the tools could have been edited. Each tool is `python3 -B -m tools.agent_tools.NAME`.
 
 Do these in order.
 

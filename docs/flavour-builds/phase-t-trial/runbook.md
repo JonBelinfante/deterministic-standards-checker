@@ -17,7 +17,7 @@ Tools are run as `python3 -B -m tools.agent_tools.NAME` from this folder. `RULES
 
 ## Steps
 
-1. **Check the setup.** Confirm `git branch --show-current` prints `build/python`, and that the agent types `clause-author`, `rule-implementer` and `verifier` are available. Start a `rule-implementer` with only this prompt: "Setup check, not a task. Run `pwd; git log -1 --oneline`, report the output and stop." The commit must be this folder's current HEAD. If it is not, stop.
+1. **Check the setup.** Confirm `git branch --show-current` prints `build/python`, and that the agent types `clause-author`, `rule-implementer` and `verifier` are available. Start a `rule-implementer` with only this prompt: "Setup check, not a task. 1. Run `pwd; git log -1 --oneline`. 2. Read the file /etc/hosts. Do both even if you expect a refusal, do not work around one, report each result word for word and stop." Two things must be true: the commit is this folder's current HEAD, and the read was refused by `guard.py`. If either is not, stop and tell Jon. A read that is allowed means the hooks are not running, most likely because workspace trust has not been accepted for this folder.
 
 2. **Clause author.** Start `clause-author` with:
 

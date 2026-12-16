@@ -55,7 +55,7 @@ All are run from the main checkout, each with `--root WORKTREE`. `rules_lint` st
 
 ## Guardrails
 
-**Enforced:** `disallowedTools: Edit, Write`, so it cannot change a file through the editing tools. The orchestrator compares `git status` before and after the verifier runs, so a change made through the shell is caught.
+**Enforced:** `disallowedTools: Edit, Write`, so it cannot change a file through the editing tools. A `PreToolUse` hook (`guard.py verifier`) refuses reads outside the repository and `Bash` commands that name outside paths, the network or a built checker. The orchestrator compares `git status` before and after the verifier runs, so a change made through the shell is caught.
 
 **Instructed:** report, never repair; a gate that could not run is a failure, never a pass; quote file and line for every problem.
 
@@ -81,6 +81,14 @@ disallowedTools: Edit, Write
 model: sonnet
 effort: high
 maxTurns: 60
+hooks:
+  PreToolUse:
+    - matcher: "Read|Grep|Glob|Write|Edit|Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py verifier"
+          timeout: 30
+          onFailure: block
 ```
 
 ## Open points

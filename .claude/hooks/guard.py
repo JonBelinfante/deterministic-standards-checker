@@ -15,8 +15,16 @@ standard input. The policies are:
     golden-protected  Write and Edit inside the agent's own checkout,
                       except the golden samples, the clause lists, the
                       approved rule texts, the agent tools, .claude/
-                      and .agent/. For the rule implementer and the
-                      hardener.
+                      and .agent/. For the hardener.
+    rule-implementer  As golden-protected, and also fenced in: Read,
+                      Grep and Glob only inside the repository, and no
+                      Bash command that names a path outside it, the
+                      network or a built checker.
+    verifier          Fenced in the same way, and no Write or Edit.
+
+The fence on Bash reads the command's text. It stops an agent that goes
+looking for an answer, and would not stop one determined to get round
+it.
 
 Claude Code blocks a call only when a hook exits with 2. Any other
 code lets the call go ahead (https://code.claude.com/docs/en/hooks,
@@ -46,6 +54,8 @@ FLAVOURS = "tools/agent_tools/flavours.json"
 WRITES = ("Write", "Edit")
 SEARCHES = ("Grep", "Glob")
 READ = "Read"
+BASH = "Bash"
+READS = (READ, *SEARCHES)
 GLOB = "Glob"
 DOCS = "docs"
 APPROVED = "rules-approved.json"
@@ -59,6 +69,29 @@ FREEZES = ".agent/"
 CLAUDE_FILES = re.compile(r"/\.claude/(?!worktrees/)")
 ESCAPES = ("..", "{")
 ROOTED = ("/", "~")
+CLAUSE_AUTHOR = "clause-author"
+GOLDEN_PROTECTED = "golden-protected"
+IMPLEMENTER = "rule-implementer"
+VERIFIER = "verifier"
+POLICIES = (CLAUSE_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER)
+NULL = "/dev/null"
+INPUT = "tool_input"
+CWD = "cwd"
+PATH = "path"
+FILE_PATH = "file_path"
+HERE = "."
+# A path that starts at the root of the disk, where a word can begin.
+ABSOLUTE = re.compile(r"""(?:^|[\s"'=(:;|&<>])(/[^\s"'):;|&<>]*)""")
+FORBIDDEN = (
+    (re.compile(r"\.\."), ".. could leave the repository"),
+    (re.compile(r"~|\$\{?HOME"), "the home folder is outside the repository"),
+    (re.compile(r"\b(curl|wget|gh|pip3?)\b|https?://"),
+     "you may not use the network"),
+    (re.compile(r"\bgit\s+(clone|fetch|pull|remote)\b"),
+     "you may not fetch another copy of the repository"),
+    (re.compile(r"\.pyz\b|\bunzip\b"),
+     "you may not run or open a built checker"),
+)
 
 
 def _folders(root: Path) -> list[Path]:
@@ -148,26 +181,76 @@ def _golden_protected(tool: str, path: Path, checkout: Path) -> str:
     return ""
 
 
+def _command_problem(command: str, root: Path) -> str:
+    for pattern, reason in FORBIDDEN:
+        if pattern.search(command):
+            return reason
+    for found in ABSOLUTE.finditer(command):
+        name = found[1]
+        if name != NULL and not _within(Path(name).resolve(), root):
+            return f"{name} is outside the repository"
+    return ""
+
+
+def _read_target(tool: str, given: dict[str, object]) -> str:
+    # What the call reads. A search with no path runs in the working
+    # folder, and a read that names no file is treated as outside.
+    searching = tool in SEARCHES
+    name = given.get(PATH if searching else FILE_PATH)
+    return str(name or (HERE if searching else SLASH))
+
+
+def _fenced_read(
+    tool: str, call: dict[str, object], root: Path
+) -> str:
+    given = call[INPUT]
+    if not isinstance(given, dict):
+        return f"{tool} has no input"
+    searching = tool in SEARCHES
+    problem = _pattern_problem(_filter_of(tool, given)) if searching else ""
+    path = (Path(str(call[CWD])) / _read_target(tool, given)).resolve()
+    if not problem and not _within(path, root):
+        problem = f"{path} is outside the repository"
+    return problem
+
+
+def _fenced(tool: str, call: dict[str, object], root: Path) -> str:
+    if tool in READS:
+        return _fenced_read(tool, call, root)
+    given = call[INPUT]
+    command = given.get("command") if isinstance(given, dict) else None
+    if tool != BASH or not isinstance(command, str):
+        return f"{tool} is not a tool this agent may use"
+    if not _within(Path(str(call[CWD])).resolve(), root):
+        return "your working folder is outside the repository"
+    return _command_problem(command, root)
+
+
 def _path_of(tool: str, call: dict[str, object]) -> Path | None:
-    given = call["tool_input"]
+    given = call[INPUT]
     if not isinstance(given, dict):
         return None
-    name = given.get("path" if tool in SEARCHES else "file_path")
+    name = given.get(PATH if tool in SEARCHES else FILE_PATH)
     if not isinstance(name, str) or not name:
         return None
-    return (Path(str(call["cwd"])) / name).resolve()
+    return (Path(str(call[CWD])) / name).resolve()
 
 
 def _decide(policy: str, text: str, root: Path) -> str:
     # The reason to refuse the call, or nothing to allow it.
     call = json.loads(text)
     tool = str(call["tool_name"])
+    fenced = policy == VERIFIER or (
+        policy == IMPLEMENTER and tool not in WRITES
+    )
+    if fenced:
+        return _fenced(tool, call, root)
     path = _path_of(tool, call)
     if path is None:
         return f"{tool} must name a path"
-    if policy == "clause-author":
-        return _clause_author(tool, call["tool_input"], path, root)
-    checkout = Path(str(call["cwd"])).resolve()
+    if policy == CLAUSE_AUTHOR:
+        return _clause_author(tool, call[INPUT], path, root)
+    checkout = Path(str(call[CWD])).resolve()
     return _golden_protected(tool, path, checkout)
 
 
@@ -189,9 +272,7 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(
         prog="guard", description="Allow or refuse one tool call."
     )
-    parser.add_argument(
-        "policy", choices=["clause-author", "golden-protected"]
-    )
+    parser.add_argument("policy", choices=POLICIES)
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         reason = _decide(arguments.policy, sys.stdin.read(), root.resolve())

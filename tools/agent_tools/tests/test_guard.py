@@ -206,6 +206,93 @@ class GoldenProtected(_Case):
         self.assertEqual(self._file("Read", RULE_CODE), 2)
 
 
+class _Fenced(_Case):
+    def _bash(self, command: str, cwd: str = ".") -> int:
+        return self._send(json.dumps({
+            "tool_name": "Bash", "tool_input": {"command": command},
+            "cwd": str(self.root / cwd),
+        }))[0]
+
+
+class ImplementerFence(_Fenced):
+    """What the rule implementer may read and run."""
+
+    policy = "rule-implementer"
+
+    def test_reads_inside_the_repository(self):
+        for name in (RULE_CODE, SAMPLE, "CLAUDE.md",
+                     f".claude/worktrees/agent-1/{RULE_CODE}"):
+            self.assertEqual(self._file("Read", name), 0, name)
+        self.assertEqual(self._search("Grep", "python", pattern="a"), 0)
+        self.assertEqual(self._call("Grep", pattern="a"), 0)
+        self.assertEqual(self._call("Glob", pattern="**/*.py"), 0)
+
+    def test_reads_outside_it(self):
+        self.assertEqual(self._call("Read", file_path="/etc/hosts"), 2)
+        self.assertEqual(self._call("Read", file_path="../other/a.py"), 2)
+        self.assertEqual(self._call("Grep", pattern="a", path="/etc"), 2)
+        self.assertEqual(self._call("Glob", pattern="../**/*.py"), 2)
+
+    def test_a_read_that_names_nothing(self):
+        self.assertEqual(self._call("Read"), 2)
+
+    def test_a_read_with_no_input(self):
+        text = json.dumps({"tool_name": "Read", "tool_input": "x",
+                           "cwd": str(self.root)})
+        self.assertEqual(self._send(text)[0], 2)
+
+    def test_commands_it_needs(self):
+        for command in (
+            "python3 -B -m tools.agent_tools.golden_one python PYT-DOC-001",
+            "(cd python && make py-import FAMILY=DOC)",
+            "grep -rn 'def check' python/pythoncheck 2>/dev/null",
+            f"ls {self.root}/python", "git status --short",
+            "python3.12 -c 'print(1 + 2)'",
+        ):
+            self.assertEqual(self._bash(command), 0, command)
+
+    def test_commands_that_go_looking(self):
+        for command in (
+            "cat /etc/hosts", "cat '/Users/someone/repo/rules.py'",
+            "ls ../", "cd .. && ls", "ls ~/.claude", "ls $HOME",
+            "ls ${HOME}/x", "curl example.com", "wget example.com",
+            "gh repo view", "pip install x", "pip3 download x",
+            "python3 -c 'open(\"https://example.com\")'",
+            "git clone x y", "git  fetch", "git pull", "git remote add a b",
+            "python3 checker.pyz check a.py", "unzip -p a.zip",
+            "grep -r doc --include=*.py /", "x=/etc/passwd; cat $x",
+        ):
+            self.assertEqual(self._bash(command), 2, command)
+
+    def test_a_working_folder_outside_the_repository(self):
+        self.assertEqual(self._bash("ls", cwd=".."), 2)
+
+    def test_bash_with_no_command(self):
+        self.assertEqual(self._call("Bash"), 2)
+
+    def test_writes_are_judged_as_before(self):
+        self.assertEqual(self._file("Write", RULE_CODE), 0)
+        self.assertEqual(self._file("Write", SAMPLE), 2)
+
+
+class VerifierFence(_Fenced):
+    """What the verifier may read and run."""
+
+    policy = "verifier"
+
+    def test_reads_and_commands_inside(self):
+        self.assertEqual(self._file("Read", RULE_CODE), 0)
+        self.assertEqual(self._bash("shasum -a 256 .agent/freeze/doc.json"), 0)
+
+    def test_reads_and_commands_outside(self):
+        self.assertEqual(self._call("Read", file_path="/etc/hosts"), 2)
+        self.assertEqual(self._bash("gh api user"), 2)
+
+    def test_it_may_not_write(self):
+        self.assertEqual(self._file("Write", RULE_CODE), 2)
+        self.assertEqual(self._file("Edit", "notes.txt"), 2)
+
+
 class ItFailsClosed(_Case):
     """Anything that cannot be judged is refused."""
 

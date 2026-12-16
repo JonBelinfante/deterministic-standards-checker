@@ -8,10 +8,10 @@ isolation: worktree
 maxTurns: 100
 hooks:
   PreToolUse:
-    - matcher: "Write|Edit"
+    - matcher: "Read|Grep|Glob|Write|Edit|Bash"
       hooks:
         - type: command
-          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py golden-protected"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py rule-implementer"
           timeout: 30
           onFailure: block
 ---
@@ -24,7 +24,7 @@ The flavour, its folder, the rule IDs of the family, the module name, the comman
 
 ## Where you work
 
-You are in your own git worktree, a copy of the repository. Work only there, with paths inside it. Run the tools from its root as `python3 -B -m tools.agent_tools.NAME`. You do not commit.
+You are in your own git worktree, a copy of the repository. Work only there, with paths inside it. A hook refuses reads outside the repository and commands that name outside paths, `..`, `~` or the network. Run the tools from its root as `python3 -B -m tools.agent_tools.NAME`. You do not commit.
 
 ## What you may change
 

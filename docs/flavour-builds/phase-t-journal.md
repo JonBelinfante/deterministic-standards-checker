@@ -80,3 +80,7 @@ That finishes Phase T, step 1. Next: the trial on the Python DOC family.
 Built `~/sourceCode/checker-trial-doc` with a script, so a failed trial can start again from an identical copy. Besides the DOC code, tests, samples and clause lists, it leaves out the corpus, the Python fixers (their docstring parser is most of four of the rules) and the design and release notes that describe how DOC behaves. The standard's plugins are switched off in it, or the released checker could answer for the agents.
 
 Checked before handing it over: with the original DOC code dropped back into a clone of the copy, the full suite and every gate pass, so a correct rebuild can pass. The scoring script was written before there are results, and run with this repository as the trial it reports no differences.
+
+### 16 December 2026 — the implementer and verifier fenced in
+
+Only the clause author's reads were restricted, and this machine holds the answers to the trial: this repository, the installed checker and GitHub. The implementer and verifier now have their own `guard.py` policies: they read only inside their tree, and a Bash command that names an outside path, the network or a built checker is refused. The Bash check is a tripwire, not a sandbox. Both real agents were run against it: each was refused `/etc/hosts`, and one Bash command.
