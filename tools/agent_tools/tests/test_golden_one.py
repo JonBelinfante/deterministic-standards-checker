@@ -6,7 +6,10 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+from pathlib import Path
 import runpy
+import shutil
+import tempfile
 import unittest
 from unittest import mock
 
@@ -40,6 +43,21 @@ def _repository(case: unittest.TestCase) -> fixtures.Repository:
     repo.write(f"{FOLDER}/{BAD}", "")
     repo.write(f"{FOLDER}/fail/bad.expected", "2:1 5:3")
     return repo
+
+
+class AnotherCheckout(unittest.TestCase):
+    def test_root_is_where_the_checker_runs(self):
+        repo = _repository(self)
+        with tempfile.TemporaryDirectory() as folder:
+            tree = Path(folder).resolve() / "worktree"
+            shutil.copytree(repo.root / "python", tree / "python")
+            output = _report({GOOD: [], BAD: [(RULE, 2, 1), (RULE, 5, 3)]})
+            with mock.patch.object(
+                common, "run", return_value=common.Done(1, output)
+            ) as run:
+                code = repo.call("python", RULE, "--root", str(tree))[0]
+        self.assertEqual(code, 0)
+        self.assertEqual(run.call_args[0][1], tree / "python")
 
 
 class Positions(unittest.TestCase):

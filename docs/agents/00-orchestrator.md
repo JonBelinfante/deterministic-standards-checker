@@ -16,11 +16,11 @@ Throughout, from Jon's request to the release.
 - Write each agent's brief from its task row (`brief`), never by hand.
 - Start agents, in their own worktrees where they write code in parallel (up to four rule families at once).
 - Once Jon approves the list of real files, download them and complete `real-files.json`. Give no agent a held-back file until the finished checker is validated.
-- When the clause author finishes, run the flavour's `make py-clauses` and then `golden_lint` on the family.
-- Freeze the clause author's samples at hand-over (`golden_freeze save`), and keep the manifest.
+- When the clause author finishes, run `clause_check` first, because the clause lists are Python that the next step executes. Then run the flavour's `make py-clauses`, then `golden_lint` on the family.
+- Hand over to the implementer in this order: freeze the samples (`golden_freeze save`), record the manifest's SHA-256 in the journal, make the checkpoint commit, then start the implementer. Its worktree is made from the current commit, so anything not committed is not in it.
 - Save each agent's final message exactly as it came, in `.agent/reports/`. An agent's brief tells it that its final message is only the JSON report, with no code fence or other text.
 - Check every agent's final report (`report_check`) and its gates (`gate`) before passing work on.
-- Compare the main checkout's `git status` before and after every agent that can write or run commands. An agent in a worktree can still change the main checkout by absolute path.
+- Compare the main checkout's `git status --ignored` before and after every agent that can write or run commands. Claude Code refuses an isolated agent's edits to the main checkout, but not what it does through `Bash`.
 - Collect readings and raised items, and put them to Jon one at a time, each with a recommendation.
 - Route rework: a failed verification goes back to the implementer, at most twice, then to Jon.
 - Merge verified families one at a time: take the family's own files, re-apply the shared files with the tools, check that no registered rule was lost and run the full suite ([merging a rule family](README.md#merging-a-rule-family)). Never resolve a conflict in a shared file by hand.
@@ -56,7 +56,7 @@ The orchestrator is the hub. Agents never talk to each other: each one's files r
 | Before starting an agent on a task | `brief PLAN TASK-ID --agent NAME` | Finish the task it depends on first |
 | After any agent finishes | `report_check ROLE REPORT.json`, then `gate FLAVOUR ...` with that agent's gates | Send the work back; never pass it on |
 | After the corpus author finishes | `corpus_lint FLAVOUR` | Send the problems back to agent 8 |
-| After the clause author finishes | `make py-clauses`, then `golden_lint FLAVOUR RULE-ID...` | Send the problems back to agent 9 |
+| After the clause author finishes | `clause_check FLAVOUR`, then `make py-clauses`, then `golden_lint FLAVOUR RULE-ID...` | Send the problems back to agent 9. Never run `make py-clauses` on a list that `clause_check` refused |
 | When `golden_lint` passes, before the implementer starts | `golden_freeze save FLAVOUR RULE-ID... --out MANIFEST` | Do not start the implementer without a manifest |
 | When merging a verified family | `rule_skeleton FLAVOUR RULE-ID... --register --apply`, then `gate FLAVOUR test` | Stop the merge; never edit the registry by hand |
 

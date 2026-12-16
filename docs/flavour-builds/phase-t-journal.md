@@ -55,3 +55,16 @@ Pass bar 1 required the verifier to pass the family "including `mutate`", which 
 The hooks became one script, `.claude/hooks/guard.py`, with a policy per agent; the two the rule loop needs are built. Claude Code blocks a call only when a hook exits with code 2, so the script exits with 2 whenever it cannot judge a call, including when it crashes.
 
 Reading the Claude Code documentation for this turned up a problem for the trial: an agent's worktree is branched from `main`, not from the current branch. It and three smaller blockers are in the state file.
+
+### 16 December 2026 — blockers for the trial settled
+
+Tried with throwaway agents rather than reasoned from the documentation:
+
+- An agent's worktree is made in `.claude/worktrees/`, branched from the remote's default branch: the first probe got a commit well behind this branch. With `worktree.baseRef` set to `head` it got the current commit. New agent files are not loaded into a session that is already running.
+- For an agent in a worktree, `$CLAUDE_PROJECT_DIR` is the main checkout and the hook's `cwd` is the worktree. So the hook that runs is the main checkout's copy.
+- The real hook, in live agents, refused a clause author reading rule code, searching with no path and writing outside the samples, and allowed it to read the standard and search the samples. It refused an implementer editing a sample, a hook or a freeze manifest, and allowed it to write its own rule module. Claude Code itself refused its write to the main checkout.
+- `onFailure: block` works in an agent's frontmatter.
+
+Fixed alongside: `golden_freeze` also freezes the files that decide how the work is tested (the implementer could otherwise have weakened the golden test); the hook protects the freeze manifests; and a new tool, `clause_check`, refuses a clause list that is anything but data, because the orchestrator executes those files.
+
+Next: agents 9, 10 and 11.

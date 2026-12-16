@@ -8,8 +8,11 @@ Usage:
 
 Run it as `python3 -B -m tools.agent_tools.golden_freeze`.
 
-`save` records the SHA-256 of every file in the rules' golden folders
-and of each clause file that names one of the rules. `check` compares
+`save` records the SHA-256 of every file in the rules' golden folders,
+of each clause file that names one of the rules, and of the tracked
+files that decide how the work is tested: the flavour's Makefile, its
+golden, clause and architecture tests, its tools/, the agent tools and
+the agents' hooks, definitions and settings. `check` compares
 the repository with the manifest, or with `--root` compares another
 checkout of it, such as an agent's worktree. `save` writes MANIFEST
 inside the repository. `check` reads it from anywhere.
@@ -18,6 +21,7 @@ Exit codes:
     0  the manifest was saved, or nothing has changed.
     1  a file was added, removed or changed.
     2  an unknown flavour or rule, or a manifest that cannot be used.
+    3  git could not list the tracked files.
 """
 
 from __future__ import annotations
@@ -36,6 +40,16 @@ ENCODING = "utf-8"
 EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_USAGE = 2
+EXIT_CANNOT = 3
+SECONDS = 60
+FLAVOUR_HARNESS = (
+    "Makefile", "tests/test_golden.py", "tests/test_clauses.py",
+    "tests/test_architecture.py", "tools",
+)
+SHARED_HARNESS = (
+    ".claude/hooks", ".claude/agents", ".claude/settings.json",
+    "tools/agent_tools",
+)
 FLAVOUR = "flavour"
 RULES = "rules"
 FILES = "files"
@@ -58,10 +72,23 @@ def _clause_files(
     ]
 
 
+def _harness_files(root: Path, flavour: common.Flavour) -> list[Path]:
+    # Tracked files only, so caches, environments and other agents'
+    # worktrees are not counted.
+    paths = [f"{flavour.folder}/{name}" for name in FLAVOUR_HARNESS]
+    command = ["git", "ls-files", "-z", "--", *paths, *SHARED_HARNESS]
+    done = common.run(command, root, SECONDS)
+    if done.code != 0:
+        message = f"git could not list the tracked files: {done.output}"
+        raise common.CannotRunError(message)
+    names = done.output.split("\0")
+    return [root / name for name in names if (root / name).is_file()]
+
+
 def _digests(
     root: Path, flavour: common.Flavour, rules: list[str]
 ) -> dict[str, str]:
-    paths: set[Path] = set()
+    paths = set(_harness_files(root, flavour))
     for rule in rules:
         paths.update(_golden_files(golden.folder_of(root, flavour, rule)))
         paths.update(_clause_files(root, flavour, rule))
@@ -160,6 +187,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except common.UsageError as error:
         print(f"golden_freeze: {error}", file=sys.stderr)
         return EXIT_USAGE
+    except common.CannotRunError as error:
+        print(f"golden_freeze: {error}", file=sys.stderr)
+        return EXIT_CANNOT
 
 
 if __name__ == "__main__":

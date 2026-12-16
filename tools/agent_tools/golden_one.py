@@ -4,6 +4,10 @@
 
 Usage:
     python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID
+        [--root DIR]
+
+With --root, the checker and samples of another checkout are used, such
+as an agent's worktree.
 
 The flavour's checker is run as a separate process on the rule's samples
 and only that rule's findings are compared. Where the flavour records
@@ -172,9 +176,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument(RULE, metavar="RULE-ID")
+    parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        found = results(ROOT, flavours[arguments.flavour], arguments.rule)
+        found = results(
+            arguments.root.resolve(), flavours[arguments.flavour],
+            arguments.rule,
+        )
     except common.UsageError as error:
         print(f"golden_one: {error}", file=sys.stderr)
         return EXIT_USAGE

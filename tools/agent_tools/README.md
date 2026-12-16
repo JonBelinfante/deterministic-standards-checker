@@ -198,7 +198,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 #### 12. `golden_freeze`: prove the samples did not change after hand-over
 
-- **Purpose.** `save` records the SHA-256 of every golden file and clause file of the named rules; `check` reports any file added, removed or changed since.
+- **Purpose.** `save` records the SHA-256 of every golden file and clause file of the named rules, and of the tracked files that decide how the work is tested (the flavour's Makefile, its golden, clause and architecture tests, its `tools/`, `tools/agent_tools/`, and the agents' hooks, definitions and settings); `check` reports any file added, removed or changed since.
 - **Why.** The separation of duties is the heart of the workflow: the implementer must make the clause author's samples pass, never change them. A hook can stop the edit (the guide's section on hooks), and this tool is the evidence that nothing slipped through, for example through a shell command.
 - **Used by.** The orchestrator (`save`, when agent 9 finishes) and agent 11 (`check`).
 - **Command.** `golden_freeze save FLAVOUR RULE-ID... --out MANIFEST` · `golden_freeze check MANIFEST [--root DIR]`, where `--root` is the checkout to compare, such as an agent's worktree
@@ -210,11 +210,19 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Purpose.** Run the flavour's checker on one rule's samples and print, for each sample, the expected and actual positions of that rule's findings.
 - **Why.** The implementer's loop is "change the rule, see if its samples pass". The full suite takes from 10 seconds (Compose) to about a minute (Bash), and its failure messages are not shaped for one rule. A one-rule loop is faster and shows exactly what is wrong.
 - **Used by.** Agent 10 (in its loop) and `mutate`.
-- **Command.** `golden_one FLAVOUR RULE-ID`
+- **Command.** `golden_one FLAVOUR RULE-ID [--root DIR]`
 - **How.** It runs `INTERPRETER -B -m PACKAGE check --root GOLDEN-FOLDER --format json SAMPLES` as a separate process, keeps only the findings of the named rule, and compares their positions with each `.expected`. The checker's command line cannot select a rule, by design (PRD section 12), so the tool filters the output instead.
 - **Output.** For each sample: passed or not, and the missing and unexpected positions. For a flavour whose samples record no positions (Compose, Dockerfile), whether the rule fired.
 - **Limits.** A Bash rule limited to the medium or large tier cannot be shown by fragments in a whole run (Bash test strategy, section 5.4). For those the tool says so (exit 3) and points to the flavour's own test class.
 - **Done when.** Agreement with the flavour's golden test on every rule of Compose and Dockerfile, and on a sample of Bash and Python rules.
+
+#### 13a. `clause_check`: check that clause lists are data before they are run
+
+- **Purpose.** Parse every file in a flavour's `tools/clauses/`, without running it, and refuse anything but a docstring and assignments of constants, names, lists and tuples.
+- **Why.** The clause lists are Python that `make py-clauses` executes, and the clause author writes them. Without this check, an agent with no `Bash` could have code run by the orchestrator.
+- **Used by.** The orchestrator, before `make py-clauses`.
+- **Command.** `clause_check FLAVOUR [--root DIR]`
+- **Done when.** A clean run on the four existing flavours, and a test for each kind of thing refused.
 
 #### 14. `corpus_lint`: check corpus files before the checker exists
 
@@ -281,6 +289,7 @@ A tool earns its place only if something specific goes wrong without it. If a to
 | `golden_lint` | Yes | Orchestrator, 11 | When samples are handed over, and at verification | A malformed sample reaches the implementer, who is blamed for failing it |
 | `golden_freeze` | Yes | Orchestrator (`save`), 11 (`check`) | At hand-over, and first thing at verification | The implementer makes a failing sample pass by editing the sample |
 | `golden_one` | Yes | 10 | After each change to a rule | The implementer runs the whole suite on every change and searches its output for one rule |
+| `clause_check` | Yes | Orchestrator | After the clause author finishes, before `make py-clauses` | An agent with no shell writes code into a clause list, and the orchestrator runs it |
 | `corpus_lint` | No | Orchestrator | When the corpus author finishes | A rule has no failing file, and it is found only after the checker is built |
 | `mutate` | Yes, Python layout | 11, 12 | After a family passes its gates, and before release | Weak samples look complete: coverage is 100 per cent and a wrong rule still passes |
 | `dod_evidence` | No | 14 | At sign-off | A row is signed off on a claim in a document, with no command run |

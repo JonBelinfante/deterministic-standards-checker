@@ -169,7 +169,7 @@ class GoldenProtected(_Case):
 
     def test_refused(self):
         for name in (SAMPLE, CLAUSES, "python/docs/rules-approved.json",
-                     "tools/agent_tools/mutate.py",
+                     "tools/agent_tools/mutate.py", ".agent/freeze/doc.json",
                      ".claude/hooks/guard.py", ".claude/settings.json",
                      ".claude", ".claude/worktrees/agent-1/.claude/x.json",
                      f".claude/worktrees/agent-1/{SAMPLE}"):
@@ -189,6 +189,18 @@ class GoldenProtected(_Case):
         folder.mkdir(parents=True)
         (self.root / "shortcut").symlink_to(folder)
         self.assertEqual(self._file("Write", "shortcut/a.py"), 2)
+
+    def test_the_main_checkout_from_a_worktree(self):
+        worktree = self.root / ".claude" / "worktrees" / "agent-1"
+
+        def write(path):
+            return self._send(json.dumps({
+                "tool_name": "Write", "cwd": str(worktree),
+                "tool_input": {"file_path": str(path)},
+            }))[0]
+
+        self.assertEqual(write(worktree / RULE_CODE), 0)
+        self.assertEqual(write(self.root / RULE_CODE), 2)
 
     def test_a_tool_the_policy_does_not_cover(self):
         self.assertEqual(self._file("Read", RULE_CODE), 2)

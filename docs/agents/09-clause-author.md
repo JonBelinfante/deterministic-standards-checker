@@ -40,7 +40,7 @@ Its readings go to Jon through the orchestrator. The implementer receives its sa
 
 ## Tools
 
-None. This agent has no `Bash`, on purpose: it must not be able to run the checker. The orchestrator runs `golden_lint` on its work, sends back any problems, and freezes the samples with `golden_freeze save`.
+None. This agent has no `Bash`, on purpose: it must not be able to run the checker. The orchestrator runs `clause_check` and `golden_lint` on its work, sends back any problems, and freezes the samples with `golden_freeze save`.
 
 ## Guardrails
 

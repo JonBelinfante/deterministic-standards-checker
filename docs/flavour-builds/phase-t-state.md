@@ -4,7 +4,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 
 **Now:** step 1. The tools and the hook are built.
 
-**Next action:** settle the blockers for the trial listed below, then write agents 9, 10 and 11.
+**Next action:** write agents 9, 10 and 11 in `.claude/agents/`, then build the trial copy.
 
 **Waiting on Jon:** nothing.
 
@@ -14,7 +14,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton` | Done, commit `e0082712` |
 | `rules_lint`, `mutate` | Done, commit `01f6c5c5` |
 | `--root` on `gate`, `golden_lint`, `rules_lint` | Done |
-| Hook `guard.py`: policies `clause-author`, `golden-protected` | Done, tested; not yet tried in a live agent |
+| Hook `guard.py`: policies `clause-author`, `golden-protected` | Done, tested, including in live agents |
 | Agents 9, 10, 11 in `.claude/agents/` | Not started |
 
 | Later | Status |
@@ -22,13 +22,11 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | Step 2: trial on the Python DOC family | Not started |
 | Step 3: the remaining tools, hooks and agents | Not started |
 
-**Blockers for the trial:**
+**Blockers for the trial:** none. All were settled on 16 December 2026; what was learnt is in the journal.
 
-- **Worktrees start from `main`.** An agent with `isolation: worktree` is branched from the default branch, not the session's branch, so it would not see the frozen samples or the hook. In the trial copy, everything must be committed on that copy's `main`. For a real build on `build/<flavour>`, the orchestrator must make the worktree itself. Also confirm what `$CLAUDE_PROJECT_DIR` is for such an agent; the docs do not say.
-- **`gate --root` runs the worktree's Makefile and tests,** which the implementer can edit. `golden_freeze save` should also hash the Makefile, the golden, clause and architecture tests, the flavour's `tools/`, `.claude/` and `tools/agent_tools/`.
-- **The implementer can write to the main checkout** by absolute path, outside the protected folders. The orchestrator compares the main checkout's `git status` before and after each agent.
-- **Clause lists are Python,** and the orchestrator runs them with `make py-clauses`, so what the clause author writes is executed. Check them for anything but data before running them.
-- **The hook has not fired in a live agent.** Before the trial, have a clause author try to read rule code and an implementer try to edit a sample. Workspace trust must be accepted first. In the same test, see where the worktree is created: the hook's exception for `.claude/worktrees/` assumes that location.
+**To start the trial (needs Jon once):** it must run in a new Claude Code session started inside the trial copy. The copy's committed `.claude/settings.json` needs `"worktree": {"baseRef": "head"}`. Before the first real agent, check that an agent's worktree shows the copy's HEAD in `git log -1`.
+
+**For Jon, before a real flavour build (not the trial):** whether to set `worktree.baseRef` to `head` in this repository's settings. It would also change how Jon's own `--worktree` sessions branch.
 
 **To remember for step 2:**
 

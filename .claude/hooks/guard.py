@@ -12,10 +12,11 @@ standard input. The policies are:
                       approved rule texts, the golden samples and the
                       clause lists. Write and Edit only the golden
                       samples and the clause lists.
-    golden-protected  Write and Edit anything except the golden samples,
-                      the clause lists, the approved rule texts, the
-                      agent tools and .claude/. For the rule implementer
-                      and the hardener.
+    golden-protected  Write and Edit inside the agent's own checkout,
+                      except the golden samples, the clause lists, the
+                      approved rule texts, the agent tools, .claude/
+                      and .agent/. For the rule implementer and the
+                      hardener.
 
 Claude Code blocks a call only when a hook exits with 2. Any other
 code lets the call go ahead (https://code.claude.com/docs/en/hooks,
@@ -53,6 +54,7 @@ SHARED_FOLDERS = (("testdata", "golden"), ("tools", "clauses"))
 PROTECTED = (*SHARED_FOLDERS, ("tools", "agent_tools"))
 SLASH = "/"
 CLAUDE = ".claude/"
+FREEZES = ".agent/"
 # .claude/ itself, but not a checkout inside .claude/worktrees/.
 CLAUDE_FILES = re.compile(r"/\.claude/(?!worktrees/)")
 ESCAPES = ("..", "{")
@@ -127,16 +129,18 @@ def _protected_part(path: Path) -> str:
     # protected too.
     text = f"{path.as_posix()}/".casefold()
     names = [SLASH.join(parts) + SLASH for parts in PROTECTED]
-    names.append(f"{DOCS}/{APPROVED}/")
+    names += [f"{DOCS}/{APPROVED}/", FREEZES]
     found = [name for name in names if f"/{name}" in text]
     if CLAUDE_FILES.search(text):
         found.append(CLAUDE)
     return "".join(found[:1]).rstrip(SLASH)
 
 
-def _golden_protected(tool: str, path: Path) -> str:
+def _golden_protected(tool: str, path: Path, checkout: Path) -> str:
     if tool not in WRITES:
         return f"{tool} is not a tool this policy covers"
+    if not _within(path, checkout):
+        return f"you may write only inside your own checkout, {checkout}"
     found = _protected_part(path)
     if found:
         return (f"you may not change {found}. If you believe a sample or "
@@ -163,7 +167,8 @@ def _decide(policy: str, text: str, root: Path) -> str:
         return f"{tool} must name a path"
     if policy == "clause-author":
         return _clause_author(tool, call["tool_input"], path, root)
-    return _golden_protected(tool, path)
+    checkout = Path(str(call["cwd"])).resolve()
+    return _golden_protected(tool, path, checkout)
 
 
 def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:

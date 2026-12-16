@@ -29,6 +29,8 @@ The agents, their tools and their hooks are built before any new flavour starts,
 1. **Build only what the rule loop needs:** `flavours.json`, `common.py`, `gate`, `report_check`, `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint` and `mutate`; the hook `guard.py` with its policies `clause-author` and `golden-protected`; and agents 9, 10 and 11.
 2. **Trial the rule loop** by rebuilding the Python DOC family (8 rules, 106 samples, one module). Python rather than Compose, because future flavours will be programming languages and Python's golden samples record the line and column of each finding (Jon, 16 December 2026). `brief` does not exist yet, so the briefs for the trial are written by hand. Change this design for whatever the trial shows is wrong.
 
+   The trial runs in a new Claude Code session that Jon starts inside the copy, because an agent's worktree is made from the session's repository. The copy's `.claude/settings.json` sets `"worktree": {"baseRef": "head"}`; without it, an agent's worktree is branched from the remote's default branch.
+
    The trial runs in a throwaway copy of the repository with no git history, from which DOC's samples, clauses, rule code and tests have been deleted, so that no agent can read or recover the answers and Python's live samples are untouched. It passes only if all four hold:
 
    1. **The loop works:** the new code passes the new frozen samples and the verifier's gates. The verifier sorts every `mutate` finding into a missing sample or a break that changes nothing the rule reports, and Jon reviews that list against the result for the released DOC code, which has survivors of its own.

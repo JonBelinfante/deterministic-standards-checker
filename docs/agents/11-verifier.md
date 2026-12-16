@@ -45,7 +45,8 @@ None with the implementer directly: its report goes to the orchestrator, which r
 
 | When | Run | If it fails |
 |---|---|---|
-| First, before anything else | `golden_freeze check MANIFEST --root WORKTREE` | Stop. Fail the family and name the changed files |
+| First, before anything else | `shasum -a 256 MANIFEST`, compared with the value in the journal, then `golden_freeze check MANIFEST --root WORKTREE` | Stop. Fail the family and name the changed files |
+| Then | `golden_one FLAVOUR RULE-ID --root WORKTREE` for every rule. It runs the checker on the samples and no test code | Fail the family with the differences it prints |
 | Then | `gate FLAVOUR test golden architecture complexity docs --root WORKTREE` | Fail the family with the failures it prints |
 | Then | `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE` | Fail the family with the problems it prints |
 | Last, only when all of the above pass | `mutate FLAVOUR RULE-ID... --root WORKTREE` | Not a failure in itself. Sort each finding into a missing sample or a harmless break |
