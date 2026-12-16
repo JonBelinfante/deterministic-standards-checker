@@ -4,7 +4,7 @@
 
 Usage:
     python3 -B -m tools.agent_tools.rules_lint FLAVOUR
-        [--file PATH] [--draft] [--root DIR]
+        [--file PATH] [--draft --register PATH] [--root DIR]
 
 With --root, the rule entries are read from another checkout, such as
 an agent's worktree. The constitution and the approved rows are still
@@ -16,7 +16,9 @@ the flavour has docs/rules-approved.json every row must equal its row
 there.
 With --file, that file is checked instead, relative to the root of the
 repository. With --draft, each entry also needs `decidable` and
-`sources`, and a `reason` when `decidable` is false.
+`sources`, and a `reason` when `decidable` is false. --register names
+the source register, and every source of a draft entry must be an ID
+in it.
 
 Exit codes:
     0  no problems.
@@ -57,6 +59,7 @@ RULES = "rules"
 PRINCIPLES = "principles"
 NAME = "name"
 DECIDABLE = "decidable"
+SOURCES = "sources"
 
 
 def _read(path: Path) -> dict[str, object]:
@@ -127,7 +130,7 @@ def _draft(entry: dict[str, object]) -> Iterator[str]:
         yield "decidable is not true or false"
     elif not decidable and not _filled(entry.get("reason")):
         yield "decidable is false and no reason is given"
-    sources = entry.get("sources")
+    sources = entry.get(SOURCES)
     listed = sources if isinstance(sources, list) else []
     if not listed or not all(_filled(item) for item in listed):
         yield "sources is not a list of source IDs"
@@ -183,9 +186,35 @@ def _approved(rules: list[object], path: Path) -> Iterator[str]:
             yield f"{name}: differs from its row in {path.name}"
 
 
+def _registered(path: Path) -> set[str]:
+    try:
+        listed = json.loads(path.read_text(encoding=ENCODING))[SOURCES]
+        return {str(source[ID]) for source in listed}
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        message = f"cannot read {path.name} as a source register"
+        raise common.CannotRunError(message) from error
+
+
+def _cited(entry: object) -> list[object]:
+    cited = entry.get(SOURCES) if isinstance(entry, dict) else None
+    return cited if isinstance(cited, list) else []
+
+
+def _unregistered(rules: list[object], path: Path) -> Iterator[str]:
+    known = _registered(path)
+    for entry in rules:
+        for item in _cited(entry):
+            if _filled(item) and item not in known:
+                yield f"{entry.get(ID)}: source not in the register: {item}"
+
+
 def _problems(
-    root: Path, flavour: common.Flavour, file: str | None, *, draft: bool
+    root: Path,
+    flavour: common.Flavour,
+    file: str | None,
+    register: str | None,
 ) -> list[str]:
+    draft = register is not None
     built = f"{flavour.folder}/{flavour.package}/data/rules.json"
     data = _read(common.inside(root, file or built))
     rules = data[RULES]
@@ -193,6 +222,8 @@ def _problems(
     if data.get(PRINCIPLES) != _known():
         found.append("header: the principles are not the constitution's")
     found += _entries(rules, flavour, draft=draft)
+    if register is not None:
+        found += _unregistered(rules, common.inside(root, register))
     approved = ROOT / flavour.folder / "docs" / "rules-approved.json"
     if file is None and approved.is_file():
         found += _approved(rules, approved)
@@ -216,12 +247,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument("--file", metavar="PATH")
     parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--register", metavar="PATH")
     parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if arguments.draft != bool(arguments.register):
+        parser.error("--draft and --register PATH go together")
     try:
         problems = _problems(
             arguments.root.resolve(), flavours[arguments.flavour],
-            arguments.file, draft=arguments.draft,
+            arguments.file, arguments.register,
         )
     except common.UsageError as error:
         print(f"rules_lint: {error}", file=sys.stderr)

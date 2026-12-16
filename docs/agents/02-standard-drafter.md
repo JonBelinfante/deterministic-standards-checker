@@ -1,6 +1,6 @@
 # 2. Standard drafter
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/standard-drafter.md](../../.claude/agents/standard-drafter.md), with the hook policy `standard-drafter`. Its fence is tested; it has not done real work yet.
 
 ## Purpose
 

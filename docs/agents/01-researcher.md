@@ -1,6 +1,6 @@
 # 1. Researcher
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/researcher.md](../../.claude/agents/researcher.md), with the hook policy `researcher`. Its fence is tested; it has not done real work yet.
 
 ## Purpose
 

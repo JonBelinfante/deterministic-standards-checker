@@ -34,6 +34,17 @@ VALID = {
         }],
         "problems": [{"file": "a.py", "line": 3, "rule": "X", "what": "y"}],
     },
+    "researcher": {
+        **COMMON, "sources": 4, "decisions_for_jon": [], "risks": [],
+    },
+    "standard-drafter": {
+        **COMMON, "decisions_for_jon": [], "proxy_candidates": [],
+        "rules": [{"family": "DOC", "kept": 3, "narrowed": 1, "dropped": 0}],
+    },
+    "proxy-tester": {
+        **COMMON, "not_proved": [],
+        "rules": [{"rule": "X", "hits": 4, "recommendation": "narrow"}],
+    },
 }
 
 

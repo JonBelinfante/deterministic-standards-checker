@@ -21,6 +21,16 @@ standard input. The policies are:
                       Bash command that names a path outside it, the
                       network or a built checker.
     verifier          Fenced in the same way, and no Write or Edit.
+    researcher        Read, Grep and Glob only inside the repository.
+                      Write and Edit only in a flavour's docs/design/.
+                      Bash only to run source_register.
+    standard-drafter  Reads as the researcher. Write and Edit only in a
+                      flavour's docs/. Bash only to run rules_lint and
+                      source_register check.
+    proxy-tester      Reads as the researcher, but nothing held back,
+                      and searches only in a flavour's docs/ or the
+                      proxy set. Write and Edit only in a flavour's
+                      docs/design/. Bash only to run proxy_run.
 
 The fence on Bash reads the command's text. It stops an agent that goes
 looking for an answer, and would not stop one determined to get round
@@ -55,13 +65,16 @@ WRITES = ("Write", "Edit")
 SEARCHES = ("Grep", "Glob")
 READ = "Read"
 BASH = "Bash"
+COMMAND = "command"
 READS = (READ, *SEARCHES)
 GLOB = "Glob"
 DOCS = "docs"
+DESIGN = "design"
+TOOLS = "tools"
 APPROVED = "rules-approved.json"
 STANDARD_END = "-standard.md"
-SHARED_FOLDERS = (("testdata", "golden"), ("tools", "clauses"))
-PROTECTED = (*SHARED_FOLDERS, ("tools", "agent_tools"))
+SHARED_FOLDERS = (("testdata", "golden"), (TOOLS, "clauses"))
+PROTECTED = (*SHARED_FOLDERS, (TOOLS, "agent_tools"))
 SLASH = "/"
 CLAUDE = ".claude/"
 FREEZES = ".agent/"
@@ -73,7 +86,33 @@ CLAUSE_AUTHOR = "clause-author"
 GOLDEN_PROTECTED = "golden-protected"
 IMPLEMENTER = "rule-implementer"
 VERIFIER = "verifier"
-POLICIES = (CLAUSE_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER)
+RESEARCHER = "researcher"
+DRAFTER = "standard-drafter"
+PROXY = "proxy-tester"
+# Where each agent of the standard phase may write, under a flavour's
+# folder, and the tools it may run. A new flavour is not in
+# flavours.json yet, so a flavour's folder is any top folder that is
+# not one of the repository's own.
+STANDARD_PHASE = {
+    RESEARCHER: ((DOCS, DESIGN), ("source_register",)),
+    DRAFTER: ((DOCS,), ("rules_lint", "source_register check")),
+    PROXY: ((DOCS, DESIGN), ("proxy_run",)),
+}
+NOT_FLAVOURS = (DOCS, TOOLS, "vendor", "survey")
+HIDDEN = "."
+HELD_BACK = "held-back"
+PROXY_SET = (".agent", "real-files", "proxy")
+# One run of one agent tool, with nothing the shell would act on.
+TOOL_RUN = re.compile(
+    r"""
+    python3\ -B\ -m\ tools\.agent_tools\.
+    ([^;&|`$<>\n\r()\\]+)  # the tool and its arguments
+    """,
+    re.VERBOSE,
+)
+POLICIES = (
+    CLAUSE_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER, *STANDARD_PHASE,
+)
 NULL = "/dev/null"
 INPUT = "tool_input"
 CWD = "cwd"
@@ -218,12 +257,81 @@ def _fenced(tool: str, call: dict[str, object], root: Path) -> str:
     if tool in READS:
         return _fenced_read(tool, call, root)
     given = call[INPUT]
-    command = given.get("command") if isinstance(given, dict) else None
+    command = given.get(COMMAND) if isinstance(given, dict) else None
     if tool != BASH or not isinstance(command, str):
         return f"{tool} is not a tool this agent may use"
     if not _within(Path(str(call[CWD])).resolve(), root):
         return "your working folder is outside the repository"
     return _command_problem(command, root)
+
+
+def _flavour_parts(path: Path, root: Path) -> tuple[str, ...]:
+    # The path below a flavour's folder, or nothing if it is not in one.
+    if root not in path.parents:
+        return ()
+    top, *rest = path.relative_to(root).parts
+    own = top in NOT_FLAVOURS or top.startswith(HIDDEN)
+    return () if own else tuple(rest)
+
+
+def _phase_write(policy: str, path: Path, root: Path) -> str:
+    allowed = STANDARD_PHASE[policy][0]
+    parts = _flavour_parts(path, root)
+    if parts[:len(allowed)] == allowed and len(parts) > len(allowed):
+        return ""
+    return f"you may write only in a flavour's {SLASH.join(allowed)}/"
+
+
+def _phase_bash(policy: str, command: str, root: Path) -> str:
+    found = TOOL_RUN.fullmatch(command.strip())
+    tools = STANDARD_PHASE[policy][1]
+    words = found[1].split() if found else []
+    named = any(
+        words[:len(tool.split())] == tool.split() for tool in tools
+    )
+    if not named:
+        allowed = " or ".join(tools)
+        return (f"the only command you may run is {allowed}, on its own, "
+                "as python3 -B -m tools.agent_tools.NAME")
+    return _command_problem(command, root)
+
+
+def _proxy_read(tool: str, call: dict[str, object], root: Path) -> str:
+    given = call[INPUT]
+    name = _read_target(tool, given if isinstance(given, dict) else {})
+    path = (Path(str(call[CWD])) / name).resolve()
+    if HELD_BACK in f"{path} {given}".casefold():
+        return "the held-back files are kept for validating the checker"
+    if tool == READ:
+        return ""
+    searchable = _within(path, root.joinpath(*PROXY_SET))
+    if searchable or _flavour_parts(path, root)[:1] == (DOCS,):
+        return ""
+    return "search only in a flavour's docs/ or in .agent/real-files/proxy/"
+
+
+def _phase_read(
+    policy: str, tool: str, call: dict[str, object], root: Path
+) -> str:
+    problem = _fenced_read(tool, call, root)
+    if problem or policy != PROXY:
+        return problem
+    return _proxy_read(tool, call, root)
+
+
+def _phase(policy: str, tool: str, call: dict[str, object], root: Path) -> str:
+    given = call[INPUT]
+    command = given.get(COMMAND) if isinstance(given, dict) else None
+    path = _path_of(tool, call) if tool in WRITES else None
+    if path is not None:
+        problem = _phase_write(policy, path, root)
+    elif tool in READS:
+        problem = _phase_read(policy, tool, call, root)
+    elif tool == BASH and isinstance(command, str):
+        problem = _phase_bash(policy, command, root)
+    else:
+        problem = f"{tool} is not a tool this agent may use, or names no path"
+    return problem
 
 
 def _path_of(tool: str, call: dict[str, object]) -> Path | None:
@@ -236,15 +344,9 @@ def _path_of(tool: str, call: dict[str, object]) -> Path | None:
     return (Path(str(call[CWD])) / name).resolve()
 
 
-def _decide(policy: str, text: str, root: Path) -> str:
-    # The reason to refuse the call, or nothing to allow it.
-    call = json.loads(text)
-    tool = str(call["tool_name"])
-    fenced = policy == VERIFIER or (
-        policy == IMPLEMENTER and tool not in WRITES
-    )
-    if fenced:
-        return _fenced(tool, call, root)
+def _by_path(
+    policy: str, tool: str, call: dict[str, object], root: Path
+) -> str:
     path = _path_of(tool, call)
     if path is None:
         return f"{tool} must name a path"
@@ -252,6 +354,22 @@ def _decide(policy: str, text: str, root: Path) -> str:
         return _clause_author(tool, call[INPUT], path, root)
     checkout = Path(str(call[CWD])).resolve()
     return _golden_protected(tool, path, checkout)
+
+
+def _decide(policy: str, text: str, root: Path) -> str:
+    # The reason to refuse the call, or nothing to allow it.
+    call = json.loads(text)
+    tool = str(call["tool_name"])
+    fenced = policy == VERIFIER or (
+        policy == IMPLEMENTER and tool not in WRITES
+    )
+    if policy in STANDARD_PHASE:
+        problem = _phase(policy, tool, call, root)
+    elif fenced:
+        problem = _fenced(tool, call, root)
+    else:
+        problem = _by_path(policy, tool, call, root)
+    return problem
 
 
 def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:

@@ -116,3 +116,7 @@ None of the trial's answers or code is applied to the Python checker.
 Coverage of the trial's code, measured afterwards: 100 per cent of lines (6,597) and branches (1,274).
 
 Changed in the live agents: the clause author takes positions and counts from the standard or raises them; the verifier's gates include `branch`, because the trial's family was passed with coverage never seen; the implementer runs its commands in the foreground, because the trial's implementer ran `gate branch` in the background and the fence rightly refused to let it read the output, and it does not reformat `rules.json`.
+
+### 16 December 2026 — step 3, stage 1: the standard phase
+
+Built `source_register`, `proxy_run`, agents 1 to 3 and their hook policies, and closed the check that a draft rule's sources are registered. Each agent was run in a live session and refused outside its fence. The proxy tester's detectors are code it writes and `proxy_run` executes, so its ban on the held-back files is a fence against mistakes, not a sandbox.

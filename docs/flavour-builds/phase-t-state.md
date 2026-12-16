@@ -2,11 +2,13 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 2 is done. The trial ran and is scored; the result is in the journal, and the two design changes it called for are in the agent design docs.
+**Now:** step 3, built one stage at a time in the order of a flavour build ([tools spec](../../tools/agent_tools/README.md#order-of-building)). Stage 1, the standard phase, is done.
 
-**Next action:** step 3, the remaining tools, hooks and agents. It starts when Jon asks. Carry the two changes into the built parts: `.claude/agents/clause-author.md` (positions and counts come from the standard, or are raised), and whatever tool or brief puts readings to Jon.
+**Next action:** stage 2, design and plan: `plan_lint`, `touchpoints`, `brief` and agent 4, the architect.
 
-**Waiting on Jon:** Jon's review of the trial's mutation list (pass bar 1) and of the sample disagreements (pass bar 3), if wanted. The trial copy can be deleted when Jon says so.
+**Waiting on Jon:** nothing. The trial copy can be deleted when Jon says so.
+
+**Open for stage 3:** `rules_lint` and `gate` take a flavour from `flavours.json`, and the standard drafter runs `rules_lint` before the scaffolder has made the flavour. Decide whether the orchestrator adds the record first or `new_flavour` runs earlier.
 
 | Step 1 | Status |
 |---|---|

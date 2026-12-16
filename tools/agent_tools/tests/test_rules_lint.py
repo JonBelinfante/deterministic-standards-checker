@@ -18,6 +18,7 @@ from tools.agent_tools.tests import fixtures
 FILE = "python/pythoncheck/data/rules.json"
 APPROVED = "python/docs/rules-approved.json"
 DRAFT = "python/docs/candidates.json"
+REGISTER = "python/docs/sources.json"
 RULE = "PYT-DOC-001"
 
 
@@ -198,9 +199,44 @@ class AnotherCheckout(_Case):
 class Draft(_Case):
     """The extra checks of a candidate."""
 
+    def setUp(self):
+        super().setUp()
+        self.repo.write(REGISTER, json.dumps({"sources": [{"id": "S1"}]}))
+
     def _one(self, **changes):
         text = _data(_rule(**changes))
-        return self._problems(text, "--file", DRAFT, "--draft", name=DRAFT)
+        return self._problems(
+            text, "--file", DRAFT, "--draft", "--register", REGISTER,
+            name=DRAFT,
+        )
+
+    def test_a_source_that_is_not_registered(self):
+        self.assertEqual(self._one(decidable=True, sources=["S1", "S9"]), [
+            f"{RULE}: source not in the register: S9",
+        ])
+
+    def test_an_entry_that_is_not_an_object(self):
+        self.assertEqual(
+            self._problems(_data("x"), "--file", DRAFT, "--draft",
+                           "--register", REGISTER, name=DRAFT),
+            ["entry 1: not an object"],
+        )
+
+    def test_a_register_that_cannot_be_read(self):
+        self.repo.write(REGISTER, "[]")
+        self.repo.write(DRAFT, _data())
+        code, _, err = self.repo.call(
+            "python", "--file", DRAFT, "--draft", "--register", REGISTER
+        )
+        self.assertEqual(code, 3)
+        self.assertIn("cannot read sources.json as a source register", err)
+
+    def test_draft_needs_a_register(self):
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaisesRegex(SystemExit, "^2$"),
+        ):
+            rules_lint.main(["python", "--file", DRAFT, "--draft"])
 
     def test_a_good_candidate(self):
         self.assertEqual(self._one(decidable=True, sources=["S1"]), [])

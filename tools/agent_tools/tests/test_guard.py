@@ -354,3 +354,112 @@ class AsClaudeCodeRunsIt(unittest.TestCase):
         ):
             runpy.run_path(str(SCRIPT), run_name="__main__")
         self.assertEqual(caught.exception.code, 0)
+
+
+class _Phase(_Case):
+    """Calls by an agent of the standard phase."""
+
+    def bash(self, command: str) -> int:
+        return self._call("Bash", command=command)
+
+
+TOOL = "python3 -B -m tools.agent_tools."
+
+
+class Researcher(_Phase):
+    """What the researcher may do."""
+
+    policy = "researcher"
+
+    def test_reads_inside_the_repository(self):
+        self.assertEqual(self._file("Read", "python/docs/x.md"), 0)
+        self.assertEqual(self._call("Read", file_path="/etc/hosts"), 2)
+        self.assertEqual(self._call("Grep", pattern="def"), 0)
+
+    def test_writes_in_a_design_folder(self):
+        for name in ("rust/docs/design/notes.md",
+                     "rust/docs/design/sources/guide.txt"):
+            self.assertEqual(self._file("Write", name), 0, name)
+
+    def test_writes_nowhere_else(self):
+        for name in ("rust/docs/rust-standard.md", "rust/docs/design",
+                     "rust/src/a.py", "docs/design/x.md", "CLAUDE.md",
+                     "tools/docs/design/x.md", ".claude/docs/design/x.md"):
+            self.assertEqual(self._file("Edit", name), 2, name)
+        self.assertEqual(self._call("Write", file_path="/etc/x"), 2)
+        self.assertEqual(self._call("Write"), 2)
+
+    def test_runs_source_register(self):
+        command = TOOL + "source_register check rust/docs/design/s.json"
+        self.assertEqual(self.bash(command), 0)
+
+    def test_runs_nothing_else(self):
+        for command in ("ls", TOOL + "gate python test",
+                        TOOL + "source_register check a; ls",
+                        TOOL + "source_register check a && ls",
+                        TOOL + "source_register check $(ls)",
+                        TOOL + "source_register check a > b",
+                        TOOL + "source_register check a\nls",
+                        TOOL + "source_register check /etc/hosts",
+                        TOOL + "source_register check ../a"):
+            self.assertEqual(self.bash(command), 2, command)
+
+    def test_no_other_tool(self):
+        self.assertEqual(self._call("NotebookEdit"), 2)
+        self.assertEqual(self._call("Bash"), 2)
+
+
+class StandardDrafter(_Phase):
+    """What the standard drafter may do."""
+
+    policy = "standard-drafter"
+
+    def test_writes_in_a_docs_folder(self):
+        for name in ("rust/docs/rust-standard.md",
+                     "rust/docs/design/candidates.json"):
+            self.assertEqual(self._file("Write", name), 0, name)
+        self.assertEqual(self._file("Write", "rust/Makefile"), 2)
+
+    def test_runs_the_lint_and_a_register_check(self):
+        lint = TOOL + "rules_lint python --draft --file a.json"
+        self.assertEqual(self.bash(lint), 0)
+        self.assertEqual(self.bash(TOOL + "source_register check a"), 0)
+        self.assertEqual(self.bash(TOOL + "source_register add a"), 2)
+        self.assertEqual(self.bash(TOOL + "source_register"), 2)
+
+
+class ProxyTester(_Phase):
+    """What the proxy tester may do."""
+
+    policy = "proxy-tester"
+
+    def test_reads_the_proxy_set_and_the_list(self):
+        for name in (".agent/real-files/proxy/a.rs",
+                     "rust/docs/design/real-files.json"):
+            self.assertEqual(self._file("Read", name), 0, name)
+
+    def test_never_reads_the_held_back_set(self):
+        for name in (".agent/real-files/held-back/a.rs",
+                     ".agent/real-files/Held-Back/a.rs"):
+            self.assertEqual(self._file("Read", name), 2, name)
+        self.assertEqual(self._call("Read", file_path="/etc/hosts"), 2)
+
+    def test_searches(self):
+        proxy = ".agent/real-files/proxy"
+        self.assertEqual(self._search("Grep", proxy, pattern="a"), 0)
+        self.assertEqual(self._search("Grep", "rust/docs", pattern="a"), 0)
+        for name in (".agent/real-files", ".agent", "rust", "."):
+            self.assertEqual(self._search("Grep", name, pattern="a"), 2, name)
+        self.assertEqual(self._call("Grep", pattern="a"), 2)
+        self.assertEqual(
+            self._search("Grep", proxy, pattern="a", glob="../held-back/*"), 2
+        )
+
+    def test_writes_in_a_design_folder(self):
+        self.assertEqual(self._file("Write", "rust/docs/design/proxy/d.py"), 0)
+        self.assertEqual(self._file("Write", "rust/docs/rust-standard.md"), 2)
+
+    def test_runs_proxy_run_only(self):
+        run = TOOL + "proxy_run --detectors a.py --files b --seed 1 --sample 5"
+        self.assertEqual(self.bash(run), 0)
+        self.assertEqual(self.bash("python3 a.py"), 2)

@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze` and `rule_skeleton`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1, 2, 3, 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register` and `proxy_run`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -123,9 +123,8 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Purpose.** Check every rule entry of a flavour's `rules.json`, or of a draft candidate list, mechanically.
 - **Why.** The constitution admits a rule only if it cites a principle, says why, and says how to fix it. These are checked today by each flavour's catalogue tests, which exist only once the package exists. The drafter needs the same check while the standard is still a draft, and the implementer needs it when importing a family.
 - **Used by.** Agents 2 and 10; the verifier (11).
-- **Command.** `rules_lint FLAVOUR [--file PATH] [--draft]`
+- **Command.** `rules_lint FLAVOUR [--file PATH] [--draft --register PATH]`
 - **Checks.** The header (standard name, an integer version, the constitution version); the principles equal P1 to P8 as headed in `docs/deterministic-standards-constitution.md`; for each rule: the ID has the form `PREFIX-FAMILY-NNN` with the flavour's prefix, `family` matches the ID, `stage` is 1 to 4, `principles` is a non-empty list of known principles, `text`, `why` and `fix` are non-empty, the ID is unique, and only the flavour's known keys appear. Where the flavour has `docs/rules-approved.json`, every row of `data/rules.json` must be identical to its row there. With `--draft`, each candidate also needs `decidable` (true or false, with a reason when false) and `sources` (IDs in the source register).
-- **Not yet checked.** That a draft's `sources` are IDs in the source register: the register's form is set when `source_register` is built (step 3).
 - **Done when.** Tests for each check, and a clean run on the four existing `rules.json` files.
 
 #### 6. `proxy_run`: run rough detectors over pinned real code
@@ -134,8 +133,8 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Why.** The proxy test decides whether a rule is kept, narrowed or dropped, by reading its hits on real code (`python/docs/design/python-standard-proxy-test.md`). If the files or the sample change between runs, two readers judge different evidence. Pinning both makes the evidence repeatable.
 - **Used by.** Agent 3, and Jon when he reviews the result.
 - **Command.** `proxy_run --detectors FILE.py --files LIST --seed N --sample K`
-- **Input.** The flavour's `real-files.json` (each file with its set and SHA-256), of which only the `proxy` set is run; a detectors file in which each function takes a parsed file and returns positions. The detectors are throwaway research code and are never part of a checker.
-- **Output.** For each rule and each set of files: the hit count, and `K` hits chosen with `random.Random(N)` from the sorted list of hits.
+- **Input.** The flavour's `real-files.json`: an object whose `files` each have a `path` from the root of the repository, a `set` of `proxy` or `held-back`, and a `sha256` (the researcher's proposed `repositories` sit beside it). Only the `proxy` set is opened. The detectors file defines `DETECTORS`, a dictionary from a rule to a function that takes a file's text and returns line numbers; it is run in a child process in isolated mode (`proxy_child.py`). The detectors are throwaway research code and are never part of a checker.
+- **Output.** For each rule: the hit count, the number of files with a hit, and `K` hits chosen with `random.Random(N)` from the sorted list of hits.
 - **Refuses.** A file whose checksum differs from the list, and any file of the `held-back` set.
 - **Reuses.** The approach of `python/corpus/proxy_audit.py`.
 - **Done when.** Tests with a small fixed set of files and detectors, giving the same sample on every run.
@@ -279,9 +278,9 @@ A tool earns its place only if something specific goes wrong without it. If a to
 | `gate` | Yes | 5, 6, 7, 10, 11, 12, 13, orchestrator | Before an agent reports, and before its work is passed on | The agent reads long test output and decides for itself that it passed |
 | `brief` | No | Orchestrator | Before starting an agent | Briefs are written by hand, and a standing rule is left out of one |
 | `report_check` | Yes | Orchestrator | After every agent | A report omits its readings or raised items, and a question for Jon is lost |
-| `source_register` | No | 1, 2 | When a source is saved, and before it is cited | A source page changes, and nobody can check why a rule was made |
+| `source_register` | Yes | 1, 2 | When a source is saved, and before it is cited | A source page changes, and nobody can check why a rule was made |
 | `rules_lint` | Yes | 2, 10, 11 | While drafting rules, after importing them, and at verification | A rule with no principle or fix gets in, or an agent rewords an approved text |
-| `proxy_run` | No | 3 | When testing candidate rules on real code | Two runs look at different hits, so a keep-or-drop decision cannot be repeated |
+| `proxy_run` | Yes | 3 | When testing candidate rules on real code | Two runs look at different hits, so a keep-or-drop decision cannot be repeated |
 | `plan_lint` | No | 4, orchestrator | When a plan is written, and before each phase | A missing dependency or a cycle is found half-way through a phase |
 | `touchpoints` | No | 4, 5 | When planning and scaffolding | One of the 14 places outside the folder is missed, for example a workflow path |
 | `new_flavour` | No | 5 | Once per flavour | An agent copies another flavour by hand and brings its names or rules with it |
@@ -306,12 +305,13 @@ The order follows Phase T in [docs/agents/README.md](../../docs/agents/README.md
 
 Then the trial: rebuild the Python DOC family with agents 9, 10 and 11. The Python package uses 3.12 syntax, so any part of these tools that reads its syntax tree (`rule_skeleton`, `mutate`) runs that part under the flavour's interpreter.
 
-**After the trial:**
+**After the trial,** in the order of a flavour build, one stage at a time (Jon, 16 December 2026):
 
-4. **Planning and briefs:** `plan_lint`, `brief`.
-5. **The new-flavour start:** `touchpoints`, `new_flavour`.
-6. **The standard phase:** `source_register`, `proxy_run`, `corpus_lint`.
-7. **Sign-off:** `dod_evidence`.
+4. **Write the standard:** `source_register`, `proxy_run`, with agents 1, 2 and 3. Built.
+5. **Design and plan:** `plan_lint`, `touchpoints`, `brief`, with agent 4.
+6. **Set up and build the core:** `new_flavour`, with agents 5, 6 and 7.
+7. **Sample files:** `corpus_lint`, with agent 8.
+8. **Harden, release, sign off:** `dod_evidence`, with agents 12, 13 and 14.
 
 ## Decisions taken before building
 

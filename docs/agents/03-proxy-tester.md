@@ -1,6 +1,6 @@
 # 3. Proxy tester
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/proxy-tester.md](../../.claude/agents/proxy-tester.md), with the hook policy `proxy-tester`. Its fence is tested; it has not done real work yet.
 
 ## Purpose
 

@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "required": ["task", "files_changed", "gates", "readings", "raised", "sources", "decisions_for_jon", "risks"],
+  "properties": {
+    "task": {"type": "string"},
+    "files_changed": {"type": "array", "items": {"type": "string"}},
+    "gates": {"type": "array", "items": {"type": "object"}},
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "text", "options", "recommendation"],
+        "properties": {
+          "rule": {"type": "string"},
+          "text": {"type": "string"},
+          "options": {"type": "array", "items": {"type": "string"}},
+          "recommendation": {"type": "string"}
+        }
+      }
+    },
+    "raised": {"type": "array"},
+    "sources": {"type": "integer"},
+    "decisions_for_jon": {"type": "array", "items": {"type": "string"}},
+    "risks": {"type": "array", "items": {"type": "string"}}
+  }
+}
