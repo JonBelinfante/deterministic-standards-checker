@@ -17,6 +17,7 @@ Throughout, from Jon's request to the release.
 - Start agents, in their own worktrees where they write code in parallel (up to four rule families at once).
 - Once Jon approves the list of real files, download them and complete `real-files.json`. Give no agent a held-back file until the finished checker is validated.
 - Freeze the clause author's samples at hand-over (`golden_freeze save`), and keep the manifest.
+- Save each agent's final message exactly as it came, in `.agent/reports/`. An agent's brief tells it that its final message is only the JSON report, with no code fence or other text.
 - Check every agent's final report (`report_check`) and its gates (`gate`) before passing work on.
 - Collect readings and raised items, and put them to Jon one at a time, each with a recommendation.
 - Route rework: a failed verification goes back to the implementer, at most twice, then to Jon.

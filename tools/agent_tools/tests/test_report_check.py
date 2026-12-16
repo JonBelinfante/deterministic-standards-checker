@@ -1,0 +1,181 @@
+# python-kind: test
+"""Tests of report_check: each keyword, and each role's schema."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+from unittest import mock
+
+from tools.agent_tools import report_check
+
+ENCODING = "utf-8"
+COMMON = {
+    "task": "T1", "files_changed": [], "gates": [], "readings": [],
+    "raised": [],
+}
+VALID = {
+    "clause-author": {
+        **COMMON, "rules": [{"rule": "CMP-NAMING-001", "clauses": 3}],
+    },
+    "rule-implementer": {
+        **COMMON, "rules": [{"rule": "CMP-NAMING-001", "passed": True}],
+    },
+    "verifier": {
+        **COMMON, "verdict": "fail", "freeze": {"changed": []},
+        "mutations": {"caught": ["M1"], "survived": ["M2"]},
+        "problems": [{"file": "a.py", "line": 3, "rule": "X", "what": "y"}],
+    },
+}
+
+
+def _run_tool(role: str, text: str | None) -> tuple[int, str, str]:
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "report.json"
+        if text is not None:
+            path.write_text(text, encoding=ENCODING)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = report_check.main([role, str(path)])
+    return code, out.getvalue(), err.getvalue()
+
+
+def _problems_of(role: str, report: object) -> list[str]:
+    return json.loads(_run_tool(role, json.dumps(report))[1])["problems"]
+
+
+class EachRole(unittest.TestCase):
+    def test_a_valid_report_passes(self):
+        for role, report in VALID.items():
+            with self.subTest(role=role):
+                self.assertEqual(_problems_of(role, report), [])
+
+    def test_each_required_field_is_required(self):
+        for role, report in VALID.items():
+            for name in report:
+                short = {
+                    key: value for key, value in report.items() if key != name
+                }
+                with self.subTest(role=role, field=name):
+                    self.assertEqual(
+                        _problems_of(role, short), [f"$.{name}: missing"]
+                    )
+
+    def test_every_schema_has_the_five_common_fields(self):
+        for path in report_check.SCHEMAS.glob("*.json"):
+            schema = json.loads(path.read_text(encoding=ENCODING))
+            with self.subTest(schema=path.name):
+                self.assertLessEqual(set(COMMON), set(schema["required"]))
+
+
+class TheKeywords(unittest.TestCase):
+    def test_type(self):
+        report = {**VALID["clause-author"], "task": 7}
+        self.assertEqual(
+            _problems_of("clause-author", report), ["$.task: expected string"]
+        )
+
+    def test_a_boolean_is_not_an_integer(self):
+        report = {**COMMON, "rules": [{"rule": "X", "clauses": True}]}
+        self.assertEqual(
+            _problems_of("clause-author", report),
+            ["$.rules[0].clauses: expected integer"],
+        )
+
+    def test_an_integer_is_not_a_boolean(self):
+        report = {**COMMON, "rules": [{"rule": "X", "passed": 1}]}
+        self.assertEqual(
+            _problems_of("rule-implementer", report),
+            ["$.rules[0].passed: expected boolean"],
+        )
+
+    def test_enum(self):
+        report = {**VALID["verifier"], "verdict": "maybe"}
+        self.assertEqual(
+            _problems_of("verifier", report),
+            ["$.verdict: expected one of pass, fail"],
+        )
+
+    def test_items_give_the_index(self):
+        report = {**COMMON, "files_changed": ["a", 2], "rules": []}
+        self.assertEqual(
+            _problems_of("clause-author", report),
+            ["$.files_changed[1]: expected string"],
+        )
+
+    def test_properties_are_followed_inwards(self):
+        report = {**VALID["verifier"], "freeze": {}}
+        self.assertEqual(
+            _problems_of("verifier", report), ["$.freeze.changed: missing"]
+        )
+
+
+class TheAnswer(unittest.TestCase):
+    def test_a_good_report_is_exit_zero(self):
+        text = json.dumps(VALID["verifier"])
+        self.assertEqual(_run_tool("verifier", text)[0], 0)
+
+    def test_a_bad_report_is_exit_one(self):
+        self.assertEqual(_run_tool("verifier", "{}")[0], 1)
+
+    def test_a_report_that_is_not_json_is_exit_one(self):
+        code, out, _err = _run_tool("verifier", "all done!")
+        self.assertEqual(code, 1)
+        self.assertIn("not JSON", out)
+
+    def test_a_report_inside_a_code_fence_is_refused(self):
+        text = f"```json\n{json.dumps(VALID['verifier'])}\n```\n"
+        code, out, _err = _run_tool("verifier", text)
+        self.assertEqual(code, 1)
+        self.assertIn("not JSON", out)
+
+    def test_a_reading_needs_its_options_and_a_recommendation(self):
+        reading = {"rule": "CMP-NAMING-001", "text": "Names are lower case."}
+        report = {**VALID["verifier"], "readings": [reading]}
+        self.assertEqual(
+            _problems_of("verifier", report),
+            ["$.readings[0].options: missing",
+             "$.readings[0].recommendation: missing"],
+        )
+
+    def test_a_missing_report_is_exit_two(self):
+        code, _out, err = _run_tool("verifier", None)
+        self.assertEqual(code, 2)
+        self.assertIn("cannot read", err)
+
+
+class TheSchemaItself(unittest.TestCase):
+    def _refusal(self, schema: object) -> str:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "role.json"
+            path.write_text(json.dumps(schema), encoding=ENCODING)
+            with mock.patch.object(report_check, "SCHEMAS", Path(folder)):
+                code, _out, err = _run_tool("role", "{}")
+        self.assertEqual(code, 2)
+        return err
+
+    def test_a_keyword_outside_the_subset_is_refused(self):
+        self.assertIn("minLength", self._refusal({"minLength": 1}))
+
+    def test_a_nested_keyword_outside_the_subset_is_refused(self):
+        schema = {"items": {"properties": {"a": {"pattern": "x"}}}}
+        self.assertIn("pattern", self._refusal(schema))
+
+    def test_a_type_outside_the_subset_is_refused(self):
+        self.assertIn("number", self._refusal({"type": "number"}))
+
+
+class TheEntryPoint(unittest.TestCase):
+    def test_the_module_runs_as_a_script(self):
+        with (
+            mock.patch("sys.argv", ["report_check", "--help"]),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(report_check.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 0)

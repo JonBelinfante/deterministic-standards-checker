@@ -63,7 +63,7 @@ A rule text that is open in a way that changes what the rule does; a clause that
 
 ## Report
 
-`task`, `files_changed`, `rules` (clauses per rule), `readings`, `raised`.
+`task`, `files_changed`, `gates` (empty: it cannot run them), `rules` (clauses per rule), `readings`, `raised`.
 
 ## Proposed definition
 

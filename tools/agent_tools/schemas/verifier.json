@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "required": ["task", "files_changed", "gates", "readings", "raised", "verdict", "freeze", "mutations", "problems"],
+  "properties": {
+    "task": {"type": "string"},
+    "files_changed": {"type": "array", "items": {"type": "string"}},
+    "gates": {"type": "array", "items": {"type": "object"}},
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "text", "options", "recommendation"],
+        "properties": {
+          "rule": {"type": "string"},
+          "text": {"type": "string"},
+          "options": {"type": "array", "items": {"type": "string"}},
+          "recommendation": {"type": "string"}
+        }
+      }
+    },
+    "raised": {"type": "array"},
+    "verdict": {"type": "string", "enum": ["pass", "fail"]},
+    "freeze": {
+      "type": "object",
+      "required": ["changed"],
+      "properties": {"changed": {"type": "array", "items": {"type": "string"}}}
+    },
+    "mutations": {
+      "type": "object",
+      "required": ["caught", "survived"],
+      "properties": {
+        "caught": {"type": "array", "items": {"type": "string"}},
+        "survived": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "line", "rule", "what"],
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer"},
+          "rule": {"type": "string"},
+          "what": {"type": "string"}
+        }
+      }
+    }
+  }
+}

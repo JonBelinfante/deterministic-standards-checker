@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "required": ["task", "files_changed", "gates", "readings", "raised", "rules"],
+  "properties": {
+    "task": {"type": "string"},
+    "files_changed": {"type": "array", "items": {"type": "string"}},
+    "gates": {"type": "array", "items": {"type": "object"}},
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "text", "options", "recommendation"],
+        "properties": {
+          "rule": {"type": "string"},
+          "text": {"type": "string"},
+          "options": {"type": "array", "items": {"type": "string"}},
+          "recommendation": {"type": "string"}
+        }
+      }
+    },
+    "raised": {"type": "array"},
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "passed"],
+        "properties": {
+          "rule": {"type": "string"},
+          "passed": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

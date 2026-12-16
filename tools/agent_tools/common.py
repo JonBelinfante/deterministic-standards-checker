@@ -1,0 +1,195 @@
+# python-kind: library
+"""What the agent tools share: flavours, processes, JSON and paths."""
+
+__all__ = [
+    "CannotRunError",
+    "Done",
+    "Flavour",
+    "UsageError",
+    "inside",
+    "load_flavours",
+    "render",
+    "run",
+    "tables",
+]
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import subprocess
+
+FLAVOURS_FILE = Path(__file__).resolve().parent / "flavours.json"
+ENCODING = "utf-8"
+INDENT = 2
+BAR = "|"
+RULER_CHARACTERS = set("|-: ")
+
+
+class UsageError(Exception):
+    """The caller asked for something the tool does not do (exit 2)."""
+
+
+class CannotRunError(Exception):
+    """The tool could not do its work, so it has no answer (exit 3)."""
+
+
+@dataclass(frozen=True)
+class Flavour:
+    """One record of flavours.json, as far as the tools read it.
+
+    Attributes:
+        name: The key of the record.
+        folder: The folder of the flavour, from the repository root.
+        package: The name of the checker's package.
+        interpreter: The command that runs the flavour's Python.
+    """
+
+    name: str
+    folder: str
+    package: str
+    interpreter: str
+
+
+@dataclass(frozen=True)
+class Done:
+    """A child process that ran to its end.
+
+    Attributes:
+        code: Its exit code.
+        output: What it wrote, standard output then standard error.
+    """
+
+    code: int
+    output: str
+
+
+def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
+    """Read the flavours.
+
+    Args:
+        path: The file of records.
+
+    Returns:
+        Each flavour, by name.
+    """
+    records = json.loads(path.read_text(encoding=ENCODING))
+    return {
+        name: Flavour(
+            name, record["folder"], record["package"], record["interpreter"]
+        )
+        for name, record in records.items()
+    }
+
+
+def run(command: Sequence[str], cwd: Path, seconds: int) -> Done:
+    """Run a child process and keep what it writes.
+
+    Args:
+        command: The command and its arguments.
+        cwd: The folder to run it in.
+        seconds: How long it may take.
+
+    Returns:
+        Its exit code and its output.
+
+    Raises:
+        CannotRunError: The command is missing or took too long.
+    """
+    try:
+        done = subprocess.run(
+            list(command), cwd=cwd, capture_output=True, text=True,
+            check=False, timeout=seconds,
+        )
+    except FileNotFoundError as error:
+        message = f"command not found: {command[0]}"
+        raise CannotRunError(message) from error
+    except subprocess.TimeoutExpired as error:
+        message = f"timed out after {seconds} seconds: {command[0]}"
+        raise CannotRunError(message) from error
+    return Done(done.returncode, done.stdout + done.stderr)
+
+
+def render(value: object) -> str:
+    """Write a value as the JSON every tool prints.
+
+    Args:
+        value: What to write.
+
+    Returns:
+        JSON with sorted keys, an indent of 2 and a final newline.
+    """
+    return json.dumps(value, indent=INDENT, sort_keys=True) + "\n"
+
+
+def inside(root: Path, name: str) -> Path:
+    """Resolve a path and make sure it stays inside a folder.
+
+    Args:
+        root: The folder it must stay inside.
+        name: The path, relative to the folder.
+
+    Returns:
+        The resolved path.
+
+    Raises:
+        UsageError: The path leads outside the folder.
+    """
+    base = root.resolve()
+    path = (base / name).resolve()
+    if path != base and base not in path.parents:
+        message = f"path is outside the repository: {name}"
+        raise UsageError(message)
+    return path
+
+
+def _cells(line: str) -> list[str]:
+    # Split one row of a Markdown table into its cells.
+    return [cell.strip() for cell in line.strip().strip(BAR).split(BAR)]
+
+
+def _blocks(markdown: str) -> list[list[str]]:
+    # Group the lines of a document that start with a bar.
+    found: list[list[str]] = [[]]
+    for line in markdown.splitlines():
+        if line.lstrip().startswith(BAR):
+            found[-1].append(line)
+        elif found[-1]:
+            found.append([])
+    return [block for block in found if block]
+
+
+def _is_ruler(line: str) -> bool:
+    # Say whether a line is the ruler under a table's header.
+    return set(line.strip()) <= RULER_CHARACTERS
+
+
+def _rows(block: list[str]) -> list[dict[str, str]]:
+    # Read one table, or refuse it when a row has the wrong width.
+    header = _cells(block[0])
+    found = []
+    for line in block[2:]:
+        values = _cells(line)
+        if len(values) != len(header):
+            message = f"table row has {len(values)} cells, not {len(header)}"
+            raise UsageError(message)
+        found.append(
+            {name: values[index] for index, name in enumerate(header)}
+        )
+    return found
+
+
+def tables(markdown: str) -> list[list[dict[str, str]]]:
+    """Read every table of a Markdown document.
+
+    Args:
+        markdown: The text of the document.
+
+    Returns:
+        For each table, its rows as header-to-cell mappings.
+    """
+    return [
+        _rows(block)
+        for block in _blocks(markdown)
+        if len(block) > 1 and _is_ruler(block[1])
+    ]

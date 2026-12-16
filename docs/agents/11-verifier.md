@@ -56,7 +56,7 @@ A sample changed after the freeze; a break that survives and that a sample canno
 
 ## Report
 
-`task`, `verdict` (pass or fail), `gates`, `freeze` (unchanged or the files changed), `mutations` (caught and survived), `problems` (file, line, rule, what), `raised`.
+`task`, `files_changed` (empty: it changes nothing), `readings`, `verdict` (pass or fail), `gates`, `freeze` (unchanged or the files changed), `mutations` (caught and survived), `problems` (file, line, rule, what), `raised`.
 
 ## Proposed definition
 

@@ -8,10 +8,10 @@ name: tools-test
 # stays the default python3.
 on:
   pull_request:
-    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", ".github/workflows/tools-test.yml"]
+    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", "python/pythoncheck/**", "bash/plugin/.claude-plugin/**", "docker/plugin/.claude-plugin/**", "docker-compose/plugin/.claude-plugin/**", "python/plugin/.claude-plugin/**", ".github/workflows/tools-test.yml"]
   push:
     branches: [main]
-    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", ".github/workflows/tools-test.yml"]
+    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", "python/pythoncheck/**", "bash/plugin/.claude-plugin/**", "docker/plugin/.claude-plugin/**", "docker-compose/plugin/.claude-plugin/**", "python/plugin/.claude-plugin/**", ".github/workflows/tools-test.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -37,4 +37,6 @@ jobs:
           python3.12 -m pip install --require-hashes --only-binary :all: -r python/tools/fixer/requirements.txt
           python3.12 -c 'import sysconfig; print(sysconfig.get_path("scripts"))' >> "$GITHUB_PATH"
       - name: Test the tools
-        run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity tools.test_vendored tools.test_changelog_check
+        run: python3 -B -m unittest tools.test_tools tools.test_drift tools.test_complexity tools.test_vendored tools.test_changelog_check tools.agent_tools.tests.test_common tools.agent_tools.tests.test_flavours tools.agent_tools.tests.test_gate tools.agent_tools.tests.test_report_check
+      - name: Line and branch coverage of the agent tools must both be 100 per cent
+        run: PYTHONPATH=vendor/python_code_coverage_check python3 -B -m covtrace --package tools/agent_tools --tests tools/agent_tools/tests --root .

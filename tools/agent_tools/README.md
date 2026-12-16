@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Nothing here is built yet.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, and `report_check` with the schemas for agents 9, 10 and 11.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -78,7 +78,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Why.** Every agent's "done when" is a gate. Today an agent reads hundreds of lines of test output and decides for itself whether it passed. `gate` makes that decision the same way every time, in about ten lines.
 - **Used by.** All agents.
 - **Command.** `gate FLAVOUR GATE...`
-- **Gates.** `test` (`make py-test`), `branch` (`make py-branch`), `run` (`make py-run`), `docs` (`make py-docs`, then no difference in the standard), `build` (`make py-build` twice and the same checksum), `complexity` (`tools/complexity.py` or the flavour's own copy), `architecture` (the flavour's `tests.test_architecture` alone), `changelog` (`tools/changelog_check.py`), `golden` (the flavour's golden and clause tests alone).
+- **Gates.** `test` (`make py-test`), `branch` (`make py-branch`), `run` (`make py-run`), `docs` (the flavour's `tools.standard_docs --check`, which compares and writes nothing), `build` (the flavour's `tools.build_zipapp` run twice into temporary folders, and the same checksum), `complexity` (`tools/complexity.py` or the flavour's own copy), `architecture` (the flavour's `tests.test_architecture` alone), `changelog` (`tools/changelog_check.py`), `golden` (the flavour's golden and clause tests alone).
 - **Output.** For each gate: its name, passed or not, its exit code, counts (tests run, failures, errors; lines and arcs for `branch`), and at most five first failures (test name and first error line). For `branch`, the missed arcs exactly as the coverage tool prints them (`file:from -> to`), at most twenty. Never a duration.
 - **Refuses.** An unknown flavour or gate. A gate the flavour does not have (`branch` on a flavour with no coverage target) is exit 2, not a pass.
 - **Reuses.** The parsing in `tools/t.py`; the Makefile targets of each flavour; the coverage tool's own missed-arc lines.
@@ -91,7 +91,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Used by.** The orchestrator, for every task of agents 5 to 14.
 - **Command.** `brief PLAN TASK-ID --agent NAME [--out FILE]`
 - **Input.** A delivery plan whose task tables have the columns `ID`, `Task`, `Depends on` and `Done when` (the form of the Python plan), and whose section "Rules for every task" holds the standing rules.
-- **Output.** Markdown. "Do" is the task text; "Done when" is the row's text and the `gate` command that checks it; "Never" copies the plan's standing rules word for word; "Read first" lists `CLAUDE.md`, the plan and each file path the row names; "Report" names the schema that `report_check` holds the report to. No date.
+- **Output.** Markdown. "Do" is the task text; "Done when" is the row's text and the `gate` command that checks it; "Never" copies the plan's standing rules word for word; "Read first" lists `CLAUDE.md`, the plan and each file path the row names; "Report" names the schema that `report_check` holds the report to, and says that the agent's final message is only that JSON object, with no code fence or other text. No date.
 - **Refuses.** A task ID not found, or found twice. A dependency that is not marked done in the plan's status section.
 - **Done when.** Tests on the real Python delivery plan: the same row gives the same bytes on every run, and a row with an unmet dependency is refused.
 
@@ -288,7 +288,7 @@ The order follows Phase T in [docs/agents/README.md](../../docs/agents/README.md
 2. **The rule loop:** `golden_lint`, `golden_one`, `rule_skeleton`, `golden_freeze`.
 3. **Verification:** `mutate`, `rules_lint`.
 
-Then the trial: rebuild the Compose NAMING family with agents 9, 10 and 11.
+Then the trial: rebuild the Python DOC family with agents 9, 10 and 11. The Python package uses 3.12 syntax, so any part of these tools that reads its syntax tree (`rule_skeleton`, `mutate`) runs that part under the flavour's interpreter.
 
 **After the trial:**
 
