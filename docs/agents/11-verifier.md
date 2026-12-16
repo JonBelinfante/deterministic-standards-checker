@@ -15,7 +15,8 @@ After each implementer task: each core task and each rule family. Again after ea
 - Confirm that no sample or clause changed since the hand-over (`golden_freeze check`).
 - Run the gates: `gate FLAVOUR test golden architecture complexity docs`.
 - Run `golden_lint` and `rules_lint` on the family.
-- Run `mutate` on every rule of the family, and report any break that survived: a rule whose samples still pass when it is broken is not proved.
+- Run every tool from the main checkout, pointing it at the implementer's worktree with `--root`: the worktree's own copy of the tools could have been edited.
+- Run `mutate` on every rule of the family. For each branch not reached and each break that survived, say whether a sample is missing (and what it would contain) or the break changes nothing the rule reports. A missing sample goes back to the clause author; in the Phase T trial the whole list goes to Jon.
 - Read each rule class against the design: one hook, no override of `check`, no import of another rule, reason and fix not in the code, no value printed in a finding, facts used rather than recomputed.
 - Run the corpus test for the rules built so far, where the corpus exists. A rule that fires on a good file is wrong until shown otherwise.
 - Write a verdict for the family: pass, or fail with each problem and where it is.

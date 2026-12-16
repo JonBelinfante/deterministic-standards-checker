@@ -125,6 +125,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Used by.** Agents 2 and 10; the verifier (11).
 - **Command.** `rules_lint FLAVOUR [--file PATH] [--draft]`
 - **Checks.** The header (standard name, an integer version, the constitution version); the principles equal P1 to P8 as headed in `docs/deterministic-standards-constitution.md`; for each rule: the ID has the form `PREFIX-FAMILY-NNN` with the flavour's prefix, `family` matches the ID, `stage` is 1 to 4, `principles` is a non-empty list of known principles, `text`, `why` and `fix` are non-empty, the ID is unique, and only the flavour's known keys appear. Where the flavour has `docs/rules-approved.json`, every row of `data/rules.json` must be identical to its row there. With `--draft`, each candidate also needs `decidable` (true or false, with a reason when false) and `sources` (IDs in the source register).
+- **Not yet checked.** That a draft's `sources` are IDs in the source register: the register's form is set when `source_register` is built (step 3).
 - **Done when.** Tests for each check, and a clean run on the four existing `rules.json` files.
 
 #### 6. `proxy_run`: run rough detectors over pinned real code
@@ -227,16 +228,18 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 ### For verification and sign-off (agents 11 to 14)
 
-#### 15. `mutate`: show that the golden tests catch a broken rule
+#### 15. `mutate`: show that the golden samples would notice a wrong rule
 
-- **Purpose.** Break each named rule in fixed ways, in a temporary copy of the flavour, and require that its golden samples fail for each break.
-- **Why.** Coverage shows that code ran, not that its result was checked. A rule whose samples still pass when the rule is broken is not proved. The Compose and Dockerfile definitions of done list the mutation check as not done, and Bash and Python do not mention it. A tool with a fixed list of breaks makes it repeatable, and makes it a verdict of a script instead of an agent's opinion.
+- **Purpose.** For each named rule, report the lines and branches its golden samples never reach, and the small changes to its logic that they do not notice.
+- **Why.** Coverage shows that code ran, not that its result was checked. With a rule "at most 79 characters" and samples of 50 and 120 characters, coverage is complete, yet the samples still pass if the rule says 80.
 - **Used by.** Agent 11, and the hardener (12) for the whole flavour before release.
-- **Command.** `mutate FLAVOUR RULE-ID...`
-- **Breaks, in order.** M1: the hook reports nothing. M2: the hook drops its first finding. M3: every finding's column moves by one. M4: the rule says it is not applicable. Each break replaces the hook's body, found in the syntax tree, in a copy of the package; the source is never changed.
-- **Output.** For each rule and break: caught or survived, and for a survivor the samples that still passed.
-- **Exit.** 1 if any break survived.
-- **Done when.** Tests on a temporary copy of Compose: every break of a well-tested rule is caught, and a break of a rule with only a passing sample survives and is reported.
+- **Command.** `mutate FLAVOUR RULE-ID... [--root DIR]` (Python's layout only; other flavours are refused). `--root` is the checkout to examine, such as an agent's worktree
+- **How.** The package and the rule's samples are copied to a temporary folder, and nothing in the repository is changed. The samples must pass unbroken. They are then run under covtrace. Then each break is made in the copy, one at a time, and `golden_one`'s comparison is run again.
+- **Breaks.** In the rule's class and what it uses from the same module: a comparison moved (`<` and `<=`, `==` and `!=`, and their like), a whole number raised by one, `and` and `or` swapped, a condition negated, and a `return`, `break` or `continue` inside an `if` removed. They are listed by `mutants`, which runs under the flavour's interpreter, because only that can parse the flavour's code. A break to the reported line and column was rejected: Python's samples record both, so such a break is always caught (Jon, 16 December 2026).
+- **Output.** For each rule: the lines and branches not reached, the number of breaks, and each survivor with its line and the text before and after.
+- **Exit.** 1 if anything was not reached or a break survived.
+- **Reading a survivor.** Either a sample is missing, or the break changes nothing the rule reports. A person or the verifier decides which; the tool cannot.
+- **Done when.** End-to-end tests on a very small checker: samples either side of a limit catch every break, samples without the boundary let it survive, and a path no sample takes is named.
 
 #### 16. `dod_evidence`: gather the evidence for a definition of done
 

@@ -20,6 +20,8 @@ Exit codes:
 
 from __future__ import annotations
 
+__all__ = ["main", "results"]
+
 import argparse
 from collections import Counter
 from collections.abc import Sequence
@@ -45,8 +47,8 @@ PASSED = "passed"
 ENV_SUFFIX = ".env"
 
 
-def _tier_limited(flavour: common.Flavour, rule: str) -> bool:
-    path = ROOT / flavour.folder / flavour.package / "data" / "rules.json"
+def _tier_limited(root: Path, flavour: common.Flavour, rule: str) -> bool:
+    path = root / flavour.folder / flavour.package / "data" / "rules.json"
     rules = json.loads(path.read_text(encoding=ENCODING))["rules"]
     entries = [entry for entry in rules if entry["id"] == rule]
     if not entries:
@@ -78,15 +80,16 @@ def _command(
 
 
 def _positions(
+    root: Path,
     flavour: common.Flavour,
-    folder: Path,
     group: list[golden.Sample],
     rule: str,
 ) -> dict[str, list[str]]:
+    folder = golden.folder_of(root, flavour, rule)
     command = _command(flavour, folder, group)
-    done = common.run(command, ROOT / flavour.folder, SECONDS)
+    done = common.run(command, root / flavour.folder, SECONDS)
     if done.code not in ANSWERED:
-        text = done.output.replace(f"{ROOT}/", "").strip()[:MAX_SHOWN]
+        text = done.output.replace(f"{root}/", "").strip()[:MAX_SHOWN]
         message = f"the checker gave no verdict (exit {done.code}): {text}"
         raise common.CannotRunError(message)
     found = {}
@@ -117,19 +120,36 @@ def _compare(
             "unexpected": sorted(extra.elements())}
 
 
-def _results(flavour: common.Flavour, rule: str) -> list[dict[str, object]]:
-    folder = golden.folder_of(ROOT, flavour, rule)
+def results(
+    root: Path, flavour: common.Flavour, rule: str
+) -> list[dict[str, object]]:
+    """Run one rule's golden samples in a checkout of the repository.
+
+    Args:
+        root: The root of the checkout.
+        flavour: The flavour of the rule.
+        rule: The full rule identifier.
+
+    Returns:
+        For each sample, whether it gave its recorded result and how it
+        differed.
+
+    Raises:
+        UsageError: The rule is unknown or has no samples.
+        CannotRunError: The checker gave no verdict.
+    """
+    folder = golden.folder_of(root, flavour, rule)
     found = golden.samples(folder, flavour)
     if not found:
         message = f"{rule} has no golden samples"
         raise common.UsageError(message)
-    if _tier_limited(flavour, rule):
+    if _tier_limited(root, flavour, rule):
         message = (f"{rule} is limited to some script sizes, which "
                    "fragments cannot show: use the flavour's own tests")
         raise common.CannotRunError(message)
     got: dict[str, list[str]] = {}
     for group in _groups(found):
-        got.update(_positions(flavour, folder, group, rule))
+        got.update(_positions(root, flavour, group, rule))
     return [
         _compare(item, got.get(item.name, []), positions=flavour.positions)
         for item in found
@@ -154,15 +174,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(RULE, metavar="RULE-ID")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        results = _results(flavours[arguments.flavour], arguments.rule)
+        found = results(ROOT, flavours[arguments.flavour], arguments.rule)
     except common.UsageError as error:
         print(f"golden_one: {error}", file=sys.stderr)
         return EXIT_USAGE
     except common.CannotRunError as error:
         print(f"golden_one: {error}", file=sys.stderr)
         return EXIT_CANNOT
-    passed = all(result[PASSED] for result in results)
-    report = {RULE: arguments.rule, PASSED: passed, "samples": results}
+    passed = all(result[PASSED] for result in found)
+    report = {RULE: arguments.rule, PASSED: passed, "samples": found}
     sys.stdout.write(common.render(report))
     return EXIT_OK if passed else EXIT_FAILED
 

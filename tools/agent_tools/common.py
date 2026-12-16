@@ -48,6 +48,8 @@ class Flavour:
         rule_prefix: The start of every rule identifier.
         suffix: The file suffix of a golden sample.
         positions: Whether golden samples record a line and column.
+        scope_keys: The keys a rule entry may have to say where it
+            applies.
     """
 
     name: str
@@ -57,6 +59,7 @@ class Flavour:
     rule_prefix: str
     suffix: str
     positions: bool
+    scope_keys: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -86,7 +89,7 @@ def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
         name: Flavour(
             name, record["folder"], record["package"], record["interpreter"],
             record["rule_prefix"], record["sample_suffixes"][0],
-            record["positions"],
+            record["positions"], tuple(record["rule_scope_keys"]),
         )
         for name, record in records.items()
     }

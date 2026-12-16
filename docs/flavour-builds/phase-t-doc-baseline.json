@@ -1,0 +1,296 @@
+{
+  "passed": false,
+  "rules": [
+    {
+      "branches_not_reached": [],
+      "breaks": 19,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": true,
+      "rule": "PYT-DOC-001",
+      "survivors": []
+    },
+    {
+      "branches_not_reached": [],
+      "breaks": 11,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": true,
+      "rule": "PYT-DOC-002",
+      "survivors": []
+    },
+    {
+      "branches_not_reached": [],
+      "breaks": 10,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": true,
+      "rule": "PYT-DOC-003",
+      "survivors": []
+    },
+    {
+      "branches_not_reached": [
+        "187 -> 194",
+        "192 -> 187"
+      ],
+      "breaks": 37,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": false,
+      "rule": "PYT-DOC-004",
+      "survivors": [
+        {
+          "after": "4",
+          "before": "3",
+          "line": 30
+        },
+        {
+          "after": "pass",
+          "before": "continue",
+          "line": 204
+        },
+        {
+          "after": "2",
+          "before": "1",
+          "line": 215
+        },
+        {
+          "after": "1",
+          "before": "0",
+          "line": 215
+        },
+        {
+          "after": "(ORDER.index(title) <= highest)",
+          "before": "ORDER.index(title) < highest",
+          "line": 227
+        },
+        {
+          "after": "2",
+          "before": "1",
+          "line": 239
+        }
+      ]
+    },
+    {
+      "branches_not_reached": [
+        "187 -> 194",
+        "192 -> 187"
+      ],
+      "breaks": 27,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": false,
+      "rule": "PYT-DOC-005",
+      "survivors": [
+        {
+          "after": "4",
+          "before": "3",
+          "line": 30
+        },
+        {
+          "after": "2",
+          "before": "1",
+          "line": 187
+        },
+        {
+          "after": "(not (not following.strip() or deeper <= indent))",
+          "before": "not following.strip() or deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "(not following.strip() and deeper <= indent)",
+          "before": "not following.strip() or deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "(deeper < indent)",
+          "before": "deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "pass",
+          "before": "break",
+          "line": 190
+        },
+        {
+          "after": "(not (step is None))",
+          "before": "step is None",
+          "line": 191
+        },
+        {
+          "after": "(step is not None)",
+          "before": "step is None",
+          "line": 191
+        },
+        {
+          "after": "(deeper != step)",
+          "before": "deeper == step",
+          "line": 192
+        },
+        {
+          "after": "(not (deeper == step))",
+          "before": "deeper == step",
+          "line": 192
+        },
+        {
+          "after": "pass",
+          "before": "continue",
+          "line": 204
+        },
+        {
+          "after": "2",
+          "before": "1",
+          "line": 215
+        },
+        {
+          "after": "1",
+          "before": "0",
+          "line": 215
+        }
+      ]
+    },
+    {
+      "branches_not_reached": [
+        "187 -> 194"
+      ],
+      "breaks": 38,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": false,
+      "rule": "PYT-DOC-006",
+      "survivors": [
+        {
+          "after": "4",
+          "before": "3",
+          "line": 30
+        },
+        {
+          "after": "(not following.strip() and deeper <= indent)",
+          "before": "not following.strip() or deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "(deeper < indent)",
+          "before": "deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "pass",
+          "before": "break",
+          "line": 190
+        },
+        {
+          "after": "pass",
+          "before": "continue",
+          "line": 204
+        },
+        {
+          "after": "2",
+          "before": "1",
+          "line": 215
+        },
+        {
+          "after": "1",
+          "before": "0",
+          "line": 215
+        }
+      ]
+    },
+    {
+      "branches_not_reached": [
+        "187 -> 194",
+        "192 -> 187"
+      ],
+      "breaks": 28,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": false,
+      "rule": "PYT-DOC-007",
+      "survivors": [
+        {
+          "after": "2",
+          "before": "1",
+          "line": 187
+        },
+        {
+          "after": "(not (not following.strip() or deeper <= indent))",
+          "before": "not following.strip() or deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "(not following.strip() and deeper <= indent)",
+          "before": "not following.strip() or deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "(deeper < indent)",
+          "before": "deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "pass",
+          "before": "break",
+          "line": 190
+        },
+        {
+          "after": "(not (step is None))",
+          "before": "step is None",
+          "line": 191
+        },
+        {
+          "after": "(step is not None)",
+          "before": "step is None",
+          "line": 191
+        },
+        {
+          "after": "(deeper != step)",
+          "before": "deeper == step",
+          "line": 192
+        },
+        {
+          "after": "(not (deeper == step))",
+          "before": "deeper == step",
+          "line": 192
+        },
+        {
+          "after": "pass",
+          "before": "continue",
+          "line": 204
+        }
+      ]
+    },
+    {
+      "branches_not_reached": [
+        "187 -> 194",
+        "192 -> 187"
+      ],
+      "breaks": 31,
+      "lines_not_reached": [],
+      "module": "python/pythoncheck/rules/docstrings.py",
+      "passed": false,
+      "rule": "PYT-DOC-008",
+      "survivors": [
+        {
+          "after": "(not following.strip() and deeper <= indent)",
+          "before": "not following.strip() or deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "(deeper < indent)",
+          "before": "deeper <= indent",
+          "line": 189
+        },
+        {
+          "after": "pass",
+          "before": "break",
+          "line": 190
+        },
+        {
+          "after": "pass",
+          "before": "continue",
+          "line": 204
+        }
+      ]
+    }
+  ]
+}

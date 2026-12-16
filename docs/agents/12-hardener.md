@@ -15,7 +15,7 @@ The acceptance phase, after every rule family has passed verification.
 - Write or complete the system tests every flavour has: determinism (repeat runs, file order, a file named twice, working folder, locale, environment, hash seed), safety (inputs that would have side effects if run are inert; referenced files are not opened; suppression comments are not honoured), no value printed back, encodings, and limits (nesting at and beyond the limit, the five-second limit with a test-controlled clock).
 - Make the comfort files pass every rule, and the corpus test pass for every rule.
 - Raise line and branch coverage to 100 per cent: take each missed branch that `gate branch` reports, and add a test that names it, in the form of the existing `test_branches_*` files.
-- Run `mutate` across the whole flavour, and add tests for any break that survives.
+- Run `mutate` across the whole flavour. Add tests for any survivor that shows a missing case, and record why each remaining survivor changes nothing the rule reports.
 - Clear every finding of the Python standard in the flavour's own code, with the fixers in `python/tools/fixer/` and the `converter` agent, using `tools/refactor_check.py` to show behaviour is unchanged.
 
 ## Not its responsibility
@@ -46,7 +46,7 @@ With the orchestrator. It may hand a mechanical conversion to the `converter` ag
 
 ## Done when
 
-`gate FLAVOUR test branch run complexity` passes at 100 per cent of lines and branches; `mutate` reports no surviving break; the flavour's own code has no finding against the Python standard.
+`gate FLAVOUR test branch run complexity` passes at 100 per cent of lines and branches; every break that survives `mutate` is recorded as changing nothing the rule reports; the flavour's own code has no finding against the Python standard.
 
 ## Stop and raise
 

@@ -34,3 +34,16 @@ A review before committing found two faults, both fixed: `golden_freeze check` c
 Coverage of the tools is still 100 per cent. No file in the Python or Compose checker changed.
 
 Next: `rules_lint` and `mutate`, the last two tools before the hooks and the three agents.
+
+### 16 December 2026 — `rules_lint` and `mutate` built
+
+`mutate` was specified to break the line and column a rule reports. Python's samples record both, so every such break would have been caught and the tool would have proved nothing. Jon agreed it should instead run the samples under covtrace for unreached branches, then break the rule's logic in a temporary copy.
+
+- `rules_lint` is clean on the rule entries of all four checkers.
+- `mutate` on the eight existing DOC rules takes 30 seconds. DOC-001 to 003 are fully proved. DOC-004 to 008 have 15 distinct surviving breaks, most in helpers they share, and branches their own samples never reach, although the checker's full test suite is at 100 per cent coverage. Not yet sorted into missing samples and breaks that change nothing; this is the baseline for the trial.
+
+Next: the hooks and agents 9, 10 and 11.
+
+### 16 December 2026 — pass bar 1 reworded
+
+Pass bar 1 required the verifier to pass the family "including `mutate`", which the released DOC code itself would fail. Jon agreed that the verifier sorts each `mutate` finding into a missing sample or a harmless break, and that he reviews the list against the baseline.

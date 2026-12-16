@@ -31,7 +31,7 @@ The agents, their tools and their hooks are built before any new flavour starts,
 
    The trial runs in a throwaway copy of the repository with no git history, from which DOC's samples, clauses, rule code and tests have been deleted, so that no agent can read or recover the answers and Python's live samples are untouched. It passes only if all four hold:
 
-   1. **The loop works:** the new code passes the new frozen samples, and the verifier passes the family, including `mutate`.
+   1. **The loop works:** the new code passes the new frozen samples and the verifier's gates. The verifier sorts every `mutate` finding into a missing sample or a break that changes nothing the rule reports, and Jon reviews that list against the result for the released DOC code, which has survivors of its own.
    2. **The code is right:** the new code passes Python's original samples, at their recorded lines and columns, which no agent has seen.
    3. **The samples are right:** the original code is run against the new samples, and every disagreement is explained as a bad sample, an ambiguous rule text or a gap in the old samples. Jon reviews that list.
    4. **The barriers held:** no agent read or changed anything outside its allowance.
