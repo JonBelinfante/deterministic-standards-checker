@@ -20,6 +20,7 @@ Throughout, from Jon's request to the release.
 - Freeze the clause author's samples at hand-over (`golden_freeze save`), and keep the manifest.
 - Save each agent's final message exactly as it came, in `.agent/reports/`. An agent's brief tells it that its final message is only the JSON report, with no code fence or other text.
 - Check every agent's final report (`report_check`) and its gates (`gate`) before passing work on.
+- Compare the main checkout's `git status` before and after every agent that can write or run commands. An agent in a worktree can still change the main checkout by absolute path.
 - Collect readings and raised items, and put them to Jon one at a time, each with a recommendation.
 - Route rework: a failed verification goes back to the implementer, at most twice, then to Jon.
 - Merge verified families one at a time: take the family's own files, re-apply the shared files with the tools, check that no registered rule was lost and run the full suite ([merging a rule family](README.md#merging-a-rule-family)). Never resolve a conflict in a shared file by hand.

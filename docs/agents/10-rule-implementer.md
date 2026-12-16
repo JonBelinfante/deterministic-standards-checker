@@ -54,7 +54,7 @@ Not for this agent: `mutate` and `golden_freeze`. They check this agent's work, 
 
 ## Guardrails
 
-**Enforced:** a `PreToolUse` hook refuses `Write` and `Edit` under `testdata/golden/` and `tools/clauses/` (the separation of duties); `golden_freeze check` afterwards catches a change made any other way. The architecture test refuses an import of another rule. It works in its own worktree.
+**Enforced:** a `PreToolUse` hook (`guard.py golden-protected`) refuses `Write` and `Edit` under `testdata/golden/` and `tools/clauses/` (the separation of duties), and on `rules-approved.json`, `tools/agent_tools/` and `.claude/`; `golden_freeze check` afterwards catches a change made any other way. The architecture test refuses an import of another rule. It works in its own worktree.
 
 **Instructed:** never change a sample, a clause or a rule text; never weaken or skip a test; no regular expression over the file text outside the fact module the design allows; every function has a complexity of at most 8, and each module stays under 500 lines (split by topic beyond that); a finding names things and never prints a value.
 
@@ -85,5 +85,7 @@ hooks:
     - matcher: "Write|Edit"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/guard_golden.py"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py golden-protected"
+          timeout: 30
+          onFailure: block
 ```

@@ -4,6 +4,10 @@
 
 Usage:
     python3 -B -m tools.agent_tools.golden_lint FLAVOUR RULE-ID...
+        [--root DIR]
+
+With --root, the samples of another checkout are checked, such as an
+agent's worktree.
 
 No checker is run, so this works before the rule's code exists. It reads
 clauses.txt, so run the flavour's `make py-clauses` first. The answer is
@@ -86,8 +90,10 @@ def _expected_problems(sample: golden.Sample) -> list[str]:
     return [f"{sample.name}: {problem}" for problem in found if problem]
 
 
-def _rule_problems(flavour: common.Flavour, rule: str) -> list[str]:
-    folder = golden.folder_of(ROOT, flavour, rule)
+def _rule_problems(
+    root: Path, flavour: common.Flavour, rule: str
+) -> list[str]:
+    folder = golden.folder_of(root, flavour, rule)
     found = golden.samples(folder, flavour)
     problems = _clause_problems(folder, found)
     for sample in found:
@@ -112,11 +118,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument("rules", nargs="+", metavar="RULE-ID")
+    parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     flavour = flavours[arguments.flavour]
     try:
         results = [
-            {"rule": rule, "problems": _rule_problems(flavour, rule)}
+            {"rule": rule, "problems": _rule_problems(
+                arguments.root.resolve(), flavour, rule
+            )}
             for rule in sorted(set(arguments.rules))
         ]
     except common.UsageError as error:

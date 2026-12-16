@@ -47,3 +47,11 @@ Next: the hooks and agents 9, 10 and 11.
 ### 16 December 2026 — pass bar 1 reworded
 
 Pass bar 1 required the verifier to pass the family "including `mutate`", which the released DOC code itself would fail. Jon agreed that the verifier sorts each `mutate` finding into a missing sample or a harmless break, and that he reviews the list against the baseline.
+
+### 16 December 2026 — `--root` and the hook built
+
+`gate`, `golden_lint` and `rules_lint` take `--root`, so the verifier can check an implementer's worktree with its own copy of the tools. `rules_lint` still reads the approved rule texts from the main checkout, or the implementer could edit both sides of the comparison.
+
+The hooks became one script, `.claude/hooks/guard.py`, with a policy per agent; the two the rule loop needs are built. Claude Code blocks a call only when a hook exits with code 2, so the script exits with 2 whenever it cannot judge a call, including when it crashes.
+
+Reading the Claude Code documentation for this turned up a problem for the trial: an agent's worktree is branched from `main`, not from the current branch. It and three smaller blockers are in the state file.

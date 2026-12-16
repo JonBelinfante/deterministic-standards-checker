@@ -26,7 +26,7 @@ Status: **approved by Jon on 16 December 2026, not yet built.** No agent here ex
 
 The agents, their tools and their hooks are built before any new flavour starts, by Jon and the main session in an ordinary session. They are not built by the agents described here. Agreed by Jon on 16 December 2026.
 
-1. **Build only what the rule loop needs:** `flavours.json`, `common.py`, `gate`, `report_check`, `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint` and `mutate`; the hooks `read_only_allowed.py`, `golden_only.py` and `guard_golden.py`; and agents 9, 10 and 11.
+1. **Build only what the rule loop needs:** `flavours.json`, `common.py`, `gate`, `report_check`, `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint` and `mutate`; the hook `guard.py` with its policies `clause-author` and `golden-protected`; and agents 9, 10 and 11.
 2. **Trial the rule loop** by rebuilding the Python DOC family (8 rules, 106 samples, one module). Python rather than Compose, because future flavours will be programming languages and Python's golden samples record the line and column of each finding (Jon, 16 December 2026). `brief` does not exist yet, so the briefs for the trial are written by hand. Change this design for whatever the trial shows is wrong.
 
    The trial runs in a throwaway copy of the repository with no git history, from which DOC's samples, clauses, rule code and tests have been deleted, so that no agent can read or recover the answers and Python's live samples are untouched. It passes only if all four hold:
@@ -262,16 +262,17 @@ Two limits on enforcement:
 
 ## Hook scripts the agents need
 
-Six small scripts in `.claude/hooks/`, none written yet. Each reads the tool call as JSON on standard input, and when the call is outside what the agent may do, writes a reason to standard error and exits with code 2. Claude Code then refuses the call and passes the reason to the agent. They are Python in this repository, so each must pass the Python checker, with tests.
+One script, `.claude/hooks/guard.py`, run with the name of a policy. It reads the tool call as JSON on standard input. When the call is outside what the agent may do, it writes a reason to standard error and exits with code 2, and Claude Code refuses the call and passes the reason to the agent. Only code 2 blocks a call, so the script also exits with 2 when it cannot judge the call, including when it fails.
 
-| Script | Refuses | Used by |
-|---|---|---|
-| `read_only_allowed.py` | `Read`, `Grep` or `Glob` of anything outside the agent's allowlist (given in the agent's file), including a search with no path or with a path that contains more than the allowlist. Paths are resolved first, so `..`, links and copies in other worktrees are refused. | 8 Corpus author, 9 Clause author |
-| `golden_only.py` | `Write` or `Edit` outside `testdata/golden/` and `tools/clauses/` | 9 Clause author |
-| `corpus_only.py` | `Write` outside the corpus, the comfort folder and the intent file | 8 Corpus author |
-| `guard_golden.py` | `Write` or `Edit` under `testdata/golden/` or `tools/clauses/` | 10 Rule implementer, 12 Hardener |
-| `no_release_commands.py` | A `Bash` command that tags, pushes, opens or merges a pull request, releases or installs | 13 Release engineer |
-| `dod_only.py` | `Write` to any file but the flavour's `docs/definition-of-done.md` | 14 Auditor |
+As a second safeguard, every hook definition sets `onFailure: block` and a `timeout`, so a hook that times out or cannot start also refuses the call (Claude Code 2.1.295 or later).
+
+| Policy | Refuses | Used by | Built |
+|---|---|---|---|
+| `clause-author` | `Read`, `Grep` or `Glob` of anything but a flavour's standard, `rules-approved.json`, golden samples and clause lists, including a search with no path or a pattern that could climb out. `Write` or `Edit` outside the golden samples and clause lists. Paths are resolved first, so `..`, links and copies in other worktrees are refused. | 9 Clause author | Yes |
+| `golden-protected` | `Write` or `Edit` of golden samples or clause lists in any checkout, of `rules-approved.json`, of `tools/agent_tools/` and of `.claude/` | 10 Rule implementer, 12 Hardener | Yes |
+| `corpus-author` | Reading or writing outside the standard, the corpus plan, the corpus and the comfort folder | 8 Corpus author | No, step 3 |
+| `release-engineer` | A `Bash` command that tags, pushes, opens or merges a pull request, releases or installs | 13 Release engineer | No, step 3 |
+| `dod-auditor` | `Write` to any file but the flavour's `docs/definition-of-done.md` | 14 Auditor | No, step 3 |
 
 ## The cost of context
 

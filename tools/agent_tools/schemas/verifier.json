@@ -26,11 +26,18 @@
       "properties": {"changed": {"type": "array", "items": {"type": "string"}}}
     },
     "mutations": {
-      "type": "object",
-      "required": ["caught", "survived"],
-      "properties": {
-        "caught": {"type": "array", "items": {"type": "string"}},
-        "survived": {"type": "array", "items": {"type": "string"}}
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "line", "before", "after", "verdict", "reason"],
+        "properties": {
+          "rule": {"type": "string"},
+          "line": {"type": "integer"},
+          "before": {"type": "string"},
+          "after": {"type": "string"},
+          "verdict": {"type": "string", "enum": ["missing-sample", "harmless"]},
+          "reason": {"type": "string"}
+        }
       }
     },
     "problems": {

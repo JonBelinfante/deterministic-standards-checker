@@ -4,11 +4,17 @@
 
 Usage:
     python3 -B -m tools.agent_tools.gate FLAVOUR GATE...
+        [--root DIR]
+
+With --root, the gates run in another checkout, such as an agent's
+worktree. The changelog gate, and the complexity gate of a flavour that
+uses the shared tool, are refused there, because they would run that
+checkout's copy of tools/.
 
 The gates are architecture, branch, build, changelog, complexity, docs,
-golden, run and test. The report is JSON on standard output. A gate that
-builds writes to a temporary folder, and the docs gate only compares, so
-no gate changes a tracked file of the flavour.
+golden, run and test. The report is JSON on standard output. A gate
+that builds writes to a temporary folder, and the docs gate only
+compares, so no gate changes a tracked file of the flavour.
 
 Exit codes:
     0  every gate passed.
@@ -47,6 +53,8 @@ UNITTEST = "unittest"
 CODE = "exit_code"
 PASSED = "passed"
 CHANGELOG = "changelog"
+COMPLEXITY = "complexity"
+OWN_COMPLEXITY = "py-complexity"
 GATE = "gate"
 TEST = "test"
 RAN_FIELD = "ran"
@@ -236,8 +244,8 @@ def _is_over(line: str, prefix: str) -> bool:
 
 
 def _complexity(context: Context) -> dict[str, object]:
-    if _has_target(context, "py-complexity"):
-        return _plain(_make(context, "py-complexity"))
+    if _has_target(context, OWN_COMPLEXITY):
+        return _plain(_make(context, OWN_COMPLEXITY))
     return _shared_complexity(context)
 
 
@@ -263,7 +271,7 @@ GATES: dict[str, Callable[[Context], dict[str, object]]] = {
     "branch": _branch,
     "build": _build,
     CHANGELOG: _changelog,
-    "complexity": _complexity,
+    COMPLEXITY: _complexity,
     "docs": _docs,
     "golden": _golden,
     "run": _comfort,
@@ -286,7 +294,17 @@ def _has_target(context: Context, target: str) -> bool:
     return any(line.startswith(f"{target}:") for line in text.splitlines())
 
 
+def _check_elsewhere(context: Context, name: str) -> None:
+    shared = name == CHANGELOG or (
+        name == COMPLEXITY and not _has_target(context, OWN_COMPLEXITY)
+    )
+    if shared and context.root != ROOT:
+        message = f"the {name} gate cannot be run with --root"
+        raise common.UsageError(message)
+
+
 def _check_available(context: Context, name: str) -> None:
+    _check_elsewhere(context, name)
     present = all(
         (context.folder / path).is_file() for path in FILES.get(name, [])
     )
@@ -333,8 +351,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument("gates", nargs="+", choices=sorted(GATES))
-    arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    context = Context(ROOT, flavours[arguments.flavour])
+    parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
+    given = sys.argv[1:] if argv is None else argv
+    arguments = parser.parse_intermixed_args(given)
+    root = ROOT if arguments.root == ROOT else arguments.root.resolve()
+    context = Context(root, flavours[arguments.flavour])
     names = sorted(set(arguments.gates))
     try:
         for name in names:

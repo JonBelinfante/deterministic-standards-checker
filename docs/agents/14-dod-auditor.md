@@ -76,5 +76,7 @@ hooks:
     - matcher: "Write"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/dod_only.py"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py dod-auditor"
+          timeout: 30
+          onFailure: block
 ```

@@ -79,5 +79,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/no_release_commands.py"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py release-engineer"
+          timeout: 30
+          onFailure: block
 ```

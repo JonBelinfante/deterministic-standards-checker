@@ -8,6 +8,7 @@ import io
 import json
 from pathlib import Path
 import runpy
+import shutil
 import tempfile
 import unittest
 from unittest import mock
@@ -65,6 +66,7 @@ class Fixture(unittest.TestCase):
             path.write_text("", encoding=ENCODING)
         self._write_makefile(self.targets)
         self.commands = []
+        self.folders = []
         self.replies = []
         self._patch(gate, "ROOT", self.root)
         self._patch(common, "run", self._fake_run)
@@ -84,6 +86,7 @@ class Fixture(unittest.TestCase):
 
     def _fake_run(self, command, cwd, seconds):
         self.commands.append(list(command))
+        self.folders.append(cwd)
         code, output = self.replies.pop(0)
         return common.Done(code, output)
 
@@ -330,6 +333,42 @@ class TheRefusals(Fixture):
         code, result = self._one("test")
         self.assertEqual(code, 3)
         self.assertIn("command not found", result["problem"])
+
+
+class AnotherCheckout(Fixture):
+    """Gates run in an agent's worktree."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tree = Path(folder.name).resolve() / "worktree"
+        shutil.copytree(self.root, self.tree)
+
+    def _there(self, *names):
+        return self._call(*names, "--root", str(self.tree))
+
+    def test_a_gate_runs_in_the_named_checkout(self):
+        self.replies = [(0, PASSING)]
+        code = self._there("test")[0]
+        self.assertEqual(code, 0)
+        self.assertEqual(self.folders, [self.tree / COMPOSE])
+
+    def test_the_changelog_gate_is_refused(self):
+        code, _, err = self._there("changelog")
+        self.assertEqual(code, 2)
+        self.assertIn("changelog gate cannot be run with --root", err)
+
+    def test_the_shared_complexity_gate_is_refused(self):
+        code, _, err = self._there("complexity")
+        self.assertEqual(code, 2)
+        self.assertIn("complexity gate cannot be run with --root", err)
+
+    def test_a_flavours_own_complexity_target_is_allowed(self):
+        makefile = self.tree / COMPOSE / "Makefile"
+        makefile.write_text("py-complexity:\n\ttrue\n", encoding=ENCODING)
+        self.replies = [(0, "")]
+        self.assertEqual(self._there("complexity")[0], 0)
 
 
 class TheReport(Fixture):

@@ -79,5 +79,7 @@ hooks:
     - matcher: "Write|Edit"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/guard_golden.py"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py golden-protected"
+          timeout: 30
+          onFailure: block
 ```

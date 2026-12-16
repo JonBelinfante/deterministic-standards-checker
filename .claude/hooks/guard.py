@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# python-kind: script
+"""Refuse a tool call that a flavour-building agent may not make.
+
+Usage:
+    python3 -B .claude/hooks/guard.py POLICY < call.json
+
+This is a Claude Code PreToolUse hook. The call arrives as JSON on
+standard input. The policies are:
+
+    clause-author     Read, Grep and Glob only the standard, the
+                      approved rule texts, the golden samples and the
+                      clause lists. Write and Edit only the golden
+                      samples and the clause lists.
+    golden-protected  Write and Edit anything except the golden samples,
+                      the clause lists, the approved rule texts, the
+                      agent tools and .claude/. For the rule implementer
+                      and the hardener.
+
+Claude Code blocks a call only when a hook exits with 2. Any other
+code lets the call go ahead (https://code.claude.com/docs/en/hooks,
+read 16 December 2026). So everything this script does not positively
+allow ends in 2, including its own failures, and it imports nothing
+but the standard library.
+
+Exit codes:
+    0  the call is allowed.
+    2  the call is refused, with the reason on standard error.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Sequence
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+ENCODING = "utf-8"
+EXIT_ALLOW = 0
+EXIT_BLOCK = 2
+FLAVOURS = "tools/agent_tools/flavours.json"
+WRITES = ("Write", "Edit")
+SEARCHES = ("Grep", "Glob")
+READ = "Read"
+GLOB = "Glob"
+DOCS = "docs"
+APPROVED = "rules-approved.json"
+STANDARD_END = "-standard.md"
+SHARED_FOLDERS = (("testdata", "golden"), ("tools", "clauses"))
+PROTECTED = (*SHARED_FOLDERS, ("tools", "agent_tools"))
+SLASH = "/"
+CLAUDE = ".claude/"
+# .claude/ itself, but not a checkout inside .claude/worktrees/.
+CLAUDE_FILES = re.compile(r"/\.claude/(?!worktrees/)")
+ESCAPES = ("..", "{")
+ROOTED = ("/", "~")
+
+
+def _folders(root: Path) -> list[Path]:
+    text = (root / FLAVOURS).read_text(encoding=ENCODING)
+    return [root / record["folder"] for record in json.loads(text).values()]
+
+
+def _within(path: Path, folder: Path) -> bool:
+    return path == folder or folder in path.parents
+
+
+def _in_shared_folder(path: Path, root: Path) -> bool:
+    shared: list[Path] = []
+    for folder in _folders(root):
+        shared += [folder.joinpath(*parts) for parts in SHARED_FOLDERS]
+    return any(_within(path, folder) for folder in shared)
+
+
+def _is_rule_text(path: Path, root: Path) -> bool:
+    docs = [folder / DOCS for folder in _folders(root)]
+    named = path.name == APPROVED or path.name.endswith(STANDARD_END)
+    return named and path.parent in docs
+
+
+def _pattern_problem(pattern: object) -> str:
+    text = str(pattern or "")
+    escapes = any(part in text for part in ESCAPES)
+    if escapes or text.startswith(ROOTED):
+        return (f"the pattern {text} could reach outside the folder: use "
+                "a plain relative pattern, without .. or braces")
+    return ""
+
+
+def _filter_of(tool: str, given: dict[str, object]) -> object:
+    # The part of a search that chooses file names.
+    return given.get("pattern") if tool == GLOB else given.get("glob")
+
+
+def _clause_write(path: Path, root: Path) -> str:
+    if _in_shared_folder(path, root):
+        return ""
+    return ("you may write only under a flavour's testdata/golden/ "
+            "and tools/clauses/")
+
+
+def _clause_read(path: Path, root: Path) -> str:
+    if _in_shared_folder(path, root) or _is_rule_text(path, root):
+        return ""
+    return ("you may read only a flavour's standard, its "
+            "rules-approved.json, testdata/golden/ and tools/clauses/")
+
+
+def _clause_author(
+    tool: str, given: dict[str, object], path: Path, root: Path
+) -> str:
+    if tool in WRITES:
+        return _clause_write(path, root)
+    if tool not in (READ, *SEARCHES):
+        return f"{tool} is not a tool this agent may use"
+    searching = tool in SEARCHES
+    problem = _pattern_problem(_filter_of(tool, given)) if searching else ""
+    return problem or _clause_read(path, root)
+
+
+def _protected_part(path: Path) -> str:
+    # Compared without case: macOS opens TestData/ as testdata/. The
+    # match is anywhere in the path, so another checkout's samples are
+    # protected too.
+    text = f"{path.as_posix()}/".casefold()
+    names = [SLASH.join(parts) + SLASH for parts in PROTECTED]
+    names.append(f"{DOCS}/{APPROVED}/")
+    found = [name for name in names if f"/{name}" in text]
+    if CLAUDE_FILES.search(text):
+        found.append(CLAUDE)
+    return "".join(found[:1]).rstrip(SLASH)
+
+
+def _golden_protected(tool: str, path: Path) -> str:
+    if tool not in WRITES:
+        return f"{tool} is not a tool this policy covers"
+    found = _protected_part(path)
+    if found:
+        return (f"you may not change {found}. If you believe a sample or "
+                "a rule text is wrong, report it as a reading")
+    return ""
+
+
+def _path_of(tool: str, call: dict[str, object]) -> Path | None:
+    given = call["tool_input"]
+    if not isinstance(given, dict):
+        return None
+    name = given.get("path" if tool in SEARCHES else "file_path")
+    if not isinstance(name, str) or not name:
+        return None
+    return (Path(str(call["cwd"])) / name).resolve()
+
+
+def _decide(policy: str, text: str, root: Path) -> str:
+    # The reason to refuse the call, or nothing to allow it.
+    call = json.loads(text)
+    tool = str(call["tool_name"])
+    path = _path_of(tool, call)
+    if path is None:
+        return f"{tool} must name a path"
+    if policy == "clause-author":
+        return _clause_author(tool, call["tool_input"], path, root)
+    return _golden_protected(tool, path)
+
+
+def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
+    """Allow or refuse the tool call on standard input.
+
+    Args:
+        argv: The arguments after the program name. The default is the
+            arguments of the process.
+        root: The root of the repository.
+
+    Returns:
+        The exit code.
+
+    Raises:
+        SystemExit: With the blocking code, if the call could not be
+            judged.
+    """
+    parser = argparse.ArgumentParser(
+        prog="guard", description="Allow or refuse one tool call."
+    )
+    parser.add_argument(
+        "policy", choices=["clause-author", "golden-protected"]
+    )
+    arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        reason = _decide(arguments.policy, sys.stdin.read(), root.resolve())
+    except Exception as error:
+        print(f"Refused: the call could not be checked ({error!r}).",
+              file=sys.stderr)
+        raise SystemExit(EXIT_BLOCK) from error
+    if reason:
+        print(f"Refused: {reason}.", file=sys.stderr)
+        return EXIT_BLOCK
+    return EXIT_ALLOW
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import contextlib
 import io
+from pathlib import Path
 import runpy
+import shutil
+import tempfile
 import unittest
 from unittest import mock
 
@@ -30,6 +33,19 @@ def _rule_folder(case: unittest.TestCase) -> fixtures.Repository:
 
 def _problems(repo: fixtures.Repository) -> list[str]:
     return repo.call("python", RULE)[1]["rules"][0]["problems"]
+
+
+class AnotherCheckout(unittest.TestCase):
+    def test_root_is_where_the_samples_are_read(self):
+        repo = _rule_folder(self)
+        with tempfile.TemporaryDirectory() as folder:
+            tree = Path(folder) / "worktree"
+            shutil.copytree(repo.root / "python", tree / "python")
+            (tree / FOLDER / "clauses.txt").unlink()
+            code, report, _ = repo.call("python", RULE, "--root", str(tree))
+        self.assertEqual(code, 1)
+        self.assertEqual(report["rules"][0]["problems"], ["no clauses.txt"])
+        self.assertEqual(_problems(repo), [])
 
 
 class TheClauses(unittest.TestCase):

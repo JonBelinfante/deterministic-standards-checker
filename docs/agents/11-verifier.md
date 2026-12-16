@@ -46,11 +46,11 @@ None with the implementer directly: its report goes to the orchestrator, which r
 | When | Run | If it fails |
 |---|---|---|
 | First, before anything else | `golden_freeze check MANIFEST --root WORKTREE` | Stop. Fail the family and name the changed files |
-| Then | `gate FLAVOUR test golden architecture complexity docs` | Fail the family with the failures it prints |
-| Then | `golden_lint FLAVOUR RULE-ID...` and `rules_lint FLAVOUR` | Fail the family with the problems it prints |
+| Then | `gate FLAVOUR test golden architecture complexity docs --root WORKTREE` | Fail the family with the failures it prints |
+| Then | `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE` | Fail the family with the problems it prints |
 | Last, only when all of the above pass | `mutate FLAVOUR RULE-ID... --root WORKTREE` | Not a failure in itself. Sort each finding into a missing sample or a harmless break |
 
-All are run from the main checkout. `golden_freeze` and `mutate` take `--root` today; `gate`, `golden_lint` and `rules_lint` must be given it before this agent is built.
+All are run from the main checkout, each with `--root WORKTREE`. `rules_lint` still reads the approved rule texts from the main checkout.
 
 ## Guardrails
 
@@ -68,7 +68,7 @@ A sample changed after the freeze; a break that survives and that a sample canno
 
 ## Report
 
-`task`, `files_changed` (empty: it changes nothing), `readings`, `verdict` (pass or fail), `gates`, `freeze` (unchanged or the files changed), `mutations` (caught and survived), `problems` (file, line, rule, what), `raised`.
+`task`, `files_changed` (empty: it changes nothing), `readings`, `verdict` (pass or fail), `gates`, `freeze` (unchanged or the files changed), `mutations` (one entry for each branch not reached and each break that survived: `rule`, `line`, `before`, `after`, `verdict` of `missing-sample` or `harmless`, and `reason`; for a branch, `before` is the branch and `after` is empty), `problems` (file, line, rule, what), `raised`.
 
 ## Proposed definition
 

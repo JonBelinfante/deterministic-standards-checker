@@ -48,12 +48,11 @@ None. This agent has no `Bash`, on purpose: it must not be able to run the check
 
 - the flavour's standard, `<flavour>/docs/<flavour>-standard.md`
 - the rule texts, `<flavour>/docs/rules-approved.json`
-- `<flavour>/testdata/golden/` and `<flavour>/tools/clauses/`
-- the one example of the clause and sample format that the brief names
+- `<flavour>/testdata/golden/` and `<flavour>/tools/clauses/`, which also serve as the examples of the format
 
 A search with no path is refused. Paths are resolved first, so `..`, links and copies in other worktrees are refused too.
 
-A second hook refuses `Write` and `Edit` outside `testdata/golden/` and `tools/clauses/`. After hand-over, `golden_freeze` proves the samples are not changed by anyone else.
+The same hook (`guard.py clause-author`) refuses `Write` and `Edit` outside `testdata/golden/` and `tools/clauses/`. After hand-over, `golden_freeze` proves the samples are not changed by anyone else.
 
 **Instructed:** one clause per checkable statement, and one sample pair per clause; samples are fragments for one rule, never whole compliant files; positions are counted in the flavour's column unit.
 
@@ -80,14 +79,12 @@ effort: high
 maxTurns: 60
 hooks:
   PreToolUse:
-    - matcher: "Read|Grep|Glob"
+    - matcher: "Read|Grep|Glob|Write|Edit"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/read_only_allowed.py clause-author"
-    - matcher: "Write|Edit"
-      hooks:
-        - type: command
-          command: "python3 .claude/hooks/golden_only.py"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py clause-author"
+          timeout: 30
+          onFailure: block
 ```
 
 ## Open points

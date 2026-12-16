@@ -4,10 +4,16 @@
 
 Usage:
     python3 -B -m tools.agent_tools.rules_lint FLAVOUR
-        [--file PATH] [--draft]
+        [--file PATH] [--draft] [--root DIR]
 
-Without --file, the flavour's data/rules.json is checked, and where the
-flavour has docs/rules-approved.json every row must equal its row there.
+With --root, the rule entries are read from another checkout, such as
+an agent's worktree. The constitution and the approved rows are still
+read from this one, so the checkout cannot change what it is compared
+with.
+
+Without --file, the flavour's data/rules.json is checked, and where
+the flavour has docs/rules-approved.json every row must equal its row
+there.
 With --file, that file is checked instead, relative to the root of the
 repository. With --draft, each entry also needs `decidable` and
 `sources`, and a `reason` when `decidable` is false.
@@ -178,10 +184,10 @@ def _approved(rules: list[object], path: Path) -> Iterator[str]:
 
 
 def _problems(
-    flavour: common.Flavour, file: str | None, *, draft: bool
+    root: Path, flavour: common.Flavour, file: str | None, *, draft: bool
 ) -> list[str]:
     built = f"{flavour.folder}/{flavour.package}/data/rules.json"
-    data = _read(common.inside(ROOT, file or built))
+    data = _read(common.inside(root, file or built))
     rules = data[RULES]
     found = list(_header(data))
     if data.get(PRINCIPLES) != _known():
@@ -210,10 +216,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument("--file", metavar="PATH")
     parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         problems = _problems(
-            flavours[arguments.flavour], arguments.file, draft=arguments.draft
+            arguments.root.resolve(), flavours[arguments.flavour],
+            arguments.file, draft=arguments.draft,
         )
     except common.UsageError as error:
         print(f"rules_lint: {error}", file=sys.stderr)

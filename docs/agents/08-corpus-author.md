@@ -83,11 +83,15 @@ hooks:
     - matcher: "Read|Grep|Glob"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/read_only_allowed.py corpus-author"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py corpus-author"
+          timeout: 30
+          onFailure: block
     - matcher: "Write"
       hooks:
         - type: command
-          command: "python3 .claude/hooks/corpus_only.py"
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py corpus-author"
+          timeout: 30
+          onFailure: block
 ```
 
-The two hook scripts are part of the build of the agents, not yet written. Each reads the tool call on standard input, and exits with code 2 and a reason when the path is outside what is allowed.
+The `corpus-author` policy of the hook is not yet written (step 3). Each reads the tool call on standard input, and exits with code 2 and a reason when the path is outside what is allowed.

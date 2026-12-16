@@ -6,7 +6,9 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+from pathlib import Path
 import runpy
+import tempfile
 import unittest
 from unittest import mock
 
@@ -164,6 +166,33 @@ class Approved(_Case):
 
     def test_an_entry_that_is_not_an_object_is_reported_once(self):
         self.assertEqual(self._problems(_data(3)), ["entry 1: not an object"])
+
+
+class AnotherCheckout(_Case):
+    """Rule entries read from an agent's worktree."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tree = Path(folder.name).resolve()
+        self.repo.write(FILE, _data(_rule()))
+        self.repo.write(APPROVED, _data(_rule()))
+
+    def _in_tree(self, name, text):
+        path = self.tree / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def test_the_approved_rows_come_from_the_main_checkout(self):
+        reworded = _data(_rule(text="Easier."))
+        self._in_tree(FILE, reworded)
+        self._in_tree(APPROVED, reworded)
+        code, report, _ = self.repo.call("python", "--root", str(self.tree))
+        self.assertEqual(code, 1)
+        self.assertEqual(report["problems"], [
+            f"{RULE}: differs from its row in rules-approved.json",
+        ])
 
 
 class Draft(_Case):

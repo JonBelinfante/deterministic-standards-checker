@@ -28,7 +28,10 @@ VALID = {
     },
     "verifier": {
         **COMMON, "verdict": "fail", "freeze": {"changed": []},
-        "mutations": {"caught": ["M1"], "survived": ["M2"]},
+        "mutations": [{
+            "rule": "X", "line": 9, "before": "a < b", "after": "a <= b",
+            "verdict": "missing-sample", "reason": "No sample where a is b.",
+        }],
         "problems": [{"file": "a.py", "line": 3, "rule": "X", "what": "y"}],
     },
 }
@@ -99,6 +102,16 @@ class TheKeywords(unittest.TestCase):
         self.assertEqual(
             _problems_of("verifier", report),
             ["$.verdict: expected one of pass, fail"],
+        )
+
+    def test_a_mutation_finding_must_be_classified(self):
+        report = dict(VALID["verifier"])
+        finding = dict(report["mutations"][0])
+        del finding["verdict"]
+        report["mutations"] = [finding]
+        self.assertEqual(
+            _problems_of("verifier", report),
+            ["$.mutations[0].verdict: missing"],
         )
 
     def test_items_give_the_index(self):
