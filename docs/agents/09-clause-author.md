@@ -1,6 +1,6 @@
 # 9. Clause author
 
-Part of [the agent design](README.md). Status: built, as [.claude/agents/clause-author.md](../../.claude/agents/clause-author.md). Not yet trialled.
+Part of [the agent design](README.md). Status: built, as [.claude/agents/clause-author.md](../../.claude/agents/clause-author.md). Trialled on 16 December 2026.
 
 ## Purpose
 
@@ -15,6 +15,7 @@ At the start of each rule family, before any of the family's rule code exists. A
 - Split each rule text into clauses: single, separately checkable statements.
 - Write the clause list in `<flavour>/tools/clauses/`, in the form of the existing flavours (for example `python/tools/clauses/doc_001.py`).
 - Write a passing sample and a failing sample for every clause, under `testdata/golden/<PREFIX>-<ID>/pass/` and `fail/`, each with its `.expected` file: empty for a pass, one `line:column` for each finding of a fail.
+- Take each finding's position, and the number of findings, from the standard's section "How findings are reported". Never invent a convention: if the standard does not say, raise it before writing the failing samples.
 - Add boundary samples (at a limit and one beyond) and look-alikes (text that resembles a fault but is not one).
 - Write every open case as a reading for Jon, with the rule text quoted, two possible readings and a recommendation. Never choose one silently.
 
@@ -62,7 +63,7 @@ The orchestrator runs `golden_lint` on the family and it passes (the clause auth
 
 ## Stop and raise
 
-A rule text that is open in a way that changes what the rule does; a clause that cannot be shown by a fragment (for example a Bash rule limited to medium or large scripts).
+A rule text that is open in a way that changes what the rule does; a standard that does not say where a finding is reported or how many there are; a clause that cannot be shown by a fragment (for example a Bash rule limited to medium or large scripts).
 
 ## Report
 

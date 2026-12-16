@@ -2,11 +2,11 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 2. The trial copy is built; the trial has not run.
+**Now:** step 2 is done. The trial ran and is scored; the result is in the journal, and the two design changes it called for are in the agent design docs.
 
-**Next action:** Jon starts a new Claude Code session in `~/sourceCode/checker-trial-doc`, accepts workspace trust, and says: follow TRIAL.md.
+**Next action:** step 3, the remaining tools, hooks and agents. It starts when Jon asks. Carry the two changes into the built parts: `.claude/agents/clause-author.md` (positions and counts come from the standard, or are raised), and whatever tool or brief puts readings to Jon.
 
-**Waiting on Jon:** nothing but starting the trial.
+**Waiting on Jon:** Jon's review of the trial's mutation list (pass bar 1) and of the sample disagreements (pass bar 3), if wanted. The trial copy can be deleted when Jon says so.
 
 | Step 1 | Status |
 |---|---|
@@ -19,7 +19,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 
 | Later | Status |
 |---|---|
-| Step 2: trial on the Python DOC family | Copy built; not run |
+| Step 2: trial on the Python DOC family | Done; bar 2 failed, loop accepted |
 | Step 3: the remaining tools, hooks and agents | Not started |
 
 **Blockers for the trial:** none. All were settled on 16 December 2026; what was learnt is in the journal.

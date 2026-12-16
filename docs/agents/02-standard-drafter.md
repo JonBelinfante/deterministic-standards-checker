@@ -16,6 +16,7 @@ After the researcher, and in rounds with the proxy tester until Jon approves. Ag
 - Hold each candidate to the constitution's five-part test: it cites a principle, says why, says how to fix in a form that itself complies, can be decided from the syntax tree, and lets an everyday file comply without contortion.
 - Keep candidates in the shape of `rules.json`, with `decidable` and `sources`, and run `rules_lint --draft` on them.
 - Write the decisions document, in the form of `python-standard-decisions.md`: every open choice with a recommendation and a short reason.
+- Give the standard a section, "How findings are reported": the line and column a finding is reported at, and whether a rule reports once per fault or once per definition, as a default with any rule that differs named. These are open choices, so they go in the decisions document for Jon. A rule text alone does not settle them: in the Phase T trial, agents that had every rule text still chose other lines and other counts than the released checker.
 - Mark the rules the proxy tester should try: those most likely to flag acceptable code.
 - Narrow or drop rules on the proxy tester's evidence, and record why. List any rule that could not be tried for lack of files as "not tested on real code", so Jon sees the list before approving the standard.
 - Draft the standard document itself, for Jon's approval, and the PRD amendment and repository decision if the flavour needs them (the form of Repository decision 006).
@@ -58,7 +59,7 @@ With the proxy tester through the candidate file and the proxy report, by way of
 
 ## Done when
 
-`rules_lint --draft` passes, every candidate has a decision (keep, narrow or drop, with a reason), and every open choice is in the decisions document.
+`rules_lint --draft` passes, every candidate has a decision (keep, narrow or drop, with a reason), the standard says how findings are reported, and every open choice is in the decisions document.
 
 ## Stop and raise
 

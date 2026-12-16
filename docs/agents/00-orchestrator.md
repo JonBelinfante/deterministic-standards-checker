@@ -14,6 +14,7 @@ Throughout, from Jon's request to the release.
 
 - Check the delivery plan before each phase (`plan_lint`), and work through its tasks in dependency order.
 - Write each agent's brief from its task row (`brief`), never by hand.
+- Before the first clause author of a flavour starts, check that the approved standard has its section "How findings are reported". If it does not, put that to Jon first.
 - Start agents, in their own worktrees where they write code in parallel (up to four rule families at once).
 - Once Jon approves the list of real files, download them and complete `real-files.json`. Give no agent a held-back file until the finished checker is validated.
 - When the clause author finishes, run `clause_check` first, because the clause lists are Python that the next step executes. Then run the flavour's `make py-clauses`, then `golden_lint` on the family.
@@ -21,7 +22,7 @@ Throughout, from Jon's request to the release.
 - Save each agent's final message exactly as it came, in `.agent/reports/`. An agent's brief tells it that its final message is only the JSON report, with no code fence or other text.
 - Check every agent's final report (`report_check`) and its gates (`gate`) before passing work on.
 - Compare the main checkout's `git status --ignored` before and after every agent that can write or run commands. Claude Code refuses an isolated agent's edits to the main checkout, but not what it does through `Bash`.
-- Collect readings and raised items, and put them to Jon one at a time, each with a recommendation.
+- Collect readings and raised items, and put them to Jon one at a time, each with a recommendation. Where the flavour has a released checker, first run it on a minimal file for the open case, and show Jon the file, what the released checker reports and which option would change a released rule. An option that changes a released rule needs Jon's approval as a rule change, with a changelog entry.
 - Route rework: a failed verification goes back to the implementer, at most twice, then to Jon.
 - Merge verified families one at a time: take the family's own files, re-apply the shared files with the tools, check that no registered rule was lost and run the full suite ([merging a rule family](README.md#merging-a-rule-family)). Never resolve a conflict in a shared file by hand.
 - Keep the status section of the delivery plan current.
@@ -64,7 +65,7 @@ The orchestrator is the hub. Agents never talk to each other: each one's files r
 
 **Enforced:** the permission rules in `.claude/settings.json` ask before every push, tag, pull request, merge and release. `brief` refuses a task whose dependencies are not done. `report_check` refuses a report in the wrong form.
 
-**Instructed:** never deliver work that has not passed its gate; never decide a reading; never start an agent without a brief from `brief`; one question to Jon at a time; never push `build/<flavour>` and never commit to `main` without Jon asking.
+**Instructed:** never deliver work that has not passed its gate; never decide a reading; never put a reading on a released rule to Jon without what the released checker does; never start an agent without a brief from `brief`; one question to Jon at a time; never push `build/<flavour>` and never commit to `main` without Jon asking.
 
 ## Done when
 

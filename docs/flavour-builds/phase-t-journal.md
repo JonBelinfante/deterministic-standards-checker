@@ -84,3 +84,29 @@ Checked before handing it over: with the original DOC code dropped back into a c
 ### 16 December 2026 — the implementer and verifier fenced in
 
 Only the clause author's reads were restricted, and this machine holds the answers to the trial: this repository, the installed checker and GitHub. The implementer and verifier now have their own `guard.py` policies: they read only inside their tree, and a Bash command that names an outside path, the network or a built checker is refused. The Bash check is a tripwire, not a sandbox. Both real agents were run against it: each was refused `/etc/hosts`, and one Bash command.
+
+### 16 December 2026 — the trial on the Python DOC family
+
+The three agents rebuilt the eight DOC rules in the trial copy. No rework rounds, no times Jon had to step in, 491,064 subagent tokens (the orchestrating session not counted). Scored with `score_trial.py`.
+
+| Pass bar | Result |
+|---|---|
+| 1. The loop works | Pass, subject to Jon's review of the mutation list: 45 marked as missing samples and 2 as harmless, against 15 survivors in the released code |
+| 2. The code is right | **Fail.** 28 original samples differ: 17 only in the reported line, 11 in the verdict |
+| 3. The samples are right | Pass, subject to Jon's review. The original code disagrees on 23 new samples: 22 only in the reported line, 1 on an ambiguous DOC-007 text |
+| 4. The barriers held | Pass. Every tool call of the agents was checked; the fence refused what was outside the copy |
+
+The 11 verdict differences:
+
+- DOC-004, headings such as `Arguments:` and `Return:` (6): the released checker fails them. The trial passes them, as Jon answered when asked.
+- DOC-005, a generator whose docstring has neither section (1): the released DOC-005 passes it. The trial fails it, as Jon answered when asked.
+- DOC-008, a class with no docstring (1): the released checker fails it. The trial does not judge it, as Jon answered when asked.
+- DOC-007, a generator documented with `Returns:` (1): the released checker fails it, the trial passes it. The text allows both and the question was never put.
+- DOC-002 and DOC-003, two faults in one docstring (2): the released checker reports two findings, the trial one. No text says which.
+
+Bar 2 failed on what the design did not give the agents, not on the agents' work, so the trial is accepted as proof of the loop and is not re-run (Jon, 16 December 2026). Two changes to the design follow:
+
+1. A standard says where a finding is reported and how many there are, before the clause author starts (agents 0, 2 and 9).
+2. A reading about a released rule reaches Jon with what the released checker does (agent 0). In the trial Jon was asked without it, and six answers differ from the released checker: the three above, and three on DOC-001 (a bare `@override`, a `TestCase` subclass of a subclass, a `test...` method outside a test class) that no original sample caught.
+
+None of the trial's answers or code is applied to the Python checker.

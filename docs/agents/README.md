@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and have not yet been trialled. The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
+Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)). The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
 
 ## Phase T: building the agents and tools
 
@@ -216,6 +216,7 @@ The orchestrator updates both at every hand-over and includes them in the checkp
 |---|---|
 | The verifier fails a family | The orchestrator briefs the implementer again with the verifier's report. After two failed rounds the family goes to Jon. |
 | An implementer thinks a sample is wrong | It does not change it. It files a reading. The orchestrator collects readings for Jon. |
+| A reading is about a rule that is already released | The orchestrator runs the released checker on the open case and shows Jon the result with the question. An answer that differs from it is a rule change, even if the text stays the same. |
 | Jon settles a reading without changing the rule text | The clause author changes the samples to match. The orchestrator records the change, freezes the samples again, and the implementer continues. |
 | Jon changes a rule text | The standard drafter amends the standard and `rules-approved.json`, and a `CHANGELOG.md` entry records it (Bash decision 010). The clause author rewrites that rule's clauses and samples. The implementer and verifier repeat the rule. |
 | An agent meets a conflict with the PRD, a cross-file check, or a need for configuration or a dependency | It stops and raises it. Nothing is changed. |
