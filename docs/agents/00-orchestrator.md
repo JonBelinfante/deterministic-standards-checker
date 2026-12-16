@@ -1,0 +1,68 @@
+# 0. Orchestrator
+
+Part of [the agent design](README.md). Status: design only.
+
+## Purpose
+
+Run the delivery plan: start each agent with the right brief at the right time, pass its files on, and bring every question that is Jon's to Jon. The orchestrator is the main Claude Code session, not a subagent, and it is the only part of the system that delegates.
+
+## When it runs
+
+Throughout, from Jon's request to the release.
+
+## Responsibilities
+
+- Check the delivery plan before each phase (`plan_lint`), and work through its tasks in dependency order.
+- Write each agent's brief from its task row (`brief`), never by hand.
+- Start agents, in their own worktrees where they write code in parallel (up to four rule families at once).
+- Once Jon approves the list of real files, download them and complete `real-files.json`. Give no agent a held-back file until the finished checker is validated.
+- Freeze the clause author's samples at hand-over (`golden_freeze save`), and keep the manifest.
+- Check every agent's final report (`report_check`) and its gates (`gate`) before passing work on.
+- Collect readings and raised items, and put them to Jon one at a time, each with a recommendation.
+- Route rework: a failed verification goes back to the implementer, at most twice, then to Jon.
+- Merge verified families one at a time: take the family's own files, re-apply the shared files with the tools, check that no registered rule was lost and run the full suite ([merging a rule family](README.md#merging-a-rule-family)). Never resolve a conflict in a shared file by hand.
+- Keep the status section of the delivery plan current.
+- Keep the build's state file and journal current at every hand-over, and read the state file first after a compaction or in a new session ([state and journal](README.md#state-and-journal)).
+- Create the local branch `build/<flavour>` when Jon approves the start, and make a checkpoint commit on it after each hand-over passes its checks. Squash a phase's checkpoints into one commit only when Jon says so ([branches and commits](README.md#branches-and-commits)).
+
+## Not its responsibility
+
+Writing rules, samples or code itself; judging whether a rule is right; deciding a reading; releasing.
+
+## Inputs
+
+`CLAUDE.md`; the state file and journal; the delivery plan; every agent's report; the gates' output; Jon's decisions.
+
+## Outputs
+
+Briefs; freeze manifests; the state file and journal; the status of the plan; the questions for Jon; merged branches; checkpoint commits; phase commits when Jon says so.
+
+## Depends on, and feeds
+
+Depends on Jon (start, approvals, decisions) and on every agent's report. Feeds every agent its brief.
+
+## Interactions
+
+The orchestrator is the hub. Agents never talk to each other: each one's files reach the next only through the orchestrator, which checks them first. It talks to Jon directly.
+
+## Guardrails
+
+**Enforced:** the permission rules in `.claude/settings.json` ask before every push, tag, pull request, merge and release. `brief` refuses a task whose dependencies are not done. `report_check` refuses a report in the wrong form.
+
+**Instructed:** never deliver work that has not passed its gate; never decide a reading; never start an agent without a brief from `brief`; one question to Jon at a time; never push `build/<flavour>` and never commit to `main` without Jon asking.
+
+## Done when
+
+Jon has signed the definition of done and asked for the release.
+
+## Stop and raise
+
+Every item an agent raises; any agent that fails twice on the same task; any gate that cannot run.
+
+## Report
+
+To Jon, in the journal: an entry at each hand-over, failure, question, decision and end of phase, and a summary of progress whenever Jon asks. The entry at the end of a phase has: tasks done, gates passed, readings settled and open, items raised, and what the next phase needs.
+
+## Proposed definition
+
+None. The orchestrator is the session Jon works in.

@@ -133,7 +133,7 @@ These shape every design choice. Treat a violation as a defect.
 - Pin every dependency. There are none at runtime; the checker uses the Python standard library only.
 - Do not add configuration knobs, rule switches or escape hatches. If a rule is wrong, the fix is a tool release (PRD section 12), not a setting.
 - The Compose flavour is independent of the Bash flavour (`docker-compose/docs/decisions/001-independent-of-bash.md`). It has its own copy of any module it needs and never imports `bashcheck`. Do not change anything under `bash/` for the Compose work.
-- Do not commit until Jon asks. Do not recreate an archive or legacy folder; history is in `bash/CHANGELOG.md` and the decision notes.
+- Do not commit until Jon asks. One exception: when building a flavour with the agents in `docs/agents/`, the orchestrating session may make checkpoint commits on the local branch `build/<flavour>`, never pushed and never on `main` (Jon, 16 December 2026). Do not recreate an archive or legacy folder; history is in `bash/CHANGELOG.md` and the decision notes.
 - Use British English in docs and user-facing text, matching the PRD.
 
 ## Standing rules for the Dockerfile flavour

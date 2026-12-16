@@ -1,0 +1,75 @@
+# 11. Verifier
+
+Part of [the agent design](README.md). Status: design only.
+
+## Purpose
+
+Check a family the implementer says is done, independently, and report pass or fail with the evidence. The verifier never fixes anything.
+
+## When it runs
+
+After each implementer task: each core task and each rule family. Again after each round of rework.
+
+## Responsibilities
+
+- Confirm that no sample or clause changed since the hand-over (`golden_freeze check`).
+- Run the gates: `gate FLAVOUR test golden architecture complexity docs`.
+- Run `golden_lint` and `rules_lint` on the family.
+- Run `mutate` on every rule of the family, and report any break that survived: a rule whose samples still pass when it is broken is not proved.
+- Read each rule class against the design: one hook, no override of `check`, no import of another rule, reason and fix not in the code, no value printed in a finding, facts used rather than recomputed.
+- Run the corpus test for the rules built so far, where the corpus exists. A rule that fires on a good file is wrong until shown otherwise.
+- Write a verdict for the family: pass, or fail with each problem and where it is.
+
+## Not its responsibility
+
+Fixing anything; deciding a reading; approving a rule text.
+
+## Inputs
+
+The implementer's files and report; the freeze manifest; the design; the corpus.
+
+## Outputs
+
+The verification report only.
+
+## Depends on, and feeds
+
+Depends on the implementer, and on the freeze manifest the orchestrator saved. Feeds the orchestrator: a pass moves the family on, and a fail goes back to the implementer, at most twice, then to Jon.
+
+## Interactions
+
+None with the implementer directly: its report goes to the orchestrator, which re-briefs the implementer.
+
+## Guardrails
+
+**Enforced:** `disallowedTools: Edit, Write`, so it cannot change a file through the editing tools. The orchestrator compares `git status` before and after the verifier runs, so a change made through the shell is caught.
+
+**Instructed:** report, never repair; a gate that could not run is a failure, never a pass; quote file and line for every problem.
+
+## Done when
+
+A verdict is written for every rule of the family, backed by tool output.
+
+## Stop and raise
+
+A sample changed after the freeze; a break that survives and that a sample cannot catch; a design rule broken in a way the architecture test does not see.
+
+## Report
+
+`task`, `verdict` (pass or fail), `gates`, `freeze` (unchanged or the files changed), `mutations` (caught and survived), `problems` (file, line, rule, what), `raised`.
+
+## Proposed definition
+
+```yaml
+name: verifier
+description: Use this after the rule implementer finishes a family or a core task, to check it independently with the gates, the freeze check and mutation. Reports only, never fixes.
+tools: Read, Glob, Grep, Bash
+disallowedTools: Edit, Write
+model: sonnet
+effort: high
+maxTurns: 60
+```
+
+## Open points
+
+None. `omitClaudeMd` is not set for now (Jon, 16 December 2026); the trial measures what it would save. If it is set later, the rules the verifier checks are copied into its own instructions.
