@@ -38,6 +38,15 @@ Depends on every family being verified, and on the corpus. Feeds the release eng
 
 With the orchestrator. It may hand a mechanical conversion to the `converter` agent through a written brief, by way of the orchestrator.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| To find what coverage is missing | `gate FLAVOUR branch` | Add a test for each missed branch it names |
+| Once coverage is 100 per cent | `mutate FLAVOUR RULE-ID...` over every rule | Add a test for a missing case; record why a survivor is harmless |
+| For findings against the Python standard | The fixers, as `python/tools/fixer/README.md` directs, then `tools/refactor_check.py` | Behaviour changed: undo the fix |
+| Before reporting | `gate FLAVOUR test branch run complexity` | Fix and run again |
+
 ## Guardrails
 
 **Enforced:** `refactor_check` requires byte-identical verdicts on every sample file and the suite passing; the hook of the implementer protects the golden samples here too.

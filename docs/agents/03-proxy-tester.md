@@ -38,6 +38,12 @@ Depends on the drafter's candidates and the proxy set of real files, approved by
 
 With the drafter through the candidate file and the report, by way of the orchestrator.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| To get hit counts and samples for the candidates | `proxy_run --detectors FILE.py --files LIST --seed N --sample K` | A refused file is a stop and raise; never run the detectors another way |
+
 ## Guardrails
 
 **Enforced:** the detectors parse and never run the files they read; `proxy_run` refuses a file whose checksum changed, so every reader judges the same evidence, and refuses a file from the held-back set.

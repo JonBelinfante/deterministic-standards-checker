@@ -41,6 +41,17 @@ Depends on the implementer, and on the freeze manifest the orchestrator saved. F
 
 None with the implementer directly: its report goes to the orchestrator, which re-briefs the implementer.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| First, before anything else | `golden_freeze check MANIFEST --root WORKTREE` | Stop. Fail the family and name the changed files |
+| Then | `gate FLAVOUR test golden architecture complexity docs` | Fail the family with the failures it prints |
+| Then | `golden_lint FLAVOUR RULE-ID...` and `rules_lint FLAVOUR` | Fail the family with the problems it prints |
+| Last, only when all of the above pass | `mutate FLAVOUR RULE-ID... --root WORKTREE` | Not a failure in itself. Sort each finding into a missing sample or a harmless break |
+
+All are run from the main checkout. `golden_freeze` and `mutate` take `--root` today; `gate`, `golden_lint` and `rules_lint` must be given it before this agent is built.
+
 ## Guardrails
 
 **Enforced:** `disallowedTools: Edit, Write`, so it cannot change a file through the editing tools. The orchestrator compares `git status` before and after the verifier runs, so a change made through the shell is caught.

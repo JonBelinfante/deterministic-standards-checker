@@ -39,6 +39,12 @@ Depends on the skeleton. Feeds the rule implementer (core and rules) and the fac
 
 With the orchestrator only. The facts builder and the implementer use its tree.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| After each change, and before reporting | `gate FLAVOUR test architecture` | Read the first failures it prints, fix, run again. Do not run the suite directly and interpret the output |
+
 ## Guardrails
 
 **Enforced:** the architecture test fails if the parser imports anything of the checker outside its own package; works in its own worktree.

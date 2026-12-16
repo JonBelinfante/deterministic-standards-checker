@@ -38,6 +38,12 @@ Depends on the release engineer. Feeds Jon.
 
 With the orchestrator only. Its findings go to Jon. It never talks to the agents whose work it audits.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| Before judging any row of the definition of done | `dod_evidence FLAVOUR` | A row with no evidence is not done. Never rerun the commands by hand and interpret them |
+
 ## Guardrails
 
 **Enforced:** it writes only the definition-of-done file (a `PreToolUse` hook refuses other paths); `dod_evidence` runs only allow-listed commands.

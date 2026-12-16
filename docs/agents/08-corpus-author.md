@@ -38,6 +38,10 @@ Depends on the approved standard and Jon's agreement. Feeds the verifier and the
 
 With the orchestrator only. It never sees the implementer's work, and the implementer never edits the corpus.
 
+## Tools
+
+None. This agent has no `Bash`. The orchestrator runs `corpus_lint` on its work and sends back any problems.
+
 ## Guardrails
 
 **Enforced:** no `Bash`, so it cannot run the checker. A `PreToolUse` hook allows `Read`, `Grep` and `Glob` only on the paths below and refuses everything else, so its files come from the standard and not from the code:

@@ -42,6 +42,14 @@ Depends on agent 1, and on agent 3's reports. Feeds Jon (approval), then agents 
 
 With the proxy tester through the candidate file and the proxy report, by way of the orchestrator. With Jon through the decisions document.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| Before reading the sources | `source_register check REGISTER` | Stop and raise: the evidence has changed |
+| After each edit to the candidate list | `rules_lint FLAVOUR --file PATH --draft` | Fix the candidate it names |
+| After writing `rules-approved.json` | `rules_lint FLAVOUR --file <flavour>/docs/rules-approved.json` | Fix the row it names; do not hand over |
+
 ## Guardrails
 
 **Enforced:** writes only in the flavour's `docs/` folder and the candidate file; `rules_lint --draft` must pass before hand-over.

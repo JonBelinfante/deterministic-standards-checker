@@ -37,6 +37,12 @@ Depends on the skeleton, and on the parser for facts over the tree. Feeds the ru
 
 With the orchestrator only. The implementer uses the facts.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| After each change, and before reporting | `gate FLAVOUR test architecture` | Read the first failures it prints, fix, run again. Do not run the suite directly and interpret the output |
+
 ## Guardrails
 
 **Enforced:** the architecture test fails on an import outside the table; works in its own worktree.

@@ -40,6 +40,13 @@ Depends on the hardener. Feeds the definition-of-done auditor.
 
 With the orchestrator only.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| After each change to the build | `gate FLAVOUR build` | The build is not reproducible: find the cause before going on |
+| Before reporting | `make py-release` and the release dry run | Fix and run again; never release |
+
 ## Guardrails
 
 **Enforced:** a `PreToolUse` hook on `Bash` refuses any command that tags, pushes, creates a pull request or release, merges or installs (`git tag`, `git push`, `gh release`, `gh pr`, `make release`, `make ship-release`, `make plugin-install`). The permission rules in `.claude/settings.json` ask first for the same commands as a second line.

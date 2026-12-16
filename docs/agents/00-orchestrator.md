@@ -47,6 +47,18 @@ Depends on Jon (start, approvals, decisions) and on every agent's report. Feeds 
 
 The orchestrator is the hub. Agents never talk to each other: each one's files reach the next only through the orchestrator, which checks them first. It talks to Jon directly.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| Before each phase | `plan_lint PLAN` | Fix the plan before starting any agent |
+| Before starting an agent on a task | `brief PLAN TASK-ID --agent NAME` | Finish the task it depends on first |
+| After any agent finishes | `report_check ROLE REPORT.json`, then `gate FLAVOUR ...` with that agent's gates | Send the work back; never pass it on |
+| After the corpus author finishes | `corpus_lint FLAVOUR` | Send the problems back to agent 8 |
+| After the clause author finishes | `make py-clauses`, then `golden_lint FLAVOUR RULE-ID...` | Send the problems back to agent 9 |
+| When `golden_lint` passes, before the implementer starts | `golden_freeze save FLAVOUR RULE-ID... --out MANIFEST` | Do not start the implementer without a manifest |
+| When merging a verified family | `rule_skeleton FLAVOUR RULE-ID... --register --apply`, then `gate FLAVOUR test` | Stop the merge; never edit the registry by hand |
+
 ## Guardrails
 
 **Enforced:** the permission rules in `.claude/settings.json` ask before every push, tag, pull request, merge and release. `brief` refuses a task whose dependencies are not done. `report_check` refuses a report in the wrong form.

@@ -13,7 +13,7 @@
   - [For the build (agents 5 to 10)](#for-the-build-agents-5-to-10)
   - [For verification and sign-off (agents 11 to 14)](#for-verification-and-sign-off-agents-11-to-14)
 - [Considered and not proposed](#considered-and-not-proposed)
-- [Which agent uses which tool](#which-agent-uses-which-tool)
+- [What each tool adds, and who runs it](#what-each-tool-adds-and-who-runs-it)
 - [Order of building](#order-of-building)
 - [Decisions taken before building](#decisions-taken-before-building)
 
@@ -76,7 +76,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 - **Purpose.** Run one or more named gates for a flavour and print one short JSON summary.
 - **Why.** Every agent's "done when" is a gate. Today an agent reads hundreds of lines of test output and decides for itself whether it passed. `gate` makes that decision the same way every time, in about ten lines.
-- **Used by.** All agents.
+- **Used by.** Every agent that has `Bash`, and the orchestrator.
 - **Command.** `gate FLAVOUR GATE...`
 - **Gates.** `test` (`make py-test`), `branch` (`make py-branch`), `run` (`make py-run`), `docs` (the flavour's `tools.standard_docs --check`, which compares and writes nothing), `build` (the flavour's `tools.build_zipapp` run twice into temporary folders, and the same checksum), `complexity` (`tools/complexity.py` or the flavour's own copy), `architecture` (the flavour's `tests.test_architecture` alone), `changelog` (`tools/changelog_check.py`), `golden` (the flavour's golden and clause tests alone).
 - **Output.** For each gate: its name, passed or not, its exit code, counts (tests run, failures, errors; lines and arcs for `branch`), and at most five first failures (test name and first error line). For `branch`, the missed arcs exactly as the coverage tool prints them (`file:from -> to`), at most twenty. Never a duration.
@@ -154,7 +154,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 - **Purpose.** Search the tracked files outside the flavour folders for an existing flavour's identifiers, and list each file and line. Show whether the new flavour already appears in that file, so the list doubles as a progress checklist.
 - **Why.** A new flavour must be added to 14 places outside its folder (the guide, Part B). The list was made by hand, and it changes as the repository grows. A search finds them every time.
-- **Used by.** Agents 4 and 5, and the verifier before the build phase ends.
+- **Used by.** Agents 4 and 5.
 - **Command.** `touchpoints --like EXISTING --new NEW`
 - **Input.** The identifiers of both flavours from `flavours.json`; the file list from `git ls-files`.
 - **Output.** For each file: the lines that name the existing flavour, and whether the new one appears.
@@ -220,7 +220,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 - **Purpose.** Check the corpus author's files against an intent file that records, for each file, its set (`good`, `near-miss`, `failures`, `poor`, `legacy`) and the rule it guards or breaks.
 - **Why.** The corpus is written from the standard before the checker exists (guide, phase K), so it cannot be checked by running the checker. Its form can. Later, the flavour's `make_corpus.py` records the real verdicts, and the intent becomes something those verdicts can be compared with.
-- **Used by.** The orchestrator, as agent 8's "done when" (the corpus author has no `Bash`: see `docs/agents/08-corpus-author.md`), and the verifier.
+- **Used by.** The orchestrator, as agent 8's "done when" (the corpus author has no `Bash`: see `docs/agents/08-corpus-author.md`).
 - **Command.** `corpus_lint FLAVOUR`
 - **Checks.** Every file is in the intent file once, and every entry has a file; sets are the five named; each failing and near-miss entry names a rule in `rules-approved.json`; each file has the declaration line where the flavour has one; every rule has a failing file.
 - **The intent file** is `corpus/intent.json` (Jon, 16 December 2026). Python's `expected.json` and `manifest.md` are records of the checker's output, and are generated, so they cannot hold the author's intent.
@@ -262,24 +262,28 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 | A parser cross-check, a tree printer, a fuzz harness, a plugin comparison | Each depends on one language or one flavour, so each belongs in that flavour's own `tools/` (the rule in `tools/README.md`). The precedents are `bash/tools/compare_shfmt.py`, `bash/bashcheck/outline/dumping.py`, `docker-compose/tests/test_parser_fuzz.py` and `bash/tools/plugin_compare.py`. |
 | An automatic patcher for the shared files | Each shared file is different, and an automatic edit to a tuple or a workflow is the kind of change that needs a look. `touchpoints` lists them, and `tools/edit_text.py` makes each change exactly. |
 
-## Which agent uses which tool
+## What each tool adds, and who runs it
 
-| Agent | Tools |
-|---|---|
-| Every agent | `gate`, `report_check` (on its report); the orchestrator runs `brief` |
-| 1 Researcher | `source_register` |
-| 2 Standard drafter | `rules_lint --draft`, `source_register check` |
-| 3 Proxy tester | `proxy_run` |
-| 4 Architect | `plan_lint`, `touchpoints` |
-| 5 Scaffolder | `new_flavour`, `touchpoints`, `tools/edit_text.py` |
-| 6 Parser builder, 7 Facts builder | `gate` (and the flavour's own parser tools) |
-| 8 Corpus author | none: the orchestrator runs `corpus_lint` on its work |
-| 9 Clause author | none: the orchestrator runs `golden_lint`, then `golden_freeze save` at hand-over |
-| 10 Rule implementer | `rule_skeleton`, `golden_one`, `rules_lint`, `tools/t.py` |
-| 11 Verifier | `golden_freeze check`, `mutate`, `golden_lint`, `rules_lint`, `gate architecture complexity` |
-| 12 Hardener | `gate branch`, `mutate`, the Python fixers (`python/tools/fixer/`) |
-| 13 Release engineer | `gate build`, `touchpoints`, the flavour's release tools |
-| 14 Definition-of-done auditor | `dod_evidence` |
+A tool earns its place only if something specific goes wrong without it. If a tool cannot keep its line in the last column, it should be dropped. The agents do not read this file: each agent's own document in `docs/agents/` has a **Tools** section saying what it runs, when, and what to do if it fails. Change both together.
+
+| Tool | Built | Run by | When | Without it |
+|---|---|---|---|---|
+| `gate` | Yes | 5, 6, 7, 10, 11, 12, 13, orchestrator | Before an agent reports, and before its work is passed on | The agent reads long test output and decides for itself that it passed |
+| `brief` | No | Orchestrator | Before starting an agent | Briefs are written by hand, and a standing rule is left out of one |
+| `report_check` | Yes | Orchestrator | After every agent | A report omits its readings or raised items, and a question for Jon is lost |
+| `source_register` | No | 1, 2 | When a source is saved, and before it is cited | A source page changes, and nobody can check why a rule was made |
+| `rules_lint` | Yes | 2, 10, 11 | While drafting rules, after importing them, and at verification | A rule with no principle or fix gets in, or an agent rewords an approved text |
+| `proxy_run` | No | 3 | When testing candidate rules on real code | Two runs look at different hits, so a keep-or-drop decision cannot be repeated |
+| `plan_lint` | No | 4, orchestrator | When a plan is written, and before each phase | A missing dependency or a cycle is found half-way through a phase |
+| `touchpoints` | No | 4, 5 | When planning and scaffolding | One of the 14 places outside the folder is missed, for example a workflow path |
+| `new_flavour` | No | 5 | Once per flavour | An agent copies another flavour by hand and brings its names or rules with it |
+| `rule_skeleton` | Yes, Python layout | 10, orchestrator | Before writing a rule, and when merging a family | A rule is written but never registered, so it silently never runs |
+| `golden_lint` | Yes | Orchestrator, 11 | When samples are handed over, and at verification | A malformed sample reaches the implementer, who is blamed for failing it |
+| `golden_freeze` | Yes | Orchestrator (`save`), 11 (`check`) | At hand-over, and first thing at verification | The implementer makes a failing sample pass by editing the sample |
+| `golden_one` | Yes | 10 | After each change to a rule | The implementer runs the whole suite on every change and searches its output for one rule |
+| `corpus_lint` | No | Orchestrator | When the corpus author finishes | A rule has no failing file, and it is found only after the checker is built |
+| `mutate` | Yes, Python layout | 11, 12 | After a family passes its gates, and before release | Weak samples look complete: coverage is 100 per cent and a wrong rule still passes |
+| `dod_evidence` | No | 14 | At sign-off | A row is signed off on a claim in a document, with no command run |
 
 ## Order of building
 

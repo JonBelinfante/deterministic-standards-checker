@@ -27,7 +27,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 - The trial copy must still be a git repository, with one fresh commit of the stripped tree, or agent 10's worktree cannot be made. Accept workspace trust on it, or the hooks will not run.
 - Other answer keys to move out of the trial copy: the DOC findings in `python/corpus/`, any DOC detection in the `docs` fixer, and DOC readings in the Python delivery plan. The corpus record can then be a second hidden check.
 - The `mutate` result for the released DOC code is [phase-t-doc-baseline.json](phase-t-doc-baseline.json). It quotes that code, so it must not be in the trial copy.
-- `gate` needs a `--root` option like `golden_freeze` and `mutate` before agent 11 is written, or the verifier would run the worktree's copy of the tools.
+- `gate`, `golden_lint` and `rules_lint` need a `--root` option like `golden_freeze` and `mutate` before agent 11 is written, or the verifier would run the worktree's copy of the tools.
 - Check an implementer's worktree with `golden_freeze check MANIFEST --root WORKTREE`, run from the main checkout.
 - While the DOC rules are stubs, the golden, corpus and comfort-snapshot tests fail and the rest of the Python suite passes. A stub reports "not applicable", which is what moves the snapshot.
 

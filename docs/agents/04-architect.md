@@ -39,6 +39,13 @@ Depends on the approved standard. Feeds Jon (approval), then every agent from 5 
 
 With Jon through the decisions. Every later agent reads its documents; it does not talk to them.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| When listing the work outside the flavour's folder | `touchpoints --like EXISTING --new NEW` | Add a task to the plan for each place listed |
+| After each edit to the delivery plan | `plan_lint PLAN` | Fix the task it names; do not hand over |
+
 ## Guardrails
 
 **Enforced:** writes only in the flavour's `docs/` folder; `plan_lint` must pass on the delivery plan.

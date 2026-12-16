@@ -38,6 +38,10 @@ Depends on the family's rows in `rules-approved.json` and on the skeleton. It ne
 
 Its readings go to Jon through the orchestrator. The implementer receives its samples, frozen; the two never exchange anything else.
 
+## Tools
+
+None. This agent has no `Bash`, on purpose: it must not be able to run the checker. The orchestrator runs `golden_lint` on its work, sends back any problems, and freezes the samples with `golden_freeze save`.
+
 ## Guardrails
 
 **Enforced:** no `Bash`, so it cannot run the checker. A `PreToolUse` hook allows `Read`, `Grep` and `Glob` only on the paths below and refuses everything else:

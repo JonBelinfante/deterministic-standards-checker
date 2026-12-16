@@ -40,6 +40,15 @@ Depends on the approved design. Feeds the parser builder, facts builder, corpus 
 
 With the orchestrator only.
 
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| First, to see what will be created | `new_flavour NEW` | Stop and raise a refusal |
+| When the dry run is right | `new_flavour NEW --apply`, then resolve each leftover it lists | Never create the files by hand |
+| To find the shared files to edit | `touchpoints --like EXISTING --new NEW`; make each edit with `tools/edit_text.py` | Re-read the file and give a longer anchor |
+| Before reporting | `gate FLAVOUR test architecture build` | Fix and run again |
+
 ## Guardrails
 
 **Enforced:** `new_flavour` writes only inside the new folder and `.github/workflows/`; it accepts a folder that holds only `docs/`, refuses one that holds anything else, never overwrites a file and checks all of this before it writes; `tools/edit_text.py` refuses an edit that is missing or ambiguous. The permission rules stop pushes and pull requests.

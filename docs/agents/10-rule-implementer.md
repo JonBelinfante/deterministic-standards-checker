@@ -13,7 +13,7 @@ Phase 3 (the core tasks the delivery plan gives it), then once for each rule fam
 ## Responsibilities
 
 - Import the family's rows from `<flavour>/docs/rules-approved.json` into `data/rules.json` with the flavour's import tool (as `python/tools/import_family.py`), never by retyping, and run `rules_lint`, which fails if a row differs from the approved one.
-- Create each rule's stubs with `rule_skeleton`: the class, the registry entry, the architecture-table row and the test-class stub.
+- Create each rule's stubs with `rule_skeleton`: the class, the test-class stub and, for a new family module, the registry entry.
 - Write each rule's logic: one hook, no override of `check`, reporting a line, a column and a short detail. The reason and fix come from the catalogue.
 - Use the shared facts; never compute a fact inside a rule, and never import another rule module.
 - Loop with `golden_one` until every sample of the rule gives its recorded result.
@@ -31,7 +31,7 @@ The frozen samples and clauses; the family's rule texts; the design (rule interf
 
 ## Outputs
 
-The rule classes, the `rules.json` rows, the registry and architecture-table entries, the family's test class, and any readings.
+The rule classes, the `rules.json` rows, the registry entries, the family's test class, and any readings.
 
 ## Depends on, and feeds
 
@@ -40,6 +40,17 @@ Depends on the clause author (frozen samples), the parser builder and the facts 
 ## Interactions
 
 Receives samples from the clause author only through the orchestrator, frozen. Receives the verifier's report through the orchestrator when it must rework. Its readings go to Jon through the orchestrator.
+
+## Tools
+
+| When | Run | If it fails |
+|---|---|---|
+| Once, after importing the family's rows | `rules_lint FLAVOUR` | A row differs from the approved text: import it again, never edit it |
+| Before writing each rule | `rule_skeleton FLAVOUR RULE-ID --base BASECLASS --module NAME` to preview, then with `--apply` | Stop and raise; do not write the stub by hand |
+| While writing a rule, after each change | `golden_one FLAVOUR RULE-ID` | It names the missing and unexpected positions. Fix the rule, or file a reading if the sample looks wrong |
+| When every rule of the family passes `golden_one`, before reporting | `gate FLAVOUR test architecture complexity docs` | Fix and run again |
+
+Not for this agent: `mutate` and `golden_freeze`. They check this agent's work, so the verifier runs them.
 
 ## Guardrails
 
