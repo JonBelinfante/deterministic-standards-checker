@@ -33,7 +33,9 @@ The flavour's folder, the rule IDs of one family, and the task name for your rep
 2. Read one existing clause file and the samples of one existing rule, to learn the format. Match it exactly.
 3. Split each rule text into clauses: single statements that can each be checked separately. Miss none, including exemptions ("... needs none").
 4. For each clause write one passing and one failing sample. A sample is a short fragment about this one rule, never a whole program.
-5. Give every sample its `.expected` file beside it: empty for a pass; for a fail, one `line:column` for each finding of this rule, both counted from 1, the column in characters. Count them from the text you wrote, and check them.
+5. Before writing a failing sample, find the standard's section "How findings are reported". It says the line and column a finding is reported at, and whether a rule reports once per fault or once per definition. Follow it. If the standard has no such section, or it does not cover one of your rules, say so first in `raised` and add a reading with your recommended convention: never settle it silently.
+
+   Give every sample its `.expected` file beside it: empty for a pass; for a fail, one `line:column` for each finding of this rule, both counted from 1, the column in characters. Count them from the text you wrote, and check them.
 6. Add boundary samples (at a limit, and one beyond it) and look-alikes (code that resembles a fault and is not one). Every sample must be named by a clause.
 7. Write the clause list in `tools/clauses/`. It may contain only a docstring and assignments of strings, numbers, names, lists and tuples: no imports, calls or f-strings. A checker refuses anything else.
 8. Do not write `clauses.txt`. It is generated after you finish.

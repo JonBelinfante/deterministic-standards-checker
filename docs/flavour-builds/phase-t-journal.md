@@ -110,3 +110,9 @@ Bar 2 failed on what the design did not give the agents, not on the agents' work
 2. A reading about a released rule reaches Jon with what the released checker does (agent 0). In the trial Jon was asked without it, and six answers differ from the released checker: the three above, and three on DOC-001 (a bare `@override`, a `TestCase` subclass of a subclass, a `test...` method outside a test class) that no original sample caught.
 
 None of the trial's answers or code is applied to the Python checker.
+
+### 16 December 2026 — fixes from the trial
+
+Coverage of the trial's code, measured afterwards: 100 per cent of lines (6,597) and branches (1,274).
+
+Changed in the live agents: the clause author takes positions and counts from the standard or raises them; the verifier's gates include `branch`, because the trial's family was passed with coverage never seen; the implementer runs its commands in the foreground, because the trial's implementer ran `gate branch` in the background and the fence rightly refused to let it read the output, and it does not reformat `rules.json`.

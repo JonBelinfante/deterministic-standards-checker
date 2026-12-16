@@ -13,7 +13,7 @@ After each implementer task: each core task and each rule family. Again after ea
 ## Responsibilities
 
 - Confirm that no sample or clause changed since the hand-over (`golden_freeze check`).
-- Run the gates: `gate FLAVOUR test golden architecture complexity docs`.
+- Run the gates: `gate FLAVOUR test golden architecture complexity docs branch`.
 - Run `golden_lint` and `rules_lint` on the family.
 - Run every tool from the main checkout, pointing it at the implementer's worktree with `--root`: the worktree's own copy of the tools could have been edited.
 - Run `mutate` on every rule of the family. For each branch not reached and each break that survived, say whether a sample is missing (and what it would contain) or the break changes nothing the rule reports. A missing sample goes back to the clause author; in the Phase T trial the whole list goes to Jon.
@@ -47,7 +47,7 @@ None with the implementer directly: its report goes to the orchestrator, which r
 |---|---|---|
 | First, before anything else | `shasum -a 256 MANIFEST`, compared with the value in the journal, then `golden_freeze check MANIFEST --root WORKTREE` | Stop. Fail the family and name the changed files |
 | Then | `golden_one FLAVOUR RULE-ID --root WORKTREE` for every rule. It runs the checker on the samples and no test code | Fail the family with the differences it prints |
-| Then | `gate FLAVOUR test golden architecture complexity docs --root WORKTREE` | Fail the family with the failures it prints |
+| Then | `gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE` | Fail the family with the failures it prints |
 | Then | `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE` | Fail the family with the problems it prints |
 | Last, only when all of the above pass | `mutate FLAVOUR RULE-ID... --root WORKTREE` | Not a failure in itself. Sort each finding into a missing sample or a harmless break |
 

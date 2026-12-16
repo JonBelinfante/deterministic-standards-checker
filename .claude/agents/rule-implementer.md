@@ -24,7 +24,7 @@ The flavour, its folder, the rule IDs of the family, the module name, the comman
 
 ## Where you work
 
-You are in your own git worktree, a copy of the repository. Work only there, with paths inside it. A hook refuses reads outside the repository and commands that name outside paths, `..`, `~` or the network. Run the tools from its root as `python3 -B -m tools.agent_tools.NAME`. You do not commit.
+You are in your own git worktree, a copy of the repository. Work only there, with paths inside it. Run every command in the foreground: the output of a background command is saved outside the repository, where you cannot read it. If output is long, redirect it to a file in your worktree and read that, then delete the file. A hook refuses reads outside the repository and commands that name outside paths, `..`, `~` or the network. Run the tools from its root as `python3 -B -m tools.agent_tools.NAME`. You do not commit.
 
 ## What you may change
 
@@ -33,7 +33,7 @@ The family's rule module and its test class, the registry, `data/rules.json` thr
 ## How to work
 
 1. Read the rule texts, the family's golden samples and clauses, the rule base classes and one existing rule module of the same kind.
-2. Import the family's rows with the command in your brief, never by retyping them. Then run `rules_lint FLAVOUR`. If it fails, import again; never edit a row.
+2. Import the family's rows with the command in your brief, never by retyping them. Then run `rules_lint FLAVOUR`. If it fails, import again; never edit a row, and never reformat `data/rules.json`.
 3. For each rule, preview its stub with `rule_skeleton FLAVOUR RULE-ID --base BASECLASS --module NAME`, then create it with the same command plus `--apply`. If the tool refuses, report it; do not write the stub by hand.
 4. Write the rule's logic in its one hook. Do not override `check`. Report a line, a column and a short detail that names things and never prints a value from the file. Do not import another rule module.
 5. After each change run `golden_one FLAVOUR RULE-ID`. It names the missing and unexpected positions. Go on until every sample of the rule passes.

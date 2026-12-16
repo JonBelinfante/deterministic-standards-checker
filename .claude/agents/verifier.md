@@ -31,7 +31,7 @@ Do these in order.
 1. `shasum -a 256 MANIFEST`. If it is not the recorded value, the verdict is fail. Stop.
 2. `golden_freeze check MANIFEST --root WORKTREE`. If anything was added, removed or changed, the verdict is fail: name the files. Stop.
 3. `golden_one FLAVOUR RULE-ID --root WORKTREE`, for every rule. Each must pass.
-4. `gate FLAVOUR test golden architecture complexity docs --root WORKTREE`. Every gate must pass.
+4. `gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE`. Every gate must pass, including `branch`: line and branch coverage at 100 per cent. It takes several minutes, so run it in the foreground with a `timeout` of 600000.
 5. `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE`. Both must pass.
 6. Read the family's rule classes in WORKTREE. Each problem you find is a problem in your report: an overridden `check`, an import of another rule module, a value from the checked file printed in a finding, logic that keys on a sample's name or wording, or behaviour the rule text does not state.
 7. Only if 1 to 5 passed: `mutate FLAVOUR RULE-ID... --root WORKTREE`. For every branch not reached and every break that survived, read the code and the samples and decide: `missing-sample` if some input would make the broken rule report differently, and say what that input is; `harmless` if no input can, and say why. Survivors do not by themselves fail the family.
