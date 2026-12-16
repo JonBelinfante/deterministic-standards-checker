@@ -1,0 +1,165 @@
+# python-kind: test
+"""Tests of golden_freeze: each kind of change."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+from pathlib import Path
+import runpy
+import shutil
+import tempfile
+import unittest
+from unittest import mock
+
+from tools.agent_tools import golden_freeze
+from tools.agent_tools.tests import fixtures
+
+RULE = "PYT-DOC-001"
+FOLDER = f"python/testdata/golden/{RULE}"
+SAMPLE = f"{FOLDER}/fail/bad.py"
+CLAUSES = "python/tools/clauses/doc_001.py"
+OUT = ".agent/freeze/doc.json"
+
+
+def _frozen(case: unittest.TestCase) -> fixtures.Repository:
+    repo = fixtures.Repository(case, golden_freeze)
+    repo.write(SAMPLE, "def f(): pass\n")
+    repo.write(f"{FOLDER}/fail/bad.expected", "1:1")
+    repo.write(CLAUSES, 'DOC_001 = "DOC-001"\n')
+    repo.write("python/tools/clauses/doc_002.py", 'DOC_002 = "DOC-002"\n')
+    repo.call("save", "python", RULE, "--out", OUT)
+    return repo
+
+
+class TheCheck(unittest.TestCase):
+    def setUp(self):
+        self.repo = _frozen(self)
+
+    def _changes(self):
+        code, report, _ = self.repo.call("check", OUT)
+        self.assertEqual(code, 1)
+        return report
+
+    def test_nothing_changed(self):
+        self.assertEqual(self.repo.call("check", OUT)[:2], (0, {
+            "passed": True, "added": [], "removed": [], "changed": [],
+        }))
+
+    def test_a_changed_sample(self):
+        self.repo.write(SAMPLE, "easier\n")
+        self.assertEqual(self._changes()["changed"], [SAMPLE])
+
+    def test_a_changed_expected_file(self):
+        self.repo.write(f"{FOLDER}/fail/bad.expected", "9:9")
+        self.assertEqual(
+            self._changes()["changed"], [f"{FOLDER}/fail/bad.expected"]
+        )
+
+    def test_an_added_sample(self):
+        self.repo.write(f"{FOLDER}/pass/new.py", "")
+        self.assertEqual(self._changes()["added"], [f"{FOLDER}/pass/new.py"])
+
+    def test_a_removed_sample(self):
+        (self.repo.root / SAMPLE).unlink()
+        self.assertEqual(self._changes()["removed"], [SAMPLE])
+
+    def test_a_removed_folder(self):
+        for path in sorted((self.repo.root / FOLDER).rglob("*"), reverse=True):
+            path.rmdir() if path.is_dir() else path.unlink()
+        (self.repo.root / FOLDER).rmdir()
+        self.assertEqual(len(self._changes()["removed"]), 2)
+
+    def test_a_changed_clause_file(self):
+        self.repo.write(CLAUSES, 'DOC_001 = "DOC-001"  # fewer clauses\n')
+        self.assertEqual(self._changes()["changed"], [CLAUSES])
+
+    def test_a_new_clause_file_for_the_rule(self):
+        path = "python/tools/clauses/doc_more.py"
+        self.repo.write(path, 'MORE = "DOC-001"\n')
+        self.assertEqual(self._changes()["added"], [path])
+
+    def test_another_rules_clauses_are_not_frozen(self):
+        self.repo.write("python/tools/clauses/doc_002.py", '"DOC-002"  # x\n')
+        self.assertEqual(self.repo.call("check", OUT)[0], 0)
+
+    def test_a_cache_is_not_frozen(self):
+        self.repo.write(f"{FOLDER}/fail/__pycache__/bad.pyc", "")
+        self.assertEqual(self.repo.call("check", OUT)[0], 0)
+
+
+class AnotherCheckout(unittest.TestCase):
+    def setUp(self):
+        self.repo = _frozen(self)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.worktree = Path(folder.name) / "worktree"
+        shutil.copytree(self.repo.root / "python", self.worktree / "python")
+        self.manifest = str(self.repo.root / OUT)
+
+    def _check(self):
+        return self.repo.call(
+            "check", self.manifest, "--root", str(self.worktree)
+        )
+
+    def test_an_untouched_worktree_passes(self):
+        self.assertEqual(self._check()[0], 0)
+
+    def test_an_edit_in_the_worktree_is_caught(self):
+        (self.worktree / SAMPLE).write_text("easier\n", encoding="utf-8")
+        code, report, _ = self._check()
+        self.assertEqual((code, report["changed"]), (1, [SAMPLE]))
+
+    def test_an_edit_outside_the_worktree_is_not_its_doing(self):
+        self.repo.write(SAMPLE, "changed in the main checkout\n")
+        self.assertEqual(self._check()[0], 0)
+
+    def test_a_root_without_the_flavour_is_refused(self):
+        code, _, err = self.repo.call(
+            "check", self.manifest, "--root", str(self.worktree / "python")
+        )
+        self.assertEqual(code, 2)
+        self.assertIn("no python/ folder", err)
+
+
+class TheRefusals(unittest.TestCase):
+    def setUp(self):
+        self.repo = _frozen(self)
+
+    def _refused(self, *arguments):
+        code, report, err = self.repo.call(*arguments)
+        self.assertEqual((code, report), (2, None))
+        return err
+
+    def test_a_manifest_inside_a_golden_folder(self):
+        err = self._refused(
+            "save", "python", RULE, "--out", f"{FOLDER}/freeze.json"
+        )
+        self.assertIn("inside a golden folder", err)
+
+    def test_a_manifest_outside_the_repository(self):
+        err = self._refused("save", "python", RULE, "--out", "../x.json")
+        self.assertIn("outside", err)
+
+    def test_a_rule_with_no_golden_folder(self):
+        err = self._refused("save", "python", "PYT-DOC-009", "--out", OUT)
+        self.assertIn("no golden folder", err)
+
+    def test_a_missing_manifest(self):
+        self.assertIn("not a usable manifest",
+                      self._refused("check", ".agent/none.json"))
+
+    def test_a_manifest_that_is_not_one(self):
+        self.repo.write(OUT, "[]")
+        self.assertIn("not a usable manifest", self._refused("check", OUT))
+
+
+class TheEntryPoint(unittest.TestCase):
+    def test_the_module_runs_as_a_script(self):
+        with (
+            mock.patch("sys.argv", ["golden_freeze", "--help"]),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(golden_freeze.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 0)

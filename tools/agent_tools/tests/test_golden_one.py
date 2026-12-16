@@ -1,0 +1,175 @@
+# python-kind: test
+"""Tests of golden_one, against a fake checker."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import runpy
+import unittest
+from unittest import mock
+
+from tools.agent_tools import common, golden_one
+from tools.agent_tools.tests import fixtures
+
+RULE = "PYT-DOC-001"
+FOLDER = f"python/testdata/golden/{RULE}"
+GOOD = "pass/good.py"
+BAD = "fail/bad.py"
+
+
+def _report(findings: dict[str, list[tuple[str, int, int]]]) -> str:
+    files = [
+        {"path": path, "findings": [
+            {"rule": rule, "location": {"line": line, "column": column}}
+            for rule, line, column in found
+        ]}
+        for path, found in findings.items()
+    ]
+    return json.dumps({"files": files})
+
+
+def _repository(case: unittest.TestCase) -> fixtures.Repository:
+    repo = fixtures.Repository(case, golden_one)
+    rules = [{"id": RULE}]
+    repo.write("python/pythoncheck/data/rules.json",
+               json.dumps({"rules": rules}))
+    repo.write(f"{FOLDER}/{GOOD}", "")
+    repo.write(f"{FOLDER}/pass/good.expected", "")
+    repo.write(f"{FOLDER}/{BAD}", "")
+    repo.write(f"{FOLDER}/fail/bad.expected", "2:1 5:3")
+    return repo
+
+
+class Positions(unittest.TestCase):
+    def setUp(self):
+        self.repo = _repository(self)
+        patcher = mock.patch.object(common, "run")
+        self.run_checker = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _with(self, *found):
+        output = _report({GOOD: [], BAD: list(found)})
+        self.run_checker.return_value = common.Done(1, output)
+        return self.repo.call("python", RULE)
+
+    def test_the_recorded_positions_pass(self):
+        code, report, _ = self._with((RULE, 2, 1), (RULE, 5, 3))
+        self.assertEqual(code, 0)
+        self.assertTrue(report["passed"])
+
+    def test_a_missing_finding_is_named(self):
+        code, report, _ = self._with((RULE, 2, 1))
+        self.assertEqual(code, 1)
+        self.assertEqual(report["samples"][1], {
+            "sample": BAD, "passed": False,
+            "missing": ["5:3"], "unexpected": [],
+        })
+
+    def test_a_finding_in_the_wrong_place_is_both(self):
+        report = self._with((RULE, 2, 1), (RULE, 5, 9))[1]
+        self.assertEqual(report["samples"][1]["missing"], ["5:3"])
+        self.assertEqual(report["samples"][1]["unexpected"], ["5:9"])
+
+    def test_the_order_of_findings_matters(self):
+        code = self._with((RULE, 5, 3), (RULE, 2, 1))[0]
+        self.assertEqual(code, 1)
+
+    def test_other_rules_are_ignored(self):
+        other = ("PYT-HDR-002", 1, 1)
+        code = self._with(other, (RULE, 2, 1), (RULE, 5, 3))[0]
+        self.assertEqual(code, 0)
+
+    def test_a_sample_with_no_expected_file_fails(self):
+        (self.repo.root / FOLDER / "fail" / "bad.expected").unlink()
+        report = self._with((RULE, 2, 1))[1]
+        self.assertEqual(report["samples"][1]["problem"], "no .expected file")
+
+    def test_a_checker_with_no_verdict_cannot_answer(self):
+        self.run_checker.return_value = common.Done(3, "a rule raised")
+        code, report, err = self.repo.call("python", RULE)
+        self.assertEqual((code, report), (3, None))
+        self.assertIn("a rule raised", err)
+
+
+class WithoutPositions(unittest.TestCase):
+    def setUp(self):
+        self.repo = fixtures.Repository(self, golden_one)
+        folder = "docker-compose/testdata/golden/CMP-ENV-001"
+        self.repo.write(
+            "docker-compose/composecheck/data/rules.json",
+            json.dumps({"rules": [{"id": "CMP-ENV-001"}]}),
+        )
+        self.repo.write(f"{folder}/pass/good.yaml", "")
+        self.env = self.repo.write(f"{folder}/pass/good.env", "")
+        self.repo.write(f"{folder}/fail/bad.yaml", "")
+        self.commands = []
+        patcher = mock.patch.object(common, "run", self._checker)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _checker(self, command, cwd, seconds):
+        self.commands.append(command)
+        found = {"pass/good.yaml": []}
+        if command[-1].endswith("fail/bad.yaml"):
+            found = {"fail/bad.yaml": [("CMP-ENV-001", 1, 1)]}
+        return common.Done(0, _report(found))
+
+    def test_fires_or_not_is_what_counts(self):
+        code, report, _ = self.repo.call("docker-compose", "CMP-ENV-001")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [item["fired"] for item in report["samples"]], [False, True]
+        )
+
+    def test_a_sample_with_an_env_file_runs_alone_with_it(self):
+        self.repo.call("docker-compose", "CMP-ENV-001")
+        self.assertEqual(len(self.commands), 2)
+        self.assertNotIn("--env-file", self.commands[0])
+        self.assertEqual(
+            self.commands[1][-3:],
+            ["--env-file", str(self.env), str(self.env.with_suffix(".yaml"))],
+        )
+
+    def test_only_samples_with_env_files(self):
+        folder = self.env.parent.parent
+        (folder / "fail" / "bad.yaml").unlink()
+        self.repo.call("docker-compose", "CMP-ENV-001")
+        self.assertEqual(len(self.commands), 1)
+
+
+class Refusals(unittest.TestCase):
+    def setUp(self):
+        self.repo = _repository(self)
+
+    def test_a_rule_with_no_samples(self):
+        code, _, err = self.repo.call("python", "PYT-DOC-009")
+        self.assertEqual(code, 2)
+        self.assertIn("no golden samples", err)
+
+    def test_a_rule_that_is_not_in_the_catalogue(self):
+        self.repo.write("python/testdata/golden/PYT-DOC-002/fail/x.py", "")
+        code, _, err = self.repo.call("python", "PYT-DOC-002")
+        self.assertEqual(code, 2)
+        self.assertIn("not in the flavour's rules.json", err)
+
+    def test_a_rule_limited_to_some_script_sizes(self):
+        rule = {"id": "BSH-LOG-001", "tiers": "large"}
+        self.repo.write("bash/bashcheck/data/rules.json",
+                        json.dumps({"rules": [rule]}))
+        self.repo.write("bash/testdata/golden/BSH-LOG-001/fail/x.sh", "")
+        code, _, err = self.repo.call("bash", "BSH-LOG-001")
+        self.assertEqual(code, 3)
+        self.assertIn("script sizes", err)
+
+
+class TheEntryPoint(unittest.TestCase):
+    def test_the_module_runs_as_a_script(self):
+        with (
+            mock.patch("sys.argv", ["golden_one", "--help"]),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(golden_one.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 0)

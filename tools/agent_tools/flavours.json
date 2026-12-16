@@ -11,6 +11,7 @@
     "sample_suffixes": [".sh"],
     "tag_prefix": "v",
     "test_workflow": "ci.yml",
+    "positions": true,
     "title": "Bash"
   },
   "docker-compose": {
@@ -25,6 +26,7 @@
     "sample_suffixes": [".yaml"],
     "tag_prefix": "compose-v",
     "test_workflow": "docker-compose-test.yml",
+    "positions": false,
     "title": "Compose"
   },
   "dockerfile": {
@@ -39,6 +41,7 @@
     "sample_suffixes": [".Dockerfile"],
     "tag_prefix": "dockerfile-v",
     "test_workflow": "dockerfile-test.yml",
+    "positions": false,
     "title": "Dockerfile"
   },
   "python": {
@@ -53,6 +56,7 @@
     "sample_suffixes": [".py"],
     "tag_prefix": "python-v",
     "test_workflow": "python-test.yml",
+    "positions": true,
     "title": "Python"
   }
 }

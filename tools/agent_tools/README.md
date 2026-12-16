@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, and `report_check` with the schemas for agents 9, 10 and 11.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze` and `rule_skeleton`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -177,22 +177,22 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 #### 10. `rule_skeleton`: add the stubs for one rule
 
-- **Purpose.** For one rule ID: add the class stub to its family module, the import and entry in `rules/registry.py`, the module's row in the import table of `tests/test_architecture.py` when the module is new, and a test-class stub in the family's test file.
+- **Purpose.** For one rule ID: add the class stub to its family module, the module's import and entry in `rules/registry.py` when the module is new, and a test-class stub in the family's test file. It works on a registry that lists family modules, as Python's does (Python's architecture test allows any family module, so no import-table row is needed). Bash, Compose and Dockerfile list every class, and the tool refuses them.
 - **Why.** These four edits are the same for every rule and are where small slips (an unsorted import, a forgotten registry line, an architecture-table entry) cost an agent a whole test cycle. The implementer should spend its effort on the rule's logic only.
 - **Used by.** Agent 10.
-- **Command.** `rule_skeleton FLAVOUR RULE-ID --base BASECLASS [--module NAME] [--apply]` · `rule_skeleton FLAVOUR RULE-ID... --register --from WORKTREE [--apply]`
-- **Register mode.** For rules whose classes and tests already exist, because they were copied from a verified family's worktree: add only the registry entries, and the family's rows of the architecture import table as they stand in `WORKTREE`. It writes no class and no test. It is how the orchestrator merges a family without merging the shared files.
+- **Command.** `rule_skeleton FLAVOUR RULE-ID --base BASECLASS --module NAME [--apply]` · `rule_skeleton FLAVOUR RULE-ID... --register [--apply]`
+- **Register mode.** For rules whose classes and tests already exist, because they were copied from a verified family's worktree: add only the registry entries. It writes no class and no test. It is how the orchestrator merges a family without merging the shared files.
 - **Rules.** The class is named family plus number (`Doc001`), has one hook and does not override `check`. Imports and registry entries go in sorted order. Every edit is an exact text insertion at an anchor, as `tools/edit_text.py` does.
 - **Refuses.** A rule ID not in `rules.json`; a class that already exists (except with `--register`, which refuses a class that does not); a result in which a rule registered before is no longer registered; a base class the flavour does not have; an anchor not found or found twice.
-- **Done when.** Tests that add a rule to a temporary copy of Compose: the architecture and registry tests then pass, and the rule's golden tests fail until the logic is written. For register mode, a test that merges two families built from the same commit, one after the other, and ends with both registered.
+- **Done when.** Tests that add rules to a temporary copy of Python: the architecture and registry tests then pass, and the rule's golden tests fail until the logic is written. For register mode, a test that merges two families built from the same commit, one after the other, and ends with both registered.
 
 #### 11. `golden_lint`: check a rule's golden samples before any code
 
 - **Purpose.** Check that the clause author's work is complete and well formed, without running the checker.
 - **Why.** The clause author finishes before any rule code exists, so the flavour's golden tests cannot judge its work yet. A broken `.expected` file or an orphan sample found later costs the implementer a cycle, and the fault is blamed on the wrong agent.
-- **Used by.** The orchestrator, as agent 9's "done when" (the clause author has no `Bash`, so it cannot run tools: see `docs/agents/09-clause-author.md`), and the verifier.
+- **Used by.** The orchestrator, as agent 9's "done when" (the clause author has no `Bash`, so it cannot run tools: see `docs/agents/09-clause-author.md`), and the verifier. It reads `clauses.txt`, so the orchestrator runs the flavour's `make py-clauses` first.
 - **Command.** `golden_lint FLAVOUR RULE-ID...`
-- **Checks.** Every clause in `clauses.txt` names a passing and a failing sample that exist; every sample belongs to a clause; every sample has an `.expected` file; a passing sample's `.expected` is empty and a failing sample's is not; each `.expected` line has the form `line:column` and points inside the sample; each sample has the flavour's declaration line where it has one.
+- **Checks.** Every clause in `clauses.txt` names a passing and a failing sample that exist; every sample belongs to a clause; every sample has an `.expected` file; a passing sample's `.expected` is empty and a failing sample's is not; each `.expected` line has the form `line:column` and points inside the sample. The `.expected` checks apply only to flavours whose `flavours.json` record has `positions` true (Bash and Python). The declaration line is not checked: some samples leave it out on purpose.
 - **Done when.** Tests for each check, and a clean run on every rule of the four flavours. A rule that fails is reported, not fixed.
 
 #### 12. `golden_freeze`: prove the samples did not change after hand-over
@@ -200,7 +200,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Purpose.** `save` records the SHA-256 of every golden file and clause file of the named rules; `check` reports any file added, removed or changed since.
 - **Why.** The separation of duties is the heart of the workflow: the implementer must make the clause author's samples pass, never change them. A hook can stop the edit (the guide's section on hooks), and this tool is the evidence that nothing slipped through, for example through a shell command.
 - **Used by.** The orchestrator (`save`, when agent 9 finishes) and agent 11 (`check`).
-- **Command.** `golden_freeze save FLAVOUR RULE-ID... --out MANIFEST` · `golden_freeze check MANIFEST`
+- **Command.** `golden_freeze save FLAVOUR RULE-ID... --out MANIFEST` · `golden_freeze check MANIFEST [--root DIR]`, where `--root` is the checkout to compare, such as an agent's worktree
 - **Where the manifest goes.** A file the caller names, outside the golden folders. Inside them it would be an orphan sample, and a change to them needs a changelog entry (AC18).
 - **Done when.** Tests for each kind of change.
 
@@ -211,7 +211,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Used by.** Agent 10 (in its loop) and `mutate`.
 - **Command.** `golden_one FLAVOUR RULE-ID`
 - **How.** It runs `INTERPRETER -B -m PACKAGE check --root GOLDEN-FOLDER --format json SAMPLES` as a separate process, keeps only the findings of the named rule, and compares their positions with each `.expected`. The checker's command line cannot select a rule, by design (PRD section 12), so the tool filters the output instead.
-- **Output.** For each sample: passed or not, and the missing and unexpected positions.
+- **Output.** For each sample: passed or not, and the missing and unexpected positions. For a flavour whose samples record no positions (Compose, Dockerfile), whether the rule fired.
 - **Limits.** A Bash rule limited to the medium or large tier cannot be shown by fragments in a whole run (Bash test strategy, section 5.4). For those the tool says so (exit 3) and points to the flavour's own test class.
 - **Done when.** Agreement with the flavour's golden test on every rule of Compose and Dockerfile, and on a sample of Bash and Python rules.
 

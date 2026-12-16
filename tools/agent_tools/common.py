@@ -1,6 +1,8 @@
 # python-kind: library
 """What the agent tools share: flavours, processes, JSON and paths."""
 
+from __future__ import annotations
+
 __all__ = [
     "CannotRunError",
     "Done",
@@ -43,12 +45,18 @@ class Flavour:
         folder: The folder of the flavour, from the repository root.
         package: The name of the checker's package.
         interpreter: The command that runs the flavour's Python.
+        rule_prefix: The start of every rule identifier.
+        suffix: The file suffix of a golden sample.
+        positions: Whether golden samples record a line and column.
     """
 
     name: str
     folder: str
     package: str
     interpreter: str
+    rule_prefix: str
+    suffix: str
+    positions: bool
 
 
 @dataclass(frozen=True)
@@ -76,7 +84,9 @@ def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
     records = json.loads(path.read_text(encoding=ENCODING))
     return {
         name: Flavour(
-            name, record["folder"], record["package"], record["interpreter"]
+            name, record["folder"], record["package"], record["interpreter"],
+            record["rule_prefix"], record["sample_suffixes"][0],
+            record["positions"],
         )
         for name, record in records.items()
     }

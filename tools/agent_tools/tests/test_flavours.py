@@ -71,6 +71,7 @@ class TheLoader(unittest.TestCase):
         self.assertEqual(
             common.load_flavours()["docker-compose"],
             common.Flavour(
-                "docker-compose", "docker-compose", "composecheck", "python3"
+                "docker-compose", "docker-compose", "composecheck", "python3",
+                "CMP-", ".yaml", False,
             ),
         )
