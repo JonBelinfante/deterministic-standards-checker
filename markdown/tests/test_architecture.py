@@ -43,6 +43,14 @@ class TheLayers(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(name.startswith(f"{PACKAGE}.syntax"))
 
+    def test_the_outline_imports_only_the_foundation(self):
+        allowed = (f"{PACKAGE}.syntax", f"{PACKAGE}.standard")
+        source = ast.parse((ROOT / "outline.py").read_bytes())
+        for node in ast.walk(source):
+            for name in filter(_own, _names(node)):
+                with self.subTest(name=name):
+                    self.assertTrue(name.startswith(allowed))
+
     def test_no_rule_imports_what_runs_the_checker(self):
         for name in filter(_own, _imports(ROOT / "rules")):
             with self.subTest(name=name):
