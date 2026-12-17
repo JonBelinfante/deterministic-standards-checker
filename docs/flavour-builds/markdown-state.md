@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** S, the standard.
-**Next action:** download the approved real files, then start the standard drafter.
-**Waiting on Jon:** approval of the five repositories in `markdown/docs/design/real-files.json`.
+**Next action:** standard drafter, stage draft.
+**Waiting on Jon:** nothing.
 
 ## Jon's decisions so far
 
@@ -32,3 +32,4 @@ Snags:
 1. The hook refused the researcher's `source_register add`, because the check for network use matched the URL and the word `gh`. The hook's unit tests and live smoke test never registered a real URL. Fixed in `42c49ac0` and `21da8ea3` (a URL with `?` must be quoted).
 2. The saved "sources" are summaries written by the fetch tool's model, not copies of the pages, so the SHA-256 pins a summary. Not fixed: the researcher needs a way to save a page as it is.
 3. The researcher's definition asks for 5 to 10 repositories, whatever the size of the flavour. Harmless here.
+4. The runbook's download script takes every file with the suffix and ignores the `paths` the researcher proposed, so changelogs, issue templates and the like are in both sets. Not fixed.

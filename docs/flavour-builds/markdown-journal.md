@@ -11,3 +11,9 @@ Next: the researcher. Nothing needed from Jon.
 The researcher saved and registered 28 sources (`source_register check` passes), proposed five repositories of real files and recommended CommonMark 0.31.2 with cmark as the parser's oracle. Its registrations were blocked at first by a bug in our hook, which Jon approved fixing (`42c49ac0`, `21da8ea3`).
 
 Next: download the real files. Waiting on Jon to approve the five repositories.
+
+### 17 December 2026 — Real files downloaded
+
+Jon approved all five repositories. 204 `.md` files are in `.agent/real-files/`: 70 in the proxy set (httpx 29, starlette 33, fzf 8) and 134 held back (cli/cli 97, mkdocs 37). Paths, commits, licences and checksums are in `markdown/docs/design/real-files.json`.
+
+Next: the standard drafter. Nothing needed from Jon.
