@@ -1,6 +1,6 @@
 # 0. Orchestrator
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: its runbook is the skill [build-flavour](../../.claude/skills/build-flavour/SKILL.md), which says what to do in order; this document says why. It has not run a build yet.
 
 ## Purpose
 
@@ -13,7 +13,7 @@ Throughout, from Jon's request to the release.
 ## Responsibilities
 
 - Check the delivery plan before each phase (`plan_lint`), and work through its tasks in dependency order.
-- Write each agent's brief from its task row (`brief`), never by hand.
+- Write each agent's brief from its task row (`brief`), with the lines the runbook says to add. Agents 1 to 4 run before there is a plan, and the corpus author, clause author and verifier take a short fixed prompt: the runbook has the text of each.
 - When Jon approves the start of a flavour, write its record as `<folder>/docs/design/flavour-record.json`. The tools for the standard read it from there until the scaffolder adds it to `flavours.json`.
 - Before the first clause author of a flavour starts, check that the approved standard has its section "How findings are reported". If it does not, put that to Jon first.
 - Start agents, in their own worktrees where they write code in parallel (up to four rule families at once).
@@ -66,7 +66,7 @@ The orchestrator is the hub. Agents never talk to each other: each one's files r
 
 **Enforced:** the permission rules in `.claude/settings.json` ask before every push, tag, pull request, merge and release. `brief` refuses a task whose dependencies are not done. `report_check` refuses a report in the wrong form.
 
-**Instructed:** never deliver work that has not passed its gate; never decide a reading; never put a reading on a released rule to Jon without what the released checker does; never start an agent without a brief from `brief`; one question to Jon at a time; never push `build/<flavour>` and never commit to `main` without Jon asking.
+**Instructed:** never deliver work that has not passed its gate; never decide a reading; never put a reading on a released rule to Jon without what the released checker does; never start an agent without the brief or fixed prompt the runbook gives for it; one question to Jon at a time; never push `build/<flavour>` and never commit to `main` without Jon asking.
 
 ## Done when
 

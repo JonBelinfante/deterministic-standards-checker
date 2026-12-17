@@ -152,3 +152,13 @@ That completes step 3 and Phase T's three steps: all 14 agents exist. Next, when
 ### 17 December 2026 — Follow-up to stages 3 to 5
 
 Running the whole rule loop on the toy flavour found that `mutate` refused any flavour not called `python`, which would have stopped the verifier on a new flavour's first family. It now checks for Python's registry layout instead. Also fixed: a half-written `flavour-record.json` crashed every agent tool, and `dod_evidence` gave exit 1 instead of 3 when a command could not run.
+
+### 17 December 2026 — The orchestrator's runbook
+
+Wrote the orchestrator's runbook as the skill `build-flavour`: preconditions, the phases in order, the brief for each agent, the checks after each, and the points where it stops for Jon. The tools and agents it names exist, and its download script was run against a local repository. It has not run a build.
+
+Next: Jon's decision on `worktree.baseRef`, then a dry run on a throwaway flavour, when Jon asks.
+
+### 17 December 2026 — Worktrees branch from HEAD
+
+Jon decided to set `worktree.baseRef` to `head`, so the agents that work in worktrees see the flavour being built. Next: a dry run on a throwaway flavour, when Jon asks.

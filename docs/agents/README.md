@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026, being built.** All 14 agents exist in `.claude/agents/`. Agents 9, 10 and 11 were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)); the others have not done real work yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
+Status: **approved by Jon on 16 December 2026, being built.** All 14 agents exist in `.claude/agents/`. Agents 9, 10 and 11 were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)); the others have not done real work yet. The orchestrator's runbook is the skill [build-flavour](../../.claude/skills/build-flavour/SKILL.md). This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
 
 ## Phase T: building the agents and tools
 
@@ -135,7 +135,7 @@ The proxy tester needs real code, and so does the validation of the finished che
 
 1. The researcher proposes 5 to 10 public repositories with permissive licences (MIT, Apache 2.0, BSD), each split into one of two sets: **proxy**, for testing rules while they are drafted, or **held-back**, for validating the finished checker. The split is by repository, so no project is in both.
 2. Jon approves the list.
-3. The orchestrator downloads the files into a git-ignored folder, `.agent/real-files/<flavour>/`, and completes `<flavour>/docs/design/real-files.json`: for each file its set, URL, commit, path, licence and SHA-256. Only this manifest is committed. No third-party code enters the repository.
+3. The orchestrator downloads the files into a git-ignored folder, `.agent/real-files/<set>/<flavour>/`, and completes `<flavour>/docs/design/real-files.json`: for each file its set, URL, commit, path, licence and SHA-256. Only this manifest is committed. No third-party code enters the repository.
 4. No agent reads a held-back file until the finished checker is validated on it. Rules tuned on the validation files would make the validation prove nothing.
 5. A lack of suitable files does not block the flavour. The rules concerned are marked "not tested on real code", and Jon sees that list when approving the standard.
 
