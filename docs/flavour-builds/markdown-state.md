@@ -11,7 +11,8 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - 17 December 2026: a throwaway Markdown flavour, small but end to end: about 15 rules in 3 or 4 families, over a narrow dialect of Markdown. Folder `markdown/`, package `markdowncheck`, prefix `MKD-`, suffix `.md`, Python 3.12, local branch `build/markdown`, never pushed.
 
 ## Readings
-None yet.
+
+- MKD-DIALECT-005, open, to put to Jon before the DIALECT clause author: is a tab around a cell of a delimiter row padding? Recommended: no, only a space, as the text is written (FILE-003 fails the file either way).
 
 ## Families in flight
 None yet. For each: rules, implementer's worktree, freeze manifest and its SHA-256, failed verifications.
@@ -30,6 +31,7 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 | 2 Standard drafter, write-up | 92,440 | 0 | `rules-approved.json`, 17 rules; 5 minutes |
 | 4 Architect | 350,293 | 0 | Design, test strategy, corpus plan, 40-task plan, 12 decisions; 23 minutes |
 | 5 Scaffolder, T0-1 | 117,252 | 0 | Skeleton; 13 tests, gates pass first time; 9 minutes |
+| 6 Facts builder, F-1 | see notification | 0 | `standard.py`, one reading for Jon |
 
 Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 

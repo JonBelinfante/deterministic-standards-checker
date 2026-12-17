@@ -70,3 +70,9 @@ Next: the scaffolder, task T0-1. Nothing needed from Jon.
 The scaffolder created `markdown/` and added the flavour to the shared tools. `gate markdown test architecture build`, `test_drift` and `test_flavours` pass. For Jon only if the flavour is ever released: add `markdown-v*` to the GitHub rule "Release tags are fixed".
 
 Next: the core and parser tasks, from C-1. Nothing needed from Jon.
+
+### 17 December 2026 — F-1 done
+
+`standard.py` holds the lists the rule texts quote, with a test against `rules-approved.json`. One reading for Jon about tabs in a table delimiter row, to ask before the DIALECT clauses are written.
+
+Next: C-1 and P-1 are running.
