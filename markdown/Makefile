@@ -6,7 +6,7 @@ JOBS ?= 4
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
+.PHONY: py-test py-branch py-bytes py-clauses py-complexity py-docs py-build py-reference
 
 # Every test.
 py-test:
@@ -35,3 +35,8 @@ py-docs:
 # The single file and its checksum, in dist/ (reproducible).
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
+
+# Compare the parser with cmark 0.31.2 (Markdown decision 007). It needs cmark
+# and the examples in .oracle/, and exits 3 without them (make then says Error 3).
+py-reference:
+	$(PYTHON) -B -m tools.compare_cmark
