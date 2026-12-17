@@ -49,6 +49,17 @@ VALID = {
         **COMMON, "not_proved": [],
         "rules": [{"rule": "X", "hits": 4, "recommendation": "narrow"}],
     },
+    "scaffolder": {
+        **COMMON, "leftovers": [],
+        "touchpoints": {"done": ["tools/t.py"], "manual": []},
+    },
+    "parser-builder": {
+        **COMMON, "oracle_differences": [],
+        "constructs": {"covered": ["strings"], "deferred": []},
+    },
+    "facts-builder": {
+        **COMMON, "facts": [{"fact": "scopes", "rules": ["TOY-NAME-001"]}],
+    },
 }
 
 

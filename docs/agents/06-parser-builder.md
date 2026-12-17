@@ -1,6 +1,6 @@
 # 6. Parser builder
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/parser-builder.md](../../.claude/agents/parser-builder.md), which is the current definition. It has not done real work yet.
 
 ## Purpose
 

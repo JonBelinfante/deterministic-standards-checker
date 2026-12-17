@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "required": [
+    "task",
+    "files_changed",
+    "gates",
+    "readings",
+    "raised",
+    "touchpoints",
+    "leftovers"
+  ],
+  "properties": {
+    "task": {
+      "type": "string"
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "text",
+          "options",
+          "recommendation"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "raised": {
+      "type": "array"
+    },
+    "touchpoints": {
+      "type": "object",
+      "required": [
+        "done",
+        "manual"
+      ],
+      "properties": {
+        "done": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "leftovers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

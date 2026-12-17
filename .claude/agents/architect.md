@@ -34,7 +34,7 @@ The flavour, its folder, what to write or revise, Jon's decisions so far, and th
 3. Each point where the flavours differ is a decision for Jon, with a recommendation and a short reason, one file per decision in `docs/decisions/`: the parser, the kind declaration, the rule bases, what happens when a rule raises and when a file does not parse, the interpreter floor and the independent oracle. Cite the PRD identifiers.
 4. Write the test strategy, with a row for every functional requirement and acceptance criterion: the test that proves it, or "not applicable" and why.
 5. Write the corpus plan: the sets, their sizes, how the files are written and the intent file `corpus/intent.json`.
-6. Propose the flavour's record for `tools/agent_tools/flavours.json` as `docs/design/flavour-record.json`, with the keys the existing records have.
+6. Check the flavour's record in `docs/design/flavour-record.json` against your design: it has the keys the records in `tools/agent_tools/flavours.json` have, and the scaffolder copies it there. Correct or complete it, and say what you changed in `raised`.
 7. Run `touchpoints --like python`, then `touchpoints --like dockerfile`: some shared files do not name Python, so neither run alone is complete. Each place either run lists is a task in the plan or named in the plan as needing no change. The new flavour has no record yet, so do not give `--new`.
 8. Write the delivery plan (below) and run `plan_lint <folder>/docs/design/<plan>.md` after each edit. Do not report until it passes.
 

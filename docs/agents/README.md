@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)). So do agents 1 to 4 (the standard phase and the architect), which have not done real work yet. The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
+Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)). So do agents 1 to 7 (the standard phase, the architect, the scaffolder and the two builders); 1 to 7 have not done real work yet. The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
 
 ## Phase T: building the agents and tools
 

@@ -1,6 +1,6 @@
 # 5. Scaffolder
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/scaffolder.md](../../.claude/agents/scaffolder.md), which is the current definition. It has not done real work yet.
 
 ## Purpose
 
@@ -12,7 +12,7 @@ Phase 0, after Jon approves the design.
 
 ## Responsibilities
 
-- Add the flavour's record to `flavours.json`, as the architect proposed.
+- Add the flavour's record to `flavours.json`, from `<folder>/docs/design/flavour-record.json`.
 - Run `new_flavour` as a dry run, read what it would write, then run it with `--apply`.
 - Resolve every leftover identifier `new_flavour` reports, and fill the template files.
 - Make the empty skeleton pass its own tests: the architecture test, the build, the registry with no rules.
@@ -26,7 +26,7 @@ Parser, facts, rules or any logic that depends on the language.
 
 ## Inputs
 
-The design and delivery plan; `flavours.json`; the Compose flavour as the source; the guide's checklist of places outside the folder.
+The design and delivery plan; `flavours.json`; the Python flavour as the source (its registry lists family modules, which `rule_skeleton` and `mutate` need); the guide's checklist of places outside the folder.
 
 ## Outputs
 
@@ -46,14 +46,14 @@ With the orchestrator only.
 |---|---|---|
 | First, to see what will be created | `new_flavour NEW` | Stop and raise a refusal |
 | When the dry run is right | `new_flavour NEW --apply`, then resolve each leftover it lists | Never create the files by hand |
-| To find the shared files to edit | `touchpoints --like EXISTING --new NEW`; make each edit with `tools/edit_text.py` | Re-read the file and give a longer anchor |
+| To find the shared files to edit | `touchpoints --like python --new NEW`, then `--like dockerfile`; make each edit with `tools/edit_text.py` | Re-read the file and give a longer anchor |
 | Before reporting | `gate FLAVOUR test architecture build` | Fix and run again |
 
 ## Guardrails
 
 **Enforced:** `new_flavour` writes only inside the new folder and `.github/workflows/`; it accepts a folder that holds only `docs/`, refuses one that holds anything else, never overwrites a file and checks all of this before it writes; `tools/edit_text.py` refuses an edit that is missing or ambiguous. The permission rules stop pushes and pull requests.
 
-**Instructed:** change nothing in another flavour's folder; copy, never move or share, code from Compose (Compose decision 001); keep the workflow actions pinned to the same commit as the source (Repository decision 001); start the release tools as exact copies, so `test_drift.py` passes.
+**Instructed:** change nothing in another flavour's folder; copy, never move or share, code from Python (Compose decision 001); keep the workflow actions pinned to a commit (Repository decision 001).
 
 ## Done when
 

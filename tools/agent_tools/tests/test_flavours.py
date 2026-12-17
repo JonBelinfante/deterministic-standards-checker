@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import tempfile
 import unittest
 
 from tools import changelog_check, ship_release, t
@@ -52,9 +53,11 @@ class TheRecords(unittest.TestCase):
                 path = (ROOT / rec["folder"] / rec["package"] / "data"
                         / "rules.json")
                 rules = json.loads(path.read_text(encoding="utf-8"))["rules"]
+                # A skeleton with no rules yet says nothing.
+                recorded = rec["rule_scope_keys"] if rules else []
                 keys = set().union(*rules)
                 self.assertEqual(
-                    sorted(keys - common_keys), rec["rule_scope_keys"]
+                    sorted(keys - common_keys), recorded
                 )
 
     def test_the_plugin_has_the_recorded_name(self):
@@ -64,6 +67,31 @@ class TheRecords(unittest.TestCase):
                         / "plugin.json")
                 plugin = json.loads(path.read_text(encoding="utf-8"))
                 self.assertEqual(plugin["name"], rec["plugin"])
+
+
+class AProposedRecord(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        self.file = root / "tools" / "agent_tools" / "flavours.json"
+        self.file.parent.mkdir(parents=True)
+        record = json.dumps(RECORDS["python"])
+        proposed = root / "toy" / "docs" / "design" / "flavour-record.json"
+        proposed.parent.mkdir(parents=True)
+        proposed.write_text(record, encoding="utf-8")
+
+    def _load(self, records: dict[str, object]) -> dict[str, object]:
+        self.file.write_text(json.dumps(records), encoding="utf-8")
+        return common.load_flavours(self.file)
+
+    def test_it_is_read_by_its_folder_name(self):
+        self.assertIn("toy", self._load({}))
+
+    def test_a_record_in_flavours_json_wins(self):
+        other = {**RECORDS["python"], "package": "othercheck"}
+        self.assertEqual(self._load({"toy": other})["toy"].package,
+                         "othercheck")
 
 
 class TheLoader(unittest.TestCase):

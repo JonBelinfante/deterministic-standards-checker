@@ -2,13 +2,11 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 3, built one stage at a time in the order of a flavour build ([tools spec](../../tools/agent_tools/README.md#order-of-building)). Stages 1 (the standard phase) and 2 (design and plan) are done.
+**Now:** step 3, built one stage at a time in the order of a flavour build ([tools spec](../../tools/agent_tools/README.md#order-of-building)). Stages 1 to 3 are done. Jon asked for stages 3, 4 and 5 on 17 December 2026.
 
-**Next action:** stage 3, set up and build the core: `new_flavour` and agents 5 (scaffolder), 6 (parser builder) and 7 (facts builder).
+**Next action:** stage 4: `corpus_lint`, the `corpus-author` policy and agent 8. Then stage 5.
 
 **Waiting on Jon:** nothing. The trial copy can be deleted when Jon says so.
-
-**Open for stage 3:** `rules_lint` and `gate` take a flavour from `flavours.json`, and the standard drafter runs `rules_lint` before the scaffolder has made the flavour. Decide whether the orchestrator adds the record first or `new_flavour` runs earlier.
 
 | Step 1 | Status |
 |---|---|
@@ -22,7 +20,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | Later | Status |
 |---|---|
 | Step 2: trial on the Python DOC family | Done; bar 2 failed, loop accepted |
-| Step 3: the remaining tools, hooks and agents | Stages 1 and 2 of 5 done |
+| Step 3: the remaining tools, hooks and agents | Stages 1 to 3 of 5 done |
 
 **Blockers for the trial:** none. All were settled on 16 December 2026; what was learnt is in the journal.
 
@@ -42,8 +40,6 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 **To remember for step 3:**
 
 - `plan.py` reads a bar escaped in a table cell and `common.tables` does not. `dod_evidence` (stage 5) is specified to read its tables with `common`.
-- The architect proposes a new flavour's record as `<folder>/docs/design/flavour-record.json`. That is a possible source for the record in stage 3.
-- `new_flavour` is specified to copy Compose by default. A new flavour needs Python's registry layout (family modules), which is what `rule_skeleton` supports.
-- Python's `test_golden` and `test_clauses` fail on samples or clauses for a rule that is not built yet. The `new_flavour` templates of both must check against `rules-approved.json`, or early clause work breaks the suite.
+- `new_flavour` copies from Python, not Compose. A record for a flavour that is being started is read from `<folder>/docs/design/flavour-record.json` until the scaffolder adds it to `flavours.json`.
 
 **Branch:** `feature/agent-tools-foundation`, branched from `docs/agent-design`. Neither is pushed.

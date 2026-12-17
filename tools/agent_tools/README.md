@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1, 2, 3, 4, 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints` and `brief`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1 to 7, 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief` and `new_flavour`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -54,7 +54,7 @@ Two files that the tools share. They are not tools themselves.
 
 ### `flavours.json`: the description of each flavour
 
-**Purpose.** One record per flavour, so the tools work for any flavour without code changes: `folder`, `package`, `rule_prefix` (`PYT-`), `tag_prefix` (`python-v`), `plugin`, `title`, `interpreter` (`python3` or `python3.12`), `sample_suffixes` (`.py`), `kind_pattern` (the declaration line, or `null` for Dockerfile, which infers its target), `rule_scope_keys` (the extra keys a rule entry may carry: `profiles`, `tiers` or `targets`), `test_workflow` and `release_workflow`.
+**Purpose.** One record per flavour (while a flavour is being started, its record is read from `<folder>/docs/design/flavour-record.json`; the scaffolder moves it into this file, because the tests of this file need the package and workflows to exist), so the tools work for any flavour without code changes: `folder`, `package`, `rule_prefix` (`PYT-`), `tag_prefix` (`python-v`), `plugin`, `title`, `interpreter` (`python3` or `python3.12`), `sample_suffixes` (`.py`), `kind_pattern` (the declaration line, or `null` for Dockerfile, which infers its target), `rule_scope_keys` (the extra keys a rule entry may carry: `profiles`, `tiers` or `targets`), `test_workflow` and `release_workflow`.
 
 **Why.** Today four tools hold their own table of flavours (`tools/t.py`, `tools/ship_release.py`, `tools/changelog_check.py`, `tools/test_drift.py`). A fifth and sixth copy would drift. One record that these tools read, with a test that compares it with the existing tables, keeps them in step without editing the existing tools.
 
@@ -164,10 +164,10 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 #### 9. `new_flavour`: create a flavour's skeleton from an existing one
 
-- **Purpose.** Create a new flavour folder by copying the flavour-neutral files of an existing flavour (Compose by default) under a rename map, plus the test and release workflows.
-- **Why.** The scaffold is the largest piece of mechanical work in a new flavour, and the place where an agent is most likely to copy something it should not, or miss a name. A generator gives the same skeleton every time. It also starts the release tools as exact copies, which `tools/test_drift.py` requires.
+- **Purpose.** Create a new flavour folder by copying the flavour-neutral files of an existing flavour under a rename map, and writing the rest from templates, including the test workflow and a placeholder release workflow. The source is Python by default: its registry lists family modules, which `rule_skeleton` and `mutate` need (the specification first said Compose).
+- **Why.** The scaffold is the largest piece of mechanical work in a new flavour, and the place where an agent is most likely to copy something it should not, or miss a name. A generator gives the same skeleton every time. It also starts the release tools as renamed copies, for the release engineer to finish.
 - **Used by.** Agent 5.
-- **Command.** `new_flavour NEW [--from docker-compose] [--apply]` (without `--apply`, a dry run that lists what it would write)
+- **Command.** `new_flavour NEW [--from python] [--apply]` (without `--apply`, a dry run that lists what it would write)
 - **Input.** The new flavour's record, already in `flavours.json`; `skeleton.json`, an explicit list of the files to copy, each marked `copy` (renamed) or `template` (written from `templates/*.tmpl`, for files whose existing version is flavour-specific, such as `rules/base.py`, `rules/registry.py`, `data/rules.json` and `tests/test_clauses.py`). The template of `test_clauses.py` checks that each clause belongs to a rule in `docs/rules-approved.json`, not in the catalogue, because clauses are written before their rules are built.
 - **Rename.** Whole identifiers only, in a fixed order (package, then folder, then prefixes, then title). After renaming, any remaining identifier of the source flavour is listed as a leftover.
 - **Output.** The files written, the leftovers, and the next command to run (`touchpoints`).
@@ -283,7 +283,7 @@ A tool earns its place only if something specific goes wrong without it. If a to
 | `proxy_run` | Yes | 3 | When testing candidate rules on real code | Two runs look at different hits, so a keep-or-drop decision cannot be repeated |
 | `plan_lint` | Yes | 4, orchestrator | When a plan is written, and before each phase | A missing dependency or a cycle is found half-way through a phase |
 | `touchpoints` | Yes | 4, 5 | When planning and scaffolding | One of the 14 places outside the folder is missed, for example a workflow path |
-| `new_flavour` | No | 5 | Once per flavour | An agent copies another flavour by hand and brings its names or rules with it |
+| `new_flavour` | Yes | 5 | Once per flavour | An agent copies another flavour by hand and brings its names or rules with it |
 | `rule_skeleton` | Yes, Python layout | 10, orchestrator | Before writing a rule, and when merging a family | A rule is written but never registered, so it silently never runs |
 | `golden_lint` | Yes | Orchestrator, 11 | When samples are handed over, and at verification | A malformed sample reaches the implementer, who is blamed for failing it |
 | `golden_freeze` | Yes | Orchestrator (`save`), 11 (`check`) | At hand-over, and first thing at verification | The implementer makes a failing sample pass by editing the sample |
@@ -309,7 +309,7 @@ Then the trial: rebuild the Python DOC family with agents 9, 10 and 11. The Pyth
 
 4. **Write the standard:** `source_register`, `proxy_run`, with agents 1, 2 and 3. Built.
 5. **Design and plan:** `plan_lint`, `touchpoints`, `brief`, with agent 4. Built.
-6. **Set up and build the core:** `new_flavour`, with agents 5, 6 and 7.
+6. **Set up and build the core:** `new_flavour`, with agents 5, 6 and 7. Built.
 7. **Sample files:** `corpus_lint`, with agent 8.
 8. **Harden, release, sign off:** `dod_evidence`, with agents 12, 13 and 14.
 

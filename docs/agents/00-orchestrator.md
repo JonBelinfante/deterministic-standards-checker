@@ -14,6 +14,7 @@ Throughout, from Jon's request to the release.
 
 - Check the delivery plan before each phase (`plan_lint`), and work through its tasks in dependency order.
 - Write each agent's brief from its task row (`brief`), never by hand.
+- When Jon approves the start of a flavour, write its record as `<folder>/docs/design/flavour-record.json`. The tools for the standard read it from there until the scaffolder adds it to `flavours.json`.
 - Before the first clause author of a flavour starts, check that the approved standard has its section "How findings are reported". If it does not, put that to Jon first.
 - Start agents, in their own worktrees where they write code in parallel (up to four rule families at once).
 - Once Jon approves the list of real files, download them and complete `real-files.json`. Give no agent a held-back file until the finished checker is validated.

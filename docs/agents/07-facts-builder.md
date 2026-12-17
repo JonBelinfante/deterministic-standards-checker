@@ -1,6 +1,6 @@
 # 7. Facts builder
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/facts-builder.md](../../.claude/agents/facts-builder.md), which is the current definition. It has not done real work yet.
 
 ## Purpose
 

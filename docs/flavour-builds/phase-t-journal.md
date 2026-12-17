@@ -128,3 +128,11 @@ Built `plan_lint`, `touchpoints`, `brief`, agent 4 and its hook policy. The arch
 On the existing flavours' plans, `plan_lint` passes Python and Dockerfile and fails Compose, which has a dependency cycle, a row with a bare bar in it and dependencies on whole phases. Compose's plan is left as it is. `touchpoints --like dockerfile` finds every file in the guide's hand-made checklist, and a test reads the checklist from the guide.
 
 Three points the specification had left open: a task is marked done by a row in the plan's `ID` and `Done` table; `brief` takes the gates to run and a `--jon` flag; `touchpoints` takes `--new` only once the new flavour has a record, because the architect plans before there is one.
+
+### 17 December 2026 — Step 3, stage 3: set up and build the core
+
+Built `new_flavour` and agents 5 (scaffolder), 6 (parser builder) and 7 (facts builder). A test creates a toy flavour in a temporary folder, runs its tests, complexity check and build, then adds a rule to it with `rule_skeleton` and runs its tests again. None of the three agents has run on real work.
+
+Two choices made while building. The source flavour is Python and not Compose, because `rule_skeleton` and `mutate` need Python's registry of family modules. A new flavour's record starts in its own `docs/design/`, because the tests of `flavours.json` fail on a record whose package does not exist yet, and the standard drafter needs the record before there is one.
+
+Next: stage 4, the corpus author and `corpus_lint`.

@@ -25,6 +25,7 @@ FLAVOURS_FILE = Path(__file__).resolve().parent / "flavours.json"
 ENCODING = "utf-8"
 INDENT = 2
 BAR = "|"
+PROPOSED = "*/docs/design/flavour-record.json"
 RULER_CHARACTERS = set("|-: ")
 
 
@@ -75,16 +76,35 @@ class Done:
     output: str
 
 
+def _proposed(root: Path) -> dict[str, object]:
+    # A new flavour's record lives in its own docs/ until the scaffolder
+    # adds it to flavours.json, by folder name.
+    found = {}
+    for path in sorted(root.glob(PROPOSED)):
+        record = json.loads(path.read_text(encoding=ENCODING))
+        found[path.parents[2].name] = record
+    return found
+
+
 def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
     """Read the flavours.
 
+    A flavour that is being started is read from the record proposed in
+    its `docs/design/flavour-record.json`, so that the tools for its
+    standard work before its skeleton exists. A record in flavours.json
+    wins.
+
     Args:
-        path: The file of records.
+        path: The file of records, at tools/agent_tools/ in a
+            repository.
 
     Returns:
         Each flavour, by name.
     """
-    records = json.loads(path.read_text(encoding=ENCODING))
+    records = {
+        **_proposed(path.resolve().parents[2]),
+        **json.loads(path.read_text(encoding=ENCODING)),
+    }
     return {
         name: Flavour(
             name, record["folder"], record["package"], record["interpreter"],
