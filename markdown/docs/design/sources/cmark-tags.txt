@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's tag list, from a fetch tool's reading.
+Source: https://api.github.com/repos/commonmark/cmark/tags?per_page=3. Retrieved 2026-12-17.
+
+- 0.31.2: commit eec0eeba6d31189fd828314576494566d539b1e3
+- 0.31.1: commit bb3678d7a73cb02d35c8876ecd097072636200a8
+- 0.31.0: commit 8fbf029685482827828b5858444157052f1b0a5f

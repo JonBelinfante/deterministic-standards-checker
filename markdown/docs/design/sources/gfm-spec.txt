@@ -1,0 +1,6 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading (first half of the page only).
+Source: https://github.github.com/gfm/ (GitHub Flavored Markdown Spec). Retrieved 2026-12-17.
+
+- Version 0.29-gfm, dated 2019-04-06. It builds on the CommonMark spec (0.29 is the CommonMark version of the same date; see commonmark-versions).
+- Licence: CC BY-SA 4.0.
+- Extensions to CommonMark: tables (pipe-delimited rows, a header row and a delimiter row that sets alignment), task list items, strikethrough, extended autolinks (links recognised without angle brackets), and disallowed raw HTML (a set of tags that are filtered).

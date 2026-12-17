@@ -1,0 +1,5 @@
+Kind: summary in the researcher's words of GitHub's latest-release record, from a fetch tool's reading.
+Source: https://api.github.com/repos/commonmark/cmark/releases/latest. Retrieved 2026-12-17.
+
+- Latest release: tag 0.31.2, published 2026-02-14, target branch master.
+- The commit of the tag is in the tag list (source cmark-tags).

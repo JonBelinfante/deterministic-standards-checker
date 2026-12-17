@@ -5,3 +5,9 @@
 Jon asked for a dry run on a throwaway Markdown flavour, confirmed the names and chose a small standard run end to end. The setup check passed: the hooks refused a read outside the repository and an agent's worktree started from `da9457ed`.
 
 Next: the researcher. Nothing needed from Jon.
+
+### 17 December 2026 — Research done
+
+The researcher saved and registered 28 sources (`source_register check` passes), proposed five repositories of real files and recommended CommonMark 0.31.2 with cmark as the parser's oracle. Its registrations were blocked at first by a bug in our hook, which Jon approved fixing (`42c49ac0`, `21da8ea3`).
+
+Next: download the real files. Waiting on Jon to approve the five repositories.

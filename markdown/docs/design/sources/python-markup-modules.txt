@@ -1,0 +1,4 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading.
+Source: https://docs.python.org/3/library/markup.html (Python documentation, Structured Markup Processing Tools). Retrieved 2026-12-17.
+
+The modules listed are html, html.parser, html.entities, xml.etree.ElementTree, xml.dom, xml.dom.minidom, xml.dom.pulldom, xml.sax, xml.sax.handler, xml.sax.saxutils, xml.sax.xmlreader and xml.parsers.expat. No Markdown parser is in the standard library.

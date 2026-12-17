@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of the LICENSE file of the commonmark-spec repository, as decoded from GitHub's licence endpoint by a fetch tool.
+Source: https://api.github.com/repos/commonmark/commonmark-spec/license. Retrieved 2026-12-17.
+
+GitHub reports no SPDX identifier (NOASSERTION, "Other"). The file has three parts:
+- The specification (spec.txt) and the DTD (CommonMark.dtd): copyright John MacFarlane, released under Creative Commons CC BY-SA 4.0.
+- The code in test/ and tools/: copyright John MacFarlane, under a BSD-style licence (keep the copyright notice and disclaimer).
+- The normalisation code in runtests.py: derived from the markdowntest project, copyright Karl Dubost, under the MIT licence.
+
+Consequence noted by the researcher: the examples of the spec (the spec.json test cases) are drawn from spec.txt, so they are under CC BY-SA 4.0, not under the BSD-style licence of the test runner.

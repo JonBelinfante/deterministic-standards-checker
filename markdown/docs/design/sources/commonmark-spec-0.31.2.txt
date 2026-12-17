@@ -1,0 +1,29 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading; the two definitions marked "quoted" are as the fetch tool returned them and may not be exact.
+Source: https://spec.commonmark.org/0.31.2/ (CommonMark Spec, version 0.31.2, 2024-01-28, John MacFarlane). Retrieved 2026-12-17.
+
+Licence of the spec text: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+
+Block types.
+- Leaf blocks: thematic breaks, ATX headings, setext headings, indented code blocks, fenced code blocks, HTML blocks (seven start and end conditions), link reference definitions, paragraphs. Blank lines matter only to whether a list is tight or loose.
+- Container blocks: block quotes and list items; lists group list items.
+- Inline types: code spans, emphasis and strong emphasis, links, images, autolinks, raw HTML, hard line breaks, soft line breaks, text.
+
+Parsing strategy (section 3.1 and the appendix "A parsing strategy").
+- Parsing can proceed in two steps: first the block structure, then the inline structure of the text in paragraphs and headings. The inline step needs the link reference definitions, which are complete only at the end of the block step.
+- The block step reads the input line by line, matching each line against the open blocks, closing and opening blocks, and adding text to the deepest open block.
+- Block-structure indicators always take precedence over inline indicators.
+
+Tabs: not expanded; where spaces define block structure a tab behaves as if replaced by spaces to a tab stop of 4.
+Line endings: a line ends with LF, CR not followed by LF, or CRLF. A blank line holds nothing or only spaces and tabs.
+Insecure characters: U+0000 is replaced with U+FFFD.
+
+Definitions (section 2.1), quoted as returned by the fetch tool:
+- "A Unicode punctuation character is a character in the Unicode P (puncuation) or S (symbol) general categories."
+- A Unicode whitespace character is a character in the Zs general category, or tab, line feed, form feed or carriage return (summary).
+These classes decide whether delimiter runs are left- or right-flanking, which decides emphasis (section 6.2; not read in full).
+
+Link labels are matched after normalisation, which includes "perform the Unicode case fold" (quoted fragment as returned).
+
+Fenced code blocks: a fence is at least three backticks or three tildes, not mixed. The info string is the text after the opening fence, trimmed; its first word usually names the language, but the spec requires no particular treatment. A backtick fence's info string may not contain backticks.
+Indented code blocks: four or more spaces of indentation; they cannot interrupt a paragraph.
+Setext headings: text underlined with = or -.

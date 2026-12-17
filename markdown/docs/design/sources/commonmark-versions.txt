@@ -1,0 +1,8 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading.
+Source: https://spec.commonmark.org/ (index of CommonMark spec versions). Retrieved 2026-12-17.
+
+- Current version: 0.31.2, dated 2024-01-28.
+- Previous versions and dates: 0.30 (2021-06-19), 0.29 (2019-04-06), 0.28 (2017-08-01), 0.27 (2016-11-18), and earlier versions back to 0.5 (2014-10-25).
+- Each version from 0.11 to 0.31.2 has a link to "JSON test cases" (spec.json), the examples of the spec as test data.
+- The page links an interactive "dingus" for trying the spec.
+- No version 1.0 is listed.

@@ -1,0 +1,5 @@
+Kind: quoted sentence as returned by a fetch tool, with a one-line summary.
+Source: https://docs.python.org/3.9/library/unicodedata.html. Retrieved 2026-12-17.
+
+"The data contained in this database is compiled from the UCD version 13.0.0."
+Summary: on Python 3.9, unicodedata (general categories, and the data behind str.casefold) follows Unicode 13.0.0.

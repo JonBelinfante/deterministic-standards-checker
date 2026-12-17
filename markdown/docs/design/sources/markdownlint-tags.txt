@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of GitHub's tag list, from a fetch tool's reading.
+Source: https://api.github.com/repos/DavidAnson/markdownlint/tags?per_page=3. Retrieved 2026-12-17.
+
+- v0.42.2: commit 92992da11c2da77f8c4261378563098f3dc77f80
+- v0.42.1: commit bf7bd390f813485e46d0386af8e2d7f99781272f
+- v0.42.0: commit b67636d47f335cf124990faae4a72c5e9fadd613
+The rule list (markdownlint-rules) was read from the main branch, not from this tag.

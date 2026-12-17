@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records, from fetch-tool readings.
+Source: https://api.github.com/repos/encode/httpx (also /commits?per_page=1 and /contents/docs of the same repository). Retrieved 2026-12-17.
+
+- Default branch master; licence BSD-3-Clause; not archived; last push 2026-11-26.
+- Latest commit on master: e347fb5e93b91f7cf63a575f595f33db8d90fe20 (2026-11-26).
+- docs/ holds 13 .md files at its top level (api, async, code_of_conduct, compatibility, contributing, environment_variables, exceptions, http2, index, logging, quickstart, third_party_packages, troubleshooting) and a docs/advanced/ folder; the documentation site is built from Markdown.

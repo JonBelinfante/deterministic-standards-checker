@@ -1,0 +1,50 @@
+{
+  "files": [],
+  "repositories": [
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "name": "encode/httpx",
+      "paths": "docs/**/*.md",
+      "set": "proxy",
+      "source": "repo-httpx",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "name": "encode/starlette",
+      "paths": "docs/*.md",
+      "set": "proxy",
+      "source": "repo-starlette",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "name": "junegunn/fzf",
+      "paths": "*.md",
+      "set": "proxy",
+      "source": "repo-fzf",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "name": "cli/cli",
+      "paths": "docs/*.md",
+      "set": "held-back",
+      "source": "repo-gh-cli",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "name": "mkdocs/mkdocs",
+      "paths": "docs/**/*.md",
+      "set": "held-back",
+      "source": "repo-mkdocs",
+      "url": "https://github.com/mkdocs/mkdocs"
+    }
+  ]
+}

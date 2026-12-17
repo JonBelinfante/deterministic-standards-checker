@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's tag list, from a fetch tool's reading.
+Source: https://api.github.com/repos/commonmark/commonmark-spec/tags?per_page=3. Retrieved 2026-12-17.
+
+- 0.31.2: commit 9103e341a973013013bb1a80e13567007c5cef6f
+- 0.31.1: commit 447f3da933c17fa2acc07056d6400e57b99f750a
+- 0.31.0: commit e7082def2c9aafc743b79d865c39fbcd2b9fc52e

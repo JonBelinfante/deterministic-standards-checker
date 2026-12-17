@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** S, the standard.
-**Next action:** start the researcher.
-**Waiting on Jon:** nothing.
+**Next action:** download the approved real files, then start the standard drafter.
+**Waiting on Jon:** approval of the five repositories in `markdown/docs/design/real-files.json`.
 
 ## Jon's decisions so far
 
@@ -23,7 +23,12 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 | Agent run | Tokens | Rework rounds | Result |
 |---|---|---|---|
 | Setup check | 22,374 | 0 | Hooks run; a worktree starts from HEAD |
+| 1 Researcher | 147,380 | 2, both for the hook | 28 sources registered and checked; 5 repositories proposed |
 
-Times Jon had to step in, other than the planned stops: none yet.
+Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 
-Snags: none yet.
+Snags:
+
+1. The hook refused the researcher's `source_register add`, because the check for network use matched the URL and the word `gh`. The hook's unit tests and live smoke test never registered a real URL. Fixed in `42c49ac0` and `21da8ea3` (a URL with `?` must be quoted).
+2. The saved "sources" are summaries written by the fetch tool's model, not copies of the pages, so the SHA-256 pins a summary. Not fixed: the researcher needs a way to save a page as it is.
+3. The researcher's definition asks for 5 to 10 repositories, whatever the size of the flavour. Harmless here.
