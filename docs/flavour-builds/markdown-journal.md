@@ -64,3 +64,9 @@ Next: Jon approves the design and plan, then, separately, the corpus plan.
 The design, test strategy, delivery plan and 12 decisions are approved as written, including the cmark oracle. Separately, Jon agreed the corpus plan and the 41 whole files. The runbook gained the `make py-bytes` step.
 
 Next: the scaffolder, task T0-1. Nothing needed from Jon.
+
+### 17 December 2026 — Skeleton in place (T0-1)
+
+The scaffolder created `markdown/` and added the flavour to the shared tools. `gate markdown test architecture build`, `test_drift` and `test_flavours` pass. For Jon only if the flavour is ever released: add `markdown-v*` to the GitHub rule "Release tags are fixed".
+
+Next: the core and parser tasks, from C-1. Nothing needed from Jon.

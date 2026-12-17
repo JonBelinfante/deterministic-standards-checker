@@ -44,6 +44,14 @@
     "positions": false,
     "title": "Dockerfile"
   },
+  "markdown": {
+    "folder": "markdown", "package": "markdowncheck", "interpreter": "python3.12",
+    "rule_prefix": "MKD-", "rule_scope_keys": [],
+    "sample_suffixes": [".md"], "kind_pattern": null,
+    "positions": true, "title": "Markdown",
+    "plugin": "markdown-standard", "tag_prefix": "markdown-v",
+    "test_workflow": "markdown-test.yml", "release_workflow": "markdown-release.yml"
+  },
   "python": {
     "folder": "python",
     "interpreter": "python3.12",

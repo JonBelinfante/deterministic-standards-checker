@@ -1,0 +1,29 @@
+# Developer tasks for the Markdown checker. It needs Python 3.12 or later.
+PYTHON ?= python3.12
+COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package markdowncheck
+JOBS ?= 4
+
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
+.PHONY: py-test py-branch py-clauses py-complexity py-build
+
+# Every test.
+py-test:
+	$(PYTHON) -B -m unittest discover -s tests -t .
+
+# Line and branch coverage must both be 100 per cent.
+py-branch:
+	$(COVTRACE) --jobs $(JOBS)
+
+# Regenerate the clause manifests from tools/clauses/.
+py-clauses:
+	$(PYTHON) -B -m tools.make_clauses
+
+# The functions over a complexity of 8 (Repository decision 003). None is allowed.
+py-complexity:
+	$(PYTHON) -B -m tools.complexity
+
+# The single file and its checksum, in dist/ (reproducible).
+py-build:
+	$(PYTHON) -B -m tools.build_zipapp dist

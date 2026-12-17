@@ -5,11 +5,11 @@
 Usage:
     python3 tools/t.py FLAVOUR [--coverage]
 
-The flavour is bash, docker-compose, dockerfile or python. The
-output is the failing tests, the first line of each failure, and
-the summary. With `--coverage` (docker-compose, dockerfile and
-python) it then runs the line and branch coverage gates and prints
-the last line of each.
+The flavour is bash, docker-compose, dockerfile, markdown or python.
+The output is the failing tests, the first line of each failure, and
+the summary. With `--coverage` (docker-compose, dockerfile, markdown
+and python) it then runs the line and branch coverage gates and
+prints the last line of each.
 
 Exit codes:
     0  everything passed.
@@ -28,11 +28,12 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 BASH = "bash"
 PYTHON = "python"
+MARKDOWN = "markdown"
 FLAVOURS = {BASH: BASH, "docker-compose": "docker-compose",
-            "dockerfile": "docker", PYTHON: PYTHON}
-# The Python checker needs Python 3.12 or later, so it is run with its
-# own interpreter (Python decision 001).
-INTERPRETERS = {PYTHON: "python3.12"}
+            "dockerfile": "docker", MARKDOWN: MARKDOWN, PYTHON: PYTHON}
+# The Markdown and Python checkers need Python 3.12 or later
+# (Markdown decision 006, Python decision 001).
+INTERPRETERS = {MARKDOWN: "python3.12", PYTHON: "python3.12"}
 EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_USAGE = 2
@@ -40,7 +41,8 @@ RUN_SECONDS = 3600
 FAILURE = re.compile(r"^(FAIL|ERROR): ")
 CLOSING = re.compile(r"^(Ran \d+ tests?|OK|FAILED)\b")
 ERROR_LINE = re.compile(r"^\w*(Error|Exception)\b.*")
-USAGE = "usage: t.py bash|docker-compose|dockerfile|python [--coverage]"
+USAGE = ("usage: t.py bash|docker-compose|dockerfile|markdown|python"
+         " [--coverage]")
 MAX_SHOWN = 200
 INDENT = "    "
 

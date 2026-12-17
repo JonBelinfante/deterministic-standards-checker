@@ -1,0 +1,17 @@
+name: markdown-release
+
+# Placeholder. The release engineer writes this workflow from python-release.yml. It does nothing until then.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  not-ready:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "The Markdown checker has no release workflow yet."
+          exit 1

@@ -2,8 +2,8 @@
 
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
-**Phase:** 0, the skeleton.
-**Next action:** scaffolder, task T0-1.
+**Phase:** 1 to 3, parser, facts and core.
+**Next action:** task C-1, then the plan's order.
 **Waiting on Jon:** nothing.
 
 ## Jon's decisions so far
@@ -29,6 +29,7 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 | 2 Standard drafter, revise | 93,681 plus a format fix | 1, a malformed report | 17 rules unchanged, 3 fix texts extended |
 | 2 Standard drafter, write-up | 92,440 | 0 | `rules-approved.json`, 17 rules; 5 minutes |
 | 4 Architect | 350,293 | 0 | Design, test strategy, corpus plan, 40-task plan, 12 decisions; 23 minutes |
+| 5 Scaffolder, T0-1 | 117,252 | 0 | Skeleton; 13 tests, gates pass first time; 9 minutes |
 
 Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 

@@ -100,7 +100,7 @@ class TheTestSummary(unittest.TestCase):
     def test_the_python_flavour_uses_its_own_interpreter(self):
         self.assertEqual(test_runner.FLAVOURS["python"], "python")
         self.assertEqual(test_runner.INTERPRETERS,
-                         {"python": "python3.12"})
+                         {"markdown": "python3.12", "python": "python3.12"})
         self.assertEqual(test_runner.run("python", coverage=False), 0)
 
 
@@ -275,14 +275,12 @@ class TheShip(unittest.TestCase):
             self.assertEqual(ship.main(["-m", "t"]), 1)
         with mock.patch.object(ship, "ship") as shipped:
             self.assertEqual(ship.main(["-m", "t", "--all", "--merge"]), 0)
-        shipped.assert_called_once_with("t", "", stage_all=True,
-                                        merge_it=True)
+        shipped.assert_called_once_with("t", "", stage_all=True, merge_it=True)
 
     def test_a_run_that_fails_is_refused(self):
         with self.assertRaises(ship.ShipError):
             ship.run(["python3", "-c", "raise SystemExit(3)"])
-        self.assertEqual(
-            ship.run(["python3", "-c", "print('x')"]), "x")
+        self.assertEqual(ship.run(["python3", "-c", "print('x')"]), "x")
         self.assertEqual(
             ship.run(["python3", "-c", "raise SystemExit(3)"],
                      check=False), "")
@@ -368,6 +366,8 @@ class TheShipRelease(unittest.TestCase):
                   "dockerfile-release.yml"),
                  ("docker-compose", "compose-v1.2.3", "Compose",
                   "docker-compose-release.yml"),
+                 ("markdown", "markdown-v1.2.3", "Markdown",
+                  "markdown-release.yml"),
                  ("python", "python-v1.2.3", "Python",
                   "python-release.yml"))
         for flavour, tag, title, workflow in cases:

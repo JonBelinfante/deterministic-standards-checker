@@ -5,13 +5,13 @@
 Usage:
     python3 tools/changelog_check.py [--base origin/main]
 
-A pull request that changes a file under a flavour's `testdata/golden/`
-must also change that flavour's `CHANGELOG.md`. The tool compares the
-files changed between the base and the current commit (`git diff
---name-only BASE...HEAD`). Each flavour has its own changelog: bash/,
-docker-compose/, docker/ and python/. A change that only touches a
-changelog, or none of the golden folders, passes. It uses the standard
-library only.
+A pull request that changes a file under a flavour's
+`testdata/golden/` must also change that flavour's `CHANGELOG.md`. The
+tool compares the files changed between the base and the current
+commit (`git diff --name-only BASE...HEAD`). Each flavour has its own
+changelog: bash/, docker-compose/, docker/, markdown/ and python/. A
+change that only touches a changelog, or none of the golden folders,
+passes. It uses the standard library only.
 
 Exit codes:
     0  every golden change has its changelog entry.
@@ -26,7 +26,7 @@ from collections.abc import Sequence
 import subprocess
 import sys
 
-FLAVOURS = ("bash", "docker-compose", "docker", "python")
+FLAVOURS = ("bash", "docker-compose", "docker", "markdown", "python")
 GIT_SECONDS = 120
 EXIT_OK = 0
 EXIT_MISSING = 1
