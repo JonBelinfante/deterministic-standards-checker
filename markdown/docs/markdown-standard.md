@@ -17,7 +17,7 @@
 
 <!-- tocstop -->
 
-Status: **draft 2, 17 December 2026, revised after the [proxy test](design/markdown-standard-proxy-test.md). Not approved.** This is a dry run on a throwaway flavour. There are 17 draft rules in 4 families. Jon has decided the names (package `markdowncheck`, prefix `MKD-`, suffix `.md`), Python 3.12 and a small scope, and nothing else; every other choice rests on a recommendation in [markdown-standard-decisions.md](design/markdown-standard-decisions.md), cited here by its letter and number (A1, B3, C5). Four rules flagged acceptable text in the proxy test and are kept here only on recommendation B12, which departs from the Python flavour's bar: DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002. The two HEAD rules are kept only if A10 puts templates and licences out of scope. The reasons for each rule, and the rules dropped, are in [markdown-standard-rule-families.md](design/markdown-standard-rule-families.md). Owner and approver: Jon Belinfante.
+Status: **version 1, approved by Jon Belinfante on 17 December 2026.** This is a dry run on a throwaway flavour. There are 17 rules in 4 families; the approved rows are in [rules-approved.json](rules-approved.json). Every choice is recorded in [markdown-standard-decisions.md](design/markdown-standard-decisions.md) and cited here by its letter and number (A1, B3, C5). Jon took every recommendation there except two: he refused A10, so every `.md` file is in scope, and he left the Product Requirements Document (PRD) unamended for now (A2). He also kept HEAD-001 and HEAD-002 although B12 had tied them to A10. Four rules flagged acceptable text in the proxy test and are kept by Jon's decision, which departs from the Python flavour's bar on purpose (B12, B13): DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002. The reasons for each rule, and the rules dropped, are in [markdown-standard-rule-families.md](design/markdown-standard-rule-families.md). Owner and approver: Jon Belinfante.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -34,7 +34,7 @@ Baseline: CommonMark 0.31.2, narrowed (A1). The checker runs on Python 3.12 or l
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding. There is one kind of Markdown file, and nothing in a file declares a kind (A4).
 
-**What this standard is for (A10, not decided).** It judges documents a project writes: READMEs, guides, changelogs and documentation pages. A `.md` file that is a form another tool fills in, such as an issue or pull-request template, or text copied verbatim from elsewhere, such as a `LICENSE.md`, is not a document in this sense, and a caller does not give it to this checker. The caller chooses the files; the checker never reads a file's name to decide whether a rule applies.
+**What this standard covers (A10, decided by Jon).** Every Markdown file with the suffix `.md`: READMEs, guides, changelogs and documentation pages, and also issue and pull-request templates and a `LICENSE.md`. No `.md` file is out of scope, and every rule applies to each one in the same way. A template whose headings are the fields of a form, or a licence that opens with its copyright line, fails HEAD-001 or HEAD-002 until it is edited to have one title first; an issue template that opens with front matter also fails DIALECT-001. Files of other types are not covered by this standard. The caller chooses the files; the checker never reads a file's name to decide whether a rule applies.
 
 **Applicability.** A rule applies only where the file has something for it to check. A rule with nothing to check is *not applicable*: it produces no finding and cannot fail the file. HEAD-001 always applies to a UTF-8 file, because it requires a title. A byte order mark is reported by FILE-001 alone, and the other rules judge the file as if it were absent. A file that is not UTF-8 is judged by FILE-001 and FILE-002 only, and every other rule is not applicable to it (A7). Nothing a file says can switch a rule off.
 
@@ -54,7 +54,7 @@ Baseline: CommonMark 0.31.2, narrowed (A1). The checker runs on Python 3.12 or l
 
 ## How findings are reported
 
-These are decisions C1 to C15, none of them yet taken by Jon. Samples and code follow them exactly.
+These are decisions C1 to C15, taken by Jon as recommended on 17 December 2026. Samples and code follow them exactly.
 
 **Position.** A finding has a line and a column, both counted from 1.
 
@@ -171,19 +171,19 @@ Not tested on real code:
 
 Tried, with a gap:
 
-- **HEAD-002.** Its two hits were pull-request templates (A10). Its named risk, a changelog with a level-1 heading for each release, was not met.
+- **HEAD-002.** Its two hits were pull-request templates, whose `# Summary` and `# Checklist` are fields of a form. They are in scope (A10, refused by Jon), so such templates fail until they are edited. Its named risk, a changelog with a level-1 heading for each release, was not met.
 - **HEAD-004.** No hit. It did not flag changelogs that repeat `### Added` under each release, but it was not shown to catch a real pair of sibling sections with one name.
 - **BODY-001.** A fence inside an mkdocs admonition (`!!! note` with content indented four spaces) is not a CommonMark fence, and the detector may not have seen such fences.
 
 ## Open questions
 
-Every choice in [markdown-standard-decisions.md](design/markdown-standard-decisions.md) is open except A3 (Python 3.12) and the small scope, both decided by Jon. The first to settle is B12: whether DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002 are kept although the proxy test found them flagging acceptable text. The Product Requirements Document (PRD) names no Markdown flavour; the amendment it would need is drafted in [markdown-prd-amendment-draft.md](design/markdown-prd-amendment-draft.md) (A2).
+Every choice in [markdown-standard-decisions.md](design/markdown-standard-decisions.md) is decided except one. The PRD names no Markdown flavour, and Jon has not amended it (A2): the build rests on the amendment drafted in [markdown-prd-amendment-draft.md](design/markdown-prd-amendment-draft.md), and Jon decides at sign-off whether to apply it.
 
 P7 and P8 are served by no rule, and P6 by one. A Markdown file holds no configuration and leaves no run trail, so this is expected, not a gap.
 
 ## Principles
 
-The count is the number of draft rules that cite each principle.
+The count is the number of rules that cite each principle.
 
 | Principle | Rules |
 |---|---|
@@ -200,3 +200,4 @@ The count is the number of draft rules that cite each principle.
 
 - **Draft 1** (17 December 2026): 17 draft rules in 4 families, for Jon's decisions and the proxy test. Not approved.
 - **Draft 2** (17 December 2026): revised after the proxy test. No rule dropped or narrowed. The fixes of DIALECT-003 (keys, centred images, tool markers, notes for editors), DIALECT-005 (three or more columns) and HEAD-001 (a title above the logo) now say what to do in the cases the test met. Added: the scope statement (A10), the reporting of one construct under several rules (C15), and the rules not tested on real code. Not approved.
+- **Version 1** (17 December 2026): approved by Jon. The 17 rules of draft 2, with their texts unchanged, are written to [rules-approved.json](rules-approved.json). Jon refused A10: every `.md` file is in scope, templates and `LICENSE.md` included, files of other types are not covered, and HEAD-001 and HEAD-002 keep no exception (B13). He kept the bans on GFM tables and on all raw HTML (B1, B2, B12), took every other recommendation, and left the PRD unamended until sign-off (A2).

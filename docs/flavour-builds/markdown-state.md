@@ -2,8 +2,8 @@
 
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
-**Phase:** S, the standard.
-**Next action:** standard drafter, write up the approved standard.
+**Phase:** D, the design.
+**Next action:** architect.
 **Waiting on Jon:** nothing.
 
 ## Jon's decisions so far
@@ -27,6 +27,7 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 | 2 Standard drafter, draft | 231,160 | 0 | 17 draft rules in 4 families; 13 minutes |
 | 3 Proxy tester | 203,304 | 0 | 9 rules tried: 8 keep, 1 not tested; 11 minutes |
 | 2 Standard drafter, revise | 93,681 plus a format fix | 1, a malformed report | 17 rules unchanged, 3 fix texts extended |
+| 2 Standard drafter, write-up | 92,440 | 0 | `rules-approved.json`, 17 rules; 5 minutes |
 
 Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 

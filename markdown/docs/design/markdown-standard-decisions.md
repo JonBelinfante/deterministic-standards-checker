@@ -1,10 +1,13 @@
 # Markdown standard: decisions to make
 
-Status: **open, 17 December 2026, revised after the [proxy test](markdown-standard-proxy-test.md).** Drawn from the researcher's [initial thoughts](markdown-standard-initial-thoughts.md), the [draft rule families](markdown-standard-rule-families.md) and the proxy test. Each choice has a recommendation and a short reason. Jon decides. Nothing here is decided except where it says "decided by Jon". The proxy tester's recommendations are recommendations only.
+Status: **decided by Jon, 17 December 2026, when he approved draft 2 of the standard as version 1,** except A2, which he decides at sign-off. Drawn from the researcher's [initial thoughts](markdown-standard-initial-thoughts.md), the [draft rule families](markdown-standard-rule-families.md) and the [proxy test](markdown-standard-proxy-test.md). Each choice has the recommendation it was decided on, kept as written so the reasoning can be traced; where Jon decided otherwise, the line under the table says so.
 
-**Decide B12 first, with A10.** Four rules flagged acceptable text in the proxy test: DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002. Under the Python flavour's bar (Python decision A5: a proxy rule that flags fine code is dropped) they would go. B12 asks whether that bar applies to them; the two HEAD rules also depend on A10.
+**Jon's decisions, 17 December 2026, in short:**
 
-New or changed in this revision: A10, B1, B2, B4, B7, B12, B13, C10 and C15.
+- **A10 refused.** Jon's words: "Just making sure - we keep to the requirements and constitution. I want to keep markdown .md files in - other file types are not covered". Every `.md` file is in scope, issue templates, pull-request templates and `LICENSE.md` included; there is no out-of-scope statement for them; files of other types are not covered.
+- **B12, B13: all four rules kept.** DIALECT-003 and DIALECT-005 as recommended (B1, B2). Jon confirmed that HEAD-001 and HEAD-002 are kept with no exception, and that templates and licences fail them until edited. This overrides the condition B12 set out, that the two HEAD rules would be dropped if A10 were refused.
+- **A2 not taken now.** The PRD is not amended. The build rests on the [draft amendment](markdown-prd-amendment-draft.md), and Jon decides at sign-off whether to apply it.
+- **Every other choice as recommended.**
 
 ## A. Foundations
 
@@ -21,7 +24,13 @@ New or changed in this revision: A10, B1, B2, B4, B7, B12, B13, C10 and C15.
 | A9 | Layout | No formatter named, no blank-line or wrapping rules; or name mdformat and judge its layout | **No formatter, no layout rules in version 1.** Blank lines and wrapping change nothing a reader cannot see, and naming a third-party formatter adds a dependency to the house style [mdformat-readme]. |
 | A10 | Files that are not documents: issue and pull-request templates, and copied legal text such as `LICENSE.md` | State in the standard that a caller does not give them to this checker; or narrow HEAD-001 and HEAD-002 for them | **Out of scope, stated in the standard.** In the proxy test both HEAD-002 hits were pull-request templates, whose `# Summary` and `# Checklist` are fields of a form; an issue template must open with the front matter GitHub reads; and both `LICENSE.md` files open with the copyright line. One file's tree cannot tell a template from a document without reading its name, and the caller already chooses the files: the tool never guesses a file's type. The statement is drafted in the standard's opening section. |
 
-**Decided by Jon, 17 December 2026:** A3, the names (package `markdowncheck`, prefix `MKD-`, suffix `.md`) and a small scope, about 15 rules in 3 or 4 families. The draft has 17 in 4; the two above 15 are DIALECT-004 and DIALECT-005, which go if B3 or B1 goes the other way.
+**Decided by Jon, 17 December 2026:** A3, the names (package `markdowncheck`, prefix `MKD-`, suffix `.md`) and a small scope, about 15 rules in 3 or 4 families. The standard has 17 in 4; the two above 15 are DIALECT-004 and DIALECT-005, kept because B3 and B1 went as recommended.
+
+**Decided by Jon, 17 December 2026, on approving the standard:**
+
+- **A1, A4 to A9 as recommended.**
+- **A2: not now.** The PRD stays unamended. The build rests on the draft amendment; Jon decides at sign-off whether to apply it. This document does not edit the PRD.
+- **A10: refused.** Every `.md` file is in scope, templates and `LICENSE.md` included, and files of other types are not covered (Jon's words are quoted at the top). The standard's opening section says so, in place of the drafted out-of-scope statement.
 
 ## B. The dialect and the rules
 
@@ -40,6 +49,13 @@ New or changed in this revision: A10, B1, B2, B4, B7, B12, B13, C10 and C15.
 | B11 | Family names and IDs | FILE, DIALECT, HEAD, BODY; or others | **As drafted.** They are the drafter's names and can change freely until approval. |
 | B12 | The bar for a rule that flagged acceptable text in the proxy test: DIALECT-003 (8 of 20 read), DIALECT-005 (6 of 15), HEAD-002 (2 of 2) and HEAD-001 (1 of 20, and two `LICENSE.md` files read outside the sample) | Apply the Python bar (Python decision A5) and drop them; or keep a dialect ban whose cost is known, and judge HEAD-001 and HEAD-002 after A10 | **Keep, which departs from the Python precedent on purpose.** Python's proxy rules stood for something they could not see, so a hit on fine code was a misjudgement. DIALECT-003 and DIALECT-005 name a construct and never misjudge one: the acceptable hits are things the narrowed dialect cannot say, which is the cost B1 and B2 already state, now measured. Each fix says what to write instead, and the file complies by losing a presentation (a centred logo, a grid), not by contortion. Every acceptable hit of HEAD-001 and HEAD-002 was a template or a licence: if A10 goes as recommended they have none, and if A10 does not, the Python bar applies to them and both are dropped (B13's narrowing would not clear a template or a licence). If Jon applies the Python bar to the two dialect rules, B1 and B2 reverse. Dropping DIALECT-005 means the parser must implement GFM tables. Dropping DIALECT-003 makes the verdict depend on the HTML block conditions that changed between CommonMark versions, so A1's reason that 0.29 to 0.31.2 judge alike no longer holds; it lets markdownlint's rule-switching comments back in, so F5 would need a narrower comment rule; and it weakens A4's reason for having no kind declaration, that a file has nowhere to put one. |
 | B13 | HEAD-001 when the page title is held outside the file, as mkdocs can take it from its navigation | Keep: the first block is a level-1 heading; or narrow to "if the file has a level-1 heading, it is the first block" | **Keep.** 38 of the 42 files flagged have no level-1 heading, mostly httpx and starlette pages for mkdocs. A heading in the file costs nothing there, and no rule may read `mkdocs.yml`. The narrowing would also pass a README with no title at all, which the rule exists to catch. |
+
+**Decided by Jon, 17 December 2026:**
+
+- **B1 to B11 as recommended.** B1 and B2: the bans on GFM tables (DIALECT-005) and on all raw HTML, comments included (DIALECT-003), are kept.
+- **B4 stands with a changed premise.** The recommendation said the two files with front matter were issue templates "which A10 puts out of scope". A10 was refused, so an issue template that opens with front matter is in scope and fails DIALECT-001 and HEAD-001 until it is edited. There is still no rule of its own for front matter.
+- **B12: keep all four rules,** departing from the Python flavour's bar on purpose. For DIALECT-003 and DIALECT-005, as recommended. For HEAD-001 and HEAD-002, the recommendation made keeping them depend on A10; Jon refused A10 and kept both rules all the same, so the proxy test's acceptable hits on templates and licences are now findings that stand, and the files are edited to comply.
+- **B13: keep HEAD-001 with no exception.** Jon confirmed that HEAD-001 and HEAD-002 have no exception for templates, licences or pages titled from outside the file.
 
 ## C. How findings are reported
 
@@ -63,8 +79,10 @@ A rule text does not settle where a finding sits or how many findings a fault gi
 | C14 | Order of findings | — | Not a choice for this standard: the shared verdict contract sorts findings by file, line, column and rule ID. |
 | C15 | One construct that breaks several rules | Each rule reports its own faults; or a rule skips what another rule bans (HEAD-001 looks past leading HTML blocks, BODY-004 skips text between `<a …>` and `</a>`) | **Each rule reports its own faults.** In the proxy test a leading HTML comment failed DIALECT-003 and HEAD-001, and 4 of BODY-004's 47 hits were a URL as the text of an `<a>` link. Every such file fails DIALECT-003 anyway, and its fix clears the other finding. The exemptions would make other rules parse a construct the dialect bans. If B2 changes to allow HTML links, revisit the BODY-004 case. |
 
+**Decided by Jon, 17 December 2026: C1 to C15 as recommended.** They are written in the standard's section "How findings are reported".
+
 ## Not a decision, for Jon's information
 
 - **Proxy test, 17 December 2026** ([report](markdown-standard-proxy-test.md)): nine candidates on 70 files from fzf, httpx and starlette. DIALECT-004, BODY-001 and BODY-004 flagged no acceptable text; HEAD-004 had no hit; FILE-003 was not exercised. DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002 are B12, and the two HEAD rules also A10. No rule was dropped or narrowed on the evidence; three fixes were extended (DIALECT-003, DIALECT-005, HEAD-001). The rules not tested on real code are listed in the standard.
-- **Before approval,** the held-back files could test the rules that flagged acceptable text or were not exercised: DIALECT-003, DIALECT-005, HEAD-001, HEAD-002 and FILE-003.
+- **The held-back files were not used before approval.** They could still test the rules that flagged acceptable text or were not exercised: DIALECT-003, DIALECT-005, HEAD-001, HEAD-002 and FILE-003.
 - **This repository's documents would fail the draft:** they use tables and `<!-- toc -->` comments throughout. That is expected for a throwaway flavour and is evidence for B1 and B2.

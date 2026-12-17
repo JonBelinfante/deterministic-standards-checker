@@ -46,3 +46,9 @@ Jon's decisions:
 4. A2: the PRD is not amended now. The build rests on the draft amendment, and Jon decides at sign-off whether to apply it.
 
 Next: the drafter writes up the approved standard and `rules-approved.json`.
+
+### 17 December 2026 — Phase S finished
+
+The approved standard is written up: 17 rules in `markdown/docs/rules-approved.json` (`rules_lint` passes) and `markdown/docs/markdown-standard.md`. One known cost: a GitHub issue template needs front matter at the top, so it cannot both work and pass.
+
+Next: the architect. Jon's next stops are the design and delivery plan, then the corpus plan.
