@@ -23,3 +23,9 @@ Next: the standard drafter. Nothing needed from Jon.
 17 rules in four families (FILE, DIALECT, HEAD, BODY), with the open decisions, three readings and a draft PRD amendment in `markdown/docs/design/`. `rules_lint --draft` passed first time. The drafter raised that three rule texts rest on facts the saved source summaries do not state (snag 2).
 
 Next: the proxy tester on nine rules, then a revision. Nothing needed from Jon.
+
+### 17 December 2026 — Proxy test done
+
+Nine rules tried on the 70 proxy files: eight recommended keep, FILE-003 not exercised. Tables, raw HTML and second titles in templates flag text a reader would accept, which is Jon's cost to accept. The throwaway detector scripts are kept out of git, in `.agent/proxy/markdown/` (snag 5).
+
+Next: the drafter revises the standard, then Jon's approval. Nothing needed from Jon yet.
