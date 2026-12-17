@@ -13,10 +13,10 @@ the plan. --jon says that Jon has given what the task waits for.
 
 Exit codes:
     0  the brief was written.
-    2  the task is not in the plan exactly once, a task it depends on is
-       not marked done, it waits for Jon and --jon was not given, the
-       plan has no "Rules for every task", or the agent has no report
-       schema.
+    2  the plan does not pass plan_lint, the task is not in it, a task
+       it depends on is not marked done, it waits for Jon and --jon was
+       not given, the plan has no "Rules for every task", or the agent
+       has no report schema.
     3  the plan could not be read.
 """
 
@@ -62,10 +62,13 @@ def _read(root: Path, name: str) -> str:
 
 
 def _named(found: plan.Plan, name: str) -> plan.Task:
-    repeated = f": {name} is already on"
+    if found.problems:
+        first = found.problems[0]
+        message = f"the plan does not pass plan_lint: {first}"
+        raise common.UsageError(message)
     matches = [task for task in found.tasks if task.name == name]
-    if not matches or any(repeated in text for text in found.problems):
-        message = f"the task is not in the plan exactly once: {name}"
+    if not matches:
+        message = f"the task is not in the plan: {name}"
         raise common.UsageError(message)
     return matches[0]
 

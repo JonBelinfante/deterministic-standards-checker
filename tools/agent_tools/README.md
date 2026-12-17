@@ -92,7 +92,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Command.** `brief PLAN TASK-ID --agent NAME [--gate GATE]... [--jon] [--out FILE]`. The orchestrator names the gates that check the task, and gives `--jon` once Jon has answered a task that waits for Jon.
 - **Input.** A delivery plan whose task tables have the columns `ID`, `Task`, `Depends on` and `Done when` (the form of the Python plan), and whose section "Rules for every task" holds the standing rules.
 - **Output.** Markdown. "Do" is the task text; "Done when" is the row's text and the `gate` command that checks it; "Never" copies the plan's standing rules word for word; "Read first" lists `CLAUDE.md`, the plan and each file path the row names; "Report" names the schema that `report_check` holds the report to, and says that the agent's final message is only that JSON object, with no code fence or other text. No date.
-- **Refuses.** A task ID not found, or found twice. A dependency that is not marked done: a task is done when a table with the columns `ID` and `Done` has a row for it, which the orchestrator adds. A task that waits for Jon, without `--jon`. An agent with no report schema.
+- **Refuses.** A task ID not found, or found twice. A dependency that is not marked done: a task is done when a table with the columns `ID` and `Done` has a row for it, which the orchestrator adds. A plan that `plan_lint` fails. A task that waits for Jon, without `--jon`. An agent with no report schema.
 - **Done when.** Tests on the real Python delivery plan: the same row gives the same bytes on every run, and a row with an unmet dependency is refused.
 
 #### 3. `report_check`: hold an agent's final report to its form

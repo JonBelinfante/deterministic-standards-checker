@@ -35,7 +35,7 @@ The flavour, its folder, what to write or revise, Jon's decisions so far, and th
 4. Write the test strategy, with a row for every functional requirement and acceptance criterion: the test that proves it, or "not applicable" and why.
 5. Write the corpus plan: the sets, their sizes, how the files are written and the intent file `corpus/intent.json`.
 6. Propose the flavour's record for `tools/agent_tools/flavours.json` as `docs/design/flavour-record.json`, with the keys the existing records have.
-7. Run `touchpoints --like python`. Each place it lists is either a task in the plan or named in the plan as needing no change. The new flavour has no record yet, so do not give `--new`.
+7. Run `touchpoints --like python`, then `touchpoints --like dockerfile`: some shared files do not name Python, so neither run alone is complete. Each place either run lists is a task in the plan or named in the plan as needing no change. The new flavour has no record yet, so do not give `--new`.
 8. Write the delivery plan (below) and run `plan_lint <folder>/docs/design/<plan>.md` after each edit. Do not report until it passes.
 
 ## The form of the delivery plan
@@ -43,7 +43,7 @@ The flavour, its folder, what to write or revise, Jon's decisions so far, and th
 The orchestrator's tools read it, so this form is exact.
 
 - A section headed `## 1. Rules for every task`. Its text is copied word for word into every agent's brief, so it holds every standing rule and nothing else.
-- Task tables with the columns `ID`, `Task`, `Depends on`, `Done when`, one table per phase. Each row is small enough for one agent run, leaves the tree ready to commit, and names the files and documents it needs as paths in backticks. Write a bar inside a cell as `\|`.
+- Task tables with the columns `ID`, `Task`, `Depends on`, `Done when`, one table per phase. Each row is small enough for one agent run, leaves the tree ready to commit, and names the files and documents it needs as paths from the root of the repository, in backticks. Write a bar inside a cell as `\|`.
 - `Depends on` holds task IDs separated by commas, a range such as `A-3 to A-5`, `Jon`, or `none`. Name tasks, never phases or "all".
 - `Done when` is something a command or a test can show.
 - A last section headed `## Status`, with an empty table with the columns `ID` and `Done`. The orchestrator adds a row as each task is finished.

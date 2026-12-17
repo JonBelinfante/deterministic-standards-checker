@@ -99,9 +99,13 @@ class ThisRepository(unittest.TestCase):
     """The tool finds what was once listed by hand."""
 
     def test_every_file_in_the_guide(self):
-        code, out, _ = _run("--like", "dockerfile")
-        self.assertEqual(code, 0)
-        found = {one["file"] for one in json.loads(out)["files"]}
+        # The two runs the architect is told to make: the shared tools
+        # do not all name Python.
+        found = set()
+        for flavour in ("python", "dockerfile"):
+            code, out, _ = _run("--like", flavour)
+            self.assertEqual(code, 0)
+            found.update(one["file"] for one in json.loads(out)["files"])
         expected = _guide_files()
         self.assertGreater(len(expected), 15)
         self.assertEqual(expected - found, set())

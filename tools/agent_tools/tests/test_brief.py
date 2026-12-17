@@ -31,8 +31,6 @@ PLAN = """# A plan
 | A-1 | Write `python/docs/a.md` | none | It is written. |
 | A-2 | Build on it | A-1 | The tests pass. |
 | A-3 | Release it | A-1, Jon | Jon has asked. |
-| A-4 | one | none | runs |
-| A-4 | two | none | runs |
 
 ## 3. Status
 
@@ -122,10 +120,19 @@ class Refusing(_Case):
     """The briefs that are not written."""
 
     def test_no_such_task(self):
-        self._refused("Z-9", "not in the plan exactly once")
+        self._refused("Z-9", "the task is not in the plan: Z-9")
 
     def test_a_task_in_the_plan_twice(self):
-        self._refused("A-4", "not in the plan exactly once")
+        self.write(PLAN.replace("| A-2 |", "| A-1 |"))
+        self._refused("A-1", "A-1 is already on")
+
+    def test_a_dependency_that_cannot_be_read(self):
+        self.write(PLAN.replace("| Build on it | A-1 |", "| Build | all |"))
+        self._refused("A-2", 'depends on "all"')
+
+    def test_a_task_with_no_done_when(self):
+        self.write(PLAN.replace("| It is written. |", "|  |"))
+        self._refused("A-1", 'A-1 has no "Done when"')
 
     def test_a_dependency_with_no_status_row(self):
         self.write(PLAN)

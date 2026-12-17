@@ -41,6 +41,8 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 
 **To remember for step 3:**
 
+- `plan.py` reads a bar escaped in a table cell and `common.tables` does not. `dod_evidence` (stage 5) is specified to read its tables with `common`.
+- The architect proposes a new flavour's record as `<folder>/docs/design/flavour-record.json`. That is a possible source for the record in stage 3.
 - `new_flavour` is specified to copy Compose by default. A new flavour needs Python's registry layout (family modules), which is what `rule_skeleton` supports.
 - Python's `test_golden` and `test_clauses` fail on samples or clauses for a rule that is not built yet. The `new_flavour` templates of both must check against `rules-approved.json`, or early clause work breaks the suite.
 

@@ -43,12 +43,12 @@ With Jon through the decisions. Every later agent reads its documents; it does n
 
 | When | Run | If it fails |
 |---|---|---|
-| When listing the work outside the flavour's folder | `touchpoints --like EXISTING` | Add a task to the plan for each place listed |
+| When listing the work outside the flavour's folder | `touchpoints --like python`, then `touchpoints --like dockerfile` | Add a task to the plan for each place listed |
 | After each edit to the delivery plan | `plan_lint PLAN` | Fix the task it names; do not hand over |
 
 ## Guardrails
 
-**Enforced:** writes only in the flavour's `docs/` folder, and not the standard or `rules-approved.json`; runs only `plan_lint` and `touchpoints`.
+**Enforced:** writes only in a flavour's `docs/` folder (any flavour's: the orchestrator's `git status` check is what catches the wrong one), and not the standard or `rules-approved.json`; runs only `plan_lint` and `touchpoints`.
 
 **Instructed:** hand over only when `plan_lint` passes on the delivery plan; follow the six-layer import structure and the rule model unchanged; add no configuration, waiver or cross-file check; mark every choice that differs from the newest precedent as a decision for Jon; cite the PRD identifiers for every decision.
 
