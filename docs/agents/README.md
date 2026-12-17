@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)). So do agents 1 to 7 (the standard phase, the architect, the scaffolder and the two builders); 1 to 7 have not done real work yet. The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
+Status: **approved by Jon on 16 December 2026, being built.** Agents 9, 10 and 11 exist in `.claude/agents/` and were trialled on 16 December 2026 (result in [the journal](../flavour-builds/phase-t-journal.md)). So do agents 1 to 8, which have not done real work yet. The others do not exist yet. This folder describes the agents proposed for building a new checker flavour, their responsibilities, how they interact, what they depend on and the guardrails that keep them inside their job. They are built in the order given in [Phase T](#phase-t-building-the-agents-and-tools). This design builds on [the new-flavour guide](../new-flavour-guide.md), which gives the phases, and on [the agent tools specification](../../tools/agent_tools/README.md), which gives the tools the agents use.
 
 ## Phase T: building the agents and tools
 
@@ -279,7 +279,7 @@ As a second safeguard, every hook definition sets `onFailure: block` and a `time
 | `standard-drafter` | Writing outside a flavour's `docs/`, any command but `rules_lint` and `source_register check`, reading outside the repository | 2 Standard drafter | Yes |
 | `proxy-tester` | Reading the held-back files, searching outside a flavour's `docs/` and the proxy set, writing outside `docs/design/`, any command but `proxy_run` | 3 Proxy tester | Yes |
 | `architect` | Writing outside the flavour's `docs/`, changing the standard or `rules-approved.json`, any command but `plan_lint` and `touchpoints` | 4 Architect | Yes |
-| `corpus-author` | Reading or writing outside the standard, the corpus plan, the corpus and the comfort folder | 8 Corpus author | No, step 3 |
+| `corpus-author` | Reading or writing outside the standard, the corpus plan, the corpus and the comfort folder | 8 Corpus author | Yes |
 | `release-engineer` | A `Bash` command that tags, pushes, opens or merges a pull request, releases or installs | 13 Release engineer | No, step 3 |
 | `dod-auditor` | `Write` to any file but the flavour's `docs/definition-of-done.md` | 14 Auditor | No, step 3 |
 

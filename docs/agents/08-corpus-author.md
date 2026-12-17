@@ -1,6 +1,6 @@
 # 8. Corpus author
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/corpus-author.md](../../.claude/agents/corpus-author.md), which is the current definition. Its hook was tested in a live agent on 17 December 2026. It has not done real work yet.
 
 ## Purpose
 
@@ -94,4 +94,4 @@ hooks:
           onFailure: block
 ```
 
-The `corpus-author` policy of the hook is not yet written (step 3). Each reads the tool call on standard input, and exits with code 2 and a reason when the path is outside what is allowed.
+Each reads the tool call on standard input, and exits with code 2 and a reason when the path is outside what is allowed.

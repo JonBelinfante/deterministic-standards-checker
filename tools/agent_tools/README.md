@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1 to 7, 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief` and `new_flavour`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1 to 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief`, `new_flavour` and `corpus_lint`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -289,7 +289,7 @@ A tool earns its place only if something specific goes wrong without it. If a to
 | `golden_freeze` | Yes | Orchestrator (`save`), 11 (`check`) | At hand-over, and first thing at verification | The implementer makes a failing sample pass by editing the sample |
 | `golden_one` | Yes | 10 | After each change to a rule | The implementer runs the whole suite on every change and searches its output for one rule |
 | `clause_check` | Yes | Orchestrator | After the clause author finishes, before `make py-clauses` | An agent with no shell writes code into a clause list, and the orchestrator runs it |
-| `corpus_lint` | No | Orchestrator | When the corpus author finishes | A rule has no failing file, and it is found only after the checker is built |
+| `corpus_lint` | Yes | Orchestrator | When the corpus author finishes | A rule has no failing file, and it is found only after the checker is built |
 | `mutate` | Yes, Python layout | 11, 12 | After a family passes its gates, and before release | Weak samples look complete: coverage is 100 per cent and a wrong rule still passes |
 | `dod_evidence` | No | 14 | At sign-off | A row is signed off on a claim in a document, with no command run |
 
@@ -310,7 +310,7 @@ Then the trial: rebuild the Python DOC family with agents 9, 10 and 11. The Pyth
 4. **Write the standard:** `source_register`, `proxy_run`, with agents 1, 2 and 3. Built.
 5. **Design and plan:** `plan_lint`, `touchpoints`, `brief`, with agent 4. Built.
 6. **Set up and build the core:** `new_flavour`, with agents 5, 6 and 7. Built.
-7. **Sample files:** `corpus_lint`, with agent 8.
+7. **Sample files:** `corpus_lint`, with agent 8. Built.
 8. **Harden, release, sign off:** `dod_evidence`, with agents 12, 13 and 14.
 
 ## Decisions taken before building

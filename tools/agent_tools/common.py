@@ -51,6 +51,8 @@ class Flavour:
         positions: Whether golden samples record a line and column.
         scope_keys: The keys a rule entry may have to say where it
             applies.
+        kind: The start of the line in which a file declares its kind,
+            or nothing for a flavour with no declaration.
     """
 
     name: str
@@ -61,6 +63,7 @@ class Flavour:
     suffix: str
     positions: bool
     scope_keys: tuple[str, ...]
+    kind: str = ""
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,7 @@ def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
             name, record["folder"], record["package"], record["interpreter"],
             record["rule_prefix"], record["sample_suffixes"][0],
             record["positions"], tuple(record["rule_scope_keys"]),
+            record["kind_pattern"] or "",
         )
         for name, record in records.items()
     }

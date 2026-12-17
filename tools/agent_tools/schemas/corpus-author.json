@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "required": [
+    "task",
+    "files_changed",
+    "gates",
+    "readings",
+    "raised",
+    "sets",
+    "rules_without_failing_file"
+  ],
+  "properties": {
+    "task": {
+      "type": "string"
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "text",
+          "options",
+          "recommendation"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "raised": {
+      "type": "array"
+    },
+    "sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "set",
+          "count"
+        ],
+        "properties": {
+          "set": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "rules_without_failing_file": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

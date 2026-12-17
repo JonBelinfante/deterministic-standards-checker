@@ -60,6 +60,10 @@ VALID = {
     "facts-builder": {
         **COMMON, "facts": [{"fact": "scopes", "rules": ["TOY-NAME-001"]}],
     },
+    "corpus-author": {
+        **COMMON, "rules_without_failing_file": [],
+        "sets": [{"set": "good", "count": 20}],
+    },
 }
 
 

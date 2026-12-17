@@ -136,3 +136,9 @@ Built `new_flavour` and agents 5 (scaffolder), 6 (parser builder) and 7 (facts b
 Two choices made while building. The source flavour is Python and not Compose, because `rule_skeleton` and `mutate` need Python's registry of family modules. A new flavour's record starts in its own `docs/design/`, because the tests of `flavours.json` fail on a record whose package does not exist yet, and the standard drafter needs the record before there is one.
 
 Next: stage 4, the corpus author and `corpus_lint`.
+
+### 17 December 2026 — Step 3, stage 4: sample files
+
+Built `corpus_lint`, the `corpus-author` hook policy and agent 8. In a live run the agent read a standard and wrote into a corpus folder, and was refused checker code and a write into `tools/`.
+
+Next: stage 5, the hardener, the release engineer and the auditor.

@@ -21,6 +21,9 @@ standard input. The policies are:
                       Bash command that names a path outside it, the
                       network or a built checker.
     verifier          Fenced in the same way, and no Write or Edit.
+    corpus-author     Read, Grep and Glob only the standard, the corpus
+                      plan, the corpus and the comfort files. Write and
+                      Edit only the corpus and the comfort files.
     researcher        Read, Grep and Glob only inside the repository.
                       Write and Edit only in a flavour's docs/design/.
                       Bash only to run source_register.
@@ -87,6 +90,9 @@ CLAUDE_FILES = re.compile(r"/\.claude/(?!worktrees/)")
 ESCAPES = ("..", "{")
 ROOTED = ("/", "~")
 CLAUSE_AUTHOR = "clause-author"
+CORPUS_AUTHOR = "corpus-author"
+CORPUS_FOLDERS = (("corpus",), ("testdata", "comfort"))
+CORPUS_PLAN_END = "corpus-plan.md"
 GOLDEN_PROTECTED = "golden-protected"
 IMPLEMENTER = "rule-implementer"
 VERIFIER = "verifier"
@@ -117,7 +123,8 @@ TOOL_RUN = re.compile(
     re.VERBOSE,
 )
 POLICIES = (
-    CLAUSE_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER, *STANDARD_PHASE,
+    CLAUSE_AUTHOR, CORPUS_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER,
+    *STANDARD_PHASE,
 )
 NULL = "/dev/null"
 INPUT = "tool_input"
@@ -199,6 +206,41 @@ def _clause_author(
     searching = tool in SEARCHES
     problem = _pattern_problem(_filter_of(tool, given)) if searching else ""
     return problem or _clause_read(path, root)
+
+
+def _in_corpus(path: Path, root: Path) -> bool:
+    allowed: list[Path] = []
+    for folder in _folders(root):
+        allowed += [folder.joinpath(*parts) for parts in CORPUS_FOLDERS]
+    return any(_within(path, folder) for folder in allowed)
+
+
+def _corpus_read(path: Path, root: Path) -> bool:
+    folders = _folders(root)
+    standard = path.name.endswith(STANDARD_END) and path.parent in [
+        folder / DOCS for folder in folders
+    ]
+    plan = path.name.endswith(CORPUS_PLAN_END) and path.parent in [
+        folder / DOCS / DESIGN for folder in folders
+    ]
+    return standard or plan or _in_corpus(path, root)
+
+
+def _corpus_author(
+    tool: str, given: dict[str, object], path: Path, root: Path
+) -> str:
+    if tool in WRITES:
+        inside = _in_corpus(path, root)
+        return "" if inside else ("you may write only under a flavour's "
+                                  "corpus/ and testdata/comfort/")
+    if tool not in READS:
+        return f"{tool} is not a tool this agent may use"
+    searching = tool in SEARCHES
+    problem = _pattern_problem(_filter_of(tool, given)) if searching else ""
+    if problem or _corpus_read(path, root):
+        return problem
+    return ("you may read only a flavour's standard, its corpus plan, "
+            "corpus/ and testdata/comfort/")
 
 
 def _protected_part(path: Path) -> str:
@@ -362,6 +404,8 @@ def _by_path(
         return f"{tool} must name a path"
     if policy == CLAUSE_AUTHOR:
         return _clause_author(tool, call[INPUT], path, root)
+    if policy == CORPUS_AUTHOR:
+        return _corpus_author(tool, call[INPUT], path, root)
     checkout = Path(str(call[CWD])).resolve()
     return _golden_protected(tool, path, checkout)
 

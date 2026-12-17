@@ -101,5 +101,6 @@ class TheLoader(unittest.TestCase):
             common.Flavour(
                 "docker-compose", "docker-compose", "composecheck", "python3",
                 "CMP-", ".yaml", False, ("profile", "table", "tiers"),
+                "# compose-kind:",
             ),
         )
