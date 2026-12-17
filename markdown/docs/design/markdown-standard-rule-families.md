@@ -1,0 +1,127 @@
+# Markdown standard: draft rule families
+
+Status: **draft 1, 17 December 2026. Not approved.** This is a dry run on a throwaway flavour, to prove the method of building a flavour with agents. Jon has decided the names (`markdowncheck`, `MKD-`, `.md`) and Python 3.12, and nothing else. Every other choice below rests on a recommendation in [markdown-standard-decisions.md](markdown-standard-decisions.md), and says which. The candidates, in the shape of `rules.json` with `decidable` and `sources`, are in [markdown-standard-candidates.json](markdown-standard-candidates.json), and `rules_lint --draft` passes on them. The draft standard is [../markdown-standard.md](../markdown-standard.md).
+
+Sources are cited by their ID in [sources.json](sources.json); each saved copy is a summary in `sources/<id>.txt`. markdownlint codes (MD001 and so on) are cited as identifiers only; no rule text is copied.
+
+## Ground rules for every rule
+
+A rule is admitted only if all five of the constitution's tests hold. There are no waivers and no warning tier, so a rule with common legitimate exceptions is narrowed until it has none, or dropped.
+
+1. **It cites a principle.**
+2. **It says why,** in words a writer of documentation accepts.
+3. **It says how to fix,** in a form that itself passes every rule here.
+4. **It is decided from one file.** Its bytes, or the CommonMark block and inline tree of the narrowed dialect, settle it. Nothing is rendered, fetched or followed. No rule asks the interpreter for a Unicode category or a case fold (decision A5).
+5. **An everyday file complies without contortion.**
+
+**Dialect (decisions A1, B1 to B3).** The files judged are CommonMark 0.31.2 [commonmark-versions], narrowed: ATX headings only, backtick fences only, no raw HTML, no link reference definitions, no GitHub Flavored Markdown (GFM) tables. The checker's parser must still recognise every banned construct by CommonMark's own conditions [commonmark-spec-0.31.2], so that it judges the document a renderer shows. Emphasis is parsed only as far as it can hide or reveal a code span, link, image or autolink, and no rule judges it.
+
+**Kinds of file (decision A4).** One kind. A Markdown file has no comment syntax but HTML comments, which DIALECT-003 bans, so there is nowhere to declare a kind. No rule carries `profiles`.
+
+**Layout (decision A9).** No formatter is named. The standard judges no blank lines between blocks and no line length; it judges only what changes meaning or hides it.
+
+**Stage.** The `stage` field says which part of the parse a rule needs, which is the order the rules can be built in: 1 the bytes and lines; 2 the block structure; 3 the outline (headings, lists, fences); 4 the inline content of paragraphs and headings. This is the drafter's reading of the field; the Python flavour uses it the same way (its LAY rules are stage 1, its tree rules stage 3).
+
+## Summary
+
+| # | Family | Code | Judges | Needs | Rules |
+|---|---|---|---|---|---|
+| 1 | File | FILE | Encoding, line endings, tabs, trailing white space, final newline | bytes; FILE-003 the block tree | 4 |
+| 2 | Dialect | DIALECT | The constructs outside the narrowed dialect | block tree; DIALECT-003 the inline tree | 5 |
+| 3 | Headings | HEAD | Title, levels, sibling names | block tree | 4 |
+| 4 | Body | BODY | Fence languages, list markers, image text, bare URLs | block and inline tree | 4 |
+
+17 rules in 4 families. About 15 was asked for; the two above that are DIALECT-004 and DIALECT-005, which the dialect needs if decisions B1 and B3 go as recommended. If either goes the other way, its rule is dropped and the parser grows instead.
+
+## 1. File (FILE)
+
+| ID | Draft rule | Principles | Decision | Status |
+|---|---|---|---|---|
+| FILE-001 | UTF-8, no byte order mark; a byte order mark is reported here only. A file that is not UTF-8 fails here; of the other rules only FILE-002 is judged on it. | P1, P4 | A6, A7 | kept |
+| FILE-002 | LF only; no CR anywhere. | P1, P4 | A6 | kept |
+| FILE-003 | No tab, except inside the content of a fenced code block. | P2, P4 | B9 | narrowed |
+| FILE-004 | No trailing space or tab; exactly one final LF, no blank line before it; an empty file passes. | P2, P3 | — | kept |
+
+- **FILE-001** follows Python LAY-001. The saved CommonMark summary defines line endings but says nothing of encoding, so the rule rests on the house precedent and decision A6, not on a source. Its `sources` entry cites the CommonMark summary only because a draft candidate must cite one; it does not support the encoding requirement (raised in the report). A byte order mark is removed before parsing and reported by this rule alone; otherwise `U+FEFF` before `# Title` would make a paragraph, and every such file would also fail HEAD-001. Unlike Python's STRUCT-001, a file that is not UTF-8 is not "given no other findings": PRD section 11 says rules on raw text still run, and FILE-002 is one (decision A7).
+- **FILE-002.** CommonMark accepts LF, CR and CR LF [commonmark-spec-0.31.2]; the house rule is LF only, as in every flavour.
+- **FILE-003, narrowed.** As first drafted ("no tab", markdownlint MD010 [markdownlint-rules]) it would flag a fenced Makefile, where tabs are required, and fenced Go source, which `gofmt` indents with tabs; one of the proxy repositories, fzf, is a Go project. Inside a fence a tab is content, not structure, so it is allowed there. Outside a fence CommonMark treats a tab as spaces to a tab stop of four where it decides structure [commonmark-spec-0.31.2], which is the hidden meaning the rule exists to prevent.
+- **FILE-004** combines markdownlint MD009 and MD047 [markdownlint-rules], Google's "no trailing whitespace" [google-docguide-style] and mdformat's single final newline and backslash hard breaks [mdformat-style]. It is not narrowed for fenced code: trailing white space in a code sample is invisible and carries no meaning a reader can rely on. The two-space hard break is banned on purpose; its fix is the backslash, which CommonMark and mdformat both accept.
+
+## 2. Dialect (DIALECT)
+
+| ID | Draft rule | Principles | Decision | Status |
+|---|---|---|---|---|
+| DIALECT-001 | ATX headings only; no setext heading. | P4, P5 | B4 | kept |
+| DIALECT-002 | Backtick fences only; no indented code block (four or more spaces beyond its container's indentation, never interrupting a paragraph, as CommonMark defines it) and no tilde fence. | P2, P4 | — | narrowed |
+| DIALECT-003 | No raw HTML, comments included; autolinks and entities are not HTML. | P2, P5 | B2 | kept |
+| DIALECT-004 | No link reference definitions, so no reference links or images. | P3, P6 | B3, A5 | kept |
+| DIALECT-005 | No GFM table. | P2, P4 | B1 | kept |
+
+- **DIALECT-001.** Google and mdformat write ATX only [google-docguide-style] [mdformat-style]; markdownlint MD003 asks for one style [markdownlint-rules]. A file that opens with YAML front matter (`---`, then `key: value` lines, then `---`) parses as a thematic break followed by a setext level-2 heading, so it fails here, with a message that does not name front matter. Decision B4 asks whether that is acceptable.
+- **DIALECT-002, narrowed in its wording.** A rule worded on line shape ("no line indented four spaces") would flag every list nested at four spaces, as Google writes them [google-docguide-style], and every lazy continuation of a paragraph. The rule therefore names the CommonMark node: four or more spaces of indentation, and it cannot interrupt a paragraph [commonmark-spec-0.31.2]. That the four spaces are counted from the list item's content column, not from the margin, is CommonMark's rule for list items, but the saved summary does not say it (raised in the report). Code indented four spaces beyond a list item's content is an indented code block and fails. The two bans share one fix, so they are one rule (markdownlint MD046 and MD048 [markdownlint-rules]).
+- **DIALECT-003.** Google prefers Markdown to HTML [google-docguide-style]; markdownlint has MD033 [markdownlint-rules]. markdownlint's control comments (`markdownlint-disable` and the rest) switch rules off from inside the file [markdownlint-readme], which is the Markdown form of an inline waiver (PRD F5); banning comments bans them. The HTML block start conditions are where CommonMark changed between 0.29 and 0.31.2 [commonmark-changelog], so a dialect without HTML judges the same under any of them. The text says outright that `<https://…>` is an autolink, not HTML, because that is BODY-004's fix. Stage 4, because inline HTML needs the inline parse.
+- **DIALECT-004, the cost of decision A5.** Which `[x]` is a link depends on a definition anywhere in the file, matched after "the Unicode case fold" [commonmark-spec-0.31.2], and the interpreter's case-fold data changes between Python 3.12 and 3.14 [python-unicodedata-3.12] [python-unicodedata-3.14]. Judging no reference rule is not enough: without the definitions the inline parse cannot know which brackets are links. Banning the definitions, a block-level construct, makes every bracket that is not an inline link plain text. Google recommends reference links for long URLs [google-docguide-style], so this goes against one source; decision B3.
+- **DIALECT-005.** GFM tables are an extension of a spec that stopped at CommonMark 0.29 [gfm-spec]. Without this rule a table passes as a CommonMark paragraph of pipes while GitHub renders it as a table: the checker would judge one document and the reader see another. The exact delimiter-row condition (cells of `-` with optional `:`, as many as the header row) is GFM's; the saved GFM summary names the header and delimiter rows but not the cell-count condition (raised in the report). The text asks for at least one `|` in the delimiter row, so that a setext underline (`Install` over `---`, one "cell" under a one-cell line) is judged by DIALECT-001 and not here as well. Whether GFM itself makes a table from a delimiter row with no `|` is not in the saved summary; if it does, such a table passes DIALECT-005 and fails DIALECT-001 instead. Decision B1.
+
+## 3. Headings (HEAD)
+
+| ID | Draft rule | Principles | Decision | Status |
+|---|---|---|---|---|
+| HEAD-001 | The first block is a level-1 heading; an empty file fails. | P3 | B8 | kept |
+| HEAD-002 | At most one level-1 heading. | P3, P4 | B8 | kept |
+| HEAD-003 | Each heading after the first is at most one level deeper than the one before. | P3 | B8 | kept |
+| HEAD-004 | No two headings of the same level under the same parent have the same text, compared exactly. | P3 | B7, B8 | narrowed |
+| — | No trailing punctuation in a heading (MD026). | P4 | — | dropped |
+| — | ATX spacing and closing `#`s (MD018 to MD021, MD023). | P4 | — | dropped |
+
+- **HEAD-001 and HEAD-002** split Google's "one level-1 heading as the title" [google-docguide-style] and markdownlint MD025 and MD041 [markdownlint-rules] into two rules, one fault each: the title is missing or late, and a second title. HEAD rules count headings of both forms, so a file that opens with a setext title fails DIALECT-001 only, not HEAD-001 as well.
+- **HEAD-003** is markdownlint MD001 [markdownlint-rules]. The first heading is left to HEAD-001, so a file that opens with `##` gets one finding, not two.
+- **HEAD-004, narrowed.** Google asks for unique headings because anchors come from their text [google-docguide-style]; markdownlint MD024 [markdownlint-rules]. Across a whole file the rule would flag every changelog in the "Added / Fixed under each version" shape, which is common and legitimate. Narrowed to siblings: same level, same parent. The text is compared exactly as written, with no case folding or Unicode normalisation (decision A5), so `Install` and `install` differ.
+- **Dropped: trailing punctuation.** FAQ headings end in `?`, so the rule needs a narrowed list of characters, and what is left (`.`, `,`, `;`, `:`) is taste with little to say for itself. It fails the constitution's second test.
+- **Dropped: ATX spacing.** `#Title` without a space is not a heading in CommonMark at all, so a rule cannot see it as one without guessing; closing `#`s and one to three spaces of indent change nothing a reader sees. Low value for a dry run.
+
+## 4. Body (BODY)
+
+| ID | Draft rule | Principles | Decision | Status |
+|---|---|---|---|---|
+| BODY-001 | Every fenced code block names its language. | P2 | — | kept |
+| BODY-002 | Every bullet list uses `-`. | P4 | — | kept |
+| BODY-003 | Every image has non-empty alternative text. | P3 | — | kept |
+| BODY-004 | No bare `http://` or `https://` URL in text. | P2, P4 | B6 | kept |
+| — | Ordered lists numbered one way (MD029). | P2, P4 | B5 | dropped, for Jon |
+| — | No empty links (MD042). | P1 | — | dropped |
+| — | Descriptive link text, not "here" (MD059). | P3 | — | dropped |
+| — | Line length (MD013). | P3 | B10 | dropped |
+| — | Blank lines around headings, fences and lists (MD022, MD031, MD032). | P3 | A9 | dropped |
+| — | Emphasis and strong style (MD049, MD050), link fragments (MD051), proper names (MD044). | — | A5 | dropped |
+
+- **BODY-001.** Google: fenced code with a declared language [google-docguide-style]; markdownlint MD040 [markdownlint-rules]. The info string's first word names it [commonmark-spec-0.31.2]. No closed list of languages: that would need a list the checker cannot justify. Plain output is named `text`, which is the fix and passes.
+- **BODY-002.** mdformat writes `-` [mdformat-style]; markdownlint MD004 [markdownlint-rules]. The fix warns that two neighbouring lists that differ only in marker merge when both use `-`: in CommonMark, a change of marker is what separates them.
+- **BODY-003.** Google: images always with descriptive alternative text [google-docguide-style]; markdownlint MD045 [markdownlint-rules]. Only emptiness is judged; whether the text describes the image is intent.
+- **BODY-004.** markdownlint MD034 [markdownlint-rules]; GFM's extended autolinks make a bare URL a link on GitHub and plain text under CommonMark [gfm-spec]; Google prefers descriptive link text to a bare URL [google-docguide-style]. `www.` without a scheme is also an extended autolink in GFM but is not judged, because "a word starting `www.`" is a guess at intent (decision B6). Letter case of the scheme is ASCII only, so no Unicode data is needed.
+- **Dropped: ordered numbering.** CommonMark uses only the first number of an ordered list; Google prefers real numbers, mdformat writes `1.` on every item by default [google-docguide-style] [mdformat-style]. Both are honest about what renders. A rule would choose between two common legitimate styles. Decision B5 asks whether Jon wants one.
+- **Dropped: empty links.** `[text]()` is rare and a renderer shows it plainly; not worth a rule in a dry run.
+- **Dropped: descriptive link text.** It needs a word list ("here", "link", "click here"), which is a heuristic, not a bright line (the reason the Python standard has no imperative-mood check: decision E2 in `python/docs/design/python-standard-decisions.md`).
+- **Dropped: line length.** Google's limit has exceptions for links, tables, headings and code [google-docguide-style], and mdformat leaves wrapping alone [mdformat-style]; there is no configuration to tune a threshold. Decision B10.
+- **Dropped: blank lines around blocks.** They change nothing CommonMark renders, except where they are needed to end a paragraph, which the reader already sees. Layout without meaning is left alone (A9).
+- **Dropped for Unicode or cross-file reasons:** emphasis style needs the flanking rules, which depend on Unicode categories [commonmark-spec-0.31.2]; link fragments depend on how a renderer makes anchors, and on other files; proper names need a list.
+
+## Proxy candidates
+
+The rules most likely to flag acceptable documentation, for the proxy tester to try on the proxy set (fzf, httpx, starlette) before Jon approves:
+
+| Rule | What might be acceptable and still flagged |
+|---|---|
+| DIALECT-003 | Centred logos, badges and `<details>` blocks in READMEs; `<!-- toc -->` markers |
+| DIALECT-004 | Badge rows and long URLs written as reference links |
+| DIALECT-005 | Option and compatibility tables in documentation |
+| HEAD-001 | `LICENSE.md`, issue and pull-request templates, and files with front matter |
+| HEAD-002 | Changelogs that give each release a level-1 heading |
+| HEAD-004 | Sibling headings repeated on purpose, after the narrowing to siblings |
+| BODY-001 | Fences of shell sessions or output with no language |
+| BODY-004 | URLs written as examples in running text |
+| FILE-003 | Tabs outside fences, to confirm the narrowing holds |
+
+## Not tested on real code
+
+No proxy test has run yet, so every rule is untested on real code. After the proxy test this section will list only the rules the proxy set could not exercise.

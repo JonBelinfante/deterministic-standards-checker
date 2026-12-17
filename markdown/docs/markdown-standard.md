@@ -1,0 +1,186 @@
+# Markdown standard
+
+<!-- toc -->
+
+- [What every Markdown file must do](#what-every-markdown-file-must-do)
+- [Definitions](#definitions)
+- [How findings are reported](#how-findings-are-reported)
+- [1. What good looks like](#1-what-good-looks-like)
+- [2. File (FILE rules)](#2-file-file-rules)
+- [3. Dialect (DIALECT rules)](#3-dialect-dialect-rules)
+- [4. Headings (HEAD rules)](#4-headings-head-rules)
+- [5. Body (BODY rules)](#5-body-body-rules)
+- [Not tested on real code](#not-tested-on-real-code)
+- [Open questions](#open-questions)
+- [Principles](#principles)
+- [Version history](#version-history)
+
+<!-- tocstop -->
+
+Status: **draft 1, 17 December 2026. Not approved.** This is a dry run on a throwaway flavour. There are 17 draft rules in 4 families. Jon has decided the names (package `markdowncheck`, prefix `MKD-`, suffix `.md`) and Python 3.12, and nothing else; every other choice rests on a recommendation in [markdown-standard-decisions.md](design/markdown-standard-decisions.md), cited here by its letter and number (A1, B3, C5). The reasons for each rule, and the rules dropped, are in [markdown-standard-rule-families.md](design/markdown-standard-rule-families.md). Owner and approver: Jon Belinfante.
+
+Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
+
+Baseline: CommonMark 0.31.2, narrowed (A1). The checker runs on Python 3.12 or later, and its output is the same on every supported interpreter, because no rule asks the interpreter for Unicode data (A5).
+
+## What every Markdown file must do
+
+| A Markdown file must | Rules |
+|---|---|
+| Be UTF-8 with no byte order mark, LF line endings, no tabs outside fenced code, no trailing white space and one final newline | FILE-001 to FILE-004 |
+| Keep to the dialect: ATX headings, code fenced with backticks, no HTML, links and images written inline, no tables | DIALECT-001 to DIALECT-005 |
+| Open with one title, and give its headings an outline with no skipped levels and no two sibling sections of one name | HEAD-001 to HEAD-004 |
+| Name the language of each code block, mark bullets with `-`, describe each image, and write URLs as links | BODY-001 to BODY-004 |
+
+**Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding. There is one kind of Markdown file, and nothing in a file declares a kind (A4).
+
+**Applicability.** A rule applies only where the file has something for it to check. A rule with nothing to check is *not applicable*: it produces no finding and cannot fail the file. HEAD-001 always applies to a UTF-8 file, because it requires a title. A byte order mark is reported by FILE-001 alone, and the other rules judge the file as if it were absent. A file that is not UTF-8 is judged by FILE-001 and FILE-002 only, and every other rule is not applicable to it (A7). Nothing a file says can switch a rule off.
+
+**No dependence on the environment.** Every rule is decided from the one file alone. The file is parsed and never rendered; no link is followed and no other file is opened.
+
+## Definitions
+
+- **Dialect.** CommonMark 0.31.2, with the constructs that the DIALECT rules ban. The checker recognises every banned construct by CommonMark's own conditions, so that it judges the document a CommonMark renderer shows.
+- **Block, container.** As in CommonMark: headings, paragraphs, code blocks, HTML blocks, link reference definitions and thematic breaks are blocks; block quotes and list items are containers that hold blocks.
+- **Heading.** An ATX or a setext heading, wherever it is, block quotes and list items included (B8). The HEAD rules count both forms; DIALECT-001 judges the form.
+- **Heading text.** The characters of a heading's content as written in the file: for an ATX heading, after the opening `#`s and before any closing `#`s, with the spaces around it removed. Two heading texts are the same only if they are the same characters; letter case is not changed and nothing is normalised (A5).
+- **Parent heading.** For a heading of level *n*, the nearest heading before it whose level is less than *n*. Headings before any such heading share "no parent".
+- **Content of a fenced code block.** The text CommonMark gives the code block: the lines between its opening and closing fences, without the fences and without the indentation that belongs to its container. A fence that is never closed runs to the end of its container.
+- **Text.** The literal text of a paragraph or heading, outside code spans, autolinks, links and images, raw HTML, and link destinations and titles. Emphasis does not hide text: text inside `*…*` is still text.
+- **Autolink.** `<`, an absolute URI, `>`, as CommonMark defines it, such as `<https://example.com>`. It is not HTML.
+- **Empty file.** A file of zero bytes. A file of blank lines is not empty.
+
+## How findings are reported
+
+These are decisions C1 to C14. Samples and code follow them exactly.
+
+**Position.** A finding has a line and a column, both counted from 1.
+
+- **Lines** are counted by LF only. A CR does not start a new line (C1).
+- **Columns** count the Unicode code points of the decoded line. A tab counts as one column. A byte order mark is removed before the file is parsed, so it is not counted (C2).
+- **A block finding** sits at the block's first character, after any container markers and indentation: the first `#` of an ATX heading; the first character of a setext heading's first line of text; the first backtick or tilde of a fence; the first character of an indented code block's first line, after its indentation; the `<` of an HTML block; the `[` of a link reference definition; the first character of a table's header row; the marker of a list's first item (C3).
+- **An inline finding** sits at the construct's first character: the `<` of inline HTML, the `!` of an image, the first letter of the scheme of a bare URL (C4).
+
+**Count.** By default a rule reports **once per fault**: each offending construct is one finding, at the position above (C5). These rules differ:
+
+| Rule | Reports | At |
+|---|---|---|
+| FILE-001 | Once per file | 1:1 (C6) |
+| FILE-002 | Once per file | The first CR (C7) |
+| FILE-003 | Once per line | The line's first tab outside the content of a fenced code block (C8) |
+| FILE-004 | Once per line with trailing white space, and once for the ending | The first space or tab of the trailing run. A missing final newline: the last line, at the column after its last character. Blank lines at the end: column 1 of the first of them, once; a file of blank lines only fails at 1:1. A last line with both faults gives both (C9). |
+| DIALECT-002, DIALECT-003, DIALECT-005 | Once per code block, HTML block, inline HTML element (each tag or comment) or table | The block or element's first character; a table at its header row (C10) |
+| HEAD-001 | Once per file | The first block, or 1:1 if the file has none (C11) |
+| HEAD-002, HEAD-004 | Once per later heading | Each level-1 heading after the first; each repeat after the first heading of that text (C12) |
+| BODY-002 | Once per list | The first item's marker (C13) |
+
+Findings are sorted by the shared verdict contract, not by this standard (C14).
+
+## 1. What good looks like
+
+This file is meant to pass every rule. No checker exists yet to confirm it.
+
+````markdown
+# Count lines
+
+A small tool that prints how many lines each named file has.
+
+## Install
+
+Download the release and check its checksum:
+
+```bash
+sha256sum --check count-lines.sha256
+```
+
+## Use
+
+- Pass one or more file names.
+- Read the counts on standard output.
+
+![Output of a run on two files](docs/run.png)
+
+The source is at <https://example.com/count-lines>.
+````
+
+## 2. File (FILE rules)
+
+Bytes, line endings and white space.
+
+<!-- rules:begin FILE -->
+| ID | Rule | Why | How to fix | Principle |
+|---|---|---|---|---|
+| FILE-001 | The file is UTF-8 with no byte order mark. A byte order mark is reported here only: the other rules judge the file as if it were absent. A file that is not UTF-8 fails here, and of the other rules only FILE-002 is judged on it. | A byte order mark or another encoding makes the same bytes read differently, so the checker, an editor and a renderer could each see a different document. | Save the file as UTF-8 with no byte order mark. | P1, P4 |
+| FILE-002 | Lines end in LF only. No CR appears in the file, alone or before an LF. | CommonMark accepts LF, CR and CR LF as line endings, so a file with mixed endings still renders, but its diffs are noisy and two copies of the same text differ byte for byte. | Convert the file to LF line endings. | P1, P4 |
+| FILE-003 | No tab character, except inside the content of a fenced code block. | Where indentation decides structure, CommonMark reads a tab as spaces up to the next multiple of four, so a tab can make a list item or a code block that the text on screen does not show. | Replace each tab with spaces. A tab that belongs to the code shown, as in a Makefile or Go source, may stay inside a fenced code block. | P2, P4 |
+| FILE-004 | No line ends in a space or a tab. The file ends with exactly one LF, with no blank line before it. An empty file has nothing to end and passes this rule. | Trailing white space cannot be seen, and two trailing spaces make a hard line break in CommonMark, so the file means something the reader cannot see. A missing or doubled final newline makes noisy diffs. | Remove the trailing spaces and tabs. Write a hard line break as a backslash at the end of the line. End the file with one newline. | P2, P3 |
+<!-- rules:end FILE -->
+
+## 3. Dialect (DIALECT rules)
+
+The constructs outside the narrowed dialect. Each is banned by name, so that a file the checker passes means the same to every CommonMark renderer.
+
+<!-- rules:begin DIALECT -->
+| ID | Rule | Why | How to fix | Principle |
+|---|---|---|---|---|
+| DIALECT-001 | Every heading is an ATX heading, written with one to six `#` characters. No setext heading (text underlined with `=` or `-`). | One form is one way to write a heading. A setext underline of `-` looks like a thematic break or the start of a list, so the reader must know CommonMark's order of precedence to see that it is a heading. | Write one `#` per level and a space before the heading text, for example `## Install`, and delete the underline. | P4, P5 |
+| DIALECT-002 | Every code block is fenced with backticks. No indented code block as CommonMark defines it (four or more spaces of indentation beyond those of its container, never interrupting a paragraph), and no fence of tildes. | An indented code block is made by indentation alone, which also nests list content, so a reader cannot tell code from text by looking, and it cannot name its language. One fence character is one way to write a fence. | Fence the code with three backticks and name its language on the opening fence, as in ```` ```python ````. | P2, P4 |
+| DIALECT-003 | No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML. | HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver. | Write it in Markdown: an image as `![description](path.png)`, a line break as a backslash at the end of the line. Delete comments, and put any note for the reader in the text. | P2, P5 |
+| DIALECT-004 | No link reference definition (`[label]: destination`), so no reference link or reference image: every link and image is written inline. | Whether `[text][label]` is a link depends on a definition that may be anywhere in the file, matched after Unicode case folding, so the reader must search for it, and its meaning can change with the Unicode version. | Write each link inline, as `[text](https://example.com/page)`, and delete the definition. | P3, P6 |
+| DIALECT-005 | No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `\|`, whose cells, separated by `\|`, are each one or more `-` with an optional `:` at either end and optional spaces around, and which has as many cells as the line before it. A `\|` at the start or end of a line does not begin a cell. | CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents. | Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`. | P2, P4 |
+<!-- rules:end DIALECT -->
+
+## 4. Headings (HEAD rules)
+
+One title, and an outline a reader can follow.
+
+<!-- rules:begin HEAD -->
+| ID | Rule | Why | How to fix | Principle |
+|---|---|---|---|---|
+| HEAD-001 | The first block of the file is a level-1 heading. An empty file, or one of blank lines only, fails. | A title tells the reader at once what the document is, and renderers and indexes take it as the page title. | Start the file with `# ` and a title naming what the document is. | P3 |
+| HEAD-002 | The file has at most one level-1 heading. | A document has one title. A second level-1 heading gives the outline two roots, as if two documents shared one file. | Make every heading after the title level 2 or deeper, or split the file in two. | P3, P4 |
+| HEAD-003 | Each heading after the first is at most one level deeper than the heading before it. | A skipped level leaves a section with no parent in the outline, so the reader cannot tell where it belongs. | Use the next level down, for example `###` under `##`. | P3 |
+| HEAD-004 | No two headings of the same level under the same parent heading have the same heading text. The text is compared exactly as written, with no change of letter case. | Two sections with one name under one parent cannot be told apart in an outline or in a link to the section. | Name each section for what it holds, for example `## Install on Linux` and `## Install on macOS`. | P3 |
+<!-- rules:end HEAD -->
+
+## 5. Body (BODY rules)
+
+Code blocks, lists, images and links.
+
+<!-- rules:begin BODY -->
+| ID | Rule | Why | How to fix | Principle |
+|---|---|---|---|---|
+| BODY-001 | Every fenced code block names its language: the info string after the opening fence has a first word. | The language tells the reader, and any highlighter, how to read the code. Output named `text` is still named. | Name the language on the opening fence, as in ```` ```bash ````, or ```` ```text ```` for plain output. | P2 |
+| BODY-002 | Every bullet list uses `-` as its marker. | One marker is one way to write a list. A `*` also opens emphasis and can make a thematic break, so `-` leaves less to read twice. | Write `- ` before each item. Two neighbouring lists that differed only in their marker become one list when both use `-`, so put a sentence between them if they must stay apart. | P4 |
+| BODY-003 | Every image has alternative text: the text between `![` and `]` is not empty and not only spaces. | A reader who cannot see the image, and every reader when it fails to load, gets only the alternative text. | Describe the image, as in `![Diagram of the request flow](flow.png)`. | P3 |
+| BODY-004 | No bare URL: `http://` or `https://`, in any letter case, does not appear in text outside a link, an image, an autolink or a code span. | CommonMark shows a bare URL as plain text, while GitHub turns it into a link, so the same file renders two ways. An autolink is a link everywhere. | Write the URL as an autolink, `<https://example.com>`, as a link with descriptive text, or in backticks if it is not meant to be followed. | P2, P4 |
+<!-- rules:end BODY -->
+
+## Not tested on real code
+
+No proxy test has run yet, so every rule is untested on real code. The proxy candidates, the rules most likely to flag acceptable documentation, are DIALECT-003, DIALECT-004, DIALECT-005, HEAD-001, HEAD-002, HEAD-004, BODY-001, BODY-004 and FILE-003. After the proxy test this section will list only the rules the proxy set could not exercise.
+
+## Open questions
+
+Every choice in [markdown-standard-decisions.md](design/markdown-standard-decisions.md) is open except A3 (Python 3.12, decided by Jon). The Product Requirements Document (PRD) names no Markdown flavour; the amendment it would need is drafted in [markdown-prd-amendment-draft.md](design/markdown-prd-amendment-draft.md) (A2).
+
+P7 and P8 are served by no rule, and P6 by one. A Markdown file holds no configuration and leaves no run trail, so this is expected, not a gap.
+
+## Principles
+
+The count is the number of draft rules that cite each principle.
+
+| Principle | Rules |
+|---|---|
+| P1 | 2 |
+| P2 | 7 |
+| P3 | 7 |
+| P4 | 9 |
+| P5 | 2 |
+| P6 | 1 |
+| P7 | 0 |
+| P8 | 0 |
+
+## Version history
+
+- **Draft 1** (17 December 2026): 17 draft rules in 4 families, for Jon's decisions and the proxy test. Not approved.

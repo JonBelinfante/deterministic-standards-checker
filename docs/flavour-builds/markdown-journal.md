@@ -17,3 +17,9 @@ Next: download the real files. Waiting on Jon to approve the five repositories.
 Jon approved all five repositories. 204 `.md` files are in `.agent/real-files/`: 70 in the proxy set (httpx 29, starlette 33, fzf 8) and 134 held back (cli/cli 97, mkdocs 37). Paths, commits, licences and checksums are in `markdown/docs/design/real-files.json`.
 
 Next: the standard drafter. Nothing needed from Jon.
+
+### 17 December 2026 — Standard drafted
+
+17 rules in four families (FILE, DIALECT, HEAD, BODY), with the open decisions, three readings and a draft PRD amendment in `markdown/docs/design/`. `rules_lint --draft` passed first time. The drafter raised that three rule texts rest on facts the saved source summaries do not state (snag 2).
+
+Next: the proxy tester on nine rules, then a revision. Nothing needed from Jon.

@@ -1,0 +1,203 @@
+{
+  "standard": { "name": "Markdown standard", "version": 1 },
+  "constitutionVersion": 1,
+  "principles": [
+    { "id": "P1", "name": "Fail predictably" },
+    { "id": "P2", "name": "Explicit over implicit" },
+    { "id": "P3", "name": "Readable by the next person" },
+    { "id": "P4", "name": "Consistent across the codebase" },
+    { "id": "P5", "name": "Simple over clever" },
+    { "id": "P6", "name": "Local and self-contained" },
+    { "id": "P7", "name": "Separate configuration from code" },
+    { "id": "P8", "name": "Observable: every run leaves a trail" }
+  ],
+  "rules": [
+    {
+      "id": "MKD-FILE-001",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P1", "P4"],
+      "text": "The file is UTF-8 with no byte order mark. A byte order mark is reported here only: the other rules judge the file as if it were absent. A file that is not UTF-8 fails here, and of the other rules only FILE-002 is judged on it.",
+      "why": "A byte order mark or another encoding makes the same bytes read differently, so the checker, an editor and a renderer could each see a different document.",
+      "fix": "Save the file as UTF-8 with no byte order mark.",
+      "decidable": true,
+      "sources": ["commonmark-spec-0.31.2"]
+    },
+    {
+      "id": "MKD-FILE-002",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P1", "P4"],
+      "text": "Lines end in LF only. No CR appears in the file, alone or before an LF.",
+      "why": "CommonMark accepts LF, CR and CR LF as line endings, so a file with mixed endings still renders, but its diffs are noisy and two copies of the same text differ byte for byte.",
+      "fix": "Convert the file to LF line endings.",
+      "decidable": true,
+      "sources": ["commonmark-spec-0.31.2"]
+    },
+    {
+      "id": "MKD-FILE-003",
+      "family": "FILE",
+      "stage": 2,
+      "principles": ["P2", "P4"],
+      "text": "No tab character, except inside the content of a fenced code block.",
+      "why": "Where indentation decides structure, CommonMark reads a tab as spaces up to the next multiple of four, so a tab can make a list item or a code block that the text on screen does not show.",
+      "fix": "Replace each tab with spaces. A tab that belongs to the code shown, as in a Makefile or Go source, may stay inside a fenced code block.",
+      "decidable": true,
+      "sources": ["commonmark-spec-0.31.2", "markdownlint-rules"]
+    },
+    {
+      "id": "MKD-FILE-004",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P2", "P3"],
+      "text": "No line ends in a space or a tab. The file ends with exactly one LF, with no blank line before it. An empty file has nothing to end and passes this rule.",
+      "why": "Trailing white space cannot be seen, and two trailing spaces make a hard line break in CommonMark, so the file means something the reader cannot see. A missing or doubled final newline makes noisy diffs.",
+      "fix": "Remove the trailing spaces and tabs. Write a hard line break as a backslash at the end of the line. End the file with one newline.",
+      "decidable": true,
+      "sources": ["markdownlint-rules", "google-docguide-style", "mdformat-style"]
+    },
+    {
+      "id": "MKD-DIALECT-001",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P4", "P5"],
+      "text": "Every heading is an ATX heading, written with one to six `#` characters. No setext heading (text underlined with `=` or `-`).",
+      "why": "One form is one way to write a heading. A setext underline of `-` looks like a thematic break or the start of a list, so the reader must know CommonMark's order of precedence to see that it is a heading.",
+      "fix": "Write one `#` per level and a space before the heading text, for example `## Install`, and delete the underline.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "mdformat-style", "markdownlint-rules", "commonmark-spec-0.31.2"]
+    },
+    {
+      "id": "MKD-DIALECT-002",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P2", "P4"],
+      "text": "Every code block is fenced with backticks. No indented code block as CommonMark defines it (four or more spaces of indentation beyond those of its container, never interrupting a paragraph), and no fence of tildes.",
+      "why": "An indented code block is made by indentation alone, which also nests list content, so a reader cannot tell code from text by looking, and it cannot name its language. One fence character is one way to write a fence.",
+      "fix": "Fence the code with three backticks and name its language on the opening fence, as in ```` ```python ````.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "mdformat-style", "markdownlint-rules", "commonmark-spec-0.31.2"]
+    },
+    {
+      "id": "MKD-DIALECT-003",
+      "family": "DIALECT",
+      "stage": 4,
+      "principles": ["P2", "P5"],
+      "text": "No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML.",
+      "why": "HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver.",
+      "fix": "Write it in Markdown: an image as `![description](path.png)`, a line break as a backslash at the end of the line. Delete comments, and put any note for the reader in the text.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "markdownlint-rules", "markdownlint-readme", "commonmark-changelog"]
+    },
+    {
+      "id": "MKD-DIALECT-004",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P3", "P6"],
+      "text": "No link reference definition (`[label]: destination`), so no reference link or reference image: every link and image is written inline.",
+      "why": "Whether `[text][label]` is a link depends on a definition that may be anywhere in the file, matched after Unicode case folding, so the reader must search for it, and its meaning can change with the Unicode version.",
+      "fix": "Write each link inline, as `[text](https://example.com/page)`, and delete the definition.",
+      "decidable": true,
+      "sources": ["commonmark-spec-0.31.2", "python-unicodedata-3.12", "python-unicodedata-3.14"]
+    },
+    {
+      "id": "MKD-DIALECT-005",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P2", "P4"],
+      "text": "No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `|`, whose cells, separated by `|`, are each one or more `-` with an optional `:` at either end and optional spaces around, and which has as many cells as the line before it. A `|` at the start or end of a line does not begin a cell.",
+      "why": "CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents.",
+      "fix": "Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`.",
+      "decidable": true,
+      "sources": ["gfm-spec", "commonmark-spec-0.31.2"]
+    },
+    {
+      "id": "MKD-HEAD-001",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3"],
+      "text": "The first block of the file is a level-1 heading. An empty file, or one of blank lines only, fails.",
+      "why": "A title tells the reader at once what the document is, and renderers and indexes take it as the page title.",
+      "fix": "Start the file with `# ` and a title naming what the document is.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "markdownlint-rules"]
+    },
+    {
+      "id": "MKD-HEAD-002",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3", "P4"],
+      "text": "The file has at most one level-1 heading.",
+      "why": "A document has one title. A second level-1 heading gives the outline two roots, as if two documents shared one file.",
+      "fix": "Make every heading after the title level 2 or deeper, or split the file in two.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "markdownlint-rules"]
+    },
+    {
+      "id": "MKD-HEAD-003",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3"],
+      "text": "Each heading after the first is at most one level deeper than the heading before it.",
+      "why": "A skipped level leaves a section with no parent in the outline, so the reader cannot tell where it belongs.",
+      "fix": "Use the next level down, for example `###` under `##`.",
+      "decidable": true,
+      "sources": ["markdownlint-rules"]
+    },
+    {
+      "id": "MKD-HEAD-004",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3"],
+      "text": "No two headings of the same level under the same parent heading have the same heading text. The text is compared exactly as written, with no change of letter case.",
+      "why": "Two sections with one name under one parent cannot be told apart in an outline or in a link to the section.",
+      "fix": "Name each section for what it holds, for example `## Install on Linux` and `## Install on macOS`.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "markdownlint-rules"]
+    },
+    {
+      "id": "MKD-BODY-001",
+      "family": "BODY",
+      "stage": 3,
+      "principles": ["P2"],
+      "text": "Every fenced code block names its language: the info string after the opening fence has a first word.",
+      "why": "The language tells the reader, and any highlighter, how to read the code. Output named `text` is still named.",
+      "fix": "Name the language on the opening fence, as in ```` ```bash ````, or ```` ```text ```` for plain output.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "markdownlint-rules", "commonmark-spec-0.31.2"]
+    },
+    {
+      "id": "MKD-BODY-002",
+      "family": "BODY",
+      "stage": 3,
+      "principles": ["P4"],
+      "text": "Every bullet list uses `-` as its marker.",
+      "why": "One marker is one way to write a list. A `*` also opens emphasis and can make a thematic break, so `-` leaves less to read twice.",
+      "fix": "Write `- ` before each item. Two neighbouring lists that differed only in their marker become one list when both use `-`, so put a sentence between them if they must stay apart.",
+      "decidable": true,
+      "sources": ["mdformat-style", "markdownlint-rules"]
+    },
+    {
+      "id": "MKD-BODY-003",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P3"],
+      "text": "Every image has alternative text: the text between `![` and `]` is not empty and not only spaces.",
+      "why": "A reader who cannot see the image, and every reader when it fails to load, gets only the alternative text.",
+      "fix": "Describe the image, as in `![Diagram of the request flow](flow.png)`.",
+      "decidable": true,
+      "sources": ["google-docguide-style", "markdownlint-rules"]
+    },
+    {
+      "id": "MKD-BODY-004",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P2", "P4"],
+      "text": "No bare URL: `http://` or `https://`, in any letter case, does not appear in text outside a link, an image, an autolink or a code span.",
+      "why": "CommonMark shows a bare URL as plain text, while GitHub turns it into a link, so the same file renders two ways. An autolink is a link everywhere.",
+      "fix": "Write the URL as an autolink, `<https://example.com>`, as a link with descriptive text, or in backticks if it is not meant to be followed.",
+      "decidable": true,
+      "sources": ["markdownlint-rules", "gfm-spec", "google-docguide-style"]
+    }
+  ]
+}

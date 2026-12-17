@@ -3,7 +3,7 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** S, the standard.
-**Next action:** standard drafter, stage draft.
+**Next action:** proxy tester, then the drafter again to revise.
 **Waiting on Jon:** nothing.
 
 ## Jon's decisions so far
@@ -24,6 +24,7 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 |---|---|---|---|
 | Setup check | 22,374 | 0 | Hooks run; a worktree starts from HEAD |
 | 1 Researcher | 147,380 | 2, both for the hook | 28 sources registered and checked; 5 repositories proposed |
+| 2 Standard drafter, draft | 231,160 | 0 | 17 draft rules in 4 families; 13 minutes |
 
 Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 
