@@ -11,5 +11,42 @@
     { "id": "P7", "name": "Separate configuration from code" },
     { "id": "P8", "name": "Observable: every run leaves a trail" }
   ],
-  "rules": []
+  "rules": [
+    {
+      "id": "MKD-HEAD-001",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3"],
+      "text": "The first block of the file is a level-1 heading. An empty file, or one of blank lines only, fails.",
+      "why": "A title tells the reader at once what the document is, and renderers and indexes take it as the page title.",
+      "fix": "Start the file with `# ` and a title naming what the document is, above any logo or badges."
+    },
+    {
+      "id": "MKD-HEAD-002",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3", "P4"],
+      "text": "The file has at most one level-1 heading.",
+      "why": "A document has one title. A second level-1 heading gives the outline two roots, as if two documents shared one file.",
+      "fix": "Make every heading after the title level 2 or deeper, or split the file in two."
+    },
+    {
+      "id": "MKD-HEAD-003",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3"],
+      "text": "Each heading after the first is at most one level deeper than the heading before it.",
+      "why": "A skipped level leaves a section with no parent in the outline, so the reader cannot tell where it belongs.",
+      "fix": "Use the next level down, for example `###` under `##`."
+    },
+    {
+      "id": "MKD-HEAD-004",
+      "family": "HEAD",
+      "stage": 3,
+      "principles": ["P3"],
+      "text": "No two headings of the same level under the same parent heading have the same heading text. The text is compared exactly as written, with no change of letter case.",
+      "why": "Two sections with one name under one parent cannot be told apart in an outline or in a link to the section.",
+      "fix": "Name each section for what it holds, for example `## Install on Linux` and `## Install on macOS`."
+    }
+  ]
 }

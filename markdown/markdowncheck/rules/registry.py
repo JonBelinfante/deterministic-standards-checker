@@ -12,10 +12,13 @@ import itertools
 
 from markdowncheck.rules import (
     base,
+    headings,
 )
 
 # The rule families, as modules that each end with `RULES`.
-FAMILIES: tuple[object, ...] = ()
+FAMILIES: tuple[object, ...] = (
+    headings,
+)
 
 
 def all_rules() -> tuple[base.Rule, ...]:
