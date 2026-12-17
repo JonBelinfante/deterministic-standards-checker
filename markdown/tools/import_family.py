@@ -1,207 +1,159 @@
 #!/usr/bin/env python3
 # python-kind: script
-"""Copy one family of rules from the standard into `rules.json`.
+"""Copy the rows of a family or a rule into `rules.json`.
 
-The rule text, reason, fix, principles and profiles are read from the
-table of the family in `docs/markdown-standard.md`, so the data holds
-the approved text and no other (PRD F10). The stage comes from section
-4.9 of the solution design. Rules of the family that are already in
-the data are replaced.
+The rows are read from `docs/rules-approved.json` and copied unchanged,
+stages included (design 4.9), so the data holds the approved text and
+no other (PRD F10). Rows that are already in the data are replaced, and
+the rows are kept in the order of the approved file. When a name is not
+valid, nothing is written.
 
 Usage:
     python3.12 -B -m tools.import_family NAME [NAME...]
 
-A name is a family such as `DOC`, or one rule such as `DOC-001`.
+A name is a family such as `FILE`, or one rule such as `FILE-001` or
+`MKD-FILE-001`.
 
 Run from markdown/.
 
 Exit codes:
     0  the data is written.
-    2  the family or the document is not valid.
+    2  a name, the approved file or the data is not valid.
 """
 
 import argparse
+from collections.abc import Sequence
 import json
 from pathlib import Path
 import sys
 
 from markdowncheck import catalogue
 
-DASH = "-"
 ID = "id"
+FAMILY = "family"
 TEXT_RULES = "rules"
 ENCODING = "utf-8"
+EXIT_OK = 0
+EXIT_USAGE = 2
 
 ROOT = Path(__file__).resolve().parent.parent
-STANDARD = ROOT / "docs" / "markdown-standard.md"
+APPROVED = ROOT / "docs" / "rules-approved.json"
 RULES = ROOT / "markdowncheck" / "data" / "rules.json"
-BEGIN = "<!-- rules:begin "
-END = "<!-- rules:end "
-CLOSE = " -->"
-COLUMNS = 6
-TABLE_HEAD = 3
-ESCAPED_BAR = "\x00"
-STRUCTURE_STAGE = 3
-CODE_STAGE = 4
-FIX_CELL = 3
-PRINCIPLES_CELL = 4
-PROFILES_CELL = 5
-INPUT_RULES = frozenset(
-    {"LAY-001", "LAY-002", "LAY-003", "LAY-004", "STRUCT-001", "STRUCT-002",
-     "STRUCT-009"}
-)
-FORMAT_FAMILIES = frozenset({"LAY", "HDR", "CMT"})
-STRUCTURE_FAMILIES = frozenset(
-    {"STRUCT", "IMP", "NAME", "TYPE", "DOC", "CLS", "DATA"}
-)
+
+BETWEEN = ",\n"
+
+type Row = dict[str, object]
 
 
-def stage_of(short_id: str) -> int:
-    """Give the reporting stage of a rule (design 4.9).
+def names_of(row: Row) -> tuple[object, ...]:
+    """List the names that select one approved row.
 
     Args:
-        short_id: The identifier without the prefix, such as `LAY-005`.
+        row: The row.
 
     Returns:
-        1 for input, 2 for format, 3 for structure and 4 for constructs.
+        Its family, its short identifier and its full identifier.
     """
-    family = short_id.split(DASH)[0]
-    if short_id in INPUT_RULES:
-        return 1
-    if family in FORMAT_FAMILIES or short_id == "NAME-009":
-        return 2
-    return STRUCTURE_STAGE if family in STRUCTURE_FAMILIES else CODE_STAGE
+    full = str(row[ID])
+    return (row[FAMILY], full.removeprefix(catalogue.ID_PREFIX), full)
 
 
-def split_row(line: str) -> list[str]:
-    """Split a table row at its bars.
-
-    `\\|` is a bar inside a cell.
+def chosen(rows: list[Row], names: Sequence[str]) -> set[object]:
+    """Find the identifiers of the rows that some names select.
 
     Args:
-        line: The line.
+        rows: The approved rows.
+        names: Families such as `FILE`, or rules such as `FILE-001`.
 
     Returns:
-        A table row at its bars.
-    """
-    parts = line.replace("\\|", ESCAPED_BAR).split("|")
-    return [part.replace(ESCAPED_BAR, "|").strip() for part in parts[1:-1]]
-
-
-def profiles_of(cell: str) -> list[str]:
-    """Read the profiles column: `all`, or letters such as `S, L`.
-
-    Args:
-        cell: The cell.
-
-    Returns:
-        The profiles column: `all`, or letters such as `S, L`.
-    """
-    if cell == "all":
-        return list(catalogue.PROFILE_LETTERS)
-    return [letter.strip() for letter in cell.split(",")]
-
-
-def rows_of(document: str, family: str) -> list[dict[str, object]]:
-    """Read the rules of one family from the standard.
-
-    Args:
-        document: The text of the standard.
-        family: The family, such as `DOC`.
-
-    Returns:
-        One entry of `rules.json` for each row of its table.
+        The full identifiers of the selected rows.
 
     Raises:
-        ValueError: The family has no table, or a row is not valid.
+        ValueError: A name selects no approved row.
     """
-    lines = document.split("\n")
-    try:
-        start = lines.index(f"{BEGIN}{family}{CLOSE}")
-        stop = lines.index(f"{END}{family}{CLOSE}")
-    except ValueError:
-        raise ValueError(f"no table for family {family}") from None
-    found = []
-    for line in lines[start + TABLE_HEAD:stop]:
-        cells = split_row(line)
-        if len(cells) != COLUMNS or not cells[0].startswith(family + DASH):
-            raise ValueError(f"not a rule of {family}: {line[:60]}")
-        found.append(entry(cells, family))
+    found: set[object] = set()
+    for name in names:
+        selected = {row[ID] for row in rows if name in names_of(row)}
+        if not selected:
+            raise ValueError(f"no approved family or rule is called {name}")
+        found |= selected
     return found
 
 
-def entry(cells: list[str], family: str) -> dict[str, object]:
-    """Make the entry of `rules.json` for the cells of one row.
-
-    Args:
-        cells: The cells.
-        family: The family.
-
-    Returns:
-        The entry of `rules.json` for the cells of one row.
-    """
-    short = cells[0]
-    return {
-        ID: catalogue.ID_PREFIX + short,
-        "family": family,
-        "stage": stage_of(short),
-        "principles": [
-            item.strip() for item in cells[PRINCIPLES_CELL].split(",")
-        ],
-        "text": cells[1],
-        "why": cells[2],
-        "fix": cells[FIX_CELL],
-        "profiles": profiles_of(cells[PROFILES_CELL]),
-    }
-
-
-def family_order(document: str) -> list[str]:
-    """List the families in the order of their tables in the document.
-
-    Args:
-        document: The document.
-
-    Returns:
-        The families in the order of their tables in the document.
-    """
-    return [
-        line[len(BEGIN):-len(CLOSE)]
-        for line in document.split("\n")
-        if line.startswith(BEGIN) and line.endswith(CLOSE)
-    ]
-
-
-def merge(data: dict[str, object], document: str, names: list[str]) -> dict[
-    str, object
-]:
-    """Put the rules of some families, or some rules, into the data.
+def merge(data: Row, rows: list[Row], names: Sequence[str]) -> Row:
+    """Put the approved rows of families, or of rules, into the data.
 
     Args:
         data: The decoded `rules.json`.
-        document: The text of the standard.
-        names: Families such as `DOC`, or rules such as `DOC-001`.
+        rows: The approved rows, in the order of the approved file.
+        names: Families such as `FILE`, or rules such as `FILE-001`.
 
     Returns:
-        The data, with those rules replaced and every rule in the order
-        of the document.
+        The data, with those rows replaced and every row in the order of
+        the approved file.
+
+    Raises:
+        ValueError: A name selects no approved row, or the data holds a
+            rule that is not approved.
     """
-    order = family_order(document)
-    added = {}
-    for name in names:
-        family = name.split(DASH)[0]
-        for rule in rows_of(document, family):
-            if name in (family, rule[ID][len(catalogue.ID_PREFIX):]):
-                added[rule[ID]] = rule
-    kept = [rule for rule in data[TEXT_RULES] if rule[ID] not in added]
-    rules = sorted(
-        kept + list(added.values()),
-        key=lambda raw: (order.index(raw["family"]), raw[ID]),
+    approved = {row[ID]: row for row in rows}
+    held = {row[ID]: row for row in data[TEXT_RULES]}
+    check_approved(held, approved)
+    held.update((name, approved[name]) for name in chosen(rows, names))
+    order = list(approved)
+    ordered = sorted(held, key=order.index)
+    return {**data, TEXT_RULES: [held[name] for name in ordered]}
+
+
+def check_approved(held: Row, approved: Row) -> None:
+    """Refuse data that holds a rule with no approved row.
+
+    Args:
+        held: The rows of the data, by identifier.
+        approved: The approved rows, by identifier.
+
+    Raises:
+        ValueError: A rule of the data is not in the approved file.
+    """
+    unknown = sorted(str(name) for name in set(held) - set(approved))
+    if unknown:
+        raise ValueError(f"not in the approved file: {', '.join(unknown)}")
+
+
+def inline(value: object) -> str:
+    """Write one value on one line, in the layout of the approved file.
+
+    Args:
+        value: A string, a number, a list of them or a flat object.
+
+    Returns:
+        The JSON text of the value.
+    """
+    if not isinstance(value, dict):
+        return json.dumps(value, ensure_ascii=False)
+    members = ", ".join(
+        f"{inline(key)}: {inline(item)}" for key, item in value.items()
     )
-    return {**data, TEXT_RULES: rules}
+    return f"{{ {members} }}"
 
 
-def dump(data: dict[str, object]) -> str:
-    """Write the data in one fixed layout, with one rule on each line.
+def block(row: Row) -> str:
+    """Write one rule row, with one key on each line.
+
+    Args:
+        row: The row.
+
+    Returns:
+        The JSON text of the row, indented as an item of `rules`.
+    """
+    members = BETWEEN.join(
+        f"      {inline(key)}: {inline(value)}" for key, value in row.items()
+    )
+    return f"    {{\n{members}\n    }}"
+
+
+def dump(data: Row) -> str:
+    """Write the data in one fixed layout, that of the approved file.
 
     Args:
         data: The data.
@@ -209,45 +161,62 @@ def dump(data: dict[str, object]) -> str:
     Returns:
         The text of the file.
     """
-    principles = ",\n".join(
-        "    " + json.dumps(item, ensure_ascii=False)
-        for item in data["principles"]
+    principles = BETWEEN.join(
+        "    " + inline(item) for item in data["principles"]
     )
-    rules = ",\n".join(
-        "    " + json.dumps(item, ensure_ascii=False)
-        for item in data[TEXT_RULES]
-    )
+    rules = BETWEEN.join(block(row) for row in data[TEXT_RULES])
     body = f"[\n{rules}\n  ]" if rules else "[]"
-    standard = json.dumps(data["standard"])
     return (
         "{\n"
-        f'  "standard": {standard},\n'
-        f'  "constitutionVersion": {data["constitutionVersion"]},\n'
+        f'  "standard": {inline(data["standard"])},\n'
+        f'  "constitutionVersion": {inline(data["constitutionVersion"])},\n'
         f'  "principles": [\n{principles}\n  ],\n'
         f'  "rules": {body}\n'
         "}\n"
     )
 
 
-def main() -> int:
+def read(path: Path) -> Row:
+    """Read one file of rule data.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The decoded data.
+
+    Raises:
+        OSError: The file cannot be read.
+        ValueError: The file is not JSON in UTF-8.
+        CatalogueError: The data is not valid rule data.
+    """
+    data = json.loads(path.read_bytes().decode(ENCODING))
+    catalogue.Catalogue(data)
+    return data
+
+
+def main(argv: Sequence[str] | None = None) -> int:
     """Copy the families and rules named on the command line.
+
+    Args:
+        argv: The arguments after the program name. The default is the
+            arguments of the process.
 
     Returns:
         The exit code.
     """
     parser = argparse.ArgumentParser(prog="import_family")
     parser.add_argument("names", nargs="+")
-    args = parser.parse_args()
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        document = STANDARD.read_text(encoding=ENCODING)
-        data = json.loads(RULES.read_text(encoding=ENCODING))
-        merged = merge(data, document, args.names)
+        approved = read(APPROVED)
+        merged = merge(read(RULES), approved[TEXT_RULES], args.names)
         catalogue.Catalogue(merged)
     except (OSError, ValueError, catalogue.CatalogueError) as error:
         print(f"import_family: {error}", file=sys.stderr)
-        return 2
-    RULES.write_text(dump(merged), encoding=ENCODING)
-    return 0
+        return EXIT_USAGE
+    RULES.write_bytes(dump(merged).encode(ENCODING))
+    return EXIT_OK
 
 
 if __name__ == "__main__":
