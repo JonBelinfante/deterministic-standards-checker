@@ -119,18 +119,37 @@ class Orchestrator:
         """
         try:
             limit.check(source.path)
-            outcome = rule.check(source)
+            outcome = self.answer(rule, source)
             limit.check(source.path)
         except deadline.TimeLimitError as error:
             raise DidNotRunError(str(error)) from error
-        except DidNotRunError:
-            raise
-        except Exception as error:
+        return self.checked(rule, source, outcome)
+
+    def answer(self, rule: base.Rule, source: Source) -> object:
+        """Ask one rule about one file.
+
+        Whatever the rule raises is replaced, its own `DidNotRunError`
+        or a request to exit included, because its message could quote
+        the file and an exit could look like a pass.
+
+        Args:
+            rule: The rule.
+            source: The file being judged.
+
+        Returns:
+            What the rule answered, not yet checked.
+
+        Raises:
+            DidNotRunError: The rule raised. The message names the rule,
+                the file and the kind of fault only.
+        """
+        try:
+            return rule.check(source)
+        except (Exception, SystemExit) as error:
             name = type(error).__name__
             raise DidNotRunError(
                 f"rule {rule.rule_id} failed on {source.path} ({name})"
             ) from error
-        return self.checked(rule, source, outcome)
 
     def checked(
         self, rule: base.Rule, source: Source, outcome: object
@@ -147,7 +166,7 @@ class Orchestrator:
         Returns:
             The outcome, unchanged, when it is a valid one.
         """
-        if not isinstance(outcome, base.Outcome):
+        if not is_outcome(outcome):
             raise DidNotRunError(
                 f"rule {rule.rule_id} did not return an outcome "
                 f"for {source.path}"
@@ -185,6 +204,22 @@ class Orchestrator:
             )
             for found in outcome.findings
         ]
+
+
+def is_outcome(answer: object) -> bool:
+    """Say whether an answer is an outcome that holds only findings.
+
+    Args:
+        answer: What a rule answered.
+
+    Returns:
+        True for an `Outcome` whose findings are a tuple of `Finding`.
+    """
+    if not isinstance(answer, base.Outcome):
+        return False
+    if not isinstance(answer.findings, tuple):
+        return False
+    return all(isinstance(found, base.Finding) for found in answer.findings)
 
 
 class ReportOrder(NamedTuple):

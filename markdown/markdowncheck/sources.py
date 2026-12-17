@@ -4,7 +4,9 @@
 This module and the catalogue are the only ones that read files. Nothing
 in a file is run, imported or followed (PRD F9). A file outside the
 root, a file that is missing and a file that cannot be read are input
-errors, and the command line gives them exit 2.
+errors, and the command line gives them exit 2. A fault in the parser
+is a defect of the checker, so the run stops with exit 3 (Markdown
+decision 004), and so does a file that reaches the time limit.
 """
 
 __all__ = ["InputError", "Source", "load"]
@@ -15,6 +17,7 @@ from pathlib import Path
 import stat
 
 from markdowncheck import deadline
+from markdowncheck.exits import DidNotRunError
 from markdowncheck.syntax import parse
 
 
@@ -75,12 +78,17 @@ def resolve(root: Path, name: str) -> tuple[str, Path]:
         The path with `/` separators, and the resolved location.
 
     Raises:
-        InputError: The name is outside the root.
+        InputError: The name is outside the root, or is a loop of
+            links.
     """
     try:
         base = root.resolve()
         target = (base / name).resolve()
         relative = target.relative_to(base)
+    except RuntimeError as error:
+        # Python 3.12 raises this for a loop of links. Later versions
+        # leave the loop to the read, which gives the same message.
+        raise InputError(f"{name} cannot be read") from error
     except (ValueError, OSError) as error:
         raise InputError(f"{name} is outside the root") from error
     return relative.as_posix(), target
@@ -115,6 +123,29 @@ def read(name: str, target: Path) -> bytes:
         raise InputError(f"{name} cannot be read") from error
 
 
+def parsed_of(path: str, data: bytes) -> parse.Parsed:
+    """Read the syntax of one file.
+
+    Args:
+        path: The path relative to the root, for the message.
+        data: The bytes of the file.
+
+    Returns:
+        The result of the parser.
+
+    Raises:
+        DidNotRunError: The parser raised. The message names the file
+            and the kind of fault, and never a value from the file.
+    """
+    try:
+        return parse.parse(data)
+    except Exception as error:
+        kind = type(error).__name__
+        raise DidNotRunError(
+            f"the parser failed on {path} ({kind})"
+        ) from error
+
+
 def load(
     root: Path,
     names: list[str],
@@ -137,8 +168,10 @@ def load(
 
     Raises:
         InputError: A name is outside the root, or its file cannot be
-            used. deadline.TimeLimitError: A file took more than the
-            limit to parse.
+            used.
+        DidNotRunError: The parser raised on a file.
+        deadline.TimeLimitError: A file took more than the limit to read
+            and parse.
     """
     found: dict[str, Source] = {}
     for name in names:
@@ -146,7 +179,7 @@ def load(
         if path not in found:
             limit = deadline_factory() if deadline_factory else None
             data = read(name, target)
-            found[path] = Source(path, data, parse.parse(data))
+            found[path] = Source(path, data, parsed_of(path, data))
             if limit:
                 limit.check(path)
     order = sorted(found, key=lambda path: path.encode("utf-8"))
