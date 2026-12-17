@@ -63,15 +63,6 @@ class Source:
             found.pop()
         return tuple(found)
 
-    @property
-    def profile(self) -> str | None:
-        """The profile the file declares, or None.
-
-        Returns:
-            The name of the profile, or None.
-        """
-        return self.parsed.profile
-
 
 def resolve(root: Path, name: str) -> tuple[str, Path]:
     """Find the root-relative path and the real location of a name.

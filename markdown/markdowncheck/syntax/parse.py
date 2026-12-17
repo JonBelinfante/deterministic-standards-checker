@@ -3,8 +3,8 @@
 
 This is the skeleton's placeholder. It decodes the text and parses
 nothing. The parser builder replaces it, and keeps the names `parse`,
-`Parsed`, `decoded.text`, `profile` and `error`, which the rest of the
-checker reads.
+`Parsed`, `decoded.text` and `error`, which the rest of the checker
+reads.
 """
 
 __all__ = ["Decoded", "Parsed", "parse"]
@@ -29,12 +29,10 @@ class Parsed:
 
     Attributes:
         decoded: The text of the file.
-        profile: The profile the file declares, or None.
         error: Why the file does not parse, or None.
     """
 
     decoded: Decoded
-    profile: str | None
     error: str | None
 
 
@@ -50,5 +48,5 @@ def parse(data: bytes) -> Parsed:
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
-        return Parsed(Decoded(""), None, "encoding")
-    return Parsed(Decoded(text.replace("\r\n", "\n")), None, None)
+        return Parsed(Decoded(""), "encoding")
+    return Parsed(Decoded(text.replace("\r\n", "\n")), None)

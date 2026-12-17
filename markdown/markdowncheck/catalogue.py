@@ -1,7 +1,7 @@
 # python-kind: library
 """The rule catalogue of the checker.
 
-It holds the text, reason, fix, principles and profiles of each rule. It
+It holds the text, reason, fix, principles and stage of each rule. It
 is read from `markdowncheck/data/rules.json`, the single source of the
 rule texts (PRD F10, AC5). A rule class holds none of this, and the
 orchestrator joins the two. This is the Markdown checker's own copy of
@@ -12,13 +12,12 @@ __all__ = [
     "Catalogue",
     "CatalogueError",
     "ID_PREFIX",
-    "PROFILE_LETTERS",
     "Principle",
     "RuleInfo",
     "STAGES",
 ]
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 import hashlib
 import json
 from pathlib import Path
@@ -28,7 +27,6 @@ from typing import Self
 ID = "id"
 
 ID_PREFIX = "MKD-"
-PROFILE_LETTERS = ("S", "L", "T")
 STAGES = (1, 2, 3, 4)
 
 
@@ -61,7 +59,6 @@ class RuleInfo:
         text: What the rule requires.
         why: The reason for the rule.
         fix: How to meet the rule.
-        profiles: The profile letters it applies to: S, L or T.
     """
 
     id: str
@@ -71,7 +68,6 @@ class RuleInfo:
     text: str
     why: str
     fix: str
-    profiles: tuple[str, ...]
 
 
 class Catalogue:
@@ -93,8 +89,8 @@ class Catalogue:
         """Check the rule data and index the rules.
 
         Data that is malformed, repeats an identifier, cites an unknown
-        principle, stage or profile, or leaves a text, reason or fix
-        empty is refused (PRD F10).
+        principle or stage, has a key that a rule does not have, or
+        leaves a text, reason or fix empty is refused (PRD F10).
 
         Args:
             data: The decoded `rules.json`.
@@ -139,24 +135,10 @@ class Catalogue:
             if principle not in self.principles:
                 raise CatalogueError(f"rule {rule.id} cites unknown "
                                      f"principle {principle}")
-        self.check_profiles(rule)
         texts = (("text", rule.text), ("why", rule.why), ("fix", rule.fix))
         for name, value in texts:
             if not value.strip():
                 raise CatalogueError(f"rule {rule.id} has no {name}")
-
-    def check_profiles(self, rule: RuleInfo) -> None:
-        """Refuse a rule with no profile, or one that is not S, L or T.
-
-        Args:
-            rule: The rule.
-        """
-        if not rule.profiles:
-            raise CatalogueError(f"rule {rule.id} has no profile")
-        for letter in rule.profiles:
-            if letter not in PROFILE_LETTERS:
-                raise CatalogueError(f"rule {rule.id}: profile {letter!r} "
-                                     f"is not one of {PROFILE_LETTERS}")
 
     @classmethod
     def load(cls, path: Path | None = None) -> Self:
@@ -212,6 +194,25 @@ class Catalogue:
         return rule_id in self.by_id
 
 
+def check_keys(rule_id: str, item: dict[str, object]) -> None:
+    """Refuse an entry of the data that has a key no rule has.
+
+    Call it once the entry has been read, so that an entry that is not
+    an object, or lacks a key, is refused as malformed data first.
+
+    Args:
+        rule_id: The identifier of the rule.
+        item: The entry.
+
+    Raises:
+        CatalogueError: The entry has such a key, such as `profiles`.
+    """
+    known = {field.name for field in fields(RuleInfo)}
+    unknown = sorted(set(item) - known)
+    if unknown:
+        raise CatalogueError(f"rule {rule_id} has unknown keys {unknown}")
+
+
 def make_rule(item: dict[str, object]) -> RuleInfo:
     """Build a rule from one entry of the data.
 
@@ -221,7 +222,7 @@ def make_rule(item: dict[str, object]) -> RuleInfo:
     Returns:
         A rule from one entry of the data.
     """
-    return RuleInfo(
+    rule = RuleInfo(
         id=item[ID],
         family=item["family"],
         stage=item["stage"],
@@ -229,5 +230,6 @@ def make_rule(item: dict[str, object]) -> RuleInfo:
         text=item["text"],
         why=item["why"],
         fix=item["fix"],
-        profiles=tuple(item["profiles"]),
     )
+    check_keys(rule.id, item)
+    return rule

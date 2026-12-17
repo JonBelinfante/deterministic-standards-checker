@@ -57,15 +57,12 @@ class FileResult:
 
     Attributes:
         path: The path relative to the root.
-        profile: `script`, `library` or `test`, or None when the file
-            has no valid declaration.
         reports: The findings, in report order.
         applied: The rules that were judged on the file.
         not_applicable: The rules that had nothing to judge.
     """
 
     path: str
-    profile: str | None
     reports: tuple[Report, ...]
     applied: tuple[str, ...]
     not_applicable: tuple[str, ...]
@@ -191,7 +188,6 @@ def file_data(result: FileResult) -> dict[str, object]:
     """
     return {
         "path": result.path,
-        "profile": result.profile,
         RESULT: "conforms" if result.conforms else "does-not-conform",
         "rulesApplied": list(result.applied),
         "rulesNotApplicable": list(result.not_applicable),

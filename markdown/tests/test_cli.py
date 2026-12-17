@@ -27,6 +27,18 @@ class TheCommandLine(unittest.TestCase):
         self.assertIn(code, (0, 1))
         self.assertIsInstance(json.loads(text), dict)
 
+    def test_a_file_in_the_verdict_has_no_profile(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "one.md").write_bytes(b"")
+            _, text = _run(
+                "check", "--root", folder, "--format", "json", "one.md"
+            )
+        self.assertEqual(
+            list(json.loads(text)["files"][0]),
+            ["path", "result", "rulesApplied", "rulesNotApplicable",
+             "findings"],
+        )
+
     def test_a_missing_file_is_an_input_error(self):
         with tempfile.TemporaryDirectory() as folder:
             code, _ = _run("check", "--root", folder, "no.md")

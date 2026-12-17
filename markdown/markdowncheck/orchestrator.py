@@ -99,8 +99,7 @@ class Orchestrator:
         staged.sort(key=report_order)
         reports = tuple(report for _, report in staged)
         return verdict.FileResult(
-            source.path, source.profile, reports, tuple(applied),
-            tuple(skipped),
+            source.path, reports, tuple(applied), tuple(skipped)
         )
 
     def run(
