@@ -81,6 +81,12 @@ A rule text does not settle where a finding sits or how many findings a fault gi
 
 **Decided by Jon, 17 December 2026: C1 to C15 as recommended.** They are written in the standard's section "How findings are reported".
 
+## D. Amendments after approval
+
+| # | Decision | Options | Decided |
+|---|---|---|---|
+| D1 | A tab around a cell of a GFM delimiter row (DIALECT-005) | Spaces only are padding, so a row padded with tabs is not a delimiter row and its table is not reported; or spaces and tabs are padding | **Decided by Jon, 17 December 2026: spaces and tabs are padding,** so a tab-padded table is reported by DIALECT-005. The text changes from "optional spaces around" to "optional spaces or tabs around", in the standard and in `rules-approved.json`, with an entry in the standard's version history. Without it, a tab-padded table is caught only by FILE-003, and replacing the tabs then brings a second finding; with it, both rules report the table at once (C15). |
+
 ## Not a decision, for Jon's information
 
 - **Proxy test, 17 December 2026** ([report](markdown-standard-proxy-test.md)): nine candidates on 70 files from fzf, httpx and starlette. DIALECT-004, BODY-001 and BODY-004 flagged no acceptable text; HEAD-004 had no hit; FILE-003 was not exercised. DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002 are B12, and the two HEAD rules also A10. No rule was dropped or narrowed on the evidence; three fixes were extended (DIALECT-003, DIALECT-005, HEAD-001). The rules not tested on real code are listed in the standard.

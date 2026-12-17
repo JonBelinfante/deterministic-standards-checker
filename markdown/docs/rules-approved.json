@@ -89,7 +89,7 @@
       "family": "DIALECT",
       "stage": 2,
       "principles": ["P2", "P4"],
-      "text": "No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `|`, whose cells, separated by `|`, are each one or more `-` with an optional `:` at either end and optional spaces around, and which has as many cells as the line before it. A `|` at the start or end of a line does not begin a cell.",
+      "text": "No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `|`, whose cells, separated by `|`, are each one or more `-` with an optional `:` at either end and optional spaces or tabs around, and which has as many cells as the line before it. A `|` at the start or end of a line does not begin a cell.",
       "why": "CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents.",
       "fix": "Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`. For three or more columns, give each row an item that names it and, indented two spaces under it, one nested item for each other column, for example `- Command: apt install curl`."
     },
