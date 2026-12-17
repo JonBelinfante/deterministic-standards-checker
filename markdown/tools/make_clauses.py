@@ -7,8 +7,9 @@ Usage:
 
 Each file in tools/clauses/ defines CLAUSES, a list of (short rule ID,
 0, what the clause says, pass case, fail case). A case is the name of a
-sample, without its suffix. The manifest of each rule is written to
-testdata/golden/MKD-<ID>/clauses.txt, one clause per line,
+sample, without its `.md` suffix, and the sample is a file directly in
+the rule's `pass` or `fail` folder. The manifest of each rule is written
+to testdata/golden/MKD-<ID>/clauses.txt, one clause per line,
 tab-separated: id, description, pass case, fail case.
 
 Exit codes:
@@ -53,6 +54,27 @@ def load_clauses(folder: Path = CLAUSES_DIR) -> dict[str, list[Clause]]:
     return dict(by_rule)
 
 
+def is_sample(folder: Path, name: str) -> bool:
+    """Say whether a folder holds a sample of exactly this name.
+
+    The folder is listed, so the answer does not depend on whether the
+    file system tells letter cases apart, and a name that leads into
+    another folder is never a sample.
+
+    Args:
+        folder: The `pass` or `fail` folder of one rule.
+        name: The name of the sample, with its suffix.
+
+    Returns:
+        True when a file of that name is directly in the folder.
+    """
+    if not folder.is_dir():
+        return False
+    return any(
+        path.name == name and path.is_file() for path in folder.iterdir()
+    )
+
+
 def missing(short: str, clauses: list[Clause]) -> list[str]:
     """List the samples that one rule's clauses name and do not exist.
 
@@ -66,9 +88,10 @@ def missing(short: str, clauses: list[Clause]) -> list[str]:
     found = []
     for _, _, positive, negative in clauses:
         for kind, case in (("pass", positive), ("fail", negative)):
-            name = f"{PREFIX}{short}/{kind}/{case}{SUFFIX}"
-            if not (GOLDEN / name).exists():
-                found.append(name)
+            folder = f"{PREFIX}{short}/{kind}"
+            name = f"{case}{SUFFIX}"
+            if not is_sample(GOLDEN / folder, name):
+                found.append(f"{folder}/{name}")
     return found
 
 
@@ -92,7 +115,7 @@ def main() -> int:
     Returns:
         The exit code.
     """
-    by_rule = load_clauses()
+    by_rule = load_clauses(CLAUSES_DIR)
     found = []
     for short, clauses in by_rule.items():
         found += missing(short, clauses)
