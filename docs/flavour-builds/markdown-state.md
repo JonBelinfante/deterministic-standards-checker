@@ -50,3 +50,4 @@ Snags:
 4. The runbook's download script takes every file with the suffix and ignores the `paths` the researcher proposed, so changelogs, issue templates and the like are in both sets. Not fixed.
 5. The proxy tester writes its throwaway scripts into `FOLDER/docs/design/proxy/`, where a checkpoint would commit them, and tracked Python must pass the house checker (they do not). The orchestrator moved them to the git-ignored `.agent/proxy/markdown/`, so the report's path to them is stale. Not fixed: the agent should write its scripts under `.agent/`.
 6. Samples that are not UTF-8 cannot be written by agents with no shell. The architect's answer is `make py-bytes` (Markdown decision 011), which needs a new step in the runbook. Fixed in the runbook, 17 December.
+7. `rule_skeleton` knows only Python's base classes: no `NodeRule`, and its `TreeRule` stub imports `ast`. Found by C-5. Not fixed: needed before the first rule family.
