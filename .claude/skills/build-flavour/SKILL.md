@@ -157,7 +157,7 @@ These can run in parallel.
 
   > Task: NAME-corpus. Flavour: NAME, folder `FOLDER/`. Corpus plan: `FOLDER/docs/design/<file ending corpus-plan.md>`. Sets to write: <from the plan>. Jon agreed this corpus plan on <date>.
 
-  Check: `TOOL corpus_lint NAME`. It cannot run this itself.
+  Check: `(cd FOLDER && make py-bytes)` first, if the delivery plan gives the flavour that target, then `TOOL corpus_lint NAME`. It cannot run these itself.
 
 **Bringing work back from a worktree.** `git -C WORKTREE status --short` lists what the agent changed. Every file must be in its task and in its report. Before copying a file, check that it has not changed on `build/NAME` since the worktree was made (`git log WORKTREE_HEAD..HEAD -- FILE` is empty). Copy the files that have not. For one that has, re-apply the agent's change on top; if that is not mechanical, start the task again from the current commit. Run the full gate before the checkpoint commit.
 
@@ -173,10 +173,11 @@ Up to four families at once. Merge them one at a time. For each family:
 
    > Task: NAME-FAMILY-clauses. Flavour folder: `FOLDER/`. Rules: <full rule IDs>.
 
-2. **Check, in this order.** The second command executes what the agent wrote, so never run it on a list the first refused.
+2. **Check, in this order.** The commands after the first act on or execute what the agent wrote, so never run them on work the first refused.
    1. `TOOL clause_check NAME`
-   2. `(cd FOLDER && make py-clauses)`
-   3. `TOOL golden_lint NAME RULE-ID...`
+   2. If the delivery plan gives the flavour a `py-bytes` target (samples whose bytes an agent cannot write as text): `(cd FOLDER && make py-bytes)`. Only after `clause_check` passed.
+   3. `(cd FOLDER && make py-clauses)`
+   4. `TOOL golden_lint NAME RULE-ID...`
 3. **Freeze.**
    1. `TOOL golden_freeze save NAME RULE-ID... --out .agent/freeze/FAMILY.json`
    2. `shasum -a 256 .agent/freeze/FAMILY.json`, and record the value in the journal and the state file.
