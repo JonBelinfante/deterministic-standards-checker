@@ -178,10 +178,10 @@ Up to four families at once. Merge them one at a time. For each family:
    2. If the delivery plan gives the flavour a `py-bytes` target (samples whose bytes an agent cannot write as text): `(cd FOLDER && make py-bytes)`. Only after `clause_check` passed.
    3. `(cd FOLDER && make py-clauses)`
    4. `TOOL golden_lint NAME RULE-ID...`
-3. **Freeze.**
-   1. `TOOL golden_freeze save NAME RULE-ID... --out .agent/freeze/FAMILY.json`
-   2. `shasum -a 256 .agent/freeze/FAMILY.json`, and record the value in the journal and the state file.
-   3. Checkpoint commit. The implementer's worktree is made from this commit.
+3. **Commit, then freeze.**
+   1. Checkpoint commit of the samples and clause files, for every family being frozen now. The freeze lists tracked files, so a freeze taken before this commit fails at the verifier.
+   2. `TOOL golden_freeze save NAME RULE-ID... --out .agent/freeze/FAMILY.json`
+   3. `shasum -a 256 .agent/freeze/FAMILY.json`, and record the value in the journal and the state file. The implementer's worktree is made from the commit of step 1.
 4. **rule-implementer**, with its brief. The import command is `(cd FOLDER && python3.12 -B -m tools.import_family FAMILY)`, unless the delivery plan's import task gave another.
 5. **verifier.** Its whole prompt, with the values filled in:
 
