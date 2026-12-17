@@ -86,6 +86,7 @@ A rule text does not settle where a finding sits or how many findings a fault gi
 | # | Decision | Options | Decided |
 |---|---|---|---|
 | D1 | A tab around a cell of a GFM delimiter row (DIALECT-005) | Spaces only are padding, so a row padded with tabs is not a delimiter row and its table is not reported; or spaces and tabs are padding | **Decided by Jon, 17 December 2026: spaces and tabs are padding,** so a tab-padded table is reported by DIALECT-005. The text changes from "optional spaces around" to "optional spaces or tabs around", in the standard and in `rules-approved.json`, with an entry in the standard's version history. Without it, a tab-padded table is caught only by FILE-003, and replacing the tabs then brings a second finding; with it, both rules report the table at once (C15). |
+| D2 | Alternative text of an image (BODY-003) that holds only spaces, tabs or line endings | Only spaces make it blank, so text of tabs or line endings passes; or spaces, tabs and line endings all make it blank | **Decided by Jon, 17 December 2026: all three make it blank,** so such an image fails BODY-003. The text changes from "not empty and not only spaces" to "not empty and not only spaces, tabs and line endings", in the standard and in `rules-approved.json`, with an entry in the standard's version history. A reader hears or sees nothing from any of them. |
 
 ## Not a decision, for Jon's information
 

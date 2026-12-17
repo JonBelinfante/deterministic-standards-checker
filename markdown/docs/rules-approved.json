@@ -152,7 +152,7 @@
       "family": "BODY",
       "stage": 4,
       "principles": ["P3"],
-      "text": "Every image has alternative text: the text between `![` and `]` is not empty and not only spaces.",
+      "text": "Every image has alternative text: the text between `![` and `]` is not empty and not only spaces, tabs and line endings.",
       "why": "A reader who cannot see the image, and every reader when it fails to load, gets only the alternative text.",
       "fix": "Describe the image, as in `![Diagram of the request flow](flow.png)`."
     },
