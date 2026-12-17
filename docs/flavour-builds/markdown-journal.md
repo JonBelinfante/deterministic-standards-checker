@@ -58,3 +58,9 @@ Next: the architect. Jon's next stops are the design and delivery plan, then the
 The architect wrote the solution design, test strategy, corpus plan and a 40-task delivery plan (`plan_lint` passes), with 12 decision notes in `markdown/docs/decisions/`. It changed `rule_scope_keys` in the flavour record to `[]`. Later, Jon will need to install cmark 0.31.2 and provide the CommonMark spec examples (task V-1).
 
 Next: Jon approves the design and plan, then, separately, the corpus plan.
+
+### 17 December 2026 — Jon approved the design and the corpus plan
+
+The design, test strategy, delivery plan and 12 decisions are approved as written, including the cmark oracle. Separately, Jon agreed the corpus plan and the 41 whole files. The runbook gained the `make py-bytes` step.
+
+Next: the scaffolder, task T0-1. Nothing needed from Jon.
