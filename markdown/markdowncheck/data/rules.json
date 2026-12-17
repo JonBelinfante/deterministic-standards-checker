@@ -47,6 +47,42 @@
       "text": "No two headings of the same level under the same parent heading have the same heading text. The text is compared exactly as written, with no change of letter case.",
       "why": "Two sections with one name under one parent cannot be told apart in an outline or in a link to the section.",
       "fix": "Name each section for what it holds, for example `## Install on Linux` and `## Install on macOS`."
+    },
+    {
+      "id": "MKD-BODY-001",
+      "family": "BODY",
+      "stage": 3,
+      "principles": ["P2"],
+      "text": "Every fenced code block names its language: the info string after the opening fence has a first word.",
+      "why": "The language tells the reader, and any highlighter, how to read the code. Output named `text` is still named.",
+      "fix": "Name the language on the opening fence, as in ```` ```bash ````, or ```` ```text ```` for plain output."
+    },
+    {
+      "id": "MKD-BODY-002",
+      "family": "BODY",
+      "stage": 3,
+      "principles": ["P4"],
+      "text": "Every bullet list uses `-` as its marker.",
+      "why": "One marker is one way to write a list. A `*` also opens emphasis and can make a thematic break, so `-` leaves less to read twice.",
+      "fix": "Write `- ` before each item. Two neighbouring lists that differed only in their marker become one list when both use `-`, so put a sentence between them if they must stay apart."
+    },
+    {
+      "id": "MKD-BODY-003",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P3"],
+      "text": "Every image has alternative text: the text between `![` and `]` is not empty and not only spaces, tabs and line endings.",
+      "why": "A reader who cannot see the image, and every reader when it fails to load, gets only the alternative text.",
+      "fix": "Describe the image, as in `![Diagram of the request flow](flow.png)`."
+    },
+    {
+      "id": "MKD-BODY-004",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P2", "P4"],
+      "text": "No bare URL: `http://` or `https://`, in any letter case, does not appear in text outside a link, an image, an autolink or a code span.",
+      "why": "CommonMark shows a bare URL as plain text, while GitHub turns it into a link, so the same file renders two ways. An autolink is a link everywhere.",
+      "fix": "Write the URL as an autolink, `<https://example.com>`, as a link with descriptive text, or in backticks if it is not meant to be followed."
     }
   ]
 }
