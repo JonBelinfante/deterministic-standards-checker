@@ -194,6 +194,11 @@ class TheFields(unittest.TestCase):
         node = tree.Image(5, 8, tree.INLINE, "  ")
         self.assertEqual((node.form, node.alt), ("inline", "  "))
 
+    def test_an_image_whose_text_is_part_of_a_longer_string(self):
+        source = "see ![a cat](c) now"
+        node = tree.Image(5, 8, tree.INLINE, source, start=6, end=11)
+        self.assertEqual(node.alt, "a cat")
+
 
 class Comparison(unittest.TestCase):
     def test_two_trees_built_alike_are_equal_and_hash_alike(self):
@@ -206,6 +211,13 @@ class Comparison(unittest.TestCase):
 
     def test_a_different_field_is_a_different_node(self):
         self.assertNotEqual(tree.Text(1, 1, "a"), tree.Text(1, 1, "b"))
+
+    def test_images_are_compared_by_their_alternative_text(self):
+        alone = tree.Image(1, 1, tree.INLINE, "a")
+        inside = tree.Image(1, 1, tree.INLINE, "xay", start=1, end=2)
+        other = tree.Image(1, 1, tree.INLINE, "xby", start=1, end=2)
+        self.assertEqual(alone, inside)
+        self.assertNotEqual(inside, other)
 
     def test_a_different_kind_is_a_different_node(self):
         self.assertNotEqual(tree.Text(1, 1, "a"), tree.CodeSpan(1, 1, "a"))

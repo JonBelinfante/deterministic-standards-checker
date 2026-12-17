@@ -111,14 +111,16 @@ class Node:
             waiting += zip(left.children, right.children, strict=True)
         return True
 
+    def _own(self) -> dict[str, object]:
+        # The children stand aside, so that no comparison descends.
+        return self.__dict__ | {"children": ()}
+
     def _same_node(self, other: Node) -> bool:
         if type(self) is not type(other):
             return False
         if len(self.children) != len(other.children):
             return False
-        # The children stand aside, so that no comparison descends.
-        own = self.__dict__ | {"children": ()}
-        return own == other.__dict__ | {"children": ()}
+        return self._own() == other._own()
 
     def __hash__(self) -> int:
         """Hash the node by its position, which equal nodes share.
@@ -323,11 +325,36 @@ class Image(Node):
     Its children are the inlines of its description, so that raw HTML or
     another image inside the description is still found.
 
+    The alternative text is read as `alt`. It is not stored: an image
+    can hold another image as deep as its file is long, and a copy for
+    each would take memory with the square of that depth (Markdown
+    decision 010). Every image of a paragraph or heading shares the one
+    string of its content.
+
     Attributes:
         form: `INLINE` or `REFERENCE`.
-        alt: The alternative text as written, between `![` and `]`, with
-            `\\n` between the content of one line and the next.
+        source: The string that the alternative text is a part of.
+        start: The index in `source` at which it starts.
+        end: The index in `source` after it, or None for the end.
     """
 
     form: str
-    alt: str
+    source: str
+    start: int = field(default=0, kw_only=True)
+    end: int | None = field(default=None, kw_only=True)
+
+    @property
+    def alt(self) -> str:
+        """Give the alternative text as written.
+
+        Returns:
+            The characters between `![` and `]`, with `\\n` between the
+            content of one line and the next.
+        """
+        return self.source[self.start : self.end]
+
+    def _own(self) -> dict[str, object]:
+        # Two images are alike by their alternative text, whatever
+        # stands around it.
+        written = {"source": self.alt, "start": 0, "end": None}
+        return super()._own() | written

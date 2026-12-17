@@ -129,8 +129,14 @@ class Brackets:
         place = self._content.place(opener.start)
         children = self._content.nodes(inside, opener.text, at)
         if opener.image:
-            alt = self._content.text[opener.text : at]
-            return tree.Image(*place, form, alt, children=children)
+            return tree.Image(
+                *place,
+                form,
+                self._content.text,
+                start=opener.text,
+                end=at,
+                children=children,
+            )
         return tree.Link(*place, form, children=children)
 
     def close(self, at: int, found: list[Found]) -> int:

@@ -367,12 +367,8 @@ class NothingRecursesOverTheDepth(unittest.TestCase):
         self.assertEqual(self._depth(text), 3)
 
     def test_nested_images(self):
-        # Fewer than the others, because of an open defect: each image
-        # holds a copy of everything inside it as its alternative text,
-        # so 10,000 levels take about 300 MB.
-        depth = 2_000
-        text = "![" * depth + "a" + "](u)" * depth
-        self.assertEqual(self._depth(text), depth + 3)
+        text = "![" * self.DEPTH + "a" + "](u)" * self.DEPTH
+        self.assertEqual(self._depth(text), self.DEPTH + 3)
 
 
 class NoBytesMakeItRaise(unittest.TestCase):
