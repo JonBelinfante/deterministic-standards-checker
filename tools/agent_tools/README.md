@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1, 2, 3, 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register` and `proxy_run`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for agents 1, 2, 3, 4, 9, 10 and 11), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints` and `brief`.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -89,10 +89,10 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Purpose.** Read one task row of a delivery plan and write the brief an agent starts from, under the seven fixed headings: role, read first, do, never, done when, stop and raise, report.
 - **Why.** An agent starts with no context, so its brief is its most important input, and today the orchestrator writes it by hand each time. The same row should always give the same brief.
 - **Used by.** The orchestrator, for every task of agents 5 to 14.
-- **Command.** `brief PLAN TASK-ID --agent NAME [--out FILE]`
+- **Command.** `brief PLAN TASK-ID --agent NAME [--gate GATE]... [--jon] [--out FILE]`. The orchestrator names the gates that check the task, and gives `--jon` once Jon has answered a task that waits for Jon.
 - **Input.** A delivery plan whose task tables have the columns `ID`, `Task`, `Depends on` and `Done when` (the form of the Python plan), and whose section "Rules for every task" holds the standing rules.
 - **Output.** Markdown. "Do" is the task text; "Done when" is the row's text and the `gate` command that checks it; "Never" copies the plan's standing rules word for word; "Read first" lists `CLAUDE.md`, the plan and each file path the row names; "Report" names the schema that `report_check` holds the report to, and says that the agent's final message is only that JSON object, with no code fence or other text. No date.
-- **Refuses.** A task ID not found, or found twice. A dependency that is not marked done in the plan's status section.
+- **Refuses.** A task ID not found, or found twice. A dependency that is not marked done: a task is done when a table with the columns `ID` and `Done` has a row for it, which the orchestrator adds. A task that waits for Jon, without `--jon`. An agent with no report schema.
 - **Done when.** Tests on the real Python delivery plan: the same row gives the same bytes on every run, and a row with an unmet dependency is refused.
 
 #### 3. `report_check`: hold an agent's final report to its form
@@ -145,16 +145,16 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Why.** The orchestrator runs tasks from the plan. A missing dependency, a cycle or a task with no "done when" stalls agents or lets them finish without a gate. Checking the plan once, before any agent starts, removes that risk.
 - **Used by.** Agent 4, and the orchestrator before every phase.
 - **Command.** `plan_lint PLAN`
-- **Checks.** Unique task IDs; every dependency is a task ID, `none` or `Jon`; no cycles; every task has a non-empty "done when".
-- **Output.** The problems, and the tasks in dependency order, ties broken by ID.
-- **Done when.** Tests on the real Compose, Dockerfile and Python plans, and on plans with each fault.
+- **Checks.** Unique task IDs; every dependency is a task ID, a range of them (`A-3 to A-5`), `none` or `Jon`, so a dependency on a phase or on "all" is a problem; no cycles; every task has a non-empty "done when"; no row with the wrong number of cells.
+- **Output.** The problems, and the tasks in dependency order, ties broken by ID with numbers compared as numbers.
+- **Done when.** Tests on the real Python and Dockerfile plans, which pass, on the real Compose plan, which has a dependency cycle, a broken row and dependencies on phases, and on plans with each fault.
 
 #### 8. `touchpoints`: list the places outside a flavour's folder that name it
 
 - **Purpose.** Search the tracked files outside the flavour folders for an existing flavour's identifiers, and list each file and line. Show whether the new flavour already appears in that file, so the list doubles as a progress checklist.
 - **Why.** A new flavour must be added to 14 places outside its folder (the guide, Part B). The list was made by hand, and it changes as the repository grows. A search finds them every time.
 - **Used by.** Agents 4 and 5.
-- **Command.** `touchpoints --like EXISTING --new NEW`
+- **Command.** `touchpoints --like EXISTING [--new NEW]`. `--new` needs the new flavour's record, so the architect runs it without and the scaffolder with.
 - **Input.** The identifiers of both flavours from `flavours.json`; the file list from `git ls-files`.
 - **Output.** For each file: the lines that name the existing flavour, and whether the new one appears.
 - **Limits.** Report only. It does not edit the shared files: each is different (a tuple in Python, a list of paths in a workflow), and an agent makes each change with `tools/edit_text.py`. The GitHub tag rule is outside the repository and is always listed as a manual step for Jon.
@@ -276,13 +276,13 @@ A tool earns its place only if something specific goes wrong without it. If a to
 | Tool | Built | Run by | When | Without it |
 |---|---|---|---|---|
 | `gate` | Yes | 5, 6, 7, 10, 11, 12, 13, orchestrator | Before an agent reports, and before its work is passed on | The agent reads long test output and decides for itself that it passed |
-| `brief` | No | Orchestrator | Before starting an agent | Briefs are written by hand, and a standing rule is left out of one |
+| `brief` | Yes | Orchestrator | Before starting an agent | Briefs are written by hand, and a standing rule is left out of one |
 | `report_check` | Yes | Orchestrator | After every agent | A report omits its readings or raised items, and a question for Jon is lost |
 | `source_register` | Yes | 1, 2 | When a source is saved, and before it is cited | A source page changes, and nobody can check why a rule was made |
 | `rules_lint` | Yes | 2, 10, 11 | While drafting rules, after importing them, and at verification | A rule with no principle or fix gets in, or an agent rewords an approved text |
 | `proxy_run` | Yes | 3 | When testing candidate rules on real code | Two runs look at different hits, so a keep-or-drop decision cannot be repeated |
-| `plan_lint` | No | 4, orchestrator | When a plan is written, and before each phase | A missing dependency or a cycle is found half-way through a phase |
-| `touchpoints` | No | 4, 5 | When planning and scaffolding | One of the 14 places outside the folder is missed, for example a workflow path |
+| `plan_lint` | Yes | 4, orchestrator | When a plan is written, and before each phase | A missing dependency or a cycle is found half-way through a phase |
+| `touchpoints` | Yes | 4, 5 | When planning and scaffolding | One of the 14 places outside the folder is missed, for example a workflow path |
 | `new_flavour` | No | 5 | Once per flavour | An agent copies another flavour by hand and brings its names or rules with it |
 | `rule_skeleton` | Yes, Python layout | 10, orchestrator | Before writing a rule, and when merging a family | A rule is written but never registered, so it silently never runs |
 | `golden_lint` | Yes | Orchestrator, 11 | When samples are handed over, and at verification | A malformed sample reaches the implementer, who is blamed for failing it |
@@ -308,7 +308,7 @@ Then the trial: rebuild the Python DOC family with agents 9, 10 and 11. The Pyth
 **After the trial,** in the order of a flavour build, one stage at a time (Jon, 16 December 2026):
 
 4. **Write the standard:** `source_register`, `proxy_run`, with agents 1, 2 and 3. Built.
-5. **Design and plan:** `plan_lint`, `touchpoints`, `brief`, with agent 4.
+5. **Design and plan:** `plan_lint`, `touchpoints`, `brief`, with agent 4. Built.
 6. **Set up and build the core:** `new_flavour`, with agents 5, 6 and 7.
 7. **Sample files:** `corpus_lint`, with agent 8.
 8. **Harden, release, sign off:** `dod_evidence`, with agents 12, 13 and 14.

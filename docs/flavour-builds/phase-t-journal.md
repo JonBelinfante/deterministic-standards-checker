@@ -120,3 +120,11 @@ Changed in the live agents: the clause author takes positions and counts from th
 ### 16 December 2026 — step 3, stage 1: the standard phase
 
 Built `source_register`, `proxy_run`, agents 1 to 3 and their hook policies, and closed the check that a draft rule's sources are registered. Each agent was run in a live session and refused outside its fence. The proxy tester's detectors are code it writes and `proxy_run` executes, so its ban on the held-back files is a fence against mistakes, not a sandbox.
+
+### 17 December 2026 — step 3, stage 2: design and plan
+
+Built `plan_lint`, `touchpoints`, `brief`, agent 4 and its hook policy. The architect was run in a live session and refused outside its fence.
+
+On the existing flavours' plans, `plan_lint` passes Python and Dockerfile and fails Compose, which has a dependency cycle, a row with a bare bar in it and dependencies on whole phases. Compose's plan is left as it is. `touchpoints --like dockerfile` finds every file in the guide's hand-made checklist, and a test reads the checklist from the guide.
+
+Three points the specification had left open: a task is marked done by a row in the plan's `ID` and `Done` table; `brief` takes the gates to run and a `--jon` flag; `touchpoints` takes `--new` only once the new flavour has a record, because the architect plans before there is one.

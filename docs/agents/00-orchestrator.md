@@ -25,7 +25,7 @@ Throughout, from Jon's request to the release.
 - Collect readings and raised items, and put them to Jon one at a time, each with a recommendation. Where the flavour has a released checker, first run it on a minimal file for the open case, and show Jon the file, what the released checker reports and which option would change a released rule. An option that changes a released rule needs Jon's approval as a rule change, with a changelog entry.
 - Route rework: a failed verification goes back to the implementer, at most twice, then to Jon.
 - Merge verified families one at a time: take the family's own files, re-apply the shared files with the tools, check that no registered rule was lost and run the full suite ([merging a rule family](README.md#merging-a-rule-family)). Never resolve a conflict in a shared file by hand.
-- Keep the status section of the delivery plan current.
+- Keep the status section of the delivery plan current: a row in its `ID` and `Done` table for each finished task, which is what `brief` reads.
 - Keep the build's state file and journal current at every hand-over, and read the state file first after a compaction or in a new session ([state and journal](README.md#state-and-journal)).
 - Create the local branch `build/<flavour>` when Jon approves the start, and make a checkpoint commit on it after each hand-over passes its checks. Squash a phase's checkpoints into one commit only when Jon says so ([branches and commits](README.md#branches-and-commits)).
 
@@ -54,7 +54,7 @@ The orchestrator is the hub. Agents never talk to each other: each one's files r
 | When | Run | If it fails |
 |---|---|---|
 | Before each phase | `plan_lint PLAN` | Fix the plan before starting any agent |
-| Before starting an agent on a task | `brief PLAN TASK-ID --agent NAME` | Finish the task it depends on first |
+| Before starting an agent on a task | `brief PLAN TASK-ID --agent NAME --gate GATE...` | Finish the task it depends on first, or get Jon's answer and add `--jon` |
 | After any agent finishes | `report_check ROLE REPORT.json`, then `gate FLAVOUR ...` with that agent's gates | Send the work back; never pass it on |
 | After the corpus author finishes | `corpus_lint FLAVOUR` | Send the problems back to agent 8 |
 | After the clause author finishes | `clause_check FLAVOUR`, then `make py-clauses`, then `golden_lint FLAVOUR RULE-ID...` | Send the problems back to agent 9. Never run `make py-clauses` on a list that `clause_check` refused |

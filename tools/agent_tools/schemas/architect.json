@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "required": [
+    "task",
+    "files_changed",
+    "gates",
+    "readings",
+    "raised",
+    "decisions_for_jon",
+    "tasks",
+    "touchpoints"
+  ],
+  "properties": {
+    "task": {
+      "type": "string"
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "text",
+          "options",
+          "recommendation"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "raised": {
+      "type": "array"
+    },
+    "decisions_for_jon": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "phase",
+          "count"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "touchpoints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

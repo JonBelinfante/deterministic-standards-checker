@@ -31,6 +31,10 @@ standard input. The policies are:
                       and searches only in a flavour's docs/ or the
                       proxy set. Write and Edit only in a flavour's
                       docs/design/. Bash only to run proxy_run.
+    architect         Reads as the researcher. Write and Edit only in a
+                      flavour's docs/, and not the standard or its
+                      approved rule texts. Bash only to run plan_lint
+                      and touchpoints.
 
 The fence on Bash reads the command's text. It stops an agent that goes
 looking for an answer, and would not stop one determined to get round
@@ -89,14 +93,16 @@ VERIFIER = "verifier"
 RESEARCHER = "researcher"
 DRAFTER = "standard-drafter"
 PROXY = "proxy-tester"
-# Where each agent of the standard phase may write, under a flavour's
-# folder, and the tools it may run. A new flavour is not in
+ARCHITECT = "architect"
+# Where each agent that works before there is code may write, under a
+# flavour's folder, and the tools it may run. A new flavour is not in
 # flavours.json yet, so a flavour's folder is any top folder that is
 # not one of the repository's own.
 STANDARD_PHASE = {
     RESEARCHER: ((DOCS, DESIGN), ("source_register",)),
     DRAFTER: ((DOCS,), ("rules_lint", "source_register check")),
     PROXY: ((DOCS, DESIGN), ("proxy_run",)),
+    ARCHITECT: ((DOCS,), ("plan_lint", "touchpoints")),
 }
 NOT_FLAVOURS = (DOCS, TOOLS, "vendor", "survey")
 HIDDEN = "."
@@ -275,6 +281,10 @@ def _flavour_parts(path: Path, root: Path) -> tuple[str, ...]:
 
 
 def _phase_write(policy: str, path: Path, root: Path) -> str:
+    name = path.name.casefold()
+    approved = name == APPROVED or name.endswith(STANDARD_END)
+    if policy == ARCHITECT and approved:
+        return "the standard is approved, and you may not change it"
     allowed = STANDARD_PHASE[policy][0]
     parts = _flavour_parts(path, root)
     if parts[:len(allowed)] == allowed and len(parts) > len(allowed):

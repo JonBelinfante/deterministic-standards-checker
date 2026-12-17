@@ -41,6 +41,10 @@ VALID = {
         **COMMON, "decisions_for_jon": [], "proxy_candidates": [],
         "rules": [{"family": "DOC", "kept": 3, "narrowed": 1, "dropped": 0}],
     },
+    "architect": {
+        **COMMON, "decisions_for_jon": [], "touchpoints": ["tools/t.py"],
+        "tasks": [{"phase": "Phase 0", "count": 7}],
+    },
     "proxy-tester": {
         **COMMON, "not_proved": [],
         "rules": [{"rule": "X", "hits": 4, "recommendation": "narrow"}],

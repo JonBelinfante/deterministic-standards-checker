@@ -463,3 +463,37 @@ class ProxyTester(_Phase):
         run = TOOL + "proxy_run --detectors a.py --files b --seed 1 --sample 5"
         self.assertEqual(self.bash(run), 0)
         self.assertEqual(self.bash("python3 a.py"), 2)
+
+
+class Architect(_Phase):
+    """What the architect may do."""
+
+    policy = "architect"
+
+    def test_writes_the_design_documents(self):
+        for name in ("rust/docs/design/rust-checker-delivery-plan.md",
+                     "rust/docs/decisions/001-parser.md"):
+            self.assertEqual(self._file("Write", name), 0, name)
+
+    def test_does_not_change_the_standard(self):
+        for name in ("rust/docs/rust-standard.md",
+                     "rust/docs/Rust-Standard.md",
+                     "rust/docs/rules-approved.json"):
+            self.assertEqual(self._file("Edit", name), 2, name)
+
+    def test_writes_nowhere_else(self):
+        for name in ("rust/Makefile", "tools/agent_tools/flavours.json",
+                     "docs/new-flavour-guide.md"):
+            self.assertEqual(self._file("Write", name), 2, name)
+
+    def test_reads_the_other_flavours(self):
+        name = "python/docs/design/python-checker-delivery-plan.md"
+        self.assertEqual(self._file("Read", name), 0)
+        self.assertEqual(self._call("Read", file_path="/etc/hosts"), 2)
+
+    def test_runs_its_two_tools_only(self):
+        self.assertEqual(self.bash(TOOL + "plan_lint rust/docs/plan.md"), 0)
+        self.assertEqual(self.bash(TOOL + "touchpoints --like python"), 0)
+        for command in ("ls", TOOL + "brief a b --agent c",
+                        TOOL + "rules_lint python"):
+            self.assertEqual(self.bash(command), 2, command)

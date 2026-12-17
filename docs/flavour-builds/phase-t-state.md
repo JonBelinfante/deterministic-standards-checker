@@ -2,9 +2,9 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 3, built one stage at a time in the order of a flavour build ([tools spec](../../tools/agent_tools/README.md#order-of-building)). Stage 1, the standard phase, is done.
+**Now:** step 3, built one stage at a time in the order of a flavour build ([tools spec](../../tools/agent_tools/README.md#order-of-building)). Stages 1 (the standard phase) and 2 (design and plan) are done.
 
-**Next action:** stage 2, design and plan: `plan_lint`, `touchpoints`, `brief` and agent 4, the architect.
+**Next action:** stage 3, set up and build the core: `new_flavour` and agents 5 (scaffolder), 6 (parser builder) and 7 (facts builder).
 
 **Waiting on Jon:** nothing. The trial copy can be deleted when Jon says so.
 
@@ -22,7 +22,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | Later | Status |
 |---|---|
 | Step 2: trial on the Python DOC family | Done; bar 2 failed, loop accepted |
-| Step 3: the remaining tools, hooks and agents | Not started |
+| Step 3: the remaining tools, hooks and agents | Stages 1 and 2 of 5 done |
 
 **Blockers for the trial:** none. All were settled on 16 December 2026; what was learnt is in the journal.
 
