@@ -107,6 +107,20 @@ def _test_file(
     return {path: f"{text}\n{case}"}
 
 
+def _stub(
+    flavour: common.Flavour, rule: str, base: str
+) -> skeleton_text.Stub:
+    text = _package(flavour) / RULES_DIR / "base.py"
+    document = text.exists() and "\nclass NodeRule" in _read(text)
+    bases = skeleton_text.DOCUMENT_BASES if document else skeleton_text.BASES
+    if base not in bases:
+        message = f"the {flavour.name} rules have no base class {base}"
+        raise common.UsageError(message)
+    family, number = rule.split("-")[1:]
+    name = f"{family.capitalize()}{number}"
+    return skeleton_text.Stub(flavour.package, rule, name, base, document)
+
+
 def _create(
     flavour: common.Flavour, arguments: argparse.Namespace
 ) -> dict[Path, str]:
@@ -115,11 +129,7 @@ def _create(
     if existing:
         message = f"{rule} already has a class, in rules/{existing}.py"
         raise common.UsageError(message)
-    family, number = rule.split("-")[1:]
-    stub = skeleton_text.Stub(
-        flavour.package, rule, f"{family.capitalize()}{number}",
-        arguments.base,
-    )
+    stub = _stub(flavour, rule, arguments.base)
     module = arguments.module
     path = _package(flavour) / RULES_DIR / f"{module}.py"
     files = _registry(flavour, {module})
@@ -174,7 +184,8 @@ def _parse(
     )
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument(RULES_DIR, nargs="+", metavar="RULE-ID")
-    parser.add_argument("--base", choices=sorted(skeleton_text.BASES))
+    bases = skeleton_text.BASES.keys() | skeleton_text.DOCUMENT_BASES
+    parser.add_argument("--base", choices=sorted(bases))
     parser.add_argument("--module", metavar="NAME")
     parser.add_argument("--register", action=FLAG)
     parser.add_argument("--apply", action=FLAG)

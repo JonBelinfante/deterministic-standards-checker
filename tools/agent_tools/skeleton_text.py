@@ -8,6 +8,7 @@ from __future__ import annotations
 
 __all__ = [
     "BASES",
+    "DOCUMENT_BASES",
     "FAMILIES",
     "IMPORTED",
     "Stub",
@@ -38,37 +39,59 @@ class Stub:
         rule: The full rule identifier.
         name: The class name.
         base: The base class.
+        document: Whether the flavour's tree rules read its own
+            document tree, and not a tree from `ast`.
     """
 
     package: str
     rule: str
     name: str
     base: str
+    document: bool = False
 
+
+SOURCE_RULE = "Rule"
 
 # Each base class: its hook's parameters, and whether it needs `ast`.
 BASES = {
-    "Rule": ("check_source(self, source: Source)", False),
+    SOURCE_RULE: ("check_source(self, source: Source)", False),
     "TreeRule": ("check_tree(\n        self, tree: ast.Module, source: Source"
                  "\n    )", True),
     "TokenRule": ("check_tokens(\n        self, found: tuple[object, ...], "
                   "source: Source\n    )", False),
 }
 
+# The same, for a flavour that has its own document tree. None needs
+# `ast`; the tree classes need the flavour's `syntax.tree`.
+DOCUMENT_BASES = {
+    SOURCE_RULE: "check_source(self, source: Source)",
+    "TreeRule": ("check_tree(\n        self, document: tree.Document, "
+                 "source: Source\n    )"),
+    "NodeRule": ("check_node(\n        self,\n        node: tree.Node,\n"
+                 "        parents: tuple[tree.Node, ...],\n"
+                 "        source: Source,\n    )"),
+}
+
 
 def _imports(stub: Stub) -> list[str]:
-    needs_ast = BASES[stub.base][1]
+    needs_ast = not stub.document and BASES[stub.base][1]
     lines = ["import ast"] if needs_ast else []
-    lines.append("from typing import override")
-    return lines + [
+    lines += [
+        "from typing import override",
         "",
         f"from {stub.package}.rules import base",
         f"from {stub.package}.sources import Source",
     ]
+    if stub.document and stub.base != SOURCE_RULE:
+        lines.append(f"from {stub.package}.syntax import tree")
+    return lines
 
 
 def _class_text(stub: Stub) -> str:
-    hook = BASES[stub.base][0]
+    if stub.document:
+        hook = DOCUMENT_BASES[stub.base]
+    else:
+        hook = BASES[stub.base][0]
     return (
         f"class {stub.name}(base.{stub.base}):\n"
         f'    """{stub.rule}."""\n\n'

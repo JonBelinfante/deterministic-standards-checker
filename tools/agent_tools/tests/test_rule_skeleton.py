@@ -90,6 +90,33 @@ class ANewModule(unittest.TestCase):
         self.assertEqual(_text(self.repo, REGISTRY), START)
 
 
+class AFlavourWithADocumentTree(unittest.TestCase):
+    def setUp(self):
+        self.repo = _repository(self)
+        self.repo.write(f"{PKG}/rules/base.py", "\nclass NodeRule:\n")
+
+    def test_each_base_class_gets_its_own_hook(self):
+        for base, hook in (("TreeRule", "document: tree.Document"),
+                           ("NodeRule", "node: tree.Node")):
+            with self.subTest(base=base):
+                (self.repo.root / MODULE).unlink(missing_ok=True)
+                (self.repo.root / TESTS).unlink(missing_ok=True)
+                self.assertEqual(_create(self.repo, base=base)[0], 0)
+                text = _text(self.repo, MODULE)
+                self.assertIn(hook, text)
+                self.assertIn("from pythoncheck.syntax import tree", text)
+                self.assertNotIn("import ast", text)
+
+    def test_a_source_rule_does_not_import_the_tree(self):
+        _create(self.repo, base="Rule")
+        self.assertNotIn("import tree", _text(self.repo, MODULE))
+
+    def test_a_base_class_it_does_not_have_is_refused(self):
+        code, _, err = _create(self.repo, base="TokenRule")
+        self.assertEqual(code, 2)
+        self.assertIn("no base class TokenRule", err)
+
+
 class AnExistingModule(unittest.TestCase):
     def setUp(self):
         self.repo = _repository(self)
