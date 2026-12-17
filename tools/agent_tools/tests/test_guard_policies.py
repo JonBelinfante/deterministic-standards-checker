@@ -131,6 +131,8 @@ class RegisteringASource(test_guard._Case):
         for rest in (
             "--id spec --url https://spec.commonmark.org/0.31.2/ --file a.txt",
             "--id spec --url=http://example.org/a?b=1 --file a.txt",
+            "--id spec --url 'https://example.org/tags?per_page=3' --file a",
+            '--id spec --url "https://example.org/tags?per_page=3" --file a',
             "--id repo-gh-cli --url https://github.com/cli/cli "
             "--file toy/docs/design/sources/repo-gh-cli.txt",
         ):
@@ -145,6 +147,8 @@ class RegisteringASource(test_guard._Case):
             f"--id a {address} --file ~/notes.txt",
             f"--id a {address} --file $HOME/notes.txt",
             "--id a --url file:///etc/hosts --file a.txt",
+            "--id a --url 'https://example.org/x'/../../outside --file a",
+            "--id a --url 'https://example.org/x y' --file a.txt",
         ):
             with self.subTest(rest=rest):
                 self.assertEqual(self._add(rest), 2)
