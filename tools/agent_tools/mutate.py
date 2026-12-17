@@ -46,7 +46,7 @@ EXIT_FAILED = 1
 EXIT_USAGE = 2
 EXIT_CANNOT = 3
 SECONDS = 600
-SUPPORTED = ("python",)
+FAMILIES = "\nFAMILIES"
 TESTS = "golden_run"
 SUMMARY = "executable lines,"
 MAX_SHOWN = 500
@@ -198,11 +198,18 @@ def _examine(
     }
 
 
+def _has_families(source: Path, flavour: common.Flavour) -> bool:
+    path = source / flavour.folder / flavour.package / RULES / "registry.py"
+    text = path.read_text(encoding=ENCODING) if path.is_file() else ""
+    return FAMILIES in text
+
+
 def _reports(
     source: Path, flavour: common.Flavour, rules: list[str]
 ) -> list[dict[str, object]]:
-    if flavour.name not in SUPPORTED:
-        message = f"mutate supports only: {', '.join(SUPPORTED)}"
+    if not _has_families(source, flavour):
+        message = ("mutate supports only a flavour whose registry lists "
+                   "family modules, as Python's does")
         raise common.UsageError(message)
     found = []
     for rule in rules:

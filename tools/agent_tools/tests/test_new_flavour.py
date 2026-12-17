@@ -15,7 +15,14 @@ import sys
 import unittest
 from unittest import mock
 
-from tools.agent_tools import common, new_flavour, rule_skeleton
+from tools.agent_tools import (
+    common,
+    golden_lint,
+    golden_one,
+    mutate,
+    new_flavour,
+    rule_skeleton,
+)
 from tools.agent_tools.tests import fixtures
 
 REPOSITORY = Path(__file__).resolve().parents[3]
@@ -32,6 +39,11 @@ RECORD = {
 RULE = "TOY-LAY-001"
 ENCODING = "utf-8"
 MAKEFILE = "toy/Makefile"
+BODY = (
+    '        found = "bad" in source.text\n'
+    '        finding = base.Finding(1, 1, "the word bad")\n'
+    "        return base.Outcome(True, (finding,) if found else ())\n"
+)
 
 
 def _records() -> str:
@@ -229,10 +241,10 @@ class TheSkeletonRuns(unittest.TestCase):
         path.write_text(text, encoding=ENCODING)
         self.repo.write("toy/docs/rules-approved.json", text)
         golden = f"toy/testdata/golden/{RULE}"
-        for kind in ("pass", "fail"):
-            self.repo.write(f"{golden}/{kind}/a.toy", "a\n")
+        self.repo.write(f"{golden}/pass/a.toy", "good\n")
         self.repo.write(f"{golden}/pass/a.expected", "")
-        self.repo.write(f"{golden}/fail/a.expected", "")
+        self.repo.write(f"{golden}/fail/a.toy", "bad\n")
+        self.repo.write(f"{golden}/fail/a.expected", "1:1\n")
         self.repo.write(
             "toy/tools/clauses/lay.py",
             'CLAUSES = [("LAY-001", 0, "a line", "a", "a")]\n',
@@ -243,22 +255,39 @@ class TheSkeletonRuns(unittest.TestCase):
             with self.subTest(target=target):
                 self._make(target)
 
-    def test_rule_skeleton_fits_it(self):
-        self._add_rule()
-        self._make("py-clauses")
+    def _tool(self, tool, *arguments: str) -> int:
         flavour = common.Flavour(
             NEW, NEW, "toycheck", "python3.12", "TOY-", ".toy", True,
             ("profiles",),
         )
         with (
-            mock.patch.object(rule_skeleton, "ROOT", self.repo.root),
+            mock.patch.object(tool, "ROOT", self.repo.root),
             mock.patch.object(
                 common, "load_flavours", return_value={NEW: flavour}
             ),
             contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()) as err,
         ):
-            code = rule_skeleton.main(
-                [NEW, RULE, "--base", "Rule", "--module", "layout", "--apply"]
-            )
+            code = tool.main(list(arguments))
+        self.assertNotIn(code, (2, 3), err.getvalue())
+        return code
+
+    def test_the_rule_loop_fits_it(self):
+        self._add_rule()
+        self._make("py-clauses")
+        code = self._tool(
+            rule_skeleton,
+            NEW, RULE, "--base", "Rule", "--module", "layout", "--apply",
+        )
         self.assertEqual(code, 0)
+        path = self.folder / "toycheck" / "rules" / "layout.py"
+        text = path.read_text(encoding=ENCODING)
+        stub = "        return base.Outcome()\n"
+        self.assertIn(stub, text)
+        path.write_text(text.replace(stub, BODY), encoding=ENCODING)
         self._make("py-test")
+        self.assertEqual(self._tool(golden_lint, NEW, RULE), 0)
+        self.assertEqual(self._tool(golden_one, NEW, RULE), 0)
+        # A break may survive two samples: what matters is that mutate
+        # can read and run this flavour.
+        self.assertIn(self._tool(mutate, NEW, RULE), (0, 1))

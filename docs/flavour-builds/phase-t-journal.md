@@ -148,3 +148,7 @@ Next: stage 5, the hardener, the release engineer and the auditor.
 Built `dod_evidence`, the `release-engineer` and `dod-auditor` hook policies and agents 12, 13 and 14. Run against the Compose definition of done, `dod_evidence` ran all eight commands the document names and each passed. In live runs the release engineer was refused `git tag` and the auditor was refused a write to any other file. The release engineer's hook reads the command's text, so it also refuses harmless commands that say `tag`, such as `git tag --list`.
 
 That completes step 3 and Phase T's three steps: all 14 agents exist. Next, when Jon asks: the orchestrator's runbook, and a dry run of the whole chain before a real flavour.
+
+### 17 December 2026 — Follow-up to stages 3 to 5
+
+Running the whole rule loop on the toy flavour found that `mutate` refused any flavour not called `python`, which would have stopped the verifier on a new flavour's first family. It now checks for Python's registry layout instead. Also fixed: a half-written `flavour-record.json` crashed every agent tool, and `dod_evidence` gave exit 1 instead of 3 when a command could not run.

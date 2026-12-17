@@ -60,6 +60,13 @@ class TheGoldenSamples(unittest.TestCase):
             with self.subTest(rule=rule.rule_id):
                 self.assertTrue(path.is_file())
 
+    def test_only_a_failing_sample_expects_a_finding(self):
+        for rule in registry.all_rules():
+            for path in sorted((GOLDEN / rule.rule_id).glob(f"*/*{SUFFIX}")):
+                fails = path.parent.name == "fail"
+                with self.subTest(rule=rule.rule_id, sample=path.name):
+                    self.assertEqual(bool(_expected(path)), fails)
+
     def test_every_built_rule_gives_the_recorded_findings(self):
         for rule in registry.all_rules():
             for path in sorted((GOLDEN / rule.rule_id).glob(f"*/*{SUFFIX}")):

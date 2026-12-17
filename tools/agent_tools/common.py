@@ -81,14 +81,34 @@ class Done:
     output: str
 
 
-def _proposed(root: Path) -> dict[str, object]:
-    # A new flavour's record lives in its own docs/ until the scaffolder
-    # adds it to flavours.json, by folder name.
-    found = {}
-    for path in sorted(root.glob(PROPOSED)):
+def _flavour(name: str, record: dict[str, object]) -> Flavour:
+    return Flavour(
+        name, record["folder"], record["package"], record["interpreter"],
+        record["rule_prefix"], record["sample_suffixes"][0],
+        record["positions"], tuple(record["rule_scope_keys"]),
+        record["kind_pattern"] or "",
+    )
+
+
+def _proposal(path: Path) -> Flavour | None:
+    # A record that is half written is no flavour yet, and must not stop
+    # the tools from working on the others.
+    try:
         record = json.loads(path.read_text(encoding=ENCODING))
-        found[path.parents[2].name] = record
-    return found
+        return _flavour(path.parents[2].name, record)
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def _proposed(root: Path, recorded: set[str]) -> dict[str, Flavour]:
+    # A new flavour's record lives in its own docs/ until the scaffolder
+    # adds it to flavours.json.
+    found = [_proposal(path) for path in sorted(root.glob(PROPOSED))]
+    return {
+        flavour.name: flavour
+        for flavour in found
+        if flavour and flavour.folder not in recorded
+    }
 
 
 def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
@@ -96,8 +116,9 @@ def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
 
     A flavour that is being started is read from the record proposed in
     its `docs/design/flavour-record.json`, so that the tools for its
-    standard work before its skeleton exists. A record in flavours.json
-    wins.
+    standard work before its skeleton exists. A proposed record is left
+    out if it cannot be read, or if flavours.json already has a flavour
+    in that folder.
 
     Args:
         path: The file of records, at tools/agent_tools/ in a
@@ -106,19 +127,13 @@ def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
     Returns:
         Each flavour, by name.
     """
-    records = {
-        **_proposed(path.resolve().parents[2]),
-        **json.loads(path.read_text(encoding=ENCODING)),
+    records = json.loads(path.read_text(encoding=ENCODING))
+    flavours = {
+        name: _flavour(name, record) for name, record in records.items()
     }
-    return {
-        name: Flavour(
-            name, record["folder"], record["package"], record["interpreter"],
-            record["rule_prefix"], record["sample_suffixes"][0],
-            record["positions"], tuple(record["rule_scope_keys"]),
-            record["kind_pattern"] or "",
-        )
-        for name, record in records.items()
-    }
+    recorded = {flavour.folder for flavour in flavours.values()}
+    proposed = _proposed(path.resolve().parents[2], recorded)
+    return {**proposed, **flavours}
 
 
 def run(command: Sequence[str], cwd: Path, seconds: int) -> Done:

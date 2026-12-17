@@ -15,6 +15,7 @@ Exit codes:
     0  every command that was run passed, and every cited file exists.
     1  a command failed or a cited file is missing.
     2  an unknown flavour, or a document that cannot be read.
+    3  a command could not be run, so there is no answer for it.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ ENCODING = "utf-8"
 EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_USAGE = 2
+EXIT_CANNOT = 3
 SECONDS = 1800
 DOCUMENT = "definition-of-done.md"
 GATES = {
@@ -140,6 +142,13 @@ def _report(flavour: common.Flavour) -> dict[str, object]:
     return {COMMANDS: commands, "rows": rows, PASSED: passed and complete}
 
 
+def _exit_code(report: dict[str, object]) -> int:
+    results = report[COMMANDS].values()
+    if any(PROBLEM in result for result in results):
+        return EXIT_CANNOT
+    return EXIT_OK if report[PASSED] else EXIT_FAILED
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Gather the evidence for one flavour.
 
@@ -162,7 +171,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"dod_evidence: {error}", file=sys.stderr)
         return EXIT_USAGE
     sys.stdout.write(common.render(report))
-    return EXIT_OK if report[PASSED] else EXIT_FAILED
+    return _exit_code(report)
 
 
 if __name__ == "__main__":

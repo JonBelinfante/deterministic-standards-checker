@@ -69,6 +69,7 @@ def _repository(case: unittest.TestCase) -> fixtures.Repository:
     repo.write(f"{package}/__main__.py", MAIN_TEXT)
     repo.write(f"{package}/cli.py", CLI_TEXT)
     repo.write(f"{package}/rules/__init__.py", "")
+    repo.write(f"{package}/rules/registry.py", "\nFAMILIES = ()\n")
     repo.write(MODULE, RULE_TEXT)
     repo.write(f"{package}/data/rules.json",
                '{"rules": [{"id": "PYT-LAY-001"}]}')
@@ -141,7 +142,7 @@ class TheRefusals(unittest.TestCase):
     def test_a_flavour_it_does_not_support(self):
         code, _, err = self.repo.call("bash", "BSH-PRS-001")
         self.assertEqual(code, 2)
-        self.assertIn("supports only: python", err)
+        self.assertIn("registry lists family modules", err)
 
     def test_a_rule_with_no_module(self):
         code, _, err = self.repo.call("python", "PYT-LAY-999")

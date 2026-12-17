@@ -18,6 +18,12 @@ DOCUMENT = "toy/docs/definition-of-done.md"
 HEAD = "| ID | Evidence | Status |\n|---|---|---|\n"
 
 
+def _stopped_gate(_argv: list[str]) -> int:
+    gates = [{"gate": "test", "ran": False, "problem": "timed out"}]
+    print(json.dumps({"gates": gates}))
+    return 3
+
+
 def _fake_gate(argv: list[str]) -> int:
     name = argv[1]
     passed = name != "branch"
@@ -64,11 +70,15 @@ class TheEvidence(_Toy):
         code, report, _ = self._rows("`make py-branch`")
         self.assertEqual((code, report["passed"]), (1, False))
 
+    def test_a_gate_that_could_not_run(self):
+        self.gate.side_effect = _stopped_gate
+        self.assertEqual(self._rows("`make py-test`")[0], 3)
+
     def test_a_gate_the_flavour_does_not_have(self):
         self.gate.side_effect = None
         self.gate.return_value = 2
         code, report, _ = self._rows("`make py-docs`")
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 3)
         self.assertIn("problem", report["commands"]["make py-docs"])
 
     def test_a_command_with_no_gate_is_run_for_its_exit_code(self):
@@ -82,7 +92,8 @@ class TheEvidence(_Toy):
 
     def test_a_command_that_cannot_run(self):
         self.run_.side_effect = common.CannotRunError("timed out")
-        report = self._rows("`make py-reference`")[1]
+        code, report, _ = self._rows("`make py-reference`")
+        self.assertEqual(code, 3)
         self.assertEqual(
             report["commands"]["make py-reference"]["problem"], "timed out"
         )
@@ -96,6 +107,11 @@ class TheEvidence(_Toy):
 
     def test_a_cited_file_that_exists(self):
         report = self._rows("`tests/test_cli.py` and `test_cli`")[1]
+        self.assertEqual(report["rows"][0]["missing"], [])
+
+    def test_a_cited_file_inside_the_plugin(self):
+        self.repo.write("toy/plugin/bin/check.py", "")
+        report = self._rows("`bin/check.py`")[1]
         self.assertEqual(report["rows"][0]["missing"], [])
 
     def test_a_cited_file_that_does_not_exist(self):

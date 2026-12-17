@@ -39,7 +39,11 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 
 **To remember for step 3:**
 
-- `plan.py` reads a bar escaped in a table cell and `common.tables` does not. `dod_evidence` (stage 5) is specified to read its tables with `common`.
 - `new_flavour` copies from Python, not Compose. A record for a flavour that is being started is read from `<folder>/docs/design/flavour-record.json` until the scaffolder adds it to `flavours.json`.
+
+**For the first real flavour:**
+
+- `gate FLAVOUR docs` is in the implementer's gate list and fails on a new skeleton: the copied `standard_docs` tool needs the standard with its generated rule tables. The delivery plan must make it work before the first rule family.
+- `tools/test_drift.py` compares only the four existing flavours, so it passes for a new one without comparing anything. Neither the scaffolder nor the release engineer is told to add the new flavour to it.
 
 **Branch:** `feature/agent-tools-foundation`, branched from `docs/agent-design`. Neither is pushed.

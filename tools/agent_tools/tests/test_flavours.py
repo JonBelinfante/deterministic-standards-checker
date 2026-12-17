@@ -76,22 +76,33 @@ class AProposedRecord(unittest.TestCase):
         root = Path(folder.name)
         self.file = root / "tools" / "agent_tools" / "flavours.json"
         self.file.parent.mkdir(parents=True)
-        record = json.dumps(RECORDS["python"])
-        proposed = root / "toy" / "docs" / "design" / "flavour-record.json"
-        proposed.parent.mkdir(parents=True)
-        proposed.write_text(record, encoding="utf-8")
+        self.proposed = root / "toy" / "docs" / "design"
+        self.proposed.mkdir(parents=True)
+        self.record = {**RECORDS["python"], "folder": "toy"}
+        self._propose(json.dumps(self.record))
+
+    def _propose(self, text: str) -> None:
+        path = self.proposed / "flavour-record.json"
+        path.write_text(text, encoding="utf-8")
 
     def _load(self, records: dict[str, object]) -> dict[str, object]:
         self.file.write_text(json.dumps(records), encoding="utf-8")
         return common.load_flavours(self.file)
 
     def test_it_is_read_by_its_folder_name(self):
-        self.assertIn("toy", self._load({}))
+        self.assertEqual(sorted(self._load({})), ["toy"])
 
-    def test_a_record_in_flavours_json_wins(self):
-        other = {**RECORDS["python"], "package": "othercheck"}
-        self.assertEqual(self._load({"toy": other})["toy"].package,
-                         "othercheck")
+    def test_it_is_left_out_once_its_folder_is_recorded(self):
+        found = self._load({"another-name": self.record})
+        self.assertEqual(sorted(found), ["another-name"])
+
+    def test_it_is_left_out_while_it_cannot_be_read(self):
+        short = {**self.record, "sample_suffixes": []}
+        texts = ("{", "[]", "{}", json.dumps(short))
+        for text in texts:
+            with self.subTest(text=text):
+                self._propose(text)
+                self.assertEqual(self._load({}), {})
 
 
 class TheLoader(unittest.TestCase):
