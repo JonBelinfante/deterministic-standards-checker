@@ -29,3 +29,9 @@ Next: the proxy tester on nine rules, then a revision. Nothing needed from Jon.
 Nine rules tried on the 70 proxy files: eight recommended keep, FILE-003 not exercised. Tables, raw HTML and second titles in templates flag text a reader would accept, which is Jon's cost to accept. The throwaway detector scripts are kept out of git, in `.agent/proxy/markdown/` (snag 5).
 
 Next: the drafter revises the standard, then Jon's approval. Nothing needed from Jon yet.
+
+### 17 December 2026 — Standard revised
+
+Draft 2: the same 17 rules, with three fix texts extended and templates and licence files proposed as out of scope. The first hand-over report failed `report_check` (gates as strings) and passed after one message to the drafter.
+
+Next: Jon approves the standard, one decision at a time.

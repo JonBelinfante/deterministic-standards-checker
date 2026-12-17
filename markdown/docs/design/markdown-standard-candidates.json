@@ -85,7 +85,7 @@
       "principles": ["P2", "P5"],
       "text": "No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML.",
       "why": "HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver.",
-      "fix": "Write it in Markdown: an image as `![description](path.png)`, a line break as a backslash at the end of the line. Delete comments, and put any note for the reader in the text.",
+      "fix": "Write it in Markdown: an image as `![description](path.png)`, a link as `[text](https://example.com)`, a line break as a backslash at the end of the line, and a key by its name in the text, as in Ctrl+C. Markdown cannot centre an image or fold a section away, so leave the image uncentred and the section open. Delete comments, tool markers included: put a note for the reader in the text, and a note for editors in the project's contributing guide.",
       "decidable": true,
       "sources": ["google-docguide-style", "markdownlint-rules", "markdownlint-readme", "commonmark-changelog"]
     },
@@ -107,7 +107,7 @@
       "principles": ["P2", "P4"],
       "text": "No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `|`, whose cells, separated by `|`, are each one or more `-` with an optional `:` at either end and optional spaces around, and which has as many cells as the line before it. A `|` at the start or end of a line does not begin a cell.",
       "why": "CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents.",
-      "fix": "Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`.",
+      "fix": "Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`. For three or more columns, give each row an item that names it and, indented two spaces under it, one nested item for each other column, for example `- Command: apt install curl`.",
       "decidable": true,
       "sources": ["gfm-spec", "commonmark-spec-0.31.2"]
     },
@@ -118,7 +118,7 @@
       "principles": ["P3"],
       "text": "The first block of the file is a level-1 heading. An empty file, or one of blank lines only, fails.",
       "why": "A title tells the reader at once what the document is, and renderers and indexes take it as the page title.",
-      "fix": "Start the file with `# ` and a title naming what the document is.",
+      "fix": "Start the file with `# ` and a title naming what the document is, above any logo or badges.",
       "decidable": true,
       "sources": ["google-docguide-style", "markdownlint-rules"]
     },

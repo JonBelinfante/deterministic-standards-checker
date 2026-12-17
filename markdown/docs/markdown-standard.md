@@ -17,7 +17,7 @@
 
 <!-- tocstop -->
 
-Status: **draft 1, 17 December 2026. Not approved.** This is a dry run on a throwaway flavour. There are 17 draft rules in 4 families. Jon has decided the names (package `markdowncheck`, prefix `MKD-`, suffix `.md`) and Python 3.12, and nothing else; every other choice rests on a recommendation in [markdown-standard-decisions.md](design/markdown-standard-decisions.md), cited here by its letter and number (A1, B3, C5). The reasons for each rule, and the rules dropped, are in [markdown-standard-rule-families.md](design/markdown-standard-rule-families.md). Owner and approver: Jon Belinfante.
+Status: **draft 2, 17 December 2026, revised after the [proxy test](design/markdown-standard-proxy-test.md). Not approved.** This is a dry run on a throwaway flavour. There are 17 draft rules in 4 families. Jon has decided the names (package `markdowncheck`, prefix `MKD-`, suffix `.md`), Python 3.12 and a small scope, and nothing else; every other choice rests on a recommendation in [markdown-standard-decisions.md](design/markdown-standard-decisions.md), cited here by its letter and number (A1, B3, C5). Four rules flagged acceptable text in the proxy test and are kept here only on recommendation B12, which departs from the Python flavour's bar: DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002. The two HEAD rules are kept only if A10 puts templates and licences out of scope. The reasons for each rule, and the rules dropped, are in [markdown-standard-rule-families.md](design/markdown-standard-rule-families.md). Owner and approver: Jon Belinfante.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 
@@ -33,6 +33,8 @@ Baseline: CommonMark 0.31.2, narrowed (A1). The checker runs on Python 3.12 or l
 | Name the language of each code block, mark bullets with `-`, describe each image, and write URLs as links | BODY-001 to BODY-004 |
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding. There is one kind of Markdown file, and nothing in a file declares a kind (A4).
+
+**What this standard is for (A10, not decided).** It judges documents a project writes: READMEs, guides, changelogs and documentation pages. A `.md` file that is a form another tool fills in, such as an issue or pull-request template, or text copied verbatim from elsewhere, such as a `LICENSE.md`, is not a document in this sense, and a caller does not give it to this checker. The caller chooses the files; the checker never reads a file's name to decide whether a rule applies.
 
 **Applicability.** A rule applies only where the file has something for it to check. A rule with nothing to check is *not applicable*: it produces no finding and cannot fail the file. HEAD-001 always applies to a UTF-8 file, because it requires a title. A byte order mark is reported by FILE-001 alone, and the other rules judge the file as if it were absent. A file that is not UTF-8 is judged by FILE-001 and FILE-002 only, and every other rule is not applicable to it (A7). Nothing a file says can switch a rule off.
 
@@ -52,7 +54,7 @@ Baseline: CommonMark 0.31.2, narrowed (A1). The checker runs on Python 3.12 or l
 
 ## How findings are reported
 
-These are decisions C1 to C14. Samples and code follow them exactly.
+These are decisions C1 to C15, none of them yet taken by Jon. Samples and code follow them exactly.
 
 **Position.** A finding has a line and a column, both counted from 1.
 
@@ -73,6 +75,8 @@ These are decisions C1 to C14. Samples and code follow them exactly.
 | HEAD-001 | Once per file | The first block, or 1:1 if the file has none (C11) |
 | HEAD-002, HEAD-004 | Once per later heading | Each level-1 heading after the first; each repeat after the first heading of that text (C12) |
 | BODY-002 | Once per list | The first item's marker (C13) |
+
+**One construct, several rules.** Each rule reports its own faults and no rule skips a construct because another rule bans it (C15). An HTML comment before the title is a DIALECT-003 finding and a HEAD-001 finding; a URL written as the text of an `<a>` link is a DIALECT-003 finding for each tag and a BODY-004 finding for the URL. An opening and a closing tag are two inline HTML elements, so two DIALECT-003 findings (C10).
 
 Findings are sorted by the shared verdict contract, not by this standard (C14).
 
@@ -125,9 +129,9 @@ The constructs outside the narrowed dialect. Each is banned by name, so that a f
 |---|---|---|---|---|
 | DIALECT-001 | Every heading is an ATX heading, written with one to six `#` characters. No setext heading (text underlined with `=` or `-`). | One form is one way to write a heading. A setext underline of `-` looks like a thematic break or the start of a list, so the reader must know CommonMark's order of precedence to see that it is a heading. | Write one `#` per level and a space before the heading text, for example `## Install`, and delete the underline. | P4, P5 |
 | DIALECT-002 | Every code block is fenced with backticks. No indented code block as CommonMark defines it (four or more spaces of indentation beyond those of its container, never interrupting a paragraph), and no fence of tildes. | An indented code block is made by indentation alone, which also nests list content, so a reader cannot tell code from text by looking, and it cannot name its language. One fence character is one way to write a fence. | Fence the code with three backticks and name its language on the opening fence, as in ```` ```python ````. | P2, P4 |
-| DIALECT-003 | No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML. | HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver. | Write it in Markdown: an image as `![description](path.png)`, a line break as a backslash at the end of the line. Delete comments, and put any note for the reader in the text. | P2, P5 |
+| DIALECT-003 | No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML. | HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver. | Write it in Markdown: an image as `![description](path.png)`, a link as `[text](https://example.com)`, a line break as a backslash at the end of the line, and a key by its name in the text, as in Ctrl+C. Markdown cannot centre an image or fold a section away, so leave the image uncentred and the section open. Delete comments, tool markers included: put a note for the reader in the text, and a note for editors in the project's contributing guide. | P2, P5 |
 | DIALECT-004 | No link reference definition (`[label]: destination`), so no reference link or reference image: every link and image is written inline. | Whether `[text][label]` is a link depends on a definition that may be anywhere in the file, matched after Unicode case folding, so the reader must search for it, and its meaning can change with the Unicode version. | Write each link inline, as `[text](https://example.com/page)`, and delete the definition. | P3, P6 |
-| DIALECT-005 | No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `\|`, whose cells, separated by `\|`, are each one or more `-` with an optional `:` at either end and optional spaces around, and which has as many cells as the line before it. A `\|` at the start or end of a line does not begin a cell. | CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents. | Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`. | P2, P4 |
+| DIALECT-005 | No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `\|`, whose cells, separated by `\|`, are each one or more `-` with an optional `:` at either end and optional spaces around, and which has as many cells as the line before it. A `\|` at the start or end of a line does not begin a cell. | CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents. | Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`. For three or more columns, give each row an item that names it and, indented two spaces under it, one nested item for each other column, for example `- Command: apt install curl`. | P2, P4 |
 <!-- rules:end DIALECT -->
 
 ## 4. Headings (HEAD rules)
@@ -137,7 +141,7 @@ One title, and an outline a reader can follow.
 <!-- rules:begin HEAD -->
 | ID | Rule | Why | How to fix | Principle |
 |---|---|---|---|---|
-| HEAD-001 | The first block of the file is a level-1 heading. An empty file, or one of blank lines only, fails. | A title tells the reader at once what the document is, and renderers and indexes take it as the page title. | Start the file with `# ` and a title naming what the document is. | P3 |
+| HEAD-001 | The first block of the file is a level-1 heading. An empty file, or one of blank lines only, fails. | A title tells the reader at once what the document is, and renderers and indexes take it as the page title. | Start the file with `# ` and a title naming what the document is, above any logo or badges. | P3 |
 | HEAD-002 | The file has at most one level-1 heading. | A document has one title. A second level-1 heading gives the outline two roots, as if two documents shared one file. | Make every heading after the title level 2 or deeper, or split the file in two. | P3, P4 |
 | HEAD-003 | Each heading after the first is at most one level deeper than the heading before it. | A skipped level leaves a section with no parent in the outline, so the reader cannot tell where it belongs. | Use the next level down, for example `###` under `##`. | P3 |
 | HEAD-004 | No two headings of the same level under the same parent heading have the same heading text. The text is compared exactly as written, with no change of letter case. | Two sections with one name under one parent cannot be told apart in an outline or in a link to the section. | Name each section for what it holds, for example `## Install on Linux` and `## Install on macOS`. | P3 |
@@ -158,11 +162,22 @@ Code blocks, lists, images and links.
 
 ## Not tested on real code
 
-No proxy test has run yet, so every rule is untested on real code. The proxy candidates, the rules most likely to flag acceptable documentation, are DIALECT-003, DIALECT-004, DIALECT-005, HEAD-001, HEAD-002, HEAD-004, BODY-001, BODY-004 and FILE-003. After the proxy test this section will list only the rules the proxy set could not exercise.
+The [proxy test](design/markdown-standard-proxy-test.md) of 17 December 2026 tried nine rules on 70 files from three projects (fzf, httpx, starlette) with rough detectors, before any checker exists. The held-back files were not used.
+
+Not tested on real code:
+
+- **FILE-003.** The proxy set had no tab outside a fence and none inside one, so neither the rule nor its narrowing for fenced code was exercised.
+- **FILE-001, FILE-002, FILE-004, DIALECT-001, DIALECT-002, HEAD-003, BODY-002 and BODY-003.** They were not proxy candidates and were not tried.
+
+Tried, with a gap:
+
+- **HEAD-002.** Its two hits were pull-request templates (A10). Its named risk, a changelog with a level-1 heading for each release, was not met.
+- **HEAD-004.** No hit. It did not flag changelogs that repeat `### Added` under each release, but it was not shown to catch a real pair of sibling sections with one name.
+- **BODY-001.** A fence inside an mkdocs admonition (`!!! note` with content indented four spaces) is not a CommonMark fence, and the detector may not have seen such fences.
 
 ## Open questions
 
-Every choice in [markdown-standard-decisions.md](design/markdown-standard-decisions.md) is open except A3 (Python 3.12, decided by Jon). The Product Requirements Document (PRD) names no Markdown flavour; the amendment it would need is drafted in [markdown-prd-amendment-draft.md](design/markdown-prd-amendment-draft.md) (A2).
+Every choice in [markdown-standard-decisions.md](design/markdown-standard-decisions.md) is open except A3 (Python 3.12) and the small scope, both decided by Jon. The first to settle is B12: whether DIALECT-003, DIALECT-005, HEAD-001 and HEAD-002 are kept although the proxy test found them flagging acceptable text. The Product Requirements Document (PRD) names no Markdown flavour; the amendment it would need is drafted in [markdown-prd-amendment-draft.md](design/markdown-prd-amendment-draft.md) (A2).
 
 P7 and P8 are served by no rule, and P6 by one. A Markdown file holds no configuration and leaves no run trail, so this is expected, not a gap.
 
@@ -184,3 +199,4 @@ The count is the number of draft rules that cite each principle.
 ## Version history
 
 - **Draft 1** (17 December 2026): 17 draft rules in 4 families, for Jon's decisions and the proxy test. Not approved.
+- **Draft 2** (17 December 2026): revised after the proxy test. No rule dropped or narrowed. The fixes of DIALECT-003 (keys, centred images, tool markers, notes for editors), DIALECT-005 (three or more columns) and HEAD-001 (a title above the logo) now say what to do in the cases the test met. Added: the scope statement (A10), the reporting of one construct under several rules (C15), and the rules not tested on real code. Not approved.

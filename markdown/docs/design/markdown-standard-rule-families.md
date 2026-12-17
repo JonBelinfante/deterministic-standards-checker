@@ -1,6 +1,6 @@
 # Markdown standard: draft rule families
 
-Status: **draft 1, 17 December 2026. Not approved.** This is a dry run on a throwaway flavour, to prove the method of building a flavour with agents. Jon has decided the names (`markdowncheck`, `MKD-`, `.md`) and Python 3.12, and nothing else. Every other choice below rests on a recommendation in [markdown-standard-decisions.md](markdown-standard-decisions.md), and says which. The candidates, in the shape of `rules.json` with `decidable` and `sources`, are in [markdown-standard-candidates.json](markdown-standard-candidates.json), and `rules_lint --draft` passes on them. The draft standard is [../markdown-standard.md](../markdown-standard.md).
+Status: **draft 2, 17 December 2026, revised after the [proxy test](markdown-standard-proxy-test.md). Not approved.** This is a dry run on a throwaway flavour, to prove the method of building a flavour with agents. Jon has decided the names (`markdowncheck`, `MKD-`, `.md`), Python 3.12 and a small scope, and nothing else. What the proxy test changed, and why the other rules stand, is in [Proxy candidates](#proxy-candidates). Every other choice below rests on a recommendation in [markdown-standard-decisions.md](markdown-standard-decisions.md), and says which. The candidates, in the shape of `rules.json` with `decidable` and `sources`, are in [markdown-standard-candidates.json](markdown-standard-candidates.json), and `rules_lint --draft` passes on them. The draft standard is [../markdown-standard.md](../markdown-standard.md).
 
 Sources are cited by their ID in [sources.json](sources.json); each saved copy is a summary in `sources/<id>.txt`. markdownlint codes (MD001 and so on) are cited as identifiers only; no rule text is copied.
 
@@ -108,20 +108,24 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 
 ## Proxy candidates
 
-The rules most likely to flag acceptable documentation, for the proxy tester to try on the proxy set (fzf, httpx, starlette) before Jon approves:
+The rules most likely to flag acceptable documentation were tried on the proxy set (70 files from fzf, httpx and starlette) on 17 December 2026; the [report](markdown-standard-proxy-test.md) has the method and evidence. "Read" is the number of hits read, and how many of them were acceptable text, where the fix loses something the writer needs. No hit read was a misfire.
 
-| Rule | What might be acceptable and still flagged |
-|---|---|
-| DIALECT-003 | Centred logos, badges and `<details>` blocks in READMEs; `<!-- toc -->` markers |
-| DIALECT-004 | Badge rows and long URLs written as reference links |
-| DIALECT-005 | Option and compatibility tables in documentation |
-| HEAD-001 | `LICENSE.md`, issue and pull-request templates, and files with front matter |
-| HEAD-002 | Changelogs that give each release a level-1 heading |
-| HEAD-004 | Sibling headings repeated on purpose, after the narrowing to siblings |
-| BODY-001 | Fences of shell sessions or output with no language |
-| BODY-004 | URLs written as examples in running text |
-| FILE-003 | Tabs outside fences, to confirm the narrowing holds |
+| Rule | What might be acceptable and still flagged | Hits, read, acceptable | Outcome in draft 2, and why |
+|---|---|---|---|
+| DIALECT-003 | Centred logos, badges and `<details>` blocks in READMEs; `<!-- toc -->` markers | 176, 20, 8 | **Kept on recommendation B12; fix extended.** The acceptable hits are centred logos and badges, `<kbd>` and table-of-contents markers: things the dialect cannot say, not misjudgements. No narrowing removes all three kinds (B2). The fix now says what to write for each. |
+| DIALECT-004 | Badge rows and long URLs written as reference links | 46, 20, 0 | **Kept.** Every definition read writes inline with no loss. |
+| DIALECT-005 | Option and compatibility tables in documentation | 15, 15, 6 | **Kept on recommendation B12; fix extended.** All 15 are real tables. The 6 acceptable ones have three or four columns, and a wide table renders two ways just as a narrow one does, so no narrowing keeps the reason (B1). The fix now says what to write for three or more columns. |
+| HEAD-001 | `LICENSE.md`, issue and pull-request templates, and files with front matter | 42, 20, 1 | **Kept on recommendation B12, only if A10 goes as recommended; fix extended.** The one acceptable hit is an issue template, and the `LICENSE.md` files read outside the sample are copied legal text: both out of scope under A10. Narrowing for pages titled by mkdocs navigation would also pass READMEs with no title (B13). The fix now says to put the title above any logo or badges, a case met in two files. |
+| HEAD-002 | Changelogs that give each release a level-1 heading | 2, 2, 2 | **Kept on recommendation B12, only if A10 goes as recommended.** Both hits are pull-request templates. If A10 does not, the Python bar applies and the rule is dropped. |
+| HEAD-004 | Sibling headings repeated on purpose, after the narrowing to siblings | 0 | **Kept.** The narrowing held: changelogs that repeat `### Added` under each release were not flagged. |
+| BODY-001 | Fences of shell sessions or output with no language | 13, 13, 0 | **Kept.** Every hit takes `sh`, `python` or `text` with no loss. |
+| BODY-004 | URLs written as examples in running text | 47, 20, 0 | **Kept.** 4 of the 47 are the text of an HTML link, a second finding on a file that fails DIALECT-003 (C15). |
+| FILE-003 | Tabs outside fences, to confirm the narrowing holds | 0 | **Kept, not tested.** No tab inside or outside a fence in the proxy set. |
+
+Nothing was dropped or narrowed on this evidence, because no rule misjudged the text it read: every acceptable hit was either a cost of the dialect that B1 and B2 already state, or a file that is not a document (A10). Under the Python flavour's bar (Python decision A5) DIALECT-003, DIALECT-005 and HEAD-002 would not pass, nor would HEAD-001 unless A10 puts templates and licences out of scope; B12 asks Jon whether that bar applies here.
 
 ## Not tested on real code
 
-No proxy test has run yet, so every rule is untested on real code. After the proxy test this section will list only the rules the proxy set could not exercise.
+- **FILE-003:** not exercised by the proxy set, so neither the rule nor its narrowing for fenced code is tested.
+- **FILE-001, FILE-002, FILE-004, DIALECT-001, DIALECT-002, HEAD-003, BODY-002, BODY-003:** not proxy candidates, and not tried.
+- **Tried with a gap:** HEAD-002 did not meet a changelog with a level-1 heading for each release; HEAD-004 was not shown to catch a real pair of sibling sections with one name; BODY-001 may not have seen fences inside mkdocs admonitions.

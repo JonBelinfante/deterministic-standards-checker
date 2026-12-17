@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** S, the standard.
-**Next action:** standard drafter, revise after the proxy test.
-**Waiting on Jon:** nothing.
+**Next action:** put the standard's open decisions to Jon one at a time (B12 first), then the PRD change as its own question, then the drafter writes up the approved standard.
+**Waiting on Jon:** approval of the standard (draft 2).
 
 ## Jon's decisions so far
 
@@ -26,6 +26,7 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 | 1 Researcher | 147,380 | 2, both for the hook | 28 sources registered and checked; 5 repositories proposed |
 | 2 Standard drafter, draft | 231,160 | 0 | 17 draft rules in 4 families; 13 minutes |
 | 3 Proxy tester | 203,304 | 0 | 9 rules tried: 8 keep, 1 not tested; 11 minutes |
+| 2 Standard drafter, revise | 93,681 plus a format fix | 1, a malformed report | 17 rules unchanged, 3 fix texts extended |
 
 Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 
