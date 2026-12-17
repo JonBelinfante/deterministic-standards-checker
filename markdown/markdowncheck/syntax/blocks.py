@@ -17,7 +17,7 @@ is tried before step 2 and a list item between steps 2 and 3. The
 inlines of headings and paragraphs are not read here.
 """
 
-__all__ = ["Leaves", "parse"]
+__all__ = ["Leaves", "lines_of", "parse"]
 
 from markdowncheck.syntax import (
     atx,
@@ -53,6 +53,15 @@ class Leaves:
             True when the next line of text would continue a paragraph.
         """
         return self._paragraph is not None
+
+    @property
+    def empty(self) -> bool:
+        """Whether no block has started.
+
+        Returns:
+            True until a line has started a block, open or ended.
+        """
+        return not (self._blocks or self._leaf or self._paragraph)
 
     def _end(self) -> None:
         if self._paragraph is not None:
@@ -102,21 +111,27 @@ class Leaves:
             self._end()
         return taken
 
-    def starts(self, cursor: Cursor) -> bool:
+    def starts(self, cursor: Cursor, *, maybe_lazy: bool = False) -> bool:
         """Start a block that comes before a list item in precedence.
 
         Args:
             cursor: A line that no open code or HTML block took.
+            maybe_lazy: True when a paragraph is open in a container
+                that the line did not continue, so that the line would
+                be a lazy line of it if it started nothing. Like a line
+                of an open paragraph, it cannot start an HTML block
+                under condition 7.
 
         Returns:
             True when the line started a block, and nothing more is to
             be done with it.
         """
+        in_paragraph = self.in_paragraph or maybe_lazy
         return (
             self._add(atx.heading(cursor))
             or self._open(fences.opening(cursor))
             or self._open(
-                html_blocks.opening(cursor, in_paragraph=self.in_paragraph)
+                html_blocks.opening(cursor, in_paragraph=in_paragraph)
             )
             or self._underline(cursor)
             or self._add(thematic.thematic_break(cursor))
@@ -157,7 +172,7 @@ class Leaves:
         return tuple(self._blocks)
 
 
-def _lines(text: str) -> list[str]:
+def lines_of(text: str) -> list[str]:
     """Split a text into its lines, at LF only.
 
     Args:
@@ -182,6 +197,6 @@ def parse(text: str) -> tree.Document:
         The document, whose children are its leaf blocks.
     """
     leaves = Leaves()
-    for number, line in enumerate(_lines(text), start=1):
+    for number, line in enumerate(lines_of(text), start=1):
         leaves.feed(Cursor(number, line))
     return tree.Document(1, 1, children=leaves.close())

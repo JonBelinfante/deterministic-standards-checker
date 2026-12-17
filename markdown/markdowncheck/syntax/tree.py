@@ -62,11 +62,15 @@ class Line:
         column: The column of the file at which `text` starts.
         text: The characters of the line from `column`, as written, with
             no tab expanded and no line ending.
+        split_tab: True when `text` starts with a tab of which only the
+            later columns belong to the content: the columns before them
+            were read as the indentation of a container or of the block.
     """
 
     line: int
     column: int
     text: str
+    split_tab: bool = False
 
 
 @dataclass(frozen=True, eq=False, repr=False)

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 __all__ = ["Cursor"]
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from markdowncheck.syntax import ascii as chars
 from markdowncheck.syntax import tree
@@ -47,12 +47,16 @@ class Cursor:
         offset: The index in `text` of the first character not yet read.
             A tab that has been read in part is not yet read.
         column: The column reached, tabs expanded, counted from 0.
+        split: True when the character at `offset` is a tab that has
+            been read in part. It follows from the other attributes, so
+            it takes no part in a comparison.
     """
 
     line: int
     text: str
     offset: int = 0
     column: int = 0
+    split: bool = field(default=False, compare=False)
 
     def indent(self) -> tuple[int, int]:
         """Measure the spaces and tabs from here.
@@ -105,8 +109,10 @@ class Cursor:
                 break
             following = _after(character, column)
             if following > limit:
-                return Cursor(self.line, self.text, at, limit)
+                return Cursor(self.line, self.text, at, limit, split=True)
             at, column = at + 1, following
+        if column == self.column:
+            return self
         return Cursor(self.line, self.text, at, column)
 
     def remainder(self) -> tree.Line:
@@ -116,4 +122,5 @@ class Cursor:
             The characters from `offset`, with the column of the file at
             which they start.
         """
-        return tree.Line(self.line, self.offset + 1, self.text[self.offset :])
+        rest = self.text[self.offset :]
+        return tree.Line(self.line, self.offset + 1, rest, self.split)

@@ -12,7 +12,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 ## Readings
 
-- MKD-FILE-003, open, before the FILE clause author: a tab only partly used as a fenced block's indentation. Recommended: it is content, so FILE-003 does not report it (as built).
+- MKD-FILE-003, open, before the FILE clause author: a tab only partly used as a fenced block's indentation. The two parser tasks disagree: P-3 recommended content (not reported), P-4 recommends reporting it, because a split tab is exactly the tab the rule's Why is about. Orchestrator recommends P-4's. Also covers a tab split by a block quote marker. The parser records `Line.split_tab`, so either works.
 - MKD-DIALECT-002 (C3), open, before the DIALECT clause author: column of an indented code block whose first line has six spaces. Recommended: 7, the first character that is not a space or tab (as built).
 - MKD-HEAD-004, open, before the HEAD clause author: heading text of a multi-line setext heading keeps trailing spaces on inner lines. Recommended: keep as written (A5, as built).
 - HTML block condition 7, `</pre>` alone on a line: not for Jon yet. To settle against cmark and the full spec at V-1.

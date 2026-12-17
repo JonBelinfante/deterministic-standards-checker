@@ -23,7 +23,11 @@ def thematic_break(cursor: Cursor) -> tree.ThematicBreak | None:
     if at is None:
         return None
     mark = cursor.text[at : at + 1]
+    # A line is tried once for each container that opens on it, so the
+    # rest of the line is read only when a mark is here.
+    if mark not in _MARKS:
+        return None
     marks = cursor.text[at:].replace(" ", "").replace("\t", "")
-    if mark not in _MARKS or len(marks) < MINIMUM or marks.strip(mark):
+    if len(marks) < MINIMUM or marks.strip(mark):
         return None
     return tree.ThematicBreak(cursor.line, at + 1)
