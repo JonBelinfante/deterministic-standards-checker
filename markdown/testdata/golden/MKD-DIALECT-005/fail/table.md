@@ -1,0 +1,3 @@
+| OS | Supported |
+|----|-----------|
+| Linux | yes |

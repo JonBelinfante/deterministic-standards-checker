@@ -1,0 +1,17 @@
+{
+  "pass/not_utf8_lf.md": "636166e90a",
+  "pass/bom_lf.md": "efbbbf61620a",
+  "fail/crlf.md": "61620d0a63640d0a",
+  "fail/cr_alone.md": "610d620a",
+  "fail/cr_only_endings.md": "610d620d630d",
+  "fail/mixed_endings.md": "61620a63640d0a",
+  "fail/first_cr_only.md": "610a620d0a630d0a",
+  "fail/cr_in_fenced_code.md": "6060600a610d0a6060600a",
+  "fail/cr_first_byte.md": "0d0a610a",
+  "fail/cr_last_byte.md": "610a620d",
+  "fail/code_point_column.md": "636166c3a90d0a",
+  "fail/not_utf8_crlf.md": "636166e90d0a",
+  "fail/not_utf8_byte_column.md": "c3a9e90d0a",
+  "fail/bom_crlf.md": "efbbbf61620d0a",
+  "fail/not_utf8_bom_column.md": "efbbbf61e90d0a"
+}

@@ -1,0 +1,14 @@
+1	Every code block is fenced with backticks; an indented code block beside a backtick fence is reported.	backtick_fence	fenced_and_indented
+2	Four spaces of indentation make an indented code block, reported at its first character after the indentation; three spaces do not.	three_spaces	four_spaces
+3	An indented code block whose first line has six spaces is reported at column 7.	six_spaces_after_paragraph	six_spaces
+4	An indented code block never interrupts a paragraph: four spaces directly after a paragraph line continue it.	four_spaces_after_paragraph	four_spaces_after_blank_line
+5	Only a paragraph is protected: four spaces directly after a heading make an indented code block.	three_spaces_after_heading	four_spaces_after_heading
+6	Indentation is counted beyond the container: in a list item four further spaces make a code block, and two do not.	list_item_four_spaces	list_item_six_spaces
+7	In a block quote, four spaces beyond the marker and its optional space make a code block.	block_quote_three_spaces	block_quote_four_spaces
+8	Indentation is as CommonMark counts it: a tab at the start of a line reaches the next tab stop of four, so it makes an indented code block.	tab_after_paragraph	tab_indented
+9	One indented code block is one finding, blank lines inside it included.	two_backtick_fences	indented_blank_line_inside
+10	Indented lines inside a backtick fence are its content; each separate indented code block is one finding.	indented_inside_fence	two_indented_blocks
+11	No fence of tildes: three tildes open a fence, reported at its first tilde; two do not.	two_tildes	tilde_fence
+12	A tilde fence indented up to three spaces is reported at its first tilde; tildes inside a backtick fence are content.	tildes_inside_backtick_fence	tilde_fence_indented
+13	A tilde fence that is never closed is still a tilde fence.	unclosed_backtick_fence	unclosed_tilde_fence
+14	A tilde fence in a list item is reported at its first tilde, after the list marker.	list_item_backtick_fence	list_item_tilde_fence

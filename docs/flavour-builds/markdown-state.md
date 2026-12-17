@@ -20,9 +20,19 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - HTML block condition 7, `</pre>` alone on a line: not for Jon yet. To settle against cmark and the full spec at V-1.
 - MKD-FILE-002, **answered by Jon, 17 December 2026**: in a file that is not UTF-8, the column of the first CR counts each byte as one column.
 - MKD-DIALECT-005, **answered by Jon, 17 December 2026**: a tab around a cell of a delimiter row is padding, so the table is reported (against the recommendation first recorded here). The approved text says "optional spaces around", so the standard-drafter amends it (`Stage: amend`) before the DIALECT clause author.
+- MKD-HEAD-001, **answered by Jon, 17 December 2026**: a block quote or list item at the start of the file is the first block, so `> # Title` fails, at 1:1.
+- MKD-HEAD-004, **answered by Jon, 17 December 2026**: the leading indentation of a setext heading's first line is not part of its text.
+- MKD-BODY-003, **answered by Jon, 17 December 2026**: alt text of only spaces, tabs or line endings is blank and fails. Text amended (D2).
+- MKD-BODY-004, **answered by Jon, 17 December 2026**: in `git+https://...` the finding is at the `h` of `https`.
+- FILE edges, **answered by Jon, 17 December 2026**: a BOM is only EF BB BF at the start, and is not counted in columns even in a non-UTF-8 file; a tab split by a list item's indent in fenced code is reported; `a ` CR LF is no FILE-004 finding; trailing white space and blank lines mean space and tab only.
 
 ## Families in flight
-None yet. For each: rules, implementer's worktree, freeze manifest and its SHA-256, failed verifications.
+Clauses and samples of all four families are written, checked and frozen; rule implementers next.
+
+- FILE: freeze `.agent/freeze/FILE.json`, SHA-256 `629cf574105159f22390892945106d99597ecd2cb23e2eb4f409be0787c94f55`
+- DIALECT: freeze `.agent/freeze/DIALECT.json`, SHA-256 `bf6d070a70af3c51f0d064051cfaae90284955ce56b4f2063e997ca7949b7c2c`
+- HEAD: freeze `.agent/freeze/HEAD.json`, SHA-256 `be8139aec04858328a8daf19a6dbc50435f005e357f142f30ff192da9ae1af68`
+- BODY: freeze `.agent/freeze/BODY.json`, SHA-256 `d1079fb17b9f078a4de93747dded50c93c205c5aa2713bbee289b997dea65dd0`
 
 ## Methodology findings
 

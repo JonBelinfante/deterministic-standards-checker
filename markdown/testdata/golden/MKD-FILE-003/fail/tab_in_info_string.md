@@ -1,0 +1,3 @@
+```make	linux
+all:
+```

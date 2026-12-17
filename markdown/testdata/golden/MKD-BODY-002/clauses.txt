@@ -1,0 +1,9 @@
+1	A bullet list marked `-` passes; one marked `*` fails once, at its first item's marker	dash-list	star-list
+2	A bullet list marked `+` fails	dash-list-loose	plus-list
+3	A change of marker starts a new list, and only the list not marked `-` fails	dash-lists-apart	marker-change-starts-new-list
+4	A nested bullet list is judged on its own, at its first marker	nested-dash-list	nested-star-list
+5	A bullet list in a block quote is judged, at its first marker	quote-dash-list	quote-star-list
+6	An ordered list is not a bullet list, but a bullet list nested in it is judged	ordered-list	ordered-list-with-star-sublist
+7	A thematic break of `*` is not a list	star-thematic-break	star-item-after-thematic-break
+8	A `*` that opens emphasis at the start of a line is not a list marker; a `*` followed by a space is	emphasis-at-line-start	star-space-is-list
+9	A `*` inside a code block is not a list marker	star-in-fenced-code	star-list-after-code

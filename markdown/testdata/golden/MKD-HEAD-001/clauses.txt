@@ -1,0 +1,12 @@
+1	The first block of the file is a level-1 heading	title-first	paragraph-first
+2	A heading of level 2 or deeper as the first block fails	title-then-sections	level-2-first
+3	An empty file fails	title-only	empty-file
+4	A file of blank lines only fails; blank lines before the title are not a block	blank-lines-before-title	blank-lines-only
+5	A setext heading underlined with = is a level-1 heading; one underlined with - is not	setext-title	setext-level-2-first
+6	An HTML comment before the title is the first block	title-before-comment	comment-before-title
+7	A thematic break before the title, as in front matter, is the first block	title-before-rule	front-matter-first
+8	A title indented by up to three spaces is a heading; four spaces make a code block	title-indented-three	title-indented-four
+9	The finding sits at the first block's first character, after its indentation	title-indented-two	paragraph-indented-two
+10	A # with no space after it starts a paragraph, not a heading	title-ending-in-hash	hash-without-space
+11	A block quote at the start of the file is the first block, even when it holds a level-1 heading; it is reported at 1:1	title-before-quote	quoted-title-first
+12	A list item at the start of the file is the first block, even when it holds a level-1 heading; it is reported at 1:1	title-before-list	listed-title-first

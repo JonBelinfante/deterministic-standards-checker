@@ -76,3 +76,9 @@ Next: the core and parser tasks, from C-1. Nothing needed from Jon.
 `standard.py` holds the lists the rule texts quote, with a test against `rules-approved.json`. One reading for Jon about tabs in a table delimiter row, to ask before the DIALECT clauses are written.
 
 Next: C-1 and P-1 are running.
+
+### 17 December 2026, evening — samples frozen for all four families
+
+Four clause authors ran in parallel, stopped once by the 5-hour usage limit and resumed with their work intact. Their readings went to Jon and the answers are in the state file; two changed a rule text (D1, D2). The clause files did not meet the Python standard (long lines, two over 500 lines, repeated strings): fixed with the fixers and a split, with every generated `clauses.txt` byte-identical. Findings for the methodology: the clause author agent is not told to write house-standard Python and has no way to check it; an amendment to a rule text broke a test of `standard.py`, and the runbook has no step for that.
+
+Next: rule implementers for R-1 to R-4. Nothing needed from Jon.

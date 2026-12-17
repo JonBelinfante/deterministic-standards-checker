@@ -1,0 +1,12 @@
+1	An image with alternative text passes; one with nothing between `![` and `]` fails at its `!`	image-described	image-empty-alt
+2	One character of alternative text is enough; one space alone is not	image-one-character-alt	image-one-space-alt
+3	Alternative text of several spaces fails; spaces around words do not	image-alt-with-spaces-around	image-spaces-alt
+4	An image inside a link, such as a badge, is judged	badge-described	badge-empty-alt
+5	Every image is judged, and each one without alternative text is its own finding	two-images-described	two-images-empty
+6	A reference image is an image; the same brackets with no definition are text, not an image	empty-brackets-no-definition	reference-image-empty-alt
+7	An image written in a code span is not an image	empty-alt-in-code-span	empty-alt-beside-code-span
+8	An escaped `!` before brackets makes a link, not an image	escaped-bang-is-link	image-after-escaped-bang
+9	An image in a heading is judged	image-in-heading-described	image-in-heading-empty-alt
+10	Alternative text of only a tab is blank; a tab beside a word is not	image-alt-tab-before-word	image-alt-tab-only
+11	Alternative text of only a line ending is blank; a line ending between words is not	image-alt-line-ending-between-words	image-alt-line-ending-only
+12	Alternative text of spaces, tabs and line endings mixed is blank; the same around a word is not	image-alt-mixed-blank-around-word	image-alt-mixed-blank

@@ -1,0 +1,10 @@
+1	A fenced code block whose info string has a first word names its language; one with no info string fails at its first backtick	fence-named	fence-no-info-string
+2	An info string of spaces only has no first word; spaces before the word do not matter	info-string-leading-spaces	info-string-spaces-only
+3	Any first word names it, `text` included; a word on the line after the fence is content and names nothing	fence-named-text	language-word-on-next-line
+4	Every fenced code block is judged, and each unnamed one is its own finding	two-fences-named	later-fences-unnamed
+5	A fence of tildes is a fenced code block too, judged at its first tilde	tilde-fence-named	tilde-fence-unnamed
+6	A fenced code block in a list item is judged, at its first backtick after the list marker	fence-in-list-named	fence-in-list-unnamed
+7	A fenced code block in a block quote is judged, at its first backtick after the quote marker	fence-in-quote-named	fence-in-quote-unnamed
+8	A fence indented three spaces is still a fence; four spaces make an indented code block, which is not a fenced code block	indented-four-not-a-fence	fence-indented-three-unnamed
+9	A fence that is never closed is still a fenced code block	unclosed-fence-named	unclosed-fence-unnamed
+10	Only the opening fence names the language: fence-like lines in the content, with or without a word, name nothing	inner-fence-line-is-content	word-on-closing-fence-line

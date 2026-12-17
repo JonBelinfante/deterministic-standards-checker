@@ -1,0 +1,13 @@
+1	The file is UTF-8: multi-byte characters pass, a Latin-1 byte fails.	utf8_multibyte	latin1
+2	A continuation byte with no lead byte is not UTF-8.	utf8_multibyte	lone_continuation
+3	A multi-byte sequence cut short at the end of the file is not UTF-8.	utf8_multibyte	truncated_at_end
+4	An encoded surrogate is not UTF-8.	utf8_multibyte	encoded_surrogate
+5	A UTF-16 file, with its byte order mark, is not UTF-8.	utf8_plain	utf16le
+6	The file has no byte order mark.	utf8_plain	bom
+7	An empty file is UTF-8 and passes; a byte order mark alone fails.	empty	bom_only
+8	A character reference naming the byte order mark is not one.	feff_entity	bom
+9	The finding is at 1:1, wherever the first byte not in UTF-8 is (C6).	utf8_plain	latin1_later_line
+10	Once per file: bytes not in UTF-8 on two lines give one finding (C6).	utf8_plain	latin1_two_lines
+11	Once per file: a byte order mark and bytes not in UTF-8 give one (C6).	utf8_plain	bom_and_latin1
+12	Only EF BB BF at the start is a byte order mark (Jon, 17 Dec 2026).	feff_mid_file	bom
+13	A second mark straight after the first is a character: one finding (C6).	feff_mid_file	double_bom

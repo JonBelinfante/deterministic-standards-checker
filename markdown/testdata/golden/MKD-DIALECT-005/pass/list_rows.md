@@ -1,0 +1,2 @@
+- Linux: supported
+- macOS: supported

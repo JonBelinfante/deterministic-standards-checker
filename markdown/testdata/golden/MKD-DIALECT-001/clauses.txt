@@ -1,0 +1,15 @@
+1	Every heading is an ATX heading: ATX headings of one to six `#` pass, and a setext heading among them is reported at the first character of its text.	atx_one_to_six	atx_and_setext
+2	No setext heading underlined with `=`; a line of `=` after a blank line underlines nothing.	equals_after_blank_line	setext_equals
+3	No setext heading underlined with `-`; a line of `-` after a blank line is a thematic break.	rule_after_blank_line	setext_dash
+4	One `=` is an underline; `= =` with a space inside is not, so the paragraph goes on.	equals_with_inner_space	setext_single_equals
+5	Seven `#` make no ATX heading, so the line is a paragraph; underlined, it is a setext heading.	seven_hashes	seven_hashes_underlined
+6	An underline may be indented up to three spaces; with four it continues the paragraph.	underline_four_spaces	underline_three_spaces
+7	An indented setext heading is reported at its first character after the indentation.	atx_indented	setext_indented_text
+8	A setext heading of several lines of text is one finding, at its first line.	two_line_paragraph	setext_two_lines
+9	A setext heading in a block quote is reported after the `>` marker.	atx_in_block_quote	setext_in_block_quote
+10	A setext heading in a list item is reported after the list marker.	atx_in_list_item	setext_in_list_item
+11	A `---` not indented into a list item is a thematic break after the list, not an underline.	list_item_then_rule	setext_after_list
+12	Front matter between two `---` lines is a thematic break and a setext heading.	rule_then_paragraph	front_matter
+13	A `#` with no space after it opens no ATX heading; underlined, the line is a setext heading.	hash_without_space	hash_without_space_underlined
+14	Each setext heading is one finding.	two_atx_headings	two_setext
+15	An underline inside a fenced code block is code, not a heading.	underline_in_fence	setext_after_fence

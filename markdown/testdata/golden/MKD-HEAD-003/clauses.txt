@@ -1,0 +1,8 @@
+1	Each heading after the first is at most one level deeper than the heading before it	one-level-deeper	skipped-level
+2	A heading may be any number of levels shallower than the heading before it	back-up-levels	skip-after-going-up
+3	Only the heading that skips is reported; one level deeper than a skipped heading is allowed	steps-of-one	skip-then-step
+4	Each skip is a separate finding	steps-down-and-up	two-skips
+5	The first heading may be at any level	first-heading-deep	first-heading-deep-then-skip
+6	A setext heading underlined with - is level 2	setext-then-level-3	setext-then-skip
+7	A heading inside a block quote counts	quoted-step	quoted-skip
+8	A # line inside a fenced code block is not a heading	deep-hash-in-fence	skip-after-fence

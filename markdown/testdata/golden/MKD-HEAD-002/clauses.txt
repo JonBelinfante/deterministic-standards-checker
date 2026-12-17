@@ -1,0 +1,8 @@
+1	The file has at most one level-1 heading	one-title	two-titles
+2	Each level-1 heading after the first is reported; a file with none passes	no-title	three-titles
+3	A setext heading underlined with = is a level-1 heading	setext-level-2-after-title	setext-second-title
+4	A line of = directly under text makes a level-1 heading, reported at its first line; after a blank line it does not	equals-after-blank	equals-under-text
+5	A level-1 heading inside a block quote counts	quoted-level-2	quoted-second-title
+6	A level-1 heading inside a list item counts	listed-level-2	listed-second-title
+7	A # line inside a fenced code block is not a heading	title-in-fence	title-after-fence
+8	A # with no space after it, or escaped, is not a heading	hash-look-alikes	hash-with-space
