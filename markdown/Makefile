@@ -6,11 +6,15 @@ JOBS ?= 4
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-branch py-clauses py-complexity py-docs py-build
+.PHONY: py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
 
 # Every test.
 py-test:
 	$(PYTHON) -B -m unittest discover -s tests -t .
+
+# Write the samples whose bytes text cannot hold, from each bytes.json.
+py-bytes:
+	$(PYTHON) -B -m tools.write_bytes
 
 # Line and branch coverage must both be 100 per cent.
 py-branch:

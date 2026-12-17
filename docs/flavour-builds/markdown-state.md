@@ -3,7 +3,7 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** 1 to 3, parser, facts and core.
-**Next action:** task C-1, then the plan's order.
+**Next action:** the plan's core and parser tasks, from its Status table. Run T0-2 (`.gitattributes`) before the first byte-exact sample is committed. Worktree tasks are brought back with `.agent/takeback.py`.
 **Waiting on Jon:** nothing.
 
 ## Jon's decisions so far
