@@ -34,9 +34,9 @@ DEFAULT_DOCUMENT = ROOT / "docs" / "markdown-standard.md"
 BEGIN = "<!-- rules:begin "
 END = "<!-- rules:end "
 CLOSE = " -->"
-HEADER = "| ID | Rule | Why | How to fix | Principle | Profiles |"
+HEADER = "| ID | Rule | Why | How to fix | Principle |"
 TABLE_HEAD = 3
-RULER = "|---|---|---|---|---|---|"
+RULER = "|---|---|---|---|---|"
 
 
 def marker(line: str, prefix: str) -> str | None:
@@ -54,20 +54,6 @@ def marker(line: str, prefix: str) -> str | None:
     return None
 
 
-def profiles_text(letters: tuple[str, ...]) -> str:
-    """Write the profiles of a rule as the standard does.
-
-    Args:
-        letters: The letters.
-
-    Returns:
-        The profiles, as the standard writes them.
-    """
-    if letters == catalogue.PROFILE_LETTERS:
-        return "all"
-    return ", ".join(letters)
-
-
 def row(rule: catalogue.RuleInfo) -> str:
     """Make the line of the table for one rule.
 
@@ -79,7 +65,7 @@ def row(rule: catalogue.RuleInfo) -> str:
     """
     short = rule.id[len(catalogue.ID_PREFIX):]
     cells = [short, rule.text, rule.why, rule.fix,
-             ", ".join(rule.principles), profiles_text(rule.profiles)]
+             ", ".join(rule.principles)]
     return "| " + " | ".join(escape(cell) for cell in cells) + " |"
 
 

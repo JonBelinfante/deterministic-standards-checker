@@ -6,7 +6,7 @@ JOBS ?= 4
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-branch py-clauses py-complexity py-build
+.PHONY: py-test py-branch py-clauses py-complexity py-docs py-build
 
 # Every test.
 py-test:
@@ -23,6 +23,10 @@ py-clauses:
 # The functions over a complexity of 8 (Repository decision 003). None is allowed.
 py-complexity:
 	$(PYTHON) -B -m tools.complexity
+
+# Rewrite the rule tables of the standard from markdowncheck/data/rules.json.
+py-docs:
+	$(PYTHON) -B -m tools.standard_docs
 
 # The single file and its checksum, in dist/ (reproducible).
 py-build:
