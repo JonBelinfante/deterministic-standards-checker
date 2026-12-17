@@ -13,6 +13,42 @@
   ],
   "rules": [
     {
+      "id": "MKD-FILE-001",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P1", "P4"],
+      "text": "The file is UTF-8 with no byte order mark. A byte order mark is reported here only: the other rules judge the file as if it were absent. A file that is not UTF-8 fails here, and of the other rules only FILE-002 is judged on it.",
+      "why": "A byte order mark or another encoding makes the same bytes read differently, so the checker, an editor and a renderer could each see a different document.",
+      "fix": "Save the file as UTF-8 with no byte order mark."
+    },
+    {
+      "id": "MKD-FILE-002",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P1", "P4"],
+      "text": "Lines end in LF only. No CR appears in the file, alone or before an LF.",
+      "why": "CommonMark accepts LF, CR and CR LF as line endings, so a file with mixed endings still renders, but its diffs are noisy and two copies of the same text differ byte for byte.",
+      "fix": "Convert the file to LF line endings."
+    },
+    {
+      "id": "MKD-FILE-003",
+      "family": "FILE",
+      "stage": 2,
+      "principles": ["P2", "P4"],
+      "text": "No tab character, except inside the content of a fenced code block.",
+      "why": "Where indentation decides structure, CommonMark reads a tab as spaces up to the next multiple of four, so a tab can make a list item or a code block that the text on screen does not show.",
+      "fix": "Replace each tab with spaces. A tab that belongs to the code shown, as in a Makefile or Go source, may stay inside a fenced code block."
+    },
+    {
+      "id": "MKD-FILE-004",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P2", "P3"],
+      "text": "No line ends in a space or a tab. The file ends with exactly one LF, with no blank line before it. An empty file has nothing to end and passes this rule.",
+      "why": "Trailing white space cannot be seen, and two trailing spaces make a hard line break in CommonMark, so the file means something the reader cannot see. A missing or doubled final newline makes noisy diffs.",
+      "fix": "Remove the trailing spaces and tabs. Write a hard line break as a backslash at the end of the line. End the file with one newline."
+    },
+    {
       "id": "MKD-HEAD-001",
       "family": "HEAD",
       "stage": 3,
