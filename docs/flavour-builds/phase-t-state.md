@@ -2,9 +2,9 @@
 
 Where the build of the agents and their tools is now. Overwritten as it moves; the history is in [phase-t-journal.md](phase-t-journal.md). The plan is [Phase T](../agents/README.md#phase-t-building-the-agents-and-tools).
 
-**Now:** step 3, built one stage at a time in the order of a flavour build ([tools spec](../../tools/agent_tools/README.md#order-of-building)). Stages 1 to 4 are done. Jon asked for stages 3, 4 and 5 on 17 December 2026.
+**Now:** step 3 is done (17 December 2026). All 14 agents, their tools and their hooks are built. Agents 9, 10 and 11 were trialled; the others have not done real work.
 
-**Next action:** stage 5: `dod_evidence`, the `release-engineer` and `dod-auditor` policies, and agents 12, 13 and 14.
+**Next action:** none until Jon asks. Before a real flavour: a runbook or skill for the orchestrator, which today is only [a design document](../agents/00-orchestrator.md); Jon's decision on `worktree.baseRef` (below); and, recommended, a dry run of the whole chain on a throwaway flavour.
 
 **Waiting on Jon:** nothing. The trial copy can be deleted when Jon says so.
 
@@ -20,7 +20,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | Later | Status |
 |---|---|
 | Step 2: trial on the Python DOC family | Done; bar 2 failed, loop accepted |
-| Step 3: the remaining tools, hooks and agents | Stages 1 to 4 of 5 done |
+| Step 3: the remaining tools, hooks and agents | Done, 17 December 2026 |
 
 **Blockers for the trial:** none. All were settled on 16 December 2026; what was learnt is in the journal.
 

@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "required": [
+    "task",
+    "files_changed",
+    "gates",
+    "readings",
+    "raised",
+    "build",
+    "plugin_compare",
+    "dry_run"
+  ],
+  "properties": {
+    "task": {
+      "type": "string"
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "text",
+          "options",
+          "recommendation"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "raised": {
+      "type": "array"
+    },
+    "build": {
+      "type": "object",
+      "required": [
+        "checksum",
+        "reproducible"
+      ],
+      "properties": {
+        "checksum": {
+          "type": "string"
+        },
+        "reproducible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "plugin_compare": {
+      "type": "string"
+    },
+    "dry_run": {
+      "type": "string"
+    }
+  }
+}

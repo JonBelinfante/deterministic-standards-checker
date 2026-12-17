@@ -6,38 +6,22 @@ Usage:
     python3 -B .claude/hooks/guard.py POLICY < call.json
 
 This is a Claude Code PreToolUse hook. The call arrives as JSON on
-standard input. The policies are:
+standard input. What each policy refuses is tabled in
+docs/agents/README.md. In short:
 
-    clause-author     Read, Grep and Glob only the standard, the
-                      approved rule texts, the golden samples and the
-                      clause lists. Write and Edit only the golden
-                      samples and the clause lists.
-    golden-protected  Write and Edit inside the agent's own checkout,
-                      except the golden samples, the clause lists, the
-                      approved rule texts, the agent tools, .claude/
-                      and .agent/. For the hardener.
-    rule-implementer  As golden-protected, and also fenced in: Read,
-                      Grep and Glob only inside the repository, and no
-                      Bash command that names a path outside it, the
-                      network or a built checker.
-    verifier          Fenced in the same way, and no Write or Edit.
-    corpus-author     Read, Grep and Glob only the standard, the corpus
-                      plan, the corpus and the comfort files. Write and
-                      Edit only the corpus and the comfort files.
-    researcher        Read, Grep and Glob only inside the repository.
-                      Write and Edit only in a flavour's docs/design/.
-                      Bash only to run source_register.
-    standard-drafter  Reads as the researcher. Write and Edit only in a
-                      flavour's docs/. Bash only to run rules_lint and
-                      source_register check.
-    proxy-tester      Reads as the researcher, but nothing held back,
-                      and searches only in a flavour's docs/ or the
-                      proxy set. Write and Edit only in a flavour's
-                      docs/design/. Bash only to run proxy_run.
-    architect         Reads as the researcher. Write and Edit only in a
-                      flavour's docs/, and not the standard or its
-                      approved rule texts. Bash only to run plan_lint
+    clause-author     rule texts, golden samples and clause lists.
+    corpus-author     the standard, its corpus plan and corpora.
+    golden-protected  no writes to samples, rule texts or agent tools.
+    rule-implementer  as golden-protected, and fenced into the checkout.
+    verifier          fenced into the repository, and no writes.
+    researcher        writes docs/design/, runs source_register.
+    standard-drafter  writes docs/, runs rules_lint and source_register.
+    proxy-tester      writes docs/design/, runs proxy_run, and reads
+                      nothing held back.
+    architect         writes docs/ but not the standard, runs plan_lint
                       and touchpoints.
+    release-engineer  never tags, pushes, releases or installs.
+    dod-auditor       writes only a flavour's definition of done.
 
 The fence on Bash reads the command's text. It stops an agent that goes
 looking for an answer, and would not stop one determined to get round
@@ -93,6 +77,23 @@ CLAUSE_AUTHOR = "clause-author"
 CORPUS_AUTHOR = "corpus-author"
 CORPUS_FOLDERS = (("corpus",), ("testdata", "comfort"))
 CORPUS_PLAN_END = "corpus-plan.md"
+RELEASER = "release-engineer"
+AUDITOR = "dod-auditor"
+DONE_FILE = "definition-of-done.md"
+# Read from the text of one command in a line, so options such as
+# `git -C dir` and `make -C dir` do not hide the verb.
+OUTWARD = re.compile(
+    r"""
+    \bgit\b[^;&|\n]*(?<![\w.-])(tag|push|merge|commit)(?![\w.-])
+    | \bgh\b[^;&|\n]*\b(pr|release|api|workflow)\b
+    | \bmake\b[^;&|\n]*(?<![\w-])(ship-release|plugin-install)
+    | \bmake\b(?![^;&|\n]*--dry-run)[^;&|\n]*(?<![\w-])release(?![\w-])
+    | \btools[./]release\b(?![^;&|\n]*--dry-run)
+    | \b(ship_release|plugin_install)\b
+    | \btools/ship\.py
+    """,
+    re.VERBOSE,
+)
 GOLDEN_PROTECTED = "golden-protected"
 IMPLEMENTER = "rule-implementer"
 VERIFIER = "verifier"
@@ -124,7 +125,7 @@ TOOL_RUN = re.compile(
 )
 POLICIES = (
     CLAUSE_AUTHOR, CORPUS_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER,
-    *STANDARD_PHASE,
+    RELEASER, AUDITOR, *STANDARD_PHASE,
 )
 NULL = "/dev/null"
 INPUT = "tool_input"
@@ -241,6 +242,24 @@ def _corpus_author(
         return problem
     return ("you may read only a flavour's standard, its corpus plan, "
             "corpus/ and testdata/comfort/")
+
+
+def _releaser(tool: str, call: dict[str, object]) -> str:
+    given = call[INPUT]
+    command = given.get(COMMAND) if isinstance(given, dict) else None
+    if tool != BASH or not isinstance(command, str):
+        return f"{tool} is not a tool this policy covers"
+    if OUTWARD.search(command):
+        return ("you prepare a release and never make one: tagging, "
+                "pushing, merging, releasing and installing are Jon's")
+    return ""
+
+
+def _auditor(tool: str, path: Path, root: Path) -> str:
+    done = [folder / DOCS / DONE_FILE for folder in _folders(root)]
+    if tool in WRITES and path in done:
+        return ""
+    return f"you may write only a flavour's docs/{DONE_FILE}"
 
 
 def _protected_part(path: Path) -> str:
@@ -401,13 +420,17 @@ def _by_path(
 ) -> str:
     path = _path_of(tool, call)
     if path is None:
-        return f"{tool} must name a path"
-    if policy == CLAUSE_AUTHOR:
-        return _clause_author(tool, call[INPUT], path, root)
-    if policy == CORPUS_AUTHOR:
-        return _corpus_author(tool, call[INPUT], path, root)
-    checkout = Path(str(call[CWD])).resolve()
-    return _golden_protected(tool, path, checkout)
+        problem = f"{tool} must name a path"
+    elif policy == CLAUSE_AUTHOR:
+        problem = _clause_author(tool, call[INPUT], path, root)
+    elif policy == CORPUS_AUTHOR:
+        problem = _corpus_author(tool, call[INPUT], path, root)
+    elif policy == AUDITOR:
+        problem = _auditor(tool, path, root)
+    else:
+        checkout = Path(str(call[CWD])).resolve()
+        problem = _golden_protected(tool, path, checkout)
+    return problem
 
 
 def _decide(policy: str, text: str, root: Path) -> str:
@@ -419,6 +442,8 @@ def _decide(policy: str, text: str, root: Path) -> str:
     )
     if policy in STANDARD_PHASE:
         problem = _phase(policy, tool, call, root)
+    elif policy == RELEASER:
+        problem = _releaser(tool, call)
     elif fenced:
         problem = _fenced(tool, call, root)
     else:

@@ -1,6 +1,6 @@
 # 14. Definition-of-done auditor
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/dod-auditor.md](../../.claude/agents/dod-auditor.md), which is the current definition. Its hook was tested in a live agent on 17 December 2026. It has not done real work yet.
 
 ## Purpose
 

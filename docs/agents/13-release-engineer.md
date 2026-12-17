@@ -1,6 +1,6 @@
 # 13. Release engineer
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/release-engineer.md](../../.claude/agents/release-engineer.md), which is the current definition. Its hook was tested in a live agent on 17 December 2026. It has not done real work yet.
 
 ## Purpose
 

@@ -64,6 +64,19 @@ VALID = {
         **COMMON, "rules_without_failing_file": [],
         "sets": [{"set": "good", "count": 20}],
     },
+    "hardener": {
+        **COMMON, "own_standard_findings": 0,
+        "coverage": {"lines": 100, "arcs": 100},
+        "mutations": {"breaks": 40, "survivors": []},
+    },
+    "release-engineer": {
+        **COMMON, "plugin_compare": "identical", "dry_run": "stopped",
+        "build": {"checksum": "abc", "reproducible": True},
+    },
+    "dod-auditor": {
+        **COMMON, "open_items": [], "stale_documents": [],
+        "rows": {"met": 20, "not_applicable": 4, "open": 1},
+    },
 }
 
 

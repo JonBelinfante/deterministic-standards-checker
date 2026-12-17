@@ -25,6 +25,8 @@ FLAVOURS_FILE = Path(__file__).resolve().parent / "flavours.json"
 ENCODING = "utf-8"
 INDENT = 2
 BAR = "|"
+ESCAPED = "\\|"
+HELD = "\0"
 PROPOSED = "*/docs/design/flavour-record.json"
 RULER_CHARACTERS = set("|-: ")
 
@@ -182,7 +184,9 @@ def inside(root: Path, name: str) -> Path:
 
 def _cells(line: str) -> list[str]:
     # Split one row of a Markdown table into its cells.
-    return [cell.strip() for cell in line.strip().strip(BAR).split(BAR)]
+    # A bar written as \| is text in a cell, and does not end it.
+    text = line.strip().replace(ESCAPED, HELD).strip(BAR)
+    return [cell.strip().replace(HELD, BAR) for cell in text.split(BAR)]
 
 
 def _blocks(markdown: str) -> list[list[str]]:

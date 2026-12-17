@@ -1,6 +1,6 @@
 # 12. Hardener
 
-Part of [the agent design](README.md). Status: design only.
+Part of [the agent design](README.md). Status: built, in [.claude/agents/hardener.md](../../.claude/agents/hardener.md), which is the current definition. It has not done real work yet.
 
 ## Purpose
 

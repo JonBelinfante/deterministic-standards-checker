@@ -142,3 +142,9 @@ Next: stage 4, the corpus author and `corpus_lint`.
 Built `corpus_lint`, the `corpus-author` hook policy and agent 8. In a live run the agent read a standard and wrote into a corpus folder, and was refused checker code and a write into `tools/`.
 
 Next: stage 5, the hardener, the release engineer and the auditor.
+
+### 17 December 2026 — Step 3, stage 5: harden, release, sign off
+
+Built `dod_evidence`, the `release-engineer` and `dod-auditor` hook policies and agents 12, 13 and 14. Run against the Compose definition of done, `dod_evidence` ran all eight commands the document names and each passed. In live runs the release engineer was refused `git tag` and the auditor was refused a write to any other file. The release engineer's hook reads the command's text, so it also refuses harmless commands that say `tag`, such as `git tag --list`.
+
+That completes step 3 and Phase T's three steps: all 14 agents exist. Next, when Jon asks: the orchestrator's runbook, and a dry run of the whole chain before a real flavour.

@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "required": [
+    "task",
+    "files_changed",
+    "gates",
+    "readings",
+    "raised",
+    "coverage",
+    "mutations",
+    "own_standard_findings"
+  ],
+  "properties": {
+    "task": {
+      "type": "string"
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "text",
+          "options",
+          "recommendation"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "raised": {
+      "type": "array"
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "lines",
+        "arcs"
+      ],
+      "properties": {
+        "lines": {
+          "type": "integer"
+        },
+        "arcs": {
+          "type": "integer"
+        }
+      }
+    },
+    "mutations": {
+      "type": "object",
+      "required": [
+        "breaks",
+        "survivors"
+      ],
+      "properties": {
+        "breaks": {
+          "type": "integer"
+        },
+        "survivors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "own_standard_findings": {
+      "type": "integer"
+    }
+  }
+}

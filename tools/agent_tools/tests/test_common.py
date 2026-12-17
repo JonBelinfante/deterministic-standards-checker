@@ -64,6 +64,12 @@ class TheTables(unittest.TestCase):
     def test_lines_with_a_bar_but_no_ruler_are_not_a_table(self):
         self.assertEqual(common.tables("| alone |\n\n| a |\n| b |\n"), [])
 
+    def test_an_escaped_bar_is_text_in_a_cell(self):
+        text = "| A | B |\n|---|---|\n| `x \\| y` | ends \\|\n"
+        self.assertEqual(
+            common.tables(text), [[{"A": "`x | y`", "B": "ends |"}]]
+        )
+
     def test_a_row_of_the_wrong_width_is_refused(self):
         with self.assertRaisesRegex(common.UsageError, "cells"):
             common.tables("| A | B |\n|---|---|\n| only |\n")
