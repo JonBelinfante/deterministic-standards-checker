@@ -12,8 +12,8 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 ## Readings
 
-- MKD-BODY-004, open, before the BODY clause author: is a URL that only appears after escapes or entities are resolved (`http\://...`) a bare URL? Recommended: no, search the text as written.
-- Autolink definition, open, low stakes: `<me@example.com>` is read as an autolink, as CommonMark does (as built). Recommended: keep.
+- MKD-BODY-004, **answered by Jon, 17 December 2026**: the text is searched as written, so `http\://example.com` is not a bare URL.
+- Autolink definition, **answered by Jon, 17 December 2026**: `<me@example.com>` is an autolink, as in CommonMark.
 - MKD-FILE-003, **answered by Jon, 17 December 2026**: a tab split between the indentation of a fenced block or block quote and the content is reported (`Line.split_tab`).
 - MKD-DIALECT-002 (C3), **answered by Jon, 17 December 2026**: an indented code block whose first line has six spaces is reported at column 7.
 - MKD-HEAD-004, **answered by Jon, 17 December 2026**: trailing spaces on inner lines of a multi-line setext heading are part of its text, so two headings differing only by them are different.
