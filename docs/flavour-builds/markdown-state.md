@@ -28,7 +28,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - Implementers' edges, **answered by Jon, 17 December 2026**, all as built: lines of a setext heading are no table header; a lazy or four-space-indented delimiter row is reported; a last line of only CR LF is a blank line at the end; blank lines at the end with no final LF are reported at the missing LF.
 
 ## Families in flight
-Clauses and samples of all four families are written, checked and frozen; rule implementers next.
+FILE, HEAD and BODY are verified and merged (R-1, R-3, R-4). DIALECT (R-2) failed verification and waits on Jon's answer about table cells and code spans (a `|` in a code span splits cells on GitHub; the approved D4 sentence says it does not). Core branch coverage is 100 per cent (tests committed).
 
 - FILE: freeze `.agent/freeze/FILE.json`, SHA-256 `f428d24be92e2a274a0d4935d158ad536dceb9bee692fb4f251a4e37b8dc899b`
 - DIALECT: freeze `.agent/freeze/DIALECT.json`, SHA-256 `b7a103fbce5541770a76d4ad7c7e59c3797bade9cdfa675157699838a331c1a4`

@@ -93,3 +93,11 @@ The four freezes had been saved before the samples were committed. `golden_freez
 - BODY: `d1079fb17b9f078a4de93747dded50c93c205c5aa2713bbee289b997dea65dd0` → `44b0b1e9a5ee2a03057b1b2c01b274c2e588f23e68cb53a700a3275d8efa9655`
 
 Next: verify the four families, then merge one at a time.
+
+### 17 December 2026, night — three families merged, DIALECT held
+
+Core coverage closed with tests only (930 tests, 346 arcs, none missed). FILE, HEAD and BODY passed all gates and mutation, and are merged on `build/markdown`. HEAD mutation survivors were applicability-only; a golden `.expected` file cannot show applicability or detail text, and unit tests cover them (methodology finding). DIALECT failed: a code span across a delimiter row, and seven mutation survivors that need samples or unit tests. The cause is the D4 sentence on code spans, which I wrongly said matched GitHub; GitHub splits cells on any unescaped `|`. Put to Jon.
+
+Raised for later: FILE-004 and a blank line of CR before LF at the end of a file (not pinned by a sample); FILE-002 and FILE-003 applicable on every UTF-8 file; the architecture test IndexError.
+
+Next: Jon's answer on DIALECT-005, then A-3.
