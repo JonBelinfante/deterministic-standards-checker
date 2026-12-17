@@ -12,6 +12,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 ## Readings
 
+- MKD-FILE-002, open, to put to Jon before the FILE clause author: in a file that is not UTF-8, what is the column of its first CR? Recommended: count each byte as one column (as `decode.py` does now).
 - MKD-DIALECT-005, open, to put to Jon before the DIALECT clause author: is a tab around a cell of a delimiter row padding? Recommended: no, only a space, as the text is written (FILE-003 fails the file either way).
 
 ## Families in flight
