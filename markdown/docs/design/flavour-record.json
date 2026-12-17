@@ -1,6 +1,6 @@
 {
   "folder": "markdown", "package": "markdowncheck", "interpreter": "python3.12",
-  "rule_prefix": "MKD-", "rule_scope_keys": ["profiles"],
+  "rule_prefix": "MKD-", "rule_scope_keys": [],
   "sample_suffixes": [".md"], "kind_pattern": null,
   "positions": true, "title": "Markdown",
   "plugin": "markdown-standard", "tag_prefix": "markdown-v",

@@ -52,3 +52,9 @@ Next: the drafter writes up the approved standard and `rules-approved.json`.
 The approved standard is written up: 17 rules in `markdown/docs/rules-approved.json` (`rules_lint` passes) and `markdown/docs/markdown-standard.md`. One known cost: a GitHub issue template needs front matter at the top, so it cannot both work and pass.
 
 Next: the architect. Jon's next stops are the design and delivery plan, then the corpus plan.
+
+### 17 December 2026 — Design written
+
+The architect wrote the solution design, test strategy, corpus plan and a 40-task delivery plan (`plan_lint` passes), with 12 decision notes in `markdown/docs/decisions/`. It changed `rule_scope_keys` in the flavour record to `[]`. Later, Jon will need to install cmark 0.31.2 and provide the CommonMark spec examples (task V-1).
+
+Next: Jon approves the design and plan, then, separately, the corpus plan.

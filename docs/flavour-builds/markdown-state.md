@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** D, the design.
-**Next action:** architect.
-**Waiting on Jon:** nothing.
+**Next action:** on Jon's approval of the design, ask about the corpus plan, then start the scaffolder (T0-1).
+**Waiting on Jon:** approval of the design, test strategy and delivery plan; then, separately, the corpus plan.
 
 ## Jon's decisions so far
 
@@ -28,6 +28,7 @@ Fixes to tools, agents or the runbook are committed on their own, so they can be
 | 3 Proxy tester | 203,304 | 0 | 9 rules tried: 8 keep, 1 not tested; 11 minutes |
 | 2 Standard drafter, revise | 93,681 plus a format fix | 1, a malformed report | 17 rules unchanged, 3 fix texts extended |
 | 2 Standard drafter, write-up | 92,440 | 0 | `rules-approved.json`, 17 rules; 5 minutes |
+| 4 Architect | 350,293 | 0 | Design, test strategy, corpus plan, 40-task plan, 12 decisions; 23 minutes |
 
 Times Jon had to step in, other than the planned stops: 1, to approve the hook fix.
 
@@ -38,3 +39,4 @@ Snags:
 3. The researcher's definition asks for 5 to 10 repositories, whatever the size of the flavour. Harmless here.
 4. The runbook's download script takes every file with the suffix and ignores the `paths` the researcher proposed, so changelogs, issue templates and the like are in both sets. Not fixed.
 5. The proxy tester writes its throwaway scripts into `FOLDER/docs/design/proxy/`, where a checkpoint would commit them, and tracked Python must pass the house checker (they do not). The orchestrator moved them to the git-ignored `.agent/proxy/markdown/`, so the report's path to them is stale. Not fixed: the agent should write its scripts under `.agent/`.
+6. Samples that are not UTF-8 cannot be written by agents with no shell. The architect's answer is `make py-bytes` (Markdown decision 011), which needs a new step in the runbook. Not fixed: to do before the first clause author.
