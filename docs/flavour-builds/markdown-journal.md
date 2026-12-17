@@ -82,3 +82,14 @@ Next: C-1 and P-1 are running.
 Four clause authors ran in parallel, stopped once by the 5-hour usage limit and resumed with their work intact. Their readings went to Jon and the answers are in the state file; two changed a rule text (D1, D2). The clause files did not meet the Python standard (long lines, two over 500 lines, repeated strings): fixed with the fixers and a split, with every generated `clauses.txt` byte-identical. Findings for the methodology: the clause author agent is not told to write house-standard Python and has no way to check it; an amendment to a rule text broke a test of `standard.py`, and the runbook has no step for that.
 
 Next: rule implementers for R-1 to R-4. Nothing needed from Jon.
+
+### 17 December 2026, evening — freezes re-taken, with Jon's approval
+
+The four freezes had been saved before the samples were committed. `golden_freeze` lists harness files from git, so each manifest lacked the other families' clause files and the first verifier stopped on them as "added". Compared entry by entry: nothing changed or removed, only those clause files added. Jon approved re-taking them from the same commit. Methodology finding: the runbook froze before committing, which only works for one family at a time; step fixed.
+
+- FILE: `629cf574105159f22390892945106d99597ecd2cb23e2eb4f409be0787c94f55` → `f428d24be92e2a274a0d4935d158ad536dceb9bee692fb4f251a4e37b8dc899b`
+- DIALECT: `bf6d070a70af3c51f0d064051cfaae90284955ce56b4f2063e997ca7949b7c2c` → `b7a103fbce5541770a76d4ad7c7e59c3797bade9cdfa675157699838a331c1a4`
+- HEAD: `be8139aec04858328a8daf19a6dbc50435f005e357f142f30ff192da9ae1af68` → `f651d9d6f18acc59241fd1b061777865a644cb247ae7f95e12fa735fd668bc27`
+- BODY: `d1079fb17b9f078a4de93747dded50c93c205c5aa2713bbee289b997dea65dd0` → `44b0b1e9a5ee2a03057b1b2c01b274c2e588f23e68cb53a700a3275d8efa9655`
+
+Next: verify the four families, then merge one at a time.

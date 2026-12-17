@@ -25,14 +25,15 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - MKD-BODY-003, **answered by Jon, 17 December 2026**: alt text of only spaces, tabs or line endings is blank and fails. Text amended (D2).
 - MKD-BODY-004, **answered by Jon, 17 December 2026**: in `git+https://...` the finding is at the `h` of `https`.
 - FILE edges, **answered by Jon, 17 December 2026**: a BOM is only EF BB BF at the start, and is not counted in columns even in a non-UTF-8 file; a tab split by a list item's indent in fenced code is reported; `a ` CR LF is no FILE-004 finding; trailing white space and blank lines mean space and tab only.
+- Implementers' edges, **answered by Jon, 17 December 2026**, all as built: lines of a setext heading are no table header; a lazy or four-space-indented delimiter row is reported; a last line of only CR LF is a blank line at the end; blank lines at the end with no final LF are reported at the missing LF.
 
 ## Families in flight
 Clauses and samples of all four families are written, checked and frozen; rule implementers next.
 
-- FILE: freeze `.agent/freeze/FILE.json`, SHA-256 `629cf574105159f22390892945106d99597ecd2cb23e2eb4f409be0787c94f55`
-- DIALECT: freeze `.agent/freeze/DIALECT.json`, SHA-256 `bf6d070a70af3c51f0d064051cfaae90284955ce56b4f2063e997ca7949b7c2c`
-- HEAD: freeze `.agent/freeze/HEAD.json`, SHA-256 `be8139aec04858328a8daf19a6dbc50435f005e357f142f30ff192da9ae1af68`
-- BODY: freeze `.agent/freeze/BODY.json`, SHA-256 `d1079fb17b9f078a4de93747dded50c93c205c5aa2713bbee289b997dea65dd0`
+- FILE: freeze `.agent/freeze/FILE.json`, SHA-256 `f428d24be92e2a274a0d4935d158ad536dceb9bee692fb4f251a4e37b8dc899b`
+- DIALECT: freeze `.agent/freeze/DIALECT.json`, SHA-256 `b7a103fbce5541770a76d4ad7c7e59c3797bade9cdfa675157699838a331c1a4`
+- HEAD: freeze `.agent/freeze/HEAD.json`, SHA-256 `f651d9d6f18acc59241fd1b061777865a644cb247ae7f95e12fa735fd668bc27`
+- BODY: freeze `.agent/freeze/BODY.json`, SHA-256 `44b0b1e9a5ee2a03057b1b2c01b274c2e588f23e68cb53a700a3275d8efa9655`
 
 ## Methodology findings
 
