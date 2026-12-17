@@ -127,6 +127,10 @@ POLICIES = (
     CLAUSE_AUTHOR, CORPUS_AUTHOR, GOLDEN_PROTECTED, IMPLEMENTER, VERIFIER,
     RELEASER, AUDITOR, *STANDARD_PHASE,
 )
+# The address a source came from is recorded and never fetched.
+URL_ARGUMENT = re.compile(r"(--url[ =])https?://\S+")
+# The first patterns of FORBIDDEN, which are about paths.
+PATH_PATTERNS = 2
 NULL = "/dev/null"
 INPUT = "tool_input"
 CWD = "cwd"
@@ -287,8 +291,10 @@ def _golden_protected(tool: str, path: Path, checkout: Path) -> str:
     return ""
 
 
-def _command_problem(command: str, root: Path) -> str:
-    for pattern, reason in FORBIDDEN:
+def _command_problem(
+    command: str, root: Path, checks: int | None = None
+) -> str:
+    for pattern, reason in FORBIDDEN[:checks]:
         if pattern.search(command):
             return reason
     for found in ABSOLUTE.finditer(command):
@@ -364,7 +370,9 @@ def _phase_bash(policy: str, command: str, root: Path) -> str:
         allowed = " or ".join(tools)
         return (f"the only command you may run is {allowed}, on its own, "
                 "as python3 -B -m tools.agent_tools.NAME")
-    return _command_problem(command, root)
+    # By now it is one run of one of our tools, so only paths matter.
+    paths = URL_ARGUMENT.sub(r"\1URL", command)
+    return _command_problem(paths, root, PATH_PATTERNS)
 
 
 def _proxy_read(tool: str, call: dict[str, object], root: Path) -> str:

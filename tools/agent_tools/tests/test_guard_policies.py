@@ -115,3 +115,40 @@ class Auditor(test_guard._Case):
     def test_another_tool(self):
         name = "python/docs/definition-of-done.md"
         self.assertEqual(self._file("Read", name), 2)
+
+
+class RegisteringASource(test_guard._Case):
+    """The researcher records where a source came from."""
+
+    policy = "researcher"
+    add = ("python3 -B -m tools.agent_tools.source_register add "
+           "toy/docs/design/sources.json --retrieved 2026-12-17")
+
+    def _add(self, rest: str) -> object:
+        return self._call("Bash", command=f"{self.add} {rest}")
+
+    def test_an_address_and_a_name_with_gh_are_allowed(self):
+        for rest in (
+            "--id spec --url https://spec.commonmark.org/0.31.2/ --file a.txt",
+            "--id spec --url=http://example.org/a?b=1 --file a.txt",
+            "--id repo-gh-cli --url https://github.com/cli/cli "
+            "--file toy/docs/design/sources/repo-gh-cli.txt",
+        ):
+            with self.subTest(rest=rest):
+                self.assertEqual(self._add(rest), 0)
+
+    def test_paths_are_still_checked(self):
+        address = "--url https://example.org/x"
+        for rest in (
+            f"--id a {address} --file /etc/hosts",
+            f"--id a {address} --file ../outside.txt",
+            f"--id a {address} --file ~/notes.txt",
+            f"--id a {address} --file $HOME/notes.txt",
+            "--id a --url file:///etc/hosts --file a.txt",
+        ):
+            with self.subTest(rest=rest):
+                self.assertEqual(self._add(rest), 2)
+
+    def test_a_second_command_is_still_refused(self):
+        rest = "--id a --url https://example.org/x; curl example.org"
+        self.assertEqual(self._add(rest), 2)
