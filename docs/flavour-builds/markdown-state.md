@@ -12,6 +12,10 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 ## Readings
 
+- MKD-FILE-003, open, before the FILE clause author: a tab only partly used as a fenced block's indentation. Recommended: it is content, so FILE-003 does not report it (as built).
+- MKD-DIALECT-002 (C3), open, before the DIALECT clause author: column of an indented code block whose first line has six spaces. Recommended: 7, the first character that is not a space or tab (as built).
+- MKD-HEAD-004, open, before the HEAD clause author: heading text of a multi-line setext heading keeps trailing spaces on inner lines. Recommended: keep as written (A5, as built).
+- HTML block condition 7, `</pre>` alone on a line: not for Jon yet. To settle against cmark and the full spec at V-1.
 - MKD-FILE-002, open, to put to Jon before the FILE clause author: in a file that is not UTF-8, what is the column of its first CR? Recommended: count each byte as one column (as `decode.py` does now).
 - MKD-DIALECT-005, open, to put to Jon before the DIALECT clause author: is a tab around a cell of a delimiter row padding? Recommended: no, only a space, as the text is written (FILE-003 fails the file either way).
 
