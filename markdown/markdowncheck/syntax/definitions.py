@@ -12,34 +12,10 @@ __all__ = ["take"]
 from collections.abc import Sequence
 import re
 
-from markdowncheck.syntax import scan, tree
-
-# CommonMark 0.31.2: at most this many characters between the brackets.
-LABEL_LIMIT = 999
+from markdowncheck.syntax import labels, link_targets, tree
 
 _LABEL_END = "]:"
-_LABEL_STEP = re.compile(r"\\.|[^\\\[\]]++", re.ASCII | re.DOTALL)
-# Spaces and tabs, with up to one line ending among them.
-_GAP = re.compile(r"[ \t]*+(?:\n[ \t]*+)?+", re.ASCII)
 _LINE_END = re.compile(r"[ \t]*+\n", re.ASCII)
-_ANGLED_STEP = re.compile(r"\\[^\n]|[^<>\n\\]++", re.ASCII)
-_BARE_STEP = re.compile(
-    r"""
-      \\ [!-/:-@\[-`{-~]        # an escaped punctuation character
-    | [^\x00-\x20\x7f()\\]++    # a run of plain characters
-    | [()\\]                    # a parenthesis, or a lone backslash
-    """,
-    re.ASCII | re.VERBOSE,
-)
-_OPEN = "("
-_CLOSE = ")"
-# What closes a title, and one step of its inside, by what opens it.
-_TITLES = {
-    '"': ('"', re.compile(r'\\.|[^"\\]++', re.ASCII | re.DOTALL)),
-    "'": ("'", re.compile(r"\\.|[^'\\]++", re.ASCII | re.DOTALL)),
-    _OPEN: (_CLOSE, re.compile(r"\\.|[^()\\]++", re.ASCII | re.DOTALL)),
-}
-_DEPTH = {_OPEN: 1, _CLOSE: -1}
 
 
 def _label(text: str, at: int) -> tuple[str, int] | None:
@@ -52,60 +28,12 @@ def _label(text: str, at: int) -> tuple[str, int] | None:
     Returns:
         The label as written and the index after the colon, or None.
     """
-    if not text.startswith("[", at):
+    close = labels.closing(text, at)
+    if close is None or not text.startswith(_LABEL_END, close):
         return None
-    close = scan.run_end(_LABEL_STEP, text, at + 1)
-    label = text[at + 1 : close]
-    if not text.startswith(_LABEL_END, close) or len(label) > LABEL_LIMIT:
+    if labels.key(text, at + 1, close) is None:
         return None
-    if not label.strip(" \t\n"):
-        return None
-    return label, close + len(_LABEL_END)
-
-
-def _bare_end(text: str, at: int) -> int | None:
-    """Find the end of a destination without angle brackets.
-
-    Args:
-        text: The text of the paragraph.
-        at: Where the destination would start.
-
-    Returns:
-        The index after it, or None when it is empty or its parentheses
-        do not balance.
-    """
-    depth, end = 0, at
-    while step := _BARE_STEP.match(text, end):
-        if depth == 0 and step[0] == _CLOSE:
-            break
-        depth += _DEPTH.get(step[0], 0)
-        end = step.end()
-    return end if end > at and depth == 0 else None
-
-
-def _destination_end(text: str, at: int) -> int | None:
-    if not text.startswith("<", at):
-        return _bare_end(text, at)
-    close = scan.run_end(_ANGLED_STEP, text, at + 1)
-    return close + 1 if text.startswith(">", close) else None
-
-
-def _title_end(text: str, at: int) -> int | None:
-    """Find the end of a title.
-
-    Args:
-        text: The text of the paragraph.
-        at: Where the title would start.
-
-    Returns:
-        The index after what closes it, or None when no title is here.
-    """
-    kind = _TITLES.get(text[at : at + 1])
-    if kind is None:
-        return None
-    closer, step = kind
-    close = scan.run_end(step, text, at + 1)
-    return close + 1 if text.startswith(closer, close) else None
+    return text[at + 1 : close], close + len(_LABEL_END)
 
 
 def _titled_end(text: str, at: int) -> re.Match[str] | None:
@@ -119,8 +47,8 @@ def _titled_end(text: str, at: int) -> re.Match[str] | None:
         The end of the title's line, or None when no title follows or
         something follows the title.
     """
-    start = _GAP.match(text, at).end()
-    end = _title_end(text, start)
+    start = link_targets.gap_end(text, at)
+    end = link_targets.title_end(text, start)
     if start == at or end is None:
         return None
     return _LINE_END.match(text, end)
@@ -144,7 +72,9 @@ def _one(text: str, at: int) -> tuple[str, int] | None:
     if read is None:
         return None
     label, colon = read
-    end = _destination_end(text, _GAP.match(text, colon).end())
+    end = link_targets.destination_end(
+        text, link_targets.gap_end(text, colon)
+    )
     if end is None:
         return None
     close = _titled_end(text, end) or _LINE_END.match(text, end)
