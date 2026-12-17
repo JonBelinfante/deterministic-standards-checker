@@ -47,7 +47,9 @@ def _rows() -> list[tuple[str, str, str]]:
     separator = f"`{standard.DELIMITER_SEPARATOR}`"
     dash = f"`{standard.DELIMITER_DASH}`"
     alignment = f"`{standard.DELIMITER_ALIGNMENT}`"
-    padding = PADDING_WORDS[standard.DELIMITER_PADDING]
+    padding = " or ".join(
+        PADDING_WORDS[one] for one in standard.DELIMITER_PADDING
+    )
     return [
         ("HEADING_LEVELS", "MKD-DIALECT-001", _levels()),
         ("FENCE_CHARACTER", "MKD-DIALECT-002", _fence()),
