@@ -14,12 +14,12 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 - MKD-BODY-004, open, before the BODY clause author: is a URL that only appears after escapes or entities are resolved (`http\://...`) a bare URL? Recommended: no, search the text as written.
 - Autolink definition, open, low stakes: `<me@example.com>` is read as an autolink, as CommonMark does (as built). Recommended: keep.
-- MKD-FILE-003, open, before the FILE clause author: a tab only partly used as a fenced block's indentation. The two parser tasks disagree: P-3 recommended content (not reported), P-4 recommends reporting it, because a split tab is exactly the tab the rule's Why is about. Orchestrator recommends P-4's. Also covers a tab split by a block quote marker. The parser records `Line.split_tab`, so either works.
-- MKD-DIALECT-002 (C3), open, before the DIALECT clause author: column of an indented code block whose first line has six spaces. Recommended: 7, the first character that is not a space or tab (as built).
-- MKD-HEAD-004, open, before the HEAD clause author: heading text of a multi-line setext heading keeps trailing spaces on inner lines. Recommended: keep as written (A5, as built).
+- MKD-FILE-003, **answered by Jon, 17 December 2026**: a tab split between the indentation of a fenced block or block quote and the content is reported (`Line.split_tab`).
+- MKD-DIALECT-002 (C3), **answered by Jon, 17 December 2026**: an indented code block whose first line has six spaces is reported at column 7.
+- MKD-HEAD-004, **answered by Jon, 17 December 2026**: trailing spaces on inner lines of a multi-line setext heading are part of its text, so two headings differing only by them are different.
 - HTML block condition 7, `</pre>` alone on a line: not for Jon yet. To settle against cmark and the full spec at V-1.
-- MKD-FILE-002, open, to put to Jon before the FILE clause author: in a file that is not UTF-8, what is the column of its first CR? Recommended: count each byte as one column (as `decode.py` does now).
-- MKD-DIALECT-005, open, to put to Jon before the DIALECT clause author: is a tab around a cell of a delimiter row padding? Recommended: no, only a space, as the text is written (FILE-003 fails the file either way).
+- MKD-FILE-002, **answered by Jon, 17 December 2026**: in a file that is not UTF-8, the column of the first CR counts each byte as one column.
+- MKD-DIALECT-005, **answered by Jon, 17 December 2026**: a tab around a cell of a delimiter row is padding, so the table is reported (against the recommendation first recorded here). The approved text says "optional spaces around", so the standard-drafter amends it (`Stage: amend`) before the DIALECT clause author.
 
 ## Families in flight
 None yet. For each: rules, implementer's worktree, freeze manifest and its SHA-256, failed verifications.

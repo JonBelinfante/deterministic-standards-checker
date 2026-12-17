@@ -8,10 +8,10 @@ name: tools-test
 # stays the default python3.
 on:
   pull_request:
-    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", "python/pythoncheck/**", "bash/plugin/.claude-plugin/**", "docker/plugin/.claude-plugin/**", "docker-compose/plugin/.claude-plugin/**", "python/plugin/.claude-plugin/**", ".claude/hooks/**", ".github/workflows/tools-test.yml"]
+    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", "python/pythoncheck/**", "markdown/markdowncheck/**", "markdown/tools/**", "bash/plugin/.claude-plugin/**", "docker/plugin/.claude-plugin/**", "docker-compose/plugin/.claude-plugin/**", "python/plugin/.claude-plugin/**", "markdown/plugin/.claude-plugin/**", ".claude/hooks/**", ".github/workflows/tools-test.yml"]
   push:
     branches: [main]
-    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", "python/pythoncheck/**", "bash/plugin/.claude-plugin/**", "docker/plugin/.claude-plugin/**", "docker-compose/plugin/.claude-plugin/**", "python/plugin/.claude-plugin/**", ".claude/hooks/**", ".github/workflows/tools-test.yml"]
+    paths: ["tools/**", "vendor/**", "bash/tools/**", "docker/tools/**", "docker-compose/tools/**", "bash/bashcheck/**", "docker-compose/composecheck/**", "docker/dockerfilecheck/**", "python/pythoncheck/**", "markdown/markdowncheck/**", "markdown/tools/**", "bash/plugin/.claude-plugin/**", "docker/plugin/.claude-plugin/**", "docker-compose/plugin/.claude-plugin/**", "python/plugin/.claude-plugin/**", "markdown/plugin/.claude-plugin/**", ".claude/hooks/**", ".github/workflows/tools-test.yml"]
   workflow_dispatch:
 
 concurrency:

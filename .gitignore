@@ -15,3 +15,6 @@ docker-compose/logs/
 docker-compose/.refvenv/
 python/logs/
 !python/plugin/bin/
+markdown/logs/
+markdown/.oracle/
+!markdown/plugin/bin/
