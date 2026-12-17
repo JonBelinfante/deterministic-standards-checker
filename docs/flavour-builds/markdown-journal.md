@@ -35,3 +35,14 @@ Next: the drafter revises the standard, then Jon's approval. Nothing needed from
 Draft 2: the same 17 rules, with three fix texts extended and templates and licence files proposed as out of scope. The first hand-over report failed `report_check` (gates as strings) and passed after one message to the drafter.
 
 Next: Jon approves the standard, one decision at a time.
+
+### 17 December 2026 — Jon approved the standard
+
+Jon's decisions:
+
+1. B12, B1, B2: keep the bans on tables and on all raw HTML.
+2. A10, refused: every `.md` file is in scope, issue templates, pull-request templates and `LICENSE.md` included, and no other file type is. HEAD-001 and HEAD-002 are kept with no exception (B13).
+3. Every other open item: the drafter's recommendation is accepted.
+4. A2: the PRD is not amended now. The build rests on the draft amendment, and Jon decides at sign-off whether to apply it.
+
+Next: the drafter writes up the approved standard and `rules-approved.json`.

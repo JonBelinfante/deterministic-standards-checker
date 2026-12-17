@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
 **Phase:** S, the standard.
-**Next action:** put the standard's open decisions to Jon one at a time (B12 first), then the PRD change as its own question, then the drafter writes up the approved standard.
-**Waiting on Jon:** approval of the standard (draft 2).
+**Next action:** standard drafter, write up the approved standard.
+**Waiting on Jon:** nothing.
 
 ## Jon's decisions so far
 
