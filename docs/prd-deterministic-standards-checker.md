@@ -31,10 +31,11 @@
   - [Two profiles](#two-profiles)
   - [Whole-script structure (house structure)](#whole-script-structure-house-structure)
   - [Rule families (to be defined)](#rule-families-to-be-defined)
-- [14. Dockerfile, Compose and Python checker specifics](#14-dockerfile-compose-and-python-checker-specifics)
+- [14. Dockerfile, Compose, Python and Markdown checker specifics](#14-dockerfile-compose-python-and-markdown-checker-specifics)
   - [Dockerfile](#dockerfile)
   - [Compose](#compose)
   - [Python](#python)
+  - [Markdown](#markdown)
 - [15. Delivery](#15-delivery)
 - [16. Acceptance criteria](#16-acceptance-criteria)
   - [Determinism](#determinism)
@@ -53,7 +54,9 @@
 
 <!-- tocstop -->
 
-Version 1.7 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21, v1.7 decided 2026-11-30) · Author: Jon Belinfante
+Version 1.8 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21, v1.7 decided 2026-11-30, v1.8 decided 2026-12-18) · Author: Jon Belinfante
+
+Amended 2026-12-18 (v1.8): the Markdown checker. A sixth flavour judges `.md` files, needs Python 3.12 or later, has one kind of file (so F7 does not apply) and does not apply AC14. Changes: section 1 (later flavours), sections 4.3, 8 and 11 (six binaries, runtime), section 14 (Markdown), section 16 (AC14) and section 18 (one decision). See docs/decisions/009-markdown-flavour.md.
 
 Amended 2026-11-30 (v1.7): the Python checker. The Python flavour needs Python 3.12 or later, a file declares its profile, and acceptance criterion AC14 applies to it. Changes: section 8 (runtime), section 14 (Python), section 16 (AC14 amended, AC23 and AC24 new) and section 18 (two decisions). See docs/decisions/006-python-flavour.md.
 
@@ -73,7 +76,7 @@ Amended 2026-11-10 (v1.3): a supported interpreter on the target machine is acce
 
 A local, deterministic checker that judges whether code is **written to a defined house standard**, grounded in stated principles. It does not run code and makes no claim about whether the code works or meets its intent. "Compliant" means "written the way the standard says".
 
-First release: **Bash**. Later flavours: Dockerfile, Docker Compose, Python, Java.
+First release: **Bash**. Later flavours: Dockerfile, Docker Compose, Python, Markdown, Java. For the Markdown flavour, "code" means the Markdown source of a document.
 
 ## 2. Background and problem
 
@@ -125,7 +128,7 @@ The substance is a standalone program (section 8, Terms). Integrations are thin 
 - **Checker never depends on Claude.** It works from a terminal, a hook or CI with no agent involved.
 - **The Claude plugin is delivery, not substance.** It runs the binary after relevant files are written or edited, feeds the verdict back, and carries no opinions of its own.
 - **Any harness can do the same.** The only contract is "run a command, read a structured verdict". Any agent framework, editor, hook or CI system that can do that gets identical behaviour.
-- **One verdict contract across flavours.** One plugin or pipeline step can drive all five checkers without knowing which is which.
+- **One verdict contract across flavours.** One plugin or pipeline step can drive all six checkers without knowing which is which.
 - **No lock-in.** Swapping the agent, the model or the vendor changes nothing about what is acceptable.
 
 ### 4.4 Why deterministic and not judgment-based
@@ -192,12 +195,12 @@ The constitution is a versioned document. Its version is a plain incrementing in
 ## 8. Product structure
 
 - **Terms.** In this document "binary" means the checker as delivered: one file with one checksum. For a compiled flavour it is an executable. For a Python flavour it is a single archive that runs on a supported Python interpreter installed on the target machine. The interpreter is the only thing the target needs.
-- **Five independent binaries:** Bash, Dockerfile, Compose, Python, Java. Each has its own version, hash, release cycle and golden tests.
+- **Six independent binaries:** Bash, Dockerfile, Compose, Python, Markdown, Java. Each has its own version, hash, release cycle and golden tests.
 - **Shared constitution:** a document, not shared runtime code.
 - **No shared rule library:** each binary carries its own rules. Shell inside a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules. Shell that is more than simple is a script held outside the Dockerfile and checked by the Bash checker as its own file (Dockerfile decision 002).
-- **Shared verdict contract:** all binaries emit the same structure, so one plugin, CI job or agent loop can drive all five.
+- **Shared verdict contract:** all binaries emit the same structure, so one plugin, CI job or agent loop can drive all six.
 - **Dispatch:** the caller chooses the binary. The tool never guesses file type.
-- **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime. The Python checker needs Python 3.12 or later and nothing else (decision 006).
+- **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime. The Python checker needs Python 3.12 or later and nothing else (decision 006). The Markdown checker needs Python 3.12 or later and nothing else (decision 009).
 
 ## 9. Functional requirements
 
@@ -232,7 +235,7 @@ Same rules, same configuration, same input files, same checker version: **identi
 
 ## 11. Verdict contract
 
-The one thing that must stay stable across all five binaries. Each finding carries:
+The one thing that must stay stable across all six binaries. Each finding carries:
 
 - Rule ID
 - Principle served
@@ -277,7 +280,7 @@ One canonical structure for executable scripts. Candidate elements, to be finali
 ### Rule families (to be defined)
 Strict mode, quoting, error handling, banned constructs (for example `eval`), naming, layout, structure.
 
-## 14. Dockerfile, Compose and Python checker specifics
+## 14. Dockerfile, Compose, Python and Markdown checker specifics
 
 ### Dockerfile
 
@@ -304,6 +307,15 @@ Strict mode, quoting, error handling, banned constructs (for example `eval`), na
 - **Suppression comments are banned.** A comment that silences another tool (`noqa`, `type: ignore`, `pragma: no cover`) fails under its own rule (F5).
 - **The checker meets its own standard.** The checker is written in Python, so AC14 applies to it.
 - **The standard is the Python standard** in `python/docs/python-standard.md`. It judges how the code is written, not whether it works, and it leaves layout to a formatter set to a line length of 79.
+
+### Markdown
+
+- **Files judged.** Every Markdown file with the suffix `.md`, including issue and pull-request templates and a `LICENSE.md`. Files of other types are not covered. The caller chooses the files, and the checker never reads a file's name to decide whether a rule applies.
+- **Baseline.** The checker runs on Python 3.12 or later and judges CommonMark 0.31.2, narrowed to ATX headings, fences made with backticks, no raw HTML, no link reference definitions and no GFM tables. Each banned construct fails under its own rule.
+- **Parser.** The checker has its own parser for CommonMark, using the standard library only, and never renders, runs or opens anything the file refers to. No rule depends on the interpreter's Unicode data, so the output is identical on every supported interpreter.
+- **One kind of file.** A Markdown file declares no kind, and every rule runs on every file. F7 does not apply, because there is nothing to declare: Markdown's only comment syntax is HTML, which the dialect bans.
+- **Suppression comments are banned.** HTML, comments included, fails under its own rule, which also bans an inline waiver written as a comment (F5).
+- **The standard is the Markdown standard** in `markdown/docs/markdown-standard.md`. It judges how the file is written, not whether what it says is true.
 
 ## 15. Delivery
 
@@ -338,7 +350,7 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 
 ### Comfort and quality
 - AC13. A comfort corpus of everyday compliant scripts passes in full.
-- AC14. The checker passes its own standard where the standard applies to its implementation language (dogfooding), or this is recorded as not applicable. It applies to the Python checker.
+- AC14. The checker passes its own standard where the standard applies to its implementation language (dogfooding), or this is recorded as not applicable. It applies to the Python checker. It does not apply to the Markdown checker, which is written in Python, outside the Markdown standard.
 
 ### Delivery
 - AC15. The binary runs on a clean target machine that has only a supported interpreter installed (Python 3.9 or later for the Bash checker), with no package installation, network access or other runtime.
@@ -392,6 +404,7 @@ These show that the checker itself meets its requirements. Section 16 covers the
 | Success measure | A yes or no per file. No baseline, trend tracking, targets, report step or review cadence. |
 | Python checker | Needs Python 3.12 or later and judges Python 3.12 source (decision 006). A file declares its own profile with `# python-kind:` (F7), and the checker never infers it. Replaces the caller naming a profile. |
 | Python checker and its own standard | AC14 applies to the Python checker. The three older checkers stay on Python 3.9 and outside the Python standard. |
+| Markdown checker | A sixth flavour, for `.md` files. It needs Python 3.12 or later, judges CommonMark 0.31.2 narrowed, has one kind of file (F7 does not apply) and does not apply AC14 (decision 009). |
 | Runtime on the target machine | A supported interpreter is accepted (decision 008, 2026-11-10). The Bash checker needs Python 3.9 or later and nothing else. Supersedes the earlier "no runtime on the target" position. |
 
 ## 19. Open questions

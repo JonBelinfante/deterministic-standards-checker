@@ -4,7 +4,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 **Phase:** built, awaiting Jon's sign-off. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
 **Next action:** none until Jon decides the open items below. Nothing is pushed, tagged or released.
-**Waiting on Jon:** sign-off of `markdown/docs/definition-of-done.md`; the PRD amendment (F7 is decided: not applicable, Jon, 18 December 2026); the standard's version number (1 or 2); whether YAML front matter stays a fault; pushing, so that CI runs; one live run of the plugin (AC16); the known gaps of the test strategy, section 11.
+**Waiting on Jon:** sign-off of `markdown/docs/definition-of-done.md`; the standard's version number (1 or 2); whether YAML front matter stays a fault; pushing, so that CI runs; one live run of the plugin (AC16); the known gaps of the test strategy, section 11.
 
 ## Jon's decisions so far
 

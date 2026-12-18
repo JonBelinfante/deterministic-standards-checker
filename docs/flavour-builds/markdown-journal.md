@@ -135,3 +135,6 @@ Next: B-2, B-3, B-5 (after B-1) and V-1 (needs cmark 0.31.2 installed by Jon).
 V-1 (`3966ad77`): cmark 0.31.2 comparison, 1,097 alike, 2 known differences, 0 differing; spec SHA-256 pinned. B-6: `make py-release` passes. V-3 (`4a877458`): definition of done drafted. Three FILE-004 samples added for CR LF blank lines at the end (`103220d9`); **Jon decided to leave the FILE freeze as it is.** Stale documents fixed.
 Reading, **answered by Jon, 18 December 2026**: F7 is not applicable to Markdown (one kind of file, nothing to declare; the `.md` suffix only lets the caller choose the checker). The PRD amendment itself is still undecided.
 Open for Jon: sign-off, the PRD amendment, the standard's version number, front matter, pushing for CI, a live plugin run, known gaps.
+
+### 18 December 2026 — PRD amendment applied
+Jon agreed the PRD amendment. PRD v1.8 and Repository decision 009 (`docs/decisions/009-markdown-flavour.md`) add the Markdown flavour to sections 1, 4.3, 8, 11, 14 and 18, and record F7 and AC14 as not applicable. The draft stays in `markdown/docs/design/`, marked applied. The definition of done now has no PRD item open.

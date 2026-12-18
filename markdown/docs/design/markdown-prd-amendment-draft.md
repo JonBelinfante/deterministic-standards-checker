@@ -1,6 +1,6 @@
 # Draft: the Markdown flavour, and the PRD amendment it needs
 
-Status: **draft for Jon, 17 December 2026. Not agreed, and not applied.** The Product Requirements Document (PRD) is unchanged. On approving the Markdown standard on 17 December 2026, Jon decided not to amend the PRD now: the build rests on this draft, and he decides at sign-off whether to apply it (A2). If he agrees, this becomes a repository decision in `docs/decisions/` (in the form of Repository decision 006) and the PRD becomes version 1.8. It depends on decisions A1, A2, A4, A7 and A10 in [markdown-standard-decisions.md](markdown-standard-decisions.md).
+Status: **agreed by Jon and applied on 18 December 2026 as PRD v1.8 and [Repository decision 009](../../../docs/decisions/009-markdown-flavour.md).** The text below is the draft as it stood. The Product Requirements Document (PRD) is unchanged. On approving the Markdown standard on 17 December 2026, Jon decided not to amend the PRD now: the build rests on this draft, and he decides at sign-off whether to apply it (A2). If he agrees, this becomes a repository decision in `docs/decisions/` (in the form of Repository decision 006) and the PRD becomes version 1.8. It depends on decisions A1, A2, A4, A7 and A10 in [markdown-standard-decisions.md](markdown-standard-decisions.md).
 
 ## Why an amendment is needed
 

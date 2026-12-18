@@ -19,7 +19,7 @@ A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/ma
 
 ## Objective
 
-This document checks that the Markdown checker delivers the **scope** that was expected, at the **quality** that was expected. It walks the [requirements](../../docs/prd-deterministic-standards-checker.md) (PRD v1.7: F1 to F11 and AC1 to AC24) and the levels of the [test strategy](design/markdown-checker-test-strategy.md), section 9 of which maps each requirement to its test. For each one it gives the evidence, the command that re-checks it and the result. A line is **Met** only when the evidence exists and passed in the evidence run named below. Anything else is named in "Open items", with what would close it. The checker is done when every line is Met or Not applicable (with its reason), and the owner has accepted each open item in writing.
+This document checks that the Markdown checker delivers the **scope** that was expected, at the **quality** that was expected. It walks the [requirements](../../docs/prd-deterministic-standards-checker.md) (PRD v1.8: F1 to F11 and AC1 to AC24) and the levels of the [test strategy](design/markdown-checker-test-strategy.md), section 9 of which maps each requirement to its test. For each one it gives the evidence, the command that re-checks it and the result. A line is **Met** only when the evidence exists and passed in the evidence run named below. Anything else is named in "Open items", with what would close it. The checker is done when every line is Met or Not applicable (with its reason), and the owner has accepted each open item in writing.
 
 The results below come from one run of `python3 -B -m tools.agent_tools.dod_evidence markdown` on 18 December 2026, which ran each command named in these tables once, each with exit 0, and found every cited test file. Re-check everything with `make py-release` from `markdown/`, then the commands named below.
 
@@ -132,7 +132,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 
 | # | Item | What would close it |
 |---|---|---|
-| 1 | **The PRD amendment** ([draft](design/markdown-prd-amendment-draft.md)) is not applied. The flavour's place in PRD sections 1, 8 and 14 rests on it. F7 as not applicable is decided (row F7). | Jon's decision at sign-off: apply it as PRD v1.8 with a repository decision, or not. |
+| 1 | **The PRD amendment** is applied: Jon agreed it on 18 December 2026, as PRD v1.8 and [Repository decision 009](../../docs/decisions/009-markdown-flavour.md) (the [draft](design/markdown-prd-amendment-draft.md) is kept). It gives the flavour its place in PRD sections 1, 4.3, 8, 11, 14, 16 and 18, and records F7 and AC14 as not applicable. | None. |
 | 2 | **The standard's version number.** The standard says version 1, approved 17 December 2026; its texts were amended since (D2, D5). Whether the amended standard is version 1 or 2 is open (`CLAUDE.md`). | Jon's decision; the standard, the data and the changelog then say the same. |
 | 3 | **CI has never run.** Nothing has been pushed, so the test matrix (Ubuntu and macOS, Python 3.12, 3.13 and 3.14), the `compare` job, the `clean` job and the changelog check have no result. AC1, AC15, AC18 and two PRD section 17 checks wait on it. Python 3.13 and 3.14 have not been run on this machine either. | Jon pushes; every job of `markdown-test.yml` and `changelog-check.yml` passes. |
 | 4 | **The plugin has not been installed** or run live in Claude Code (AC16). | The Makefile's plugin-install target, then one live run in Claude Code, recorded here. |
