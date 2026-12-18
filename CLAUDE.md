@@ -73,7 +73,7 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Markdown.** Version number (1 or 2) for the amended standard; the PRD amendment; the architecture test `test_no_rule_imports_what_runs_the_checker` raises IndexError on `from markdowncheck import standard/outline` and needs fixing; FILE-004 and CR LF blank lines at the end of a file are not pinned by a sample.
+- **Markdown.** Version number (1 or 2) for the amended standard; the PRD amendment, which Jon decides at sign-off; FILE-004 and CR LF blank lines at the end of a file are not pinned by a sample.
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Further flavours.** Java, only when Jon asks.
 - **Releases** follow `docs/releasing.md` and are made only when Jon asks.
