@@ -19,7 +19,7 @@ COMFORT = ROOT / "testdata" / "comfort"
 STANDARD = ROOT / "docs" / "markdown-standard.md"
 ENCODING = "utf-8"
 FILES = ["count-lines.md", "project-guide.md"]
-RULE_COUNT = 17
+RULE_COUNT = 16
 OPENING_FENCE = "````markdown\n"
 CLOSING_FENCE = "````\n"
 

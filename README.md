@@ -219,7 +219,7 @@ Every rule in the standards cites its principle (P1 to P8, above). Each flavour 
 
 **Python** (189 Python rules, 23 rule families). The rules cover plain, safe, readable Python 3.12. They address parsing and a fixed file structure with a declared profile of script, library or test (STRUCT, HDR), layout and comments (LAY, CMT), names and imports (NAME, IMP), annotations and docstrings (TYPE, DOC), and short, simple functions and small classes (FUNC, CLS, DATA). They also address plain control flow and idioms (FLOW, IDIOM, NUM, PERF), precise exceptions and logging (ERR, LOG), no code or names built at run time (DYN, SCOPE), regular expressions that compile (RE), files and processes opened safely (IO), and the known hazardous calls and secrets in source (SEC). A test file has its own rule (TEST). The [Python standard](python/docs/python-standard.md) has a one-page "what every Python file must do", worked examples, and every rule with its reason and its fix.
 
-**Markdown** (17 rules, 4 families, in development). The rules cover plain, portable Markdown files. They address headings (HEAD), body text (BODY), the file as a whole (FILE) and constructs that different Markdown dialects read differently (DIALECT).
+**Markdown** (16 rules, 4 families, in development). The rules cover plain, portable Markdown files. They address headings (HEAD), body text (BODY), the file as a whole (FILE) and constructs that different Markdown dialects read differently (DIALECT).
 
 ## How it is built
 

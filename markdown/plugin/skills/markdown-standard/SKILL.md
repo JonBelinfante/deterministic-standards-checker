@@ -1,6 +1,6 @@
 ---
 name: markdown-standard
-description: Write or change Markdown so it conforms to the house Markdown standard (17 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
+description: Write or change Markdown so it conforms to the house Markdown standard (16 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
 ---
 
 # The Markdown standard
@@ -14,14 +14,14 @@ The full text of every rule, with its reason and fix, is in `references/standard
 1. UTF-8, no byte order mark, LF line endings, one final newline and no blank line after it.
 2. A level-1 heading is the first block: the one title.
 3. Every other heading is level 2 or deeper, and goes down one level at a time.
-4. No front matter, no HTML, no tables, no reference links: those are outside the dialect.
+4. No front matter, no HTML, no reference links: those are outside the dialect.
 
 ## What the checker requires, by family
 
 | Family | In short |
 |---|---|
 | FILE | UTF-8 with no byte order mark. LF only, no CR. No tab, except inside a fenced code block. No space or tab at the end of a line, and the file ends with exactly one LF. |
-| DIALECT | ATX headings only (`## Install`), never text underlined with `=` or `-`. Code is fenced with backticks, never indented and never fenced with tildes. No HTML at all, comments included. No link reference definition (`[label]: url`): write links and images inline. No table. |
+| DIALECT | ATX headings only (`## Install`), never text underlined with `=` or `-`. Code is fenced with backticks, never indented and never fenced with tildes. No HTML at all, comments included. No link reference definition (`[label]: url`): write links and images inline. |
 | HEAD | The file opens with one level-1 heading and has no other. Each heading is at most one level deeper than the one before. No two sibling headings under one parent have the same text. |
 | BODY | Every fenced code block names its language (`text` for plain output). Bullets use `-`. Every image has alternative text. A URL in text is written as `<https://example.com>`, as a link, or in backticks. |
 
@@ -29,7 +29,7 @@ The full text of every rule, with its reason and fix, is in `references/standard
 
 - Start with `# Title`, then a sentence, then `## Section` headings.
 - To break a line, end it with a backslash, not two spaces.
-- For a table, write a list: `- Linux: supported`.
+- A table is allowed: the checker reads it as a paragraph, so keep its cells free of bare URLs, HTML and images with no alternative text.
 - For a note to editors, put it in the contributing guide, not in an HTML comment.
 - Name each section for what it holds, so that two sections never share a name under one parent.
 

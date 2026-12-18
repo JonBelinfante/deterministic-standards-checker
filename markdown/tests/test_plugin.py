@@ -110,7 +110,7 @@ class ThePluginBuild(Built):
     def test_the_stage_table_names_every_rule(self):
         path = self.plugin / "data" / "stages.json"
         stages = json.loads(path.read_text(encoding=ENCODING))
-        self.assertEqual(len(stages), 17)
+        self.assertEqual(len(stages), 16)
         self.assertLessEqual(set(stages.values()), {1, 2, 3, 4})
 
     def test_the_plugin_and_the_marketplace_state_the_checker_version(self):

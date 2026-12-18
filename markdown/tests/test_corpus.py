@@ -25,8 +25,8 @@ from tools import make_corpus
 
 SIZES = {
     "good": 4,
-    "near-miss": 13,
-    "failures": 18,
+    "near-miss": 12,
+    "failures": 17,
     "poor": 2,
     "legacy": 2,
 }

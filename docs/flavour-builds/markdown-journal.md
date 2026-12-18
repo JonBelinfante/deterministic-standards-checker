@@ -141,3 +141,6 @@ Jon agreed the PRD amendment. PRD v1.8 and Repository decision 009 (`docs/decisi
 
 ### 18 December 2026 — Version 2 and front matter decided
 Jon decided that the amended standard is version 2 and that YAML front matter stays a fault (DIALECT-001, no change). The standard, `rules-approved.json`, `rules.json`, the changelog and the plugin skill say version 2. `plugin_compare` is ported (`make plugin-compare`, 35 folders agree), the version is bumped to 0.1.0, and `make py-release` passes. The dry run waits for the merge to `main`: the release tool requires it.
+
+### 18 December 2026 — Tables allowed, standard version 3
+Jon asked for the ban on tables to be removed ("essential"), and approved deleting DIALECT-005 with its golden samples, and version 3. Tables are read as paragraphs (no GFM parser). Deleted: the rule and its tests, the `DELIMITER_*` constants, the golden folder and clauses, two corpus files. Changed: rule data, standard, plugin skills, changelog, definition of done, Markdown decision 013. The freeze record `.agent/freeze/DIALECT.json` is local and was not changed. The V-2 validation predates this (definition of done, open item 15).

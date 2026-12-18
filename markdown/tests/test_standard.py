@@ -18,7 +18,6 @@ NUMBER_WORDS = {
     1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
 }
 FENCE_WORDS = {"`": "backticks", "~": "tildes"}
-PADDING_WORDS = {" ": "spaces", "\t": "tabs"}
 
 
 def _texts() -> dict[str, str]:
@@ -44,35 +43,9 @@ def _schemes() -> str:
 
 
 def _rows() -> list[tuple[str, str, str]]:
-    separator = f"`{standard.DELIMITER_SEPARATOR}`"
-    dash = f"`{standard.DELIMITER_DASH}`"
-    alignment = f"`{standard.DELIMITER_ALIGNMENT}`"
-    padding = " or ".join(
-        PADDING_WORDS[one] for one in standard.DELIMITER_PADDING
-    )
     return [
         ("HEADING_LEVELS", "MKD-DIALECT-001", _levels()),
         ("FENCE_CHARACTER", "MKD-DIALECT-002", _fence()),
-        (
-            "DELIMITER_SEPARATOR",
-            "MKD-DIALECT-005",
-            f"whose cells, separated by {separator},",
-        ),
-        (
-            "DELIMITER_DASH",
-            "MKD-DIALECT-005",
-            f"are each one or more {dash} with",
-        ),
-        (
-            "DELIMITER_ALIGNMENT",
-            "MKD-DIALECT-005",
-            f"with an optional {alignment} at either end",
-        ),
-        (
-            "DELIMITER_PADDING",
-            "MKD-DIALECT-005",
-            f"and optional {padding} around,",
-        ),
         (
             "BULLET_MARKER",
             "MKD-BODY-002",
