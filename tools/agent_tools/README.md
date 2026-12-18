@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for all 14 agents), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief`, `new_flavour`, `corpus_lint` and `dod_evidence`: every tool in it. Added since: `roles.json` with `roles.py` (what each role needs, for any flavour) and `agent_defs` (generates the tool map in each agent definition and lints them).** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for all 14 agents), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief`, `new_flavour`, `corpus_lint` and `dod_evidence`: every tool in it. Added since: `roles.json` with `roles.py` (what each role needs, for any flavour) `agent_defs` (generates the tool map in each agent definition and lints them), `progress`, `takeback` (with `--salvage`) and `plan_ops` (`ready` lists the tasks that can start and groups those that do not share a path; `status` runs the gates and adds the status row).** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 

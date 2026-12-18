@@ -9,8 +9,12 @@ a row for it.
 
 from __future__ import annotations
 
-__all__ = ["Plan", "Task", "add_status", "read"]
+__all__ = [
+    "Plan", "Task", "add_status", "batches", "overlaps", "paths_of", "read",
+    "ready", "warnings",
+]
 
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 import heapq
@@ -31,6 +35,11 @@ CELL_BREAK = re.compile(r"(?<!\\)\|")
 RANGE = re.compile(r"(\S+) to (\S+)")
 NUMBERED = re.compile(r"(.*?)(\d+)")
 DIGITS = re.compile(r"(\d+)")
+PATH = re.compile(r"`([^`\s]+/[^`\s]*)`")
+MAKE_TARGET = re.compile(r"\btargets?\s+`make\s+[\w-]+`")
+COMMAND_ONLY = re.compile(r"^`[^`]+`\.?$")
+MIN_WORDS = 8
+SLASH = "/"
 
 
 @dataclass(frozen=True)
@@ -279,3 +288,117 @@ def add_status(markdown: str, task: str, when: str) -> str:
         return "\n".join(lines)
     message = "the plan has no status table (the columns ID and Done)"
     raise ValueError(message)
+
+
+def paths_of(task: Task) -> frozenset[str]:
+    """List the paths that a task's text names.
+
+    A task that adds a Makefile target ("the target `make py-docs`")
+    names the Makefile of the folder its other paths are mostly in.
+
+    Args:
+        task: The task.
+
+    Returns:
+        The paths written in backticks in the Task column, which is
+        what the task does, and an implied Makefile. Where it only
+        reads is not told apart, so the answer is more than the files
+        the task writes.
+    """
+    found = set(PATH.findall(task.text))
+    folders = Counter(name.split(SLASH)[0] for name in found)
+    if MAKE_TARGET.search(task.text) and folders:
+        found.add(f"{folders.most_common(1)[0][0]}{SLASH}Makefile")
+    return frozenset(found)
+
+
+def _same_place(first: str, second: str) -> bool:
+    # A folder holds the files in it.
+    return (
+        first == second
+        or (first.endswith(SLASH) and second.startswith(first))
+        or (second.endswith(SLASH) and first.startswith(second))
+    )
+
+
+def overlaps(first: Task, second: Task) -> list[str]:
+    """List the paths that two tasks both name.
+
+    Args:
+        first: One task.
+        second: Another.
+
+    Returns:
+        The paths of the first that are the same as, or inside, or
+        hold, a path of the second; sorted.
+    """
+    others = paths_of(second)
+    return sorted(
+        name for name in paths_of(first)
+        if any(_same_place(name, other) for other in others)
+    )
+
+
+def ready(found: Plan, *, jon: bool = False) -> list[Task]:
+    """List the tasks that can start now.
+
+    Args:
+        found: The plan.
+        jon: Whether to include tasks that wait for Jon.
+
+    Returns:
+        The tasks that are not done, whose dependencies are all done,
+        in the order of the plan's dependency order.
+    """
+    by_name = {task.name: task for task in found.tasks}
+    return [
+        by_name[name] for name in found.order
+        if name not in found.done
+        and all(other in found.done for other in by_name[name].depends)
+        and (jon or not by_name[name].jon)
+    ]
+
+
+def batches(tasks: Sequence[Task]) -> list[list[str]]:
+    """Group tasks so that no two in a group name the same path.
+
+    Args:
+        tasks: The tasks, in the order to start them.
+
+    Returns:
+        The groups of task IDs. Each task goes in the first group that
+        it does not overlap, so a group can run in parallel.
+    """
+    groups: list[list[Task]] = []
+    for task in tasks:
+        fits = [
+            group for group in groups
+            if not any(overlaps(task, other) for other in group)
+        ]
+        if fits:
+            fits[0].append(task)
+        else:
+            groups.append([task])
+    return [[task.name for task in group] for group in groups]
+
+
+def warnings(found: Plan) -> list[str]:
+    """List what makes a task a poor unit of work.
+
+    Args:
+        found: The plan.
+
+    Returns:
+        A line for each task that is only a command, or whose text is
+        under eight words. Such a task is better merged into one next
+        to it, or done by the orchestrator, than given to an agent.
+    """
+    lines = []
+    for task in found.tasks:
+        if COMMAND_ONLY.match(task.text.strip()):
+            lines.append(f"{task.name}: only a command: merge it into a task "
+                         "next to it, or run it without an agent")
+        elif len(task.text.split()) < MIN_WORDS:
+            lines.append(f"{task.name}: under {MIN_WORDS} words: merge it "
+                         "into a task next to it")
+    return lines

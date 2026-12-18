@@ -8,8 +8,11 @@ Usage:
 PLAN is a path from the root of the repository. Each task table has the
 columns ID, Task, Depends on and Done when. A task depends on task IDs
 and ranges of them ("A-3 to A-5"), separated by commas, on Jon, or on
-none. The answer is JSON on standard output: the problems, and the tasks
-in an order that respects their dependencies, ties broken by ID.
+none. The answer is JSON on standard output: the problems, the tasks in
+an order that respects their dependencies (ties broken by ID), and
+warnings. A warning does not fail the plan: it names a task that is only
+a command, or is under eight words, which is better merged into the task
+next to it or run without an agent.
 
 Exit codes:
     0  the plan can be run.
@@ -69,7 +72,7 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
         print(f"plan_lint: {error}", file=sys.stderr)
         return EXIT_CANNOT
     answer = {"passed": not found.problems, "problems": list(found.problems),
-              "order": list(found.order)}
+              "order": list(found.order), "warnings": plan.warnings(found)}
     sys.stdout.write(common.render(answer))
     return EXIT_FAILED if found.problems else EXIT_OK
 

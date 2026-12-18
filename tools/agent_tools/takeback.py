@@ -228,9 +228,22 @@ def _report_problems(
     ]
 
 
-def _run_gates(
+def run_gates(
     flavour: str, names: Sequence[str], where: Path | None
 ) -> tuple[int, list[dict[str, object]]]:
+    """Run gates and read their answer.
+
+    Args:
+        flavour: The flavour.
+        names: The gates.
+        where: A worktree to run them in, or nothing for this checkout.
+
+    Returns:
+        The exit code and each gate's result.
+
+    Raises:
+        CannotRunError: If gate printed no answer.
+    """
     argv = [flavour, *names] + (["--root", str(where)] if where else [])
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -330,12 +343,12 @@ def take(root: Path, arguments: argparse.Namespace) -> int:
     if problems or conflicts:
         return _refuse(task, problems=problems, conflicts=conflicts)
     gates = arguments.gate or list(role.gates)
-    code, there = _run_gates(arguments.flavour, gates, tree)
+    code, there = run_gates(arguments.flavour, gates, tree)
     if code != 0:
         return _refuse(task, gates=there,
                        problems=["gates failed in the worktree"])
     _apply(root, tree, merged)
-    code, here = _run_gates(arguments.flavour, gates, None)
+    code, here = run_gates(arguments.flavour, gates, None)
     if code != 0:
         return _refuse(task, gates=here, problems=[
             "gates failed here, after the files were copied"

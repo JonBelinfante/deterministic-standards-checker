@@ -68,7 +68,7 @@ class _Repo(unittest.TestCase):
         _git(self.root, "worktree", "add", "-q", "-b", "wt-x1",
              str(self.tree))
         self.gates = mock.patch.object(
-            takeback, "_run_gates", return_value=(0, PASSED)
+            takeback, "run_gates", return_value=(0, PASSED)
         )
         self.run_gates = self.gates.start()
         self.addCleanup(self.gates.stop)
