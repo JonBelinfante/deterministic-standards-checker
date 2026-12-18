@@ -172,4 +172,20 @@ CLAUSES = [
         "not_utf8_trailing",
         "utf8_both_faults",
     ),
+    (
+        FILE_004,
+        0,
+        "A last line of only CR LF is a blank line at the end; a text "
+        "line ending in CR LF is not (Jon, 17 Dec).",
+        "crlf_final_newline",
+        "crlf_blank_line_at_end",
+    ),
+    (
+        FILE_004,
+        0,
+        "Blank lines of CR LF at the end are reported once, at column 1 "
+        "of the first (C9).",
+        "crlf_final_newline",
+        "crlf_blank_lines_at_end",
+    ),
 ]

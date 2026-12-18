@@ -2,9 +2,9 @@
 
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
-**Phase:** 1 to 3, parser, facts and core.
-**Next action:** the plan's core and parser tasks, from its Status table. Run T0-2 (`.gitattributes`) before the first byte-exact sample is committed. Worktree tasks are brought back with `.agent/takeback.py`.
-**Waiting on Jon:** nothing.
+**Phase:** built, awaiting Jon's sign-off. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
+**Next action:** none until Jon decides the open items below. Nothing is pushed, tagged or released.
+**Waiting on Jon:** sign-off of `markdown/docs/definition-of-done.md`; the PRD amendment (F7); the standard's version number (1 or 2); whether YAML front matter stays a fault; pushing, so that CI runs; one live run of the plugin (AC16); the known gaps of the test strategy, section 11.
 
 ## Jon's decisions so far
 
@@ -19,7 +19,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - MKD-DIALECT-005 (D5), **answered by Jon, 18 December 2026**: a `\|` inside a code span is escaped, so it does not separate cells; a `|` directly after any backslash is escaped, so in `a \\| b` it does not separate cells.
 - MKD-DIALECT-005 (edges), **accepted by Jon, 18 December 2026**: lines that CommonMark reads as a setext heading are no table; a delimiter row that is a lazy continuation line or is indented four or more spaces is still reported, as the text reads.
 - MKD-HEAD-004, **answered by Jon, 17 December 2026**: trailing spaces on inner lines of a multi-line setext heading are part of its text, so two headings differing only by them are different.
-- HTML block condition 7, `</pre>` alone on a line: not for Jon yet. To settle against cmark and the full spec at V-1.
+- HTML block condition 7, `</pre>` alone on a line: the V-1 comparison with cmark and the spec found no difference.
 - MKD-FILE-002, **answered by Jon, 17 December 2026**: in a file that is not UTF-8, the column of the first CR counts each byte as one column.
 - MKD-DIALECT-005, **answered by Jon, 17 December 2026**: a tab around a cell of a delimiter row is padding, so the table is reported (against the recommendation first recorded here). The approved text says "optional spaces around", so the standard-drafter amends it (`Stage: amend`) before the DIALECT clause author.
 - MKD-HEAD-001, **answered by Jon, 17 December 2026**: a block quote or list item at the start of the file is the first block, so `> # Title` fails, at 1:1.
@@ -29,8 +29,8 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - FILE edges, **answered by Jon, 17 December 2026**: a BOM is only EF BB BF at the start, and is not counted in columns even in a non-UTF-8 file; a tab split by a list item's indent in fenced code is reported; `a ` CR LF is no FILE-004 finding; trailing white space and blank lines mean space and tab only.
 - Implementers' edges, **answered by Jon, 17 December 2026**, all as built: lines of a setext heading are no table header; a lazy or four-space-indented delimiter row is reported; a last line of only CR LF is a blank line at the end; blank lines at the end with no final LF are reported at the missing LF.
 
-## Families in flight
-FILE, HEAD and BODY are verified and merged (R-1, R-3, R-4). DIALECT (R-2) failed verification and waits on Jon's answer about table cells and code spans (a `|` in a code span splits cells on GitHub; the approved D4 sentence says it does not). Core branch coverage is 100 per cent (tests committed).
+## Families and freezes
+All four families (FILE, HEAD, BODY, DIALECT) are verified and merged (R-1 to R-4). DIALECT's table-cell reading was answered by Jon on 18 December 2026 (D5, above). Coverage is 100 per cent. The freezes below were taken before the rules were written. A later addition of three FILE-004 samples (CR LF blank lines at the end, 18 December) is not in the FILE freeze; a re-freeze needs Jon's approval.
 
 - FILE: freeze `.agent/freeze/FILE.json`, SHA-256 `f428d24be92e2a274a0d4935d158ad536dceb9bee692fb4f251a4e37b8dc899b`
 - DIALECT: freeze `.agent/freeze/DIALECT.json`, SHA-256 `4440a4241233c9a78fbe604fbb65a74b479843dacd60b2a7c147f79f151c75fa`

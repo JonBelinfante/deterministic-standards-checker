@@ -21,3 +21,5 @@
 21	A byte order mark alone is an empty file; one then an LF fails at 1:1.	bom_only	bom_newline_only
 22	A byte order mark is not counted in the column (C2).	clean	bom_no_final_newline
 23	A file that is not UTF-8 is not judged by FILE-004 (FILE-001 text, A7).	not_utf8_trailing	utf8_both_faults
+24	A last line of only CR LF is a blank line at the end; a text line ending in CR LF is not (Jon, 17 Dec).	crlf_final_newline	crlf_blank_line_at_end
+25	Blank lines of CR LF at the end are reported once, at column 1 of the first (C9).	crlf_final_newline	crlf_blank_lines_at_end

@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Version 0.1, 17 December 2026. **A proposal for Jon, not approved.** Written before any code. Owner and approver: Jon Belinfante.
+Version 0.2, 18 December 2026. Written before any code and approved by Jon on 17 December 2026; updated after the build so that the tests it names are the tests that exist. Owner and approver: Jon Belinfante.
 
 This follows the Python test strategy (`python/docs/design/python-checker-test-strategy.md`). The design is [markdown-checker-solution-design.md](markdown-checker-solution-design.md) and the rules are in [markdown-standard.md](../markdown-standard.md). Pass or fail only: there are no warnings in the tests. All tests use `unittest`, run with `python3.12 -B -m unittest discover -s tests -t .` (`make py-test`).
 
@@ -80,7 +80,7 @@ Across interpreters and systems, the `compare` job of `markdown-test.yml` requir
 |---|---|
 | Nothing in a file is rendered or run; links, images and URLs are never opened or fetched (AC12, F9). | `test_safety` |
 | No file is created, changed or deleted, only the named files are read, and there is no network use (AC3). | `test_safety`, `test_architecture` |
-| A comment that names a rule or switches a linter off, in each common form, changes nothing and is a DIALECT-003 finding (F5, AC8). | `test_safety` |
+| A comment that names a rule or switches a linter off, in each common form, changes nothing and is a DIALECT-003 finding (F5, AC8). | `test_safety_waivers` |
 | No value is printed back, in any output or error message. | `test_no_secret_in_output` |
 | A byte order mark, a CR, a lone CR, a null byte, invalid UTF-8, a missing final newline and an empty file each give a verdict (AC4). | `test_encoding` |
 | A missing file, a file outside the root, and a root that is not a folder give exit 2. | `test_cli`, `test_sources` |
@@ -123,7 +123,7 @@ The comfort files in `testdata/comfort/` must conform (`tests/test_comfort.py`, 
 | F2 | Parse into a tree; rules are functions over it. FILE-001, FILE-002 and FILE-004 are the byte and text rules the PRD allows. | `test_architecture` (no `re` outside `syntax/`; rules get the tree), parser tests |
 | F3 | A structured verdict and a human-readable rendering. | `test_verdict`, `test_cli` |
 | F4 | Pass or fail only. | `test_verdict`, `test_orchestrator` |
-| F5 | No inline waivers. DIALECT-003 bans every HTML comment. | `test_safety`, golden `MKD-DIALECT-003` |
+| F5 | No inline waivers. DIALECT-003 bans every HTML comment. | `test_safety_waivers`, golden `MKD-DIALECT-003` |
 | F6 | Construct-level and file-level rules. | Golden DIALECT and BODY (constructs); FILE and HEAD (file) |
 | F7 | A file declares its kind. | Not applicable: one kind of file, nowhere to declare it (A4, Markdown decision 002). Rests on the draft PRD amendment. |
 | F8 | Checker and constitution version in every verdict. | `test_verdict`, `test_cli` |
@@ -137,7 +137,7 @@ The comfort files in `testdata/comfort/` must conform (`tests/test_comfort.py`, 
 | AC5 | Every rule has an ID, principle, reason and fix, and the binary lists them. | `test_catalogue`, `test_cli` (`rules`, `explain`) |
 | AC6 | A passing and a failing golden case for every rule. | `test_golden`, `test_clauses` |
 | AC7 | Structure rules enforced; a missing required element fails with the right rule. | Golden `MKD-HEAD-001` (a file with no title) |
-| AC8 | No suppression from inside a file; no configuration. | `test_safety`, `test_cli` (no option names a rule) |
+| AC8 | No suppression from inside a file; no configuration. | `test_safety_waivers`, `test_safety_waivers` (`NoConfigurationExists`) |
 | AC9 | Every finding has ID, principle, location, reason, fix and result, in JSON and text. | `test_verdict` |
 | AC10 | Checker and constitution version in every verdict. | `test_verdict` |
 | AC11 | "Conforms to the Markdown standard, version 1"; no correctness claim. | `test_verdict` |
@@ -185,7 +185,7 @@ Coverage and the oracle are not run in CI. `markdown-release.yml` runs `make py-
 
 | Level | What it proves | Where |
 |---|---|---|
-| Unit | Each module on small inputs | `test_syntax_*`, `test_outline`, `test_standard`, `test_sources`, `test_catalogue`, `test_deadline`, `test_exits`, `test_rules_*` |
+| Unit | Each module on small inputs | `test_syntax_*`, `test_outline`, `test_standard`, `test_sources`, `test_catalogue`, `test_rules_*` |
 | Rule (golden) | Each rule judges each clause | `test_golden`, `test_clauses`, `test_bytes`, `testdata/golden/` |
 | Integration | Rules run together; data and texts agree | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard_docs`, `test_import_family`, `test_cli` |
 | System | The program as a user runs it | `test_encoding`, `test_limits`, `test_determinism`, `test_safety`, `test_no_secret_in_output`, `test_comfort`, `test_corpus` |

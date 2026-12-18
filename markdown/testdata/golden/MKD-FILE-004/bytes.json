@@ -19,5 +19,8 @@
   "fail/both_faults.md": "546578742e20",
   "fail/utf8_both_faults.md": "636166c3a920",
   "fail/bom_no_final_newline.md": "efbbbf546578742e",
-  "fail/bom_newline_only.md": "efbbbf0a"
+  "fail/bom_newline_only.md": "efbbbf0a",
+  "pass/crlf_final_newline.md": "546578742e0d0a",
+  "fail/crlf_blank_line_at_end.md": "546578742e0d0a0d0a",
+  "fail/crlf_blank_lines_at_end.md": "546578742e0d0a0d0a0d0a"
 }

@@ -21,7 +21,7 @@
 
 <!-- tocstop -->
 
-Version 0.1, 17 December 2026. **A proposal for Jon, not approved.** Nothing in this plan is built. It follows the Python delivery plan, cut to the smallest plan that still runs every agent (5 to 14) and every stage of the build once: this flavour is a dry run. Owner and approver: Jon Belinfante.
+Version 0.2, 18 December 2026. Approved by Jon on 17 December 2026. Every task in the Status table at the end is done. It follows the Python delivery plan, cut to the smallest plan that still runs every agent (5 to 14) and every stage of the build once: this flavour is a dry run. Owner and approver: Jon Belinfante.
 
 The standard is [markdown-standard.md](../markdown-standard.md) (version 1, 17 rules in 4 families) with its rows in [rules-approved.json](../rules-approved.json). The design is [markdown-checker-solution-design.md](markdown-checker-solution-design.md), the test strategy [markdown-checker-test-strategy.md](markdown-checker-test-strategy.md) and the corpus plan [markdown-checker-corpus-plan.md](markdown-checker-corpus-plan.md). The flavour decisions are in `markdown/docs/decisions/`.
 

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Decision numbers are per flavour.** Repository-wide decisions are in `docs/decisions/` ("Repository decision N"). Each flavour keeps its own: "Bash decision N" in `bash/docs/decisions/`, "Compose decision N" in `docker-compose/docs/decisions/`, "Dockerfile decision N" in `docker/docs/decisions/`, "Python decision N" in `python/docs/decisions/`, and "Markdown decision N" in `markdown/docs/design/`.
+> **Decision numbers are per flavour.** Repository-wide decisions are in `docs/decisions/` ("Repository decision N"). Each flavour keeps its own: "Bash decision N" in `bash/docs/decisions/`, "Compose decision N" in `docker-compose/docs/decisions/`, "Dockerfile decision N" in `docker/docs/decisions/`, "Python decision N" in `python/docs/decisions/`, and "Markdown decision N" in `markdown/docs/decisions/`.
 
 > **Starting a session, or resuming after the conversation was compacted?** Read this file, then the state and journal of the build you are on (below). For a released flavour, read that flavour's `README.md`.
 
@@ -75,7 +75,7 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Markdown.** Version number (1 or 2) for the amended standard; the PRD amendment, which Jon decides at sign-off; FILE-004 and CR LF blank lines at the end of a file are not pinned by a sample.
+- **Markdown.** Version number (1 or 2) for the amended standard; the PRD amendment, which Jon decides at sign-off; whether YAML front matter stays a fault.
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Further flavours.** Java, only when Jon asks.
 - **Releases** follow `docs/releasing.md` and are made only when Jon asks.
