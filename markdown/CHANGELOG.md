@@ -1,6 +1,6 @@
 # Changelog: the Markdown checker
 
-## 0.1.0 (in preparation)
+## 0.1.0 (18 December 2026)
 
 - The standard is version 3 (Jon, 18 December 2026). Jon removed the ban on tables (Markdown decision 013, which reverses B1): rule MKD-DIALECT-005 is deleted with its golden samples, clauses and corpus files, so there are 16 rules. A table is read as a paragraph, and the other rules judge what they find in it. The amended texts of BODY-003 and the definition of heading text stand. A verdict now says "conforms to the Markdown standard, version 3". The header of `rules.json` and `rules-approved.json` changed with it.
 - The command line writes UTF-8 to standard output and standard error whatever the locale or `PYTHONIOENCODING`, so a file name that is not ASCII comes out as the same bytes everywhere (PRD section 10, AC1). A character UTF-8 cannot write comes out as a backslash escape.
