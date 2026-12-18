@@ -50,3 +50,8 @@ py-build:
 # and the examples in .oracle/, and exits 3 without them (make then says Error 3).
 py-reference:
 	$(PYTHON) -B -m tools.compare_cmark
+
+# The release check for the single file: built twice (same bytes), and it runs alone on the reference files.
+.PHONY: release-check
+release-check:
+	$(PYTHON) -B -m tools.release_check

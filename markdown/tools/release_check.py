@@ -77,7 +77,7 @@ def main() -> int:
     Returns:
         The exit code.
     """
-    names = sorted(path.name for path in COMFORT.glob("*.py"))
+    names = sorted(path.name for path in COMFORT.glob("*.md"))
     with tempfile.TemporaryDirectory() as folder:
         base = Path(folder)
         first = build_zipapp.build(base / "one")

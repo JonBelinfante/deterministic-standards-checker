@@ -38,7 +38,7 @@ EXIT_PROBLEM = 1
 CHECKER = "markdowncheck.pyz"
 CHECKSUM = CHECKER + ".sha256"
 COMFORT = "testdata/comfort"
-SUFFIX = ".py"
+SUFFIX = ".md"
 CHECK_SECONDS = 120
 TRAIL_TAIL = 1500
 
