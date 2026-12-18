@@ -63,7 +63,7 @@ plugin-build:
 
 # The whole test pyramid, in order, as the release gate. The standard's tables and the corpus record must be unchanged.
 .PHONY: py-release
-py-release: py-test py-branch py-complexity py-run py-build release-check plugin-build py-reference
+py-release: py-test py-branch py-complexity py-run py-build release-check plugin-build plugin-compare py-reference
 	$(PYTHON) -B -m tools.standard_docs --check
 	$(PYTHON) -B -m tools.make_corpus --check
 	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms (CI covers Ubuntu and macOS on 3.12 to 3.14)."
@@ -89,6 +89,12 @@ ship-release:
 	$(PYTHON) ../tools/ship_release.py --flavour markdown --version $(VERSION) $(FLAGS)
 
 # Build the plugin, add the marketplace to Claude Code, install it and check it (needs `claude` on PATH).
+.PHONY: plugin-compare
+# AC16: the plugin and the plain checker file give the same bytes on every folder of samples.
+# With the Release file: python3.12 -B -m tools.plugin_compare --checker FILE
+plugin-compare:
+	$(PYTHON) -B -m tools.plugin_compare
+
 .PHONY: plugin-install
 plugin-install:
 	$(PYTHON) -B -m tools.plugin_install

@@ -3,8 +3,8 @@
 ## 0.1.0 (in preparation)
 
 - The standard is version 2 (Jon, 18 December 2026): version 1 as amended (BODY-003, DIALECT-005, heading text), with no further change. A verdict now says "conforms to the Markdown standard, version 2". The header of `rules.json` and `rules-approved.json` changed with it.
-
 - The command line writes UTF-8 to standard output and standard error whatever the locale or `PYTHONIOENCODING`, so a file name that is not ASCII comes out as the same bytes everywhere (PRD section 10, AC1). A character UTF-8 cannot write comes out as a backslash escape.
+- `make plugin-compare` (AC16): the plugin and the checker file give the same bytes and exit code on every folder of samples. `make py-release` runs it.
 - The skeleton of the checker, with no rules.
 - The four heading rules, MKD-HEAD-001 to MKD-HEAD-004, with their golden samples.
 - The four body rules, MKD-BODY-001 to MKD-BODY-004, with their golden samples.
