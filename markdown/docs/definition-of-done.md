@@ -15,7 +15,7 @@
 
 <!-- tocstop -->
 
-A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0 in preparation, not released. Markdown standard version 1; whether the amended standard stays version 1 or becomes version 2 is open item 2. Evidence gathered on 18 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. Owner and approver: Jon Belinfante.
+A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0 in preparation, not released. Markdown standard version 2 (decided by Jon on 18 December 2026). Evidence gathered on 18 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -27,7 +27,7 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 
 | Expected | Delivered | Evidence |
 |---|---|---|
-| A Markdown standard with rules grouped by family, each with an ID, principle, reason and fix | 17 rules in 4 families (FILE, DIALECT, HEAD, BODY), prefix `MKD-`, in `markdowncheck/data/rules.json`, imported from the approved rows of [rules-approved.json](rules-approved.json); the rule tables of [markdown-standard.md](markdown-standard.md) are generated from the data. The standard was approved by Jon on 17 December 2026. | `test_catalogue`, `test_registry`, `test_standard`, `test_standard_docs`, `test_import_family`; `make py-docs` (compares only) |
+| A Markdown standard with rules grouped by family, each with an ID, principle, reason and fix | 17 rules in 4 families (FILE, DIALECT, HEAD, BODY), prefix `MKD-`, in `markdowncheck/data/rules.json`, imported from the approved rows of [rules-approved.json](rules-approved.json); the rule tables of [markdown-standard.md](markdown-standard.md) are generated from the data. Version 1 was approved by Jon on 17 December 2026 and the amended standard is version 2, decided on 18 December 2026. | `test_catalogue`, `test_registry`, `test_standard`, `test_standard_docs`, `test_import_family`; `make py-docs` (compares only) |
 | Every rule proved on examples | A passing and a failing golden sample for every clause of every rule, in `testdata/golden/`; bytes that text cannot hold come from `bytes.json` (Markdown decision 011) | `test_golden`, `test_clauses`, `test_bytes`; `make py-test` |
 | Its own CommonMark 0.31.2 parser, standard library only, no Unicode data (Markdown decision 001) | `markdowncheck/syntax/`, checked against cmark 0.31.2 on the comfort files, the corpus, the golden samples and the specification's examples (Markdown decision 007) | `test_syntax_blocks`, `test_syntax_containers`, `test_syntax_inlines`, `test_syntax_parse`, `test_syntax_random`, `test_compare_cmark`; `make py-reference` |
 | Whole files that conform | The comfort files in `testdata/comfort/` pass all 17 rules | `test_comfort`; `make py-run` |
@@ -43,7 +43,7 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 
 | Gate | Required | Result | Command |
 |---|---|---|---|
-| The whole suite | Every test passes, none skipped | Met: 1,402 tests, 0 failures, 0 errors | `make py-test` |
+| The whole suite | Every test passes, none skipped | Met: 1,408 tests, 0 failures, 0 errors | `make py-test` |
 | Line coverage of `markdowncheck/` | 100 per cent | Met: 2,307 of 2,307 lines | `make py-branch` |
 | Branch coverage of `markdowncheck/` | 100 per cent | Met: 410 of 410 arcs | `make py-branch` |
 | Comfort files | No findings | Met: exit 0 | `make py-run` |
@@ -88,12 +88,12 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | AC8 | No suppression from inside a file; no configuration | `NoWaiverWorks` and `NoConfigurationExists` in `test_safety_waivers` (comments, settings files, environment variables and options change nothing); `make py-test` | Met |
 | AC9 | Every finding has ID, principle, location, reason, fix and result, in JSON and text | `test_verdict`; `make py-test` | Met |
 | AC10 | Checker and constitution version in every verdict | `test_verdict`, `test_cli`; `make py-test` | Met |
-| AC11 | "conforms to the Markdown standard, version 1"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
+| AC11 | "conforms to the Markdown standard, version 2"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
 | AC12 | Input is never run, rendered, followed or evaluated | `test_safety`, `test_architecture`; `make py-test` | Met |
 | AC13 | The comfort files pass in full | `test_comfort`, `test_corpus` (good set); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: the checker is Python, outside the Markdown standard (PRD AC14 allows this to be recorded). Markdown decision 012 has the Python checker run on the flavour's own Python; task A-5 required that run and the delivery plan records A-5 done. That run is not re-checked here. | N/A |
 | AC15 | Runs on a clean machine with only Python 3.12 or later | Exists and passed: `test_build` (the built file run from another folder, isolated with the -I flag); `make py-build`. Missing: the CI `clean` job in `markdown-test.yml`, never run. | Open |
-| AC16 | The plugin adds no rules, and a plain hook gives the same verdict | Exists and passed: `test_plugin` (the wrapper's output is the built checker's own bytes, for a conforming and a failing file; the hook's text is the checker's own; the checksum is verified), `test_plugin_skills`; `make py-release` builds the plugin. Missing, needs a person: the plugin installed and run live in Claude Code. | Open |
+| AC16 | The plugin adds no rules, and a plain hook gives the same verdict | Exists and passed: `test_plugin` (the wrapper's output is the built checker's own bytes, for a conforming and a failing file; the hook's text is the checker's own; the checksum is verified), `test_plugin_skills`; `make py-release` builds the plugin. `make plugin-compare` (the plugin and the checker file agree on 35 sample folders, byte for byte). Missing, needs a person: the plugin installed and run live in Claude Code. | Open |
 | AC17 | A checksum a user can verify | `test_build`, `test_plugin` (the wrapper refuses a checker whose checksum does not match); `make py-build` | Met |
 | AC18 | A changed golden result needs a changelog entry | Exists: `tools/changelog_check.py` and its test `tools/test_changelog_check.py`, run by `changelog-check.yml` on every pull request. Missing: no pull request has run it for this flavour, and this evidence run does not run it. | Open |
 | AC19 | A `RUN` beyond simple limits | Dockerfile only | N/A |
@@ -133,11 +133,11 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | # | Item | What would close it |
 |---|---|---|
 | 1 | **The PRD amendment** is applied: Jon agreed it on 18 December 2026, as PRD v1.8 and [Repository decision 009](../../docs/decisions/009-markdown-flavour.md) (the [draft](design/markdown-prd-amendment-draft.md) is kept). It gives the flavour its place in PRD sections 1, 4.3, 8, 11, 14, 16 and 18, and records F7 and AC14 as not applicable. | None. |
-| 2 | **The standard's version number.** The standard says version 1, approved 17 December 2026; its texts were amended since (D2, D5). Closed on 18 December 2026: Jon decided it is version 2, and the standard, the data and the changelog say so. | None. |
+| 2 | **The standard's version number.** Version 1 was approved on 17 December 2026 and its texts were amended since (D2, D5). Closed on 18 December 2026: Jon decided it is version 2, and the standard, the data and the changelog say so. | None. |
 | 3 | **CI has never run.** Nothing has been pushed, so the test matrix (Ubuntu and macOS, Python 3.12, 3.13 and 3.14), the `compare` job, the `clean` job and the changelog check have no result. AC1, AC15, AC18 and two PRD section 17 checks wait on it. Python 3.13 and 3.14 have not been run on this machine either. | Jon pushes; every job of `markdown-test.yml` and `changelog-check.yml` passes. |
 | 4 | **The plugin has not been installed** or run live in Claude Code (AC16). | The Makefile's plugin-install target, then one live run in Claude Code, recorded here. |
 | 5 | **FILE-004 and CR LF blank lines at the end of a file.** Closed on 18 December 2026: three golden samples (`crlf_final_newline`, `crlf_blank_line_at_end`, `crlf_blank_lines_at_end`) pin Jon's reading. They were added after the FILE freeze. Jon decided on 18 December 2026 to leave the freeze as it is. | None. |
-| 6 | **YAML front matter** dominates the failures on real files (validation report, section 4.1). The findings are correct under A10; Closed on 18 December 2026: Jon decided that YAML front matter stays a fault. No rule or scope change. | None. |
+| 6 | **YAML front matter** dominates the failures on real files (validation report, section 4.1). The findings are correct under A10. Closed on 18 December 2026: Jon decided that YAML front matter stays a fault. No rule or scope change. | None. |
 | 7 | **The clause lists are written by an agent** (strategy section 11, gap 1). A missing clause is a missing test; the `mutate` run at A-5 and Jon's review of the readings narrow it. | Accepted or not by Jon. |
 | 8 | **The corpus is authored** (gap 2). The held-back validation is the check, and it was reviewed from what was reported, so a miss in a rule not checked independently would not show. | Accepted or not by Jon. |
 | 9 | **Known differences from CommonMark** (gap 4): labels with non-ASCII letters (Markdown decision 009) and lone CRs (Markdown decision 008), both only in files that already fail. | Accepted or not by Jon. |
