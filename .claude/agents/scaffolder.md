@@ -42,6 +42,14 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 |---|---|---|
 | create the skeleton | `python3 -B -m tools.agent_tools.new_flavour FLAVOUR --apply` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture build` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK scaffolder`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. new_flavour
+3. shared files
+4. gate
+5. report
 <!-- tool-map:end -->
 
 ## Your report

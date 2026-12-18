@@ -51,6 +51,13 @@ Evidence a document cites that does not exist, a requirement with no test and no
 | Step | Command | Required |
 |---|---|---|
 | gather the evidence | `python3 -B -m tools.agent_tools.dod_evidence FLAVOUR` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK dod-auditor`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. dod_evidence
+3. draft the definition of done
+4. report
 <!-- tool-map:end -->
 
 ## Your report

@@ -49,6 +49,8 @@ class Role:
         size: The expected number of tokens for one run.
         shared_rules: Whether the role reads the shared rules. The
             authors that work from the standard alone cannot.
+        worktree: Whether the role works in its own git worktree, so
+            that takeback brings its work back.
     """
 
     name: str
@@ -58,6 +60,7 @@ class Role:
     progress_steps: tuple[str, ...]
     size: int
     shared_rules: bool = True
+    worktree: bool = False
 
     def required_tools(self) -> list[str]:
         """The tool names the role must have run.
@@ -89,6 +92,7 @@ def _role(name: str, record: dict[str, object]) -> Role:
         name, tuple(record["gates"]), schema, tuple(record["tools"]),
         tuple(record["progress_steps"]), int(record["size"]),
         bool(record.get("shared_rules", True)),
+        bool(record.get("worktree", False)),
     )
 
 

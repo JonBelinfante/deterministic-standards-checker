@@ -9,7 +9,7 @@ a row for it.
 
 from __future__ import annotations
 
-__all__ = ["Plan", "Task", "read"]
+__all__ = ["Plan", "Task", "add_status", "read"]
 
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -248,3 +248,34 @@ def read(markdown: str) -> Plan:
         )
     order = _order(tasks, problems)
     return Plan(tasks, _done(rows), tuple(sorted(problems)), order)
+
+
+def add_status(markdown: str, task: str, when: str) -> str:
+    """Add the row that marks a task done.
+
+    The row goes at the end of the status table, the table with the
+    columns ID and Done and no others.
+
+    Args:
+        markdown: The text of the plan.
+        task: The task ID.
+        when: What to write in the Done column, such as a date.
+
+    Returns:
+        The text of the plan with the row added.
+
+    Raises:
+        ValueError: If there is no status table, or the task already has
+            a row in it.
+    """
+    lines = markdown.split("\n")
+    for block in filter(_is_table, _blocks(markdown)):
+        if _cells(block[0][1]) != [ID, DONE]:
+            continue
+        if any(_cells(line)[0] == task for _, line in block[2:]):
+            message = f"{task} already has a row in the status table"
+            raise ValueError(message)
+        lines.insert(block[-1][0], f"| {task} | {when} |")
+        return "\n".join(lines)
+    message = "the plan has no status table (the columns ID and Done)"
+    raise ValueError(message)

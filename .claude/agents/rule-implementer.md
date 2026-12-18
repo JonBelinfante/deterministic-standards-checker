@@ -14,6 +14,16 @@ hooks:
           command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.py rule-implementer"
           timeout: 30
           onFailure: block
+  PostToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
+  PostToolUseFailure:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
 ---
 
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
@@ -62,6 +72,16 @@ Leave it exactly as it is. Add a reading: the rule, the sample and what it expec
 | check the imported rows | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check a rule | `python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity docs` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK rule-implementer`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. read the rule texts and samples
+3. import the rows
+4. implement each rule
+5. tests
+6. gate
+7. report
 <!-- tool-map:end -->
 
 ## Your report

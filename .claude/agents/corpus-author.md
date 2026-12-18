@@ -51,6 +51,14 @@ A rule for which no everyday file can show a failure, or a rule text you cannot 
 | Step | Command | Required |
 |---|---|---|
 | lint the corpus | `python3 -B -m tools.agent_tools.corpus_lint FLAVOUR` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK corpus-author`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. read the standard and corpus plan
+3. write the samples
+4. corpus_lint
+5. report
 <!-- tool-map:end -->
 
 ## Your report

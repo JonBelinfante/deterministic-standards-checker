@@ -127,6 +127,30 @@ def _check_report(text: str, schema: dict[str, object]) -> list[str]:
     return sorted(_problems(report, schema, "$"))
 
 
+def check(role: str, text: str) -> list[str]:
+    """Check the text of a report against the form of a role.
+
+    Args:
+        role: The role, which must have a schema.
+        text: The report, as JSON.
+
+    Returns:
+        The problems, each with its JSON path, sorted; none if it is
+        right.
+
+    Raises:
+        UsageError: If the role has no schema, or the schema uses a
+            keyword outside the subset.
+    """
+    path = SCHEMAS / f"{role}.json"
+    if not path.is_file():
+        message = f"unknown role: {role}"
+        raise common.UsageError(message)
+    schema = json.loads(path.read_text(encoding=ENCODING))
+    _check_schema(schema)
+    return _check_report(text, schema)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Check the report that the command line names.
 

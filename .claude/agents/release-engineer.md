@@ -54,6 +54,17 @@ Anything that would need a release, a tag or a push; a difference between operat
 | check the build | `python3 -B -m tools.agent_tools.gate FLAVOUR build` | yes |
 | build the release file | `make py-release` | yes |
 | dry-run the release | `make release TAG=TAG DRY=--dry-run` | if the task needs it |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK release-engineer`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. build
+3. workflows
+4. release tools
+5. plugin
+6. release documents
+7. gate
+8. report
 <!-- tool-map:end -->
 
 ## Your report

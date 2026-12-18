@@ -53,6 +53,14 @@ The flavour, its folder, the stage (draft, revise after a proxy test, write up a
 |---|---|---|
 | check the rules | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check the sources | `python3 -B -m tools.agent_tools.source_register check REGISTER` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK standard-drafter`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. draft the families
+3. rules_lint
+4. decisions for Jon
+5. report
 <!-- tool-map:end -->
 
 ## Your report

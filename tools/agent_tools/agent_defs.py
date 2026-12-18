@@ -39,6 +39,7 @@ EXIT_USAGE = 2
 AGENTS = ".claude/agents"
 DOCS = "docs/agents"
 SHARED = "docs/agents/shared-rules.md"
+LOG_HOOK = "hooks/log_tools.py"
 START = "<!-- tool-map:start (generated from tools/agent_tools/roles.json"
 END = "<!-- tool-map:end -->"
 BLOCK = re.compile(
@@ -79,7 +80,22 @@ def block(role: roles.Role) -> str:
         if rows else ["No repository tool is required for this role."]
     )
     head = f"{START}; do not edit; run agent_defs --apply) -->"
-    return "\n".join([head, "## Tool map", "", *body, END])
+    parts = [head, "## Tool map", "", *body, "", _progress(role), END]
+    return "\n".join(parts)
+
+
+def _progress(role: roles.Role) -> str:
+    steps = "\n".join(
+        f"{number}. {text}"
+        for number, text in enumerate(role.progress_steps, 1)
+    )
+    start = _plain(f"progress init TASK {role.name}")
+    mark = _plain('progress done TASK STEP --file PATH --gate "RESULT"')
+    return (
+        f"Progress. Your steps are below. Start with `{start}`, which "
+        f"shows the next step: if an earlier agent did some, carry on "
+        f"there. After each step run `{mark}`.\n\n{steps}"
+    )
 
 
 def _plain(command: str) -> str:
@@ -115,27 +131,40 @@ def _required(schema: Path) -> set[str]:
     return set(record.get("required", []))
 
 
-def _problems(role: roles.Role, text: str, root: Path) -> list[str]:
+def _wiring(role: roles.Role, shown: str) -> list[str]:
     name = role.name
     found = []
-    shown = BLOCK.sub("", text)
-    if block(role) not in text:
-        found.append(f"{name}: the tool map is missing or out of date")
-    found += [
+    if role.worktree and LOG_HOOK not in shown:
+        found.append(f"{name}: a worktree role must log its tools")
+    if role.shared_rules and SHARED not in shown:
+        found.append(f"{name}: does not send the agent to {SHARED}")
+    return found
+
+
+def _use_of_tools(role: roles.Role, shown: str) -> list[str]:
+    name = role.name
+    found = [
         f"{name}: does not name the tool {tool}"
         for tool in dict.fromkeys(role.required_tools())
         if tool not in shown
     ]
-    found += [
+    return found + [
         f"{name}: runs {hand[1]} by hand, which a gate does"
         for hand in BY_HAND.finditer(shown)
     ]
-    if role.shared_rules and SHARED not in shown:
-        found.append(f"{name}: does not send the agent to {SHARED}")
+
+
+def _problems(role: roles.Role, text: str, root: Path) -> list[str]:
+    shown = BLOCK.sub("", text)
+    found = []
+    if block(role) not in text:
+        found.append(f"{role.name}: the tool map is missing or out of date")
+    found += _use_of_tools(role, shown) + _wiring(role, shown)
     schema = root / "tools/agent_tools/schemas" / f"{role.report_schema}.json"
-    keys = _top_keys(_example(shown))
-    if keys != _required(schema):
-        found.append(f"{name}: the report example does not match its schema")
+    if _top_keys(_example(shown)) != _required(schema):
+        found.append(
+            f"{role.name}: the report example does not match its schema"
+        )
     return found
 
 

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tools.agent_tools import brief, common
+from tools.agent_tools import brief, common, progress
 
 REPOSITORY = Path(__file__).resolve().parents[3]
 PYTHON = "python/docs/design/python-checker-delivery-plan.md"
@@ -172,6 +172,49 @@ class Facts(_Case):
             with self.subTest(flavour=name):
                 self.assertIn(f"Flavour: {name}.", out)
                 self.assertIn(f"`{flavour.rule_prefix}`", out)
+
+
+class Resuming(_Case):
+    """A brief for an agent that carries on from a salvaged one."""
+
+    def _stopped(self):
+        progress.init(self.root, "A-1", AGENT)
+        progress.done(self.root, "A-1", "2", ["python/a.py"], "test: failed")
+
+    def test_the_progress_so_far(self):
+        self._stopped()
+        code, out, _ = self.ask("A-1", "--resume")
+        self.assertEqual(code, 0)
+        heads = [line for line in out.splitlines() if line.startswith("## ")]
+        self.assertEqual(heads[:3], [
+            "## Role", "## From the orchestrator", "## Progress so far",
+        ])
+        self.assertIn("committed on this branch as `wip: A-1`", out)
+        self.assertIn("Files it wrote:\n\n- `python/a.py`", out)
+        self.assertIn("Last gate: test: failed", out)
+        self.assertIn(
+            "first step not done: "
+            f"{progress.load(self.root, 'A-1').next_step()}.", out,
+        )
+
+    def test_without_the_flag_there_is_no_such_section(self):
+        self._stopped()
+        self.assertNotIn("Progress so far", self.ask("A-1")[1])
+
+    def test_a_file_with_nothing_done_and_no_files(self):
+        progress.init(self.root, "A-1", AGENT)
+        out = self.ask("A-1", "--resume")[1]
+        self.assertIn("Steps done: none.", out)
+        self.assertIn("Files it wrote:\n\n- none", out)
+
+    def test_every_step_done(self):
+        progress.init(self.root, "A-1", AGENT)
+        steps = len(progress.load(self.root, "A-1").steps)
+        progress.done(self.root, "A-1", str(steps))
+        self.assertIn("none, so report", self.ask("A-1", "--resume")[1])
+
+    def test_no_progress_file(self):
+        self._refused("A-1", "no progress file for A-1", "--resume")
 
 
 class Refusing(_Case):

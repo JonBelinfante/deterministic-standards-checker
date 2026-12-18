@@ -10,6 +10,10 @@ Every agent in [the agent design](README.md) reads this file first. It holds wha
 - A hook refuses reads outside the worktree, commands that name outside paths, `..`, `~` or the network, and the writes your role may not make. A refusal is final: do not do the same thing another way.
 - You do not commit, push, tag, merge, open a pull request, release or install anything. The orchestrator commits.
 
+## Progress
+
+Your definition lists your steps. Start with `progress init TASK ROLE`: it creates your progress file, or, if an earlier agent began this task, shows what it did and the first step not done. Carry on there and do not redo finished steps, but check the files it names. After each step run `progress done TASK STEP --file PATH --gate "RESULT"`. If you are stopped, the orchestrator saves the file and starts another agent from it.
+
 ## Never
 
 - Weaken, skip or delete a test to make a gate pass.

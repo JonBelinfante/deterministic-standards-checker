@@ -6,6 +6,17 @@ model: sonnet
 effort: high
 isolation: worktree
 maxTurns: 80
+hooks:
+  PostToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
+  PostToolUseFailure:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
 ---
 
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
@@ -45,6 +56,16 @@ A construct the oracle reads differently from the language's documentation, a di
 | Step | Command | Required |
 |---|---|---|
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK parser-builder`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. read the design
+3. tests first
+4. build
+5. oracle comparison
+6. gate
+7. report
 <!-- tool-map:end -->
 
 ## Your report

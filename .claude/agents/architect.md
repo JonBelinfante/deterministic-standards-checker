@@ -63,6 +63,16 @@ The orchestrator's tools read it, so this form is exact.
 |---|---|---|
 | check the plan | `python3 -B -m tools.agent_tools.plan_lint FOLDER/docs/design/PLAN.md` | yes |
 | list the shared files | `python3 -B -m tools.agent_tools.touchpoints --like LIKE --new FLAVOUR` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK architect`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. design
+3. test strategy
+4. corpus plan
+5. delivery plan
+6. plan_lint
+7. report
 <!-- tool-map:end -->
 
 ## Your report

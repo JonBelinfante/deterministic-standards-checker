@@ -50,6 +50,14 @@ The flavour's folder, the candidate rules to test, the seed, the sample size, an
 | Step | Command | Required |
 |---|---|---|
 | run the detectors | `python3 -B -m tools.agent_tools.proxy_run --detectors DETECTORS --files FILES` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK proxy-tester`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. write the detectors
+3. proxy_run
+4. recommend
+5. report
 <!-- tool-map:end -->
 
 ## Your report

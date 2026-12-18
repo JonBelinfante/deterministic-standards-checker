@@ -6,6 +6,17 @@ model: sonnet
 effort: medium
 isolation: worktree
 maxTurns: 60
+hooks:
+  PostToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
+  PostToolUseFailure:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
 ---
 
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
@@ -45,6 +56,15 @@ A fact whose answer would need another file, or a list in a rule text that is am
 | Step | Command | Required |
 |---|---|---|
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK facts-builder`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. read the design
+3. tests first
+4. build
+5. gate
+6. report
 <!-- tool-map:end -->
 
 ## Your report

@@ -4,7 +4,8 @@
 
 Usage:
     python3 -B -m tools.agent_tools.brief PLAN TASK-ID --agent NAME
-        [--gate GATE]... [--extra LINE]... [--jon] [--out FILE]
+        [--gate GATE]... [--extra LINE]... [--resume] [--jon]
+        [--out FILE]
 
 PLAN and FILE are paths from the root of the repository. The brief is
 Markdown, on standard output or in FILE. Each --gate is added to the
@@ -17,6 +18,10 @@ the task waits for.
 
 With --out, standard output is the one line to start the agent with:
 the task, the flavour, and the absolute path of the brief.
+
+With --resume, the brief has a section "Progress so far", read from the
+progress file that `takeback --salvage` saved in .agent/progress/, so
+that the new agent carries on at the first step not done.
 
 Exit codes:
     0  the brief was written.
@@ -35,7 +40,7 @@ from pathlib import Path
 import re
 import sys
 
-from tools.agent_tools import common, plan, roles
+from tools.agent_tools import common, plan, progress, roles
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
@@ -129,6 +134,20 @@ def _facts(name: str, task: str, extra: Sequence[str]) -> str:
     return NEWLINE.join(f"- {line}" for line in [*lines, *extra])
 
 
+def _resumed(root: Path, task: str) -> str:
+    state = progress.load(root, task)
+    done = [text for text, flag in state.steps if flag]
+    files = "\n".join(f"- `{name}`" for name in state.files) or "- none"
+    return (
+        f"An earlier agent started {task} and stopped. Its files are "
+        f"committed on this branch as `wip: {task}`. Do not start again.\n\n"
+        f"Steps done: {', '.join(done) or 'none'}.\n\n"
+        f"Files it wrote:\n\n{files}\n\nLast gate: {state.gate}\n\n"
+        f"Read the files named and check them. Then carry on at the first "
+        f"step not done: {state.next_step() or 'none, so report'}."
+    )
+
+
 def launch_line(name: str, task: str, path: Path) -> str:
     """Write the line that starts an agent on a task.
 
@@ -157,11 +176,16 @@ def _brief(root: Path, arguments: argparse.Namespace) -> str:
     gates = arguments.gate or roles.get(agent).gates
     check = _gate_line(arguments.plan, gates)
     facts = _facts(arguments.plan, task.name, arguments.extra)
+    before = (
+        (("Progress so far", _resumed(root, task.name)),)
+        if arguments.resume else ()
+    )
     sections = (
         ("Role", f"You are the {agent} agent. Your task is {task.name} of "
                  f"`{arguments.plan}`, and nothing else. Read "
                  f"`{SHARED}` first: it applies to every task."),
         ("From the orchestrator", facts),
+        *before,
         ("Read first", NEWLINE.join(f"- `{path}`" for path in reads)),
         ("Do", task.text),
         ("Never", _rules(text)),
@@ -183,6 +207,7 @@ def _parse(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--agent", required=True)
     parser.add_argument("--gate", action="append", default=[])
     parser.add_argument("--extra", action="append", default=[])
+    parser.add_argument("--resume", action="store_true")
     parser.add_argument("--jon", action="store_true")
     parser.add_argument("--out")
     return parser.parse_args(argv)

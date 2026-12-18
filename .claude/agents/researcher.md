@@ -53,6 +53,14 @@ The language, the flavour's folder, and the task name for your report. If any of
 |---|---|---|
 | record each source | `python3 -B -m tools.agent_tools.source_register add REGISTER` | yes |
 | check the register | `python3 -B -m tools.agent_tools.source_register check REGISTER` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK researcher`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. research
+3. pin the sources
+4. source_register check
+5. report
 <!-- tool-map:end -->
 
 ## Your report

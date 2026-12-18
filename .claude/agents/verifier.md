@@ -56,6 +56,16 @@ Do these in order.
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE` | yes |
 | check the freeze | `python3 -B -m tools.agent_tools.golden_freeze check MANIFEST --root WORKTREE` | yes |
 | mutate | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --root WORKTREE` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK verifier`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. gates
+3. freeze check
+4. golden_lint
+5. mutation
+6. verdict
+7. report
 <!-- tool-map:end -->
 
 ## Your report

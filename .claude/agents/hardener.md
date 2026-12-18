@@ -56,6 +56,14 @@ A branch that no input can reach, a test that differs between operating systems 
 | Step | Command | Required |
 |---|---|---|
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test branch run complexity` | yes |
+
+Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK hardener`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
+
+1. read the progress file
+2. read the test strategy
+3. add tests
+4. gate
+5. report
 <!-- tool-map:end -->
 
 ## Your report

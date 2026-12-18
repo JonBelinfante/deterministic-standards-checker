@@ -38,6 +38,7 @@
   },
   "facts-builder": {
     "gates": ["test", "architecture", "complexity"],
+    "worktree": true,
     "report_schema": "facts-builder",
     "tools": [
       {"step": "check the work", "command": "gate {flavour} test architecture complexity", "required": true}
@@ -56,6 +57,7 @@
   },
   "parser-builder": {
     "gates": ["test", "architecture", "complexity"],
+    "worktree": true,
     "report_schema": "parser-builder",
     "tools": [
       {"step": "check the work", "command": "gate {flavour} test architecture complexity", "required": true}
@@ -95,6 +97,7 @@
   },
   "rule-implementer": {
     "gates": ["test", "architecture", "complexity", "docs"],
+    "worktree": true,
     "report_schema": "rule-implementer",
     "tools": [
       {"step": "check the imported rows", "command": "rules_lint {flavour}", "required": true},
