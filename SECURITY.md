@@ -12,7 +12,7 @@
 
 ## Supported versions
 
-The latest release of each checker is supported: Bash `v1.1.0`, Docker Compose `compose-v1.1.0`, Dockerfile `dockerfile-v1.1.0` and Python `python-v1.0.0`. A fix is made as a new release of the checker it affects.
+The latest release of each checker is supported: Bash `v1.1.0`, Docker Compose `compose-v1.1.0`, Dockerfile `dockerfile-v1.1.0` and Python `python-v1.0.0`. The Markdown checker is in development and has no release. A fix is made as a new release of the checker it affects.
 
 ## Reporting a vulnerability
 
@@ -36,7 +36,7 @@ The checkers are built so that none of these can happen. A report that one of th
 
 ## Verifying a download
 
-Each release carries a `.sha256` file beside the checker (`bashcheck.pyz`, `composecheck.pyz`, `dockerfilecheck.pyz`, `pythoncheck.pyz`).
+Each release carries a `.sha256` file beside the checker (`bashcheck.pyz`, `composecheck.pyz`, `dockerfilecheck.pyz`, `pythoncheck.pyz`, and `markdowncheck.pyz` once it is released).
 
 ```
 shasum -a 256 -c bashcheck.pyz.sha256

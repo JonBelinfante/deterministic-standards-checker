@@ -10,6 +10,8 @@ A local, deterministic checker judges whether code is **written to a house stand
 
 Flavours are independent of each other. Each has its own copy of anything it needs and never imports another flavour's checker. Work only on the flavour asked for.
 
+The flavours are `bash/`, `docker-compose/`, `docker/`, `python/` and `markdown/` (in development, not released; see the Markdown build below). Each is released only when Jon asks, with its own tag prefix: `v`, `compose-v`, `dockerfile-v`, `python-v` and `markdown-v`.
+
 ## Source of truth
 
 - The PRD is authoritative. If a design or implementation choice conflicts with it, stop and raise it. Do not quietly deviate.

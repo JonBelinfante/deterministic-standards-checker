@@ -15,7 +15,7 @@
 
 <!-- tocstop -->
 
-How the four checkers are released, and why they are released the same way. This page covers what is common. The commands for each flavour are in its own page: [Bash](../bash/docs/releasing.md), [Docker Compose](../docker-compose/docs/releasing.md), [Dockerfile](../docker/docs/releasing.md) and [Python](../python/docs/releasing.md). The supply-chain rules for the continuous integration (CI) that does the releasing are in [Repository decision 001](decisions/001-ci-supply-chain.md).
+How the five checkers are released, and why they are released the same way. This page covers what is common. The commands for each flavour are in its own page: [Bash](../bash/docs/releasing.md), [Docker Compose](../docker-compose/docs/releasing.md), [Dockerfile](../docker/docs/releasing.md), [Python](../python/docs/releasing.md) and [Markdown](../markdown/docs/releasing.md). The supply-chain rules for the continuous integration (CI) that does the releasing are in [Repository decision 001](decisions/001-ci-supply-chain.md).
 
 Owner and approver: Jon Belinfante. **A release is made only when he asks.** Nothing in this page runs on its own.
 
@@ -35,7 +35,7 @@ Before the repository is made public, check the history for anything that must n
 
 ## Principles
 
-1. **Each flavour releases alone.** Bash, Compose, Dockerfile and Python have their own version, standard version, tag, workflow, release tools and changelog. A release of one never builds, tags or changes another.
+1. **Each flavour releases alone.** Bash, Compose, Dockerfile, Python and Markdown have their own version, standard version, tag, workflow, release tools and changelog. A release of one never builds, tags or changes another.
 2. **The binary is never kept in git.** The checker is built on release and lives on the GitHub Release, with its Secure Hash Algorithm 256 (SHA-256) checksum. Git holds the source and the release record only.
 3. **The build is reproducible.** The same source gives the same bytes on any machine. A clean CI runner rebuilds each release and compares its checksum with the one on the Release. If they differ, the release is not to be used until the cause is found.
 4. **Every step refuses to go on if something is wrong.** The release tool checks before it tags; it never repairs by itself.
@@ -44,17 +44,17 @@ Before the repository is made public, check the history for anything that must n
 
 ## What differs and what is shared
 
-| | Bash | Docker Compose | Dockerfile | Python |
-|---|---|---|---|---|
-| Tag | `vX.Y.Z` | `compose-vX.Y.Z` | `dockerfile-vX.Y.Z` | `python-vX.Y.Z` |
-| Release workflow | `release.yml` | `docker-compose-release.yml` | `dockerfile-release.yml` | `python-release.yml` |
-| Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` |
-| Plugin archive | `bash-standard-plugin-X.Y.Z.tar.gz` | `compose-standard-plugin-X.Y.Z.tar.gz` | `dockerfile-standard-plugin-X.Y.Z.tar.gz` | `python-standard-plugin-X.Y.Z.tar.gz` |
-| Release gate | `make py-release`, run by `make release` (Bash: about 4 minutes, because of the coverage run in four workers; Compose and Dockerfile: seconds. Coverage is not run in Bash CI) | `make py-release` | `make py-release` | `make py-release` (Python 3.12 or later) |
-| Run from | `bash/` | `docker-compose/` | `docker/` | `python/` |
-| Steps | [bash/docs/releasing.md](../bash/docs/releasing.md) | [docker-compose/docs/releasing.md](../docker-compose/docs/releasing.md) | [docker/docs/releasing.md](../docker/docs/releasing.md) | [python/docs/releasing.md](../python/docs/releasing.md) |
+| | Bash | Docker Compose | Dockerfile | Python | Markdown |
+|---|---|---|---|---|---|
+| Tag | `vX.Y.Z` | `compose-vX.Y.Z` | `dockerfile-vX.Y.Z` | `python-vX.Y.Z` | `markdown-vX.Y.Z` |
+| Release workflow | `release.yml` | `docker-compose-release.yml` | `dockerfile-release.yml` | `python-release.yml` | `markdown-release.yml` |
+| Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` | `markdowncheck.pyz` |
+| Plugin archive | `bash-standard-plugin-X.Y.Z.tar.gz` | `compose-standard-plugin-X.Y.Z.tar.gz` | `dockerfile-standard-plugin-X.Y.Z.tar.gz` | `python-standard-plugin-X.Y.Z.tar.gz` | `markdown-standard-plugin-X.Y.Z.tar.gz` |
+| Release gate | `make py-release`, run by `make release` (Bash: about 4 minutes, because of the coverage run in four workers; Compose and Dockerfile: seconds. Coverage is not run in Bash CI) | `make py-release` | `make py-release` | `make py-release` (Python 3.12 or later) | `make py-release` (Python 3.12 or later; the target is not yet in the Makefile) |
+| Run from | `bash/` | `docker-compose/` | `docker/` | `python/` | `markdown/` |
+| Steps | [bash/docs/releasing.md](../bash/docs/releasing.md) | [docker-compose/docs/releasing.md](../docker-compose/docs/releasing.md) | [docker/docs/releasing.md](../docker/docs/releasing.md) | [python/docs/releasing.md](../python/docs/releasing.md) | [markdown/docs/releasing.md](../markdown/docs/releasing.md) |
 
-The prefixes matter. The Bash workflow runs on `v*.*.*`. The Compose one runs on `compose-v*.*.*`, the Dockerfile one runs on `dockerfile-v*.*.*`, and the Python one runs on `python-v*.*.*`. So no workflow runs for another flavour's tag.
+The prefixes matter. The Bash workflow runs on `v*.*.*`. The Compose one runs on `compose-v*.*.*`, the Dockerfile one runs on `dockerfile-v*.*.*`, the Python one runs on `python-v*.*.*`, and the Markdown one runs on `markdown-v*.*.*`. So no workflow runs for another flavour's tag.
 
 ## The sequence, for every flavour
 
@@ -68,7 +68,7 @@ The prefixes matter. The Bash workflow runs on `v*.*.*`. The Compose one runs on
 
 ## The whole sequence in one command
 
-`make ship-release VERSION=X.Y.Z` in the flavour's folder (add `FLAGS="--first"`, `--dry-run` or `--no-install`) does steps 2 to 7 up to the plugin reload: it bumps on a branch `release/<tag>`, merges the pull request, runs `make release`, watches the release workflow and installs the plugin. For Bash the gate includes the 12 to 20 minute coverage run, which CI does not run. It stops at the first failure and cannot reach the tag before the gate has passed. `/reload-plugins` stays a step you take. The tool is `tools/ship_release.py`, one copy for all four flavours ([Repository decision 002](decisions/002-ship-release-and-drift-test.md)).
+`make ship-release VERSION=X.Y.Z` in the flavour's folder (add `FLAGS="--first"`, `--dry-run` or `--no-install`) does steps 2 to 7 up to the plugin reload: it bumps on a branch `release/<tag>`, merges the pull request, runs `make release`, watches the release workflow and installs the plugin. For Bash the gate includes the 12 to 20 minute coverage run, which CI does not run. It stops at the first failure and cannot reach the tag before the gate has passed. `/reload-plugins` stays a step you take. The tool is `tools/ship_release.py`, one copy for every flavour ([Repository decision 002](decisions/002-ship-release-and-drift-test.md)).
 
 ## Choosing the version
 
@@ -89,7 +89,7 @@ On the GitHub Release (the checksum is also in its notes):
 
 | File | What it is |
 |---|---|
-| the checker (`.pyz`) and its `.sha256` | One file, reproducible, needing only Python 3.9 or later (3.12 for Python) |
+| the checker (`.pyz`) and its `.sha256` | One file, reproducible, needing only Python 3.9 or later (3.12 for Python and Markdown) |
 | the plugin archive | The Claude plugin, with the checker built in, verifies the checksum before it runs the checker. |
 | `release-pack-X.Y.Z.md` | The release record plus the build: the tag, the commit, the checksums, the machine |
 | the comfort trail | What every rule did on each reference file, with no time, host or path, so a later build can be compared byte for byte |
@@ -100,10 +100,10 @@ In git, for ever: `docs/releases/X.Y.Z.md` in the flavour's folder, with the ver
 
 CI runs the tests on the platforms in each flavour's workflow. It does not cover every platform or Python version, and some checks stay manual:
 
-- **Other platforms and Python versions** are not all run. Bash CI runs Ubuntu and macOS on Python 3.9, Compose and Dockerfile run Ubuntu on Python 3.9, and Python runs Ubuntu and macOS on 3.12 to 3.14. Windows is out of scope ([decision 005](decisions/005-version-1-0-0.md)). Bash is run on macOS, Debian, Alpine and Bash 5.0 with its portability corpus.
+- **Other platforms and Python versions** are not all run. Bash CI runs Ubuntu and macOS on Python 3.9, Compose and Dockerfile run Ubuntu on Python 3.9, and Python and Markdown run Ubuntu and macOS on 3.12 to 3.14. Windows is out of scope ([decision 005](decisions/005-version-1-0-0.md)). Bash is run on macOS, Debian, Alpine and Bash 5.0 with its portability corpus.
 - **The plugin installed on a real machine** is run by the owner (`make plugin-install`).
 - **The path of `release.yml` that creates a Release itself** was exercised on 29 November 2026 and made a complete Release with the same checksum. Its title and its `LICENSE` and `NOTICE` attachments were then aligned with `release.py`; that step passes a syntax check and has not been run end to end.
-- **A release tag cannot be moved or deleted.** A repository rule ("Release tags are fixed") blocks updating or deleting `v*`, `compose-v*`, `dockerfile-v*` and `python-v*` tags; creating a new tag is allowed. To correct a mistaken tag, switch the rule off in the repository's Settings, then Rules, make the change, and switch it on again.
+- **A release tag cannot be moved or deleted.** A repository rule ("Release tags are fixed") blocks updating or deleting `v*`, `compose-v*`, `dockerfile-v*`, `python-v*` and `markdown-v*` tags (the last pattern is still to be added by Jon); creating a new tag is allowed. To correct a mistaken tag, switch the rule off in the repository's Settings, then Rules, make the change, and switch it on again.
 - **Real-world files** (Dockerfile validation on public Dockerfiles) are not part of the gate.
 
 ## Checking a release afterwards
