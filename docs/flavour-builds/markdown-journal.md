@@ -138,3 +138,6 @@ Open for Jon: sign-off, the PRD amendment, the standard's version number, front 
 
 ### 18 December 2026 — PRD amendment applied
 Jon agreed the PRD amendment. PRD v1.8 and Repository decision 009 (`docs/decisions/009-markdown-flavour.md`) add the Markdown flavour to sections 1, 4.3, 8, 11, 14 and 18, and record F7 and AC14 as not applicable. The draft stays in `markdown/docs/design/`, marked applied. The definition of done now has no PRD item open.
+
+### 18 December 2026 — Version 2 and front matter decided
+Jon decided that the amended standard is version 2 and that YAML front matter stays a fault (DIALECT-001, no change). The standard, `rules-approved.json`, `rules.json`, the changelog and the plugin skill say version 2. `plugin_compare` is ported (`make plugin-compare`, 35 folders agree), the version is bumped to 0.1.0, and `make py-release` passes. The dry run waits for the merge to `main`: the release tool requires it.
