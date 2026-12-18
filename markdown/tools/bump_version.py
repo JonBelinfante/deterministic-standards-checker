@@ -52,10 +52,17 @@ IN_PACKAGE = re.compile(r"""
     (?P<tail>")
 """, re.VERBOSE)
 
+IN_PLUGIN = re.compile(r"""
+    (?P<head>"version":\ ")
+    (?P<version>\d+\.\d+\.\d+)
+    (?P<tail>")
+""", re.VERBOSE)
+
 # Every place that states the current version: the file, a pattern whose
 # group `version` is the version, and how many matches there must be.
 PLACES: tuple[tuple[str, re.Pattern[str], int], ...] = (
     (VERSION_FILE, IN_PACKAGE, 1),
+    ("plugin/.claude-plugin/plugin.json", IN_PLUGIN, 1),
 )
 
 

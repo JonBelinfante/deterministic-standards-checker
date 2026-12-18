@@ -55,3 +55,8 @@ py-reference:
 .PHONY: release-check
 release-check:
 	$(PYTHON) -B -m tools.release_check
+
+# The Claude plugin: dist/plugin/ is a marketplace holding markdown-standard, with the checker built in.
+.PHONY: plugin-build
+plugin-build:
+	$(PYTHON) -B -m tools.build_plugin dist/plugin

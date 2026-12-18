@@ -149,7 +149,7 @@ def copy_references(plugin: Path) -> None:
     references = plugin / SKILL / "references"
     copy_file(ROOT / "docs" / "markdown-standard.md",
               references / "standard.md")
-    for path in sorted((ROOT / "testdata" / "comfort").glob("*.py")):
+    for path in sorted((ROOT / "testdata" / "comfort").glob("*.md")):
         copy_file(path, references / "examples" / path.name)
 
 
