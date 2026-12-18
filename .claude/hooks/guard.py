@@ -42,10 +42,12 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+import importlib.util
 import json
 from pathlib import Path
 import re
 import sys
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 ENCODING = "utf-8"
@@ -80,20 +82,6 @@ CORPUS_PLAN_END = "corpus-plan.md"
 RELEASER = "release-engineer"
 AUDITOR = "dod-auditor"
 DONE_FILE = "definition-of-done.md"
-# Read from the text of one command in a line, so options such as
-# `git -C dir` and `make -C dir` do not hide the verb.
-OUTWARD = re.compile(
-    r"""
-    \bgit\b[^;&|\n]*(?<![\w.-])(tag|push|merge|commit)(?![\w.-])
-    | \bgh\b[^;&|\n]*\b(pr|release|api|workflow)\b
-    | \bmake\b[^;&|\n]*(?<![\w-])(ship-release|plugin-install)
-    | \bmake\b(?![^;&|\n]*--dry-run)[^;&|\n]*(?<![\w-])release(?![\w-])
-    | \btools[./]release\b(?![^;&|\n]*--dry-run)
-    | \b(ship_release|plugin_install)\b
-    | \btools/ship\.py
-    """,
-    re.VERBOSE,
-)
 GOLDEN_PROTECTED = "golden-protected"
 IMPLEMENTER = "rule-implementer"
 VERIFIER = "verifier"
@@ -254,12 +242,22 @@ def _corpus_author(
             "corpus/ and testdata/comfort/")
 
 
+def _verbs() -> ModuleType:
+    # Loaded when it is needed, so that a failure to load it is caught
+    # by main and refuses the call.
+    path = Path(__file__).with_name("verbs.py")
+    spec = importlib.util.spec_from_file_location("guard_verbs", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _releaser(tool: str, call: dict[str, object]) -> str:
     given = call[INPUT]
     command = given.get(COMMAND) if isinstance(given, dict) else None
     if tool != BASH or not isinstance(command, str):
         return f"{tool} is not a tool this policy covers"
-    if OUTWARD.search(command):
+    if _verbs().outward(command):
         return ("you prepare a release and never make one: tagging, "
                 "pushing, merging, releasing and installing are Jon's")
     return ""

@@ -3,6 +3,10 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
+from unittest import mock
+
 from tools.agent_tools.tests import test_guard
 
 RULE_CODE = test_guard.RULE_CODE
@@ -94,6 +98,88 @@ class ReleaseEngineer(test_guard._Case):
     def test_a_call_that_is_not_bash(self):
         self.assertEqual(self._file("Write", "python/Makefile"), 2)
         self.assertEqual(self._call("Bash"), 2)
+
+
+class ReleaseVerbs(test_guard._Case):
+    """The guard reads the verb of a command, not words inside it."""
+
+    policy = "release-engineer"
+    harmless = (
+        "grep -n release Makefile", "grep -rn 'git tag' docs",
+        "grep -n \"git push\" docs/releasing.md",
+        "cat tools/release_common.py", "cat python/tools/release.py",
+        "ls .github/workflows/markdown-release.yml",
+        "git log --oneline -- tools/release.py", "git diff -- release.yml",
+        "git log --grep=tag --oneline", "git show HEAD:tools/release.py",
+        "git status --short && git diff --stat",
+        "echo make release", "echo 'gh release create'",
+        "make -n py-release", "make release-check",
+        "make -C markdown py-release", "make py-release 2>&1 | tail -5",
+        "python3 -B -m tools.release_check",
+        "python3 -B -m tools.release_pack",
+        "python3.12 -B tools/release_text.py --check",
+        "python3 -B -m tools.agent_tools.gate markdown build",
+        "python3 -B -m tools.agent_tools.brief a.md B-1 --agent x --out "
+        ".agent/briefs/release.md",
+        "ls tools | grep release", "wc -l tools/ship_release_notes.md",
+        "python3 -B -m unittest tools.test_release",
+        "make release TAG=markdown-v0.1.0 DRY=--dry-run",
+        "python3.12 -B -m tools.release --tag x --dry-run",
+        "git rev-parse --git-common-dir",
+        "cd markdown && make py-test",
+    )
+    outward = (
+        "git tag x", "git -C markdown tag x", "git -c a=b push",
+        "git --git-dir=.git push origin main", "/usr/bin/git push",
+        "git push", "git merge main", "git commit -m x",
+        "cd x; git push", "true && git push", "false || git tag x",
+        "echo hi | git push", "(git push)", "{ git push; }",
+        "if true; then git push; fi", "env X=1 git push",
+        "time git push", "timeout 5 git push", "nohup git push",
+        "echo x | xargs git push", "bash -c 'git push'",
+        "sh -c \"make ship-release\"", "eval git push",
+        "echo \"$(git push)\"", "echo `git push`", "X=1 git tag a",
+        "gh pr create", "gh release create x", "gh -R o/r api x",
+        "gh workflow run x.yml", "make release TAG=x",
+        "make -C markdown release TAG=x", "make ship-release VERSION=1",
+        "make plugin-install", "make release TAG=x && echo --dry-run",
+        "python3 -B -m tools.release --tag x",
+        "python3 tools/release.py --tag x", "./tools/release.py --tag x",
+        "python3 tools/ship.py -m x", "python3 -B -m tools.ship_release",
+        "python3 -B -m tools.plugin_install", "python3 -I tools/ship.py",
+        "git push\ngit status", "git status\ngit push",
+    )
+
+    def test_harmless_commands_pass(self):
+        for command in self.harmless:
+            with self.subTest(command=command):
+                self.assertEqual(self._call("Bash", command=command), 0)
+
+    def test_outward_commands_are_refused(self):
+        for command in self.outward:
+            with self.subTest(command=command):
+                self.assertEqual(self._call("Bash", command=command), 2)
+
+    def test_a_command_that_cannot_be_read_is_refused(self):
+        self.assertEqual(self._call("Bash", command="echo 'git push"), 2)
+
+    def test_a_verb_reader_that_cannot_load_refuses_the_call(self):
+        with mock.patch(
+            "importlib.util.spec_from_file_location", side_effect=OSError
+        ):
+            self.assertEqual(self._call("Bash", command="ls"), 2)
+
+    def test_the_reader_runs_as_a_script(self):
+        script = test_guard.SCRIPT.with_name("verbs.py")
+        for command, code in (("git push", 1), ("git status", 0)):
+            done = subprocess.run(
+                [sys.executable, "-B", str(script), command],
+                check=False, capture_output=True, timeout=30,
+            )
+            self.assertEqual(done.returncode, code, command)
+
+    def test_the_table_has_enough_cases(self):
+        self.assertGreaterEqual(len(self.harmless) + len(self.outward), 70)
 
 
 class Auditor(test_guard._Case):
