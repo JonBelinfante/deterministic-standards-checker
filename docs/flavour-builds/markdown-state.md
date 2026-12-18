@@ -30,7 +30,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - Implementers' edges, **answered by Jon, 17 December 2026**, all as built: lines of a setext heading are no table header; a lazy or four-space-indented delimiter row is reported; a last line of only CR LF is a blank line at the end; blank lines at the end with no final LF are reported at the missing LF.
 
 ## Families and freezes
-All four families (FILE, HEAD, BODY, DIALECT) are verified and merged (R-1 to R-4). DIALECT's table-cell reading was answered by Jon on 18 December 2026 (D5, above). Coverage is 100 per cent. The freezes below were taken before the rules were written. A later addition of three FILE-004 samples (CR LF blank lines at the end, 18 December) is not in the FILE freeze; a re-freeze needs Jon's approval.
+All four families (FILE, HEAD, BODY, DIALECT) are verified and merged (R-1 to R-4). DIALECT's table-cell reading was answered by Jon on 18 December 2026 (D5, above). Coverage is 100 per cent. The freezes below were taken before the rules were written. A later addition of three FILE-004 samples (CR LF blank lines at the end, 18 December) is not in the FILE freeze; Jon decided on 18 December 2026 to leave the freeze as it is.
 
 - FILE: freeze `.agent/freeze/FILE.json`, SHA-256 `f428d24be92e2a274a0d4935d158ad536dceb9bee692fb4f251a4e37b8dc899b`
 - DIALECT: freeze `.agent/freeze/DIALECT.json`, SHA-256 `4440a4241233c9a78fbe604fbb65a74b479843dacd60b2a7c147f79f151c75fa`
