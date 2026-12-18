@@ -46,7 +46,7 @@ Version 3 has 16 rules, and it is narrow on purpose (dry run, [rule families](de
 
 | Construct | Judged by | Not judged (and why) |
 |---|---|---|
-| Tables | No rule (Markdown decision 013: Jon removed the ban on 18 December 2026). A table is read as a paragraph of pipes, so BODY-003, BODY-004, FILE-003 and FILE-004 still judge what is in it | Table form (a header row, columns, alignment): the checker has no GFM table parser, so a rule about it needs one first |
+| Tables | No rule (Markdown decision 013: Jon removed the ban on 18 December 2026). A table is read as a paragraph of pipes, so BODY-003, BODY-004, FILE-003 and FILE-004 still judge what is in it (corpus: `good/service-catalogue.md`, `near-miss/table_cells_that_conform.md`, `poor/table_*.md`; `TheTables` in `test_corpus`) | Table form (a header row, columns, alignment): the checker has no GFM table parser, so a rule about it needs one first |
 | Links | DIALECT-004 (no reference links or definitions), BODY-004 (no bare `http://` or `https://` URL), DIALECT-003 (no inline HTML link) | Empty links `[text]()` (rare, a renderer shows it plainly); descriptive link text (needs a word list); link fragments (depend on a renderer and on other files); `www.` without a scheme |
 | Code blocks | DIALECT-002 (backtick fences only, no indented or tilde block), BODY-001 (language named), FILE-003 (tabs allowed only inside a fence) | A closed list of languages; fence length; inline code spans |
 | Images | BODY-003 (alternative text not empty or blank), DIALECT-004 (inline form only), DIALECT-003 (no HTML image) | Whether the text describes the image (intent); the destination and the title |

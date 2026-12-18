@@ -24,10 +24,10 @@ from markdowncheck.sources import InputError
 from tools import make_corpus
 
 SIZES = {
-    "good": 4,
-    "near-miss": 12,
+    "good": 5,
+    "near-miss": 13,
     "failures": 17,
-    "poor": 2,
+    "poor": 6,
     "legacy": 2,
 }
 COMFORT = make_corpus.ROOT.joinpath("testdata", "comfort")
@@ -105,6 +105,51 @@ class TheCorpus(unittest.TestCase):
         for entry in self._in_set("near-miss"):
             with self.subTest(path=entry["path"]):
                 self.assertIn(entry["rule"], self.rules)
+
+
+TABLE_FINDINGS = {
+    "poor/table_bare_url.md": "MKD-BODY-004 5:10",
+    "poor/table_no_alt_text.md": "MKD-BODY-003 5:10",
+    "poor/table_tab.md": "MKD-FILE-003 5:6",
+    "poor/table_trailing_space.md": "MKD-FILE-004 5:20",
+}
+TABLE_CONFORMING = (
+    "good/service-catalogue.md",
+    "near-miss/table_cells_that_conform.md",
+)
+
+
+class TheTables(unittest.TestCase):
+    """No rule is about tables: each rule judges the cells."""
+
+    @classmethod
+    def setUpClass(cls):
+        entries = make_corpus.read_intent(make_corpus.INTENT)
+        cls.record = make_corpus.build(entries)
+
+    def test_a_file_of_tables_that_conforms_has_no_finding(self):
+        for path in TABLE_CONFORMING:
+            with self.subTest(path=path):
+                self.assertEqual(self.record[path]["findings"], [])
+
+    def test_a_fault_inside_a_row_is_found_where_it_is(self):
+        for path, finding in TABLE_FINDINGS.items():
+            with self.subTest(path=path):
+                self.assertEqual(self.record[path]["findings"], [finding])
+
+    def test_each_file_has_a_table_and_the_fault_is_in_a_row(self):
+        for path, finding in TABLE_FINDINGS.items():
+            line = int(finding.rsplit(" ", 1)[1].split(":")[0])
+            text = make_corpus.CORPUS.joinpath(path).read_text("utf-8")
+            with self.subTest(path=path):
+                self.assertTrue(text.splitlines()[line - 1].startswith("|"))
+                self.assertIn("|---|", text)
+
+    def test_no_rule_is_about_tables(self):
+        texts = " ".join(
+            rule.text for rule in catalogue.Catalogue.load().rules
+        )
+        self.assertNotIn("table", texts.lower())
 
 
 class TheShapeOfTheCorpus(unittest.TestCase):

@@ -164,6 +164,11 @@
     "findings": [],
     "set": "good"
   },
+  "good/service-catalogue.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
   "good/tool-readme.md": {
     "breaks": [],
     "findings": [],
@@ -269,6 +274,11 @@
     "findings": [],
     "set": "near-miss"
   },
+  "near-miss/table_cells_that_conform.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
   "near-miss/thematic_break_after_blank_line.md": {
     "breaks": [],
     "findings": [],
@@ -291,6 +301,42 @@
       "MKD-DIALECT-002 14:5",
       "MKD-BODY-003 18:1",
       "MKD-HEAD-004 31:1"
+    ],
+    "set": "poor"
+  },
+  "poor/table_bare_url.md": {
+    "breaks": [
+      "MKD-BODY-004"
+    ],
+    "findings": [
+      "MKD-BODY-004 5:10"
+    ],
+    "set": "poor"
+  },
+  "poor/table_no_alt_text.md": {
+    "breaks": [
+      "MKD-BODY-003"
+    ],
+    "findings": [
+      "MKD-BODY-003 5:10"
+    ],
+    "set": "poor"
+  },
+  "poor/table_tab.md": {
+    "breaks": [
+      "MKD-FILE-003"
+    ],
+    "findings": [
+      "MKD-FILE-003 5:6"
+    ],
+    "set": "poor"
+  },
+  "poor/table_trailing_space.md": {
+    "breaks": [
+      "MKD-FILE-004"
+    ],
+    "findings": [
+      "MKD-FILE-004 5:20"
     ],
     "set": "poor"
   },
