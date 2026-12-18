@@ -218,5 +218,6 @@ From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 17 
 | P-8 | 17 December 2026 |
 | T0-2 | 17 December 2026 |
 | R-1 | 17 December 2026 |
+| R-2 | 18 December 2026 |
 | R-3 | 17 December 2026 |
 | R-4 | 17 December 2026 |

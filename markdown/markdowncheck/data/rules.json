@@ -49,6 +49,51 @@
       "fix": "Remove the trailing spaces and tabs. Write a hard line break as a backslash at the end of the line. End the file with one newline."
     },
     {
+      "id": "MKD-DIALECT-001",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P4", "P5"],
+      "text": "Every heading is an ATX heading, written with one to six `#` characters. No setext heading (text underlined with `=` or `-`).",
+      "why": "One form is one way to write a heading. A setext underline of `-` looks like a thematic break or the start of a list, so the reader must know CommonMark's order of precedence to see that it is a heading.",
+      "fix": "Write one `#` per level and a space before the heading text, for example `## Install`, and delete the underline."
+    },
+    {
+      "id": "MKD-DIALECT-002",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P2", "P4"],
+      "text": "Every code block is fenced with backticks. No indented code block as CommonMark defines it (four or more spaces of indentation beyond those of its container, never interrupting a paragraph), and no fence of tildes.",
+      "why": "An indented code block is made by indentation alone, which also nests list content, so a reader cannot tell code from text by looking, and it cannot name its language. One fence character is one way to write a fence.",
+      "fix": "Fence the code with three backticks and name its language on the opening fence, as in ```` ```python ````."
+    },
+    {
+      "id": "MKD-DIALECT-003",
+      "family": "DIALECT",
+      "stage": 4,
+      "principles": ["P2", "P5"],
+      "text": "No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML.",
+      "why": "HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver.",
+      "fix": "Write it in Markdown: an image as `![description](path.png)`, a link as `[text](https://example.com)`, a line break as a backslash at the end of the line, and a key by its name in the text, as in Ctrl+C. Markdown cannot centre an image or fold a section away, so leave the image uncentred and the section open. Delete comments, tool markers included: put a note for the reader in the text, and a note for editors in the project's contributing guide."
+    },
+    {
+      "id": "MKD-DIALECT-004",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P3", "P6"],
+      "text": "No link reference definition (`[label]: destination`), so no reference link or reference image: every link and image is written inline.",
+      "why": "Whether `[text][label]` is a link depends on a definition that may be anywhere in the file, matched after Unicode case folding, so the reader must search for it, and its meaning can change with the Unicode version.",
+      "fix": "Write each link inline, as `[text](https://example.com/page)`, and delete the definition."
+    },
+    {
+      "id": "MKD-DIALECT-005",
+      "family": "DIALECT",
+      "stage": 2,
+      "principles": ["P2", "P4"],
+      "text": "No table in GitHub Flavored Markdown form: no line of a paragraph followed directly by a delimiter row. A delimiter row is a line that holds at least one `|`, whose cells, separated by `|`, are each one or more `-` with an optional `:` at either end and optional spaces or tabs around, and which has as many cells as the line before it. A `|` at the start or end of a line does not begin a cell. A `|` that is escaped does not separate cells; any other `|` does, including one inside a code span. A line that CommonMark reads as the start of another block, such as a list item, is not a delimiter row. A table takes the rest of its paragraph, so a paragraph holds at most one finding.",
+      "why": "CommonMark has no tables. The same file shows a table on GitHub and a paragraph of pipes under CommonMark, so two readers see two documents.",
+      "fix": "Write the rows as a list, one item for each row, naming each value, for example `- Linux: supported`. For three or more columns, give each row an item that names it and, indented two spaces under it, one nested item for each other column, for example `- Command: apt install curl`."
+    },
+    {
       "id": "MKD-HEAD-001",
       "family": "HEAD",
       "stage": 3,
