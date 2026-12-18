@@ -4,12 +4,19 @@
 
 Usage:
     python3 -B -m tools.agent_tools.brief PLAN TASK-ID --agent NAME
-        [--gate GATE]... [--jon] [--out FILE]
+        [--gate GATE]... [--extra LINE]... [--jon] [--out FILE]
 
 PLAN and FILE are paths from the root of the repository. The brief is
 Markdown, on standard output or in FILE. Each --gate is added to the
 command that checks the task, run for the flavour whose folder holds
-the plan. --jon says that Jon has given what the task waits for.
+the plan. With no --gate, the gates of the role in roles.json are used.
+Each --extra is a line for the section "From the orchestrator", which
+also names the flavour, folder, package, rule prefix, interpreter and
+sample suffix from flavours.json. --jon says that Jon has given what
+the task waits for.
+
+With --out, standard output is the one line to start the agent with:
+the task, the flavour, and the absolute path of the brief.
 
 Exit codes:
     0  the brief was written.
@@ -28,11 +35,12 @@ from pathlib import Path
 import re
 import sys
 
-from tools.agent_tools import common, plan
+from tools.agent_tools import common, plan, roles
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 ENCODING = "utf-8"
+NEWLINE = "\n"
 EXIT_OK = 0
 EXIT_USAGE = 2
 EXIT_CANNOT = 3
@@ -94,17 +102,53 @@ def _rules(text: str) -> str:
     return found[1].strip()
 
 
-def _gate_line(root: Path, name: str, gates: Sequence[str]) -> str:
-    if not gates:
-        return ""
+def _owner(name: str) -> tuple[str, common.Flavour] | None:
+    # The flavour whose folder holds the plan, if there is one.
     folder = Path(name).parts[0]
     flavours = common.load_flavours()
     owners = [key for key, one in flavours.items() if one.folder == folder]
-    if not owners:
-        message = f"no flavour in flavours.json has the folder {folder}"
+    return (owners[0], flavours[owners[0]]) if owners else None
+
+
+def _gate_line(name: str, gates: Sequence[str]) -> str:
+    if not gates:
+        return ""
+    owner = _owner(name)
+    if owner is None:
+        message = f"no flavour in flavours.json has the folder {name}"
         raise common.UsageError(message)
-    words = " ".join([owners[0], *gates])
+    words = " ".join([owner[0], *gates])
     return f"\n\nCheck it with `python3 -B -m tools.agent_tools.gate {words}`."
+
+
+def _facts(name: str, task: str, extra: Sequence[str]) -> str:
+    owner = _owner(name)
+    lines = [f"Task: {task}."]
+    if owner:
+        key, one = owner
+        lines.append(
+            f"Flavour: {key}. Folder: `{one.folder}/`. Package: "
+            f"`{one.package}`. Rule prefix: `{one.rule_prefix}`. "
+            f"Interpreter: `{one.interpreter}`. Samples end in "
+            f"`{one.suffix}`."
+        )
+    return NEWLINE.join(f"- {line}" for line in [*lines, *extra])
+
+
+def launch_line(name: str, task: str, path: Path) -> str:
+    """Write the line that starts an agent on a task.
+
+    Args:
+        name: The plan, from the root of the repository.
+        task: The task.
+        path: The brief, as a full path.
+
+    Returns:
+        The line.
+    """
+    owner = _owner(name)
+    flavour = f" Flavour: {owner[0]}." if owner else ""
+    return f"Task: {task}.{flavour} Brief: {path}. Read it first."
 
 
 def _brief(root: Path, arguments: argparse.Namespace) -> str:
@@ -116,11 +160,14 @@ def _brief(root: Path, arguments: argparse.Namespace) -> str:
         raise common.UsageError(message)
     row = f"{task.text} {task.done_when}"
     reads = dict.fromkeys(["CLAUDE.md", arguments.plan, *NAMED.findall(row)])
-    check = _gate_line(root, arguments.plan, arguments.gate)
+    gates = arguments.gate or roles.get(agent).gates
+    check = _gate_line(arguments.plan, gates)
+    facts = _facts(arguments.plan, task.name, arguments.extra)
     sections = (
         ("Role", f"You are the {agent} agent. Your task is {task.name} of "
                  f"`{arguments.plan}`, and nothing else."),
-        ("Read first", "\n".join(f"- `{path}`" for path in reads)),
+        ("From the orchestrator", facts),
+        ("Read first", NEWLINE.join(f"- `{path}`" for path in reads)),
         ("Do", task.text),
         ("Never", _rules(text)),
         ("Done when", task.done_when + check),
@@ -130,7 +177,7 @@ def _brief(root: Path, arguments: argparse.Namespace) -> str:
                    f"`tools/agent_tools/schemas/{agent}.json`. Its `task` "
                    f"is `{task.name}`."),
     )
-    return "\n".join(f"## {head}\n\n{body}\n" for head, body in sections)
+    return NEWLINE.join(f"## {head}\n\n{body}\n" for head, body in sections)
 
 
 def _parse(argv: Sequence[str]) -> argparse.Namespace:
@@ -141,6 +188,7 @@ def _parse(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("task")
     parser.add_argument("--agent", required=True)
     parser.add_argument("--gate", action="append", default=[])
+    parser.add_argument("--extra", action="append", default=[])
     parser.add_argument("--jon", action="store_true")
     parser.add_argument("--out")
     return parser.parse_args(argv)
@@ -172,6 +220,7 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
     else:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding=ENCODING)
+        print(launch_line(arguments.plan, arguments.task, out))
     return EXIT_OK
 
 

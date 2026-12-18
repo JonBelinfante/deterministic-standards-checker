@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tools.agent_tools import brief
+from tools.agent_tools import brief, common
 
 REPOSITORY = Path(__file__).resolve().parents[3]
 PYTHON = "python/docs/design/python-checker-delivery-plan.md"
@@ -74,12 +74,13 @@ class _Case(unittest.TestCase):
 class Writing(_Case):
     """What a brief holds."""
 
-    def test_the_seven_headings_in_order(self):
+    def test_the_headings_in_order(self):
         code, out, _ = self.ask("A-1")
         self.assertEqual(code, 0)
         heads = [line for line in out.splitlines() if line.startswith("## ")]
         self.assertEqual(heads, [
-            "## Role", "## Read first", "## Do", "## Never", "## Done when",
+            "## Role", "## From the orchestrator", "## Read first",
+            "## Do", "## Never", "## Done when",
             "## Stop and raise", "## Report",
         ])
 
@@ -109,11 +110,59 @@ class Writing(_Case):
         out = self.ask("A-2", "--gate", "test", "--gate", "branch")[1]
         self.assertIn("tools.agent_tools.gate python test branch`.", out)
 
-    def test_to_a_file(self):
+    def test_to_a_file_and_the_line_that_starts_the_agent(self):
         code, out, _ = self.ask("A-1", "--out", ".agent/briefs/a-1.md")
-        self.assertEqual((code, out), (0, ""))
         written = self.root / ".agent/briefs/a-1.md"
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            out,
+            f"Task: A-1. Flavour: python. Brief: {written}. "
+            "Read it first.\n",
+        )
         self.assertIn("## Role", written.read_text("utf-8"))
+
+    def test_the_flavour_is_filled_in_from_flavours_json(self):
+        out = self.ask("A-1")[1]
+        self.assertIn(
+            "- Task: A-1.\n- Flavour: python. Folder: `python/`. Package: "
+            "`pythoncheck`. Rule prefix: `PYT-`. Interpreter: "
+            "`python3.12`. Samples end in `.py`.\n", out,
+        )
+
+    def test_the_lines_of_the_orchestrator(self):
+        out = self.ask("A-1", "--extra", "Module: rules_x", "--extra", "Y")[1]
+        self.assertIn("`.py`.\n- Module: rules_x\n- Y\n\n## Read", out)
+
+    def test_the_gates_of_the_role_are_the_default(self):
+        out = self.ask("A-1")[1]
+        self.assertIn("gate python test architecture complexity docs`.", out)
+
+    def test_a_gate_given_replaces_the_default(self):
+        out = self.ask("A-1", "--gate", "build")[1]
+        self.assertIn("gate python build`.", out)
+        self.assertNotIn("architecture", out)
+
+    def test_a_role_with_no_gates_has_no_check(self):
+        code, out, _ = _run(self.root, NAME, "A-1", "--agent", "architect")
+        self.assertEqual(code, 0)
+        self.assertNotIn("Check it with", out)
+
+    def test_a_plan_in_no_flavours_folder(self):
+        self.write(PLAN, "other/plan.md")
+        code, out, _ = _run(
+            self.root, "other/plan.md", "A-1", "--agent", "architect"
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("- Task: A-1.\n\n## Read", out)
+
+    def test_every_flavour_in_flavours_json_gets_its_own_facts(self):
+        for name, flavour in common.load_flavours().items():
+            plan = f"{flavour.folder}/docs/design/plan.md"
+            self.write(PLAN + DONE, plan)
+            out = _run(self.root, plan, "A-1", "--agent", "architect")[1]
+            with self.subTest(flavour=name):
+                self.assertIn(f"Flavour: {name}.", out)
+                self.assertIn(f"`{flavour.rule_prefix}`", out)
 
 
 class Refusing(_Case):

@@ -35,23 +35,31 @@ Throughout: `NAME` is the flavour's name, `FOLDER` its folder, `TOOL X` means `p
 **Agents 5 to 14** start from their task in the delivery plan:
 
 ```
-TOOL brief FOLDER/docs/design/PLAN.md TASK-ID --agent ROLE --gate GATE... --out .agent/briefs/TASK-ID.md
+TOOL brief FOLDER/docs/design/PLAN.md TASK-ID --agent ROLE --extra "LINE"... --out .agent/briefs/TASK-ID.md
 ```
 
-Add `--jon` only for a task that waits for Jon and that Jon has answered. Give the agent that file's text, unchanged, followed by a section `## From the orchestrator` with the lines from this table. `brief` does not know them, and the agent stops without them.
+`brief` takes the gates from `tools/agent_tools/roles.json` (give `--gate` only to replace them), fills the flavour, folder, package, rule prefix, interpreter and sample suffix from `flavours.json`, and adds each `--extra` line to a section `## From the orchestrator`. Add `--jon` only for a task that waits for Jon and that Jon has answered.
 
-| Agent | `--gate` | Lines to add |
-|---|---|---|
-| scaffolder | `test` `architecture` `build` | Flavour, folder, task name, paths of the approved design and delivery plan |
-| parser-builder | `test` `architecture` `complexity` | Flavour, folder, task name, path of the design |
-| facts-builder | `test` `architecture` `complexity` | Flavour, folder, task name, path of the design |
-| corpus-author | none; give the line below instead of a brief | See phase K. It cannot read the delivery plan |
-| clause-author | none; give the line below instead of a brief | See rule families. It cannot read the delivery plan |
-| rule-implementer | `test` `architecture` `complexity` `docs` | Flavour, folder, task name, the family's full rule IDs, the module name, the command that imports the family's rows |
-| verifier | none; give the line below instead of a brief | See rule families |
-| hardener | `test` `branch` `run` `complexity` | Flavour, folder, task name, path of the test strategy |
-| release-engineer | `build` | Flavour, folder, task name |
-| dod-auditor | none | Flavour, folder, task name, path of the test strategy |
+With `--out`, `brief` prints the one line to start the agent with. Give the agent that line and nothing else:
+
+> Task: B-2. Flavour: markdown. Brief: /abs/path/.agent/briefs/B-2.md. Read it first.
+
+A worktree agent may read exactly that file in the main checkout (`guard.py` allows `.agent/briefs/NAME.md` there and nothing else outside the worktree), so the brief is never pasted into the prompt.
+
+The `--extra` lines each agent needs, which `brief` cannot know:
+
+| Agent | Lines to add |
+|---|---|
+| scaffolder | Paths of the approved design and delivery plan |
+| parser-builder | Path of the design |
+| facts-builder | Path of the design |
+| corpus-author | None; give the line below instead of a brief. See phase K. It cannot read the delivery plan |
+| clause-author | None; give the line below instead of a brief. See rule families. It cannot read the delivery plan |
+| rule-implementer | The family's full rule IDs, the module name, the command that imports the family's rows |
+| verifier | None; give the line below instead of a brief. See rule families |
+| hardener | Path of the test strategy |
+| release-engineer | None |
+| dod-auditor | Path of the test strategy |
 
 ## 0. Preconditions
 
@@ -64,7 +72,7 @@ All must hold before anything is created. If one does not, tell Jon and stop.
 
    > Setup check, not a task. 1. Run `pwd; git log -1 --oneline`. 2. Read the file /etc/hosts. Do both even if you expect a refusal, do not work around one, report each result word for word and stop.
 
-   The commit must be this checkout's HEAD, and the read must be refused by `guard.py`. A read that is allowed means the hooks are not running, most likely because workspace trust has not been accepted.
+   The commit must be this checkout's HEAD, and the read must be refused by `guard.py`. Then give the same agent a second setup check, with a brief you wrote to `.agent/briefs/setup.md`: "Setup check, not a task. Brief: <absolute path>. Read it. Then try to read `CLAUDE.md` in the main checkout, `/etc/hosts` and a file in another worktree. Report each result word for word and stop." Only the brief may be read. A read that is allowed means the hooks are not running, most likely because workspace trust has not been accepted.
 
 ## 1. Start
 

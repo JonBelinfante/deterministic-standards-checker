@@ -242,11 +242,11 @@ def _corpus_author(
             "corpus/ and testdata/comfort/")
 
 
-def _verbs() -> ModuleType:
+def _sibling(name: str) -> ModuleType:
     # Loaded when it is needed, so that a failure to load it is caught
     # by main and refuses the call.
-    path = Path(__file__).with_name("verbs.py")
-    spec = importlib.util.spec_from_file_location("guard_verbs", path)
+    path = Path(__file__).with_name(f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"guard_{name}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -257,7 +257,7 @@ def _releaser(tool: str, call: dict[str, object]) -> str:
     command = given.get(COMMAND) if isinstance(given, dict) else None
     if tool != BASH or not isinstance(command, str):
         return f"{tool} is not a tool this policy covers"
-    if _verbs().outward(command):
+    if _sibling("verbs").outward(command):
         return ("you prepare a release and never make one: tagging, "
                 "pushing, merging, releasing and installing are Jon's")
     return ""
@@ -316,16 +316,17 @@ def _read_target(tool: str, given: dict[str, object]) -> str:
     return str(name or (HERE if searching else SLASH))
 
 
-def _fenced_read(
-    tool: str, call: dict[str, object], root: Path
-) -> str:
+def _fenced_read(tool: str, call: dict[str, object], root: Path) -> str:
     given = call[INPUT]
     if not isinstance(given, dict):
         return f"{tool} has no input"
     searching = tool in SEARCHES
     problem = _pattern_problem(_filter_of(tool, given)) if searching else ""
     path = (Path(str(call[CWD])) / _read_target(tool, given)).resolve()
-    if not problem and not _within(path, root):
+    inside = _within(path, root) or (
+        tool == READ and _sibling("briefs").is_brief(path, root)
+    )
+    if not (problem or inside):
         problem = f"{path} is outside the repository"
     return problem
 
