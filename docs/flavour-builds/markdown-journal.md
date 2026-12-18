@@ -111,3 +111,11 @@ Next: the DIALECT implementer's worktree is brought up to this commit, then the 
 ### 18 December 2026 — A-3 determinism and safety tests merged
 The rule-implementer wrote `test_determinism.py`, `test_safety.py`, `test_safety_waivers.py` and a helper, `audit_watch.py`. The last two are extra to the plan: the Python standard allows 500 lines a file and the safety tests need about 1,100. Gates test (1,256 tests), architecture and complexity pass, and all four files meet the house Python checker. It raised a checker defect: a file name that is not ASCII gives different output bytes (or exit 3) when the interpreter's stdout encoding is not UTF-8. The test for output encoding therefore uses ASCII names only, with a comment. Test strategy section 4 needs a line about the file split.
 Next: Jon decides the stdout encoding fix and the file split.
+
+### 18 December 2026 — A-4 done, A-5 evidence
+A-4: `test_encoding.py` (15 byte inputs through the CLI, text and JSON) and `test_limits.py` (10,000 deep quotes, list items, brackets and emphasis; 20,000 lines; the time limit with a controlled clock). The CLI now writes UTF-8 whatever the locale (changelog entry, `eb2558f1`); the encoding test in `test_determinism.py` covers non-ASCII names.
+The branch gate had never finished: `audit_watch.py` grew a tuple one event at a time, which was quadratic under covtrace. It keeps a list now (`eebba5dc`).
+A-5: branch gate passes (2,307 of 2,307 lines, 410 of 410 arcs, 1,263 tests); the Python checker passes on all 120 tracked `.py` files; no function is over complexity 8. `mutate` on the 17 rules: 10 clean and 7 with survivors, all of them judged by the samples alone. Each survivor was then applied by hand and run against the unit tests: every one is caught by a unit test except one equivalent change.
+- DIALECT-002 line 52 (detail text of the fault), DIALECT-003 line 89 (HTML block or inline HTML), DIALECT-005 lines 128 and 167 (a backslash at the start of a cell, the no-cell delimiter row): a golden `.expected` file cannot show detail text or applicability; unit tests catch each.
+- HEAD-002, HEAD-003 and HEAD-004 (the early return when a file has too few headings): applicability only; unit tests catch each.
+- FILE-003 line 101 (`len(text) + 1` to `+ 2`): an equivalent change. `str.find` clamps its end to the length, so nothing reports it.
