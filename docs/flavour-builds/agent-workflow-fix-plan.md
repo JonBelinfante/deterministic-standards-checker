@@ -16,6 +16,7 @@
 - **Branch.** All fixes are on `build/markdown`, one commit each, so each can be cherry-picked to `main`. The state file already says tool and agent fixes are committed on their own.
 - **Order of work.** Each fix has a test first, or in the same commit. The tools stay on Python 3.9 and the standard library only (`tools/` rule).
 - **The guard is security.** Every change to `.claude/hooks/guard.py` has tests for what it must still refuse. No change lets an agent write outside its worktree, read a held-back file, or run an outward action.
+- **Flavour-neutral.** Every fix works for any flavour, not only Markdown. Markdown is the first user, not the design. No tool, role, brief, guard rule or test hard-codes `markdown`, `markdowncheck` or `MKD-`. Flavour facts (folder, package, rule prefix, file type, interpreter, gate names, tag prefix) come from `flavours.json`, and `roles.json` uses placeholders (`{flavour}`, `{pkg}`, `{prefix}`) that are filled from it. Each tool's tests run on at least two flavours (Markdown and one released flavour, such as Python) and on a scratch flavour made by `new_flavour`. A fix that passes only on Markdown is not done.
 - **Single source for roles.** One data file feeds `brief`, `gate`, `report_check`, `takeback`, `guard` and the agent definitions, so they cannot drift.
 - **Release is Jon's.** Merging to `main`, pushing, tagging and publishing are never done without Jon's explicit instruction (`CLAUDE.md`).
 
@@ -81,7 +82,7 @@ One committed tool, replacing `.agent/takeback.py`:
 
 ### 3.8 Complete scaffold (item 6)
 
-`new_flavour` copies from a source flavour (Python by default) using `tools/agent_tools/port_manifest.json`: each file with its name substitutions. It creates every Makefile target, the release tools, `release_common.py`, both workflows, the plugin skeleton, the CHANGELOG with its first heading and the `bump_version` places, then runs `test_drift` and `touchpoints`. The architect's plan template then lists B-1 to B-5 as "adapt and test" only where the copy needs a decision.
+`new_flavour --from FLAVOUR` copies from any existing flavour (Python by default; the manifest is written per source, so a later flavour can copy from the closest one) using `tools/agent_tools/port_manifest.json`: each file with its name substitutions. It creates every Makefile target, the release tools, `release_common.py`, both workflows, the plugin skeleton, the CHANGELOG with its first heading and the `bump_version` places, then runs `test_drift` and `touchpoints`. The architect's plan template then lists B-1 to B-5 as "adapt and test" only where the copy needs a decision.
 
 ### 3.9 Guard (item 11)
 
@@ -104,7 +105,8 @@ Items 1 to 3 come first because everything else uses them. Items 5 and 7 are the
 
 ### 3.10 How the fixes are tested
 
-- **Replay.** `takeback` is run on the seven finished Markdown worktrees still in `.claude/worktrees/` (A-1, A-2, B-1 to B-5) and must reproduce the files that were committed.
+- **Replay.** `takeback` is run on the seven finished Markdown worktrees still in `.claude/worktrees/` (A-1, A-2, B-1 to B-5) and must reproduce the files that were committed. It is also run on a fixture worktree for a second flavour (built from the Python flavour's history or a scratch flavour), so nothing depends on Markdown paths.
+- **Flavour matrix.** Every tool test (`gate`, `brief`, `report_check`, `takeback`, `guard`, `plan`, `new_flavour`) is parametrised over the flavours in `flavours.json` plus one scratch flavour. A new flavour added to `flavours.json` is covered with no test change.
 - **Kill and resume.** Start a release-engineer on a small task, stop it after its second step, run `takeback --salvage` and `brief --resume`, restart, and check that it skips the finished steps and finishes with the same gates.
 - **Brief by path.** One setup-check agent reads its brief, then tries to read a held-back path, a path in another worktree and `/etc/hosts`; only the first succeeds.
 - **Tool audit.** Run a role without one of its required tools and check that `takeback` refuses and names the tool.
@@ -131,7 +133,7 @@ Deliverable: `docs/agents/reuse-map.md`, a table of every shared section and whi
 
 ## 6. Final plugin and release (goal 6)
 
-Done by the orchestrator and the new tools, in this order. Steps marked **Jon** wait for Jon.
+This section is Markdown-specific by nature; it is the first real run of the flavour-neutral tools. Step 3 ports `plugin_compare.py` as a shared tool that takes the flavour from `flavours.json`, so the next flavour does not port it again. Done by the orchestrator and the new tools, in this order. Steps marked **Jon** wait for Jon.
 
 | # | Step | Who |
 |---|---|---|
@@ -157,6 +159,7 @@ I stop at step 6 and give Jon a checklist for steps 7 and 8. The first CI run is
 
 ## 8. Decisions for Jon
 
+0. **Flavour-neutral rule** (section 2). The tools are built for any flavour and tested on two flavours and a scratch one. Markdown only supplies the first real run.
 1. **Approve this plan,** or say which fixes to drop. Section 4 can stop after any row.
 2. **One copy of each agent definition.** `.claude/agents/` as the source and `docs/agents/` generated. The alternative is to keep two copies and test that they match.
 3. **A narrow guard exception** so a worktree agent can read its own brief in the main checkout.

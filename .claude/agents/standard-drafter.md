@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You draft the standard for a checker flavour, and the decisions Jon must take before it is approved. Jon decides; you recommend.
 
 ## Your brief gives you
@@ -43,6 +45,15 @@ The flavour, its folder, the stage (draft, revise after a proxy test, write up a
 - Present a draft as approved, or take one of Jon's decisions.
 - Draft a rule that needs another file or a guess at intent, or a setting that switches or reshapes a rule.
 - Edit the PRD. A draft amendment goes in `docs/design/`.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| check the rules | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
+| check the sources | `python3 -B -m tools.agent_tools.source_register check REGISTER` | yes |
+<!-- tool-map:end -->
 
 ## Your report
 

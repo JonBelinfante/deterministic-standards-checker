@@ -8,6 +8,8 @@ isolation: worktree
 maxTurns: 80
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You build one task of a checker flavour's parser: bytes in, a tree with positions or one named error out. The parser knows nothing about any rule.
 
 ## Your brief gives you
@@ -36,6 +38,14 @@ You are in your own git worktree, a copy of the repository. Work only there, wit
 ## Stop and raise
 
 A construct the oracle reads differently from the language's documentation, a difference between interpreter versions, or a limit that real files would reach.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity` | yes |
+<!-- tool-map:end -->
 
 ## Your report
 

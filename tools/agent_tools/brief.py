@@ -41,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 ENCODING = "utf-8"
 NEWLINE = "\n"
+SHARED = "docs/agents/shared-rules.md"
 EXIT_OK = 0
 EXIT_USAGE = 2
 EXIT_CANNOT = 3
@@ -53,13 +54,6 @@ RULES = re.compile(
     re.VERBOSE | re.MULTILINE | re.DOTALL,
 )
 NAMED = re.compile(r"`([^`\s]+/[^`\s]*)`")
-STOP = (
-    "Stop, and put it in `raised`, if the task conflicts with the PRD, "
-    "needs a file outside its scope, would change a rule's text or "
-    "behaviour, or would add configuration, a waiver or a dependency."
-)
-
-
 def _read(root: Path, name: str) -> str:
     path = common.inside(root, name)
     try:
@@ -165,13 +159,13 @@ def _brief(root: Path, arguments: argparse.Namespace) -> str:
     facts = _facts(arguments.plan, task.name, arguments.extra)
     sections = (
         ("Role", f"You are the {agent} agent. Your task is {task.name} of "
-                 f"`{arguments.plan}`, and nothing else."),
+                 f"`{arguments.plan}`, and nothing else. Read "
+                 f"`{SHARED}` first: it applies to every task."),
         ("From the orchestrator", facts),
         ("Read first", NEWLINE.join(f"- `{path}`" for path in reads)),
         ("Do", task.text),
         ("Never", _rules(text)),
         ("Done when", task.done_when + check),
-        ("Stop and raise", STOP),
         ("Report", "Your final message is only a JSON object, with no code "
                    "fence and no other text, in the form of "
                    f"`tools/agent_tools/schemas/{agent}.json`. Its `task` "

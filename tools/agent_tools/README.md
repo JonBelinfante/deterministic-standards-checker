@@ -19,7 +19,7 @@
 
 <!-- tocstop -->
 
-Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for all 14 agents), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief`, `new_flavour`, `corpus_lint` and `dod_evidence`: every tool in it.** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
+Status: **approved by Jon on 16 December 2026. Built so far: `flavours.json`, `common.py`, `gate`, `report_check` (with the schemas for all 14 agents), `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton`, `rules_lint`, `mutate`, `clause_check`, `source_register`, `proxy_run`, `plan_lint`, `touchpoints`, `brief`, `new_flavour`, `corpus_lint` and `dod_evidence`: every tool in it. Added since: `roles.json` with `roles.py` (what each role needs, for any flavour) and `agent_defs` (generates the tool map in each agent definition and lints them).** It is for whoever builds each tool. It follows [docs/new-flavour-guide.md](../../docs/new-flavour-guide.md), which describes the agents these tools serve.
 
 ## Why these tools exist
 
@@ -86,7 +86,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 
 #### 2. `brief`: turn a delivery-plan task into an agent brief
 
-- **Purpose.** Read one task row of a delivery plan and write the brief an agent starts from, under the seven fixed headings: role, read first, do, never, done when, stop and raise, report.
+- **Purpose.** Read one task row of a delivery plan and write the brief an agent starts from, under fixed headings: role, from the orchestrator (flavour facts from `flavours.json`, then `--extra` lines), read first, do, never, done when, report. What holds for every agent is in `docs/agents/shared-rules.md`, not in the brief. With `--out` it prints the one line to start the agent with. The gates default to those of the role in `roles.json`.
 - **Why.** An agent starts with no context, so its brief is its most important input, and today the orchestrator writes it by hand each time. The same row should always give the same brief.
 - **Used by.** The orchestrator, for every task of agents 5 to 14.
 - **Command.** `brief PLAN TASK-ID --agent NAME [--gate GATE]... [--jon] [--out FILE]`. The orchestrator names the gates that check the task, and gives `--jon` once Jon has answered a task that waits for Jon.

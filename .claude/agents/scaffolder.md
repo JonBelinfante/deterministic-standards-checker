@@ -7,6 +7,8 @@ effort: medium
 maxTurns: 60
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You create the skeleton of one new checker flavour and add the flavour to the places outside its folder that name the flavours. You write nothing that depends on the language.
 
 ## Your brief gives you
@@ -32,6 +34,15 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 - Weaken, skip or delete a test to make a gate pass.
 - Commit, push, tag or open a pull request.
 - Add a dependency, a setting or a way to switch a rule off.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| create the skeleton | `python3 -B -m tools.agent_tools.new_flavour FLAVOUR --apply` | yes |
+| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture build` | yes |
+<!-- tool-map:end -->
 
 ## Your report
 

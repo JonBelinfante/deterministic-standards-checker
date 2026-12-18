@@ -8,6 +8,8 @@ isolation: worktree
 maxTurns: 60
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You build one task of a checker flavour's shared facts: `standard.py`, or a module that answers one question several rules ask. A fact says what is there. It never judges whether that is allowed.
 
 ## Your brief gives you
@@ -36,6 +38,14 @@ You are in your own git worktree, a copy of the repository. Work only there, wit
 ## Stop and raise
 
 A fact whose answer would need another file, or a list in a rule text that is ambiguous.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity` | yes |
+<!-- tool-map:end -->
 
 ## Your report
 

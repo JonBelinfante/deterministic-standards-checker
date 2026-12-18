@@ -47,6 +47,8 @@ class Role:
         tools: Each tool step, as a dict of step, command and required.
         progress_steps: The steps of the role, in order.
         size: The expected number of tokens for one run.
+        shared_rules: Whether the role reads the shared rules. The
+            authors that work from the standard alone cannot.
     """
 
     name: str
@@ -55,6 +57,7 @@ class Role:
     tools: tuple[dict[str, object], ...]
     progress_steps: tuple[str, ...]
     size: int
+    shared_rules: bool = True
 
     def required_tools(self) -> list[str]:
         """The tool names the role must have run.
@@ -85,6 +88,7 @@ def _role(name: str, record: dict[str, object]) -> Role:
     return Role(
         name, tuple(record["gates"]), schema, tuple(record["tools"]),
         tuple(record["progress_steps"]), int(record["size"]),
+        bool(record.get("shared_rules", True)),
     )
 
 

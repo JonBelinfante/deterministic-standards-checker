@@ -45,6 +45,14 @@ The flavour, its folder, the path of the corpus plan, which sets to write, that 
 
 A rule for which no everyday file can show a failure, or a rule text you cannot write a near-miss for.
 
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| lint the corpus | `python3 -B -m tools.agent_tools.corpus_lint FLAVOUR` | yes |
+<!-- tool-map:end -->
+
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text. The orchestrator checks your files with `corpus_lint` afterwards; you cannot run it, so `gates` is empty.

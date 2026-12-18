@@ -80,8 +80,7 @@ class Writing(_Case):
         heads = [line for line in out.splitlines() if line.startswith("## ")]
         self.assertEqual(heads, [
             "## Role", "## From the orchestrator", "## Read first",
-            "## Do", "## Never", "## Done when",
-            "## Stop and raise", "## Report",
+            "## Do", "## Never", "## Done when", "## Report",
         ])
 
     def test_the_standing_rules_word_for_word(self):
@@ -96,6 +95,12 @@ class Writing(_Case):
             f"- `CLAUDE.md`\n- `{NAME}`\n- `python/docs/a.md`\n", out
         )
 
+    def test_the_shared_rules_are_named_and_not_copied(self):
+        out = self.ask("A-1")[1]
+        self.assertIn("Read `docs/agents/shared-rules.md` first", out)
+        self.assertNotIn("Stop, and put it in", out)
+        self.assertNotIn("## Stop and raise", out)
+
     def test_the_schema_of_the_agent(self):
         out = self.ask("A-1")[1]
         self.assertIn(f"tools/agent_tools/schemas/{AGENT}.json", out)
@@ -109,6 +114,10 @@ class Writing(_Case):
     def test_gates(self):
         out = self.ask("A-2", "--gate", "test", "--gate", "branch")[1]
         self.assertIn("tools.agent_tools.gate python test branch`.", out)
+
+
+class Facts(_Case):
+    """What is filled in, and the line that starts the agent."""
 
     def test_to_a_file_and_the_line_that_starts_the_agent(self):
         code, out, _ = self.ask("A-1", "--out", ".agent/briefs/a-1.md")

@@ -50,6 +50,12 @@ If a text can be read two ways and the difference changes what the rule reports,
 - Change the samples or clauses of a rule that is not in your brief.
 - Invent a requirement that the rule text does not state.
 
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+No repository tool is required for this role.
+<!-- tool-map:end -->
+
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:

@@ -16,6 +16,8 @@ hooks:
           onFailure: block
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You write the rule classes of one rule family so that they do what the approved rule texts say and pass the frozen golden samples. Someone else wrote the samples, and someone else will check your work.
 
 ## Your brief gives you
@@ -51,6 +53,16 @@ Leave it exactly as it is. Add a reading: the rule, the sample and what it expec
 - Weaken, skip or delete a test.
 - Edit another family's rules.
 - Add a dependency, a setting or a way to switch a rule off.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| check the imported rows | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
+| check a rule | `python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID` | yes |
+| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity docs` | yes |
+<!-- tool-map:end -->
 
 ## Your report
 

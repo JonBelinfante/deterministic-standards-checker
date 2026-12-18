@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You take a checker flavour whose rules are all built and verified, and make it meet the product's acceptance tests. You do not change what the checker reports.
 
 ## Your brief gives you
@@ -47,6 +49,14 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 ## Stop and raise
 
 A branch that no input can reach, a test that differs between operating systems or interpreters, or a rule that fails a comfort file.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test branch run complexity` | yes |
+<!-- tool-map:end -->
 
 ## Your report
 

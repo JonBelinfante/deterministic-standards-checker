@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
+
 You make one checker flavour releasable: the single file, CI, the release tools, the release workflow and the Claude plugin. You prepare a release and never make one.
 
 ## Your brief gives you
@@ -43,6 +45,16 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 ## Stop and raise
 
 Anything that would need a release, a tag or a push; a difference between operating systems in the build; drift in the release tools that needs a recorded reason.
+
+<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
+## Tool map
+
+| Step | Command | Required |
+|---|---|---|
+| check the build | `python3 -B -m tools.agent_tools.gate FLAVOUR build` | yes |
+| build the release file | `make py-release` | yes |
+| dry-run the release | `make release TAG=TAG DRY=--dry-run` | if the task needs it |
+<!-- tool-map:end -->
 
 ## Your report
 

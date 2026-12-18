@@ -11,6 +11,7 @@
   },
   "clause-author": {
     "gates": [],
+    "shared_rules": false,
     "report_schema": "clause-author",
     "tools": [],
     "progress_steps": ["read the progress file", "read the rule texts", "write clauses and samples", "report"],
@@ -18,6 +19,7 @@
   },
   "corpus-author": {
     "gates": [],
+    "shared_rules": false,
     "report_schema": "corpus-author",
     "tools": [
       {"step": "lint the corpus", "command": "corpus_lint {flavour}", "required": true}
@@ -95,8 +97,8 @@
     "gates": ["test", "architecture", "complexity", "docs"],
     "report_schema": "rule-implementer",
     "tools": [
-      {"step": "import the family", "command": "rules_lint {flavour}", "required": true},
-      {"step": "check a rule", "command": "golden_one {flavour} {rule}", "required": true},
+      {"step": "check the imported rows", "command": "rules_lint {flavour}", "required": true},
+      {"step": "check a rule", "command": "golden_one {flavour} {rule_id}", "required": true},
       {"step": "check the work", "command": "gate {flavour} test architecture complexity docs", "required": true}
     ],
     "progress_steps": ["read the progress file", "read the rule texts and samples", "import the rows", "implement each rule", "tests", "gate", "report"],
@@ -128,7 +130,7 @@
     "tools": [
       {"step": "check the work", "command": "gate {flavour} test golden architecture complexity docs branch --root {worktree}", "required": true},
       {"step": "check the freeze", "command": "golden_freeze check {manifest} --root {worktree}", "required": true},
-      {"step": "mutate", "command": "mutate {flavour} {rule} --root {worktree}", "required": true}
+      {"step": "mutate", "command": "mutate {flavour} {rule_id} --root {worktree}", "required": true}
     ],
     "progress_steps": ["read the progress file", "gates", "freeze check", "golden_lint", "mutation", "verdict", "report"],
     "size": 80000
