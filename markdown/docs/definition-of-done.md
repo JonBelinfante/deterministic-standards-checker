@@ -4,6 +4,7 @@
 
 - [Objective](#objective)
 - [1. Scope delivered](#1-scope-delivered)
+  - [Which Markdown constructs the rules cover](#which-markdown-constructs-the-rules-cover)
 - [2. Quality gates](#2-quality-gates)
 - [3. Requirements](#3-requirements)
   - [Functional requirements](#functional-requirements)
@@ -38,6 +39,27 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 | A Claude plugin | `markdown-standard`: two skills, a wrapper that verifies the checker's checksum, an optional hook switched on by `MARKDOWNCHECK_HOOK=1`; no rules of its own. Built, not installed. | `test_plugin`, `test_plugin_skills`; `make py-release` (its plugin build) |
 | A repeatable release | The release tools, `make py-release`, the test and release workflows. No release has been made. | `test_release_tools`, `test_release_run`, `markdown-test.yml`, `markdown-release.yml`; `make py-release` |
 | Validation on held-back real files (V-2) | 134 held-back files run through the built checker; findings reviewed by hand and recorded in [markdown-checker-validation.md](design/markdown-checker-validation.md). Recorded by hand, not re-checked by this run. | the validation report |
+
+### Which Markdown constructs the rules cover
+
+Version 2 has 17 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
+
+| Construct | Judged by | Not judged (and why) |
+|---|---|---|
+| Tables | DIALECT-005 bans every GFM table | Nothing to judge: a table is a fault, so there are no rules about its form |
+| Links | DIALECT-004 (no reference links or definitions), BODY-004 (no bare `http://` or `https://` URL), DIALECT-003 (no inline HTML link) | Empty links `[text]()` (rare, a renderer shows it plainly); descriptive link text (needs a word list); link fragments (depend on a renderer and on other files); `www.` without a scheme |
+| Code blocks | DIALECT-002 (backtick fences only, no indented or tilde block), BODY-001 (language named), FILE-003 (tabs allowed only inside a fence) | A closed list of languages; fence length; inline code spans |
+| Images | BODY-003 (alternative text not empty or blank), DIALECT-004 (inline form only), DIALECT-003 (no HTML image) | Whether the text describes the image (intent); the destination and the title |
+| Headings | DIALECT-001 (ATX only), HEAD-001 to HEAD-004 (title first, one title, no skipped level, no duplicate sibling) | Trailing punctuation; spacing and closing `#`s (`#Title` is not a heading in CommonMark) |
+| Lists | BODY-002 (`-` for a bullet list) | Ordered-list numbering (two honest styles, decision B5); nesting depth and indentation; task lists |
+| Whole file | FILE-001 to FILE-004 (UTF-8, LF, no tab, no trailing space, one final newline) | Line length (decision B10); blank lines around blocks (decision A9) |
+| Raw HTML and comments | DIALECT-003 bans all of it, so there are no inline waivers (F5) | Nothing to judge |
+| Emphasis and strong | No rule | Style needs CommonMark's flanking rules, which depend on Unicode categories (decision A5) |
+| Block quotes, thematic breaks, hard breaks | No rule | Not a candidate in the rule families; no decision records a reason |
+| GFM extensions other than tables (strikethrough, footnotes, task lists, extended autolinks) | No rule: the checker parses CommonMark 0.31.2 only | They are read as plain text; BODY-004 is the one rule that names an extended autolink |
+| YAML front matter | Fails DIALECT-001 (it parses as a thematic break and a setext heading); Jon decided on 18 December 2026 that it stays a fault | Nothing |
+
+The held-back validation (134 real files) found no false positive in these rules, but it cannot show what the missing rules would have found.
 
 ## 2. Quality gates
 
