@@ -17,6 +17,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 - MKD-FILE-003, **answered by Jon, 17 December 2026**: a tab split between the indentation of a fenced block or block quote and the content is reported (`Line.split_tab`).
 - MKD-DIALECT-002 (C3), **answered by Jon, 17 December 2026**: an indented code block whose first line has six spaces is reported at column 7.
 - MKD-DIALECT-005 (D5), **answered by Jon, 18 December 2026**: a `\|` inside a code span is escaped, so it does not separate cells; a `|` directly after any backslash is escaped, so in `a \\| b` it does not separate cells.
+- MKD-DIALECT-005 (edges), **accepted by Jon, 18 December 2026**: lines that CommonMark reads as a setext heading are no table; a delimiter row that is a lazy continuation line or is indented four or more spaces is still reported, as the text reads.
 - MKD-HEAD-004, **answered by Jon, 17 December 2026**: trailing spaces on inner lines of a multi-line setext heading are part of its text, so two headings differing only by them are different.
 - HTML block condition 7, `</pre>` alone on a line: not for Jon yet. To settle against cmark and the full spec at V-1.
 - MKD-FILE-002, **answered by Jon, 17 December 2026**: in a file that is not UTF-8, the column of the first CR counts each byte as one column.
