@@ -11,7 +11,11 @@
 11	The line before the delimiter row must be a line of a paragraph, and a heading is not one; a header row needs no outer pipes.	heading_then_delimiter	table_without_outer_pipes
 12	Lines inside a fenced code block are code, not a table.	table_in_fence	table_after_fence
 13	An escaped `\|` in the line before the delimiter row does not separate cells.	escaped_pipe_count_differs	escaped_pipe_table
-14	A `|` inside a code span in the line before the delimiter row does not separate cells.	code_span_pipe_count_differs	code_span_pipe_table
-15	Lines are judged after their container markers: a table in a block quote is reported after the `>` marker; a blank quoted line between the rows leaves no table.	block_quote_delimiter_after_blank_line	table_in_block_quote
-16	A table in a list item is reported at the first character of its header row, after the list marker.	list_item_pipes	table_in_list_item
-17	A candidate row that CommonMark parses as another block, such as the list item `- | -`, is not a delimiter row.	list_item_row	double_dash_row
+14	A `\|` inside a code span is escaped, so it does not separate cells: ``a `x \| y` | c`` has two cells (Jon, 18 December 2026).	code_span_escaped_pipe_count_differs	code_span_escaped_pipe_table
+15	Any `|` directly after a backslash is escaped, whatever comes before that backslash: in `a \\| b | c` the first `|` does not separate cells, so the line has two cells (Jon, 18 December 2026).	double_backslash_pipe_count_differs	double_backslash_pipe_table
+16	Any `|` that is not escaped separates cells, including one inside a code span: `` `a | b` | c `` has three cells, so a delimiter row of three cells makes a table and one of two does not.	code_span_pipe_count_differs	code_span_pipe_table
+17	A `|` inside emphasis is any other `|`, so it separates cells: `*a | b* | c` has three cells.	emphasis_pipe_count_differs	emphasis_pipe_table
+18	A table takes the rest of its paragraph, so a paragraph holds at most one finding: a second delimiter row in the same paragraph is a row of the first table; lines of pipes with no delimiter row are no table.	rows_without_delimiter	second_delimiter_in_paragraph
+19	Lines are judged after their container markers: a table in a block quote is reported after the `>` marker; a blank quoted line between the rows leaves no table.	block_quote_delimiter_after_blank_line	table_in_block_quote
+20	A table in a list item is reported at the first character of its header row, after the list marker.	list_item_pipes	table_in_list_item
+21	A candidate row that CommonMark parses as another block, such as the list item `- | -`, is not a delimiter row.	list_item_row	double_dash_row

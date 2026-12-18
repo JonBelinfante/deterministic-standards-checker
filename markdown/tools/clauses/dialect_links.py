@@ -210,10 +210,49 @@ CLAUSES = [
     (
         DIALECT_005,
         0,
-        "A `|` inside a code span in the line before the "
-        "delimiter row does not separate cells.",
+        "A `\\|` inside a code span is escaped, so it does not "
+        "separate cells: ``a `x \\| y` | c`` has two cells (Jon, "
+        "18 December 2026).",
+        "code_span_escaped_pipe_count_differs",
+        "code_span_escaped_pipe_table",
+    ),
+    (
+        DIALECT_005,
+        0,
+        "Any `|` directly after a backslash is escaped, whatever "
+        "comes before that backslash: in `a \\\\| b | c` the first "
+        "`|` does not separate cells, so the line has two cells "
+        "(Jon, 18 December 2026).",
+        "double_backslash_pipe_count_differs",
+        "double_backslash_pipe_table",
+    ),
+    (
+        DIALECT_005,
+        0,
+        "Any `|` that is not escaped separates cells, including "
+        "one inside a code span: `` `a | b` | c `` has three "
+        "cells, so a delimiter row of three cells makes a table "
+        "and one of two does not.",
         "code_span_pipe_count_differs",
         "code_span_pipe_table",
+    ),
+    (
+        DIALECT_005,
+        0,
+        "A `|` inside emphasis is any other `|`, so it separates "
+        "cells: `*a | b* | c` has three cells.",
+        "emphasis_pipe_count_differs",
+        "emphasis_pipe_table",
+    ),
+    (
+        DIALECT_005,
+        0,
+        "A table takes the rest of its paragraph, so a paragraph "
+        "holds at most one finding: a second delimiter row in the "
+        "same paragraph is a row of the first table; lines of "
+        "pipes with no delimiter row are no table.",
+        "rows_without_delimiter",
+        "second_delimiter_in_paragraph",
     ),
     (
         DIALECT_005,
