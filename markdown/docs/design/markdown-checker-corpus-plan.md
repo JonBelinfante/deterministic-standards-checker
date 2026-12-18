@@ -14,7 +14,7 @@
 
 <!-- tocstop -->
 
-Version 0.1, 17 December 2026. **A proposal for Jon, not agreed.** No corpus file exists yet. `CLAUDE.md` says whole files are written only when Jon asks for them: agreeing this plan, as a separate question from the design, is that request. Owner and approver: Jon Belinfante.
+Version 0.1, 17 December 2026. **Agreed by Jon, 18 December 2026,** including `make py-bytes` for byte-level samples (Markdown decision 011). K-1 is written; K-2 is not. Owner and approver: Jon Belinfante.
 
 The corpus is written from the [standard](../markdown-standard.md) alone, by the corpus author, before the checker exists (guide, phase K). It follows the Python corpus plan, scaled to a 17-rule dry run.
 
