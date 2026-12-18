@@ -2,7 +2,7 @@
 
 Owner: Jon Belinfante. Nothing here runs until he asks for a release. The common method is in the repository's [docs/releasing.md](../../docs/releasing.md). The tag is `markdown-vX.Y.Z`, and only `.github/workflows/markdown-release.yml` runs on it.
 
-Run every command from `markdown/` with Python 3.12 or later. The folder's Makefile does not yet have the targets `bump`, `versions` or `release`, so the tools are run as modules.
+Run every command from `markdown/` with Python 3.12 or later. The folder's Makefile has the targets `bump`, `versions`, `release`, `ship-release`, `plugin-install` and `py-release`, as the other flavours do. The steps below name the modules they run.
 
 1. **Write the CHANGELOG** under its top heading as you work. Before the first release the heading is `## 0.1.0 (in preparation)`.
 2. **Check the version places:** `python3.12 -B -m tools.bump_version --check`.

@@ -50,7 +50,7 @@ Before the repository is made public, check the history for anything that must n
 | Release workflow | `release.yml` | `docker-compose-release.yml` | `dockerfile-release.yml` | `python-release.yml` | `markdown-release.yml` |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` | `markdowncheck.pyz` |
 | Plugin archive | `bash-standard-plugin-X.Y.Z.tar.gz` | `compose-standard-plugin-X.Y.Z.tar.gz` | `dockerfile-standard-plugin-X.Y.Z.tar.gz` | `python-standard-plugin-X.Y.Z.tar.gz` | `markdown-standard-plugin-X.Y.Z.tar.gz` |
-| Release gate | `make py-release`, run by `make release` (Bash: about 4 minutes, because of the coverage run in four workers; Compose and Dockerfile: seconds. Coverage is not run in Bash CI) | `make py-release` | `make py-release` | `make py-release` (Python 3.12 or later) | `make py-release` (Python 3.12 or later; the target is not yet in the Makefile) |
+| Release gate | `make py-release`, run by `make release` (Bash: about 4 minutes, because of the coverage run in four workers; Compose and Dockerfile: seconds. Coverage is not run in Bash CI) | `make py-release` | `make py-release` | `make py-release` (Python 3.12 or later) | `make py-release` (Python 3.12 or later) |
 | Run from | `bash/` | `docker-compose/` | `docker/` | `python/` | `markdown/` |
 | Steps | [bash/docs/releasing.md](../bash/docs/releasing.md) | [docker-compose/docs/releasing.md](../docker-compose/docs/releasing.md) | [docker/docs/releasing.md](../docker/docs/releasing.md) | [python/docs/releasing.md](../python/docs/releasing.md) | [markdown/docs/releasing.md](../markdown/docs/releasing.md) |
 

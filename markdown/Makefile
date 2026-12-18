@@ -60,3 +60,35 @@ release-check:
 .PHONY: plugin-build
 plugin-build:
 	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# The whole test pyramid, in order, as the release gate. The standard's tables and the corpus record must be unchanged.
+.PHONY: py-release
+py-release: py-test py-branch py-complexity py-run py-build release-check plugin-build py-reference
+	$(PYTHON) -B -m tools.standard_docs --check
+	$(PYTHON) -B -m tools.make_corpus --check
+	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms (CI covers Ubuntu and macOS on 3.12 to 3.14)."
+
+# Raise the version everywhere it is written, roll the CHANGELOG, write the release record: make bump VERSION=1.0.0 [FIRST=--first].
+.PHONY: bump
+bump:
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
+
+# Say whether every place that states the version agrees with markdowncheck/version.py.
+.PHONY: versions
+versions:
+	$(PYTHON) -B -m tools.bump_version --check
+
+# Check, build, tag and publish a release: make release TAG=markdown-v1.0.0 (add DRY=--dry-run to stop before the tag).
+.PHONY: release
+release:
+	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
+
+# The whole release in one command: make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+.PHONY: ship-release
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour markdown --version $(VERSION) $(FLAGS)
+
+# Build the plugin, add the marketplace to Claude Code, install it and check it (needs `claude` on PATH).
+.PHONY: plugin-install
+plugin-install:
+	$(PYTHON) -B -m tools.plugin_install
