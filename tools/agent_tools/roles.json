@@ -1,0 +1,136 @@
+{
+  "architect": {
+    "gates": [],
+    "report_schema": "architect",
+    "tools": [
+      {"step": "check the plan", "command": "plan_lint {folder}/docs/design/{plan}.md", "required": true},
+      {"step": "list the shared files", "command": "touchpoints --like {like} --new {flavour}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "design", "test strategy", "corpus plan", "delivery plan", "plan_lint", "report"],
+    "size": 120000
+  },
+  "clause-author": {
+    "gates": [],
+    "report_schema": "clause-author",
+    "tools": [],
+    "progress_steps": ["read the progress file", "read the rule texts", "write clauses and samples", "report"],
+    "size": 60000
+  },
+  "corpus-author": {
+    "gates": [],
+    "report_schema": "corpus-author",
+    "tools": [
+      {"step": "lint the corpus", "command": "corpus_lint {flavour}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "read the standard and corpus plan", "write the samples", "corpus_lint", "report"],
+    "size": 60000
+  },
+  "dod-auditor": {
+    "gates": [],
+    "report_schema": "dod-auditor",
+    "tools": [
+      {"step": "gather the evidence", "command": "dod_evidence {flavour}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "dod_evidence", "draft the definition of done", "report"],
+    "size": 166000
+  },
+  "facts-builder": {
+    "gates": ["test", "architecture", "complexity"],
+    "report_schema": "facts-builder",
+    "tools": [
+      {"step": "check the work", "command": "gate {flavour} test architecture complexity", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "read the design", "tests first", "build", "gate", "report"],
+    "size": 80000
+  },
+  "hardener": {
+    "gates": ["test", "branch", "run", "complexity"],
+    "report_schema": "hardener",
+    "tools": [
+      {"step": "check the work", "command": "gate {flavour} test branch run complexity", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "read the test strategy", "add tests", "gate", "report"],
+    "size": 100000
+  },
+  "parser-builder": {
+    "gates": ["test", "architecture", "complexity"],
+    "report_schema": "parser-builder",
+    "tools": [
+      {"step": "check the work", "command": "gate {flavour} test architecture complexity", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "read the design", "tests first", "build", "oracle comparison", "gate", "report"],
+    "size": 80000
+  },
+  "proxy-tester": {
+    "gates": [],
+    "report_schema": "proxy-tester",
+    "tools": [
+      {"step": "run the detectors", "command": "proxy_run --detectors {detectors} --files {files}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "write the detectors", "proxy_run", "recommend", "report"],
+    "size": 60000
+  },
+  "release-engineer": {
+    "gates": ["build"],
+    "report_schema": "release-engineer",
+    "tools": [
+      {"step": "check the build", "command": "gate {flavour} build", "required": true},
+      {"step": "build the release file", "command": "make py-release", "required": true},
+      {"step": "dry-run the release", "command": "make release TAG={tag} DRY=--dry-run", "required": false}
+    ],
+    "progress_steps": ["read the progress file", "build", "workflows", "release tools", "plugin", "release documents", "gate", "report"],
+    "size": 79000
+  },
+  "researcher": {
+    "gates": [],
+    "report_schema": "researcher",
+    "tools": [
+      {"step": "record each source", "command": "source_register add {register}", "required": true},
+      {"step": "check the register", "command": "source_register check {register}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "research", "pin the sources", "source_register check", "report"],
+    "size": 100000
+  },
+  "rule-implementer": {
+    "gates": ["test", "architecture", "complexity", "docs"],
+    "report_schema": "rule-implementer",
+    "tools": [
+      {"step": "import the family", "command": "rules_lint {flavour}", "required": true},
+      {"step": "check a rule", "command": "golden_one {flavour} {rule}", "required": true},
+      {"step": "check the work", "command": "gate {flavour} test architecture complexity docs", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "read the rule texts and samples", "import the rows", "implement each rule", "tests", "gate", "report"],
+    "size": 100000
+  },
+  "scaffolder": {
+    "gates": ["test", "architecture", "build"],
+    "report_schema": "scaffolder",
+    "tools": [
+      {"step": "create the skeleton", "command": "new_flavour {flavour} --apply", "required": true},
+      {"step": "check the work", "command": "gate {flavour} test architecture build", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "new_flavour", "shared files", "gate", "report"],
+    "size": 40000
+  },
+  "standard-drafter": {
+    "gates": [],
+    "report_schema": "standard-drafter",
+    "tools": [
+      {"step": "check the rules", "command": "rules_lint {flavour}", "required": true},
+      {"step": "check the sources", "command": "source_register check {register}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "draft the families", "rules_lint", "decisions for Jon", "report"],
+    "size": 100000
+  },
+  "verifier": {
+    "gates": ["test", "golden", "architecture", "complexity", "docs", "branch"],
+    "report_schema": "verifier",
+    "tools": [
+      {"step": "check the work", "command": "gate {flavour} test golden architecture complexity docs branch --root {worktree}", "required": true},
+      {"step": "check the freeze", "command": "golden_freeze check {manifest} --root {worktree}", "required": true},
+      {"step": "mutate", "command": "mutate {flavour} {rule} --root {worktree}", "required": true}
+    ],
+    "progress_steps": ["read the progress file", "gates", "freeze check", "golden_lint", "mutation", "verdict", "report"],
+    "size": 80000
+  }
+}

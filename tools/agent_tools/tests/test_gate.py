@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tools.agent_tools import common, gate
+from tools.agent_tools import common, gate, roles
 
 ENCODING = "utf-8"
 COMPOSE = "docker-compose"
@@ -320,13 +320,25 @@ class TheRefusals(Fixture):
         self._call("test", "branch")
         self.assertEqual(self.commands, [])
 
-    def test_an_unknown_gate(self):
-        with (
-            contextlib.redirect_stderr(io.StringIO()),
-            self.assertRaises(SystemExit) as caught,
-        ):
-            gate.main([COMPOSE, "everything"])
-        self.assertEqual(caught.exception.code, 2)
+    def test_an_unknown_gate_lists_the_valid_ones(self):
+        code, report, err = self._call("everything")
+        self.assertEqual((code, report), (2, None))
+        self.assertIn("unknown gate everything", err)
+        self.assertIn("Gates for docker-compose:", err)
+        self.assertIn("test", err.split("Gates for")[1])
+
+    def test_a_missing_gate_lists_the_valid_ones(self):
+        self._write_makefile(["py-test"])
+        err = self._call("run")[2]
+        self.assertIn("has no run gate", err)
+        listed = err.split("Gates for docker-compose:")[1]
+        self.assertIn("test", listed)
+        self.assertNotIn("branch", listed)
+
+    def test_the_valid_gates_are_what_the_roles_may_ask_for(self):
+        valid = set(gate.GATES)
+        for role in roles.load().values():
+            self.assertLessEqual(set(role.gates), valid)
 
     def test_a_missing_interpreter_means_it_could_not_run(self):
         self.which.return_value = None

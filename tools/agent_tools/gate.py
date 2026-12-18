@@ -303,6 +303,26 @@ def _check_elsewhere(context: Context, name: str) -> None:
         raise common.UsageError(message)
 
 
+def available(context: Context) -> list[str]:
+    """The gates that a flavour has.
+
+    Args:
+        context: The flavour and the checkout to look in.
+
+    Returns:
+        The names, sorted.
+    """
+    return [name for name in sorted(GATES) if _is_available(context, name)]
+
+
+def _is_available(context: Context, name: str) -> bool:
+    try:
+        _check_available(context, name)
+    except common.UsageError:
+        return False
+    return True
+
+
 def _check_available(context: Context, name: str) -> None:
     _check_elsewhere(context, name)
     present = all(
@@ -325,6 +345,20 @@ def _one(context: Context, name: str) -> dict[str, object]:
         return {GATE: name, PASSED: False, RAN_FIELD: False,
                 "problem": str(error)}
     return {GATE: name, RAN_FIELD: True, **result}
+
+
+def _unavailable(context: Context, names: list[str]) -> str:
+    # The first gate that cannot run, with the ones that can.
+    for name in names:
+        try:
+            if name not in GATES:
+                message = f"unknown gate {name}"
+                raise common.UsageError(message)
+            _check_available(context, name)
+        except common.UsageError as error:
+            valid = ", ".join(available(context))
+            return f"{error}. Gates for {context.flavour.name}: {valid}"
+    return ""
 
 
 def _exit_code(results: list[dict[str, object]]) -> int:
@@ -350,18 +384,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         prog=GATE, description="Run a flavour's quality gates."
     )
     parser.add_argument("flavour", choices=sorted(flavours))
-    parser.add_argument("gates", nargs="+", choices=sorted(GATES))
+    parser.add_argument("gates", nargs="+")
     parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
     given = sys.argv[1:] if argv is None else argv
     arguments = parser.parse_intermixed_args(given)
     root = ROOT if arguments.root == ROOT else arguments.root.resolve()
     context = Context(root, flavours[arguments.flavour])
     names = sorted(set(arguments.gates))
-    try:
-        for name in names:
-            _check_available(context, name)
-    except common.UsageError as error:
-        print(f"gate: {error}", file=sys.stderr)
+    problem = _unavailable(context, names)
+    if problem:
+        print(f"gate: {problem}", file=sys.stderr)
         return EXIT_USAGE
     results = [_one(context, name) for name in names]
     code = _exit_code(results)
