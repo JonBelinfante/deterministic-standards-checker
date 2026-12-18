@@ -49,7 +49,7 @@ class Watch:
 
     installed: bool = False
     recording: bool = False
-    events: tuple[Event, ...] = ()
+    events: list[Event] | None = None
 
 
 def listen(event: str, args: tuple[object, ...]) -> None:
@@ -60,7 +60,7 @@ def listen(event: str, args: tuple[object, ...]) -> None:
         args: The arguments of the event.
     """
     if Watch.recording:
-        Watch.events += ((event, args),)
+        Watch.events.append((event, args))
 
 
 def observe[T](action: Callable[[], T]) -> tuple[T, tuple[Event, ...]]:
@@ -75,13 +75,13 @@ def observe[T](action: Callable[[], T]) -> tuple[T, tuple[Event, ...]]:
     if not Watch.installed:
         sys.addaudithook(listen)
         Watch.installed = True
-    Watch.events = ()
+    Watch.events = []
     Watch.recording = True
     try:
         result = action()
     finally:
         Watch.recording = False
-    return result, Watch.events
+    return result, tuple(Watch.events)
 
 
 # Events by kind: the start of the name of each event that is a fault.

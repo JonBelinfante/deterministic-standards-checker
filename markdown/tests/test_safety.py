@@ -136,7 +136,7 @@ class TheWatchBites(Case):
     def test_an_action_that_is_not_observed_is_not_recorded(self):
         self.space.write(NAMED, "# A\n")
         aw.observe(lambda: None)
-        before = aw.Watch.events
+        before = list(aw.Watch.events)
         (self.space.root / NAMED).read_bytes()
         self.assertEqual(aw.Watch.events, before)
 
