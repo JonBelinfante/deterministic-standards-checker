@@ -16,6 +16,11 @@ py-test:
 py-bytes:
 	$(PYTHON) -B -m tools.write_bytes
 
+# Run the checker on the corpus and record what each file gives. Read the diff.
+.PHONY: py-corpus
+py-corpus:
+	$(PYTHON) -B -m tools.make_corpus
+
 # Line and branch coverage must both be 100 per cent.
 py-branch:
 	$(COVTRACE) --jobs $(JOBS)

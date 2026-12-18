@@ -1,0 +1,334 @@
+{
+  "failures/body_001_unnamed_fence.md": {
+    "breaks": [
+      "MKD-BODY-001"
+    ],
+    "findings": [
+      "MKD-BODY-001 8:1"
+    ],
+    "set": "failures"
+  },
+  "failures/body_002_star_bullets.md": {
+    "breaks": [
+      "MKD-BODY-002"
+    ],
+    "findings": [
+      "MKD-BODY-002 7:1"
+    ],
+    "set": "failures"
+  },
+  "failures/body_003_no_alt_text.md": {
+    "breaks": [
+      "MKD-BODY-003"
+    ],
+    "findings": [
+      "MKD-BODY-003 8:1"
+    ],
+    "set": "failures"
+  },
+  "failures/body_004_bare_url.md": {
+    "breaks": [
+      "MKD-BODY-004"
+    ],
+    "findings": [
+      "MKD-BODY-004 13:29"
+    ],
+    "set": "failures"
+  },
+  "failures/dialect_001_setext.md": {
+    "breaks": [
+      "MKD-DIALECT-001"
+    ],
+    "findings": [
+      "MKD-DIALECT-001 5:1"
+    ],
+    "set": "failures"
+  },
+  "failures/dialect_002_indented_code.md": {
+    "breaks": [
+      "MKD-DIALECT-002"
+    ],
+    "findings": [
+      "MKD-DIALECT-002 10:5"
+    ],
+    "set": "failures"
+  },
+  "failures/dialect_003_html_comment.md": {
+    "breaks": [
+      "MKD-DIALECT-003"
+    ],
+    "findings": [
+      "MKD-DIALECT-003 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/dialect_004_reference_link.md": {
+    "breaks": [
+      "MKD-DIALECT-004"
+    ],
+    "findings": [
+      "MKD-DIALECT-004 17:1",
+      "MKD-DIALECT-004 18:1"
+    ],
+    "set": "failures"
+  },
+  "failures/dialect_005_table.md": {
+    "breaks": [
+      "MKD-DIALECT-005"
+    ],
+    "findings": [
+      "MKD-DIALECT-005 7:1"
+    ],
+    "set": "failures"
+  },
+  "failures/file_001_byte_order_mark.md": {
+    "breaks": [
+      "MKD-FILE-001"
+    ],
+    "findings": [
+      "MKD-FILE-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/file_001_not_utf8.md": {
+    "breaks": [
+      "MKD-FILE-001"
+    ],
+    "findings": [
+      "MKD-FILE-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/file_002_crlf.md": {
+    "breaks": [
+      "MKD-FILE-002"
+    ],
+    "findings": [
+      "MKD-FILE-002 1:16"
+    ],
+    "set": "failures"
+  },
+  "failures/file_003_tab_in_text.md": {
+    "breaks": [
+      "MKD-FILE-003"
+    ],
+    "findings": [
+      "MKD-FILE-003 10:7"
+    ],
+    "set": "failures"
+  },
+  "failures/file_004_trailing_space.md": {
+    "breaks": [
+      "MKD-FILE-004"
+    ],
+    "findings": [
+      "MKD-FILE-004 8:17"
+    ],
+    "set": "failures"
+  },
+  "failures/head_001_no_title.md": {
+    "breaks": [
+      "MKD-HEAD-001"
+    ],
+    "findings": [
+      "MKD-HEAD-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/head_002_two_titles.md": {
+    "breaks": [
+      "MKD-HEAD-002"
+    ],
+    "findings": [
+      "MKD-HEAD-002 6:1",
+      "MKD-HEAD-002 10:1"
+    ],
+    "set": "failures"
+  },
+  "failures/head_003_skipped_level.md": {
+    "breaks": [
+      "MKD-HEAD-003"
+    ],
+    "findings": [
+      "MKD-HEAD-003 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/head_004_twin_sections.md": {
+    "breaks": [
+      "MKD-HEAD-004"
+    ],
+    "findings": [
+      "MKD-HEAD-004 20:1"
+    ],
+    "set": "failures"
+  },
+  "good/bug-report-template.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/changelog.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/tool-readme.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/user-guide.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "legacy/old-style-guide.md": {
+    "breaks": [
+      "MKD-BODY-001",
+      "MKD-BODY-002",
+      "MKD-DIALECT-001",
+      "MKD-DIALECT-002",
+      "MKD-DIALECT-003",
+      "MKD-DIALECT-004",
+      "MKD-DIALECT-005"
+    ],
+    "findings": [
+      "MKD-DIALECT-001 1:1",
+      "MKD-DIALECT-001 6:1",
+      "MKD-DIALECT-003 13:7",
+      "MKD-DIALECT-003 13:16",
+      "MKD-DIALECT-003 13:23",
+      "MKD-DIALECT-003 13:29",
+      "MKD-DIALECT-001 17:1",
+      "MKD-DIALECT-005 20:1",
+      "MKD-DIALECT-001 26:1",
+      "MKD-BODY-001 31:1",
+      "MKD-DIALECT-002 31:1",
+      "MKD-BODY-002 36:1",
+      "MKD-DIALECT-004 39:1"
+    ],
+    "set": "legacy"
+  },
+  "legacy/old-style-readme.md": {
+    "breaks": [
+      "MKD-BODY-002",
+      "MKD-DIALECT-001",
+      "MKD-DIALECT-002",
+      "MKD-DIALECT-003",
+      "MKD-DIALECT-004",
+      "MKD-DIALECT-005"
+    ],
+    "findings": [
+      "MKD-DIALECT-001 1:1",
+      "MKD-DIALECT-003 4:1",
+      "MKD-DIALECT-001 9:1",
+      "MKD-DIALECT-002 12:5",
+      "MKD-DIALECT-001 14:1",
+      "MKD-BODY-002 17:1",
+      "MKD-DIALECT-001 21:1",
+      "MKD-DIALECT-005 24:1",
+      "MKD-DIALECT-004 30:1"
+    ],
+    "set": "legacy"
+  },
+  "near-miss/autolink_and_entity.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/backslash_line_break.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/bracketed_text_not_definition.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/changelog_repeated_subsections.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/emphasis_at_line_start.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/fence_named_text.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/hash_comment_in_code.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/heading_levels_going_up.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/list_item_continuation.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/pipes_without_delimiter_row.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/tab_in_fenced_code.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/thematic_break_after_blank_line.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/url_in_code_span_and_link.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "poor/half-finished-readme.md": {
+    "breaks": [
+      "MKD-BODY-003",
+      "MKD-DIALECT-002",
+      "MKD-DIALECT-003",
+      "MKD-DIALECT-005",
+      "MKD-HEAD-004"
+    ],
+    "findings": [
+      "MKD-DIALECT-003 3:1",
+      "MKD-DIALECT-002 14:5",
+      "MKD-BODY-003 18:1",
+      "MKD-DIALECT-005 26:1",
+      "MKD-HEAD-004 31:1"
+    ],
+    "set": "poor"
+  },
+  "poor/untidy-notes.md": {
+    "breaks": [
+      "MKD-BODY-001",
+      "MKD-BODY-002",
+      "MKD-BODY-004",
+      "MKD-HEAD-003",
+      "MKD-HEAD-004"
+    ],
+    "findings": [
+      "MKD-BODY-002 7:1",
+      "MKD-BODY-004 11:25",
+      "MKD-HEAD-003 13:1",
+      "MKD-BODY-001 24:1",
+      "MKD-HEAD-004 28:1"
+    ],
+    "set": "poor"
+  }
+}
