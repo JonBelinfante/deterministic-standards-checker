@@ -75,7 +75,7 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Markdown.** Version number (1 or 2) for the amended standard; whether YAML front matter stays a fault. The PRD amendment is applied (PRD v1.8, Repository decision 009).
+- **Markdown.** Decided on 18 December 2026: the amended standard is version 2, and YAML front matter stays a fault. The PRD amendment is applied (PRD v1.8, Repository decision 009).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Further flavours.** Java, only when Jon asks.
 - **Releases** follow `docs/releasing.md` and are made only when Jon asks.
