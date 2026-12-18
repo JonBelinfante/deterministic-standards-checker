@@ -386,3 +386,61 @@ class TheClockImports(unittest.TestCase):
                         _found(f"{module}.py", f"import {name}\n"),
                         [f"{module} imports {name}, a clock"],
                     )
+
+
+class TheRuleImportsOfThePackage(unittest.TestCase):
+    def test_a_rule_may_bring_in_the_standard_or_the_outline(self):
+        for name in ("standard", "outline"):
+            with self.subTest(name=name):
+                files = {
+                    f"{name}.py": "",
+                    "rules/body.py": f"from markdowncheck import {name}\n",
+                }
+                runners = test_architecture.runner_imports_in(files)
+                self.assertEqual(runners, [])
+                self.assertEqual(test_architecture.problems_in(files), [])
+
+    def test_a_rule_may_not_bring_in_what_runs_the_checker(self):
+        for name in test_architecture.RUNNERS:
+            with self.subTest(name=name):
+                files = {
+                    f"{name}.py": "",
+                    "rules/body.py": f"from markdowncheck import {name}\n",
+                }
+                self.assertEqual(
+                    test_architecture.runner_imports_in(files),
+                    [f"markdowncheck.{name}"],
+                )
+
+    def test_a_runner_is_judged_the_same_from_inside_its_module(self):
+        files = {
+            "cli.py": "",
+            "rules/body.py": "from markdowncheck.cli import main\n",
+        }
+        self.assertEqual(
+            test_architecture.runner_imports_in(files), ["markdowncheck.cli"]
+        )
+
+    def test_a_runner_is_judged_the_same_for_a_plain_import(self):
+        files = {
+            "orchestrator.py": "",
+            "rules/body.py": "import markdowncheck.orchestrator\n",
+        }
+        self.assertEqual(
+            test_architecture.runner_imports_in(files),
+            ["markdowncheck.orchestrator"],
+        )
+
+    def test_the_package_itself_is_not_a_runner(self):
+        files = {"rules/body.py": "from markdowncheck import anything\n"}
+        self.assertEqual(test_architecture.runner_imports_in(files), [])
+
+    def test_each_name_of_one_statement_is_judged(self):
+        files = {
+            "cli.py": "",
+            "standard.py": "",
+            "rules/body.py": "from markdowncheck import standard, cli\n",
+        }
+        self.assertEqual(
+            test_architecture.runner_imports_in(files), ["markdowncheck.cli"]
+        )

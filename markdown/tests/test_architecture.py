@@ -22,7 +22,8 @@ from tests import architecture_bans
 
 PACKAGE = "markdowncheck"
 ROOT = Path(__file__).resolve().parent.parent / PACKAGE
-RUNNERS = ("cli", "orchestrator", "verdict")
+# What runs the checker or tells of it: no rule imports any of these.
+RUNNERS = ("catalogue", "cli", "orchestrator", "verdict")
 
 _SYNTAX_ROWS = {
     "ascii": "",
@@ -241,6 +242,19 @@ def _module_problems(module: str, path: Path, known: set[str]) -> list[str]:
     )
 
 
+def known_modules(root: Path) -> set[str]:
+    """Name every module of a package.
+
+    Args:
+        root: The folder of the package.
+
+    Returns:
+        The names, such as `syntax.tree`, that `imported` needs to judge
+        `from markdowncheck import standard` by the module it brings in.
+    """
+    return {module_name(path, root) for path in root.rglob("*.py")}
+
+
 def problems(root: Path) -> list[str]:
     """List everything in a package that the design does not allow.
 
@@ -251,12 +265,18 @@ def problems(root: Path) -> list[str]:
         A line for each module that is not in the table, each import
         outside its row and each banned use. Empty when there is none.
     """
-    paths = sorted(root.rglob("*.py"))
-    known = {module_name(path, root) for path in paths}
+    known = known_modules(root)
     found = []
-    for path in paths:
+    for path in sorted(root.rglob("*.py")):
         found += _module_problems(module_name(path, root), path, known)
     return found
+
+
+def _written(root: Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def problems_in(files: dict[str, str]) -> list[str]:
@@ -269,25 +289,52 @@ def problems_in(files: dict[str, str]) -> list[str]:
         What `problems` says of a folder that holds those files.
     """
     with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)
-        for name, text in files.items():
-            path = root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-        return problems(root)
+        _written(Path(folder), files)
+        return problems(Path(folder))
 
 
-def _imports(folder: Path) -> list[str]:
+def _imports(folder: Path, known: set[str]) -> list[str]:
     found = []
     for path in sorted(folder.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_bytes())):
-            found += imported(node, set())
+            found += imported(node, known)
     return found
+
+
+def runner_imports(root: Path) -> list[str]:
+    """List the imports of a rule that bring in what runs the checker.
+
+    Args:
+        root: The folder of the package.
+
+    Returns:
+        The full name of each such module that a module of `rules/`
+        imports, however the statement is written. Empty when none.
+    """
+    names = filter(_own, _imports(root / "rules", known_modules(root)))
+    return [name for name in names if _inside(name).split(".")[0] in RUNNERS]
+
+
+def runner_imports_in(files: dict[str, str]) -> list[str]:
+    """List the runner imports of a small package made for a test.
+
+    Args:
+        files: The text of each module, by its path in the package.
+
+    Returns:
+        What `runner_imports` says of a folder that holds those files.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        _written(Path(folder), files)
+        return runner_imports(Path(folder))
+
+
+KNOWN = known_modules(ROOT)
 
 
 class TheLayers(unittest.TestCase):
     def test_the_parser_imports_only_its_own_package(self):
-        for name in filter(_own, _imports(ROOT / "syntax")):
+        for name in filter(_own, _imports(ROOT / "syntax", KNOWN)):
             with self.subTest(name=name):
                 self.assertTrue(name.startswith(f"{PACKAGE}.syntax"))
 
@@ -295,18 +342,16 @@ class TheLayers(unittest.TestCase):
         allowed = (f"{PACKAGE}.syntax", f"{PACKAGE}.standard")
         source = ast.parse((ROOT / "outline.py").read_bytes())
         for node in ast.walk(source):
-            for name in filter(_own, imported(node, set())):
+            for name in filter(_own, imported(node, KNOWN)):
                 with self.subTest(name=name):
                     self.assertTrue(name.startswith(allowed))
 
     def test_no_rule_imports_what_runs_the_checker(self):
-        for name in filter(_own, _imports(ROOT / "rules")):
-            with self.subTest(name=name):
-                self.assertNotIn(name.split(".")[1], RUNNERS)
+        self.assertEqual(runner_imports(ROOT), [])
 
     def test_only_the_standard_library_is_imported(self):
         allowed = sys.stdlib_module_names | {PACKAGE}
-        for name in _imports(ROOT):
+        for name in _imports(ROOT, KNOWN):
             with self.subTest(name=name):
                 self.assertIn(name.split(".")[0], allowed)
 
@@ -316,8 +361,7 @@ class TheTable(unittest.TestCase):
         self.assertEqual(problems(ROOT), [])
 
     def test_every_row_is_a_module_or_a_rule_family_of_the_design(self):
-        known = {module_name(path, ROOT) for path in ROOT.rglob("*.py")}
-        self.assertEqual(set(ALLOWED) - known - FAMILIES, set())
+        self.assertEqual(set(ALLOWED) - KNOWN - FAMILIES, set())
 
     def test_every_row_names_modules_of_the_table(self):
         for module, allowed in ALLOWED.items():
