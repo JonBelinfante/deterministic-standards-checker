@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Markdown standard", "version": 1 },
+  "standard": { "name": "Markdown standard", "version": 2 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },

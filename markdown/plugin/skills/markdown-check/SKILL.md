@@ -54,4 +54,4 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 
 ## Finish
 
-Stop when the exit code is 0. Say "conforms to the Markdown standard, version 1" using the version in the output header. That is a statement about the standard only, not about whether the text is right.
+Stop when the exit code is 0. Say "conforms to the Markdown standard, version 2" using the version in the output header. That is a statement about the standard only, not about whether the text is right.
