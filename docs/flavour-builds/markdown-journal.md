@@ -124,3 +124,9 @@ A-5: branch gate passes (2,307 of 2,307 lines, 410 of 410 arcs, 1,263 tests); th
 Jon agreed the corpus plan and `make py-bytes` for byte-level samples. K-1 (`14d6fea0`): 2 comfort, 4 good, 13 near-miss files. K-2 (`476fe88f`): 18 failures, 2 poor, 2 legacy, `bytes.json` (3 entries), complete `intent.json` (39 files). `make py-bytes` then `corpus_lint markdown` passes. No file carries a header comment, because none can pass the standard; each purpose is in `intent.json`.
 Reading, **answered by Jon, 18 December 2026**: a CR before an LF is not a FILE-004 fault (as on 17 December), so `failures/file_002_crlf.md` breaks MKD-FILE-002 alone.
 Next: A-1 and A-2, which run the checker over the comfort files and the corpus.
+
+### 18 December 2026 — A-1, A-2, B-1 and V-2 done
+A-1 (`45d2d8c6`): comfort files conform to all 17 rules. A-2 (`546adcde`): `make_corpus`, `expected.json`, `test_corpus.py`; all 39 corpus files match their intent. B-1 (`6df79f1a`): `test_build.py`; two builds give the same bytes (SHA-256 `6ded913d…29ed`). V-2 (`14696f58`): the built file on the 134 held-back files, exit 1, 940 findings, none a false positive; report in `markdown/docs/design/markdown-checker-validation.md`.
+Reading, **answered by Jon, 18 December 2026**: a repeated empty heading (a lone `#`, which arises from YAML front matter) stays a HEAD-004 finding, as built.
+Open for Jon: whether front matter should stay a fault (A10 says it does; 30 of 100 failing files open with it).
+Next: B-2, B-3, B-5 (after B-1) and V-1 (needs cmark 0.31.2 installed by Jon).

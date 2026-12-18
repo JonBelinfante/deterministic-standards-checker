@@ -50,7 +50,7 @@ A lone `#` (an empty heading) in front matter repeats, and HEAD-004 reports each
 1. **As built:** two empty headings are two headings of the same (empty) text, so HEAD-004 reports the second.
 2. **Narrower:** an empty heading has no name, so HEAD-004 does not apply to it.
 
-Recommendation: leave it as built. An empty heading is already a fault a reader would meet, the case arises only through front matter (4.1), and a change to a rule's behaviour needs your approval and a changelog entry for no gain in real files.
+**Decided by Jon, 18 December 2026: leave it as built.** Recommendation was the same: An empty heading is already a fault a reader would meet, the case arises only through front matter (4.1), and a change to a rule's behaviour needs your approval and a changelog entry for no gain in real files.
 
 ## 5. Result
 
