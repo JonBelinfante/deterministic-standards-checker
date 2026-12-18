@@ -1,0 +1,43 @@
+
+# Added by `new_flavour --stage release`, once the standard and the comfort files exist.
+.PHONY: py-docs py-docs-check release-check py-release bump versions release ship-release plugin-build plugin-install
+
+# Regenerate the standard's tables in the docs from the rules.
+py-docs:
+	$(PYTHON) -B -m tools.standard_docs
+
+# The standard's tables must be unchanged. py-release depends on it.
+py-docs-check:
+	$(PYTHON) -B -m tools.standard_docs --check
+
+# Check that the release tools agree with each other and the build is reproducible.
+release-check:
+	$(PYTHON) -B -m tools.release_check
+
+# The whole test pyramid, in order, as the release gate. Each level the flavour gains is added to it.
+py-release: py-test py-branch py-complexity py-build release-check plugin-build py-docs-check
+	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms."
+
+# Raise the version everywhere it is written, roll the CHANGELOG, write the release record: make bump VERSION=1.0.0 [FIRST=--first].
+bump:
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
+
+# Say whether every place that states the version agrees with @@package@@/version.py.
+versions:
+	$(PYTHON) -B -m tools.bump_version --check
+
+# Check, build, tag and publish a release: make release TAG=@@tag_prefix@@1.0.0 (add DRY=--dry-run to stop before the tag).
+release:
+	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
+
+# The whole release in one command: make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour @@folder@@ --version $(VERSION) $(FLAGS)
+
+# The Claude plugin: dist/plugin/ is a marketplace holding @@plugin@@, with the checker built in.
+plugin-build:
+	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# Build the plugin, add the marketplace to Claude Code, install it and check it (needs `claude` on PATH).
+plugin-install:
+	$(PYTHON) -B -m tools.plugin_install

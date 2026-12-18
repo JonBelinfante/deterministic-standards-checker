@@ -211,7 +211,7 @@ Up to four families at once. Merge them one at a time. For each family:
 
 ## 9. Build and release preparation
 
-**release-engineer.** Check: `TOOL gate NAME build`, `(cd FOLDER && make py-release)` and `python3 -B -m unittest tools.test_drift`. `test_drift` compares only the flavours it lists: confirm the new flavour was added to it, or tell Jon it was not compared.
+**release-engineer.** Before the first release task, the orchestrator runs `TOOL new_flavour NAME --stage release --apply`: it copies the plugin files, the release tests and the Makefile targets for releasing, so the release-engineer starts from files to adapt, not to write. Check: `TOOL gate NAME build`, `(cd FOLDER && make py-release)` and `python3 -B -m unittest tools.test_drift`. `test_drift` compares only the flavours it lists: confirm the new flavour was added to it, or tell Jon it was not compared.
 
 ## 10. Sign-off
 
