@@ -32,6 +32,11 @@ py-complexity:
 py-docs:
 	$(PYTHON) -B -m tools.standard_docs
 
+# Check the comfort files. Every file must conform (AC13).
+.PHONY: py-run
+py-run:
+	$(PYTHON) -B -m markdowncheck check --root testdata/comfort $(notdir $(wildcard testdata/comfort/*.md))
+
 # The single file and its checksum, in dist/ (reproducible).
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
