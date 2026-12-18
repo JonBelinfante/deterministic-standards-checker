@@ -68,7 +68,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | F4 | Pass or fail only; no warning tier | `test_verdict`, `test_orchestrator`; `make py-test` | Met |
 | F5 | No inline waivers. DIALECT-003 bans every HTML comment. | `NoWaiverWorks` in `test_safety_waivers`; golden MKD-DIALECT-003 in `test_golden`; `make py-test` | Met |
 | F6 | Construct-level and file-level rules | golden DIALECT and BODY samples (constructs), FILE and HEAD samples (file), in `test_golden`; `make py-test` | Met |
-| F7 | A file declares its own kind | One kind of Markdown file, and nowhere to declare it, since HTML comments are banned (Markdown decision 002, standard A4). The strategy records it as not applicable, resting on the draft PRD amendment, which is not applied. See open item 1. | Open |
+| F7 | A file declares its own kind | One kind of Markdown file, and nowhere to declare it, since HTML comments are banned (Markdown decision 002, standard A4). **Jon decided on 18 December 2026 that F7 is not applicable to Markdown:** one kind of file, no declaration, and the `.md` suffix is used only by the caller to choose the checker. The PRD amendment, once applied, records it (open item 1). | N/A |
 | F8 | Checker and constitution version in every verdict | `test_verdict`, `test_cli`; `make py-test` | Met |
 | F9 | Never execute, render or follow input; links and images never opened | `test_safety` (audit hook); `make py-test` | Met |
 | F10 | Each rule carries its ID, principle, reason and fix in the binary | `test_catalogue`, `test_registry`, `test_standard_docs`, `test_import_family`; `make py-test` | Met |
@@ -132,7 +132,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 
 | # | Item | What would close it |
 |---|---|---|
-| 1 | **The PRD amendment** ([draft](design/markdown-prd-amendment-draft.md)) is not applied. The flavour's place in PRD sections 1, 8 and 14, and F7 as not applicable, rest on it. | Jon's decision at sign-off: apply it as PRD v1.8 with a repository decision, or not. |
+| 1 | **The PRD amendment** ([draft](design/markdown-prd-amendment-draft.md)) is not applied. The flavour's place in PRD sections 1, 8 and 14 rests on it. F7 as not applicable is decided (row F7). | Jon's decision at sign-off: apply it as PRD v1.8 with a repository decision, or not. |
 | 2 | **The standard's version number.** The standard says version 1, approved 17 December 2026; its texts were amended since (D2, D5). Whether the amended standard is version 1 or 2 is open (`CLAUDE.md`). | Jon's decision; the standard, the data and the changelog then say the same. |
 | 3 | **CI has never run.** Nothing has been pushed, so the test matrix (Ubuntu and macOS, Python 3.12, 3.13 and 3.14), the `compare` job, the `clean` job and the changelog check have no result. AC1, AC15, AC18 and two PRD section 17 checks wait on it. Python 3.13 and 3.14 have not been run on this machine either. | Jon pushes; every job of `markdown-test.yml` and `changelog-check.yml` passes. |
 | 4 | **The plugin has not been installed** or run live in Claude Code (AC16). | The Makefile's plugin-install target, then one live run in Claude Code, recorded here. |
