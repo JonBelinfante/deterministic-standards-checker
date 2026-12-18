@@ -16,10 +16,18 @@ class TheProgram(unittest.TestCase):
             stack.enter_context(
                 mock.patch("sys.argv", ["markdowncheck", "version"])
             )
-            out = stack.enter_context(mock.patch("sys.stdout", io.StringIO()))
+            raw = io.BytesIO()
+            out = io.TextIOWrapper(raw, encoding="ascii")
+            stack.enter_context(mock.patch("sys.stdout", out))
+            stack.enter_context(
+                mock.patch("sys.stderr", io.TextIOWrapper(io.BytesIO()))
+            )
             caught = stack.enter_context(self.assertRaises(SystemExit))
             runpy.run_module("markdowncheck", run_name="__main__")
         self.assertEqual(caught.exception.code, 0)
+        out.flush()
         self.assertEqual(
-            out.getvalue(), f"markdowncheck {version.__version__}\n"
+            raw.getvalue(),
+            f"markdowncheck {version.__version__}\n".encode("utf-8"),
         )
+        self.assertEqual(out.encoding, "utf-8")

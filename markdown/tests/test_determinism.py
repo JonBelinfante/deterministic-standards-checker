@@ -392,8 +392,7 @@ ENVIRONMENTS = {
     "asserts removed": {"PYTHONOPTIMIZE": "2"},
     "UTF-8 mode": {"PYTHONUTF8": "1"},
 }
-# Output encodings, tried on ASCII names only: a path that is not ASCII
-# comes out differently (a defect raised in A-3). Cover it once fixed.
+# Output encodings. The checker writes UTF-8 whatever they say.
 ENCODINGS = {
     "ASCII output": {"PYTHONIOENCODING": "ascii"},
     "Latin-1 output": {"PYTHONIOENCODING": "latin-1"},
@@ -423,18 +422,17 @@ class EnvironmentAndProcess(Folder):
                     self.assertEqual(out.decode("utf-8"), expected.out)
                     self.assertEqual(err, b"")
 
-    def test_each_output_encoding_gives_the_same_bytes_for_ascii_names(self):
-        names = list(ASCII_FILES)
+    def test_each_output_encoding_gives_the_same_bytes(self):
         for output_format in FORMATS:
-            expected = run_here(self.root, names, output_format)
+            expected = run_here(self.root, self.names, output_format)
             for name, environment in ENCODINGS.items():
                 with self.subTest(format=output_format, encoding=name):
                     code, out, err = run_apart(
-                        str(self.root), names, output_format,
+                        str(self.root), self.names, output_format,
                         self.elsewhere, environment,
                     )
                     self.assertEqual(code, expected.code)
-                    self.assertEqual(out, expected.out.encode("ascii"))
+                    self.assertEqual(out.decode("utf-8"), expected.out)
                     self.assertEqual(err, b"")
 
     def test_two_separate_processes_give_the_same_bytes(self):

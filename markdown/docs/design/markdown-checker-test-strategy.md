@@ -85,6 +85,7 @@ Across interpreters and systems, the `compare` job of `markdown-test.yml` requir
 | A byte order mark, a CR, a lone CR, a null byte, invalid UTF-8, a missing final newline and an empty file each give a verdict (AC4). | `test_encoding` |
 | A missing file, a file outside the root, and a root that is not a folder give exit 2. | `test_cli`, `test_sources` |
 | The layering holds, with no banned import or call. | `test_architecture` |
+| Output is UTF-8 whatever the locale or output encoding, for names that are not ASCII too; the output-encoding cases are in `test_determinism`, the byte-level input cases in `test_encoding`. | `test_determinism` |
 
 ## 5. Parser tests
 

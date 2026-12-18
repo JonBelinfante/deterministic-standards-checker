@@ -24,9 +24,16 @@ from markdowncheck import cli
 def main() -> int:
     """Run the command line on the arguments of the process.
 
+    Standard output and standard error are set to UTF-8, whatever the
+    locale, so that the bytes of the verdict do not depend on it
+    (PRD section 10, AC1). A character UTF-8 cannot write, such as a
+    lone surrogate in a file name, comes out as a backslash escape.
+
     Returns:
         The exit code of the run.
     """
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     return cli.main(sys.argv[1:])
 
 
