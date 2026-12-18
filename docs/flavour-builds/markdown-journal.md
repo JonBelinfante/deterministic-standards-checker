@@ -119,3 +119,8 @@ A-5: branch gate passes (2,307 of 2,307 lines, 410 of 410 arcs, 1,263 tests); th
 - DIALECT-002 line 52 (detail text of the fault), DIALECT-003 line 89 (HTML block or inline HTML), DIALECT-005 lines 128 and 167 (a backslash at the start of a cell, the no-cell delimiter row): a golden `.expected` file cannot show detail text or applicability; unit tests catch each.
 - HEAD-002, HEAD-003 and HEAD-004 (the early return when a file has too few headings): applicability only; unit tests catch each.
 - FILE-003 line 101 (`len(text) + 1` to `+ 2`): an equivalent change. `str.find` clamps its end to the length, so nothing reports it.
+
+### 18 December 2026 — Phase K done
+Jon agreed the corpus plan and `make py-bytes` for byte-level samples. K-1 (`14d6fea0`): 2 comfort, 4 good, 13 near-miss files. K-2 (`476fe88f`): 18 failures, 2 poor, 2 legacy, `bytes.json` (3 entries), complete `intent.json` (39 files). `make py-bytes` then `corpus_lint markdown` passes. No file carries a header comment, because none can pass the standard; each purpose is in `intent.json`.
+Reading, **answered by Jon, 18 December 2026**: a CR before an LF is not a FILE-004 fault (as on 17 December), so `failures/file_002_crlf.md` breaks MKD-FILE-002 alone.
+Next: A-1 and A-2, which run the checker over the comfort files and the corpus.
