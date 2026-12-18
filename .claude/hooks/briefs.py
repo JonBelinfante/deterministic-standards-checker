@@ -31,6 +31,27 @@ BRIEFS = (".agent", "briefs")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.md$")
 
 
+def worktree_of(cwd: Path, root: Path) -> Path:
+    """Find the checkout a call is made in.
+
+    The hook runs from the main checkout, but an agent in a worktree
+    under .claude/worktrees/ is fenced into that worktree.
+
+    Args:
+        cwd: The working folder of the call.
+        root: The root of the checkout the hook runs from.
+
+    Returns:
+        The worktree that holds cwd, or root.
+    """
+    base = root / ".claude" / "worktrees"
+    here = cwd.resolve()
+    for parent in (here, *here.parents):
+        if parent.parent == base.resolve():
+            return parent
+    return root
+
+
 def main_checkout(root: Path) -> Path | None:
     """Find the main checkout of a worktree.
 

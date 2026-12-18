@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -97,3 +98,54 @@ class BriefByPath(test_guard._Fenced):
                 check=False, capture_output=True, timeout=30,
             )
             self.assertEqual(done.returncode, code, name)
+
+
+class WorktreeFence(test_guard._Fenced):
+    """The hook runs in the main checkout, the agent in a worktree."""
+
+    policy = "verifier"
+
+    def setUp(self):
+        super().setUp()
+        base = self.root / ".claude" / "worktrees"
+        self.tree = base / "agent-1"
+        self.other = base / "agent-2"
+        for folder in (self.tree, self.other, self.root / ".agent" / "briefs",
+                       self.root / "markdown" / ".agent" / "held-back"):
+            folder.mkdir(parents=True)
+        for path in (self.tree / "a.md", self.other / "a.md",
+                     self.root / "CLAUDE.md",
+                     self.root / ".agent" / "briefs" / "B-1.md",
+                     self.root / "markdown" / ".agent" / "held-back" / "f.md"):
+            path.write_text("x", encoding="utf-8")
+        own = self.root / ".git" / "worktrees" / "agent-1"
+        own.mkdir(parents=True)
+        (own / "commondir").write_text("../..\n", encoding="utf-8")
+        (self.tree / ".git").write_text(f"gitdir: {own}\n", encoding="utf-8")
+
+    def _read(self, path: Path, cwd: Path) -> int:
+        call = {"tool_name": "Read", "tool_input": {"file_path": str(path)},
+                "cwd": str(cwd)}
+        return self._send(json.dumps(call))[0]
+
+    def test_the_agents_own_tree_and_its_brief(self):
+        self.assertEqual(self._read(self.tree / "a.md", self.tree), 0)
+        brief = self.root / ".agent" / "briefs" / "B-1.md"
+        self.assertEqual(self._read(brief, self.tree), 0)
+
+    def test_nothing_else_in_the_main_checkout(self):
+        for path in (self.root / "CLAUDE.md", self.other / "a.md",
+                     self.root / "markdown" / ".agent" / "held-back" / "f.md",
+                     Path("/etc/hosts")):
+            with self.subTest(path=path):
+                self.assertEqual(self._read(path, self.tree), 2)
+
+    def test_a_call_from_the_main_checkout_is_not_changed(self):
+        self.assertEqual(self._read(self.root / "CLAUDE.md", self.root), 0)
+        self.assertEqual(self._read(self.other / "a.md", self.root), 0)
+
+    def test_a_command_in_the_tree_cannot_name_the_main_checkout(self):
+        command = f"cat {self.root / 'CLAUDE.md'}"
+        call = {"tool_name": "Bash", "tool_input": {"command": command},
+                "cwd": str(self.tree)}
+        self.assertEqual(self._send(json.dumps(call))[0], 2)

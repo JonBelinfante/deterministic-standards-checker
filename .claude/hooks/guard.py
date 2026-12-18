@@ -448,6 +448,7 @@ def _by_path(
 def _decide(policy: str, text: str, root: Path) -> str:
     # The reason to refuse the call, or nothing to allow it.
     call = json.loads(text)
+    root = _sibling("briefs").worktree_of(Path(str(call[CWD])), root)
     tool = str(call["tool_name"])
     fenced = policy == VERIFIER or (
         policy == IMPLEMENTER and tool not in WRITES
