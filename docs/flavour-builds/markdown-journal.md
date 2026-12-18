@@ -107,3 +107,7 @@ Next: Jon's answer on DIALECT-005, then A-3.
 Jon chose option A (18 December): only an escaped `|` stays in the cell; a `|` in a code span separates cells (decision D5). Jon also read two edges: `\|` inside a code span is escaped, and any `|` straight after a backslash is escaped (`a \\| b` does not split). The clause author changed two samples, added eight, and reworded clause 14; the clause checks, golden lint and house checker pass. Jon had approved a new DIALECT freeze with option A. DIALECT freeze: `b7a103fbce5541770a76d4ad7c7e59c3797bade9cdfa675157699838a331c1a4` → `4440a4241233c9a78fbe604fbb65a74b479843dacd60b2a7c147f79f151c75fa`.
 
 Next: the DIALECT implementer's worktree is brought up to this commit, then the code is changed to D5 and the readings, then the verifier runs again.
+
+### 18 December 2026 — A-3 determinism and safety tests merged
+The rule-implementer wrote `test_determinism.py`, `test_safety.py`, `test_safety_waivers.py` and a helper, `audit_watch.py`. The last two are extra to the plan: the Python standard allows 500 lines a file and the safety tests need about 1,100. Gates test (1,256 tests), architecture and complexity pass, and all four files meet the house Python checker. It raised a checker defect: a file name that is not ASCII gives different output bytes (or exit 3) when the interpreter's stdout encoding is not UTF-8. The test for output encoding therefore uses ASCII names only, with a comment. Test strategy section 4 needs a line about the file split.
+Next: Jon decides the stdout encoding fix and the file split.
