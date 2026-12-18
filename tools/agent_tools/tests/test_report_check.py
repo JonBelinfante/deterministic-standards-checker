@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tools.agent_tools import report_check
+from tools.agent_tools import common, report_check
 
 ENCODING = "utf-8"
 COMMON = {
@@ -203,6 +203,100 @@ class TheAnswer(unittest.TestCase):
         code, _out, err = _run_tool("verifier", None)
         self.assertEqual(code, 2)
         self.assertIn("cannot read", err)
+
+
+class Decisions(unittest.TestCase):
+    """What only Jon can answer is kept apart from what was raised."""
+
+    DECISION = (("question", "Keep it?"), ("recommendation", "Yes."))
+
+    def test_every_role_accepts_the_old_form_and_the_new(self):
+        for role, report in VALID.items():
+            with self.subTest(role=role):
+                self.assertEqual(_problems_of(role, report), [])
+                new = {**report, "decisions_needed": [dict(self.DECISION)]}
+                self.assertEqual(_problems_of(role, new), [])
+
+    def test_a_decision_needs_its_question_and_recommendation(self):
+        report = {**VALID["verifier"], "decisions_needed": [{"question": "?"}]}
+        self.assertEqual(
+            _problems_of("verifier", report),
+            ["$.decisions_needed[0].recommendation: missing"],
+        )
+
+    def test_every_schema_has_the_field_and_does_not_require_it(self):
+        for path in sorted(report_check.SCHEMAS.glob("*.json")):
+            schema = json.loads(path.read_text(encoding=ENCODING))
+            with self.subTest(role=path.stem):
+                self.assertIn("decisions_needed", schema["properties"])
+                self.assertNotIn("decisions_needed", schema["required"])
+
+
+class TheCheckFunction(unittest.TestCase):
+    """report_check.check, for takeback."""
+
+    def test_the_problems_of_a_text(self):
+        self.assertEqual(report_check.check("verifier", "{}")[0][:2], "$.")
+        self.assertEqual(
+            report_check.check("verifier", json.dumps(VALID["verifier"])), []
+        )
+
+    def test_an_unknown_role(self):
+        with self.assertRaises(common.UsageError):
+            report_check.check("cook", "{}")
+
+
+class Writing(unittest.TestCase):
+    """--write keeps the report where takeback reads it."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        (self.root / ".git").write_text("gitdir: x", encoding=ENCODING)
+        (self.root / "sub").mkdir()
+
+    def _write(self, text, *more, cwd=None):
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            mock.patch("sys.stdin", io.StringIO(text)),
+            mock.patch("pathlib.Path.cwd", return_value=cwd or self.root),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            code = report_check.main(
+                ["rule-implementer", *more] if more else ["rule-implementer"]
+            )
+        return code, out.getvalue(), err.getvalue()
+
+    def test_the_report_is_saved_and_checked(self):
+        text = json.dumps(VALID["rule-implementer"])
+        code, out, _ = self._write(text, "--write", "R-1")
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(out)["passed"])
+        saved = self.root / ".agent" / "reports" / "R-1.json"
+        self.assertEqual(saved.read_text(encoding=ENCODING), text)
+
+    def test_from_a_folder_below_the_root(self):
+        text = json.dumps(VALID["rule-implementer"])
+        self._write(text, "--write", "R-1", cwd=self.root / "sub")
+        self.assertTrue((self.root / ".agent/reports/R-1.json").is_file())
+        self.assertFalse((self.root / "sub" / ".agent").exists())
+
+    def test_a_report_with_problems_is_saved_and_refused(self):
+        code, out, _ = self._write("{}", "--write", "R-1")
+        self.assertEqual(code, 1)
+        self.assertIn("$.task: missing", out)
+        self.assertTrue((self.root / ".agent/reports/R-1.json").is_file())
+
+    def test_the_refusals(self):
+        for more in (
+            (), ("--write", "../x"), ("also.json", "--write", "R-1"),
+        ):
+            with self.subTest(more=more):
+                code, _, err = self._write("{}", *more)
+                self.assertEqual(code, 2)
+                self.assertIn("report_check:", err)
 
 
 class TheSchemaItself(unittest.TestCase):

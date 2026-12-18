@@ -49,6 +49,7 @@ Receives samples from the clause author only through the orchestrator, frozen. R
 | Before writing each rule | `rule_skeleton FLAVOUR RULE-ID --base BASECLASS --module NAME` to preview, then with `--apply` | Stop and raise; do not write the stub by hand |
 | While writing a rule, after each change | `golden_one FLAVOUR RULE-ID` | It names the missing and unexpected positions. Fix the rule, or file a reading if the sample looks wrong |
 | When every rule of the family passes `golden_one`, before reporting | `gate FLAVOUR test architecture complexity docs` | Fix and run again |
+| Before replying | `report_check rule-implementer --write TASK`, with the report on standard input | It lists the problems with the report: fix them and run it again. It saves `.agent/reports/TASK.json` for `takeback` |
 
 Not for this agent: `mutate` and `golden_freeze`. They check this agent's work, so the verifier runs them.
 

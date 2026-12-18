@@ -31,6 +31,8 @@ LOG = [
     {"ok": True, "command": "python3 -B -m tools.agent_tools.rules_lint x"},
     {"ok": True, "command": "python3 -B -m tools.agent_tools.golden_one x R"},
     {"ok": True, "command": "python3 -B -m tools.agent_tools.gate x test"},
+    {"ok": True, "command": "python3 -B -m tools.agent_tools.report_check "
+                            "rule-implementer --write R-1"},
 ]
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "T", "GIT_AUTHOR_EMAIL": "t@example.com",
@@ -225,7 +227,7 @@ class Refusing(_Repo):
         self._nothing_copied()
 
     def test_a_required_tool_that_was_not_run(self):
-        self.agent_works(log=LOG[:2])
+        self.agent_works(log=[*LOG[:2], LOG[3]])
         code, answer, _ = self.call()
         self.assertEqual(code, 1)
         self.assertEqual(answer["problems"], [
@@ -234,7 +236,7 @@ class Refusing(_Repo):
         self._nothing_copied()
 
     def test_a_required_tool_that_failed(self):
-        self.agent_works(log=[*LOG[:2], {**LOG[2], "ok": False}])
+        self.agent_works(log=[*LOG[:2], {**LOG[2], "ok": False}, LOG[3]])
         self.assertEqual(self.call()[0], 1)
 
     def test_no_log_at_all(self):

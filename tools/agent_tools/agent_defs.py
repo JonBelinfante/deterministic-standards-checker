@@ -126,9 +126,10 @@ def _example(text: str) -> str:
     return text[start:] if start >= 0 else ""
 
 
-def _required(schema: Path) -> set[str]:
+def _forms(schema: Path) -> tuple[set[str], set[str]]:
+    # The keys a report must have, and every key it may have.
     record = json.loads(schema.read_text(encoding=ENCODING))
-    return set(record.get("required", []))
+    return set(record.get("required", [])), set(record.get("properties", []))
 
 
 def _wiring(role: roles.Role, shown: str) -> list[str]:
@@ -161,7 +162,9 @@ def _problems(role: roles.Role, text: str, root: Path) -> list[str]:
         found.append(f"{role.name}: the tool map is missing or out of date")
     found += _use_of_tools(role, shown) + _wiring(role, shown)
     schema = root / "tools/agent_tools/schemas" / f"{role.report_schema}.json"
-    if _top_keys(_example(shown)) != _required(schema):
+    needed, allowed = _forms(schema)
+    keys = _top_keys(_example(shown))
+    if not needed <= keys <= allowed:
         found.append(
             f"{role.name}: the report example does not match its schema"
         )

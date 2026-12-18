@@ -164,6 +164,21 @@ def launch_line(name: str, task: str, path: Path) -> str:
     return f"Task: {task}.{flavour} Brief: {path}. Read it first."
 
 
+def _report(agent: str, task: str) -> str:
+    text = (
+        "Your final message is only a JSON object, with no code fence and "
+        "no other text, in the form of "
+        f"`tools/agent_tools/schemas/{agent}.json`. Its `task` is `{task}`."
+    )
+    if not roles.get(agent).worktree:
+        return text
+    return (
+        f"{text} First write it with `python3 -B -m "
+        f"tools.agent_tools.report_check {agent} --write {task}`, giving "
+        "the JSON on standard input, and fix what it lists."
+    )
+
+
 def _brief(root: Path, arguments: argparse.Namespace) -> str:
     text = _read(root, arguments.plan)
     task = _task(plan.read(text), arguments.task, jon=arguments.jon)
@@ -190,10 +205,7 @@ def _brief(root: Path, arguments: argparse.Namespace) -> str:
         ("Do", task.text),
         ("Never", _rules(text)),
         ("Done when", task.done_when + check),
-        ("Report", "Your final message is only a JSON object, with no code "
-                   "fence and no other text, in the form of "
-                   f"`tools/agent_tools/schemas/{agent}.json`. Its `task` "
-                   f"is `{task.name}`."),
+        ("Report", _report(agent, task.name)),
     )
     return NEWLINE.join(f"## {head}\n\n{body}\n" for head, body in sections)
 

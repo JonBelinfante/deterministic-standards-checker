@@ -41,6 +41,7 @@
     "worktree": true,
     "report_schema": "facts-builder",
     "tools": [
+      {"step": "write and check the report", "command": "report_check {role} --write {task}", "required": true},
       {"step": "check the work", "command": "gate {flavour} test architecture complexity", "required": true}
     ],
     "progress_steps": ["read the progress file", "read the design", "tests first", "build", "gate", "report"],
@@ -60,6 +61,7 @@
     "worktree": true,
     "report_schema": "parser-builder",
     "tools": [
+      {"step": "write and check the report", "command": "report_check {role} --write {task}", "required": true},
       {"step": "check the work", "command": "gate {flavour} test architecture complexity", "required": true}
     ],
     "progress_steps": ["read the progress file", "read the design", "tests first", "build", "oracle comparison", "gate", "report"],
@@ -100,6 +102,7 @@
     "worktree": true,
     "report_schema": "rule-implementer",
     "tools": [
+      {"step": "write and check the report", "command": "report_check {role} --write {task}", "required": true},
       {"step": "check the imported rows", "command": "rules_lint {flavour}", "required": true},
       {"step": "check a rule", "command": "golden_one {flavour} {rule_id}", "required": true},
       {"step": "check the work", "command": "gate {flavour} test architecture complexity docs", "required": true}

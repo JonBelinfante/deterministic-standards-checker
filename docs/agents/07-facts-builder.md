@@ -42,6 +42,7 @@ With the orchestrator only. The implementer uses the facts.
 | When | Run | If it fails |
 |---|---|---|
 | After each change, and before reporting | `gate FLAVOUR test architecture` | Read the first failures it prints, fix, run again. Do not run the suite directly and interpret the output |
+| Before replying | `report_check facts-builder --write TASK`, with the report on standard input | It lists the problems with the report: fix them and run it again. It saves `.agent/reports/TASK.json` for `takeback` |
 
 ## Guardrails
 

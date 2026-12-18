@@ -101,6 +101,16 @@ class Writing(_Case):
         self.assertNotIn("Stop, and put it in", out)
         self.assertNotIn("## Stop and raise", out)
 
+    def test_a_worktree_role_is_told_to_write_the_report_with_the_tool(self):
+        out = self.ask("A-1")[1]
+        self.assertIn(
+            "tools.agent_tools.report_check rule-implementer --write A-1", out
+        )
+
+    def test_another_role_is_not(self):
+        out = _run(self.root, NAME, "A-1", "--agent", "architect")[1]
+        self.assertNotIn("--write", out)
+
     def test_the_schema_of_the_agent(self):
         out = self.ask("A-1")[1]
         self.assertIn(f"tools/agent_tools/schemas/{AGENT}.json", out)

@@ -28,4 +28,6 @@ Stop, and put it in `raised`, if the task conflicts with the PRD, needs a file o
 
 ## Reporting
 
-Your final message is the JSON report in the form of `tools/agent_tools/schemas/ROLE.json`, with no code fence and no other text. Its `task` is the task name in your brief. Include your worktree path in `raised`.
+Your final message is the JSON report in the form of `tools/agent_tools/schemas/ROLE.json`, with no code fence and no other text. Its `task` is the task name in your brief. Include your worktree path in `raised`. An agent in a worktree first writes the report with `report_check ROLE --write TASK` (the JSON on standard input), which saves it where the orchestrator reads it and lists what is wrong with it; fix that, then reply.
+
+`decisions_needed` is for what only Jon can answer: each entry has a `question` and your `recommendation`. Keep it apart from `raised`, which is for what stopped you or what someone should know.

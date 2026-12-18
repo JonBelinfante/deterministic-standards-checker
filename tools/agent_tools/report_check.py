@@ -4,6 +4,13 @@
 
 Usage:
     python3 -B -m tools.agent_tools.report_check ROLE REPORT.json
+    python3 -B -m tools.agent_tools.report_check ROLE --write TASK
+        < report.json
+
+With --write, the report is read from standard input, written to
+.agent/reports/TASK.json in the checkout the command runs in, and then
+checked. An agent that works in a worktree reports this way, so that
+takeback finds the report there.
 
 The form of each role is schemas/ROLE.json, in a small subset of JSON
 Schema: type, required, properties, items and enum. The answer is JSON
@@ -24,9 +31,10 @@ import json
 from pathlib import Path
 import sys
 
-from tools.agent_tools import common
+from tools.agent_tools import common, progress
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
+REPORTS = Path(".agent") / "reports"
 ENCODING = "utf-8"
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -151,6 +159,26 @@ def check(role: str, text: str) -> list[str]:
     return _check_report(text, schema)
 
 
+def _source(arguments: argparse.Namespace) -> str:
+    # The text to check. With --write it is also kept for takeback.
+    if arguments.write and arguments.report:
+        message = "give a report file or --write, not both"
+        raise common.UsageError(message)
+    if not (arguments.write or arguments.report):
+        message = "give a report file or --write TASK"
+        raise common.UsageError(message)
+    if not arguments.write:
+        return _read(arguments.report)
+    if not progress.NAME.fullmatch(arguments.write):
+        message = f"not a task name: {arguments.write}"
+        raise common.UsageError(message)
+    text = sys.stdin.read()
+    target = progress.checkout_of(Path.cwd()) / REPORTS
+    target.mkdir(parents=True, exist_ok=True)
+    (target / f"{arguments.write}.json").write_text(text, encoding=ENCODING)
+    return text
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Check the report that the command line names.
 
@@ -166,13 +194,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         prog="report_check", description="Check an agent's final report."
     )
     parser.add_argument("role", choices=roles)
-    parser.add_argument("report", type=Path)
+    parser.add_argument("report", type=Path, nargs="?")
+    parser.add_argument("--write", metavar="TASK")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     path = SCHEMAS / f"{arguments.role}.json"
     try:
         schema = json.loads(path.read_text(encoding=ENCODING))
         _check_schema(schema)
-        text = _read(arguments.report)
+        text = _source(arguments)
     except common.UsageError as error:
         print(f"report_check: {error}", file=sys.stderr)
         return EXIT_USAGE

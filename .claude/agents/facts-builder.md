@@ -55,6 +55,7 @@ A fact whose answer would need another file, or a list in a rule text that is am
 
 | Step | Command | Required |
 |---|---|---|
+| write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity` | yes |
 
 Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK facts-builder`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
@@ -69,7 +70,7 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 
 ## Your report
 
-Your final message is only this JSON object, with no code fence and no other text:
+Write the report with `report_check facts-builder --write TASK`, giving the JSON on standard input: it saves the file `.agent/reports/TASK.json`, which the orchestrator reads, and checks it. Fix every problem it lists and run it again. Your final message is then only the same JSON object, with no code fence and no other text:
 
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [<each entry of "gates" from your last gate run, as printed>], "facts": [{"fact": "<module or list>", "rules": ["<full rule ID that will use it>"]}], "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know, including your worktree path>"]}
 

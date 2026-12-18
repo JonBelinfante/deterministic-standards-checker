@@ -69,6 +69,7 @@ Leave it exactly as it is. Add a reading: the rule, the sample and what it expec
 
 | Step | Command | Required |
 |---|---|---|
+| write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 | check the imported rows | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check a rule | `python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity docs` | yes |
@@ -86,7 +87,7 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 
 ## Your report
 
-Your final message is only this JSON object, with no code fence and no other text:
+Write the report with `report_check rule-implementer --write TASK`, giving the JSON on standard input: it saves the file `.agent/reports/TASK.json`, which the orchestrator reads, and checks it. Fix every problem it lists and run it again. Your final message is then only the same JSON object, with no code fence and no other text:
 
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [<each entry of "gates" from your last gate run, as printed>], "rules": [{"rule": "<full rule ID>", "passed": true}], "readings": [{"rule": "<ID>", "text": "<sample and what is in doubt>", "options": ["<one reading>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know, including your worktree path>"]}
 
