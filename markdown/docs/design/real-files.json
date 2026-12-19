@@ -1,0 +1,1887 @@
+{
+  "files": [
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.experiments/tech-debt-burndown/memory.md",
+      "set": "held-back",
+      "sha256": "4ccfedecf82bd61d393137d0fa2b6caf28eee016cd05212d6fe012527d0859ec",
+      "source_path": ".experiments/tech-debt-burndown/memory.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/ACCESSIBILITY.md",
+      "set": "held-back",
+      "sha256": "cfb5ce2612e65d5989e0082649df2d02b61bdfa6d1f2fbfafb1800b868df0c10",
+      "source_path": ".github/ACCESSIBILITY.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/CODE-OF-CONDUCT.md",
+      "set": "held-back",
+      "sha256": "494d615a2c95d1839733fd6f25203a2b7ad0677ac10fe740965730fc6517dcd2",
+      "source_path": ".github/CODE-OF-CONDUCT.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/CONTRIBUTING.md",
+      "set": "held-back",
+      "sha256": "13d8dd54f5efe06656f150de25b9ee651a1f51c52f567baffdffd3fafda9a3c9",
+      "source_path": ".github/CONTRIBUTING.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/ISSUE_TEMPLATE/bug_report.md",
+      "set": "held-back",
+      "sha256": "aae956b30bc3990abfa4ecce4cfbe8500648515bc0c06f94fab072d0c0d1a0ff",
+      "source_path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/ISSUE_TEMPLATE/submit-a-design-proposal.md",
+      "set": "held-back",
+      "sha256": "74e7bbe53b3f8c01bf35a4ab54d1eb72ecd4a045e4ee97a3b6b8e8bae3780d65",
+      "source_path": ".github/ISSUE_TEMPLATE/submit-a-design-proposal.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/ISSUE_TEMPLATE/submit-a-request.md",
+      "set": "held-back",
+      "sha256": "48798cdf20065eab5ef1ba50a1862e4ebbc263bdb84e3417a8ae882649aa134e",
+      "source_path": ".github/ISSUE_TEMPLATE/submit-a-request.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/PULL_REQUEST_TEMPLATE.md",
+      "set": "held-back",
+      "sha256": "03516b5428c327392a14544712a4370f2f497c30916eb2182ae8f2029b05dd07",
+      "source_path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/SECURITY.md",
+      "set": "held-back",
+      "sha256": "ea3385520c53d10a0ae2442422af4c222967b424338cb3d73de2bb14c605b526",
+      "source_path": ".github/SECURITY.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/agents/agentic-workflows.md",
+      "set": "held-back",
+      "sha256": "fa1391b9c902336fa53b177baef9383761eab677a761ce8cfc9572b9f1d45e91",
+      "source_path": ".github/agents/agentic-workflows.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/codeql/queries/unsanitized-response-to-terminal.md",
+      "set": "held-back",
+      "sha256": "fa9b3d036a776902065504446a7682023a972cf492276a300fd0c814f3fe7413",
+      "source_path": ".github/codeql/queries/unsanitized-response-to-terminal.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/extensions/terminal-mockup/README.md",
+      "set": "held-back",
+      "sha256": "7f80ed30f19e3f269dfb06acaa26925b7606b185d4d19e73c05332e1b892ae62",
+      "source_path": ".github/extensions/terminal-mockup/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/agentic-workflows/SKILL.md",
+      "set": "held-back",
+      "sha256": "c43b62d88306602af2dc70dfb044281cfe921d8fbac91fb5ae325da840b4c25c",
+      "source_path": ".github/skills/agentic-workflows/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/bug-agent-readiness/SKILL.md",
+      "set": "held-back",
+      "sha256": "4f8ab4b6ad5a0bcf96766df1b4d720535aa5be61a7a191e7e32a3db9e86577f6",
+      "source_path": ".github/skills/bug-agent-readiness/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/SKILL.md",
+      "set": "held-back",
+      "sha256": "039857bb3b59def4778ac3b37e74eb2f48141cfd389494461fbee98ba6758f4c",
+      "source_path": ".github/skills/cli-exercise/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/internal/cli-exercise-evidence/SKILL.md",
+      "set": "held-back",
+      "sha256": "4289d8f090fddc979dada927ed76bcc543d1861be35f9795b437ad30ef5c1322",
+      "source_path": ".github/skills/cli-exercise/internal/cli-exercise-evidence/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/internal/cli-exercise-exact/SKILL.md",
+      "set": "held-back",
+      "sha256": "0c39e49e6cac7020f15aa91b268b20ce002a729312d6c13e95019d0df3c159ad",
+      "source_path": ".github/skills/cli-exercise/internal/cli-exercise-exact/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/internal/cli-exercise-explore/SKILL.md",
+      "set": "held-back",
+      "sha256": "bd673d958d917084687a979909d10c9a4956bf620904b628db26b6aaa25126a3",
+      "source_path": ".github/skills/cli-exercise/internal/cli-exercise-explore/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/internal/cli-exercise-preflight/SKILL.md",
+      "set": "held-back",
+      "sha256": "5edfa2db6979e2dd1655a8ea4e9cf65df49d0d8122d1d50ca2cdc7ce75d5d2ac",
+      "source_path": ".github/skills/cli-exercise/internal/cli-exercise-preflight/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/internal/cli-exercise-run/SKILL.md",
+      "set": "held-back",
+      "sha256": "6074bed45d2f90ed9d4246fd7276850b9b9b3f46d4e878fc4a6ff7aa31f1208b",
+      "source_path": ".github/skills/cli-exercise/internal/cli-exercise-run/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/controllers.md",
+      "set": "held-back",
+      "sha256": "da3b1b6b2d722fa80ff4c37145617a7607f5d33607ea72671274cd0fca14d6c5",
+      "source_path": ".github/skills/cli-exercise/references/controllers.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/examples.md",
+      "set": "held-back",
+      "sha256": "d62664d73f1b77301ae1f43668b80a51ab60a613914712d01e983e41eda2f255",
+      "source_path": ".github/skills/cli-exercise/references/examples.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/maintenance.md",
+      "set": "held-back",
+      "sha256": "49a6529388d8d7fead8510b90b613fc7122cccbc8d4cf50ec665708c1ce2b5d5",
+      "source_path": ".github/skills/cli-exercise/references/maintenance.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/prerequisites.md",
+      "set": "held-back",
+      "sha256": "78c1dfe522830af15f473266c67614d90f761ff97e8a95fd9c3c0e6e638f67ec",
+      "source_path": ".github/skills/cli-exercise/references/prerequisites.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/recording-sessions.md",
+      "set": "held-back",
+      "sha256": "1905bd96e85bf6e39db4bd0e7f2158a5f9f18e956a7cf47d0acf659f4a9ae150",
+      "source_path": ".github/skills/cli-exercise/references/recording-sessions.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/run-contract.md",
+      "set": "held-back",
+      "sha256": "259c47971b1f7b56386745867218868dd0fec62b23c4098f040382757b5d4311",
+      "source_path": ".github/skills/cli-exercise/references/run-contract.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/cli-exercise/references/runtime-interface.md",
+      "set": "held-back",
+      "sha256": "2f5ab6c9af189c68af18d364d9e24535bf32f236a032b96cc6616c06ca7d0e41",
+      "source_path": ".github/skills/cli-exercise/references/runtime-interface.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/code-review/SKILL.md",
+      "set": "held-back",
+      "sha256": "7f28b0c87da3170acfe93833ebad4349b7f2289fa026843baac7b0a40646d87b",
+      "source_path": ".github/skills/code-review/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/dependabot-triager/SKILL.md",
+      "set": "held-back",
+      "sha256": "5e3cdbdff8605525350661117322e631c2e9fcbcd1d5e824976d3dcd605e3aac",
+      "source_path": ".github/skills/dependabot-triager/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/ghmock/SKILL.md",
+      "set": "held-back",
+      "sha256": "a1624c654f68606ee127e8f0cc22026ee4198c373a33b9a56e1dc6d441f42916",
+      "source_path": ".github/skills/ghmock/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/repo-hillclimb/SKILL.md",
+      "set": "held-back",
+      "sha256": "30d018fe6815a5cc1b153521ce311a0dc3bc0bf6f36e24e7aef4c345683dfb6d",
+      "source_path": ".github/skills/repo-hillclimb/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/running-evals/SKILL.md",
+      "set": "held-back",
+      "sha256": "33bdc86fb3ed0dae797ac2390895a7e73154aa6081db4579fc42381acbd44994",
+      "source_path": ".github/skills/running-evals/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/running-evals/references/credentials.md",
+      "set": "held-back",
+      "sha256": "aecd522fe9c52980067d05e1499e3b3ebb6da27e6e8524f0a98e4f85bc6e77ef",
+      "source_path": ".github/skills/running-evals/references/credentials.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/running-evals/references/execution-modes.md",
+      "set": "held-back",
+      "sha256": "347fb36be89eba63d9dd75b12478918183884efb4e9335c88f3fa086d6058036",
+      "source_path": ".github/skills/running-evals/references/execution-modes.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/tech-debt-burndown/SKILL.md",
+      "set": "held-back",
+      "sha256": "fb258b6181a3c41eacd3996d24bfc8ad0e129ca707b94c46ec450dcb7b00236c",
+      "source_path": ".github/skills/tech-debt-burndown/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/vhs-demo/SKILL.md",
+      "set": "held-back",
+      "sha256": "acc03332ee6c84386c1ce64b280cde1a0b85c9c365953f82c3a8eb1d24193acb",
+      "source_path": ".github/skills/vhs-demo/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/writing-acceptance-tests/SKILL.md",
+      "set": "held-back",
+      "sha256": "e01cdb300a84472b128aaac548b5357ac2db52d31c4eacbaf16417f5368dc3b7",
+      "source_path": ".github/skills/writing-acceptance-tests/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/writing-evals/SKILL.md",
+      "set": "held-back",
+      "sha256": "0a1a2d6cba95637f0e2066af71078a43465d96bf798854efea9d819d7fe8d92a",
+      "source_path": ".github/skills/writing-evals/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/skills/writing-evals/references/design-notes.md",
+      "set": "held-back",
+      "sha256": "b2b883927e8cb2aa49ab784c8b02602b9d5e09c425cde155ccdabeefcc088b12",
+      "source_path": ".github/skills/writing-evals/references/design-notes.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/workflows/dependabot-triage.md",
+      "set": "held-back",
+      "sha256": "a32fea8d462604b575a61921300be9343cda3310e00346e8c0bb0cbfd210e8ed",
+      "source_path": ".github/workflows/dependabot-triage.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/workflows/issue-triage.md",
+      "set": "held-back",
+      "sha256": "f0facd28860a1c91571fab46bad94b810bf12f2061fee84d9ba9dbfec3f4f823",
+      "source_path": ".github/workflows/issue-triage.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/workflows/scripts/spam-detection/eval-instructions.md",
+      "set": "held-back",
+      "sha256": "97eb7cdd4cc2c9a6810252f1ae7b8cc0803260611e5b8f3db4f37d7e4de3a9e8",
+      "source_path": ".github/workflows/scripts/spam-detection/eval-instructions.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/workflows/shared/dependabot-triage-security.md",
+      "set": "held-back",
+      "sha256": "5449136ac449f4b54313720607f59050b6044f4b977877a49dcb4230b3c97e77",
+      "source_path": ".github/workflows/shared/dependabot-triage-security.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/.github/workflows/shared/spam-criteria.md",
+      "set": "held-back",
+      "sha256": "2341290085d8321ff29dfc7efd6b40d2e695a55a071a8e344d0f931fd112a4ca",
+      "source_path": ".github/workflows/shared/spam-criteria.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/AGENTS.md",
+      "set": "held-back",
+      "sha256": "6e235b0e6bb1841e994a18ed6074fd8202645b83b9195a0a254ef0c58e1e4104",
+      "source_path": "AGENTS.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/README.md",
+      "set": "held-back",
+      "sha256": "840224f6be5a70cae5bf32739de3e5995d8898e8d0ecd03ff53d281058493791",
+      "source_path": "README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/acceptance/README.md",
+      "set": "held-back",
+      "sha256": "4923462a86f53f75091fcaaa3023e7a314f7c8daf58ccb1ada58869652dd3288",
+      "source_path": "acceptance/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/README.md",
+      "set": "held-back",
+      "sha256": "50350dbc8fe53bdfe4b25591ec1fa5bb15153a732bde20558974098c44afa90b",
+      "source_path": "docs/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/api-and-hosts.md",
+      "set": "held-back",
+      "sha256": "e248df6eec28911e23a1a586afef374acb414317d48d72898b52a0e03eb460b0",
+      "source_path": "docs/api-and-hosts.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/api-host-test-harness.md",
+      "set": "held-back",
+      "sha256": "8ee2ccca8c3442aaa3d373ad9fdd218df8ff75e6eeb658af31912f9c0bd6b7b9",
+      "source_path": "docs/api-host-test-harness.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/api-host.md",
+      "set": "held-back",
+      "sha256": "cbbd621e31c76ee11dc34932fd7141c25d8fb9d1b6c2b4854eba60af74c773fa",
+      "source_path": "docs/api-host.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/codespaces.md",
+      "set": "held-back",
+      "sha256": "6a74b6ceef596f020ee9d904b88412f2fc6001faeb190b68b9503a8b77aa6cea",
+      "source_path": "docs/codespaces.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/command-development.md",
+      "set": "held-back",
+      "sha256": "6a078c39b8fcb438f39066cc24fb4ef38b58f8079f50622151a07f48561bd17a",
+      "source_path": "docs/command-development.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/command-line-syntax.md",
+      "set": "held-back",
+      "sha256": "7e82ec0d35b5f06ecbabaed0e83b05317570d24018e96abd827252cd703351d3",
+      "source_path": "docs/command-line-syntax.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/event-listen-preview.md",
+      "set": "held-back",
+      "sha256": "4ddda4ba91da7b61712b883d24b805e7d5ca63d221e8e7371df8d2f782cf8929",
+      "source_path": "docs/event-listen-preview.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/gh-vs-hub.md",
+      "set": "held-back",
+      "sha256": "d95917e620e2da4064cdfa665026624bb2b4c4ded73d4bae513181b95086f365",
+      "source_path": "docs/gh-vs-hub.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/install_linux.md",
+      "set": "held-back",
+      "sha256": "0c82a22fa9a76a466736acc0f4dbee4d0b5b4e25323107961111304a8f9e5ef8",
+      "source_path": "docs/install_linux.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/install_macos.md",
+      "set": "held-back",
+      "sha256": "18d40b561b31f1007c044a44b027728304e98d53e7608dbc7915428e24c40b12",
+      "source_path": "docs/install_macos.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/install_source.md",
+      "set": "held-back",
+      "sha256": "8c9f6435d80c3d8f3fc61828afb85196cff72e967b9091a89ca0a1ec4da35a24",
+      "source_path": "docs/install_source.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/install_windows.md",
+      "set": "held-back",
+      "sha256": "260380113cbbf697f6ff96e4dbac6f5fc8400551b31e5399fc0cac05a0decc59",
+      "source_path": "docs/install_windows.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/issue-triage.md",
+      "set": "held-back",
+      "sha256": "e9978ade5451342a76edcc171737f79f471cc27d74bb58cb74635cc86389f114",
+      "source_path": "docs/issue-triage.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/license-compliance.md",
+      "set": "held-back",
+      "sha256": "142f073ef027ad68ec88331bb6df44febacbfd85b25334232a159b047e0620ae",
+      "source_path": "docs/license-compliance.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/macos-keyring.md",
+      "set": "held-back",
+      "sha256": "58f81f56701fabb7e405b47874843342329bf7e5834018c8511ba21b31720678",
+      "source_path": "docs/macos-keyring.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/multiple-accounts.md",
+      "set": "held-back",
+      "sha256": "6e2caa34b4680fed97c628b115ab036d32a96272dbaf1d9e75895152f77eda11",
+      "source_path": "docs/multiple-accounts.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/primer/README.md",
+      "set": "held-back",
+      "sha256": "7e57b4ceb8c232aea6075aa3cce57761134b1b39781bc76e8956337e4bf646b6",
+      "source_path": "docs/primer/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/primer/components/README.md",
+      "set": "held-back",
+      "sha256": "c849e3140503ba923f760edb1801b8f02881911d013e40386016ec0146e6003e",
+      "source_path": "docs/primer/components/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/primer/foundations/README.md",
+      "set": "held-back",
+      "sha256": "2149015450a0040579cb76ce2c608a3800a382b18822e46ab3226894e220f5bc",
+      "source_path": "docs/primer/foundations/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/primer/getting-started/README.md",
+      "set": "held-back",
+      "sha256": "d28e4410055f0c8d277d8075ae3144f1b486d2b6e5f73740f7d0dfad685b57c9",
+      "source_path": "docs/primer/getting-started/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/project-layout.md",
+      "set": "held-back",
+      "sha256": "e4b3d67e9688a3967af929669277dac9b02277835157a58a272b9e8ebf46b20a",
+      "source_path": "docs/project-layout.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/release-process-deep-dive.md",
+      "set": "held-back",
+      "sha256": "c228d632ae642d616fb31238bbdc81119c329b3761cc8a4793affacf08b763a0",
+      "source_path": "docs/release-process-deep-dive.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/releasing.md",
+      "set": "held-back",
+      "sha256": "1bc3a85b8edc9cbf7176915de29410cbe5c4a7c582f5ca16ce65bebe635f9b78",
+      "source_path": "docs/releasing.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/source.md",
+      "set": "held-back",
+      "sha256": "ac46c3d230cfd16c3591111e7143963e165812e1daae490939fa538af3629847",
+      "source_path": "docs/source.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/testing.md",
+      "set": "held-back",
+      "sha256": "eb5e0516dbaea054169b84aca29aa16c1916ca5742a2d1d8cb95fc8e26674ea9",
+      "source_path": "docs/testing.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/triage.md",
+      "set": "held-back",
+      "sha256": "6ea16e6a975e237a2184b693c804a09ee486fb8d90bd7c727b26a83f27556bd6",
+      "source_path": "docs/triage.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/docs/working-with-us.md",
+      "set": "held-back",
+      "sha256": "3db5a34c179a32f8c53d35463e38682a172a0e2f67108958835f0ba1d5bf8e61",
+      "source_path": "docs/working-with-us.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/evals/README.md",
+      "set": "held-back",
+      "sha256": "3a9204adb93b72d328c30d0be6411ee9ec18b6af5402b6d9eb5e3fcf3eee3610",
+      "source_path": "evals/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/evals/running-evals.md",
+      "set": "held-back",
+      "sha256": "91cea84926aaa23527ff6f6839caf4885e9255ebdf46e564c75288d827a50914",
+      "source_path": "evals/running-evals.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/evals/suites/events/README.md",
+      "set": "held-back",
+      "sha256": "233d0f2beaad2bcb399e495b4200d8da5caeded9db2f117963c8c929ea2f3d00",
+      "source_path": "evals/suites/events/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/internal/attachments/testdata/references_expected.md",
+      "set": "held-back",
+      "sha256": "b89238f8b99f7dd3dfd93f3c7246564449c372aa7d974a259d88e07734370726",
+      "source_path": "internal/attachments/testdata/references_expected.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/internal/attachments/testdata/references_input.md",
+      "set": "held-back",
+      "sha256": "4774561c4c0d99659e8ff59c0d0e9fc43f5c3c9f70cadb7e30041f63c82c3bba",
+      "source_path": "internal/attachments/testdata/references_input.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/internal/codespaces/rpc/generate.md",
+      "set": "held-back",
+      "sha256": "a3c6d7c4594b5674083d3bc16360078b59f26a684974788e97b7a117edca73ed",
+      "source_path": "internal/codespaces/rpc/generate.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/pkg/cmd/issue/create/fixtures/repoWithNonLegacyIssueTemplates/.github/ISSUE_TEMPLATE/bug_report.md",
+      "set": "held-back",
+      "sha256": "269ce275bf32973b22ef34b8bc2bc622cf7731dfe1c6bbdc7943550c9a3fa9a7",
+      "source_path": "pkg/cmd/issue/create/fixtures/repoWithNonLegacyIssueTemplates/.github/ISSUE_TEMPLATE/bug_report.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/pkg/cmd/issue/create/fixtures/repoWithNonLegacyIssueTemplates/.github/ISSUE_TEMPLATE/enhancement.md",
+      "set": "held-back",
+      "sha256": "7a5acaafb1895bdd06e15877796b2177b4e5d5b5726e9e035a11ab62a66fb11b",
+      "source_path": "pkg/cmd/issue/create/fixtures/repoWithNonLegacyIssueTemplates/.github/ISSUE_TEMPLATE/enhancement.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/pkg/cmd/pr/create/fixtures/repoWithNonLegacyPRTemplates/.github/PULL_REQUEST_TEMPLATE/bug_fix.md",
+      "set": "held-back",
+      "sha256": "2a696cc5afee6bb8cdb67086c5fdbaadd6a9e324b549ef31cd39dc69d360d224",
+      "source_path": "pkg/cmd/pr/create/fixtures/repoWithNonLegacyPRTemplates/.github/PULL_REQUEST_TEMPLATE/bug_fix.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/script/api-host-gateway/README.md",
+      "set": "held-back",
+      "sha256": "fc8e156ccff04b802e97f8307ba21129b5c77172a04bb9caeb3668b4d1bcf3db",
+      "source_path": "script/api-host-gateway/README.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh-skill/SKILL.md",
+      "set": "held-back",
+      "sha256": "5771c04aee6bc7c19fd5d963a0d42549c8f90a4f3a7bb7ad2c9843861730f801",
+      "source_path": "skills/gh-skill/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/SKILL.md",
+      "set": "held-back",
+      "sha256": "91de1ff8e86fa6e991501adae113415219bcdf889f4818f4c36ee35a1c4fd296",
+      "source_path": "skills/gh/SKILL.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/attachments.md",
+      "set": "held-back",
+      "sha256": "6afcfe2dac229f85647044d74804e549dda91a49bcdf2c0876a8e4b1e0386202",
+      "source_path": "skills/gh/references/attachments.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/auth.md",
+      "set": "held-back",
+      "sha256": "1406df46c34bc863fb72e989392d40878dc7c4bd42d26a247d99f1412f60d08d",
+      "source_path": "skills/gh/references/auth.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/discussions.md",
+      "set": "held-back",
+      "sha256": "b1f225ec7ad3733ae66b4e345285d4910ac30d7ab538748754f7e2d000e07618",
+      "source_path": "skills/gh/references/discussions.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/events.md",
+      "set": "held-back",
+      "sha256": "e1623ebc1b2a7d811982d887cdc37095c4da1b4a7b8ba3171a631ec0202a72b8",
+      "source_path": "skills/gh/references/events.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/issue-artifacts.md",
+      "set": "held-back",
+      "sha256": "e67fe753ffa809ee9864b5b073b121614ee14460eddb32e9d6b5f098f19eb751",
+      "source_path": "skills/gh/references/issue-artifacts.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/issue-relationships.md",
+      "set": "held-back",
+      "sha256": "5d8f6ddef8e9a841b4620b3c1ad6f0a3a6bd1cd6f7b6b3cdd59ea04a9b8752ff",
+      "source_path": "skills/gh/references/issue-relationships.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/other-notes.md",
+      "set": "held-back",
+      "sha256": "a1b3eb2bea5faffe0f32ece3385f96e5d3f1413be73110c190c101bcd4fb6d08",
+      "source_path": "skills/gh/references/other-notes.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/output-and-api.md",
+      "set": "held-back",
+      "sha256": "47e58b37a7e5bd5b790dd22b5f3949ad0b9ab938a333d50eafa37cc3747a2134",
+      "source_path": "skills/gh/references/output-and-api.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/reading-files.md",
+      "set": "held-back",
+      "sha256": "c8dd5ed112fdc45cc20017db1e822074f2b3f73af1eaa5e6162dfc5e1829accc",
+      "source_path": "skills/gh/references/reading-files.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "path": ".agent/real-files/held-back/markdown/cli/skills/gh/references/search.md",
+      "set": "held-back",
+      "sha256": "6db58dc35488af29fef05bfd3e953c127aa08719cd9c397a3bf8eceb31a30ded",
+      "source_path": "skills/gh/references/search.md",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/CONTRIBUTING.md",
+      "set": "held-back",
+      "sha256": "a938665964aad68373146efa38252bd5ad997fd71bbe4a7eb2de02de3210e4fc",
+      "source_path": "CONTRIBUTING.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/README.md",
+      "set": "held-back",
+      "sha256": "46cf6024fc50fca19117e869cdbaa750edfb6586e28bc9ecfe5e3517dbd15c26",
+      "source_path": "README.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/about/contributing.md",
+      "set": "held-back",
+      "sha256": "e6872f1e4c41a31120d8fefbdaa4be9f6cef9ed0331bb45044a8fe0d4f131f82",
+      "source_path": "docs/about/contributing.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/about/license.md",
+      "set": "held-back",
+      "sha256": "9263c69ea49f938516831e56f7f62372d67004b1a74648a0b59b13aacf40a701",
+      "source_path": "docs/about/license.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/about/release-notes.md",
+      "set": "held-back",
+      "sha256": "bef5bffed63dfea1be5e6f086864166a84fb0e3f33eeb80b0bc28533e3c75d81",
+      "source_path": "docs/about/release-notes.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/dev-guide/README.md",
+      "set": "held-back",
+      "sha256": "365859997540c07679c46dffd2c1b065dcdeeea61de0bb979a2d862481edb279",
+      "source_path": "docs/dev-guide/README.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/dev-guide/api.md",
+      "set": "held-back",
+      "sha256": "6437c0b4f048512bf2d4f0ba864f9dd5c18120b79ab1f3cd054f47850942f454",
+      "source_path": "docs/dev-guide/api.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/dev-guide/plugins.md",
+      "set": "held-back",
+      "sha256": "c6f985b10e432c31fdbca36ee9f569b2b860dcee1c94be1847257325f546b97b",
+      "source_path": "docs/dev-guide/plugins.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/dev-guide/themes.md",
+      "set": "held-back",
+      "sha256": "d5699d1699fad81cfbf918c90da24c22292bfa3b47bdbdd0a7e0d84e3ebd0674",
+      "source_path": "docs/dev-guide/themes.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/dev-guide/translations.md",
+      "set": "held-back",
+      "sha256": "1bbcf58f2c09248a64a9a16a29271c9609f235452257d8d6f95aaf944fa37665",
+      "source_path": "docs/dev-guide/translations.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/getting-started.md",
+      "set": "held-back",
+      "sha256": "ae84eec620f2648c7e6ee7f19d9a75bda390a97e029b347028e1dfe9e06ed944",
+      "source_path": "docs/getting-started.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/index.md",
+      "set": "held-back",
+      "sha256": "937e7fd0cb40463b99e7929230b11df754b6c15274ae8da5706fdd666750748a",
+      "source_path": "docs/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/README.md",
+      "set": "held-back",
+      "sha256": "0c64f3b74b9abf96cf53b829495d3c2735749ff2f6dda30f5d8e35a837ed8cde",
+      "source_path": "docs/user-guide/README.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/choosing-your-theme.md",
+      "set": "held-back",
+      "sha256": "dbbb1744f875c313a53e1e53884e54c73a3b514dd33667e4dd4336f6101f91fa",
+      "source_path": "docs/user-guide/choosing-your-theme.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/cli.md",
+      "set": "held-back",
+      "sha256": "660c9d2faff0244070496332c9966958d0325ad89daec0424c8b3ea66ab02a9f",
+      "source_path": "docs/user-guide/cli.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/configuration.md",
+      "set": "held-back",
+      "sha256": "18ef4f7e72a22b07130a8daa42be00fec836b748419b83d3bd035266e0e6e4fb",
+      "source_path": "docs/user-guide/configuration.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/customizing-your-theme.md",
+      "set": "held-back",
+      "sha256": "df97ab2b1bc3b515818a1d1af8bb39d73625cc7af58aba2ab31848c619d2593c",
+      "source_path": "docs/user-guide/customizing-your-theme.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/deploying-your-docs.md",
+      "set": "held-back",
+      "sha256": "f18c58d56a1e4b0cf5ebf5b6d55f4985af544b63803deae305a5f8ba1fffb390",
+      "source_path": "docs/user-guide/deploying-your-docs.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/installation.md",
+      "set": "held-back",
+      "sha256": "bf3520a6736e9f34a2f759e805c48d73db873639d4192e613aeea4b48989da7f",
+      "source_path": "docs/user-guide/installation.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/localizing-your-theme.md",
+      "set": "held-back",
+      "sha256": "095c69dca5cae8c36514f2e3aa0ad1311b47c73ab94ae7f6dffa84d591ec572d",
+      "source_path": "docs/user-guide/localizing-your-theme.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/docs/user-guide/writing-your-docs.md",
+      "set": "held-back",
+      "sha256": "a6b69d1318ae84455bae021b6655b71274f29c19ba43d021d872d100b7b38cba",
+      "source_path": "docs/user-guide/writing-your-docs.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/complicated_config/documentation/index.md",
+      "set": "held-back",
+      "sha256": "39555647abed78141dd8240205059e5be4754e8e04080cda42cda328b7803454",
+      "source_path": "mkdocs/tests/integration/complicated_config/documentation/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/minimal/docs/testing.md",
+      "set": "held-back",
+      "sha256": "720d5e4186eb85c1bffad45b0c170ad0a37d5b960a2d2ee4b03a7ca448412c0b",
+      "source_path": "mkdocs/tests/integration/minimal/docs/testing.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/index.md",
+      "set": "held-back",
+      "sha256": "df0a4faed971116c359da24551e943039603d104c33e649eeb1e19ac10d6630f",
+      "source_path": "mkdocs/tests/integration/subpages/docs/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/metadata.md",
+      "set": "held-back",
+      "sha256": "bd2189fa33e74214643cf9196d721fcfe6c527e5205af818f24076d79d80354e",
+      "source_path": "mkdocs/tests/integration/subpages/docs/metadata.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/non-index.md",
+      "set": "held-back",
+      "sha256": "86f0d86b81a11d7a8038f6919e18111f441978d463f68b2841b5287bbe7c8a6f",
+      "source_path": "mkdocs/tests/integration/subpages/docs/non-index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/page-title.md",
+      "set": "held-back",
+      "sha256": "8d9fa0a5c4ff04162a5b77816fce4340a3f48a33174998a00cc017499738614e",
+      "source_path": "mkdocs/tests/integration/subpages/docs/page-title.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/pageTitle.md",
+      "set": "held-back",
+      "sha256": "8d9fa0a5c4ff04162a5b77816fce4340a3f48a33174998a00cc017499738614e",
+      "source_path": "mkdocs/tests/integration/subpages/docs/pageTitle.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/sub1/index.md",
+      "set": "held-back",
+      "sha256": "a0be358770b2d3a94edcf20d4ad2f30929580d4052cafb99e4963114780dd123",
+      "source_path": "mkdocs/tests/integration/subpages/docs/sub1/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/sub1/non-index.md",
+      "set": "held-back",
+      "sha256": "a0be358770b2d3a94edcf20d4ad2f30929580d4052cafb99e4963114780dd123",
+      "source_path": "mkdocs/tests/integration/subpages/docs/sub1/non-index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/sub1/sub1a/index.md",
+      "set": "held-back",
+      "sha256": "2e7dd51aedc453459026e9df8fe9799874efc635afa0b5d7ad7b59271b942b3d",
+      "source_path": "mkdocs/tests/integration/subpages/docs/sub1/sub1a/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/sub1/sub1a/non-index.md",
+      "set": "held-back",
+      "sha256": "2e7dd51aedc453459026e9df8fe9799874efc635afa0b5d7ad7b59271b942b3d",
+      "source_path": "mkdocs/tests/integration/subpages/docs/sub1/sub1a/non-index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/sub2/index.md",
+      "set": "held-back",
+      "sha256": "3ef7f91a76215e77007e62374e8ef0ce5fdc32bd24d551d5fa2e57eec167634c",
+      "source_path": "mkdocs/tests/integration/subpages/docs/sub2/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/subpages/docs/sub2/non-index.md",
+      "set": "held-back",
+      "sha256": "3ef7f91a76215e77007e62374e8ef0ce5fdc32bd24d551d5fa2e57eec167634c",
+      "source_path": "mkdocs/tests/integration/subpages/docs/sub2/non-index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/unicode/docs/index.md",
+      "set": "held-back",
+      "sha256": "1771b260835f79c2551254262b54a2ae3f91eb91aaf7fc2d89c74d81e164b36a",
+      "source_path": "mkdocs/tests/integration/unicode/docs/index.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/unicode/docs/\u00dcbersicht.md",
+      "set": "held-back",
+      "sha256": "7be7a61fb8a9accac77a3a7c42f7df392d4588f96d710584f62d762b5624b1c1",
+      "source_path": "mkdocs/tests/integration/unicode/docs/\u00dcbersicht.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "path": ".agent/real-files/held-back/markdown/mkdocs/mkdocs/tests/integration/unicode/docs/\u266a.md",
+      "set": "held-back",
+      "sha256": "bf34be45551165dce708451fc011094c407ac0f8064983fa04cac9e81890f4a0",
+      "source_path": "mkdocs/tests/integration/unicode/docs/\u266a.md",
+      "url": "https://github.com/mkdocs/mkdocs"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/ADVANCED.md",
+      "set": "proxy",
+      "sha256": "2130ea59c603683450c6021c7bdde553f83f533a868d7f8998c1d471245917e3",
+      "source_path": "ADVANCED.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/BUILD.md",
+      "set": "proxy",
+      "sha256": "d99a9d8881b693dc9a6c7f711438f2145edab10793a5aa58b5b914d09e0186a7",
+      "source_path": "BUILD.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/CHANGELOG.md",
+      "set": "proxy",
+      "sha256": "942e803ee3db1e9109313f39dd6d097f0a884609ed80a4e25d6db0c6f0be3391",
+      "source_path": "CHANGELOG.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/README-VIM.md",
+      "set": "proxy",
+      "sha256": "4711fd8727edbc0a558617fb37e79a0dff03b1c07c46041befe3035f469a8bc2",
+      "source_path": "README-VIM.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/README.md",
+      "set": "proxy",
+      "sha256": "53052b14f266a31befe7a9a3594525400261323c9f963b92d4c3146101ee5fd7",
+      "source_path": "README.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/RELEASE.md",
+      "set": "proxy",
+      "sha256": "bfcebcddd5c2da5d53088acd92778ac31d663707bf1279830fc12579c0834f96",
+      "source_path": "RELEASE.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/SECURITY.md",
+      "set": "proxy",
+      "sha256": "009018f58ff72254ebc93f7d55cbe86b98345dabf0fbbac41ac0e818fa1ba8d3",
+      "source_path": "SECURITY.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "path": ".agent/real-files/proxy/markdown/fzf/src/algo/SIMD.md",
+      "set": "proxy",
+      "sha256": "2fbc25c552c95972051dc5df9d013a83b17c8d23a7060f1a24e2129b5855205f",
+      "source_path": "src/algo/SIMD.md",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/.github/CONTRIBUTING.md",
+      "set": "proxy",
+      "sha256": "d14351421ff5c763363d6da428d109850d5cfcc1b3c2e21cf511f543bb5c40ff",
+      "source_path": ".github/CONTRIBUTING.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/.github/ISSUE_TEMPLATE/1-issue.md",
+      "set": "proxy",
+      "sha256": "e85e71b7a10977930883def2bed8fa3e1ec0370d0ea260f65e766c5481ca0e18",
+      "source_path": ".github/ISSUE_TEMPLATE/1-issue.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/.github/PULL_REQUEST_TEMPLATE.md",
+      "set": "proxy",
+      "sha256": "88792e9535ae1f2a085dbcf1459b949c8fcf61fc03b3e2ebdc1c7ddc85f5ed07",
+      "source_path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/CHANGELOG.md",
+      "set": "proxy",
+      "sha256": "57a6010928be5dc3a4b18a51a1c9a9c01ae6aafd4db3a1c57a9ba8dbde2cdd5d",
+      "source_path": "CHANGELOG.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/LICENSE.md",
+      "set": "proxy",
+      "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d",
+      "source_path": "LICENSE.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/README.md",
+      "set": "proxy",
+      "sha256": "d58f476c1273c9c06c978467c6596620d3840ea8c99ba9d32300ab3286f0e0c3",
+      "source_path": "README.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/authentication.md",
+      "set": "proxy",
+      "sha256": "490c0393f5af1bdcf70ed5dc6e296d75f4a4035d1916f2262102de61c623dc04",
+      "source_path": "docs/advanced/authentication.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/clients.md",
+      "set": "proxy",
+      "sha256": "fdbd23682e9e97b4b7362a45ce6e452980ccd529940ee3f8766f2b81858371d0",
+      "source_path": "docs/advanced/clients.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/event-hooks.md",
+      "set": "proxy",
+      "sha256": "96d292f95b3412c54f7f862fd38a569b0efb2bd51a6cacdd5b391072262b9558",
+      "source_path": "docs/advanced/event-hooks.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/extensions.md",
+      "set": "proxy",
+      "sha256": "b0fb02059b00203114478faa48a808fd16a8b004e6c50cab672a7d63ee6c496f",
+      "source_path": "docs/advanced/extensions.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/proxies.md",
+      "set": "proxy",
+      "sha256": "38f3be3b3babe015f9b9878c8ed207144e860a572b5c1dbf8eb7924d4a738960",
+      "source_path": "docs/advanced/proxies.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/resource-limits.md",
+      "set": "proxy",
+      "sha256": "48463dfbcc09e28b174cf07695a937119da537436dc534421b64dcca7a024559",
+      "source_path": "docs/advanced/resource-limits.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/ssl.md",
+      "set": "proxy",
+      "sha256": "be16dfabdcdb5b1bd1081cf3302d232a22dc71065785d146ea202ac4a8fac591",
+      "source_path": "docs/advanced/ssl.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/text-encodings.md",
+      "set": "proxy",
+      "sha256": "6810e718430df5676d2102cbc35ea3388f2c0fb442f8162bf9548c9596f741cc",
+      "source_path": "docs/advanced/text-encodings.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/timeouts.md",
+      "set": "proxy",
+      "sha256": "48959a587ecc6430f9051ab1b1c76fcebc3f3e95ec01199281aab813a2dcfaa1",
+      "source_path": "docs/advanced/timeouts.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/advanced/transports.md",
+      "set": "proxy",
+      "sha256": "55648dd15c551f151f538aa79c8d2934bb581528d85bcc0fe3d810ac4a5ca382",
+      "source_path": "docs/advanced/transports.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/api.md",
+      "set": "proxy",
+      "sha256": "1a06eb7913abdafce110b6373e6c838b65c73b25113bbafdde68c224d0e95759",
+      "source_path": "docs/api.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/async.md",
+      "set": "proxy",
+      "sha256": "b0722b05e5b8aad6b2518fda345907092a5d4f11c337d50242f7a0a03e739e5b",
+      "source_path": "docs/async.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/code_of_conduct.md",
+      "set": "proxy",
+      "sha256": "711021e871cb55ba15ae4fc040e404e5edece35f649fcbe517126382e7e4f30f",
+      "source_path": "docs/code_of_conduct.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/compatibility.md",
+      "set": "proxy",
+      "sha256": "2a9b79a4c0fcf9f8b765e0e45792dd72114ea845ef11ad353a3582227eebf218",
+      "source_path": "docs/compatibility.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/contributing.md",
+      "set": "proxy",
+      "sha256": "88182650dd83fc38ac39de2fa8cadbee937ff72afdbdd7d4721f4e84aef2f520",
+      "source_path": "docs/contributing.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/environment_variables.md",
+      "set": "proxy",
+      "sha256": "1eba9a41026ed8058802f50b4036685c205717690fcdc8b9588698671fafedaa",
+      "source_path": "docs/environment_variables.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/exceptions.md",
+      "set": "proxy",
+      "sha256": "5e59ac5575373f359c45b8685cfb5813ba8d3a834052c7c0427789b32722324f",
+      "source_path": "docs/exceptions.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/http2.md",
+      "set": "proxy",
+      "sha256": "51010101b5aff566dcdfdf94cb5e0ef644caf5411b84749753a9da79d28caaf7",
+      "source_path": "docs/http2.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/index.md",
+      "set": "proxy",
+      "sha256": "00d2d9161b50c16430085c4567b6a8f20def7195fd5f04cb84738c44f1aebaf5",
+      "source_path": "docs/index.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/logging.md",
+      "set": "proxy",
+      "sha256": "45fa8302ac520253fd178e45d266c5e8557adce887b39ddb3aefb2ec6ef365a9",
+      "source_path": "docs/logging.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/quickstart.md",
+      "set": "proxy",
+      "sha256": "c911c7def119041a4ad2b436548eacc00a825ee5cb5c234b85a8e04c8da64811",
+      "source_path": "docs/quickstart.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/third_party_packages.md",
+      "set": "proxy",
+      "sha256": "607d99b1826bcc78b9b2cc8859d3d3c311d461cfbde142063d80bfd8af10bf21",
+      "source_path": "docs/third_party_packages.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/httpx/docs/troubleshooting.md",
+      "set": "proxy",
+      "sha256": "3a9f68c58a03575ac88ce94da22d2f7c93d2e88df54e7f9be1061ca6fafd3c96",
+      "source_path": "docs/troubleshooting.md",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/.github/ISSUE_TEMPLATE/1-issue.md",
+      "set": "proxy",
+      "sha256": "2ad3540ceaef7047b77dee0f26a9a6dc97df3b84107b9b55c7d983555572b48b",
+      "source_path": ".github/ISSUE_TEMPLATE/1-issue.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/.github/pull_request_template.md",
+      "set": "proxy",
+      "sha256": "5fc7d38c0a4cc3767091098e0e4c522c774075282ee15096c9b025e0cb65b7a7",
+      "source_path": ".github/pull_request_template.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/AGENTS.md",
+      "set": "proxy",
+      "sha256": "79bb5bdd5102cd102c72de35e6c7faf9d388aa108a4af5058721e7128637d0f5",
+      "source_path": "AGENTS.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/AI_POLICY.md",
+      "set": "proxy",
+      "sha256": "709b181a931f80f2a79c2234ffeee29c5dc493ac26d1bf79aeb00b8098e35c29",
+      "source_path": "AI_POLICY.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/CHANGELOG.md",
+      "set": "proxy",
+      "sha256": "68dc2dfcd4eb74546cef0b8449ecea97e8bbe3f1066cb65a7dd3d82880eb8cf5",
+      "source_path": "CHANGELOG.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/LICENSE.md",
+      "set": "proxy",
+      "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf",
+      "source_path": "LICENSE.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/README.md",
+      "set": "proxy",
+      "sha256": "da0b8434d7924b2cf637187360afb35f105c46e81a3f1f680b0ef0c33d045c3f",
+      "source_path": "README.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/benchmarks/README.md",
+      "set": "proxy",
+      "sha256": "0b44b82310e31926e3c5ae5afde20730fc812b0d33eeb714d5f8ddc637678bf2",
+      "source_path": "benchmarks/README.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/applications.md",
+      "set": "proxy",
+      "sha256": "8553bf1c241803e311e5a0b8364e0066b12e03fa4c0270f4250d5e6216414209",
+      "source_path": "docs/applications.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/authentication.md",
+      "set": "proxy",
+      "sha256": "91d50113af0ae64a7d1fdaf6f675d01c8dce4b9129fc814cfa15e2deb41acfe2",
+      "source_path": "docs/authentication.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/background.md",
+      "set": "proxy",
+      "sha256": "3eb68687c155138ad363b69ee482dc3b900d43358304ae609f7adca508b54707",
+      "source_path": "docs/background.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/config.md",
+      "set": "proxy",
+      "sha256": "f2ba1e88d28c0f0e6d444a4f3d67f66234987f70827896c0fa89d8a7666b1a44",
+      "source_path": "docs/config.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/contributing.md",
+      "set": "proxy",
+      "sha256": "d6efbed30afee5ab3e54078a2b38f03b9b1ba79a3d20d8041a89a94fc23fafd6",
+      "source_path": "docs/contributing.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/database.md",
+      "set": "proxy",
+      "sha256": "ed3fab676f2491b606f1fa8841c2bb25b3d7772dbbf4ed588d95af3d0821196b",
+      "source_path": "docs/database.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/early-hints.md",
+      "set": "proxy",
+      "sha256": "4a0ff34b8b518aec6c84853c543fcb8ef728b975a4457821b6a0845413111dff",
+      "source_path": "docs/early-hints.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/endpoints.md",
+      "set": "proxy",
+      "sha256": "aecafc61cd30e32ae639a29123e8a19fa4134d0ce77024efb0e5f5f5995c3f77",
+      "source_path": "docs/endpoints.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/exceptions.md",
+      "set": "proxy",
+      "sha256": "b7b1d5dd686d51d6cc05fd0052b417f3e8a8d67a38781817eaf489b7e4a18471",
+      "source_path": "docs/exceptions.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/graphql.md",
+      "set": "proxy",
+      "sha256": "94b430f9e982f342d8e4c34e9f257b4e9b5e4c18de44fae07af8460e94e529f4",
+      "source_path": "docs/graphql.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/index.md",
+      "set": "proxy",
+      "sha256": "d0937e52bd809036b8b40e0df07c9472126278b95c3b80a25301de357ded04e3",
+      "source_path": "docs/index.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/lifespan.md",
+      "set": "proxy",
+      "sha256": "d554d0fe95ba3fdf8eb32efb80b8d71c31ae22a1b83d4a51f8c4c21de81dc61d",
+      "source_path": "docs/lifespan.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/middleware.md",
+      "set": "proxy",
+      "sha256": "98ecc02ed69f00898a079abbeb576a2711726fe6e5c9cfd19450cac1907af8a7",
+      "source_path": "docs/middleware.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/requests.md",
+      "set": "proxy",
+      "sha256": "f37eff2c2a382eee10ae3cecb8a179fadb46a27a023c252d6fe7df3e117478bc",
+      "source_path": "docs/requests.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/responses.md",
+      "set": "proxy",
+      "sha256": "86af8e09f3b60e51f37454a857ba22bd72d5f89aba27d6f830680866950dc42d",
+      "source_path": "docs/responses.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/routing.md",
+      "set": "proxy",
+      "sha256": "769b851c50f6377c36602864cb621adb98068cebb4bbe2ca035ded0049d4193d",
+      "source_path": "docs/routing.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/schemas.md",
+      "set": "proxy",
+      "sha256": "39f325f335a6244fa8005247b9b04012e3515c90dedd6d86d6c242c013473009",
+      "source_path": "docs/schemas.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/server-push.md",
+      "set": "proxy",
+      "sha256": "3eb2c499599e6594a9a60b3ac7f3e62d6a266fad766326a16fb41ec2470ec961",
+      "source_path": "docs/server-push.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/staticfiles.md",
+      "set": "proxy",
+      "sha256": "b2a493fe43dc87dc35f4fdc02ada39c13d87da60942bf9f8f2cb5e3cba006499",
+      "source_path": "docs/staticfiles.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/templates.md",
+      "set": "proxy",
+      "sha256": "0f97ec70950b4f352b3381f03c4a6138df21bfe83880a6fd0adb8a5e561c335e",
+      "source_path": "docs/templates.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/testclient.md",
+      "set": "proxy",
+      "sha256": "252d676724a84d2c6f9769f331592decfa87e9fb8efe0e4d95449dcf98e74d6c",
+      "source_path": "docs/testclient.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/third-party-packages.md",
+      "set": "proxy",
+      "sha256": "4ed1165fb71105b5c4bd411adb23ef8a9a63bd65951c6eb01b5196c29db0fa12",
+      "source_path": "docs/third-party-packages.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/threadpool.md",
+      "set": "proxy",
+      "sha256": "a1d376a2c89530b53175fa960dd684f1467bab5968eafce5bf20500455bdf85b",
+      "source_path": "docs/threadpool.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/docs/websockets.md",
+      "set": "proxy",
+      "sha256": "37fe2f5a14b60a481430e5fce7b9d8d57967857f0cedf2adb5bb222e58e6aa7e",
+      "source_path": "docs/websockets.md",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "path": ".agent/real-files/proxy/markdown/starlette/scripts/README.md",
+      "set": "proxy",
+      "sha256": "a94486d6e489d9f75b1450c2bb94da8320c0272e9d657b358429581825374196",
+      "source_path": "scripts/README.md",
+      "url": "https://github.com/encode/starlette"
+    }
+  ],
+  "repositories": [
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "licence": "BSD-3-Clause",
+      "name": "encode/httpx",
+      "paths": "docs/**/*.md",
+      "set": "proxy",
+      "source": "repo-httpx",
+      "url": "https://github.com/encode/httpx"
+    },
+    {
+      "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+      "licence": "BSD-3-Clause",
+      "name": "encode/starlette",
+      "paths": "docs/*.md",
+      "set": "proxy",
+      "source": "repo-starlette",
+      "url": "https://github.com/encode/starlette"
+    },
+    {
+      "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+      "licence": "MIT",
+      "name": "junegunn/fzf",
+      "paths": "*.md",
+      "set": "proxy",
+      "source": "repo-fzf",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+      "licence": "MIT",
+      "name": "cli/cli",
+      "paths": "docs/*.md",
+      "set": "held-back",
+      "source": "repo-gh-cli",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+      "licence": "BSD-2-Clause",
+      "name": "mkdocs/mkdocs",
+      "paths": "docs/**/*.md",
+      "set": "held-back",
+      "source": "repo-mkdocs",
+      "url": "https://github.com/mkdocs/mkdocs"
+    }
+  ]
+}

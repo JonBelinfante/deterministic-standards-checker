@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records, from fetch-tool readings.
+Source: https://api.github.com/repos/encode/starlette (also /commits?per_page=1 and /contents/docs of the same repository). Retrieved 2026-12-17.
+
+- Default branch main; licence BSD-3-Clause; not archived; last push 2026-12-17.
+- Latest commit on main: 2cbdcfb54fa54032862ba05df12b2921c897118b (2026-12-17).
+- docs/ holds 24 .md files at its top level (applications, authentication, routing, responses, middleware and others).
+- Same organisation (encode) as httpx.

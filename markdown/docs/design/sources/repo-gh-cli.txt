@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records, from fetch-tool readings.
+Source: https://api.github.com/repos/cli/cli (also /commits?per_page=1 and /contents/docs of the same repository). Retrieved 2026-12-17.
+
+- Default branch trunk; licence MIT; not archived; last push 2026-12-16. The repository is large (about 85 MB), but only its Markdown is proposed.
+- Latest commit on trunk: 2f28d66fec4786d7e0fe6e549407932b73435b81 (2026-12-16).
+- docs/ holds 24 .md files (install, releasing, testing, triage, project-layout and others) and a docs/primer/ folder.

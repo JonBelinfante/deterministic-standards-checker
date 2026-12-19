@@ -15,6 +15,7 @@ body:
         - Bash
         - Docker Compose
         - Dockerfile
+        - Markdown
     validations:
       required: true
   - type: input

@@ -1,0 +1,14 @@
+1	Lines end in LF only: CR line endings fail once, on line 1 (C1, C7).	lf_only	cr_only_endings
+2	No CR appears before an LF.	lf_only	crlf
+3	No CR appears alone, inside a line.	lf_only	cr_alone
+4	No CR appears anywhere in the file, inside a fenced code block too.	lf_only	cr_in_fenced_code
+5	Text that names a CR, as `\r` or `&#13;`, is not a CR.	escaped_cr_text	crlf
+6	Once per file, at the first CR (C7).	lf_only	first_cr_only
+7	The line of the first CR is counted by LF only (C1).	lf_only	mixed_endings
+8	A CR as the first byte of the file is at 1:1.	lf_only	cr_first_byte
+9	A CR as the last byte of the file, with no LF after it, fails.	lf_only	cr_last_byte
+10	In a UTF-8 file the column counts code points (C2).	lf_only	code_point_column
+11	A file that is not UTF-8 is still judged by FILE-002 (FILE-001 text, A7).	not_utf8_lf	not_utf8_crlf
+12	Not UTF-8: each byte before the first CR is one column (Jon, 17 Dec 2026).	not_utf8_lf	not_utf8_byte_column
+13	A byte order mark is as if absent: it is not counted in the column (C2).	bom_lf	bom_crlf
+14	Not UTF-8 but starting EF BB BF: the mark is not counted (Jon, 17 Dec).	not_utf8_lf	not_utf8_bom_column

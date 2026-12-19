@@ -1,0 +1,12 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading; nothing is quoted.
+Source: https://google.github.io/styleguide/docguide/style.html (Google documentation guide, Markdown style). Retrieved 2026-12-17. The page shows no date and names no licence; see google-styleguide-licence.
+
+Headings: use ATX headings, not underlined (setext) ones, which are harder to maintain. One level-1 heading as the title; other headings start at level 2. Headings should have unique, descriptive names because anchors come from their text. A space after the hashes and blank lines around headings.
+Lists: the guide prefers real numbers in ordered lists over repeated "1."; nested lists and wrapped text are indented by 4 spaces.
+Code: fenced code blocks with a declared language; avoid indented code blocks. Backticks for commands, file names and similar.
+Line length: wrap at 80 characters, except links, tables, headings and code blocks.
+Trailing whitespace: none; a blank line starts a paragraph; a trailing backslash for a line break, sparingly.
+Links: short; avoid relative paths that climb into other directories; descriptive link text rather than "here", "link" or a bare URL; reference links for long URLs.
+Images: sparingly, always with descriptive alternative text.
+Tables: only for two-dimensional data meant to be scanned.
+HTML: prefer standard Markdown to HTML workarounds, for portability.

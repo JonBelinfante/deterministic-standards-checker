@@ -1,0 +1,20 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading.
+Source: https://spec.commonmark.org/changelog.txt (CommonMark spec changelog). Retrieved 2026-12-17.
+
+The changelog lists versions up to 0.31.2 without dates (dates are on the index page).
+
+Changes in 0.30 that touch syntax (others are wording, examples and tooling):
+- Reworded the start condition of type 7 HTML blocks; added textarea to the literal HTML block tags; removed restrictions on HTML declarations.
+- Removed an outdated restriction on list items.
+- Clarified whitespace, line ending, Unicode punctuation, link destination and link title wording; added a definition of ASCII control characters.
+- Revised the description of the emphasis parsing algorithm.
+
+Changes in 0.31 that touch syntax:
+- Added symbols (the Unicode S categories) to the definition of Unicode punctuation, which changes which delimiter runs can open or close emphasis.
+- Added "search" to the known HTML block element names, and removed "source" as an HTML block start condition.
+- Removed a restriction on inline HTML comments, to match the HTML specification.
+- Renamed "compact" reference links to "collapsed".
+
+0.31.1 and 0.31.2: no syntax changes; 0.31.2 fixed a packaging fault in the date of spec.txt.
+
+Reading: between 0.29 and 0.31.2 the changes that alter what a document means are confined to HTML blocks, inline HTML comments and the Unicode punctuation used by emphasis.

@@ -21,7 +21,7 @@ Version 1.2.0 · Bash standard version 9 · constitution version 1 · Python 3.9
 
 Run from this folder (`bash/`), with the source tree or with the single file.
 
-```
+```bash
 python3 -m bashcheck check --root DIR [--config FILE] [--format text|json] [--trail FILE] FILE...
 python3 -m bashcheck rules [--format text|json]
 python3 -m bashcheck explain [--format text|json] RULE-ID
@@ -43,7 +43,7 @@ python3 -m bashcheck version
 **The single file.** Download it with its checksum. Set `v` to a version from the
 [Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (Bash tags are `vX.Y.Z`):
 
-```
+```bash
 v=X.Y.Z   # put the version here, for example 1.2.3
 base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/v$v
 curl -fLO "$base/bashcheck.pyz" -O "$base/bashcheck.pyz.sha256"
@@ -53,7 +53,7 @@ python3 -I bashcheck.pyz check --root DIR FILE...
 
 Or build it from a clone, in `bash/`. The `dist/` folder is not in git:
 
-```
+```bash
 make py-build           # writes dist/bashcheck.pyz and dist/bashcheck.pyz.sha256
 python3 dist/bashcheck.pyz check --root DIR FILE...
 ```
@@ -72,19 +72,19 @@ The checker file is built, never committed to git. The folder `dist/` is not tra
 
 **Build** (writes `dist/plugin/`, a marketplace holding the plugin):
 
-```
+```bash
 make plugin-build
 ```
 
 **Try it without installing**, for one session:
 
-```
+```bash
 claude --plugin-dir dist/plugin/bash-standard
 ```
 
 **Deploy to `$HOME` with one command.** `claude` must be on your PATH (for the macOS command-line install, see the Claude Code documentation). From this folder:
 
-```
+```bash
 make plugin-install
 ```
 
@@ -92,7 +92,7 @@ It builds the plugin and its marketplace into `$HOME/.claude/local-marketplaces/
 
 **Deploy to `$HOME` by hand.** This builds the plugin into `$HOME/.claude/local-marketplaces/bashcheck` (or the folder you name), then you add it once in Claude Code:
 
-```
+```bash
 python3 -B -m tools.build_plugin --install
 claude plugin marketplace add "$HOME/.claude/local-marketplaces/bashcheck"
 claude plugin install bash-standard@bashcheck
@@ -106,7 +106,7 @@ Inside a session the same steps are `/plugin marketplace add ...` and `/plugin i
 
 **Install the GitHub CLI.** `gh` is a dependency of `tools/release.py` only. The checker, the plugin and the tests do not need it. Install it once, then log in once:
 
-```
+```bash
 brew install gh                  # macOS (Homebrew)
 sudo apt install gh              # Debian and Ubuntu, if your release has it; otherwise follow https://github.com/cli/cli#installation
 winget install --id GitHub.cli   # Windows
@@ -118,7 +118,7 @@ The login needs permission to create releases on the repository (the default `re
 
 **Release.** A release is a git tag plus a GitHub Release holding the built files. The files are not in git. They are in no commit, `git clone` does not download them, and they add nothing to the clone size. GitHub stores them on the project's Releases page, beside the git repository. They are still on the project page, and whoever can open the project can open its Releases. The whole process, in order, is in [docs/releasing.md](docs/releasing.md). In short, raise the version with `make bump VERSION=X.Y.Z`, commit and push, and then `make release` publishes it. The bump changes every place that states the version, the CHANGELOG and a release record, all or nothing. It does not commit. Each release carries a pack, `release-pack-X.Y.Z.md` and `comfort-trail-X.Y.Z.jsonl`, besides the checker and the plugin. It needs Python 3.9 or later, `git`, `make` and the GitHub CLI `gh`, logged in (see **Install the GitHub CLI** below). Run it from this folder, on a clean `main` that is pushed, with the version already raised by `make bump` (every place that states it must equal the tag without its `v`; `make versions` checks):
 
-```
+```bash
 make release TAG=vX.Y.Z DRY=--dry-run       # every check, test and build; no tag, no push, no release
 make release TAG=vX.Y.Z                     # the same, then tag, push the tag and create the GitHub Release
 python3 -B -m tools.release --tag vX.Y.Z --install-plugin    # and also install the plugin into $HOME
@@ -135,7 +135,7 @@ The tool does these steps in order and stops at the first failure. It checks tha
 
 **Use it from a terminal**, without Claude:
 
-```
+```bash
 python3 "$HOME/.claude/local-marketplaces/bashcheck/bash-standard/bin/check.py" --plan script.sh
 ```
 
@@ -195,7 +195,7 @@ The decisions are [023](docs/decisions/023-runtime-library.md) (the library, rel
 
 `gh` (the GitHub CLI) is needed only to cut a release, and Docker only for the portability runs on other systems. The CI workflows install the three tools above (`.github/workflows/ci.yml` and `release.yml`). **A missing tool skips its tests on your machine, with the reason, and fails them in CI.** GitHub sets `CI=true`. `tests/helpers.py` (`need`) turns the skip into a failure, so a green pipeline never means a check was skipped. With all three installed the suite has no skip.
 
-```
+```bash
 make py-test      # every Python test (about a minute)
 make py-test-log  # the same, with each test named; the output is also kept in logs/py-test-<UTC time>.log (not in git)
 make py-run       # check the reference scripts: must report no findings

@@ -50,7 +50,7 @@ The weakest link is step 3, because a person decides what the clauses are (secti
 
 ## 2. Golden tests (the specification)
 
-```
+```text
 python/testdata/golden/PYT-DOC-001/
   clauses.txt               # clause identifier, text, passing sample, failing sample
   pass/documented.py

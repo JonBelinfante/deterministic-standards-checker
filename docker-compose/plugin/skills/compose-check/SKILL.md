@@ -9,7 +9,7 @@ The checker is a single file, `bin/composecheck.pyz`, run through a wrapper that
 
 ## Run it
 
-```
+```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan compose.yaml [more.yaml ...]
 ```
 

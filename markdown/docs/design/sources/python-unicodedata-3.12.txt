@@ -1,0 +1,5 @@
+Kind: quoted sentence as returned by a fetch tool, with a one-line summary.
+Source: https://docs.python.org/3.12/library/unicodedata.html. Retrieved 2026-12-17.
+
+"The data contained in this database is compiled from the UCD version 15.0.0."
+Summary: on Python 3.12, unicodedata follows Unicode 15.0.0.

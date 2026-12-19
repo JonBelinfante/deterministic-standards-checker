@@ -1,0 +1,6 @@
+# Count lines
+
+Install
+-------
+
+## Use

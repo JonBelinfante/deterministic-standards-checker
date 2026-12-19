@@ -1,0 +1,15 @@
+{
+  "pass/empty.md": "",
+  "pass/feff_mid_file.md": "61efbbbf620a",
+  "fail/double_bom.md": "efbbbfefbbbf610a",
+  "fail/latin1.md": "636166e90a",
+  "fail/latin1_later_line.md": "23204e6f7465730a0a636166e90a",
+  "fail/latin1_two_lines.md": "636166e90a6e61ef76650a",
+  "fail/lone_continuation.md": "61800a",
+  "fail/truncated_at_end.md": "61e282",
+  "fail/encoded_surrogate.md": "61eda0800a",
+  "fail/utf16le.md": "fffe61000a00",
+  "fail/bom.md": "efbbbf23204e6f7465730a",
+  "fail/bom_only.md": "efbbbf",
+  "fail/bom_and_latin1.md": "efbbbf636166e90a"
+}

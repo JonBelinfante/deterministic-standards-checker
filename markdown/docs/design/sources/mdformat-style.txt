@@ -1,0 +1,11 @@
+Kind: summary of the page in the researcher's words, from a fetch tool's reading.
+Source: https://raw.githubusercontent.com/hukkin/mdformat/master/docs/users/style.md (mdformat style). Retrieved 2026-12-17.
+
+- Headings: ATX only; setext headings are rewritten as ATX.
+- Bullet lists: "-" as the marker; consecutive bullet lists alternate "-" and "*".
+- Ordered lists: "." as the delimiter (consecutive lists alternate "." and ")"); by default every item is numbered 1, so inserting an item renumbers nothing; consecutive numbering is an option.
+- Code blocks: fenced only; indented code blocks are rewritten as fenced, because fences carry an info string. Fence character not stated.
+- Thematic break: a line of 70 underscores.
+- Line wrapping: kept as written by default; can be removed or set to a width.
+- Hard line breaks: a trailing backslash, not two spaces.
+- A document ends with exactly one newline, unless it is empty.

@@ -39,7 +39,7 @@ Version 1.0, 16 November 2026 (all phases built; see section 7). Earlier, versio
 
 ## 2. Dependency overview
 
-```
+```text
 Phase 0 tooling ──────────────┐
 Phase 1 parser  ──┬───────────┤
                   │           ▼

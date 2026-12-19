@@ -353,7 +353,7 @@ There are 16 keyword classes; the four groups above are the modules of `schema/k
 
 A rule reports where and what. The orchestrator adds the reason and the fix from the catalogue:
 
-```
+```text
 bad.yaml:6:17  CMP-SECRET-005  (P1, P2, P7)
   Found: `PASSWORD` must be a path under /run/secrets/, not a literal, a reference or no value
   Why: A secret in a compose file is in version control; a secret in `.env` or the host environment is inherited by every process and shown by `docker inspect`. A file under `/run/secrets/` is mounted read-only into that container only.

@@ -1,0 +1,228 @@
+{
+  "sources": [
+    {
+      "file": "markdown/docs/design/sources/cmark-readme.txt",
+      "id": "cmark-readme",
+      "retrieved": "2026-12-17",
+      "sha256": "5ee3c5ecbc55fb856b84b9d5c2ffcd71006226919d8c8bd632f0ae9b9a0ce2a7",
+      "size": 630,
+      "url": "https://raw.githubusercontent.com/commonmark/cmark/master/README.md"
+    },
+    {
+      "file": "markdown/docs/design/sources/cmark-release.txt",
+      "id": "cmark-release",
+      "retrieved": "2026-12-17",
+      "sha256": "83279dbbadfd59d3f98901eac066a2c9f7f63cd0bb583706a9132a9a45b172c6",
+      "size": 336,
+      "url": "https://api.github.com/repos/commonmark/cmark/releases/latest"
+    },
+    {
+      "file": "markdown/docs/design/sources/cmark-tags.txt",
+      "id": "cmark-tags",
+      "retrieved": "2026-12-17",
+      "sha256": "750b18089aee38afd5e1caa2bfc6db3033f1edc89cb3a0f9a6e0ffe739d892b4",
+      "size": 359,
+      "url": "https://api.github.com/repos/commonmark/cmark/tags?per_page=3"
+    },
+    {
+      "file": "markdown/docs/design/sources/commonmark-changelog.txt",
+      "id": "commonmark-changelog",
+      "retrieved": "2026-12-17",
+      "sha256": "d6654364a5a270e1a0ee5a40563111786df89d124a38c203ad356d2bd3135a40",
+      "size": 1450,
+      "url": "https://spec.commonmark.org/changelog.txt"
+    },
+    {
+      "file": "markdown/docs/design/sources/commonmark-spec-0.31.2.txt",
+      "id": "commonmark-spec-0.31.2",
+      "retrieved": "2026-12-17",
+      "sha256": "6096b286d6db6781062731a18051d6b48d651a261164d71290a0c29783bb09cb",
+      "size": 2719,
+      "url": "https://spec.commonmark.org/0.31.2/"
+    },
+    {
+      "file": "markdown/docs/design/sources/commonmark-spec-licence.txt",
+      "id": "commonmark-spec-licence",
+      "retrieved": "2026-12-17",
+      "sha256": "dc1e24e6f4a65f32164cddd315c6c4fe2d6b4b13e7a40e2229c287de6150c741",
+      "size": 922,
+      "url": "https://api.github.com/repos/commonmark/commonmark-spec/license"
+    },
+    {
+      "file": "markdown/docs/design/sources/commonmark-spec-readme.txt",
+      "id": "commonmark-spec-readme",
+      "retrieved": "2026-12-17",
+      "sha256": "0cf68272c20723c683cf144688827830c31ecbc579c58dc78758af81136e98a6",
+      "size": 837,
+      "url": "https://raw.githubusercontent.com/commonmark/commonmark-spec/master/README.md"
+    },
+    {
+      "file": "markdown/docs/design/sources/commonmark-spec-tags.txt",
+      "id": "commonmark-spec-tags",
+      "retrieved": "2026-12-17",
+      "sha256": "7f0492c782daaf90fc2bc75bbb6ce3aba48e2b08e304477836c806fc184142d8",
+      "size": 369,
+      "url": "https://api.github.com/repos/commonmark/commonmark-spec/tags?per_page=3"
+    },
+    {
+      "file": "markdown/docs/design/sources/commonmark-versions.txt",
+      "id": "commonmark-versions",
+      "retrieved": "2026-12-17",
+      "sha256": "b2b048efed1ee3fdd535ccdd9b97b07d25e29364d866431b1387cda9b185356b",
+      "size": 587,
+      "url": "https://spec.commonmark.org/"
+    },
+    {
+      "file": "markdown/docs/design/sources/gfm-spec.txt",
+      "id": "gfm-spec",
+      "retrieved": "2026-12-17",
+      "sha256": "d6b6e0ba04c6fbd8a8c9691cf25b7bd85c960f700d0011db149bcfbd28867c9e",
+      "size": 644,
+      "url": "https://github.github.com/gfm/"
+    },
+    {
+      "file": "markdown/docs/design/sources/google-docguide-style.txt",
+      "id": "google-docguide-style",
+      "retrieved": "2026-12-17",
+      "sha256": "e06ce131e9b98f70d8246ff41a41e13d441777e37ffb3aafc5ba08e7bf6db7a4",
+      "size": 1414,
+      "url": "https://google.github.io/styleguide/docguide/style.html"
+    },
+    {
+      "file": "markdown/docs/design/sources/google-styleguide-licence.txt",
+      "id": "google-styleguide-licence",
+      "retrieved": "2026-12-17",
+      "sha256": "cdfba7bb82617783715a196963c13b3f41a8067cd1552849dea4481a80fb9856",
+      "size": 491,
+      "url": "https://api.github.com/repos/google/styleguide/license"
+    },
+    {
+      "file": "markdown/docs/design/sources/markdownlint-licence.txt",
+      "id": "markdownlint-licence",
+      "retrieved": "2026-12-17",
+      "sha256": "531bed92054483bee7bd1e4cb01c87cf2dfd3a0037f13ed46fcef22ece9edbd3",
+      "size": 242,
+      "url": "https://api.github.com/repos/DavidAnson/markdownlint/license"
+    },
+    {
+      "file": "markdown/docs/design/sources/markdownlint-readme.txt",
+      "id": "markdownlint-readme",
+      "retrieved": "2026-12-17",
+      "sha256": "c79fe8a74bd382e2b0785fb12cd564379e55c179275ead905d27465abe30db90",
+      "size": 900,
+      "url": "https://raw.githubusercontent.com/DavidAnson/markdownlint/main/README.md"
+    },
+    {
+      "file": "markdown/docs/design/sources/markdownlint-rules.txt",
+      "id": "markdownlint-rules",
+      "retrieved": "2026-12-17",
+      "sha256": "c8c03d0ed8bea03a056e84fe59f40a77bb1cd1573d5f611c237545de407c7a57",
+      "size": 2063,
+      "url": "https://raw.githubusercontent.com/DavidAnson/markdownlint/main/doc/Rules.md"
+    },
+    {
+      "file": "markdown/docs/design/sources/markdownlint-tags.txt",
+      "id": "markdownlint-tags",
+      "retrieved": "2026-12-17",
+      "sha256": "73a1d59ba2479f16b82e00ab006e30ed80693bc71f2616e63637d48a0933a831",
+      "size": 454,
+      "url": "https://api.github.com/repos/DavidAnson/markdownlint/tags?per_page=3"
+    },
+    {
+      "file": "markdown/docs/design/sources/mdformat-licence.txt",
+      "id": "mdformat-licence",
+      "retrieved": "2026-12-17",
+      "sha256": "211868cd0ef1bc78895c93f33d9b7c4e2165ba5b48aa6c6906a6477a100df721",
+      "size": 220,
+      "url": "https://api.github.com/repos/hukkin/mdformat/license"
+    },
+    {
+      "file": "markdown/docs/design/sources/mdformat-readme.txt",
+      "id": "mdformat-readme",
+      "retrieved": "2026-12-17",
+      "sha256": "96e354b6d34ac09dde036fa33231ccf74b91b6a0dff516a14a036f720d28483a",
+      "size": 926,
+      "url": "https://raw.githubusercontent.com/hukkin/mdformat/master/README.md"
+    },
+    {
+      "file": "markdown/docs/design/sources/mdformat-style.txt",
+      "id": "mdformat-style",
+      "retrieved": "2026-12-17",
+      "sha256": "72c65608aba6459118f4e46157e9fbe34956e1839fce957825606a095469334a",
+      "size": 929,
+      "url": "https://raw.githubusercontent.com/hukkin/mdformat/master/docs/users/style.md"
+    },
+    {
+      "file": "markdown/docs/design/sources/python-markup-modules.txt",
+      "id": "python-markup-modules",
+      "retrieved": "2026-12-17",
+      "sha256": "2df77d1be2e337468245fd053b4ab818a191f2808b30439b9fc2cd0889c15ca7",
+      "size": 474,
+      "url": "https://docs.python.org/3/library/markup.html"
+    },
+    {
+      "file": "markdown/docs/design/sources/python-unicodedata-3.12.txt",
+      "id": "python-unicodedata-3.12",
+      "retrieved": "2026-12-17",
+      "sha256": "1cf3b6c4495ec7cd13332b82974037bcaab139652ed98e64bc9f3b90c685b4a1",
+      "size": 302,
+      "url": "https://docs.python.org/3.12/library/unicodedata.html"
+    },
+    {
+      "file": "markdown/docs/design/sources/python-unicodedata-3.14.txt",
+      "id": "python-unicodedata-3.14",
+      "retrieved": "2026-12-17",
+      "sha256": "299a90eaf4026a52e12b674ff4ccf5761a924f8a24713973547cf8ba946ade90",
+      "size": 302,
+      "url": "https://docs.python.org/3.14/library/unicodedata.html"
+    },
+    {
+      "file": "markdown/docs/design/sources/python-unicodedata-3.9.txt",
+      "id": "python-unicodedata-3.9",
+      "retrieved": "2026-12-17",
+      "sha256": "4064a33ef7b5b3b3bd7edc88998affb921587b0f0f110bd790f2c60aa7f62b0d",
+      "size": 355,
+      "url": "https://docs.python.org/3.9/library/unicodedata.html"
+    },
+    {
+      "file": "markdown/docs/design/sources/repo-fzf.txt",
+      "id": "repo-fzf",
+      "retrieved": "2026-12-17",
+      "sha256": "0d82a90846ac593f95d8f460bf03fd7bace061af1a35cf5d514e2346771c40a8",
+      "size": 525,
+      "url": "https://api.github.com/repos/junegunn/fzf"
+    },
+    {
+      "file": "markdown/docs/design/sources/repo-gh-cli.txt",
+      "id": "repo-gh-cli",
+      "retrieved": "2026-12-17",
+      "sha256": "e1a41ebc5671e9b73d5d67f73039676a932bd4f89a95e7d1dfa8a8411b53407f",
+      "size": 604,
+      "url": "https://api.github.com/repos/cli/cli"
+    },
+    {
+      "file": "markdown/docs/design/sources/repo-httpx.txt",
+      "id": "repo-httpx",
+      "retrieved": "2026-12-17",
+      "sha256": "a9e2929b194f26523b71a4138b06e657e26045f1f5fcf70ea736c148714353a1",
+      "size": 715,
+      "url": "https://api.github.com/repos/encode/httpx"
+    },
+    {
+      "file": "markdown/docs/design/sources/repo-mkdocs.txt",
+      "id": "repo-mkdocs",
+      "retrieved": "2026-12-17",
+      "sha256": "af07a05c7ce5ff88d1a9282efde194776af2bcd0d0b4c103275874cd07bc8f9b",
+      "size": 633,
+      "url": "https://api.github.com/repos/mkdocs/mkdocs"
+    },
+    {
+      "file": "markdown/docs/design/sources/repo-starlette.txt",
+      "id": "repo-starlette",
+      "retrieved": "2026-12-17",
+      "sha256": "1e311dcee63579c0f636a6388e92dc2d0ea2eb7e5897a5f72a32ed200c19b009",
+      "size": 585,
+      "url": "https://api.github.com/repos/encode/starlette"
+    }
+  ]
+}

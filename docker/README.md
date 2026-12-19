@@ -20,7 +20,7 @@ Python 3.9 or later. No other tool is needed at run time.
 **Download** the single file and its checksum. Set `v` to the version you want, from the
 [Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (tags `dockerfile-vX.Y.Z`):
 
-```
+```bash
 v=X.Y.Z   # put the version here, for example 1.2.3
 base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/dockerfile-v$v
 curl -fLO "$base/dockerfilecheck.pyz" -O "$base/dockerfilecheck.pyz.sha256"
@@ -39,7 +39,7 @@ From any other folder, give the full path, for example `python3 -I /path/to/dete
 
 **Run it:**
 
-```
+```bash
 python3 -I dockerfilecheck.pyz check --root DIR FILE...
 python3 -I dockerfilecheck.pyz check --root DIR --format json FILE...
 python3 -I dockerfilecheck.pyz rules

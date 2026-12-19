@@ -136,6 +136,25 @@ PYTHON_RENAMED: dict[str, str] = {}
 PYTHON_MODULES = (BUMP_VERSION, RELEASE, RELEASE_PACK)
 DEFINITIONS = (ast.FunctionDef, ast.ClassDef)
 
+# The Markdown copy is the Python copy with the flavour's names changed.
+# Every definition of these modules must be the same code once the names
+# are set aside, unless it is written down here with its reason:
+# (module, function) -> reason.
+RELEASE_COMMON = "release_common.py"
+RELEASE_TEXT = "release_text.py"
+MARKDOWN_MODULES = (BUMP_VERSION, RELEASE, RELEASE_CHECK, RELEASE_COMMON,
+                    RELEASE_PACK, RELEASE_TEXT)
+MARKDOWN_NAMES = re.compile(
+    r"pythoncheck | markdowncheck | python-v | markdown-v | python | markdown",
+    re.IGNORECASE | re.VERBOSE,
+)
+MARKDOWN_PAIR = {
+    (RELEASE_CHECK, MAIN): (
+        "The reference files of Python are .py files; those of Markdown "
+        "are .md files."
+    ),
+}
+
 
 def has_docstring(node: ast.AST) -> bool:
     """Say whether a definition starts with a docstring.
@@ -344,3 +363,38 @@ class ThePythonCopy(unittest.TestCase):
             sorted(set(PYTHON_RENAMED) - used), [],
             "the Python copy has it now: remove the entry from "
             "PYTHON_RENAMED")
+
+
+def markdown_definitions(flavour: str, module: str) -> dict[str, str]:
+    """Normalise a module for the Python and Markdown comparison.
+
+    Args:
+        flavour: The flavour's folder.
+        module: The file name.
+
+    Returns:
+        The code of each definition, with both flavours' names replaced
+        by one word, by name.
+    """
+    found = definitions(ROOT / flavour / "tools" / module)
+    return {name: MARKDOWN_NAMES.sub("FLAVOUR", code)
+            for name, code in found.items()}
+
+
+class TheMarkdownCopy(unittest.TestCase):
+    def test_the_markdown_copy_is_the_python_copy_with_its_own_names(self):
+        found: set[tuple[str, str]] = set()
+        for module in MARKDOWN_MODULES:
+            python = markdown_definitions("python", module)
+            markdown = markdown_definitions("markdown", module)
+            self.assertEqual(set(python), set(markdown), module)
+            found |= {(module, name) for name in python
+                      if python[name] != markdown[name]}
+        self.assertEqual(
+            sorted(found - set(MARKDOWN_PAIR)), [],
+            "drift: make the same change in both copies, or add the "
+            "reason to MARKDOWN_PAIR")
+        self.assertEqual(
+            sorted(set(MARKDOWN_PAIR) - found), [],
+            "these copies are now the same: remove the entry from "
+            "MARKDOWN_PAIR")

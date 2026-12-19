@@ -1,0 +1,24 @@
+1	No tab character appears in text.	spaces_only	tab_in_text
+2	A tab that indents a line fails: it makes an indented code block.	spaces_only	tab_indented_code
+3	A tab after a list marker fails.	spaces_only	tab_after_list_marker
+4	A tab alone on a line fails.	spaces_only	tab_alone_on_line
+5	A tab in the content of a backtick fence passes; one after the block fails.	fenced_backtick	tab_after_fence_block
+6	A tab in the content of a tilde fence passes.	fenced_tilde	tab_after_fence_block
+7	An unclosed fence runs to the end of its container: a tab in it passes.	fenced_unclosed	tab_after_fence_block
+8	The opening fence is not content: a tab in its info string fails.	fenced_backtick	tab_in_info_string
+9	The closing fence is not content: a tab after it fails.	fenced_backtick	tab_after_closing_fence
+10	An indented code block is not a fenced code block.	fenced_backtick	tab_in_indented_code
+11	A code span is not a fenced code block.	fenced_backtick	tab_in_code_span
+12	An HTML block is not a fenced code block.	fenced_backtick	tab_in_html_block
+13	A fence indented by a tab is an indented code block, not a fence.	fenced_backtick	tab_indented_fence
+14	A fence indented three spaces is a fence; four spaces is indented code.	fenced_three_space_indent	four_space_fence
+15	A tab split by a fence's indentation and its content fails (Jon, 17 Dec).	fenced_one_space_indent	split_fence_indent
+16	A tab split by a block quote marker and content fails (Jon, 17 Dec).	fenced_in_quote	split_quote_marker
+17	A tab wholly in the content of a fence inside a list item passes.	fenced_in_list	tab_after_list_marker
+18	A tab that is wholly list-item indentation inside a fence is not content.	fenced_in_list	tab_as_list_indent
+19	A tab split by list-item indentation and fence content fails (Jon, 17 Dec).	fenced_in_list	split_list_indent
+20	Once per line, at the line's first tab (C8).	spaces_only	two_tabs_one_line
+21	Each line with a tab is a finding of its own (C8).	spaces_only	tabs_on_two_lines
+22	The column counts code points (C2).	spaces_only	utf8_tab
+23	A byte order mark is as if absent, for fences and for columns (C2).	bom_fenced	bom_tab
+24	A file that is not UTF-8 is not judged by FILE-003 (FILE-001 text, A7).	not_utf8_tab	utf8_tab

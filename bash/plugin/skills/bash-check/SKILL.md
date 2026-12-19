@@ -9,7 +9,7 @@ The checker is a single file, `bin/bashcheck.pyz`, run through a wrapper that fi
 
 ## Run it
 
-```
+```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan path/to/script.sh [more.sh ...]
 ```
 

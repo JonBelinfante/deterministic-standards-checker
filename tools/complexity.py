@@ -50,7 +50,7 @@ BASELINE = ROOT / "tools" / "complexity-baseline.json"
 FOLDERS = [
     "bash/bashcheck", "bash/tools", "docker-compose/composecheck",
     "docker-compose/tools", "docker/dockerfilecheck", "docker/tools",
-    "tools", "vendor/python_code_coverage_check/covtrace",
+    "tools", "vendor/python_code_coverage_check/covtrace", ".claude/hooks",
 ]
 SKIP = {"__pycache__", "tests"}
 CASE = getattr(ast, "match_case", None)  # Python 3.10 and later

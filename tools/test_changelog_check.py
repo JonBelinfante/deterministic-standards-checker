@@ -46,6 +46,13 @@ class TheRule(unittest.TestCase):
         self.assertEqual([line.split(":")[0] for line in found], ["python"])
         self.assertEqual(check.problems([PYTHON_GOLDEN, PYTHON_LOG]), [])
 
+    def test_the_markdown_flavour_has_its_own_changelog(self):
+        golden = f"markdown/{GOLDEN}/MKD-FILE-003/fail/a.md"
+        found = check.problems([golden, BASH_LOG])
+        self.assertEqual([line.split(":")[0] for line in found], ["markdown"])
+        self.assertEqual(
+            check.problems([golden, "markdown/CHANGELOG.md"]), [])
+
     def test_a_flavour_whose_name_starts_like_another_is_not_confused(self):
         changed = [f"docker-compose/{GOLDEN}/y", "docker-compose/CHANGELOG.md"]
         self.assertEqual(check.problems(changed), [])

@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records, from fetch-tool readings.
+Source: https://api.github.com/repos/junegunn/fzf (also /commits?per_page=1 and /contents/ of the same repository). Retrieved 2026-12-17.
+
+- Default branch master; licence MIT; not archived; last push 2026-12-17.
+- Latest commit on master: 22bf713b9a5bfebcb22c37125ee4672b1e125310 (2026-12-17).
+- Top-level .md files: ADVANCED.md, BUILD.md, CHANGELOG.md, README-VIM.md, README.md, RELEASE.md, SECURITY.md.

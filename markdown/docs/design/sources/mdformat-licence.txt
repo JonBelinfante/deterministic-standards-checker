@@ -1,0 +1,4 @@
+Kind: summary in the researcher's words of GitHub's licence record, from a fetch tool's reading.
+Source: https://api.github.com/repos/hukkin/mdformat/license. Retrieved 2026-12-17.
+
+- SPDX identifier: MIT (MIT License).

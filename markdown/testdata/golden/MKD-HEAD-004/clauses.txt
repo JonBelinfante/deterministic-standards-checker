@@ -1,0 +1,14 @@
+1	No two headings of the same level under the same parent heading have the same heading text	distinct-siblings	repeated-sibling
+2	Each repeat after the first heading of that text is reported	three-distinct-siblings	three-repeats
+3	Headings of the same text under different parents are allowed; a deeper heading between two siblings does not part them	same-text-different-parents	deeper-heading-between-siblings
+4	Headings of the same text at different levels are allowed	same-text-different-level	repeated-deeper-sibling
+5	The text is compared with no change of letter case	differ-in-case	repeated-with-case
+6	Headings with no parent heading share no parent	no-parent-distinct	no-parent-repeat
+7	The closing # characters of an ATX heading are not part of its text; a # inside the text is	hash-inside-text	closing-hashes
+8	The spaces around an ATX heading's text are removed; spaces inside it are kept	inner-spaces-differ	extra-space-after-hashes
+9	The text is compared exactly as written, emphasis markers included	emphasis-differs	repeated-emphasis
+10	A setext heading and an ATX heading of the same level are compared alike	setext-distinct	setext-and-atx-repeat
+11	A heading inside a block quote counts	quoted-distinct	quoted-repeat
+12	Trailing spaces on an inner line of a setext heading of several lines are part of its text	setext-inner-trailing-spaces	setext-multi-line-repeat
+13	The leading indentation of a setext heading's first line is not part of its text	indented-setext-distinct	indented-setext-repeat
+14	A # line inside a fenced code block is not a heading	repeat-in-fence	repeat-after-fence

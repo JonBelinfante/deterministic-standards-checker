@@ -6,10 +6,10 @@ Usage:
     python3 tools/ship_release.py --flavour FLAVOUR --version X.Y.Z
         [--first] [--dry-run] [--no-install]
 
-The flavour is bash, docker-compose, docker or python. Run it from
-anywhere in the repository, on a clean `main` level with origin/main.
-The steps each stop the whole run when they fail. Nothing is tagged
-before the last two:
+The flavour is bash, docker-compose, docker, markdown or python. Run
+it from anywhere in the repository, on a clean `main` level with
+origin/main. The steps each stop the whole run when they fail. Nothing
+is tagged before the last two:
 
 1. A branch `release/<tag>` and `make bump`. With `--first` it is the
    first release, which keeps the version.
@@ -70,6 +70,8 @@ FLAVOURS = {
                        "docker-compose-release.yml", "Compose"),
     "docker": ("docker", "dockerfile-v", "dockerfile-release.yml",
                "Dockerfile"),
+    "markdown": ("markdown", "markdown-v", "markdown-release.yml",
+                 "Markdown"),
     "python": ("python", "python-v", "python-release.yml", "Python"),
 }
 

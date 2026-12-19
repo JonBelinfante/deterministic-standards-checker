@@ -1,0 +1,70 @@
+{
+  "bash": {
+    "folder": "bash",
+    "interpreter": "python3",
+    "kind_pattern": "# script-kind:",
+    "package": "bashcheck",
+    "plugin": "bash-standard",
+    "release_workflow": "release.yml",
+    "rule_prefix": "BSH-",
+    "rule_scope_keys": ["profile", "table", "tiers"],
+    "sample_suffixes": [".sh"],
+    "tag_prefix": "v",
+    "test_workflow": "ci.yml",
+    "positions": true,
+    "title": "Bash"
+  },
+  "docker-compose": {
+    "folder": "docker-compose",
+    "interpreter": "python3",
+    "kind_pattern": "# compose-kind:",
+    "package": "composecheck",
+    "plugin": "compose-standard",
+    "release_workflow": "docker-compose-release.yml",
+    "rule_prefix": "CMP-",
+    "rule_scope_keys": ["profile", "table", "tiers"],
+    "sample_suffixes": [".yaml"],
+    "tag_prefix": "compose-v",
+    "test_workflow": "docker-compose-test.yml",
+    "positions": false,
+    "title": "Compose"
+  },
+  "dockerfile": {
+    "folder": "docker",
+    "interpreter": "python3",
+    "kind_pattern": null,
+    "package": "dockerfilecheck",
+    "plugin": "dockerfile-standard",
+    "release_workflow": "dockerfile-release.yml",
+    "rule_prefix": "DKF-",
+    "rule_scope_keys": ["table", "targets"],
+    "sample_suffixes": [".Dockerfile"],
+    "tag_prefix": "dockerfile-v",
+    "test_workflow": "dockerfile-test.yml",
+    "positions": false,
+    "title": "Dockerfile"
+  },
+  "markdown": {
+    "folder": "markdown", "package": "markdowncheck", "interpreter": "python3.12",
+    "rule_prefix": "MKD-", "rule_scope_keys": [],
+    "sample_suffixes": [".md"], "kind_pattern": null,
+    "positions": true, "title": "Markdown",
+    "plugin": "markdown-standard", "tag_prefix": "markdown-v",
+    "test_workflow": "markdown-test.yml", "release_workflow": "markdown-release.yml"
+  },
+  "python": {
+    "folder": "python",
+    "interpreter": "python3.12",
+    "kind_pattern": "# python-kind:",
+    "package": "pythoncheck",
+    "plugin": "python-standard",
+    "release_workflow": "python-release.yml",
+    "rule_prefix": "PYT-",
+    "rule_scope_keys": ["profiles"],
+    "sample_suffixes": [".py"],
+    "tag_prefix": "python-v",
+    "test_workflow": "python-test.yml",
+    "positions": true,
+    "title": "Python"
+  }
+}

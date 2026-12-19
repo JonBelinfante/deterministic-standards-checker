@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's licence record, from a fetch tool's reading.
+Source: https://api.github.com/repos/google/styleguide/license. Retrieved 2026-12-17.
+
+- GitHub reports no SPDX identifier (NOASSERTION, "Other"), file LICENSE.
+- The decoded file begins "Creative Commons Legal Code, Attribution 3.0 Unported", that is, CC BY 3.0.
+- The researcher treats the licence as unclear until a person confirms it, because GitHub's record and the file disagree in form.

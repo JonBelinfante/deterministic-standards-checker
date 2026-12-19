@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+# python-kind: script
+"""Run one rule's golden samples and show how each differs.
+
+Usage:
+    python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID
+        [--root DIR]
+
+With --root, the checker and samples of another checkout are used, such
+as an agent's worktree.
+
+The flavour's checker is run as a separate process on the rule's samples
+and only that rule's findings are compared. Where the flavour records
+positions, a sample passes when its findings are at the recorded lines
+and columns. Otherwise it passes when the rule fires on a failing sample
+and stays silent on a passing one.
+
+Exit codes:
+    0  every sample gave its recorded result.
+    1  at least one sample did not.
+    2  an unknown flavour or rule, or a rule with no samples.
+    3  the checker could not give an answer.
+"""
+
+from __future__ import annotations
+
+__all__ = ["main", "results"]
+
+import argparse
+from collections import Counter
+from collections.abc import Sequence
+import json
+from pathlib import Path
+import sys
+
+from tools.agent_tools import common, golden
+
+ROOT = Path(__file__).resolve().parents[2]
+ENCODING = "utf-8"
+EXIT_OK = 0
+EXIT_FAILED = 1
+EXIT_USAGE = 2
+EXIT_CANNOT = 3
+ANSWERED = (0, 1)
+SECONDS = 600
+MAX_SHOWN = 500
+FAIL = "fail"
+SAMPLE = "sample"
+RULE = "rule"
+PASSED = "passed"
+ENV_SUFFIX = ".env"
+
+
+def _tier_limited(root: Path, flavour: common.Flavour, rule: str) -> bool:
+    path = root / flavour.folder / flavour.package / "data" / "rules.json"
+    rules = json.loads(path.read_text(encoding=ENCODING))["rules"]
+    entries = [entry for entry in rules if entry["id"] == rule]
+    if not entries:
+        message = f"{rule} is not in the flavour's rules.json"
+        raise common.UsageError(message)
+    return entries[0].get("tiers", "all") != "all"
+
+
+def _groups(found: list[golden.Sample]) -> list[list[golden.Sample]]:
+    # A sample with an env file beside it needs a run of its own.
+    plain = [item for item in found if not _env_of(item).is_file()]
+    alone = [[item] for item in found if _env_of(item).is_file()]
+    return ([plain] if plain else []) + alone
+
+
+def _env_of(sample: golden.Sample) -> Path:
+    return sample.path.with_suffix(ENV_SUFFIX)
+
+
+def _command(
+    flavour: common.Flavour, folder: Path, group: list[golden.Sample]
+) -> list[str]:
+    command = [flavour.interpreter, "-B", "-m", flavour.package, "check",
+               "--root", str(folder), "--format", "json"]
+    env = _env_of(group[0])
+    if env.is_file():
+        command += ["--env-file", str(env)]
+    return command + [str(item.path) for item in group]
+
+
+def _positions(
+    root: Path,
+    flavour: common.Flavour,
+    group: list[golden.Sample],
+    rule: str,
+) -> dict[str, list[str]]:
+    folder = golden.folder_of(root, flavour, rule)
+    command = _command(flavour, folder, group)
+    done = common.run(command, root / flavour.folder, SECONDS)
+    if done.code not in ANSWERED:
+        text = done.output.replace(f"{root}/", "").strip()[:MAX_SHOWN]
+        message = f"the checker gave no verdict (exit {done.code}): {text}"
+        raise common.CannotRunError(message)
+    found = {}
+    for file in json.loads(done.output)["files"]:
+        places = [item["location"] for item in file["findings"]
+                  if item[RULE] == rule]
+        found[file["path"]] = [
+            f"{place['line']}:{place['column']}" for place in places
+        ]
+    return found
+
+
+def _compare(
+    sample: golden.Sample, got: list[str], *, positions: bool
+) -> dict[str, object]:
+    if not positions:
+        return {SAMPLE: sample.name, "fired": bool(got),
+                PASSED: bool(got) == (sample.kind == FAIL)}
+    path = sample.path.with_suffix(".expected")
+    if not path.is_file():
+        return {SAMPLE: sample.name, PASSED: False,
+                "problem": "no .expected file"}
+    want = path.read_text(encoding=ENCODING).split()
+    missing = Counter(want) - Counter(got)
+    extra = Counter(got) - Counter(want)
+    return {SAMPLE: sample.name, PASSED: got == want,
+            "missing": sorted(missing.elements()),
+            "unexpected": sorted(extra.elements())}
+
+
+def results(
+    root: Path, flavour: common.Flavour, rule: str
+) -> list[dict[str, object]]:
+    """Run one rule's golden samples in a checkout of the repository.
+
+    Args:
+        root: The root of the checkout.
+        flavour: The flavour of the rule.
+        rule: The full rule identifier.
+
+    Returns:
+        For each sample, whether it gave its recorded result and how it
+        differed.
+
+    Raises:
+        UsageError: The rule is unknown or has no samples.
+        CannotRunError: The checker gave no verdict.
+    """
+    folder = golden.folder_of(root, flavour, rule)
+    found = golden.samples(folder, flavour)
+    if not found:
+        message = f"{rule} has no golden samples"
+        raise common.UsageError(message)
+    if _tier_limited(root, flavour, rule):
+        message = (f"{rule} is limited to some script sizes, which "
+                   "fragments cannot show: use the flavour's own tests")
+        raise common.CannotRunError(message)
+    got: dict[str, list[str]] = {}
+    for group in _groups(found):
+        got.update(_positions(root, flavour, group, rule))
+    return [
+        _compare(item, got.get(item.name, []), positions=flavour.positions)
+        for item in found
+    ]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the samples of the rule that the command line names.
+
+    Args:
+        argv: The arguments after the program name. The default is the
+            arguments of the process.
+
+    Returns:
+        The exit code.
+    """
+    flavours = common.load_flavours()
+    parser = argparse.ArgumentParser(
+        prog="golden_one", description="Run one rule's golden samples."
+    )
+    parser.add_argument("flavour", choices=sorted(flavours))
+    parser.add_argument(RULE, metavar="RULE-ID")
+    parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
+    arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        found = results(
+            arguments.root.resolve(), flavours[arguments.flavour],
+            arguments.rule,
+        )
+    except common.UsageError as error:
+        print(f"golden_one: {error}", file=sys.stderr)
+        return EXIT_USAGE
+    except common.CannotRunError as error:
+        print(f"golden_one: {error}", file=sys.stderr)
+        return EXIT_CANNOT
+    passed = all(result[PASSED] for result in found)
+    report = {RULE: arguments.rule, PASSED: passed, "samples": found}
+    sys.stdout.write(common.render(report))
+    return EXIT_OK if passed else EXIT_FAILED
+
+
+if __name__ == "__main__":
+    sys.exit(main())

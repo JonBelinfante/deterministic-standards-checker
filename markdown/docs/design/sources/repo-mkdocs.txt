@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records, from fetch-tool readings.
+Source: https://api.github.com/repos/mkdocs/mkdocs (also /commits?per_page=1 and /contents/docs of the same repository). Retrieved 2026-12-17.
+
+- Default branch master; licence BSD-2-Clause; not archived; last push 2025-10-20 (no commit for about fourteen months).
+- Latest commit on master: 2862536793b3c67d9d83c33e0dd6d50a791928f8 (2025-10-20).
+- docs/ holds getting-started.md and index.md at its top level, and the folders about/, dev-guide/ and user-guide/, which hold the rest of the Markdown documentation.

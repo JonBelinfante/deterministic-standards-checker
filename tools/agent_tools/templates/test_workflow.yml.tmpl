@@ -1,0 +1,28 @@
+name: @@folder@@-test
+
+# The @@title@@ checker (@@folder@@/). The release engineer completes this workflow: the matrix the design names, the compare job and the clean job.
+
+on:
+  pull_request:
+    paths: ["@@folder@@/**", "vendor/**", ".github/workflows/@@test_workflow@@"]
+  push:
+    branches: [main]
+    paths: ["@@folder@@/**", "vendor/**", ".github/workflows/@@test_workflow@@"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: @@folder@@
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: make py-test PYTHON=python3
+      - run: make py-complexity PYTHON=python3

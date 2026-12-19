@@ -51,7 +51,7 @@ The weakest link is step 3, because a person decides what the clauses are. The o
 
 **What:** each of the 52 rules has passing and failing samples, one pair per clause. The clauses are listed in `docker/tools/clauses/` in the Bash and Compose format: rule, clause text, pass case, fail case. The test `tests/test_clauses.py` checks that every rule has clauses. The tool `tools/make_clauses.py` (`make py-clauses`) writes `clauses.txt` per rule and stops if a named sample does not exist.
 
-```
+```text
 docker/testdata/golden/DKF-BASE-001/
   clauses.txt                  # one clause per line
   pass/

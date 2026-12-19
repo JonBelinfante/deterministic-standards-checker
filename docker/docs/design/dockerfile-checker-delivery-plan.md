@@ -40,7 +40,7 @@ Version 1.0, 21 November 2026 (approved by Jon on 21 November 2026, with the sta
 
 ## 2. Dependency overview
 
-```
+```text
 Phase 0 tooling ────────────┐
 Phase 1 parser ──────┬──────┤
                      │      ▼

@@ -455,7 +455,7 @@ The Bash checker is validated when all of the following hold:
 
 From `bash/`:
 
-```
+```bash
 make py-test     # every test
 make py-test-log # the same, each test named, output kept in logs/py-test-<UTC time>.log
 make py-run      # check the comfort corpus

@@ -25,7 +25,7 @@ AC15 and AC17 say the target needs only the interpreter. A Docker dependency wou
 
 ## Pinned schema
 
-- Source: https://github.com/compose-spec/compose-spec, `schema/compose-spec.json`, commit `3a4a6995e4a971f6173dff9130cb3e38e6738651` (23 October 2026).
+- Source: <https://github.com/compose-spec/compose-spec>, `schema/compose-spec.json`, commit `3a4a6995e4a971f6173dff9130cb3e38e6738651` (23 October 2026).
 - Secure Hash Algorithm 256 (SHA-256): `d549057ebc2925f39f62799eab0db7b9e2c18b35b6c00595199116da3ed10e64`.
 - Licence: Apache-2.0 (the Compose Specification). The notice is kept with the file when the checker is built.
 

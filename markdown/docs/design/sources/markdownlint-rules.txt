@@ -1,0 +1,13 @@
+Kind: summary in the researcher's words of the rule list; no rule text is quoted. Codes and aliases are identifiers only.
+Source: https://raw.githubusercontent.com/DavidAnson/markdownlint/main/doc/Rules.md (branch main; latest tag v0.42.2, see markdownlint-tags). Retrieved 2026-12-17.
+
+53 rules are listed. The numbers MD002, MD006, MD008, MD015 to MD017 and MD057 do not appear; the page does not say why.
+
+Headings: MD001 heading-increment (levels rise one at a time); MD003 heading-style (one heading style); MD018 to MD021 (spacing around the hashes of ATX and closed ATX headings); MD022 blanks-around-headings; MD023 heading-start-left (no indented headings); MD024 no-duplicate-heading; MD025 single-h1; MD026 no-trailing-punctuation (in headings); MD036 no-emphasis-as-heading; MD041 first-line-h1; MD043 required-headings.
+Lists: MD004 ul-style (one bullet marker); MD005 list-indent; MD007 ul-indent; MD029 ol-prefix (ordered numbering); MD030 list-marker-space; MD032 blanks-around-lists.
+Whitespace and layout: MD009 no-trailing-spaces; MD010 no-hard-tabs; MD012 no-multiple-blanks; MD013 line-length; MD047 single-trailing-newline.
+Block quotes: MD027 no-multiple-space-blockquote; MD028 no-blanks-blockquote.
+Code: MD014 commands-show-output (dollar prompts); MD031 blanks-around-fences; MD038 no-space-in-code; MD040 fenced-code-language; MD046 code-block-style (fenced or indented, one style); MD048 code-fence-style (backtick or tilde, one style).
+Inline and links: MD011 no-reversed-links; MD033 no-inline-html; MD034 no-bare-urls; MD037 no-space-in-emphasis; MD039 no-space-in-links; MD042 no-empty-links; MD044 proper-names; MD045 no-alt-text (images); MD049 emphasis-style; MD050 strong-style; MD051 link-fragments; MD052 reference-links-images (labels defined); MD053 link-image-reference-definitions (unused or duplicate definitions); MD054 link-image-style; MD059 descriptive-link-text.
+Thematic breaks: MD035 hr-style.
+Tables (GFM): MD055 table-pipe-style; MD056 table-column-count; MD058 blanks-around-tables; MD060 table-column-style.

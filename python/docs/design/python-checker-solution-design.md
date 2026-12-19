@@ -352,7 +352,7 @@ The guards live in the base classes, so a rule author cannot forget them. A `Nod
 
 A rule reports where and what. The orchestrator adds the reason and the fix from the catalogue. The text form:
 
-```
+```text
 util.py:7:1  PYT-DOC-001  (P3)
   Found: a public name with no docstring
   Why: A public name is used by others, who need to know what it does without reading its body.
