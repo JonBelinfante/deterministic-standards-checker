@@ -37,6 +37,7 @@ EXIT_BROKEN = 1
 INDENT = 2
 FIELD_NAME = "name"
 BIN = "bin"
+PROGRAMS = ("check.py", "fix.py")
 SKILL = "skills/markdown-standard"
 
 
@@ -137,7 +138,8 @@ def copy_source(plugin: Path) -> None:
     for path in sorted(SOURCE.rglob("*")):
         if path.is_file() and "__pycache__" not in path.parts:
             copy_file(path, plugin / path.relative_to(SOURCE))
-    (plugin / BIN / "check.py").chmod(PROGRAM_MODE)
+    for name in PROGRAMS:
+        (plugin / BIN / name).chmod(PROGRAM_MODE)
 
 
 def copy_references(plugin: Path) -> None:

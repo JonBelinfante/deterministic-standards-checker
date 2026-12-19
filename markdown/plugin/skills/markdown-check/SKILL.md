@@ -19,6 +19,25 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan file.md [other.md ...]
 - Exit code 0: every file conforms. 1: at least one does not. 2: usage or input error (a missing file, or one outside the root). 3: there is no verdict, because the checker did not run (it needs Python 3.12 or later on PATH), the checker file is damaged, or the run did not finish in time. Stop and report that.
 - A finding names the line, the column and the rule. Do not paste secret values into the chat to explain a finding.
 
+## Let the fixer do the mechanical part
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/bin/fix.py" file.md [other.md ...]
+```
+
+Run this first. It checks the files, fixes what has one right answer, checks again, and prints what it changed and what is left, grouped as `--plan` groups it. It takes `--root DIR` like the checker, changes only `.md` files inside the root that are valid UTF-8, and gives the exit code of its final check.
+
+| Rule | What the fixer does |
+|---|---|
+| FILE-001, FILE-002 | Removes the byte order mark and writes LF line endings. |
+| FILE-004 | Removes trailing spaces and tabs, and ends the file with one newline. A line that ends in two or more spaces before another line may be a hard line break, so it is left for you: write a backslash if a break is meant, otherwise remove the spaces. |
+| DIALECT-001 | Writes a one-line setext heading as an ATX heading. A heading of several lines is left for you. |
+| BODY-001 | Names an unnamed fence `text`. Change `text` to the real language when you know it. |
+| BODY-002 | Writes `-` for `*` and `+` bullets. |
+| BODY-004 | Writes a bare URL as `<https://...>`. |
+
+The fixer never decides: it does not change headings, HTML, tabs, indented or tilde code, reference links, images or anything else that depends on what the text means. Those findings stay in its list. Fix them by hand, as below, one group at a time.
+
 ## Fix in this order
 
 `--plan` groups the findings by stage, then by rule. Work down the list.
@@ -53,4 +72,4 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 
 ## Finish
 
-Stop when the exit code is 0. Say "conforms to the Markdown standard, version 2" using the version in the output header. That is a statement about the standard only, not about whether the text is right.
+Stop when the exit code is 0. Say "conforms to the Markdown standard, version N", with N the standard version in the output header. That is a statement about the standard only, not about whether the text is right.

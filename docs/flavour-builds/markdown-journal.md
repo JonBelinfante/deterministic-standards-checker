@@ -156,3 +156,6 @@ The four released flavours' approved standards failed on the markers their gener
 
 ## 19 December 2026 — V-2 rerun on the built 0.1.0
 Jon asked for the validation to be rerun. Built file `dfda12b9…e1914`, standard version 6, 134 held-back files: exit 1, 656 findings (940 before), 68 files conform (34 before), no false positive. The 284 fewer come from DIALECT-001 (22), the deleted DIALECT-005 (41), and front matter now allowed (HEAD-001 24, HEAD-002 180, HEAD-004 16, BODY-004 1). Report: `markdown/docs/design/markdown-checker-validation.md` version 0.2. Open item 15 closed.
+
+## 19 December 2026 — the plugin fixer
+Jon asked for the plugin to have tooling to fix Markdown errors, and for the skill files to be to standard. Added `markdown/plugin/bin/fix.py` (mechanical fixes only, loops with the checker until stable, refuses non-`.md`, outside-root, non-UTF-8 and damaged-checker cases) with `markdown/tests/test_plugin_fix.py` (13 tests). `markdown-check` skill: new fixer section, and the stale "version 2" wording replaced. `markdown-standard` skill points to the fixer. Both skills conform to standard version 6.

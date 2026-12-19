@@ -25,6 +25,10 @@ The full text of every rule, with its reason and fix, is in `references/standard
 | HEAD | The file opens with one level-1 heading and has no other. Each heading is at most one level deeper than the one before. No two sibling headings under one parent have the same text. |
 | BODY | Every fenced code block names its language (`text` for plain output). Bullets use `-`. Every image has alternative text. A URL in text is written as `<https://example.com>`, as a link, or in backticks. |
 
+## Fixing a file
+
+After writing or editing, run `bin/fix.py FILE` and then follow the `markdown-check` skill. The fixer clears the mechanical findings (line endings, trailing white space, bullets, unnamed fences, bare URLs and one-line setext headings) and lists the rest.
+
 ## Writing habits that keep a file conforming
 
 - Start with `# Title`, then a sentence, then `## Section` headings.

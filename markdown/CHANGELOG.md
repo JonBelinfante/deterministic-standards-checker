@@ -15,4 +15,5 @@
 - The four dialect rules, MKD-DIALECT-001 to MKD-DIALECT-004, with their golden samples.
 - The single file `dist/markdowncheck.pyz` and its SHA-256 checksum, built reproducibly (`make py-build`) and checked by `make release-check`.
 - The Claude plugin `markdown-standard`, with two skills and an optional hook, built by `make plugin-build`.
+- The plugin has a fixer, `bin/fix.py`. It checks the files, fixes the findings that have one right answer (byte order mark, CR LF, trailing white space and the final newline, one-line setext headings, unnamed fences, `*` and `+` bullets, bare URLs), checks again, and lists what is left. A possible hard line break is left for a person. The skill `markdown-check` says when to run it.
 - The test workflow, the build workflow for a tag and the build and bump tools. No version has been published.
