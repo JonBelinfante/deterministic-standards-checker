@@ -1,5 +1,7 @@
 # Markdown standard: draft rule families
 
+Later changes: this is the record of version 1. The standard is now version 6 with 16 rules: DIALECT-005 was deleted (Markdown decision 013), and decisions 014 to 016 added exceptions to DIALECT-003. See [markdown-standard.md](../markdown-standard.md).
+
 Status: **draft 2, 17 December 2026, approved by Jon as version 1 of the standard on the same day, with all 17 rules kept.** This is a dry run on a throwaway flavour, to prove the method of building a flavour with agents. What the proxy test changed, and why the other rules stand, is in [Proxy candidates](#proxy-candidates). Every choice below is decided in [markdown-standard-decisions.md](markdown-standard-decisions.md), and says which; Jon refused A10, so every `.md` file is in scope, and left A2 to sign-off. The candidates, in the shape of `rules.json` with `decidable` and `sources`, are in [markdown-standard-candidates.json](markdown-standard-candidates.json), kept as the draft record, and `rules_lint --draft` passes on them. The approved rows, without `decidable` and `sources`, are in [../rules-approved.json](../rules-approved.json). The standard is [../markdown-standard.md](../markdown-standard.md).
 
 Sources are cited by their ID in [sources.json](sources.json); each saved copy is a summary in `sources/<id>.txt`. markdownlint codes (MD001 and so on) are cited as identifiers only; no rule text is copied.

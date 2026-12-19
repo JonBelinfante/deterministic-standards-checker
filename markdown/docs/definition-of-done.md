@@ -36,7 +36,7 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 | A command line and verdict contract | `check`, `rules`, `explain`, `version`; text and JSON; exit codes 0, 1, 2, 3; no configuration | `test_cli`, `test_verdict`, `test_main`; `make py-test` |
 | Safe on hostile input | Nothing rendered, run or followed; a 5-second limit per file (exit 3, no verdict); deep nesting with no recursion error (Markdown decision 010) | `test_safety`, `test_limits`, `test_encoding`; `make py-test` |
 | One file to ship, with a checksum | `dist/markdowncheck.pyz` and its SHA-256, reproducible: `6ded913d024f48d3d927f9ea1eac1d6454e87d57fd6ef9b3744197abe11729ed` in the evidence run, the same file the validation report ran | `test_build`; `make py-build` |
-| A Claude plugin | `markdown-standard`: two skills, a wrapper that verifies the checker's checksum, an optional hook switched on by `MARKDOWNCHECK_HOOK=1`; no rules of its own. Built, not installed. | `test_plugin`, `test_plugin_skills`; `make py-release` (its plugin build) |
+| A Claude plugin | `markdown-standard`: two skills, a wrapper that verifies the checker's checksum, an optional hook switched on by `MARKDOWNCHECK_HOOK=1`, and a fixer (`fix.py`) for the mechanical findings; no rules of its own. Built, installed and run live on 19 December 2026. | `test_plugin`, `test_plugin_skills`; `make py-release` (its plugin build) |
 | A repeatable release | The release tools, `make py-release`, the test and release workflows. No release has been made. | `test_release_tools`, `test_release_run`, `markdown-test.yml`, `markdown-release.yml`; `make py-release` |
 | Validation on held-back real files (V-2) | 134 held-back files run through the built checker; findings reviewed by hand and recorded in [markdown-checker-validation.md](design/markdown-checker-validation.md). Recorded by hand, not re-checked by this run. | the validation report |
 
@@ -74,7 +74,7 @@ The held-back validation (134 real files) found no false positive in these rules
 | Rule tables current | The standard matches the data | Met: no difference | `make py-docs` (the gate compares and never rewrites) |
 | Reproducible build | The same bytes twice | Met: one SHA-256 for both builds | `make py-build` (the gate builds twice and compares) |
 | Release gate | Every level, in order, including the oracle, the release check, the plugin build and the corpus record | Met: exit 0 | `make py-release` |
-| CI on Ubuntu and macOS, Python 3.12, 3.13 and 3.14 | The test matrix, the `compare` job and the `clean` job pass | Open: never run, because the branch has not been pushed (open item 3) | `markdown-test.yml` |
+| CI on Ubuntu and macOS, Python 3.12, 3.13 and 3.14 | The test matrix, the `compare` job and the `clean` job pass | Met on 19 December 2026: every job of `markdown-test.yml` passed on pull request 38 and on `main`, on Ubuntu and macOS with Python 3.12, 3.13 and 3.14 (open item 3). The first run found two faults, both fixed | `markdown-test.yml` |
 
 ## 3. Requirements
 
@@ -156,7 +156,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 |---|---|---|
 | 1 | **The PRD amendment** is applied: Jon agreed it on 18 December 2026, as PRD v1.8 and [Repository decision 009](../../docs/decisions/009-markdown-flavour.md) (the [draft](design/markdown-prd-amendment-draft.md) is kept). It gives the flavour its place in PRD sections 1, 4.3, 8, 11, 14, 16 and 18, and records F7 and AC14 as not applicable. | None. |
 | 2 | **The standard's version number.** Version 1 was approved on 17 December 2026 and its texts were amended since (D2, D5). Closed on 18 December 2026: Jon decided it is version 2, then version 3 when he removed the ban on tables, and the standard, the data and the changelog say so. | None. |
-| 3 | **CI has never run.** Nothing has been pushed, so the test matrix (Ubuntu and macOS, Python 3.12, 3.13 and 3.14), the `compare` job, the `clean` job and the changelog check have no result. AC1, AC15, AC18 and two PRD section 17 checks wait on it. Python 3.13 and 3.14 have not been run on this machine either. | Jon pushes; every job of `markdown-test.yml` and `changelog-check.yml` passes. |
+| 3 | **Closed on 19 December 2026.** The branch was pushed and pull request 38 opened. The first CI run found two faults (a file name outside ASCII under a non-UTF-8 file system, and untested hook and tool edges); both were fixed and every job passed, on the pull request and on `main`. | None. |
 | 4 | **Closed on 19 December 2026.** The plugin was installed with `make plugin-install` and works (see AC16). | None. |
 | 5 | **FILE-004 and CR LF blank lines at the end of a file.** Closed on 18 December 2026: three golden samples (`crlf_final_newline`, `crlf_blank_line_at_end`, `crlf_blank_lines_at_end`) pin Jon's reading. They were added after the FILE freeze. Jon decided on 18 December 2026 to leave the freeze as it is. | None. |
 | 6 | **YAML front matter** dominates the failures on real files (validation report, section 4.1). The findings are correct under A10. Closed on 19 December 2026: Jon decided that YAML front matter is allowed (decision 015, version 5). The findings on real files for front matter no longer apply. | None. |

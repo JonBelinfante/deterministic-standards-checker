@@ -30,9 +30,9 @@
 
 <!-- tocstop -->
 
-Version 0.1, 17 December 2026. **A proposal for Jon, not approved.** Written before any code. Owner and approver: Jon Belinfante.
+Version 0.1, 17 December 2026. Written before any code, as a proposal; approved by Jon on 17 December 2026 and built. The facts below were brought up to date on 19 December 2026 (16 rules, standard version 6). Owner and approver: Jon Belinfante.
 
-The rules are in [markdown-standard.md](../markdown-standard.md) (version 1, 17 rules in 4 families, approved by Jon on 17 December 2026), and their words in [rules-approved.json](../rules-approved.json). The checker follows the Python checker's pattern and shares no code with any other flavour. It rests on the Product Requirements Document (PRD), `docs/prd-deterministic-standards-checker.md`, version 1.7, **which Jon has not amended for Markdown** (standard decision A2): the design is built on the draft amendment, [markdown-prd-amendment-draft.md](markdown-prd-amendment-draft.md), which he decides at sign-off. This flavour is a dry run of the agent-built method, scoped small and end to end.
+The rules are in [markdown-standard.md](../markdown-standard.md) (version 6, 16 rules in 4 families; version 1 with 17 rules was approved by Jon on 17 December 2026), and their words in [rules-approved.json](../rules-approved.json). The checker follows the Python checker's pattern and shares no code with any other flavour. It rests on the Product Requirements Document (PRD), `docs/prd-deterministic-standards-checker.md`, version 1.7, **which Jon has not amended for Markdown** (standard decision A2): the design is built on the draft amendment, [markdown-prd-amendment-draft.md](markdown-prd-amendment-draft.md), which he decides at sign-off. This flavour is a dry run of the agent-built method, scoped small and end to end.
 
 ## 1. Goal
 
@@ -42,7 +42,7 @@ A deterministic checker judges whether a Markdown file is written to the house s
 
 | Decision | Detail |
 |---|---|
-| The standard | 17 rules in 4 families, version 1. The choices behind them are A1 to A10, B1 to B13 and C1 to C15 in [markdown-standard-decisions.md](markdown-standard-decisions.md). |
+| The standard | 16 rules in 4 families, version 6 (version 1 had 17; DIALECT-005 was deleted in version 3). The choices behind them are A1 to A10, B1 to B13 and C1 to C15 in [markdown-standard-decisions.md](markdown-standard-decisions.md). |
 | Python 3.12 or later | Standard decision A3, by Jon. Markdown decision 006. |
 | Independent of the other flavours | Its own copy of every module. It never imports `bashcheck`, `composecheck`, `dockerfilecheck` or `pythoncheck`. |
 | No configuration | No configuration file and no thresholds. A wrong rule is fixed by a new release (PRD section 12). |
@@ -57,7 +57,7 @@ A deterministic checker judges whether a Markdown file is written to the house s
 
 ## 3. Scope (version 1)
 
-In scope: one Markdown file per judgement, and the 17 rules. Output as text and as JavaScript Object Notation (JSON). The commands are `check`, `rules`, `explain` and `version`.
+In scope: one Markdown file per judgement, and the 16 rules. Output as text and as JavaScript Object Notation (JSON). The commands are `check`, `rules`, `explain` and `version`.
 
 Out of scope:
 
@@ -130,7 +130,7 @@ classDiagram
     FileResult o-- Report
 ```
 
-Of the 17 rules, 3 are `Rule`, 5 are `TreeRule` and 9 are `NodeRule`.
+Of the 16 rules, 3 are `Rule`, 5 are `TreeRule` and 8 are `NodeRule`.
 
 ### 4.4 SOLID, applied
 
@@ -337,7 +337,7 @@ README.md:3:1  MKD-DIALECT-003  (P2, P5)
   Why: HTML is a second language inside the file, ...
   Fix: Write it in Markdown: ...
 README.md: does not conform to the Markdown standard, version 1
-markdowncheck 0.1.0; constitution 1; 17 of 17 rules checked
+markdowncheck 0.1.0; constitution 1; 16 of 16 rules checked
 ```
 
 **No value is ever printed back.** A finding names a construct, never the text of the file: "a bare URL", not the URL; "a repeated sibling heading", not its text. The same holds for standard error. `tests/test_no_secret_in_output.py` plants a marker and requires that it appears in no output.
