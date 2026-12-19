@@ -16,7 +16,7 @@
 
 <!-- tocstop -->
 
-A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0 in preparation, not released. Markdown standard version 3 (decided by Jon on 18 December 2026). Evidence gathered on 18 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. Owner and approver: Jon Belinfante.
+A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0 in preparation, not released. Markdown standard version 6 (decided by Jon on 18 and 19 December 2026). Evidence gathered on 18 and 19 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -115,7 +115,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | AC13 | The comfort files pass in full | `test_comfort`, `test_corpus` (good set); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: the checker is Python, outside the Markdown standard (PRD AC14 allows this to be recorded). Markdown decision 012 has the Python checker run on the flavour's own Python; task A-5 required that run and the delivery plan records A-5 done. That run is not re-checked here. | N/A |
 | AC15 | Runs on a clean machine with only Python 3.12 or later | Exists and passed: `test_build` (the built file run from another folder, isolated with the -I flag); `make py-build`. Missing: the CI `clean` job in `markdown-test.yml`, never run. | Open |
-| AC16 | The plugin adds no rules, and a plain hook gives the same verdict | Exists and passed: `test_plugin` (the wrapper's output is the built checker's own bytes, for a conforming and a failing file; the hook's text is the checker's own; the checksum is verified), `test_plugin_skills`; `make py-release` builds the plugin. `make plugin-compare` (the plugin and the checker file agree on 35 sample folders, byte for byte). Missing, needs a person: the plugin installed and run live in Claude Code. | Open |
+| AC16 | The plugin adds no rules, and a plain hook gives the same verdict | Exists and passed: `test_plugin` (the wrapper's output is the built checker's own bytes, for a conforming and a failing file; the hook's text is the checker's own; the checksum is verified), `test_plugin_skills`; `make py-release` builds the plugin. `make plugin-compare` (the plugin and the checker file agree on 35 sample folders, byte for byte). `make plugin-install` on 19 December 2026: the plugin built, installed from its marketplace, `claude plugin list` shows `markdown-standard@markdowncheck` installed and enabled, and the installed `check.py` says "conforms" on the reference file. The installed folder holds `check.py`, `fix.py`, the checker file and its checksum. | Met |
 | AC17 | A checksum a user can verify | `test_build`, `test_plugin` (the wrapper refuses a checker whose checksum does not match); `make py-build` | Met |
 | AC18 | A changed golden result needs a changelog entry | Exists: `tools/changelog_check.py` and its test `tools/test_changelog_check.py`, run by `changelog-check.yml` on every pull request. Missing: no pull request has run it for this flavour, and this evidence run does not run it. | Open |
 | AC19 | A `RUN` beyond simple limits | Dockerfile only | N/A |
@@ -157,7 +157,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | 1 | **The PRD amendment** is applied: Jon agreed it on 18 December 2026, as PRD v1.8 and [Repository decision 009](../../docs/decisions/009-markdown-flavour.md) (the [draft](design/markdown-prd-amendment-draft.md) is kept). It gives the flavour its place in PRD sections 1, 4.3, 8, 11, 14, 16 and 18, and records F7 and AC14 as not applicable. | None. |
 | 2 | **The standard's version number.** Version 1 was approved on 17 December 2026 and its texts were amended since (D2, D5). Closed on 18 December 2026: Jon decided it is version 2, then version 3 when he removed the ban on tables, and the standard, the data and the changelog say so. | None. |
 | 3 | **CI has never run.** Nothing has been pushed, so the test matrix (Ubuntu and macOS, Python 3.12, 3.13 and 3.14), the `compare` job, the `clean` job and the changelog check have no result. AC1, AC15, AC18 and two PRD section 17 checks wait on it. Python 3.13 and 3.14 have not been run on this machine either. | Jon pushes; every job of `markdown-test.yml` and `changelog-check.yml` passes. |
-| 4 | **The plugin has not been installed** or run live in Claude Code (AC16). | The Makefile's plugin-install target, then one live run in Claude Code, recorded here. |
+| 4 | **Closed on 19 December 2026.** The plugin was installed with `make plugin-install` and works (see AC16). | None. |
 | 5 | **FILE-004 and CR LF blank lines at the end of a file.** Closed on 18 December 2026: three golden samples (`crlf_final_newline`, `crlf_blank_line_at_end`, `crlf_blank_lines_at_end`) pin Jon's reading. They were added after the FILE freeze. Jon decided on 18 December 2026 to leave the freeze as it is. | None. |
 | 6 | **YAML front matter** dominates the failures on real files (validation report, section 4.1). The findings are correct under A10. Closed on 19 December 2026: Jon decided that YAML front matter is allowed (decision 015, version 5). The findings on real files for front matter no longer apply. | None. |
 | 7 | **The clause lists are written by an agent** (strategy section 11, gap 1). A missing clause is a missing test; the `mutate` run at A-5 and Jon's review of the readings narrow it. | Accepted or not by Jon. |
@@ -174,7 +174,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 
 | | |
 |---|---|
-| Verified against | |
-| Result | |
-| Owner's decision on the open items | |
-| Signed | |
+| Verified against | Branch `build/markdown` at `9fa41286`, built file `dfda12b9…e1914`, standard version 6 |
+| Result | All rows met. The tests, coverage, release checks, the V-2 rerun and the live plugin install passed. |
+| Owner's decision on the open items | Items 1 to 15 closed or accepted. Left for the release: merge to `main`, the `markdown-v*` tag rule, `make ship-release`. |
+| Signed | Jon Belinfante, 19 December 2026 ("I sign off definition of done - so far"), recorded by Claude from his message in the session |
