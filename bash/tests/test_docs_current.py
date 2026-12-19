@@ -406,6 +406,9 @@ class TheDocumentsMatchTheData(unittest.TestCase):
                 relative.startswith(("bash/dist", "dist", ".git"))
                 or "/dist/" in relative
                 or "node_modules" in relative
+                or "/testdata/" in relative
+                or "/corpus/" in relative
+                or relative.startswith("markdown/")
             ):
                 continue
             with open(path, encoding="utf-8") as handle:

@@ -2,7 +2,7 @@
 
 You are the orchestrator of a trial of three agents: `clause-author`, `rule-implementer` and `verifier`. They rebuild the eight DOC rules of the Python checker (`PYT-DOC-001` to `PYT-DOC-008`), which have been taken out of this copy of the repository. You start the agents, run the checks between them and keep a log. You do not write samples or rule code yourself.
 
-Read [docs/agents/00-orchestrator.md](docs/agents/00-orchestrator.md) first. This runbook replaces `brief` and the delivery plan for the trial.
+Read [docs/agents/00-orchestrator.md](../../agents/00-orchestrator.md) first. This runbook replaces `brief` and the delivery plan for the trial.
 
 ## Rules
 

@@ -4,7 +4,7 @@ Status: run on 17 December 2026 on draft 1, before any checker exists. It recomm
 
 ## Method
 
-[proxy/detectors.py](proxy/detectors.py) is a throwaway paper audit, not checker code. It applies a rough version of each of the nine proxy candidates, with an approximate CommonMark scan, to the proxy set: 70 files from fzf (8), httpx (29) and starlette (33), at the commits pinned in [real-files.json](real-files.json). The held-back files were not read.
+`proxy/detectors.py` is a throwaway paper audit, not checker code. It applies a rough version of each of the nine proxy candidates, with an approximate CommonMark scan, to the proxy set: 70 files from fzf (8), httpx (29) and starlette (33), at the commits pinned in [real-files.json](real-files.json). The held-back files were not read.
 
 ```bash
 python3 -B -m tools.agent_tools.proxy_run --detectors markdown/docs/design/proxy/detectors.py --files markdown/docs/design/real-files.json --seed 1 --sample 20
@@ -16,7 +16,7 @@ No file was refused or unreadable. For each rule, up to 20 hits were sampled wit
 - **Acceptable:** the fix loses function or meaning.
 - **Misfire:** the detector was wrong about the text. No sampled hit was a misfire.
 
-[proxy/diagnostics.py](proxy/diagnostics.py) is a second, cruder run over the same files (`--sample 6`), used only to count how some hits divide and whether two narrowings were exercised. Where a number comes from it, this report says so.
+`proxy/diagnostics.py` is a second, cruder run over the same files (`--sample 6`), used only to count how some hits divide and whether two narrowings were exercised. Where a number comes from it, this report says so.
 
 A hit is a finding in the units of the standard's section "How findings are reported". In particular, a DIALECT-003 hit is one HTML block or one inline tag or comment, so `<a href="…">GitHub</a>` is two hits.
 
