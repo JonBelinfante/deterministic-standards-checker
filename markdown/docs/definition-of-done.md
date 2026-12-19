@@ -148,7 +148,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | Gates | Layering, complexity at most 8, full coverage | `test_architecture`, `test_architecture_bans`; `make py-branch` (100 per cent of lines and arcs), `python3 tools/complexity.py`; all passed |
 | Oracle (section 7) | The parser agrees with cmark 0.31.2 | `test_compare_cmark`, `test_compare_cmark_tree`, `test_compare_cmark_run`; `make py-reference` passed |
 | CI (section 10) | Six cells, `compare`, `clean` | `markdown-test.yml` written; never run (open item 3) |
-| Validation (V-2) | Held-back real files, each finding reviewed | Recorded by hand in [markdown-checker-validation.md](design/markdown-checker-validation.md): exit 1 on 134 files, never 2 or 3, no false positive found; not re-checked by this run |
+| Validation (V-2) | Held-back real files, each finding reviewed | Recorded by hand in [markdown-checker-validation.md](design/markdown-checker-validation.md): rerun on 19 December 2026 on the built 0.1.0 under standard version 6: exit 1 on 134 files, never 2 or 3, 656 findings, no false positive found; not re-checked by this run |
 
 ## 5. Open items and accepted gaps
 
@@ -168,7 +168,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | 12 | **Fix wording is not machine-checked** against what the rule accepts (gap 7). | Accepted or not by Jon. |
 | 13 | **Branch coverage counts the arcs** of each `if`, `for`, `while` and `try`, not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
 | 14 | **No release has been made.** The release protection rule for `markdown-v*` tags is manual, for Jon. | Only when Jon asks for a release. |
-| 15 | **The validation predates versions 3 to 6.** The 134-file run of V-2 used the checker with DIALECT-005, so its findings for that rule no longer apply, and it did not test a file with tables under the 16 rules. Version 4 also lets the two table-of-contents markers pass DIALECT-003, so its findings for those no longer apply. Version 5 allows front matter, so its findings for that no longer apply either. | Jon decides whether to rerun V-2 on the built 0.1.0 file, or accepts the report as it is. |
+| 15 | **Closed on 19 December 2026.** V-2 was rerun on the built 0.1.0 under standard version 6: exit 1, 656 findings (940 before), 68 of 134 files conform (34 before), no false positive. | None. |
 
 ## 6. Sign-off
 

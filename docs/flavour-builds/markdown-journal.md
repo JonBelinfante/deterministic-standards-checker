@@ -153,3 +153,6 @@ The Markdown checker failed all 14 agent definitions and the 11 skill files, whi
 
 ## 19 December 2026 — Rules-table markers allowed, standard version 6
 The four released flavours' approved standards failed on the markers their generators need. Jon chose to allow them, as with the contents markers: a line that is exactly `<!-- rules:begin NAME -->` or `<!-- rules:end NAME -->` with NAME in capital letters and hyphens (Markdown decision 016). Version 6. Three golden samples with clauses, three corpus files, and tests; the rule tests for the contents markers, which had not been saved earlier, were added too. `docker-compose/docs/compose-standard.md` also got a language on its `.env.example` fence.
+
+## 19 December 2026 — V-2 rerun on the built 0.1.0
+Jon asked for the validation to be rerun. Built file `dfda12b9…e1914`, standard version 6, 134 held-back files: exit 1, 656 findings (940 before), 68 files conform (34 before), no false positive. The 284 fewer come from DIALECT-001 (22), the deleted DIALECT-005 (41), and front matter now allowed (HEAD-001 24, HEAD-002 180, HEAD-004 16, BODY-004 1). Report: `markdown/docs/design/markdown-checker-validation.md` version 0.2. Open item 15 closed.
