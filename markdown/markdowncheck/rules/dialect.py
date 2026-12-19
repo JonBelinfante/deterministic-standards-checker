@@ -24,6 +24,9 @@ from markdowncheck.syntax import tree
 
 BLOCK = "an HTML block"
 TOC_MARKERS = ("<!-- toc -->", "<!-- tocstop -->")
+RULE_MARKERS = ("<!-- rules:begin ", "<!-- rules:end ")
+MARKER_CLOSE = " -->"
+NAME_LETTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ-")
 
 
 class Dialect001(base.NodeRule):
@@ -68,8 +71,20 @@ class Dialect002(base.NodeRule):
         return base.report([node] if fault else [], fault)
 
 
-def _is_toc_marker(node: tree.HtmlBlock) -> bool:
-    """Say whether a block is one of the two table-of-contents markers.
+def _is_rules_marker(text: str) -> bool:
+    for start in RULE_MARKERS:
+        name = text[len(start) : -len(MARKER_CLOSE)]
+        shaped = text.startswith(start) and text.endswith(MARKER_CLOSE)
+        if shaped and name and set(name) <= NAME_LETTERS:
+            return True
+    return False
+
+
+def _is_marker(node: tree.HtmlBlock) -> bool:
+    """Say whether a block is a marker that the standard allows.
+
+    The markers are the two of a table of contents and the two of a
+    generated table of rules, which name a family in capital letters.
 
     Args:
         node: The HTML block.
@@ -78,15 +93,18 @@ def _is_toc_marker(node: tree.HtmlBlock) -> bool:
         True when the block is one line that holds exactly a marker, at
         the first column of the file.
     """
-    only = len(node.lines) == 1
-    return only and node.column == 1 and node.lines[0].text in TOC_MARKERS
+    if len(node.lines) != 1 or node.column != 1:
+        return False
+    text = node.lines[0].text
+    return text in TOC_MARKERS or _is_rules_marker(text)
 
 
 class Dialect003(base.NodeRule):
     """MKD-DIALECT-003: no HTML block and no inline HTML.
 
-    The two table-of-contents markers, each alone on a line at the
-    first column, are the one exception (Markdown decision 014).
+    The two table-of-contents markers and the two markers of a generated
+    table of rules, each alone on a line at the first column, are the
+    exception (Markdown decisions 014 and 016).
     """
 
     rule_id = "MKD-DIALECT-003"
@@ -100,7 +118,7 @@ class Dialect003(base.NodeRule):
         source: Source,
     ) -> base.Outcome:
         if isinstance(node, tree.HtmlBlock):
-            return base.report([] if _is_toc_marker(node) else [node], BLOCK)
+            return base.report([] if _is_marker(node) else [node], BLOCK)
         return base.report([node], "inline HTML")
 
 

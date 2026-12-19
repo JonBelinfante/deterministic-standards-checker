@@ -440,7 +440,7 @@ services:
 
 `.env.example` (committed). Copy it to `.env`, which is not committed:
 
-```
+```text
 SHOP_VERSION=1.4.0
 WEB_PORT=8080
 WEB_CONTAINER_PORT=8080

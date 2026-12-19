@@ -340,6 +340,31 @@ CLAUSES = [
     (
         DIALECT_003,
         0,
+        "The markers of a generated table of rules, "
+        "`<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->`, "
+        "each alone on a line, are not HTML when NAME is capital "
+        "letters and hyphens; a lower-case name is.",
+        "rules_markers",
+        "rules_marker_lower_case",
+    ),
+    (
+        DIALECT_003,
+        0,
+        "A rules marker with no name, or with a name of two words, "
+        "is an HTML block.",
+        "rules_markers",
+        "rules_marker_without_name",
+    ),
+    (
+        DIALECT_003,
+        0,
+        "A rules marker with text beside it is HTML.",
+        "rules_markers",
+        "rules_marker_with_text",
+    ),
+    (
+        DIALECT_003,
+        0,
         "A marker with other text on its line is an HTML block.",
         TOC_MARKERS,
         "toc_marker_with_text",

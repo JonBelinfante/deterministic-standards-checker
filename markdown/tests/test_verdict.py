@@ -72,7 +72,7 @@ class TheWording(unittest.TestCase):
             catalogue.Catalogue.load(), (PASSING,), 0, ("b.md",)
         )
         self.assertIn(
-            "b.md: conforms to the Markdown standard, version 5\n",
+            "b.md: conforms to the Markdown standard, version 6\n",
             verdict.render_text(made),
         )
 

@@ -30,7 +30,7 @@ The full text of every rule, with its reason and fix, is in `references/standard
 - Start with `# Title`, then a sentence, then `## Section` headings.
 - To break a line, end it with a backslash, not two spaces.
 - A table is allowed: the checker reads it as a paragraph, so keep its cells free of bare URLs, HTML and images with no alternative text.
-- For a note to editors, put it in the contributing guide, not in an HTML comment. The one comment allowed is a contents marker: `<!-- toc -->` or `<!-- tocstop -->`, alone on a line at the start of the line.
+- For a note to editors, put it in the contributing guide, not in an HTML comment. The only comments allowed are the markers of a contents list, `<!-- toc -->` and `<!-- tocstop -->`, and of a generated table of rules, `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` with NAME in capital letters, each alone on a line at the start of the line.
 - Name each section for what it holds, so that two sections never share a name under one parent.
 
 ## A small file that conforms

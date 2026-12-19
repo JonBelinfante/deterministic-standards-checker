@@ -92,7 +92,7 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
-- **Markdown.** Decided on 18 and 19 December 2026: the amended standard is version 5 (tables are allowed, Markdown decision 013; the two table-of-contents markers, decision 014; YAML front matter, decision 015). The PRD amendment is applied (PRD v1.8, Repository decision 009).
+- **Markdown.** Decided on 18 and 19 December 2026: the amended standard is version 6 (tables are allowed, Markdown decision 013; the table-of-contents markers, decision 014; YAML front matter, decision 015; the markers of a generated rules table, decision 016). The PRD amendment is applied (PRD v1.8, Repository decision 009).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Further flavours.** Java, only when Jon asks.
 - **Releases** follow `docs/releasing.md` and are made only when Jon asks.

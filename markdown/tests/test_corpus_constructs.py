@@ -54,12 +54,16 @@ class TheTables(unittest.TestCase):
         texts = " ".join(
             rule.text for rule in catalogue.Catalogue.load().rules
         )
-        words = texts.lower().replace("table of contents", "")
+        words = texts.lower()
+        for phrase in ("table of contents", "table of rules"):
+            words = words.replace(phrase, "")
         self.assertNotIn("table", words)
 
 
 TOC_CONFORMING = (
     "good/guide-with-contents.md",
+    "good/rules-reference.md",
+    "near-miss/rules_markers_that_conform.md",
     "near-miss/toc_markers_that_conform.md",
 )
 
@@ -81,6 +85,12 @@ class TheTocMarkers(unittest.TestCase):
         found = self.record["poor/toc_marker_changed.md"]["findings"]
         self.assertEqual(
             found, ["MKD-DIALECT-003 3:1", "MKD-DIALECT-003 8:1"]
+        )
+
+    def test_a_rules_marker_in_lower_case_is_a_finding(self):
+        found = self.record["poor/rules_marker_lower_case.md"]["findings"]
+        self.assertEqual(
+            found, ["MKD-DIALECT-003 5:1", "MKD-DIALECT-003 9:1"]
         )
 
 

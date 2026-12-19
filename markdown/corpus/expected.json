@@ -174,6 +174,11 @@
     "findings": [],
     "set": "good"
   },
+  "good/rules-reference.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
   "good/service-catalogue.md": {
     "breaks": [],
     "findings": [],
@@ -279,6 +284,11 @@
     "findings": [],
     "set": "near-miss"
   },
+  "near-miss/rules_markers_that_conform.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
   "near-miss/rules_that_are_not_front_matter.md": {
     "breaks": [],
     "findings": [],
@@ -330,6 +340,16 @@
       "MKD-DIALECT-002 14:5",
       "MKD-BODY-003 18:1",
       "MKD-HEAD-004 31:1"
+    ],
+    "set": "poor"
+  },
+  "poor/rules_marker_lower_case.md": {
+    "breaks": [
+      "MKD-DIALECT-003"
+    ],
+    "findings": [
+      "MKD-DIALECT-003 5:1",
+      "MKD-DIALECT-003 9:1"
     ],
     "set": "poor"
   },

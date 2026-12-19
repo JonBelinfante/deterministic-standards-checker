@@ -37,7 +37,7 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 | FILE-004 | Remove the trailing spaces. Write a hard line break as a backslash. End the file with one newline. |
 | DIALECT-001 | Replace the underline with `#` characters before the heading text. |
 | DIALECT-002 | Fence the code with three backticks and name its language. |
-| DIALECT-003 | Write the HTML as Markdown, and delete comments. Keep `<!-- toc -->` and `<!-- tocstop -->` on lines of their own: they are allowed. |
+| DIALECT-003 | Write the HTML as Markdown, and delete comments. Keep `<!-- toc -->`, `<!-- tocstop -->`, `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` on lines of their own: they are allowed. |
 | HEAD-001 | Start the file with `# ` and a title. |
 | HEAD-003 | Use the next level down. |
 | BODY-001 | Name the language after the opening fence, or `text`. |

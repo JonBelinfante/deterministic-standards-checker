@@ -163,6 +163,59 @@ class TheDialect003Rule(unittest.TestCase):
         )
 
 
+class TheDialect003Markers(unittest.TestCase):
+    """The four markers that are no HTML, and what is not a marker."""
+
+    def setUp(self):
+        self.rule = dialect.Dialect003()
+
+    def test_the_two_toc_markers_alone_on_their_lines_pass(self):
+        text = "<!-- toc -->\n\n- [A](#a)\n\n<!-- tocstop -->\n"
+        self.assertEqual(_places(self.rule, text), [])
+
+    def test_a_marker_spelt_another_way_is_reported(self):
+        for marker in ("<!-- TOC -->", "<!--toc-->", "<!-- toc  -->"):
+            with self.subTest(marker=marker):
+                places = _places(self.rule, marker + "\n")
+                self.assertEqual(places, [(1, 1)])
+
+    def test_a_marker_with_text_after_it_is_reported(self):
+        self.assertEqual(_places(self.rule, "<!-- toc --> A\n"), [(1, 1)])
+
+    def test_an_indented_marker_is_reported(self):
+        self.assertEqual(_places(self.rule, " <!-- toc -->\n"), [(1, 2)])
+
+    def test_a_marker_in_a_block_quote_is_reported(self):
+        self.assertEqual(_places(self.rule, "> <!-- toc -->\n"), [(1, 3)])
+
+    def test_a_marker_in_a_paragraph_is_inline_html(self):
+        self.assertEqual(_places(self.rule, "A <!-- toc -->\n"), [(1, 3)])
+
+    def test_a_marker_that_runs_on_to_a_second_line_is_reported(self):
+        text = "<!-- toc\n-->\n"
+        self.assertEqual(_places(self.rule, text), [(1, 1)])
+
+    def test_the_rules_markers_with_a_capital_name_pass(self):
+        for name in ("STRUCT", "STX-EXEC", "A"):
+            with self.subTest(name=name):
+                begin = f"<!-- rules:begin {name} -->"
+                text = f"{begin}\n<!-- rules:end {name} -->\n"
+                self.assertEqual(_places(self.rule, text), [])
+
+    def test_a_rules_marker_with_another_name_is_reported(self):
+        for marker in (
+            "<!-- rules:begin struct -->",
+            "<!-- rules:begin -->",
+            "<!-- rules:begin  -->",
+            "<!-- rules:begin A B -->",
+            "<!-- rules:begin A1 -->",
+            "<!-- rules:start A -->",
+            "<!--rules:end A -->",
+        ):
+            with self.subTest(marker=marker):
+                self.assertEqual(_places(self.rule, marker + "\n"), [(1, 1)])
+
+
 class TheDialect004Rule(unittest.TestCase):
     def setUp(self):
         self.rule = dialect.Dialect004()

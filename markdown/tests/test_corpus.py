@@ -24,10 +24,10 @@ from markdowncheck.sources import InputError
 from tools import make_corpus
 
 SIZES = {
-    "good": 7,
-    "near-miss": 15,
+    "good": 8,
+    "near-miss": 16,
     "failures": 17,
-    "poor": 8,
+    "poor": 9,
     "legacy": 2,
 }
 COMFORT = make_corpus.ROOT.joinpath("testdata", "comfort")

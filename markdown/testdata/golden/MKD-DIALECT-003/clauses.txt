@@ -7,12 +7,15 @@
 7	HTML comments included: a comment block is one finding; in a fenced code block it is code.	comment_in_fence	comment_block
 8	An inline HTML comment is one finding at its `<`; in a code span it is code.	comment_in_code_span	comment_inline
 9	The two table-of-contents markers, `<!-- toc -->` and `<!-- tocstop -->`, each alone on a line, are not HTML; any other spelling of the comment is.	toc_markers	toc_marker_changed
-10	A marker with other text on its line is an HTML block.	toc_markers	toc_marker_with_text
-11	A marker inside a paragraph is inline HTML.	toc_markers	toc_marker_inline
-12	A marker indented by a space is an HTML block.	toc_markers	toc_marker_indented
-13	An autolink such as `<https://example.com>` is not HTML; a tag beside it is.	autolink	tag_beside_autolink
-14	An email autolink such as `<me@example.com>` is not HTML; an `<a>` link to the address is.	email_autolink	mailto_html_link
-15	An entity such as `&amp;` is not HTML; a `<br>` tag is.	entities	line_break_tag
-16	A `<` followed by a space opens no tag; a tag later on the line is still reported.	less_than	less_than_then_tag
-17	HTML in a block quote is reported at its `<`, after the marker.	block_quote_text	comment_in_block_quote
-18	A tag indented four spaces is an indented code block, not HTML; indented three spaces it is an HTML block.	indented_tag	three_spaces_tag
+10	The markers of a generated table of rules, `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->`, each alone on a line, are not HTML when NAME is capital letters and hyphens; a lower-case name is.	rules_markers	rules_marker_lower_case
+11	A rules marker with no name, or with a name of two words, is an HTML block.	rules_markers	rules_marker_without_name
+12	A rules marker with text beside it is HTML.	rules_markers	rules_marker_with_text
+13	A marker with other text on its line is an HTML block.	toc_markers	toc_marker_with_text
+14	A marker inside a paragraph is inline HTML.	toc_markers	toc_marker_inline
+15	A marker indented by a space is an HTML block.	toc_markers	toc_marker_indented
+16	An autolink such as `<https://example.com>` is not HTML; a tag beside it is.	autolink	tag_beside_autolink
+17	An email autolink such as `<me@example.com>` is not HTML; an `<a>` link to the address is.	email_autolink	mailto_html_link
+18	An entity such as `&amp;` is not HTML; a `<br>` tag is.	entities	line_break_tag
+19	A `<` followed by a space opens no tag; a tag later on the line is still reported.	less_than	less_than_then_tag
+20	HTML in a block quote is reported at its `<`, after the marker.	block_quote_text	comment_in_block_quote
+21	A tag indented four spaces is an indented code block, not HTML; indented three spaces it is an HTML block.	indented_tag	three_spaces_tag
