@@ -20,6 +20,9 @@ from markdowncheck import deadline
 from markdowncheck.exits import DidNotRunError
 from markdowncheck.syntax import parse
 
+UTF_8 = "utf-8"
+ESCAPE = "surrogateescape"
+
 
 class InputError(Exception):
     """A named file cannot be used.
@@ -67,6 +70,29 @@ class Source:
         return tuple(found)
 
 
+def portable_name(text: str) -> str:
+    """Write a path as a process with a UTF-8 file system would see it.
+
+    Where the file system encoding is not UTF-8 (the C locale on Linux
+    with UTF-8 mode off), the bytes of a name outside ASCII arrive as
+    lone surrogates. They are decoded again as UTF-8, so the name is
+    written and sorted the same on every machine (PRD section 10, AC1).
+
+    Args:
+        text: The name, as the operating system gave it to Python.
+
+    Returns:
+        The name decoded from its own bytes as UTF-8, with a byte that
+        is not UTF-8 left as a lone surrogate. A name that cannot be
+        turned into bytes is returned as it is.
+    """
+    try:
+        raw = text.encode(UTF_8, ESCAPE)
+        return raw.decode(UTF_8, ESCAPE)
+    except UnicodeEncodeError:
+        return text
+
+
 def resolve(root: Path, name: str) -> tuple[str, Path]:
     """Find the root-relative path and the real location of a name.
 
@@ -91,7 +117,7 @@ def resolve(root: Path, name: str) -> tuple[str, Path]:
         raise InputError(f"{name} cannot be read") from error
     except (ValueError, OSError) as error:
         raise InputError(f"{name} is outside the root") from error
-    return relative.as_posix(), target
+    return portable_name(relative.as_posix()), target
 
 
 def read(name: str, target: Path) -> bytes:

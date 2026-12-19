@@ -12,6 +12,8 @@ from tools import changelog_check, ship_release, t
 from tools.agent_tools import common
 
 ROOT = Path(__file__).resolve().parents[3]
+WORKFLOWS = ROOT / ".github" / "workflows"
+KEYS = ("test_workflow", "release_workflow")
 RECORDS = json.loads(common.FLAVOURS_FILE.read_text(encoding="utf-8"))
 
 
@@ -36,13 +38,14 @@ class TheRecords(unittest.TestCase):
         self.assertEqual(ours, theirs)
 
     def test_the_package_and_the_workflows_exist(self):
-        for name, rec in RECORDS.items():
-            with self.subTest(flavour=name):
-                folder = ROOT / rec["folder"]
-                self.assertTrue((folder / rec["package"]).is_dir())
-                for key in ("test_workflow", "release_workflow"):
-                    path = ROOT / ".github" / "workflows" / rec[key]
-                    self.assertTrue(path.is_file(), rec[key])
+        present = {path.name for path in WORKFLOWS.iterdir()}
+        wanted = set()
+        for key in KEYS:
+            wanted.update(rec[key] for rec in RECORDS.values())
+        self.assertEqual(wanted - present, set())
+        found = {name: (ROOT / rec["folder"] / rec["package"]).is_dir()
+                 for name, rec in RECORDS.items()}
+        self.assertEqual(set(found.values()), {True}, found)
 
     def test_the_rule_prefix_and_scope_keys_match_the_catalogue(self):
         common_keys = {

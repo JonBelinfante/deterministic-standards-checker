@@ -292,3 +292,21 @@ class TheTimeLimit(_WithFolder):
             self.assertRaises(deadline.TimeLimitError),
         ):
             sources.load(self.root, [NAME], self.factory)
+
+
+class ThePortableName(unittest.TestCase):
+    def test_the_bytes_of_a_name_are_read_as_utf_8_whatever_the_locale(self):
+        # What a process with an ASCII file system encoding is given
+        # for the file name \u00e9.md.
+        self.assertEqual(sources.portable_name("\udcc3\udca9.md"),
+                         "\u00e9.md")
+
+    def test_a_name_in_ascii_or_utf_8_is_unchanged(self):
+        for name in ("docs/a.md", "\u00e9/\u266a.md"):
+            self.assertEqual(sources.portable_name(name), name)
+
+    def test_a_byte_that_is_not_utf_8_stays_a_lone_surrogate(self):
+        self.assertEqual(sources.portable_name("\udcff.md"), "\udcff.md")
+
+    def test_a_name_that_has_no_bytes_is_returned_as_it_is(self):
+        self.assertEqual(sources.portable_name("\ud800.md"), "\ud800.md")
