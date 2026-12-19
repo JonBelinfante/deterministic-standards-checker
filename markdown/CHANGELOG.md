@@ -1,6 +1,6 @@
 # Changelog: the Markdown checker
 
-## 0.1.0 (18 December 2026)
+## 0.1.0 (in preparation)
 
 - The standard is version 5 (Jon, 19 December 2026). It allows YAML front matter (below). Version 4 gave DIALECT-003 one exception: a line that holds exactly `<!-- toc -->` or `<!-- tocstop -->` at the start of the line is not HTML, because the table-of-contents tool needs the two markers (Markdown decision 014). Corpus files and golden samples show it and its limits.
 - The standard was version 3 earlier (Jon, 18 December 2026). Jon removed the ban on tables (Markdown decision 013, which reverses B1): rule MKD-DIALECT-005 is deleted with its golden samples, clauses and corpus files, so there are 16 rules. A table is read as a paragraph, and the other rules judge what they find in it. The amended texts of BODY-003 and the definition of heading text stand. A verdict now says "conforms to the Markdown standard, version 3". The header of `rules.json` and `rules-approved.json` changed with it.
