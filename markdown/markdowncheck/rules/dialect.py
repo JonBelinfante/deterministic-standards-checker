@@ -22,6 +22,19 @@ from markdowncheck.standard import FENCE_CHARACTER
 from markdowncheck.syntax import tree
 
 
+FRONT_MATTER_FENCE = "---"
+FRONT_MATTER_FIRST_LINE = 2
+
+
+def _setext_detail(node: tree.Node, source: Source) -> str:
+    opens = source.lines[:1] == (FRONT_MATTER_FENCE,)
+    if opens and node.line == FRONT_MATTER_FIRST_LINE:
+        return (
+            "front matter between two `---` lines, read as a setext heading"
+        )
+    return "a setext heading"
+
+
 class Dialect001(base.NodeRule):
     """MKD-DIALECT-001: every heading is an ATX heading."""
 
@@ -35,8 +48,9 @@ class Dialect001(base.NodeRule):
         parents: tuple[tree.Node, ...],
         source: Source,
     ) -> base.Outcome:
-        faults = [node] if node.form == tree.SETEXT else []
-        return base.report(faults, "a setext heading")
+        if node.form != tree.SETEXT:
+            return base.report([], "")
+        return base.report([node], _setext_detail(node, source))
 
 
 def _code_block_fault(block: tree.CodeBlock) -> str:
