@@ -38,7 +38,7 @@ The checkers are built so that none of these can happen. A report that one of th
 
 Each release carries a `.sha256` file beside the checker (`bashcheck.pyz`, `composecheck.pyz`, `dockerfilecheck.pyz`, `pythoncheck.pyz`, and `markdowncheck.pyz` once it is released).
 
-```
+```bash
 shasum -a 256 -c bashcheck.pyz.sha256
 ```
 

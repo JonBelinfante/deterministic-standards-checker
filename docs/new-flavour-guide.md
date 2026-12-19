@@ -109,7 +109,7 @@ A new flavour also needs a **repository decision** and usually a **PRD amendment
 
 Every flavour has the same layout. The Compose folder is the clearest copy:
 
-```
+```text
 <flavour>/
   <pkg>check/        the product (standard library only)
     data/rules.json  every rule's words: text, why, fix, principles, stage
@@ -414,7 +414,7 @@ The weakest link is step 3, because a person decides what the clauses are. Jon r
 
 ### C2. Golden tests: the specification
 
-```
+```text
 testdata/golden/PYT-DOC-001/
   clauses.txt                 # clause ID, text, passing sample, failing sample (tab-separated)
   pass/documented.py

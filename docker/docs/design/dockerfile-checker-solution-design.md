@@ -342,7 +342,7 @@ Findings are reported in four fixed stages, then by file and position, so the ou
 
 A rule reports where and what. The orchestrator adds the reason and the fix from the catalogue:
 
-```
+```text
 docker/bad.Dockerfile:1:6  DKF-BASE-001  (P1, P2)
   Found: the base image of stage 1 has no tag or digest
   Why: An untagged image means `latest`, which changes without notice.

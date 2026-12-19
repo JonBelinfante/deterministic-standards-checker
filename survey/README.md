@@ -12,7 +12,7 @@ It gives numbers and examples, never a verdict, and it never runs the code it re
 
 From the repository root, with Python 3.12:
 
-```
+```bash
 PYTHONPATH=python:. python3.12 -B -m survey python --root . \
     --context bash/tests --json out.json --markdown out.md bash/bashcheck
 

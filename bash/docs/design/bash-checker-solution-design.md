@@ -768,7 +768,7 @@ A rule class reports only **where** and **what is wrong here**. For example, `Hd
 
 The orchestrator then adds the fixed words from the catalogue:
 
-```
+```text
 == bad.sh: P4 Consistent across the codebase (N findings) ==
 
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)
@@ -790,7 +790,7 @@ The design rules for this step are:
 
 The same `Verdict` object renders as text or JSON. This is the checker's own output for a script whose first line is `#!/bin/sh` (the full run reports more findings; two are shown):
 
-```
+```text
 bash-check 1.2.0 | Bash standard version 9 | constitution version 1 | rules checked 177 of 177
 
 bad.sh:1:1  BSH-HDR-001  (P4 Consistent across the codebase)

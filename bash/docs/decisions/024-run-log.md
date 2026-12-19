@@ -32,7 +32,7 @@ Scope: **medium and large scripts**, through `runtime.sh` (and the same text in 
 
 **2. The trace record.** The first lines of the file say which execution this is. All are INFO:
 
-```
+```text
 started SCRIPT (process PID)
 user USER on host HOST
 directory PWD, script PATH-AS-STARTED

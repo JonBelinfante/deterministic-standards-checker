@@ -6,7 +6,7 @@ Status: run on 17 December 2026 on draft 1, before any checker exists. It recomm
 
 [proxy/detectors.py](proxy/detectors.py) is a throwaway paper audit, not checker code. It applies a rough version of each of the nine proxy candidates, with an approximate CommonMark scan, to the proxy set: 70 files from fzf (8), httpx (29) and starlette (33), at the commits pinned in [real-files.json](real-files.json). The held-back files were not read.
 
-```
+```bash
 python3 -B -m tools.agent_tools.proxy_run --detectors markdown/docs/design/proxy/detectors.py --files markdown/docs/design/real-files.json --seed 1 --sample 20
 ```
 

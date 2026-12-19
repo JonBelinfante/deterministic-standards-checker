@@ -110,7 +110,7 @@ All must hold before anything is created. If one does not, tell Jon and stop.
    None yet. For each: rules, implementer's worktree, freeze manifest and its SHA-256, failed verifications.
    ```
 
-5. Create `docs/flavour-builds/NAME-journal.md`, append-only. Each entry: `### <date, time> — <what happened>`, then the evidence in plain sentences, then `Next: ...` and what is needed from Jon.
+5. Create `docs/flavour-builds/NAME-journal.md`, append-only. Each entry: `## <date, time> — <what happened>`, then the evidence in plain sentences, then `Next: ...` and what is needed from Jon.
 6. Checkpoint commit.
 
 ## 2. Phase S: the standard

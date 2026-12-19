@@ -47,7 +47,7 @@ So the standard does not forbid interactivity. It says nothing about how to do i
 
 ### 1. Declaration: a separate header line
 
-```
+```bash
 # script-kind: executable
 # Interactive: yes
 # Purpose: ...

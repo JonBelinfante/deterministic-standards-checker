@@ -21,7 +21,7 @@ Python 3.12 or later. No other tool is needed at run time.
 **Download** the single file and its checksum. Set `v` to the version you want, from the
 [Releases page](https://github.com/JonBelinfante/deterministic-standards-checker/releases) (tags `python-vX.Y.Z`):
 
-```
+```bash
 v=X.Y.Z   # put the version here, for example 1.2.3
 base=https://github.com/JonBelinfante/deterministic-standards-checker/releases/download/python-v$v
 curl -fLO "$base/pythoncheck.pyz" -O "$base/pythoncheck.pyz.sha256"
@@ -41,7 +41,7 @@ From any other folder, give the full path, for example `python3 -I /path/to/dete
 
 **Run it:**
 
-```
+```bash
 python3 -I pythoncheck.pyz check --root DIR FILE...
 python3 -I pythoncheck.pyz check --root DIR --format json FILE...
 python3 -I pythoncheck.pyz rules
@@ -55,7 +55,7 @@ python3 -I pythoncheck.pyz version
 - The checker does not search folders: a folder name is an input error. To check a folder and its subfolders, run this from
   its top (give the path to `pythoncheck.pyz`):
 
-  ```
+  ```bash
   find . -name '*.py' -not -path '*/.venv/*' -print0 | xargs -0 python3 -I pythoncheck.pyz check --root .
   ```
 - A file declares its profile in a header comment, `# python-kind: script`, `library` or `test`. A file with no declaration is

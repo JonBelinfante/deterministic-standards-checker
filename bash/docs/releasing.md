@@ -19,13 +19,13 @@ The release tools are Python (`tools/release.py`, `tools/plugin_install.py`; Bas
 
 1. **Finish the work and commit it.** Everything that is in the release is committed and pushed, and continuous integration (CI) is green. The `CHANGELOG.md` has the changes under `## Unreleased`.
 2. **Choose the version** (see the table below) and raise it:
-   ```
+   ```bash
    make bump VERSION=1.1.0        # or: python3 -B -m tools.bump_version --version 1.1.0 [--dry-run]
    ```
    This needs a clean tree and a version higher than the current one. It changes `bashcheck/version.py`, `plugin/.claude-plugin/plugin.json` and the version statements in the READMEs, `CLAUDE.md` and the design document. It turns `## Unreleased` in the CHANGELOG into `## 1.1.0 (date)` and starts a new empty `## Unreleased`. It writes the release record `docs/releases/1.1.0.md`. It also raises the Bash version, and the date of the release row, in the root `README.md`. It does not commit. If any place is not as expected it writes nothing. Read the diff.
 3. **Commit and push the bump** (for example "release version 1.1.0") and wait for CI to go green. `make versions` says at any time whether every place agrees. A test fails if they do not.
 4. **Release:**
-   ```
+   ```bash
    make release TAG=v1.1.0 DRY=--dry-run       # every check, test and build; no tag, no push, no release
    make release TAG=v1.1.0
    ```

@@ -33,7 +33,7 @@ Test names use the rule identifiers (IDs) of `composecheck/data/rules.json` (`CM
 
 **What:** Each of the 43 rules has passing and failing samples, one pair per clause. The clauses are listed in `docker-compose/tools/clauses/` (219 clauses, v1_01 to v1_06), in the Bash format: rule, clause text, pass case, fail case. `tests/test_clauses.py` checks that every rule has clauses. `tools/make_clauses.py` (`make py-clauses`) writes `clauses.txt` per rule and stops if a named sample does not exist.
 
-```
+```text
 docker-compose/testdata/golden/CMP-SECRET-005/
   clauses.txt                  # one clause per line: id, text, pass case, fail case
   pass/
@@ -285,6 +285,6 @@ flowchart LR
 ## References
 
 - Bash test strategy: `bash/docs/design/bash-checker-test-strategy.md`
-- Compose Specification: https://github.com/compose-spec/compose-spec
+- Compose Specification: <https://github.com/compose-spec/compose-spec>
 - Standard: `docker-compose/docs/compose-standard.md`
 - Decisions: `docker-compose/docs/decisions/`

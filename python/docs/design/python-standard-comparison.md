@@ -6,9 +6,9 @@ Status: first comparison, 29 November 2026, of the draft in `python-standard-rul
 
 | Source | How it was read | Caveats |
 |---|---|---|
-| Ruff rule list, https://docs.astral.sh/ruff/rules/ | Read in full on 29 November 2026. The newest version named on the page is 0.17.5. | Ruff's `PL` codes are its port of pylint, so pylint is covered through them and was not read separately. |
-| Google Python Style Guide, https://google.github.io/styleguide/pyguide.html | Read on 29 November 2026. Sections 1 to 3.12 were read verbatim. | Sections 3.13 to 3.19 and Part 4 came from a summary and are marked [S]. They should be re-read before anything rests on them. |
-| PEP 8, https://peps.python.org/pep-0008/, and PEP 257, https://peps.python.org/pep-0257/ | Read in full and verbatim on 29 November 2026 | Section 5 below. PEP 20 was not read. |
+| Ruff rule list, <https://docs.astral.sh/ruff/rules/> | Read in full on 29 November 2026. The newest version named on the page is 0.17.5. | Ruff's `PL` codes are its port of pylint, so pylint is covered through them and was not read separately. |
+| Google Python Style Guide, <https://google.github.io/styleguide/pyguide.html> | Read on 29 November 2026. Sections 1 to 3.12 were read verbatim. | Sections 3.13 to 3.19 and Part 4 came from a summary and are marked [S]. They should be re-read before anything rests on them. |
+| PEP 8, <https://peps.python.org/pep-0008/>, and PEP 257, <https://peps.python.org/pep-0257/> | Read in full and verbatim on 29 November 2026 | Section 5 below. PEP 20 was not read. |
 | mypy, pyright, bandit, flake8 plugins | Through ruff's ports (`ANN`, `S`, `B`, `SIM` and others) | Type checkers judge correctness, which is out of scope. Only annotation presence is compared. |
 
 ## Summary

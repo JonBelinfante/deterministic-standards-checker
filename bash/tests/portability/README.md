@@ -28,7 +28,7 @@ Run it on each supported platform with that platform's own tools. Results (12 No
 
 **Signals and the log file (15 November 2026, decision 024).** The 33 checks start and end the run log of every medium and large script, with `id`, `mv` and `mktemp` on each platform's own tools (BusyBox on Alpine). They do not send signals, because signals behave differently by platform. A short script was therefore also run on each of the four platforms above. It imports `runtime.sh`, is started in the background with `--demo value`, and is sent SIGTERM and then (in a second run) SIGHUP once it says it is ready. On all four platforms, SIGTERM gave exit 143 and SIGHUP gave exit 129. The log's last lines were `ERROR interrupted by SIGNAME` and `finished with status 143` (or 129). The log was named `sig.sh-UTCSTAMP-PID.log`. No work folder was left behind, and the option value `value` appeared nowhere in the log. SIGINT is not sent from a background job, because a shell starts those with SIGINT ignored. Bash cannot trap an ignored signal. `tests/test_runtime_signals.py` covers SIGINT with real signals on the machines that run the suite.
 
-```
+```bash
 WORK_DIR=/tmp/corpus-work CORPUS_DIR=$PWD/testdata/comfort bash tests/portability/run-corpus.sh
 ```
 

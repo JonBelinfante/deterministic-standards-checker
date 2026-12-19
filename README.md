@@ -122,7 +122,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 
 ---
 
-# How it works
+## How it works
 
 ## The flavours
 
@@ -143,11 +143,11 @@ You need Python 3.9 or later (3.12 or later for the Python and Markdown checkers
 
 **Bash**, from `bash/`:
 
-```
+```bash
 python3 -m bashcheck check --root testdata/comfort testdata/comfort/hello.sh
 ```
 
-```
+```text
 bash-check 1.2.0 | Bash standard version 9 | constitution version 1 | rules checked 177 of 177
 
 hello.sh conforms to the Bash standard, version 9.
@@ -155,39 +155,39 @@ hello.sh conforms to the Bash standard, version 9.
 
 **Docker Compose**, from `docker-compose/`:
 
-```
+```bash
 python3 -m composecheck check --root testdata/comfort --env-file .env.example small.yaml
 ```
 
-```
+```text
 small.yaml: conforms to the Compose standard, version 1
 composecheck 1.1.0; constitution 1; 43 of 43 rules checked
 ```
 
 **Dockerfile**, from `docker/`:
 
-```
+```bash
 python3 -m dockerfilecheck check --root testdata/comfort small.Dockerfile
 ```
 
-```
+```text
 small.Dockerfile: conforms to the Dockerfile standard, version 1
 dockerfilecheck 1.1.0; constitution 1; 52 of 52 rules checked
 ```
 
 **Python**, from `python/`, with Python 3.12 or later:
 
-```
+```bash
 python3 -m pythoncheck check --root testdata/comfort inventory.py
 ```
 
-```
+```text
 inventory.py: conforms to the Python standard, version 2
 ```
 
 A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose, Dockerfile, Python and Markdown output have the same shape.
 
-```
+```text
 f.sh:3:6  BSH-QUO-001  (P2 Explicit over implicit)
   Found: this expansion is not in double quotes, so the shell splits it on spaces and expands patterns in it
   Why: Unquoted values are split on spaces and expanded as file patterns. A filename with a space becomes two arguments, and an empty value disappears. With untrusted input it is also an injection route.

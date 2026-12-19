@@ -1,42 +1,42 @@
 # markdown: journal
 
-### 17 December 2026 — Build started (dry run)
+## 17 December 2026 — Build started (dry run)
 
 Jon asked for a dry run on a throwaway Markdown flavour, confirmed the names and chose a small standard run end to end. The setup check passed: the hooks refused a read outside the repository and an agent's worktree started from `da9457ed`.
 
 Next: the researcher. Nothing needed from Jon.
 
-### 17 December 2026 — Research done
+## 17 December 2026 — Research done
 
 The researcher saved and registered 28 sources (`source_register check` passes), proposed five repositories of real files and recommended CommonMark 0.31.2 with cmark as the parser's oracle. Its registrations were blocked at first by a bug in our hook, which Jon approved fixing (`42c49ac0`, `21da8ea3`).
 
 Next: download the real files. Waiting on Jon to approve the five repositories.
 
-### 17 December 2026 — Real files downloaded
+## 17 December 2026 — Real files downloaded
 
 Jon approved all five repositories. 204 `.md` files are in `.agent/real-files/`: 70 in the proxy set (httpx 29, starlette 33, fzf 8) and 134 held back (cli/cli 97, mkdocs 37). Paths, commits, licences and checksums are in `markdown/docs/design/real-files.json`.
 
 Next: the standard drafter. Nothing needed from Jon.
 
-### 17 December 2026 — Standard drafted
+## 17 December 2026 — Standard drafted
 
 17 rules in four families (FILE, DIALECT, HEAD, BODY), with the open decisions, three readings and a draft PRD amendment in `markdown/docs/design/`. `rules_lint --draft` passed first time. The drafter raised that three rule texts rest on facts the saved source summaries do not state (snag 2).
 
 Next: the proxy tester on nine rules, then a revision. Nothing needed from Jon.
 
-### 17 December 2026 — Proxy test done
+## 17 December 2026 — Proxy test done
 
 Nine rules tried on the 70 proxy files: eight recommended keep, FILE-003 not exercised. Tables, raw HTML and second titles in templates flag text a reader would accept, which is Jon's cost to accept. The throwaway detector scripts are kept out of git, in `.agent/proxy/markdown/` (snag 5).
 
 Next: the drafter revises the standard, then Jon's approval. Nothing needed from Jon yet.
 
-### 17 December 2026 — Standard revised
+## 17 December 2026 — Standard revised
 
 Draft 2: the same 17 rules, with three fix texts extended and templates and licence files proposed as out of scope. The first hand-over report failed `report_check` (gates as strings) and passed after one message to the drafter.
 
 Next: Jon approves the standard, one decision at a time.
 
-### 17 December 2026 — Jon approved the standard
+## 17 December 2026 — Jon approved the standard
 
 Jon's decisions:
 
@@ -47,43 +47,43 @@ Jon's decisions:
 
 Next: the drafter writes up the approved standard and `rules-approved.json`.
 
-### 17 December 2026 — Phase S finished
+## 17 December 2026 — Phase S finished
 
 The approved standard is written up: 17 rules in `markdown/docs/rules-approved.json` (`rules_lint` passes) and `markdown/docs/markdown-standard.md`. One known cost: a GitHub issue template needs front matter at the top, so it cannot both work and pass.
 
 Next: the architect. Jon's next stops are the design and delivery plan, then the corpus plan.
 
-### 17 December 2026 — Design written
+## 17 December 2026 — Design written
 
 The architect wrote the solution design, test strategy, corpus plan and a 40-task delivery plan (`plan_lint` passes), with 12 decision notes in `markdown/docs/decisions/`. It changed `rule_scope_keys` in the flavour record to `[]`. Later, Jon will need to install cmark 0.31.2 and provide the CommonMark spec examples (task V-1).
 
 Next: Jon approves the design and plan, then, separately, the corpus plan.
 
-### 17 December 2026 — Jon approved the design and the corpus plan
+## 17 December 2026 — Jon approved the design and the corpus plan
 
 The design, test strategy, delivery plan and 12 decisions are approved as written, including the cmark oracle. Separately, Jon agreed the corpus plan and the 41 whole files. The runbook gained the `make py-bytes` step.
 
 Next: the scaffolder, task T0-1. Nothing needed from Jon.
 
-### 17 December 2026 — Skeleton in place (T0-1)
+## 17 December 2026 — Skeleton in place (T0-1)
 
 The scaffolder created `markdown/` and added the flavour to the shared tools. `gate markdown test architecture build`, `test_drift` and `test_flavours` pass. For Jon only if the flavour is ever released: add `markdown-v*` to the GitHub rule "Release tags are fixed".
 
 Next: the core and parser tasks, from C-1. Nothing needed from Jon.
 
-### 17 December 2026 — F-1 done
+## 17 December 2026 — F-1 done
 
 `standard.py` holds the lists the rule texts quote, with a test against `rules-approved.json`. One reading for Jon about tabs in a table delimiter row, to ask before the DIALECT clauses are written.
 
 Next: C-1 and P-1 are running.
 
-### 17 December 2026, evening — samples frozen for all four families
+## 17 December 2026, evening — samples frozen for all four families
 
 Four clause authors ran in parallel, stopped once by the 5-hour usage limit and resumed with their work intact. Their readings went to Jon and the answers are in the state file; two changed a rule text (D1, D2). The clause files did not meet the Python standard (long lines, two over 500 lines, repeated strings): fixed with the fixers and a split, with every generated `clauses.txt` byte-identical. Findings for the methodology: the clause author agent is not told to write house-standard Python and has no way to check it; an amendment to a rule text broke a test of `standard.py`, and the runbook has no step for that.
 
 Next: rule implementers for R-1 to R-4. Nothing needed from Jon.
 
-### 17 December 2026, evening — freezes re-taken, with Jon's approval
+## 17 December 2026, evening — freezes re-taken, with Jon's approval
 
 The four freezes had been saved before the samples were committed. `golden_freeze` lists harness files from git, so each manifest lacked the other families' clause files and the first verifier stopped on them as "added". Compared entry by entry: nothing changed or removed, only those clause files added. Jon approved re-taking them from the same commit. Methodology finding: the runbook froze before committing, which only works for one family at a time; step fixed.
 
@@ -94,7 +94,7 @@ The four freezes had been saved before the samples were committed. `golden_freez
 
 Next: verify the four families, then merge one at a time.
 
-### 17 December 2026, night — three families merged, DIALECT held
+## 17 December 2026, night — three families merged, DIALECT held
 
 Core coverage closed with tests only (930 tests, 346 arcs, none missed). FILE, HEAD and BODY passed all gates and mutation, and are merged on `build/markdown`. HEAD mutation survivors were applicability-only; a golden `.expected` file cannot show applicability or detail text, and unit tests cover them (methodology finding). DIALECT failed: a code span across a delimiter row, and seven mutation survivors that need samples or unit tests. The cause is the D4 sentence on code spans, which I wrongly said matched GitHub; GitHub splits cells on any unescaped `|`. Put to Jon.
 
@@ -102,17 +102,17 @@ Raised for later: FILE-004 and a blank line of CR before LF at the end of a file
 
 Next: Jon's answer on DIALECT-005, then A-3.
 
-### 18 December 2026 — DIALECT-005 samples follow D5; DIALECT re-frozen
+## 18 December 2026 — DIALECT-005 samples follow D5; DIALECT re-frozen
 
 Jon chose option A (18 December): only an escaped `|` stays in the cell; a `|` in a code span separates cells (decision D5). Jon also read two edges: `\|` inside a code span is escaped, and any `|` straight after a backslash is escaped (`a \\| b` does not split). The clause author changed two samples, added eight, and reworded clause 14; the clause checks, golden lint and house checker pass. Jon had approved a new DIALECT freeze with option A. DIALECT freeze: `b7a103fbce5541770a76d4ad7c7e59c3797bade9cdfa675157699838a331c1a4` → `4440a4241233c9a78fbe604fbb65a74b479843dacd60b2a7c147f79f151c75fa`.
 
 Next: the DIALECT implementer's worktree is brought up to this commit, then the code is changed to D5 and the readings, then the verifier runs again.
 
-### 18 December 2026 — A-3 determinism and safety tests merged
+## 18 December 2026 — A-3 determinism and safety tests merged
 The rule-implementer wrote `test_determinism.py`, `test_safety.py`, `test_safety_waivers.py` and a helper, `audit_watch.py`. The last two are extra to the plan: the Python standard allows 500 lines a file and the safety tests need about 1,100. Gates test (1,256 tests), architecture and complexity pass, and all four files meet the house Python checker. It raised a checker defect: a file name that is not ASCII gives different output bytes (or exit 3) when the interpreter's stdout encoding is not UTF-8. The test for output encoding therefore uses ASCII names only, with a comment. Test strategy section 4 needs a line about the file split.
 Next: Jon decides the stdout encoding fix and the file split.
 
-### 18 December 2026 — A-4 done, A-5 evidence
+## 18 December 2026 — A-4 done, A-5 evidence
 A-4: `test_encoding.py` (15 byte inputs through the CLI, text and JSON) and `test_limits.py` (10,000 deep quotes, list items, brackets and emphasis; 20,000 lines; the time limit with a controlled clock). The CLI now writes UTF-8 whatever the locale (changelog entry, `eb2558f1`); the encoding test in `test_determinism.py` covers non-ASCII names.
 The branch gate had never finished: `audit_watch.py` grew a tuple one event at a time, which was quadratic under covtrace. It keeps a list now (`eebba5dc`).
 A-5: branch gate passes (2,307 of 2,307 lines, 410 of 410 arcs, 1,263 tests); the Python checker passes on all 120 tracked `.py` files; no function is over complexity 8. `mutate` on the 17 rules: 10 clean and 7 with survivors, all of them judged by the samples alone. Each survivor was then applied by hand and run against the unit tests: every one is caught by a unit test except one equivalent change.
@@ -120,30 +120,30 @@ A-5: branch gate passes (2,307 of 2,307 lines, 410 of 410 arcs, 1,263 tests); th
 - HEAD-002, HEAD-003 and HEAD-004 (the early return when a file has too few headings): applicability only; unit tests catch each.
 - FILE-003 line 101 (`len(text) + 1` to `+ 2`): an equivalent change. `str.find` clamps its end to the length, so nothing reports it.
 
-### 18 December 2026 — Phase K done
+## 18 December 2026 — Phase K done
 Jon agreed the corpus plan and `make py-bytes` for byte-level samples. K-1 (`14d6fea0`): 2 comfort, 4 good, 13 near-miss files. K-2 (`476fe88f`): 18 failures, 2 poor, 2 legacy, `bytes.json` (3 entries), complete `intent.json` (39 files). `make py-bytes` then `corpus_lint markdown` passes. No file carries a header comment, because none can pass the standard; each purpose is in `intent.json`.
 Reading, **answered by Jon, 18 December 2026**: a CR before an LF is not a FILE-004 fault (as on 17 December), so `failures/file_002_crlf.md` breaks MKD-FILE-002 alone.
 Next: A-1 and A-2, which run the checker over the comfort files and the corpus.
 
-### 18 December 2026 — A-1, A-2, B-1 and V-2 done
+## 18 December 2026 — A-1, A-2, B-1 and V-2 done
 A-1 (`45d2d8c6`): comfort files conform to all 17 rules. A-2 (`546adcde`): `make_corpus`, `expected.json`, `test_corpus.py`; all 39 corpus files match their intent. B-1 (`6df79f1a`): `test_build.py`; two builds give the same bytes (SHA-256 `6ded913d…29ed`). V-2 (`14696f58`): the built file on the 134 held-back files, exit 1, 940 findings, none a false positive; report in `markdown/docs/design/markdown-checker-validation.md`.
 Reading, **answered by Jon, 18 December 2026**: a repeated empty heading (a lone `#`, which arises from YAML front matter) stays a HEAD-004 finding, as built.
 Open for Jon: whether front matter should stay a fault (A10 says it does; 30 of 100 failing files open with it).
 Next: B-2, B-3, B-5 (after B-1) and V-1 (needs cmark 0.31.2 installed by Jon).
 
-### 18 December 2026 — Phase V done, stale documents fixed, F7 decided
+## 18 December 2026 — Phase V done, stale documents fixed, F7 decided
 V-1 (`3966ad77`): cmark 0.31.2 comparison, 1,097 alike, 2 known differences, 0 differing; spec SHA-256 pinned. B-6: `make py-release` passes. V-3 (`4a877458`): definition of done drafted. Three FILE-004 samples added for CR LF blank lines at the end (`103220d9`); **Jon decided to leave the FILE freeze as it is.** Stale documents fixed.
 Reading, **answered by Jon, 18 December 2026**: F7 is not applicable to Markdown (one kind of file, nothing to declare; the `.md` suffix only lets the caller choose the checker). The PRD amendment itself is still undecided.
 Open for Jon: sign-off, the PRD amendment, the standard's version number, front matter, pushing for CI, a live plugin run, known gaps.
 
-### 18 December 2026 — PRD amendment applied
+## 18 December 2026 — PRD amendment applied
 Jon agreed the PRD amendment. PRD v1.8 and Repository decision 009 (`docs/decisions/009-markdown-flavour.md`) add the Markdown flavour to sections 1, 4.3, 8, 11, 14 and 18, and record F7 and AC14 as not applicable. The draft stays in `markdown/docs/design/`, marked applied. The definition of done now has no PRD item open.
 
-### 18 December 2026 — Version 2 and front matter decided
+## 18 December 2026 — Version 2 and front matter decided
 Jon decided that the amended standard is version 2 and that YAML front matter stays a fault (DIALECT-001, no change). The standard, `rules-approved.json`, `rules.json`, the changelog and the plugin skill say version 2. `plugin_compare` is ported (`make plugin-compare`, 35 folders agree), the version is bumped to 0.1.0, and `make py-release` passes. The dry run waits for the merge to `main`: the release tool requires it.
 
-### 18 December 2026 — Tables allowed, standard version 3
+## 18 December 2026 — Tables allowed, standard version 3
 Jon asked for the ban on tables to be removed ("essential"), and approved deleting DIALECT-005 with its golden samples, and version 3. Tables are read as paragraphs (no GFM parser). Deleted: the rule and its tests, the `DELIMITER_*` constants, the golden folder and clauses, two corpus files. Changed: rule data, standard, plugin skills, changelog, definition of done, Markdown decision 013. The freeze record `.agent/freeze/DIALECT.json` is local and was not changed. The V-2 validation predates this (definition of done, open item 15).
 
-### 19 December 2026 — Two TOC markers allowed, standard version 4
+## 19 December 2026 — Two TOC markers allowed, standard version 4
 Jon found that no table-of-contents block was allowed and said the markers must be there: leaving them out was an oversight. DIALECT-003 now has one exception, a line that is exactly `<!-- toc -->` or `<!-- tocstop -->` at column 1 (Markdown decision 014). Version 4. Four golden samples with clauses, three corpus files (good, near-miss, poor), and tests, including one that shows the marker hides no finding. Also on 19 December: the DIALECT-001 finding says "front matter" and its fix says to delete the block. About 60 of the repository's 77 failing documents should now pass; this was not yet rechecked.
