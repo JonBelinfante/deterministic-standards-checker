@@ -424,6 +424,7 @@ class KnownDifferences(unittest.TestCase):
             "[a](" + "(" * 32 + ")" * 33 + "\n": (
                 "parentheses at the nesting limit"
             ),
+            "---\ntitle: A\n---\n# A\n": "front matter",
             "<pre/>\n": "a self-closing tag of a literal element",
             "> <SCRIPT/>  \n": "a self-closing tag of a literal element",
         }
@@ -439,6 +440,7 @@ class KnownDifferences(unittest.TestCase):
             "[\u00e9t\u00e9]\n\n[\u00e9t\u00e9]: /u\n",
             "[\u00c9t\u00e9]\n\nno definition\n",
             "[a](" + "(" * 8 + ")" * 9 + "\n",
+            "---\ntitle: A\n",
             "<pre>\n",
             "<div/>\n",
             "see <pre/> here\n",

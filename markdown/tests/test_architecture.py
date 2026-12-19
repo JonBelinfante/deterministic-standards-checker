@@ -40,6 +40,7 @@ _SYNTAX_ROWS = {
     "decode": "",
     "definitions": "labels link_targets tree",
     "fences": "cursor tree",
+    "front_matter": "",
     "html_blocks": "ascii cursor scan tree",
     "indented": "cursor tree",
     "inlines": (
@@ -49,7 +50,7 @@ _SYNTAX_ROWS = {
     "link_targets": "scan",
     "list_items": "cursor",
     "paragraphs": "cursor definitions setext tree",
-    "parse": "containers decode inlines tree",
+    "parse": "containers decode front_matter inlines tree",
     "quotes": "cursor",
     "raw_html": "scan",
     "scan": "",

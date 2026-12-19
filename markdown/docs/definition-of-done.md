@@ -42,7 +42,7 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 
 ### Which Markdown constructs the rules cover
 
-Version 4 has 16 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
+Version 5 has 16 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
 
 | Construct | Judged by | Not judged (and why) |
 |---|---|---|
@@ -57,7 +57,7 @@ Version 4 has 16 rules, and it is narrow on purpose (dry run, [rule families](de
 | Emphasis and strong | No rule | Style needs CommonMark's flanking rules, which depend on Unicode categories (decision A5) |
 | Block quotes, thematic breaks, hard breaks | No rule | Not a candidate in the rule families; no decision records a reason |
 | GFM extensions other than tables (strikethrough, footnotes, task lists, extended autolinks) | No rule: the checker parses CommonMark 0.31.2 only | They are read as plain text; BODY-004 is the one rule that names an extended autolink |
-| YAML front matter | Fails DIALECT-001 (it parses as a thematic break and a setext heading); Jon decided on 18 December 2026 that it stays a fault | Nothing |
+| YAML front matter | Allowed (Markdown decision 015, version 5): the lines between the two `---` at the top are read as blank lines, and only the byte rules see them | Nothing |
 
 The held-back validation (134 real files) found no false positive in these rules, but it cannot show what the missing rules would have found.
 
@@ -110,7 +110,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | AC8 | No suppression from inside a file; no configuration | `NoWaiverWorks` and `NoConfigurationExists` in `test_safety_waivers` (comments, settings files, environment variables and options change nothing); `make py-test` | Met |
 | AC9 | Every finding has ID, principle, location, reason, fix and result, in JSON and text | `test_verdict`; `make py-test` | Met |
 | AC10 | Checker and constitution version in every verdict | `test_verdict`, `test_cli`; `make py-test` | Met |
-| AC11 | "conforms to the Markdown standard, version 4"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
+| AC11 | "conforms to the Markdown standard, version 5"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
 | AC12 | Input is never run, rendered, followed or evaluated | `test_safety`, `test_architecture`; `make py-test` | Met |
 | AC13 | The comfort files pass in full | `test_comfort`, `test_corpus` (good set); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: the checker is Python, outside the Markdown standard (PRD AC14 allows this to be recorded). Markdown decision 012 has the Python checker run on the flavour's own Python; task A-5 required that run and the delivery plan records A-5 done. That run is not re-checked here. | N/A |
@@ -159,7 +159,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | 3 | **CI has never run.** Nothing has been pushed, so the test matrix (Ubuntu and macOS, Python 3.12, 3.13 and 3.14), the `compare` job, the `clean` job and the changelog check have no result. AC1, AC15, AC18 and two PRD section 17 checks wait on it. Python 3.13 and 3.14 have not been run on this machine either. | Jon pushes; every job of `markdown-test.yml` and `changelog-check.yml` passes. |
 | 4 | **The plugin has not been installed** or run live in Claude Code (AC16). | The Makefile's plugin-install target, then one live run in Claude Code, recorded here. |
 | 5 | **FILE-004 and CR LF blank lines at the end of a file.** Closed on 18 December 2026: three golden samples (`crlf_final_newline`, `crlf_blank_line_at_end`, `crlf_blank_lines_at_end`) pin Jon's reading. They were added after the FILE freeze. Jon decided on 18 December 2026 to leave the freeze as it is. | None. |
-| 6 | **YAML front matter** dominates the failures on real files (validation report, section 4.1). The findings are correct under A10. Closed on 18 December 2026: Jon decided that YAML front matter stays a fault. No rule or scope change. | None. |
+| 6 | **YAML front matter** dominates the failures on real files (validation report, section 4.1). The findings are correct under A10. Closed on 19 December 2026: Jon decided that YAML front matter is allowed (decision 015, version 5). The findings on real files for front matter no longer apply. | None. |
 | 7 | **The clause lists are written by an agent** (strategy section 11, gap 1). A missing clause is a missing test; the `mutate` run at A-5 and Jon's review of the readings narrow it. | Accepted or not by Jon. |
 | 8 | **The corpus is authored** (gap 2). The held-back validation is the check, and it was reviewed from what was reported, so a miss in a rule not checked independently would not show. | Accepted or not by Jon. |
 | 9 | **Known differences from CommonMark** (gap 4): labels with non-ASCII letters (Markdown decision 009) and lone CRs (Markdown decision 008), both only in files that already fail. | Accepted or not by Jon. |
@@ -168,7 +168,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | 12 | **Fix wording is not machine-checked** against what the rule accepts (gap 7). | Accepted or not by Jon. |
 | 13 | **Branch coverage counts the arcs** of each `if`, `for`, `while` and `try`, not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
 | 14 | **No release has been made.** The release protection rule for `markdown-v*` tags is manual, for Jon. | Only when Jon asks for a release. |
-| 15 | **The validation predates versions 3 and 4.** The 134-file run of V-2 used the checker with DIALECT-005, so its findings for that rule no longer apply, and it did not test a file with tables under the 16 rules. Version 4 also lets the two table-of-contents markers pass DIALECT-003, so its findings for those no longer apply. | Jon decides whether to rerun V-2 on the built 0.1.0 file, or accepts the report as it is. |
+| 15 | **The validation predates versions 3 to 5.** The 134-file run of V-2 used the checker with DIALECT-005, so its findings for that rule no longer apply, and it did not test a file with tables under the 16 rules. Version 4 also lets the two table-of-contents markers pass DIALECT-003, so its findings for those no longer apply. Version 5 allows front matter, so its findings for that no longer apply either. | Jon decides whether to rerun V-2 on the built 0.1.0 file, or accepts the report as it is. |
 
 ## 6. Sign-off
 

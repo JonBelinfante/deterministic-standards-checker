@@ -82,3 +82,27 @@ class TheTocMarkers(unittest.TestCase):
         self.assertEqual(
             found, ["MKD-DIALECT-003 3:1", "MKD-DIALECT-003 8:1"]
         )
+
+
+FRONT_CONFORMING = (
+    "good/post-with-front-matter.md",
+    "near-miss/rules_that_are_not_front_matter.md",
+)
+
+
+class TheFrontMatter(unittest.TestCase):
+    """Front matter is no heading and no block (decision 015)."""
+
+    @classmethod
+    def setUpClass(cls):
+        entries = make_corpus.read_intent(make_corpus.INTENT)
+        cls.record = make_corpus.build(entries)
+
+    def test_front_matter_and_look_alike_rules_have_no_finding(self):
+        for path in FRONT_CONFORMING:
+            with self.subTest(path=path):
+                self.assertEqual(self.record[path]["findings"], [])
+
+    def test_settings_after_the_title_are_a_setext_heading(self):
+        found = self.record["poor/front_matter_after_title.md"]["findings"]
+        self.assertEqual(found, ["MKD-DIALECT-001 4:1"])

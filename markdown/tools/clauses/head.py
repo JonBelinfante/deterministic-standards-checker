@@ -56,10 +56,19 @@ CLAUSES = [
     (
         HEAD_001,
         0,
-        "A thematic break before the title, as in front matter, "
-        "is the first block",
+        "A thematic break before the title is the first block, so "
+        "the title is not first",
         "title-before-rule",
+        "rule-before-title",
+    ),
+    (
+        HEAD_001,
+        0,
+        "Front matter before the title is not a block, so the "
+        "title after it is first; an opening `---` with no closing "
+        "line is a thematic break",
         "front-matter-first",
+        "front-matter-not-closed",
     ),
     (
         HEAD_001,

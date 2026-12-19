@@ -1,0 +1,5 @@
+# Install
+
+---
+title: Install
+---

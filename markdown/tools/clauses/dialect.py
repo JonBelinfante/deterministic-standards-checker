@@ -104,10 +104,27 @@ CLAUSES = [
     (
         DIALECT_001,
         0,
-        "Front matter between two `---` lines is a thematic break "
-        "and a setext heading.",
-        "rule_then_paragraph",
+        "Front matter at the top of the file, between two `---` "
+        "lines, is not a heading; the same lines after a title are "
+        "a setext heading.",
         "front_matter",
+        "not_front_matter_after_title",
+    ),
+    (
+        DIALECT_001,
+        0,
+        "An opening `---` with no closing `---` is a thematic "
+        "break, so the next underlined line is a setext heading.",
+        "rule_then_paragraph",
+        "front_matter_not_closed",
+    ),
+    (
+        DIALECT_001,
+        0,
+        "A blank line after the opening `---` means it is no "
+        "front matter.",
+        "front_matter",
+        "blank_line_after_opening",
     ),
     (
         DIALECT_001,

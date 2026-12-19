@@ -42,17 +42,13 @@ class TheDialect001Rule(unittest.TestCase):
     def test_an_underline_longer_than_the_text_is_reported(self):
         self.assertEqual(_places(self.rule, "A\n" + "=" * 80 + "\n"), [(1, 1)])
 
-    def test_front_matter_is_named_as_front_matter(self):
-        outcome = _outcome(self.rule, b"---\ntitle: A\n---\n\n# A\n")
-        self.assertIn("front matter", outcome.findings[0].detail)
+    def test_front_matter_is_no_heading(self):
+        text = "---\ntitle: A\n---\n\n# A\n"
+        self.assertEqual(_places(self.rule, text), [])
 
-    def test_a_setext_heading_on_line_two_of_other_text_is_not(self):
-        outcome = _outcome(self.rule, b"Text.\nA\n=\n")
-        self.assertEqual(outcome.findings[0].detail, "a setext heading")
-
-    def test_a_setext_heading_after_a_leading_break_is_not_front_matter(self):
-        outcome = _outcome(self.rule, b"---\n\nA\n=\n")
-        self.assertEqual(outcome.findings[0].detail, "a setext heading")
+    def test_a_setext_heading_after_front_matter_is_reported_at_its_line(self):
+        text = "---\ntitle: A\n---\nA\n=\n"
+        self.assertEqual(_places(self.rule, text), [(4, 1)])
 
     def test_text_after_definitions_is_reported_at_its_own_line(self):
         text = "[a]: /a\nTitle\n=====\n"

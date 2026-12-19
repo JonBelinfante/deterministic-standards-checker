@@ -24,17 +24,6 @@ from markdowncheck.syntax import tree
 
 BLOCK = "an HTML block"
 TOC_MARKERS = ("<!-- toc -->", "<!-- tocstop -->")
-FRONT_MATTER_FENCE = "---"
-FRONT_MATTER_FIRST_LINE = 2
-
-
-def _setext_detail(node: tree.Node, source: Source) -> str:
-    opens = source.lines[:1] == (FRONT_MATTER_FENCE,)
-    if opens and node.line == FRONT_MATTER_FIRST_LINE:
-        return (
-            "front matter between two `---` lines, read as a setext heading"
-        )
-    return "a setext heading"
 
 
 class Dialect001(base.NodeRule):
@@ -50,9 +39,8 @@ class Dialect001(base.NodeRule):
         parents: tuple[tree.Node, ...],
         source: Source,
     ) -> base.Outcome:
-        if node.form != tree.SETEXT:
-            return base.report([], "")
-        return base.report([node], _setext_detail(node, source))
+        faults = [node] if node.form == tree.SETEXT else []
+        return base.report(faults, "a setext heading")
 
 
 def _code_block_fault(block: tree.CodeBlock) -> str:

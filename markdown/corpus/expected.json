@@ -169,6 +169,11 @@
     "findings": [],
     "set": "good"
   },
+  "good/post-with-front-matter.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
   "good/service-catalogue.md": {
     "breaks": [],
     "findings": [],
@@ -274,6 +279,11 @@
     "findings": [],
     "set": "near-miss"
   },
+  "near-miss/rules_that_are_not_front_matter.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
   "near-miss/tab_in_fenced_code.md": {
     "breaks": [],
     "findings": [],
@@ -298,6 +308,15 @@
     "breaks": [],
     "findings": [],
     "set": "near-miss"
+  },
+  "poor/front_matter_after_title.md": {
+    "breaks": [
+      "MKD-DIALECT-001"
+    ],
+    "findings": [
+      "MKD-DIALECT-001 4:1"
+    ],
+    "set": "poor"
   },
   "poor/half-finished-readme.md": {
     "breaks": [

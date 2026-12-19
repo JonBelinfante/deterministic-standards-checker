@@ -14,7 +14,13 @@ __all__ = ["ENCODING", "Parsed", "parse"]
 
 from dataclasses import dataclass, replace
 
-from markdowncheck.syntax import containers, decode, inlines, tree
+from markdowncheck.syntax import (
+    containers,
+    decode,
+    front_matter,
+    inlines,
+    tree,
+)
 
 ENCODING = "encoding"
 
@@ -115,5 +121,5 @@ def parse(data: bytes) -> Parsed:
     decoded = decode.decode(data)
     if decoded.not_utf8:
         return Parsed(decoded, None, ENCODING)
-    document = containers.parse(decoded.text)
+    document = containers.parse(front_matter.mask(decoded.text))
     return Parsed(decoded, _with_inlines(document), None)

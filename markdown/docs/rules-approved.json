@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Markdown standard", "version": 4 },
+  "standard": { "name": "Markdown standard", "version": 5 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -55,7 +55,7 @@
       "principles": ["P4", "P5"],
       "text": "Every heading is an ATX heading, written with one to six `#` characters. No setext heading (text underlined with `=` or `-`).",
       "why": "One form is one way to write a heading. A setext underline of `-` looks like a thematic break or the start of a list, so the reader must know CommonMark's order of precedence to see that it is a heading.",
-      "fix": "Write one `#` per level and a space before the heading text, for example `## Install`, and delete the underline. If the file opens with front matter, delete the block: this standard allows none."
+      "fix": "Write one `#` per level and a space before the heading text, for example `## Install`, and delete the underline."
     },
     {
       "id": "MKD-DIALECT-002",

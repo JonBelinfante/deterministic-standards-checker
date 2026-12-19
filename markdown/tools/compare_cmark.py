@@ -48,7 +48,7 @@ import shutil
 import subprocess
 import sys
 
-from markdowncheck.syntax import parse
+from markdowncheck.syntax import front_matter, parse
 from tools import oracle_blocks as blocks
 from tools import oracle_cmark, oracle_known, oracle_tree
 
@@ -294,6 +294,8 @@ class Tally:
             print(f"{source.name}: not compared: not UTF-8, so no tree")
             return
         text = parsed.decoded.text
+        if source.example is None:
+            text = front_matter.mask(text)
         data = text.encode(blocks.ENCODING)
         xml = _ask(run, [path, *XML_ARGUMENTS], data)
         difference = first_difference(

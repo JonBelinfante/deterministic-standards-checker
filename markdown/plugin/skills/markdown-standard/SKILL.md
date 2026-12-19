@@ -14,7 +14,7 @@ The full text of every rule, with its reason and fix, is in `references/standard
 1. UTF-8, no byte order mark, LF line endings, one final newline and no blank line after it.
 2. A level-1 heading is the first block: the one title.
 3. Every other heading is level 2 or deeper, and goes down one level at a time.
-4. No front matter, no HTML, no reference links: those are outside the dialect.
+4. No HTML (except the two contents markers) and no reference links: those are outside the dialect. YAML front matter between two `---` lines at the top of the file is allowed.
 
 ## What the checker requires, by family
 

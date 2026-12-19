@@ -15,6 +15,8 @@ from dataclasses import dataclass
 import itertools
 import re
 
+from markdowncheck.syntax import front_matter
+
 # The differences between the two readings that hold for every file, and
 # how the projection removes each of them.
 PROJECTED = (
@@ -139,6 +141,15 @@ def _labels_differ(text: str) -> bool:
 # None has been seen against cmark yet: task V-1 removes an entry that
 # cmark does not show.
 KNOWN = (
+    KnownDifference(
+        "front matter",
+        "CommonMark has no front matter: it reads the opening `---` as a"
+        " thematic break. The parser reads the lines of front matter as"
+        " blank lines (Markdown decision 015). A file is compared with"
+        " those lines blank on both sides, so only an example of the"
+        " specification can show this.",
+        lambda text: front_matter.mask(text) != text,
+    ),
     KnownDifference(
         "a lone CR",
         "CommonMark ends a line at a CR. The parser keeps a CR that is not"
