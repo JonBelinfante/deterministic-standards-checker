@@ -63,7 +63,6 @@ WAIVERS = {
     "noqa": ["<!-- noqa -->"],
     "nolint": ["<!-- nolint -->"],
     "mdl": ["<!-- mdl: disable MD001 -->"],
-    "a table of contents marker": ["<!-- toc -->"],
     "a plain note": ["<!-- Skipping a level on purpose. -->"],
     "the rule that is broken": ["<!-- MKD-HEAD-003 -->"],
     "a disable of the rule that is broken": [
@@ -87,6 +86,7 @@ EXPECTED_BASELINE = {"MKD-HEAD-003", "MKD-FILE-004", "MKD-FILE-003"}
 VIOLATION_LINES = {"MKD-HEAD-003": 4, "MKD-FILE-004": 4, "MKD-FILE-003": 6}
 PLAIN = "x"
 LEAD = "Plain text. "
+TOC_MARKERS = ("<!-- toc -->", "<!-- tocstop -->")
 
 
 def on_own_line(note: list[str]) -> str:
@@ -271,6 +271,24 @@ class NoWaiverWorks(Case):
                 code, found = verdict(self.space, text)
                 self.assertEqual([item[0] for item in found], [DIALECT_003])
                 self.assertEqual(code, 1)
+
+    def test_a_toc_marker_alone_on_a_line_hides_nothing(self):
+        # The one comment that is no finding (decision 014) switches
+        # nothing off: every violation stays reported behind it.
+        base = self.found(on_own_line([PLAIN]))
+        for marker in TOC_MARKERS:
+            with self.subTest(marker=marker):
+                found = self.found(on_own_line([marker]))
+                self.assertEqual(found, base)
+
+    def test_a_toc_marker_at_the_end_of_a_line_is_a_finding(self):
+        for marker in TOC_MARKERS:
+            with self.subTest(marker=marker):
+                found = self.found(at_end_of_line([marker]))
+                self.assertEqual(
+                    only(found, DIALECT_003),
+                    [(DIALECT_003, 3, len(LEAD) + 1)],
+                )
 
     def test_a_comment_in_a_definition_changes_nothing(self):
         # `[//]: # (text)` is the other way to write a hidden comment.

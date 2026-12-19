@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Markdown standard", "version": 3 },
+  "standard": { "name": "Markdown standard", "version": 4 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -71,9 +71,9 @@
       "family": "DIALECT",
       "stage": 4,
       "principles": ["P2", "P5"],
-      "text": "No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML.",
-      "why": "HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver.",
-      "fix": "Write it in Markdown: an image as `![description](path.png)`, a link as `[text](https://example.com)`, a line break as a backslash at the end of the line, and a key by its name in the text, as in Ctrl+C. Markdown cannot centre an image or fold a section away, so leave the image uncentred and the section open. Delete comments, tool markers included: put a note for the reader in the text, and a note for editors in the project's contributing guide."
+      "text": "No raw HTML: no HTML block and no inline HTML as CommonMark defines them, HTML comments included. An autolink such as `<https://example.com>` and an entity such as `&amp;` are not HTML. The one exception is a line that holds exactly `<!-- toc -->` or `<!-- tocstop -->` at the start of the line: the markers of a table of contents.",
+      "why": "HTML is a second language inside the file, and its block rules changed between CommonMark versions. A comment hides text from the reader of the rendered page, and can switch another tool's rules off, which is an inline waiver. The two table-of-contents markers are the exception because the tool that keeps the contents list finds its place by them and they say nothing else.",
+      "fix": "Write it in Markdown: an image as `![description](path.png)`, a link as `[text](https://example.com)`, a line break as a backslash at the end of the line, and a key by its name in the text, as in Ctrl+C. Markdown cannot centre an image or fold a section away, so leave the image uncentred and the section open. Delete comments, tool markers included, but keep `<!-- toc -->` and `<!-- tocstop -->` on lines of their own: put a note for the reader in the text, and a note for editors in the project's contributing guide."
     },
     {
       "id": "MKD-DIALECT-004",

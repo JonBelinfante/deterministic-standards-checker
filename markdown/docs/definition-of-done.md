@@ -42,7 +42,7 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 
 ### Which Markdown constructs the rules cover
 
-Version 3 has 16 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
+Version 4 has 16 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
 
 | Construct | Judged by | Not judged (and why) |
 |---|---|---|
@@ -65,9 +65,9 @@ The held-back validation (134 real files) found no false positive in these rules
 
 | Gate | Required | Result | Command |
 |---|---|---|---|
-| The whole suite | Every test passes, none skipped | Met: 1,369 tests, 0 failures, 0 errors | `make py-test` |
-| Line coverage of `markdowncheck/` | 100 per cent | Met: 2,257 of 2,257 lines | `make py-branch` |
-| Branch coverage of `markdowncheck/` | 100 per cent | Met: 402 of 402 arcs | `make py-branch` |
+| The whole suite | Every test passes, none skipped | Met: 1,380 tests, 0 failures, 0 errors | `make py-test` |
+| Line coverage of `markdowncheck/` | 100 per cent | Met: 2,272 of 2,272 lines | `make py-branch` |
+| Branch coverage of `markdowncheck/` | 100 per cent | Met: 408 of 408 arcs | `make py-branch` |
 | Comfort files | No findings | Met: exit 0 | `make py-run` |
 | Oracle agreement | The parser's tree matches cmark 0.31.2, apart from the listed known differences | Met: exit 0 | `make py-reference` |
 | Code complexity | No function over 8 | Met: the gate passed (exit 0) | `python3 tools/complexity.py` (for this flavour the gate runs the flavour's own complexity target, Markdown decision 006; `make py-release` runs it too) |
@@ -110,7 +110,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | AC8 | No suppression from inside a file; no configuration | `NoWaiverWorks` and `NoConfigurationExists` in `test_safety_waivers` (comments, settings files, environment variables and options change nothing); `make py-test` | Met |
 | AC9 | Every finding has ID, principle, location, reason, fix and result, in JSON and text | `test_verdict`; `make py-test` | Met |
 | AC10 | Checker and constitution version in every verdict | `test_verdict`, `test_cli`; `make py-test` | Met |
-| AC11 | "conforms to the Markdown standard, version 3"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
+| AC11 | "conforms to the Markdown standard, version 4"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
 | AC12 | Input is never run, rendered, followed or evaluated | `test_safety`, `test_architecture`; `make py-test` | Met |
 | AC13 | The comfort files pass in full | `test_comfort`, `test_corpus` (good set); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: the checker is Python, outside the Markdown standard (PRD AC14 allows this to be recorded). Markdown decision 012 has the Python checker run on the flavour's own Python; task A-5 required that run and the delivery plan records A-5 done. That run is not re-checked here. | N/A |
@@ -168,7 +168,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | 12 | **Fix wording is not machine-checked** against what the rule accepts (gap 7). | Accepted or not by Jon. |
 | 13 | **Branch coverage counts the arcs** of each `if`, `for`, `while` and `try`, not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
 | 14 | **No release has been made.** The release protection rule for `markdown-v*` tags is manual, for Jon. | Only when Jon asks for a release. |
-| 15 | **The validation predates version 3.** The 134-file run of V-2 used the checker with DIALECT-005, so its findings for that rule no longer apply, and it did not test a file with tables under the 16 rules. | Jon decides whether to rerun V-2 on the built 0.1.0 file, or accepts the report as it is. |
+| 15 | **The validation predates versions 3 and 4.** The 134-file run of V-2 used the checker with DIALECT-005, so its findings for that rule no longer apply, and it did not test a file with tables under the 16 rules. Version 4 also lets the two table-of-contents markers pass DIALECT-003, so its findings for those no longer apply. | Jon decides whether to rerun V-2 on the built 0.1.0 file, or accepts the report as it is. |
 
 ## 6. Sign-off
 

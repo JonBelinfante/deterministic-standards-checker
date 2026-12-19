@@ -4,7 +4,7 @@ Where the build is now. Overwritten as it moves; the history is in markdown-jour
 
 **Phase:** built, awaiting Jon's sign-off. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
 **Next action:** none until Jon decides the open items below. Nothing is pushed, tagged or released.
-**Decided 18 December 2026:** YAML front matter stays a fault; the ban on tables is removed (Markdown decision 013, rule DIALECT-005 deleted, 16 rules); the standard is version 3. **Waiting on Jon:** sign-off of `markdown/docs/definition-of-done.md`; pushing, so that CI runs; one live run of the plugin (AC16); the known gaps of the test strategy, section 11.
+**Decided 18 December 2026:** YAML front matter stays a fault; the ban on tables is removed (Markdown decision 013, rule DIALECT-005 deleted, 16 rules); the standard is version 3. **Decided 19 December 2026:** the two table-of-contents markers `<!-- toc -->` and `<!-- tocstop -->` are allowed (Markdown decision 014, DIALECT-003 exception); the standard is version 4; the DIALECT-001 finding and fix name front matter. **Waiting on Jon:** sign-off of `markdown/docs/definition-of-done.md`; pushing, so that CI runs; one live run of the plugin (AC16); the known gaps of the test strategy, section 11.
 
 ## Jon's decisions so far
 

@@ -6,9 +6,13 @@
 6	A line starting with `<div>` is an HTML block even with text after the tag, so one finding; in a code span it is code.	div_in_code_span	div_with_text
 7	HTML comments included: a comment block is one finding; in a fenced code block it is code.	comment_in_fence	comment_block
 8	An inline HTML comment is one finding at its `<`; in a code span it is code.	comment_in_code_span	comment_inline
-9	An autolink such as `<https://example.com>` is not HTML; a tag beside it is.	autolink	tag_beside_autolink
-10	An email autolink such as `<me@example.com>` is not HTML; an `<a>` link to the address is.	email_autolink	mailto_html_link
-11	An entity such as `&amp;` is not HTML; a `<br>` tag is.	entities	line_break_tag
-12	A `<` followed by a space opens no tag; a tag later on the line is still reported.	less_than	less_than_then_tag
-13	HTML in a block quote is reported at its `<`, after the marker.	block_quote_text	comment_in_block_quote
-14	A tag indented four spaces is an indented code block, not HTML; indented three spaces it is an HTML block.	indented_tag	three_spaces_tag
+9	The two table-of-contents markers, `<!-- toc -->` and `<!-- tocstop -->`, each alone on a line, are not HTML; any other spelling of the comment is.	toc_markers	toc_marker_changed
+10	A marker with other text on its line is an HTML block.	toc_markers	toc_marker_with_text
+11	A marker inside a paragraph is inline HTML.	toc_markers	toc_marker_inline
+12	A marker indented by a space is an HTML block.	toc_markers	toc_marker_indented
+13	An autolink such as `<https://example.com>` is not HTML; a tag beside it is.	autolink	tag_beside_autolink
+14	An email autolink such as `<me@example.com>` is not HTML; an `<a>` link to the address is.	email_autolink	mailto_html_link
+15	An entity such as `&amp;` is not HTML; a `<br>` tag is.	entities	line_break_tag
+16	A `<` followed by a space opens no tag; a tag later on the line is still reported.	less_than	less_than_then_tag
+17	HTML in a block quote is reported at its `<`, after the marker.	block_quote_text	comment_in_block_quote
+18	A tag indented four spaces is an indented code block, not HTML; indented three spaces it is an HTML block.	indented_tag	three_spaces_tag

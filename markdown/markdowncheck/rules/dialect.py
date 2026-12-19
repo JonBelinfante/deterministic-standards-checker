@@ -22,6 +22,8 @@ from markdowncheck.standard import FENCE_CHARACTER
 from markdowncheck.syntax import tree
 
 
+BLOCK = "an HTML block"
+TOC_MARKERS = ("<!-- toc -->", "<!-- tocstop -->")
 FRONT_MATTER_FENCE = "---"
 FRONT_MATTER_FIRST_LINE = 2
 
@@ -78,8 +80,26 @@ class Dialect002(base.NodeRule):
         return base.report([node] if fault else [], fault)
 
 
+def _is_toc_marker(node: tree.HtmlBlock) -> bool:
+    """Say whether a block is one of the two table-of-contents markers.
+
+    Args:
+        node: The HTML block.
+
+    Returns:
+        True when the block is one line that holds exactly a marker, at
+        the first column of the file.
+    """
+    only = len(node.lines) == 1
+    return only and node.column == 1 and node.lines[0].text in TOC_MARKERS
+
+
 class Dialect003(base.NodeRule):
-    """MKD-DIALECT-003: no HTML block and no inline HTML."""
+    """MKD-DIALECT-003: no HTML block and no inline HTML.
+
+    The two table-of-contents markers, each alone on a line at the
+    first column, are the one exception (Markdown decision 014).
+    """
 
     rule_id = "MKD-DIALECT-003"
     node_types = (tree.HtmlBlock, tree.HtmlInline)
@@ -91,8 +111,9 @@ class Dialect003(base.NodeRule):
         parents: tuple[tree.Node, ...],
         source: Source,
     ) -> base.Outcome:
-        block = isinstance(node, tree.HtmlBlock)
-        return base.report([node], "an HTML block" if block else "inline HTML")
+        if isinstance(node, tree.HtmlBlock):
+            return base.report([] if _is_toc_marker(node) else [node], BLOCK)
+        return base.report([node], "inline HTML")
 
 
 class Dialect004(base.NodeRule):

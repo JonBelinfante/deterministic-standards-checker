@@ -164,6 +164,11 @@
     "findings": [],
     "set": "good"
   },
+  "good/guide-with-contents.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
   "good/service-catalogue.md": {
     "breaks": [],
     "findings": [],
@@ -284,6 +289,11 @@
     "findings": [],
     "set": "near-miss"
   },
+  "near-miss/toc_markers_that_conform.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
   "near-miss/url_in_code_span_and_link.md": {
     "breaks": [],
     "findings": [],
@@ -337,6 +347,16 @@
     ],
     "findings": [
       "MKD-FILE-004 5:20"
+    ],
+    "set": "poor"
+  },
+  "poor/toc_marker_changed.md": {
+    "breaks": [
+      "MKD-DIALECT-003"
+    ],
+    "findings": [
+      "MKD-DIALECT-003 3:1",
+      "MKD-DIALECT-003 8:1"
     ],
     "set": "poor"
   },

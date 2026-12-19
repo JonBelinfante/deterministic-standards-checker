@@ -11,6 +11,7 @@ __all__ = ["CLAUSES"]
 DIALECT_001 = "DIALECT-001"
 DIALECT_002 = "DIALECT-002"
 DIALECT_003 = "DIALECT-003"
+TOC_MARKERS = "toc_markers"
 
 CLAUSES = [
     (
@@ -309,6 +310,36 @@ CLAUSES = [
         "code span it is code.",
         "comment_in_code_span",
         "comment_inline",
+    ),
+    (
+        DIALECT_003,
+        0,
+        "The two table-of-contents markers, `<!-- toc -->` and "
+        "`<!-- tocstop -->`, each alone on a line, are not HTML; any "
+        "other spelling of the comment is.",
+        TOC_MARKERS,
+        "toc_marker_changed",
+    ),
+    (
+        DIALECT_003,
+        0,
+        "A marker with other text on its line is an HTML block.",
+        TOC_MARKERS,
+        "toc_marker_with_text",
+    ),
+    (
+        DIALECT_003,
+        0,
+        "A marker inside a paragraph is inline HTML.",
+        TOC_MARKERS,
+        "toc_marker_inline",
+    ),
+    (
+        DIALECT_003,
+        0,
+        "A marker indented by a space is an HTML block.",
+        TOC_MARKERS,
+        "toc_marker_indented",
     ),
     (
         DIALECT_003,

@@ -144,3 +144,6 @@ Jon decided that the amended standard is version 2 and that YAML front matter st
 
 ### 18 December 2026 — Tables allowed, standard version 3
 Jon asked for the ban on tables to be removed ("essential"), and approved deleting DIALECT-005 with its golden samples, and version 3. Tables are read as paragraphs (no GFM parser). Deleted: the rule and its tests, the `DELIMITER_*` constants, the golden folder and clauses, two corpus files. Changed: rule data, standard, plugin skills, changelog, definition of done, Markdown decision 013. The freeze record `.agent/freeze/DIALECT.json` is local and was not changed. The V-2 validation predates this (definition of done, open item 15).
+
+### 19 December 2026 — Two TOC markers allowed, standard version 4
+Jon found that no table-of-contents block was allowed and said the markers must be there: leaving them out was an oversight. DIALECT-003 now has one exception, a line that is exactly `<!-- toc -->` or `<!-- tocstop -->` at column 1 (Markdown decision 014). Version 4. Four golden samples with clauses, three corpus files (good, near-miss, poor), and tests, including one that shows the marker hides no finding. Also on 19 December: the DIALECT-001 finding says "front matter" and its fix says to delete the block. About 60 of the repository's 77 failing documents should now pass; this was not yet rechecked.
