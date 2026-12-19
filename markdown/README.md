@@ -1,6 +1,6 @@
 # The Markdown standards checker
 
-In development, version 0.1.0 in preparation. Nothing has been published.
+Version 0.1.0, Markdown standard version 6. Merged to `main` and signed off on 19 December 2026. Nothing has been published.
 
 The checker judges whether a Markdown file (`.md`) is written to the Markdown standard in [docs/markdown-standard.md](docs/markdown-standard.md). It never runs or renders the file. It has 16 rules in four families, each with the prefix `MKD-`: HEAD (headings), BODY (body text), FILE (the file as a whole) and DIALECT (constructs that read differently in different Markdown dialects). It reads the file with its own CommonMark 0.31.2 parser ([decision 001](docs/decisions/001-own-commonmark-parser.md)). It needs Python 3.12 or later and uses only the standard library.
 
@@ -22,7 +22,7 @@ A file that conforms prints "conforms to the Markdown standard, version N". A fi
 
 ## The Claude plugin
 
-`make plugin-build` writes `dist/plugin/`, a marketplace that holds the plugin `markdown-standard` with the checker built in. It has two skills (`markdown-standard` and `markdown-check`), a wrapper that verifies the checker's checksum before it runs, and an optional hook that is switched on by `MARKDOWNCHECK_HOOK=1`. The plugin has not been installed.
+`make plugin-build` writes `dist/plugin/`, a marketplace that holds the plugin `markdown-standard` with the checker built in. It has two skills (`markdown-standard` and `markdown-check`), a wrapper that verifies the checker's checksum before it runs, an optional hook that is switched on by `MARKDOWNCHECK_HOOK=1`, and a fixer, `bin/fix.py`, that fixes the findings with one right answer (line endings, trailing white space, bullets, unnamed fences, bare URLs, one-line setext headings) and lists the rest. `make plugin-install` installs it into Claude Code; that was done and checked on 19 December 2026.
 
 ## Tests
 

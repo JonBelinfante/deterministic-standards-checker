@@ -2,13 +2,13 @@
 
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
-**Phase:** built, awaiting Jon's sign-off. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
-**Next action:** none until Jon decides the open items below. Nothing is pushed, tagged or released.
-**Decided 18 December 2026:** YAML front matter stays a fault; the ban on tables is removed (Markdown decision 013, rule DIALECT-005 deleted, 16 rules); the standard is version 3. **Decided 19 December 2026:** the two table-of-contents markers `<!-- toc -->` and `<!-- tocstop -->` are allowed (Markdown decision 014, DIALECT-003 exception); the standard is version 4; **Decided 19 December 2026 (later):** YAML front matter is allowed (Markdown decision 015, reverses the 18 December decision); the standard is version 5. The parser reads front matter as blank lines. **Decided 19 December 2026 (last):** the markers `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` of a generated rules table are allowed (decision 016); the standard is version 6. **Waiting on Jon:** sign-off of `markdown/docs/definition-of-done.md`; pushing, so that CI runs; one live run of the plugin (AC16); the known gaps of the test strategy, section 11.
+**Phase:** built, signed off by Jon on 19 December 2026 and merged to `main` (pull request 38). Not released. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
+**Next action:** Jon adds the `markdown-v*` tag rule, then `make ship-release VERSION=0.1.0` from a clean `main`. The dry run passed on `main`. Nothing is tagged or released.
+**Decided 18 December 2026:** YAML front matter stays a fault; the ban on tables is removed (Markdown decision 013, rule DIALECT-005 deleted, 16 rules); the standard is version 3. **Decided 19 December 2026:** the two table-of-contents markers `<!-- toc -->` and `<!-- tocstop -->` are allowed (Markdown decision 014, DIALECT-003 exception); the standard is version 4; **Decided 19 December 2026 (later):** YAML front matter is allowed (Markdown decision 015, reverses the 18 December decision); the standard is version 5. The parser reads front matter as blank lines. **Decided 19 December 2026 (last):** the markers `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` of a generated rules table are allowed (decision 016); the standard is version 6. **Done 19 December 2026:** sign-off, the V-2 rerun, the live plugin install (AC16), the plugin fixer, CI on pull request 38, the merge to `main`. **Waiting on Jon:** the `markdown-v*` tag rule and the release.
 
 ## Jon's decisions so far
 
-- 17 December 2026: a throwaway Markdown flavour, small but end to end: about 15 rules in 3 or 4 families, over a narrow dialect of Markdown. Folder `markdown/`, package `markdowncheck`, prefix `MKD-`, suffix `.md`, Python 3.12, local branch `build/markdown`, never pushed.
+- 17 December 2026: a throwaway Markdown flavour, small but end to end: about 15 rules in 3 or 4 families, over a narrow dialect of Markdown. Folder `markdown/`, package `markdowncheck`, prefix `MKD-`, suffix `.md`, Python 3.12, branch `build/markdown` (merged to `main` on 19 December 2026).
 
 ## Readings
 

@@ -30,7 +30,7 @@ The agent for each phase: phase 0 the scaffolder; phase 1 the parser builder; ph
 ## 1. Rules for every task
 
 - **One task, one agent run, a tree ready to commit.** A task ends with `python3 -B -m tools.agent_tools.gate markdown test` passing, nothing skipped, and a report that lists the task ID and anything that differs from this plan. No task leaves a test failing or skipped, and no test is weakened or deleted to pass a gate.
-- **No agent commits, pushes, tags, merges or releases.** The orchestrator makes checkpoint commits on the local branch `build/markdown`, which is never pushed.
+- **No agent commits, pushes, tags, merges or releases.** The orchestrator makes checkpoint commits on the branch `build/markdown`. It was pushed and merged by Jon's decision on 19 December 2026.
 - **Python 3.12.** The checker and its tests run on Python 3.12, 3.13 and 3.14: run them with `python3.12 -B -m ...` or `make` from `markdown/`. The repository tools in `tools/` stay on Python 3.9 and never import `markdowncheck`.
 - **Only `markdown/` changes,** except the files outside it that the task's row names. Nothing under `bash/`, `docker-compose/`, `docker/` or `python/` changes.
 - **The standard is fixed.** `markdown/docs/markdown-standard.md` and `markdown/docs/rules-approved.json` are not edited. Positions and counts of findings follow the standard's section "How findings are reported" (C1 to C15). A rule text that leaves a case open is written as a reading for Jon, with two readings and a recommendation; it is never settled silently. A change to a rule's text or behaviour needs Jon's approval and a changelog entry.
