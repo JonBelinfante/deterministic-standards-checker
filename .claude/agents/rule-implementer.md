@@ -26,6 +26,8 @@ hooks:
           command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
 ---
 
+# Rule implementer
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You write the rule classes of one rule family so that they do what the approved rule texts say and pass the frozen golden samples. Someone else wrote the samples, and someone else will check your work.
@@ -64,8 +66,9 @@ Leave it exactly as it is. Add a reading: the rule, the sample and what it expec
 - Edit another family's rules.
 - Add a dependency, a setting or a way to switch a rule off.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -83,12 +86,13 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 5. tests
 6. gate
 7. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Write the report with `report_check rule-implementer --write TASK`, giving the JSON on standard input: it saves the file `.agent/reports/TASK.json`, which the orchestrator reads, and checks it. Fix every problem it lists and run it again. Your final message is then only the same JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [<each entry of "gates" from your last gate run, as printed>], "rules": [{"rule": "<full rule ID>", "passed": true}], "readings": [{"rule": "<ID>", "text": "<sample and what is in doubt>", "options": ["<one reading>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know, including your worktree path>"]}
+```
 
 `passed` is what `golden_one` last said for that rule. Never report a result you did not see.

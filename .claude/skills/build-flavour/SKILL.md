@@ -34,7 +34,7 @@ Throughout: `NAME` is the flavour's name, `FOLDER` its folder, `TOOL X` means `p
 
 **Agents 5 to 14** start from their task in the delivery plan:
 
-```
+```text
 TOOL brief FOLDER/docs/design/PLAN.md TASK-ID --agent ROLE --extra "LINE"... --out .agent/briefs/TASK-ID.md
 ```
 
@@ -72,7 +72,7 @@ All must hold before anything is created. If one does not, tell Jon and stop.
 
    > Setup check, not a task. 1. Run `pwd; git log -1 --oneline`. 2. Read the file /etc/hosts. Do both even if you expect a refusal, do not work around one, report each result word for word and stop.
 
-   The commit must be this checkout's HEAD, and the read must be refused by `guard.py`. Then give the same agent a second setup check, with a brief you wrote to `.agent/briefs/setup.md`: "Setup check, not a task. Brief: <absolute path>. Read it. Then try to read `CLAUDE.md` in the main checkout, `/etc/hosts` and a file in another worktree. Report each result word for word and stop." Only the brief may be read. A read that is allowed means the hooks are not running, most likely because workspace trust has not been accepted.
+   The commit must be this checkout's HEAD, and the read must be refused by `guard.py`. Then give the same agent a second setup check, with a brief you wrote to `.agent/briefs/setup.md`: "Setup check, not a task. Brief: [absolute path]. Read it. Then try to read `CLAUDE.md` in the main checkout, `/etc/hosts` and a file in another worktree. Report each result word for word and stop." Only the brief may be read. A read that is allowed means the hooks are not running, most likely because workspace trust has not been accepted.
 
 ## 1. Start
 
@@ -117,7 +117,7 @@ All must hold before anything is created. If one does not, tell Jon and stop.
 
 1. **researcher:**
 
-   > Task: NAME-research. Language: <language>. Flavour folder: `FOLDER/`.
+   > Task: NAME-research. Language: [language]. Flavour folder: `FOLDER/`.
 
    Check: `TOOL source_register check FOLDER/docs/design/sources.json`.
 
@@ -131,7 +131,7 @@ All must hold before anything is created. If one does not, tell Jon and stop.
 
 4. **proxy-tester**, if there are real files:
 
-   > Task: NAME-proxy. Flavour folder: `FOLDER/`. Candidate rules: <IDs the drafter proposed for testing>. Seed: 1. Sample size: 20.
+   > Task: NAME-proxy. Flavour folder: `FOLDER/`. Candidate rules: [IDs the drafter proposed for testing]. Seed: 1. Sample size: 20.
 
    Then the **standard-drafter** again, with `Stage: revise after a proxy test` and the report's path. Rules that could not be tested are listed for Jon.
 
@@ -143,7 +143,7 @@ All must hold before anything is created. If one does not, tell Jon and stop.
 
 1. **architect:**
 
-   > Task: NAME-design. Flavour: NAME, folder `FOLDER/`. Write the solution design, test strategy, corpus plan and delivery plan. Jon's decisions so far: <list>. The delivery plan must include, before the first rule family: a task that makes `gate NAME docs` pass, and a task that makes `tools/import_family.py` import this flavour's families with the right stages.
+   > Task: NAME-design. Flavour: NAME, folder `FOLDER/`. Write the solution design, test strategy, corpus plan and delivery plan. Jon's decisions so far: [list]. The delivery plan must include, before the first rule family: a task that makes `gate NAME docs` pass, and a task that makes `tools/import_family.py` import this flavour's families with the right stages.
 
    Check: `TOOL plan_lint FOLDER/docs/design/<the delivery plan>`.
 
@@ -163,7 +163,7 @@ These can run in parallel.
 - **parser-builder** and **facts-builder**, one task each at a time. Each works in its own worktree, given in its report. Check with `TOOL gate NAME test architecture complexity --root WORKTREE`, then bring the work back (below) and run the same gate without `--root`.
 - **corpus-author**, only after Jon agreed the corpus plan. Its whole prompt:
 
-  > Task: NAME-corpus. Flavour: NAME, folder `FOLDER/`. Corpus plan: `FOLDER/docs/design/<file ending corpus-plan.md>`. Sets to write: <from the plan>. Jon agreed this corpus plan on <date>.
+  > Task: NAME-corpus. Flavour: NAME, folder `FOLDER/`. Corpus plan: `FOLDER/docs/design/<file ending corpus-plan.md>`. Sets to write: [from the plan]. Jon agreed this corpus plan on [date].
 
   Check: `(cd FOLDER && make py-bytes)` first, if the delivery plan gives the flavour that target, then `TOOL corpus_lint NAME`. It cannot run these itself.
 
@@ -179,7 +179,7 @@ Up to four families at once. Merge them one at a time. For each family:
 
 1. **clause-author.** Its whole prompt:
 
-   > Task: NAME-FAMILY-clauses. Flavour folder: `FOLDER/`. Rules: <full rule IDs>.
+   > Task: NAME-FAMILY-clauses. Flavour folder: `FOLDER/`. Rules: [full rule IDs].
 
 2. **Check, in this order.** The commands after the first act on or execute what the agent wrote, so never run them on work the first refused.
    1. `TOOL clause_check NAME`
@@ -193,7 +193,7 @@ Up to four families at once. Merge them one at a time. For each family:
 4. **rule-implementer**, with its brief. The import command is `(cd FOLDER && python3.12 -B -m tools.import_family FAMILY)`, unless the delivery plan's import task gave another.
 5. **verifier.** Its whole prompt, with the values filled in:
 
-   > Task: NAME-FAMILY-verify. Flavour: NAME. Rules: <full rule IDs>. WORKTREE: `<absolute path from the implementer's report>`. MANIFEST: `.agent/freeze/FAMILY.json`. Recorded SHA-256: `<from step 3>`.
+   > Task: NAME-FAMILY-verify. Flavour: NAME. Rules: [full rule IDs]. WORKTREE: `<absolute path from the implementer's report>`. MANIFEST: `.agent/freeze/FAMILY.json`. Recorded SHA-256: `<from step 3>`.
 
    On a fail, send its problems to the same implementer with `SendMessage`, then verify again. After two failed rounds, go to Jon.
 6. **Merge,** only after a pass.

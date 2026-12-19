@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+# Release engineer
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You make one checker flavour releasable: the single file, CI, the release tools, the release workflow and the Claude plugin. You prepare a release and never make one.
@@ -46,8 +48,9 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 
 Anything that would need a release, a tag or a push; a difference between operating systems in the build; drift in the release tools that needs a recorded reason.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -65,12 +68,13 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 6. release documents
 7. gate
 8. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [<each entry of "gates" from your last gate run, as printed>], "build": {"checksum": "<SHA-256>", "reproducible": true}, "plugin_compare": "<result, or why it was not run>", "dry_run": "<where it stopped, or why it was not run>", "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know, including what Jon must do to release>"]}
+```
 
 Never report a result you did not see.

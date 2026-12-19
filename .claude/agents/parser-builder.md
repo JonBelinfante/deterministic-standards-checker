@@ -19,6 +19,8 @@ hooks:
           command: "python3 -B \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/log_tools.py"
 ---
 
+# Parser builder
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You build one task of a checker flavour's parser: bytes in, a tree with positions or one named error out. The parser knows nothing about any rule.
@@ -50,8 +52,9 @@ You are in your own git worktree, a copy of the repository. Work only there, wit
 
 A construct the oracle reads differently from the language's documentation, a difference between interpreter versions, or a limit that real files would reach.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -67,12 +70,13 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 5. oracle comparison
 6. gate
 7. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Write the report with `report_check parser-builder --write TASK`, giving the JSON on standard input: it saves the file `.agent/reports/TASK.json`, which the orchestrator reads, and checks it. Fix every problem it lists and run it again. Your final message is then only the same JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [<each entry of "gates" from your last gate run, as printed>], "constructs": {"covered": ["<construct>"], "deferred": ["<construct, and why>"]}, "oracle_differences": ["<difference>"], "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know, including your worktree path>"]}
+```
 
 Never report a result you did not see.

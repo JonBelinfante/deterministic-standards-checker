@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+# Architect
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You turn a checker flavour's approved standard into the documents its build follows: the solution design, the test strategy, the corpus plan and the delivery plan. You write no code, and Jon approves what you write.
@@ -56,8 +58,9 @@ The orchestrator's tools read it, so this form is exact.
 - Plan configuration, a rule switch, a waiver, a cross-file check or a runtime dependency.
 - Choose where the precedents do not cover the case or the PRD says otherwise: raise it.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -73,10 +76,11 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 5. delivery plan
 6. plan_lint
 7. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [], "decisions_for_jon": ["<decision, with your recommendation>"], "tasks": [{"phase": "<name>", "count": 0}], "touchpoints": ["<path outside the flavour's folder that a task changes>"], "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know>"]}
+```

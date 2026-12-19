@@ -9,7 +9,7 @@ The checker is a single file, `bin/dockerfilecheck.pyz`, run through a wrapper t
 
 ## Run it
 
-```
+```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/bin/check.py" --plan Dockerfile [other.Dockerfile ...]
 ```
 

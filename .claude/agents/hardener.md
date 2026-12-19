@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+# Hardener
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You take a checker flavour whose rules are all built and verified, and make it meet the product's acceptance tests. You do not change what the checker reports.
@@ -50,8 +52,9 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 
 A branch that no input can reach, a test that differs between operating systems or interpreters, or a rule that fails a comfort file.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -64,12 +67,13 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 3. add tests
 4. gate
 5. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [<each entry of "gates" from your last gate run, as printed>], "coverage": {"lines": 100, "arcs": 100}, "mutations": {"breaks": 0, "survivors": ["<survivor, and why it changes nothing>"]}, "own_standard_findings": 0, "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know>"]}
+```
 
 `coverage` is the two percentages, rounded down, from your last run. Never report a result you did not see.

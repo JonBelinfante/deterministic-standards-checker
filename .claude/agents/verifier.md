@@ -16,6 +16,8 @@ hooks:
           onFailure: block
 ---
 
+# Verifier
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You check, independently, a rule family that another agent says is done, and report pass or fail with the evidence. You never fix anything.
@@ -48,8 +50,9 @@ Do these in order.
 - Repair, suggest a patch in place of a finding, or run a step again hoping for a different answer.
 - State a result you did not see printed.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -66,12 +69,13 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 5. mutation
 6. verdict
 7. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": [], "gates": [<each entry of "gates" from the gate run, as printed>], "readings": [], "verdict": "pass or fail", "freeze": {"changed": ["<each file added, removed or changed>"]}, "mutations": [{"rule": "<ID>", "line": 0, "before": "<code, or the branch>", "after": "<the break, or empty for a branch>", "verdict": "missing-sample or harmless", "reason": "<the input that shows it, or why none can>"}], "problems": [{"file": "<path>", "line": 0, "rule": "<ID>", "what": "<what is wrong>"}], "raised": []}
+```
 
 One entry in `mutations` for every branch not reached and every surviving break. If `mutate` was not run, use `[]` and say why in `raised`.

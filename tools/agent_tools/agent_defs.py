@@ -40,9 +40,15 @@ AGENTS = ".claude/agents"
 DOCS = "docs/agents"
 SHARED = "docs/agents/shared-rules.md"
 LOG_HOOK = "hooks/log_tools.py"
-START = "<!-- tool-map:start (generated from tools/agent_tools/roles.json"
-END = "<!-- tool-map:end -->"
-BLOCK = re.compile(
+NOTE = (
+    "Generated from `tools/agent_tools/roles.json`: do not edit this "
+    "section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`."
+)
+# The section runs from its heading to the next heading of its level.
+BLOCK = re.compile(r"^## Tool map\n.*?(?=^## |\Z)", re.DOTALL | re.MULTILINE)
+# The form before 19 December 2026, which wrapped the section in two
+# comments that the Markdown standard does not allow.
+MARKED = re.compile(
     r"<!--\ tool-map:start\ .*?<!--\ tool-map:end\ -->",
     re.DOTALL | re.VERBOSE,
 )
@@ -79,8 +85,7 @@ def block(role: roles.Role) -> str:
         ["| Step | Command | Required |", "|---|---|---|", *rows]
         if rows else ["No repository tool is required for this role."]
     )
-    head = f"{START}; do not edit; run agent_defs --apply) -->"
-    parts = [head, "## Tool map", "", *body, "", _progress(role), END]
+    parts = ["## Tool map", "", NOTE, "", *body, "", _progress(role)]
     return "\n".join(parts)
 
 
@@ -172,8 +177,9 @@ def _problems(role: roles.Role, text: str, root: Path) -> list[str]:
 
 
 def _with_block(role: roles.Role, text: str) -> str:
+    text = MARKED.sub(lambda _: block(role), text)
     if BLOCK.search(text):
-        return BLOCK.sub(lambda _: block(role), text)
+        return BLOCK.sub(lambda _: block(role) + "\n\n", text)
     marker = "\n## Your report"
     return text.replace(marker, f"\n{block(role)}\n{marker}", 1)
 

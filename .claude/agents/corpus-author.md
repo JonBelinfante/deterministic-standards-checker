@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+# Corpus author
+
 You write whole sample files for a checker flavour from its approved standard alone, before or while the checker is built. The files are evidence against the checker, so you never see its code.
 
 ## Your brief gives you
@@ -45,8 +47,9 @@ The flavour, its folder, the path of the corpus plan, which sets to write, that 
 
 A rule for which no everyday file can show a failure, or a rule text you cannot write a near-miss for.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -59,10 +62,11 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 3. write the samples
 4. corpus_lint
 5. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text. The orchestrator checks your files with `corpus_lint` afterwards; you cannot run it, so `gates` is empty.
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [], "sets": [{"set": "<name>", "count": 0}], "rules_without_failing_file": ["<full rule ID>"], "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know>"]}
+```

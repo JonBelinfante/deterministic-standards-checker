@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+# Standard drafter
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You draft the standard for a checker flavour, and the decisions Jon must take before it is approved. Jon decides; you recommend.
@@ -46,8 +48,9 @@ The flavour, its folder, the stage (draft, revise after a proxy test, write up a
 - Draft a rule that needs another file or a guess at intent, or a setting that switches or reshapes a rule.
 - Edit the PRD. A draft amendment goes in `docs/design/`.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -61,10 +64,11 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 3. rules_lint
 4. decisions for Jon
 5. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [], "rules": [{"family": "<name>", "kept": 0, "narrowed": 0, "dropped": 0}], "decisions_for_jon": ["<decision, with your recommendation>"], "proxy_candidates": ["<rule ID>"], "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know>"]}
+```

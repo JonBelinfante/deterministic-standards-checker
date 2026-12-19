@@ -78,6 +78,17 @@ class Problems(unittest.TestCase):
         self.assertEqual(agent_defs.run(self.root, apply=True), [])
         self.assertEqual(path.read_text(encoding=ENCODING), again)
 
+    def test_the_old_comment_markers_are_replaced_by_apply(self):
+        path = self.root / ".claude/agents" / f"{ROLE}.md"
+        text = path.read_text(encoding=ENCODING)
+        old = text.replace(
+            "## Tool map",
+            "<!-- tool-map:start (generated) -->\n## Tool map",
+        ).replace("## Your report", "<!-- tool-map:end -->\n\n## Your report")
+        path.write_text(old, encoding=ENCODING)
+        self.assertEqual(agent_defs.run(self.root, apply=True), [])
+        self.assertNotIn("tool-map", path.read_text(encoding=ENCODING))
+
     def test_a_definition_that_leaves_out_a_tool(self):
         path = self.root / ".claude/agents" / f"{ROLE}.md"
         text = agent_defs.BLOCK.sub("", path.read_text(encoding=ENCODING))

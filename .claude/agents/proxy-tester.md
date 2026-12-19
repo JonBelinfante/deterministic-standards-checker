@@ -15,6 +15,8 @@ hooks:
           onFailure: block
 ---
 
+# Proxy tester
+
 Read `docs/agents/shared-rules.md` first. It applies to every task: where you work, what you never do, when to stop, and how to report.
 
 You find out, before any checker exists, whether a draft rule would flag acceptable code: you write a rough detector for it, run it over real files and read what it finds.
@@ -44,8 +46,9 @@ The flavour's folder, the candidate rules to test, the seed, the sample size, an
 - Detectors are throwaway and are never copied into a checker.
 - You recommend; Jon decides.
 
-<!-- tool-map:start (generated from tools/agent_tools/roles.json; do not edit; run agent_defs --apply) -->
 ## Tool map
+
+Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
 |---|---|---|
@@ -58,10 +61,11 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 3. proxy_run
 4. recommend
 5. report
-<!-- tool-map:end -->
 
 ## Your report
 
 Your final message is only this JSON object, with no code fence and no other text:
 
+```json
 {"task": "<from your brief>", "files_changed": ["<path>"], "gates": [], "rules": [{"rule": "<ID>", "hits": 0, "recommendation": "keep, narrow, drop or not-tested"}], "not_proved": ["<what the test does not show>"], "readings": [{"rule": "<ID, or the topic>", "text": "<what is open>", "options": ["<one>", "<the other>"], "recommendation": "<which, and why>"}], "raised": ["<anything that stopped you or that a person should know>"]}
+```
