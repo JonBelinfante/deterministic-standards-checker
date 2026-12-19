@@ -83,7 +83,7 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Markdown build (current work)
 
-- **Branch:** `build/markdown`, a local branch. Checkpoint commits only, never pushed. The flavour is `markdown/`, package `markdowncheck`, rule prefix `MKD-`, files `.md`, Python 3.12.
+- **Branch:** `build/markdown`, pushed to `origin/build/markdown` only when Jon asks (PR 38). Never commit to `main`. The flavour is `markdown/`, package `markdowncheck`, rule prefix `MKD-`, files `.md`, Python 3.12.
 - **Runbook:** the `build-flavour` skill (`.claude/skills/build-flavour/SKILL.md`). Its design and plan are in `markdown/docs/design/`.
 - **State and journal:** `docs/flavour-builds/markdown-state.md` (where the build is, Jon's readings, freeze hashes) and `docs/flavour-builds/markdown-journal.md` (append-only history). Read both before carrying on.
 - **Stops for Jon:** rule texts, readings, freezes, the standard's version, the PRD, and sign-off. Ask one question at a time, with a recommendation.
@@ -92,6 +92,8 @@ These shape every design choice. Treat a violation as a defect.
 
 ## Open items
 
+- **No guard against new findings.** Only `python/` has a test that fails on a new Python-standard finding (`python/tests/test_own_standard.py`). Nothing stops one in the other folders.
+- **Python validation.** Validation on real public files (D-2) waits for Jon.
 - **Markdown.** Decided on 18 and 19 December 2026: the amended standard is version 6 (tables are allowed, Markdown decision 013; the table-of-contents markers, decision 014; YAML front matter, decision 015; the markers of a generated rules table, decision 016). The PRD amendment is applied (PRD v1.8, Repository decision 009).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Further flavours.** Java, only when Jon asks.
