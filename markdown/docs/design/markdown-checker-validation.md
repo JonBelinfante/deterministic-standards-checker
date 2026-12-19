@@ -4,7 +4,7 @@ Version 0.2, 19 December 2026. Task V-2 of the [delivery plan](markdown-checker-
 
 ## 1. What was run
 
-- The built file `markdown/dist/markdowncheck.pyz` (SHA-256 `dfda12b9795a18444a9f1fa5696f658ae56fddc0627c9e6e8aface789ebe1914`), run as `python3.12 -I markdowncheck.pyz check --root .agent/real-files/held-back/markdown --format json FILE...` on all 134 held-back files of [real-files.json](real-files.json): 97 from `cli/cli` (commit `2f28d66f`) and 37 from `mkdocs/mkdocs` (commit `2862536`).
+- The built file `markdown/dist/markdowncheck.pyz` (SHA-256 `db1fc1e13bde8125bfce187ee050d603e9d3b2ab24b445a22d57dda183f37762`), run as `python3.12 -I markdowncheck.pyz check --root .agent/real-files/held-back/markdown --format json FILE...` on all 134 held-back files of [real-files.json](real-files.json): 97 from `cli/cli` (commit `2f28d66f`) and 37 from `mkdocs/mkdocs` (commit `2862536`).
 - Header: checker 0.1.0, Markdown standard version 6, 16 rules checked.
 - Exit code **1**, never 2 or 3. 68 files conform and 66 do not. There are 656 findings.
 - No file was opened by an agent except to read the lines of a finding, as in version 0.1.

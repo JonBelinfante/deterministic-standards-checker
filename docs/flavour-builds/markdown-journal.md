@@ -159,3 +159,5 @@ Jon asked for the validation to be rerun. Built file `dfda12b9…e1914`, standar
 
 ## 19 December 2026 — the plugin fixer
 Jon asked for the plugin to have tooling to fix Markdown errors, and for the skill files to be to standard. Added `markdown/plugin/bin/fix.py` (mechanical fixes only, loops with the checker until stable, refuses non-`.md`, outside-root, non-UTF-8 and damaged-checker cases) with `markdown/tests/test_plugin_fix.py` (13 tests). `markdown-check` skill: new fixer section, and the stale "version 2" wording replaced. `markdown-standard` skill points to the fixer. Both skills conform to standard version 6.
+
+The build changed after a CI fix for file names outside ASCII (hash now `db1fc1e13bde…`). The V-2 run was repeated on it and gave the same bytes of output as before.

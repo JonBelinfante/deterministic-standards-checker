@@ -174,7 +174,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 
 | | |
 |---|---|
-| Verified against | Branch `build/markdown` at `9fa41286`, built file `dfda12b9…e1914`, standard version 6 |
+| Verified against | Branch `build/markdown` at `9fa41286`, built file `db1fc1e1…37762`, standard version 6 |
 | Result | All rows met. The tests, coverage, release checks, the V-2 rerun and the live plugin install passed. |
 | Owner's decision on the open items | Items 1 to 15 closed or accepted. Left for the release: merge to `main`, the `markdown-v*` tag rule, `make ship-release`. |
 | Signed | Jon Belinfante, 19 December 2026 ("I sign off definition of done - so far"), recorded by Claude from his message in the session |
