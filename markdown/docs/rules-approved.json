@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Markdown standard", "version": 7 },
+  "standard": { "name": "Markdown standard", "version": 8 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -161,9 +161,18 @@
       "family": "BODY",
       "stage": 4,
       "principles": ["P2", "P4"],
-      "text": "No bare URL: `http://` or `https://`, in any letter case, does not appear in text outside a link, an image, an autolink or a code span.",
-      "why": "CommonMark shows a bare URL as plain text, while GitHub turns it into a link, so the same file renders two ways. An autolink is a link everywhere.",
-      "fix": "Write the URL as an autolink, `<https://example.com>`, as a link with descriptive text, or in backticks if it is not meant to be followed."
+      "text": "No bare URL and no bare email address: `http://` or `https://`, in any letter case, and a name, an `@` and a domain with a dot, do not appear in text outside a link, an image, an autolink or a code span. A word that holds `://` is judged as a URL only.",
+      "why": "CommonMark shows a bare URL or email address as plain text, while GitHub turns it into a link, so the same file renders two ways. An autolink is a link everywhere.",
+      "fix": "Write the URL or the address as an autolink, `<https://example.com>` or `<name@example.com>`, as a link with descriptive text, or in backticks if it is not meant to be followed."
+    },
+    {
+      "id": "MKD-BODY-005",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P2", "P4"],
+      "text": "Every table has a blank line before it, unless it begins the file (after any front matter) or begins its list item or block quote on the same line, and a blank line after it, unless it ends the file. A table is a header row and a delimiter row with the same number of cells (`| a | b |` over `| --- | --- |`, as the GitHub Flavored Markdown specification reads it), and every line directly under them, up to the next blank line or the next block, is a row.",
+      "why": "Without a blank line, a renderer may read the table as part of the paragraph above it, or the text below it as another row. GitHub and CommonMark renderers do not agree, so the same file shows two things.",
+      "fix": "Put one blank line before the header row and one after the last row."
     }
   ]
 }

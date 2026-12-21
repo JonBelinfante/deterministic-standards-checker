@@ -1,11 +1,12 @@
 # python-kind: library
-"""The BODY rules: code languages, bullets, images and bare URLs."""
+"""The BODY rules: code, bullets, images, bare URLs and tables."""
 
 __all__ = [
     "Body001",
     "Body002",
     "Body003",
     "Body004",
+    "Body005",
     "RULES",
 ]
 
@@ -16,7 +17,7 @@ from markdowncheck.rules import base
 from markdowncheck.sources import Source
 from markdowncheck.standard import BULLET_MARKER, URL_SCHEMES
 from markdowncheck.syntax import ascii as chars
-from markdowncheck.syntax import tree
+from markdowncheck.syntax import emails, front_matter, markers, tables, tree
 
 # What alternative text may hold and still be blank. A line ending is
 # the `\n` between two lines of content; a lone CR is an ordinary
@@ -112,8 +113,20 @@ def _url_findings(text: tree.Text) -> list[base.Finding]:
     ]
 
 
+def _email_findings(text: tree.Text) -> list[base.Finding]:
+    return [
+        base.Finding(
+            text.line,
+            text.column + at,
+            "a bare email address stands outside a link, an autolink and "
+            "a code span",
+        )
+        for at in emails.find(text.text)
+    ]
+
+
 class Body004(base.NodeRule):
-    """MKD-BODY-004: no bare URL in text.
+    """MKD-BODY-004: no bare URL or email address in text.
 
     Text outside links and images is exactly the text nodes that are
     children of a paragraph or a heading: emphasis makes no node, and
@@ -135,8 +148,96 @@ class Body004(base.NodeRule):
         ]
         found: list[base.Finding] = []
         for text in texts:
-            found += _url_findings(text)
+            found += sorted(
+                _url_findings(text) + _email_findings(text),
+                key=lambda finding: finding.column,
+            )
         return base.Outcome(bool(texts), tuple(found))
+
+
+BLANK_CHARACTERS = " \t\r>"
+
+
+def _is_blank_line(line: str) -> bool:
+    # A block quote marker is no content: the line of a quote that holds
+    # nothing else is blank inside the quote.
+    return not line.strip(BLANK_CHARACTERS)
+
+
+def _starts_container(parents: tuple[tree.Node, ...], line: int) -> bool:
+    # A table on the line that opens its list item or block quote has
+    # nothing before it inside that container.
+    container = parents[-1]
+    return container.line == line and isinstance(
+        container, (tree.ListItem, tree.BlockQuote)
+    )
+
+
+def _opens_clear(
+    header: int,
+    first: tree.Line,
+    parents: tuple[tree.Node, ...],
+    source: Source,
+) -> bool:
+    if header:
+        return False
+    starts_file = first.line == front_matter.length(source.text) + 1
+    if starts_file or _starts_container(parents, first.line):
+        return True
+    before = source.lines[first.line - 2]
+    return _is_blank_line(before) or markers.is_rules_begin(before)
+
+
+def _ends_clear(last: tree.Line, source: Source) -> bool:
+    if last.line >= len(source.lines):
+        return True
+    after = source.lines[last.line]
+    return _is_blank_line(after) or markers.is_rules_end(after)
+
+
+class Body005(base.NodeRule):
+    """MKD-BODY-005: a blank line before and after every table.
+
+    The markers of a generated table of rules stand directly against
+    its table, and count as no text (decision 018).
+
+    A table is read from the lines of a paragraph (decision 018). It
+    ends where the paragraph ends, so a line that stands directly under
+    its last row and is not a row is a block of another kind.
+    """
+
+    rule_id = "MKD-BODY-005"
+    node_types = (tree.Paragraph,)
+
+    @override
+    def check_node(
+        self,
+        node: tree.Node,
+        parents: tuple[tree.Node, ...],
+        source: Source,
+    ) -> base.Outcome:
+        header = tables.find(node.lines)
+        if header is None:
+            return base.Outcome()
+        found = []
+        first, last = node.lines[header], node.lines[-1]
+        if not _opens_clear(header, first, parents, source):
+            found.append(
+                base.Finding(
+                    first.line,
+                    first.column,
+                    "the table has no blank line before it",
+                )
+            )
+        if not _ends_clear(last, source):
+            found.append(
+                base.Finding(
+                    last.line,
+                    last.column,
+                    "the table has no blank line after it",
+                )
+            )
+        return base.Outcome(True, tuple(found))
 
 
 RULES: tuple[type[base.Rule], ...] = (
@@ -144,4 +245,5 @@ RULES: tuple[type[base.Rule], ...] = (
     Body002,
     Body003,
     Body004,
+    Body005,
 )

@@ -16,7 +16,7 @@ It does not parse one. CommonMark has no tables, so the parser reads a table as 
 
 ## The cost
 
-The checker never knows that a table is a table. A future rule about tables, for example one that asks for a header row, needs a GFM table parser and a second oracle first. The same file shows a table on GitHub and a paragraph of pipes under a CommonMark renderer; the standard no longer judges that difference.
+The checker never knows that a table is a table. A future rule about tables, for example one that asks for a header row, needs a GFM table parser and a second oracle first. **Decision 018 (21 December 2026) added one rule about tables, BODY-005, which finds a table inside a paragraph from its lines; the parser itself is unchanged.** The same file shows a table on GitHub and a paragraph of pipes under a CommonMark renderer; the standard no longer judges that difference.
 
 ## What changed
 

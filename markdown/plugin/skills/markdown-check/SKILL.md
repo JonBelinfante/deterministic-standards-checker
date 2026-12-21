@@ -35,7 +35,8 @@ Run this first. It checks the files, fixes what has one right answer, checks aga
 | DIALECT-001 | Writes a one-line setext heading as an ATX heading. A heading of several lines is left for you. |
 | BODY-001 | Names an unnamed fence `text`. Change `text` to the real language when you know it. |
 | BODY-002 | Writes `-` for `*` and `+` bullets. |
-| BODY-004 | Writes a bare URL as `<https://...>`. |
+| BODY-004 | Writes a bare URL as `<https://...>` and a bare email address as `<name@example.com>`. |
+| BODY-005 | Writes a blank line above and below a table. A table inside a list item or a block quote is left for you. |
 
 The fixer never decides: it does not change headings, HTML, tabs, indented or tilde code, reference links, images or anything else that depends on what the text means. Those findings stay in its list. Fix them by hand, as below, one group at a time.
 
@@ -46,7 +47,7 @@ The fixer never decides: it does not change headings, HTML, tabs, indented or ti
 1. **Stage 1, Input.** The file must be UTF-8 with no byte order mark (FILE-001), have LF line endings (FILE-002), have no trailing white space and one final newline (FILE-004), and have no two blank lines in a row outside fenced code (FILE-005).
 2. **Stage 2, Format.** No tab outside a fenced code block (FILE-003). ATX headings (DIALECT-001), backtick fences (DIALECT-002), and inline links (DIALECT-004).
 3. **Stage 3, Structure.** One title first and no other level-1 heading (HEAD-001, HEAD-002), no skipped level (HEAD-003), no repeated sibling heading (HEAD-004), a language on each fence (BODY-001) and `-` for bullets (BODY-002).
-4. **Stage 4, Content.** No raw HTML (DIALECT-003), alternative text on each image (BODY-003) and no bare URL (BODY-004).
+4. **Stage 4, Content.** No raw HTML (DIALECT-003), alternative text on each image (BODY-003) no bare URL or email address (BODY-004) and a blank line around every table (BODY-005).
 
 Fix one group, run the check again, and only then move on. A fix can clear or create findings further down, so do not batch edits across stages. Each finding states the fix. Follow it rather than inventing another.
 
@@ -62,7 +63,8 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 | HEAD-001 | Start the file with `# ` and a title. |
 | HEAD-003 | Use the next level down. |
 | BODY-001 | Name the language after the opening fence, or `text`. |
-| BODY-004 | Write `<https://example.com>`, or a link with descriptive text. |
+| BODY-004 | Write `<https://example.com>` or `<name@example.com>`, or a link with descriptive text. |
+| BODY-005 | Put one blank line before the header row of a table and one after its last row. |
 
 ## Rules for fixing
 

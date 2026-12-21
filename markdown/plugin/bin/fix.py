@@ -17,10 +17,12 @@ What is fixed, and nothing else:
               that may be a hard line break (two or more spaces, and a
               line after it), and the file ends with one LF.
     FILE-005  a run of blank lines becomes one blank line.
+    BODY-005  a blank line is written before or after a table, when the
+              table is not inside a list item or a block quote.
     DIALECT-001  a one-line setext heading becomes an ATX heading.
     BODY-001  an unnamed fence is named `text`.
     BODY-002  a `*` or `+` bullet becomes `-`.
-    BODY-004  a bare URL becomes an autolink.
+    BODY-004  a bare URL or email address becomes an autolink.
 
 A file is changed only when it is a `.md` file inside the root, is valid
 UTF-8, and the checker is the one that was built. Nothing is deleted
@@ -43,6 +45,7 @@ from pathlib import Path
 import re
 import sys
 
+import blank_lines
 import check
 
 ENCODING = "utf-8"
@@ -54,6 +57,8 @@ LOCATION = "location"
 LINE = "line"
 COLUMN = "column"
 LINE_END = "the line ends in a space or a tab"
+EMAIL = re.compile(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+")
+EMAIL_END = ".-"
 SPACE = " "
 BLANK = SPACE + "\t"
 BULLETS = "*+"
@@ -176,13 +181,33 @@ def fix_fence(lines: list[str], line: int, column: int) -> int:
     return 1
 
 
-def fix_url(lines: list[str], line: int, column: int) -> int:
-    """Write a bare URL as an autolink.
+def fix_email(lines: list[str], line: int, column: int) -> int:
+    """Write a bare email address as an autolink.
 
     Args:
         lines: The lines of the file, changed in place.
         line: The line of the finding, from 1.
-        column: The column of the URL, from 1.
+        column: The column of the address, from 1.
+
+    Returns:
+        1 when the line was changed, otherwise 0.
+    """
+    text, start = lines[line - 1], column - 1
+    found = EMAIL.match(text, start)
+    if found is None:
+        return 0
+    address = found.group().rstrip(EMAIL_END)
+    lines[line - 1] = f"{text[:start]}<{address}>{text[start + len(address):]}"
+    return 1
+
+
+def fix_url(lines: list[str], line: int, column: int) -> int:
+    """Write a bare URL or email address as an autolink.
+
+    Args:
+        lines: The lines of the file, changed in place.
+        line: The line of the finding, from 1.
+        column: The column of the URL or the address, from 1.
 
     Returns:
         1 when the line was changed, otherwise 0.
@@ -196,7 +221,7 @@ def fix_url(lines: list[str], line: int, column: int) -> int:
                    or (url[-1] == ")" and url.count("(") < url.count(")"))):
         url = url[:-1]
     if "://" not in url:
-        return 0
+        return fix_email(lines, line, column)
     start = column - 1
     lines[line - 1] = f"{text[:start]}<{url}>{text[start + len(url):]}"
     return 1
@@ -249,33 +274,19 @@ def fix_trailing(lines: list[str], line: int, column: int) -> int:
     return 1
 
 
-def fix_blank_run(lines: list[str], line: int, column: int) -> int:
-    """Delete the blank lines that follow the first of a run.
-
-    The finding sits at the second blank line of the run, so the line
-    before it stays as the one blank line.
-
-    Args:
-        lines: The lines of the file, changed in place.
-        line: The line of the finding, from 1.
-        column: The column of the finding, from 1.
-
-    Returns:
-        1 when lines were deleted, otherwise 0.
-    """
-    end = line - 1
-    while end < len(lines) and not lines[end].strip(BLANK):
-        end += 1
-    del lines[line - 1:end]
-    return 1
-
-
 LINE_FIXES = {
-    "MKD-FILE-005": fix_blank_run,
+    "MKD-FILE-005": blank_lines.fix_blank_run,
     "MKD-BODY-001": fix_fence,
     "MKD-BODY-002": fix_bullets,
     "MKD-BODY-004": fix_url,
     "MKD-DIALECT-001": fix_setext,
+}
+
+
+DETAIL_FIXES = {
+    ("MKD-FILE-004", LINE_END): fix_trailing,
+    ("MKD-BODY-005", blank_lines.TABLE_BEFORE): blank_lines.fix_table_before,
+    ("MKD-BODY-005", blank_lines.TABLE_AFTER): blank_lines.fix_table_after,
 }
 
 
@@ -299,9 +310,8 @@ def apply_findings(text: str, findings: list[dict[str, object]],
         found[LOCATION][LINE], found[LOCATION][COLUMN]))
     for found in ordered:
         rule, where = found["rule"], found[LOCATION]
-        if rule == "MKD-FILE-004" and found["detail"] == LINE_END:
-            fixer = fix_trailing
-        else:
+        fixer = DETAIL_FIXES.get((rule, found["detail"]))
+        if fixer is None:
             fixer = LINE_FIXES.get(rule)
         if fixer is not None and where[LINE] <= len(lines):
             counts[rule] += fixer(lines, where[LINE], where[COLUMN])

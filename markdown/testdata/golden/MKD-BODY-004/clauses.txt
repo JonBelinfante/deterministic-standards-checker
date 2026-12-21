@@ -13,5 +13,14 @@
 13	Text is searched as written: an escaped colon breaks the scheme, an escape after it does not	escaped-colon	escape-after-scheme
 14	An email autolink is an autolink, and a URL beside it is still judged	email-and-url-autolinks	email-autolink-and-bare-url
 15	Angle brackets that do not make an autolink leave the URL in text	autolink-mid-sentence	not-an-autolink
-16	Only `http://` and `https://` are searched: other schemes and incomplete prefixes pass, the scheme alone fails	other-schemes	scheme-alone
+16	Only `http://` and `https://` are searched for URLs: other schemes and incomplete prefixes pass, the scheme alone fails	other-schemes	scheme-alone
 17	When the searched string follows other scheme characters, it is still a bare URL, reported at the `h` of `http` or `https`	scheme-prefix-autolink	scheme-prefix-bare-url
+18	A bare email address is reported at the first character of its name; in a code span, a link, a link's text or an autolink it is not	email-in-code-and-link	bare-email
+19	Each bare email address is its own finding, a name with dots, a plus sign or an underscore and a domain of many labels included	email-in-code-and-link	two-bare-emails-one-line
+20	An email address in a heading, a list item or a block quote is text, and so is one inside emphasis or beside an image	email-in-code-and-link	bare-email-in-heading-list-and-quote
+21	A bare URL and a bare email address on one line are each reported	email-and-url-autolinks	email-after-url
+22	The full stop that ends a sentence is not part of the domain	email-in-code-and-link	email-before-full-stop
+23	Emphasis does not hide an email address	email-in-code-and-link	emphasised-email
+24	An email address after an image is text	email-in-code-and-link	email-after-image
+25	A word that holds `://` is a URL: an `@` in it is not a second finding	email-in-code-and-link	email-in-url
+26	Text with an `@` is not an address without a name, a domain with a dot, labels that fit, and a last label of two or more letters; an escaped `@` has no name	not-an-email	bare-email

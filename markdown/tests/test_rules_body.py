@@ -285,3 +285,88 @@ class TheBody004Positions(_RuleTest):
             [found.detail for found in outcome.findings],
             ["a bare URL stands outside a link, an autolink and a code span"],
         )
+
+
+class TheBody004RuleOnEmails(_RuleTest):
+    """A bare email address is found beside a bare URL."""
+
+    rule = body.Body004()
+
+    def test_an_address_is_reported_at_the_first_character_of_its_name(self):
+        self.assertEqual(self._places("Mail jon@example.com\n"), [(1, 6)])
+
+    def test_an_address_and_a_url_come_in_order_of_column(self):
+        text = "a@b.cc and https://example.com and d@e.ff\n"
+        self.assertEqual(self._places(text), [(1, 1), (1, 12), (1, 36)])
+
+    def test_columns_count_code_points(self):
+        text = "\u00e9t\u00e9 jon@example.com\n"
+        self.assertEqual(self._places(text), [(1, 5)])
+
+    def test_an_address_in_the_text_of_a_link_is_inside_the_link(self):
+        self._assert_not_applicable("[jon@example.com](https://example.com)\n")
+
+    def test_an_address_in_a_url_is_one_finding_for_the_url(self):
+        self.assertEqual(self._places("https://jon@example.com/x\n"), [(1, 1)])
+
+    def test_a_paragraph_that_is_one_email_autolink_has_nothing_to_check(self):
+        self._assert_not_applicable("<jon@example.com>\n")
+
+    def test_the_detail_names_the_fault_and_no_value(self):
+        outcome = _outcome(self.rule, b"Mail jon@example.com\n")
+        self.assertEqual(
+            [found.detail for found in outcome.findings],
+            [
+                "a bare email address stands outside a link, an autolink "
+                "and a code span"
+            ],
+        )
+
+
+class TheBody005Rule(_RuleTest):
+    """A table needs a blank line before it and after it."""
+
+    rule = body.Body005()
+
+    def test_it_is_one_of_the_rules_of_its_module(self):
+        self.assertIn(body.Body005, body.RULES)
+
+    def test_a_file_that_is_not_utf8_is_not_judged(self):
+        self.assertEqual(_outcome(self.rule, NOT_UTF8), base.Outcome())
+
+    def test_an_empty_file_has_nothing_to_check(self):
+        self._assert_not_applicable("")
+
+    def test_a_file_with_no_table_has_nothing_to_check(self):
+        self._assert_not_applicable("a | b\n\ntext\n")
+
+    def test_a_table_with_blank_lines_around_it_passes(self):
+        self.assertEqual(self._places("a\n\n| a |\n| - |\n\nb\n"), [])
+
+    def test_the_two_faults_of_a_table_are_two_findings(self):
+        text = "a\n| a |\n| - |\n| 1 |\n- b\n"
+        self.assertEqual(self._places(text), [(2, 1), (4, 1)])
+
+    def test_a_table_that_begins_the_file_needs_no_blank_line_before(self):
+        self.assertEqual(self._places("| a |\n| - |\n"), [])
+
+    def test_a_table_after_front_matter_begins_the_file(self):
+        text = "---\na: 1\n---\n| a |\n| - |\n"
+        self.assertEqual(self._places(text), [])
+
+    def test_a_table_on_the_second_line_after_text_is_a_fault(self):
+        self.assertEqual(self._places("a\n| a |\n| - |\n"), [(2, 1)])
+
+    def test_the_detail_says_which_blank_line_is_missing(self):
+        outcome = _outcome(self.rule, b"a\n| a |\n| - |\n- b\n")
+        self.assertEqual(
+            [found.detail for found in outcome.findings],
+            [
+                "the table has no blank line before it",
+                "the table has no blank line after it",
+            ],
+        )
+
+    def test_a_table_deep_in_quotes_is_placed(self):
+        text = "> > a\n> > | a |\n> > | - |\n"
+        self.assertEqual(self._places(text), [(2, 5)])
