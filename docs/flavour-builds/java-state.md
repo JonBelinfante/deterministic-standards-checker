@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
 **Phase:** S, the standard.
-**Next action:** proxy-tester on the 58 rules the drafter marked, then the drafter revises; then Jon approves the standard, one open decision at a time.
-**Waiting on Jon:** nothing yet. The drafter lists 27 open decisions (A1 to A7, C1 to C19 minus settled items) and 10 readings (B1 to B10), in `java/docs/design/java-standard-decisions.md`. They come after the proxy test.
+**Next action:** standard-drafter, stage revise after the proxy test; then Jon approves the standard, one open decision at a time.
+**Waiting on Jon:** nothing yet.
 
 ## Readings
 None yet.

@@ -38,3 +38,10 @@ The standard-drafter wrote `java-standard-rule-families.md` (393 lines), `java-s
 It raised: the progress tool is refused by the hook; no real file has a `// java-kind:` line, so the proxy tester must judge each file as library (or application if it has `main`) and not judge STRUCT-003; rules likely not testable on real code (IDIOM-005, 006, 007, STRUCT-002, 003, NAME-010 and every kind-T rule); thin sources for `Objects.requireNonNullElse`, try-with-resources, streams and the kind convention; the google-java-format licence is unread; OPT-002 and LAMBDA-003 are the likeliest to flag acceptable code.
 
 Next: proxy-tester on 58 rules (seed 1, sample size 20).
+
+## 21 December 2026 — proxy test done (java-proxy)
+The proxy-tester ran detectors on 1,332 proxy files (seed 1, sample 20) in eight batches: 35 keep, 18 narrow, 4 drop (OPT-004, LAMBDA-003, LAMBDA-004, CLS-003) and 1 not tested (STRUCT-009, needs the file path, which `proxy_run` does not pass). Its first report had 14 rules untested, including every CLS rule (Jon's single-responsibility proxies); it was sent back to run them in small batches, then to fix `gates` and `recommendation`, and the final report passes `report_check`. Only `java/docs/design/` changed (the test document and `proxy/` detector scripts).
+
+Findings for Jon: 81 per cent of files fail the 100-column line (LAY-005), 11 per cent the 500-line file, 53 per cent group imports with blank lines; DOC-001 fails about one file in five; many rules flag code that frameworks cannot avoid (reflection, threads, forced `Enumeration`/`StringBuffer`); CLS-001 to CLS-004 and LAMBDA-004 rest on two or three read hits each; TYPE-002 and LAMBDA-001 found nothing, so they test nothing. Tomcat is Java 17 in style, so Java 21 idioms were read against little code. Limit: `proxy_run` output over about 30 KB is unreadable to an agent, so runs go in batches.
+
+Next: the drafter revises the candidates on this evidence. Rules that are Jon's firm additions are not dropped by the drafter; drops are listed as decisions for Jon.
