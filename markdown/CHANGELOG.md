@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.3.0 (21 December 2026)
+
 - The standard is version 8 (Jon, 21 December 2026, Markdown decision 018). Jon asked for the two markdownlint rules MD034 (no bare URLs) and MD058 (blank lines around tables). The URL half of MD034 was already BODY-004.
 - BODY-004 also fails a bare email address in text: a name, an `@` and a domain with a dot, reported at the first character of the name. A word that holds `://` is judged as a URL only. The text, why and fix of BODY-004 changed. Ten golden samples and nine clauses were added; no existing sample changed.
 - New rule MKD-BODY-005: a table has a blank line before it and a blank line after it, unless it begins or ends the file, or begins its list item or block quote. A table is found from the lines of a paragraph, as the GFM specification reads it: a header row and a delimiter row with the same number of cells. The parser is not changed. The markers of a generated table of rules may stand directly against a table. A missing blank line is reported once for each side, at the header row and at the last row. There are 18 rules.
