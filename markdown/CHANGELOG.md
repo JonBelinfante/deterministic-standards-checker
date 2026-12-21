@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.4.0 (21 December 2026)
+
 - The standard is version 9 (Jon, 21 December 2026, Markdown decision 019). Jon asked for the markdownlint rule that fails a table whose pipes do not line up (MD060), and chose also the cell count (MD056) and the strict reading of MD060.
 - New rule MKD-BODY-006: every row of a table, the delimiter row included, follows one column style: compact (one space around each cell), tight (none) or aligned (the pipes stand in one column; a wide character counts for two columns). A table is judged by the style that has the fewest rows out of style, a tie going to compact, then tight, then aligned, and each row out of that style is a finding at its first character. A delimiter row of `|---|---|` therefore fails a table written with spaces. There are 20 rules.
 - New rule MKD-BODY-007: every row after the delimiter row has as many cells as the header row, with cells split at the pipes that no backslash escapes.

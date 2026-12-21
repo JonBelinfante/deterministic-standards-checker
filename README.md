@@ -58,7 +58,7 @@ The same rules, files and version give byte-identical output on any machine, tod
 
 The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
 
-Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, **Python** at version 1.1.0 and **Markdown** at version 0.3.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All five share one constitution and one verdict format. Java is planned and has not been started.
+Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, **Python** at version 1.1.0 and **Markdown** at version 0.4.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All five share one constitution and one verdict format. Java is planned and has not been started.
 
 **What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
 
@@ -127,7 +127,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 | Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. | Python files (`.py`) written for Python 3.12. | Markdown files (`.md`). |
 | Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) | [python/](python/README.md) | [markdown/](markdown/README.md) |
 | Standard | [Bash standard](bash/docs/bash-standard.md): 177 rules in 30 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families | [Markdown standard](markdown/docs/markdown-standard.md): 18 rules in 4 families |
-| Latest release | `v1.2.0` (Bash standard version 9) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.1.0` (Python standard version 2) | `markdown-v0.3.0` (Markdown standard version 8) |
+| Latest release | `v1.2.0` (Bash standard version 9) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.1.0` (Python standard version 2) | `markdown-v0.4.0` (Markdown standard version 9) |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` | `markdowncheck.pyz` |
 | Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` | `python-standard` | `markdown-standard` |
 | Tests | 1,625; 1,355 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,208; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,504; 277 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage; compared with the cmark reference parser on 1,087 examples |
@@ -179,7 +179,7 @@ python3.12 -m markdowncheck check --root testdata/comfort count-lines.md
 
 ```text
 count-lines.md: conforms to the Markdown standard, version 9
-markdowncheck 0.3.0; constitution 1; 20 of 20 rules checked
+markdowncheck 0.4.0; constitution 1; 20 of 20 rules checked
 ```
 
 **Python**, from `python/`, with Python 3.12 or later:
@@ -290,7 +290,7 @@ Bash, Compose, Dockerfile and Markdown each have a Definition of Done ([Bash](ba
 | Docker Compose | `compose-v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)). It has the same shape for Compose files. |
 | Dockerfile | `dockerfile-v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. |
 | Python | `python-v1.1.0` (8 December 2026), on GitHub with its checksum, plugin and release pack | `python-standard`. It has the same shape for Python files. |
-| Markdown | `markdown-v0.3.0` (21 December 2026), on GitHub with its checksum, plugin and release pack | `markdown-standard`, built by `make plugin-build` in `markdown/` and installed and run live on 19 December 2026. It has the same shape for Markdown files, and a fixer for the mechanical findings. |
+| Markdown | `markdown-v0.4.0` (21 December 2026), on GitHub with its checksum, plugin and release pack | `markdown-standard`, built by `make plugin-build` in `markdown/` and installed and run live on 19 December 2026. It has the same shape for Markdown files, and a fixer for the mechanical findings. |
 | Java | Planned. It will get its own folder and reuse the verdict format. | |
 
 The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md), [Dockerfile](docker/docs/releasing.md), [Python](python/docs/releasing.md) and [Markdown](markdown/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, Dockerfile uses `dockerfile-vX.Y.Z`, Python uses `python-vX.Y.Z`, and Markdown uses `markdown-vX.Y.Z`.
