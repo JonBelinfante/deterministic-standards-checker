@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
 **Phase:** S, the standard.
-**Next action:** standard-drafter, stage revise after the proxy test; then Jon approves the standard, one open decision at a time.
-**Waiting on Jon:** nothing yet.
+**Next action:** Jon decides the open items in `java/docs/design/java-standard-decisions.md` (A1 to A7, B1 to B10, C1 to C19, D1 to D17), one at a time. Then the drafter writes the approved standard and `rules-approved.json`; then the architect.
+**Waiting on Jon:** the standard's open decisions. Four proposed drops (OPT-004, CLS-003, LAMBDA-003, LAMBDA-004) are his; 17 narrowed rules need a re-test after his answers.
 
 ## Readings
 None yet.

@@ -1,6 +1,6 @@
 # Java standard: draft rule families
 
-Status: draft 1, 21 December 2026. Nothing here is approved. The 110 candidate rules are in `java-standard-candidates.json` (full text, reason, fix, principles and sources for each); this document groups them, says how each is decided, and marks the ones to test on real code. Choices that are Jon's are in `java-standard-decisions.md`, and a rule that depends on one says so ("depends on B3"). IDs may still change.
+Status: draft 2, 21 December 2026, revised after the proxy test (`java-standard-proxy-test.md`; see "Proxy test result" below). Nothing here is approved. The 110 candidate rules are in `java-standard-candidates.json` (full text, reason, fix, principles and sources for each); this document groups them, says how each is decided, and marks the ones to test on real code. Choices that are Jon's are in `java-standard-decisions.md`, and a rule that depends on one says so ("depends on B3"). IDs may still change.
 
 ## Ground rules for every rule
 
@@ -70,9 +70,9 @@ In the tables, **proxy** means the proxy-tester should try the rule, and **NT** 
 | STRUCT-004 | An application has exactly one `public static void main(String[])`. | A | |
 | STRUCT-005 | A library or test has no `main`. | L, T | |
 | STRUCT-006 | The file declares a package. | all | |
-| STRUCT-007 | Exactly one top-level type per file (a house convention, B6). | all | proxy |
-| STRUCT-008 | The file is named after its top-level type. | all | |
-| STRUCT-009 | The file's folder path ends with the package's folders (B10). | all | proxy |
+| STRUCT-007 | Exactly one top-level type per file (a house convention, B6); `package-info.java` exempt. | all | narrowed on the proxy test |
+| STRUCT-008 | The file is named after its top-level type; `package-info.java` exempt. | all | narrowed with STRUCT-007 |
+| STRUCT-009 | The file's folder path ends with the package's folders (B10). | all | NT: not tested (a detector gets no path) |
 | STRUCT-010 | At most 500 lines. | all | proxy |
 | STRUCT-011 | Overloads are declared together. | all | |
 
@@ -99,7 +99,7 @@ In the tables, **proxy** means the proxy-tester should try the rule, and **NT** 
 | NAME-001 | Types are UpperCamelCase. | all | |
 | NAME-002 | Methods are lowerCamelCase (a test may use underscores between parts). | all | |
 | NAME-003 | Fields, parameters, locals, components, lambda and pattern variables, catch parameters are lowerCamelCase. | all | |
-| NAME-004 | A `static final` field of a primitive, boxed, `String` or other listed immutable type is UPPER_SNAKE_CASE (B8). | all | proxy |
+| NAME-004 | A `static final` field of a primitive, boxed, `String` or other listed immutable type is UPPER_SNAKE_CASE (B8); `serialVersionUID` exempt. | all | narrowed on the proxy test |
 | NAME-005 | Enum constants are UPPER_SNAKE_CASE. | all | |
 | NAME-006 | Packages are lower-case ASCII with no underscore. | all | |
 | NAME-007 | Type variables are one capital (and a digit) or end in `T`. | all | |
@@ -121,8 +121,8 @@ In the tables, **proxy** means the proxy-tester should try the rule, and **NT** 
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| TYPE-001 | The declared type of a field, parameter, return or record component is not one of `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet` (B2; Jon's input B). | all | proxy |
-| TYPE-002 | No raw type from a closed list of JDK generic types. | all | proxy |
+| TYPE-001 | The declared type of a field, parameter, return or record component is not one of `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet` (B2; Jon's input B). The fix names `SequencedSet` and `SequencedMap` (D11). | all | narrowed on the proxy test |
+| TYPE-002 | No raw type from a closed list of JDK generic types. | all | no evidence: 0 hits, so untested |
 | TYPE-003 | `new` does not repeat the declared type arguments (diamond). | all | |
 | TYPE-004 | Array brackets belong to the type. | all | |
 
@@ -134,14 +134,14 @@ In the tables, **proxy** means the proxy-tester should try the rule, and **NT** 
 | FUNC-002 | At most 40 lines. | all | proxy |
 | FUNC-003 | At most 5 parameters. | all | proxy |
 | FUNC-004 | At most 3 nested control statements. | all | proxy |
-| FUNC-005 | At most 4 `return` statements. | all | proxy |
+| FUNC-005 | At most 4 `return` statements; `equals` and `compareTo` exempt. | all | narrowed on the proxy test |
 | FUNC-006 | No `boolean` parameter that is used as a condition. | A, L | proxy |
 
 ## 7. Magic numbers (NUM)
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| NUM-001 | A number other than -1, 0, 1, 2 appears only in a `static final` or `final` initialiser, an enum argument or an annotation. | A, L | proxy |
+| NUM-001 | A number other than -1, 0, 1, 2 appears only in a `static final` or `final` initialiser, an enum argument, an annotation, an array subscript or an instance-field initialiser. | A, L | narrowed on the proxy test; not re-run (D12) |
 
 ## 8. Control flow (FLOW)
 
@@ -168,7 +168,7 @@ Jon's input C. Each is narrowed to a shape that the tree settles.
 | IDIOM-005 | Three or more string literals joined by `+`, two or more ending in `\n`, is a text block. | all | NT |
 | IDIOM-006 | A `switch` that covers every constant of a same-file enum, or every subtype of a same-file sealed type, has no `default`. | all | NT |
 | IDIOM-007 | An `if` chain of 3 or more `instanceof` tests of one name is a pattern `switch`. | all | NT |
-| IDIOM-008 | A plain value class (final, private final fields, constructor, accessors named like the fields) is a record. | A, L | proxy |
+| IDIOM-008 | A plain value class (final, private final fields, constructor, accessors named like the fields) is a record. | A, L | thin evidence: 3 hits, the one read was a detector artefact |
 | IDIOM-009 | A list built by one `add` in an enhanced `for` is a stream (C; narrow shape first, B9). | A, L | proxy |
 | IDIOM-010 | An index loop that only reads `a[i]` or `list.get(i)` is an enhanced `for`. | all | proxy |
 
@@ -178,10 +178,10 @@ Jon's input D.
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| LAMBDA-001 | An anonymous class with one method of a known functional interface is a lambda (`this`, recursion and shadowing excluded). | all | proxy |
-| LAMBDA-002 | A lambda that only passes its parameters to `Type.method`, `method` or `new Type` is a method reference (C9). | all | proxy |
-| LAMBDA-003 | A one-method interface that has the shape of a `java.util.function` interface is not declared (C10). | A, L | proxy |
-| LAMBDA-004 | A one-method interface is annotated `@FunctionalInterface`. | A, L | proxy |
+| LAMBDA-001 | An anonymous class with one method of a known functional interface is a lambda (`this`, recursion and shadowing excluded). | all | no evidence: 0 hits, so untested |
+| LAMBDA-002 | A lambda that only passes its parameters to `Type.method`, `method` or `new Type` is a method reference (C9). | all | thin evidence: 1 hit |
+| LAMBDA-003 | A one-method interface that has the shape of a `java.util.function` interface is not declared (C10). | A, L | **proposed for drop** (D4) |
+| LAMBDA-004 | A one-method interface is annotated `@FunctionalInterface`. | A, L | **proposed for drop** (D5); thin evidence |
 
 ## 11. Classes (CLS)
 
@@ -189,10 +189,10 @@ Jon's input E: single responsibility by proxies only. The rationale in each rule
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| CLS-001 | At most 15 methods (constructors and one-statement accessors not counted). | A, L | proxy |
-| CLS-002 | At most 10 instance fields. | A, L | proxy |
-| CLS-003 | A class with 6 or more measured methods has at most 2 groups of connected methods (LCOM4, defined in the rule). | A, L | proxy |
-| CLS-004 | No type named for `Manager`, `Util`, `Utils`, `Helper`, `Helpers` or `Misc`. | A, L | proxy |
+| CLS-001 | At most 15 distinct method names (constructors, `@Override` methods and one-statement accessors not counted; overloads count once). | A, L | narrowed on the proxy test; thin evidence |
+| CLS-002 | At most 10 instance fields. | A, L | thin evidence (D7) |
+| CLS-003 | A class with 6 or more measured methods has at most 2 groups of connected methods (LCOM4, defined in the rule). | A, L | **proposed for drop** (D3); thin evidence |
+| CLS-004 | No type named for `Manager`, `Util`, `Utils`, `Helper`, `Helpers` or `Misc`. | A, L | thin evidence; list is D6 |
 | CLS-005 | `equals(Object)` and `hashCode()` come as a pair. | all | |
 | CLS-006 | `@Override` on `equals`, `hashCode`, `toString`, and on methods that override a same-file supertype. | all | proxy |
 
@@ -200,12 +200,12 @@ Jon's input E: single responsibility by proxies only. The rationale in each rule
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| ERR-001 | No empty `catch` body (a comment does not count). | all | proxy |
-| ERR-002 | No catch of `Throwable` or `Exception`, unless the handler throws or it is in an application's `main`. | A, L | proxy |
+| ERR-001 | No empty `catch` body (a comment does not count); a `try` whose body is only `close()` exempt (D13). | all | narrowed on the proxy test |
+| ERR-002 | No catch of `Throwable` or `Exception`, unless the handler throws or passes the caught variable to a call, or it is in an application's `main`. | A, L | narrowed on the proxy test |
 | ERR-003 | No `printStackTrace()`. | all | |
 | ERR-004 | No `throws Exception` or `throws Throwable` except on an `@Override` method. | A, L | proxy |
 | ERR-005 | A `throw new RuntimeException(...)` in a `catch` passes the caught exception (B4). | all | proxy |
-| ERR-006 | A listed JDK resource closed in `finally` is a try-with-resources. | all | proxy |
+| ERR-006 | A listed JDK resource closed in `finally` is a try-with-resources. | all | thin evidence: 7 hits, the detector was wider than the text |
 | ERR-007 | No `return`, `break`, `continue` or `throw` leaving a `finally`. | all | |
 
 ## 13. Immutability (IMM)
@@ -216,35 +216,35 @@ Jon's input E: single responsibility by proxies only. The rationale in each rule
 | IMM-002 | No non-final `public` field (an annotated field is exempt). | A, L | proxy |
 | IMM-003 | No non-final `static` field. | A, L | proxy |
 | IMM-004 | No `static final` field initialised with `new` of a mutable JDK collection. | A, L | proxy |
-| IMM-005 | A non-private method does not return a collection field directly. | A, L | proxy |
+| IMM-005 | A non-private method does not return a collection field directly, unless the field is copied or made unmodifiable where it is initialised or in a constructor. | A, L | narrowed on the proxy test; unconfirmed |
 | IMM-006 | No `Optional` as a field, record component or parameter. | A, L | |
 
 ## 14. Null and Optional (OPT)
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| OPT-001 | No `return null;` from a method that returns a collection or `Optional`. | A, L | proxy |
-| OPT-002 | No `return null;` from a method that returns another reference type (an `@Override` method is exempt). | A, L | proxy |
+| OPT-001 | No `return null;` from a method that returns a collection or `Optional` (a `@Nullable` method exempt). | A, L | narrowed on the proxy test |
+| OPT-002 | No `return null;` from a method that returns another reference type (an `@Override` or `@Nullable` method is exempt). | A, L | narrowed on the proxy test (D8) |
 | OPT-003 | `x != null ? x : d` is `Objects.requireNonNullElse(x, d)` (C13). | A, L | |
-| OPT-004 | A `&&` chain of dependent `!= null` tests is an `Optional` chain. | A, L | proxy |
-| OPT-005 | `map.get(k)` is not tested against `null`. | A, L | proxy |
+| OPT-004 | A `&&` chain of dependent `!= null` tests is an `Optional` chain. | A, L | **proposed for drop** (D2) |
+| OPT-005 | `map.get(k)` is not compared with `null` in the same expression. | A, L | narrowed on the proxy test |
 
 ## 15. Legacy and risky APIs (API)
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| API-001 | No `Vector`, `Hashtable`, `Stack`, `Dictionary` or `StringBuffer` (B3). | all | proxy |
-| API-002 | No `java.util.Date`, `Calendar` or `GregorianCalendar`. | all | proxy |
+| API-001 | No `Vector`, `Hashtable`, `Stack`, `Dictionary` or `StringBuffer` (B3); an `@Override` method is not judged (D14). | all | narrowed on the proxy test |
+| API-002 | No `java.util.Date`, `Calendar` or `GregorianCalendar`. | all | thin evidence: 68 hits, none read |
 | API-003 | No `finalize`. | all | |
 | API-004 | `System.exit` and `Runtime.exit`/`halt` only in an application's `main`. | all | proxy |
 | API-005 | No `Runtime.exec`. | all | |
-| API-006 | No `setAccessible` or `trySetAccessible`. | A, L | proxy |
+| API-006 | No `setAccessible` or `trySetAccessible`. | A, L | thin evidence: 23 hits in 2 files; text unchanged (D9) |
 
 ## 16. Concurrency (CONC)
 
 | ID | Draft rule (short) | Profiles | Flag |
 | --- | --- | --- | --- |
-| CONC-001 | No `new Thread` and no `extends Thread` (B5). | A, L | proxy |
+| CONC-001 | No `new Thread` and no `extends Thread` (B5); `newThread` and shutdown-hook threads exempt. | A, L | narrowed on the proxy test |
 | CONC-002 | No `synchronized` public method. | A, L | proxy |
 
 ## 17. Documentation (DOC)
@@ -253,8 +253,8 @@ Jon's input E: single responsibility by proxies only. The rationale in each rule
 | --- | --- | --- | --- |
 | DOC-001 | Javadoc (`/** */`) on public API (B7). | A, L | proxy |
 | DOC-002 | A non-empty first sentence, and a description on every `@param`, `@return`, `@throws`. | all | |
-| DOC-003 | One `@param` for each parameter, in order. | A, L | proxy |
-| DOC-004 | `@return` on a method that returns a value. | A, L | proxy |
+| DOC-003 | One `@param` for each parameter, in order, on the methods DOC-001 covers; `@Override` and `{@inheritDoc}` exempt. | A, L | narrowed on the proxy test (D10) |
+| DOC-004 | `@return` on a method that DOC-001 covers and that returns a value; `@Override` and `{@inheritDoc}` exempt. | A, L | narrowed on the proxy test (D10) |
 | DOC-005 | A `/** */` comment only before a declaration. | all | |
 
 ## 18. Comments (CMT)
@@ -366,9 +366,30 @@ Each fails an admission test, or is not Jon's. They are listed so that nothing i
 | `TCC` (tight class cohesion) | It is a ratio. LCOM4 is a whole number and fits the ban on floats. |
 | Locals under TYPE-001 | Jon's B names fields, parameters and returns. |
 | Seen in the sources, not in Jon's inputs: `System.out` and `System.err` in a library; no reassigned parameter; `@Override` on record accessors; no double-brace initialisation | Raised for Jon only (C15). None is drafted. |
-| `module-info.java` and `package-info.java` | Neither declares a type, so they fail STRUCT-007 and STRUCT-001 by design. See C11. |
+| `module-info.java` | It is a modular compilation unit, so it fails STRUCT-001 by design. `package-info.java` is now exempt from STRUCT-007 and STRUCT-008 after the proxy test. See C11. |
 
-## Not tested on real code
+## Proxy test result (21 December 2026)
+
+The proxy-tester ran 57 rules on the 1,332 proxy files with detectors made of regular expressions and brace counting, and read 0 to 8 hits per rule (`java-standard-proxy-test.md`). The evidence is real but rough: hits were read in file order, Tomcat dominates the samples, and the detectors cannot see overrides or other files. Every rule I changed below is **not re-run**: a narrowing is a reading of the evidence, not a second test. No rule has been dropped. Four rules are **proposed for drop**; each comes from Jon's inputs or firm additions, so each is a decision for Jon (D2 to D5) and stays in the candidate list, marked in its `reason` field.
+
+| Outcome | Rules |
+| --- | --- |
+| Kept as drafted | STRUCT-010, LAY-005, NAME-009, IMP-002 (provisional), IMP-004, FUNC-002, FUNC-003, FUNC-004, FUNC-006, FLOW-007, IDIOM-001 (the `why` now says it is a style rule), IDIOM-002, IDIOM-003, IDIOM-004, IDIOM-008, IDIOM-009, IDIOM-010, LAMBDA-001, LAMBDA-002, CLS-002, CLS-006, ERR-004, ERR-005, ERR-006, IMM-001, IMM-002, IMM-003, IMM-004, API-002, API-004, API-006, CONC-002, DOC-001, CMT-001, CMT-004, TYPE-002 |
+| Narrowed on the evidence | STRUCT-007 and STRUCT-008 (`package-info.java` exempt: 18 of the 20 sampled STRUCT-007 hits), NAME-004 (`serialVersionUID`), TYPE-001 (the fix names `SequencedSet` and `SequencedMap`), FUNC-005 (`equals` and `compareTo`), NUM-001 (array subscripts and instance-field initialisers), ERR-001 (a `try` of only `close()`), ERR-002 (a handler that passes the caught variable to a call), IMM-005 (a field copied or made unmodifiable in the constructor), OPT-001 and OPT-002 (`@Nullable`), OPT-005 (only the same-expression form), API-001 (`@Override` methods), CONC-001 (`newThread` and shutdown hooks), DOC-003 and DOC-004 (limited to DOC-001's set; `@Override` and `{@inheritDoc}` exempt), CLS-001 (distinct names; `@Override` not counted) |
+| Proposed for drop (Jon's rules; kept in the list) | OPT-004 (D2), CLS-003 (D3), LAMBDA-003 (D4), LAMBDA-004 (D5, or narrowing to a lambda target) |
+| Unchanged, though the report suggested narrowing | API-006 (D9: the suggested exemption would leave the rule with nothing to flag), CLS-004 (D6: the suggested change removes a word Jon named) |
+
+### Not tested on real code, or thin evidence
+
+For Jon to see before approving the standard.
+
+- **Not tested:** STRUCT-009 (a detector gets only the text, not the path; `proxy_run` would need to pass it), STRUCT-002, STRUCT-003, NAME-010, and every rule or exemption that applies to kind T (the proxy set has few or no test files).
+- **No evidence (0 hits, so the rule tested nothing):** TYPE-002 and LAMBDA-001. The cause may be the code or the detector.
+- **Thin evidence (two or three hits read, or an unread or doubtful count):** CLS-001, CLS-002, CLS-003, CLS-004, LAMBDA-004, ERR-006 (the detector was wider than the text), IDIOM-008 (3 hits, the one read an artefact), LAMBDA-002 (1 hit), IMP-002 (provisional), IMM-005 (unconfirmed), API-002 (68 hits, none read), API-006 (2 files), IDIOM-003 (1 hit).
+- **Not exercised by the proxy set (little modern syntax):** IDIOM-005, IDIOM-006, IDIOM-007. The proxy set has no `var` and one text block, and it is mostly written in the Java 17 style (Tomcat supplies most hits).
+- **Narrowed and not re-run:** every rule in the "Narrowed on the evidence" row above, NUM-001 most of all (D12).
+
+### Before the proxy test
 
 The proxy set (petclinic, jsoup, langchain4j-core and Tomcat `coyote` and `catalina`) has little of the newest syntax: of 1,332 proxy files, the journal's regex count finds records in 23 files, arrow labels in 32, switch expressions in 17, one text block, no `var` and only three `case` type patterns, and nothing from petclinic or jsoup. Likely "not tested on real code", so Jon sees the list before approving:
 
@@ -384,7 +405,7 @@ No real file has a `// java-kind:` line, and under STRUCT-003 a file without one
 
 ## Size
 
-110 candidate rules in 18 families, all decidable from one file. Of these, 58 are marked proxy.
+110 candidate rules in 18 families, all decidable from one file. None is dropped; 4 are proposed for drop (D2 to D5); 17 are narrowed on the proxy evidence.
 
 ## Next steps
 
