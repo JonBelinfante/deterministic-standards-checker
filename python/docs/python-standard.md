@@ -238,7 +238,6 @@ def test_count_lines_rejects_none():
         count_lines.count_lines(None)
 ```
 
-
 ## 2. Structure (STRUCT rules)
 
 Make sure the file parses, is laid out in a fixed order and has one clear entry point.

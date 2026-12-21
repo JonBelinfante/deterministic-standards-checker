@@ -1027,7 +1027,6 @@ The supported macOS is 27 or later (the version tested). On that baseline `sha25
 
 Banned under PLT-001. The full list is pinned in the checker and grows by release, with a changelog entry each time. **Checked on 12 November 2026** by running each command: on macOS 27.0.1 using only the system's own tools (`/usr/bin`, `/bin`), on Debian 13 (Bash 5.2.37, GNU coreutils, sed, grep and findutils, glibc 2.41) and on Alpine (BusyBox 1.37). Git Bash (MSYS2) has not been run. "fails" means the command exited with an error or was not found. The results are below the table.
 
-
 | Avoid | Problem | Use instead |
 |---|---|---|
 | `sed -i` | GNU takes an optional suffix, BSD requires one (the GNU form `sed -i 's/a/b/' file` confirmed failing on macOS 27.0.1) | Write to a temporary file, then `mv` |
