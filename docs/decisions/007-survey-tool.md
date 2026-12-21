@@ -1,6 +1,6 @@
 # Repository decision 007. A report-only survey of repeated, unused and weak code
 
-Status: **the plan was approved by Jon on 4 December 2026.** Whether any finding becomes a rule waits for his review of the results.
+Status: **superseded on 21 December 2026.** Jon removed the `survey/` folder, which was the survey tool, and no rule was taken from its results. The text below is kept as the record. The plan was approved by Jon on 4 December 2026.
 
 ## Decision
 
