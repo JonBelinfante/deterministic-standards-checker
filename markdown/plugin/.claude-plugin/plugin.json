@@ -1,6 +1,6 @@
 {
   "name": "markdown-standard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write Markdown to the house standard and check it with a deterministic checker: a skill that explains the standard, a skill that runs the checker and guides the fixes, and an optional hook.",
   "author": {
     "name": "Jon Belinfante"
