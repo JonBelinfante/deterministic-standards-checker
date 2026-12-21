@@ -1,8 +1,9 @@
 # python-kind: library
 """The FILE rules: encoding, line endings, tabs and trailing space.
 
-FILE-001 and FILE-002 judge a file that is not UTF-8. FILE-003 and
-FILE-004 do not (standard decision A7, Markdown decision 005).
+FILE-001 and FILE-002 judge a file that is not UTF-8. FILE-003,
+FILE-004 and FILE-005 do not (standard decision A7, Markdown
+decision 005).
 """
 
 __all__ = [
@@ -10,6 +11,7 @@ __all__ = [
     "File002",
     "File003",
     "File004",
+    "File005",
     "RULES",
 ]
 
@@ -18,7 +20,7 @@ from typing import override
 
 from markdowncheck.rules import base
 from markdowncheck.sources import Source
-from markdowncheck.syntax import tree
+from markdowncheck.syntax import front_matter, tree
 
 TAB = "\t"
 LINE_FEED = "\n"
@@ -27,6 +29,8 @@ CARRIAGE_RETURN = "\r"
 # line may hold.
 SPACE_OR_TAB = " \t"
 BYTE_ORDER_MARK = b"\xef\xbb\xbf"
+# Two blank lines in a row are one too many.
+BLANK_RUN = 2
 
 
 class File001(base.Rule):
@@ -143,9 +147,7 @@ def _ending(lines: Sequence[str], *, terminated: bool) -> list[base.Finding]:
     if not terminated:
         detail = "the file does not end with a newline"
         return [base.Finding(len(lines), len(lines[-1]) + 1, detail)]
-    kept = len(lines)
-    while kept and _is_blank(lines[kept - 1]):
-        kept -= 1
+    kept = _kept_lines(lines)
     if kept == len(lines):
         return []
     return [base.Finding(kept + 1, 1, "the file ends with a blank line")]
@@ -171,9 +173,52 @@ class File004(base.Rule):
         return base.Outcome(True, tuple(found))
 
 
+def _kept_lines(lines: Sequence[str]) -> int:
+    """Count the lines before the blank lines at the end of the file.
+
+    FILE-004 reports those, so FILE-005 leaves them alone.
+
+    Args:
+        lines: The lines of the file, with no line endings.
+
+    Returns:
+        The number of lines up to the last one that is not blank.
+    """
+    kept = len(lines)
+    while kept and _is_blank(lines[kept - 1]):
+        kept -= 1
+    return kept
+
+
+class File005(base.TreeRule):
+    """MKD-FILE-005: no two blank lines in a row outside fenced code."""
+
+    rule_id = "MKD-FILE-005"
+
+    @override
+    def check_tree(
+        self, document: tree.Document, source: Source
+    ) -> base.Outcome:
+        # Front matter is not Markdown, and the content of a fenced
+        # code block is not prose: neither is judged.
+        skipped = set(_content_starts(document))
+        skipped.update(range(1, front_matter.length(source.text) + 1))
+        lines = source.lines
+        found = []
+        run = 0
+        for number, text in enumerate(lines[: _kept_lines(lines)], start=1):
+            blank = number not in skipped and _is_blank(text)
+            run = run + 1 if blank else 0
+            if run == BLANK_RUN:
+                detail = "a blank line follows another blank line"
+                found.append(base.Finding(number, 1, detail))
+        return base.Outcome(True, tuple(found))
+
+
 RULES: tuple[type[base.Rule], ...] = (
     File001,
     File002,
     File003,
     File004,
+    File005,
 )

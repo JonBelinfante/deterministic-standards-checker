@@ -16,6 +16,7 @@ What is fixed, and nothing else:
     FILE-004  trailing spaces and tabs are removed, except on a line
               that may be a hard line break (two or more spaces, and a
               line after it), and the file ends with one LF.
+    FILE-005  a run of blank lines becomes one blank line.
     DIALECT-001  a one-line setext heading becomes an ATX heading.
     BODY-001  an unnamed fence is named `text`.
     BODY-002  a `*` or `+` bullet becomes `-`.
@@ -248,7 +249,29 @@ def fix_trailing(lines: list[str], line: int, column: int) -> int:
     return 1
 
 
+def fix_blank_run(lines: list[str], line: int, column: int) -> int:
+    """Delete the blank lines that follow the first of a run.
+
+    The finding sits at the second blank line of the run, so the line
+    before it stays as the one blank line.
+
+    Args:
+        lines: The lines of the file, changed in place.
+        line: The line of the finding, from 1.
+        column: The column of the finding, from 1.
+
+    Returns:
+        1 when lines were deleted, otherwise 0.
+    """
+    end = line - 1
+    while end < len(lines) and not lines[end].strip(BLANK):
+        end += 1
+    del lines[line - 1:end]
+    return 1
+
+
 LINE_FIXES = {
+    "MKD-FILE-005": fix_blank_run,
     "MKD-BODY-001": fix_fence,
     "MKD-BODY-002": fix_bullets,
     "MKD-BODY-004": fix_url,

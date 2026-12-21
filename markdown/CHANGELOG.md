@@ -1,5 +1,12 @@
 # Changelog: the Markdown checker
 
+## 0.2.0 (in preparation)
+
+- The standard is version 7 (Jon, 21 December 2026). New rule MKD-FILE-005: no two blank lines follow one another, except inside the content of a fenced code block (Markdown decision 017). A run of blank lines is reported once, at column 1 of its second blank line. Blank lines at the end of the file stay with FILE-004, and the lines of YAML front matter are not judged. There are 17 rules. A verdict now says "conforms to the Markdown standard, version 7". The header of `rules.json` and `rules-approved.json` changed with it.
+- Eighteen golden samples and fifteen clauses for FILE-005, two corpus files (a failure and a near-miss), and tests, with 100 per cent line and branch coverage kept.
+- The plugin fixer (`fix.py`) deletes the extra blank lines of a run, so one is left. The skills `markdown-check` and `markdown-standard` say so.
+- `front_matter.length` counts the lines of front matter, for FILE-005.
+
 ## 0.1.0 (18 December 2026)
 
 - The standard is version 6 (Jon, 19 December 2026). DIALECT-003 also accepts the markers `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` of a generated table of rules, where NAME is capital letters and hyphens, each alone on a line at the first column (Markdown decision 016); three golden samples and three corpus files show it and its limits. Version 5 allows YAML front matter (below). Version 4 gave DIALECT-003 one exception: a line that holds exactly `<!-- toc -->` or `<!-- tocstop -->` at the start of the line is not HTML, because the table-of-contents tool needs the two markers (Markdown decision 014). Corpus files and golden samples show it and its limits.

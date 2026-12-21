@@ -22,7 +22,7 @@ STANDARD = ROOT / "docs" / "markdown-standard.md"
 APPROVED = ROOT / "docs" / "rules-approved.json"
 ENCODING = "utf-8"
 RULES = "rules"
-RULE_COUNT = 16
+RULE_COUNT = 17
 DOCUMENT_ARGUMENT = "standard_docs"
 CHECK = "--check"
 

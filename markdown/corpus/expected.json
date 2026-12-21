@@ -117,6 +117,15 @@
     ],
     "set": "failures"
   },
+  "failures/file_005_blank_lines.md": {
+    "breaks": [
+      "MKD-FILE-005"
+    ],
+    "findings": [
+      "MKD-FILE-005 5:1"
+    ],
+    "set": "failures"
+  },
   "failures/head_001_no_title.md": {
     "breaks": [
       "MKD-HEAD-001"
@@ -245,6 +254,11 @@
     "set": "near-miss"
   },
   "near-miss/backslash_line_break.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/blank_lines_in_fence_and_front_matter.md": {
     "breaks": [],
     "findings": [],
     "set": "near-miss"
