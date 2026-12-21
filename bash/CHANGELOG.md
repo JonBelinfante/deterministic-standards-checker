@@ -38,7 +38,6 @@ Nothing yet.
 
 - **Internal only: the changelog rule is checked in CI** (AC18). `tools/changelog_check.py`, run by `changelog-check.yml` on every pull request, fails when a flavour's `testdata/golden/` changes and its `CHANGELOG.md` does not.
 
-
 ## 1.0.0 (28 November 2026)
 
 - **Internal only: the coverage run is parallel, logged and faster** (Bash decision 027, item 9). `make py-branch` shares the test classes among up to four worker processes (`--jobs N`; `--jobs 1` is the old single run) and takes the union of what they trace, so the result is the same: 3,021 arcs and 8,073 lines, all covered. The shares are balanced by the seconds each class took, kept in `tools/class_seconds.json` (`--record` refreshes it). Every class is logged to standard error with a UTC time, its duration and the load average, a heartbeat shows progress, and a table at the end shows how each worker spent the run. The run takes about 4 minutes, not 12 to 20.
@@ -133,7 +132,6 @@ Nothing yet.
 - **`tools/use_runtime.py` (new, outside the checker).** Converts a script that carries the standard's blocks exactly: removes them and their state, adds `SCRIPT_DIR` and the import, prunes `# Requires:` and the `require_commands` list.
 - **Tests.** `tests/test_runtime_library.py` (8) runs a script that imports `runtime.sh` and the same script with the text pasted in, and compares exit status, standard error and output, the run log and what is left on disk; it also covers `--help` with a tool missing, a missing library and a soft link. `tests/rules/test_lib.py` gains the LIB-003 to LIB-005 classes. The 33-check portability corpus passes with the rewritten scripts on macOS (Bash 5.3.20), Bash 5.0.18, Debian 13 (5.2.37) and Alpine 3.24 (5.3.9).
 - **Documents.** The standard (the checklist, the shape, the LIB section, the tier text, the history), the solution design (section 3.12), the test strategy (section 8.4), decision 023, the README section "Sharing code between scripts", and the `bash-standard` skill describe the change.
-
 
 ## 0.4.1 (14 November 2026)
 
