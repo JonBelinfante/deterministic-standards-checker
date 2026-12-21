@@ -1,0 +1,782 @@
+{
+  "standard": { "name": "Java standard", "version": 1 },
+  "constitutionVersion": 1,
+  "principles": [
+    { "id": "P1", "name": "Fail predictably" },
+    { "id": "P2", "name": "Explicit over implicit" },
+    { "id": "P3", "name": "Readable by the next person" },
+    { "id": "P4", "name": "Consistent across the codebase" },
+    { "id": "P5", "name": "Simple over clever" },
+    { "id": "P6", "name": "Local and self-contained" },
+    { "id": "P7", "name": "Separate configuration from code" },
+    { "id": "P8", "name": "Observable: every run leaves a trail" }
+  ],
+  "rules": [
+    {
+      "id": "JAV-STRUCT-001", "family": "STRUCT", "stage": 1, "principles": ["P1"],
+      "text": "The file parses as Java 21, as an ordinary compilation unit. A file that does not parse fails here and gets no other findings.",
+      "why": "A file the parser cannot read cannot be judged, and a Java compiler would reject it too.",
+      "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1, so it does not name the line; a Java 21 compiler run on the file does.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-002", "family": "STRUCT", "stage": 1, "principles": ["P1", "P4"],
+      "text": "No syntax newer than Java 21 and no preview syntax, judged the same on every supported interpreter. The checker rejects these forms by name: `_` as an unnamed variable or pattern, string templates, a file with no class declaration (a compact source file), `import module`, a statement before `super(...)` or `this(...)`, and a primitive type in a pattern, `instanceof` or `switch`.",
+      "why": "The same file must get the same verdict on every supported interpreter, and the baseline is Java 21 without preview features. Code written for a newer release does not build on 21.",
+      "fix": "Rewrite the construct in Java 21 syntax: give the variable a name, build the string with concatenation or `String.formatted`, declare a class, import the type by name, and move a statement that runs before `super(...)` into a static helper called from its arguments.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-003", "family": "STRUCT", "stage": 3, "principles": ["P2"],
+      "text": "The first line of the file is `// java-kind: application`, `// java-kind: library` or `// java-kind: test`. The checker never infers the kind. A file with no valid declaration fails here, and only the rules for every kind are judged on it.",
+      "why": "Which rules apply depends on the kind of file, and a declaration lets the file say so instead of the checker guessing.",
+      "fix": "Add the line as line 1, before any licence comment and the package line.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-004", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
+      "text": "An application declares exactly one method named `main`, and it is `public static void main(String[] args)` (or `String... args`), in the top-level type.",
+      "why": "One entry point means a reader knows where the application starts, and instance `main` methods are a preview feature in Java 21.",
+      "fix": "Keep one `public static void main(String[] args)` that does little but call the code that does the work.",
+      "profiles": ["A"]
+    },
+    {
+      "id": "JAV-STRUCT-005", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
+      "text": "A library or test declares no method named `main`.",
+      "why": "A file that is imported or run by a test runner has no entry point of its own, and a stray `main` hides the real one.",
+      "fix": "Move the `main` method into an application file.",
+      "profiles": ["L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-006", "family": "STRUCT", "stage": 3, "principles": ["P2"],
+      "text": "The file declares a package. A file in the unnamed package fails.",
+      "why": "The unnamed package cannot be imported from a named one, and it hides where a type belongs.",
+      "fix": "Add a `package` declaration after the kind line and any licence comment.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-007", "family": "STRUCT", "stage": 3, "principles": ["P3", "P4"],
+      "text": "The file declares exactly one top-level type (class, interface, enum, record or annotation). A file named `package-info.java`, which declares none, is exempt. This is a house convention: the language requires a file name only for a public type.",
+      "why": "One type per file means a type is found by its file name, and a file has one subject.",
+      "fix": "Move each further top-level type into its own file, or nest it in the main type.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-008", "family": "STRUCT", "stage": 3, "principles": ["P1", "P4"],
+      "text": "The file is named `Name.java`, where `Name` is its top-level type. A file named `package-info.java` is exempt.",
+      "why": "A reader and a build tool find a type by its file name, and the Java compiler requires the match for a public type.",
+      "fix": "Rename the file or the type so that they agree.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-009", "family": "STRUCT", "stage": 3, "principles": ["P1", "P4"],
+      "text": "The directories of the file's path, relative to the root the caller names, end with the directories of the declared package (package `a.b` in a file under `.../a/b/`).",
+      "why": "A package that does not match its folder is found only by build configuration, and builds that rely on the folder break.",
+      "fix": "Move the file to the folder that matches its package, or correct the package declaration.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-010", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
+      "text": "The file is at most 500 lines.",
+      "why": "A long file hides what it holds, and is a sign that its type has more than one job.",
+      "fix": "Split the type by job into smaller types in their own files.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-STRUCT-011", "family": "STRUCT", "stage": 3, "principles": ["P3", "P4"],
+      "text": "The methods of one class that share a name are declared next to each other, with no other member between them.",
+      "why": "Overloads read as one idea, and a reader scanning for one of them finds the rest.",
+      "fix": "Move the overloads together.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-LAY-001", "family": "LAY", "stage": 1, "principles": ["P1", "P4"],
+      "text": "The file is valid UTF-8 with no byte order mark.",
+      "why": "A byte order mark or another encoding makes the same bytes read differently, and breaks byte-identical output. The Java compiler uses the platform encoding unless told otherwise.",
+      "fix": "Save the file as UTF-8 with no byte order mark.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-002", "family": "LAY", "stage": 1, "principles": ["P1", "P4"],
+      "text": "Lines end in LF only.",
+      "why": "Mixed line endings make diffs noisy, and CR, LF and CR LF are all line terminators to the compiler, so they change what counts as a line.",
+      "fix": "Convert the file to LF line endings.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-003", "family": "LAY", "stage": 2, "principles": ["P1", "P4"],
+      "text": "The file contains no tab character.",
+      "why": "A tab shows at different widths, and the only white space the style allows is the ASCII space.",
+      "fix": "Indent with spaces, and write `\\t` in a string where a tab is meant.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-004", "family": "LAY", "stage": 2, "principles": ["P3", "P4"],
+      "text": "No line has trailing white space. The file ends with exactly one newline.",
+      "why": "Trailing white space is invisible noise in a diff, and a missing final newline breaks some tools.",
+      "fix": "Remove the white space and end the file with one newline.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-005", "family": "LAY", "stage": 2, "principles": ["P3", "P4"],
+      "text": "No line is longer than 100 characters. A `package` or `import` line, a line inside a text block, and a line whose only content is a URL are exempt.",
+      "why": "Long lines are cut off or wrapped by editors and review tools.",
+      "fix": "Break the line at an operator or after a comma, as the formatter does.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-006", "family": "LAY", "stage": 2, "principles": ["P1", "P3"],
+      "text": "The file contains no bidirectional-override character (U+202A to U+202E, U+2066 to U+2069) and no control character other than LF, CR and tab (JAV-LAY-002 and JAV-LAY-003 judge those two).",
+      "why": "These characters make code read differently from how it compiles (the Trojan Source attack).",
+      "fix": "Delete the character; write `\\uXXXX` inside a string if it is data.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-007", "family": "LAY", "stage": 2, "principles": ["P1", "P3"],
+      "text": "A Unicode escape (`\\uXXXX`) appears only inside a string, character or text-block literal.",
+      "why": "The compiler translates escapes before it reads tokens, so one outside a literal can end a comment, close a string or spell a keyword, and the file reads differently from how it compiles.",
+      "fix": "Write the character itself (ASCII) or restructure the code; keep escapes for literal data.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-008", "family": "LAY", "stage": 2, "principles": ["P3", "P5"],
+      "text": "One statement per line: no statement begins on the line where another statement or a `{` ends. The body of an arrow `case` label is exempt.",
+      "why": "One statement per line makes each step visible, and gives each its own line in a stack trace.",
+      "fix": "Put each statement on its own line.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-009", "family": "LAY", "stage": 2, "principles": ["P3", "P4"],
+      "text": "A declaration declares one variable: `int a, b;` fails. The header of a `for` statement is exempt.",
+      "why": "One variable per declaration lets each carry its own comment, initialiser and place in a diff.",
+      "fix": "Write one declaration for each variable.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-010", "family": "LAY", "stage": 2, "principles": ["P3"],
+      "text": "An integer literal of type `long` ends in an upper-case `L`.",
+      "why": "A lower-case `l` looks like the digit 1.",
+      "fix": "Write `L`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAY-011", "family": "LAY", "stage": 2, "principles": ["P4"],
+      "text": "Modifiers appear in the order the Java Language Specification recommends: `public protected private abstract default static sealed non-sealed final transient volatile synchronized native strictfp`.",
+      "why": "One order means a reader does not wonder whether a different order means something.",
+      "fix": "Reorder the modifiers.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-NAME-001", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
+      "text": "Class, interface, enum, record and annotation names are UpperCamelCase: they match `[A-Z][a-zA-Z0-9]*`, with no underscore.",
+      "why": "Types are written in a different case from values, so they stand out.",
+      "fix": "Rename the type in UpperCamelCase.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-002", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
+      "text": "Method names are lowerCamelCase: they match `[a-z][a-zA-Z0-9]*`. In a test, one or more underscores separating lowerCamelCase parts are also allowed.",
+      "why": "One case style for methods means a reader can tell a method from a type at a glance.",
+      "fix": "Rename the method in lowerCamelCase.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-003", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
+      "text": "Fields, parameters, local variables, record components, lambda parameters, pattern variables and catch parameters are lowerCamelCase, matching `[a-z][a-zA-Z0-9]*`. A `static final` field is judged by JAV-NAME-004 and may also be written in UPPER_SNAKE_CASE.",
+      "why": "One case style for values means a reader can tell a variable from a constant or a type at a glance.",
+      "fix": "Rename in lowerCamelCase.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-004", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
+      "text": "A `static final` field whose declared type is a primitive, a boxed primitive, `String`, `BigInteger`, `BigDecimal`, `Duration`, `Instant`, `LocalDate`, `LocalTime`, `LocalDateTime`, `Pattern` or `Path` is named in UPPER_SNAKE_CASE: `[A-Z][A-Z0-9]*(_[A-Z0-9]+)*`. A field named `serialVersionUID` is exempt: serialisation fixes that name.",
+      "why": "A constant in capitals tells the reader it is never rebound. The list holds the types whose values cannot change; one file cannot prove that of any other type.",
+      "fix": "Rename the constant in UPPER_SNAKE_CASE.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-005", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
+      "text": "Enum constants are named in UPPER_SNAKE_CASE.",
+      "why": "Enum constants are constants, and the reader expects them to look like the other constants.",
+      "fix": "Rename the constant in UPPER_SNAKE_CASE.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-006", "family": "NAME", "stage": 3, "principles": ["P1", "P4"],
+      "text": "A package name has lower-case ASCII letters and digits only in each part, with no underscore: it matches `[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*`.",
+      "why": "Package names that differ only in case, or by an underscore, are easy to confuse and break on case-insensitive file systems.",
+      "fix": "Rename the package in lower case with no underscore.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-007", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
+      "text": "A type variable is a single capital letter with an optional digit (`T`, `K`, `T2`), or a class-style name ending in `T` (`RequestT`).",
+      "why": "A type variable that looks like a type is mistaken for one.",
+      "fix": "Rename the type variable.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-008", "family": "NAME", "stage": 3, "principles": ["P1", "P2"],
+      "text": "Every identifier uses only ASCII letters, digits and `_`. A `$` or a non-ASCII character in an identifier fails.",
+      "why": "Which characters are letters depends on the Unicode data of the running tool, so a non-ASCII identifier could give another verdict on another interpreter. Look-alike letters also hide what a name is.",
+      "fix": "Rename using ASCII letters and digits.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-009", "family": "NAME", "stage": 3, "principles": ["P3"],
+      "text": "No single-letter name, except: `i`, `j` and `k` as counters declared in a `for` header, `e` as a catch parameter, a type variable, and a lambda parameter.",
+      "why": "A one-letter name says nothing, and `l`, `O` and `I` look like digits.",
+      "fix": "Use a name that says what the value is.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-NAME-010", "family": "NAME", "stage": 3, "principles": ["P1", "P4"],
+      "text": "The top-level type of a test ends in `Test`, `Tests` or `IT`.",
+      "why": "Test runners and build tools find tests by name, so a test with another name may silently never run.",
+      "fix": "Rename the class, and the file with it, to end in `Test`.",
+      "profiles": ["T"]
+    },
+
+    {
+      "id": "JAV-IMP-001", "family": "IMP", "stage": 3, "principles": ["P2", "P6"],
+      "text": "No wildcard import, static or not.",
+      "why": "A wildcard hides where a name comes from, and a name may then be a type from the same package that one file cannot see.",
+      "fix": "Import each type or member by name.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IMP-002", "family": "IMP", "stage": 3, "principles": ["P3", "P5"],
+      "text": "No unused import. An import is used if its simple name appears as an identifier outside the import lines, or in a Javadoc `{@link}`, `{@linkplain}`, `@see`, `@throws` or `@exception`.",
+      "why": "An unused import misleads a reader about what the file depends on.",
+      "fix": "Delete the import.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IMP-003", "family": "IMP", "stage": 3, "principles": ["P3", "P5"],
+      "text": "No redundant import: a repeated import, a single-type import of a top-level type of `java.lang`, or an import of a type of the file's own package.",
+      "why": "These imports change nothing, and suggest the file needs them.",
+      "fix": "Delete the import.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IMP-004", "family": "IMP", "stage": 3, "principles": ["P3", "P4"],
+      "text": "Imports are in two blocks, all static imports and then all other imports, with one blank line between the blocks and none inside one. Each block is sorted in ASCII order of the full name.",
+      "why": "One order means a reader knows where to look for an import, and diffs do not shuffle them.",
+      "fix": "Sort the imports, as the formatter does.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IMP-005", "family": "IMP", "stage": 3, "principles": ["P1", "P6"],
+      "text": "No import from `sun.`, `com.sun.` or `jdk.internal.`.",
+      "why": "These are internal packages. They are not part of the platform's contract and can change or vanish between releases.",
+      "fix": "Use the supported API of `java.*` or `javax.*`.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-TYPE-001", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
+      "text": "The declared type of a field, parameter, return value or record component is not a concrete JDK collection: `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet` or `TreeSet`. The name must be a JDK name from `java.util` (Definitions).",
+      "why": "A declared type that names an implementation ties every caller to it, and hides which behaviour the code depends on.",
+      "fix": "Declare the interface and create the object with `new ArrayList<>()` and so on: `List`, `Map` or `Set`; `NavigableMap` or `NavigableSet` for the tree types; `SequencedSet` or `SequencedMap` (Java 21) for the linked hash types where the order matters.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-TYPE-002", "family": "TYPE", "stage": 4, "principles": ["P2", "P1"],
+      "text": "No raw type: a JDK generic type (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `Iterable`, `Iterator`, `Optional`, `Comparable`, `Comparator`, `Class`, `ArrayList`, `HashMap`, `HashSet`) is written with type arguments, or `<?>`, in a declaration, a `new`, an `extends` or an `implements`. The name must be a JDK name (Definitions). `instanceof` and class literals are not judged.",
+      "why": "A raw type switches off the compiler's type checks for every use of the value, and a wrong element type fails at run time.",
+      "fix": "Add the type arguments, or `<?>` where any element is acceptable.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-TYPE-003", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `new` expression that initialises a variable or field declared with type arguments does not repeat them: `new ArrayList<String>()` for a declared `List<String>` is `new ArrayList<>()`.",
+      "why": "Repeated type arguments are noise that can drift from the declaration.",
+      "fix": "Write the diamond, `<>`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-TYPE-004", "family": "TYPE", "stage": 4, "principles": ["P3", "P4"],
+      "text": "An array's brackets belong to the type: `String[] args`, not `String args[]`.",
+      "why": "The brackets are part of the type, and one place for them means a reader finds the type in one place.",
+      "fix": "Move the brackets next to the type.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-FUNC-001", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
+      "text": "The cyclomatic complexity of a method, constructor or initialiser (static or instance) is at most 8 (Repository decision 003). It is counted as Checkstyle 14.5.0 counts it with its default settings: 1, plus 1 for each `switch` (statement or expression), each `case` label (a label that lists several constants counts once; `default` counts 0), each `when` guard, each `if`, `for` (plain or enhanced), `while`, `do`, `catch`, `?:`, `&&` and `||` in its body. `else`, `try`, `finally`, `break` and `continue` count 0. The decision points in the bodies of its lambdas count in the method that holds them. The body of a class declared inside it is not counted in it, and is counted on its own.",
+      "why": "Each branch is another path a reader must hold in mind, and a method with many is hard to read and to test.",
+      "fix": "Split the method, or replace a chain of branches with a `switch` expression or a small method.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FUNC-002", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A method or constructor is at most 40 lines, from its first annotation or modifier to its closing brace. Blank and comment lines count.",
+      "why": "A long method cannot be read at once, and is a sign that it does more than one thing.",
+      "fix": "Extract part of the body into a method with a name that says what it does.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FUNC-003", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A method or constructor has at most 5 parameters. A record's components are not parameters.",
+      "why": "A long parameter list is hard to call correctly, and the order is easy to get wrong.",
+      "fix": "Group related parameters in a record, and pass the record.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FUNC-004", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
+      "text": "No more than 3 control statements are nested one inside another in a method: `if`, `for`, `while`, `do`, `switch`, `try` and `synchronized` count, and an `else if` is not a new level. A lambda body continues the count of its method. A method of a class declared inside starts again at 0.",
+      "why": "Deeply nested code needs the reader to remember every condition above it.",
+      "fix": "Return early, or move the inner block into its own method.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FUNC-005", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A method has at most 4 `return` statements. The returns of its lambdas and of classes declared inside it are not counted. A method named `equals` or `compareTo` is exempt.",
+      "why": "Many exits make it hard to see what a method gives back and when.",
+      "fix": "Replace a chain of returns with a `switch` expression, or split the method.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FUNC-006", "family": "FUNC", "stage": 4, "principles": ["P2", "P3"],
+      "text": "A `boolean` parameter of a method or constructor is not used, on its own or negated with `!`, as the condition of an `if`, `?:`, `while`, `for` or `do` in that method's body. A method annotated `@Override` is not judged.",
+      "why": "A flag that chooses between two behaviours makes every call site unreadable (`render(true)`), and a method that does two jobs is hard to name.",
+      "fix": "Split the method into two, one for each behaviour, or pass an enum whose constants name the behaviours.",
+      "profiles": ["A", "L"]
+    },
+
+    {
+      "id": "JAV-NUM-001", "family": "NUM", "stage": 4, "principles": ["P2", "P3"],
+      "text": "A numeric literal whose value is not -1, 0, 1 or 2 appears only in the initialiser of a `static final` field or a `final` local variable, as an argument of an enum constant, in an annotation, as an array subscript, in the initialiser of an instance field, as a `case` label, as a hexadecimal or binary literal, or as a direct operand of `&`, `|`, `^`, `<<`, `>>` or `>>>`. A literal in a table of rows, such as `codes[17] = new Code(0xfffffee, 28)`, is judged like any other.",
+      "why": "An unnamed number does not say what it means, and the same number repeated has to be changed in every place.",
+      "fix": "Give the number a name: `private static final int MAX_RETRIES = 3;`.",
+      "profiles": ["A", "L"]
+    },
+
+    {
+      "id": "JAV-FLOW-001", "family": "FLOW", "stage": 4, "principles": ["P1", "P3"],
+      "text": "The body of an `if`, `else`, `for`, `while` or `do` is a block in braces. An `else if` is allowed.",
+      "why": "Without braces, a line added to the body silently falls outside it.",
+      "fix": "Put the body in braces.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FLOW-002", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A conditional expression (`?:`) has no other conditional expression as an operand.",
+      "why": "Nested conditional expressions are hard to read and to get right.",
+      "fix": "Use an `if` statement, a `switch` expression or a method.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FLOW-003", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
+      "text": "`if (c) { return true; }` followed by `return false;`, and its mirror image, with or without an `else`, is `return c;` or `return !c;`.",
+      "why": "The test already is the answer, and the branches only repeat it.",
+      "fix": "Return the condition.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FLOW-004", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A boolean value is not compared with `true` or `false` by `==` or `!=`.",
+      "why": "The comparison adds nothing, and `x = true` mistyped compiles.",
+      "fix": "Use the value, or `!` and the value.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FLOW-005", "family": "FLOW", "stage": 4, "principles": ["P1", "P3"],
+      "text": "`==` and `!=` never have a string literal or a text block as an operand.",
+      "why": "`==` compares object identity, not text, so the result depends on how the string was made.",
+      "fix": "Use `\"text\".equals(value)`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FLOW-006", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `void` method or a constructor does not end with `return;`.",
+      "why": "The method ends there anyway, and the statement suggests something else was meant.",
+      "fix": "Delete the statement.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-FLOW-007", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
+      "text": "An `if` / `else if` chain of 4 or more branches that each compare the same simple name with a string, `char` or integer literal (by `.equals` for a string, `==` for the others) is a `switch`.",
+      "why": "A `switch` says at once that one value is being matched, and the compiler checks the labels for duplicates.",
+      "fix": "Write a `switch` expression or statement with arrow labels.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-IDIOM-001", "family": "IDIOM", "stage": 4, "principles": ["P1", "P3"],
+      "text": "A `switch` statement or expression has no colon label (`case X:`, `default:`).",
+      "why": "A colon label falls through to the next unless it ends with `break`, `return` or `yield`, and a forgotten `break` is a silent fault. An arrow label never falls through, and one label form lets a reader see at once that no arm does. This is a style rule: a colon switch with no fall-through is not wrong, only the other form.",
+      "fix": "Write `case X ->`, and list constants that share an arm in one label: `case A, B ->`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-002", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `switch` statement that is the last statement of its method, and whose every arm, `default` included, is one `return` with a value or one `throw`, is `return switch ... ;`.",
+      "why": "A `switch` expression states that each arm produces the value, and the compiler checks that every case is covered.",
+      "fix": "Write `return switch (x) { case A -> a; default -> b; };`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-003", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `switch` statement with a `default` arm, whose every arm is one assignment to the same variable or field, or one `throw`, is an assignment of a `switch` expression.",
+      "why": "A `switch` expression states that each arm produces the value, and the compiler checks that every case is covered.",
+      "fix": "Write `x = switch (y) { case A -> a; default -> b; };`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-004", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A test `x instanceof T`, with no binding variable and `x` a simple name, whose true branch (the `if` body, or the right operand of `&&`) casts `x` to the same type `T`, is `x instanceof T t`.",
+      "why": "A pattern tests and binds in one step, so the test and the cast cannot disagree.",
+      "fix": "Write `x instanceof T t` and use `t`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-005", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A concatenation (`+`) of three or more string literals, of which at least two end in `\\n`, is a text block.",
+      "why": "A text block shows the shape of the text, and needs no escapes and no plus signs.",
+      "fix": "Write the text as a text block, `\"\"\"`, opening on its own line.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-006", "family": "IDIOM", "stage": 4, "principles": ["P1", "P3"],
+      "text": "A `switch` whose case labels name every constant of an enum declared in the same file, or every permitted subtype of a sealed type declared in the same file, has no `default`.",
+      "why": "A `default` there turns off the compiler's check that every case is covered, so adding a constant later is not reported.",
+      "fix": "Delete the `default` arm.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-007", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "An `if` / `else if` chain of 3 or more branches that each test the same simple name with `instanceof` is a pattern `switch`.",
+      "why": "A pattern `switch` states that one value is being classified, and the compiler checks the cases.",
+      "fix": "Write `switch (x) { case A a -> ...; case B b -> ...; }`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-IDIOM-008", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `final` class with no annotation and no `extends` clause, that declares only private final instance fields (at least one), one constructor that assigns each field from the parameter of the same name in the order declared, and for every field a method named like the field that returns it, and no other instance members except `equals`, `hashCode` and `toString`, is a record.",
+      "why": "A record declares all of that in one line, and cannot get one of them wrong.",
+      "fix": "Declare `record Name(Type field, ...) { }`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IDIOM-009", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A local variable declared and initialised with `new ArrayList<>()` or `new LinkedList<>()` as one statement, followed at once by an enhanced `for` loop whose body is only `name.add(expression)`, or one `if` around it, is a stream.",
+      "why": "The loop only maps or filters, and a stream says that directly instead of by its mechanics.",
+      "fix": "Write `source.stream().filter(...).map(...).toList()`, or collect with `Collectors.toCollection(ArrayList::new)` if the list is changed later.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IDIOM-010", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `for` loop of the form `for (int i = 0; i < a.length; i++)` or `i < list.size()` whose body uses `i` only to read `a[i]` or `list.get(i)`, and uses `list` or `a` only so, is an enhanced `for`.",
+      "why": "An index that is only used to fetch each element is something to get wrong and nothing to learn from.",
+      "fix": "Write `for (Type item : list)`.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-LAMBDA-001", "family": "LAMBDA", "stage": 4, "principles": ["P3", "P5"],
+      "text": "An anonymous class that implements a functional interface and declares only that interface's one method is a lambda. The interface is a JDK name that is one of the 43 interfaces of `java.util.function`, `Runnable`, `Callable` or `Comparator`, or an interface declared in the same file with one abstract method. Not judged: a body that uses `this`, `super` or a call to its own method, or a parameter or local with the same name as a local or parameter of the enclosing method.",
+      "why": "A lambda says what the code does without the boilerplate of a class around it.",
+      "fix": "Write the lambda: `(a, b) -> ...`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-LAMBDA-002", "family": "LAMBDA", "stage": 4, "principles": ["P3", "P5"],
+      "text": "An expression lambda whose body is one call that passes the lambda's parameters, unchanged and in order, as its only arguments, is a method reference when the call is `Type.method(...)` with an upper-case `Type`, an unqualified `method(...)`, or `new Type(...)`. A call whose method name is declared more than once in the file is not judged.",
+      "why": "A method reference names what is called and leaves out the plumbing.",
+      "fix": "Write `Type::method`, `this::method` or `Type::new`.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-CLS-001", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. An interface or annotation type is not judged.",
+      "why": "A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing.",
+      "fix": "Split the class by job.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-CLS-002", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A class has at most 10 instance fields. An interface is not judged.",
+      "why": "A class that holds much state is a sign that it does more than one job. The count is a proxy and proves nothing.",
+      "fix": "Group related fields into their own class or record.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-CLS-004", "family": "CLS", "stage": 4, "principles": ["P3"],
+      "text": "A type is not named with a last word of `Util`, `Utils`, `Helper`, `Helpers` or `Misc`.",
+      "why": "A name like that says nothing about what the type does, and such types collect unrelated code. The name is a proxy and proves nothing.",
+      "fix": "Name the type for its job: `OrderPricer`, not `OrderHelper`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-CLS-005", "family": "CLS", "stage": 4, "principles": ["P1", "P3"],
+      "text": "A class that declares `equals(Object)` declares `hashCode()`, and a class that declares `hashCode()` declares `equals(Object)`.",
+      "why": "Two equal objects must have the same hash code, or hashed collections lose them.",
+      "fix": "Declare both from the same fields.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-CLS-006", "family": "CLS", "stage": 4, "principles": ["P2", "P1"],
+      "text": "A method carries `@Override` if it is `equals(Object)`, `hashCode()` or `toString()`, or has the name and parameter types of a method of an interface or class declared in the same file that its class extends or implements. A class that extends or implements a type declared elsewhere is judged only for the first part.",
+      "why": "`@Override` makes the compiler reject a method that no longer overrides anything, for example after a rename or a typo.",
+      "fix": "Add `@Override`.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-ERR-001", "family": "ERR", "stage": 4, "principles": ["P1", "P8"],
+      "text": "No `catch` clause has an empty body. A comment inside does not make it non-empty. A `catch` of a `try` whose body is only one call of `close()` is exempt.",
+      "why": "An exception that is swallowed leaves no trace, and the program carries on in an unknown state.",
+      "fix": "Handle the exception, or rethrow it wrapped in another exception that has the caught one as its cause.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-ERR-002", "family": "ERR", "stage": 4, "principles": ["P1", "P8"],
+      "text": "A `catch` clause does not name `Throwable` or `Exception`, alone or in a multi-catch, unless its body contains a `throw` statement, or passes the caught variable as an argument of a call (for example to a logger), or it is in the `main` method of an application. The name must be a JDK name (Definitions).",
+      "why": "Catching everything also catches faults the code cannot handle, and hides them.",
+      "fix": "Catch the specific exceptions the code can handle, or catch the general one and rethrow it with a cause.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-ERR-003", "family": "ERR", "stage": 4, "principles": ["P8", "P1"],
+      "text": "No call of `printStackTrace()` with no arguments.",
+      "why": "It writes to the standard error stream with no context, and no one decides where the trace goes or whether it is kept.",
+      "fix": "Rethrow the exception wrapped with its cause, or log it through the file's logger with the exception as the last argument.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-ERR-004", "family": "ERR", "stage": 4, "principles": ["P1", "P2"],
+      "text": "No method or constructor declares `throws Exception` or `throws Throwable`, except a method annotated `@Override`. The name must be a JDK name (Definitions).",
+      "why": "A caller cannot tell what can fail, so it either catches everything or declares the same.",
+      "fix": "Declare the specific exceptions, or wrap them in an exception of your own.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-ERR-005", "family": "ERR", "stage": 4, "principles": ["P1", "P8"],
+      "text": "A `throw new RuntimeException(...)` inside a `catch` clause passes the caught exception as an argument. The name `RuntimeException` must be a JDK name (Definitions).",
+      "why": "Without the cause, the stack trace of the real fault is lost.",
+      "fix": "Pass the caught exception: `throw new RuntimeException(\"message\", e);`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-ERR-006", "family": "ERR", "stage": 4, "principles": ["P1", "P5"],
+      "text": "A local variable that is assigned `new` of a JDK input or output stream, reader, writer, `Scanner`, `Socket` or `ServerSocket`, in its declaration or in an assignment anywhere in the same method, and is closed by a `close()` call in a `finally` block of that method, is declared in a try-with-resources header instead.",
+      "why": "Try-with-resources closes the resource on every path, including when the close fails, and a hand-written `finally` often does not.",
+      "fix": "Declare the resource in `try (Type name = new Type(...)) { ... }` and delete the `finally`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-ERR-007", "family": "ERR", "stage": 4, "principles": ["P1"],
+      "text": "A `finally` block contains no `return`, `break`, `continue` or `throw` that leaves it.",
+      "why": "A jump out of `finally` discards any exception that is in flight.",
+      "fix": "Move the statement out of the `finally`.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-IMM-001", "family": "IMM", "stage": 4, "principles": ["P1", "P5"],
+      "text": "A private instance field with no annotation, and with an initialiser or an assignment in a constructor or initialiser, is `final`, unless the file assigns or increments that name anywhere else (as `name`, `this.name` or `other.name`) outside constructors and initialisers.",
+      "why": "A field that never changes after construction is easier to reason about, and is safe to share between threads.",
+      "fix": "Add `final`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IMM-002", "family": "IMM", "stage": 4, "principles": ["P1", "P2"],
+      "text": "No `public` field is non-final, unless it has an annotation.",
+      "why": "A public field that can be changed lets any caller change the state of the object, and no code of the class runs.",
+      "fix": "Make the field `private` and give it an accessor, or make it `final`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IMM-003", "family": "IMM", "stage": 4, "principles": ["P1", "P6"],
+      "text": "No `static` field is non-final.",
+      "why": "Mutable static state is shared by every caller and every thread, and makes the result depend on what ran before.",
+      "fix": "Make it an instance field, or make it `final` and immutable.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IMM-004", "family": "IMM", "stage": 4, "principles": ["P1", "P6"],
+      "text": "A `static final` field is not initialised with `new` of a JDK collection (`ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `ArrayDeque`). The name must be a JDK name (Definitions).",
+      "why": "The field is `final` but the collection can still be changed, so it is mutable static state.",
+      "fix": "Build it with `List.of`, `Set.of`, `Map.of` or `Map.ofEntries`, or build it in a method and return `List.copyOf` of it.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IMM-005", "family": "IMM", "stage": 4, "principles": ["P1", "P2"],
+      "text": "A non-private method whose return type is a JDK collection does not return a field of its own class directly. A field initialised, or assigned in a constructor, with `List.of`, `Set.of`, `Map.of`, or with a call whose name begins with `copy`, `unmodifiable` or `immutable` (`List.copyOf(x)`, `Collections.unmodifiableList(x)`, `copy(x)`), is not judged.",
+      "why": "A caller who gets the field itself can change the object's state from outside.",
+      "fix": "Return `List.copyOf(field)`, `Set.copyOf(field)` or `Map.copyOf(field)`, or `Collections.unmodifiableList(field)`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-IMM-006", "family": "IMM", "stage": 4, "principles": ["P2", "P3"],
+      "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions).",
+      "why": "The JDK documentation says `Optional` is meant mainly as the return type of a method, and says nothing about fields or parameters. Keeping it out of them is the house reading of that intent: a field or parameter of that type can itself be null, which defeats the point of the type, and every caller must wrap its argument.",
+      "fix": "Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result.",
+      "profiles": ["A", "L"]
+    },
+
+    {
+      "id": "JAV-OPT-001", "family": "OPT", "stage": 4, "principles": ["P1", "P2"],
+      "text": "A method whose return type is a JDK collection (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, or one of their concrete types) or `Optional` has no `return null;`. A `return` in a lambda is not counted, and a method annotated `@Override` or `@Nullable` is exempt.",
+      "why": "A caller of a collection or `Optional` method does not expect null, and a null reaches it as a failure far from the cause.",
+      "fix": "Return an empty collection (`List.of()`) or `Optional.empty()`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-OPT-002", "family": "OPT", "stage": 4, "principles": ["P1", "P2"],
+      "text": "A method whose return type is a reference type other than the ones JAV-OPT-001 judges has no `return null;`, unless it is annotated `@Override` or `@Nullable`. A `return` in a lambda is not counted.",
+      "why": "A null return makes every caller remember to check, and the signature does not say so.",
+      "fix": "Return `Optional<T>` and `Optional.empty()` when there may be no result, or throw an exception when there must be one.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-OPT-003", "family": "OPT", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A conditional expression of the form `x != null ? x : d` or `x == null ? d : x`, with `x` a name or a field access, is `Objects.requireNonNullElse(x, d)`.",
+      "why": "The JDK has a call for this, and the expression repeats `x` and the test for it.",
+      "fix": "Write `Objects.requireNonNullElse(x, d)` (or `Objects.requireNonNullElseGet(x, supplier)` if `d` is costly). The second form is `Optional.ofNullable(x).orElse(d)`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-OPT-004", "family": "OPT", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `&&` chain of two or more `!= null` tests in which a later tested expression is built from an earlier tested one (`a != null && a.b() != null`) is an `Optional` chain.",
+      "why": "A chain of null checks repeats the path in each test, and a missed one is a null-pointer failure.",
+      "fix": "Write `Optional.ofNullable(a).map(A::b).map(B::c)` and finish with `orElse`, `orElseThrow` or `ifPresent`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-OPT-005", "family": "OPT", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A `get` on a variable declared in the file as a JDK `Map` is not compared with `null` in the same expression (`map.get(k) != null`, `map.get(k) == null`). The name must be a JDK name (Definitions).",
+      "why": "The expression looks the key up and then asks the map whether it holds it, which `containsKey` says directly. A value read into a variable and tested on the next line is one lookup and is not judged.",
+      "fix": "Use `containsKey`, `getOrDefault` or `computeIfAbsent`.",
+      "profiles": ["A", "L"]
+    },
+
+    {
+      "id": "JAV-API-001", "family": "API", "stage": 4, "principles": ["P4", "P5"],
+      "text": "No use of the JDK types `Vector`, `Hashtable`, `Stack`, `Dictionary` or `StringBuffer`, as a declared type, in `new`, in `extends` or `implements`, or as a type argument. The name must be a JDK name (Definitions). A method annotated `@Override` is not judged. This is a house choice resting on the JDK's own advice.",
+      "why": "The JDK documentation itself recommends `ArrayList`, `HashMap`, `ConcurrentHashMap` and `StringBuilder` over these, which lock every call whether or not it needs it.",
+      "fix": "Declare `List`, `Deque` or `Map` and create `new ArrayList<>()`, `new ArrayDeque<>()` or `new HashMap<>()`, or use `StringBuilder`; use `ConcurrentHashMap` for a map shared between threads.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-API-002", "family": "API", "stage": 4, "principles": ["P4", "P5"],
+      "text": "No use of `java.util.Date`, `java.util.Calendar` or `java.util.GregorianCalendar`. The name must be a JDK name (Definitions). This is a house choice resting on the JDK's own advice.",
+      "why": "The `java.time` package replaces them, and its types are immutable and say what they hold.",
+      "fix": "Use `Instant`, `LocalDate`, `LocalDateTime` or `ZonedDateTime` from `java.time`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-API-003", "family": "API", "stage": 4, "principles": ["P1", "P5"],
+      "text": "No method named `finalize` with no parameters is declared, and none is called.",
+      "why": "`finalize` is deprecated for removal. It runs at a time no one controls, or never.",
+      "fix": "Implement `AutoCloseable` and use try-with-resources, or use `java.lang.ref.Cleaner`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-API-004", "family": "API", "stage": 4, "principles": ["P1", "P3"],
+      "text": "`System.exit`, `Runtime.getRuntime().exit` and `Runtime.getRuntime().halt` are called only in the `main` method of an application.",
+      "why": "A call that ends the whole process from deep in the code cannot be caught, tested or cleaned up after, and skips the exit code logic of `main`.",
+      "fix": "Throw an exception, and let `main` choose the exit code.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-API-005", "family": "API", "stage": 4, "principles": ["P1", "P6"],
+      "text": "No call of `exec` on `Runtime.getRuntime()` or on a variable declared `Runtime` in the file.",
+      "why": "`Runtime.exec` is the older, less safe way to start a process: its string forms split the command on white space.",
+      "fix": "Use `new ProcessBuilder(list).start()` with the command and each argument as an item of the list.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-API-006", "family": "API", "stage": 4, "principles": ["P1", "P2"],
+      "text": "No call of a method named `setAccessible` or `trySetAccessible`.",
+      "why": "It skips the language's access checks, so code reaches into what its owner made private.",
+      "fix": "Use the public API, or `MethodHandles.privateLookupIn` where the owner opens the package.",
+      "profiles": ["A", "L"]
+    },
+
+    {
+      "id": "JAV-CONC-001", "family": "CONC", "stage": 4, "principles": ["P1", "P5"],
+      "text": "No `new Thread(...)` and no class that `extends Thread`. `Thread.ofVirtual()`, `Thread.ofPlatform()` and `Thread.startVirtualThread` are not judged. Also not judged: a `new Thread(...)` in a method named `newThread`, and a thread passed to `Runtime.addShutdownHook`, whether written there or as a class of the file that extends `Thread`. The name must be a JDK name (Definitions).",
+      "why": "A thread made by hand has no owner to wait for it, limit it or collect its failure. The JDK advises that most applications have no need to extend `Thread`.",
+      "fix": "Submit a `Runnable` to an `ExecutorService`, for example from `Executors.newVirtualThreadPerTaskExecutor()`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-CONC-002", "family": "CONC", "stage": 4, "principles": ["P1", "P2"],
+      "text": "A `public` method is not declared `synchronized`.",
+      "why": "The lock is the object itself, which any caller can also lock, so outside code can stall or deadlock the class.",
+      "fix": "Lock a private final object in a `synchronized` block, or use a `java.util.concurrent` class.",
+      "profiles": ["A", "L"]
+    },
+
+    {
+      "id": "JAV-DOC-001", "family": "DOC", "stage": 4, "principles": ["P3"],
+      "text": "A `public` or `protected` type, method, constructor or field that is a member of a public or protected type (or is a public top-level type) has a Javadoc comment (`/** ... */`). A member of an interface or annotation type is public without the modifier, so it is covered. A method annotated `@Override`, and an enum constant, are exempt. A `///` comment is an ordinary comment under Java 21 and does not count.",
+      "why": "The public API is what other people read first, and Javadoc is where tools and editors show it.",
+      "fix": "Add a `/** ... */` comment with a one-sentence summary before the declaration.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-DOC-002", "family": "DOC", "stage": 4, "principles": ["P3"],
+      "text": "The first sentence of a Javadoc comment is not empty, and every `@param`, `@return` and `@throws` tag has a description.",
+      "why": "A comment with no summary, or a tag with no words, says nothing and looks as if it says something.",
+      "fix": "Write the summary and the descriptions, or delete the empty tag.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-DOC-003", "family": "DOC", "stage": 4, "principles": ["P3", "P4"],
+      "text": "The Javadoc of a method or constructor that DOC-001 covers has one `@param` for each parameter, in order, and no other `@param` for a value. A method annotated `@Override`, and a comment that contains `{@inheritDoc}`, are exempt.",
+      "why": "A reader of the documentation learns what each argument means without opening the code, and a stale `@param` is caught.",
+      "fix": "List the parameters with `@param name description`, in order.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-DOC-004", "family": "DOC", "stage": 4, "principles": ["P3", "P4"],
+      "text": "The Javadoc of a method that DOC-001 covers and that returns a value has a `@return` tag. A method annotated `@Override`, and a comment that contains `{@inheritDoc}`, are exempt.",
+      "why": "A reader of the documentation learns what the result is without opening the code.",
+      "fix": "Add `@return description`.",
+      "profiles": ["A", "L"]
+    },
+    {
+      "id": "JAV-DOC-005", "family": "DOC", "stage": 4, "principles": ["P1", "P3"],
+      "text": "A `/** ... */` comment appears only directly before a declaration. A Javadoc comment anywhere else is dangling.",
+      "why": "Javadoc tools ignore a doc comment that is not attached to a declaration, so the text is never published.",
+      "fix": "Move the comment to the declaration, or make it a `//` comment.",
+      "profiles": ["A", "L", "T"]
+    },
+
+    {
+      "id": "JAV-CMT-001", "family": "CMT", "stage": 4, "principles": ["P3", "P5"],
+      "text": "No commented-out code. A comment is code when its text, after the comment marker, parses as one or more Java statements or declarations and ends in `;`, `{` or `}`.",
+      "why": "Commented-out code is noise that goes stale, and version control keeps the old code.",
+      "fix": "Delete it.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-CMT-002", "family": "CMT", "stage": 4, "principles": ["P3", "P4"],
+      "text": "`TODO`, `FIXME` and `XXX` in a comment take the form `// TODO(ABC-123): text`, naming a ticket and never a person.",
+      "why": "A to-do with a ticket can be found and closed. One with a name goes stale when the person moves on.",
+      "fix": "Write `// TODO(ABC-123): what remains to do`.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-CMT-003", "family": "CMT", "stage": 4, "principles": ["P1", "P4"],
+      "text": "No comment that silences a tool, in any letter case: `NOPMD`, `NOSONAR`, `CHECKSTYLE:OFF`, `CHECKSTYLE:ON`, `noinspection`, `@formatter:off`, `@formatter:on`, `fmt:off`, `fmt:on`.",
+      "why": "A comment that silences a tool lets a defect pass without a trace, and the standard has no waivers.",
+      "fix": "Remove the comment and fix the code it hid.",
+      "profiles": ["A", "L", "T"]
+    },
+    {
+      "id": "JAV-CMT-004", "family": "CMT", "stage": 4, "principles": ["P1", "P4"],
+      "text": "No `@SuppressWarnings` and no `@SuppressFBWarnings` annotation, with any value.",
+      "why": "An annotation that silences the compiler or an analyser lets a defect pass without a trace, and the standard has no waivers.",
+      "fix": "Remove the annotation and fix the code it hid, for example by giving the type its arguments or by copying through a typed helper.",
+      "profiles": ["A", "L", "T"]
+    }
+  ]
+}

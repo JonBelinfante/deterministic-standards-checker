@@ -187,7 +187,7 @@ google-java-format fixes layout with few options [google-java-format-readme]. Th
 4. **Newer syntax in the wild.** Helidon's main branch targets release 27 [repo-helidon-4x]. Many files will fail the baseline rule, which is correct but may look harsh.
 5. **Readability judgements made mechanical.** Loop to stream, lambda to method reference and records are judgements of style. Applied too widely they break legitimate code (constitution, rule of thumb 5). The proxy-tester must test each shape on real files.
 6. **Single-responsibility proxies.** Accessors, builders and framework classes (for example Spring components) inflate method counts. The cohesion page warns that some kinds of class score badly by design [aivosto-cohesion-metrics].
-7. **Corpus coverage.** Of the five proposed repositories, only Helidon 4.x is written to Java 21, and it is in the held-back set [repo-helidon-4x]. The proxy set (petclinic and langchain4j at 17, jsoup at 8 [repo-spring-petclinic], [repo-langchain4j], [repo-jsoup]) has no Java 21 code. The proxy-tester would then never see records, pattern switch or sealed types used to 21's full extent. Gson is Java 8 [repo-gson].
+7. **Corpus coverage.** Helidon 4.x is written to Java 21, and it is in the held-back set [repo-helidon-4x]. The proxy set now has Java 21 code too: Tomcat `coyote` and `catalina` at commit b8eff30a (Jon's decision, 21 December 2026), beside petclinic and langchain4j at 17 and jsoup at 8 [repo-tomcat], [repo-spring-petclinic], [repo-langchain4j], [repo-jsoup]. Records, switch expressions and `instanceof` patterns are in Tomcat; pattern switch, text blocks and `var` are still thin, so the rules for them may stay "not tested on real code". Gson is Java 8 and held back [repo-gson].
 8. **Licences.** PMD's licence mixes a BSD-style text with a DARPA notice and Apache 2.0 [pmd-licence]. google-java-format's licence file was not read [google-java-format-readme]. Oracle's documentation terms were not read; two sentences of the Optional API note are quoted [jdk21-optional]. Only names and ideas are taken from linters.
 
 ## Decisions for Jon
@@ -201,7 +201,7 @@ The baseline (Java 21) and the names are Jon's inputs already (java-state). They
 5. **Thresholds file.** Jon has said thresholds are tunable for E. Recommendation: the Bash model. Defaults in the binary, numbers only, and the list of tunable names fixed with the rules (PRD section 12). Complexity 8 stays fixed by Repository decision 003.
 6. **Layout.** Recommendation: minimal layout rules, with the line length at 100 as in Google [google-java-style] (not Python's 79), and the rest left to a formatter.
 7. **Oracle.** Recommendation: a dev-only parse oracle using `JavacTask.parse()` on JDK 21 [javactask-api], never part of the checker, with `-proc:none` wherever javac itself is run [javac21-man].
-8. **Corpus.** Recommendation: add one Java 21 repository to the proxy set before the proxy-tester runs (risk 7).
+8. **Corpus.** Settled by Jon (decision A8, 21 December 2026): the proxy set holds Java 21 code, Tomcat `coyote` and `catalina` at commit b8eff30a; Helidon and gson are held back (risk 7).
 
 ## Readings to settle (each with a recommendation)
 

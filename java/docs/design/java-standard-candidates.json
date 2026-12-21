@@ -15,8 +15,8 @@
     {
       "id": "JAV-STRUCT-001", "family": "STRUCT", "stage": 1, "principles": ["P1"],
       "text": "The file parses as Java 21, as an ordinary compilation unit. A file that does not parse fails here and gets no other findings.",
-      "why": "A file the parser cannot read cannot be judged, and javac would reject it too.",
-      "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1; `javac -proc:none --release 21` names the line.",
+      "why": "A file the parser cannot read cannot be judged, and a Java compiler would reject it too.",
+      "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1, so it does not name the line; a Java 21 compiler run on the file does.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["jls21-ch19-syntax", "jls21-ch3-lexical", "javac21-man"]
     },
@@ -34,7 +34,7 @@
       "why": "Which rules apply depends on the kind of file, and a declaration lets the file say so instead of the checker guessing.",
       "fix": "Add the line as line 1, before any licence comment and the package line.",
       "profiles": ["A", "L", "T"], "decidable": true,
-      "sources": ["google-java-style"]
+      "sources": ["house-python-kind", "pep-263", "google-java-style"]
     },
     {
       "id": "JAV-STRUCT-004", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
@@ -71,7 +71,7 @@
     {
       "id": "JAV-STRUCT-008", "family": "STRUCT", "stage": 3, "principles": ["P1", "P4"],
       "text": "The file is named `Name.java`, where `Name` is its top-level type. A file named `package-info.java` is exempt.",
-      "why": "A reader and a build tool find a type by its file name, and javac demands the match for a public type.",
+      "why": "A reader and a build tool find a type by its file name, and the Java compiler requires the match for a public type.",
       "fix": "Rename the file or the type so that they agree.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["google-java-style", "jls21-ch7-packages", "checkstyle-checks-index"]
@@ -104,7 +104,7 @@
     {
       "id": "JAV-LAY-001", "family": "LAY", "stage": 1, "principles": ["P1", "P4"],
       "text": "The file is valid UTF-8 with no byte order mark.",
-      "why": "A byte order mark or another encoding makes the same bytes read differently, and breaks byte-identical output. javac uses the platform encoding unless told otherwise.",
+      "why": "A byte order mark or another encoding makes the same bytes read differently, and breaks byte-identical output. The Java compiler uses the platform encoding unless told otherwise.",
       "fix": "Save the file as UTF-8 with no byte order mark.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["google-java-style", "javac21-man"]
@@ -139,7 +139,7 @@
       "why": "Long lines are cut off or wrapped by editors and review tools.",
       "fix": "Break the line at an operator or after a comma, as the formatter does.",
       "profiles": ["A", "L", "T"], "decidable": true,
-      "sources": ["google-java-style", "google-java-format-readme"]
+      "sources": ["google-java-style", "google-java-format-licence"]
     },
     {
       "id": "JAV-LAY-006", "family": "LAY", "stage": 2, "principles": ["P1", "P3"],
@@ -318,7 +318,7 @@
       "why": "A declared type that names an implementation ties every caller to it, and hides which behaviour the code depends on.",
       "fix": "Declare the interface and create the object with `new ArrayList<>()` and so on: `List`, `Map` or `Set`; `NavigableMap` or `NavigableSet` for the tree types; `SequencedSet` or `SequencedMap` (Java 21) for the linked hash types where the order matters.",
       "profiles": ["A", "L", "T"], "decidable": true,
-      "sources": ["checkstyle-illegaltype", "pmd-java-bestpractices"]
+      "sources": ["checkstyle-illegaltype", "pmd-java-bestpractices", "jdk21-sequencedset", "jdk21-sequencedmap"]
     },
     {
       "id": "JAV-TYPE-002", "family": "TYPE", "stage": 4, "principles": ["P2", "P1"],
@@ -347,11 +347,11 @@
 
     {
       "id": "JAV-FUNC-001", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "The cyclomatic complexity of a method, constructor or initialiser is at most 8. It is 1, plus 1 for each `if`, `for`, enhanced `for`, `while`, `do`, `case` label (one label with several constants counts once), `catch`, `?:`, `&&`, `||` and `when` guard in its body, including the bodies of its lambdas but not the bodies of classes declared inside it (Repository decision 003).",
+      "text": "The cyclomatic complexity of a method, constructor or initialiser (static or instance) is at most 8 (Repository decision 003). It is counted as Checkstyle 14.5.0 counts it with its default settings: 1, plus 1 for each `switch` (statement or expression), each `case` label (a label that lists several constants counts once; `default` counts 0), each `when` guard, each `if`, `for` (plain or enhanced), `while`, `do`, `catch`, `?:`, `&&` and `||` in its body. `else`, `try`, `finally`, `break` and `continue` count 0. The decision points in the bodies of its lambdas count in the method that holds them. The body of a class declared inside it is not counted in it, and is counted on its own.",
       "why": "Each branch is another path a reader must hold in mind, and a method with many is hard to read and to test.",
       "fix": "Split the method, or replace a chain of branches with a `switch` expression or a small method.",
       "profiles": ["A", "L", "T"], "decidable": true,
-      "sources": ["checkstyle-cyclomatic", "pmd-java-design"]
+      "sources": ["checkstyle-cyclomatic-14.5.0", "pmd-java-design"]
     },
     {
       "id": "JAV-FUNC-002", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
@@ -396,7 +396,7 @@
 
     {
       "id": "JAV-NUM-001", "family": "NUM", "stage": 4, "principles": ["P2", "P3"],
-      "text": "A numeric literal whose value is not -1, 0, 1 or 2 appears only in the initialiser of a `static final` field or a `final` local variable, as an argument of an enum constant, in an annotation, as an array subscript, or in the initialiser of an instance field.",
+      "text": "A numeric literal whose value is not -1, 0, 1 or 2 appears only in the initialiser of a `static final` field or a `final` local variable, as an argument of an enum constant, in an annotation, as an array subscript, in the initialiser of an instance field, as a `case` label, as a hexadecimal or binary literal, or as a direct operand of `&`, `|`, `^`, `<<`, `>>` or `>>>`. A literal in a table of rows, such as `codes[17] = new Code(0xfffffee, 28)`, is judged like any other.",
       "why": "An unnamed number does not say what it means, and the same number repeated has to be changed in every place.",
       "fix": "Give the number a name: `private static final int MAX_RETRIES = 3;`.",
       "profiles": ["A", "L"], "decidable": true,
@@ -530,7 +530,7 @@
       "why": "The loop only maps or filters, and a stream says that directly instead of by its mechanics.",
       "fix": "Write `source.stream().filter(...).map(...).toList()`, or collect with `Collectors.toCollection(ArrayList::new)` if the list is changed later.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["oracle-tutorial-lambdas", "pmd-java-bestpractices"]
+      "sources": ["oracle-tutorial-lambdas", "jdk21-java-util-stream", "pmd-java-bestpractices"]
     },
     {
       "id": "JAV-IDIOM-010", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
@@ -558,27 +558,8 @@
       "sources": ["oracle-tutorial-lambdas", "pmd-java-codestyle"]
     },
     {
-      "id": "JAV-LAMBDA-003", "family": "LAMBDA", "stage": 4, "principles": ["P4", "P5"],
-      "reason": "PROPOSED FOR DROP (proxy test, 2 hits, both acceptable): a domain interface that only has the shape of a standard one. Jon's input D, so the drafter does not drop it; see decision D4.",
-      "text": "An interface declared in the file with one abstract method, no other method, no `extends` clause, no `throws` clause, and no bound on its type variables, whose parameter and return types in order are those of an interface of `java.util.function` (for a generic interface, its type variables standing for the type arguments), is not declared: use the `java.util.function` interface.",
-      "why": "A second interface with the same shape cannot be passed where the standard one is expected, so callers convert between them.",
-      "fix": "Delete the interface and use `Function`, `Predicate`, `Supplier`, `Consumer`, `BiFunction` or the matching primitive interface.",
-      "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-java-util-function", "pmd-java-bestpractices"]
-    },
-    {
-      "id": "JAV-LAMBDA-004", "family": "LAMBDA", "stage": 4, "principles": ["P2", "P1"],
-      "reason": "PROPOSED FOR DROP, or narrowing to an interface already used as a lambda target in the file (proxy test, 61 hits in 58 files, 3 read; thin evidence): the hits are single-method interfaces meant for classes. On Jon's propose-then-test list, so the drafter does not drop it; see decision D5.",
-      "text": "An interface declared in the file with exactly one abstract method, no `extends` clause, no `sealed` modifier and no generic method, is annotated `@FunctionalInterface`.",
-      "why": "The annotation records that the interface is meant for lambdas, and makes the compiler reject a second abstract method added later.",
-      "fix": "Add `@FunctionalInterface`.",
-      "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-java-util-function", "pmd-java-bestpractices"]
-    },
-
-    {
       "id": "JAV-CLS-001", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once.",
+      "text": "A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. An interface or annotation type is not judged.",
       "why": "A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing.",
       "fix": "Split the class by job.",
       "profiles": ["A", "L"], "decidable": true,
@@ -586,26 +567,17 @@
     },
     {
       "id": "JAV-CLS-002", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A class has at most 10 instance fields.",
+      "text": "A class has at most 10 instance fields. An interface is not judged.",
       "why": "A class that holds much state is a sign that it does more than one job. The count is a proxy and proves nothing.",
       "fix": "Group related fields into their own class or record.",
       "profiles": ["A", "L"], "decidable": true,
       "sources": ["pmd-java-design"]
     },
     {
-      "id": "JAV-CLS-003", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
-      "reason": "PROPOSED FOR DROP (proxy test, 223 hits in 206 files, 3 read; thin evidence): it flags small cohesive classes of overrides because one file cannot see state held in a parent class. Jon's input E, so the drafter does not drop it; see decision D3.",
-      "text": "A class with at least 6 measured methods falls into at most 2 groups, where the measured methods are its instance methods with a body, two methods are in one group when they use the same instance field (by `name` or `this.name`) or one calls the other (by `name(...)` or `this.name(...)`), and a method joined to nothing is a group of its own. Bodies of classes declared inside are ignored.",
-      "why": "Methods that share no field and call no other form separate groups, a sign that the class holds more than one job. The measure is a proxy and proves nothing.",
-      "fix": "Move each group into its own class.",
-      "profiles": ["A", "L"], "decidable": true,
-      "sources": ["aivosto-cohesion-metrics", "pmd-java-design"]
-    },
-    {
       "id": "JAV-CLS-004", "family": "CLS", "stage": 4, "principles": ["P3"],
-      "text": "A type is not named with a last word of `Manager`, `Util`, `Utils`, `Helper`, `Helpers` or `Misc`.",
+      "text": "A type is not named with a last word of `Util`, `Utils`, `Helper`, `Helpers` or `Misc`.",
       "why": "A name like that says nothing about what the type does, and such types collect unrelated code. The name is a proxy and proves nothing.",
-      "fix": "Name the type for its job: `OrderPricer`, not `OrderManager`.",
+      "fix": "Name the type for its job: `OrderPricer`, not `OrderHelper`.",
       "profiles": ["A", "L"], "decidable": true,
       "sources": ["pmd-java-design"]
     },
@@ -668,11 +640,11 @@
     },
     {
       "id": "JAV-ERR-006", "family": "ERR", "stage": 4, "principles": ["P1", "P5"],
-      "text": "A local variable initialised with `new` of a JDK input or output stream, reader, writer, `Scanner`, `Socket` or `ServerSocket`, that is closed by a `close()` call in a `finally` block of the same method, is declared in a try-with-resources header instead.",
+      "text": "A local variable that is assigned `new` of a JDK input or output stream, reader, writer, `Scanner`, `Socket` or `ServerSocket`, in its declaration or in an assignment anywhere in the same method, and is closed by a `close()` call in a `finally` block of that method, is declared in a try-with-resources header instead.",
       "why": "Try-with-resources closes the resource on every path, including when the close fails, and a hand-written `finally` often does not.",
       "fix": "Declare the resource in `try (Type name = new Type(...)) { ... }` and delete the `finally`.",
       "profiles": ["A", "L", "T"], "decidable": true,
-      "sources": ["pmd-java-rules-index"]
+      "sources": ["jls21-14-20-3", "pmd-java-rules-index"]
     },
     {
       "id": "JAV-ERR-007", "family": "ERR", "stage": 4, "principles": ["P1"],
@@ -717,7 +689,7 @@
     },
     {
       "id": "JAV-IMM-005", "family": "IMM", "stage": 4, "principles": ["P1", "P2"],
-      "text": "A non-private method whose return type is a JDK collection does not return a field of its own class directly. A field initialised or assigned in a constructor with `List.of`, `Set.of`, `Map.of`, `copyOf` or `Collections.unmodifiable...` is not judged.",
+      "text": "A non-private method whose return type is a JDK collection does not return a field of its own class directly. A field initialised, or assigned in a constructor, with `List.of`, `Set.of`, `Map.of`, or with a call whose name begins with `copy`, `unmodifiable` or `immutable` (`List.copyOf(x)`, `Collections.unmodifiableList(x)`, `copy(x)`), is not judged.",
       "why": "A caller who gets the field itself can change the object's state from outside.",
       "fix": "Return `List.copyOf(field)`, `Set.copyOf(field)` or `Map.copyOf(field)`, or `Collections.unmodifiableList(field)`.",
       "profiles": ["A", "L"], "decidable": true,
@@ -726,19 +698,19 @@
     {
       "id": "JAV-IMM-006", "family": "IMM", "stage": 4, "principles": ["P2", "P3"],
       "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions).",
-      "why": "`Optional` is meant for return values. A field or parameter of that type is itself a thing that can be null, and callers must build one for every call.",
+      "why": "The JDK documentation says `Optional` is meant mainly as the return type of a method, and says nothing about fields or parameters. Keeping it out of them is the house reading of that intent: a field or parameter of that type can itself be null, which defeats the point of the type, and every caller must wrap its argument.",
       "fix": "Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-optional"]
+      "sources": ["jdk21-optional-summary"]
     },
 
     {
       "id": "JAV-OPT-001", "family": "OPT", "stage": 4, "principles": ["P1", "P2"],
-      "text": "A method whose return type is a JDK collection (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, or one of their concrete types) or `Optional` has no `return null;`. A `return` in a lambda is not counted, and a method annotated `@Nullable` is exempt.",
+      "text": "A method whose return type is a JDK collection (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, or one of their concrete types) or `Optional` has no `return null;`. A `return` in a lambda is not counted, and a method annotated `@Override` or `@Nullable` is exempt.",
       "why": "A caller of a collection or `Optional` method does not expect null, and a null reaches it as a failure far from the cause.",
       "fix": "Return an empty collection (`List.of()`) or `Optional.empty()`.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["pmd-java-rules-index", "jdk21-optional"]
+      "sources": ["pmd-java-rules-index", "jdk21-optional-summary"]
     },
     {
       "id": "JAV-OPT-002", "family": "OPT", "stage": 4, "principles": ["P1", "P2"],
@@ -746,24 +718,23 @@
       "why": "A null return makes every caller remember to check, and the signature does not say so.",
       "fix": "Return `Optional<T>` and `Optional.empty()` when there may be no result, or throw an exception when there must be one.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-optional"]
+      "sources": ["jdk21-optional-summary"]
     },
     {
       "id": "JAV-OPT-003", "family": "OPT", "stage": 4, "principles": ["P3", "P5"],
       "text": "A conditional expression of the form `x != null ? x : d` or `x == null ? d : x`, with `x` a name or a field access, is `Objects.requireNonNullElse(x, d)`.",
       "why": "The JDK has a call for this, and the expression repeats `x` and the test for it.",
-      "fix": "Write `Objects.requireNonNullElse(x, d)`, or `Objects.requireNonNullElseGet(x, supplier)` if `d` is costly.",
+      "fix": "Write `Objects.requireNonNullElse(x, d)` (or `Objects.requireNonNullElseGet(x, supplier)` if `d` is costly). The second form is `Optional.ofNullable(x).orElse(d)`.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-optional"]
+      "sources": ["jdk21-objects", "jdk21-optional-summary"]
     },
     {
       "id": "JAV-OPT-004", "family": "OPT", "stage": 4, "principles": ["P3", "P5"],
-      "reason": "PROPOSED FOR DROP (proxy test, 27 hits in 10 files, 2 read): the hits are short guards, and an Optional chain is longer and no clearer. Jon's firm addition, so the drafter does not drop it; see decision D2.",
       "text": "A `&&` chain of two or more `!= null` tests in which a later tested expression is built from an earlier tested one (`a != null && a.b() != null`) is an `Optional` chain.",
       "why": "A chain of null checks repeats the path in each test, and a missed one is a null-pointer failure.",
       "fix": "Write `Optional.ofNullable(a).map(A::b).map(B::c)` and finish with `orElse`, `orElseThrow` or `ifPresent`.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-optional"]
+      "sources": ["jdk21-optional-summary"]
     },
     {
       "id": "JAV-OPT-005", "family": "OPT", "stage": 4, "principles": ["P3", "P5"],
@@ -771,7 +742,7 @@
       "why": "The expression looks the key up and then asks the map whether it holds it, which `containsKey` says directly. A value read into a variable and tested on the next line is one lookup and is not judged.",
       "fix": "Use `containsKey`, `getOrDefault` or `computeIfAbsent`.",
       "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jdk21-optional", "pmd-java-rules-index"]
+      "sources": ["jdk21-optional-summary", "pmd-java-rules-index"]
     },
 
     {
@@ -842,7 +813,7 @@
 
     {
       "id": "JAV-DOC-001", "family": "DOC", "stage": 4, "principles": ["P3"],
-      "text": "A `public` or `protected` type, method, constructor or field that is a member of a public or protected type (or is a public top-level type) has a Javadoc comment (`/** ... */`). A method annotated `@Override`, and an enum constant, are exempt. A `///` comment is an ordinary comment under Java 21 and does not count.",
+      "text": "A `public` or `protected` type, method, constructor or field that is a member of a public or protected type (or is a public top-level type) has a Javadoc comment (`/** ... */`). A member of an interface or annotation type is public without the modifier, so it is covered. A method annotated `@Override`, and an enum constant, are exempt. A `///` comment is an ordinary comment under Java 21 and does not count.",
       "why": "The public API is what other people read first, and Javadoc is where tools and editors show it.",
       "fix": "Add a `/** ... */` comment with a one-sentence summary before the declaration.",
       "profiles": ["A", "L"], "decidable": true,

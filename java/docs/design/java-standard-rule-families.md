@@ -1,6 +1,6 @@
 # Java standard: draft rule families
 
-Status: draft 2, 21 December 2026, revised after the proxy test (`java-standard-proxy-test.md`; see "Proxy test result" below). Nothing here is approved. The 110 candidate rules are in `java-standard-candidates.json` (full text, reason, fix, principles and sources for each); this document groups them, says how each is decided, and marks the ones to test on real code. Choices that are Jon's are in `java-standard-decisions.md`, and a rule that depends on one says so ("depends on B3"). IDs may still change.
+Status: superseded on 21 December 2026 by the approved standard `java/docs/java-standard.md` (107 rules). This is the draft 2 grouping, kept as design history. Jon dropped LAMBDA-003, LAMBDA-004 and CLS-003 and kept OPT-004; the "proposed for drop" marks below are history, and the lists below that name the three dropped rules, `Manager` in CLS-004 or the old test-exemption list are out of date. The 110 candidate rules are in `java-standard-candidates.json` (full text, reason, fix, principles and sources for each); this document groups them, says how each is decided, and marks the ones to test on real code. Choices that are Jon's are in `java-standard-decisions.md`, and a rule that depends on one says so ("depends on B3"). IDs may still change.
 
 ## Ground rules for every rule
 
