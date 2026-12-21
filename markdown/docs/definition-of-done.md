@@ -16,7 +16,7 @@
 
 <!-- tocstop -->
 
-A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0 in preparation, not released. Markdown standard version 6 (decided by Jon on 18 and 19 December 2026). Evidence gathered on 18 and 19 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. Owner and approver: Jon Belinfante.
+A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0, released as `markdown-v0.1.0` on 19 December 2026 after Jon's sign-off. Markdown standard version 6 (decided by Jon on 18 and 19 December 2026). Evidence gathered on 18 and 19 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -167,7 +167,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | 11 | **Platforms** (gap 6): Ubuntu and macOS only; Windows is not covered. | Accepted or not by Jon. |
 | 12 | **Fix wording is not machine-checked** against what the rule accepts (gap 7). | Accepted or not by Jon. |
 | 13 | **Branch coverage counts the arcs** of each `if`, `for`, `while` and `try`, not the parts of a boolean expression or the paths of an exception. | A tool that counts those would report differently. |
-| 14 | **No release has been made.** The release protection rule for `markdown-v*` tags is manual, for Jon. | Only when Jon asks for a release. |
+| 14 | **Closed on 19 December 2026.** The release `markdown-v0.1.0` was made with `make release`: the tag, the GitHub Release with the checker file, its checksum, the plugin archive and the release pack, and `markdown-release.yml` rebuilt the checker on a clean runner with the same checksum. The tag protection rule for `markdown-v*` is Jon's to add in the repository settings. | None. |
 | 15 | **Closed on 19 December 2026.** V-2 was rerun on the built 0.1.0 under standard version 6: exit 1, 656 findings (940 before), 68 of 134 files conform (34 before), no false positive. | None. |
 
 ## 6. Sign-off
