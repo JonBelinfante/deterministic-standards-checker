@@ -7,7 +7,7 @@ Status: **agreed by Jon, 21 November 2026.** Follows the Compose subset decision
 The parser (`dockerfilecheck/parser/`) reads a Dockerfile as BuildKit does, for the parts the standard judges, and no more.
 
 | Construct | The parser | Reported or judged by |
-|---|---|---|
+| --- | --- | --- |
 | Logical lines | Joins lines ending in the escape character (`\` by default). Drops comment lines inside a continued instruction. Keeps the first physical line and column of each instruction. | STRUCT-001 on a broken continuation |
 | Parser directives | Reads `syntax`, `escape` and `check` only from the top of the file, before any instruction, comment or blank line. `escape` must be `\` or a backtick; another value is a STRUCT-001 finding. | STRUCT-005 (`syntax`), STRUCT-007 (backtick `escape`). `# check=...` is Docker's own build-check setting: it is read and **never honoured** (F5: nothing inside a file switches a rule off). |
 | Instructions | The eighteen Docker instructions. An unknown keyword is a finding at the keyword. Keywords are case-insensitive to the parser; STRUCT-004 judges the case. | STRUCT-001, STRUCT-004 |

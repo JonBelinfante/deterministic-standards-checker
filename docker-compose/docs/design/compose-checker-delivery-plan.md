@@ -54,7 +54,7 @@ Phase 10 build, CI, release  ◄────────────────
 Three tracks can run in parallel once Phase 0 and the tree (P1-1) exist:
 
 | Track | Work | Needs |
-|---|---|---|
+| --- | --- | --- |
 | A. Parser | P1-2 to P1-6 | P1-1 |
 | B. Schema | P3-1 to P3-5 | P1-1 |
 | C. Names | P5-1 to P5-5 | P1-1 |
@@ -70,7 +70,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 0. Tooling
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P0-1 | Makefile targets: `py-test`, `py-test-log`, `py-run`, `py-docs`; `py-build` placeholder | none | The `make py-test` target runs `unittest discover` and passes. |
 | P0-2 | Golden runner `tests/test_golden.py`: for each rule in the catalogue, runs every `pass/` and `fail/` sample and checks the verdict. | P2-8 | Fails if a rule has no sample, or a sample gives the wrong result. |
 | P0-3 | `tools/make_clauses.py`: writes `testdata/golden/CMP-<ID>/clauses.txt` from `tools/clauses/*.py`; stops if a named sample is missing. | none | Output matches the Bash format; a test checks it. |
@@ -80,7 +80,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 0b. Shared structure (solution design, section 4)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-1 | `standard.py`: the house lists (reserved prefix, sensitive words, user-name words, placeholder words, layout orders, port range) and a test that each list appears in its rule text in `rules.json` | P0-1 | Drift test fails if a list and its text differ. |
 | F-2 | `interpolation.py`: parses `${NAME}`, `${NAME:-x}`, `${NAME:?x}`, `${NAME:+x}`, bare `$NAME`, `$$`; returns a structure with kind, name, operator and word. | none | Unit tests for every form in ENV-001 and an unknown operator |
 | F-3 | `names.py` (moved from P5-1): `dns_label_problem` and the name helper | none | Unit tests at each boundary |
@@ -93,7 +93,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 1. Tree and parser (track A)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P1-1 | `yaml/tree.py`: `Mapping`, `Sequence`, `Scalar` with line, column, ordered keys and key lookup | none | Unit tests for each node type and positions |
 | P1-2 | `yaml/block.py` (block mappings and sequences), `yaml/scalars.py` (plain scalars), `yaml/cursor.py` (position reading only) | P1-1 | Unit tests on small inputs, incl. nested blocks |
 | P1-3 | `yaml/scalars.py`: quoted scalars (single, double with escapes), `\|` and `>` block scalars. Comments are in `yaml/cursor.py`. | P1-2 | Unit tests for comment and quote edge cases. |
@@ -104,7 +104,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 2. Source, verdict, orchestrator, CLI
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P2-1 | `sources.py`: read the declared files, with root-relative paths using `/`. Sort them by byte order. A repeated file is read once. A file outside the root, or a missing one, is exit 2. | P1-1 | Tests for each case, including a path with `..` |
 | P2-2 | `sources.py`: the `--env-file` input (required, decision 007) and the kind line (`# compose-kind:`) | P2-1 | Missing env file is exit 2; kind read from line 1 only. |
 | P2-3 | `rules/registry.py`: the list of rule classes, empty until the first rule; `rules/base.py` has no `config` argument (decision 004). | F-7 | Test that the registry is a list of rule classes |
@@ -113,7 +113,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 | P2-6 | `verdict.py`: JavaScript Object Notation (JSON) rendering. The header holds the checker name and version, constitution version, standard version, parser version, schema Secure Hash Algorithm (SHA-256), `rulesInStandard`, `rulesChecked` and inputs. | P2-5 | JSON golden output, and the header fields are tested. The header takes extra fields as an argument (dependency inversion). The schema SHA-256 is one such field, supplied by P3-1. |
 | P2-7 | `deadline.py`: 5-second limit per file; exit 3 with a reason | none | Test with a slow stub rule |
 | P2-8 | `orchestrator.py`: takes the catalogue, the rules and a deadline factory as arguments (dependency inversion). It runs every rule in ID order. It handles applicability and `rulesNotApplicable`. It performs the catalogue join. It sorts findings by stage, line, column and ID. A rule that raises is exit 3. | P2-6, P2-7, F-7 | Tests with fake rules and a fake catalogue: order, not-applicable, raise → exit 3. Does not depend on any rule. |
-| P2-9 | `cli.py` and `__main__.py`: the composition root (builds catalogue, registry, orchestrator); `check` takes `--root`, `--env-file` and `--format text|json`. The exit codes are 0, 1, 2 and 3. | P2-8 | End-to-end tests for each exit code |
+| P2-9 | `cli.py` and `__main__.py`: the composition root (builds catalogue, registry, orchestrator); `check` takes `--root`, `--env-file` and `--format text\|json`. The exit codes are 0, 1, 2 and 3. | P2-8 | End-to-end tests for each exit code |
 | P2-10 | CLI: `rules`, `explain RULE`, `version` | P2-9 | Output tests; `explain` shows text, why, fix, principles. |
 | P2-12 | `tests/test_limits.py`: nesting limit (STRUCT-001 at 65, pass at 64, from P1-6) and the 5-second limit with a controlled clock (exit 3) | P2-7, P2-9, P1-6 | Tests at and beyond each limit |
 | P2-13 | `tests/test_encoding.py`: byte-order mark (BOM), carriage return and line feed (CRLF), lone carriage return (CR), final newline, invalid UTF-8 (Unicode Transformation Format, 8-bit), outside-root paths | P2-4, P2-9 | Tests per encoding case; invalid UTF-8 does not crash. |
@@ -123,7 +123,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 3. Schema validator (track B)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P3-1 | `schema/pin.py`: reads `compose-spec.json` and checks SHA-256 against the pin. It walks the schema and refuses any keyword outside the list in decision 002 (through the F-8 registry). | F-8, P2-6 | Test: a changed file is refused; an extra keyword is refused. |
 | P3-2 | `schema/keywords/objects.py`, `arrays.py`, `scalars.py`: one `Keyword` class per keyword (`type`, `properties`, `additionalProperties`, `patternProperties`, `required`, `enum`, `pattern`, `minimum`, `maximum`, `items`, `uniqueItems`). `schema/validator.py` dispatches through the registry and does not change when a keyword is added. | F-8, P1-1 | One pass and one fail test per keyword; the validator's own tests use a stub keyword. |
 | P3-3 | Validator references: `$ref` (local only), `$defs` | P3-2 | Pass and fail through a reference; a remote `$ref` is refused. |
@@ -136,7 +136,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 4. Structure and layout
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P4-1 | STRUCT-003 (services present and non-empty, `TreeRule`) and STRUCT-006 (`include:` and `extends:`; neither file is read) | F-7, F-5, P2-8, P0-2 | Golden samples; a test shows the named file is never opened. |
 | P4-2 | STRUCT-007 (anchors, aliases, merge keys, second document) from the parser marks | P1-6, P2-8, P0-2 | Golden samples; `&` and `*` in strings and comments are not flagged. |
 | P4-3 | LAYOUT-001 (top-level order) | P1-1, F-1, P2-8, P0-2 | Golden samples for each clause of LAYOUT-001 |
@@ -145,7 +145,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 5. Names (track C)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P5-1 | Moved to F-3. The `NameRule` base is a `ServiceRule`/`TreeRule` helper in `rules/names.py`, not in the shared `names` module. | F-3, F-7 | Unit tests |
 | P5-2 | SERVICE-002 | P5-1, P2-8, P0-2 | Golden samples |
 | P5-3 | NETWORK-002 and VOLUME-002 | P5-2 | Golden samples |
@@ -155,7 +155,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 6. Services
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P6-1 | SERVICE-001 (`image` or `build`; components may omit), a `ServiceRule` | F-5, F-7, P2-8, P0-2 | Golden samples |
 | P6-2 | SERVICE-003 (`container_name` with replicas; name pattern, decision 005 and the standard) | P2-8, P0-2 | Golden samples |
 | P6-3 | SERVICE-004 (relative `build.context`) and SERVICE-005 (`dockerfile` with `dockerfile_inline`) | P2-8, P0-2 | Golden samples |
@@ -164,7 +164,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 7. Networks, volumes, secrets, configs
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P7-1 | NETWORK-001 (defined or external, from `definitions`) and NETWORK-003 (reserved label prefix) | F-6, F-1, P2-8, P0-2 | Golden samples |
 | P7-2 | VOLUME-001 (defined or external) and VOLUME-003 (reserved label prefix) | P7-1, F-1 | Golden samples |
 | P7-3 | VOLUME-004 (external volume carries no driver, options or labels) | P7-2 | Golden samples |
@@ -175,7 +175,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 8. Naming and environment
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P8-1 | NAMING-002 (three-part label keys) and NAMING-003 (service labels, reserved prefix) | F-1, F-7, P2-8, P0-2 | Golden samples; network and volume labels not judged by NAMING-003 |
 | P8-2 | ENV-001 (interpolation syntax) | P2-8, P0-2 | Golden samples for each clause |
 | P8-3 | ENV-002 (environment variable name endings) and ENV-004 (mapping form) | P2-8, P0-2 | Golden samples; `LOG_LEVEL: debug` passes. |
@@ -187,7 +187,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 9. Acceptance
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P9-1 | Comfort corpus: `testdata/comfort/` with the standard's examples (small, medium, large, two components) and `.env.example`; `tests/test_comfort.py` | all rule phases | Every file passes every rule. |
 | P9-2 | Coverage test: every rule in the catalogue has a `clauses.txt`. Every clause has its two samples, and no sample lacks a clause. | P0-3, all rule phases | Test passes. Missing samples are named. |
 | P9-3 | Standard document check (exists): tables match `rules.json`; quick reference names real rules. | P4 to P8 | The `make py-docs` target leaves the file unchanged. |
@@ -196,7 +196,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ### Phase 10. Build, CI and release
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | B-1 | Single-file build: `make py-build` writes `dist/composecheck.pyz` and `.sha256`. | P2-9 | Runs on a clean directory with only the interpreter. |
 | B-2 | Continuous integration (CI) workflow `.github/workflows/docker-compose-test.yml`: Ubuntu with Python 3.9 and 3.13, macOS with 3.13; `make py-test` and `make py-docs --check` | P0-1 | Workflow green on a branch push |
 | B-3 | Clean-machine job (AC15): the job runs the built file with only the interpreter on a fresh runner. | B-1, B-2 | Job green; the checksum is printed. |
@@ -207,7 +207,7 @@ Phase 0b runs alongside Phases 1 to 3; the rule phases wait for F-7 and the shar
 ## 4. Milestones
 
 | Milestone | Tasks | What Jon can see |
-|---|---|---|
+| --- | --- | --- |
 | M1. Parser works | P1-1 to P1-6 | Any YAML Ain't Markup Language (YAML) file parses or fails with a line and column. |
 | M2. First verdict | P2-1 to P2-10, P0-1 to P0-4, P2-4 | The `check` command runs and reports STRUCT-004 and STRUCT-005. |
 | M3. Schema | P3-1 to P3-8 | STRUCT-001 and STRUCT-002 judge real files. |
@@ -229,7 +229,7 @@ None in the code. Owner tasks, not code:
 Every phase is built, one commit per phase (the per-phase rule in section 1 was agreed on 15 November 2026). Commits are on `feature/docker-compose`.
 
 | Phase | Commit | Result |
-|---|---|---|
+| --- | --- | --- |
 | 0 tooling | `7b0757d` | P0-2, P0-4 and P0-5 went in with phase 2; P0-1 and P0-3 with this commit. |
 | 1 parser | `cbd4c6f` | the YAML subset parser, 6 tasks |
 | 2 source, verdict, orchestrator, CLI | `5ef5c59` | the first verdict (STRUCT-004 and 005) |

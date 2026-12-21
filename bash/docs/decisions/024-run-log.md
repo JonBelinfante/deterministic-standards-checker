@@ -50,7 +50,7 @@ The user comes from `id -un`, the host from Bash's own `HOSTNAME`. Arguments: on
 **6. Early ends, summarised.**
 
 | How the script ends | The last lines of the log |
-|---|---|
+| --- | --- |
 | Normal end | `finished with status 0 after S seconds` |
 | `die` | `ERROR message`, then `finished with status N ...` |
 | A failing command (`set -e`) | `ERROR failed (status N) at line L in function: command`, then `finished with status N ...` |

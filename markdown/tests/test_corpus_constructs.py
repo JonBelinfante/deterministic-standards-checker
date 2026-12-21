@@ -48,9 +48,9 @@ class TheTables(unittest.TestCase):
             text = make_corpus.CORPUS.joinpath(path).read_text("utf-8")
             with self.subTest(path=path):
                 self.assertTrue(text.splitlines()[line - 1].startswith("|"))
-                self.assertIn("|---|", text)
+                self.assertIn("| --- |", text)
 
-    def test_only_body_005_is_about_tables(self):
+    def test_only_the_table_rules_are_about_tables(self):
         about = []
         for rule in catalogue.Catalogue.load().rules:
             words = rule.text.lower()
@@ -58,7 +58,9 @@ class TheTables(unittest.TestCase):
                 words = words.replace(phrase, "")
             if "table" in words:
                 about.append(rule.id)
-        self.assertEqual(about, ["MKD-BODY-005"])
+        self.assertEqual(
+            about, ["MKD-BODY-005", "MKD-BODY-006", "MKD-BODY-007"]
+        )
 
 
 TOC_CONFORMING = (

@@ -71,7 +71,7 @@ Leave it exactly as it is. Add a reading: the rule, the sample and what it expec
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 | check the imported rows | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check a rule | `python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID` | yes |

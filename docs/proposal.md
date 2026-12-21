@@ -64,7 +64,7 @@ Determinism is the property the rest of the product depends on. It is what turns
 The verdict is a function of a closed set of four inputs: the rules, the configuration, the files and the checker version. Nothing else is allowed in.
 
 | The checker never reads | So the verdict can't vary with |
-|---|---|
+| --- | --- |
 | Clock | Time of day, date |
 | Environment variables | Who ran it, or from which shell |
 | Locale | Language or regional settings |
@@ -123,7 +123,7 @@ The contract is "run a command, read a structured verdict". Any editor, hook, co
 ### The checker
 
 | Feature | What it means in practice |
-|---|---|
+| --- | --- |
 | Parses to a syntax tree | Rules examine structure, not text patterns, so they are harder to fool and produce fewer false positives than regex checks. |
 | Construct and file-level rules | Checks individual constructs and whole-script structure: header, declared kind, strict mode first, constants, functions, single entry point that runs last. |
 | Pass or fail only | No warning tier and no "cannot determine". Input it can't parse fails under its own rule. |
@@ -150,7 +150,7 @@ The contract is "run a command, read a structured verdict". Any editor, hook, co
 ## 6. Roadmap
 
 | Release | Scope |
-|---|---|
+| --- | --- |
 | **1. Bash** | Construct rules and whole-script structure, shared verdict contract, plugin. |
 | **2. Dockerfile** | Shell inside `RUN` held to the same bash rules, plus a stage-level `SHELL` strict-mode check. Simple pinned installs pass without ceremony. Long inline shell fails, pushing logic into checked scripts. |
 | **3. Compose** | Bans anchors, aliases, merge keys and multi-document files, so every service is read where it is spelled out. |

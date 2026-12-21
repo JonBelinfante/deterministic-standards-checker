@@ -27,7 +27,7 @@ Line 1 of every file, or line 2 after a shebang, says what it is: `# python-kind
 ## What the checker requires, by family
 
 | Family | In short |
-|---|---|
+| --- | --- |
 | STRUCT | The file parses as Python 3.12 with no newer syntax (type-parameter defaults, template strings, `except A, B:`). A script has one `main()` and the `__main__` guard. A library has `__all__` and no code at module level beyond imports, constants and definitions. The module order is fixed. |
 | HDR | A script starts with `#!/usr/bin/env python3`, a library or test has no shebang. A module docstring comes first (a test is exempt), and its first line is one sentence. A script's docstring has `Usage:` and `Exit codes:`. No comment that silences a tool (`noqa`, `type: ignore`, `pylint: disable`, `fmt: off`). |
 | LAY | UTF-8, LF line endings, spaces only, no trailing space, one final newline. Code lines are at most 79 characters, comments and docstring lines at most 72. One statement per line, double quotes, no backslash continuation. |

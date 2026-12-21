@@ -36,7 +36,7 @@ The rule for this folder is the same as the rule for `tools/`: if a task is repe
 Each tool in this folder meets every line below. A tool that cannot is not added.
 
 | Property | Requirement | Why |
-|---|---|---|
+| --- | --- | --- |
 | Runtime | Python 3.9 or later, standard library only | The repository tools run on Python 3.9 in continuous integration (CI) (`tools-test.yml`), and nothing is installed (Repository decision 004). |
 | How to run | `python3 -B -m tools.agent_tools.NAME ...` from the repository root; `--help` on every tool | One way to call every tool, as for `tools/`. |
 | Output | JavaScript Object Notation (JSON) on standard output, keys sorted, indent 2, a final newline. Only `brief` writes Markdown. Messages for people go to standard error. | Agents parse it without guessing. Sorted keys make two runs comparable byte for byte. |
@@ -262,7 +262,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 ## Considered and not proposed
 
 | Idea | Why not here |
-|---|---|
+| --- | --- |
 | A list of uncovered branches | The coverage tool already prints each missed arc, one sorted line each (`vendor/python_code_coverage_check/covtrace/arcs.py`). `gate branch` passes them on. |
 | A generator for table-driven tests | `unittest`'s `subTest` over a list of rows already does this, in a test the agent writes. A tool would save little. |
 | A workflow generator | Part of `new_flavour`, which copies the two workflows with their pinned actions. |
@@ -274,7 +274,7 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 A tool earns its place only if something specific goes wrong without it. If a tool cannot keep its line in the last column, it should be dropped. The agents do not read this file: each agent's own document in `docs/agents/` has a **Tools** section saying what it runs, when, and what to do if it fails. Change both together.
 
 | Tool | Built | Run by | When | Without it |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `gate` | Yes | 5, 6, 7, 10, 11, 12, 13, orchestrator | Before an agent reports, and before its work is passed on | The agent reads long test output and decides for itself that it passed |
 | `brief` | Yes | Orchestrator | Before starting an agent | Briefs are written by hand, and a standing rule is left out of one |
 | `report_check` | Yes | Orchestrator | After every agent | A report omits its readings or raised items, and a question for Jon is lost |

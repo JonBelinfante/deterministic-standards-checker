@@ -27,7 +27,7 @@ Date: 11 November 2026. Gates G4 and G5 of the replacement gate (design section 
 ## Evidence (11 November 2026)
 
 | Where | Python | Suite | Build twice |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | macOS (this machine) | 3.9.6 | all pass | identical |
 | Linux, Docker `python:3.9-slim` | 3.9.25 | 1,042 tests pass (3 skipped: no shfmt) | identical |
 | Linux, Docker `python:3.13-slim` | 3.13.18 | 1,042 tests pass (3 skipped) | identical |
@@ -41,7 +41,7 @@ byte-identical on all three. The checksum above is for that source state; it cha
 The same proof was repeated on the current source (1,050 tests, 1,179 clauses). Each run also checked the verdict on all 1,672 `.sh` files under `testdata/` and `tests/data/` against the macOS 3.9.6 run, and built the single file.
 
 | Where | Python | Suite | Verdict on 1,672 files | `bashcheck.pyz` SHA-256 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | macOS (this machine) | 3.9.6 | all pass | reference | `d880f3a482b6...` |
 | macOS (this machine) | 3.14.10 | all pass | not compared | `d880f3a482b6...` |
 | Linux, Docker `python:3.9-slim` | 3.9.25 | all pass (3 skipped: no shfmt) | identical | identical |

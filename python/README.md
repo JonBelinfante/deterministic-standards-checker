@@ -84,7 +84,7 @@ accepts `--plan`, `--hook` and `--verify SHA256`. An optional hook, switched on 
 Run from this folder. Use Python 3.12, the baseline; CI also runs 3.13 and 3.14, on Ubuntu and macOS.
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
 | `make py-coverage` | Line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |

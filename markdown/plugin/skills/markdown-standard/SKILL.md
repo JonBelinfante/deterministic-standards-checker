@@ -1,6 +1,6 @@
 ---
 name: markdown-standard
-description: Write or change Markdown so it conforms to the house Markdown standard (18 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
+description: Write or change Markdown so it conforms to the house Markdown standard (20 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
 ---
 
 # The Markdown standard
@@ -19,11 +19,11 @@ The full text of every rule, with its reason and fix, is in `references/standard
 ## What the checker requires, by family
 
 | Family | In short |
-|---|---|
+| --- | --- |
 | FILE | UTF-8 with no byte order mark. LF only, no CR. No tab, except inside a fenced code block. No space or tab at the end of a line, and the file ends with exactly one LF. |
 | DIALECT | ATX headings only (`## Install`), never text underlined with `=` or `-`. Code is fenced with backticks, never indented and never fenced with tildes. No HTML at all, comments included. No link reference definition (`[label]: url`): write links and images inline. |
 | HEAD | The file opens with one level-1 heading and has no other. Each heading is at most one level deeper than the one before. No two sibling headings under one parent have the same text. |
-| BODY | Every fenced code block names its language (`text` for plain output). Bullets use `-`. Every image has alternative text. A URL or an email address in text is written as `<https://example.com>` or `<name@example.com>`, as a link, or in backticks. A table has a blank line before and after it. |
+| BODY | Every fenced code block names its language (`text` for plain output). Bullets use `-`. Every image has alternative text. A URL or an email address in text is written as `<https://example.com>` or `<name@example.com>`, as a link, or in backticks. A table has a blank line before and after it, every row of it (the delimiter row too) follows one column style, and every row has as many cells as the header. |
 
 ## Fixing a file
 
@@ -33,7 +33,7 @@ After writing or editing, run `bin/fix.py FILE` and then follow the `markdown-ch
 
 - Start with `# Title`, then a sentence, then `## Section` headings.
 - To break a line, end it with a backslash, not two spaces.
-- A table is allowed, with one blank line before it and one after it (a line of text directly under a table is read as another row). Keep its cells free of bare URLs and email addresses, HTML and images with no alternative text.
+- A table is allowed, with one blank line before it and one after it (a line of text directly under a table is read as another row). Write its delimiter row in the style of the rows: `| --- | --- |` when each cell has one space around its text, `|---|---|` when it has none, and pipes that line up when the cells are padded. Give every row as many cells as the header, and write a pipe inside a cell as `\|`. Keep its cells free of bare URLs and email addresses, HTML and images with no alternative text.
 - For a note to editors, put it in the contributing guide, not in an HTML comment. The only comments allowed are the markers of a contents list, `<!-- toc -->` and `<!-- tocstop -->`, and of a generated table of rules, `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` with NAME in capital letters, each alone on a line at the start of the line.
 - Name each section for what it holds, so that two sections never share a name under one parent.
 

@@ -65,7 +65,7 @@ Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docke
 ## What problems it solves
 
 | Concern | What changes |
-|---|---|
+| --- | --- |
 | **Review time** | Mechanical conformance is settled before a human looks. Reviewers spend their time on design. |
 | **AI-generated code** | An agent runs the checker in its own loop and iterates to zero failures. It never declares its own work compliant. |
 | **Model cost** | Style checks stop consuming frontier-model capacity. A small local model can write code, gated by the checker. The model's size and origin then stop being a question of trust. |
@@ -93,7 +93,7 @@ The [constitution](docs/deterministic-standards-constitution.md) is a short docu
 - **It makes a change visible.** The principles are the part that rarely moves. A rule that proves wrong is fixed in a new release of its flavour. A principle changes only as a new version of the constitution.
 
 | | Principle | In short |
-|---|---|---|
+| --- | --- | --- |
 | P1 | Fail predictably | Stop loudly and early. Never carry on in an unknown state. |
 | P2 | Explicit over implicit | Declare kinds, scope, quoting and intent. Do not lean on defaults. |
 | P3 | Readable by the next person | A stranger can follow the code without the author. |
@@ -123,7 +123,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 ## The flavours
 
 | | Bash | Docker Compose | Dockerfile | Python | Markdown |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. | Python files (`.py`) written for Python 3.12. | Markdown files (`.md`). |
 | Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) | [python/](python/README.md) | [markdown/](markdown/README.md) |
 | Standard | [Bash standard](bash/docs/bash-standard.md): 177 rules in 30 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families | [Markdown standard](markdown/docs/markdown-standard.md): 18 rules in 4 families |
@@ -178,8 +178,8 @@ python3.12 -m markdowncheck check --root testdata/comfort count-lines.md
 ```
 
 ```text
-count-lines.md: conforms to the Markdown standard, version 8
-markdowncheck 0.3.0; constitution 1; 18 of 18 rules checked
+count-lines.md: conforms to the Markdown standard, version 9
+markdowncheck 0.3.0; constitution 1; 20 of 20 rules checked
 ```
 
 **Python**, from `python/`, with Python 3.12 or later:
@@ -226,7 +226,7 @@ Every rule in the standards cites its principle (P1 to P8, above). Each flavour 
 
 **Python** (189 Python rules, 23 rule families). The rules cover plain, safe, readable Python 3.12. They address parsing and a fixed file structure with a declared profile of script, library or test (STRUCT, HDR), layout and comments (LAY, CMT), names and imports (NAME, IMP), annotations and docstrings (TYPE, DOC), and short, simple functions and small classes (FUNC, CLS, DATA). They also address plain control flow and idioms (FLOW, IDIOM, NUM, PERF), precise exceptions and logging (ERR, LOG), no code or names built at run time (DYN, SCOPE), regular expressions that compile (RE), files and processes opened safely (IO), and the known hazardous calls and secrets in source (SEC). A test file has its own rule (TEST). The [Python standard](python/docs/python-standard.md) has a one-page "what every Python file must do", worked examples, and every rule with its reason and its fix.
 
-**Markdown** (18 rules, 4 families). The rules cover plain, portable Markdown files. They address headings (HEAD), body text (BODY), the file as a whole (FILE) and constructs that different Markdown dialects read differently (DIALECT).
+**Markdown** (20 rules, 4 families). The rules cover plain, portable Markdown files. They address headings (HEAD), body text (BODY), the file as a whole (FILE) and constructs that different Markdown dialects read differently (DIALECT).
 
 ## How it is built
 
@@ -278,14 +278,14 @@ The results for each flavour follow.
 - **Dockerfile.** There are 482 tests and 223 clauses, with 100 per cent line and branch coverage of the package. Four reference Dockerfiles, which are the standard's examples, conform to all 52 rules. A set of 132 sample Dockerfiles behaves as recorded. The set holds good files, poor files, single-defect failures, near-misses and legacy-style files. A planted secret appears in no output. It is cross-checked with `docker buildx build --check`. Validation on real public Dockerfiles is still to do.
 - **Docker Compose.** There are 450 tests and 219 clauses, with 100 per cent line and branch coverage of the package. Reference Compose files conform to all 43 rules. They are small, medium and large files, and two components. The schema validator gives the same failing paths as the official JSON Schema validator on 30 invalid files. The command `make py-release` runs the whole test pyramid as the release gate. CI does not cover other platforms and Python versions.
 - **Python.** There are 1,208 tests and 2,242 Python clauses, with 100 per cent line and branch coverage of the package. Four reference files conform to all 189 Python rules. A corpus of 269 files behaves as recorded, and the checker's own code, tools and tests conform to its standard. A planted secret appears in no output. Validation on real public files is still to do.
-- **Markdown.** There are 1,504 tests and 277 clauses, with 100 per cent line and branch coverage of the package (2,499 lines and 458 branches). Two reference files conform to all 18 rules, and a corpus of 56 files behaves as recorded. The checker's own parser agrees with the cmark reference parser on 1,084 of the 1,087 CommonMark examples and files compared, and the other 3 are recorded differences. It ran on 134 real public files, held back until then: it gave a verdict on every one, and no finding was a false positive on review. Every tracked Markdown file of this repository outside the test data conforms to the standard. CI runs on Ubuntu and macOS with Python 3.12, 3.13 and 3.14. A Definition of Done checks each requirement against its evidence ([Markdown](markdown/docs/definition-of-done.md)).
+- **Markdown.** There are 1,508 tests and 309 clauses, with 100 per cent line and branch coverage of the package (2,608 lines and 464 branches). Two reference files conform to all 20 rules, and a corpus of 58 files behaves as recorded. The checker's own parser agrees with the cmark reference parser on 1,084 of the 1,087 CommonMark examples and files compared, and the other 3 are recorded differences. It ran on 134 real public files, held back until then: it gave a verdict on every one, and no finding was a false positive on review. Every tracked Markdown file of this repository outside the test data conforms to the standard. CI runs on Ubuntu and macOS with Python 3.12, 3.13 and 3.14. A Definition of Done checks each requirement against its evidence ([Markdown](markdown/docs/definition-of-done.md)).
 
 Bash, Compose, Dockerfile and Markdown each have a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md), [Markdown](markdown/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md). Python has no Definition of Done yet; its [delivery plan](python/docs/design/python-checker-delivery-plan.md) records what is built and what is still to do.
 
 ## Releases and plugins
 
 | Flavour | Latest release | Claude plugin |
-|---|---|---|
+| --- | --- | --- |
 | Bash | `v1.2.0` (10 December 2026), on GitHub with its checksum, plugin and release pack | `bash-standard` ([decision 019](bash/docs/decisions/019-claude-plugin-built-not-committed.md)). It has two skills and an optional hook that run the checker and relay the verdict, with no rules of its own. |
 | Docker Compose | `compose-v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `compose-standard` ([decision 012](docker-compose/docs/decisions/012-compose-claude-plugin.md)). It has the same shape for Compose files. |
 | Dockerfile | `dockerfile-v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. |
@@ -318,7 +318,7 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 ## Where things are
 
 | Where | What |
-|---|---|
+| --- | --- |
 | [bash/](bash/README.md) | The Bash flavour: the checker, its tests, the standard, the design and the decisions. |
 | [docker-compose/](docker-compose/README.md) | The Docker Compose flavour: the checker, its tests, the standard, the design and the decisions. |
 | [docker/](docker/README.md) | The Dockerfile flavour: the checker, its tests, the standard, the sample corpus, the design and the decisions. |
@@ -335,7 +335,7 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 ## Where to read next
 
 | | Bash | Docker Compose | Dockerfile | Python | Markdown |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | To use it | [bash/README.md](bash/README.md) | [docker-compose/README.md](docker-compose/README.md) | [docker/README.md](docker/README.md) | [python/README.md](python/README.md) | [markdown/README.md](markdown/README.md) |
 | To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker-compose/docs/compose-standard.md) | [Dockerfile standard](docker/docs/dockerfile-standard.md) | [Python standard](python/docs/python-standard.md) | [Markdown standard](markdown/docs/markdown-standard.md) |
 | To change it | [Solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md). | [Solution design](docker-compose/docs/design/compose-checker-solution-design.md), [test strategy](docker-compose/docs/design/compose-checker-test-strategy.md) and [delivery plan](docker-compose/docs/design/compose-checker-delivery-plan.md). | [Solution design](docker/docs/design/dockerfile-checker-solution-design.md), [test strategy](docker/docs/design/dockerfile-checker-test-strategy.md) and [delivery plan](docker/docs/design/dockerfile-checker-delivery-plan.md). | [Solution design](python/docs/design/python-checker-solution-design.md), [test strategy](python/docs/design/python-checker-test-strategy.md) and the checklist for adding a rule in [python/README.md](python/README.md). | [Design and test strategy](markdown/docs/design/) |

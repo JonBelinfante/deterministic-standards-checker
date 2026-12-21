@@ -42,7 +42,7 @@ With Jon through the decisions. Every later agent reads its documents; it does n
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | When listing the work outside the flavour's folder | `touchpoints --like python`, then `touchpoints --like dockerfile` | Add a task to the plan for each place listed |
 | After each edit to the delivery plan | `plan_lint PLAN` | Fix the task it names; do not hand over |
 

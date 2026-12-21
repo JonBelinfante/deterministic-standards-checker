@@ -29,7 +29,7 @@ Recommendation: cmark at 0.31.2 as the oracle, with the spec examples as its inp
 ## Where the rules come from
 
 | Source | What it gives us |
-|---|---|
+| --- | --- |
 | CommonMark 0.31.2 [commonmark-spec-0.31.2] | The grammar, and so the exact conditions for every construct the dialect bans. |
 | Google's Markdown style guide [google-docguide-style] | ATX headings, one title heading, unique headings, fenced code with a language, no trailing whitespace, line length 80 with exceptions, descriptive link text, alt text, little HTML. Licence unclear [google-styleguide-licence]. |
 | markdownlint [markdownlint-rules] [markdownlint-readme] | The widest catalogue: 53 rules, MD001 to MD060, MIT [markdownlint-licence], parsed with micromark. Codes are cited below; no rule text is copied. |
@@ -62,7 +62,7 @@ Left out on purpose: link fragments (MD051), because anchor generation differs b
 Five repositories, as Jon asked, in `real-files.json` with empty `files`. The two `encode` projects share an organisation and a documentation style, so both are in the proxy set; splitting them would leak the proxy set into the held-back set.
 
 | Repository | Licence | Commit | Markdown | Set |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | encode/httpx | BSD-3-Clause | `e347fb5e` | `docs/`, 13 files at the top and `docs/advanced/` [repo-httpx] | proxy |
 | encode/starlette | BSD-3-Clause | `2cbdcfb5` | `docs/`, 24 files [repo-starlette] | proxy |
 | junegunn/fzf | MIT | `22bf713b` | 7 files at the top [repo-fzf] | proxy |

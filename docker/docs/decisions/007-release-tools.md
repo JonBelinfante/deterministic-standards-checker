@@ -7,7 +7,7 @@ Status: **in the approved delivery plan (task P9-4, approved 21 November 2026)**
 The Dockerfile flavour gets the release tooling the Compose flavour has (Compose decision 015), as its own copy (decision 003), written in Python with the standard library:
 
 | Tool | What it does |
-|---|---|
+| --- | --- |
 | `tools/bump_version.py` | Raises the version in every place (`dockerfilecheck/version.py`, the plugin manifest, the comfort snapshot) and rolls `## Unreleased` in the CHANGELOG. It writes `docs/releases/X.Y.Z.md`. `--check` says whether the places agree. |
 | `tools/release_pack.py` | Writes `release-pack-X.Y.Z.md` (record, checksums, commit, machine) and `comfort-trail-X.Y.Z.json`. |
 | `tools/release.py` | Checks versions and git state, and runs `make py-release`. Builds the plugin archive and the pack. Tags `dockerfile-vX.Y.Z` and pushes. Creates the GitHub Release. |

@@ -5,7 +5,7 @@ The services below are run by the platform team. Each table lists one kind of se
 ## Databases
 
 | Service | Port | Owner |
-|:--------|-----:|:-----:|
+| :-------- | -----: | :-----: |
 | orders | 5432 | [Platform](https://example.com/platform) |
 | reports | 5433 | Data |
 | cache | 6379 | Platform |
@@ -13,7 +13,7 @@ The services below are run by the platform team. Each table lists one kind of se
 ## Commands
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `make test` | Runs every test. |
 | `a \| b` | Pipes the output of `a` into `b`. |
 | `status` | Prints ![the status icon](status.png) and a summary. |

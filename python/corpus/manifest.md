@@ -5,81 +5,81 @@ Written by `python3.12 -B -m tools.make_corpus`. Do not edit.
 ## good
 
 | File | Target | Breaks |
-|---|---|---|
-| `good/l01_temperature.py` |  |  |
-| `good/l02_small_cache.py` |  |  |
-| `good/l03_slugs.py` |  |  |
-| `good/l04_retry_delays.py` |  |  |
-| `good/l05_tokens.py` |  |  |
-| `good/l06_money.py` |  |  |
-| `good/l07_handlers.py` |  |  |
-| `good/l08_ranges.py` |  |  |
-| `good/s01_csv_totals.py` |  |  |
-| `good/s02_duplicate_lines.py` |  |  |
-| `good/s03_json_pretty.py` |  |  |
-| `good/s04_word_frequency.py` |  |  |
-| `good/s05_rename_plan.py` |  |  |
-| `good/s06_checksums.py` |  |  |
-| `good/s07_log_filter.py` |  |  |
-| `good/s08_environment_report.py` |  |  |
-| `good/test_handlers.py` |  |  |
-| `good/test_money.py` |  |  |
-| `good/test_ranges.py` |  |  |
-| `good/test_retry_delays.py` |  |  |
-| `good/test_slugs.py` |  |  |
-| `good/test_small_cache.py` |  |  |
-| `good/test_temperature.py` |  |  |
-| `good/test_tokens.py` |  |  |
+| --- | --- | --- |
+| `good/l01_temperature.py` | | |
+| `good/l02_small_cache.py` | | |
+| `good/l03_slugs.py` | | |
+| `good/l04_retry_delays.py` | | |
+| `good/l05_tokens.py` | | |
+| `good/l06_money.py` | | |
+| `good/l07_handlers.py` | | |
+| `good/l08_ranges.py` | | |
+| `good/s01_csv_totals.py` | | |
+| `good/s02_duplicate_lines.py` | | |
+| `good/s03_json_pretty.py` | | |
+| `good/s04_word_frequency.py` | | |
+| `good/s05_rename_plan.py` | | |
+| `good/s06_checksums.py` | | |
+| `good/s07_log_filter.py` | | |
+| `good/s08_environment_report.py` | | |
+| `good/test_handlers.py` | | |
+| `good/test_money.py` | | |
+| `good/test_ranges.py` | | |
+| `good/test_retry_delays.py` | | |
+| `good/test_slugs.py` | | |
+| `good/test_small_cache.py` | | |
+| `good/test_temperature.py` | | |
+| `good/test_tokens.py` | | |
 
 ## near-miss
 
 | File | Target | Breaks |
-|---|---|---|
-| `near-miss/near_cls_006_a_property_with_work.py` | CLS-006 |  |
-| `near-miss/near_data_001_a_named_tuple.py` | DATA-001 |  |
-| `near-miss/near_data_006_a_field_with_a_factory.py` | DATA-006 |  |
-| `near-miss/near_doc_005_a_generator_that_yields.py` | DOC-005 |  |
-| `near-miss/near_doc_008_a_class_with_attributes.py` | DOC-008 |  |
-| `near-miss/near_err_001_a_tuple_of_errors.py` | ERR-001 |  |
-| `near-miss/near_err_002_a_broad_catch_that_raises_again.py` | ERR-002 |  |
-| `near-miss/near_err_004_a_raise_from_none.py` | ERR-004 |  |
-| `near-miss/near_flow_004_three_branches_on_a_type.py` | FLOW-004 |  |
-| `near-miss/near_flow_009_a_loop_that_breaks.py` | FLOW-009 |  |
-| `near-miss/near_flow_013_two_contexts_in_one_with.py` | FLOW-013 |  |
-| `near-miss/near_func_005_a_default_of_none.py` | FUNC-005 |  |
-| `near-miss/near_func_009_a_flag_after_the_star.py` | FUNC-009 |  |
-| `near-miss/near_idiom_001_enumerate_for_the_index.py` | IDIOM-001 |  |
-| `near-miss/near_idiom_004_none_by_identity.py` | IDIOM-004 |  |
-| `near-miss/near_idiom_005_type_by_identity.py` | IDIOM-005 |  |
-| `near-miss/near_idiom_007_keys_for_a_copy.py` | IDIOM-007 |  |
-| `near-miss/near_idiom_010_a_time_with_a_zone.py` | IDIOM-010 |  |
-| `near-miss/near_io_001_a_binary_file_needs_no_encoding.py` | IO-001 |  |
-| `near-miss/near_io_002_a_process_with_a_list.py` | IO-002 |  |
-| `near-miss/near_lay_005_a_url_that_is_too_long.py` | LAY-005 |  |
-| `near-miss/near_log_005_a_print_in_a_script.py` | LOG-005 |  |
-| `near-miss/near_num_001_plain_numbers.py` | NUM-001 |  |
-| `near-miss/near_num_002_a_string_twice.py` | NUM-002 |  |
-| `near-miss/near_perf_002_a_tuple_for_membership.py` | PERF-002 |  |
-| `near-miss/near_perf_003_a_length_that_is_not_zero.py` | PERF-003 |  |
-| `near-miss/near_re_002_a_compiled_raw_pattern.py` | RE-002 |  |
-| `near-miss/near_re_005_a_long_pattern_that_is_verbose.py` | RE-005 |  |
-| `near-miss/near_scope_005_a_closure_with_a_default.py` | SCOPE-005 |  |
-| `near-miss/near_scope_008_a_loop_variable_named_underscore.py` | SCOPE-008 |  |
-| `near-miss/near_sec_002_a_checksum_not_for_security.py` | SEC-002 |  |
-| `near-miss/near_sec_005_a_safe_yaml_load.py` | SEC-005 |  |
-| `near-miss/near_sec_006_a_file_name_is_not_a_secret.py` | SEC-006 |  |
-| `near-miss/near_sec_006_a_word_that_holds_a_secret_word.py` | SEC-006 |  |
-| `near-miss/near_sec_006_an_empty_secret.py` | SEC-006 |  |
-| `near-miss/near_sec_010_an_address_that_is_not_all_interfaces.py` | SEC-010 |  |
-| `near-miss/near_type_004_an_optional_as_a_union.py` | TYPE-004 |  |
-| `near-miss/near_type_005_a_type_alias_statement.py` | TYPE-005 |  |
-| `near-miss/test_near_err_009_an_assert_in_a_test.py` | ERR-009 |  |
-| `near-miss/test_near_test_001_a_test_that_names_its_error.py` | TEST-001 |  |
+| --- | --- | --- |
+| `near-miss/near_cls_006_a_property_with_work.py` | CLS-006 | |
+| `near-miss/near_data_001_a_named_tuple.py` | DATA-001 | |
+| `near-miss/near_data_006_a_field_with_a_factory.py` | DATA-006 | |
+| `near-miss/near_doc_005_a_generator_that_yields.py` | DOC-005 | |
+| `near-miss/near_doc_008_a_class_with_attributes.py` | DOC-008 | |
+| `near-miss/near_err_001_a_tuple_of_errors.py` | ERR-001 | |
+| `near-miss/near_err_002_a_broad_catch_that_raises_again.py` | ERR-002 | |
+| `near-miss/near_err_004_a_raise_from_none.py` | ERR-004 | |
+| `near-miss/near_flow_004_three_branches_on_a_type.py` | FLOW-004 | |
+| `near-miss/near_flow_009_a_loop_that_breaks.py` | FLOW-009 | |
+| `near-miss/near_flow_013_two_contexts_in_one_with.py` | FLOW-013 | |
+| `near-miss/near_func_005_a_default_of_none.py` | FUNC-005 | |
+| `near-miss/near_func_009_a_flag_after_the_star.py` | FUNC-009 | |
+| `near-miss/near_idiom_001_enumerate_for_the_index.py` | IDIOM-001 | |
+| `near-miss/near_idiom_004_none_by_identity.py` | IDIOM-004 | |
+| `near-miss/near_idiom_005_type_by_identity.py` | IDIOM-005 | |
+| `near-miss/near_idiom_007_keys_for_a_copy.py` | IDIOM-007 | |
+| `near-miss/near_idiom_010_a_time_with_a_zone.py` | IDIOM-010 | |
+| `near-miss/near_io_001_a_binary_file_needs_no_encoding.py` | IO-001 | |
+| `near-miss/near_io_002_a_process_with_a_list.py` | IO-002 | |
+| `near-miss/near_lay_005_a_url_that_is_too_long.py` | LAY-005 | |
+| `near-miss/near_log_005_a_print_in_a_script.py` | LOG-005 | |
+| `near-miss/near_num_001_plain_numbers.py` | NUM-001 | |
+| `near-miss/near_num_002_a_string_twice.py` | NUM-002 | |
+| `near-miss/near_perf_002_a_tuple_for_membership.py` | PERF-002 | |
+| `near-miss/near_perf_003_a_length_that_is_not_zero.py` | PERF-003 | |
+| `near-miss/near_re_002_a_compiled_raw_pattern.py` | RE-002 | |
+| `near-miss/near_re_005_a_long_pattern_that_is_verbose.py` | RE-005 | |
+| `near-miss/near_scope_005_a_closure_with_a_default.py` | SCOPE-005 | |
+| `near-miss/near_scope_008_a_loop_variable_named_underscore.py` | SCOPE-008 | |
+| `near-miss/near_sec_002_a_checksum_not_for_security.py` | SEC-002 | |
+| `near-miss/near_sec_005_a_safe_yaml_load.py` | SEC-005 | |
+| `near-miss/near_sec_006_a_file_name_is_not_a_secret.py` | SEC-006 | |
+| `near-miss/near_sec_006_a_word_that_holds_a_secret_word.py` | SEC-006 | |
+| `near-miss/near_sec_006_an_empty_secret.py` | SEC-006 | |
+| `near-miss/near_sec_010_an_address_that_is_not_all_interfaces.py` | SEC-010 | |
+| `near-miss/near_type_004_an_optional_as_a_union.py` | TYPE-004 | |
+| `near-miss/near_type_005_a_type_alias_statement.py` | TYPE-005 | |
+| `near-miss/test_near_err_009_an_assert_in_a_test.py` | ERR-009 | |
+| `near-miss/test_near_test_001_a_test_that_names_its_error.py` | TEST-001 | |
 
 ## failures
 
 | File | Target | Breaks |
-|---|---|---|
+| --- | --- | --- |
 | `failures/f_cls_001_annotated_attributes_count.py` | CLS-001 | CLS-001 |
 | `failures/f_cls_002_a_nested_class.py` | CLS-002 | CLS-002, NAME-005 |
 | `failures/f_cls_003_a_dict.py` | CLS-003 | CLS-003 |
@@ -273,26 +273,25 @@ Written by `python3.12 -B -m tools.make_corpus`. Do not edit.
 ## poor
 
 | File | Target | Breaks |
-|---|---|---|
-| `poor/poor_01_totals.py` |  | DOC-001, IDIOM-001, IDIOM-004, IMP-005, LAY-009, NAME-005, SCOPE-001, STRUCT-009 |
-| `poor/poor_02_report.py` |  | DOC-001, FUNC-005, FUNC-009, HDR-002, IDIOM-002, IDIOM-004, IDIOM-007, IDIOM-009, IMP-005, IO-001, LOG-005, NAME-005, SCOPE-001, STRUCT-006, TYPE-001, TYPE-002 |
-| `poor/poor_03_parser.py` |  | DOC-001, DOC-002, DOC-008, ERR-001, ERR-003, HDR-003, NAME-002, RE-001, RE-003, STRUCT-006, TYPE-001, TYPE-002 |
-| `poor/poor_04_server.py` |  | DOC-001, HDR-002, IDIOM-009, IMP-005, IO-002, IO-003, NAME-005, NUM-001, SEC-002, SEC-006, SEC-010, STRUCT-003, STRUCT-008, TYPE-002 |
-| `poor/poor_05_helpers.py` |  | DOC-001, DYN-001, FLOW-009, FLOW-011, FUNC-003, FUNC-004, FUNC-007, HDR-002, IDIOM-006, IMP-001, NAME-005, SCOPE-002, STRUCT-006, TYPE-001, TYPE-002 |
-| `poor/poor_06_test_values.py` |  | DOC-001, NAME-007, TEST-001 |
-| `poor/poor_07_cache.py` |  | DOC-001, HDR-002, IDIOM-007, NAME-003, NUM-001, STRUCT-006, TYPE-001, TYPE-002 |
-| `poor/poor_08_config.py` |  | DOC-001, HDR-002, IDIOM-003, IDIOM-009, IMP-005, IMP-006, IO-001, SEC-003, SEC-005, SEC-011, STRUCT-006, TYPE-001, TYPE-002 |
+| --- | --- | --- |
+| `poor/poor_01_totals.py` | | DOC-001, IDIOM-001, IDIOM-004, IMP-005, LAY-009, NAME-005, SCOPE-001, STRUCT-009 |
+| `poor/poor_02_report.py` | | DOC-001, FUNC-005, FUNC-009, HDR-002, IDIOM-002, IDIOM-004, IDIOM-007, IDIOM-009, IMP-005, IO-001, LOG-005, NAME-005, SCOPE-001, STRUCT-006, TYPE-001, TYPE-002 |
+| `poor/poor_03_parser.py` | | DOC-001, DOC-002, DOC-008, ERR-001, ERR-003, HDR-003, NAME-002, RE-001, RE-003, STRUCT-006, TYPE-001, TYPE-002 |
+| `poor/poor_04_server.py` | | DOC-001, HDR-002, IDIOM-009, IMP-005, IO-002, IO-003, NAME-005, NUM-001, SEC-002, SEC-006, SEC-010, STRUCT-003, STRUCT-008, TYPE-002 |
+| `poor/poor_05_helpers.py` | | DOC-001, DYN-001, FLOW-009, FLOW-011, FUNC-003, FUNC-004, FUNC-007, HDR-002, IDIOM-006, IMP-001, NAME-005, SCOPE-002, STRUCT-006, TYPE-001, TYPE-002 |
+| `poor/poor_06_test_values.py` | | DOC-001, NAME-007, TEST-001 |
+| `poor/poor_07_cache.py` | | DOC-001, HDR-002, IDIOM-007, NAME-003, NUM-001, STRUCT-006, TYPE-001, TYPE-002 |
+| `poor/poor_08_config.py` | | DOC-001, HDR-002, IDIOM-003, IDIOM-009, IMP-005, IMP-006, IO-001, SEC-003, SEC-005, SEC-011, STRUCT-006, TYPE-001, TYPE-002 |
 
 ## legacy
 
 | File | Target | Breaks |
-|---|---|---|
-| `legacy/legacy_01_percent.py` |  | DOC-006, DOC-007, IDIOM-002, TYPE-001, TYPE-002 |
-| `legacy/legacy_02_paths.py` |  | DOC-006, DOC-007, FLOW-003, IDIOM-003, LAY-005, TYPE-001, TYPE-002 |
-| `legacy/legacy_03_typing.py` |  | DOC-006, DOC-007, LAY-005, TYPE-004, TYPE-008 |
-| `legacy/legacy_04_object.py` |  | DOC-008, IDIOM-002, NAME-005, TYPE-001, TYPE-002 |
-| `legacy/legacy_05_files.py` |  | DOC-006, DOC-007, IDIOM-009, IO-001, NAME-005, TYPE-001, TYPE-002 |
-| `legacy/legacy_06_assert.py` |  | DOC-006, DOC-007, ERR-009, IDIOM-005, NAME-005, TYPE-001, TYPE-002 |
-| `legacy/legacy_07_main.py` |  | DOC-001, HDR-004, IDIOM-002, STRUCT-003, TYPE-002 |
-| `legacy/legacy_08_class.py` |  | CLS-003, DOC-006, DOC-007, ERR-010, PERF-003, TYPE-001, TYPE-002 |
-
+| --- | --- | --- |
+| `legacy/legacy_01_percent.py` | | DOC-006, DOC-007, IDIOM-002, TYPE-001, TYPE-002 |
+| `legacy/legacy_02_paths.py` | | DOC-006, DOC-007, FLOW-003, IDIOM-003, LAY-005, TYPE-001, TYPE-002 |
+| `legacy/legacy_03_typing.py` | | DOC-006, DOC-007, LAY-005, TYPE-004, TYPE-008 |
+| `legacy/legacy_04_object.py` | | DOC-008, IDIOM-002, NAME-005, TYPE-001, TYPE-002 |
+| `legacy/legacy_05_files.py` | | DOC-006, DOC-007, IDIOM-009, IO-001, NAME-005, TYPE-001, TYPE-002 |
+| `legacy/legacy_06_assert.py` | | DOC-006, DOC-007, ERR-009, IDIOM-005, NAME-005, TYPE-001, TYPE-002 |
+| `legacy/legacy_07_main.py` | | DOC-001, HDR-004, IDIOM-002, STRUCT-003, TYPE-002 |
+| `legacy/legacy_08_class.py` | | CLS-003, DOC-006, DOC-007, ERR-010, PERF-003, TYPE-001, TYPE-002 |

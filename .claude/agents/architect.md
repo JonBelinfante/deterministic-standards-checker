@@ -63,7 +63,7 @@ The orchestrator's tools read it, so this form is exact.
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | check the plan | `python3 -B -m tools.agent_tools.plan_lint FOLDER/docs/design/PLAN.md` | yes |
 | list the shared files | `python3 -B -m tools.agent_tools.touchpoints --like LIKE --new FLAVOUR` | yes |
 

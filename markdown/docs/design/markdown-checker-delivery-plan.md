@@ -60,7 +60,7 @@ Every task of phase R delivers these for the rules it names, through the clause 
 ### Phase 0. Scaffold
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | T0-1 | Move the record from `markdown/docs/design/flavour-record.json` into `tools/agent_tools/flavours.json` under the key `markdown` (`new_flavour` reads only that file), then run `python3 -B -m tools.agent_tools.new_flavour markdown --apply`, which also writes `.github/workflows/markdown-test.yml` and `.github/workflows/markdown-release.yml`; add the flavour to `tools/t.py`, `tools/changelog_check.py`, `tools/test_changelog_check.py`, `tools/ship_release.py` and `tools/test_tools.py`, and `markdown/testdata/golden/**` to the paths of `.github/workflows/changelog-check.yml`. Design: `markdown/docs/design/markdown-checker-solution-design.md`. | none | `python3 -B -m tools.agent_tools.gate markdown test architecture build` passes, and `python3 -B -m unittest tools.test_drift tools.agent_tools.tests.test_flavours tools.test_tools tools.test_changelog_check` passes. |
 | T0-2 | The other shared files: `.gitignore` (`!markdown/plugin/bin/`, `markdown/logs/`, `markdown/.oracle/`), the paths of `.github/workflows/tools-test.yml` (`markdown/markdowncheck/**`, `markdown/tools/**`, `markdown/plugin/.claude-plugin/**`), the Markdown option in `.github/ISSUE_TEMPLATE/rule-concern.yml`, and `markdown/.gitattributes` marking `testdata/**` and `corpus/**` as `-text` | T0-1 | `git check-ignore markdown/.oracle/spec.json` prints the path, `git check-attr text markdown/corpus/good/x.md` reports `unset`, and `python3 -B -m unittest tools.test_tools` passes. |
 
@@ -69,7 +69,7 @@ Every task of phase R delivers these for the rules it names, through the clause 
 Design sections 4.10 and 5 of `markdown/docs/design/markdown-checker-solution-design.md` apply to every row.
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P-1 | `markdown/markdowncheck/syntax/decode.py`: bytes to text; flags for a byte order mark (removed), bytes that are not UTF-8, and the line and column of the first CR; each CR directly before an LF removed, a lone CR kept (`markdown/docs/decisions/008-carriage-returns.md`). And `markdown/markdowncheck/syntax/ascii.py`: the ASCII character sets and the fold of A to Z (`markdown/docs/decisions/001-own-commonmark-parser.md`) | T0-1 | `markdown/tests/test_syntax_decode.py` and `markdown/tests/test_syntax_ascii.py` cover each flag, case and character set, and invalid UTF-8 never raises; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity` passes. |
 | P-2 | `markdown/markdowncheck/syntax/tree.py`: frozen data classes for the document, the blocks and the inlines of design 4.10, each with the line and column of its first character | T0-1 | `markdown/tests/test_syntax_tree.py` builds every node kind; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity` passes. |
 | P-3 | `markdown/markdowncheck/syntax/blocks.py`: the leaf blocks of CommonMark 0.31.2 in a document with no containers: ATX and setext headings, thematic breaks, indented code, fenced code (backtick and tilde, info string, unclosed), the seven HTML block conditions, link reference definitions, paragraphs and blank lines, with tab stops of four and the positions of C3 in `markdown/docs/markdown-standard.md` (`markdown/docs/decisions/001-own-commonmark-parser.md`) | P-1, P-2 | `markdown/tests/test_syntax_blocks.py` has a table case for each construct and each precedence between two of them; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity` passes. |
@@ -82,14 +82,14 @@ Design sections 4.10 and 5 of `markdown/docs/design/markdown-checker-solution-de
 ### Phase 2. Shared facts
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-1 | `markdown/markdowncheck/standard.py`: the lists the rule texts quote (design 4.5 of `markdown/docs/design/markdown-checker-solution-design.md`), with `markdown/tests/test_standard.py` checking that each appears in its rule text in `markdown/docs/rules-approved.json` | T0-1 | The test fails when a list and its text disagree; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity` passes. |
 | F-2 | `markdown/markdowncheck/outline.py`: the headings of a document in order, with level, heading text as written, position and parent (design 4.6 of `markdown/docs/design/markdown-checker-solution-design.md`; Definitions in `markdown/docs/markdown-standard.md`) | F-1, P-2 | `markdown/tests/test_outline.py`, a table of at least 20 outlines built from tree nodes, passes; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity` passes. |
 
 ### Phase 3. Core
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | C-1 | One kind of file (`markdown/docs/decisions/002-one-kind-of-file.md`): remove profiles from `markdown/markdowncheck/catalogue.py`, `markdown/markdowncheck/rules/base.py`, `markdown/markdowncheck/sources.py`, `markdown/markdowncheck/verdict.py` and the placeholder `markdown/markdowncheck/syntax/parse.py`, and the `profile` field from the verdict | T0-1 | `markdown/tests/test_catalogue.py` refuses an entry with a `profiles` key and accepts every row of `markdown/docs/rules-approved.json`; `python3 -B -m tools.agent_tools.gate markdown test architecture` passes. |
 | C-2 | `markdown/tools/standard_docs.py` for five columns (`\| ID \| Rule \| Why \| How to fix \| Principle \|`) and the document `markdown/docs/markdown-standard.md`; the target `make py-docs` | C-1 | `markdown/tests/test_standard_docs.py` renders `markdown/docs/markdown-standard.md` with all 17 rows of `markdown/docs/rules-approved.json` loaded and gets it unchanged, and `python3 -B -m tools.agent_tools.gate markdown docs` passes. |
 | C-3 | `markdown/tools/import_family.py`: copy the rows of a family or rule from `markdown/docs/rules-approved.json` into `markdown/markdowncheck/data/rules.json` unchanged, stages included (design 4.9 of `markdown/docs/design/markdown-checker-solution-design.md`), in the order of the approved file; run as `(cd markdown && python3.12 -B -m tools.import_family FAMILY)` | C-1 | `markdown/tests/test_import_family.py` imports each of FILE, DIALECT, HEAD and BODY into a temporary copy and each row equals its approved row, stage included; `python3 -B -m tools.agent_tools.rules_lint markdown` passes. |
@@ -104,7 +104,7 @@ Design sections 4.10 and 5 of `markdown/docs/design/markdown-checker-solution-de
 The corpus author writes from `markdown/docs/markdown-standard.md` and `markdown/docs/design/markdown-checker-corpus-plan.md` only.
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | K-1 | The two comfort files in `markdown/testdata/comfort/` (not listed in the intent file), and the 4 good files and the 13 near-misses in `markdown/corpus/` with their entries in `markdown/corpus/intent.json` (`markdown/docs/design/markdown-checker-corpus-plan.md`) | T0-2, Jon | `python3 -B -m tools.agent_tools.corpus_lint markdown` reports no problem except rules with no failing file. |
 | K-2 | The 18 failures, `markdown/corpus/bytes.json`, the 2 poor and 2 legacy files, and the complete `markdown/corpus/intent.json` (`markdown/docs/design/markdown-checker-corpus-plan.md`, `markdown/docs/decisions/011-byte-exact-samples.md`) | K-1, C-4 | After `(cd markdown && make py-bytes)`, `python3 -B -m tools.agent_tools.corpus_lint markdown` passes. |
 
@@ -113,7 +113,7 @@ The corpus author writes from `markdown/docs/markdown-standard.md` and `markdown
 Each task is one family: clause author, frozen samples, rule implementer, verifier (`.claude/skills/build-flavour/SKILL.md`, section 7). The import command is `(cd markdown && python3.12 -B -m tools.import_family FAMILY)`. Bases and modules are those of design 4.2 of `markdown/docs/design/markdown-checker-solution-design.md`.
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R-1 | FILE-001 to FILE-004 in `markdown/markdowncheck/rules/files.py` (bases `Rule` and `TreeRule`), with byte samples through `markdown/testdata/golden/MKD-FILE-001/bytes.json` and `markdown/testdata/golden/MKD-FILE-002/bytes.json` (`markdown/docs/decisions/005-a-file-that-is-not-utf-8.md`, `markdown/docs/decisions/008-carriage-returns.md`, `markdown/docs/decisions/011-byte-exact-samples.md`) | C-2, C-3, C-7, C-8 | The rule template; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity docs golden` and `python3 -B -m tools.agent_tools.rules_lint markdown` pass; the verifier passes the family. |
 | R-2 | DIALECT-001 to DIALECT-005 in `markdown/markdowncheck/rules/dialect.py` (base `NodeRule`; `markdown/docs/decisions/009-reference-link-labels.md`) | C-2, C-3, C-7, C-8 | The rule template; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity docs golden` and `python3 -B -m tools.agent_tools.rules_lint markdown` pass; the verifier passes the family. |
 | R-3 | HEAD-001 to HEAD-004 in `markdown/markdowncheck/rules/headings.py` (base `TreeRule`), using `markdown/markdowncheck/outline.py` | C-2, C-3, C-7, C-8 | The rule template; `python3 -B -m tools.agent_tools.gate markdown test architecture complexity docs golden` and `python3 -B -m tools.agent_tools.rules_lint markdown` pass; the verifier passes the family. |
@@ -124,7 +124,7 @@ Each task is one family: clause author, frozen samples, rule implementer, verifi
 The test strategy is `markdown/docs/design/markdown-checker-test-strategy.md`.
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A-1 | `markdown/tests/test_comfort.py` and the target `make py-run` over `markdown/testdata/comfort/*.md` | R-1 to R-4, K-1 | `python3 -B -m tools.agent_tools.gate markdown run test` passes (AC13). |
 | A-2 | `markdown/tools/make_corpus.py` writing `markdown/corpus/expected.json`, the target `make py-corpus`, and `markdown/tests/test_corpus.py` against `markdown/corpus/intent.json` (section 3 of `markdown/docs/design/markdown-checker-corpus-plan.md`) | R-1 to R-4, K-2 | `markdown/tests/test_corpus.py` passes and `(cd markdown && python3.12 -B -m tools.make_corpus --check)` exits 0. |
 | A-3 | `markdown/tests/test_determinism.py` and `markdown/tests/test_safety.py`, including a `markdownlint-disable` comment and links and images never opened (sections 3 and 4 of `markdown/docs/design/markdown-checker-test-strategy.md`) | R-1 to R-4 | Both pass (AC1 to AC3, AC8, AC12, F5, F9); `python3 -B -m tools.agent_tools.gate markdown test` passes. |
@@ -134,7 +134,7 @@ The test strategy is `markdown/docs/design/markdown-checker-test-strategy.md`.
 ### Phase B. Build, CI, release tooling and plugin
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | B-1 | `markdown/tools/build_zipapp.py`, `make py-build`, and `markdown/tests/test_build.py`: two builds give the same bytes, and the file runs from another folder with `python3.12 -I` | A-5 | `python3 -B -m tools.agent_tools.gate markdown build test` passes (AC15, AC17). |
 | B-2 | The full `.github/workflows/markdown-test.yml`: the matrix of Ubuntu and macOS on Python 3.12, 3.13 and 3.14, the `compare` job and the `clean` job (section 10 of `markdown/docs/design/markdown-checker-test-strategy.md`), actions pinned by SHA and a read-only token | B-1 | Each `run:` step of the workflow, run locally from the root of the repository on Python 3.12, exits 0. |
 | B-3 | The release tools `markdown/tools/bump_version.py`, `markdown/tools/release.py`, `markdown/tools/release_pack.py`, `markdown/tools/release_check.py` and `markdown/tools/release_text.py` finished and tested against fakes; `tools/test_drift.py` extended to the Markdown copy; `.github/workflows/markdown-release.yml` completed; the target `make release-check` | B-1 | `python3 -B -m unittest tools.test_drift` passes and `(cd markdown && make release-check)` exits 0. |
@@ -145,7 +145,7 @@ The test strategy is `markdown/docs/design/markdown-checker-test-strategy.md`.
 ### Phase V. Validation and sign-off
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | V-1 | Run the oracle on the specification's examples, after Jon installs cmark 0.31.2 and places `spec.json` in `markdown/.oracle/` (`markdown/docs/decisions/007-cmark-oracle.md`); each difference is fixed in the parser or added to the known differences in `markdown/tools/compare_cmark.py` with its reason, and a parser change passes phase R's gates again | P-8, A-5, Jon | `(cd markdown && make py-reference)` exits 0 and `python3 -B -m tools.agent_tools.gate markdown test golden` passes. |
 | V-2 | Validation on the held-back real files of `markdown/docs/design/real-files.json`: run the built checker on each, review every finding for a false positive or a miss, and write `markdown/docs/design/markdown-checker-validation.md`; a rule change is a reading for Jon | B-1, Jon | The built `markdown/dist/markdowncheck.pyz` exits 0 or 1, never 2 or 3, on every held-back file, and the report lists each finding reviewed. |
 | V-3 | The definition of done, `markdown/docs/definition-of-done.md`, in the Compose shape (`docs/new-flavour-guide.md`, section C9), from the requirement mapping of `markdown/docs/design/markdown-checker-test-strategy.md` | B-6, V-2 | `python3 -B -m tools.agent_tools.dod_evidence markdown` runs every command it cites with exit 0 and finds no missing test file. |
@@ -155,7 +155,7 @@ The test strategy is `markdown/docs/design/markdown-checker-test-strategy.md`.
 From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 17 December 2026. Each place they list is changed by a task, or needs no change for the reason given.
 
 | Place | Task, or why no change |
-|---|---|
+| --- | --- |
 | `tools/agent_tools/flavours.json` (not listed: the tools read the proposed record until then) | T0-1 |
 | `tools/t.py`, `tools/changelog_check.py`, `tools/test_changelog_check.py`, `tools/ship_release.py`, `tools/test_tools.py` | T0-1, because `test_flavours` compares them with the record |
 | `.github/workflows/changelog-check.yml` | T0-1 |
@@ -196,7 +196,7 @@ From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 17 
 ## Status
 
 | ID | Done |
-|---|---|
+| --- | --- |
 | T0-1 | 17 December 2026 |
 | F-1 | 17 December 2026 |
 | C-1 | 17 December 2026 |

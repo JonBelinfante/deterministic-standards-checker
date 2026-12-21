@@ -12,7 +12,7 @@ Status: **decided by Jon, 17 December 2026, when he approved draft 2 of the stan
 ## A. Foundations
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A1 | Baseline | CommonMark 0.31.2; an older CommonMark; GFM 0.29-gfm | **CommonMark 0.31.2, narrowed.** It is current, and cmark has a matching tag for an oracle [commonmark-versions] [cmark-tags]. Without HTML and emphasis rules, 0.29 to 0.31.2 give the same verdict [commonmark-changelog]. |
 | A2 | The PRD | Amend it for a sixth flavour; or treat the dry run as outside it | **Amend it, as drafted in [markdown-prd-amendment-draft.md](markdown-prd-amendment-draft.md).** Section 8 names five binaries and section 14 has no Markdown part. The PRD is authoritative, so a flavour it does not name should not be built quietly, even as a dry run. |
 | A3 | Interpreter | Python 3.12 or later | **Decided by Jon, 17 December 2026: Python 3.12.** |
@@ -35,7 +35,7 @@ Status: **decided by Jon, 17 December 2026, when he approved draft 2 of the stan
 ## B. The dialect and the rules
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | B1 | GFM tables | Ban (DIALECT-005); or allow | **Reversed by Jon on 18 December 2026 (Markdown decision 013): tables are allowed and DIALECT-005 is deleted.** Original decision: **Ban.** They come from a second spec that stopped at 2019 [gfm-spec] and would need their own parser and oracle. The cost: most real documentation, this repository's included, fails. If allowed, DIALECT-005 is dropped and the parser must implement GFM tables. **Proxy test:** 15 tables in 5 of 70 files, 14 of them in fzf. The 9 with two columns become a list with no loss; the 6 with three or four columns lose their grid. No narrowing keeps the reason, since a wide table renders two ways as a narrow one does, so the fix now says what to write for three or more columns (a row item with nested items). |
 | B2 | Raw HTML, comments included | Ban all (DIALECT-003); allow comments; or ban all but an inline `<kbd>` and `</kbd>` with no attributes | **Ban all.** That also bans markdownlint's rule-switching comments, the Markdown form of an inline waiver (F5) [markdownlint-readme], and the HTML block conditions that changed between versions [commonmark-changelog]. **Proxy test:** 176 hits in 20 of 70 files; of 20 read, 12 have a Markdown form (mostly `<a target="_blank">` links) and 8 lose something: centred logos and badges, `<kbd>`, and table-of-contents markers for an editor plugin. The `<kbd>` exception removes one of those three kinds and leaves two; allowing comments would readmit the inline waiver. The fix now says what to do for each kind the test met. |
 | B3 | Reference links | Ban link reference definitions (DIALECT-004); allow them with labels in ASCII only, matched by ASCII case; or allow all | **Ban.** Matching labels needs the Unicode case fold (A5). The ASCII-only option is a second rule and a second matching algorithm for little gain. The cost: Google recommends reference links for long URLs [google-docguide-style], and badge rows use them. |
@@ -62,7 +62,7 @@ Status: **decided by Jon, 17 December 2026, when he approved draft 2 of the stan
 A rule text does not settle where a finding sits or how many findings a fault gives, and the agents that write samples and code must not guess. These are recorded in the standard's section "How findings are reported". The recommendations follow the Python flavour's golden samples where a precedent exists (`python/testdata/golden/PYT-LAY-002`, `PYT-LAY-004`).
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | C1 | Line numbers | Lines counted from 1, ended by LF only; or by any CommonMark line ending | **LF only.** A file with a CR fails FILE-002 in any case, and LF-only numbering is what an editor shows for a conforming file. |
 | C2 | Column unit | Unicode code points of the decoded line, from 1; bytes; display width | **Code points, from 1.** A tab counts as one column, and a byte order mark is not counted. This is the Python precedent (`PYT-LAY-002` clauses c6 and c7) and needs no Unicode data. |
 | C3 | Where a block finding sits | The first character of the block's own marker or text, after any container markers and indentation; or column 1 of the line | **The block's first character:** the first `#` of an ATX heading; the first character of a setext heading's first text line; the first backtick or tilde of a fence; the first character of an indented code block's first content line, after its indentation; the `<` of an HTML block; the `[` of a link reference definition; the first character of a table's header row; the marker of a list's first item. |
@@ -84,7 +84,7 @@ A rule text does not settle where a finding sits or how many findings a fault gi
 ## D. Amendments after approval
 
 | # | Decision | Options | Decided |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | D1 | A tab around a cell of a GFM delimiter row (DIALECT-005) | Spaces only are padding, so a row padded with tabs is not a delimiter row and its table is not reported; or spaces and tabs are padding | **Decided by Jon, 17 December 2026: spaces and tabs are padding,** so a tab-padded table is reported by DIALECT-005. The text changes from "optional spaces around" to "optional spaces or tabs around", in the standard and in `rules-approved.json`, with an entry in the standard's version history. Without it, a tab-padded table is caught only by FILE-003, and replacing the tabs then brings a second finding; with it, both rules report the table at once (C15). |
 | D2 | Alternative text of an image (BODY-003) that holds only spaces, tabs or line endings | Only spaces make it blank, so text of tabs or line endings passes; or spaces, tabs and line endings all make it blank | **Decided by Jon, 17 December 2026: all three make it blank,** so such an image fails BODY-003. The text changes from "not empty and not only spaces" to "not empty and not only spaces, tabs and line endings", in the standard and in `rules-approved.json`, with an entry in the standard's version history. A reader hears or sees nothing from any of them. |
 | D3 | Tabs around an ATX heading's text, in the definition of heading text (used by HEAD-004) | Only spaces are removed, so a tab stays part of the text; or spaces and tabs are removed, as in CommonMark | **Decided by Jon, 17 December 2026: spaces and tabs are removed, as in CommonMark.** The definition in the standard changes from "with the spaces around it removed" to "with the spaces and tabs around it removed", with an entry in the standard's version history. `rules-approved.json` does not hold the definition, so it is unchanged. Heading texts that differ only by a tab around them are then the same text, as a reader of the rendered page sees them. |

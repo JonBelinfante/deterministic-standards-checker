@@ -56,7 +56,7 @@ Baseline: Python 3.12 or later (Python decision 001). The checker runs on Python
 If you read nothing else, read this. Each line is a requirement and the rules that check it.
 
 | A Python file must | Rules |
-|---|---|
+| --- | --- |
 | Parse as Python 3.12, with no newer syntax | STRUCT-001, STRUCT-002 |
 | Be UTF-8 with no byte order mark, LF line endings, spaces for indentation, no trailing whitespace and one final newline | LAY-001 to LAY-004 |
 | Keep code to 79 characters a line and comments and docstrings to 72, with one statement per line, double quotes and no backslash continuation | LAY-005, LAY-006, LAY-009 to LAY-013 |
@@ -129,7 +129,7 @@ Three lists are part of the checker and never come from the running interpreter.
 These numbers are fixed in the checker. There is no configuration (PRD section 12).
 
 | Name | Value | Rule |
-|---|---|---|
+| --- | --- | --- |
 | Cyclomatic complexity | 8 | FUNC-001 |
 | File length | 500 lines | STRUCT-005 |
 | Function length | 40 lines | FUNC-002 |
@@ -244,7 +244,7 @@ Make sure the file parses, is laid out in a fixed order and has one clear entry 
 
 <!-- rules:begin STRUCT -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | STRUCT-001 | The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4). | A file the parser cannot read cannot be judged, and Python would reject it too. | Find the syntax error and correct it. The finding is always at line 1, column 1; `python3.12 -m py_compile FILE` names the line. | P1 | all |
 | STRUCT-002 | No syntax newer than 3.12, judged identically on every supported interpreter. The checker rejects three forms by name, found from the tokens and the tree: type-parameter defaults (`def f[T=int]()`), template strings (`t"..."`) and `except A, B:` without parentheses. | The same file must get the same verdict on every supported interpreter, and a newer interpreter accepts syntax that 3.12 rejects. | Rewrite the construct in 3.12 syntax. | P1, P4 | all |
 | STRUCT-003 | A script has one `main()` function and ends with `if __name__ == "__main__":` calling `sys.exit(main())` or `raise SystemExit(main())`. | A script with one entry point can be read from the bottom up and imported by a test without running. | Put the logic in `main()` and end the file with the guard. | P3, P5 | S |
@@ -262,7 +262,7 @@ The module docstring is the header, because it is what Python tools read.
 
 <!-- rules:begin HDR -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | HDR-001 | A script's first line is exactly `#!/usr/bin/env python3`. A library or test has no shebang. | The shebang tells a shell which interpreter to use, and `env` finds it on any machine. A library or test is never run directly. | Use `#!/usr/bin/env python3` on line 1 of a script and none elsewhere. | P2, P4 | all |
 | HDR-002 | The first statement is a module docstring. A test module is exempt (Google 3.8.2.1). | The docstring is what Python tools and `help()` read, so it is where the file says what it is for. | Add a module docstring as the first statement. | P2, P3 | S, L |
 | HDR-003 | The docstring's first line is one sentence ending in a full stop, saying what the file is for. | One sentence lets a reader decide at once whether this is the file they want. | Write one sentence ending in a full stop on the first line. | P3 | all |
@@ -276,7 +276,7 @@ Bytes and tokens: encoding, line endings, indentation, line length and quotes. A
 
 <!-- rules:begin LAY -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | LAY-001 | The file is UTF-8 with no byte order mark. | A byte order mark or another encoding makes the same bytes read differently, and breaks byte-identical output. | Save the file as UTF-8 with no byte order mark. | P1, P4 | all |
 | LAY-002 | Lines end in LF only. | Mixed line endings make diffs noisy and some tools mis-read the file. | Convert the file to LF line endings. | P1, P4 | all |
 | LAY-003 | Indentation is spaces only, in steps of four. | Tabs show at different widths, and a mix changes the meaning of a block. | Indent with four spaces. | P1, P4 | all |
@@ -298,7 +298,7 @@ One case style for each kind of name.
 
 <!-- rules:begin NAME -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | NAME-001 | Functions, methods, variables and parameters are `snake_case`. | One case style for values and functions means a reader can tell the kind of name at a glance. | Rename in `snake_case`. | P4 | all |
 | NAME-002 | Classes, type aliases and type variables are `PascalCase`. An exception class ends in `Error`, or `Warning` if it derives from `Warning` (D2). | Classes and types are named in a different case from values, so they stand out. | Rename in `PascalCase`, and end an exception name in `Error`. | P3, P4 | all |
 | NAME-003 | Module-level constants (assigned once, never rebound) are `UPPER_CASE`. | A constant in capitals tells the reader it is never rebound. | Rename the constant in `UPPER_CASE`. | P3, P4 | all |
@@ -318,7 +318,7 @@ Imports are explicit, at the top, grouped and sorted.
 
 <!-- rules:begin IMP -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | IMP-001 | No wildcard imports (`from x import *`). | A wildcard hides where a name comes from and can overwrite another name. | Import each name you use. | P2, P3 | all |
 | IMP-002 | Absolute imports only. No relative imports (C2). | A relative import depends on where the file sits and breaks when it is run as a script. | Use the full package name. | P2, P6 | all |
 | IMP-003 | All imports at the top of the module, in the place STRUCT-007 gives. None inside functions, classes or `try`. | An import in the middle of a file hides what the file depends on and its cost. | Move the import to the top. | P3, P6 | all |
@@ -335,7 +335,7 @@ Presence and form only. Whether the types are right is a correctness judgement, 
 
 <!-- rules:begin TYPE -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | TYPE-001 | Every parameter of every public function and method is annotated, except `self` and `cls`. This includes `*args`, `**kwargs` and keyword-only parameters. A name starting `_` is not public, nor is anything inside a function. The test profile is exempt (decision F8, revised 30 November 2026). | A parameter with no type leaves the reader and a type checker to guess what a public function accepts. | Annotate the parameter. | P2, P3 | S, L |
 | TYPE-002 | Every public function and method has a return annotation, including `-> None` on `__init__` of a public class. The test profile is exempt (decision F8, revised). | The return type says what a caller gets. | Add `-> T`, or `-> None`. | P2, P3 | S, L |
 | TYPE-003 | No `Any` in the signature of a public function or method (decision F7). | `Any` switches type checking off for everything it touches. | Use the real type, a `Protocol` or a `TypeVar`. | P2 | all |
@@ -353,7 +353,7 @@ Presence and shape. Nothing judges whether a docstring says anything useful.
 
 <!-- rules:begin DOC -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | DOC-001 | Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules need none, nor do test classes (a class named `Test...` or derived from a `...TestCase`) and what is defined directly in them, functions named `test...`, and the `unittest` hooks `setUp`, `tearDown`, `setUpClass` and `tearDownClass` (Google 3.8.2.1). | A public name is used by others, who need to know what it does without reading its body. | Add a docstring. | P3 | all |
 | DOC-002 | A docstring uses `"""`. Its summary is one sentence ending in a full stop. A one-line docstring closes on the same line (PEP 257). | One form for a docstring lets tools and readers find the summary. | Write the summary as one sentence in `"""` ending in a full stop. | P3, P4 | all |
 | DOC-003 | A multi-line docstring has a blank line after the summary, and its closing `"""` is on its own line (PEP 257). | The blank line and the closing quotes on their own line are how tools find the summary and the body. | Add the blank line, and put the closing `"""` on its own line. | P3, P4 | all |
@@ -370,7 +370,7 @@ Nothing judges whether a comment says something useful.
 
 <!-- rules:begin CMT -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | CMT-001 | No commented-out code. A comment is code when its text parses as an assignment (including `+=` and an annotated assignment with a value), as a call `name(...)` with its brackets, or as a `def`, `class`, `if`, `for` or `while` header ending in `:`. | Commented-out code is dead text that no test checks and that confuses the reader. Version control keeps old code. | Delete it. | P3, P5 | all |
 | CMT-002 | `TODO`, `FIXME` and `XXX` take the form `# TODO(ABC-123): text`, naming a ticket and never a person (E7). | A to-do with no ticket is never found again, and one naming a person goes stale. | Write `# TODO(ABC-123): text`. | P3, P8 | all |
 | CMT-003 | No `# -*- coding` line, since LAY-001 fixes the encoding. | The encoding is fixed by LAY-001, so the line says nothing. | Delete the line. | P5 | all |
@@ -383,7 +383,7 @@ Size, complexity and shape of a function.
 
 <!-- rules:begin FUNC -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FUNC-001 | Cyclomatic complexity is at most 8 (G1, Repository decision 003). | Each branch is another path a reader and a test must follow. Complexity above 8 is where both stop being reliable (Repository decision 003). | Split the function, or replace the branches with a table or `match`. | P5, P3 | all |
 | FUNC-002 | A function is at most 40 lines, from its `def` line to its last line (G3, revised). | A function that does not fit on a screen does more than one job. | Split it into named steps. | P3, P5 | all |
 | FUNC-003 | At most 5 parameters, not counting `self` and `cls`. More go after `*` as keyword-only (G4). | A long parameter list is easy to call in the wrong order. | Group related values in a dataclass, or put the rest after `*` as keyword-only. | P3, P5 | all |
@@ -403,7 +403,7 @@ Only what one file shows. A hierarchy that crosses files is out of scope.
 
 <!-- rules:begin CLS -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | CLS-001 | At most 15 methods and 10 public attributes per class (G8). | A large class has more than one job. | Split it into smaller classes. | P3, P5 | all |
 | CLS-002 | Inheritance depth within the file is at most 2. | Deep inheritance spreads behaviour over many classes. | Compose with an attribute instead. | P5 | all |
 | CLS-003 | No mutable class attributes (`[]`, `{}`, `set()`), except a dataclass `field(default_factory=...)`. | A class attribute is shared by every instance, so a list changed in one shows in all. | Create the list in `__init__`, or use `field(default_factory=...)`. | P1 | all |
@@ -423,7 +423,7 @@ Use a named record where the shape calls for one.
 
 <!-- rules:begin DATA -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | DATA-001 | `typing.NamedTuple`, not `collections.namedtuple`. | `NamedTuple` gives named fields with types. | Use `typing.NamedTuple`. | P2, P4 | all |
 | DATA-002 | A class whose only method is `__init__`, which only assigns its parameters to `self`, is a `@dataclass`. | A class that only copies its arguments is a data record, and a dataclass says so in one line. | Write a `@dataclass`. | P5 | all |
 | DATA-003 | A function returns a tuple literal of at most 3 elements. More is a `NamedTuple` or dataclass. | A long tuple is read by position, and the reader must remember what each position means. | Return a `NamedTuple` or a dataclass. | P2, P3 | all |
@@ -436,7 +436,7 @@ Loops, comprehensions, `match`, branches and `with`.
 
 <!-- rules:begin FLOW -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FLOW-001 | A comprehension has one `for` clause and at most one `if` (decision F1, Google 2.7). | A comprehension with several clauses is harder to read than the loops it replaces. | Use one `for` and at most one `if`, or write a loop. | P3, P5 | all |
 | FLOW-002 | No comprehension used for its side effects (an expression statement that is a comprehension). | A comprehension builds a list that is thrown away. | Write a `for` loop. | P3, P5 | all |
 | FLOW-003 | A `for` loop whose body only appends to a list, optionally under one `if`, is a comprehension. | A loop that only appends is a comprehension in long form. | Write the comprehension. | P5 | all |
@@ -460,7 +460,7 @@ A closed list of non-idiomatic shapes. Each has one fix.
 
 <!-- rules:begin IDIOM -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | IDIOM-001 | Do not write `for i in range(len(x))`. | The index is not needed, and `range(len(x))` is the long way. | Use `enumerate(x)`. | P5 | all |
 | IDIOM-002 | Do not write `%` or `.format()` string formatting. | An f-string is the one formatting form that shows the value where it is used. | Write an f-string. | P3, P4 | all |
 | IDIOM-003 | Do not write `os.path` functions. | `pathlib` has one object for a path, in place of many string functions. | Use `pathlib.Path`. | P4, P5 | all |
@@ -486,7 +486,7 @@ Unnamed numbers and repeated strings.
 
 <!-- rules:begin NUM -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | NUM-001 | A numeric literal other than `0`, `1`, `-1` and `2` appears only on the right-hand side of a module-level `UPPER_CASE` assignment, as an `Enum` or `NamedTuple` field value, as a parameter default, or as a slice bound (G9). | A number in the middle of the code has no name, so the reader cannot tell what it means or where else it applies. | Assign it to an `UPPER_CASE` constant at module level. | P2, P3 | S, L |
 | NUM-002 | The same string literal, other than the empty string and docstrings, appears at most twice in a file; more becomes a constant (G10). | A string written three times must be changed three times. | Assign it to a constant. | P4, P5 | S, L |
 <!-- rules:end NUM -->
@@ -497,7 +497,7 @@ Pattern form, placement and validity.
 
 <!-- rules:begin RE -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | RE-001 | A pattern passed to `re` is a string literal or a module-level constant, never built at run time. A call in the body of a `try` whose handler catches `re.error` is exempt: it tests whether a pattern compiles, and does not use it. | A pattern built at run time cannot be read or checked in advance, and is an injection risk. Code that catches `re.error` is checking a pattern, not using it, so the pattern may come from outside. | Write the pattern as a literal or a module-level constant. | P1, P7 | all |
 | RE-002 | A pattern literal is a raw string. | In a normal string a backslash is an escape, so the pattern means something else. | Write `r"..."`. | P1, P2 | all |
 | RE-003 | A pattern used in a function is compiled once at module level with `re.compile`. A call in the body of a `try` whose handler catches `re.error` is exempt, as in RE-001. | Compiling in a function repeats the work on every call. Code that catches `re.error` is checking a pattern, not using it, so the pattern may come from outside. | Compile once at module level. | P3, P5 | S, L |
@@ -512,7 +512,7 @@ Raising, catching, `finally` and exit.
 
 <!-- rules:begin ERR -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | ERR-001 | No bare `except:` (decision F4). | A bare `except:` catches `KeyboardInterrupt` and `SystemExit` too. | Name the exception. | P1, P2 | all |
 | ERR-002 | `except Exception` or `except BaseException` only if the handler re-raises. | A broad catch in a library hides a failure from the caller. | Catch the specific exception, or re-raise. | P1 | L |
 | ERR-003 | No handler whose body is only `pass`, `...` or `continue`. | An empty handler discards the error and leaves no trace. | Handle it, log it or re-raise it. | P1, P8 | all |
@@ -533,7 +533,7 @@ Logger form, `print` and log call arguments.
 
 <!-- rules:begin LOG -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | LOG-001 | A module that logs has `logger = logging.getLogger(__name__)` at module level. | One named logger per module says where each record came from. | Write `logger = logging.getLogger(__name__)`. | P8 | S, L |
 | LOG-002 | No calls on the root logger (`logging.info(...)`). | The root logger has no module name. | Use the module logger. | P8 | S, L |
 | LOG-003 | Log calls pass arguments lazily (`logger.info("x %s", v)`), never as an f-string or by concatenation. | An f-string builds the message even when the level is off, and defeats grouping of records. | Pass the values as arguments. | P8 | all |
@@ -548,7 +548,7 @@ Banning code built or changed at run time is what makes the scope and import rul
 
 <!-- rules:begin DYN -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | DYN-001 | No `eval`, `exec` or `compile`. | Code built from a string cannot be read, checked or tested in advance. | Write the code, or use a table of functions. | P1, P5 | all |
 | DYN-002 | No `__import__` and no `importlib.import_module`. | A module chosen at run time cannot be seen by a reader or a tool. | Import it at the top by name. | P2, P6 | all |
 | DYN-003 | `getattr`, `setattr`, `hasattr` and `delattr` only with a string literal name. | A name built at run time cannot be searched for. | Write a literal name, or a dict of values. | P2, P3 | all |
@@ -565,7 +565,7 @@ Files, processes and network calls.
 
 <!-- rules:begin IO -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | IO-001 | `open`, `Path.open`, `read_text` and `write_text` pass `encoding=` in text mode. | The default encoding depends on the machine. | Pass `encoding="utf-8"`. | P1, P2 | all |
 | IO-002 | `subprocess` calls take a list, never `shell=True`. | A shell turns data into commands. | Pass a list of arguments. | P1, P7 | all |
 | IO-003 | `subprocess.run` passes `check=` and `timeout=`. | Without `check` a failed command is ignored, and without `timeout` a hung one blocks for ever. | Pass `check=True` and `timeout=`. | P1 | all |
@@ -580,7 +580,7 @@ Known hazardous calls, arguments and literals. The checker judges how the code i
 
 <!-- rules:begin SEC -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | SEC-001 | No `verify=False` and no unverified SSL contexts. | Switching verification off removes the protection TLS gives. | Remove the argument, and fix the certificate. | P1, P7 | all |
 | SEC-002 | No `hashlib.md5` or `sha1` unless `usedforsecurity=False`. | MD5 and SHA-1 are broken for security use. | Use `hashlib.sha256`, or pass `usedforsecurity=False` for a checksum. | P1 | all |
 | SEC-003 | No `tempfile.mktemp`. | `mktemp` returns a name that another process can take before you open it. | Use `tempfile.mkstemp` or `NamedTemporaryFile`. | P1 | all |
@@ -599,7 +599,7 @@ Unused, undefined and redefined names.
 
 <!-- rules:begin SCOPE -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | SCOPE-001 | No unused imports. An import named in `__all__` counts as used. | An unused import costs start-up time and misleads the reader. | Remove it. | P3, P5 | all |
 | SCOPE-002 | No unused local variables. `_` and names starting `_` are exempt. | An unused local is a value computed for nothing, or a name typed wrongly. | Remove it, or name it `_`. | P1, P3 | all |
 | SCOPE-003 | No undefined names: every name read is bound in the file, is a builtin, or is imported. | A name that is not defined raises `NameError` when that line runs. | Define or import the name. | P1 | all |
@@ -615,7 +615,7 @@ Real performance is never judged. These shapes are always slower and no clearer.
 
 <!-- rules:begin PERF -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | PERF-001 | Do not write `sorted(x)[0]`, `sorted(x)[-1]`. | Sorting all the items to read one is slower and says less. | Use `min` or `max`. | P5 | all |
 | PERF-002 | Do not write `x in [a, b, c]` with literal members. | A list literal is built before the test, and a tuple or set is not. | Write a tuple or a set. | P5 | all |
 | PERF-003 | Do not write `len(x) == 0`, `len(x) > 0`, `if len(x):` as a condition. | `len(x) == 0` says in three parts what `not x` says in one. | Write `not x` or `x`. | P5 | all |
@@ -630,7 +630,7 @@ Test-only shapes.
 
 <!-- rules:begin TEST -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | TEST-001 | `pytest.raises` names a specific exception class, not `Exception`, and passes `match=`. | A test that expects `Exception` passes for the wrong error. | Name the exception class and pass `match=`. | P1, P2 | T |
 <!-- rules:end TEST -->
 
@@ -643,7 +643,7 @@ None. Jon approved the standard on 30 November 2026, and every question raised w
 Each rule is grounded in one or more of the eight principles. The count is the number of rules that cite the principle.
 
 | Principle | Rules |
-|---|---|
+| --- | --- |
 | P1 | 72 |
 | P2 | 40 |
 | P3 | 67 |

@@ -151,6 +151,51 @@ class Fixing(Runs):
         self.assertEqual(done.returncode, 1)
         self.assertIn("MKD-BODY-005", done.stdout)
 
+    def test_it_writes_a_compact_table_row_in_the_compact_style(self):
+        path = self.write(
+            "# T\n\n| Name | Role |\n|---|:-:|\n| Ann | Lead |\n"
+            "|Bob|  |\n"
+        )
+        done = self.fix(NAME)
+        self.assertEqual(
+            path.read_text(encoding=ENCODING),
+            "# T\n\n| Name | Role |\n| --- | :-: |\n| Ann | Lead |\n"
+            "| Bob | |\n",
+        )
+        self.assertEqual(done.returncode, 0)
+
+    def test_it_writes_a_tight_table_row_in_the_tight_style(self):
+        path = self.write(
+            "# T\n\n|Name|Role|\n|----|----|\n|Ann|Lead|\n| Bob | Dev |\n"
+        )
+        done = self.fix(NAME)
+        self.assertEqual(
+            path.read_text(encoding=ENCODING),
+            "# T\n\n|Name|Role|\n|----|----|\n|Ann|Lead|\n|Bob|Dev|\n",
+        )
+        self.assertEqual(done.returncode, 0)
+
+    def test_it_writes_a_table_row_in_a_block_quote_and_keeps_the_marker(
+        self,
+    ):
+        path = self.write("# T\n\n> | Name | Role |\n> |---|---|\n")
+        self.fix(NAME)
+        self.assertEqual(
+            path.read_text(encoding=ENCODING),
+            "# T\n\n> | Name | Role |\n> | --- | --- |\n",
+        )
+
+    def test_it_leaves_an_aligned_table_for_a_person(self):
+        text = (
+            "# T\n\n| Name  | Role |\n| ----- | ---- |\n| Ann   | Lead |\n"
+            "| Bob | Dev |\n"
+        )
+        path = self.write(text)
+        done = self.fix(NAME)
+        self.assertEqual(path.read_text(encoding=ENCODING), text)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("MKD-BODY-006", done.stdout)
+
     def test_a_possible_hard_break_is_left_and_reported(self):
         path = self.write("# T\n\none  \ntwo\n")
         done = self.fix(NAME)

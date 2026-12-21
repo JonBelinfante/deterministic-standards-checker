@@ -23,7 +23,7 @@ All nine names the standard (or this comparison) uses are real Docker checks, ve
 ## Agreement
 
 | Docker check | This checker's rule | Both | Only Docker | Only this checker |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `JSONArgsRecommended` | CMD-001 | 10 | 0 | 0 |
 | `LegacyKeyValueFormat` | ENV-001 | 3 | 0 | 0 |
 | `DuplicateStageName` | STAGE-001 | 1 | 0 | 0 |
@@ -77,7 +77,7 @@ RUN echo "stage c: $0"
 ```
 
 | Stage | Starts from | Printed | Image config `Shell` |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | a | a fresh image, with a `SHELL` | `/bin/bash` | `["/bin/bash","-c"]` |
 | b | a fresh image, no `SHELL` | `/bin/sh` | none |
 | c | stage a | `/bin/bash` | `["/bin/bash","-c"]` |

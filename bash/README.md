@@ -148,7 +148,7 @@ Done and not done: every release is published on GitHub with a tarball and the c
 **Built (standard version 5, decision 021).** A script may import a library instead of copying code. A library is an ordinary `name.sh` file whose header says `# script-kind: library`. It has no shebang, no `set`, no `main`, no `exit` and no `trap`. It runs nothing when it is loaded. It holds only `readonly` constants and functions named `name::function`, where `name` is the file name without `.sh`. A script imports it with one top-level `source` line, after its other constants, in one of three forms:
 
 | The path is relative to | Written | Notes |
-|---|---|---|
+| --- | --- | --- |
 | The script (preferred) | `source "${SCRIPT_DIR}../common/text-tools.sh"` | Declare `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"` straight after `SCRIPT_NAME`. It is the folder the script was started from, with its trailing `/` and not resolved through a soft link. |
 | The current directory | `source './common/text-tools.sh'` | Works only when the script is started from the right folder; it fails loudly otherwise. |
 | A directory the environment names | `source "${LIB_DIR}/text-tools.sh"` | The name ends `_DIR` and is imported in the environment block. |
@@ -188,7 +188,7 @@ The decisions are [023](docs/decisions/023-runtime-library.md) (the library, rel
 **What the tests need besides Python 3.9 or later** (the checker itself needs only Python):
 
 | Tool | Why | macOS | Ubuntu / Debian |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Bash 5.0 or later | the tests that run real scripts (the runtime library, signals, the release and installer scripts) | `brew install bash` (the system one is 3.2) | already there (Ubuntu 24.04 has 5.2) |
 | shfmt 3.14.1 | two tests compare the parser with it, an independent check | `brew install shfmt` | `go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1` (the apt package is an older version) |
 | A German locale (`de_DE.UTF-8`) | one test checks the log time where the decimal mark is a comma | already there | `sudo apt-get install locales && sudo locale-gen de_DE.UTF-8` |
@@ -208,7 +208,7 @@ make plugin-build # dist/plugin/, the Claude plugin with the checker built in (s
 Run modules as `python3 -B -m ...` so no `__pycache__` is written into the repository.
 
 | Where | What |
-|---|---|
+| --- | --- |
 | `bashcheck/cli.py` | Arguments, output, exit codes. Nothing else. |
 | `bashcheck/orchestrator.py` | Runs the rules over the files and orders the findings. |
 | `bashcheck/rules/` | One class per rule, one or more modules per family; `registry.py` lists them. |

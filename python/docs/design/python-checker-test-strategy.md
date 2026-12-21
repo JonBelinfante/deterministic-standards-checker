@@ -97,7 +97,7 @@ flowchart LR
 ## 4. Safety tests
 
 | What is proved | Test |
-|---|---|
+| --- | --- |
 | Nothing in a file is run, and an import is not followed (AC12, F9). | `test_safety.py` |
 | No file is created, changed or deleted, only the named files are read, and there is no network use (AC3). | `test_safety.py` |
 | A hostile literal pattern is compiled and never matched (Python decision 002). | `test_safety.py` |
@@ -110,7 +110,7 @@ flowchart LR
 ## 5. Syntax tests (`tests/test_syntax_*.py`)
 
 | File | What it proves |
-|---|---|
+| --- | --- |
 | `test_syntax_decode` | Bytes become text, and each fault of the bytes is recorded. |
 | `test_syntax_kind` | The declaration is read from its allowed place and nowhere else (AC23). |
 | `test_syntax_tokens` | Tokens and character columns. |
@@ -126,7 +126,7 @@ flowchart LR
 The corpus is in `python/corpus/`: 269 files, in five sets. `tools/make_corpus.py` runs the checker on them and writes `expected.json` and `manifest.md`. `tests/test_corpus.py` compares.
 
 | Set | Files | Must |
-|---|---|---|
+| --- | --- | --- |
 | `good` | 24 | Pass every rule (AC13). Eight each of scripts, libraries and tests. |
 | `near-miss` | 40 | Pass every rule. Each names a rule that it guards against firing too often. |
 | `failures` | 189 | One for each rule, which it breaks. 45 of them also break other rules. |
@@ -156,7 +156,7 @@ Four reference files in `testdata/comfort/` must conform (`test_comfort.py`, `ma
 ## 9. Requirement mapping
 
 | Requirement | What it says | Test or check |
-|---|---|---|
+| --- | --- | --- |
 | AC1 | Deterministic across runs, file order, interpreters and operating systems. | `test_determinism`, `test_syntax_digest`, the CI `compare` job |
 | AC2 | Locale, working directory and environment do not change the output. | `test_determinism` |
 | AC3 | No network, no files outside inputs, no writes. | `test_safety`, `test_architecture` |
@@ -234,7 +234,7 @@ flowchart BT
 Beside the pyramid: the own-standard tests (9) and the architecture tests (14). The fixers in `tools/fixer/` have their own tests (80, in `tests/fixer/`). In all, 1,208 tests.
 
 | Level | What it proves | Where |
-|---|---|---|
+| --- | --- | --- |
 | Unit | Each module does its job on small inputs. | `test_syntax_*`, `test_names`, `test_imports`, `test_publicity`, `test_complexity`, `test_scopes`, `test_scope_queries`, `test_sensitive`, `test_literals`, `test_regex`, `test_sources`, `test_catalogue`, `test_deadline`, `test_exits`, `test_version`, `test_rules_*` |
 | Rule (golden) | Each rule judges each clause. | `test_golden`, `test_clauses`, `test_make_clauses`, `testdata/golden/` |
 | Integration | The rules run together, and the data and the texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_standard_docs`, `test_cli` |

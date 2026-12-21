@@ -95,7 +95,7 @@ flowchart TD
 ### Phase 0. Tooling and scaffold
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | T0-1 | Package skeleton: `python/pythoncheck/__init__.py`, `version.py` (0.1.0), `python/tests/__init__.py`, one test | none | `python3.12 -B -m unittest discover` runs and passes. |
 | T0-2 | `python/Makefile` with `PYTHON ?= python3.12` and the targets `py-test`, `py-test-log`, `py-coverage` and `py-branch` (the vendored `covtrace`) | T0-1 | The four targets run and report. |
 | T0-3 | `tools/t.py python [--coverage]` and its test | T0-2 | Prints failures only, as for the other flavours. |
@@ -108,7 +108,7 @@ flowchart TD
 ### Phase 1. Syntax module (parallel with phases 2 and K)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | S-1 | `syntax/errors.py`: the named errors, each with a line and a character column | T0-1 | Unit tests construct and read them. |
 | S-2 | `syntax/decode.py`: bytes to text, with flags for a byte-order mark, a carriage return, a null byte and invalid UTF-8 | S-1 | Cases for each flag. Invalid UTF-8 never raises. |
 | S-3 | `syntax/kind.py`: the `# python-kind:` declaration, read from line 1 or line 2 after a shebang | S-1 | The test-strategy table in section 5, first row. |
@@ -122,7 +122,7 @@ flowchart TD
 ### Phase 2. Shared facts (parallel with phases 1 and K)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-1 | `standard.py`: the thresholds, the sensitive words, the banned modules, the shell-call names and the pinned lists (decision 006), with a test that compares the lists with the interpreters | T0-1 | The test fails if a list and its rule text disagree. |
 | F-2 | `names.py`: case styles, dunder, private and mangled names, the pinned builtins | F-1 | A table of 80 names. |
 | F-3 | `imports.py`: the pinned standard-library list and the two import groups | F-1 | A table of 60 imports, including removed and added modules. |
@@ -136,7 +136,7 @@ flowchart TD
 ### Phase 3. Core: source, rule base, verdict, orchestrator, command line
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | C-1 | `sources.py`: read files, relative to the root, sorted, repeated once. Missing, unreadable and outside-root files are exit 2. | S-7 | Cases for each. |
 | C-2 | `catalogue.py` and `data/rules.json` (header, principles and no rules yet), with `tools/import_family.py` that copies one family from the standard | T0-1 | A test checks the shape of every entry. |
 | C-3 | `rules/base.py`: `Rule`, `TokenRule`, `TreeRule`, `NodeRule`, `Outcome`, `Finding`, with the profile guard and the parse guard | S-7, F-4 | Unit tests on a fake rule of each hook. |
@@ -154,7 +154,7 @@ flowchart TD
 These tasks write the authored files of the corpus plan. They need no checker, and they are validated as the rules arrive. Each file starts with its `# python-kind:` line and a header comment.
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | K-1 | The comfort reference files in `python/testdata/comfort/` (a script, a library, a larger library and a test), and a manifest file | T0-1 | The files are written to the standard by reading it. |
 | K-2 | Eight good scripts in `python/corpus/good/` | K-1 | Written and listed in the manifest. |
 | K-3 | Eight good libraries | K-1 | As above. |
@@ -166,7 +166,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 4. Structure and header (14 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R4-1 | STRUCT-001, STRUCT-002, STRUCT-009 (parse, newer syntax, declaration) | C-10, S-7 | The rule template. A file with a newer form fails STRUCT-002 and the tree rules are not applicable, on every interpreter. |
 | R4-2 | STRUCT-003, STRUCT-004, STRUCT-008 (script entry, library and test top level, script top level) | R4-1 | The rule template. |
 | R4-3 | STRUCT-005, STRUCT-006, STRUCT-007 (file size, `__all__`, module order) | R4-1 | The rule template. |
@@ -175,7 +175,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 5. Layout and comments (17 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R5-1 | LAY-001 to LAY-004 (the byte rules) | R4-1 | The rule template. |
 | R5-2 | LAY-005, LAY-006, LAY-007, LAY-008 (lengths, bidirectional characters, confusables) | R5-1, F-8 | The rule template. The confusables list is written from the Unicode data. |
 | R5-3 | LAY-009 to LAY-013 (statements per line, backslash, quotes, single tuple, parentheses) | R5-1 | The rule template. |
@@ -184,7 +184,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 6. Naming and imports (19 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R6-1 | NAME-001 to NAME-005 | R4-1, F-2 | The rule template. |
 | R6-2 | NAME-006 to NAME-011 | R6-1, F-3 | The rule template. |
 | R6-3 | IMP-001 to IMP-004 | R4-1, F-3 | The rule template. The two groups and the sort key are tested. |
@@ -193,7 +193,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 7. Typing and docstrings (17 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R7-1 | TYPE-001 to TYPE-003 | R4-1, F-4 | The rule template. The test profile is not applicable. |
 | R7-2 | TYPE-004 to TYPE-009 | R7-1 | The rule template. |
 | R7-3 | DOC-001 to DOC-004 | R4-1, F-4 | The rule template. |
@@ -202,7 +202,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 8. Functions, classes and data shapes (26 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R8-1 | FUNC-001 to FUNC-004 | R4-1, F-5 | The rule template. Each threshold is tested at the limit and one above. |
 | R8-2 | FUNC-005 to FUNC-011 | R8-1 | The rule template. |
 | R8-3 | CLS-001 to CLS-006 | R4-1 | The rule template. |
@@ -212,7 +212,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 9. Control flow, idioms, waste and magic values (40 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R9-1 | FLOW-001 to FLOW-005 | R4-1 | The rule template. |
 | R9-2 | FLOW-006 to FLOW-010 | R9-1 | The rule template. |
 | R9-3 | FLOW-011 to FLOW-015 | R9-1 | The rule template. |
@@ -224,7 +224,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 10. Exceptions, logging, dynamism, input and output, regular expressions (38 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R10-1 | ERR-001 to ERR-006 | R4-1 | The rule template. |
 | R10-2 | ERR-007 to ERR-012 | R10-1 | The rule template. |
 | R10-3 | LOG-001 to LOG-006 | R4-1 | The rule template. |
@@ -235,7 +235,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 11. Security, scope and tests (18 rules)
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R11-1 | SEC-001, SEC-002, SEC-003, SEC-005, SEC-006 | R4-1, F-7 | The rule template. No finding prints a value. |
 | R11-2 | SEC-007 to SEC-011 | R11-1 | The rule template. |
 | R11-3 | SCOPE-001 to SCOPE-005 | R4-1, F-6 | The rule template. |
@@ -244,7 +244,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 12. Acceptance
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A-1 | `tests/test_comfort.py` and `make py-run` over the comfort files | R11-4, K-1 | Every file reports no finding (AC13). |
 | A-2 | `python/corpus/make_failures.py`, the manifest, and `tests/test_corpus.py` over all six sets | R11-4, K-7 | All six sets behave as the manifest says, and every rule has a failing file. |
 | A-3 | Determinism tests: repeat runs, file order, environment, `PYTHONHASHSEED`, and the recorded output digest | C-9 | All pass (AC1, AC2). |
@@ -257,7 +257,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 13. Build, continuous integration and release
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | B-1 | `tools/build_zipapp.py` and `make py-build` give `dist/pythoncheck.pyz` and its Secure Hash Algorithm 256 (SHA-256). `test_build.py` builds twice and runs from another folder with `python3 -I`. | A-7 | Reproducible (AC15, AC17). |
 | B-2 | The full continuous integration (CI) workflow: the matrix of phase 0, the `compare` job that fails if two cells differ, the coverage run, the `py-docs` drift check, the double build and the `clean` job | B-1, T0-7 | Green on a pull request (AC1). |
 | B-3 | `python/README.md` (use, develop, add a rule), the `python/CHANGELOG.md` entry, `docs/releasing.md`, the root README and `CLAUDE.md` | B-1 | The documentation test passes. |
@@ -268,7 +268,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 ### Phase 14. Plugin and validation
 
 | ID | Task | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | D-1 | The Claude plugin `python-standard`: the skills `python-standard` and `python-check`, the wrapper and the optional hook, `plugin_install.py`, `make plugin-build`, and a test that runs the skills' examples through every rule | B-1 | As for the other plugins. The plugin and a plain hook give byte-identical verdicts (AC16). |
 | D-2 | Validation on real public Python files, with the source, commit and licence recorded (corpus plan, section 5) | B-1, Jon | A written report. Rule changes go to Jon. Deferred until Jon names the files, as for Dockerfile. |
 | D-3 | The release: `make ship-release VERSION=1.0.0 FLAGS="--first"` | B-6, Jon | Only when Jon asks. |
@@ -278,7 +278,7 @@ These tasks write the authored files of the corpus plan. They need no checker, a
 These come from writing the plan. Jon approved them with the plan on 30 November 2026.
 
 | # | Change | Why |
-|---|---|---|
+| --- | --- | --- |
 | C1 | A fact module `regex.py` is added to the design. It is the only module that imports `re`. | RE-004 needs `re.compile`, and the architecture test bans `re` in `rules/`. One module keeps the ban strict. |
 | C2 | The paper audit of the corpus plan is dropped. The incremental oracle replaces it: `test_corpus.py` runs the good files and the near-misses against each rule as it is built. | The paper audit would be a rough second implementation of 189 rules. The oracle does the same job with the real rules. |
 | C3 | The repository tools in `tools/` skip `python/`, and the Python package has its own complexity ratchet on Python 3.12. | The tools run on Python 3.9 in continuous integration and cannot parse 3.12 syntax. |
@@ -287,7 +287,7 @@ These come from writing the plan. Jon approved them with the plan on 30 November
 ## 6. Milestones
 
 | Milestone | Reached when |
-|---|---|
+| --- | --- |
 | M0 Approved | Reached 30 November 2026. The standard, the design, the test strategy, the corpus plan, decisions 001 to 007 and this plan are approved. |
 | M1 It parses | Phases 0 to 2 and S-9: every golden-sample-sized file parses to a result, identically on 3.12 to 3.14. |
 | M2 It judges | Phase 3 and phase 4: the command line gives a verdict, with the structure rules. |
@@ -301,7 +301,7 @@ These come from writing the plan. Jon approved them with the plan on 30 November
 **Critical path:** T0-1, S-1, S-2, S-4, S-5, S-7, C-1, C-9, C-10, R4-1, then the rule phases, A-3 to A-7, B-1, B-2.
 
 | Track | Tasks | Needs |
-|---|---|---|
+| --- | --- | --- |
 | Syntax | S-1 to S-9 | T0-1 |
 | Facts | F-1 to F-9 | T0-1 |
 | Corpus | K-1 to K-7 | T0-1 |
@@ -312,7 +312,7 @@ Once C-10 is merged, the rule phases 5 to 11 are independent of one another exce
 ## 8. Open items
 
 | Item | Needs | Owner |
-|---|---|---|
+| --- | --- | --- |
 | The clause lists | Written with each family. Jon reviews them. | Jon |
 | Real public Python files | Jon names them. | Jon |
 | Whether to commit per task or per phase | Decided by Jon on 30 November 2026: one commit for each task. | Jon |

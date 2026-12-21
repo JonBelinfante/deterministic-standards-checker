@@ -76,7 +76,7 @@ A golden sample is a complete small Dockerfile (the parser needs a whole file). 
 **Examples of cases** (the standard's examples and the corpus give many more):
 
 | Input | Rule | Result |
-|---|---|---|
+| --- | --- | --- |
 | `FROM python` | BASE-001 | fail (no tag) |
 | `FROM scratch` | BASE-001 | pass (exempt) |
 | `FROM build AS runtime` after `FROM x AS build` | BASE-001 | pass (an earlier stage) |
@@ -146,7 +146,7 @@ A golden sample is a complete small Dockerfile (the parser needs a whole file). 
 The parser is the part with no mature independent reference available here (no Docker in the build environment), so the tests check it against the format's written rules and against the corpus.
 
 | What must be true | How it is proved |
-|---|---|
+| --- | --- |
 | Continuations join lines; the escape character is `\` by default and a backtick when `# escape=` says so. | Cases for both characters, a continuation at the end of the file, a continuation followed by a blank line, an escaped final character |
 | Comment lines inside a continued instruction are dropped. | The package-list case (corpus file 57) |
 | Parser directives are read only at the top. | `# syntax=` on line 1 and after a comment (the second is a plain comment); `# escape=` with a value other than `\` or a backtick is a finding |
@@ -183,7 +183,7 @@ flowchart LR
 ```
 
 | Set | Count | Must |
-|---|---|---|
+| --- | --- | --- |
 | Good and edge files (`01` to `63`) | 37 | Pass every rule (AC13, AC21) |
 | Poor files (`90` to `95`) | 6 | Fail, with every rule the manifest names |
 | Single-defect failures (`failures/`) | 69 | Fail with the rule named in the file's header and manifest row; the three whose rules were dropped (`F-CMD-04`, `F-HLTH-01`, `F-STAGE-03`) must report **no** finding for that defect and are listed in `expected.json` with an empty set and the reason. |
@@ -210,7 +210,7 @@ There is no schema for a Dockerfile, so the Compose schema validator has no coun
 "Done" means the test exists and passes in `make py-test` (482 tests, 7 December 2026).
 
 | AC / F | Requirement | Test | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Deterministic | `test_determinism.py` (repeat runs, file order, working directory) | Done |
 | AC2 | Locale, cwd, environment do not change output | `test_determinism.py` | Done |
 | AC3 | No network, no files outside inputs, no writes | `test_safety.py`; `test_architecture.py` (no network or process module) | Done |
@@ -301,7 +301,7 @@ flowchart BT
 Beside the pyramid: the architecture tests (7) and the version test (1). In all, 482 tests.
 
 | Level | What it proves | Where |
-|---|---|---|
+| --- | --- | --- |
 | Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser*`, `test_shell`, `test_facts`, `test_sources`, `test_catalogue`, `test_rule_base`, `test_exits_deadline` |
 | Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails. | `test_golden`, `test_make_clauses`, `test_clauses`, `test_struct`, `test_phase4_rules` to `test_phase7_rules`; `testdata/golden/` |
 | Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard_docs`, `test_cli`, `test_plugin*`, `test_release*` |

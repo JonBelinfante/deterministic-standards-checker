@@ -7,7 +7,7 @@ Date: 12 November 2026. Accepted by Jon Belinfante. This is a delivery decision 
 AC16 asks for a thin Claude plugin that runs the checker and relays the verdict. The plugin must do three things for a Bash script. It must tell Claude what the standard requires before it writes, run the checker on demand, and give feedback that Claude can act on one step at a time. Three shapes were considered.
 
 | Shape | Verdict |
-|---|---|
+| --- | --- |
 | Claude Code plugin with two skills and an optional hook | **Chosen.** The checker is already a deterministic command line that takes files and prints JavaScript Object Notation (JSON), so nothing else is needed. |
 | Model Context Protocol (MCP) server | Not now. It adds a running process and a protocol for no gain. It could be added later beside the plugin. It would serve clients other than Claude Code, over the same command line. |
 | LangChain or another agent framework | No. Claude Code is the agent. A framework would add a second loop and runtime dependencies (decision 008). |

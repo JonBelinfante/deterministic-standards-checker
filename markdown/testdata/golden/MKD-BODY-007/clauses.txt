@@ -1,0 +1,14 @@
+1	A row with fewer cells than the header is a finding at its first character	same-cells-in-every-row	row-with-too-few-cells
+2	A row with more cells than the header is a finding	same-cells-in-every-row	row-with-too-many-cells
+3	Each row that differs is its own finding	same-cells-in-every-row	two-rows
+4	A line of text directly under a table is a row of one cell	same-cells-in-every-row	text-under-the-table-is-a-row
+5	A pipe splits cells even in a code span, unless it is escaped	escaped-pipe-is-no-break	unescaped-pipe-in-a-code-span
+6	A row of pipes with one empty cell has one cell	empty-cells-count	row-of-one-empty-cell
+7	A pipe at the start or at the end of a row is optional, and two at the start make an empty cell	edge-pipe-on-some-rows	two-edge-pipes-make-an-empty-cell
+8	A table with no rows after the delimiter row has nothing to compare	table-with-no-rows	row-with-too-few-cells
+9	A table needs no pipes at the edges	no-edge-pipes	row-with-too-many-cells
+10	A table of one column is judged like any other	one-column	row-with-too-many-cells
+11	A header row and a delimiter row of unequal cells are no table, so no row is compared	unequal-header-and-delimiter-is-no-table	row-with-too-few-cells
+12	A table in a block quote is judged and placed after the quote marker	table-in-block-quote	table-in-block-quote
+13	A line ending in CR LF is judged without its CR	crlf	crlf
+14	A file with no table has nothing for BODY-007 to judge	no-table	row-with-too-few-cells

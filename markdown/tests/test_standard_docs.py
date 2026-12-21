@@ -22,13 +22,13 @@ STANDARD = ROOT / "docs" / "markdown-standard.md"
 APPROVED = ROOT / "docs" / "rules-approved.json"
 ENCODING = "utf-8"
 RULES = "rules"
-RULE_COUNT = 18
+RULE_COUNT = 20
 DOCUMENT_ARGUMENT = "standard_docs"
 CHECK = "--check"
 
 HEADER = (
     "| ID | Rule | Why | How to fix | Principle |\n"
-    "|---|---|---|---|---|\n"
+    "| --- | --- | --- | --- | --- |\n"
 )
 FIRST_ROW = "| FILE-001 | Text with a \\| bar. | Why. | Fix. | P1, P4 |\n"
 SECOND_ROW = "| FILE-002 | Second. | Why two. | Fix two. | P3 |\n"
@@ -109,7 +109,7 @@ class TheRows(unittest.TestCase):
         wide = DOCUMENT.replace(
             HEADER + FIRST_ROW,
             "| ID | Rule | Why | How to fix | Principle | Profiles |\n"
-            "|---|---|---|---|---|---|\n" + FIRST_ROW,
+            "| --- | --- | --- | --- | --- | --- |\n" + FIRST_ROW,
         )
         after = standard_docs.render(wide, _catalogue(FIRST, SECOND))
         self.assertEqual(after, DOCUMENT)

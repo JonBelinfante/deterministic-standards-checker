@@ -26,7 +26,7 @@ Re-check everything with `make py-release` from `docker-compose/` (about 10 seco
 ## 1. Scope delivered
 
 | Expected | Delivered | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | A Compose standard with rules grouped by family, each with an ID, principle, reason and fix | 43 rules in 9 families (STRUCT, LAYOUT, SERVICE, NETWORK, VOLUME, SECRET, CONFIG, NAMING, ENV), one class per rule, all in `composecheck/data/rules.json`; the tables of [compose-standard.md](compose-standard.md) are generated from it. The standard was approved by Jon on 28 November 2026. | `tests/test_registry.py`, `tests/test_standard.py`, `tests/test_standard_docs.py`; `make py-docs` leaves no diff |
 | Every rule proved on examples | 219 clauses, each with a passing and a failing golden sample (244 sample files) | `tests/test_golden.py`, `tests/test_make_clauses.py`, `tests/test_clauses.py` |
 | Whole files that conform | Reference Compose files (small, medium, large, an override and a production file, two components) pass all 43 rules | `tests/test_comfort.py`; `make py-run` |
@@ -41,7 +41,7 @@ Re-check everything with `make py-release` from `docker-compose/` (about 10 seco
 ## 2. Quality gates
 
 | Gate | Required | Result (29 November 2026) | Command |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | The whole suite | Every test passes | 450 tests pass | `make py-test` |
 | Line coverage of `composecheck/` | 100 per cent | 3,320 of 3,320 lines | `make py-branch` |
 | Branch coverage of `composecheck/` | 100 per cent | 808 of 808 arcs | `make py-branch` |
@@ -59,7 +59,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ### Functional requirements
 
 | ID | Requirement | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F1 | Accept declared input files (and the env file) | `tests/test_cli.py`, `tests/test_env_selection.py` | Met |
 | F2 | Rules read a parsed tree, not text | Rules read the tree from the checker's own YAML parser; `tests/test_architecture.py` keeps the layering and bans other modules. Some rules use `re` on a value (a name, a reference), never on the file text. | Met, by review |
 | F3 | A structured verdict and a human rendering of the same findings | `tests/test_verdict.py` | Met |
@@ -75,7 +75,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ### Acceptance criteria
 
 | ID | Criterion in brief | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Identical bytes on repeat, shuffled files, different working directory | `tests/test_determinism.py` | Met |
 | AC2 | Unchanged by locale, folder, environment, host and time | `tests/test_determinism.py` | Met |
 | AC3 | No network; no file outside the inputs; no writes | `tests/test_safety.py`; `tests/test_architecture.py` (no network or process module) | Met |
@@ -102,7 +102,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 ### Product integrity checks (PRD section 17)
 
 | Check | Required | Evidence | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Determinism violations | zero | AC1 and AC2 tests | zero |
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `tests/test_verdict.py` | zero |
@@ -112,7 +112,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 ## 4. The test strategy, level by level
 
 | Level of the [test strategy](design/compose-checker-test-strategy.md) | Planned | Done |
-|---|---|---|
+| --- | --- | --- |
 | Unit (section 13) | each module and every error branch | 100 per cent line and branch coverage; `test_parser`, `test_schema`, `test_interpolation`, `test_sources`, `test_definitions`, `test_names`, `test_branches_*` |
 | Rule, golden (section 1) | every clause of 43 rules | 219 clauses, 244 sample files |
 | Integration | the rules with the orchestrator, verdict and registry | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_cli` |
@@ -124,7 +124,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 ## 5. Open items and accepted gaps
 
 | # | Item | What would close it |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
 | 2 | **Platforms.** CI runs Ubuntu and Python 3.9 only; macOS and Python 3.13 are not run regularly. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13 by hand or in a release job. |
 | 3 | **Parser robustness.** | Closed on 29 November 2026: `tests/test_parser_fuzz.py` feeds the parser seeded random bytes, random pieces of YAML, mutated real files, every cut of a real file, and deep and long input (about 2,800 cases). Only a tree or a `ParseError` ever came out. |
@@ -138,7 +138,7 @@ Items 2, 4 and 7 are deferred, not planned or accepted by Jon's decision of 29 N
 ## 6. Sign-off
 
 | | |
-|---|---|
+| --- | --- |
 | Verified against | release `compose-v1.0.0`, 29 November 2026 |
 | Result | every requirement is Met or Not applicable |
 | Owner's decision on the open items | |

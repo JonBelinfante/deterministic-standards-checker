@@ -55,7 +55,7 @@ Do these in order.
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE` | yes |
 | check the freeze | `python3 -B -m tools.agent_tools.golden_freeze check MANIFEST --root WORKTREE` | yes |
 | mutate | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --root WORKTREE` | yes |

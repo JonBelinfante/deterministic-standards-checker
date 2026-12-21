@@ -19,6 +19,7 @@ What is fixed, and nothing else:
     FILE-005  a run of blank lines becomes one blank line.
     BODY-005  a blank line is written before or after a table, when the
               table is not inside a list item or a block quote.
+    BODY-006  a table row is written in the compact or the tight style.
     DIALECT-001  a one-line setext heading becomes an ATX heading.
     BODY-001  an unnamed fence is named `text`.
     BODY-002  a `*` or `+` bullet becomes `-`.
@@ -47,6 +48,7 @@ import sys
 
 import blank_lines
 import check
+import table_style
 
 ENCODING = "utf-8"
 NEWLINE = "\n"
@@ -287,6 +289,8 @@ DETAIL_FIXES = {
     ("MKD-FILE-004", LINE_END): fix_trailing,
     ("MKD-BODY-005", blank_lines.TABLE_BEFORE): blank_lines.fix_table_before,
     ("MKD-BODY-005", blank_lines.TABLE_AFTER): blank_lines.fix_table_after,
+    ("MKD-BODY-006", table_style.COMPACT_DETAIL): table_style.fix_compact,
+    ("MKD-BODY-006", table_style.TIGHT_DETAIL): table_style.fix_tight,
 }
 
 

@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-Nothing yet.
+- The standard is version 9 (Jon, 21 December 2026, Markdown decision 019). Jon asked for the markdownlint rule that fails a table whose pipes do not line up (MD060), and chose also the cell count (MD056) and the strict reading of MD060.
+- New rule MKD-BODY-006: every row of a table, the delimiter row included, follows one column style: compact (one space around each cell), tight (none) or aligned (the pipes stand in one column; a wide character counts for two columns). A table is judged by the style that has the fewest rows out of style, a tie going to compact, then tight, then aligned, and each row out of that style is a finding at its first character. A delimiter row of `|---|---|` therefore fails a table written with spaces. There are 20 rules.
+- New rule MKD-BODY-007: every row after the delimiter row has as many cells as the header row, with cells split at the pipes that no backslash escapes.
+- The plugin fixer writes a compact or a tight table row (BODY-006). The skills `markdown-check` and `markdown-standard` say what the two rules ask.
+- Thirty-two clauses and forty-six golden samples were added; no existing sample changed. The corpus has two more failing files (`body_006_table_style.md`, `body_007_table_cells.md`); the table of every other corpus and comfort file was written in the compact style, and `body_005_table_no_blank_lines.md` has a heading under the table where it had a line of text, which BODY-007 reads as a row.
+- Every Markdown table in the repository was written again: the `RULER` of the five standards generators is now `| --- |`, and the other tables were changed by the fixer. Five tables with an unescaped pipe in a code span (`&&`/`||`, `text|json`, `|| true`, `curl | sh`) now escape it, and a paragraph that touched the table under it was separated by a blank line.
 
 ## 0.3.0 (21 December 2026)
 

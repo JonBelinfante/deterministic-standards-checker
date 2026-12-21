@@ -43,7 +43,7 @@ With the orchestrator only.
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | After each change to the build | `gate FLAVOUR build` | The build is not reproducible: find the cause before going on |
 | Before reporting | `make py-release` and the release dry run | Fix and run again; never release |
 

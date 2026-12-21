@@ -24,7 +24,7 @@ Proposal for Jon's approval, task T5 of the [remediation plan](interactive-and-c
 The standard says interactive scripts "are not covered" (section 6), but the checker judges them anyway. I probed each interactive construct on its own, added to the reference script `hello.sh`:
 
 | Construct | Result today |
-|---|---|
+| --- | --- |
 | `read -r -p "Continue? " reply` | Passes (except QUO-004: the prompt must be single-quoted) |
 | `read -r reply </dev/tty` | Passes |
 | `read -r -t 5 reply`, `[[ -t 0 ]]`, `select` | Pass |
@@ -69,7 +69,7 @@ source "${SCRIPT_DIR}interactive.sh"
 It holds three stateless functions (no top-level state, so OBS-002 and ERR-007 are not affected):
 
 | Function | What it does |
-|---|---|
+| --- | --- |
 | `confirm ASSUME MESSAGE` | Asks a yes or no question and returns 0 for yes, 1 for no. The default is no (blank or end of input). If `ASSUME` is `1` it returns 0 without asking. If there is no terminal and `ASSUME` is not `1`, it calls `die 2 "no terminal to ask: MESSAGE (use --yes)"`. It reads from `/dev/tty`, never from stdin, so piped input is data and not answers. The prompt goes to the terminal, not to stdout. |
 | `ask MESSAGE DEFAULT` | The same for free text: prints the answer, or `DEFAULT` when blank, on standard output. Same no-terminal behaviour (`die 2`). |
 | `paint COLOUR TEXT` | Prints `TEXT` in `red`, `green`, `yellow` or `bold`, but only when stdout is a terminal, `NO_COLOR` is unset or empty and `TERM` is not `dumb`. Otherwise it prints the plain text. |
@@ -104,7 +104,7 @@ INT-001 and INT-005 together are the two directions of one check. I would write 
 ## Considered and rejected
 
 | Idea | Why not |
-|---|---|
+| --- | --- |
 | Relax the rules for interactive scripts | It is a per-project dialect and an escape hatch (PRD section 6 and 12). |
 | Infer interactivity and apply the rules silently | The checker never guesses (F7, constraint 9). |
 | Put the functions in `runtime.sh` | It would change `runtime.sh`, so every existing copy would fail LIB-004 until refreshed, for scripts that never prompt. |

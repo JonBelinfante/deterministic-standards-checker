@@ -24,7 +24,7 @@ webhook-relay --forward-to localhost:8000
 ```
 
 | Flag | Meaning |
-|---|---|
+| --- | --- |
 | `--forward-to` | Where to send each webhook |
 | `--port` | The port to listen on |
 

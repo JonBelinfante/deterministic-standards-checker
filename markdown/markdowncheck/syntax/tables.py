@@ -10,7 +10,7 @@ the spec ends a table at a blank line or at another block, and the
 parser has ended the paragraph at both.
 """
 
-__all__ = ["find"]
+__all__ = ["cell_count", "find", "raw_cells"]
 
 from collections.abc import Sequence
 
@@ -27,7 +27,7 @@ def _split(row: str) -> list[str]:
     """Split a row at the pipes that no backslash escapes.
 
     Args:
-        row: The row, with the spaces and tabs around it removed.
+        row: The row, with no blanks at its end.
 
     Returns:
         The parts between the pipes, the empty ones included.
@@ -46,8 +46,8 @@ def _split(row: str) -> list[str]:
     return parts
 
 
-def _cells(text: str) -> list[str]:
-    """Split a row into its cells.
+def raw_cells(text: str) -> tuple[list[str], bool, bool]:
+    """Split a row into its cells, as written.
 
     A pipe splits cells unless a backslash escapes it. One pipe at the
     start and one at the end are optional and make no cell.
@@ -56,15 +56,32 @@ def _cells(text: str) -> list[str]:
         text: The row, as written.
 
     Returns:
-        The cells, with the spaces and tabs around each removed.
+        The cells with the spaces and tabs around each kept, whether the
+        row starts with a pipe, and whether it ends with one.
     """
-    row = text.strip(BLANKS)
+    row = text.rstrip(BLANKS)
     cells = _split(row)
-    if row.startswith(PIPE):
-        cells = cells[1:]
-    if row.endswith(PIPE) and cells and not cells[-1]:
-        cells = cells[:-1]
-    return [cell.strip(BLANKS) for cell in cells]
+    leading = row.startswith(PIPE)
+    trailing = row.endswith(PIPE) and len(cells) > 1 and not cells[-1]
+    start = 1 if leading else 0
+    return cells[start : len(cells) - int(trailing)], leading, trailing
+
+
+def _cells(text: str) -> list[str]:
+    found = raw_cells(text.strip(BLANKS))
+    return [cell.strip(BLANKS) for cell in found[0]]
+
+
+def cell_count(text: str) -> int:
+    """Count the cells of a row.
+
+    Args:
+        text: The row, as written.
+
+    Returns:
+        The number of cells.
+    """
+    return len(_cells(text))
 
 
 def _is_delimiter_cell(cell: str) -> bool:

@@ -1,0 +1,18 @@
+1	A table with one space around each cell, the delimiter row included, follows the compact style; a delimiter row with no space breaks it, at that row	compact	delimiter-row-of-another-style
+2	A table with no space around its cells follows the tight style; a row with a space breaks it	tight	two-spaces-on-one-row
+3	A row of no space in a compact table is a finding at that row	compact	no-space-on-one-row
+4	A table that mixes compact and tight rows is judged by the style that fewer of its rows break	compact	compact-and-tight-rows
+5	A table whose pipes line up on every row follows the aligned style, whatever the padding of each cell	aligned	pipes-out-of-line
+6	Pipes that line up with different padding inside the cells follow the aligned style	aligned-with-different-padding	pipes-out-of-line
+7	A tie between styles goes to compact, then tight, then aligned, and each row that breaks the chosen style is a finding	compact	two-rows-out-of-style
+8	A wide character such as an emoji or a CJK character counts for two columns, so a table aligned by sight follows the aligned style, and one aligned by character count does not	aligned-wide-characters	wide-character-counted-as-one
+9	CJK characters count for two columns in the aligned style	aligned-cjk	wide-character-counted-as-one
+10	A pipe at the start or at the end of a row is optional	no-edge-pipes	no-edge-pipes
+11	A cell with no text has one space in the compact style and none in the tight style	compact-empty-cell	empty-cell-with-two-spaces
+12	A tight cell with no text is empty	tight-empty-cell	empty-cell-with-two-spaces
+13	Cells of one character make pipes that line up in a delimiter row of three hyphens	one-character-cells-line-up	delimiter-row-of-another-style
+14	An escaped pipe is no cell break and no pipe of the style	escaped-pipe-in-a-cell	no-space-on-one-row
+15	Alignment colons in the delimiter row are part of its cell	alignment-colons	delimiter-row-of-another-style
+16	A table in a block quote is judged on the text after the quote marker, and its findings are placed after it	table-in-block-quote	table-in-block-quote
+17	A line ending in CR LF is judged without its CR	crlf	crlf
+18	A file with no table has nothing for BODY-006 to judge	no-table	delimiter-row-of-another-style

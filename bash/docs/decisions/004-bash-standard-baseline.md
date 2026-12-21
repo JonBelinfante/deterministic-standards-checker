@@ -14,7 +14,7 @@ Status: decided by Jon Belinfante, 6 November 2026. These are standards decision
 ## Decisions
 
 | Decision | Detail |
-|---|---|
+| --- | --- |
 | Baseline Bash 4.4 | The standard targets Bash 4.4. VER-001 (no later features) and VER-002 (version guard) enforce this. macOS users install a newer Bash. |
 | Portable subset | PLT-001 bans commands and flags that differ between GNU, Berkeley Software Distribution (BSD) and BusyBox. GNU userland is not assumed. The supported macOS is 27 or later, the version tested, so `sha256sum`, `md5sum` and `realpath` are allowed. |
 | `xargs` banned | PIP-004. Use `find -exec ... {} +` or a `while IFS= read -r` loop. PIP-003 (allow with `-0`) is withdrawn and its identifier (ID) is not reused. |

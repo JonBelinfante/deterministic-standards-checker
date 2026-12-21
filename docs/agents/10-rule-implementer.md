@@ -44,7 +44,7 @@ Receives samples from the clause author only through the orchestrator, frozen. R
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | Once, after importing the family's rows | `rules_lint FLAVOUR` | A row differs from the approved text: import it again, never edit it |
 | Before writing each rule | `rule_skeleton FLAVOUR RULE-ID --base BASECLASS --module NAME` to preview, then with `--apply` | Stop and raise; do not write the stub by hand |
 | While writing a rule, after each change | `golden_one FLAVOUR RULE-ID` | It names the missing and unexpected positions. Fix the rule, or file a reading if the sample looks wrong |

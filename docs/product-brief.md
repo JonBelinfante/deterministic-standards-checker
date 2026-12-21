@@ -30,7 +30,7 @@ Bash, Docker Compose and Dockerfile are released (version 1.1.0), and so is Pyth
 ## Why it matters to you
 
 | Concern | What changes |
-|---|---|
+| --- | --- |
 | **Review time** | Mechanical conformance is settled before a human looks. Reviewers spend time on design. |
 | **AI-generated code** | Agents iterate to zero failures in their own loop. They don't declare their own work compliant. |
 | **Model cost** | Style checks stop consuming frontier-model capacity. A small local model can write code, gated by the checker. |

@@ -65,7 +65,7 @@ Exit codes: 0 conforms, 1 does not conform, 2 usage or input error, 3 the checke
 Run from this folder. Use Python 3.9, which continuous integration (CI) also uses.
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
 | `make py-coverage` | line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`) |

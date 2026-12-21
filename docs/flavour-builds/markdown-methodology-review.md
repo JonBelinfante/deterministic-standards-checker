@@ -9,7 +9,7 @@
 **It was long.**
 
 | Measure | Figure | Source |
-|---|---|---|
+| --- | --- | --- |
 | Elapsed time | About 27 hours, 17 December 11:06 to 18 December about 14:30, with one stop for the five-hour usage limit | `git log` |
 | Commits on `build/markdown` | 103 since `main` | `git log` |
 | Agent tokens, phases 0 to 4 | 1.26 million for eight runs recorded in the state file; later runs (parser, rules, verifiers, hardener) were not recorded | state file |
@@ -31,7 +31,7 @@ The agents did the writing. The elapsed time was mostly orchestration: briefing,
 ### 3.1 Tools that exist and were not used, or not used as designed
 
 | Tool | What happened | Cost |
-|---|---|---|
+| --- | --- | --- |
 | `report_check` | Not run on any report in phases K to V | Reports of unknown form were accepted by eye |
 | `.agent/takeback.py` | Not usable: hard-coded session path, not committed | Seven manual copy-backs, one failed `git apply` on the Makefile |
 | Hardener agent | Skipped for A-5 | Survivors were explained by the orchestrator, not an independent agent |
@@ -76,7 +76,7 @@ About 20 readings and decisions were asked one at a time, each with a recommenda
 Effort: S is under an hour, M about half a day, L a day or more. Saving is a judgement from this build, not a measurement.
 
 | # | Change | Effort | What it saves |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | **Commit a `takeback` tool** from `.agent/takeback.py`: find the agent's report from its id, run `report_check`, run its gates, check the base commit, copy `files_changed`, apply a diff for any file another task also changed, write the status row, and make the checkpoint commit | M | The seven manual copy-backs, the Makefile failure, the skipped `report_check`, the hand-written commits |
 | 2 | **Let agents read their brief by path.** Allow `guard.py` to read `.agent/briefs/TASK.md` in the main checkout, and let `brief` take `--extra "line"` for the orchestrator's lines. A launch prompt then has one sentence | S | About 3 KB of pasted boilerplate per launch, and the chance of pasting a stale brief |
 | 3 | **Move the shared "Never" list into the agent definitions** (or one include), and keep briefs to the task | S | Brief size, and drift between agents |

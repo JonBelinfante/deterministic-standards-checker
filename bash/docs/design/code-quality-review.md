@@ -27,7 +27,7 @@ What I checked instead: all 12,620 findings the failing samples produce. Every o
 ## 2. Comments and documentation
 
 | Measure | Result |
-|---|---|
+| --- | --- |
 | Modules with a docstring | 57 of 57 |
 | Rule classes with a docstring | 160 of 160 |
 | Other classes without a docstring | 21 of 42 (small data classes and exceptions) |
@@ -40,7 +40,7 @@ The weak point is the **private helpers of the complex rules**. Of the 27 rule m
 ## 3. Complexity
 
 | Score | Functions (all code) | Methods in rule classes |
-|---|---|---|
+| --- | --- | --- |
 | above 10 | 99 | 65 |
 | above 15 | 41 | 27 |
 | above 20 | 17 | 12 |
@@ -51,7 +51,7 @@ Longest functions: only 2 exceed 60 lines. Nesting of four levels or more: 74 fu
 Most complex, in order:
 
 | Score | Where | Comment |
-|---|---|---|
+| --- | --- | --- |
 | 49 | `outline/parser.py::_read_parts` | The word reader. Complex because shell words are. Split by kind of part. |
 | 48 | `statements.py::writes` | Every way Bash sets a variable in one function. Split one helper per kind of write. |
 | 30 | `outline/parser.py::_read_dollar` | Splits naturally into `$(`, `${`, `$((` and `$name`. |
@@ -64,7 +64,7 @@ Most complex, in order:
 ## 4. Where common code can be shared
 
 | Pattern | How often | Proposal |
-|---|---|---|
+| --- | --- | --- |
 | The guard `tree = source.outline` then `if tree is None: return Outcome()` | 83 times, in 97 of the 160 rules | **3. A `TreeRule` base class** whose `check` does the guard and calls `check_tree(tree, config)`. About 250 lines go, and a new rule cannot forget the guard. |
 | `outcome = Outcome()` then fill in | 80 | Disappears with proposal 3 if `check_tree` returns a list of findings and the base sets `applicable`. Needs care: some rules decide applicability separately. |
 | Loop over commands: `for node in calls(tree): name, args = effective_command(node)` | 34 rules use `calls` or `external_commands` | **4. A `CommandRule` base class** with `commands = ("ln",)` and a `check_command(node, name, args)` hook. PLT-005, BAN and SEC rules shrink most. |
@@ -104,7 +104,7 @@ None of this changes a rule's behaviour except possibly 5. The full suite and th
 Jon approved proposals 1 to 5. After each step, the full suite passed. The checker's verdict on 1,486 sample scripts was byte-for-byte the same as before, so no result changed.
 
 | Proposal | Result |
-|---|---|
+| --- | --- |
 | 1. Docstrings | Every function scoring above 10 now has one (64 added). |
 | 2. Split the complex functions | No function scores above 20 (it was 16); 25 score above 15 (it was 41). The parser's word reader (49) and `$` reader (30), `writes` (48) and the 13 rule methods above 20 are now short steps with names. |
 | 3. `TreeRule` | 83 rules no longer repeat the parse guard; they write `check_tree`. |
@@ -116,7 +116,7 @@ Also done: one `plural` helper in `rules/base.py` in place of two copies, and th
 ## 9. Done on 12 November 2026 (proposals 6 and 7)
 
 | Proposal | Result |
-|---|---|
+| --- | --- |
 | 6. Built-in generics | `List`, `Dict`, `Tuple` and `Set` are now `list`, `dict`, `tuple` and `set` in annotations across the package, tests and tools (40 files). `Optional` stays until Python 3.10 is the minimum. |
 | 7. Version guard and `source` line from the tree | `blocks.is_version_guard` reads the words of the `if` condition, and `blocks.is_config_load` compares the comment-free code of the line, in place of three text searches in `opt.py`, `stx.py` and `tier.py` (and `blocks.py`). `lay.py` and `cfg.py` now use the same helpers. A comment that mentions `BASH_VERSINFO` no longer makes an `if` a version guard. |
 

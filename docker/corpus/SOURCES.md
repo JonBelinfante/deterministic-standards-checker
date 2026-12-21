@@ -7,7 +7,7 @@ Size classes: **small** (one stage, about a dozen instructions), **medium** (two
 ## Application images (use-case group 1)
 
 | File | Case | Size | Good for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `01-python-web` | Python web service, pip, gunicorn | small | pinned base, `--no-cache-dir`, non-root numeric `USER`, exec-form `HEALTHCHECK` and `CMD` |
 | `02-python-multistage` | Python venv built in one stage, copied to a slim runtime | medium | `ARG` before `FROM`, stage names, `COPY --from`, `LABEL`, `ENTRYPOINT` plus `CMD` |
 | `03-node-service` | Node.js, production dependencies only | medium | `# syntax=` directive, `RUN --mount=type=cache`, `npm ci`, `COPY --chown`, `USER node` |
@@ -24,7 +24,7 @@ Size classes: **small** (one stage, about a dozen instructions), **medium** (two
 ## Static sites and proxies, workers and jobs, tooling, data and infrastructure
 
 | File | Case | Size | Good for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `30-spa-nginx` | single-page app built in Node, served by unprivileged nginx | medium | build stage then static runtime, `nginxinc/nginx-unprivileged`, `wget` health check |
 | `31-nginx-proxy` | nginx reverse proxy with its own config | small | `COPY` of a config tree, two `EXPOSE` ports, `STOPSIGNAL SIGQUIT` |
 | `32-haproxy` | HAProxy load balancer | small | `COPY --chown` to the service user, `STOPSIGNAL SIGUSR1`, `CMD` with flags |
@@ -42,7 +42,7 @@ Size classes: **small** (one stage, about a dozen instructions), **medium** (two
 ## Platform patterns
 
 | File | Case | Size | Good for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `50-multiarch-go` | multi-architecture build | medium | `FROM --platform=$BUILDPLATFORM`, `ARG TARGETOS`/`TARGETARCH` with no default, a continued `RUN` with variables in the environment prefix |
 | `51-build-secret` | registry credentials as a BuildKit secret | medium | `RUN --mount=type=secret`, two `--mount` flags on one `RUN`, `COPY --link`, a comment above a `RUN` |
 | `52-heredoc-copy` | config files written with `COPY` here-documents | medium | `COPY <<EOF` and `COPY <<'EOF'` (quoted delimiter), multi-line content that is not shell and must not be judged as shell |
@@ -58,7 +58,7 @@ Size classes: **small** (one stage, about a dozen instructions), **medium** (two
 ## Go (added after the first review)
 
 | File | Case | Size | Good for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `60-go-dev` | development image with live reload and a debugger | medium | `go install tool@version`, a dev user, two `EXPOSE` ports, dev versus prod |
 | `61-go-cgo` | Go service that needs CGO (SQLite) | medium | a libc runtime instead of `scratch`, `apt-get` in the build stage, `CGO_ENABLED=1` |
 | `62-go-private-modules` | private modules through a BuildKit netrc secret | medium | `RUN --mount=type=secret` with `--mount=type=cache`, `ENV GOPRIVATE`, digest-pinned distroless |
@@ -69,7 +69,7 @@ Size classes: **small** (one stage, about a dozen instructions), **medium** (two
 The scripts these images run are in `scripts/`. They are the Bash flavour's own reference scripts (`bash/testdata/comfort/`), copied unchanged, and they pass all 170 rules of the Bash standard (checked with `bashcheck` on 21 November 2026). The Dockerfile only copies and executes them; it never contains their logic (decision in `CLAUDE.md`, "Open decisions", item 1).
 
 | File | Case | Size | Good for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `20-bash-runner-small` | one small script as the entrypoint | small | `COPY --chmod`, script outside the file, `ENTRYPOINT` plus `CMD` arguments |
 | `21-bash-runner-medium` | a health-check script against a volume | medium | `VOLUME`, `HEALTHCHECK NONE`, `ENV`, installing only the commands the script needs |
 | `22-bash-runner-with-library` | a maintenance job importing `runtime.sh` | medium | two files copied side by side, `ARG UID`/`GID`, `install -d`, `ENV` with several values |
@@ -81,7 +81,7 @@ The scripts these images run are in `scripts/`. They are the Bash flavour's own 
 Written to give every future rule a failing file and a guard against over-firing. The manifest is [FAILURES.md](FAILURES.md); the files are generated from a specification by `make_failures.py` so the manifest and the files agree.
 
 | Folder | Count | What |
-|---|---|---|
+| --- | --- | --- |
 | `failures/` | 69 | **single-defect** files: one good file with exactly one thing wrong (expected FAIL); two of them (`F-STRUCT-06`, `F-STRUCT-07`) were moved from the good set in phase B |
 | `near-miss/` | 12 | files that look suspicious but conform (expected PASS), guarding rules against false positives |
 | `legacy/` | 8 | realistic old-tutorial style files with many defects each, in different languages (expected FAIL) |

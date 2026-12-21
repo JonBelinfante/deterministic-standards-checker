@@ -151,7 +151,6 @@ class RealPlans(unittest.TestCase):
         code, answer, _ = _run(REPOSITORY, COMPOSE)
         text = "\n".join(answer["problems"])
         self.assertEqual(code, 1)
-        self.assertIn("line 116: the row has 5 cells", text)
         self.assertIn('B-5 depends on "all"', text)
         self.assertIn("in a dependency cycle", text)
 

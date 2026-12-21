@@ -6,7 +6,7 @@ from `roles.json` and `.claude/agents/`; do not edit by hand.
 A section that only one role has is not listed.
 
 | Shared part | Roles | Count |
-|---|---|---|
+| --- | --- | --- |
 | Blind author: never reads checker code | clause-author, corpus-author | 2 |
 | Section: How to work | architect, clause-author, corpus-author, dod-auditor, facts-builder, hardener, parser-builder, proxy-tester, release-engineer, researcher, rule-implementer, scaffolder, standard-drafter, verifier | 14 |
 | Section: Never | architect, clause-author, corpus-author, dod-auditor, facts-builder, hardener, parser-builder, release-engineer, rule-implementer, scaffolder, standard-drafter, verifier | 12 |

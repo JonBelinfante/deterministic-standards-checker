@@ -37,7 +37,7 @@ Target platforms: Linux, macOS, Windows. Baseline: Docker Compose v2.0+ (Command
 If you read nothing else, read this. Each line is a requirement and the rules that check it.
 
 | A compose file must | Rules |
-|---|---|
+| --- | --- |
 | Say on its first line whether it is a complete file or a component, and be valid YAML | STRUCT-005, STRUCT-001 |
 | Not use `include:` or `extends:`; the caller combines files | STRUCT-006 |
 | Contain no anchors, aliases, merge keys or second document; write each service out in full | STRUCT-007 |
@@ -53,6 +53,7 @@ If you read nothing else, read this. Each line is a requirement and the rules th
 | Name nothing `x` or `foo`, and use reverse-DNS label keys, never the reserved `com.docker.compose.*` prefix | NAMING-001, NAMING-002, NAMING-003 |
 | Use `${VAR}` interpolation syntax for variable references; never hardcode environment-specific values | ENV-001, ENV-002 |
 | Inject every port number, host and container side, as `${VAR}` with no default; each injected value is an integer from 1 to 65535 | ENV-005 |
+
 **The rule tables are generated.** `make py-docs` (run from `docker-compose/`) writes each table between the `rules:begin` and `rules:end` markers from `composecheck/data/rules.json`, the same data the checker is built from. To change a rule, edit that file and run `make py-docs`. A test fails if the tables are edited by hand.
 
 **Every rule runs on every file.** The caller cannot choose, skip or add rules, and a failure in one rule never stops another from being checked. A file passes only if no rule has a finding.
@@ -74,7 +75,7 @@ As a pattern: one lowercase letter or digit, then up to 61 lowercase letters, di
 Where each part comes from:
 
 | Part | Source |
-|---|---|
+| --- | --- |
 | Letters, digits and hyphen only; a digit may start the name | [Request for Comments (RFC) 1123, section 2.1](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) (which relaxes [RFC 952](https://www.rfc-editor.org/rfc/rfc952)'s rule that a name starts with a letter) |
 | No hyphen at the start or the end | RFC 952, kept by RFC 1123 section 2.1 |
 | At most 63 characters | [RFC 1035, section 2.3.1](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1) (a label is 63 octets or fewer) |
@@ -493,7 +494,7 @@ Ensure the compose file parses correctly, says what kind of file it is, and (for
 
 <!-- rules:begin STRUCT -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | STRUCT-001 | The file must be valid YAML. | No other rule can judge a file that cannot be read. Parseable YAML is the foundation. | Correct the YAML syntax error at the reported line and column. | P1, P4 |
 | STRUCT-002 | Every file, complete or component, must conform to the Compose Specification schema, the version pinned in the checker and named in the verdict header. A scalar that is a bare `${VAR}` reference is accepted wherever the schema expects a number, an integer or a boolean. | The Compose Specification is the authoritative schema. Checking against a pinned copy gives the same answer on every machine and a line and column for every finding. | Correct the key or value at the reported line and column so that it matches the Compose Specification. | P1, P2 |
 | STRUCT-003 | In a complete file, the `services:` key must be present and define at least one service. | A compose file without services is incomplete. At least one service must be defined. | Add a `services:` section with at least one service definition. | P1, P2 |
@@ -509,7 +510,7 @@ Ensure each service is complete and internally consistent.
 
 <!-- rules:begin SERVICE -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | SERVICE-001 | In a complete file, each service must define either `image` attribute or `build` section (or both). A component may leave them to the file it is combined with. | A service must specify what container to run. Ambiguity is not allowed. | Add `image: example/myapp` or add a `build:` section with the Dockerfile path. | P2 |
 | SERVICE-002 | Service names must be DNS label names: 1 to 63 characters, only lowercase letters a to z, digits and hyphen, starting and ending with a letter or digit (RFC 1123 section 2.1, RFC 1035 section 2.3.1; lowercase is a house rule). | Service names become host names in Docker networks, so the host name rules apply. This keeps them portable and gives each service one spelling. | Rename the service using lowercase alphanumeric and hyphens: web, api-gateway, db-primary (not Web, API_GATEWAY, db.primary). | P3, P4 |
 | SERVICE-003 | If `container_name` is specified, it starts with a letter or digit and has only letters, digits, `_`, `.` and `-`, and the service must not be replicated (`deploy.replicas` is 1 or absent). | Docker does not allow multiple containers with the same name. Specifying a fixed name prevents scaling. | Remove `container_name` if you need multiple replicas, or remove `deploy.replicas`. | P1, P2 |
@@ -524,7 +525,7 @@ Ensure networks are declared and referenced correctly.
 
 <!-- rules:begin NETWORK -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | NETWORK-001 | In a complete file, if a service references a network by name in `networks:`, that network must be defined in top-level `networks:` OR marked as `name: <external-name>` with `external: true`. A component may refer to names that another file defines. | Undefined network references are errors. All networks must be explicit or external. | Add the network to top-level `networks:` section, or mark it as external. | P2 |
 | NETWORK-002 | Network names must be DNS label names (1 to 63 characters, only lowercase letters a to z, digits and hyphen, starting and ending with a letter or digit). | One naming form for every named thing in the file, so a reader never has to guess the spelling. | Rename the network: front-tier, back-tier (not Front_Tier, BACK.TIER). | P3, P4 |
 | NETWORK-003 | Do not use the reserved prefix `com.docker.compose.*` in network labels. | Docker reserves this prefix. User-defined labels must use their own namespace. | Use reverse-DNS notation: com.example.app.network instead of com.docker.compose.custom. | P2 |
@@ -536,7 +537,7 @@ Ensure volumes are declared and referenced correctly.
 
 <!-- rules:begin VOLUME -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | VOLUME-001 | In a complete file, if a service mounts a named volume (e.g., volumes: [db-data:/var/lib/data]), that volume must be defined in top-level `volumes:` OR marked as `external: true`. A component may refer to names that another file defines. | Undefined volume references are errors. | Add the volume to top-level `volumes:` section. | P2 |
 | VOLUME-002 | Named volume names must be DNS label names (1 to 63 characters, only lowercase letters a to z, digits and hyphen, starting and ending with a letter or digit). | Volume names become Docker volume identifiers. Consistency across platforms. | Rename: db-data, cache-store (not db_data, CacheStore). | P3, P4 |
 | VOLUME-003 | Do not use `com.docker.compose.*` in volume labels. | Reserved prefix; use your own namespace. | Use reverse-DNS: com.example.persistence.tier. | P2 |
@@ -550,7 +551,7 @@ Ensure secrets are used for sensitive data and never hardcoded.
 
 <!-- rules:begin SECRET -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | SECRET-001 | In a complete file, if a service references a secret by name in `secrets:`, that secret must be defined in top-level `secrets:` OR marked as `external: true`. A component may refer to names that another file defines. | Undefined secret references are errors. | Add the secret to top-level `secrets:` section. | P2 |
 | SECRET-002 | Secret names must be DNS label names (1 to 63 characters, only lowercase letters a to z, digits and hyphen, starting and ending with a letter or digit). | Consistency and predictability. | Rename: db-password, api-key (not db_password, API_KEY). | P3, P4 |
 | SECRET-003 | Exactly one of `file` or `environment` must be specified for a secret (no `content` for secrets). | A secret comes from one source only. | Remove conflicting attributes. | P1 |
@@ -596,7 +597,7 @@ Ensure consistent, predictable identifiers.
 
 <!-- rules:begin NAMING -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | NAMING-001 | The name of a service, network, volume, secret or config is not a single character and is not a placeholder word: `foo`, `bar`, `baz`, `test`, `tmp`, `temp`, `thing`, `stuff`, `misc`, `example` or `sample`. | A name like `x` or `foo` tells the next reader nothing about what the thing is. Judging whether a name says the thing's role is left to review. This rule catches only the names that plainly say nothing. | Rename it to say what it is, such as `cache` or `db-data`. | P3 |
 | NAMING-002 | Every label key of a service, network or volume has at least three dot-separated parts, and each part is a DNS label name (lowercase letters, digits and hyphen, starting and ending with a letter or digit, no underscore). For example com.example.app.tier passes; tier and app.tier fail. | Namespace isolation. A key with three or more parts names a domain and a purpose, so projects do not collide. | Change tier: frontend to com.example.app.tier: frontend. | P4, P6 |
 | NAMING-003 | A service's label key must not begin with `com.docker.compose.`, the prefix Docker reserves. Network and volume labels are covered by NETWORK-003 and VOLUME-003. | Reserved by Docker. Use your own namespace. | Use reverse-DNS: com.mycompany.app.tier. | P2 |
@@ -608,7 +609,7 @@ Ensure environment variables use valid syntax and sensitive data is injected.
 
 <!-- rules:begin ENV -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | ENV-001 | Environment variable interpolation must use valid syntax: ${VAR}, ${VAR:-default}, ${VAR:?error}, ${VAR:+replacement}. | Invalid syntax is unpredictable and hard to debug. | Use correct interpolation: ${DB_HOST} not $DB_HOST or {DB_HOST}. | P2 |
 | ENV-002 | An `environment` variable whose name ends `_HOST`, `_HOSTNAME`, `_NAME`, `_URL` or `_VERSION` has a bare `${VAR}` reference as its value, not a literal. For a `_HOST` or `_HOSTNAME` variable, the name of a service defined in the same file is also accepted. Port numbers are covered by ENV-005. | Configuration varies across environments. Hardcoding breaks portability. | Change - DB_HOST=db.internal.example.com to - DB_HOST=${DB_HOST} and provide DB_HOST via .env. | P7 |
 | ENV-003 | If `env_file:` is specified, the file path must be relative. | Portability. Absolute paths break when moving files. | Change env_file: /home/app/.env to env_file: .env. | P6 |
@@ -622,7 +623,7 @@ Ensure configs are declared and referenced correctly.
 
 <!-- rules:begin CONFIG -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | CONFIG-001 | In a complete file, if a service references a config by name, that config must be defined in top-level `configs:` OR marked as `external: true`. A component may refer to names that another file defines. | Undefined config references are errors. | Add the config to top-level `configs:` section. | P2 |
 | CONFIG-002 | Config names must be DNS label names (1 to 63 characters, only lowercase letters a to z, digits and hyphen, starting and ending with a letter or digit). | Consistency. | Rename: app-config, nginx-config (not app_config, APP_CONFIG). | P3, P4 |
 | CONFIG-003 | Exactly one of `file`, `environment`, or `content` must be specified for a config. | A config comes from one source only. | Remove conflicting attributes. | P1 |
@@ -635,7 +636,7 @@ One canonical order, so every file reads the same way (PRD section 14: the house
 
 <!-- rules:begin LAYOUT -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | LAYOUT-001 | The top-level keys that are present appear in this order: `services`, `networks`, `volumes`, `configs`, `secrets`. Keys starting `x-` come before `services`. | One order means a reader always finds the same section in the same place, and two files are easy to compare. | Move the top-level sections into the order services, networks, volumes, configs, secrets. | P3, P4 |
 | LAYOUT-002 | Within a service, the keys that are present appear in this order: `image`, `build`, `container_name`, `command`, `entrypoint`, `ports`, `expose`, `networks`, `volumes`, `configs`, `secrets`, `env_file`, `environment`, `labels`, `healthcheck`, `deploy`, `logging`, `depends_on`, `restart`. A key not in this list may appear anywhere. | One order means every service reads the same way: what runs, how it is reached, what it holds, then how it behaves and starts. | Reorder the service's keys to follow the list. | P3, P4 |
 <!-- rules:end LAYOUT -->

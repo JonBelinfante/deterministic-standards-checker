@@ -26,7 +26,7 @@ Re-check everything with `make py-release` from `docker/` (about 15 seconds), th
 ## 1. Scope delivered
 
 | Expected | Delivered | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | A Dockerfile standard with rules grouped by family, each with an ID, principle, reason and fix | 52 rules in fifteen families, one class per rule, all in `dockerfilecheck/data/rules.json`; the tables of [dockerfile-standard.md](dockerfile-standard.md) are generated from it. Approved by Jon on 21 November 2026. | `tests/test_catalogue.py`, `tests/test_registry.py`, `tests/test_standard_docs.py`; `make py-docs` leaves no diff |
 | Every rule proved on examples | 223 clauses, each with a passing and a failing golden sample | `tests/test_golden.py`, `tests/test_make_clauses.py`, `tests/test_clauses.py` |
 | Whole files that conform | Four reference Dockerfiles (small, medium, large, and a Bash runner) pass all 52 rules | `tests/test_comfort.py`; `make py-run` |
@@ -44,7 +44,7 @@ Re-check everything with `make py-release` from `docker/` (about 15 seconds), th
 ## 2. Quality gates
 
 | Gate | Required | Result (29 November 2026) | Command |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | The whole suite | Every test passes | 482 tests pass | `make py-test` |
 | Line coverage of `dockerfilecheck/` | 100 per cent | 3,212 of 3,212 lines | `make py-branch` |
 | Branch coverage of `dockerfilecheck/` | 100 per cent | 618 of 618 arcs | `make py-branch` |
@@ -63,7 +63,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ### Functional requirements
 
 | ID | Requirement | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F1 | Accept declared input files | `tests/test_cli.py`, `tests/test_sources.py` | Met |
 | F2 | Rules read a parsed tree, not text | `tests/test_architecture.py` bans `re` in `rules/` | Met |
 | F3 | A structured verdict and a human rendering of the same findings | `tests/test_verdict.py` | Met |
@@ -79,7 +79,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ### Acceptance criteria
 
 | ID | Criterion in brief | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Identical bytes on repeat, shuffled files, different working directory | `tests/test_determinism.py` | Met |
 | AC2 | Unchanged by locale, folder, environment, host and time | `tests/test_determinism.py` | Met |
 | AC3 | No network; no file outside the inputs; no writes | `tests/test_safety.py`; `tests/test_architecture.py` | Met |
@@ -108,7 +108,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ### Product integrity checks (PRD section 17)
 
 | Check | Required | Evidence | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Determinism violations | zero | AC1 and AC2 tests | zero |
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `tests/test_verdict.py` | zero |
@@ -118,7 +118,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ## 4. The test strategy, level by level
 
 | Level of the [test strategy](design/dockerfile-checker-test-strategy.md) | Planned | Done |
-|---|---|---|
+| --- | --- | --- |
 | Unit (section 13) | each module and every error branch | 100 per cent line and branch coverage; `test_parser*`, `test_shell`, `test_facts`, `test_sources`, `test_catalogue` |
 | Rule, golden (section 2) | every clause of 52 rules | 223 clauses with a passing and a failing sample |
 | Integration | the rules with the orchestrator, verdict and registry | `test_orchestrator`, `test_verdict`, `test_registry`, `test_cli` |
@@ -130,7 +130,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 ## 5. Open items and accepted gaps
 
 | # | Item | What would close it |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **Validation on real public Dockerfiles** (step P10-2). The 132-file corpus is authored, so it carries its authors' biases. | Run the finished checker over real files, with each source, commit and licence recorded, and review each finding for a false positive or a miss. A rule change that follows needs Jon's approval. |
 | 2 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026: identical on every run (see AC16). |
 | 3 | **Platforms.** CI runs Ubuntu and Python 3.9 only. Windows is out of scope, by Jon's decision of 29 November 2026. | One run on macOS and on Python 3.13. |
@@ -147,7 +147,7 @@ Items 1, 3, 6, 7 and 9 are deferred, not planned or accepted by Jon's decision o
 ## 6. Sign-off
 
 | | |
-|---|---|
+| --- | --- |
 | Verified against | release `dockerfile-v1.0.0`, 29 November 2026 |
 | Result | every requirement is Met or Not applicable; validation on real files (open item 1) is the one step of the plan not done |
 | Owner's decision on the open items | |

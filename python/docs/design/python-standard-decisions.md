@@ -5,7 +5,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 ## A. Foundations
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A1 | Python version | Judged baseline and checker minimum both 3.12; or 3.9 for both | **3.12 for both.** The other three checkers stay at 3.9. |
 | A2 | Profiles | `script`, `library`, `test`, named by the caller; or one rule set | **Three profiles, named by the caller.** |
 | A3 | Suppression comments | Ban all, including `noqa`, `type: ignore`, `pragma: no cover`; or allow some | **Ban all** (F5, as Bash HDR-005). |
@@ -18,7 +18,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 ## B. Layout
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | B1 | Line length | 79 and 72 (PEP 8), 80 (Google), 88 (Black, ruff), 99 (PEP 8 team limit) | **88 for code and comments alike.** One number, matching the formatter. This is a deliberate departure from PEP 8's 79 and 72. |
 | B2 | Quotes | One character per file; double quotes except where the string contains one; or leave it to the formatter | **Double quotes, except to avoid a backslash** (PEP 8's own exception, and what Black writes). |
 | B3 | Backslash continuation | Ban; or allow for `with` and `assert` (PEP 8) | **Ban.** Since Python 3.10, `with` takes parentheses. For `assert`, the condition and the message are each put in their own parentheses, never the two together, which makes a tuple that is always true. |
@@ -33,7 +33,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 ## C. Imports
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | C1 | `from x import a, b` | Allow (PEP 8); or one name per line | **Allow.** IMP-005 becomes "one module per statement". |
 | C2 | Relative imports | Ban (Google); or allow explicit relative imports (PEP 8) | **Ban.** It is simpler, and stricter than PEP 8 on purpose. |
 | C3 | Import modules only, not names (Google 2.2) | Adopt; or don't | **Don't adopt.** It would fail most existing code. |
@@ -44,7 +44,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 ## D. Naming
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | D1 | Single-letter names | Ban all; or allow a fixed list | **Fixed list:** `i`, `j`, `k` as loop counters, `e` in `except`, `f` in `with`, `_`, and single capital type variables (`T`, `K`, `V`). Never `l`, `O` or `I`. |
 | D2 | Exception suffix | `Error` on every exception; or only on errors (PEP 8) | **`Error`, or `Warning` for warning classes.** |
 
@@ -53,7 +53,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 ## E. Docstrings and comments
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | E1 | Docstring sections | Google (`Args:`, `Returns:`, `Yields:`, `Raises:`); NumPy; or none | **Google.** PEP 257 prescribes no format, and one shape is easy to check. |
 | E2 | Imperative summary ("Return", not "Returns") | Check against a fixed word list (as ruff D401 does); or don't check | **Don't check in version 1.** A word list is a heuristic, not a bright line. |
 | E3 | Private functions and methods | Docstring required; comment required (PEP 8); or nothing | **Nothing required.** |
@@ -67,7 +67,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 ## F. Code structure
 
 | # | Decision | Options | Recommendation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F1 | Comprehension clauses | At most two `for` (draft); or one `for` and one `if` (Google) | **One `for`, one `if`.** |
 | F2 | Nested functions | Depth 2 (draft); or only to close over a local (Google) | **Only to close over a local** other than `self` or `cls`. |
 | F3 | A method that does not use `self` | Fix it with `@staticmethod`; or with a module function | **Module function** (Google bans `staticmethod`). |
@@ -84,7 +84,7 @@ Status: all decided by Jon, 29 November 2026. These are drawn from the draft rul
 All of these are fixed in the checker, with no configuration.
 
 | # | Threshold | Draft | Source |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | G1 | Cyclomatic complexity | 8 | Repository decision 003 |
 | G2 | File length | 500 lines | house |
 | G3 | Lines per function | 40 | Google says about 40 lines. *Revised by Jon, 30 November 2026: lines, not statements.* |

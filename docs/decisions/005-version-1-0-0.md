@@ -25,7 +25,7 @@ Status: **agreed by Jon, 29 November 2026** ("keep as is", "leave it as assessed
 Each is recorded in the Definition of Done of its flavour. None changes what 1.0.0 claims.
 
 | Item | Decision |
-|---|---|
+| --- | --- |
 | Validation on real public Dockerfiles (Dockerfile) | Deferred. The 132-file corpus is authored, so it carries its authors' biases. |
 | Runs on macOS, Python 3.13 and the Python 3.9 to 3.14 matrix | Deferred. CI runs Ubuntu (Python 3.9), and Ubuntu and macOS (3.9 and 3.13) for Bash. |
 | Windows, including Git Bash and a Windows Dockerfile profile | Out of scope. No Windows work is planned. |

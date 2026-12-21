@@ -39,7 +39,7 @@ A deterministic checker judges whether a Dockerfile is written to a house standa
 ## 2. Decisions taken
 
 | Decision | Detail |
-|---|---|
+| --- | --- |
 | The standard | The standard has 52 rules in 15 families. Jon approved them on 21 November 2026 (49, then RUN-009, SEC-005 and SEC-006 the same day). The decisions behind them are Dockerfile decision 001. |
 | Embedded shell | A `RUN` is *simple* (at most five commands; no `if`, loop, `case`, function, here-document, `eval`, `sudo` or `cd`; no pipe into a shell) or it is a script held outside the Dockerfile and checked by the Bash checker. The Dockerfile checker never calls the Bash checker. This departed from PRD sections 7 (UC3), 8, 10, 11, 14 and 16 (AC19, AC20); PRD v1.6 (21 November 2026) records the change (decision 002). A pipe is allowed only under `pipefail` (RUN-009), which replaces the PRD's strict-mode `SHELL` requirement. |
 | Independent of Bash and Compose | Its own copy of every module; no import of `bashcheck` or `composecheck`. Only the specification is shared. Decision 003. |
@@ -66,7 +66,7 @@ The module design keeps that of the Bash and Compose checkers (Bash design secti
 ### 4.1 Components and their single responsibility
 
 | Component | Module | Its one job | It must not |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Parser | `parser/` (`lines`, `directives`, `instructions`, `heredoc`, `jsonform`, `quoting`, `shellstate`, `shell`, `words`, `tree`, `errors`, `parser`) | Turn bytes into a tree of instructions with positions | Know the standard; resolve, expand or run anything |
 | Source | `sources.py` | Hold one file's path, bytes, text and tree (or parse error); parse each file as it is read, under its time limit; the only module that reads the input files | Judge anything |
 | Shared facts | `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`, `names.py`, `standard.py` | Answer one question each (4.4) | Judge anything |
@@ -85,7 +85,7 @@ The module design keeps that of the Bash and Compose checkers (Bash design secti
 Every rule is a class with a `rule_id` and one hook. The base class owns `check`, so a rule cannot override it.
 
 | Base | A rule writes | The base supplies |
-|---|---|---|
+| --- | --- | --- |
 | `Rule` | `check_source(source) -> Outcome` | Nothing. For STRUCT-001 (the parse error) and STRUCT-002 (the bytes). |
 | `TreeRule` | `check_tree(dockerfile, source) -> Outcome` | The parse guard (not applicable when the file does not parse). For whole-file rules (STRUCT-003, 004, 005 and 007, STAGE-001, SEC-002, MODE-001). |
 | `StageRule` | `check_stage(stage, dockerfile, source) -> Outcome` | `TreeRule`'s guards and the walk over stages; `final_only = True` restricts it to the final stage (USER-001, USER-002). For BASE, USER, CMD-003, LAYER-001 and ENV-002. |
@@ -107,7 +107,7 @@ Every rule is a class with a `rule_id` and one hook. The base class owns `check`
 Several rule families ask the same question. Each answer is computed once, in one module, and judges nothing:
 
 | Module | The question it answers | Used by |
-|---|---|---|
+| --- | --- | --- |
 | `stages` | What are the stages, their names, their base references, the final stage? Which `ARG`s are global and which a stage declares? Is a `WORKDIR` set at this point (or inherited from a named stage)? Which stage does `COPY --from` name? | STAGE, USER, CMD, COPY, ENV-002, MISC-002, BASE-004 |
 | `images` | What are the registry, name, tag and digest of a reference, resolved with the `ARG` defaults? Is it pinned (major.minor, a date stamp or a digest)? | BASE-001 to BASE-004 |
 | `shellfacts` | For a `RUN` (shell or exec form): how many commands? Which constructs does it contain? Which pipes does it have, and into what? Which words are `curl`, `wget`, `eval`, `sudo`, `cd`, `chmod`, `apt-get`, `apk`, `pip`, `npm`, `go`? Is the effective shell `/bin/sh` or bash? | RUN, PKG, MODE, SEC-002, SEC-004 |
@@ -322,7 +322,7 @@ A rule imports the base and the facts, never another rule, with the two exceptio
 Findings are reported in four fixed stages, then by file and position, so the output order is always the same. The stages decide order only, never whether a rule runs (as in Bash).
 
 | Stage | Families |
-|---|---|
+| --- | --- |
 | 1. Input | STRUCT-001, STRUCT-002, STRUCT-003 |
 | 2. Format | STRUCT-004, STRUCT-005, STRUCT-007, LABEL, ENV-001 |
 | 3. Structure | STRUCT-006, BASE, STAGE, USER, CMD, COPY, LAYER, ENV-002, MISC |
@@ -356,7 +356,7 @@ In JSON the same finding carries `rule`, `principles`, `location` (line and colu
 ## 7. Exit codes and failure modes
 
 | Situation | Outcome |
-|---|---|
+| --- | --- |
 | The file does not parse (unknown instruction, broken continuation, a bad directive) | Fails STRUCT-001 at the error's line and column; exit 1. Tree rules are not applicable. |
 | Bytes are not Unicode Transformation Format 8-bit (UTF-8) text with line feed (LF) line endings and no byte-order mark. | Fails STRUCT-002; exit 1. |
 | A Windows base image or a backtick `escape` directive | Fails STRUCT-007 as unsupported by this version; the Linux rules are not applicable; exit 1. |
@@ -374,7 +374,7 @@ Same standard, input and checker version give byte-identical output. No environm
 The checker reads files it did not write.
 
 | Threat | Defence | Proved by |
-|---|---|---|
+| --- | --- | --- |
 | The file is run, built or fetched | Nothing is executed. No process, `eval`, `exec` or network module may be imported. A `RUN`, an `ADD` of a Uniform Resource Locator (URL) and a `FROM` image are read as text, never used. | `tests/test_architecture.py`; `tests/test_safety.py` |
 | The file names a path (`COPY`, `ADD`, a here-document target) | None is opened. | `tests/test_safety.py` |
 | Deep nesting in `$(...)` | More than 64 levels fails STRUCT-001 | `tests/test_limits.py`, at and beyond the limit |
@@ -391,7 +391,7 @@ The checker does not defend against two things. The first is a Dockerfile that i
 ## 9. Open points
 
 | Point | State | Where |
-|---|---|---|
+| --- | --- | --- |
 | Embedded shell and the PRD amendment | Approved 21 November 2026; PRD v1.6 | Decision 002 |
 | Pipes and `pipefail` (a pipe into `tar` hides a failure on its left) | Decided: RUN-009 added | Decision 002, standard |
 | The rules | Approved 21 November 2026 | Dockerfile decision 001, the standard |

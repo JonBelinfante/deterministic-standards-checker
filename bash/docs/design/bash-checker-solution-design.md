@@ -64,7 +64,7 @@ The PRD says **what** the checker must do and why. The standard says **what good
 **Where to find what**
 
 | You want to know | Read |
-|---|---|
+| --- | --- |
 | What the checker is, in one page | 1 |
 | How a requirement maps to a design choice, and what was given up | 2 and 3 |
 | Which other options were considered and why they lost | 3.11 |
@@ -109,7 +109,7 @@ flowchart LR
 ## 2. From requirement to design
 
 | The PRD asks for | The design answers with |
-|---|---|
+| --- | --- |
 | The same answer every time (section 10) | Standard library only. Nothing reads the environment, locale or network. The one clock is the time limit, and it never changes a verdict. Sorted files, sorted findings. |
 | Judge the shape of code and never run it (F2, F9) | A parser, and rules that are pure functions of the tree. Nothing is executed, sourced or evaluated. |
 | Every failure explained by a principle (F10, section 11) | A catalogue entry for every rule: principle, reason, fix. A rule with no entry stops the checker from starting. |
@@ -197,7 +197,7 @@ Rule applicability (002), strict with coaching (003), the standard's baseline (0
 Each row says what was chosen, what else was on the table, and why it lost. "Recorded" means a decision note or the PRD holds the reasoning. "Reasoned here" means the option was weighed in building this design and the reason is stated in this document only.
 
 | Choice | Chosen | Other options | Why they lost | Source |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Runtime | Python 3.9 or later, standard library only | A compiled program with no runtime on the target (the PRD's first position) | The owner's first priority is code a person can read, change and trust. Python is the plainest option, and nothing outside the language needs pinning or auditing. | Recorded: decision 008 |
 | Parsing | The checker's own parser | Regular expressions over the text; an external parser such as `shfmt`; a parser library | Pattern matching on text cannot tell code from data (PRD F2). An external program or a library is a second thing to ship, pin and trust, against one self-contained file. `shfmt` is kept as an independent cross-check only. | Recorded: PRD F2, section 10; reasoned here for the tools |
 | Rules | One small class per rule | One large function; a table of patterns | A class can be read, tested and reviewed alone, and an architecture test stops it reaching other rules. A table cannot express rules that need the tree. | Reasoned here |
@@ -224,7 +224,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 **Why this satisfies P6.** P6 forbids unseen code and hidden dependence. Reviewers read `runtime.sh`, the same checker checks it, and the import line names it in one fixed form: `source "${SCRIPT_DIR}runtime.sh"`, relative to the script, first among the library imports. Nothing fetches or generates it. The other import forms of decision 021 are not allowed for it, because they can point outside the project.
 
 | Part | What was built |
-|---|---|
+| --- | --- |
 | `bashcheck/canonical.py` and `standard/bash/canonical/runtime.sh` | One more canonical text: the whole of `runtime.sh` (code lines only). The per-script blocks stay for small scripts and for scripts that carry their own. `cleanup` now removes with `rm -rf -- "${CLEANUP_PATHS[@]:?no paths to remove}"`, and `start_run_log` checks `date` and `mktemp` itself with a loop. |
 | `bashcheck/libraries.py` | New shared facts: `RUNTIME_FILE`, `RUNTIME_IMPORT`, `RUNTIME_FUNCTIONS` and `RUNTIME_STATE`. Also `is_runtime_path`, `runtime_imports` and `imports_runtime`. For LIB-003, `is_library_tree`, `library_function_name` and `foreign_stem_calls`. |
 | `bashcheck/blocks.py` | `numbered_code_lines`, so a difference in `runtime.sh` is reported at its line. |
@@ -252,7 +252,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 **The functions.**
 
 | Function | Job |
-|---|---|
+| --- | --- |
 | `start_run_log "$@"` | Creates the file with `mktemp` as `SCRIPT-UTCSTAMP-PID.XXXXXX`. It renames the file to `SCRIPT-UTCSTAMP-PID.log` (macOS `mktemp` cannot put a suffix after the random part). It writes the trace lines: process, user and host, directory and script path, and the option names with a count of the other arguments (never their values). |
 | `log LEVEL MESSAGE` | Unchanged. It is the one writer, and it appends a line with `>>`. WARN and ERROR also go to standard error. |
 | `end_run_log STATUS` | Removes the temporary files of the run (a failure is a WARN, not a stop), then writes `finished with status N after S seconds`, then prints `log: PATH` on standard error. With no log started it only removes the temporary files. |
@@ -264,7 +264,7 @@ Each row says what was chosen, what else was on the table, and why it lost. "Rec
 **How a run ends and what the log shows.**
 
 | End | What runs | Last lines of the log |
-|---|---|---|
+| --- | --- | --- |
 | Normal | EXIT trap, `cleanup`, `end_run_log` | `finished with status 0 after S seconds` |
 | `die` | `die` logs ERROR and exits; the same | `ERROR message`, then `finished ...` |
 | Failing command | ERR trap (`on_error`), then the EXIT path | `ERROR failed (status N) at line L ...`, then `finished ...` |
@@ -325,7 +325,7 @@ The rules engine is not one component. It is five small ones, each with one job,
 ### 6.1 Components and their single responsibility
 
 | Component | File | Its one job | It must not |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Source | `sources.py` | Hold one file's bytes and give the text, lines, positions and (once) the parse | Judge anything |
 | Rule | `rules/<family>.py`, `rules/<family>_<topic>.py` | Say where one script breaks one rule | Read files, see other rules, or know the reason or fix |
 | Catalogue | `catalogue.py` | Hold each rule's text, reason, fix, principles, stage and tier scope, from `rules.json` | Run anything |
@@ -381,7 +381,7 @@ A rule class (for example `Hdr001`) subclasses one of three bases (76 use `Rule`
 **The interface every rule offers.** All 177 rules are used the same way, and the orchestrator calls nothing else.
 
 | Part | Contract |
-|---|---|
+| --- | --- |
 | `rule_id` | A class attribute, `BSH-<FAMILY>-<NNN>`. The catalogue entry with the same ID holds the words. |
 | `check(source, config) -> Outcome` | The one public method. `source` is the `SourceFile` (text, lines, positions, and the parsed tree on request). `config` is the eleven thresholds. |
 | `Outcome(applicable, findings)` | `applicable` is false when the file has nothing for the rule to check, and then `findings` is empty. |
@@ -390,7 +390,7 @@ A rule class (for example `Hdr001`) subclasses one of three bases (76 use `Rule`
 A rule author writes exactly one of three hooks, and never overrides `check` in the two derived bases:
 
 | Base | A rule writes | The base supplies |
-|---|---|---|
+| --- | --- | --- |
 | `Rule` | `check(source, config)` | Nothing. For input-level rules (bytes, layout) that need no tree. |
 | `TreeRule` | `check_tree(tree, source, config)` | The parse guard: not applicable when the file does not parse. |
 | `CommandRule` | `check_command(node, name, args)` | The walk over the commands the rule names, looking through `sudo` and `env`; applicable when one is used. |
@@ -602,7 +602,7 @@ classDiagram
 ```
 
 | Thing | What it holds | Used by rules for |
-|---|---|---|
+| --- | --- | --- |
 | `SourceFile` | The bytes, and the text the parser sees (no byte-order mark, line feed (LF) line endings, invalid bytes replaced). Lines, positions, the outline, and the parse error if there is one. | Rules that read bytes or lines (PRS, FMT, LAY); every tree rule through `outline`. |
 | `Outline` | The root `script` node, every comment (with whether it stands alone), the position of every `;`, and the token list with file offsets. | Walking the tree; layout and spacing rules; telling code from data (`in_data`). |
 | `Node` | One command or compound command: `kind`, `line`, `col`, `end_line`, `parent`, redirections, whether it runs in the background, and the fields for its kind. | Nearly every rule. |
@@ -612,7 +612,7 @@ classDiagram
 Node kinds and what each carries:
 
 | Kind | Fields |
-|---|---|
+| --- | --- |
 | `script` | `body` |
 | `simple` | `assigns`, `words_` (the first is the command word), `redirs` |
 | `pipeline` | `stages`, `negated`, `op_pos` |
@@ -635,7 +635,7 @@ Three conventions apply everywhere. Lines and columns are **1-based**. Columns c
 Several rules ask the same questions. What is the real command here? Which functions are the canonical ones? What is the script's tier? One named module computes each answer. A shared fact **judges nothing**. It reports what is there, and the rules judge.
 
 | Module | The question it answers | Used by |
-|---|---|---|
+| --- | --- | --- |
 | `layout` | Where should each line be indented, and where does each statement start? | FMT-001, 002, 004, 005 |
 | `commands` | Which command does a simple command really run, looking through `sudo`, `env` and similar? | Most rule families, and `externals` and `calls` |
 | `externals`, `tables` | Which commands are not part of Bash? Which names does the standard list but not spell out as rules? | BASE, LOC, PLT, STX, REQ (externals); CFG, FUN, OBS, SEC, VER, PLT (tables) |
@@ -746,7 +746,7 @@ flowchart LR
 **What each rule does with the lists**
 
 | Rule | Reads | Decides |
-|---|---|---|
+| --- | --- | --- |
 | NAM-006 | `name_parts`, `name_words`, `SHORT_WORDS` | Each word has three or more letters or is a listed short word; no `x1` or all-digit word; no leading or trailing underscore. One finding for each function, at its definition. A single-letter name is left to NAM-004. |
 | NAM-007 | `name_words`, `VAGUE_WORDS` | The name has no listed vague word. Only whole words match. |
 | FUN-004 | `read_verb`, `direct_effects`, `local_calls`, `reached_effects` | See below. |
@@ -840,7 +840,7 @@ The JSON form carries the same facts as fields (shortened here):
 ```
 
 | Part | What it is for |
-|---|---|
+| --- | --- |
 | Header: checker, checker version, standard version, constitution version, parser, thresholds, inputs | Reproduce the run. The same header and the same inputs give the same bytes (AC1, AC10). |
 | `rulesChecked` of `rulesInStandard` | Shows that the checker ran every rule in the standard it names. |
 | Per file: `tier`, `result`, `findings`, `rulesApplied`, `rulesNotApplicable` | The verdict. It also names the rules that had something to check. A rule that was not applicable could not fail the file. |
@@ -850,7 +850,7 @@ The JSON form carries the same facts as fields (shortened here):
 ### 7.2 Exit codes and failure modes
 
 | Exit | Meaning | Raised by |
-|---|---|---|
+| --- | --- | --- |
 | 0 | Every file conforms | `cli.py`, from the verdict |
 | 1 | At least one file does not conform | `cli.py`, from the verdict |
 | 2 | Usage or input error: no files, a file outside the root or unreadable, a bad or repeated setting name, an unknown option | `InputError`, `ConfigError`, argument parsing |
@@ -859,7 +859,7 @@ The JSON form carries the same facts as fields (shortened here):
 Each way the checker can go wrong has one defined outcome, and none of them is "pass":
 
 | Situation | Outcome |
-|---|---|
+| --- | --- |
 | The script has a syntax error | Fails under PRS-001 at the error's line and column; exit 1. The rules that need a tree are not applicable. |
 | The file is not LF-terminated UTF-8 text (CRLF, byte-order mark, no final newline) | Fails under PRS-002; exit 1. Invalid UTF-8 also fails PRS-001. |
 | A named file is outside `--root`, unreadable or missing | No verdict; exit 2 and a message on standard error. |
@@ -879,7 +879,7 @@ Logging appears in two different places, and the design treats them differently.
 **Constitution P8, family OBS.** The standard requires scripts to leave a trail. The checker verifies that the *shape* of that trail is present. It does not run the script to see it.
 
 | What a script must have | Rule | Applies to |
-|---|---|---|
+| --- | --- | --- |
 | All messages through one `log LEVEL MESSAGE` function, one line each: UTC time, level, message | OBS-003 | all tiers |
 | A new log file for each run, made by `start_run_log` and held in `RUN_LOG` | OBS-001, OBS-002 | medium and large |
 | A failure trace. The `ERR` trap calls `on_error`, which logs the status, line, function and command | OBS-004 | medium and large |
@@ -905,7 +905,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 **Why.** The constitution's P8 is "every run leaves a trail". The verdict is the checker's record today, and it already lists which rules applied to a file. It does not say why a rule did not apply, and it does not tie the result to the exact bytes and rule text that produced it. Keeping the verdict is the caller's job. The trail closes those gaps for three uses:
 
 | Use | The question it answers | What in the trail answers it |
-|---|---|---|
+| --- | --- | --- |
 | **Lineage** | What produced this result? | It holds the checker, standard, constitution and parser versions, the thresholds, the hash of the rule catalogue, the SHA-256 and size of each input file, and the hash of the verdict. |
 | **Proof of behaviour** | Did every rule actually run, and what did each one do? | One record for every rule on every file, in rule order. Each one says whether the rule was applied and clean, applied with findings (how many and where), or not applicable. If not applicable, it says why. |
 | **Audit** | Can someone else check it later, without trusting me? | The trail is deterministic. Re-running the same file with the same checker must give the same trail, byte for byte, and the file hash shows which bytes were judged. |
@@ -924,7 +924,7 @@ The constitution (P8, last paragraph) is explicit. The checker writes no run log
 ```
 
 | Outcome | Meaning |
-|---|---|
+| --- | --- |
 | `clean` | The rule applied (the file had something for it to check) and found nothing. |
 | `findings` | The rule applied and found faults: how many, and the line and column of each. |
 | `not-applicable` with `outside-tier` | The rule is limited to a higher tier than this file's. |
@@ -951,7 +951,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 **When it is written, and when it is not.**
 
 | Situation | Outcome |
-|---|---|
+| --- | --- |
 | The run completes (exit 0 or 1) | The trail is written in full, then the run ends. |
 | The run ends with exit 3 (an internal error or the time limit) | No trail. What a partial trail would hold depends on how fast the machine was, so it could not be compared. The message on standard error remains. |
 | The run ends with exit 2 (usage or input error) | No trail. |
@@ -970,7 +970,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 ### 9.1 Functional requirements
 
 | ID | In plain terms | How the design meets it |
-|---|---|---|
+| --- | --- | --- |
 | F1 | Take files and settings, and run the rules | `cli.py` and `sources.py` feed the orchestrator. |
 | F2 | Rules read a tree, not text | The parser builds the tree and rules read it. Rule modules for layout, header comments, spacing and here-document ends also read raw lines, where the tree has no node. This is a known exception (section 11). |
 | F3 | A machine form and a human form | One `Verdict` object renders as JSON or text. |
@@ -985,7 +985,7 @@ The trail is a third rendering of the same `Verdict` object, so it cannot disagr
 ### 9.2 Acceptance criteria
 
 | ID | In plain terms | How it is met |
-|---|---|---|
+| --- | --- | --- |
 | AC1 | Identical output every time, on more than one system and interpreter | No source of variation. Sorted inputs and outputs. |
 | AC2 | Locale, folder, environment and clock make no difference | The checker never reads the locale, folder or environment. The only clock is the five-second limit. It gives an error and no verdict, so it cannot change one (decision 015). Paths are relative to the root. |
 | AC3 | No network, and no files outside the inputs (and, when a trail is asked for, the one named trail file) | Only the named files and the packed rule data are opened. Architecture tests ban network and process modules. The trail file is the only file ever written (section 8.3). |
@@ -1013,7 +1013,7 @@ AC19 to AC21 concern the Dockerfile checker and are outside this document.
 PRD section 17 asks for a yes or no for every file, the same every time. Its five integrity checks are met as follows.
 
 | Check | Required | How |
-|---|---|---|
+| --- | --- | --- |
 | Determinism violations | zero | Repeat-run, shuffled-order and changed-environment tests compare bytes. |
 | Network or out-of-scope file access | zero | Safety tests and the architecture test. |
 | Findings with no rule, principle or reason | zero | Completeness test on every failing sample. |
@@ -1058,7 +1058,7 @@ The checker reads files it did not write and cannot trust. A script may be an at
 ### 12.1 What could go wrong, and the defence
 
 | Threat | What it could do | Defence | Proved by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | The script is run, sourced or evaluated | Run the author's code on the checker's machine | Nothing is executed. No process, `eval`, `exec` or network module may be imported; sourced files are not followed. | `test_architecture_determinism.py`; `NothingIsRun` in `test_safety.py` (scripts that would write a file or contact a host if run) |
 | The script names a file outside the inputs | Read a secret or follow a path | Only the named files, inside `--root`, and the packed rule data are opened. | `test_safety.py`; `test_sources.py` |
 | Deep nesting | Exhaust Python's stack and crash with a traceback | The parser refuses more than 64 levels and the file fails under PRS-001 (decision 016). | `tests/test_limits.py`, on eight constructs, at and beyond the limit |
@@ -1070,7 +1070,7 @@ The checker reads files it did not write and cannot trust. A script may be an at
 ### 12.2 The two limits
 
 | Limit | Value | Behaviour at the limit | Why that behaviour |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Nesting | 64 levels of statement lists and word parts inside one another. Real scripts use fewer than 20. | A parse error, so PRS-001 fails the file at the line and column of the 65th level. | A file that deep is a file the parser cannot read, which is already what PRS-001 means. Python itself fails at about 150, so the margin is wide, and the number is fixed so every machine agrees. |
 | Time | 5 seconds of checking for each file (section 12.3 says what is and is not counted). | Exit 3, a message on standard error and no verdict. | A timeout is a fault, not a result. Reading it as a pass or a fail would make the verdict depend on how fast the machine is. |
 
@@ -1081,7 +1081,7 @@ The time limit is the single place the checker reads a clock, in `bashcheck/dead
 The five seconds is a **limit the checker enforces**, not a service-level promise that every file will be checked. Everything the design says about it is here; the other sections point to this one.
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | What is limited? | Checking one file: from the moment the orchestrator starts on that file (tier, parse, every rule) to the end of its last rule. |
 | What is not counted? | Python start-up (about 0.1 seconds), reading the files, and building and printing the verdict. The total wall-clock time can therefore pass five seconds; a run stopped at the limit has been seen to end at 5.2 seconds. |
 | Per file or per run? | Per file. Each file has its own five seconds. There is no limit on the total for a run of many files (section 12.5). |
@@ -1101,7 +1101,7 @@ The five seconds is a **limit the checker enforces**, not a service-level promis
 Measured on a development machine on 12 November 2026, from the command line, start-up included. The two large files are stress inputs kept out of the repository: one is the large reference script with 600 to 2,400 distinct functions added (each with strings and a test), the other is the reference script pasted into itself.
 
 | Input | Lines | Time | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A small script | 81 | about 0.1 seconds | verdict |
 | The large reference script | 298 | about 0.2 seconds | verdict |
 | Reference script with 600 added functions | 6,300 | 2.0 seconds | verdict |
@@ -1125,7 +1125,7 @@ The cost is now close to linear: about a third of a millisecond for each line, s
 These are known to be needed or likely. None has a design, and none is to be started without the owner asking. What the current design fixes for each is stated, so that later work does not have to undo anything.
 
 | Item | What exists | What is not decided | Constraint from the PRD and this design |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Git Bash on Windows** | `tests/portability/run-corpus.sh`, ready to run. | Whether the PLT rules behave as the standard says there. | Covered by reasoning, which the owner accepted, until a Windows machine is available. |
 | **Fix wording check** | A review step when rule texts are written. | A machine check that each fix text itself passes the standard. | The fix must itself pass the standard (section 7). |
 

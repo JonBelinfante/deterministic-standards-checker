@@ -77,7 +77,7 @@ Across interpreters and systems, the `compare` job of `markdown-test.yml` requir
 ## 4. Safety tests
 
 | What is proved | Test |
-|---|---|
+| --- | --- |
 | Nothing in a file is rendered or run; links, images and URLs are never opened or fetched (AC12, F9). | `test_safety` |
 | No file is created, changed or deleted, only the named files are read, and there is no network use (AC3). | `test_safety`, `test_architecture` |
 | A comment that names a rule or switches a linter off, in each common form, changes nothing and is a DIALECT-003 finding (F5, AC8). | `test_safety_waivers` |
@@ -90,7 +90,7 @@ Across interpreters and systems, the `compare` job of `markdown-test.yml` requir
 ## 5. Parser tests
 
 | File | What it proves |
-|---|---|
+| --- | --- |
 | `test_syntax_ascii` | The ASCII character sets and the fold of A to Z, and that no other character is folded. |
 | `test_syntax_decode` | UTF-8, the byte order mark, CR LF to LF, a lone CR kept, the first CR's place, invalid UTF-8 never raising. |
 | `test_syntax_tree` | Every node kind is built and is immutable. |
@@ -118,7 +118,7 @@ The comfort files in `testdata/comfort/` must conform (`tests/test_comfort.py`, 
 ## 9. Requirement mapping
 
 | Requirement | What it says | Test or check |
-|---|---|---|
+| --- | --- | --- |
 | F1 | Accept declared input files and run the configured rules. There is no configuration. | `test_cli`, `test_sources` |
 | F2 | Parse into a tree; rules are functions over it. FILE-001, FILE-002 and FILE-004 are the byte and text rules the PRD allows. | `test_architecture` (no `re` outside `syntax/`; rules get the tree), parser tests |
 | F3 | A structured verdict and a human-readable rendering. | `test_verdict`, `test_cli` |
@@ -184,7 +184,7 @@ Coverage and the oracle are not run in CI. `markdown-release.yml` runs `make py-
 ## 13. Test pyramid and release readiness
 
 | Level | What it proves | Where |
-|---|---|---|
+| --- | --- | --- |
 | Unit | Each module on small inputs | `test_syntax_*`, `test_outline`, `test_standard`, `test_sources`, `test_catalogue`, `test_rules_*` |
 | Rule (golden) | Each rule judges each clause | `test_golden`, `test_clauses`, `test_bytes`, `testdata/golden/` |
 | Integration | Rules run together; data and texts agree | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard_docs`, `test_import_family`, `test_cli` |

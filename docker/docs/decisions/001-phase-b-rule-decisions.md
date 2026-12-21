@@ -18,7 +18,7 @@ They were drawn from the sample corpus (`docker/corpus/`), then run over it on p
 ## Decisions
 
 | # | Decision | Why |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **Shell in `RUN` is simple or it is a script.** At most five commands, none of `if`, `for`, `while`, `until`, `case`, a function, a here-document, `eval`, `sudo` or `cd`; never a pipe into a shell. Anything more is a script held outside the Dockerfile, checked by the Bash checker; the Dockerfile only runs it. The Dockerfile checker does not call the Bash checker. | Logic belongs where it can be checked, and the two flavours stay independent. |
 | 2 | **A health check is not required** (only one that cannot fail is reported). | It fired on ten good files; `scratch` and distroless images have no shell, and orchestrators have their own probes. |
 | 3 | **`USER` must be explicit** in the final stage, even where the base image already runs as non-root. | A file cannot know what its base provides; explicit over implicit, and no list of trusted bases to maintain. |
@@ -38,7 +38,7 @@ They were drawn from the sample corpus (`docker/corpus/`), then run over it on p
 ## Considered and not made rules
 
 | Idea | Why not |
-|---|---|
+| --- | --- |
 | Every stage is used | It fires on deliberate `--target` stages (`test`, `dev`). |
 | The runtime stage carries no build toolchain | Needs judgement about what a command is for. |
 | A health check on every server image | Decision 2. |

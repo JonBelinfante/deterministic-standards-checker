@@ -41,7 +41,7 @@ With the orchestrator only. Its findings go to Jon. It never talks to the agents
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | Before judging any row of the definition of done | `dod_evidence FLAVOUR` | A row with no evidence is not done. Never rerun the commands by hand and interpret them |
 
 ## Guardrails

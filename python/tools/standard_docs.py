@@ -36,7 +36,7 @@ END = "<!-- rules:end "
 CLOSE = " -->"
 HEADER = "| ID | Rule | Why | How to fix | Principle | Profiles |"
 TABLE_HEAD = 3
-RULER = "|---|---|---|---|---|---|"
+RULER = "| --- | --- | --- | --- | --- | --- |"
 
 
 def marker(line: str, prefix: str) -> str | None:

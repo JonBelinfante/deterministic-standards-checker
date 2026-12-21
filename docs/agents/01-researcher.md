@@ -43,7 +43,7 @@ With the orchestrator only. The drafter reads its documents.
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | Each time a source is saved | `source_register add REGISTER --id ID --url URL --retrieved YYYY-MM-DD --file SAVED.txt` | Fix the entry; a source that is not registered cannot be cited |
 | Before reporting | `source_register check REGISTER` | Restore or re-register the changed copy |
 

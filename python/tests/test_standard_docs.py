@@ -19,7 +19,7 @@ from tools import import_family, standard_docs
 STANDARD = Path(import_family.STANDARD)
 HEADER = (
     "| ID | Rule | Why | How to fix | Principle | Profiles |\n"
-    "|---|---|---|---|---|---|\n"
+    "| --- | --- | --- | --- | --- | --- |\n"
 )
 DOCUMENT = (
     "Intro.\n\n<!-- rules:begin DOC -->\n" + HEADER

@@ -57,7 +57,7 @@ A fact whose answer would need another file, or a list in a rule text that is am
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity` | yes |
 

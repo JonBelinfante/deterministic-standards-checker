@@ -41,7 +41,7 @@ With the drafter through the candidate file and the report, by way of the orches
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | To get hit counts and samples for the candidates | `proxy_run --detectors FILE.py --files LIST --seed N --sample K` | A refused file is a stop and raise; never run the detectors another way |
 
 ## Guardrails

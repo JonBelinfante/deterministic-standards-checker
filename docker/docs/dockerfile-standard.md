@@ -45,7 +45,7 @@ Target platforms: Linux images. Windows images are not judged in version 1 (STRU
 If you read nothing else, read this. Each line is a requirement and the rules that check it.
 
 | A Dockerfile must | Rules |
-|---|---|
+| --- | --- |
 | Parse, be Unicode Transformation Format 8-bit (UTF-8) with line feed (LF) line endings and a final newline, start with `FROM` (or `ARG`), and use upper-case instruction keywords | STRUCT-001 to STRUCT-004 |
 | State `# syntax=docker/dockerfile:1` on line 1 when it uses BuildKit-only syntax | STRUCT-005 |
 | Not use `ONBUILD`, and not be a Windows image (version 1 judges Linux images only) | STRUCT-006, STRUCT-007 |
@@ -267,7 +267,7 @@ Ensure the file can be read, says what it needs to say first, and is a kind of D
 
 <!-- rules:begin STRUCT -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | STRUCT-001 | The file parses as a Dockerfile: every line is a known instruction, a comment, a blank line or a continuation. An unknown instruction or a broken continuation fails under this rule. | A file the parser cannot read cannot be judged, and Docker would reject it too. | Correct the instruction or the continuation at the reported line. | P1 |
 | STRUCT-002 | The file is UTF-8 with no byte-order mark, uses LF line endings and ends with a newline. | CRLF and a byte-order mark break parsing on some builders and make byte-identical output impossible. | Save the file as UTF-8 without a byte-order mark, with LF endings and a final newline. | P1, P4 |
 | STRUCT-003 | The first instruction is `FROM` or `ARG`; only parser directives, comments and blank lines may come before it. | Anything else first is invalid and hides which base the build starts from. | Start the file with `FROM` (after any `ARG` that feeds it). | P1, P2 |
@@ -283,7 +283,7 @@ Ensure every build starts from an image that is the same today and next month.
 
 <!-- rules:begin BASE -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | BASE-001 | Every `FROM` names a tag or a digest. Exempt: `scratch` and a reference to an earlier stage. | An untagged image means `latest`, which changes without notice. | Add a version tag, for example `python:3.12.4-slim-bookworm`. | P1, P2 |
 | BASE-002 | The tag is not `latest`, including when the reference comes from an `ARG` default used in `FROM`. | `latest` is whatever was published last; the same file builds different images on different days. | Name a version. | P1, P2 |
 | BASE-003 | The tag contains a version of at least major.minor (`1.27.0-alpine`, `24.04`, `bookworm-20240612-slim`), or the reference is a digest (`@sha256:...`). A channel tag with no version (`nonroot`, `stable`, `slim`) or a major-only tag fails. | A major-only or channel tag moves to a newer release under you. | Use a full version tag, or pin the digest. | P1, P2 |
@@ -296,7 +296,7 @@ Ensure multi-stage builds name their stages once and copy from what exists.
 
 <!-- rules:begin STAGE -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | STAGE-001 | Stage names are unique. (Docker build check: `DuplicateStageName`.) | A repeated name makes `COPY --from` ambiguous. | Rename one stage. | P1, P3 |
 | STAGE-002 | `COPY --from=NAME` names a stage defined earlier in the file, a stage number, or an image reference (one containing a `/` or a `:`). | A misspelt stage name is read as an image to pull, which fails or pulls the wrong thing. | Correct the stage name. | P1 |
 <!-- rules:end STAGE -->
@@ -307,7 +307,7 @@ Ensure the container does not run as root.
 
 <!-- rules:begin USER -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | USER-001 | The final stage contains a `USER` instruction. | With no `USER` the process runs as root, and nothing in the file says so. A base image may already run as another user, but the file cannot know, so it says it. | Create a user and set `USER` (a number is safest). | P1, P2 |
 | USER-002 | The last `USER` of the final stage is not `root`, `0`, or `0:...`. | A root process in the container is root on any escape. | Set a non-root user last. | P1, P7 |
 <!-- rules:end USER -->
@@ -318,7 +318,7 @@ Ensure the container starts its process directly and can be stopped.
 
 <!-- rules:begin CMD -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | CMD-001 | `CMD` and `ENTRYPOINT` use exec form (a JSON array). (Docker build check: `JSONArgsRecommended`.) | Shell form wraps the command in `/bin/sh -c`, which does not pass signals, so the container is killed rather than stopped. | Write `CMD ["program", "arg"]`. | P1 |
 | CMD-002 | The exec form does not start with `sh -c` or `bash -c`. | The wrapper has the same signal problem as shell form. | Name the program directly, or move the logic into a script and run that. | P1, P5 |
 | CMD-003 | A stage has at most one `CMD` and at most one `ENTRYPOINT`. (Docker build check: `MultipleInstructionsDisallowed`.) | Only the last counts; the others are dead lines that mislead. | Keep one. | P3 |
@@ -330,7 +330,7 @@ Ensure packages are installed in a way that is small, repeatable and cached corr
 
 <!-- rules:begin PKG -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | PKG-001 | `apt-get install` uses `--no-install-recommends`. | Recommended packages bloat the image and widen the attack surface. | Add the flag and list what you need. | P5 |
 | PKG-002 | A `RUN` that runs `apt-get install` also removes `/var/lib/apt/lists/*` in the same `RUN`. | A later `RUN` cannot shrink an earlier layer. | Chain `&& rm -rf /var/lib/apt/lists/*` onto the install. | P5 |
 | PKG-003 | `apt-get update` is in the same `RUN` as the `apt-get install` that follows it. | A cached `update` layer goes stale and the install then fails or installs old packages. | Chain `update` and `install` in one `RUN`. | P1 |
@@ -346,7 +346,7 @@ Ensure files come into the image in a way that shows exactly what is copied.
 
 <!-- rules:begin COPY -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | COPY-001 | `ADD` is used only for a local archive that should be unpacked (a source ending `.tar`, `.tar.gz`, `.tgz`, `.tar.xz`, `.tar.bz2`); everything else is `COPY`. | `ADD` does more than copy, which hides what it does. | Use `COPY`. | P2, P5 |
 | COPY-002 | No `ADD` of a URL. | The content is not pinned or verified. | Download with `curl` in a `RUN` and verify the checksum (RUN-008). | P1, P2 |
 | COPY-003 | The final stage does not copy the whole build context: no `COPY . <dest>` (a `COPY` with `--from` is not affected). | The whole context carries tests, history and secrets into the shipped image. | Copy the named directories. | P5, P7 |
@@ -358,7 +358,7 @@ Ensure the build cache is used the way it is meant to be.
 
 <!-- rules:begin LAYER -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | LAYER-001 | In a stage, the `COPY` of a dependency manifest (`requirements.txt`, `package.json`, `package-lock.json`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`) and its install command come before a `COPY` of the whole source (`COPY . ...`). | Copying sources first re-installs every dependency on each code change. | Copy the manifest, install, then copy the sources. | P5 |
 <!-- rules:end LAYER -->
 
@@ -368,7 +368,7 @@ Ensure the shell in a `RUN` stays simple (see *Simple shell*, above). A `RUN` th
 
 <!-- rules:begin RUN -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | RUN-001 | A `RUN` chains at most five commands (joined by `&&`, `;` or `\|`). | A long chain is a script written as one line. | Move it to a script. | P3, P5 |
 | RUN-002 | No `if`, `for`, `while`, `until`, `case` or function definition in a `RUN`. | Branches and loops are logic; logic belongs in a script that can be checked. | Move it to a script. | P5 |
 | RUN-003 | No here-document in a `RUN` (a `COPY` here-document is data and is not affected). | A `RUN` here-document is a script written inside the Dockerfile. | Move it to a script, or use `COPY <<EOF` for a file. | P5 |
@@ -386,7 +386,7 @@ Ensure secrets are never in the image, its history or its layers. The pattern is
 
 <!-- rules:begin SEC -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | SEC-001 | An `ENV` or `ARG` with a sensitive name (see *Sensitive name*) is reported, unless it is an `ENV` whose value is a path under `/run/secrets/`. An `ARG` with a sensitive name is always reported, with or without a value. (Docker build check: `SecretsUsedInArgOrEnv`.) | An `ENV` or `ARG` value is kept in the image history, which anyone with the image can read. | Use `RUN --mount=type=secret` at build time, and a `*_FILE` variable pointing at `/run/secrets/NAME` at run time. | P1, P7 |
 | SEC-002 | No credential in a URL (`://user:password@host`). | The URL is stored in the layer and the history. | Use a build secret or a credential helper. | P7 |
 | SEC-003 | No secrets file is copied in, in any stage: `.env`, `*.pem`, `*.key`, `id_rsa*`, `.npmrc`, `.netrc`. | A copied file stays in a layer even if a later step deletes it. | Mount it as a build secret. | P7 |
@@ -432,7 +432,7 @@ USER node
 
 <!-- rules:begin HLTH -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | HLTH-001 | A `HEALTHCHECK` does not end in `\|\| true` or `\|\| exit 0`. | A check that cannot fail tells the orchestrator nothing. | Let the command's exit code decide. | P8, P1 |
 <!-- rules:end HLTH -->
 
@@ -442,7 +442,7 @@ A health check is not required. A `scratch` or distroless image has no shell to 
 
 <!-- rules:begin LABEL -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | LABEL-001 | Every label key has at least three dot-separated parts, each a DNS label name (`org.opencontainers.image.title`). `maintainer` and `version` fail. | Namespaced keys do not collide, as for Compose labels (NAMING-002). | Use a reverse-DNS key. | P4, P6 |
 <!-- rules:end LABEL -->
 
@@ -450,7 +450,7 @@ A health check is not required. A `scratch` or distroless image has no shell to 
 
 <!-- rules:begin ENV -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | ENV-001 | `ENV` uses `KEY=value`, not the legacy `ENV KEY value`. (Docker build check: `LegacyKeyValueFormat`.) | The legacy form takes everything after the first space and breaks with several values. | Write `ENV KEY=value`. | P3, P4 |
 | ENV-002 | An `ARG` declared before the first `FROM` and used in a stage is declared again (`ARG NAME`) in that stage. (Docker build checks: `UndefinedArgInFrom`, `UndefinedVar`.) | A global `ARG` is visible only to `FROM`; in a stage it is empty. | Add `ARG NAME` in the stage. | P1, P2 |
 <!-- rules:end ENV -->
@@ -459,7 +459,7 @@ A health check is not required. A `scratch` or distroless image has no shell to 
 
 <!-- rules:begin MODE -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | MODE-001 | Nothing is made world-writable: no `chmod` with `777`, `o+w` or `a+w`, and no `COPY --chmod` with a world-write bit. | Any user in the container can then change it. | Use `755` or `644`, with the right owner. | P1 |
 <!-- rules:end MODE -->
 
@@ -467,7 +467,7 @@ A health check is not required. A `scratch` or distroless image has no shell to 
 
 <!-- rules:begin MISC -->
 | ID | Rule | Why | How to fix | Principle |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | MISC-001 | `WORKDIR` is an absolute path. (Docker build check: `WorkdirRelativePath`.) | A relative `WORKDIR` depends on the previous one. | Write the full path. | P2 |
 | MISC-002 | A `COPY` or `ADD` to a relative destination comes after a `WORKDIR` in the same stage (or in the named stage it is built from). | Files land in `/`, mixed with the system. | Set `WORKDIR` first. | P2, P3 |
 | MISC-003 | No `EXPOSE` of 22, 23 or 3389. | An administration port does not belong in an application image. | Remove it. | P1 |

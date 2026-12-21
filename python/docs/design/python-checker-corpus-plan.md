@@ -28,7 +28,7 @@ The corpus has three jobs.
 ## 2. Sets and sizes
 
 | Set | Folder | Count | Must |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Comfort reference files | `python/testdata/comfort/` | 4 to 6 | Pass every rule that applies to their profile (AC13). They are whole files that a person would write: a script, a library, a larger library and a test. |
 | Good files | `python/corpus/good/` | 24 | Pass every rule. Eight scripts, eight libraries and eight test files, each with a different job. |
 | Near-misses | `python/corpus/near-miss/` | 40 | Pass every rule. Each looks like a fault and is not, for example `CACHE_FILE = "x"`, `except (A, B):` and a 90-character line that holds only a URL. |
@@ -59,7 +59,7 @@ Each file starts with its `# python-kind:` declaration and a header comment nami
 The authored corpus carries our biases. After the build, the checker is run over real public Python files, and each finding is reviewed for a false positive or a miss.
 
 | Item | Plan |
-|---|---|
+| --- | --- |
 | Sources | Small, permissively licensed projects and the standard library's own scripts. The licence must allow copying a file into a test fixture. |
 | Record | `python/corpus/real/SOURCES.md` records the source address, the commit, the licence and the date for each file. |
 | Size | At least 30 files, spread over scripts, libraries and tests. |
