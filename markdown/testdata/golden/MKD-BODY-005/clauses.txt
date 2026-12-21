@@ -1,0 +1,23 @@
+1	A table with a blank line before and after it passes; text directly above it fails, at the header row	table-with-blank-lines	text-above-table
+2	A heading directly above a table fails, at the header row	table-with-blank-lines	heading-above-table
+3	A fenced code block directly above a table fails, at the header row	table-with-blank-lines	fence-above-table
+4	A block quote directly under a table fails, at the last row	table-with-blank-lines	block-quote-below-table
+5	A heading directly under a table fails, at the last row	table-with-blank-lines	heading-below-table
+6	A fenced code block directly under a table fails, at the last row	table-with-blank-lines	fence-below-table
+7	A list directly under a table fails, at the last row	table-with-blank-lines	list-below-table
+8	Both faults of one table are reported, the one before first	table-with-blank-lines	text-above-and-block-quote-below
+9	A table that begins the file needs no blank line before it, and one that ends the file needs none after it	table-first-in-file	text-above-table
+10	A table that ends the file needs no blank line after it	table-last-in-file	block-quote-below-table
+11	A table that follows YAML front matter begins the file	table-after-front-matter	heading-above-table
+12	A table in a list item that begins on the line of the item's marker needs no blank line before it; one that ends the item with the next item directly under it fails	table-in-list-item	list-item-below-table-in-list-item
+13	Text above a table inside a list item fails, at the header row after the item's indentation	table-in-list-item	text-above-table-in-list-item
+14	A line of a block quote that holds only its marker is blank; text above a table in a block quote fails	table-in-block-quote	text-above-table-in-block-quote
+15	Lines of only spaces and tabs are blank	blank-lines-of-spaces-and-tabs	text-above-table
+16	A line ending in CR LF is blank when nothing but white space comes before the CR	crlf-blank-lines	crlf-no-blank-line
+17	A delimiter row may hold alignment colons	table-with-blank-lines	alignment-colons
+18	Pipes at the start and end of a row are optional	table-with-blank-lines	no-pipes-at-the-edges
+19	Lines under a table up to the next blank line or block are rows, so a line of text there is no fault	row-of-text-under-table	block-quote-below-table
+20	Rows with pipes but no delimiter row are no table	pipes-with-no-delimiter-row	text-above-table
+21	A header row and a delimiter row of unequal cell counts are no table	unequal-cell-counts	text-above-table
+22	A table in the content of a fenced code block is no table	table-in-fenced-code	text-above-table
+23	A file with no table has nothing for BODY-005 to judge	no-table	text-above-table

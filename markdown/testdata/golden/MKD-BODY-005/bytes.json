@@ -1,0 +1,5 @@
+{
+  "pass/blank-lines-of-spaces-and-tabs.md": "546578742e0a200a7c2061207c0a7c202d207c0a090a546578742e0a",
+  "pass/crlf-blank-lines.md": "546578742e0d0a0d0a7c2061207c0d0a7c202d207c0d0a0d0a546578742e0d0a",
+  "fail/crlf-no-blank-line.md": "546578742e0d0a7c2061207c0d0a7c202d207c0d0a"
+}

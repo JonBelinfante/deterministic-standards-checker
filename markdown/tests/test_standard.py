@@ -39,7 +39,8 @@ def _fence() -> str:
 
 def _schemes() -> str:
     quoted = " or ".join(f"`{one}`" for one in standard.URL_SCHEMES)
-    return f"No bare URL: {quoted}, in any letter case,"
+    start = "No bare URL and no bare email address"
+    return f"{start}: {quoted}, in any letter case,"
 
 
 def _rows() -> list[tuple[str, str, str]]:

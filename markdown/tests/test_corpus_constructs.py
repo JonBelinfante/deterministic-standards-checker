@@ -25,7 +25,7 @@ TABLE_CONFORMING = (
 
 
 class TheTables(unittest.TestCase):
-    """No rule is about tables: each rule judges the cells."""
+    """One rule is about tables; the others judge the cells."""
 
     @classmethod
     def setUpClass(cls):
@@ -50,14 +50,15 @@ class TheTables(unittest.TestCase):
                 self.assertTrue(text.splitlines()[line - 1].startswith("|"))
                 self.assertIn("|---|", text)
 
-    def test_no_rule_is_about_tables(self):
-        texts = " ".join(
-            rule.text for rule in catalogue.Catalogue.load().rules
-        )
-        words = texts.lower()
-        for phrase in ("table of contents", "table of rules"):
-            words = words.replace(phrase, "")
-        self.assertNotIn("table", words)
+    def test_only_body_005_is_about_tables(self):
+        about = []
+        for rule in catalogue.Catalogue.load().rules:
+            words = rule.text.lower()
+            for phrase in ("table of contents", "table of rules"):
+                words = words.replace(phrase, "")
+            if "table" in words:
+                about.append(rule.id)
+        self.assertEqual(about, ["MKD-BODY-005"])
 
 
 TOC_CONFORMING = (
@@ -90,7 +91,7 @@ class TheTocMarkers(unittest.TestCase):
     def test_a_rules_marker_in_lower_case_is_a_finding(self):
         found = self.record["poor/rules_marker_lower_case.md"]["findings"]
         self.assertEqual(
-            found, ["MKD-DIALECT-003 5:1", "MKD-DIALECT-003 9:1"]
+            found, ["MKD-DIALECT-003 5:1", "MKD-DIALECT-003 11:1"]
         )
 
 

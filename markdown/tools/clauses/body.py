@@ -15,6 +15,8 @@ BODY_003 = "BODY-003"
 
 BODY_004 = "BODY-004"
 
+EMAIL_PASSES = "email-in-code-and-link"
+
 CLAUSES = [
     (
         BODY_001,
@@ -369,8 +371,8 @@ CLAUSES = [
     (
         BODY_004,
         0,
-        "Only `http://` and `https://` are searched: other schemes and"
-        " incomplete prefixes pass, the scheme alone fails",
+        "Only `http://` and `https://` are searched for URLs: other"
+        " schemes and incomplete prefixes pass, the scheme alone fails",
         "other-schemes",
         "scheme-alone",
     ),
@@ -381,5 +383,77 @@ CLAUSES = [
         " still a bare URL, reported at the `h` of `http` or `https`",
         "scheme-prefix-autolink",
         "scheme-prefix-bare-url",
+    ),
+    (
+        BODY_004,
+        0,
+        "A bare email address is reported at the first character of its"
+        " name; in a code span, a link, a link's text or an autolink it"
+        " is not",
+        EMAIL_PASSES,
+        "bare-email",
+    ),
+    (
+        BODY_004,
+        0,
+        "Each bare email address is its own finding, a name with dots,"
+        " a plus sign or an underscore and a domain of many labels"
+        " included",
+        EMAIL_PASSES,
+        "two-bare-emails-one-line",
+    ),
+    (
+        BODY_004,
+        0,
+        "An email address in a heading, a list item or a block quote is"
+        " text, and so is one inside emphasis or beside an image",
+        EMAIL_PASSES,
+        "bare-email-in-heading-list-and-quote",
+    ),
+    (
+        BODY_004,
+        0,
+        "A bare URL and a bare email address on one line are each"
+        " reported",
+        "email-and-url-autolinks",
+        "email-after-url",
+    ),
+    (
+        BODY_004,
+        0,
+        "The full stop that ends a sentence is not part of the domain",
+        EMAIL_PASSES,
+        "email-before-full-stop",
+    ),
+    (
+        BODY_004,
+        0,
+        "Emphasis does not hide an email address",
+        EMAIL_PASSES,
+        "emphasised-email",
+    ),
+    (
+        BODY_004,
+        0,
+        "An email address after an image is text",
+        EMAIL_PASSES,
+        "email-after-image",
+    ),
+    (
+        BODY_004,
+        0,
+        "A word that holds `://` is a URL: an `@` in it is not a second"
+        " finding",
+        EMAIL_PASSES,
+        "email-in-url",
+    ),
+    (
+        BODY_004,
+        0,
+        "Text with an `@` is not an address without a name, a domain"
+        " with a dot, labels that fit, and a last label of two or more"
+        " letters; an escaped `@` has no name",
+        "not-an-email",
+        "bare-email",
     ),
 ]

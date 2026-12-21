@@ -35,6 +35,15 @@
     ],
     "set": "failures"
   },
+  "failures/body_005_table_no_blank_lines.md": {
+    "breaks": [
+      "MKD-BODY-005"
+    ],
+    "findings": [
+      "MKD-BODY-005 4:1"
+    ],
+    "set": "failures"
+  },
   "failures/dialect_001_setext.md": {
     "breaks": [
       "MKD-DIALECT-001"
@@ -273,6 +282,11 @@
     "findings": [],
     "set": "near-miss"
   },
+  "near-miss/emails_and_tables_that_conform.md": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
   "near-miss/emphasis_at_line_start.md": {
     "breaks": [],
     "findings": [],
@@ -363,7 +377,7 @@
     ],
     "findings": [
       "MKD-DIALECT-003 5:1",
-      "MKD-DIALECT-003 9:1"
+      "MKD-DIALECT-003 11:1"
     ],
     "set": "poor"
   },

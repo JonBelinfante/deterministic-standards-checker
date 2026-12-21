@@ -1,6 +1,6 @@
 ---
 name: markdown-standard
-description: Write or change Markdown so it conforms to the house Markdown standard (17 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
+description: Write or change Markdown so it conforms to the house Markdown standard (18 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
 ---
 
 # The Markdown standard
@@ -23,17 +23,17 @@ The full text of every rule, with its reason and fix, is in `references/standard
 | FILE | UTF-8 with no byte order mark. LF only, no CR. No tab, except inside a fenced code block. No space or tab at the end of a line, and the file ends with exactly one LF. |
 | DIALECT | ATX headings only (`## Install`), never text underlined with `=` or `-`. Code is fenced with backticks, never indented and never fenced with tildes. No HTML at all, comments included. No link reference definition (`[label]: url`): write links and images inline. |
 | HEAD | The file opens with one level-1 heading and has no other. Each heading is at most one level deeper than the one before. No two sibling headings under one parent have the same text. |
-| BODY | Every fenced code block names its language (`text` for plain output). Bullets use `-`. Every image has alternative text. A URL in text is written as `<https://example.com>`, as a link, or in backticks. |
+| BODY | Every fenced code block names its language (`text` for plain output). Bullets use `-`. Every image has alternative text. A URL or an email address in text is written as `<https://example.com>` or `<name@example.com>`, as a link, or in backticks. A table has a blank line before and after it. |
 
 ## Fixing a file
 
-After writing or editing, run `bin/fix.py FILE` and then follow the `markdown-check` skill. The fixer clears the mechanical findings (line endings, trailing white space, bullets, unnamed fences, bare URLs and one-line setext headings) and lists the rest.
+After writing or editing, run `bin/fix.py FILE` and then follow the `markdown-check` skill. The fixer clears the mechanical findings (line endings, trailing white space, bullets, unnamed fences, bare URLs and email addresses, blank lines around tables and one-line setext headings) and lists the rest.
 
 ## Writing habits that keep a file conforming
 
 - Start with `# Title`, then a sentence, then `## Section` headings.
 - To break a line, end it with a backslash, not two spaces.
-- A table is allowed: the checker reads it as a paragraph, so keep its cells free of bare URLs, HTML and images with no alternative text.
+- A table is allowed, with one blank line before it and one after it (a line of text directly under a table is read as another row). Keep its cells free of bare URLs and email addresses, HTML and images with no alternative text.
 - For a note to editors, put it in the contributing guide, not in an HTML comment. The only comments allowed are the markers of a contents list, `<!-- toc -->` and `<!-- tocstop -->`, and of a generated table of rules, `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` with NAME in capital letters, each alone on a line at the start of the line.
 - Name each section for what it holds, so that two sections never share a name under one parent.
 

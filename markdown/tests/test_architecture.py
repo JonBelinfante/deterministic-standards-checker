@@ -40,6 +40,7 @@ _SYNTAX_ROWS = {
     "decode": "",
     "definitions": "labels link_targets tree",
     "fences": "cursor tree",
+    "emails": "",
     "front_matter": "",
     "html_blocks": "ascii cursor scan tree",
     "indented": "cursor tree",
@@ -49,6 +50,7 @@ _SYNTAX_ROWS = {
     "labels": "ascii scan",
     "link_targets": "scan",
     "list_items": "cursor",
+    "markers": "",
     "paragraphs": "cursor definitions setext tree",
     "parse": "containers decode front_matter inlines tree",
     "quotes": "cursor",
@@ -56,6 +58,7 @@ _SYNTAX_ROWS = {
     "scan": "",
     "setext": "cursor tree",
     "thematic": "cursor tree",
+    "tables": "tree",
     "tree": "",
 }
 SYNTAX = {f"syntax.{name}" for name in _SYNTAX_ROWS}

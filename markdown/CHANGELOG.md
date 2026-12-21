@@ -4,6 +4,15 @@
 
 Nothing yet.
 
+## 0.3.0 (21 December 2026)
+
+- The standard is version 8 (Jon, 21 December 2026, Markdown decision 018). Jon asked for the two markdownlint rules MD034 (no bare URLs) and MD058 (blank lines around tables). The URL half of MD034 was already BODY-004.
+- BODY-004 also fails a bare email address in text: a name, an `@` and a domain with a dot, reported at the first character of the name. A word that holds `://` is judged as a URL only. The text, why and fix of BODY-004 changed. Ten golden samples and nine clauses were added; no existing sample changed.
+- New rule MKD-BODY-005: a table has a blank line before it and a blank line after it, unless it begins or ends the file, or begins its list item or block quote. A table is found from the lines of a paragraph, as the GFM specification reads it: a header row and a delimiter row with the same number of cells. The parser is not changed. The markers of a generated table of rules may stand directly against a table. A missing blank line is reported once for each side, at the header row and at the last row. There are 18 rules.
+- Twenty-seven golden samples and twenty-three clauses for BODY-005, two corpus files, and tests of the table finder on the examples of the specification and of the email finder. `poor/rules_marker_lower_case.md` gained blank lines around its table, so that it breaks DIALECT-003 only. Coverage stays 100 per cent of lines and branches.
+- The markers of a table of contents and of a table of rules moved from `dialect.py` to `syntax/markers.py`, so two rules share them. DIALECT-003 behaves as before.
+- The plugin fixer writes a bare email address as an autolink, and writes the blank line above or below a table that is not inside a list item or a block quote. The fixers of blank lines are in `bin/blank_lines.py`. The skills `markdown-check` and `markdown-standard` say so.
+
 ## 0.2.0 (21 December 2026)
 
 - The standard is version 7 (Jon, 21 December 2026). New rule MKD-FILE-005: no two blank lines follow one another, except inside the content of a fenced code block (Markdown decision 017). A run of blank lines is reported once, at column 1 of its second blank line. Blank lines at the end of the file stay with FILE-004, and the lines of YAML front matter are not judged. There are 17 rules. A verdict now says "conforms to the Markdown standard, version 7". The header of `rules.json` and `rules-approved.json` changed with it.

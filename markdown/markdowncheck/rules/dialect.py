@@ -2,8 +2,9 @@
 """The DIALECT rules: the constructs outside the narrowed dialect.
 
 Each bans a kind of node that the parser finds by CommonMark's own
-conditions. There is no rule about tables: CommonMark has none, so a
-table is read as a paragraph (Markdown decision 013).
+conditions. No rule here is about tables: CommonMark has none, so the
+parser reads a table as a paragraph (Markdown decision 013). BODY-005
+finds a table in a paragraph (Markdown decision 018).
 """
 
 __all__ = [
@@ -19,14 +20,10 @@ from typing import override
 from markdowncheck.rules import base
 from markdowncheck.sources import Source
 from markdowncheck.standard import FENCE_CHARACTER
-from markdowncheck.syntax import tree
+from markdowncheck.syntax import markers, tree
 
 
 BLOCK = "an HTML block"
-TOC_MARKERS = ("<!-- toc -->", "<!-- tocstop -->")
-RULE_MARKERS = ("<!-- rules:begin ", "<!-- rules:end ")
-MARKER_CLOSE = " -->"
-NAME_LETTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ-")
 
 
 class Dialect001(base.NodeRule):
@@ -71,15 +68,6 @@ class Dialect002(base.NodeRule):
         return base.report([node] if fault else [], fault)
 
 
-def _is_rules_marker(text: str) -> bool:
-    for start in RULE_MARKERS:
-        name = text[len(start) : -len(MARKER_CLOSE)]
-        shaped = text.startswith(start) and text.endswith(MARKER_CLOSE)
-        if shaped and name and set(name) <= NAME_LETTERS:
-            return True
-    return False
-
-
 def _is_marker(node: tree.HtmlBlock) -> bool:
     """Say whether a block is a marker that the standard allows.
 
@@ -96,7 +84,7 @@ def _is_marker(node: tree.HtmlBlock) -> bool:
     if len(node.lines) != 1 or node.column != 1:
         return False
     text = node.lines[0].text
-    return text in TOC_MARKERS or _is_rules_marker(text)
+    return markers.is_marker(text)
 
 
 class Dialect003(base.NodeRule):

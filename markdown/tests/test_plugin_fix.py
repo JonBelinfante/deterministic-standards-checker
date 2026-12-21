@@ -124,6 +124,33 @@ class Fixing(Runs):
         self.assertEqual(path.read_text(encoding=ENCODING), text)
         self.assertEqual(done.returncode, 0)
 
+    def test_it_writes_a_bare_email_address_as_an_autolink(self):
+        text = "# T\n\nMail jon@example.com. Or ann+x@mail.example.org.\n"
+        path = self.write(text)
+        done = self.fix(NAME)
+        self.assertEqual(
+            path.read_text(encoding=ENCODING),
+            "# T\n\nMail <jon@example.com>. Or <ann+x@mail.example.org>.\n",
+        )
+        self.assertEqual(done.returncode, 0)
+
+    def test_it_writes_blank_lines_around_a_table(self):
+        path = self.write("# T\n| a |\n| - |\n| 1 |\n> q\n")
+        done = self.fix(NAME)
+        self.assertEqual(
+            path.read_text(encoding=ENCODING),
+            "# T\n\n| a |\n| - |\n| 1 |\n\n> q\n",
+        )
+        self.assertEqual(done.returncode, 0)
+
+    def test_it_leaves_a_table_in_a_list_item_for_a_person(self):
+        text = "# T\n\n- item\n  | a |\n  | - |\n"
+        path = self.write(text)
+        done = self.fix(NAME)
+        self.assertEqual(path.read_text(encoding=ENCODING), text)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("MKD-BODY-005", done.stdout)
+
     def test_a_possible_hard_break_is_left_and_reported(self):
         path = self.write("# T\n\none  \ntwo\n")
         done = self.fix(NAME)
