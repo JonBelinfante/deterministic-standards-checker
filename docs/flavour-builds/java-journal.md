@@ -31,3 +31,10 @@ Next: Jon decides whether Tomcat coyote is the Java 21 proxy repository, or whet
 Jon approved Tomcat (`coyote` and `catalina`) as the Java 21 proxy repository and, with it, the proposed set. The files were downloaded per the runbook, filtered by the manifest's `paths` (petclinic 30, jsoup 102, langchain4j 498, Tomcat 702 as proxy; Helidon 120 and gson 87 held back; 1,539 in `real-files.json`). A regex count (not a parse) of the proxy files found records in 23 Tomcat files, switch arrow labels in 32, switch expressions in 17, `instanceof` patterns in 93, type patterns in `case` in 3, one text block and no `var`; langchain4j has `var` and text blocks; jsoup and petclinic have none of the modern syntax. Pattern `switch`, text blocks and `var` are thin in the proxy set.
 
 Next: standard-drafter, stage draft.
+
+## 21 December 2026 — standard drafted (java-draft)
+The standard-drafter wrote `java-standard-rule-families.md` (393 lines), `java-standard-decisions.md` and `java-standard-candidates.json` (110 candidate rules in 18 families: STRUCT, LAY, NAME, IMP, TYPE, FUNC, NUM, FLOW, IDIOM, LAMBDA, CLS, ERR, IMM, OPT, API, CONC, DOC, CMT). `report_check standard-drafter` and `rules_lint java --draft --register` pass; only those three files changed. No firm addition was dropped. It deviated from the researcher on one reading: Enumeration is left off the legacy list, because Servlet, JNDI and ResourceBundle APIs return it. The report was taken from the agent's transcript, not retyped.
+
+It raised: the progress tool is refused by the hook; no real file has a `// java-kind:` line, so the proxy tester must judge each file as library (or application if it has `main`) and not judge STRUCT-003; rules likely not testable on real code (IDIOM-005, 006, 007, STRUCT-002, 003, NAME-010 and every kind-T rule); thin sources for `Objects.requireNonNullElse`, try-with-resources, streams and the kind convention; the google-java-format licence is unread; OPT-002 and LAMBDA-003 are the likeliest to flag acceptable code.
+
+Next: proxy-tester on 58 rules (seed 1, sample size 20).

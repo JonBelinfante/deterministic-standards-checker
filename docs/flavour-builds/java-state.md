@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
 **Phase:** S, the standard.
-**Next action:** start the standard-drafter (stage: draft). `java-standard-initial-thoughts.md` still says the proxy set has no Java 21 code (risk 7, decision 8); the drafter is told this is out of date.
-**Waiting on Jon:** nothing now. The standard's open decisions come when the drafter reports.
+**Next action:** proxy-tester on the 58 rules the drafter marked, then the drafter revises; then Jon approves the standard, one open decision at a time.
+**Waiting on Jon:** nothing yet. The drafter lists 27 open decisions (A1 to A7, C1 to C19 minus settled items) and 10 readings (B1 to B10), in `java/docs/design/java-standard-decisions.md`. They come after the proxy test.
 
 ## Readings
 None yet.
