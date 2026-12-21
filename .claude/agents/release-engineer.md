@@ -32,7 +32,7 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 1. Make the single-file build reproducible. After each change to the build run `gate FLAVOUR build`.
 2. Complete the test workflow (the matrix the design names, the compare job, the clean job) and write the release workflow that rebuilds on a tag and compares the checksum. Every action is pinned to a commit SHA.
 3. Bring the release tools that the scaffolder copied level with Python's, and add their targets to the flavour's Makefile, including `make py-release` with every gate the flavour has, in order.
-4. Build the Claude plugin: the two skills, the hook and the wrapper that verifies the checker's checksum, with its tests. Check that every example the skills teach conforms.
+4. Build the Claude plugin: the two skills, the hook and the wrapper that verifies the checker's checksum, with its tests. Check that every example the skills teach conforms. Write every Markdown file you create, the two `SKILL.md` files, the release documents and `docs/releasing.md` included, to the Markdown standard: read `markdown/plugin/skills/markdown-standard/SKILL.md` first, and name the language of every fence (`bash`, `json`, or `text` for plain output). Then check each one: `root=$PWD; (cd markdown && python3.12 -B -m markdowncheck check --root "$root" "$root"/PATH.md)`. Fix every finding and check again until it conforms. Never report a Markdown file that does not.
 5. Port the plugin comparison (`bash/tools/plugin_compare.py`) and run it.
 6. Write the flavour's release documents.
 7. Before you report, run `make py-release` in the flavour's folder, `python3 -B -m unittest tools.test_drift`, and the release dry run (`make release TAG=... DRY=--dry-run`).

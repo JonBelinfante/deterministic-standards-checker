@@ -17,6 +17,7 @@ The build and release phase, after the hardener. Again before each later release
 - Bring the release tools level with the other flavours, so `tools/test_drift.py` passes, and the release workflow that rebuilds on a tag and compares the checksum.
 - Assemble `make py-release` with every gate the flavour has, in order.
 - Build the Claude plugin: the two skills, the optional hook and the wrapper that verifies the checker's checksum, and its tests. Check that every example the skills teach conforms.
+- Write every Markdown file it creates (the skills, the release documents, `docs/releasing.md`) to the Markdown standard, and check each one with the Markdown checker until it conforms (21 December 2026: the built skills of four flavours had unnamed fences and doubled blank lines).
 - Port the plugin comparison (`bash/tools/plugin_compare.py`) to the flavour, and run it (AC16).
 - Write the flavour's `docs/releasing.md`, and the release pack for the first release.
 
