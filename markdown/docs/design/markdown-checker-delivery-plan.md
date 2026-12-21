@@ -168,7 +168,6 @@ From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 17 
 | `tools/complexity.py`, `tools/test_complexity.py` | No change: the shared ratchet measures only the folders it lists, and the flavour has its own on 3.12 (`make py-complexity`, Markdown decision 006); the listed line of the test is about `refactor_loop` |
 | `tools/refactor_check.py`, `tools/refactor_loop.py` | No change: Python is not listed in them either |
 | `tools/vendor_covtrace.py`, `vendor/python_code_coverage_check/` | No change: the vendored coverage tool (Repository decision 004) |
-| `survey/` | No change: a report-only survey of Python code (Repository decision 007), not a flavour |
 | `.gitleaksignore` | No change: the corpus plants no fake tokens |
 | `CITATION.cff` | No change: it names neither Python nor any later flavour |
 | `docs/prd-deterministic-standards-checker.md` | No change: not amended now (standard decision A2); Jon decides at sign-off on `markdown/docs/design/markdown-prd-amendment-draft.md` |

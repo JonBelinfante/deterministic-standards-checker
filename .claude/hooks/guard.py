@@ -99,7 +99,7 @@ STANDARD_PHASE = {
     PROXY: ((DOCS, DESIGN), ("proxy_run",)),
     ARCHITECT: ((DOCS,), ("plan_lint", "touchpoints")),
 }
-NOT_FLAVOURS = (DOCS, TOOLS, "vendor", "survey")
+NOT_FLAVOURS = (DOCS, TOOLS, "vendor")
 HIDDEN = "."
 HELD_BACK = "held-back"
 PROXY_SET = (".agent", "real-files", "proxy")
