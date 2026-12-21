@@ -1,0 +1,21 @@
+Kind: summary in the researcher's words of the LICENSE file of google/google-java-format; nothing is quoted.
+Source: https://raw.githubusercontent.com/google/google-java-format/master/LICENSE. Retrieved 2026-12-21.
+Completes google-java-format-readme, which recorded that the licence file had not been read.
+
+Structure of the file, in order
+1. A scope line: the Apache License 2.0 covers all code in the project except the script google-java-format-diff.py.
+2. The Apache License, Version 2.0 (January 2004), in full, with its appendix on how to apply it. The researcher's reading found it to be the standard text, but did not compare it word for word with the Apache Software Foundation's copy.
+3. A second scope line: the University of Illinois/NCSA Open Source License (the LLVM release licence) covers only google-java-format-diff.py.
+4. That licence: copyright 2007 to 2015, University of Illinois at Urbana-Champaign. It permits use, copying, modification and redistribution provided the copyright notice, conditions and disclaimer are kept in source and reproduced in binary distributions, and the names of the university and contributors are not used to endorse derived products without permission. No warranty.
+5. An LLVM note about third-party code, whose table lists none.
+No GPL or other copyleft licence appears in the file.
+
+What it allows, in the researcher's words
+- Apache 2.0 allows anyone to use, copy, modify and redistribute the work, including commercially, if a redistribution carries a copy of the licence, marks changed files, keeps existing notices and passes on any NOTICE file. It grants a patent licence from contributors, gives no trademark rights and no warranty.
+
+What the standard may do with it
+- Link: yes.
+- Name the tool and recommend it as the paired formatter (Jon's decision A6, which settles C18): yes; naming a tool and pointing users to it needs no licence.
+- Summarise its behaviour in our own words: yes.
+- Quote: short quotations from the project's README or documentation with attribution would be allowed by Apache 2.0, but the researcher recommends summary for consistency with the rest of the register.
+- Redistribute the tool or its code: not proposed; it would need the Apache conditions above, and the checker cannot carry it anyway (it is Java, not standard-library Python).

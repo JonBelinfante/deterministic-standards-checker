@@ -1,0 +1,18 @@
+Kind: summary in the researcher's words of Appendix A, Limited License Grant, of the Java Language Specification, Java SE 21 Edition, and of its legal notice page; nothing is quoted.
+Sources, both retrieved 2026-12-21:
+- https://docs.oracle.com/javase/specs/jls/se21/html/spec-license.html (the URL registered for this file)
+- https://docs.oracle.com/javase/specs/jls/se21/html/spec-frontmatter.html (legal notice: copyright Oracle America, 1997 to 2023; the specification is provided only under the appendix's grant)
+
+Applies to the registered sources jls21-ch3-lexical, jls21-ch7-packages, jls21-ch19-syntax and jls21-14-20-3.
+
+What the grant allows, in the researcher's words
+- Evaluation licence: Oracle grants a free, non-exclusive, non-transferable, worldwide licence, with no right to sublicense, to view, download, use and reproduce the specification for internal evaluation only. Within that it allows writing applications that run on Java SE (but do not implement the specification), discussing the specification with others, and using brief excerpts in spoken or written discussion of it, so long as the excerpts together are not a significant part of it.
+- Implementation licence: a separate grant to build and distribute an independent implementation that implements the whole specification, does not change the java, javax, com.sun or com.oracle name spaces, and passes the compatibility test kit. A style checker is not such an implementation.
+- No licence is given for any other purpose. It expressly does not allow distributing the specification to others or modifying it. No trademark rights.
+- It ends at once, without notice, on breach or use outside its scope. The specification is given as is; the reader indemnifies Oracle; Californian and US federal law govern.
+
+What the standard may do with it
+- Link: yes.
+- Cite section numbers and production names, and summarise rules in our own words: yes. Facts about the language and the names of its grammar productions are what the checker needs; the researcher's view is that this is not reproduction of the text.
+- Quote: only brief excerpts in discussion of the specification are allowed, and only under an evaluation licence whose "internal" scope sits awkwardly with a public repository. Recommended: do not quote; summarise and cite the section.
+- Copy whole sections or grammar listings into the repository: no.

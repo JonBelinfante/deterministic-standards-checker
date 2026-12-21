@@ -25,6 +25,14 @@
       "url": "https://checkstyle.org/checks/metrics/cyclomaticcomplexity.html"
     },
     {
+      "file": "java/docs/design/sources/checkstyle-cyclomatic-14.5.0.txt",
+      "id": "checkstyle-cyclomatic-14.5.0",
+      "retrieved": "2026-12-21",
+      "sha256": "f91d363e98e06045a9c2756c4c508ff23c8fbae5836dc1ea4bf809b6789e2110",
+      "size": 2137,
+      "url": "https://checkstyle.org/checks/metrics/cyclomaticcomplexity.html"
+    },
+    {
       "file": "java/docs/design/sources/checkstyle-illegaltype.txt",
       "id": "checkstyle-illegaltype",
       "retrieved": "2026-12-21",
@@ -47,6 +55,14 @@
       "sha256": "f92681d6d68113a573b8c3af5ef13b53327fc7cbfe64ab28bcf2cf340d8deeb6",
       "size": 785,
       "url": "https://checkstyle.org/checks/coding/magicnumber.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-release-notes.txt",
+      "id": "checkstyle-release-notes",
+      "retrieved": "2026-12-21",
+      "sha256": "17d8048e58546ea9ced5cae6db52505fbc282a04dd4f3d3f8f0065912a704326",
+      "size": 1351,
+      "url": "https://checkstyle.org/release-notes.html"
     },
     {
       "file": "java/docs/design/sources/endoflife-oracle-jdk.txt",
@@ -73,6 +89,14 @@
       "url": "https://api.github.com/repos/google/error-prone/license"
     },
     {
+      "file": "java/docs/design/sources/google-java-format-licence.txt",
+      "id": "google-java-format-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "d0939e31d621a39ea149e7406790b0a4caf1c87464bdef3e6f752d1fc39b1c80",
+      "size": 2329,
+      "url": "https://raw.githubusercontent.com/google/google-java-format/master/LICENSE"
+    },
+    {
       "file": "java/docs/design/sources/google-java-format-readme.txt",
       "id": "google-java-format-readme",
       "retrieved": "2026-12-21",
@@ -95,6 +119,14 @@
       "sha256": "e7bc6633a46d1347fed1743236ba6b4bb95b57c5842bb1c5b090edd279849884",
       "size": 405,
       "url": "https://api.github.com/repos/google/styleguide/license"
+    },
+    {
+      "file": "java/docs/design/sources/house-python-kind.txt",
+      "id": "house-python-kind",
+      "retrieved": "2026-12-21",
+      "sha256": "646862aef21e7d2d97f6200f234e8fd0b84ff4d275b6b11c6f68e7f655214cf2",
+      "size": 1715,
+      "url": "python/docs/python-standard.md#profile"
     },
     {
       "file": "java/docs/design/sources/javac21-man.txt",
@@ -153,12 +185,28 @@
       "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html"
     },
     {
+      "file": "java/docs/design/sources/jdk21-java-util-stream.txt",
+      "id": "jdk21-java-util-stream",
+      "retrieved": "2026-12-21",
+      "sha256": "a0644c7be92c829ddbb2ab3600bbc7f7a8026966a9fac8d2b46cdc120d259b28",
+      "size": 1940,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+    },
+    {
       "file": "java/docs/design/sources/jdk21-legacy-apis.txt",
       "id": "jdk21-legacy-apis",
       "retrieved": "2026-12-21",
       "sha256": "45a1fe9a2cc9538608d7a6e832bbfe5e2ce61744b7f3f9c6b9fb9fb7363bee7a",
       "size": 2227,
       "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-objects.txt",
+      "id": "jdk21-objects",
+      "retrieved": "2026-12-21",
+      "sha256": "455635800854824e4a27ee054335935c8f9f88be06491194f7f2c92460d64216",
+      "size": 1213,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
     },
     {
       "file": "java/docs/design/sources/jdk21-optional.txt",
@@ -169,12 +217,44 @@
       "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
     },
     {
+      "file": "java/docs/design/sources/jdk21-optional-summary.txt",
+      "id": "jdk21-optional-summary",
+      "retrieved": "2026-12-21",
+      "sha256": "b18b2bb4c9651d00223623b439545788acfb7edb054094401027ac945a1ddce4",
+      "size": 2855,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-sequencedmap.txt",
+      "id": "jdk21-sequencedmap",
+      "retrieved": "2026-12-21",
+      "sha256": "4de97fc3f0bbff66582ae5dec7b5556705cf08a6d79e6e097d829e3a7bf2708f",
+      "size": 1064,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedMap.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-sequencedset.txt",
+      "id": "jdk21-sequencedset",
+      "retrieved": "2026-12-21",
+      "sha256": "0c50d5dae82912cd7f66ba5c3c6a9924ac309aa7640c1b86ac85c172fde5f159",
+      "size": 1138,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedSet.html"
+    },
+    {
       "file": "java/docs/design/sources/jdk21-thread.txt",
       "id": "jdk21-thread",
       "retrieved": "2026-12-21",
       "sha256": "956d98356f31a7bf5cf02de6445a9470052a3b539f00d8007a97b5b671ec35bf",
       "size": 1259,
       "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-14-20-3.txt",
+      "id": "jls21-14-20-3",
+      "retrieved": "2026-12-21",
+      "sha256": "38f2f10fa3356e30e0c0670174f988e36254c5418235a8b1d8d82e19b3022859",
+      "size": 2084,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3"
     },
     {
       "file": "java/docs/design/sources/jls21-ch19-syntax.txt",
@@ -201,6 +281,22 @@
       "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html"
     },
     {
+      "file": "java/docs/design/sources/jls21-licence.txt",
+      "id": "jls21-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "56a7e12a0b8e47b56eb009bdeb48af4fe1f8aa49476d11b1155dab346ebb458f",
+      "size": 2387,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/spec-license.html"
+    },
+    {
+      "file": "java/docs/design/sources/oracle-docs-legal-notice.txt",
+      "id": "oracle-docs-legal-notice",
+      "retrieved": "2026-12-21",
+      "sha256": "b104e83c856ea99a00723c9a930db24abcb5585c21e16c189f4c8a0ac9b4621e",
+      "size": 3343,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/legal/copyright.html"
+    },
+    {
       "file": "java/docs/design/sources/oracle-language-changes-25.txt",
       "id": "oracle-language-changes-25",
       "retrieved": "2026-12-21",
@@ -223,6 +319,14 @@
       "sha256": "6282a86052c4bd83317970e6afca09121fd59993219a2ac341060e33e3d046f2",
       "size": 1495,
       "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methodreferences.html"
+    },
+    {
+      "file": "java/docs/design/sources/pep-263.txt",
+      "id": "pep-263",
+      "retrieved": "2026-12-21",
+      "sha256": "da3fc583b6eb127b11b469dc4dd8fe1980c146063910a8008b7ee16386b1d2c5",
+      "size": 1001,
+      "url": "https://peps.python.org/pep-0263/"
     },
     {
       "file": "java/docs/design/sources/pmd-java-bestpractices.txt",
@@ -263,6 +367,14 @@
       "sha256": "5e095e9fb642d3806ec874117ea944fb3c9e8ad12fa5d3330364c5bfffb87a09",
       "size": 710,
       "url": "https://api.github.com/repos/pmd/pmd/license"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-licence-file.txt",
+      "id": "pmd-licence-file",
+      "retrieved": "2026-12-21",
+      "sha256": "7592c22eebdf6f3ec7cc4aeee7128d6b6eadee004b4c6b36d8df012c42a41089",
+      "size": 2284,
+      "url": "https://raw.githubusercontent.com/pmd/pmd/main/LICENSE"
     },
     {
       "file": "java/docs/design/sources/python312-language-services.txt",

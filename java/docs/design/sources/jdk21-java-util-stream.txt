@@ -1,0 +1,11 @@
+Kind: summary in the researcher's words of the java.util.stream package page in the Java SE 21 API documentation; nothing is quoted. Type and method names are given because they are identifiers.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html. Retrieved 2026-12-21.
+
+- The package supports functional-style operations, such as map and reduce, over streams of elements, typically drawn from collections.
+- Stream is the central type, with IntStream, LongStream and DoubleStream for primitive values. A stream holds no elements of its own, does not change its source, may be unbounded and can be used only once.
+- A pipeline has a source (a collection, an array, a generator, an I/O channel), any number of lazy intermediate operations (filter, map; some stateful, such as distinct and sorted) and one terminal operation (forEach, reduce, collect) that runs it.
+- Collector packages a mutable reduction; Collectors supplies ready-made ones that can be combined, such as groupingBy with a downstream collector.
+- Behavioural parameters (the lambdas passed in) should be stateless and should not interfere with the source: changing a non-concurrent source while the pipeline runs can give exceptions or wrong results. Side effects are discouraged; forEach and peek work only through side effects and need care, and a reduction is preferred to a mutable accumulator.
+- The page's own example replaces a forEach that adds to a list with filter followed by toList(), Stream.toList being available at Java 21.
+- Consequence noted by the researcher: this is the JDK's own guidance for the loop-to-stream shape in IDIOM-009 (Jon's decision B9): a loop that only adds each mapped or filtered element maps to map or filter followed by toList.
+- Footer: copyright Oracle, 1993 to 2025, use subject to licence terms and the documentation redistribution policy (source oracle-docs-legal-notice).

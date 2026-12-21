@@ -1,0 +1,10 @@
+Kind: summary in the researcher's words of Checkstyle's release notes page and of GitHub's release record for the tag checkstyle-14.5.0; nothing is quoted.
+Sources, both retrieved 2026-12-21:
+- https://checkstyle.org/release-notes.html (the URL registered for this file; https://checkstyle.org/releasenotes.html redirects to it)
+- https://api.github.com/repos/checkstyle/checkstyle/releases/tags/checkstyle-14.5.0
+
+- The three newest releases listed: 14.5.0 dated 29 November 2026, 14.4.0 dated 31 October 2026, 14.3.0 dated 27 September 2026.
+- GitHub's record for the tag checkstyle-14.5.0: created and published on 29 November 2026, not a draft, not a pre-release.
+- The 14.4.0 notes list a fix to CyclomaticComplexityCheck: its internal counters were not reset at the start of each file, so a value could carry over from one file to the next. The 14.5.0 and 14.3.0 notes do not mention the check.
+- Consequence noted by the researcher: the check's behaviour has changed between recent releases, which is why naming the version the standard is built to matters. The CyclomaticComplexity page (source checkstyle-cyclomatic-14.5.0) carries the label 14.5.0 but a published date of 6 November 2026, before this release date.
+- Only the first part of the release notes page (about 100,000 of 186,000 characters) was read; it holds the newest releases.

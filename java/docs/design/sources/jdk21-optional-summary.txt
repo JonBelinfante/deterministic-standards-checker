@@ -1,0 +1,32 @@
+Kind: summary in the researcher's words of the java.util.Optional page in the Java SE 21 API documentation; nothing is quoted. Method names are given because they are identifiers.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html. Retrieved 2026-12-21.
+Replaces jdk21-optional, which quoted the page.
+
+What Optional is for
+- Optional is a container that either holds one non-null value or is empty.
+- The page's API note says its main intended use is as the return type of a method, where the method needs a way to say there is no result and returning null would be likely to cause mistakes.
+- The same note says a variable whose type is Optional should never itself hold null; it should always refer to an Optional object.
+- The page says nothing explicit about fields or method parameters. A rule against Optional in fields or parameters (OPT-001) rests on the return-type intent above, read as a limit; that reading is the house's, not the page's.
+
+Value-based class
+- Optional is value-based: equal instances should be treated as interchangeable, identity comparison carries no meaning, and instances should not be used for synchronisation.
+- The note on empty() advises against testing for emptiness by comparing with == or != against Optional.empty(), since the empty instance is not guaranteed to be unique; isEmpty() or isPresent() should be used.
+
+Factory methods
+- empty(): an Optional with no value.
+- of(value): wraps a value that must not be null; null gives NullPointerException.
+- ofNullable(value): wraps the value, or gives an empty Optional when the value is null. This is the bridge from a nullable reference to an Optional.
+
+Default and alternative methods
+- orElse(other): the value if present, otherwise other (which may be null).
+- orElseGet(supplier): the value if present, otherwise the supplier's result; the supplier runs only when there is no value.
+- orElseThrow() (since Java 10): the value, or NoSuchElementException when empty; the page prefers it to get(), which behaves the same.
+- orElseThrow(exceptionSupplier): the value, or the exception the supplier makes.
+- or(supplier) (since Java 9): this Optional if it has a value, otherwise the Optional the supplier gives.
+
+Other methods
+- isPresent(); isEmpty() (since Java 11); ifPresent(action); ifPresentOrElse(action, emptyAction) (since Java 9).
+- map(function): applies the function to the value and wraps the result as ofNullable would, so a null result gives an empty Optional. flatMap(function) is for functions that already return an Optional. filter(predicate) keeps the value only if it matches.
+- stream() (since Java 9): a stream of the one value, or an empty stream.
+
+Footer: copyright Oracle, 1993 to 2025, use subject to licence terms and the documentation redistribution policy (source oracle-docs-legal-notice).

@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the java.util.Objects page in the Java SE 21 API documentation; nothing is quoted. Method names and signatures are given because they are identifiers.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html. Retrieved 2026-12-21.
+
+- Objects is a final class of static helper methods for working with object references and for checking conditions before an operation.
+- requireNonNullElse(T obj, T defaultObj), since Java 9: gives back obj when it is not null, otherwise defaultObj. It throws NullPointerException when both are null, so the default must itself be non-null.
+- requireNonNullElseGet(T obj, Supplier<? extends T> supplier), since Java 9: the same, but the default is produced by the supplier only when obj is null.
+- Consequence noted by the researcher: Objects.requireNonNullElse(x, d) is the JDK's one-call replacement for the ternary x != null ? x : d, available at the Java 21 baseline (relevant to OPT-003, Jon's decision C13).
+- Footer: copyright Oracle, 1993 to 2025, with use subject to the Java SE 21 specification licence terms and the documentation redistribution policy (see source oracle-docs-legal-notice).

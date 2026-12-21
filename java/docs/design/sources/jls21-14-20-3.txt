@@ -1,0 +1,11 @@
+Kind: summary in the researcher's words of section 14.20.3 (try-with-resources) of the Java Language Specification, Java SE 21 Edition; nothing is quoted. Grammar production names are given because they are identifiers.
+Source: https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html (section 14.20.3, with 14.20.3.1 and 14.20.3.2). Retrieved 2026-12-21.
+
+- Grammar: the productions are TryWithResourcesStatement, ResourceSpecification, ResourceList, Resource and VariableAccess. The statement is the keyword try, a parenthesised list of resources separated by semicolons (a trailing semicolon is allowed), a block, then optional catch clauses and an optional finally clause. A resource is either a local variable declaration or a reference to an existing variable by name or field access.
+- A resource's type must be a subtype of AutoCloseable, or the program does not compile.
+- A declared resource is implicitly final. An existing variable used as a resource must be final or effectively final and definitely assigned before the statement.
+- Resources are initialised left to right and closed automatically in reverse order after the block. A null resource is not closed. A failure to close one resource does not stop the others being closed; an exception from closing is attached as a suppressed exception to one already thrown.
+- 14.20.3.1, basic form: no catch and no finally. The section defines its meaning by translation into an ordinary try with a finally that closes the resource.
+- 14.20.3.2, extended form: at least one catch or a finally. It means a basic try-with-resources nested inside an ordinary try that carries those clauses, so a catch can handle a failure to open or close a resource, and every resource is closed before the finally runs.
+- Consequence noted by the researcher: the syntax is fixed and parseable from the grammar alone; whether a type is AutoCloseable is not decidable from one file without type information, except for JDK types known by name.
+- Licence: the specification is under Oracle's Limited License Grant (source jls21-licence).

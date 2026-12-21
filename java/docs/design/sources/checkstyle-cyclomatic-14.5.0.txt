@@ -1,0 +1,21 @@
+Kind: summary in the researcher's words of Checkstyle's CyclomaticComplexity page, as published with the version label 14.5.0; nothing is quoted. Token names are given because they are identifiers, not prose.
+Source: https://checkstyle.org/checks/metrics/cyclomaticcomplexity.html. Retrieved 2026-12-21.
+Supersedes for the version question: checkstyle-cyclomatic (same URL, same day), which did not record a version.
+
+Version
+- The page header gives the version as 14.5.0 and a "Last Published" date of 2026-11-06.
+- The check has existed since Checkstyle 3.2.
+- Uncertainty: the release notes (source checkstyle-release-notes) and GitHub's release record date 14.5.0 to 29 November 2026, after the page's published date. The page was therefore built before the release it names, perhaps from a snapshot of the 14.5.0 development line. The researcher cannot confirm that the page's text is identical to the released 14.5.0 behaviour; the label on the page is 14.5.0 and no other number appears on it.
+
+Default token list (what is counted, one decision point each)
+- LITERAL_WHILE, LITERAL_DO, LITERAL_FOR, LITERAL_IF, LITERAL_SWITCH, LITERAL_CASE, LITERAL_CATCH, QUESTION (the ternary), LAND (&&), LOR (||), LITERAL_WHEN (a when guard on a case label).
+- Consequences the researcher draws from the list: the switch keyword adds one on top of its case labels; LITERAL_DEFAULT is not in the list, so a default label adds nothing; else, try, finally, break and continue add nothing.
+
+Other defaults
+- max: 10.
+- switchBlockAsSingleDecisionPoint: false (so each case counts, not the switch block as one).
+- The value is the number of decision points plus one, for each method, constructor, static initialiser and instance initialiser.
+
+Not settled by the page
+- How a case label with several constants (case A, B ->) counts: the page counts the LITERAL_CASE token, which the researcher reads as one per case label, not one per constant. Jon's decision B1 already says a multi-constant case counts once.
+- Whether a lambda's decision points are counted in the enclosing method: the page does not say. Jon's decision B1 already says they are.
