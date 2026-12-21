@@ -9,7 +9,7 @@ Status: run on 30 November 2026, as the decision A5 requires. A proxy rule is ke
 ## Results
 
 | Rule | Hits (Bash, Compose, stdlib) | Verdict | Reason |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | DATA-002 | 0, 0, 7 | **Keep** | Every hit is a class that only copies its arguments. |
 | FLOW-003 | 18, 10, 129 | **Keep** | The hits read are all comprehensions in waiting. The rule only fires on a one-statement body, optionally under one `if`. |
 | FLOW-004 | 1, 0, 28 | **Keep** | The chains read (`base64`, `difflib`, `nodes.py`) are all a `match` in waiting. |

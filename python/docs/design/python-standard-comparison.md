@@ -5,7 +5,7 @@ Status: first comparison, 29 November 2026, of the draft in `python-standard-rul
 ## Sources
 
 | Source | How it was read | Caveats |
-|---|---|---|
+| --- | --- | --- |
 | Ruff rule list, <https://docs.astral.sh/ruff/rules/> | Read in full on 29 November 2026. The newest version named on the page is 0.17.5. | Ruff's `PL` codes are its port of pylint, so pylint is covered through them and was not read separately. |
 | Google Python Style Guide, <https://google.github.io/styleguide/pyguide.html> | Read on 29 November 2026. Sections 1 to 3.12 were read verbatim. | Sections 3.13 to 3.19 and Part 4 came from a summary and are marked [S]. They should be re-read before anything rests on them. |
 | PEP 8, <https://peps.python.org/pep-0008/>, and PEP 257, <https://peps.python.org/pep-0257/> | Read in full and verbatim on 29 November 2026 | Section 5 below. PEP 20 was not read. |
@@ -25,7 +25,7 @@ Status: first comparison, 29 November 2026, of the draft in `python-standard-rul
 "Same" means the source matches the draft. "Looser" means it flags less. "Partial" means it is related but covers less. A dash means the source is silent.
 
 | Draft | Ruff | Google | Verdict |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | STRUCT-003 main guard | none | 3.17 agrees | Keep (house rule) |
 | HDR-001 shebang | EXE001 to EXE005 | 3.7 agrees | Keep the text form only. EXE001 and EXE002 read the file's mode bit, which is not text. |
 | HDR-005 suppression comments | PGH003, PGH004 (blanket only) | Allows `pylint: disable` | Keep, stricter (F5) |
@@ -147,7 +147,7 @@ These are deliberate, because there are no waivers. Each needs a sentence of rat
 ## 3. Decisions the comparison raises
 
 | # | Question | Recommendation |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Line length 80 (Google), 79 (PEP 8) or 88 (Black, ruff) | **88.** The formatter that will be used defaults to it, and an 80-column rule would fight it. |
 | 2 | TODO names a person (ruff TD002) or only a ticket (Google 3.12) | **Ticket only:** `# TODO(ABC-123): text`. A ticket outlives a person and is easy to check. |
 | 3 | Import modules only, not names (Google 2.2) | **Do not adopt.** PEP 8 and most of the community use `from x import y`, so it would fail most existing code. |
@@ -165,7 +165,7 @@ These are deliberate, because there are no waivers. Each needs a sentence of rat
 Each of these can be decided from one file. "Ruff" means a stable ruff rule exists; "Google" cites its section.
 
 | Proposed family | Rule | Source |
-|---|---|---|
+| --- | --- | --- |
 | LAY | No semicolons; one statement per line | Google 3.1, 3.14 [S] |
 | LAY | No backslash line continuation | Google 3.2 |
 | LAY | No redundant parentheses (`if (x):`, `return (x)`) | Google 3.3 |
@@ -205,7 +205,7 @@ The Google rules on blank lines, spaces inside brackets and alignment are left t
 **Where they differ from the draft.**
 
 | Topic | PEP 8 or PEP 257 | Draft |
-|---|---|---|
+| --- | --- | --- |
 | Line length | 79 for code, 72 for comments and docstrings. A team may agree on up to 99, with comments still wrapped at 72 | 88 for everything |
 | `from x import a, b` | Explicitly allowed | IMP-005 as written forbids it |
 | Relative imports | Explicit relative imports are "an acceptable alternative" | Banned |

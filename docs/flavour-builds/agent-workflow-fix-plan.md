@@ -27,7 +27,7 @@
 `tools/agent_tools/roles.json`, one entry per role:
 
 | Field | Used by |
-|---|---|
+| --- | --- |
 | `gates` (and the order to run them) | `brief` (default `--gate`), `takeback` |
 | `report_schema` | `report_check`, the agent's last step |
 | `tools` (step, command) | the generated "Tool map" in the agent definition, the audit in 3.5 |
@@ -91,7 +91,7 @@ One committed tool, replacing `.agent/takeback.py`:
 ## 4. Work, in order
 
 | # | Fix | Needs | Tests and done when | Effort |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1 | `roles.json`, and `gate` refusing unknown gates | none | each existing role loads; `gate markdown run` exits 2 with the valid list | S |
 | 2 | Guard: verb matching (item 11) | none | table of about 40 commands; the two blocked in B-4 and B-5 now pass; every outward command still refuses | S to M |
 | 3 | Brief by path: guard rule, `brief --extra`, one-line launch, setup check | 1, 2 | a worktree agent reads its brief and cannot read the next file; `brief` output has no shared boilerplate | S |
@@ -118,7 +118,7 @@ Method: decide with data, from `.agent/metrics.jsonl` and the numbers already kn
 What is known now:
 
 | Finding | Size or cost | Proposed action |
-|---|---|---|
+| --- | --- | --- |
 | Definitions are small (450 to 830 words each) | 14 roles | Size is not the problem; duplication and breadth are |
 | Two copies of each definition (`docs/agents/` and `.claude/agents/`) | 24,000 words in all | One source (item 4) |
 | `release-engineer` does six jobs: build, CI, release tools, plugin, plugin comparison, release documents | 28 to 79 thousand tokens a run when split by task | Split into `build-engineer` (build, workflows), `plugin-builder` (plugin, hook, comparison) and the documents to the orchestrator or a `docs-writer`; the release tools stop being agent work once item 7 lands |
@@ -136,7 +136,7 @@ Deliverable: `docs/agents/reuse-map.md`, a table of every shared section and whi
 This section is Markdown-specific by nature; it is the first real run of the flavour-neutral tools. Step 3 ports `plugin_compare.py` as a shared tool that takes the flavour from `flavours.json`, so the next flavour does not port it again. Done by the orchestrator and the new tools, in this order. Steps marked **Jon** wait for Jon.
 
 | # | Step | Who |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Decide the standard's version number (1 or 2), whether YAML front matter stays a fault, and sign off the definition of done | **Jon** |
 | 2 | If the version is 2, update the standard, `rules.json` header and the changelog together, with `rules_lint`, `standard_docs --check` and `make py-docs` | orchestrator |
 | 3 | Port `bash/tools/plugin_compare.py` to Markdown (the release-engineer definition asks for it; B-5 left it out) and run it | `plugin-builder`, or the orchestrator |

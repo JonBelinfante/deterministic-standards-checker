@@ -7,7 +7,7 @@ The harness imports the standard's runtime library. So `runtime.sh` (a copy of `
 Run it on each supported platform with that platform's own tools. Results (12 November 2026 unless a row says otherwise, 33 checks; the first three were 27 checks on 6 November before `whole-script-proof.sh` was added):
 
 | Platform | Bash | Result |
-|---|---|---|
+| --- | --- | --- |
 | macOS 27.0.1 (arm64), system tools only | 5.3.20 (Homebrew) | 33 passed |
 | Alpine (Docker, aarch64, BusyBox, musl) | 5.2.37 | 33 passed |
 | Alpine (Docker, aarch64, BusyBox, musl) | 4.4.23, the baseline until decision 020 (13 November 2026) moved it to 5.0 | 33 passed |

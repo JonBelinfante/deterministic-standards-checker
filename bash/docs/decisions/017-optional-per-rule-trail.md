@@ -31,7 +31,7 @@ The owner wants an optional durable per-rule trail, for **lineage** (what produc
 ## Amendments (approved and made 12 November 2026)
 
 | Document | Change | Status |
-|---|---|---|
+| --- | --- | --- |
 | PRD section 9 | New requirement F11: on request, write the trail to the one file the caller names; otherwise write nothing | Made (v1.5) |
 | PRD section 10 | The trail holds no time, host, user, environment value or absolute path. | Made (v1.5) |
 | PRD section 11 (verdict contract) | The optional trail is described: its contents, its lineage and when it is written. It never changes the verdict or the exit code. | Made (v1.5) |

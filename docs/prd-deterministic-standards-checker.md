@@ -91,7 +91,7 @@ What is missing is a single authority for "is this written to our standard?" It 
 ## 3. Beneficiaries
 
 | Beneficiary | What they gain |
-|---|---|
+| --- | --- |
 | Developers and engineering leaders | One house standard enforced consistently, with reasons they can teach and defend. Reviews spend time on design, not on style. |
 | AI agents writing code | A fast, objective check in their own loop. They iterate to zero failures instead of guessing what a reviewer wants. |
 | Reviewers | Mechanical conformance is already settled, so review attention goes to judgment. |
@@ -205,7 +205,7 @@ The constitution is a versioned document. Its version is a plain incrementing in
 ## 9. Functional requirements
 
 | ID | Requirement |
-|---|---|
+| --- | --- |
 | F1 | Accept a declared set of input files and a configuration, and run the configured rules. |
 | F2 | Parse input into a syntax tree; rules are pure functions over that tree, not regex over text. |
 | F3 | Emit a structured verdict (section 11) and a human-readable rendering of the same findings. |
@@ -380,7 +380,7 @@ There is no baseline, trend tracking, target-setting or reporting. The benefits 
 These show that the checker itself meets its requirements. Section 16 covers them through its acceptance criteria.
 
 | Check | How verified | Required |
-|---|---|---|
+| --- | --- | --- |
 | Determinism violations | Cross-machine, cross-run golden comparison in CI | Zero |
 | Network or out-of-scope file access by the checker | Traced test runs | Zero |
 | Unexplained findings (no rule ID, principle or reason) | Automated check on every release | Zero |
@@ -390,7 +390,7 @@ These show that the checker itself meets its requirements. Section 16 covers the
 ## 18. Decisions taken
 
 | Decision | Detail |
-|---|---|
+| --- | --- |
 | Two verdict results only | Pass or fail. No "cannot determine". Unparseable input fails under its own rule. Nothing is executed, so nothing is unknowable. |
 | Closed world for referenced files | Sourced or included files are not followed. The way a `source` statement is written can still be a rule. |
 | Compose `build:` references | Out of scope for v1. Each checker sees only the files it is given. |

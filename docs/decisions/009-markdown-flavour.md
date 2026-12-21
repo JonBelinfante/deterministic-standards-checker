@@ -24,7 +24,7 @@ Status: **agreed by Jon, 18 December 2026, and applied as the Product Requiremen
 ## PRD changes
 
 | PRD place | Change |
-|---|---|
+| --- | --- |
 | Header and amendment notes | Version 1.8, decided 18 December 2026. |
 | Section 1 | The later flavours add Markdown. For the Markdown flavour, "code" means the Markdown source of a document. |
 | Section 8 | Six independent binaries, adding Markdown. The Markdown checker needs Python 3.12 or later. |

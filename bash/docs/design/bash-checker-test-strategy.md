@@ -62,7 +62,7 @@ The weakest link is step 3, because a person decides what the clauses are. The s
 ## 3. Levels of testing
 
 | Level | What it proves | Where |
-|---|---|---|
+| --- | --- | --- |
 | Clause | One part of one rule behaves as its text says. | `testdata/golden/BSH-<ID>/pass`, `fail`, `clauses.txt` |
 | Rule | A rule class handles edge cases, applicability and positions. | `tests/rules/test_<family>.py` |
 | Shared fact | The parser, layout, tier and header facts are right. | `tests/outline/`, `tests/test_foundations.py` |
@@ -115,7 +115,7 @@ flowchart LR
 ### 4.3 What each kind of sample must show
 
 | Kind | Must show |
-|---|---|
+| --- | --- |
 | Positive | The rule reports nothing. It may be **not applicable** (nothing for it to check) or **applicable and clean**. |
 | Negative | The rule reports exactly the recorded positions, and nothing more. |
 | Boundary | Values on either side of a threshold, for example a line of exactly 100 and of 101 characters. |
@@ -127,7 +127,7 @@ Golden samples are fragments of scripts. A positive result means only that **the
 ### 4.4 What the suite enforces about the proof
 
 | Check | Test |
-|---|---|
+| --- | --- |
 | Every rule has a class and a catalogue entry. | `test_registry.py`, `test_catalogue.py` |
 | Every rule has at least one positive and one negative sample (AC6). | `test_golden.py::EveryRuleHasPassAndFailCases` |
 | Every positive sample records no finding, and every negative sample records some. | the same class |
@@ -145,7 +145,7 @@ A rule's behaviour changes only by amending its text, with the owner's approval 
 ### 5.1 Why rule results add up to a script result
 
 | Property needed | How it is guaranteed | Test |
-|---|---|---|
+| --- | --- | --- |
 | Every rule runs on every file. | The orchestrator has no skip other than "not applicable." | `test_orchestrator.py` |
 | One rule cannot stop or alter another. | Rules cannot import each other or read each other's results. | `test_architecture.py::test_rules_do_not_depend_on_each_other` |
 | A failure in one rule does not hide others. | The orchestrator collects all findings. | `test_orchestrator.py` |
@@ -174,7 +174,7 @@ Thirteen rules are limited to the medium or large tier (OBS-001, 002, 004, 005 a
 Status: **A** automated, **D** documented check run by hand, **N** not yet.
 
 | AC | Criterion in brief | How it is tested | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Identical bytes on repeat, with shuffled files, on two systems and interpreters | `SameBytes` repeat and order tests; continuous integration (CI) with Python 3.9 on Ubuntu and macOS (`main` and on demand); Python 3.9 to 3.14 by hand (decision 013); the build compared twice | A, and D |
 | AC2 | Unchanged under other locale, folder, environment, host, time | `SameBytes`: working directory, root spelling, locale, time zone, hash seed | A |
 | AC3 | No network; no file outside the inputs (and the one named trail file) | `NothingIsRun`: only declared files are opened. There is no network, and no process is started. `test_architecture_determinism.py` bans the modules. | A |
@@ -202,7 +202,7 @@ AC19 to AC21 belong to the Dockerfile checker.
 ### Product integrity checks (PRD section 17)
 
 | Check | Required | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | Determinism violations | zero | AC1 and AC2 tests |
 | Network or out-of-scope file access | zero | AC3 tests |
 | Findings without rule, principle or reason | zero | `EveryFindingIsComplete` |
@@ -216,7 +216,7 @@ The constitution is satisfied in two ways. **The standard's rules express each p
 ### 7.1 Rules express the principles
 
 | Principle | Rules citing it | Mainly in families | Evidence |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P1 Fail predictably | 63 | ERR, SEC, FLO, ARR, CLI | Rule-level positive and negative cases; reference script has strict mode and traps |
 | P2 Explicit over implicit | 24 | QUO, ARR, REQ, CFG | The same; negative cases for each undeclared or implicit form |
 | P3 Readable by the next person | 38 | LAY, FMT, CLI, FLO, UNU | The same; layout cases check exact positions |
@@ -239,7 +239,7 @@ A rule may cite more than one principle, so the counts overlap.
 The constitution says a rule belongs only if five things hold. Each has a check.
 
 | Condition | Check |
-|---|---|
+| --- | --- |
 | It cites its principle. | `test_catalogue.py` |
 | It states why. | `test_catalogue.py` requires a reason |
 | It says how to fix, where a fix exists. | `test_catalogue.py` requires a fix |
@@ -251,7 +251,7 @@ The fix wording must itself pass the standard. That is checked at rule review an
 ### 7.3 The checker obeys the principles that apply to it
 
 | Principle | What it means for the checker | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | P1 Fail predictably | An internal fault is loud (exit 3). Unparseable input fails. No "cannot determine" | `test_cli.py`; `tests/rules/test_prs.py` |
 | P2 Explicit over implicit | The caller names the files and the root. The tool never guesses a file type. A script declares its own kind. | `test_cli.py`; HDR-002 cases |
 | P3 Readable by the next person | One class per rule, named modules, comments for maintainers | `code-quality-review.md` (review, not automated) |
@@ -266,7 +266,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 ## 8. Other tests the strategy relies on
 
 | Test | Purpose |
-|---|---|
+| --- | --- |
 | Parser cases against `shfmt` (`tools/parse_cases.py`, `test_parse_cases.py`) | The parser reads constructs as a mature parser does, and every difference is explained. |
 | Names and effects (`tests/test_names_and_effects.py`) | The two shared-fact modules behind NAM-006, NAM-007 and FUN-004: the word lists, the words of a name, what a function visibly does, and a **drift guard** that the lists equal the words printed in the rule texts (decision 018) |
 | The repository's own scripts (`tests/test_repo_scripts.py`) | Every shell file outside the golden samples (reference scripts, reformatted copies, canonical blocks, the portability harness, parser inputs) is clean under NAM-006, NAM-007 and FUN-004. The portability harness is also held to the whole standard (`ThePortabilityHarnessIsWrittenToTheStandard`): it had 354 findings and was converted on 12 November 2026 |
@@ -284,7 +284,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 **A clock the test controls.** A test that waited five real seconds would be slow, and its result would depend on the machine. The thing under test is a comparison, "has more than five seconds passed since this file started". The tests therefore give the deadline scripted readings of the clock, and they prove the comparison exactly. The real clock is used in one place only (below).
 
 | What must be true | How it is proved |
-|---|---|
+| --- | --- |
 | A file under the limit gets its verdict, unaffected by the clock. | `FakeClock` with small steps; the same bytes on repeat runs are covered by `SameBytes` |
 | Exactly five seconds is allowed, and just over is not. | `TheDeadline`: scripted readings of 0 and 5, then 0 and 5.001 |
 | Over the limit gives no verdict, exit 3, a message naming the file and "5 seconds", and nothing on standard output. | A command-line test that replaces `time.monotonic` with readings ten seconds apart |
@@ -315,7 +315,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 **Intent.** The trail is worth having only if it can be trusted. The tests prove four things. The trail is **complete**, so no rule execution is missing. It is **true**, so it says what the verdict says. It is **deterministic**, so it can be compared and audited. It is **harmless**, so asking for it changes nothing else. The tests also use the trail as evidence about the checker. That evidence is the point of keeping it: it proves behaviour.
 
 | Property | What must be true | How it is proved |
-|---|---|---|
+| --- | --- | --- |
 | **Complete** | For every file there is exactly one `file` record and exactly one `rule` record for each of the 177 rules, in ID order, each rule once. | Run the checker with a trail on each golden sample and each comfort script; count and order the records |
 | **True** | The trail and the verdict agree: the rules with outcome `findings` or `clean` are exactly `rulesApplied`, those `not-applicable` are exactly `rulesNotApplicable`, and the finding counts and positions are equal | Parse both outputs of one run and compare them rule by rule |
 | **Reasons are right** | A tier-limited rule on a small file says `outside-tier`; a tree rule on a file that does not parse says `no-tree`; a rule with nothing to check says `nothing-to-check`. The three are never confused. | One sample for each reason, taken from the existing golden and tier cases |
@@ -352,7 +352,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 **Intent.** These rules can go wrong in a way most rules cannot: not by missing a fault, but by reporting a good name. A rule that flags `extension_of` or `check_directory` would be worse than none. Each of the 177 rules must pass the reference scripts (AC13). A writer who is wrongly refused loses trust in the standard. So the tests look at false positives first, then at missed faults, then at drift between the text and the code.
 
 | What must be true | How it is proved |
-|---|---|
+| --- | --- |
 | Every part of each text has a case that passes it and a case that fails it. | The golden samples: 7 clauses for NAM-006, 5 for NAM-007 and 11 for FUN-004, each pair named in `clauses.txt` (decision 010) |
 | The edges are exact | Unit tests check the boundary. Three letters pass and two fail. Each of the fifteen short words passes, and other two-letter words fail. `sha256` passes and `x1` fails. Each of the sixteen vague words is reported, and `utilities` is not. Each of the thirteen read verbs counts, and `checkout_files` does not. |
 | The reference scripts and the converted `pg-replication` scripts still conform | The comfort corpus run (AC13) and a run over the converted project; neither changed |
@@ -376,7 +376,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 **Intent.** The change moves the standard's own functions out of each script. The tests show three things. The checker judges the new shapes correctly. The checker has not started to follow, read or trust any file it is not given. A script that imports `runtime.sh` behaves like one that carries the functions.
 
 | Level | What was added or changed |
-|---|---|
+| --- | --- |
 | Clause | A passing and a failing sample for every new and amended clause: LIB-003 (10 clauses), LIB-004 (1) and LIB-005 (8); and for the amended rules BAN-013 (4 new), OBS-001 (rewritten), REQ-002, REQ-004 (rewritten), ERR-004, ERR-005, HDR-004, STX-004, TIR-002, OBS-002, ERR-007, ARR-003, UNU-001, CFG-005, STX-101, STX-103 and FLO-006. Amended clauses are in the v2 tables (`tools/clauses/`); the new rules are in `v6_01_runtime_library.py`. |
 | Rule | `tests/rules/test_lib.py` has a class each for LIB-003, LIB-004 and LIB-005 and one for the other rules' view of an import. LIB-004 keys on the file name, which a golden sample shares. So the golden pair is the one `runtime.sh` in `pass/` and in `fail/`. Its other cases (another folder, comments and blank lines, another name, a changed line, a missing function, an extra line, the wrong kind, the exemptions in other rules) are rule tests with an explicit path. `tests/rules/test_ban.py`, `test_obs.py`, `test_req.py` and `test_err.py` cover BAN-013, OBS-001, REQ-004 and ERR-004. |
 | Whole file | `testdata/comfort/` holds the libraries `runtime.sh` and `interactive.sh` and the six reference scripts: `hello.sh` (small) keeps its own `log` and `die`; the other five import `runtime.sh`, and `clear-cache.sh` is the interactive one. All pass every rule (`make py-run`), and `runtime.sh` is checked in the same run. The example in the standard stays self-contained and still passes. The repository's own scripts (`tools/release.py`, `tests/portability/run-corpus.sh`) carry the blocks themselves and pass too. |
@@ -397,7 +397,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 **Intent.** The checker can only check the text of `runtime.sh` and the call in each script (PRD F9). What the log holds when a script really runs is shown by running real scripts, with the same method as section 8.4: a small script that imports `runtime.sh`, run under Bash 5.0 or later.
 
 | Level | What is tested |
-|---|---|
+| --- | --- |
 | Behaviour: the file | The name ends in `.log` and holds the script name, a UTC stamp and the process ID. Two runs make two files. The file is private (mode 600). The directory is `RUN_LOG_DIR`. No `.XXXXXX` file is left behind. |
 | Behaviour: the trace | The first lines name the process, user, host, directory and script path. The options are listed by name with a count of the other arguments. A value given as `--token SECRET` appears nowhere in the log, and a positional argument does not either. |
 | Behaviour: the end | A normal run, `die` and a failing command each end with `finished with status N after S seconds` as the last line. The path line appears on standard error. The temporary files and directories of the run are gone, and the log is kept. A failure while removing a temporary path is logged as a WARN and the ending is still written. A failure before `start_run_log` removes the temporary files and writes nothing else. |
@@ -415,7 +415,7 @@ The constitution version is stamped in every verdict, and a test checks it (`tes
 ### 8.6 Testing the crash sweep, rule failure, cleanup rules, interactive scripts and the report layout (decisions 028 to 031)
 
 | Test | What it proves |
-|---|---|
+| --- | --- |
 | The crash sweep (`tests/test_crash_sweep.py`) | Every rule runs, with a full header, on a walk through every ordered pair of 37 statement kinds (each followed once by each kind) at the top level, in a function body and in an `if` body, and none raises (F4). It was added after BSH-ERR-004 crashed on a `mktemp` followed by a compound statement. |
 | Rule failure (`tests/test_orchestrator.py`, `test_cli.py`, `test_trail.py`) | A rule forced to raise gives `incomplete`, exit 3, the failure on standard error, no trail, and the other rules' findings are still reported (decision 028). |
 | Temporary files (`tests/test_temporary_cleanup.py`, the ERR-004 and SEC-001 goldens) | An addition in a subshell, a substitution, a pipeline or a background job is reported; an `unset` or reset is reported; `mktemp -u` is reported (decision 029). |

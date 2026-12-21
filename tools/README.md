@@ -3,7 +3,7 @@
 Repeated work, written once, so it is run instead of being generated each time. The list below is the index: if a task is here, use the script. Each is Python, standard library only, and refuses on anything ambiguous rather than guessing. Run from the repository root.
 
 | Script | Use it to | Example |
-|---|---|---|
+| --- | --- | --- |
 | [edit_text.py](edit_text.py) | Replace exact text in a file; refuses when the text is missing or appears more than once (`--all` overrides); a JavaScript Object Notation (JSON) batch is all-or-nothing | `python3 tools/edit_text.py README.md "old" "new"` · `python3 tools/edit_text.py FILE --json pairs.json` |
 | [t.py](t.py) | Run a flavour's tests and print only the failing tests, their first error line, and the summary; `--coverage` also runs the line and branch gates (not for Bash). The `python` and `markdown` flavours run on Python 3.12 | `python3 tools/t.py bash` · `python3 tools/t.py docker-compose --coverage` · `python3 tools/t.py python` · `python3 tools/t.py markdown` |
 | [ship.py](ship.py) | From a feature branch: commit, push, open or reuse the pull request, wait for its checks, and with `--merge` squash-merge and return to main | `python3 tools/ship.py -m "Title" --all --merge` |

@@ -41,7 +41,7 @@ A deterministic checker judges whether a Markdown file is written to the house s
 ## 2. Decisions taken
 
 | Decision | Detail |
-|---|---|
+| --- | --- |
 | The standard | 16 rules in 4 families, version 6 (version 1 had 17; DIALECT-005 was deleted in version 3). The choices behind them are A1 to A10, B1 to B13 and C1 to C15 in [markdown-standard-decisions.md](markdown-standard-decisions.md). |
 | Python 3.12 or later | Standard decision A3, by Jon. Markdown decision 006. |
 | Independent of the other flavours | Its own copy of every module. It never imports `bashcheck`, `composecheck`, `dockerfilecheck` or `pythoncheck`. |
@@ -74,7 +74,7 @@ The module design is Python's. Each module has one job, and the layers form a on
 ### 4.1 Components and their single responsibility
 
 | Component | Module | Its one job | It must not |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Syntax | `syntax/` (`ascii`, `decode`, `tree`, `blocks`, `containers`, `inlines`, `parse`) | Turn bytes into text flags and a document tree, or into the `encoding` error | Know any rule; render anything; use Unicode data |
 | Source | `sources.py` | Hold one file's path, bytes, text, lines and parse result. It reads the input files. | Judge anything |
 | Shared facts | 4.5 | Answer one question each | Judge anything |
@@ -96,7 +96,7 @@ The skeleton is copied from the Python flavour by `new_flavour`. Five of its fil
 Every rule is a class with a `rule_id` and one hook. The base owns `check`, which is final. `check` returns not applicable for a file that is not UTF-8, unless the rule sets `judges_unparsed` (FILE-001 and FILE-002 only); it then calls the hook (Markdown decision 003).
 
 | Base | A rule writes | The base supplies | Rules |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `Rule` | `check_source(source) -> Outcome` | The encoding guard | FILE-001, FILE-002, FILE-004 |
 | `TreeRule` | `check_tree(document, source) -> Outcome` | The guard, and the document | FILE-003, HEAD-001 to HEAD-004 |
 | `NodeRule` | `check_node(node, parents, source) -> Outcome` | The guard, and a walk without recursion over the nodes of the kinds in `node_types`, blocks and inlines, in document order | DIALECT-001 to DIALECT-005, BODY-001 to BODY-004 |
@@ -143,7 +143,7 @@ Of the 16 rules, 3 are `Rule`, 5 are `TreeRule` and 8 are `NodeRule`.
 ### 4.5 Shared facts, and the layering
 
 | Module | The question it answers |
-|---|---|
+| --- | --- |
 | `standard` | Which lists do the rule texts quote: the URL schemes `http://` and `https://`, heading levels 1 to 6, the bullet marker `-`, the fence character, the cells of a delimiter row? |
 | `outline` | What are the document's headings, in order, with level, heading text as written, position and parent heading (4.6)? |
 
@@ -269,7 +269,7 @@ sequenceDiagram
 Stages decide order only. The stage of each rule is in `docs/rules-approved.json` and is copied unchanged into `data/rules.json` by `tools/import_family.py`. Stages differ inside a family, so they are listed by rule:
 
 | Stage | Rules |
-|---|---|
+| --- | --- |
 | 1. Input | FILE-001, FILE-002, FILE-004 |
 | 2. Format | FILE-003, DIALECT-001, DIALECT-002, DIALECT-004, DIALECT-005 |
 | 3. Structure | HEAD-001, HEAD-002, HEAD-003, HEAD-004, BODY-001, BODY-002 |
@@ -289,7 +289,7 @@ flowchart TD
 `parse.parse` is the only entry point. It never raises for any bytes.
 
 | State of the file | Document | What is judged |
-|---|---|---|
+| --- | --- | --- |
 | UTF-8, with or without a byte order mark | yes | Every rule. The byte order mark is removed and reported by FILE-001 only. |
 | Not UTF-8 | no | FILE-001 and FILE-002 only (A7, Markdown decision 005) |
 
@@ -347,7 +347,7 @@ The JSON form has a `header` (`checker`, `checkerVersion`, `constitutionVersion`
 ## 7. Exit codes and failure modes
 
 | Situation | Outcome |
-|---|---|
+| --- | --- |
 | The bytes are not UTF-8. | FILE-001 at 1:1, FILE-002 judged on the bytes, no other rule. Exit 1. |
 | A byte order mark, or a CR. | FILE-001 or FILE-002, exit 1. Every other rule judges the file as if the mark were absent and each CR LF were LF. |
 | An empty file, or one of blank lines only. | HEAD-001 fails at 1:1 (C11); FILE-004 passes an empty file. Exit 1. |
@@ -368,7 +368,7 @@ The same standard, input and checker version give byte-identical output on Pytho
 ## 8a. Hostile and large input
 
 | Threat | Defence | Proved by |
-|---|---|---|
+| --- | --- | --- |
 | The file is rendered, run or evaluated. | Nothing is executed or rendered; the parser reads text. | `tests/test_architecture.py`, `tests/test_safety.py` |
 | A link, image or include points elsewhere. | Only the named files are read; no link or image path is opened, no URL fetched. | `tests/test_safety.py` |
 | A comment that switches a rule off, such as `<!-- markdownlint-disable -->`. | DIALECT-003 reports it; nothing honours it (F5). | `tests/test_safety.py` |
@@ -398,7 +398,7 @@ AC14 is not applicable: the Markdown standard judges Markdown, and the checker i
 ## 11. Decisions that this design depends on
 
 | Point | State | Where |
-|---|---|---|
+| --- | --- | --- |
 | The rules, A1 to A10, B1 to B13, C1 to C15 | Approved by Jon, 17 December 2026 | `markdown-standard.md`, `markdown-standard-decisions.md` |
 | The PRD | Not amended; the build rests on the draft | A2, `markdown-prd-amendment-draft.md` |
 | Own parser, no Unicode data | Proposed | Markdown decision 001 |

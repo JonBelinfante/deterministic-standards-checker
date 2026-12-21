@@ -27,7 +27,7 @@ The corpus is written from the [standard](../markdown-standard.md) alone, by the
 ## 2. Sets and sizes
 
 | Set | Folder | Count | Must |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Comfort reference files | `markdown/testdata/comfort/` | 2 | Pass every rule (AC13). The first is the standard's "What good looks like" example, word for word. |
 | Good | `markdown/corpus/good/` | 4 | Pass every rule: a tool's README, a user guide, a changelog and an issue template written to the standard (templates are in scope, A10). |
 | Near-miss | `markdown/corpus/near-miss/` | 13 | Pass every rule. Each looks like a fault of one rule and is not. |
@@ -79,7 +79,7 @@ The corpus is written from the [standard](../markdown-standard.md) alone, by the
 Near-misses, each with the rule it guards:
 
 | File | Guards | Why it passes |
-|---|---|---|
+| --- | --- | --- |
 | `tab_in_fenced_code.md` | FILE-003 | A Makefile in a `make` fence, with its tabs |
 | `backslash_line_break.md` | FILE-004 | A hard line break written as a backslash |
 | `thematic_break_after_blank_line.md` | DIALECT-001 | `---` after a blank line is a thematic break, not a setext underline |

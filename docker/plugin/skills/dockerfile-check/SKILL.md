@@ -33,7 +33,7 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 ## Common fixes
 
 | Finding | Fix |
-|---|---|
+| --- | --- |
 | SEC-001 on `ENV DB_PASSWORD=...` or `ARG NPM_TOKEN` | Build time: `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci`, and add `# syntax=docker/dockerfile:1` on line 1. Run time: `ENV DB_PASSWORD_FILE=/run/secrets/db-password` and have the program read the file. Ask first: it changes how the secret is supplied. |
 | SEC-002, SEC-005 | Remove the user and password from the URL or command line; pass the path of a secret file, or use a build secret mount. |
 | SEC-003 | Do not `COPY` the secrets file; mount it as a build secret. Add it to `.dockerignore`. |

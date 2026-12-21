@@ -64,7 +64,7 @@ Target platforms: Linux, macOS, Windows (Git Bash), and containers (Docker). Bas
 If you read nothing else, read this. Each line is a requirement and the rules that check it. How much of the template a script carries depends on its size (see *Script tiers* below). A requirement marked *medium and up* is not asked of a small script.
 
 | An executable must | Rules |
-|---|---|
+| --- | --- |
 | Start with `#!/usr/bin/env bash`, then a header of five lines in this order: kind, `Purpose`, `Usage`, `Requires` (every external command, alphabetical), `Exit codes` | HDR-001 to HDR-004, REQ-001 |
 | Turn on strict mode first (`set -Eeuo pipefail`), then check the Bash version, then `shopt -s inherit_errexit` | ERR-001, VER-002, OPT-001, OPT-003 |
 | Take its settings from the environment, in one block, with defaults; check required ones in `check_environment` | CFG-002, CFG-007 |
@@ -424,7 +424,7 @@ The example is also a permanent golden case. Every release must pass it with zer
 ### Where each rule family shows up
 
 | Family | Where | What it shows |
-|---|---|---|
+| --- | --- | --- |
 | HDR, REQ | Header block | Declared kind, purpose, usage, `Requires:` list and exit codes, in order. `main` calls `require_commands` with exactly the same list (REQ-004). |
 | CLI | `main`, `usage`, `die`, `log` | `-h`/`--help`, a `while`/`case` parser with `--`, unknown-option and unexpected-argument branches, option value check, exit codes 0/1/2, `exit` only in `die`, `>&2` only in `log`. |
 | VER, OPT, LOC | Top of file | `set -Eeuo pipefail`, the version guard, `shopt -s inherit_errexit`, `export LC_COLLATE=C`. |
@@ -474,7 +474,7 @@ Identifiers (IDs) are `BSH-<family>-<number>`, where the family is a three-lette
 **Rule family codes.**
 
 | Code | Family | What it covers |
-|---|---|---|
+| --- | --- | --- |
 | PRS | Input | Whether the file can be read at all: it parses, is 8-bit Unicode Transformation Format (UTF-8) with line feed (LF) line endings, and ends with a newline. |
 | HDR | Header | The shebang and the header comment block: script kind, purpose, usage and the other declared fields. |
 | TIR | Script tiers | Small, medium or large, worked out from the script's own size and features, and the boilerplate each tier must carry. |
@@ -490,7 +490,7 @@ Identifiers (IDs) are `BSH-<family>-<number>`, where the family is a three-lette
 | PLT | Platforms | Staying portable across Linux, macOS, Git Bash and containers. |
 | QUO | Quoting | Quoting and bracing of expansions, and `"$@"` instead of `$*`. |
 | BAN | Banned constructs | Constructs the standard does not allow, such as `eval`, backticks and `[ ]`. |
-| PIP | Pipelines and chains | Pipeline layout, `&&`/`||` chains and `xargs`. |
+| PIP | Pipelines and chains | Pipeline layout, `&&`/`\|\|` chains and `xargs`. |
 | FLO | Control flow | `if`, `case` and loops: branch limits, mandatory `else` and default branches. |
 | ARR | Arrays | Declaring, filling and expanding arrays safely. |
 | FUN | Functions | Parameters, naming and shape of functions, and that a name starting with a read verb does not delete, stop a process or run unseen code. |
@@ -509,7 +509,7 @@ Identifiers (IDs) are `BSH-<family>-<number>`, where the family is a three-lette
 **Report order.** Findings are reported in four fixed stages, then by file and position, so the output order is always the same. The stages decide order only, never whether a rule runs.
 
 | Stage | Rules |
-|---|---|
+| --- | --- |
 | 1. Input | PRS-001, PRS-002, HDR-001, HDR-002 |
 | 2. Format | FMT, WSP, LAY-001 to LAY-004, LAY-011 |
 | 3. Structure | TIR, ERR, the rest of HDR, REQ, CLI, RUN, OBS, LIB, INT, STX |
@@ -528,7 +528,7 @@ Boilerplate is in proportion to a script's size and need. Every executable has a
 **Size** is the number of lines of the script's own code: non-blank, non-comment lines, not counting the template. The template is the shebang, the version guard, the `set`, `shopt` and `export` lines, the template constants (`SCRIPT_NAME`, `RUN_LOG`, `RUN_LOG_DIR`, `INTEGER_PATTERN`), the state declarations, the canonical functions (`log`, `die`, `on_error`, `start_run_log`, `end_run_log`, `cleanup`, `require_commands`, `require_integer`, `usage`), the two traps and `main "$@"`. File length is not used, because a 20-line file couldn't hold even the mandatory header and version guard.
 
 | Tier | Own code | What it carries |
-|---|---|---|
+| --- | --- | --- |
 | Small | up to `max_small_lines` (20) | One log file per script, appended on every run. Failures reported by `die` only. Arguments: `-h` and one positional value. No temporary files, traps or options that take a value. |
 | Medium | up to `max_medium_lines` (99) | A new log file for each run, ending with the final status. A failure trace (the ERR trap). A cleanup trap for temporary files. The full option parser. |
 | Large | 100 or more | Everything in medium, plus `require_commands` at the start of `main` and a log line at the start of each work function. |
@@ -539,7 +539,7 @@ Rules that apply to some tiers only are marked in their rows: **Medium and large
 
 <!-- rules:begin PRS -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | PRS-001 | The file must parse under the checker's own parser, read to the end with every opener closed. This is not a claim that Bash accepts it. An empty body (`then`, `else`, `do`, `{ }`, `( )`, `[[ ]]`, `(( ))`) does not parse. Unparseable input fails under this rule. | No other rule can judge a file that can't be read. Failing it keeps the answer a plain yes or no instead of "unknown". | Correct the syntax error at the reported position. `bash -n file` finds it. | P2 | A |
 | PRS-002 | UTF-8, no byte-order mark, LF line endings, and the file ends with a newline. | A carriage return on the shebang line makes the interpreter name `bash\r`, which fails on Linux and in Git Bash. Mixed endings and missing final newlines also create noisy diffs. One form gives the same bytes everywhere. | Save the file as UTF-8 with LF line endings and no byte-order mark, ending with a newline. | P4 | F |
 <!-- rules:end PRS -->
@@ -548,7 +548,7 @@ Rules that apply to some tiers only are marked in their rows: **Medium and large
 
 <!-- rules:begin HDR -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | HDR-001 | An executable's first line is exactly `#!/usr/bin/env bash`. A library (a file whose header declares `script-kind: library`) has no shebang. | `env bash` finds Bash wherever it is installed, instead of assuming `/bin/bash`. A library is never run directly, and a shebang wrongly suggests it can be. | Make line 1 exactly `#!/usr/bin/env bash` for an executable, or remove the shebang from a library. | P4 | F |
 | HDR-002 | The header comment block declares `# script-kind: executable` or `# script-kind: library`. The header is the first block of comment lines before any statement, after the shebang. The checker never infers the kind (F7); a file is a library only if it says so. | Whether a file is run or sourced decides which rules apply. Guessing from content is unreliable, so the file says. | Add `# script-kind: executable` or `# script-kind: library` to the header block. | P2 | F |
 | HDR-003 | The header has a `# Purpose:` line. | A reader should learn what a script is for without reading the body. | Add a `# Purpose:` line with one sentence saying what the script is for. | P3 | F |
@@ -560,7 +560,7 @@ Rules that apply to some tiers only are marked in their rows: **Medium and large
 
 <!-- rules:begin TIR -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | TIR-001 | A script's tier is worked out from its content: **large** if its own code is more than `max_medium_lines`; otherwise **medium** if its own code is more than `max_small_lines` or TIR-002 applies; otherwise **small**. Own code is the non-blank, non-comment lines outside the template (the version guard, the `set`, `shopt` and `export` lines, `SCRIPT_NAME`, `RUN_LOG`, `RUN_LOG_DIR`, `INTEGER_PATTERN`, the canonical functions found by name, the two traps and `main "$@"`). A library has no tier. A script carries the template functions of its tier (STX-004); this rule reports them missing when the size gives the tier. | Structure should follow a script's size and risk. Because the checker decides the tier from the content, two reviewers can't disagree about which template applies, and no one can pick a lighter tier by declaring it. | If a requirement of the tier is missing, add that part from the reference text. If the tier is higher than you want, shorten the script or remove what triggers it. | P4, P2 | F |
 | TIR-002 | A script that uses `mktemp`, a `trap`, or an option that takes a value, or that declares `# Interactive: yes` (INT-001), is at least medium. An option takes a value when its branch of the argument `case` in `main` reads `${2}` or runs `shift 2`. When such a script lacks the medium template functions, the finding is at the construct that makes it medium. | Temporary files need cleanup, options with values need the full parser and its checks, and a script that waits for a person needs the signal traps that end it cleanly. The small template has neither. | Use the medium template. | P1 | F |
 | TIR-003 | A small script uses the small log: `readonly RUN_LOG="${RUN_LOG_DIR}/${SCRIPT_NAME}.log"` and the small form of `log`, which appends to that file. | Even the smallest script leaves a record of what it did, without the machinery for a new file per run. | Replace the logging block with the small form from the reference text. | P8 | F |
@@ -573,7 +573,7 @@ An "external command" is anything that isn't a Bash builtin or keyword, or a fun
 
 <!-- rules:begin REQ -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | REQ-001 | The header has a `# Requires:` line listing every external command, space-separated, in alphabetical (byte) order without repeats, or `none`. | A reader, an installer or a container build can see what the script needs at a glance, instead of finding out when it fails on a machine without the tool. | Add `# Requires:` listing every external command, alphabetically, or `none`. | P2, P3 | F |
 | REQ-002 | Every external command the script runs is listed. An external command is the command word of a simple command, anywhere in the file, that is not a shell keyword, a Bash 5.0 builtin, a function defined in the file or a call into an imported library (`stem::function`, where stem is the library's file name without `.sh`, hyphens written as underscores; LIB-001). In a library, a call to another library's `stem::function`, and a call to `log`, `die` or another function of the runtime library, is not an external command (LIB-003 asks the library to declare the first kind; the importing script supplies the second). Wrappers (`sudo`, `doas`, `env`, `command`, `exec`, `nohup`, `nice`, `time`, `builtin`) are looked through. Names that appear only as arguments (`find -exec rm`, `xargs rm`, `command -v tool`) and text inside `trap` strings are not counted. | An unlisted command is a hidden dependency that fails on the one machine that lacks it. | Add the missing command to `# Requires:`, in alphabetical position. | P2, P6 | F |
 | REQ-003 | Every listed command is used: run as described in REQ-002, or named after `-exec`, `-execdir`, `-ok` or `-okdir` of `find`, or after `xargs`. Listing a command that is used only that way is allowed. | Stale entries mislead the reader and send installers after tools nobody needs. | Remove the unused command from `# Requires:` and from the `require_commands` call. | P3 | F |
@@ -584,7 +584,7 @@ An "external command" is anything that isn't a Bash builtin or keyword, or a fun
 
 <!-- rules:begin CLI -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | CLI-001 | `main` handles `-h` and `--help` with a branch `-h \| --help)` whose body is `usage` followed by `return 0` in the loop form (CLI-002). In the small form (TIR-004), which ends after the `case`, the body is `usage` alone. | Every script answers "how do I use you?" the same way, with no side effects. | Add a `-h \| --help)` branch to the argument `case` that calls `usage` and returns 0 (in the small form, calls `usage` alone). | P4 | F |
 | CLI-002 | **Medium and large.** Arguments are parsed in `main` with `while (( $# > 0 )); do case "${1}" in ... esac; done`, the `case` being the only statement of the loop. No `getopts`. | `getopts` can't handle long options. One parser shape means readers recognise it in every script. | Move argument parsing into `main` as a `while (( $# > 0 ))` loop around a `case "${1}" in`, laid out as in the reference text, and remove `getopts`. | P4, P3 | F |
 | CLI-003 | **Medium and large.** The `case` has branches for `-h \| --help`, `--` (shift, then break), `-*` (unknown option) and `*` (unexpected argument). The last two call `die 2`. | Input the script doesn't understand is rejected loudly, never ignored. | Add the missing branches: `-h \| --help)`, `--)`, `-*)` and `*)`, with the last two calling `die 2`. | P1 | F |
@@ -602,7 +602,7 @@ Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer 
 
 <!-- rules:begin RUN -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | VER-001 | No syntax, builtin option, special variable or `shopt` introduced after Bash 5.0, from a pinned table: the variables `SRANDOM`, `BASH_MONOSECONDS`, `BASH_TRAPSIG` and `GLOBSORT`; the transforms `${var@U}`, `@u`, `@L`, `@K` and `@k`; `wait -p`, `local -I`, `declare -I`, `trap -P`, `ulimit -R`, `source -p` (or `. -p`) and `read -E`; and the `shopt` names added in Bash 5.1 to 5.3 (`array_expand_once`, `patsub_replacement`, `varredir_close`, `globskipdots`, `noexpand_translation` and `bash_source_fullpath`). The Bash 5.0 additions (`EPOCHSECONDS`, `EPOCHREALTIME`, `BASH_ARGV0`, `wait -f`, and the shopts `localvar_inherit`, `localvar_unset`, `progcomp_alias` and `assoc_expand_once`) are allowed. | A script that claims 5.0 but uses 5.1 or later features fails on the older machines it says it supports. | Replace the construct with one available in Bash 5.0. The finding names the alternative where one exists. | P1, P6 | A |
 | VER-002 | The first command after `set -Eeuo pipefail` is the canonical version guard (comments between them are ignored). | `#!/usr/bin/env bash` on a Mac finds Bash 3.2, which would fail half-way with confusing errors. The guard stops at once and says why. | Paste the canonical version guard straight after `set -Eeuo pipefail`. | P1 | F |
 | OPT-001 | `set` appears once, as `set -Eeuo pipefail`. Any other `set` (`-x`, `-f`, `-v`, `-n`, `-a`, `-C`, `+o ...`, `set --`) fails. | `-x` prints every command, including secrets. The others change how every later line behaves, invisibly. | Remove the extra `set` option. Use `printf` to debug instead of `set -x`, and arrays instead of `set --`. | P1, P5 | A |
@@ -616,7 +616,7 @@ Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer 
 
 <!-- rules:begin ERR -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | ERR-001 | An executable's first statement is exactly `set -Eeuo pipefail`. | `-e`: a failed command stops the script. `-u`: a mistyped variable is an error, not an empty string. `pipefail`: a failure inside a pipeline is not hidden. `-E`: the ERR trap works inside functions, so failures are traced wherever they happen. One exact form, placed first, means nothing runs unprotected. | Make `set -Eeuo pipefail` the first command after the header. | P1 | F |
 | ERR-002 | No `set +e`, `set +u` (alone or in a bundle such as `set +eu`) or `set +o pipefail` (also `+o errexit` and `+o nounset`) anywhere. | Switching strict mode off part-way quietly removes the protection for everything after it. | Delete the `set +...` line. If a command may fail, test it with `if`. | P1 | A |
 | ERR-003 | Declare and assign separately when assigning from a command substitution (`local x; x="$(cmd)"`). `local`, `declare`, `typeset`, `readonly` and `export` with a command substitution in the value fail. | `local x="$(cmd)"` reports the exit status of `local`, not of `cmd`, so a failing command is hidden even under `set -e`. | Split it into `local x` and then `x="$(cmd)"`. | P1 | A |
@@ -636,7 +636,7 @@ Baseline Bash 5.0 (decision 020). macOS ships 3.2, so Mac users install a newer 
 
 <!-- rules:begin OBS -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | OBS-001 | **Medium and large.** `main` calls `start_run_log` first. It creates a new file in `RUN_LOG_DIR` (an optional environment value that defaults to the temporary directory): `mktemp` makes `SCRIPT-UTCSTAMP-PID.XXXXXX` (private, mode 600) and `mv` renames it to `SCRIPT-UTCSTAMP-PID.log`, so the name ends in `.log` and says which process made it. The first lines say which execution this is: the process, the user and host, the directory and the script path, and the names of the options (only the names: the word after an option and every positional argument are counted, never written). Every run produces one, including `--help` and usage errors. The call is `start_run_log "$@"`, the first statement after the `local` lines, before the arguments are read, and `start_run_log` is the canonical function. It checks that `date`, `id`, `mktemp` and `mv` exist before it uses them. | When something fails later, there is a record of exactly that run, and it can be traced back to the process, the user, the host and the command that made it. A file per run keeps runs apart. Writing only option names keeps secrets out of the log (OBS-007). | Copy `start_run_log` from the reference text, call it as `start_run_log "$@"` as the first statement in `main` after the `local` lines, and add `RUN_LOG_DIR` to the environment block. | P8 | F |
 | OBS-002 | **Medium and large.** `RUN_LOG` is declared at the top as `declare RUN_LOG=''` and assigned only inside `start_run_log`. It is the only mutable top-level scalar (other top-level variables are NAM-002's). | Every `log` call needs the path. One named place avoids passing it through every function. | Declare `declare RUN_LOG=''` at the top and assign it only in `start_run_log`. | P8, P1 | F |
 | OBS-003 | All logging goes through `log LEVEL MESSAGE`. `LEVEL` is a literal `INFO`, `WARN` or `ERROR`, and there is one message word. Each call writes one line: UTC timestamp, level, message. WARN and ERROR also go to standard error. In a small script, `log` takes the small form (TIR-003). A `logger` command, or a redirect to `RUN_LOG` outside `log`, also fails. | Uniform lines can be searched, sorted and read by tools. Ad-hoc `printf` logging drifts into many formats. | Replace the ad-hoc output with `log INFO "..."`, `log WARN "..."` or `log ERROR "..."`. | P8, P4 | A |
@@ -653,7 +653,7 @@ The checker can't know which values are "really" environment-specific. These rul
 
 <!-- rules:begin CFG -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | CFG-001 | No literal value assigned to a secret-like name (a name containing `password`, `passwd`, `secret`, `token`, `apikey`, `api_key`, `credential` or `private_key`, case-insensitive). A non-empty literal, or a non-empty literal default (`${API_KEY:-abc}`), fails; an empty value does not. A name ending in `_file`, `_path` or `_dir` (any case) is a location, not a secret, and is not covered. | A secret written into a script ends up in version control, logs and every copy of the file. It should arrive from the environment. | Remove the literal and import the value with `readonly NAME="${NAME:?NAME must be set}"`. | P7 | A |
 | CFG-002 | Environment values are imported in one block near the top, as `readonly NAME="${NAME:-default}"`. The default is a literal or another environment value (`${TMPDIR:-/tmp}`). A required value has an empty default (`${NAME:-}`) and is checked by `check_environment` (CFG-007). No other top-level read of an environment variable, apart from the configuration file line (CFG-008). | One block shows everything the script needs from outside. Checking required values after the arguments are parsed means `--help` and usage errors work on a machine with nothing configured. | Move the read into the environment block as `readonly NAME="${NAME:-default}"`, and check required values in `check_environment`. | P7, P2 | F |
 | CFG-003 | No literal URL (`scheme://`), IPv4 address or hostname in a constant or argument. Allowed: `localhost`, `127.0.0.1` and `::1`. An IPv6 address is checked only inside a URL. A hostname is a whole argument of the form `name.tld`, optionally with `user@`, `:port` or a path, where `tld` is on a pinned list. Comments and here-document bodies are not checked. | Addresses differ between test and production. A literal means editing code to change environment, and risks pointing at the wrong one. | Import the address from the environment instead of writing it in the script. | P7 | A |
@@ -673,7 +673,7 @@ Shared code lives in libraries, and an executable imports one by a single line i
 An import is `source "PATH"` at the top level, after the other constants (STX-001), in one of three forms:
 
 | Relative to | Written | Notes |
-|---|---|---|
+| --- | --- | --- |
 | The current directory | `source './common/text-tools.sh'` | Starts `./` or `../`. Single quotes, because there is no expansion (QUO-004). A bare name is searched in `PATH`, so it is not allowed. Works only if the script is started from the right folder. |
 | The script | `source "${SCRIPT_DIR}../common/text-tools.sh"` | `SCRIPT_DIR` is declared once (LIB-002). It ends in `/`. It is empty when the script was started by its bare name, so no `/` follows it. Works from any working directory. |
 | A directory the environment names | `source "${LIB_DIR}/text-tools.sh"` | The variable's name ends in `_DIR` and is imported as `readonly LIB_DIR="${LIB_DIR:-default}"` (CFG-002). A `/` follows it. |
@@ -694,7 +694,7 @@ The checker never follows an import (F9). It judges how the line is written, and
 
 <!-- rules:begin LIB -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | LIB-001 | A library is imported only by a top-level line `source "PATH"`: the word `source` (not `.`), one argument and no redirect. PATH is in double quotes and is one of three forms: relative to the current directory, `"./dir/name.sh"` (or starting `../`; a bare name is searched in `PATH`, so it is not allowed); relative to the script, `"${SCRIPT_DIR}dir/name.sh"`; or relative to a directory the environment names, `"${LIB_DIR}/dir/name.sh"`, where the variable's name ends in `_DIR` and is imported in the environment block as `readonly LIB_DIR="${LIB_DIR:-default}"` (CFG-002). The rest of PATH is literal text of parts joined by `/`: every part before the last is `.`, `..` or a lower-case folder name (letters, digits, `-` and `_`), and the last is a file name `name.sh` (NAM-005). Nothing else is expanded in the path. The checker does not follow the import (F9), so it cannot tell whether the file is a library; its own header says so (HDR-002). | Sharing code by `source` runs another file as code, so it is written in a few fixed ways where a reader and the checker can see what is imported. A path built from anything else could reach any file. A path relative to the current directory depends on where the script is started from; the other two forms do not. | Write `source "./common.sh"` for a library next to where the script runs, `source "${SCRIPT_DIR}../common/name.sh"` for one beside the script, or `source "${LIB_DIR}/name.sh"` with `LIB_DIR` imported in the environment block, as a top-level line after the other constants. | P2, P4 | F |
 | LIB-002 | A script that imports a library from `SCRIPT_DIR` declares `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"` once, among the other constants and after `SCRIPT_NAME`. `SCRIPT_DIR` has no other form: it is the folder the script was started from, with its trailing `/`, and empty when the script was started by its bare name. A script that does not use it need not declare it. | Every import is relative to the script's own folder, so it works from any working directory. One fixed way to find that folder avoids `cd`, `dirname` and `pwd` in the middle of the constants. | Add `readonly SCRIPT_DIR="${0%"${SCRIPT_NAME}"}"` straight after `readonly SCRIPT_NAME="${0##*/}"`, and remove any other definition of `SCRIPT_DIR`. | P2, P4 | F |
 | LIB-003 | A library that calls a function of another library, `stem::function` with a stem that is not its own, lists that stem in a header line `# Depends:` (after `# Requires:`), and the call is not an external command. The line holds stems (lower-case letters, digits and `_`) in alphabetical order, each once, never the library's own; every foreign stem the library calls is listed and every stem listed is called. A library that calls no other library has no `# Depends:` line, and an executable never has one (it imports with `source`, LIB-001). The checker does not follow the dependency: it cannot tell whether the library exists (PRD F9). | A library cannot import, so its dependence on another library would otherwise be hidden in the calls. Naming it in the header puts what the library needs from outside in one place, as `# Requires:` does for commands, and tells the reader which libraries a script must import. | Add `# Depends: stem` after `# Requires:` for each other library the functions call, or remove the stem you do not call. | P6, P2 | F |
@@ -711,7 +711,7 @@ A script that waits for a person (a prompt, a menu, a colour) says so in its hea
 **The interactive library, `interactive.sh` (LIB-006, LIB-007).** It is a second reserved library, imported like `runtime.sh` and straight after it: `source "${SCRIPT_DIR}interactive.sh"`. It has four functions and one constant. `runtime.sh` is not changed, so a script that never prompts is not affected.
 
 | Function | What it does |
-|---|---|
+| --- | --- |
 | `ask MESSAGE DEFAULT` | Asks on the terminal, and prints the answer on standard output, or `DEFAULT` when the answer is blank or the input ends. |
 | `confirm ASSUME MESSAGE` | Asks a yes or no question and returns 0 for yes and 1 for no (blank is no). When `ASSUME` is `1` it returns 0 without asking. Pass `"${assume_yes}"`, which the `--yes` option sets (INT-003). |
 | `paint COLOUR TEXT` | Prints a line of text in `red`, `green`, `yellow` or `bold`, only when standard output is a terminal, `NO_COLOR` is not set and `TERM` is not `dumb`. Otherwise it prints the plain text. |
@@ -724,7 +724,7 @@ A script that waits for a person (a prompt, a menu, a colour) says so in its hea
 
 <!-- rules:begin INT -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | INT-001 | A script that waits for a person says so in its header with the line `# Interactive: yes`, straight after `# script-kind:` (HDR-004). The value is `yes` and no other, and only an executable has the line. A script that declares it imports `interactive.sh` (LIB-007) and calls at least one of its functions `ask`, `confirm` and `paint`. | Whether a script waits for a person decides how it must behave when nobody is there. The header is the one place a caller can read that without running the script, and the checker never guesses it (PRD F7). | Add `# Interactive: yes` after `# script-kind: executable`, import `interactive.sh`, and ask and paint through it; or remove the line from a script that does not wait for a person. | P2 | F |
 | INT-002 | An interactive script asks only through `ask` and `confirm`: it has no `read -p`, no `select` and no word `/dev/tty`. A `read` that takes a file or a here-string for data is not a prompt and is not affected. | One way to ask means one rule for the answer (a default, no terminal, a blank line), and one place that handles a script run with nobody there. | Replace the prompt with `ask` or `confirm`. | P1, P4 | F |
 | INT-003 | A script that calls `confirm` has a `--yes` option: a `case` branch whose pattern is `--yes`. Every call of `confirm` has two arguments, and the first is the expansion of a variable that holds the answer to give without asking (`confirm "${assume_yes}" 'Delete these?'`), not a fixed word. | An unattended run must be able to say yes in advance, and a script must never hang or stop without saying why. A fixed first argument would either always ask or never ask. | Add a `--yes` branch that sets the variable, and call `confirm "${assume_yes}" 'Question?'`. | P1 | F |
@@ -736,7 +736,7 @@ A script that waits for a person (a prompt, a menu, a colour) says so in its hea
 
 <!-- rules:begin SEC -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | SEC-001 | Temporary files and directories come from `mktemp` with a template ending in `XXXXXX`, and never with `-u` or `--dry-run`, which only make up a name. No literal `/tmp/...` path, and no names built from `$$`, `$RANDOM` or `date` (a word that expands one of them and also has fixed text containing `/` or `.`). The template given to `mktemp` is not judged for that: `mktemp` adds the random part, so `$$` before it is allowed. | Predictable names let another user create or swap the file first (a symlink attack), and parallel runs collide. `mktemp -u` makes no file at all, so there is nothing to clean up and the name can be taken first. | Use `mktemp "<base>.XXXXXX"` and append the result to `CLEANUP_PATHS`. | P1 | A |
 | SEC-002 | `curl` carries `--fail` (or `-f`, `--fail-with-body`) and `--max-time` (or `-m`). `-k` and `--insecure` are banned. `wget` carries `--timeout` (or `-T`), and `--no-check-certificate` is banned. | Without `--fail`, an error page is saved as if it were the file. Without a timeout, the script can hang. Switching off certificate checks removes the point of HTTPS. | Add `--fail --max-time <seconds>` to `curl` (or `--timeout` to `wget`), and remove the option that skips certificate checks. | P1, P6 | A |
 | SEC-003 | No world-writable modes in `chmod`: an octal mode whose last digit has the write bit (2, 3, 6 or 7), or a symbolic clause with `o` or `a` that adds or sets `w`. `chmod +w` with no "who" depends on the umask and is not flagged. | Any local user could then change the file. | Use a restrictive mode such as `chmod 640`. | P1 | A |
@@ -751,7 +751,7 @@ A script that waits for a person (a prompt, a menu, a colour) says so in its hea
 
 <!-- rules:begin PLT -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | PLT-001 | No command or flag in the portability table (Appendix A): `sed -i`, `date -d` and `-v`, `grep -P`, `find -printf` and `-regextype`, any `stat`, `base64 -w` and `-D`, and `timeout`, `tac`, `shuf`, `nproc` and `numfmt`. (`xargs` is PIP-004's and `mktemp` without a template is SEC-001's.) | The command behaves differently, or is missing, on one supported platform, so the script fails on that machine only. | Replace the command with the alternative in appendix A. The finding names it. | P1, P6 | A |
 | PLT-002 | Platform detection (`uname`, `$OSTYPE`, `$MSYSTEM`) appears only inside one function, `detect_platform`, which prints `linux`, `macos`, `windows` or `unknown`. Everything else branches on its result with `case`; testing the function directly in `[[ ]]` fails. | Platform differences stay in one place instead of spreading through the script. | Move the platform test into `detect_platform` and use `case` on its output. | P4, P5 | A |
 | PLT-003 | No absolute path to a command (`/usr/bin/awk`), and no `/proc`, `/sys` or `/etc/os-release` path. `/dev/null`, `/dev/stdin`, `/dev/stdout` and `/dev/stderr` are allowed. | Locations differ: Git Bash maps `/usr/bin` differently, and macOS has no `/proc`. | Call the command by name and let `PATH` find it. For `/proc` and `/sys`, use a portable command or drop the check. | P1, P6 | A |
@@ -764,7 +764,7 @@ A script that waits for a person (a prompt, a menu, a colour) says so in its hea
 The checker never runs scripts, so "clean on Linux, macOS, Git Bash and Alpine" depends on which constructs the standard allows. This table says how each platform is covered and how well that is established.
 
 | Platform | Bash | Userland | Established by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Linux (glibc) | 5.0 or later on current distributions. Older releases such as RHEL 8 (Bash 4.4) are below the baseline. | GNU coreutils and findutils | Reasoning only. The example uses options GNU supports. |
 | macOS 27 or later | The system Bash is 3.2, so install 5.0 or later (for example with Homebrew). The version guard stops older shells with a clear message (tested on the system Bash 3.2.57). | Berkeley Software Distribution (BSD) | The corpus ran natively on macOS 27.0.1 with Bash 5.3.20 and the system's own tools only: 27 of 27 checks passed. That includes `find -exec ... {} +` with and without matches, `mktemp` with a template, `date -u`, `df -P`, `sort`, `awk`, `wc`, `gzip`, `mv` and `rm` with `--`. |
 | Windows, Git Bash | 5.x from MSYS2 | GNU, via MSYS2 | Reasoning only. Known quirks: path conversion of arguments starting with `/` (PLT-004), symlinks (PLT-005), slow process creation, and a possible locale and encoding problem (LOC-001). |
@@ -776,7 +776,7 @@ Each rule that touches a platform difference is recorded with its reason, so a w
 
 <!-- rules:begin QUO -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | QUO-001 | Every parameter expansion and command substitution in a command word, `for` list item, array element or redirect target is double-quoted. Exceptions: inside `[[ ]]` and arithmetic, assignment right-hand sides (including `local y=$x`), `case` subjects, array subscripts, and `${#name}`, `$#`, `$?`, `$$` and `$!`. | Unquoted values are split on spaces and expanded as file patterns. A filename with a space becomes two arguments, and an empty value disappears. With untrusted input it is also an injection route. | Wrap the expansion in double quotes: `"${name}"`. | P2 | A |
 | QUO-002 | Use `"$@"`. Never `$*`, and never unquoted `$@`. | Only `"$@"` passes each argument through intact. The other forms merge or split them. | Replace `$*` or bare `$@` with `"$@"`. | P2 | A |
 | QUO-003 | Variables use braces (`"${name}"`), except positional and special parameters (`$1`, `$@`, `$?`, `$#`). | Braces mark exactly where a name ends: `$name_suffix` is a different variable from `${name}_suffix`. One form means readers never have to check. | Write `"${name}"` instead of `"$name"`. | P4 | A |
@@ -788,7 +788,7 @@ Each rule that touches a platform difference is recorded with its reason, so a w
 
 <!-- rules:begin BAN -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | BAN-001 | No `eval`. | `eval` runs a string as code, so any data that reaches it becomes code. It is hard to read and a classic injection route. | Remove `eval`. Use arrays for commands (`"${cmd[@]}"`) and `case` for choices. | P5, P6 | A |
 | BAN-002 | No backtick command substitution. Use `$(...)`. | Backticks are easily mistaken for quotes and don't nest cleanly. `$(...)` nests and reads clearly. | Replace the backticks with `$(...)`. | P4 | A |
 | BAN-003 | No `[ ]` or `test`. Use `[[ ]]`. | `[ ]` is an ordinary command, so unquoted operands and `<`/`>` misbehave. `[[ ]]` is shell syntax with safer parsing. | Replace `[ ... ]` with `[[ ... ]]`. | P4 | A |
@@ -810,7 +810,7 @@ Each rule that touches a platform difference is recorded with its reason, so a w
 
 <!-- rules:begin PIP -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | PIP-001 | A pipeline of more than two stages puts one stage per line, with `\|` last on each line (a comment may follow) and every later stage indented two spaces from the first stage's line. | On one line the stages blur together. One per line lets each stage be read, and commented, on its own. | Break after each `\|` and indent the next stage two spaces. | P3 | A |
 | PIP-002 | `A && B \|\| C` is not allowed. | It looks like if/then/else, but `C` also runs when `B` fails. That is a quiet logic bug. Use an `if`. | Rewrite it as an `if` with an `else`, laid out over several lines. | P1 | A |
 | PIP-004 | No `xargs`. Use `find ... -exec cmd {} +` or a `while IFS= read -r` loop. | On empty input GNU `xargs` runs the command once unless given `-r`, while BSD `xargs` never does, and older macOS releases may not accept `-r`. The same line can behave differently on Linux, macOS, Git Bash and Alpine. `find -exec ... {} +` behaves the same on all four. | Replace `xargs` with `find ... -exec cmd {} +` or a `while IFS= read -r` loop. | P1, P5 | A |
@@ -822,7 +822,7 @@ Each rule that touches a platform difference is recorded with its reason, so a w
 
 <!-- rules:begin FLO -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FLO-001 | An `if` has at most `max_elif_branches` `elif` branches (threshold). | A long ladder of conditions is hard to follow and hides which one applies. Use `case` or split the logic into functions. | Replace the ladder with a `case`, or move the branches into functions. | P3, P5 | A |
 | FLO-002 | An `if`/`elif` chain with at least one `elif` in which every condition is a single test of the same variable against a literal is written as `case`. The forms are `[[ "${v}" == literal ]]` (or `=`) and `(( v == number ))`; conditions joined by `\|\|` on the same variable count; a pattern (`a*`) or `=~` is not a literal. A final `else` does not stop the rule applying. | `case` shows at a glance that one value is being matched, and each option sits on its own line. | Rewrite the chain as a `case` on the variable. | P3 | A |
 | FLO-003 | An `if` with any `elif` ends with an explicit `else`. | If nothing matches, the script should do something visible. Otherwise an unexpected value silently falls through. | Add an `else` branch that handles the remaining case. | P1 | A |
@@ -841,7 +841,7 @@ For lists of items, use arrays. Never a string with spaces in it. Because namere
 
 <!-- rules:begin ARR -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | ARR-001 | Every element in an array assignment is a literal or a double-quoted expansion; an unquoted expansion, command substitution or pattern fails (`[index]=` elements are read by their value). Command output goes into an array in two steps: capture it (`output="$(cmd)"`), then `mapfile -t name <<< "${output}"` only when `output` is not empty, tested with `-n` in an enclosing `if`. Never `name=( $(cmd) )`. `mapfile` always has `-t`. | `name=( $(cmd) )` splits the output on whitespace and expands patterns, so items with spaces break and `*` is replaced by filenames. Capturing first keeps the command's exit status. An empty here-string would otherwise give one empty element. Without `-t`, each element keeps its trailing newline. | Capture with `output="$(cmd)"`, then `mapfile -t name <<< "${output}"` inside `if [[ -n "${output}" ]]`. | P1, P2 | A |
 | ARR-002 | Arrays are expanded only as `"${name[@]}"`. Never `${name[*]}`, never `$name` or `${name}` (which give only the first element), never an unquoted `${name[@]}`. Counts (`${#name[@]}`), keys (`${!name[@]}`) and single elements (`${name[0]}`) are allowed. | Only the quoted form keeps every element intact. The others merge items, drop them or split them again. | Expand it as `"${name[@]}"`. | P2 | A |
 | ARR-003 | Arrays are declared explicitly before use, in the same function or at the top level: `local -a name=()`, `declare -a`, `readonly -a`, or `-A` for associative arrays. | Assigning `name=(...)` without a declaration leaves the reader to spot that it is an array, and in a function it creates a global. | Declare it with `local -a name=()`. | P2, P1 | A |
@@ -854,7 +854,7 @@ For lists of items, use arrays. Never a string with spaces in it. Because namere
 
 <!-- rules:begin FUN -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FUN-001 | Inside a function, positional parameters appear only on the right of a `local name=` assignment, using `:?` when required (`local dir="${1:?directory required}"`). `"$@"` may be passed on or iterated. `main` is exempt (its argument loop may use `$1`, `$#` and `shift`). | Names document what each parameter is. `:?` fails with a clear message instead of a vague unbound-variable error. | Start the function with `local name="${1:?name required}"` and use the name. | P3, P1 | A |
 | FUN-002 | A function has at most `max_function_params` positional parameters (threshold): the highest number used, so `${5}` means five. | Many positional parameters are hard to remember in order. Beyond a few, the call is easy to get wrong. | Group related values, or split the function. | P3 | A |
 | FUN-003 | A function is not named after a Bash builtin, or after a command in the portability table or the `Requires:` list. | A function called `cd`, `rm` or `date` silently replaces the real command for every later call. | Rename the function so it doesn't match a builtin or command. | P2, P5 | A |
@@ -867,7 +867,7 @@ Whitespace inside here-document bodies is data and is never flagged by the white
 
 <!-- rules:begin HDC -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | HDC-001 | The delimiter is quoted (`<<'NAME'`) unless the body contains an expansion. An unquoted delimiter requires at least one expansion in the body. | The opener tells the reader whether the text is literal or substituted. An unquoted delimiter around plain text is a trap for the next edit. | Quote the delimiter (`<<'NAME'`) for plain text, or add the expansion the unquoted form is meant for. | P2 | A |
 | HDC-002 | No `<<-`. The closing delimiter starts at column 1. Indented text inside the body is data and is allowed. | `<<-` strips leading tabs, which LAY-001 bans anyway. A flush-left body makes the boundary obvious. | Change `<<-` to `<<` and move the body and delimiter to column 1. | P4 | A |
 | HDC-003 | The delimiter is `UPPER_SNAKE_CASE` and names the content (`USAGE`), not a generic word (`EOF`, `END`, `EOT`, `EOL`, `TEXT`, `DATA`, `HEREDOC`, `HERE`, `DOC`, `STOP`, `MSG`). | A named delimiter says what the block is, which helps when several appear in one file. | Rename the delimiter to say what the text is, such as `USAGE`. | P3 | A |
@@ -879,7 +879,7 @@ Whitespace inside here-document bodies is data and is never flagged by the white
 
 <!-- rules:begin SUB -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | SUB-001 | `cd` appears only inside a subshell `( ... )` or a command substitution; a `{ }` group is not enough. No `pushd` or `popd`. | A bare `cd` changes the working directory for every later line and every function called afterwards. That is invisible state. | Wrap the `cd` and the commands that need it in a subshell `( ... )`. | P1, P5 | A |
 | SUB-002 | Subshells do not nest: a `( ... )` group is not inside another `( ... )` group. Command substitution `$( )` is not a subshell for this rule and starts a new context; `(( ))` is arithmetic, not a group. | Each level changes what environment applies, and nesting makes that hard to follow. | Flatten the subshells, or move the inner one into a function. | P5 | A |
 | SUB-003 | A background job (`&`) is followed straight away by `pid=$!` into a `local` variable declared earlier in the same function, and that function runs `wait "${pid}"` where its status is used: as the condition of an `if` or `while`, or on the left of `\|\|` or `&&`. A bare `wait` and a plain `wait "${pid}"` statement fail. `disown`, `nohup` and `coproc` are banned. | A bare `wait` returns 0 whatever the jobs did, hiding failures. A job nobody waits for can outlive the function that started it. | Add `pid=$!` after the `&`, then `wait "${pid}"` in the same function and use the result. | P1, P5 | A |
@@ -891,7 +891,7 @@ Whitespace inside here-document bodies is data and is never flagged by the white
 
 <!-- rules:begin NAM -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | NAM-001 | Functions are `lower_snake_case`. A library's are `lib_name::func`, both parts in lower snake case. | One convention makes function calls recognisable and distinct from constants. | Rename the function in `lower_snake_case`. | P4 | A |
 | NAM-002 | Top-level constants are `UPPER_SNAKE_CASE` and declared `readonly`. The only mutable top-level variables are `RUN_LOG` (OBS-002) and `CLEANUP_PATHS` (ERR-007), and the pin `export LC_COLLATE=C`. | Upper case plus `readonly` signals "this never changes", and Bash enforces it. A mutable global lets any function change state somewhere else. | Rename it in `UPPER_SNAKE_CASE` and declare it `readonly`, or make it a `local` variable in a function. | P1, P4 | F |
 | NAM-003 | Variables assigned inside a function are declared `local` earlier in that function and are `lower_snake_case`. The only exceptions are `RUN_LOG` in `start_run_log` and `CLEANUP_PATHS` appends. `declare` does not count as `local`; loop variables and the targets of `read`, `mapfile`, `getopts` and `printf -v` are assignments; a `VAR=x cmd` prefix is not. | Without `local`, a variable leaks into the whole script and can overwrite another function's value. | Add `local` and name it in `lower_snake_case`. | P1, P4 | A |
@@ -914,7 +914,7 @@ What the checker cannot judge is whether a well-formed name is the *right* one (
 
 <!-- rules:begin LAY -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | LAY-001 | Indent with two spaces. No tabs outside quoted strings and here-document bodies. | Tabs render at different widths in different editors. One indent gives every reader the same shape. | Replace tabs with two-space indents. | P4 | A |
 | LAY-002 | Top-level groups are separated by exactly one blank line, and statements in a group by none. The groups, decided by the shape of the statement, are: the header with the strict-mode line; the version guard; the `shopt` and locale lines; the environment block (the `readonly NAME="${NAME:-...}` lines and the configuration-file line); the other constants (any other `readonly`) and state declarations; each function with the comment directly above it; the traps; the entry point. | Predictable gaps make the file's sections easy to see. | Leave exactly one blank line between top-level groups, and none inside a group. | P4 | F |
 | LAY-003 | `then` and `do` share the line with `if`, `while`, `for` (`; then`). | One placement means block openers are always found at the end of the line. | Move `then` or `do` to the end of the opening line, after `;`. | P4 | A |
@@ -934,7 +934,7 @@ These complete the layout rules. Together with LAY-001, LAY-003, LAY-011 and the
 
 <!-- rules:begin FMT -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FMT-001 | The body of every compound command (`if`, `elif`, `else`, `for`, `while`, `until`, a `case` branch, a function, a `{ }` group, a `( )` subshell) is indented exactly two spaces deeper than the line holding its opener. | Indentation depth then always equals nesting depth, so structure can be read at a glance. A wrong level misleads the reader about what belongs to what. | Indent the body two spaces deeper than the opener. The finding shows the expected line. | P3, P4 | A |
 | FMT-002 | Closers line up with their opener: `fi`, `done`, `esac`, `}` and `)` sit at the indent of the line that opened the block. `elif` and `else` line up with their `if`. `;;` lines up with the body of its branch. | The reader can find where a block ends by looking straight down from where it began. | Move the closer to the opener's indent. | P3, P4 | A |
 | FMT-003 | A function is written `name() {` on one line. In a multi-line `{ }` group or `( )` subshell, the first command is not on the line of the opener. A function body, or a group of one command written wholly on one line, may sit on the line of its brace; a closer attached to the last command is LAY-004's. | Each form has one placement, so no one has to decide where the brace goes. | Write `name() {` on one line. In a group or multi-line subshell, put the first command on the line after the opener. | P4 | A |
@@ -953,7 +953,7 @@ Whitespace inside quoted strings and here-document bodies is data and is never f
 
 <!-- rules:begin WSP -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | WSP-001 | No trailing whitespace. Blank lines are empty, with no spaces or tabs. | It is invisible, shows up as noise in diffs, and editors strip it inconsistently. | Delete the trailing spaces. | P4 | A |
 | WSP-002 | No blank line directly after an opener (`{`, `then`, `do`, `else`, `(`) or directly before a closer (`}`, `fi`, `done`, `esac`, `)`). No consecutive blank lines. No blank lines at the start or end of the file. | Padding that carries no meaning pushes code off the screen. | Delete the extra blank lines. | P3, P4 | A |
 | WSP-003 | No run of two or more spaces between tokens, apart from indentation. No column alignment. No space just inside the grouping parentheses of `[[ ]]` or `(( ))` (`[[ ($a == b) ]]`), nor before a comma or after an operator by padding, in a C-style `for` header. | Alignment breaks the next time a name changes, and turns a one-line edit into a many-line diff. | Reduce to a single space and remove the alignment padding. | P4 | A |
@@ -967,7 +967,7 @@ Whitespace inside quoted strings and here-document bodies is data and is never f
 
 <!-- rules:begin UNU -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | UNU-001 | Every variable that is assigned or declared is also read somewhere in the file, matched by name. This covers `local`, `readonly`, `declare`, plain assignments, and `for`, `read` and `mapfile` targets. Reads in arithmetic, subscripts, here-document bodies and `[[ -v name ]]` count. A value deliberately discarded is named `_`. `IFS`, and variables passed to children with `export`, are exempt. | A variable nobody reads is either leftover from an earlier version or a sign of a typo in the name that is read. Both mislead the next reader. | Delete the variable, or use it. If a value is deliberately ignored, name it `_`. | P3, P5 | A |
 | UNU-002 | Every function is called at least once, or is named by a `trap`. A call from the function itself does not count. Libraries are exempt, because their functions are the interface. | Dead functions cost reading time and go stale without anyone noticing. | Delete the function, or call it. | P3, P5 | F |
 | UNU-003 | No command directly after an unconditional `return`, `exit`, `break` or `continue` (one not joined by `&&` or `\|\|`) in the same block. | Code that can never run is misleading and usually the result of an edit gone wrong. | Delete the code after the `return`, `exit`, `break` or `continue`. | P3 | A |
@@ -977,7 +977,7 @@ Whitespace inside quoted strings and here-document bodies is data and is never f
 
 <!-- rules:begin STX-EXEC -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | STX-001 | Top-level order is: header (kind, purpose, usage, requires, exit codes), strict mode, version guard, `shopt`, locale pin (when LOC-001 applies), environment block (starting with the configuration file line, if any), other constants, library imports (LIB-001), state declarations (`RUN_LOG`, `CLEANUP_PATHS`), functions, the two traps, entry point. Elements that don't apply are left out: a script with no locale-sensitive command has no locale pin, and one with no environment values has no environment block. | Readers know where to look in every script. Protection is in force before anything runs, and everything is defined before it is used. | Reorder the top level to match the required order. | P4 | F |
 | STX-002 | The only top-level commands are `set -Eeuo pipefail`, the version guard, `shopt` (`-s inherit_errexit`, and `nullglob` where FLO-010 needs it; OPT-002 judges the form), `export LC_COLLATE=C`, the configuration file line (CFG-008), `readonly` constants, library imports (LIB-001), the two state declarations (`declare RUN_LOG=''` and `declare -a CLEANUP_PATHS=()`), function definitions, the two traps, and the entry point. | Commands scattered between functions run in an order that is hard to see. With only declarations at the top, nothing happens until the entry point is called. | Move the command into a function and call it from `main`. | P5 | F |
 | STX-003 | A `main` function is defined, and the file's last command is exactly `main "$@"`. Nothing follows it but comments. | One entry point, last, means the whole file is loaded before anything runs, and the flow of the script is easy to find. | Define `main` and make `main "$@"` the last line. | P1, P3 | F |
@@ -989,7 +989,7 @@ Whitespace inside quoted strings and here-document bodies is data and is never f
 
 <!-- rules:begin STX-LIB -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | STX-101 | A library's top level contains only function definitions and `readonly` constants. | Sourcing runs the file. If it only declares things, sourcing has no side effects. | Move the command into a function. | P1, P6 | F |
 | STX-102 | A library never calls `set`, `exit`, or `trap` at the top level. | Those commands act on the shell that sourced the file. A `set -e` would change the caller's behaviour, and an `exit` would end the caller's script. | Remove the `set`, `exit` or `trap`. The calling script decides. | P1 | F |
 | STX-103 | Library functions carry a namespace prefix (`lib_name::func`), the prefix being the file name without `.sh` (hyphens may be written as underscores). | A library's functions share a namespace with the caller's. A prefix avoids silent name clashes. | Rename the functions as `lib_name::func`. | P4 | F |
@@ -999,7 +999,7 @@ Whitespace inside quoted strings and here-document bodies is data and is never f
 
 <!-- rules:begin DOC -->
 | ID | Rule | Why | How to fix | Principle | Profile |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | DOC-001 | Every function is immediately preceded by at least one comment line, on a line of its own directly above it. The checker confirms a comment is present. Whether it says something useful is for the reviewer. | A name says what a function is called. A comment says what it is for, so the next reader doesn't have to read the body to find out. | Add a one-line comment directly above the function saying what it does. | P3 | F |
 <!-- rules:end DOC -->
 
@@ -1008,7 +1008,7 @@ Whitespace inside quoted strings and here-document bodies is data and is never f
 Proposed defaults. These are the full list of knobs. Nothing else is configurable (F, AC8).
 
 | Parameter | Proposed default |
-|---|---|
+| --- | --- |
 | `max_line_length` | 100 |
 | `max_function_lines` | 40 |
 | `max_nesting_depth` | 3 |
@@ -1028,7 +1028,7 @@ The supported macOS is 27 or later (the version tested). On that baseline `sha25
 Banned under PLT-001. The full list is pinned in the checker and grows by release, with a changelog entry each time. **Checked on 12 November 2026** by running each command: on macOS 27.0.1 using only the system's own tools (`/usr/bin`, `/bin`), on Debian 13 (Bash 5.2.37, GNU coreutils, sed, grep and findutils, glibc 2.41) and on Alpine (BusyBox 1.37). Git Bash (MSYS2) has not been run. "fails" means the command exited with an error or was not found. The results are below the table.
 
 | Avoid | Problem | Use instead |
-|---|---|---|
+| --- | --- | --- |
 | `sed -i` | GNU takes an optional suffix, BSD requires one (the GNU form `sed -i 's/a/b/' file` confirmed failing on macOS 27.0.1) | Write to a temporary file, then `mv` |
 | `date -d`, `date -v` | Different flags on GNU and BSD (`date -d` confirmed failing on macOS 27.0.1) | `find -mtime`; `date -u +FORMAT` is fine for formatting |
 | `grep -P` | Not in BSD or BusyBox grep (confirmed failing on macOS 27.0.1) | `grep -E`, or `[[ =~ ]]` |
@@ -1042,7 +1042,7 @@ Banned under PLT-001. The full list is pinned in the checker and grows by releas
 **Results of the check (12 November 2026).** Each line is one command run on each platform.
 
 | Command | macOS 27.0.1 | Debian 13 (GNU) | Alpine (BusyBox) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `sed -i 's/a/b/' f` | fails | works | works |
 | `sed -i '' ...` | works | fails | fails |
 | `sed -i.bak ...` | works | works | works |

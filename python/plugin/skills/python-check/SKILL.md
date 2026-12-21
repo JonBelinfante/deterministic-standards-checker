@@ -34,7 +34,7 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 ## Common fixes
 
 | Finding | Fix |
-|---|---|
+| --- | --- |
 | STRUCT-009 | Add `# python-kind: script`, `library` or `test` on line 1 (line 2 after a shebang). |
 | LAY-005 | Break the line inside brackets. Do not use a backslash. |
 | NAME-001, NAME-002 | Functions and variables in `snake_case`, classes in `PascalCase`. |

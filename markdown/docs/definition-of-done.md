@@ -16,7 +16,7 @@
 
 <!-- tocstop -->
 
-A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0, released as `markdown-v0.1.0` on 19 December 2026 after Jon's sign-off. Markdown standard version 6 (decided by Jon on 18 and 19 December 2026). Evidence gathered on 18 and 19 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. **Version 0.2.0 (21 December 2026) added FILE-005, no two blank lines in a row (Markdown decision 017), and was Markdown standard version 7. Version 0.3.0 (21 December 2026) adds bare email addresses to BODY-004 and the new rule BODY-005, a blank line around every table (Markdown decision 018), and is Markdown standard version 8 with 18 rules.** The rows below count 18 rules; the record of evidence further down is that of 0.1.0. Owner and approver: Jon Belinfante.
+A draft for Jon Belinfante's sign-off (task V-3 of the [delivery plan](design/markdown-checker-delivery-plan.md)). Version 0.1.0, released as `markdown-v0.1.0` on 19 December 2026 after Jon's sign-off. Markdown standard version 6 (decided by Jon on 18 and 19 December 2026). Evidence gathered on 18 and 19 December 2026 on the local branch `build/markdown`, on macOS with Python 3.12. **Version 0.2.0 (21 December 2026) added FILE-005, no two blank lines in a row (Markdown decision 017), and was Markdown standard version 7. Version 0.3.0 (21 December 2026) adds bare email addresses to BODY-004 and the new rule BODY-005, a blank line around every table (Markdown decision 018), and is Markdown standard version 8 with 18 rules. The next release, 0.4.0, adds BODY-006 (a column style for every table) and BODY-007 (the cells of the header) (Markdown decision 019) and is Markdown standard version 9 with 20 rules.** The rows below count 20 rules; the record of evidence further down is that of 0.1.0. Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -27,11 +27,11 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 ## 1. Scope delivered
 
 | Expected | Delivered | Evidence |
-|---|---|---|
-| A Markdown standard with rules grouped by family, each with an ID, principle, reason and fix | 18 rules in 4 families (FILE, DIALECT, HEAD, BODY), prefix `MKD-`, in `markdowncheck/data/rules.json`, imported from the approved rows of [rules-approved.json](rules-approved.json); the rule tables of [markdown-standard.md](markdown-standard.md) are generated from the data. Version 1 was approved by Jon on 17 December 2026 and the amended standard is version 3, decided on 18 December 2026 (version 2 was never released). | `test_catalogue`, `test_registry`, `test_standard`, `test_standard_docs`, `test_import_family`; `make py-docs` (compares only) |
+| --- | --- | --- |
+| A Markdown standard with rules grouped by family, each with an ID, principle, reason and fix | 20 rules in 4 families (FILE, DIALECT, HEAD, BODY), prefix `MKD-`, in `markdowncheck/data/rules.json`, imported from the approved rows of [rules-approved.json](rules-approved.json); the rule tables of [markdown-standard.md](markdown-standard.md) are generated from the data. Version 1 was approved by Jon on 17 December 2026 and the amended standard is version 3, decided on 18 December 2026 (version 2 was never released). | `test_catalogue`, `test_registry`, `test_standard`, `test_standard_docs`, `test_import_family`; `make py-docs` (compares only) |
 | Every rule proved on examples | A passing and a failing golden sample for every clause of every rule, in `testdata/golden/`; bytes that text cannot hold come from `bytes.json` (Markdown decision 011) | `test_golden`, `test_clauses`, `test_bytes`; `make py-test` |
 | Its own CommonMark 0.31.2 parser, standard library only, no Unicode data (Markdown decision 001) | `markdowncheck/syntax/`, checked against cmark 0.31.2 on the comfort files, the corpus, the golden samples and the specification's examples (Markdown decision 007) | `test_syntax_blocks`, `test_syntax_containers`, `test_syntax_inlines`, `test_syntax_parse`, `test_syntax_random`, `test_compare_cmark`; `make py-reference` |
-| Whole files that conform | The comfort files in `testdata/comfort/` pass all 18 rules | `test_comfort`; `make py-run` |
+| Whole files that conform | The comfort files in `testdata/comfort/` pass all 20 rules | `test_comfort`; `make py-run` |
 | A sample corpus that behaves as its intent says | `corpus/`, with `corpus/intent.json` and the record `corpus/expected.json` | `test_corpus`; `make py-release` (its corpus-record check) |
 | A command line and verdict contract | `check`, `rules`, `explain`, `version`; text and JSON; exit codes 0, 1, 2, 3; no configuration | `test_cli`, `test_verdict`, `test_main`; `make py-test` |
 | Safe on hostile input | Nothing rendered, run or followed; a 5-second limit per file (exit 3, no verdict); deep nesting with no recursion error (Markdown decision 010) | `test_safety`, `test_limits`, `test_encoding`; `make py-test` |
@@ -42,11 +42,11 @@ The results below come from one run of `python3 -B -m tools.agent_tools.dod_evid
 
 ### Which Markdown constructs the rules cover
 
-Version 8 has 18 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
+Version 9 has 20 rules, and it is narrow on purpose (dry run, [rule families](design/markdown-standard-rule-families.md)). A construct with "no rule" is not judged: any text there passes. This lists each construct, the rules that judge it, and what is left alone and why. Adding a rule is a new standard version, so a gap here is closed only by Jon's decision.
 
 | Construct | Judged by | Not judged (and why) |
-|---|---|---|
-| Tables | BODY-005 (a blank line before and after, Markdown decision 018, 21 December 2026). The parser reads a table as a paragraph of pipes (Markdown decision 013: Jon removed the ban on 18 December 2026), so BODY-003, BODY-004, FILE-003 and FILE-004 still judge what is in it (corpus: `good/service-catalogue.md`, `near-miss/table_cells_that_conform.md`, `near-miss/emails_and_tables_that_conform.md`, `failures/body_005_table_no_blank_lines.md`, `poor/table_*.md`; `TheTables` in `test_corpus_constructs`; the specification examples in `test_syntax_tables`) | Table form beyond the two header rows: the number of cells in a row, alignment, a header row (a rule about them needs more of the GFM table than BODY-005 reads); a table whose delimiter row starts with `- `, which CommonMark reads as a list |
+| --- | --- | --- |
+| Tables | BODY-005 (a blank line before and after, Markdown decision 018), BODY-006 (one column style, decision 019) and BODY-007 (the cells of the header, decision 019), all 21 December 2026. The parser reads a table as a paragraph of pipes (Markdown decision 013: Jon removed the ban on 18 December 2026), so BODY-003, BODY-004, FILE-003 and FILE-004 still judge what is in it (corpus: `good/service-catalogue.md`, `near-miss/table_cells_that_conform.md`, `near-miss/emails_and_tables_that_conform.md`, `failures/body_005_table_no_blank_lines.md`, `failures/body_006_table_style.md`, `failures/body_007_table_cells.md`, `poor/table_*.md`; `TheTables` in `test_corpus_constructs`; the specification examples in `test_syntax_tables`) | Table form beyond the rows and their cells: the text of a header row, the hyphens and colons of a delimiter row, the alignment a colon asks for; a table whose delimiter row starts with `- `, which CommonMark reads as a list |
 | Links | DIALECT-004 (no reference links or definitions), BODY-004 (no bare `http://` or `https://` URL and no bare email address), DIALECT-003 (no inline HTML link) | Empty links `[text]()` (rare, a renderer shows it plainly); descriptive link text (needs a word list); link fragments (depend on a renderer and on other files); `www.` without a scheme |
 | Code blocks | DIALECT-002 (backtick fences only, no indented or tilde block), BODY-001 (language named), FILE-003 (tabs allowed only inside a fence) | A closed list of languages; fence length; inline code spans |
 | Images | BODY-003 (alternative text not empty or blank), DIALECT-004 (inline form only), DIALECT-003 (no HTML image) | Whether the text describes the image (intent); the destination and the title |
@@ -64,7 +64,7 @@ The held-back validation (134 real files) found no false positive in these rules
 ## 2. Quality gates
 
 | Gate | Required | Result | Command |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | The whole suite | Every test passes, none skipped | Met: 1,380 tests, 0 failures, 0 errors | `make py-test` |
 | Line coverage of `markdowncheck/` | 100 per cent | Met: 2,272 of 2,272 lines | `make py-branch` |
 | Branch coverage of `markdowncheck/` | 100 per cent | Met: 408 of 408 arcs | `make py-branch` |
@@ -83,7 +83,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 ### Functional requirements
 
 | ID | Requirement | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F1 | Accept declared input files and run the rules. There is no configuration. | `test_cli`, `test_sources`; `make py-test` | Met |
 | F2 | Rules read a parsed tree, not text. FILE-001, FILE-002 and FILE-004 are the byte and text rules the PRD allows. | `test_architecture`, `test_architecture_bans` (`re` only inside `syntax/`; rules get the tree; banned calls), `test_syntax_parse`; `make py-test` | Met |
 | F3 | A structured verdict and a human rendering of the same findings | `test_verdict`, `test_cli`; `make py-test` | Met |
@@ -99,7 +99,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 ### Acceptance criteria
 
 | ID | Criterion in brief | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Identical bytes on repeat, shuffled files, every interpreter and at least two operating systems | Exists and passed: `test_determinism` (repeat runs, shuffled order, a file named twice, separate processes) on this machine, Python 3.12; `make py-test`. Missing: the CI `compare` job over six cells in `markdown-test.yml`, never run. | Open |
 | AC2 | Unchanged by locale, folder, environment, host and time | `test_determinism`; `make py-test` | Met |
 | AC3 | No network; no file outside the inputs | `test_safety` (file and socket access traced by an audit hook), `test_architecture` (no network or process module); `make py-test` | Met |
@@ -110,7 +110,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 | AC8 | No suppression from inside a file; no configuration | `NoWaiverWorks` and `NoConfigurationExists` in `test_safety_waivers` (comments, settings files, environment variables and options change nothing); `make py-test` | Met |
 | AC9 | Every finding has ID, principle, location, reason, fix and result, in JSON and text | `test_verdict`; `make py-test` | Met |
 | AC10 | Checker and constitution version in every verdict | `test_verdict`, `test_cli`; `make py-test` | Met |
-| AC11 | "conforms to the Markdown standard, version 8"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
+| AC11 | "conforms to the Markdown standard, version 9"; no correctness claim | `TheWording` in `test_verdict`; `make py-test` | Met |
 | AC12 | Input is never run, rendered, followed or evaluated | `test_safety`, `test_architecture`; `make py-test` | Met |
 | AC13 | The comfort files pass in full | `test_comfort`, `test_corpus` (good set); `make py-run` | Met |
 | AC14 | The checker meets its own standard, or not applicable | Not applicable: the checker is Python, outside the Markdown standard (PRD AC14 allows this to be recorded). Markdown decision 012 has the Python checker run on the flavour's own Python; task A-5 required that run and the delivery plan records A-5 done. That run is not re-checked here. | N/A |
@@ -129,7 +129,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 ### Product integrity checks (PRD section 17)
 
 | Check | Required | Evidence | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Determinism violations | zero | AC1 and AC2 tests on this machine passed; `make py-test`. Cross-machine comparison: the CI `compare` job, never run. | Open: zero on this machine; no cross-machine result |
 | Network or out-of-scope file access | zero | `test_safety` (traced runs); `make py-test` | Met: zero |
 | Findings with no rule, principle or reason | zero | `test_verdict`, `test_catalogue`; `make py-test` | Met: zero |
@@ -139,7 +139,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 ## 4. The test strategy, level by level
 
 | Level of the [test strategy](design/markdown-checker-test-strategy.md) (section 13) | Planned | Done |
-|---|---|---|
+| --- | --- | --- |
 | Unit | Each module on small inputs | `test_syntax_ascii`, `test_syntax_decode`, `test_syntax_tree`, `test_syntax_blocks`, `test_syntax_containers`, `test_syntax_inlines`, `test_syntax_parse`, `test_syntax_cursor`, `test_outline`, `test_standard`, `test_sources`, `test_catalogue`, `test_rules_files`, `test_rules_dialect`, `test_rules_headings`, `test_rules_body`; passed in `make py-test` |
 | Rule, golden | Each rule judges each clause | `test_golden`, `test_clauses`, `test_bytes`; passed in `make py-test` |
 | Integration | Rules run together; data and texts agree | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard_docs`, `test_import_family`, `test_cli`; passed in `make py-test` |
@@ -153,7 +153,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 ## 5. Open items and accepted gaps
 
 | # | Item | What would close it |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **The PRD amendment** is applied: Jon agreed it on 18 December 2026, as PRD v1.8 and [Repository decision 009](../../docs/decisions/009-markdown-flavour.md) (the [draft](design/markdown-prd-amendment-draft.md) is kept). It gives the flavour its place in PRD sections 1, 4.3, 8, 11, 14, 16 and 18, and records F7 and AC14 as not applicable. | None. |
 | 2 | **The standard's version number.** Version 1 was approved on 17 December 2026 and its texts were amended since (D2, D5). Closed on 18 December 2026: Jon decided it is version 2, then version 3 when he removed the ban on tables, and the standard, the data and the changelog say so. | None. |
 | 3 | **Closed on 19 December 2026.** The branch was pushed and pull request 38 opened. The first CI run found two faults (a file name outside ASCII under a non-UTF-8 file system, and untested hook and tool edges); both were fixed and every job passed, on the pull request and on `main`. | None. |
@@ -173,7 +173,7 @@ Status: **Met** (passed in the evidence run), **N/A** (with the reason), **Open*
 ## 6. Sign-off
 
 | | |
-|---|---|
+| --- | --- |
 | Verified against | Branch `build/markdown` at `9fa41286`, built file `db1fc1e1…37762`, standard version 6 |
 | Result | All rows met. The tests, coverage, release checks, the V-2 rerun and the live plugin install passed. |
 | Owner's decision on the open items | Items 1 to 15 closed or accepted. Left for the release: merge to `main`, the `markdown-v*` tag rule, `make ship-release`. |

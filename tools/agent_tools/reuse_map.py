@@ -104,7 +104,7 @@ def render(root: Path) -> str:
     """
     everyone = list(roles.load().values())
     rows = {**_from_roles(everyone), **_shared_headings(root, everyone)}
-    lines = ["| Shared part | Roles | Count |", "|---|---|---|"]
+    lines = ["| Shared part | Roles | Count |", "| --- | --- | --- |"]
     lines += [
         f"| {part} | {', '.join(rows[part])} | {len(rows[part])} |"
         for part in sorted(rows)

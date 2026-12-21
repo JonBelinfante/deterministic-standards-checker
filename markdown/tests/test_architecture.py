@@ -58,6 +58,7 @@ _SYNTAX_ROWS = {
     "scan": "",
     "setext": "cursor tree",
     "thematic": "cursor tree",
+    "table_styles": "tables",
     "tables": "tree",
     "tree": "",
 }

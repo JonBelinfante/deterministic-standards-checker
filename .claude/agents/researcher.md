@@ -53,7 +53,7 @@ The language, the flavour's folder, and the task name for your report. If any of
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | record each source | `python3 -B -m tools.agent_tools.source_register add REGISTER` | yes |
 | check the register | `python3 -B -m tools.agent_tools.source_register check REGISTER` | yes |
 

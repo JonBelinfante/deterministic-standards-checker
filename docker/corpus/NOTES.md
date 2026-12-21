@@ -19,7 +19,7 @@ What the first 17 files show, so the standard (phase B) is drawn from them. Noth
 ## Candidate rule families (from what is here)
 
 | Family | Seen in good files | Seen in poor files |
-|---|---|---|
+| --- | --- | --- |
 | Base image pinned (tag or digest, not `latest`, not missing) | all 15 | 90 (`latest`), 91 (none) |
 | Non-root `USER` set, numeric where there is no `/etc/passwd` | 01 to 12, 20 to 22 | 90, 91 |
 | Exec-form `ENTRYPOINT` and `CMD` | all | 90 (shell form), 91 (`sh -c`) |

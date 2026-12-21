@@ -19,7 +19,7 @@ Version 0.2, 19 December 2026. Task V-2 of the [delivery plan](markdown-checker-
 ## 3. Results by rule
 
 | Rule | Version 0.1 | Now | Files now | Review |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | FILE-001, FILE-002, FILE-003 | 0 | 0 | 0 | Unchanged. |
 | FILE-004 | 34 | 34 | 15 | Unchanged. |
 | DIALECT-001 | 22 | **0** | 0 | Front matter is allowed (decision 015). The 22 setext readings of front matter are gone. |

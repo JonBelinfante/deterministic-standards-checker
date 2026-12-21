@@ -82,7 +82,7 @@ def block(role: roles.Role) -> str:
         for step in role.tools
     ]
     body = (
-        ["| Step | Command | Required |", "|---|---|---|", *rows]
+        ["| Step | Command | Required |", "| --- | --- | --- |", *rows]
         if rows else ["No repository tool is required for this role."]
     )
     parts = ["## Tool map", "", NOTE, "", *body, "", _progress(role)]

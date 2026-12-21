@@ -38,7 +38,7 @@ A deterministic checker judges whether a Docker Compose file is written to a hou
 ## 2. Decisions taken
 
 | Decision | Detail |
-|---|---|
+| --- | --- |
 | Independent of Bash | It has its own copy of every module and imports nothing from `bashcheck`. The Bash code does not change. Only the specification is shared: constitution, PRD, verdict contract, exit codes and the shape of `rules.json`. Decision 001. |
 | Schema built in | STRUCT-002 validates every file against a pinned copy of the Compose Specification schema, with the checker's own validator. Docker is not used. The PRD is unchanged. Decision 002. |
 | One schema version | The checker pins one schema version. The header names its commit and SHA-256. Updating the schema is a checker release. Decision 003. |
@@ -68,7 +68,7 @@ The Compose checker keeps the module design of the Bash checker (`bash/docs/desi
 ### 4.1 Components and their single responsibility
 
 | Component | Module | Its one job | It must not |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Parser | `yaml/` (`cursor`, `scalars`, `block`, `flow`, `marks`, `errors`, `parser`, `tree`) | Turn bytes into a tree with positions; report anchors, aliases, merge keys and extra documents as marks | Know about Compose; resolve or expand a reference |
 | Source | `sources.py` | Hold one file's bytes, text, lines, kind, (once) its tree and the values of its env file; the only module that reads the input files (and the catalogue's data) | Judge anything |
 | Env file | `values.py` | Read the `NAME=value` lines of an env file as data. `sources` finds the file: `.env`, then `default.env`, beside each checked file, or the file given with `--env-file` (decision 013). | Open files, or read `env_file:` contents |
@@ -91,7 +91,7 @@ The Compose checker keeps the module design of the Bash checker (`bash/docs/desi
 Every rule is a class with a `rule_id` and one of three hooks. The base class owns `check`, so a rule cannot override it.
 
 | Base | A rule writes | The base supplies |
-|---|---|---|
+| --- | --- | --- |
 | `Rule` | `check_source(source) -> Outcome` | Nothing. For byte and text rules (STRUCT-004, STRUCT-005). |
 | `TreeRule` | `check_tree(tree, source) -> Outcome` | The parse guard (not applicable when the file does not parse) and the scope guard (`complete_only`: not applicable to a component). |
 | `ServiceRule` | `check_service(name, service, source) -> Outcome` | `TreeRule`'s guards, and the walk over `services:`; applicable when at least one service exists. |
@@ -111,7 +111,7 @@ Every rule is a class with a `rule_id` and one of three hooks. The base class ow
 Several rule families ask the same question. The checker computes each answer once, in one module that judges nothing:
 
 | Module | The question it answers | Used by |
-|---|---|---|
+| --- | --- | --- |
 | `interpolation` | What does `${NAME:op word}` say? Is it bare, does it have a default, is it required? | ENV-001, ENV-005, SECRET-006, schema (bare references) |
 | `sensitive` | Is a name sensitive (a whole `_`, `.` or `-` part is PASSWORD, KEY, ...)? Does it name a location (ends FILE, PATH, DIR)? Which `/run/secrets/` paths does a service mount? What are the words of a command? | SECRET-005, SECRET-007, SECRET-008 |
 | `variables` | The variables of a service's `environment:`, in mapping or list form | ENV-002, ENV-004, ENV-005, SECRET-005, SECRET-006, SECRET-008 |
@@ -367,7 +367,7 @@ The overall wording is "conforms to the Compose standard, version 1", never "thi
 ## 7. Exit codes and failure modes
 
 | Situation | Outcome |
-|---|---|
+| --- | --- |
 | The file does not parse. | Fails STRUCT-001 at the error's line and column; exit 1. Tree rules are not applicable. |
 | Bytes are not line feed (LF) terminated 8-bit Unicode Transformation Format (UTF-8) without a byte-order mark. | Fails STRUCT-004; exit 1. |
 | No kind declaration | Fails STRUCT-005; exit 1. |
@@ -386,7 +386,7 @@ Same standard, inputs (files and env files) and checker version give byte-identi
 The checker reads files it did not write.
 
 | Threat | Defence | Proved by |
-|---|---|---|
+| --- | --- | --- |
 | The file is run, sourced or evaluated. | The checker executes nothing. No process, `eval`, `exec` or network module may be imported. The checker reads interpolation but never expands it. | `tests/test_architecture.py`; `tests/test_safety.py` |
 | The file names a path outside the inputs (`include:`, `extends:`, `env_file:`). | The checker reads none of them. `include:` and `extends:` fail STRUCT-006. | `tests/test_safety.py` |
 | Deep nesting | More than 64 levels fails STRUCT-001 (decision 009) | `tests/test_limits.py`, at and beyond the limit |
@@ -401,7 +401,7 @@ The checker does not defend against two things. A file can be valid but wrong fo
 ## 9. Open points
 
 | Point | Resolution | Where |
-|---|---|---|
+| --- | --- | --- |
 | Docker dependency and PRD amendment | Dropped. The schema is built in; the PRD is unchanged. Agreed. | Decision 002 |
 | Compose version policy | Replaced by one pinned schema version. Agreed. | Decision 003 |
 | Configuration | None. Agreed. | Decision 004 |
@@ -420,7 +420,7 @@ Built: every module of section 4.1, the parser (4.8), the rule interface (4.2), 
 Differences from the design text, each recorded where it was decided:
 
 | Design says | Built | Why and where |
-|---|---|---|
+| --- | --- | --- |
 | `schema.py` (section 10, step 2) | a package, `schema/`, one class per keyword (4.11) | section 4.11 specifies one class per keyword, in the `schema/keywords/` package. |
 | `Source` holds the tree once the parser is built | `sources.load` parses each file: `tree`, `parse_error`, `marks`, and the env values (`env`). | phase 1 and phase 3 plan (P2-1, P3-6) |
 | the env file is a path relative to the current directory | a path relative to `--root`, inside it | decision 010 |

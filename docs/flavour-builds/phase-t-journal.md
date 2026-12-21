@@ -90,7 +90,7 @@ Only the clause author's reads were restricted, and this machine holds the answe
 The three agents rebuilt the eight DOC rules in the trial copy. No rework rounds, no times Jon had to step in, 491,064 subagent tokens (the orchestrating session not counted). Scored with `score_trial.py`.
 
 | Pass bar | Result |
-|---|---|
+| --- | --- |
 | 1. The loop works | Pass, subject to Jon's review of the mutation list: 45 marked as missing samples and 2 as harmless, against 15 survivors in the released code |
 | 2. The code is right | **Fail.** 28 original samples differ: 17 only in the reported line, 11 in the verdict |
 | 3. The samples are right | Pass, subject to Jon's review. The original code disagrees on 23 new samples: 22 only in the reported line, 1 on an ambiguous DOC-007 text |

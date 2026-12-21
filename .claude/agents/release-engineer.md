@@ -53,7 +53,7 @@ Anything that would need a release, a tag or a push; a difference between operat
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | check the build | `python3 -B -m tools.agent_tools.gate FLAVOUR build` | yes |
 | build the release file | `make py-release` | yes |
 | dry-run the release | `make release TAG=TAG DRY=--dry-run` | if the task needs it |

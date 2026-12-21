@@ -13,7 +13,7 @@ The reference for which tool fixes what, and when to run it. The tools change so
 ## Which tool for which finding
 
 | Findings | What you see | Tool | Command |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | any | Too much output to read | `digest` | `digest --root DIR --summary FILE...` (file names relative to DIR) |
 | STRUCT-009, IMP-002, LAY-005, LAY-006 and other layout | Missing `# python-kind:` line (it adds `test` or `library`: write `script` yourself), relative imports, long lines, wide comments and docstrings | `pyfix fix` | `pyfix fix FILE...` |
 | LAY-005 | A string literal that keeps a line over 79 characters | `strsplit` | `strsplit FILE...` |
@@ -44,7 +44,7 @@ Run in this order, then commit, then fix what is left by hand.
 ## What each tool will not do
 
 | Tool | Refuses or leaves | What proves the change |
-|---|---|---|
+| --- | --- | --- |
 | `pyfix fix` | A file whose syntax tree or comment words would differ | The tree comparison |
 | `pyfix rename` | A name already used, a keyword, or a result with another tree | The tree comparison |
 | `strsplit` | Docstrings, triple quotes, anything that would change the tree | The tree comparison |

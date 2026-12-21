@@ -53,7 +53,7 @@ The flavour, its folder, the stage (draft, revise after a proxy test, write up a
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | check the rules | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check the sources | `python3 -B -m tools.agent_tools.source_register check REGISTER` | yes |
 

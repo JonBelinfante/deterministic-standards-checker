@@ -72,7 +72,7 @@ Order matters: T1 and T2 are defects and go first. T3 to T6 each need an agreed 
 ## Proposed order and checkpoints
 
 | Step | Tasks | Checkpoint |
-|---|---|---|
+| --- | --- | --- |
 | 1 | T1, T2 | Defects fixed; no approval needed beyond the changelog |
 | 2 | T3, T4 design | Jon decides the exit code and the cleanup rule text |
 | 3 | T5, T7 design | Jon approves the interactive design and picks a layout |

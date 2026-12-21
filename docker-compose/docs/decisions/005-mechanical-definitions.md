@@ -7,7 +7,7 @@ Status: **agreed by Jon, 15 November 2026** (decision 010 applies to rule text; 
 A rule is pass or fail on a definition the checker can apply. Where the text left a judgement to the reader, the text now states the test.
 
 | Rule | Was | Now |
-|---|---|---|
+| --- | --- | --- |
 | NAMING-001 | Already a list of placeholder words and single characters; the rationale mentioned "judgement". | Rationale only: the rule catches the plainly empty names; judging the rest is left to review. The test is unchanged. |
 | NAMING-002 | "should use reverse-DNS" (not a test). | A label key of a service, network or volume has at least three dot-separated parts, each a Domain Name System (DNS) label name (no underscore). `com.example.app.tier` passes; `tier` and `app.tier` fail. |
 | NAMING-003 | "custom labels" (scope unclear; overlapped NETWORK-003 and VOLUME-003). | A service's label key must not begin with `com.docker.compose.`. Networks and volumes keep NETWORK-003 and VOLUME-003, so each finding has one rule. |

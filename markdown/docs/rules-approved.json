@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Markdown standard", "version": 8 },
+  "standard": { "name": "Markdown standard", "version": 9 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -173,6 +173,24 @@
       "text": "Every table has a blank line before it, unless it begins the file (after any front matter) or begins its list item or block quote on the same line, and a blank line after it, unless it ends the file. A table is a header row and a delimiter row with the same number of cells (`| a | b |` over `| --- | --- |`, as the GitHub Flavored Markdown specification reads it), and every line directly under them, up to the next blank line or the next block, is a row.",
       "why": "Without a blank line, a renderer may read the table as part of the paragraph above it, or the text below it as another row. GitHub and CommonMark renderers do not agree, so the same file shows two things.",
       "fix": "Put one blank line before the header row and one after the last row."
+    },
+    {
+      "id": "MKD-BODY-006",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P3", "P4"],
+      "text": "Every row of a table follows one column style, the delimiter row too. The styles are `compact` (one space between each pipe and the text of a cell, or one space in all for a cell with no text, as in `| a | b |` over `| --- | --- |`), `tight` (no space there, as in `|a|b|` over `|---|---|`) and `aligned` (the pipes stand in the same columns on every row, where a wide character such as a CJK character or an emoji counts for two columns). A pipe at the start or the end of a row is optional. A table that fits none of the three styles breaks the one that fewer of its rows break, and a tie goes to `compact`, then `tight`, then `aligned`.",
+      "why": "A table that is padded one way on one row and another way on the next is harder to read and to edit, and one change to a cell means a different change to each row. One style per table makes each row look like the others.",
+      "fix": "Write every row of the table, the delimiter row included, in the style it is closest to: one space around each cell, or none, or pad each cell so that the pipes line up."
+    },
+    {
+      "id": "MKD-BODY-007",
+      "family": "BODY",
+      "stage": 4,
+      "principles": ["P1", "P2"],
+      "text": "Every row of a table after its delimiter row has as many cells as its header row. Cells are split at the pipes that no backslash escapes, and a pipe at the start or the end of a row is optional.",
+      "why": "A row with more cells than the header loses the extra ones in the rendered table, and a row with fewer leaves holes. The data is lost or looks forgotten, and no renderer warns about it.",
+      "fix": "Give the row the same number of cells as the header: delete the extra ones, or add the missing ones, and escape a pipe that is text with a backslash."
     }
   ]
 }

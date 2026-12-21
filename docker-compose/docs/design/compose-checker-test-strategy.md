@@ -57,7 +57,7 @@ flowchart LR
 **Examples of the corrected cases** (the v0.1 examples used "warn", which the standard does not have):
 
 | Input | Rule | Result |
-|---|---|---|
+| --- | --- | --- |
 | `ports: ["8080:3000"]` | ENV-005 | fail (a literal port on both sides) |
 | `ports: ["${WEB_PORT}:3000"]` | ENV-005 | fail (container port literal) |
 | `ports: ["${WEB_PORT}:${WEB_CONTAINER_PORT}"]`, env file has both as integers | ENV-005 | pass |
@@ -169,7 +169,7 @@ Rule: The corpus files are copies of the standard's examples. A change to one is
 Status as of 5 December 2026 (450 tests). "Done" means the test exists and passes in `make py-test`.
 
 | AC / F | Requirement | Test | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Deterministic | `test_determinism.py` (repeat runs, file order, working directory) | Done |
 | AC2 | Locale, working directory, environment do not change output | `test_determinism.py` (environment, locale, `HOME`, `PWD`) | Done |
 | AC3 | No network, no files outside inputs, no writes | `test_safety.py` (no side effects); `test_architecture.py` (no network or process module) | Done |
@@ -256,7 +256,7 @@ flowchart BT
 Beside the pyramid: the release tool tests (34) and the architecture tests (7). In all, 450 tests.
 
 | Level | What it proves | Where | Tests | Status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Unit | Each module does its job on small inputs; every error branch gives its message. | `test_parser`, `test_schema`, `test_interpolation`, `test_sources`, `test_definitions`, `test_names`, `test_env_selection`, `test_secrets`, `test_opaque_environment`, `test_branches_yaml`, `test_branches_core`, `test_branches_last`, `test_branches_split` | 263 | Done; 100 per cent line and branch |
 | Rule (golden) | Each rule judges each clause: a pass sample passes, a fail sample fails. | `test_golden`, `test_make_clauses`, `test_coverage`, `test_clauses`; `testdata/golden/` | 43 rules, 219 clauses, 244 sample files; 16 tests | Done |
 | Integration | The rules run together with the orchestrator, the verdict and the registry; the catalogue and the rule texts agree. | `test_orchestrator`, `test_verdict`, `test_registry`, `test_standard`, `test_standard_docs`, `test_cli`, `test_branches_arcs` | 61 | Done |

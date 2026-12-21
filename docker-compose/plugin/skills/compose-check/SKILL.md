@@ -33,7 +33,7 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 ## Common fixes
 
 | Finding | Fix |
-|---|---|
+| --- | --- |
 | SECRET-005 on `POSTGRES_PASSWORD: ${PG_PASSWORD}` | Rename to `POSTGRES_PASSWORD_FILE: /run/secrets/pg-password`, add `secrets: [pg-password]` to the service and a top-level `secrets:` entry with `file: ./secrets/pg-password.txt`. Move the value out of `.env` into that file. Ask first: it changes how the password is supplied. |
 | SECRET-008 | The service uses `/run/secrets/NAME` but does not list `NAME` (or its `target`) under its own `secrets:`. Add it. |
 | SECRET-007 | Remove the secret from `build.args`, the command line or the label; give the program a file path under `/run/secrets/` instead. |

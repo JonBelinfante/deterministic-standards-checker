@@ -3,7 +3,7 @@
 The files that the checker is tested against (corpus plan, version 1.0). The checker never runs them.
 
 | Folder | Files | What they are |
-|---|---|---|
+| --- | --- | --- |
 | `good/` | 24 | Eight scripts, eight libraries and eight tests that pass every rule. |
 | `near-miss/` | 40 | Code that looks like a fault and is not. The name says the rule that it guards. |
 | `failures/` | 189 | One failing file for each rule, named for it. Every file breaks its own rule. 144 break only that rule, and 45 also break one to three others. |

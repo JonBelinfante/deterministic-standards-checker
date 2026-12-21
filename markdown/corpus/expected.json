@@ -40,7 +40,27 @@
       "MKD-BODY-005"
     ],
     "findings": [
-      "MKD-BODY-005 4:1"
+      "MKD-BODY-005 4:1",
+      "MKD-BODY-005 7:1"
+    ],
+    "set": "failures"
+  },
+  "failures/body_006_table_style.md": {
+    "breaks": [
+      "MKD-BODY-006"
+    ],
+    "findings": [
+      "MKD-BODY-006 4:1"
+    ],
+    "set": "failures"
+  },
+  "failures/body_007_table_cells.md": {
+    "breaks": [
+      "MKD-BODY-007"
+    ],
+    "findings": [
+      "MKD-BODY-007 5:1",
+      "MKD-BODY-007 6:1"
     ],
     "set": "failures"
   },

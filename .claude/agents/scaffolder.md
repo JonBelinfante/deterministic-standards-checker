@@ -42,7 +42,7 @@ Run the tools from the root of the repository as `python3 -B -m tools.agent_tool
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | create the skeleton | `python3 -B -m tools.agent_tools.new_flavour FLAVOUR --apply` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture build` | yes |
 

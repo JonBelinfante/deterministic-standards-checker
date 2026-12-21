@@ -25,7 +25,7 @@ A hit is a finding in the units of the standard's section "How findings are repo
 ## Results
 
 | Rule | Hits | Files | Read: true, acceptable | Verdict | Reason |
-|---|---:|---:|---|---|---|
+| --- | ---: | ---: | --- | --- | --- |
 | DIALECT-003 | 176 | 20 | 20: 12, 8 | **Keep, subject to B2** | The acceptable hits are centred logos and badges, `<kbd>` and table-of-contents markers. They are the price of the ban that B2 proposes, and no one narrowing removes them. See reading 1. |
 | DIALECT-004 | 46 | 11 | 20: 20, 0 | **Keep** | Every hit read is a real definition, and writing the link inline renders the same. |
 | DIALECT-005 | 15 | 5 | 15: 9, 6 | **Keep, subject to B1** | Every hit is a real table. The list fix works for the 9 two-column tables and loses the column structure of the 6 with three or four columns. A wide table renders two ways just as a narrow one does, so there is no narrowing that keeps the rule's reason. See reading 2. |

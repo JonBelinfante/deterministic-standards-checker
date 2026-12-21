@@ -7,7 +7,7 @@ Status: **agreed by Jon, 20 November 2026** (asked to replicate what the Bash fl
 The Compose flavour gets the release tooling the Bash flavour has, as its own copy (decision 001). The tools are written in Python with the standard library, because the flavour is Python and the Bash standard does not apply to it.
 
 | Bash | Compose | What it does |
-|---|---|---|
+| --- | --- | --- |
 | `tools/bump_version.py` | `tools/bump_version.py` | Raises the version in every place, rolls `## Unreleased` in the CHANGELOG, writes `docs/releases/X.Y.Z.md`; `--check` says whether the places agree |
 | `tools/release_pack.py` | `tools/release_pack.py` | Writes `release-pack-X.Y.Z.md` (record, checksums, commit, machine) and `comfort-trail-X.Y.Z.json` |
 | `tools/release.sh` | `tools/release.py` | Checks versions and git state, runs `make py-release`, builds the plugin archive and pack, tags `compose-vX.Y.Z`, pushes, creates the GitHub Release |

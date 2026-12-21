@@ -7,17 +7,27 @@ __all__ = [
     "Body003",
     "Body004",
     "Body005",
+    "Body006",
+    "Body007",
     "RULES",
 ]
 
-from collections.abc import Iterator
+from abc import abstractmethod
+from collections.abc import Iterator, Sequence
 from typing import override
 
 from markdowncheck.rules import base
 from markdowncheck.sources import Source
 from markdowncheck.standard import BULLET_MARKER, URL_SCHEMES
 from markdowncheck.syntax import ascii as chars
-from markdowncheck.syntax import emails, front_matter, markers, tables, tree
+from markdowncheck.syntax import (
+    emails,
+    front_matter,
+    markers,
+    table_styles,
+    tables,
+    tree,
+)
 
 # What alternative text may hold and still be blank. A line ending is
 # the `\n` between two lines of content; a lone CR is an ordinary
@@ -240,10 +250,77 @@ class Body005(base.NodeRule):
         return base.Outcome(True, tuple(found))
 
 
+class _TableRule(base.NodeRule):
+    """What the rules about the rows of a table share."""
+
+    node_types = (tree.Paragraph,)
+
+    @override
+    def check_node(
+        self,
+        node: tree.Node,
+        parents: tuple[tree.Node, ...],
+        source: Source,
+    ) -> base.Outcome:
+        header = tables.find(node.lines)
+        if header is None:
+            return base.Outcome()
+        rows = node.lines[header:]
+        return base.Outcome(True, tuple(self.check_rows(rows)))
+
+    @abstractmethod
+    def check_rows(self, rows: Sequence[tree.Line]) -> list[base.Finding]:
+        """Judge the rows of one table.
+
+        Args:
+            rows: The header row, the delimiter row and the data rows.
+
+        Returns:
+            The findings, in the order of the rows.
+        """
+
+
+class Body006(_TableRule):
+    """MKD-BODY-006: every row of a table follows one column style."""
+
+    rule_id = "MKD-BODY-006"
+
+    @override
+    def check_rows(self, rows: Sequence[tree.Line]) -> list[base.Finding]:
+        style, misfits = table_styles.closest([row.text for row in rows])
+        detail = f"the table row does not follow the {style} style"
+        return [
+            base.Finding(rows[at].line, rows[at].column, detail)
+            for at in misfits
+        ]
+
+
+class Body007(_TableRule):
+    """MKD-BODY-007: every table row has as many cells as the header."""
+
+    rule_id = "MKD-BODY-007"
+
+    @override
+    def check_rows(self, rows: Sequence[tree.Line]) -> list[base.Finding]:
+        wanted = tables.cell_count(rows[0].text)
+        return [
+            base.Finding(
+                row.line,
+                row.column,
+                f"the table row has {count} cells, and its header has "
+                f"{wanted}",
+            )
+            for row in rows[2:]
+            if (count := tables.cell_count(row.text)) != wanted
+        ]
+
+
 RULES: tuple[type[base.Rule], ...] = (
     Body001,
     Body002,
     Body003,
     Body004,
     Body005,
+    Body006,
+    Body007,
 )

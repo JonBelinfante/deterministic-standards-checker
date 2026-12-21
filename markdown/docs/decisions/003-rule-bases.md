@@ -7,7 +7,7 @@ Status: **proposed with the design, 17 December 2026, for Jon. Not approved.**
 Three bases, in `markdowncheck/rules/base.py`. Each owns `check`, marked `@final`, so the guards cannot be forgotten.
 
 | Base | A rule writes | The base supplies | Rules |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `Rule` | `check_source(source)` | The encoding guard: not applicable to a file that is not UTF-8, unless the rule sets `judges_unparsed` | FILE-001, FILE-002, FILE-004 |
 | `TreeRule` | `check_tree(document, source)` | `Rule`'s guard, for rules that judge the whole document | FILE-003, HEAD-001 to HEAD-004 |
 | `NodeRule` | `check_node(node, parents, source)` | `TreeRule`'s guard and the walk over every node of the kinds in `node_types`, blocks and inlines, in document order | DIALECT-001 to DIALECT-005, BODY-001 to BODY-004 |

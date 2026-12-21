@@ -83,7 +83,7 @@ flowchart TD
 Every line of code traces back through a chain of documents. Each document has one job.
 
 | Document | Where | Its job |
-|---|---|---|
+| --- | --- | --- |
 | Constitution | `docs/deterministic-standards-constitution.md` | The eight principles (P1 to P8) and the five-part test for admitting a rule. Shared by every flavour. |
 | PRD | `docs/prd-deterministic-standards-checker.md` | The requirements: functional requirements F1 to F11, determinism (section 10), the verdict contract (section 11), configuration (section 12), flavour specifics (section 14), acceptance criteria AC1 to AC24 (section 16). |
 | Standard | `<flavour>/docs/<flavour>-standard.md` | The rules: identifier (ID), text, principle, reason ("why") and fix. Approved by Jon. Its rule tables are generated from `rules.json`. |
@@ -132,7 +132,7 @@ Every flavour has the same layout. The Compose folder is the clearest copy:
 Inside the package, modules form a one-way staircase. A module may import only from layers below it. `tests/test_architecture.py` holds an explicit table of allowed imports for every module and fails on any other import, on any module missing from the table, and on banned modules and calls.
 
 | Layer | Modules (typical) | Its one job | It must not |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1. Foundation | the parser package (`yaml/`, `parser/`, `outline/`, `syntax/`), `standard.py`, `exits.py`, `version.py` | Turn bytes into a tree with positions; hold the house lists and the exit codes | Know any rule; resolve, expand or run anything |
 | 2. Input | `sources.py`, `catalogue.py`, `deadline.py` | Read the named files (only `sources` and `catalogue` open files); load rule words; own the only clock | Judge anything |
 | 3. Shared facts | one module per question, for example `names`, `sensitive`, `stages`, `scopes`, `services` | Answer one question that several rules ask, once | Judge anything |
@@ -198,7 +198,7 @@ These are identical across flavours and are what lets one plugin, CI job or agen
 The invariant rows are the contract. Every varying row is a decision the new flavour must make, with the precedent to follow.
 
 | Aspect | Same everywhere | Bash | Compose | Dockerfile | Python | Default for a new flavour |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | Language of the checker | Python, standard library only | 3.9+ | 3.9+ | 3.9+ | 3.12+ | The lowest interpreter that can parse the target language. A decision for Jon if above 3.9. |
 | Parser | The checker's own, inside the package | own (`outline/`) | own YAML parser (`yaml/`) | own (`parser/`) | wraps `ast` and `tokenize` (`syntax/`) | Own parser, unless the standard library parses the language. No third-party parser. |
 | Independent oracle for the parser or rules | Something outside the checker cross-checks it | `shfmt` | the official JSON Schema validator (`make py-reference`) | `docker buildx build --check` (one-off) | the same facts on three interpreters (`test_syntax_digest.py`) | Find one: a mature formatter, compiler or linter, run outside the suite or pinned in CI. |
@@ -246,7 +246,7 @@ flowchart TD
 Python's standard was written in six steps. The first five are documents in `python/docs/design/`; the approved standard is `python/docs/python-standard.md`. Copy the sequence.
 
 | Step | Python's document | What it does |
-|---|---|---|
+| --- | --- | --- |
 | 1. Initial thoughts | `python-standard-initial-thoughts.md` | Why the language fits (can it be parsed with no execution?), where rules come from (style guides, linters), candidate families, risks (version drift, comments, scope), decisions for Jon. |
 | 2. Rule families | `python-standard-rule-families.md` | Draft rules by family, under ground rules every rule must meet. |
 | 3. Comparison | `python-standard-comparison.md` | Each draft rule against the established linters and style guides: where stricter, where missing. |
@@ -263,7 +263,7 @@ Write, in this order, and get Jon's approval: the solution design (copy the sect
 ### Naming conventions
 
 | Thing | Pattern | Python example |
-|---|---|---|
+| --- | --- | --- |
 | Folder | `<name>/` | `python/` |
 | Package | `<name>check` | `pythoncheck` |
 | Rule ID | `<PREFIX>-<FAMILY>-<NNN>` | `PYT-DOC-001` |
@@ -281,7 +281,7 @@ Write, in this order, and get Jon's approval: the solution design (copy the sect
 Copy from `docker-compose/` (smallest) or `python/` (newest), renaming throughout.
 
 | Task | Deliverable | Done when |
-|---|---|---|
+| --- | --- | --- |
 | T0-1 | Package skeleton: `__init__.py`, `version.py` (0.1.0), `tests/__init__.py`, one test | `python3 -B -m unittest discover` passes. |
 | T0-2 | `Makefile` with `py-test`, `py-test-log`, `py-coverage`, `py-branch` (the vendored `covtrace`) | The targets run. |
 | T0-3 | `tests/test_architecture.py`: the table of allowed imports, no import of another flavour, banned modules and calls (`subprocess`, `socket`, `os.system`, `eval`, `exec`, `compile`, `float`, `time` outside `deadline`, file reads outside `sources` and `catalogue`) | Any other import fails. |
@@ -295,7 +295,7 @@ Copy from `docker-compose/` (smallest) or `python/` (newest), renaming throughou
 These files name each flavour, so a new flavour must be added to them. The list came from searching the repository for the Dockerfile flavour's identifiers on 11 December 2026. Search again for the newest flavour's names before you start, in case it has grown.
 
 | File | What to add |
-|---|---|
+| --- | --- |
 | `tools/changelog_check.py` (`FLAVOURS`) and `tools/test_changelog_check.py` | The folder, so golden changes need a changelog entry (AC18) |
 | `.github/workflows/changelog-check.yml` (`paths`) | `<name>/testdata/golden/**` |
 | `tools/t.py` and its usage line | The flavour name and folder |
@@ -328,7 +328,7 @@ These files name each flavour, so a new flavour must be added to them. The list 
 ### Phase 3. Core
 
 | Task | Deliverable |
-|---|---|
+| --- | --- |
 | C-1 | `sources.py`: read files relative to the root, sorted in byte order, a repeated path read once; missing, unreadable and outside-root files give exit 2. Parse each file under the deadline. |
 | C-2 | `catalogue.py` and `data/rules.json` (header, principles, no rules yet), and a tool that imports one family's words from the approved standard (`python/tools/import_family.py`). |
 | C-3 | `rules/base.py`: `Rule`, `TreeRule`, the flavour's walking bases, `Outcome`, `Finding`, with every guard (parse, profile or kind). |
@@ -453,7 +453,7 @@ Beside the pyramid: architecture tests, the own-standard test and the coverage g
 Every flavour has these. A new flavour should start with this list.
 
 | File | What it proves | Criteria |
-|---|---|---|
+| --- | --- | --- |
 | `test_architecture.py` | The import table, banned modules and calls, only `deadline` reads a clock, only `sources` and `catalogue` read files | AC3, F2, F9 |
 | `test_parser*.py`, a fuzz test | The parser on every construct and error; random input gives a tree or a named error | F2, F4 |
 | `test_<fact>.py` | Each shared fact, table-driven | |
@@ -484,7 +484,7 @@ Golden samples are fragments. Whole-file evidence is separate:
 - **Sample corpus** (Python's shape, `python/corpus/`, generated record `expected.json` and `manifest.md`):
 
 | Set | Must |
-|---|---|
+| --- | --- |
 | good | pass every rule |
 | near-miss | pass every rule; each names the rule it stops firing too often |
 | failures | one per rule, which it breaks (others it also breaks are listed) |
@@ -521,7 +521,7 @@ Compose adds `py-reference` (the oracle run). A new flavour includes every gate 
 "Done" is judged at four sizes.
 
 | Unit | Done when |
-|---|---|
+| --- | --- |
 | A task | `make py-test` is green with nothing skipped; the report lists the task ID and any difference from the plan. |
 | A rule | The eight deliverables of the rule task template. |
 | A phase | Its tasks are done; for a rule phase the corpus test passes for the rules built so far. Jon's standing preference is one commit per phase, unless he asks otherwise. |
@@ -539,7 +539,7 @@ Compose adds `py-reference` (the oracle run). A new flavour includes every gate 
 **Which acceptance criteria apply**, from the three definition-of-done documents and the Python test strategy:
 
 | Criterion | Bash | Compose | Dockerfile | Python | New flavour |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | AC1 to AC13, AC17, AC18 | Met | Met | Met | Met | Applies |
 | AC15 clean machine | Met, by hand | Met | Met | Met | Applies; prove it with the CI `clean` job |
 | AC14 own standard | N/A | N/A | N/A | Met | Applies only to a Python-language standard |

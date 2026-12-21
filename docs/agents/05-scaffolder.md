@@ -43,7 +43,7 @@ With the orchestrator only.
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | First, to see what will be created | `new_flavour NEW` | Stop and raise a refusal |
 | When the dry run is right | `new_flavour NEW --apply`, then resolve each leftover it lists | Never create the files by hand |
 | To find the shared files to edit | `touchpoints --like python --new NEW`, then `--like dockerfile`; make each edit with `tools/edit_text.py` | Re-read the file and give a longer anchor |

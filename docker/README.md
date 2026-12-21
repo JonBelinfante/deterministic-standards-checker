@@ -65,7 +65,7 @@ Build the Claude plugin `dockerfile-standard` (decision 008) with `make plugin-b
 Run from this folder. Use Python 3.9, which CI also uses.
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `make py-test` | every test |
 | `make py-test-log` | every test, named, output kept in `logs/` (not in git) |
 | `make py-coverage` | Line coverage of the package must be 100 per cent (stdlib only; the vendored `covtrace`). |

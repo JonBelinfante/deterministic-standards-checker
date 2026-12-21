@@ -51,7 +51,7 @@ The flavour's folder, the candidate rules to test, the seed, the sample size, an
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | run the detectors | `python3 -B -m tools.agent_tools.proxy_run --detectors DETECTORS --files FILES` | yes |
 
 Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK proxy-tester`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.

@@ -23,7 +23,7 @@ Status: **agreed by Jon, 30 November 2026, and applied as the Product Requiremen
 ## PRD changes
 
 | PRD place | Change |
-|---|---|
+| --- | --- |
 | Header and amendment notes | Version 1.7, decided 30 November 2026. |
 | Section 8, language of implementation | The Python checker needs Python 3.12 or later. |
 | Section 14 | A new "Python" part: baseline, parser, profiles, suppression comments, the checker's own standard. The section is now "Dockerfile, Compose and Python checker specifics". |

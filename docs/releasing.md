@@ -45,7 +45,7 @@ Before the repository is made public, check the history for anything that must n
 ## What differs and what is shared
 
 | | Bash | Docker Compose | Dockerfile | Python | Markdown |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Tag | `vX.Y.Z` | `compose-vX.Y.Z` | `dockerfile-vX.Y.Z` | `python-vX.Y.Z` | `markdown-vX.Y.Z` |
 | Release workflow | `release.yml` | `docker-compose-release.yml` | `dockerfile-release.yml` | `python-release.yml` | `markdown-release.yml` |
 | Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` | `markdowncheck.pyz` |
@@ -75,7 +75,7 @@ The prefixes matter. The Bash workflow runs on `v*.*.*`. The Compose one runs on
 A flavour's version is the checker's. Its **standard version** is a separate integer, shown in every verdict header, that goes up when the standard changes.
 
 | Change | Raise |
-|---|---|
+| --- | --- |
 | The standard changes (a rule is added, removed or changed, or the baseline moves) | the minor number |
 | A new feature of the command line or the plugin, with no change to the standard | the minor number |
 | A fix, or tooling, documents or tests, with no change to any verdict | the patch number |
@@ -88,7 +88,7 @@ This is the rule written down for Bash and followed so far. Compose and Dockerfi
 On the GitHub Release (the checksum is also in its notes):
 
 | File | What it is |
-|---|---|
+| --- | --- |
 | the checker (`.pyz`) and its `.sha256` | One file, reproducible, needing only Python 3.9 or later (3.12 for Python and Markdown) |
 | the plugin archive | The Claude plugin, with the checker built in, verifies the checksum before it runs the checker. |
 | `release-pack-X.Y.Z.md` | The release record plus the build: the tag, the commit, the checksums, the machine |

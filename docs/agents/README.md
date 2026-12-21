@@ -57,7 +57,7 @@ Six principles shape every agent below. Each comes from a weakness the flavours 
 ## The roster
 
 | # | Agent | Phase | One-line job | File |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 0 | Orchestrator (the main session) | all | Runs the plan, writes briefs, passes files on, routes questions to Jon | [00-orchestrator.md](00-orchestrator.md) |
 | 1 | Researcher | standard | Finds and pins the sources a standard rests on | [01-researcher.md](01-researcher.md) |
 | 2 | Standard drafter | standard | Drafts the rules and the open decisions | [02-standard-drafter.md](02-standard-drafter.md) |
@@ -109,7 +109,7 @@ flowchart TD
 ## Dependencies
 
 | Agent | Needs before it starts | Its output is needed by |
-|---|---|---|
+| --- | --- | --- |
 | 1 Researcher | Jon has asked for the flavour | 2 |
 | 2 Standard drafter | The source register and research notes (1) | 3, Jon, then every later agent |
 | 3 Proxy tester | Draft rules (2); the proxy set of real files, approved by Jon | 2 (keep, narrow or drop) |
@@ -144,7 +144,7 @@ The proxy tester needs real code, and so does the validation of the finished che
 Every hand-over is a file, and the orchestrator checks it before the next agent starts.
 
 | From | To | What is handed over | Checked by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 2 | Source register and research notes | `source_register check` |
 | 2 | 3, Jon | Draft rules and decisions | `rules_lint --draft` |
 | 3 | 2, Jon | Proxy report | `proxy_run` output, read by Jon |
@@ -213,7 +213,7 @@ The orchestrator updates both at every hand-over and includes them in the checkp
 ## When something goes wrong
 
 | Situation | What happens |
-|---|---|
+| --- | --- |
 | The verifier fails a family | The orchestrator briefs the implementer again with the verifier's report. After two failed rounds the family goes to Jon. |
 | An implementer thinks a sample is wrong | It does not change it. It files a reading. The orchestrator collects readings for Jon. |
 | A reading is about a rule that is already released | The orchestrator runs the released checker on the open case and shows Jon the result with the question. An answer that differs from it is a rule change, even if the text stays the same. |
@@ -226,7 +226,7 @@ The orchestrator updates both at every hand-over and includes them in the checkp
 ## The points where Jon decides
 
 | Point | Jon decides | The agents prepare |
-|---|---|---|
+| --- | --- | --- |
 | Start | Whether to build the flavour | — |
 | Real files | Which public repositories are used, and in which set | 1 |
 | Standard | The rules, their text, and every open decision | 1, 2, 3 |
@@ -270,7 +270,7 @@ One script, `.claude/hooks/guard.py`, run with the name of a policy. It reads th
 As a second safeguard, every hook definition sets `onFailure: block` and a `timeout`, so a hook that times out or cannot start also refuses the call (Claude Code 2.1.295 or later).
 
 | Policy | Refuses | Used by | Built |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `clause-author` | `Read`, `Grep` or `Glob` of anything but a flavour's standard, `rules-approved.json`, golden samples and clause lists, including a search with no path or a pattern that could climb out. `Write` or `Edit` outside the golden samples and clause lists. Paths are resolved first, so `..`, links and copies in other worktrees are refused. | 9 Clause author | Yes |
 | `golden-protected` | `Write` or `Edit` outside the agent's checkout, of golden samples or clause lists in any checkout, of `rules-approved.json`, of `tools/agent_tools/`, `.claude/` and `.agent/` | 12 Hardener | Yes |
 | `rule-implementer` | As `golden-protected`, and also `Read`, `Grep` or `Glob` outside the repository and any `Bash` command that names an outside path, `..`, the home folder, the network or a built checker. The check on `Bash` reads the command's text, so it stops an agent that goes looking and not one determined to get round it | 10 Rule implementer | Yes |

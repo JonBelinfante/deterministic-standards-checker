@@ -26,7 +26,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 ## Summary
 
 | # | Family | Prefix | Judges | Source |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1 | Structure | STRUCT | Parse, baseline syntax, entry point, module layout, file size | tree |
 | 2 | Header | HDR | Shebang, module docstring sections, suppression comments | tokens, tree |
 | 3 | Layout | LAY | Encoding, line endings, indentation, whitespace, line length, statements per line, quotes | bytes, tokens |
@@ -54,7 +54,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 ## 1. Structure (STRUCT)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | STRUCT-001 | The file parses as Python 3.12. A file that does not parse fails here and gets no other findings (F4). | all |
 | STRUCT-002 | No syntax newer than 3.12, judged identically on every supported interpreter. The checker rejects three forms by name, found from the tokens and the tree: type-parameter defaults (`def f[T=int]()`), template strings (`t"..."`) and `except A, B:` without parentheses. | all |
 | STRUCT-003 | A script has one `main()` function and ends with `if __name__ == "__main__":` calling `sys.exit(main())` or `raise SystemExit(main())`. | S |
@@ -70,7 +70,7 @@ A rule is admitted only if all four hold. There are no waivers and no warning ti
 The module docstring is the header, because it is what Python tools read.
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | HDR-001 | A script's first line is exactly `#!/usr/bin/env python3`. A library or test has no shebang. | all |
 | HDR-002 | The first statement is a module docstring. A test module is exempt (Google 3.8.2.1). | S, L |
 | HDR-003 | The docstring's first line is one sentence ending in a full stop, saying what the file is for. | all |
@@ -80,7 +80,7 @@ The module docstring is the header, because it is what Python tools read.
 ## 3. Layout (LAY)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | LAY-001 | The file is UTF-8 with no byte order mark. | all |
 | LAY-002 | Lines end in LF only. | all |
 | LAY-003 | Indentation is spaces only, in steps of four. | all |
@@ -98,7 +98,7 @@ The module docstring is the header, because it is what Python tools read.
 ## 4. Naming (NAME)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | NAME-001 | Functions, methods, variables and parameters are `snake_case`. | all |
 | NAME-002 | Classes, type aliases and type variables are `PascalCase`. An exception class ends in `Error`, or `Warning` if it derives from `Warning` (D2). | all |
 | NAME-003 | Module-level constants (assigned once, never rebound) are `UPPER_CASE`. | all |
@@ -114,7 +114,7 @@ The module docstring is the header, because it is what Python tools read.
 ## 5. Imports (IMP)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | IMP-001 | No wildcard imports (`from x import *`). | all |
 | IMP-002 | Absolute imports only. No relative imports (C2). | all |
 | IMP-003 | All imports at the top of the module, in the place STRUCT-007 gives. None inside functions, classes or `try`. | all |
@@ -129,7 +129,7 @@ The module docstring is the header, because it is what Python tools read.
 Presence and form only. Whether the types are right is a correctness judgement, which is out of scope.
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | TYPE-001 | Every parameter of every public function and method is annotated, except `self` and `cls`. This includes `*args`, `**kwargs` and keyword-only parameters. A name starting `_` is not public, nor is anything inside a function. The test profile is exempt (decision F8, revised 30 November 2026). | S, L |
 | TYPE-002 | Every public function and method has a return annotation, including `-> None` on `__init__` of a public class. The test profile is exempt (decision F8, revised). | S, L |
 | TYPE-003 | No `Any` in the signature of a public function or method (decision F7). | all |
@@ -143,7 +143,7 @@ Presence and form only. Whether the types are right is a correctness judgement, 
 ## 7. Docstrings (DOC)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | DOC-001 | Every public function, class and method has a docstring. Names starting `_` need none, nor do methods marked `@typing.override` (E3, E4). In the test profile, test modules, test classes and `test_` functions need none (Google 3.8.2.1). | all |
 | DOC-002 | A docstring uses `"""`. Its summary is one sentence ending in a full stop. A one-line docstring closes on the same line (PEP 257). | all |
 | DOC-003 | A multi-line docstring has a blank line after the summary, and its closing `"""` is on its own line (PEP 257). | all |
@@ -158,7 +158,7 @@ Presence and form only. Whether the types are right is a correctness judgement, 
 Nothing judges whether a comment says something useful.
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | CMT-001 | No commented-out code. A comment is code when its text parses as an assignment (including `+=` and an annotated assignment with a value), as a call `name(...)` with its brackets, or as a `def`, `class`, `if`, `for` or `while` header ending in `:`. | all |
 | CMT-002 | `TODO`, `FIXME` and `XXX` take the form `# TODO(ABC-123): text`, naming a ticket and never a person (E7). | all |
 | CMT-003 | No `# -*- coding` line, since LAY-001 fixes the encoding. | all |
@@ -167,7 +167,7 @@ Nothing judges whether a comment says something useful.
 ## 9. Functions (FUNC)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | FUNC-001 | Cyclomatic complexity is at most 8 (G1, Repository decision 003). | all |
 | FUNC-002 | A function is at most 40 lines, from its `def` line to its last line (G3, revised). | all |
 | FUNC-003 | At most 5 parameters, not counting `self` and `cls`. More go after `*` as keyword-only (G4). | all |
@@ -185,7 +185,7 @@ Nothing judges whether a comment says something useful.
 Only what one file shows. A hierarchy that crosses files is out of scope.
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | CLS-001 | At most 15 methods and 10 public attributes per class (G8). | all |
 | CLS-002 | Inheritance depth within the file is at most 2. | all |
 | CLS-003 | No mutable class attributes (`[]`, `{}`, `set()`), except a dataclass `field(default_factory=...)`. | all |
@@ -201,7 +201,7 @@ Only what one file shows. A hierarchy that crosses files is out of scope.
 ## 11. Data shapes (DATA)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | DATA-001 | `typing.NamedTuple`, not `collections.namedtuple`. | all |
 | DATA-002 | A class whose only method is `__init__`, which only assigns its parameters to `self`, is a `@dataclass`. | all |
 | DATA-003 | A function returns a tuple literal of at most 3 elements. More is a `NamedTuple` or dataclass. | all |
@@ -210,7 +210,7 @@ Only what one file shows. A hierarchy that crosses files is out of scope.
 ## 12. Control flow (FLOW)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | FLOW-001 | A comprehension has one `for` clause and at most one `if` (decision F1, Google 2.7). | all |
 | FLOW-002 | No comprehension used for its side effects (an expression statement that is a comprehension). | all |
 | FLOW-003 | A `for` loop whose body only appends to a list, optionally under one `if`, is a comprehension. | all |
@@ -232,7 +232,7 @@ Only what one file shows. A hierarchy that crosses files is out of scope.
 A closed list. Each shape has one fix.
 
 | ID | Shape | Fix | Profiles |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | IDIOM-001 | `for i in range(len(x))` | `enumerate(x)` | all |
 | IDIOM-002 | `%` or `.format()` string formatting | an f-string | all |
 | IDIOM-003 | `os.path` functions | `pathlib.Path` | all |
@@ -254,14 +254,14 @@ A closed list. Each shape has one fix.
 ## 14. Magic values (NUM)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | NUM-001 | A numeric literal other than `0`, `1`, `-1` and `2` appears only on the right-hand side of a module-level `UPPER_CASE` assignment, as an `Enum` or `NamedTuple` field value, as a parameter default, or as a slice bound (G9). | L, S |
 | NUM-002 | The same string literal, other than the empty string and docstrings, appears at most twice in a file; more becomes a constant (G10). | L, S |
 
 ## 15. Regular expressions (RE)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | RE-001 | A pattern passed to `re` is a string literal or a module-level constant, never built at run time. | all |
 | RE-002 | A pattern literal is a raw string. | all |
 | RE-003 | A pattern used in a function is compiled once at module level with `re.compile`. | L, S |
@@ -272,7 +272,7 @@ A closed list. Each shape has one fix.
 ## 16. Exceptions (ERR)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | ERR-001 | No bare `except:` (decision F4). | all |
 | ERR-002 | `except Exception` or `except BaseException` only if the handler re-raises. | L |
 | ERR-003 | No handler whose body is only `pass`, `...` or `continue`. | all |
@@ -289,7 +289,7 @@ A closed list. Each shape has one fix.
 ## 17. Logging and output (LOG)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | LOG-001 | A module that logs has `logger = logging.getLogger(__name__)` at module level. | L, S |
 | LOG-002 | No calls on the root logger (`logging.info(...)`). | L, S |
 | LOG-003 | Log calls pass arguments lazily (`logger.info("x %s", v)`), never as an f-string or by concatenation. | all |
@@ -302,7 +302,7 @@ A closed list. Each shape has one fix.
 Banning these is what makes the scope and import rules sound.
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | DYN-001 | No `eval`, `exec` or `compile`. | all |
 | DYN-002 | No `__import__` and no `importlib.import_module`. | all |
 | DYN-003 | `getattr`, `setattr`, `hasattr` and `delattr` only with a string literal name. | all |
@@ -315,7 +315,7 @@ Banning these is what makes the scope and import rules sound.
 ## 19. Input and output (IO)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | IO-001 | `open`, `Path.open`, `read_text` and `write_text` pass `encoding=` in text mode. | all |
 | IO-002 | `subprocess` calls take a list, never `shell=True`. | all |
 | IO-003 | `subprocess.run` passes `check=` and `timeout=`. | all |
@@ -326,7 +326,7 @@ Banning these is what makes the scope and import rules sound.
 ## 20. Security (SEC)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | SEC-001 | No `verify=False` and no unverified SSL contexts. | all |
 | SEC-002 | No `hashlib.md5` or `sha1` unless `usedforsecurity=False`. | all |
 | SEC-003 | No `tempfile.mktemp`. | all |
@@ -343,7 +343,7 @@ Banning these is what makes the scope and import rules sound.
 The hardest family, and the one with the most value.
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | SCOPE-001 | No unused imports. An import named in `__all__` counts as used. | all |
 | SCOPE-002 | No unused local variables. `_` and names starting `_` are exempt. | all |
 | SCOPE-003 | No undefined names: every name read is bound in the file, is a builtin, or is imported. | all |
@@ -357,7 +357,7 @@ The hardest family, and the one with the most value.
 Real performance is never judged. These shapes are always slower and no clearer.
 
 | ID | Shape | Fix | Profiles |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | PERF-001 | `sorted(x)[0]`, `sorted(x)[-1]` | `min(x)`, `max(x)` | all |
 | PERF-002 | `x in [a, b, c]` with literal members | a tuple or set literal | all |
 | PERF-003 | `len(x) == 0`, `len(x) > 0`, `if len(x):` as a condition | `not x`, `x` | all |
@@ -368,7 +368,7 @@ Real performance is never judged. These shapes are always slower and no clearer.
 ## 23. Tests (TEST)
 
 | ID | Draft rule | Profiles |
-|---|---|---|
+| --- | --- | --- |
 | TEST-001 | `pytest.raises` names a specific exception class, not `Exception`, and passes `match=`. | T |
 
 ## Dropped after the proxy test

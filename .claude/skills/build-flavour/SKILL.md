@@ -49,7 +49,7 @@ A worktree agent may read exactly that file in the main checkout (`guard.py` all
 The `--extra` lines each agent needs, which `brief` cannot know:
 
 | Agent | Lines to add |
-|---|---|
+| --- | --- |
 | scaffolder | Paths of the approved design and delivery plan |
 | parser-builder | Path of the design |
 | facts-builder | Path of the design |

@@ -9,7 +9,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 **Waiting on Jon:** nothing. The trial copy can be deleted when Jon says so.
 
 | Step 1 | Status |
-|---|---|
+| --- | --- |
 | `flavours.json`, `common.py`, `gate`, `report_check` | Done, commit `ea1d750d` |
 | `golden_lint`, `golden_one`, `golden_freeze`, `rule_skeleton` | Done, commit `e0082712` |
 | `rules_lint`, `mutate` | Done, commit `01f6c5c5` |
@@ -18,7 +18,7 @@ Where the build of the agents and their tools is now. Overwritten as it moves; t
 | Agents 9, 10, 11 in `.claude/agents/` | Done, each smoke-tested in a fresh session |
 
 | Later | Status |
-|---|---|
+| --- | --- |
 | Step 2: trial on the Python DOC family | Done; bar 2 failed, loop accepted |
 | Step 3: the remaining tools, hooks and agents | Done, 17 December 2026 |
 

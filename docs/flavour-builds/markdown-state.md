@@ -2,7 +2,7 @@
 
 Where the build is now. Overwritten as it moves; the history is in markdown-journal.md. This is a **dry run on a throwaway flavour**, to prove the methodology.
 
-**Phase:** built, signed off by Jon on 19 December 2026 and merged to `main` (pull request 38) and released as `markdown-v0.1.0` on 19 December 2026. **21 December 2026:** FILE-005 added (decision 017), standard version 7, released as `markdown-v0.2.0`; then bare email addresses in BODY-004 and BODY-005, a blank line around every table (decision 018), standard version 8, 18 rules, checker 0.3.0, released as `markdown-v0.3.0`. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
+**Phase:** built, signed off by Jon on 19 December 2026 and merged to `main` (pull request 38) and released as `markdown-v0.1.0` on 19 December 2026. **21 December 2026:** FILE-005 added (decision 017), standard version 7, released as `markdown-v0.2.0`; then bare email addresses in BODY-004 and BODY-005, a blank line around every table (decision 018), standard version 8, 18 rules, checker 0.3.0, released as `markdown-v0.3.0`. **Then (branch `feature/markdown-table-style`, not released):** BODY-006 (one column style for every row of a table) and BODY-007 (the cells of the header) (decision 019), standard version 9, 20 rules, checker 0.4.0 intended. Every task of the delivery plan is done (T0, C, P, F, R, K, A, B, V-1 to V-3); `make py-release` passes on this machine.
 **Next action:** none. The release workflow passed and the published checksum is `db1fc1e1…7762`. Jon adds the `markdown-v*` tag protection rule in the repository settings.
 **Decided 18 December 2026:** YAML front matter stays a fault; the ban on tables is removed (Markdown decision 013, rule DIALECT-005 deleted, 16 rules); the standard is version 3. **Decided 19 December 2026:** the two table-of-contents markers `<!-- toc -->` and `<!-- tocstop -->` are allowed (Markdown decision 014, DIALECT-003 exception); the standard is version 4; **Decided 19 December 2026 (later):** YAML front matter is allowed (Markdown decision 015, reverses the 18 December decision); the standard is version 5. The parser reads front matter as blank lines. **Decided 19 December 2026 (last):** the markers `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` of a generated rules table are allowed (decision 016); the standard is version 6. **Done 19 December 2026:** sign-off, the V-2 rerun, the live plugin install (AC16), the plugin fixer, CI on pull request 38, the merge to `main`. **Released 19 December 2026.** **Waiting on Jon:** the `markdown-v*` tag protection rule.
 
@@ -42,7 +42,7 @@ All four families (FILE, HEAD, BODY, DIALECT) are verified and merged (R-1 to R-
 Fixes to tools, agents or the runbook are committed on their own, so they can be cherry-picked onto the feature branch.
 
 | Agent run | Tokens | Rework rounds | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Setup check | 22,374 | 0 | Hooks run; a worktree starts from HEAD |
 | 1 Researcher | 147,380 | 2, both for the hook | 28 sources registered and checked; 5 repositories proposed |
 | 2 Standard drafter, draft | 231,160 | 0 | 17 draft rules in 4 families; 13 minutes |

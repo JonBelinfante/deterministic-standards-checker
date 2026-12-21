@@ -131,8 +131,8 @@ class TheRealPlan(unittest.TestCase):
 
     def _text(self):
         text = (REPOSITORY / REAL).read_text(encoding=ENCODING)
-        return text.partition("| ID | Done |\n|---|---|\n")[0] + (
-            "| ID | Done |\n|---|---|\n"
+        return text.partition("| ID | Done |\n| --- | --- |\n")[0] + (
+            "| ID | Done |\n| --- | --- |\n"
         )
 
     def test_the_whole_plan_is_ordered_and_no_group_overlaps(self):

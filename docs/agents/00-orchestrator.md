@@ -53,7 +53,7 @@ The orchestrator is the hub. Agents never talk to each other: each one's files r
 ## Tools
 
 | When | Run | If it fails |
-|---|---|---|
+| --- | --- | --- |
 | Before each phase | `plan_lint PLAN` | Fix the plan before starting any agent |
 | Before starting an agent on a task | `brief PLAN TASK-ID --agent NAME --gate GATE...` | Finish the task it depends on first, or get Jon's answer and add `--jon` |
 | After any agent finishes | `report_check ROLE REPORT.json`, then `gate FLAVOUR ...` with that agent's gates | Send the work back; never pass it on |

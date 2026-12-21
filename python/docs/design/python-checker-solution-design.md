@@ -41,7 +41,7 @@ A deterministic checker judges whether a Python file is written to a house stand
 ## 2. Decisions taken
 
 | Decision | Detail |
-|---|---|
+| --- | --- |
 | The standard | 189 rules in 23 families. The design decisions behind them are in `python/docs/design/python-standard-decisions.md`. |
 | Python 3.12 or later | The checker runs on Python 3.12 or later and judges Python 3.12. The other three checkers stay at 3.9. Python decision 001. |
 | Independent of the other flavours | Its own copy of every module. It never imports `bashcheck`, `composecheck` or `dockerfilecheck`. The coverage tool is the one shared tool, vendored in `vendor/` (Repository decision 004); it is not part of the checker. |
@@ -74,7 +74,7 @@ The module design keeps that of the other checkers. It applies the SOLID princip
 ### 4.1 Components and their single responsibility
 
 | Component | Module | Its one job | It must not |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Syntax | `syntax/` (`decode`, `kind`, `tokens`, `newer`, `tree`, `errors`, `parse`) | Turn bytes into a profile, a token list and a syntax tree, or into one named error | Know any rule, or run, import or evaluate anything |
 | Source | `sources.py` | Hold one file's path, bytes and parse result. It reads the input files. | Judge anything |
 | Shared facts | 4.5 | Answer one question each | Judge anything |
@@ -92,7 +92,7 @@ The module design keeps that of the other checkers. It applies the SOLID princip
 The families that are split into more than one module:
 
 | Family | Modules |
-|---|---|
+| --- | --- |
 | STRUCT | `structure`, `toplevel` |
 | LAY | `layout_bytes`, `layout_lines`, `layout_style` |
 | NAME | `naming`, `naming_files`, `naming_members` |
@@ -105,7 +105,7 @@ A test compares the numbers and lists of `standard.py` with the standard, so the
 Every rule is a class with a `rule_id`, a `profiles` attribute and one hook. The base class owns `check`, which is final, so a rule cannot override it. `check` returns "not applicable" for a file of another profile, and for a file that does not parse unless the rule sets `judges_unparsed` (only STRUCT-001 does). It then calls `check_source`.
 
 | Base | A rule writes | The base supplies |
-|---|---|---|
+| --- | --- | --- |
 | `Rule` | `check_source(source) -> Outcome` | The two guards of `check`. For rules about the bytes, the text, the file name or the declaration. |
 | `TokenRule` | `check_tokens(found, source) -> Outcome` | Not applicable when the file has no tokens: not valid UTF-8, or a newer form. For layout and comment rules. |
 | `TreeRule` | `check_tree(tree, source) -> Outcome` | Not applicable when the file has no tree. For whole-file rules. |
@@ -157,7 +157,7 @@ Of the 189 rules, 157 are `TreeRule`, 16 are `Rule`, 9 are `TokenRule` and 7 are
 Several families ask the same question. Each answer is computed in one module that judges nothing.
 
 | Module | The question it answers |
-|---|---|
+| --- | --- |
 | `names` | Which case style is a name in? Is it a builtin, a dunder, private or mangled? |
 | `nodes` | What do the syntax nodes say, for example the name of a call? |
 | `imports` | Which group does an import belong to, and how does it sort? |
@@ -284,7 +284,7 @@ sequenceDiagram
 Findings are reported in four fixed stages, then by line, column and rule. The stage of each rule is held in `data/rules.json`. Stages decide order only, never whether a rule runs.
 
 | Stage | Rules | Families |
-|---|---|---|
+| --- | --- | --- |
 | 1. Input | 7 | STRUCT-001, STRUCT-002, STRUCT-009, LAY-001 to LAY-004 |
 | 2. Format | 19 | HDR, the rest of LAY, CMT, NAME-009 |
 | 3. Structure | 56 | the rest of STRUCT and NAME, IMP, TYPE, DOC, CLS, DATA |
@@ -310,7 +310,7 @@ flowchart TD
 `parse.parse` is the only entry point. It raises for no input.
 
 | State of the file | Tokens | Tree | What is judged |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Parses | yes | yes | Every rule of the profile |
 | Not valid UTF-8 | no | no | The rules that need neither: the encoding, line-ending and file-name rules, and STRUCT-009. The declaration is not read, so STRUCT-009 reports it as absent. |
 | A form newer than 3.12 | no | no | STRUCT-002 and the other rules that need neither tokens nor tree |
@@ -368,7 +368,7 @@ The JSON form has a `header` (`checker`, `checkerVersion`, `constitutionVersion`
 ## 7. Exit codes and failure modes
 
 | Situation | Outcome |
-|---|---|
+| --- | --- |
 | The file is not valid Python 3.12 syntax. | It fails STRUCT-001 at line 1, column 1, with exit 1, because the position of a syntax error differs between Python versions (Python decision 005). No other rule is judged. |
 | The file holds a null byte or passes a limit of the checker. | It fails STRUCT-001 at that place, with exit 1. No other rule is judged. |
 | The file uses a form newer than 3.12. | It fails STRUCT-002 on every interpreter, with exit 1. The token and tree rules are not applicable. |
@@ -394,7 +394,7 @@ The same standard, input and checker version give byte-identical output on Pytho
 The checker reads files it did not write.
 
 | Threat | Defence | Proved by |
-|---|---|---|
+| --- | --- | --- |
 | The file is imported, run or evaluated. | Nothing is executed. The checker uses `ast.parse` and `tokenize`, which read text. | `tests/test_architecture.py`, `tests/test_safety.py` |
 | The file contains a statement with a side effect. | The statement is read as a tree and never run. No file is created, changed or deleted, and there is no network use. | `tests/test_safety.py` |
 | A literal regular expression is hostile. | `re.compile` only compiles. It never matches. RE-006 reports the catastrophic shapes. | `tests/test_safety.py` |
@@ -428,7 +428,7 @@ Acceptance criterion AC14 says a checker passes its own standard where the stand
 ## 11. Decisions that this design depends on
 
 | Point | State | Where |
-|---|---|---|
+| --- | --- | --- |
 | The rules | Version 1 approved by Jon on 30 November 2026, version 2 on 7 December 2026 (the standard's version history). | `python-standard.md`, Repository decision 006 |
 | The 3.12 floor | Agreed by Jon on 29 November 2026. | Python decision 001 |
 | `re.compile` on a literal | Agreed by Jon on 29 November 2026. | Python decision 002 |

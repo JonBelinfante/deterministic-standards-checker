@@ -52,7 +52,7 @@ Evidence a document cites that does not exist, a requirement with no test and no
 Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `python3 -B -m tools.agent_tools.agent_defs --apply`.
 
 | Step | Command | Required |
-|---|---|---|
+| --- | --- | --- |
 | gather the evidence | `python3 -B -m tools.agent_tools.dod_evidence FLAVOUR` | yes |
 
 Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK dod-auditor`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.

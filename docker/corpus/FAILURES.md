@@ -7,7 +7,7 @@ Every file here that is expected to fail, and every near-miss that is expected t
 69 files, each made from one good corpus file by changing exactly one thing (the defect), so a rule firing on it is unambiguous (two were moved from the good set and are whole-file failures). The first line of each file says what it was derived from.
 
 | File | Derived from | Defect | Family | Candidate rule it breaks |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `failures/F-BASE-01-base-image-tag-is-latest.Dockerfile` | `01-python-web` | base image tag is `latest` | BASE | base image is pinned to a version |
 | `failures/F-BASE-02-base-image-has-no-tag.Dockerfile` | `03-node-service` | base image has no tag | BASE | base image is pinned to a version |
 | `failures/F-BASE-03-base-image-pinned-to-a-major-version-onl.Dockerfile` | `05-java-spring` | base image pinned to a major version only | BASE | base image is pinned to a patch version |
@@ -56,7 +56,7 @@ Every file here that is expected to fail, and every near-miss that is expected t
 | `failures/F-SEC-04-env-file-copied-into-the-image.Dockerfile` | `03-node-service` | `.env` file copied into the image | SEC | no secrets files copied in |
 | `failures/F-SEC-05-registry-token-passed-as-arg-instead-of-.Dockerfile` | `51-build-secret` | registry token passed as `ARG` instead of a build secret | SEC | credentials use `--mount=type=secret` |
 | `failures/F-HLTH-01-server-image-expose-with-no-healthcheck.Dockerfile` | `30-spa-nginx` | server image (`EXPOSE`) with no `HEALTHCHECK` | HLTH | images that expose a port have a `HEALTHCHECK` |
-| `failures/F-HLTH-02-healthcheck-that-always-succeeds-true.Dockerfile` | `08-ruby-rails` | `HEALTHCHECK` that always succeeds (`|| true`) | HLTH | `HEALTHCHECK` can fail |
+| `failures/F-HLTH-02-healthcheck-that-always-succeeds-true.Dockerfile` | `08-ruby-rails` | `HEALTHCHECK` that always succeeds (`\|\| true`) | HLTH | `HEALTHCHECK` can fail |
 | `failures/F-STAGE-01-build-tools-and-sources-left-in-the-runt.Dockerfile` | `04-go-static` | build tools and sources left in the runtime image (single stage) | STAGE | runtime image does not carry the build toolchain |
 | `failures/F-STAGE-02-copy-from-names-a-stage-that-does-not-ex.Dockerfile` | `02-python-multistage` | `COPY --from` names a stage that does not exist | STAGE | `COPY --from` names a defined stage |
 | `failures/F-STAGE-03-a-stage-that-nothing-uses.Dockerfile` | `02-python-multistage` | a stage that nothing uses | STAGE | every stage is used |
@@ -83,14 +83,14 @@ Every file here that is expected to fail, and every near-miss that is expected t
 12 files that look suspicious but conform. Each guards a rule against firing where it should not.
 
 | File | What looks wrong | Rule it guards |
-|---|---|---|
+| --- | --- | --- |
 | `near-miss/N-01-checksum-download.Dockerfile` | a download in `RUN` verified with `sha256sum` in the same `RUN` | no `ADD` of a URL; downloads are verified |
 | `near-miss/N-02-heredoc-text-looks-like-shell.Dockerfile` | `COPY` here-document whose body contains shell-looking text | a `COPY` here-document body is data, never judged as shell |
 | `near-miss/N-03-five-command-chain.Dockerfile` | a `RUN` chain of exactly five commands | `RUN` chains at most five commands (the limit is inclusive) |
 | `near-miss/N-04-lookalike-secret-names.Dockerfile` | `ENV` names that merely contain a sensitive word | a name is sensitive only when a whole `_` part is a sensitive word |
 | `near-miss/N-05-secret-file-path.Dockerfile` | sensitive `ENV` names whose value is a path under `/run/secrets/` | a sensitive name may hold a path under `/run/secrets/` |
 | `near-miss/N-06-latest-in-comment-and-label.Dockerfile` | the word `latest` in a comment and a label value, not in `FROM` | `latest` is judged only where it is a tag |
-| `near-miss/N-07-pipe-words-in-comment.Dockerfile` | `curl | sh` written in a comment and a `LABEL`, not in a `RUN` | comments and labels are not judged as commands |
+| `near-miss/N-07-pipe-words-in-comment.Dockerfile` | `curl \| sh` written in a comment and a `LABEL`, not in a `RUN` | comments and labels are not judged as commands |
 | `near-miss/N-08-add-local-archive.Dockerfile` | `ADD` of a local archive that Docker should unpack | `ADD` is allowed for a local archive that is extracted |
 | `near-miss/N-09-from-scratch.Dockerfile` | `FROM scratch` | `scratch` needs no tag |
 | `near-miss/N-10-digest-pinned.Dockerfile` | base image pinned by digest instead of a tag | a digest pins as well as a patch tag |
@@ -102,7 +102,7 @@ Every file here that is expected to fail, and every near-miss that is expected t
 8 realistic old-tutorial style files, many defects each, in different languages. They test that a whole bad file reports every problem, not only the first.
 
 | File | Defects |
-|---|---|
+| --- | --- |
 | `legacy/L-01-python-flask-tutorial.Dockerfile` | python:3, `COPY . .`, root, port 5000, `python app.py` |
 | `legacy/L-02-node-express-tutorial.Dockerfile` | node:latest, `npm install`, legacy `ENV`, root, `npm start` |
 | `legacy/L-03-tomcat-war.Dockerfile` | tomcat:9, `ADD` of a war, `chmod 777`, root, no health check |
@@ -115,7 +115,7 @@ Every file here that is expected to fail, and every near-miss that is expected t
 ## Earlier poor files (expected: FAIL, many defects)
 
 | File | Defects |
-|---|---|
+| --- | --- |
 | `90-poor-bash-inline-complex` | unpinned base, loop and branches in `RUN`, `chmod 777`, shell-form `CMD`, root |
 | `91-poor-bash-runner-root` | untagged base, `ADD` of a URL, `curl \| bash`, secret in `ENV`, `chmod -R 777`, `sh -c` in `CMD`, root |
 | `92-poor-nginx-latest` | untagged base, `COPY . .`, `chmod -R 777`, no health check, root |
@@ -126,7 +126,7 @@ Every file here that is expected to fail, and every near-miss that is expected t
 ## Decided in phase B (Jon, 21 November 2026)
 
 | Case | Decision |
-|---|---|
+| --- | --- |
 | `ONBUILD` base image | banned (STRUCT-006); the file is `failures/F-STRUCT-06-...` |
 | Windows container | out of scope for version 1 (STRUCT-007); the file is `failures/F-STRUCT-07-...` |
 | `SHELL` with `pipefail` (`56`) | stays a good file; shell rules apply only when the effective shell is `/bin/sh` or bash |
@@ -135,7 +135,7 @@ Every file here that is expected to fail, and every near-miss that is expected t
 ## Coverage by family
 
 | Family | Single-defect files |
-|---|---|
+| --- | --- |
 | BASE | 5 |
 | CMD | 5 |
 | COPY | 3 |

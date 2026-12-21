@@ -57,7 +57,7 @@ Phase 10 plugin and validation ◄───────────────�
 Two tracks can run in parallel once Phase 0 and the tree (P1-1) exist:
 
 | Track | Work | Needs |
-|---|---|---|
+| --- | --- | --- |
 | A. Parser | P1-2 to P1-8 | P1-1 |
 | B. Facts | F-2 to F-6 | P1-1 |
 
@@ -70,7 +70,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 0. Tooling
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P0-1 | Makefile targets: `py-test`, `py-test-log`, `py-run`, `py-docs`, `py-clauses`, `py-snapshot`, `py-coverage`, `py-branch`; `py-build` placeholder | none | `make py-test` runs `unittest discover` and passes. |
 | P0-2 | Golden runner `tests/test_golden.py`: for each rule in the catalogue, runs every `pass/` and `fail/` sample under the rule's target and checks the named rule's result | P2-8 | Fails if a rule has no sample, or a sample gives the wrong result. |
 | P0-3 | `tools/make_clauses.py` writes `testdata/golden/DKF-<ID>/clauses.txt` from `tools/clauses/*.py`. It stops if a named sample is missing. | none | The output matches the Bash and Compose format. A test checks it. |
@@ -81,7 +81,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 0b. Shared structure (solution design, section 4)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-1 | `standard.py`: the house lists (instructions, sensitive words, location and checksum endings, secrets file names, administration ports, the tag pattern, the five-command limit, the shell keywords) and a drift test that each list appears in its rule text in `rules.json` | P0-1 | Drift test fails if a list and its text disagree. |
 | F-2 | `stages.py`: stages, names, base references, the final stage, global and stage `ARG`s, the `WORKDIR` known at each point (inherited from a named stage) | P1-6 | Unit tests on the corpus files with several stages (02, 08, 37, 59, 63) |
 | F-3 | `images.py`: parse a reference (registry, name, tag, digest), resolve with `ARG` defaults, decide *pinned* (major.minor, date stamp or digest) | P1-6 | A table of 60 references, including `${V}`, `scratch`, digests and distroless |
@@ -92,7 +92,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 1. Tree and parser (track A)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P1-1 | `parser/tree.py`: `Dockerfile`, `Stage`, `Instruction`, `Flag`, `Heredoc`, `ShellCommand` with positions; `parser/errors.py` | none | Unit tests construct and read the tree. |
 | P1-2 | `parser/lines.py`: physical lines, continuations, the escape character, comment lines dropped inside a continued instruction | P1-1 | Section 5 cases for continuations and comments |
 | P1-3 | `parser/directives.py`: `syntax`, `escape`, `check` read from the top only; a bad `escape` value is an error | P1-2 | Section 5 cases for directives |
@@ -105,7 +105,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 2. Source, verdict, orchestrator, CLI
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P2-1 | `sources.py`: read files (relative to the root, sorted, repeated once), parse each once, keep bytes, text, tree or error | P1-6 | Missing, unreadable and outside-root files are exit 2. |
 | P2-2 | `catalogue.py` and `data/rules.json` (empty list at first). Each entry has rule text, why, fix, principles, stage and target. The standard header is included. | none | Loads; a test checks the shape for every entry. |
 | P2-3 | `rules/base.py`: `Rule`, `TreeRule`, `StageRule`, `InstructionRule`, `RunRule`, `Outcome`, `Finding`; the parse guard, the target guard, `final_only` | P1-6, F-6 | Unit tests on a fake rule of each hook |
@@ -119,7 +119,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 3. Structure (STRUCT, 7 rules)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P3-1 | STRUCT-001, STRUCT-002, STRUCT-003, STRUCT-004 | P2-9 | Golden samples for every clause; `test_corpus.py` passes for them. |
 | P3-2 | STRUCT-005 (BuildKit syntax needs the directive), STRUCT-006 (`ONBUILD`) | P3-1 | As above |
 | P3-3 | STRUCT-007 (Windows unsupported) and the target guard shown end to end | P3-2, F-6 | A Windows file reports STRUCT-007 only; every Linux rule is not applicable. |
@@ -127,7 +127,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 4. Base images, stages, users, commands (BASE 4, STAGE 2, USER 2, CMD 3 = 11 rules)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P4-1 | BASE-001 to BASE-004 | F-3 | Golden samples; corpus |
 | P4-2 | STAGE-001, STAGE-002 | F-2 | As above |
 | P4-3 | USER-001, USER-002 | F-2 | As above |
@@ -136,7 +136,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 5. Packages, copying, layers (PKG 7, COPY 3, LAYER 1 = 11 rules)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P5-1 | PKG-001 to PKG-003 (apt) | F-4 | Golden samples; corpus |
 | P5-2 | PKG-004 to PKG-007 (pip, npm, apk, go) | F-4 | As above |
 | P5-3 | COPY-001 to COPY-003 | F-2 | As above |
@@ -145,7 +145,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 6. Shell in RUN (RUN, 9 rules)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P6-1 | RUN-001, RUN-002, RUN-003 (size, branches and loops, here-documents) | F-4 | Golden samples; corpus; the near-miss with exactly five commands |
 | P6-2 | RUN-004, RUN-005, RUN-006, RUN-007 (pipe into a shell, `eval`, `sudo`, `cd`) | F-4 | As above; a pipe into `sha256sum` passes. |
 | P6-3 | RUN-008 (a download is verified in the same `RUN`) and RUN-009 (a pipe needs `pipefail` from a `SHELL` in the stage or the stage it is built from) | F-4, F-2 | As above; a package named `curl` is not a fetch; a pipe inside quotes is not a pipe. |
@@ -153,7 +153,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 7. Secrets, health checks, labels, environment, modes, working directory (SEC 6, HLTH 1, LABEL 1, ENV 2, MODE 1, MISC 3 = 14 rules)
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P7-1 | SEC-001 to SEC-006. SEC-005 covers a secret on a command line, with the flag-value exemption. SEC-006 covers verification not being switched off. | F-5 | Golden samples; corpus; the lookalike, checksum and secret-by-reference near-misses |
 | P7-2 | HLTH-001, LABEL-001 | P2-3 | As above |
 | P7-3 | ENV-001, ENV-002 | F-2 | As above |
@@ -162,7 +162,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 8. Acceptance
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P8-1 | `testdata/comfort/` holds the standard's examples (sections 1.1 to 1.4) as files. This step also adds `test_comfort.py` and `make py-run`. | P7-4 | Every file reports no finding (acceptance criteria AC13 and AC21). |
 | P8-2 | `docker/corpus/make_failures.py` writes `expected.json`. `test_corpus.py` runs the 132 files (test strategy, section 6), and `paper_audit.py` is deleted. | P7-4 | All five sets behave as the manifest says. The three dropped-rule failures are recorded. |
 | P8-3 | Determinism, safety, encoding and limits tests (`test_determinism`, `test_safety`, `test_encoding`, `test_limits`) | P2-9 | All pass; the safety trace shows no file or network access. |
@@ -173,7 +173,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 9. Build, CI and release
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P9-1 | `tools/build_zipapp.py` and `make py-build` give `dist/dockerfilecheck.pyz` and its Secure Hash Algorithm 256 (SHA-256). `test_build.py` checks the same bytes twice, and a run from another folder with `python3 -I`. | P8-5 | Reproducible; AC15, AC17 |
 | P9-2 | `.github/workflows/dockerfile-test.yml` (jobs `test` and `clean`) | P9-1 | Green on a pull request |
 | P9-3 | `docker/README.md` (use, develop, add a rule). This step also covers `docker/CHANGELOG.md` and `docs/releasing.md`, and it updates the root README and `CLAUDE.md`. | P9-1 | `test_docs_current` passes in Bash. |
@@ -183,7 +183,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ### Phase 10. Plugin and validation
 
 | ID | Commit | Depends on | Done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P10-1 | Claude plugin `dockerfile-standard`: skills `dockerfile-standard` and `dockerfile-check` (the secrets pattern, simple shell versus a script, common fixes), the wrapper and the optional hook, built by `make plugin-build`; a test runs the skill's examples through every rule | P9-1 | As for the Compose plugin (Compose decision 012) |
 | P10-2 | **Validation with real files** (Jon, 21 November 2026). Run the finished checker over real public Dockerfiles. Record each source URL, commit and licence in `docker/corpus/SOURCES.md`. Review every finding for a false positive or a miss. | P9-1 | A written report; any rule change goes to Jon. |
 | P10-3 | **Cross-check with Docker** on a machine that has it. Run `docker buildx build --check` over the corpus, compare on the eight overlapping rules and verify the Docker rule names in the standard. | P9-1 | Differences listed and each settled |
@@ -192,7 +192,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ## 4. Milestones
 
 | Milestone | Reached when |
-|---|---|
+| --- | --- |
 | M0 Approved | Reached 21 November 2026: the standard, decisions 002 to 006 (PRD v1.6), the design, the test strategy and this plan are approved. |
 | M1 It parses | Phase 1: every corpus file parses to a tree or a `ParseError`. |
 | M2 It judges | Phases 2 and 3: the CLI gives a verdict, with the structure rules. |
@@ -204,7 +204,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 ## 5. Open items
 
 | Item | Needs | Owner |
-|---|---|---|
+| --- | --- | --- |
 | The PRD amendment for embedded shell (decision 002) | Approved and applied (PRD v1.6) | done |
 | A rule that a `RUN` with a pipe needs `pipefail` | Decided: RUN-009, with a failing corpus file | done |
 | Decisions 003 to 006 | Approved 21 November 2026 | done |
@@ -217,7 +217,7 @@ Everything that produces a verdict (rules, golden tests, the command-line interf
 Phases A (the sample corpus), B (the standard, 52 rules) and C (this document, the solution design, the test strategy, decisions 002 to 006) are done and approved. Work is on `feature/dockerfile-checker`.
 
 | Phase | State |
-|---|---|
+| --- | --- |
 | 0 Tooling | **Built 21 November 2026**, except P0-2 (golden runner) and P0-5 (registry test). They need the orchestrator and the rule base (phase 2). Done: P0-1 (the Makefile has `py-test`, `py-test-log`, `py-coverage`, `py-branch` and `py-clauses`). The targets `py-run`, `py-docs`, `py-snapshot`, `py-build` and the release targets are added by the phase that builds what they run, so none can report success before it means anything. That is a change from this plan. P0-3 (`tools/make_clauses.py`, tested). P0-4 (`tests/test_architecture.py`, with the new check that no module under `rules/` imports `re`). P0-6 (`tools/coverage.py`, `tools/branch.py`; the branch tool now reports 100 per cent when there is no decision to take). The package skeleton is `dockerfilecheck/__init__.py` and `version.py` (0.1.0-dev); 14 tests; line and branch coverage 100 per cent. |
 | 1 Tree and parser | **Built 22 November 2026**: P1-1 to P1-8. `parser/` has `tree`, `errors`, `lines`, `directives`, `jsonform`, `shell`, `instructions`, `heredoc` and `parser`; `standard.py` holds the instruction list, the flag and here-document instruction lists, the shell keywords and the nesting limit (the other house lists follow in F-1). All 132 corpus files parse, and only `F-PARSE-02` (the misspelt `RUM`) gives a `ParseError`. Changes from this plan: a here-document opener is found by the shell tokeniser (so quotes are honoured) and its body is read by `heredoc.py` afterwards. The tokeniser raises the nesting `ParseError` itself. Commands are reported in the order written, an inner command after the command that holds it. A continuation at the end of the file is a `ParseError` (STRUCT-001). 82 tests in all; line and branch coverage 100 per cent. |
 | 0b Shared facts | **Built 22 November 2026**: F-1 to F-6 (`standard.py` lists, `stages.py`, `images.py`, `shellfacts.py`, `sensitive.py`, `target.py`). A change from this plan. The F-1 drift test reads the standard's text, because `rules.json` does not exist until phase 2. It moves to the catalogue in P8-6. 107 tests in all; line and branch coverage 100 per cent. |

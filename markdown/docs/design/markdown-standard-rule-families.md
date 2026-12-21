@@ -27,7 +27,7 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 ## Summary
 
 | # | Family | Code | Judges | Needs | Rules |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 1 | File | FILE | Encoding, line endings, tabs, trailing white space, final newline | bytes; FILE-003 the block tree | 4 |
 | 2 | Dialect | DIALECT | The constructs outside the narrowed dialect | block tree; DIALECT-003 the inline tree | 5 |
 | 3 | Headings | HEAD | Title, levels, sibling names | block tree | 4 |
@@ -38,7 +38,7 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 ## 1. File (FILE)
 
 | ID | Draft rule | Principles | Decision | Status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | FILE-001 | UTF-8, no byte order mark; a byte order mark is reported here only. A file that is not UTF-8 fails here; of the other rules only FILE-002 is judged on it. | P1, P4 | A6, A7 | kept |
 | FILE-002 | LF only; no CR anywhere. | P1, P4 | A6 | kept |
 | FILE-003 | No tab, except inside the content of a fenced code block. | P2, P4 | B9 | narrowed |
@@ -52,7 +52,7 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 ## 2. Dialect (DIALECT)
 
 | ID | Draft rule | Principles | Decision | Status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | DIALECT-001 | ATX headings only; no setext heading. | P4, P5 | B4 | kept |
 | DIALECT-002 | Backtick fences only; no indented code block (four or more spaces beyond its container's indentation, never interrupting a paragraph, as CommonMark defines it) and no tilde fence. | P2, P4 | — | narrowed |
 | DIALECT-003 | No raw HTML, comments included; autolinks and entities are not HTML. | P2, P5 | B2 | kept |
@@ -68,7 +68,7 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 ## 3. Headings (HEAD)
 
 | ID | Draft rule | Principles | Decision | Status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | HEAD-001 | The first block is a level-1 heading; an empty file fails. | P3 | B8 | kept |
 | HEAD-002 | At most one level-1 heading. | P3, P4 | B8 | kept |
 | HEAD-003 | Each heading after the first is at most one level deeper than the one before. | P3 | B8 | kept |
@@ -85,7 +85,7 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 ## 4. Body (BODY)
 
 | ID | Draft rule | Principles | Decision | Status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | BODY-001 | Every fenced code block names its language. | P2 | — | kept |
 | BODY-002 | Every bullet list uses `-`. | P4 | — | kept |
 | BODY-003 | Every image has non-empty alternative text. | P3 | — | kept |
@@ -113,7 +113,7 @@ A rule is admitted only if all five of the constitution's tests hold. There are 
 The rules most likely to flag acceptable documentation were tried on the proxy set (70 files from fzf, httpx and starlette) on 17 December 2026; the [report](markdown-standard-proxy-test.md) has the method and evidence. "Read" is the number of hits read, and how many of them were acceptable text, where the fix loses something the writer needs. No hit read was a misfire.
 
 | Rule | What might be acceptable and still flagged | Hits, read, acceptable | Outcome in draft 2, and why |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | DIALECT-003 | Centred logos, badges and `<details>` blocks in READMEs; `<!-- toc -->` markers | 176, 20, 8 | **Kept by Jon's decision (B2, B12); fix extended.** The acceptable hits are centred logos and badges, `<kbd>` and table-of-contents markers: things the dialect cannot say, not misjudgements. No narrowing removes all three kinds (B2). The fix now says what to write for each. |
 | DIALECT-004 | Badge rows and long URLs written as reference links | 46, 20, 0 | **Kept.** Every definition read writes inline with no loss. |
 | DIALECT-005 | Option and compatibility tables in documentation | 15, 15, 6 | **Kept by Jon's decision (B1, B12); fix extended.** All 15 are real tables. The 6 acceptable ones have three or four columns, and a wide table renders two ways just as a narrow one does, so no narrowing keeps the reason (B1). The fix now says what to write for three or more columns. |

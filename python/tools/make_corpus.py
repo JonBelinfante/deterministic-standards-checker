@@ -38,6 +38,9 @@ ENCODING = "utf-8"
 EXIT_OK = 0
 EXIT_WRONG = 1
 NEWLINE = "\n"
+BLANK = " "
+EMPTY = ""
+PIPE = "|"
 TARGET_FIELD = "target"
 BREAKS_FIELD = "breaks"
 CONFORMING = ("good", "near-miss")
@@ -174,14 +177,18 @@ def manifest(record: dict[str, dict[str, object]]) -> str:
     ]
     for name in SETS:
         lines += [f"## {name}", "", "| File | Target | Breaks |",
-                  "|---|---|---|"]
+                  "| --- | --- | --- |"]
         for path, item in record[name].items():
             rules = item[BREAKS_FIELD]
             breaks = ", ".join(rule[len(PREFIX):] for rule in rules)
             target = (item[TARGET_FIELD] or "")[len(PREFIX):]
-            lines.append(f"| `{path}` | {target} | {breaks} |")
-        lines.append("")
-    return NEWLINE.join(lines)
+            cells = [f"`{path}`", target, breaks]
+            padded = [
+                f"{BLANK}{cell}{BLANK}" if cell else BLANK for cell in cells
+            ]
+            lines.append(PIPE + PIPE.join(padded) + PIPE)
+        lines.append(EMPTY)
+    return NEWLINE.join(lines[:-1])
 
 
 def main() -> int:

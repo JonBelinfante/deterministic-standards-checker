@@ -22,7 +22,7 @@ Real natural-language processing was ruled out. It is statistical, needs models 
 Three new rules, all stage 4, profile A (they apply to embedded shell too), every tier.
 
 | Rule | What it requires | Principles |
-|---|---|---|
+| --- | --- | --- |
 | NAM-006 | Every word of a function name is at least three letters, or on a short list (`at as by db id in ip is no of ok on or to up`). A word that is one letter plus digits (`x1`) or only digits is not a word. A name does not start or end with `_`. A single-letter name is NAM-004's. | P3, P2 |
 | NAM-007 | A function name has none of the vague words `stuff thing things foo bar baz qux misc util utils helper helpers func fn stub hack`. | P3, P2 |
 | FUN-004 | A function whose name starts with a read verb (`check count find get has is list print read report show validate verify`) does not delete, stop a process, or run code it cannot see. The same holds for any function it calls in the same file. | P2, P1 |

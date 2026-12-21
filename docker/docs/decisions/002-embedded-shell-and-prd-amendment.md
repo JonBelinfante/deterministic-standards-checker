@@ -16,7 +16,7 @@ Status: **agreed by Jon, 21 November 2026, and applied as the Product Requiremen
 Jon decided on 21 November 2026 (Dockerfile decision 001, item 1). A `RUN` may hold only simple shell, judged by Dockerfile-specific rules. Anything complex is a script held outside the Dockerfile, checked by the Bash checker, and the Dockerfile only runs it. The PRD says something different about the Dockerfile checker:
 
 | PRD place | What it says now | What the decision needs |
-|---|---|---|
+| --- | --- | --- |
 | Section 7, UC3 | "The Dockerfile checker holds the embedded shell to the full bash construct rules, and the chain fails." | "...holds the embedded shell to the Dockerfile standard's simple-shell rules, and the chain fails." The outcome is unchanged. Logic moves to a checked script, and a simple pinned install with cleanup passes. |
 | Section 8, product structure | "Shared bash rule library: compiled into both the Bash and Dockerfile checkers (shell inside `RUN` is held to the full bash construct rules)." | Delete the item. The binaries stay independent; the Dockerfile checker has no Bash rules inside it. |
 | Section 10, verdict | A nested location for embedded shell, "for example Dockerfile line plus position inside the `RUN`". | The nested location stays in the contract for any flavour that embeds code. The Dockerfile checker does not use it: it never judges the inside of a script, and a finding inside a `RUN` is located by the `RUN` line and column. |

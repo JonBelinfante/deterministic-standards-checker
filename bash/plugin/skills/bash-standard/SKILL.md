@@ -12,7 +12,7 @@ The standard is checked by a deterministic tool, so a script either conforms or 
 Do not write from memory. Copy the closest one in `references/examples/` and change it:
 
 | Script size (lines of your own code) | Tier | Start from |
-|---|---|---|
+| --- | --- | --- |
 | up to 20 | small | `hello.sh` |
 | up to 99 | medium | `count-lines.sh`, `disk-check.sh` or `rotate-logs.sh` |
 | 100 or more | large | `whole-script-proof.sh` |

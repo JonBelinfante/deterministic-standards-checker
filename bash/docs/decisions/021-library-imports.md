@@ -26,7 +26,7 @@ Two new rules, family LIB, stage 3, profile F (not for embedded shell), every ti
 **LIB-001.** A library is imported only by a top-level line `source "PATH"`: the word `source` (not `.`), one argument, no redirect. PATH takes one of three forms. What follows the form is literal text, its parts joined by `/`. Each part is `.`, `..` or a lower-case folder name (letters, digits, `-`, `_`), and the last part is a file name `name.sh`:
 
 | Relative to | Written |
-|---|---|
+| --- | --- |
 | The current directory | `source './common/text-tools.sh'` (starts `./` or `../`; single quotes, as there is no expansion) |
 | The script | `source "${SCRIPT_DIR}../common/text-tools.sh"` (no `/` after `SCRIPT_DIR`) |
 | A directory the environment names | `source "${LIB_DIR}/text-tools.sh"` (the name ends `_DIR` and is imported in the environment block) |

@@ -26,7 +26,7 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 ## 1. Scope delivered
 
 | Expected | Delivered | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | A Bash standard with rules grouped by family, each with an ID, principle, reason and fix | 177 rules in 30 families, one class per rule, all in `bashcheck/data/rules.json`; the tables of [bash-standard.md](bash-standard.md) are generated from it | `tests/test_catalogue.py`, `tests/test_registry.py`, `tests/test_standard_docs.py`; `make py-docs` leaves no diff |
 | Every rule proved on examples | 1,355 clauses, each with a passing and a failing golden sample (1,465 sample scripts) | `tests/test_golden.py`, `tests/test_clauses.py` |
 | Whole scripts that conform | Six reference scripts (one interactive) and the libraries `runtime.sh` and `interactive.sh` pass all 177 rules | `make py-run` reports "rules checked 177 of 177" and every script conforming |
@@ -41,7 +41,7 @@ Re-check everything with `make py-release` from `bash/` (about 4 minutes), then 
 ## 2. Quality gates
 
 | Gate | Required | Result (10 December 2026) | Command |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | The whole suite | Every test passes, none skipped by the product's state | 1,625 tests pass | `make py-test` |
 | Line coverage of `bashcheck/` | 100 per cent | 12,032 of 12,032 lines | `make py-branch` |
 | Branch coverage of `bashcheck/` | 100 per cent | 3,083 of 3,083 arcs | `make py-branch` |
@@ -65,7 +65,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 ### Functional requirements
 
 | ID | Requirement | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F1 | Accept declared input files and a configuration | `tests/test_cli.py`, `tests/test_config.py` | Met |
 | F2 | Rules read a syntax tree, not text | the parser in `bashcheck/outline/`; `tests/test_architecture.py` and `tests/test_architecture_determinism.py` keep rules pure (no file, clock, environment or other rule) but allows `re`, so text patterns are limited to the stated exceptions (layout, comments, byte-level input) by review | Met, by review |
 | F3 | A structured verdict and a human rendering of the same findings | `tests/test_verdict.py`, `tests/test_cli.py` | Met |
@@ -81,7 +81,7 @@ Status: **Met** (automated), **Met, by hand** (a documented check run by a perso
 ### Acceptance criteria
 
 | ID | Criterion in brief | Evidence | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC1 | Identical bytes on repeat, shuffled files, two systems and interpreters | `SameBytes` in `tests/test_determinism.py`; CI on Ubuntu and macOS with Python 3.9; the build compared twice | Met |
 | AC2 | Unchanged by locale, folder, environment, host and time | `tests/test_determinism.py` | Met |
 | AC3 | No network; no file outside the inputs and the one named trail file | `NothingIsRun` in `tests/test_safety.py`; `tests/test_architecture_determinism.py` bans the modules | Met |
@@ -109,7 +109,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 ### Product integrity checks (PRD section 17)
 
 | Check | Required | Evidence | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Determinism violations | zero | AC1 and AC2 tests | zero |
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `EveryFindingIsComplete…` | zero |
@@ -119,7 +119,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 ## 4. The test strategy, level by level
 
 | Level of the [test strategy](design/bash-checker-test-strategy.md) | Planned | Done |
-|---|---|---|
+| --- | --- | --- |
 | Rule: a passing and a failing sample per clause (section 4) | every clause of 177 rules | 1,355 clauses, `test_golden`, `test_clauses` |
 | Whole script, compliant and not (section 5) | reference scripts and awkward files | five scripts and `runtime.sh`; six snapshot sets |
 | Acceptance criteria (section 6) | AC1 to AC18 and AC22 | the table above |
@@ -133,7 +133,7 @@ AC19, AC20 and AC21 belong to the Dockerfile checker.
 These are stated so that "done" is not larger than the evidence. Each needs the owner's decision at sign-off: accept, or close.
 
 | # | Item | What would close it |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **AC16 byte comparison** of the plugin route with a plain hook. | Closed on 29 November 2026 and repeated for `v1.2.0` on 10 December 2026: identical on every run (see AC16). |
 | 2 | **Clean-runner rebuild of `v1.0.0`.** Done: `release.yml` run on 29 November 2026 on a clean runner passed (`gh workflow run release.yml -f tag=v1.0.0`). | Closed. |
 | 3 | **Python versions.** Python 3.9 to 3.14 were run on one date; CI runs 3.9 on Ubuntu and macOS (it also ran 3.13 on the date of verification). Windows (Git Bash) is out of scope, by Jon's decision of 29 November 2026. | Re-run the matrix. |
@@ -148,7 +148,7 @@ Items 3, 6, 7 and 8 are deferred by Jon's decision of 29 November 2026 (see [Rep
 ## 6. Sign-off
 
 | | |
-|---|---|
+| --- | --- |
 | Verified against | release `v1.2.0`, 10 December 2026 |
 | Result | every requirement is Met or Not applicable |
 | Owner's decision on the open items | |

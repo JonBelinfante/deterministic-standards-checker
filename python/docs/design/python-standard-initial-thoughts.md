@@ -11,7 +11,7 @@ Status: notes only, 29 November 2026. Nothing here is decided, and no code is wr
 ## Where the rules come from
 
 | Source | What it gives us |
-|---|---|
+| --- | --- |
 | PEP 8, 257, 484/526, 263 | Naming, docstrings, annotations, encoding declaration. Each rule can cite a PEP as its rationale. |
 | Ruff, flake8, pylint | The best catalogue. Useful families: pyflakes (F), bugbear (B), bandit (S), mccabe (C90), naming (N), docstrings (D), pyupgrade (UP), pathlib (PTH), `print` (T20), blind except (BLE), commented-out code (ERA). |
 | mypy, pyright strict | Annotations must be present. We can check that they exist, not that they are right (correctness is a non-goal). |

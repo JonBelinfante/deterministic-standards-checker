@@ -30,7 +30,7 @@ Version 1 of the standard was approved on 6 November 2026. Since then the Python
 ## Amended texts
 
 | Rule | Version 1 | Version 2 |
-|---|---|---|
+| --- | --- | --- |
 | ARR-001 | Every element in an array assignment is a literal or a double-quoted expansion. Command output goes into an array in two steps. First, capture it (`output="$(cmd)"`). Then run `mapfile -t name <<< "${output}"`, only when `output` is not empty. Never `name=( $(cmd) )`. `mapfile` always has `-t`. | Every element in an array assignment is a literal or a double-quoted expansion; an unquoted expansion, command substitution or pattern fails (`[index]=` elements are read by their value). Command output goes into an array in two steps. First, capture it (`output="$(cmd)"`). Then run `mapfile -t name <<< "${output}"` only when `output` is not empty, tested with `-n` in an enclosing `if`. Never `name=( $(cmd) )`. `mapfile` always has `-t`. |
 | ARR-002 | Arrays are expanded only as `"${name[@]}"`. Never `${name[*]}`, never `$name` (which gives only the first element), never an unquoted `${name[@]}`. | Arrays are expanded only as `"${name[@]}"`. Never `${name[*]}`, never `$name` or `${name}` (which give only the first element), never an unquoted `${name[@]}`. Counts (`${#name[@]}`), keys (`${!name[@]}`) and single elements (`${name[0]}`) are allowed. |
 | ARR-003 | Arrays are declared explicitly: `local -a name=()`, `declare -a`, or `-A` for associative arrays. | Arrays are declared explicitly before use, in the same function or at the top level: `local -a name=()`, `declare -a`, `readonly -a`, or `-A` for associative arrays. |
