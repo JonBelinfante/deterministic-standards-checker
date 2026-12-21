@@ -270,3 +270,100 @@ class TheFile004RuleAtTheEndOfAFile(unittest.TestCase):
                 "the file does not end with a newline",
             ],
         )
+
+
+class TheFile005Rule(unittest.TestCase):
+    def setUp(self):
+        self.rule = files.File005()
+
+    def test_it_is_one_of_the_rules_of_its_module(self):
+        self.assertIn(files.File005, files.RULES)
+
+    def test_one_blank_line_passes(self):
+        self.assertEqual(_places(self.rule, b"a\n\nb\n"), [])
+
+    def test_two_blank_lines_are_reported_at_the_second(self):
+        self.assertEqual(_places(self.rule, b"a\n\n\nb\n"), [(3, 1)])
+
+    def test_a_run_of_four_is_one_finding(self):
+        self.assertEqual(_places(self.rule, b"a\n\n\n\n\nb\n"), [(3, 1)])
+
+    def test_each_run_is_one_finding(self):
+        data = b"a\n\n\nb\n\nc\n\n\nd\n"
+        self.assertEqual(_places(self.rule, data), [(3, 1), (8, 1)])
+
+    def test_a_line_of_spaces_and_tabs_is_blank(self):
+        self.assertEqual(_places(self.rule, b"a\n \n\t\nb\n"), [(3, 1)])
+
+    def test_a_cr_before_the_lf_does_not_make_a_line_not_blank(self):
+        self.assertEqual(_places(self.rule, b"a\r\n\r\n\r\nb\r\n"), [(3, 1)])
+
+    def test_a_non_blank_line_between_blank_lines_ends_the_run(self):
+        self.assertEqual(_places(self.rule, b"a\n\n.\n\nb\n"), [])
+
+    def test_a_no_break_space_is_not_blank(self):
+        data = "a\n\n\u00a0\nb\n".encode()
+        self.assertEqual(_places(self.rule, data), [])
+
+    def test_blank_lines_at_the_start_are_judged(self):
+        self.assertEqual(_places(self.rule, b"\n\na\n"), [(2, 1)])
+
+    def test_blank_lines_at_the_end_are_left_to_file_004(self):
+        self.assertEqual(_places(self.rule, b"a\n\n\n\n"), [])
+
+    def test_a_file_of_blank_lines_is_left_to_file_004(self):
+        self.assertEqual(_places(self.rule, b"\n\n\n"), [])
+
+    def test_a_run_that_reaches_the_end_is_judged_up_to_the_last_text(self):
+        self.assertEqual(_places(self.rule, b"a\n\n\nb\n\n\n"), [(3, 1)])
+
+    def test_an_empty_file_passes(self):
+        self.assertEqual(_places(self.rule, b""), [])
+
+
+
+class TheFile005RuleAroundBlocks(unittest.TestCase):
+    def setUp(self):
+        self.rule = files.File005()
+
+    def test_blank_lines_in_fenced_code_pass(self):
+        data = b"```text\na\n\n\n\nb\n```\n"
+        self.assertEqual(_places(self.rule, data), [])
+
+    def test_a_blank_line_inside_a_fence_and_one_outside_make_no_run(self):
+        data = b"```text\na\n\n```\n\nb\n"
+        self.assertEqual(_places(self.rule, data), [])
+
+    def test_blank_lines_before_a_fence_are_judged(self):
+        data = b"a\n\n\n```text\nb\n```\n"
+        self.assertEqual(_places(self.rule, data), [(3, 1)])
+
+    def test_blank_lines_in_an_indented_code_block_are_judged(self):
+        data = b"a\n\n    b\n\n\n    c\n"
+        self.assertEqual(_places(self.rule, data), [(5, 1)])
+
+    def test_blank_lines_in_front_matter_pass(self):
+        data = b"---\na: 1\n\n\nb: 2\n---\n# A\n"
+        self.assertEqual(_places(self.rule, data), [])
+
+    def test_a_blank_line_of_front_matter_and_one_after_it_are_no_run(self):
+        data = b"---\na: 1\n\n---\n\n# A\n"
+        self.assertEqual(_places(self.rule, data), [])
+
+    def test_blank_lines_after_front_matter_are_judged(self):
+        data = b"---\na: 1\n---\n\n\n# A\n"
+        self.assertEqual(_places(self.rule, data), [(5, 1)])
+
+    def test_an_opening_line_with_no_closing_line_is_not_front_matter(self):
+        data = b"---\na: 1\n\n\nb\n"
+        self.assertEqual(_places(self.rule, data), [(4, 1)])
+
+    def test_a_file_that_is_not_utf8_is_not_judged(self):
+        outcome = _outcome(self.rule, b"a\xe9\n\n\nb\n")
+        self.assertEqual(outcome.findings, ())
+
+    def test_the_detail_says_what_was_found(self):
+        (found,) = _outcome(self.rule, b"a\n\n\nb\n").findings
+        self.assertEqual(
+            found.detail, "a blank line follows another blank line"
+        )

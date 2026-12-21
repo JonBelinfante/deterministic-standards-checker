@@ -1,0 +1,6 @@
+{
+  "pass/not_utf8_blank_lines.md": "636166e90a0a0a620a",
+  "fail/blank_line_with_spaces.md": "23204e6f7465730a0a46697273742e0a20200a0a5365636f6e642e0a",
+  "fail/blank_line_with_tab.md": "23204e6f7465730a0a46697273742e0a090a20090a5365636f6e642e0a",
+  "fail/crlf_blank_lines.md": "23204e6f7465730d0a0d0a46697273742e0d0a0d0a0d0a5365636f6e642e0d0a"
+}

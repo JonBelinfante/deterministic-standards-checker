@@ -1,8 +1,8 @@
 # The Markdown standards checker
 
-Version 0.1.0, Markdown standard version 6. Signed off, merged to `main` and released as `markdown-v0.1.0` on 19 December 2026.
+Version 0.2.0, Markdown standard version 7. Merged to `main` and released as `markdown-v0.2.0` on 21 December 2026. Version 0.1.0 (standard version 6) was released on 19 December 2026.
 
-The checker judges whether a Markdown file (`.md`) is written to the Markdown standard in [docs/markdown-standard.md](docs/markdown-standard.md). It never runs or renders the file. It has 16 rules in four families, each with the prefix `MKD-`: HEAD (headings), BODY (body text), FILE (the file as a whole) and DIALECT (constructs that read differently in different Markdown dialects). It reads the file with its own CommonMark 0.31.2 parser ([decision 001](docs/decisions/001-own-commonmark-parser.md)). It needs Python 3.12 or later and uses only the standard library.
+The checker judges whether a Markdown file (`.md`) is written to the Markdown standard in [docs/markdown-standard.md](docs/markdown-standard.md). It never runs or renders the file. It has 17 rules in four families, each with the prefix `MKD-`: HEAD (headings), BODY (body text), FILE (the file as a whole) and DIALECT (constructs that read differently in different Markdown dialects). It reads the file with its own CommonMark 0.31.2 parser ([decision 001](docs/decisions/001-own-commonmark-parser.md)). It needs Python 3.12 or later and uses only the standard library.
 
 The rules live in the checker. There is no configuration, no rule switch and no inline waiver.
 

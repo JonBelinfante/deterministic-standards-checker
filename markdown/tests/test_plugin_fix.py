@@ -110,6 +110,20 @@ class Fixing(Runs):
         self.assertEqual(path.read_text(encoding=ENCODING), "# T\n\ntext\n")
         self.assertEqual(done.returncode, 0)
 
+    def test_it_keeps_one_blank_line_of_a_run(self):
+        path = self.write("# T\n\n\n\ntext\n\n\nmore\n")
+        done = self.fix(NAME)
+        self.assertEqual(path.read_text(encoding=ENCODING),
+                         "# T\n\ntext\n\nmore\n")
+        self.assertEqual(done.returncode, 0)
+
+    def test_it_leaves_blank_lines_inside_a_fence(self):
+        text = "# T\n\n```text\na\n\n\nb\n```\n"
+        path = self.write(text)
+        done = self.fix(NAME)
+        self.assertEqual(path.read_text(encoding=ENCODING), text)
+        self.assertEqual(done.returncode, 0)
+
     def test_a_possible_hard_break_is_left_and_reported(self):
         path = self.write("# T\n\none  \ntwo\n")
         done = self.fix(NAME)

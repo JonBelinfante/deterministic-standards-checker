@@ -31,6 +31,7 @@ Run this first. It checks the files, fixes what has one right answer, checks aga
 |---|---|
 | FILE-001, FILE-002 | Removes the byte order mark and writes LF line endings. |
 | FILE-004 | Removes trailing spaces and tabs, and ends the file with one newline. A line that ends in two or more spaces before another line may be a hard line break, so it is left for you: write a backslash if a break is meant, otherwise remove the spaces. |
+| FILE-005 | Deletes the extra blank lines of a run, so one is left. |
 | DIALECT-001 | Writes a one-line setext heading as an ATX heading. A heading of several lines is left for you. |
 | BODY-001 | Names an unnamed fence `text`. Change `text` to the real language when you know it. |
 | BODY-002 | Writes `-` for `*` and `+` bullets. |
@@ -42,7 +43,7 @@ The fixer never decides: it does not change headings, HTML, tabs, indented or ti
 
 `--plan` groups the findings by stage, then by rule. Work down the list.
 
-1. **Stage 1, Input.** The file must be UTF-8 with no byte order mark (FILE-001), have LF line endings (FILE-002), and have no trailing white space and one final newline (FILE-004).
+1. **Stage 1, Input.** The file must be UTF-8 with no byte order mark (FILE-001), have LF line endings (FILE-002), have no trailing white space and one final newline (FILE-004), and have no two blank lines in a row outside fenced code (FILE-005).
 2. **Stage 2, Format.** No tab outside a fenced code block (FILE-003). ATX headings (DIALECT-001), backtick fences (DIALECT-002), and inline links (DIALECT-004).
 3. **Stage 3, Structure.** One title first and no other level-1 heading (HEAD-001, HEAD-002), no skipped level (HEAD-003), no repeated sibling heading (HEAD-004), a language on each fence (BODY-001) and `-` for bullets (BODY-002).
 4. **Stage 4, Content.** No raw HTML (DIALECT-003), alternative text on each image (BODY-003) and no bare URL (BODY-004).
@@ -54,6 +55,7 @@ Fix one group, run the check again, and only then move on. A fix can clear or cr
 | Finding | Fix |
 |---|---|
 | FILE-004 | Remove the trailing spaces. Write a hard line break as a backslash. End the file with one newline. |
+| FILE-005 | Delete the extra blank lines so that one remains. |
 | DIALECT-001 | Replace the underline with `#` characters before the heading text. |
 | DIALECT-002 | Fence the code with three backticks and name its language. |
 | DIALECT-003 | Write the HTML as Markdown, and delete comments. Keep `<!-- toc -->`, `<!-- tocstop -->`, `<!-- rules:begin NAME -->` and `<!-- rules:end NAME -->` on lines of their own: they are allowed. |

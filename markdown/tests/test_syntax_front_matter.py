@@ -70,3 +70,12 @@ class TheParse(unittest.TestCase):
         document = parse.parse((FRONT + "A\n=\n").encode("utf-8")).document
         heading = document.children[0]
         self.assertEqual((heading.form, heading.line), (tree.SETEXT, 4))
+
+
+class TheLength(unittest.TestCase):
+    def test_front_matter_is_counted_to_its_closing_line(self):
+        self.assertEqual(front_matter.length("---\na: 1\n---\n# A\n"), 3)
+
+    def test_a_file_with_none_has_a_length_of_zero(self):
+        self.assertEqual(front_matter.length("# A\n"), 0)
+        self.assertEqual(front_matter.length("---\nA"), 0)

@@ -10,7 +10,7 @@ A local, deterministic checker judges whether code is **written to a house stand
 
 Flavours are independent of each other. Each has its own copy of anything it needs and never imports another flavour's checker. Work only on the flavour asked for.
 
-The flavours are `bash/`, `docker-compose/`, `docker/`, `python/` and `markdown/` (released as `markdown-v0.1.0`; see the Markdown build below). Each is released only when Jon asks, with its own tag prefix: `v`, `compose-v`, `dockerfile-v`, `python-v` and `markdown-v`.
+The flavours are `bash/`, `docker-compose/`, `docker/`, `python/` and `markdown/` (released as `markdown-v0.2.0`; see the Markdown build below). Each is released only when Jon asks, with its own tag prefix: `v`, `compose-v`, `dockerfile-v`, `python-v` and `markdown-v`.
 
 ## Current state
 
@@ -27,7 +27,7 @@ All four checkers are released: Bash at **1.2.0** (10 December 2026), Docker Com
 | Decisions | `bash/docs/decisions/` (001 to 031) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) | `python/docs/decisions/` |
 | Workflows | `ci.yml`, `release.yml` | `docker-compose-test.yml`, `docker-compose-release.yml` | `dockerfile-test.yml`, `dockerfile-release.yml` | `python-test.yml`, `python-release.yml` |
 
-- **Markdown.** Checker 0.1.0, Markdown standard version 6, 16 rules in 4 families, 1,422 tests, 100 per cent line and branch coverage. Built, signed off by Jon on 19 December 2026 and merged to `main` (pull request 38). Released as `markdown-v0.1.0` on 19 December 2026. The plugin `markdown-standard` has a fixer, `fix.py`, for the mechanical findings. State: `docs/flavour-builds/markdown-state.md`.
+- **Markdown.** Checker 0.2.0, Markdown standard version 7, 17 rules in 4 families, 1,450 tests, 100 per cent line and branch coverage. Built, signed off by Jon on 19 December 2026 and merged to `main` (pull request 38). Released as `markdown-v0.1.0` on 19 December 2026, and as `markdown-v0.2.0` on 21 December 2026, which adds FILE-005 (no two blank lines in a row, Markdown decision 017). The plugin `markdown-standard` has a fixer, `fix.py`, for the mechanical findings. State: `docs/flavour-builds/markdown-state.md`.
 - **Bash.** **Version 1.2.0, Bash standard version 9** is the latest release, with 177 rules (interactive scripts and the second reserved library `interactive.sh`, decision 030; `CLEANUP_PATHS` rules, decision 029; a failed rule gives `incomplete` and exit 3, decision 028; the text report grouped by principle, decision 031). The baseline is Bash 5.0 (Bash decision 020) and the constitution is version 1. The standard's own functions live once, in the reserved library `runtime.sh`: medium and large scripts import it as `source "${SCRIPT_DIR}runtime.sh"`, small scripts keep their own copies, and libraries that call libraries say `# Depends:`. A medium or large script keeps a private run log (`start_run_log "$@"`, `end_run_log`, `trap_signals`; Bash decision 024). The parser refuses nesting beyond 64 levels (016) and a file that takes more than 5 seconds gets exit 3 and no verdict (015). `--trail FILE` writes an optional per-rule trail (017). Six reference scripts and the libraries `runtime.sh` and `interactive.sh` in `bash/testdata/comfort/` pass all 177 rules. `bash/tools/use_runtime.py` converts scripts to import `runtime.sh` (`--refresh` brings older blocks up to date). The plugin source is `bash/plugin/`, with the checker built in and pinned by digest.
 
 ## Source of truth
@@ -95,7 +95,7 @@ These shape every design choice. Treat a violation as a defect.
 
 - **No guard against new findings.** Only `python/` has a test that fails on a new Python-standard finding (`python/tests/test_own_standard.py`). Nothing stops one in the other folders.
 - **Python validation.** Validation on real public files (D-2) waits for Jon.
-- **Markdown.** Decided on 18 and 19 December 2026: the amended standard is version 6 (tables are allowed, Markdown decision 013; the table-of-contents markers, decision 014; YAML front matter, decision 015; the markers of a generated rules table, decision 016). The PRD amendment is applied (PRD v1.8, Repository decision 009).
+- **Markdown.** Decided on 18 and 19 December 2026: the standard is version 7 (FILE-005, decision 017, on 21 December 2026); version 6 was the amended standard (tables are allowed, Markdown decision 013; the table-of-contents markers, decision 014; YAML front matter, decision 015; the markers of a generated rules table, decision 016). The PRD amendment is applied (PRD v1.8, Repository decision 009).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
 - **Further flavours.** Java, only when Jon asks.
 - **Releases** follow `docs/releasing.md` and are made only when Jon asks.

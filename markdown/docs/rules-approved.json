@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Markdown standard", "version": 6 },
+  "standard": { "name": "Markdown standard", "version": 7 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -47,6 +47,15 @@
       "text": "No line ends in a space or a tab. The file ends with exactly one LF, with no blank line before it. An empty file has nothing to end and passes this rule.",
       "why": "Trailing white space cannot be seen, and two trailing spaces make a hard line break in CommonMark, so the file means something the reader cannot see. A missing or doubled final newline makes noisy diffs.",
       "fix": "Remove the trailing spaces and tabs. Write a hard line break as a backslash at the end of the line. End the file with one newline."
+    },
+    {
+      "id": "MKD-FILE-005",
+      "family": "FILE",
+      "stage": 1,
+      "principles": ["P3", "P4"],
+      "text": "No two blank lines follow one another, except inside the content of a fenced code block. Blank lines at the end of the file are judged by FILE-004, and the lines of YAML front matter are not judged.",
+      "why": "Blank lines make no difference to what a renderer shows, so a second blank line only adds noise to the text and to every diff. One blank line already separates two blocks.",
+      "fix": "Delete the extra blank lines so that one remains."
     },
     {
       "id": "MKD-DIALECT-001",

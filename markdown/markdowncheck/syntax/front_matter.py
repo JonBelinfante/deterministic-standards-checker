@@ -10,7 +10,7 @@ they read the lines of the file as written. An opening with no closing
 line is no front matter, and is read as CommonMark reads it.
 """
 
-__all__ = ["mask"]
+__all__ = ["length", "mask"]
 
 FENCE = "---"
 FIRST_CONTENT_LINE = 1
@@ -41,6 +41,20 @@ def _closing(lines: list[str]) -> int:
         if line == FENCE:
             return number
     return 0
+
+
+def length(text: str) -> int:
+    """Count the lines of front matter.
+
+    Args:
+        text: The text of the file, with LF line endings.
+
+    Returns:
+        The number of lines from the first to the closing `---`, or 0
+        when the file does not open with front matter.
+    """
+    closing = _closing(text.split(NEWLINE))
+    return closing + 1 if closing else 0
 
 
 def mask(text: str) -> str:

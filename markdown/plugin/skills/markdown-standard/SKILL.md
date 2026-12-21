@@ -1,6 +1,6 @@
 ---
 name: markdown-standard
-description: Write or change Markdown so it conforms to the house Markdown standard (16 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
+description: Write or change Markdown so it conforms to the house Markdown standard (17 rules checked by a deterministic checker). Use whenever you create, edit or review a .md file, before writing any Markdown, and when asked what the Markdown standard requires.
 ---
 
 # The Markdown standard
