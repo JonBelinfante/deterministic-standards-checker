@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the Java Language Specification, Java SE 21 edition, chapter 19 (Syntax). Production names are identifiers.
+Source: https://docs.oracle.com/javase/specs/jls/se21/html/jls-19.html. Retrieved 2026-12-21.
+
+- Chapter 19 collects in one place the syntactic grammar given in chapters 4, 6 to 10, 14 and 15, with key lexical productions from chapter 3, in the notation of section 2.4. It adds no rules of its own.
+- The start symbol is CompilationUnit: an OrdinaryCompilationUnit (optional package, imports, top-level type declarations) or a ModularCompilationUnit (imports, then a module declaration).
+- It covers types, names, packages and modules, classes (including records and enums), interfaces (including annotation interfaces), arrays, blocks, statements, patterns and expressions, with a long precedence chain for expressions.
+- The fetch tool estimated roughly 300 to 350 named productions; this is a rough count, not a figure on the page.
+- The chapter does not say whether the grammar is suitable for a particular parsing method (such as LL(1)). The researcher's expectation, not confirmed by this page, is that a hand-written recursive-descent parser needs extra look-ahead in known places: casts against parenthesised expressions, lambdas against parenthesised expressions, generic method calls and the > in nested type arguments (see jls21-ch3-lexical), and contextual keywords such as record, sealed, permits, var, yield and when.

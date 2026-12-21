@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records and the pom.xml at the pinned commit, from fetch-tool readings.
+Source: https://api.github.com/repos/spring-projects/spring-petclinic (also /commits?per_page=1, /contents/src/main/java/org/springframework/samples/petclinic, and raw pom.xml at the commit). Retrieved 2026-12-21.
+
+- A sample Spring application. Default branch main; licence Apache-2.0; not archived; last push 2026-12-14.
+- Latest commit on main: 3be767b4d6ebde5e331302c546d31a3e6884737c (2026-12-14).
+- pom.xml sets java.version 17 (the enforcer requires at least Java 17).
+- src/main/java/org/springframework/samples/petclinic holds PetClinicApplication.java, PetClinicRuntimeHints.java, package-info.java and the folders model, owner, system and vet.
+- Suitability noted by the researcher: small, everyday application code written to Java 17 with a framework; a good comfort-style proxy.

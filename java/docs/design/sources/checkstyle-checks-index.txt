@@ -1,0 +1,16 @@
+Kind: summary in the researcher's words of the index of Checkstyle checks; no check text is quoted. Check names are identifiers only.
+Source: https://checkstyle.org/checks.html (the page shows Checkstyle 14.5.0). Retrieved 2026-12-21.
+
+Checks relevant to this project's candidate families, by Checkstyle's category:
+- Annotations: MissingOverride, MissingOverrideOnRecordAccessor, MissingDeprecated, SuppressWarnings.
+- Blocks: EmptyBlock, EmptyCatchBlock, NeedBraces, AvoidNestedBlocks.
+- Class design: FinalClass, HideUtilityClassConstructor, OneTopLevelClass, VisibilityModifier, MutableException, InterfaceIsType, ThrowsCount, SealedShouldHavePermitsList, DesignForExtension.
+- Coding: IllegalCatch, IllegalThrows, IllegalType, IllegalInstantiation, MagicNumber, MultipleStringLiterals, NestedIfDepth, NestedForDepth, NestedTryDepth, ReturnCount, ParameterAssignment, FallThrough, MissingSwitchDefault, DefaultComesLast, UseEnhancedSwitch, WhenShouldBeUsed, ExpressionOverBlockLambda, NoFinalizer, AvoidDoubleBraceInitialization, StringLiteralEquality, EqualsHashCode, UnusedLocalVariable, UnusedPrivateField, UnusedCatchParameterShouldBeUnnamed, UnusedLambdaParameterShouldBeUnnamed, OneStatementPerLine, MultipleVariableDeclarations, PackageDeclaration, DeclarationOrder.
+- Imports: AvoidStarImport, AvoidStaticImport, AvoidModuleImport, UnusedImports, RedundantImport, IllegalImport, ImportOrder, CustomImportOrder.
+- Javadoc: MissingJavadocType, MissingJavadocMethod, MissingJavadocPackage, JavadocMethod, JavadocType, JavadocVariable, SummaryJavadoc, NonEmptyAtclauseDescription, InvalidJavadocPosition, AtclauseOrder.
+- Metrics: CyclomaticComplexity, NPathComplexity, JavaNCSS, BooleanExpressionComplexity, ClassDataAbstractionCoupling, ClassFanOutComplexity.
+- Miscellaneous: AvoidEscapedUnicodeCharacters, FileTabCharacter, NewlineAtEndOfFile, OuterTypeFilename, TodoComment, TrailingComment, UpperEll, ArrayTypeStyle, LineEnding, UncommentedMain.
+- Modifiers: ModifierOrder, RedundantModifier.
+- Naming: TypeName, MethodName, MemberName, ParameterName, LocalVariableName, LocalFinalVariableName, ConstantName, StaticVariableName, PackageName, ClassTypeParameterName, MethodTypeParameterName, RecordComponentName, PatternVariableName, LambdaParameterName, CatchParameterName, AbbreviationAsWordInName, IllegalIdentifierName.
+- Size: FileLength, LineLength, MethodLength, MethodCount, ParameterNumber, OuterTypeNumber, AnonInnerLength, LambdaBodyLength, ExecutableStatementCount, RecordComponentNumber.
+- Several checks (WhenShouldBeUsed, UnusedLambdaParameterShouldBeUnnamed, AvoidModuleImport, RedundantModifierCompactSource) concern Java 21 to 25 syntax, which shows the tool tracks newer releases.

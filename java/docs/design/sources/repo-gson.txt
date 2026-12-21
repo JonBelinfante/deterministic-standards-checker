@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records and the pom.xml at the pinned commit, from fetch-tool readings.
+Source: https://api.github.com/repos/google/gson (also /commits?per_page=1, /contents/gson/src/main/java/com/google/gson, and raw pom.xml at the commit). Retrieved 2026-12-21.
+
+- A JSON serialisation library. Default branch main; licence Apache-2.0; not archived; last push 2026-12-15.
+- Latest commit on main: e44a74aa314719656369f5f6773fe0d358f8a8cd (2026-12-15).
+- pom.xml sets maven.compiler.release 8 for the main code and maven.compiler.testRelease 11 for tests; the build needs JDK 17 to 25.
+- gson/src/main/java/com/google/gson holds 30 .java files at its top level (Gson.java, GsonBuilder.java, JsonElement.java, TypeAdapter.java and others) and the folders annotations, internal, reflect and stream.
+- Suitability noted by the researcher: library code written to Java 8 with heavy use of generics and reflection; a test of the parser on generics and of the reflection and legacy-API rules. Whether it follows the Google Java Style was not checked.

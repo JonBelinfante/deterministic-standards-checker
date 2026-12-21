@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of Checkstyle's CyclomaticComplexity page; nothing is quoted.
+Source: https://checkstyle.org/checks/metrics/cyclomaticcomplexity.html. Retrieved 2026-12-21.
+
+- The value is the number of decision points plus one; a method with none has 1 (one path).
+- Decision points: if, while, do, for, the ternary ?:, catch, switch and case (the page lists both), a when guard on a case label, and each && and || in a method, constructor or initialiser body.
+- Default maximum 10; a value above it is reported.
+- An option, off by default, counts a whole switch block as one decision point instead of one per case.
+- The researcher's reading of the page leaves open whether the switch keyword itself adds one on top of its cases when the option is off; a test against the tool would settle it. The house count need not follow Checkstyle exactly, but it must be stated.

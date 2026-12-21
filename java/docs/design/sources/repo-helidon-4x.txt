@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of GitHub's repository, branch, commit and contents records and the pom.xml at two commits, from fetch-tool readings.
+Source: https://api.github.com/repos/helidon-io/helidon (also /branches/helidon-4.x, /commits, /contents/webserver, and raw pom.xml at both commits). Retrieved 2026-12-21.
+
+- Java libraries for microservices. Default branch main; licence Apache-2.0; not archived; last push 2026-12-21.
+- Branch helidon-4.x points to cf0ec3deaabb12bba278dce2485405cb8808cf09 (2026-12-21). Its pom.xml sets version.java 21 and passes it to the compiler's release; project version 4.5.9-SNAPSHOT.
+- The default branch main is at cfe27db09e427ee0ef2770a0a5b56df7b22ba99b (2026-12-21), with version.java 27 and project version 28.0.0-SNAPSHOT. Files from main may use syntax newer than Java 21, so the branch helidon-4.x is the one proposed.
+- webserver/ on helidon-4.x holds folders such as webserver, http2, sse, websocket, cors, static-content and grpc.
+- Suitability noted by the researcher: the only proposed repository whose code is written to Java 21, so it is the main test of the parser on Java 21 syntax.

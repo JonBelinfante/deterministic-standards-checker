@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the java.lang.reflect.AccessibleObject page in the Java SE 21 API documentation; nothing is quoted.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/AccessibleObject.html. Retrieved 2026-12-21.
+
+- setAccessible(true) makes a reflected field, method or constructor skip the language's access checks. The page describes it as meant for privileged code such as serialisation and persistence frameworks.
+- Across modules it succeeds only where the package is exported (public members) or opened to the caller; otherwise it throws InaccessibleObjectException. trySetAccessible() returns false instead of throwing.
+- Static final fields, final fields of records and of hidden classes stay unwritable even when accessible.
+- isAccessible() is deprecated; canAccess(Object) replaces it.

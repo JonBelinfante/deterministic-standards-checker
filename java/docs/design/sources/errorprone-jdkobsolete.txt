@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of Error Prone's JdkObsolete bug-pattern page; nothing is quoted. Type names are identifiers.
+Source: https://errorprone.info/bugpattern/JdkObsolete. Retrieved 2026-12-21.
+
+- The check flags JDK types it treats as obsolete, with a replacement for each: LinkedList (ArrayList, or ArrayDeque as a stack or queue); Vector (ArrayList, or a synchronised or concurrent collection); Hashtable and Dictionary (HashMap or LinkedHashMap, or ConcurrentHashMap); java.util.Stack (ArrayDeque); StringBuffer (StringBuilder, with an explicit lock if needed); Enumeration (Iterator); SortedSet and SortedMap (NavigableSet and NavigableMap); and two Matcher methods.
+- Default severity: warning.
+- Consequence noted by the researcher: this is an independent, Apache-licensed list that agrees with Jon's banned legacy collections and adds Stack, Dictionary, Enumeration and LinkedList as candidates for Jon to consider.

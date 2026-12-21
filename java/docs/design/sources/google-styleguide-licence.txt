@@ -1,0 +1,5 @@
+Kind: summary in the researcher's words of GitHub's licence record for the google/styleguide repository.
+Source: https://api.github.com/repos/google/styleguide/license. Retrieved 2026-12-21.
+
+- GitHub reports licence key "other" and SPDX NOASSERTION.
+- The licence file is the Creative Commons Attribution 3.0 Unported legal code (CC BY 3.0). The style guide may be cited and summarised with attribution.

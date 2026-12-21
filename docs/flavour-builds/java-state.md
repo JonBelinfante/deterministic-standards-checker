@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
 **Phase:** S, the standard.
-**Next action:** start the researcher.
-**Waiting on Jon:** nothing.
+**Next action:** Jon approves the proposed real-file repositories (`java/docs/design/real-files.json`); then download them and start the standard-drafter.
+**Waiting on Jon:** approval of the real files, one question at a time. The researcher's decisions for Jon (PRD amendment, kinds and marker, ASCII identifiers, `\u` escapes, thresholds, layout, oracle, corpus) and its ten readings wait for the standard stage.
 
 ## Readings
 None yet.

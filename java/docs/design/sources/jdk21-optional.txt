@@ -1,0 +1,8 @@
+Kind: quoted in part. The two sentences in quotation marks are quoted from the class-level API note of java.util.Optional in the Java SE 21 API documentation; the rest is the researcher's summary.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html. Retrieved 2026-12-21.
+
+API note (quoted): "Optional is primarily intended for use as a method return type where there is a clear need to represent "no result," and where using null is likely to cause errors. A variable whose type is Optional should never itself be null; it should always point to an Optional instance."
+
+Summary:
+- Optional is a value-based class: equal instances are interchangeable, identity (== and !=) carries no meaning, and instances should not be used for synchronisation.
+- The API note on Optional.empty() advises against testing emptiness by comparing with == against Optional.empty(); isEmpty() or isPresent() should be used.

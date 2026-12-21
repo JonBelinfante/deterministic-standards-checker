@@ -12,3 +12,12 @@ Agent model pins changed and pushed to `main` first (f249620f); no workflow runs
 `java/docs/design/flavour-record.json` written; `rules_lint` lists java.
 
 Next: start the researcher. Nothing is waiting on Jon.
+
+## 21 December 2026 — researcher finished (java-research)
+The researcher stopped at its 80-turn limit with the sources saved but no report, so it was resumed to write `java/docs/design/java-standard-initial-thoughts.md` and report. Its first report failed `report_check` (`gates` held a string); the same agent corrected it. The saved report, `.agent/reports/java-research.json`, passes `report_check researcher`, and `source_register check` passes on 40 sources. The only changes outside `java/docs/design/` were none; the agent worked in the main checkout, not a worktree (its fence allows only `java/docs/design/`).
+
+It raised: the hook refused `progress init`, so no progress file exists; licences to judge (PMD, google-java-format, Oracle terms; SonarJava's rules were not used); some fetched answers were completed from the fetch tool's knowledge and are marked "not on the page"; the proposed proxy set has no Java 21 code (petclinic and langchain4j are Java 17, jsoup Java 8; Helidon 4.x, the only Java 21 repository, is held back).
+
+Proposed real files: spring-petclinic, jsoup and langchain4j-core (proxy); Helidon webserver and gson (held back).
+
+Next: Jon approves the real files. Nothing is downloaded yet.

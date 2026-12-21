@@ -1,0 +1,4 @@
+Kind: summary in the researcher's words of GitHub's licence record for the google/error-prone repository.
+Source: https://api.github.com/repos/google/error-prone/license. Retrieved 2026-12-21.
+
+- Licence key apache-2.0, SPDX Apache-2.0, Apache License 2.0.

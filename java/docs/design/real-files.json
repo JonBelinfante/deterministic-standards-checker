@@ -1,0 +1,50 @@
+{
+  "files": [],
+  "repositories": [
+    {
+      "commit": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+      "licence": "Apache-2.0",
+      "name": "spring-projects/spring-petclinic",
+      "paths": "src/main/java/**/*.java",
+      "set": "proxy",
+      "source": "repo-spring-petclinic",
+      "url": "https://github.com/spring-projects/spring-petclinic"
+    },
+    {
+      "commit": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "licence": "MIT",
+      "name": "jhy/jsoup",
+      "paths": "src/main/java/**/*.java",
+      "set": "proxy",
+      "source": "repo-jsoup",
+      "url": "https://github.com/jhy/jsoup"
+    },
+    {
+      "commit": "c732e6e74edc880a2a765cccf1ef6cb0a2f7c5a6",
+      "licence": "Apache-2.0",
+      "name": "langchain4j/langchain4j",
+      "paths": "langchain4j-core/src/main/java/**/*.java",
+      "set": "proxy",
+      "source": "repo-langchain4j",
+      "url": "https://github.com/langchain4j/langchain4j"
+    },
+    {
+      "commit": "cf0ec3deaabb12bba278dce2485405cb8808cf09",
+      "licence": "Apache-2.0",
+      "name": "helidon-io/helidon (branch helidon-4.x)",
+      "paths": "webserver/webserver/src/main/java/**/*.java",
+      "set": "held-back",
+      "source": "repo-helidon-4x",
+      "url": "https://github.com/helidon-io/helidon"
+    },
+    {
+      "commit": "e44a74aa314719656369f5f6773fe0d358f8a8cd",
+      "licence": "Apache-2.0",
+      "name": "google/gson",
+      "paths": "gson/src/main/java/**/*.java",
+      "set": "held-back",
+      "source": "repo-gson",
+      "url": "https://github.com/google/gson"
+    }
+  ]
+}

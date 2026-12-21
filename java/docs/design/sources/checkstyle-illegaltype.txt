@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of Checkstyle's IllegalType page; nothing is quoted. Class names are identifiers only.
+Source: https://checkstyle.org/checks/coding/illegaltype.html. Retrieved 2026-12-21.
+
+- The check reports a configured class or interface used as a type: in field and local declarations, return types, parameters and generic bounds (the examples also show an extends clause).
+- It reads the file's imports so that a simple name is matched only when it refers to the listed type, not to another type of the same simple name.
+- Default list: HashMap, HashSet, LinkedHashMap, LinkedHashSet, TreeMap, TreeSet, each also in its java.util. qualified form. ArrayList and LinkedList are not in the default list.
+- Options: abstract class names matching Abstract* can also be flagged (off by default); getEnvironment and getInitialContext are ignored by default; checking can be limited to members with given modifiers.

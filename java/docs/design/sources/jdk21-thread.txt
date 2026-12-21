@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of the java.lang.Thread page in the Java SE 21 API documentation; nothing is quoted.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html. Retrieved 2026-12-21.
+
+- Java 21 has platform threads (usually one per operating-system thread) and virtual threads (scheduled by the runtime, cheap, suited to blocking work, not to long CPU-bound work).
+- Thread.ofPlatform() and Thread.ofVirtual() (both since 21) return builders; Thread.startVirtualThread(Runnable) is equivalent to Thread.ofVirtual().start(task). A builder can give a ThreadFactory.
+- The public constructors create platform threads; new Thread(task) is equivalent to Thread.ofPlatform().unstarted(task). The page says most applications have little need to extend Thread.
+- The page does not discuss executors.
+- Deprecated for removal: stop, suspend, resume, countStackFrames (since 1.2, now throwing UnsupportedOperationException), checkAccess (since 17). getId is deprecated since 19 in favour of threadId.
+- Consequence noted by the researcher: "no raw Thread" needs a reading. new Thread(...) and extends Thread are plain to detect; whether Thread.ofVirtual() and Thread.startVirtualThread count as "raw" is for Jon.

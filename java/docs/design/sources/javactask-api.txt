@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the JavacTask API page (module jdk.compiler) in JDK 21; nothing is quoted.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/jdk.compiler/com/sun/source/util/JavacTask.html. Retrieved 2026-12-21.
+
+- parse() reads the source files and returns one syntax tree (CompilationUnitTree) per file.
+- analyze() completes the remaining analysis and returns the elements analysed; generate() writes class files.
+- The page does not state in so many words that parse() skips type attribution and annotation processing. The researcher expects it does (attribution belongs to analyze()), but this is unconfirmed and should be checked by experiment before the oracle relies on it.
+- Consequence: a small development-only Java program calling parse() on one file could give "parses as Java 21 or not", and a tree to compare against the checker's own parser, without compiling or resolving imports.

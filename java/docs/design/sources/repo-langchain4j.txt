@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records and two pom.xml files at the pinned commit, from fetch-tool readings.
+Source: https://api.github.com/repos/langchain4j/langchain4j (also /commits?per_page=1, /contents/langchain4j-core/src/main/java/dev/langchain4j, raw pom.xml and langchain4j-parent/pom.xml at the commit). Retrieved 2026-12-21.
+
+- A Java library for applications that use language models. Default branch main; licence Apache-2.0; not archived; last push 2026-12-21.
+- Latest commit on main: c732e6e74edc880a2a765cccf1ef6cb0a2f7c5a6 (2026-12-21).
+- langchain4j-parent/pom.xml sets java.version 17 and maven.compiler.release to it. The root pom has profiles that add some modules only on JDK 21 and JDK 25.
+- langchain4j-core/src/main/java/dev/langchain4j holds Experimental.java, Internal.java and folders such as agent, data, exception, memory, model, rag, spi and store.
+- Suitability noted by the researcher: current library code written to Java 17 with many interfaces and builders; useful for the functional-interface, Optional and single-responsibility proxy rules.
