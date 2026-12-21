@@ -26,3 +26,8 @@ Next: Jon approves the real files. Nothing is downloaded yet.
 Jon asked for one Java 21 repository for the proxy set, keeping Helidon held back, and chose a single Java 21 baseline (no Java 17 standard version). The researcher recommended apache/tomcat at b8eff30a, path `java/org/apache/coyote/**` (93 files, Apache-2.0, build sets release 21). Rejected: ta4j (release 25), Jlama (`--enable-preview`); second candidate storm-framework (mixed Kotlin, generated code). Caveats it raised: 93 files is low; only one file was checked and it has `instanceof` patterns but no records or switch expressions. `report_check` and `source_register check` pass (41 sources); only files in `java/docs/design/` changed. `java-standard-initial-thoughts.md` still says the proxy set has no Java 21 code and needs updating.
 
 Next: Jon decides whether Tomcat coyote is the Java 21 proxy repository, or whether to widen it or look again.
+
+## 21 December 2026 — real files approved and downloaded
+Jon approved Tomcat (`coyote` and `catalina`) as the Java 21 proxy repository and, with it, the proposed set. The files were downloaded per the runbook, filtered by the manifest's `paths` (petclinic 30, jsoup 102, langchain4j 498, Tomcat 702 as proxy; Helidon 120 and gson 87 held back; 1,539 in `real-files.json`). A regex count (not a parse) of the proxy files found records in 23 Tomcat files, switch arrow labels in 32, switch expressions in 17, `instanceof` patterns in 93, type patterns in `case` in 3, one text block and no `var`; langchain4j has `var` and text blocks; jsoup and petclinic have none of the modern syntax. Pattern `switch`, text blocks and `var` are thin in the proxy set.
+
+Next: standard-drafter, stage draft.

@@ -3,8 +3,8 @@
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
 **Phase:** S, the standard.
-**Next action:** Jon approves the proposed real-file repositories (`java/docs/design/real-files.json`); then download them and start the standard-drafter.
-**Waiting on Jon:** approval of the real files, one question at a time. The researcher's decisions for Jon (PRD amendment, kinds and marker, ASCII identifiers, `\u` escapes, thresholds, layout, oracle, corpus) and its ten readings wait for the standard stage.
+**Next action:** start the standard-drafter (stage: draft). `java-standard-initial-thoughts.md` still says the proxy set has no Java 21 code (risk 7, decision 8); the drafter is told this is out of date.
+**Waiting on Jon:** nothing now. The standard's open decisions come when the drafter reports.
 
 ## Readings
 None yet.
@@ -26,6 +26,10 @@ Name `java`, folder `java/`, package `javacheck`, rule prefix `JAV-`, suffix `.j
 
 ## Agent models (Jon, 21 December 2026, commit f249620f)
 Drafter and architect on sonnet high; parser builder and rule implementer on sonnet medium.
+
+## Decisions taken (Jon, 21 December 2026)
+- One Java 21 baseline; no Java 17 standard version.
+- Real files approved: spring-petclinic, jsoup, langchain4j-core, Tomcat (`coyote` and `catalina`, commit b8eff30a) as proxy; Helidon webserver and gson held back. Downloaded under `.agent/real-files/`, 1,539 files in the manifest (proxy 1,332; held-back 207). Held-back files are not opened.
 
 ## Families in flight
 None yet.
