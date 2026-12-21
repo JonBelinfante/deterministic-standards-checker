@@ -29,6 +29,15 @@
       "url": "https://github.com/langchain4j/langchain4j"
     },
     {
+      "commit": "b8eff30ae8b1916d0c95741d174e1f371d153d47",
+      "licence": "Apache-2.0",
+      "name": "apache/tomcat",
+      "paths": "java/org/apache/coyote/**/*.java",
+      "set": "proxy",
+      "source": "repo-tomcat",
+      "url": "https://github.com/apache/tomcat"
+    },
+    {
       "commit": "cf0ec3deaabb12bba278dce2485405cb8808cf09",
       "licence": "Apache-2.0",
       "name": "helidon-io/helidon (branch helidon-4.x)",

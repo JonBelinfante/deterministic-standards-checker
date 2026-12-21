@@ -313,6 +313,14 @@
       "url": "https://api.github.com/repos/spring-projects/spring-petclinic"
     },
     {
+      "file": "java/docs/design/sources/repo-tomcat.txt",
+      "id": "repo-tomcat",
+      "retrieved": "2026-12-21",
+      "sha256": "1fb1c4530aeaa3f2987b01915c0f0f68702615c37582975057f19b920e1346e8",
+      "size": 2052,
+      "url": "https://github.com/apache/tomcat"
+    },
+    {
       "file": "java/docs/design/sources/sonar-java-licence.txt",
       "id": "sonar-java-licence",
       "retrieved": "2026-12-21",

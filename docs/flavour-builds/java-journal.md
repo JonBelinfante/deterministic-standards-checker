@@ -21,3 +21,8 @@ It raised: the hook refused `progress init`, so no progress file exists; licence
 Proposed real files: spring-petclinic, jsoup and langchain4j-core (proxy); Helidon webserver and gson (held back).
 
 Next: Jon approves the real files. Nothing is downloaded yet.
+
+## 21 December 2026 — a Java 21 proxy repository proposed (java-research-2)
+Jon asked for one Java 21 repository for the proxy set, keeping Helidon held back, and chose a single Java 21 baseline (no Java 17 standard version). The researcher recommended apache/tomcat at b8eff30a, path `java/org/apache/coyote/**` (93 files, Apache-2.0, build sets release 21). Rejected: ta4j (release 25), Jlama (`--enable-preview`); second candidate storm-framework (mixed Kotlin, generated code). Caveats it raised: 93 files is low; only one file was checked and it has `instanceof` patterns but no records or switch expressions. `report_check` and `source_register check` pass (41 sources); only files in `java/docs/design/` changed. `java-standard-initial-thoughts.md` still says the proxy set has no Java 21 code and needs updating.
+
+Next: Jon decides whether Tomcat coyote is the Java 21 proxy repository, or whether to widen it or look again.
