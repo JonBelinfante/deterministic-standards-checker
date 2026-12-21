@@ -78,7 +78,7 @@ name: rule-implementer
 description: Use this to implement the rule classes of one rule family, after its golden samples are frozen, until every sample passes. Never edits samples, clauses or rule text.
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
-effort: high
+effort: medium
 isolation: worktree
 maxTurns: 100
 hooks:

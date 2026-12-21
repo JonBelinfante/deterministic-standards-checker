@@ -3,7 +3,7 @@ name: parser-builder
 description: Use this in phase 1 of a new checker flavour to build one task of its parser, with tests and the oracle comparison. Not for rules or facts.
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
-effort: high
+effort: medium
 isolation: worktree
 maxTurns: 80
 hooks:

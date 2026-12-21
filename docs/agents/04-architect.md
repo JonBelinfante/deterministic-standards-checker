@@ -70,7 +70,7 @@ Any conflict with the PRD; a choice the precedents do not cover; a task that can
 name: architect
 description: Use this after a standard is approved to write a checker flavour's solution design, test strategy, corpus plan and delivery plan. Not for code.
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: opus
+model: sonnet
 effort: high
 maxTurns: 80
 ```

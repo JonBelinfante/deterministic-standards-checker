@@ -292,7 +292,7 @@ Each agent starts with its own definition, its brief, the `CLAUDE.md` files and 
 None. Settled by Jon on 16 December 2026:
 
 1. This design is approved.
-2. The models are as proposed in each agent's file: the strongest model for the agents whose mistakes spread into everything after them (drafter, architect, clause author, auditor), and a mid-tier model where tests catch mistakes (scaffolder, builders, implementer, hardener, release engineer).
+2. The models are as proposed in each agent's file: the strongest model for the agents whose mistakes spread into everything after them (researcher, clause author, corpus author, auditor), and a mid-tier model elsewhere: the drafter and architect at high effort (Jon, 21 December 2026), and the scaffolder, builders, implementer, hardener and release engineer where tests catch mistakes. The parser builder and rule implementer run at medium effort.
 3. The clause author and the verifier keep `CLAUDE.md` for now. The trial measures what leaving it out would save.
 4. The agents are written into `.claude/agents/`, for this repository only.
 5. The trial before a new flavour, and its pass bar, are in [Phase T](#phase-t-building-the-agents-and-tools), step 2.

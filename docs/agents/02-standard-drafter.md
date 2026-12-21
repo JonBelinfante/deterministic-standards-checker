@@ -75,7 +75,7 @@ Any change to the PRD; a principle a rule would need that the constitution does 
 name: standard-drafter
 description: Use this to draft or amend a checker flavour's standard - rule families, rule text, why and fix - and the decisions Jon must take. Not for code or tests.
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: opus
+model: sonnet
 effort: high
 maxTurns: 80
 ```
