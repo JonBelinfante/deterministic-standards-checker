@@ -31,11 +31,12 @@
   - [Two profiles](#two-profiles)
   - [Whole-script structure (house structure)](#whole-script-structure-house-structure)
   - [Rule families (to be defined)](#rule-families-to-be-defined)
-- [14. Dockerfile, Compose, Python and Markdown checker specifics](#14-dockerfile-compose-python-and-markdown-checker-specifics)
+- [14. Dockerfile, Compose, Python, Markdown and Java checker specifics](#14-dockerfile-compose-python-markdown-and-java-checker-specifics)
   - [Dockerfile](#dockerfile)
   - [Compose](#compose)
   - [Python](#python)
   - [Markdown](#markdown)
+  - [Java](#java)
 - [15. Delivery](#15-delivery)
 - [16. Acceptance criteria](#16-acceptance-criteria)
   - [Determinism](#determinism)
@@ -45,7 +46,7 @@
   - [Comfort and quality](#comfort-and-quality)
   - [Delivery](#delivery)
   - [Release discipline](#release-discipline)
-  - [Python checker (when built)](#python-checker-when-built)
+  - [Python and Java checkers (when built)](#python-and-java-checkers-when-built)
   - [Dockerfile checker (when built)](#dockerfile-checker-when-built)
 - [17. Success measure](#17-success-measure)
   - [Product integrity checks](#product-integrity-checks)
@@ -54,7 +55,9 @@
 
 <!-- tocstop -->
 
-Version 1.8 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21, v1.7 decided 2026-11-30, v1.8 decided 2026-12-18) · Author: Jon Belinfante
+Version 1.9 · Approved by Jon Belinfante (v1.3, 2026-11-10; amendments v1.4 and v1.5 decided 2026-11-12, v1.6 decided 2026-11-21, v1.7 decided 2026-11-30, v1.8 decided 2026-12-18, v1.9 decided 2026-12-22) · Author: Jon Belinfante
+
+Amended 2026-12-22 (v1.9): the Java checker. The Java flavour, already named in sections 1 and 8, is built. It judges `.java` files, needs Python 3.12 or later, judges Java 21 source without preview features, takes its kind from a `// java-kind:` comment on the first line (F7) and does not apply AC14. The number of binaries does not change. Changes: section 8 (runtime), section 14 (Java), section 16 (AC14, AC23 and AC24) and section 18 (one decision). See docs/decisions/010-java-flavour.md.
 
 Amended 2026-12-18 (v1.8): the Markdown checker. A sixth flavour judges `.md` files, needs Python 3.12 or later, has one kind of file (so F7 does not apply) and does not apply AC14. Changes: section 1 (later flavours), sections 4.3, 8 and 11 (six binaries, runtime), section 14 (Markdown), section 16 (AC14) and section 18 (one decision). See docs/decisions/009-markdown-flavour.md.
 
@@ -200,7 +203,7 @@ The constitution is a versioned document. Its version is a plain incrementing in
 - **No shared rule library:** each binary carries its own rules. Shell inside a Dockerfile `RUN` is judged by the Dockerfile standard's own simple-shell rules. Shell that is more than simple is a script held outside the Dockerfile and checked by the Bash checker as its own file (Dockerfile decision 002).
 - **Shared verdict contract:** all binaries emit the same structure, so one plugin, CI job or agent loop can drive all six.
 - **Dispatch:** the caller chooses the binary. The tool never guesses file type.
-- **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime. The Python checker needs Python 3.12 or later and nothing else (decision 006). The Markdown checker needs Python 3.12 or later and nothing else (decision 009).
+- **Language of implementation:** chosen per flavour. Each flavour states the runtime it needs on the target machine. The Bash checker is written in Python, using only the standard library, and needs a supported interpreter (Python 3.9 or later) installed on the target machine (decision 008). It has no other dependency: no third-party package, no network and no other runtime. The Python checker needs Python 3.12 or later and nothing else (decision 006). The Markdown checker needs Python 3.12 or later and nothing else (decision 009). The Java checker needs Python 3.12 or later and nothing else (decision 010).
 
 ## 9. Functional requirements
 
@@ -280,7 +283,7 @@ One canonical structure for executable scripts. Candidate elements, to be finali
 ### Rule families (to be defined)
 Strict mode, quoting, error handling, banned constructs (for example `eval`), naming, layout, structure.
 
-## 14. Dockerfile, Compose, Python and Markdown checker specifics
+## 14. Dockerfile, Compose, Python, Markdown and Java checker specifics
 
 ### Dockerfile
 
@@ -317,6 +320,16 @@ Strict mode, quoting, error handling, banned constructs (for example `eval`), na
 - **Suppression comments are banned.** HTML, comments included, fails under its own rule, which also bans an inline waiver written as a comment (F5).
 - **The standard is the Markdown standard** in `markdown/docs/markdown-standard.md`. It judges how the file is written, not whether what it says is true.
 
+### Java
+
+- **Files judged.** Every Java source file with the suffix `.java` that the caller names, read as one ordinary compilation unit. A `module-info.java` file fails the parse rule and is out of scope. Two rules compare the file's name and folder with what the file declares (STRUCT-008 and STRUCT-009), and a `package-info.java` file is exempt from the two rules about its top-level type. Apart from these, the checker never reads a file's name to decide whether a rule applies.
+- **Baseline.** The checker runs on Python 3.12 or later and judges Java 21 source without preview features. Source written for a later release is accepted where it uses no syntax newer than Java 21. A file that uses newer or preview syntax fails under its own rule on every interpreter, so no interpreter gives a different verdict. Judging the newer syntax would be a tool release.
+- **Parser.** The checker has its own lexer and parser for Java, using the standard library only. It reads one file at a time and never compiles, runs, loads or evaluates it. It reads no class path, follows no import, opens no other file, and needs no Java installation. No rule depends on the interpreter's Unicode data, so the output is identical on every supported interpreter.
+- **Kinds.** A file declares its own kind on its first line: `// java-kind: application`, `library` or `test` (F7). The checker never infers it. A file without a valid declaration fails under its own rule, and only the rules for every kind are judged on it.
+- **Suppression is banned.** A comment that silences another tool (`NOPMD`, `NOSONAR`, `CHECKSTYLE:OFF`, `noinspection`, a formatter-off comment) fails under its own rule, and so does an annotation that silences the compiler or an analyser (`@SuppressWarnings`, `@SuppressFBWarnings`) (F5).
+- **The checker is outside its own standard.** The checker is written in Python, so the Java standard does not apply to it (AC14).
+- **The standard is the Java standard** in `java/docs/java-standard.md`. It judges how the code is written, not whether it compiles or works. It leaves indentation, blank lines, spacing and wrapping to a formatter (google-java-format, at its default column limit of 100).
+
 ## 15. Delivery
 
 - A standalone local binary per flavour (section 8, Terms); works from terminal, hook or CI with no Claude involved.
@@ -350,7 +363,7 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 
 ### Comfort and quality
 - AC13. A comfort corpus of everyday compliant scripts passes in full.
-- AC14. The checker passes its own standard where the standard applies to its implementation language (dogfooding), or this is recorded as not applicable. It applies to the Python checker. It does not apply to the Markdown checker, which is written in Python, outside the Markdown standard.
+- AC14. The checker passes its own standard where the standard applies to its implementation language (dogfooding), or this is recorded as not applicable. It applies to the Python checker. It does not apply to the Markdown checker or the Java checker, which are written in Python, outside the Markdown and Java standards.
 
 ### Delivery
 - AC15. The binary runs on a clean target machine that has only a supported interpreter installed (Python 3.9 or later for the Bash checker), with no package installation, network access or other runtime.
@@ -360,8 +373,8 @@ The first release (Bash) is accepted when all of the following hold. Each criter
 ### Release discipline
 - AC18. A release that changes any golden result is blocked unless the changelog lists the change and the reason.
 
-### Python checker (when built)
-- AC23. A file declares its own profile, and the checker never infers it. A file without a valid declaration fails under its own rule, and only the rules for every profile are judged on it.
+### Python and Java checkers (when built)
+- AC23. A file declares its own profile (Python) or kind (Java), and the checker never infers it. A file without a valid declaration fails under its own rule, and only the rules for every profile or kind are judged on it.
 - AC24. A file that uses syntax newer than the baseline fails under the same rule, with the same result, on every supported interpreter version.
 
 ### Dockerfile checker (when built)
@@ -405,6 +418,7 @@ These show that the checker itself meets its requirements. Section 16 covers the
 | Python checker | Needs Python 3.12 or later and judges Python 3.12 source (decision 006). A file declares its own profile with `# python-kind:` (F7), and the checker never infers it. Replaces the caller naming a profile. |
 | Python checker and its own standard | AC14 applies to the Python checker. The three older checkers stay on Python 3.9 and outside the Python standard. |
 | Markdown checker | A sixth flavour, for `.md` files. It needs Python 3.12 or later, judges CommonMark 0.31.2 narrowed, has one kind of file (F7 does not apply) and does not apply AC14 (decision 009). |
+| Java checker | A flavour for `.java` files, already named in the product structure. It needs Python 3.12 or later, judges Java 21 source without preview features, takes its kind from a `// java-kind:` comment on the first line (F7) and does not apply AC14 (decision 010). |
 | Runtime on the target machine | A supported interpreter is accepted (decision 008, 2026-11-10). The Bash checker needs Python 3.9 or later and nothing else. Supersedes the earlier "no runtime on the target" position. |
 
 ## 19. Open questions

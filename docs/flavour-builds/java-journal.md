@@ -58,3 +58,6 @@ Next: Jon decides those four, then the drafter writes the approved standard.
 ## 2026-12-22 — standard approved
 Jon took every open decision (A1 to D17, E1 to E7, CLS-001, NAME-011 and its source), read java/docs/java-standard.md and approved it as standard version 1 (108 rules in 18 families); the first checker release is to be 0.1.0. rules-approved.json passes rules_lint. The register holds 54 sources.
 Next: draft the PRD amendment (A1) for Jon's approval, then the architect.
+
+## 2026-12-22 — PRD amendment v1.9 applied
+Jon approved the amendment as drafted and widened AC23 and AC24 to the Java checker. Applied to the PRD (version 1.9) and recorded as Repository decision 010. Next: the architect.
