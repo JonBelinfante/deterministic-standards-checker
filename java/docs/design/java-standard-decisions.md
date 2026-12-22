@@ -1,6 +1,6 @@
 # Java standard: decisions and their outcomes
 
-Status: **every decision taken by Jon Belinfante on 21 December 2026**, with the outcomes written up in `java/docs/java-standard.md` (version 1, 107 rules in 18 families) and `java/docs/rules-approved.json`. Where this file differs from `docs/flavour-builds/java-state.md`, section "Standard decisions taken", the state file wins. Letters follow the Python model: A is the researcher's eight decisions, B its ten readings, C what the draft raised, D what the proxy test raised. Section E holds the readings the write-up raised, which are not yet decided.
+Status: **every decision taken by Jon Belinfante on 21 December 2026**, with the outcomes written up in `java/docs/java-standard.md` (version 1, 107 rules in 18 families) and `java/docs/rules-approved.json`. Where this file differs from `docs/flavour-builds/java-state.md`, section "Standard decisions taken", the state file wins. Letters follow the Python model: A is the researcher's eight decisions, B its ten readings, C what the draft raised, D what the proxy test raised. Section E holds the readings the write-up raised, which Jon has since answered (22 December 2026).
 
 Already settled by Jon before these decisions, and not reopened: one Java 21 baseline with no Java 17 version; inputs A to E, the firm additions and the "propose, then test" list (`docs/flavour-builds/java-state.md`); the names (`java`, `javacheck`, `JAV-`, `.java`, `// java-kind:`, `java-standard`, `java-v`, `python3.12`); the proxy set, which includes Java 21 code (Tomcat `coyote` and `catalina`, commit b8eff30a), with Helidon and gson held back.
 
@@ -9,7 +9,7 @@ Already settled by Jon before these decisions, and not reopened: one Java 21 bas
 | # | Decision | Outcome |
 | --- | --- | --- |
 | A1 | PRD amendment | **Amend the PRD for Java.** Wording: judges Java 21 source without preview features; later versions are accepted only where the source uses no syntax newer than Java 21 (later syntax fails under the parse rule, and adding it is a tool release). The amendment is drafted as a separate stop; the drafter does not edit the PRD. |
-| A2 | Kinds and the `// java-kind:` line | **Three kinds (`application`, `library`, `test`) on line 1.** A licence comment goes below. Interface files are `library`. The standard says CLS-001 and CLS-002 do not judge interfaces, and that DOC-001 covers implicit public interface methods (written into the rule texts and Definitions). |
+| A2 | Kinds and the `// java-kind:` line | **Three kinds (`application`, `library`, `test`) on line 1.** A licence comment goes below. Interface files are `library`. The standard says CLS-001 and CLS-002 do not judge interfaces (since E1, only class declarations are judged), and that DOC-001 covers implicit public interface methods (written into the rule texts and Definitions). |
 | A3 | Identifiers | **ASCII only (house rule).** NAME-008 stays. |
 | A4 | Unicode escapes | **The lexer translates `\uXXXX` as JLS 3.3 says, and LAY-007 bans an escape outside a string, character or text-block literal.** |
 | A5 | Thresholds | **Bash model.** The tunable numbers are CLS-001, CLS-002 and STRUCT-010 only (CLS-003 was dropped). Everything else is fixed, complexity 8 by Repository decision 003. |
@@ -82,9 +82,9 @@ The proxy test (`java-standard-proxy-test.md`) ran 57 rules on 1,332 files, and 
 
 Other changes from the proxy-2 evidence, taken by Jon: IMM-005 also exempts a constructor assignment from a call whose name begins `copy`, `unmodifiable` or `immutable` (78 hits in 62 files remain); ERR-006 is widened to an assignment of `new` for a closeable type anywhere in the same method. Left as they were: CONC-001, API-001, OPT-002, OPT-004, STRUCT-007, NAME-004, TYPE-001, ERR-001, ERR-002, DOC-003, DOC-004, CLS-001, CLS-002 and CLS-004. STRUCT-008 and IDIOM-008 stay untested.
 
-## E. Readings raised by the write-up (not yet decided)
+## E. Readings raised by the write-up (decided 22 December 2026)
 
-Each is a place where the approved text does not settle a case. The rule text stands as written, and the recommendation is the drafter's. Jon decides.
+Each was a place where the approved text did not settle a case. The recommendation is the drafter's. Jon's outcomes follow the table.
 
 | # | Rule | Open question | Recommendation |
 | --- | --- | --- | --- |
@@ -97,6 +97,22 @@ Each is a place where the approved text does not settle a case. The rule text st
 | E7 | Configuration keys | The names of the three tunable numbers. | **`max_file_lines`, `max_class_methods`, `max_class_fields`**, in the style of Bash's `max_file_lines`. |
 | E8 | STRUCT-001 | The fix named a compiler command, which is an oracle in effect (A7). | **Done:** the fix says "a Java 21 compiler run on the file names the line", with no command. Jon may prefer a fix that names no compiler at all. |
 | E9 | IMM-006 and OPT-001 | The research register names the ban on `Optional` fields and parameters "OPT-001". In the rule list it is IMM-006, and OPT-001 is the rule on `return null`. | **The house-reading wording is in IMM-006,** the rule that holds the ban. OPT-001 claims nothing the Oracle page does not say. |
+
+### Outcomes of section E (Jon, 22 December 2026)
+
+The table above is the question as the write-up put it, with the drafter's recommendation. Jon's answers are in `docs/flavour-builds/java-state.md` (lines E1 to E7) and are applied in the standard, `rules-approved.json` and the candidates file.
+
+| # | Outcome |
+| --- | --- |
+| E1 | **CLS-001 and CLS-002 judge class declarations only,** not enums, records, interfaces or annotation types. The state file wins over the earlier CLS-001 text, which named class, enum and record: CLS-001 now reads "A class has at most 15 distinct method names" and both rules say that only a class declaration is judged. |
+| E2 | **Lists pinned.** ERR-006: a JDK name from `java.io` that ends in `InputStream`, `OutputStream`, `Reader` or `Writer`, and `Scanner`, `Socket`, `ServerSocket`. OPT-001 and IMM-005: `Collection`, `List`, `Set`, `Map`, `Queue`, `Deque` and the nine concrete types of IMM-004. The `java.io` members are fixed by the ending, because no registered source lists that package. |
+| E3 | **NUM-001 exempts a field of an interface and a compound bit assignment** (`&=`, `\|=`, `^=`, `<<=`, `>>=`, `>>>=`). **An array dimension is judged** (`new byte[13]`). |
+| E4 | **FLOW-001, FLOW-005 and the NUM-001 literal are reported at the first token of the faulty part.** Rows added to the position table: the body with no braces; the string literal or text block operand; the literal. |
+| E5 | **ERR-006 is reported at the name token of the variable's declaration;** the wording is in its row. |
+| E6 | **`case null, default` counts as one `case` label (+1);** a plain `default` counts 0. In the FUNC-001 text and the complexity table. |
+| E7 | **Tunable keys:** `max_file_lines` (STRUCT-010), `max_class_methods` (CLS-001), `max_class_fields` (CLS-002). Named in the standard's Thresholds. |
+| E8 | **Accepted:** STRUCT-001's fix names no compiler command. |
+| E9 | **Noted:** the ban on `Optional` fields and parameters is IMM-006. |
 
 ## Not decided here
 

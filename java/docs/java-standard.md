@@ -121,8 +121,8 @@ FUNC-001 is counted as Checkstyle 14.5.0 counts cyclomatic complexity with its d
 
 | Counts 1 | Counts 0 |
 | --- | --- |
-| `switch` (statement or expression) | `default` label |
-| each `case` label (a label that lists several constants counts once) | `else`, `try`, `finally` |
+| `switch` (statement or expression) | a plain `default` label |
+| each `case` label (a label that lists several constants counts once, and `case null, default` counts once) | `else`, `try`, `finally` |
 | `when` guard | `break`, `continue` |
 | `if` | `return`, `throw`, `yield` |
 | `for` (plain or enhanced), `while`, `do` | |
@@ -134,7 +134,7 @@ The decision points in the bodies of lambdas count in the method that holds them
 
 ### Types the class rules judge
 
-CLS-001 judges a class, an enum or a record. CLS-002 judges a class. Neither judges an interface or an annotation type: an interface has no instance fields, and its abstract methods state a contract and do no work (decision A2). CLS-004 judges every type, an interface included.
+CLS-001 and CLS-002 judge class declarations only. They do not judge an enum, a record, an interface or an annotation type (decisions A2 and E1). CLS-004 judges every type, an interface included.
 
 ### Pinned lists
 
@@ -150,7 +150,8 @@ These lists belong to the checker and never come from the running interpreter or
 - **Suppression markers** (CMT-003): `NOPMD`, `NOSONAR`, `CHECKSTYLE:OFF`, `CHECKSTYLE:ON`, `noinspection`, `@formatter:off`, `@formatter:on`, `fmt:off`, `fmt:on`, in any letter case. **Suppression annotations** (CMT-004): `@SuppressWarnings`, `@SuppressFBWarnings`.
 - **Internal packages** (IMP-005): `sun.`, `com.sun.`, `jdk.internal.`. **To-do words** (CMT-002): `TODO`, `FIXME`, `XXX`.
 - **Modifier order** (LAY-011): `public protected private abstract default static sealed non-sealed final transient volatile synchronized native strictfp`.
-- **The JDK types of ERR-006, OPT-001 and IMM-005** are named by category in the rule text, not by a closed list (see [Open questions](#open-questions)).
+- **Collection types** (OPT-001 and IMM-005, decision E2): the interfaces `Collection`, `List`, `Set`, `Map`, `Queue`, `Deque` and the nine concrete types `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `ArrayDeque` (the nine of IMM-004).
+- **Closeable types** (ERR-006, decision E2): a JDK name from `java.io` whose simple name ends in `InputStream`, `OutputStream`, `Reader` or `Writer`, and the JDK names `Scanner`, `Socket` and `ServerSocket`. The `java.io` members are fixed by that ending, not by an enumerated list, because no registered source lists the package.
 
 Identifiers are ASCII only (NAME-008), so no list of Unicode letters is needed.
 
@@ -173,7 +174,7 @@ These are the numbers the rules use. Three are tunable: the file length, the num
 | Literal comparisons in an `if` chain | 4 | FLOW-007 | no |
 | `instanceof` tests in an `if` chain | 3 | IDIOM-007 | no |
 
-The names of the configuration keys for the three tunable numbers are fixed when the checker is designed.
+The configuration keys of the three tunable numbers are `max_file_lines` (STRUCT-010), `max_class_methods` (CLS-001) and `max_class_fields` (CLS-002) (decision E7).
 
 ## How findings are reported
 
@@ -212,7 +213,10 @@ Where a rule differs:
 | LAMBDA-001 | The `new` keyword of the anonymous class. |
 | CLS-001, CLS-002, CLS-004 | The name token of the class (CLS-004: of the type). |
 | CLS-005 | The name token of the method that is declared without its pair. |
-| ERR-001, ERR-002 | The `catch` keyword. ERR-004: the name token of the method. ERR-005: the `throw` keyword. ERR-006: the name token of the variable. |
+| ERR-001, ERR-002 | The `catch` keyword. ERR-004: the name token of the method. ERR-005: the `throw` keyword. ERR-006: the name token of the variable's declaration. |
+| FLOW-001 | The first token of the body that has no braces. |
+| FLOW-005 | The first token of the string literal or text block that is an operand. |
+| NUM-001 | The literal. |
 | IMM-001 to IMM-004 | The name token of the field. IMM-005: the `return` keyword. |
 | OPT-001, OPT-002 | The `return` keyword. |
 | DOC-001 | The name token of the declaration. |
@@ -333,7 +337,7 @@ Short, simple methods with few parameters.
 <!-- rules:begin FUNC -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| FUNC-001 | The cyclomatic complexity of a method, constructor or initialiser (static or instance) is at most 8 (Repository decision 003). It is counted as Checkstyle 14.5.0 counts it with its default settings: 1, plus 1 for each `switch` (statement or expression), each `case` label (a label that lists several constants counts once; `default` counts 0), each `when` guard, each `if`, `for` (plain or enhanced), `while`, `do`, `catch`, `?:`, `&&` and `\|\|` in its body. `else`, `try`, `finally`, `break` and `continue` count 0. The decision points in the bodies of its lambdas count in the method that holds them. The body of a class declared inside it is not counted in it, and is counted on its own. | Each branch is another path a reader must hold in mind, and a method with many is hard to read and to test. | Split the method, or replace a chain of branches with a `switch` expression or a small method. | P3, P5 | all |
+| FUNC-001 | The cyclomatic complexity of a method, constructor or initialiser (static or instance) is at most 8 (Repository decision 003). It is counted as Checkstyle 14.5.0 counts it with its default settings: 1, plus 1 for each `switch` (statement or expression), each `case` label (a label that lists several constants counts once, and `case null, default` counts once; a plain `default` counts 0), each `when` guard, each `if`, `for` (plain or enhanced), `while`, `do`, `catch`, `?:`, `&&` and `\|\|` in its body. `else`, `try`, `finally`, `break` and `continue` count 0. The decision points in the bodies of its lambdas count in the method that holds them. The body of a class declared inside it is not counted in it, and is counted on its own. | Each branch is another path a reader must hold in mind, and a method with many is hard to read and to test. | Split the method, or replace a chain of branches with a `switch` expression or a small method. | P3, P5 | all |
 | FUNC-002 | A method or constructor is at most 40 lines, from its first annotation or modifier to its closing brace. Blank and comment lines count. | A long method cannot be read at once, and is a sign that it does more than one thing. | Extract part of the body into a method with a name that says what it does. | P3, P5 | all |
 | FUNC-003 | A method or constructor has at most 5 parameters. A record's components are not parameters. | A long parameter list is hard to call correctly, and the order is easy to get wrong. | Group related parameters in a record, and pass the record. | P3, P5 | all |
 | FUNC-004 | No more than 3 control statements are nested one inside another in a method: `if`, `for`, `while`, `do`, `switch`, `try` and `synchronized` count, and an `else if` is not a new level. A lambda body continues the count of its method. A method of a class declared inside starts again at 0. | Deeply nested code needs the reader to remember every condition above it. | Return early, or move the inner block into its own method. | P3, P5 | all |
@@ -348,7 +352,7 @@ Name a number that means something.
 <!-- rules:begin NUM -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| NUM-001 | A numeric literal whose value is not -1, 0, 1 or 2 appears only in the initialiser of a `static final` field or a `final` local variable, as an argument of an enum constant, in an annotation, as an array subscript, in the initialiser of an instance field, as a `case` label, as a hexadecimal or binary literal, or as a direct operand of `&`, `\|`, `^`, `<<`, `>>` or `>>>`. A literal in a table of rows, such as `codes[17] = new Code(0xfffffee, 28)`, is judged like any other. | An unnamed number does not say what it means, and the same number repeated has to be changed in every place. | Give the number a name: `private static final int MAX_RETRIES = 3;`. | P2, P3 | A, L |
+| NUM-001 | A numeric literal whose value is not -1, 0, 1 or 2 appears only in the initialiser of a `static final` field or a `final` local variable, as an argument of an enum constant, in an annotation, as an array subscript, in the initialiser of an instance field, in the initialiser of a field of an interface, as a `case` label, as a hexadecimal or binary literal, or as a direct operand of `&`, `\|`, `^`, `<<`, `>>`, `>>>`, `&=`, `\|=`, `^=`, `<<=`, `>>=` or `>>>=`. A literal that is an array dimension (`new byte[13]`), and a literal in a table of rows such as `codes[17] = new Code(0xfffffee, 28)`, are judged like any other. | An unnamed number does not say what it means, and the same number repeated has to be changed in every place. | Give the number a name: `private static final int MAX_RETRIES = 3;`. | P2, P3 | A, L |
 <!-- rules:end NUM -->
 
 ## 9. Control flow (FLOW rules)
@@ -404,8 +408,8 @@ Size and name proxies for single responsibility, and the contracts of `equals` a
 <!-- rules:begin CLS -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| CLS-001 | A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. An interface or annotation type is not judged. | A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing. | Split the class by job. | P3, P5 | A, L |
-| CLS-002 | A class has at most 10 instance fields. An interface is not judged. | A class that holds much state is a sign that it does more than one job. The count is a proxy and proves nothing. | Group related fields into their own class or record. | P3, P5 | A, L |
+| CLS-001 | A class has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. Only a class declaration is judged: an enum, a record, an interface and an annotation type are not. | A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing. | Split the class by job. | P3, P5 | A, L |
+| CLS-002 | A class has at most 10 instance fields. Only a class declaration is judged: an enum, a record, an interface and an annotation type are not. | A class that holds much state is a sign that it does more than one job. The count is a proxy and proves nothing. | Group related fields into their own class or record. | P3, P5 | A, L |
 | CLS-004 | A type is not named with a last word of `Util`, `Utils`, `Helper`, `Helpers` or `Misc`. | A name like that says nothing about what the type does, and such types collect unrelated code. The name is a proxy and proves nothing. | Name the type for its job: `OrderPricer`, not `OrderHelper`. | P3 | A, L |
 | CLS-005 | A class that declares `equals(Object)` declares `hashCode()`, and a class that declares `hashCode()` declares `equals(Object)`. | Two equal objects must have the same hash code, or hashed collections lose them. | Declare both from the same fields. | P1, P3 | all |
 | CLS-006 | A method carries `@Override` if it is `equals(Object)`, `hashCode()` or `toString()`, or has the name and parameter types of a method of an interface or class declared in the same file that its class extends or implements. A class that extends or implements a type declared elsewhere is judged only for the first part. | `@Override` makes the compiler reject a method that no longer overrides anything, for example after a rename or a typo. | Add `@Override`. | P2, P1 | all |
@@ -423,7 +427,7 @@ Precise catches, a cause kept, and resources closed.
 | ERR-003 | No call of `printStackTrace()` with no arguments. | It writes to the standard error stream with no context, and no one decides where the trace goes or whether it is kept. | Rethrow the exception wrapped with its cause, or log it through the file's logger with the exception as the last argument. | P8, P1 | all |
 | ERR-004 | No method or constructor declares `throws Exception` or `throws Throwable`, except a method annotated `@Override`. The name must be a JDK name (Definitions). | A caller cannot tell what can fail, so it either catches everything or declares the same. | Declare the specific exceptions, or wrap them in an exception of your own. | P1, P2 | A, L |
 | ERR-005 | A `throw new RuntimeException(...)` inside a `catch` clause passes the caught exception as an argument. The name `RuntimeException` must be a JDK name (Definitions). | Without the cause, the stack trace of the real fault is lost. | Pass the caught exception: `throw new RuntimeException("message", e);`. | P1, P8 | all |
-| ERR-006 | A local variable that is assigned `new` of a JDK input or output stream, reader, writer, `Scanner`, `Socket` or `ServerSocket`, in its declaration or in an assignment anywhere in the same method, and is closed by a `close()` call in a `finally` block of that method, is declared in a try-with-resources header instead. | Try-with-resources closes the resource on every path, including when the close fails, and a hand-written `finally` often does not. | Declare the resource in `try (Type name = new Type(...)) { ... }` and delete the `finally`. | P1, P5 | all |
+| ERR-006 | A local variable that is assigned `new` of a JDK name from `java.io` that ends in `InputStream`, `OutputStream`, `Reader` or `Writer`, or of the JDK names `Scanner`, `Socket` or `ServerSocket`, in its declaration or in an assignment anywhere in the same method, and is closed by a `close()` call in a `finally` block of that method, is declared in a try-with-resources header instead. | Try-with-resources closes the resource on every path, including when the close fails, and a hand-written `finally` often does not. | Declare the resource in `try (Type name = new Type(...)) { ... }` and delete the `finally`. | P1, P5 | all |
 | ERR-007 | A `finally` block contains no `return`, `break`, `continue` or `throw` that leaves it. | A jump out of `finally` discards any exception that is in flight. | Move the statement out of the `finally`. | P1 | all |
 <!-- rules:end ERR -->
 
@@ -438,7 +442,7 @@ State that cannot change, and collections that are not handed out.
 | IMM-002 | No `public` field is non-final, unless it has an annotation. | A public field that can be changed lets any caller change the state of the object, and no code of the class runs. | Make the field `private` and give it an accessor, or make it `final`. | P1, P2 | A, L |
 | IMM-003 | No `static` field is non-final. | Mutable static state is shared by every caller and every thread, and makes the result depend on what ran before. | Make it an instance field, or make it `final` and immutable. | P1, P6 | A, L |
 | IMM-004 | A `static final` field is not initialised with `new` of a JDK collection (`ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `ArrayDeque`). The name must be a JDK name (Definitions). | The field is `final` but the collection can still be changed, so it is mutable static state. | Build it with `List.of`, `Set.of`, `Map.of` or `Map.ofEntries`, or build it in a method and return `List.copyOf` of it. | P1, P6 | A, L |
-| IMM-005 | A non-private method whose return type is a JDK collection does not return a field of its own class directly. A field initialised, or assigned in a constructor, with `List.of`, `Set.of`, `Map.of`, or with a call whose name begins with `copy`, `unmodifiable` or `immutable` (`List.copyOf(x)`, `Collections.unmodifiableList(x)`, `copy(x)`), is not judged. | A caller who gets the field itself can change the object's state from outside. | Return `List.copyOf(field)`, `Set.copyOf(field)` or `Map.copyOf(field)`, or `Collections.unmodifiableList(field)`. | P1, P2 | A, L |
+| IMM-005 | A non-private method whose return type is a JDK collection (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet` or `ArrayDeque`) does not return a field of its own class directly. A field initialised, or assigned in a constructor, with `List.of`, `Set.of`, `Map.of`, or with a call whose name begins with `copy`, `unmodifiable` or `immutable` (`List.copyOf(x)`, `Collections.unmodifiableList(x)`, `copy(x)`), is not judged. | A caller who gets the field itself can change the object's state from outside. | Return `List.copyOf(field)`, `Set.copyOf(field)` or `Map.copyOf(field)`, or `Collections.unmodifiableList(field)`. | P1, P2 | A, L |
 | IMM-006 | No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions). | The JDK documentation says `Optional` is meant mainly as the return type of a method, and says nothing about fields or parameters. Keeping it out of them is the house reading of that intent: a field or parameter of that type can itself be null, which defeats the point of the type, and every caller must wrap its argument. | Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result. | P2, P3 | A, L |
 <!-- rules:end IMM -->
 
@@ -449,7 +453,7 @@ Use `Optional` where a result may be missing, and do not return null.
 <!-- rules:begin OPT -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| OPT-001 | A method whose return type is a JDK collection (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, or one of their concrete types) or `Optional` has no `return null;`. A `return` in a lambda is not counted, and a method annotated `@Override` or `@Nullable` is exempt. | A caller of a collection or `Optional` method does not expect null, and a null reaches it as a failure far from the cause. | Return an empty collection (`List.of()`) or `Optional.empty()`. | P1, P2 | A, L |
+| OPT-001 | A method whose return type is a JDK collection (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet` or `ArrayDeque`) or `Optional` has no `return null;`. A `return` in a lambda is not counted, and a method annotated `@Override` or `@Nullable` is exempt. | A caller of a collection or `Optional` method does not expect null, and a null reaches it as a failure far from the cause. | Return an empty collection (`List.of()`) or `Optional.empty()`. | P1, P2 | A, L |
 | OPT-002 | A method whose return type is a reference type other than the ones JAV-OPT-001 judges has no `return null;`, unless it is annotated `@Override` or `@Nullable`. A `return` in a lambda is not counted. | A null return makes every caller remember to check, and the signature does not say so. | Return `Optional<T>` and `Optional.empty()` when there may be no result, or throw an exception when there must be one. | P1, P2 | A, L |
 | OPT-003 | A conditional expression of the form `x != null ? x : d` or `x == null ? d : x`, with `x` a name or a field access, is `Objects.requireNonNullElse(x, d)`. | The JDK has a call for this, and the expression repeats `x` and the test for it. | Write `Objects.requireNonNullElse(x, d)` (or `Objects.requireNonNullElseGet(x, supplier)` if `d` is costly). The second form is `Optional.ofNullable(x).orElse(d)`. | P3, P5 | A, L |
 | OPT-004 | A `&&` chain of two or more `!= null` tests in which a later tested expression is built from an earlier tested one (`a != null && a.b() != null`) is an `Optional` chain. | A chain of null checks repeats the path in each test, and a missed one is a null-pointer failure. | Write `Optional.ofNullable(a).map(A::b).map(B::c)` and finish with `orElse`, `orElseThrow` or `ifPresent`. | P3, P5 | A, L |
@@ -541,13 +545,7 @@ These are limits of a check made from one file, stated so that no one reads more
 
 ## Open questions
 
-The readings below are not settled. Until Jon decides them, the rule text stands as written and the checker follows the text. The recommendations are in `java/docs/design/java-standard-decisions.md`, section E.
-
-- **CLS-002 and enums and records.** The text says "class". The checker reads it as a class declaration only.
-- **ERR-006, OPT-001 and IMM-005** name a category of JDK type ("input or output stream, reader, writer"; "their concrete types"; "a JDK collection"), not a closed list. A pinned list is needed before the checker is built.
-- **NUM-001** has three edges the text does not settle: a literal in an array dimension (`new byte[13]`), a literal in an interface field, and a compound assignment of a bit operator (`x &= 0xFF`).
-- **Position of a finding** for a rule with no row in the table above, where the fault is a part of a statement (FLOW-001, FLOW-005).
-- **FUNC-001 and the page it is built to.** The Checkstyle page carries the version 14.5.0 label and a publication date before the release date of that version, and does not say how a `case` with several constants or a lambda counts (Jon's decision B1 settles both).
+None. The readings the write-up raised (E1 to E7) are settled, and their outcomes are in `java/docs/design/java-standard-decisions.md`, section E. One note stays for the checker's validation: the Checkstyle page that FUNC-001 is built to carries the version 14.5.0 label and a publication date before the release date of that version, so its text may differ from the released behaviour.
 
 ## Principles
 
@@ -582,3 +580,5 @@ The draft held 110 rules. Jon dropped three on 21 December 2026 after the proxy 
 ## Version history
 
 - **Version 1** (21 December 2026): the initial standard, 107 rules in 18 families, written from the design documents in `java/docs/design/` and the decisions Jon took that day (A1 to D17). Changes from the draft of 110 rules: LAMBDA-003, LAMBDA-004 and CLS-003 dropped; `Manager` removed from CLS-004; FUNC-001 spells out the full count and names Checkstyle 14.5.0; NUM-001 exempts hexadecimal and binary literals, bit operands and `case` labels; OPT-001 exempts `@Override`; IMM-005 also exempts a constructor assignment from a call named `copy...`, `unmodifiable...` or `immutable...`; ERR-006 covers an assignment of `new` anywhere in the same method; OPT-003's fix names `Objects.requireNonNullElse` first and `Optional.ofNullable(x).orElse(d)` second; DOC-001, CLS-001 and CLS-002 say how they treat interfaces; and the rationale of IMM-006 says that the ban on `Optional` fields and parameters is the house reading of the JDK documentation.
+
+  Amended on 22 December 2026, before any release, on Jon's answers E1 to E7 (no rule added or removed, 107 rules): CLS-001 and CLS-002 judge class declarations only; the lists of ERR-006, OPT-001 and IMM-005 are pinned; NUM-001 also exempts an interface field and a compound bit assignment, and judges an array dimension; FLOW-001, FLOW-005, NUM-001 and ERR-006 have rows in the position table; FUNC-001 counts `case null, default` once; the tunable keys are named.

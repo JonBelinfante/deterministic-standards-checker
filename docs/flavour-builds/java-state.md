@@ -95,3 +95,10 @@ None yet.
 - Proxy-2 left as is: CONC-001 (ThreadFactory lambda), API-001 (D14), OPT-002 (D8), OPT-004 (D2), STRUCT-007, NAME-004, TYPE-001, ERR-001, ERR-002, DOC-003, DOC-004, CLS-001, CLS-002, CLS-004 kept. STRUCT-008 untested (needs file name), IDIOM-008 untested in effect.
 - Next: drafter writes the approved standard (stage: write up an approved standard).
 - Writeup done (107 rules). Open E-points from the drafter, to put to Jon one at a time: E1 CLS-002 class only; E2 pin lists for ERR-006, OPT-001, IMM-005; E3 NUM-001 edges; E4 positions FLOW-001, FLOW-005, NUM-001 literal; E5 ERR-006 position; E6 case null, default; E7 config key names. Informational: STRUCT-001 fix no longer names a compiler command; the ban on Optional fields and parameters is IMM-006 (my brief said OPT-001). Then: remove old register entries jdk21-optional, checkstyle-cyclomatic, google-java-format-readme, pmd-licence; draft PRD amendment; Jon reads the standard.
+- E1: CLS-001 and CLS-002 judge class declarations only (not enums, records or interfaces), as written.
+- E2: pin lists in the standard now. ERR-006: java.io classes ending InputStream, OutputStream, Reader or Writer, plus Scanner, Socket, ServerSocket. OPT-001 and IMM-005: the collection interfaces named in OPT-001 plus the nine concrete types of IMM-004. Drafter amendment needed.
+- E3: NUM-001 exempts an interface field and a compound bit assignment; an array dimension is judged.
+- E4: FLOW-001, FLOW-005 and the NUM-001 literal are reported at the first token of the faulty part; rows added to the table. Drafter amendment needed.
+- E5: ERR-006 is reported at the name token of the variable declaration.
+- E6: FUNC-001 counts case null, default as one case label (+1); plain default counts nothing.
+- E7: tunable names max_file_lines (STRUCT-010), max_class_methods (CLS-001), max_class_fields (CLS-002).
