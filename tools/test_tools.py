@@ -100,7 +100,8 @@ class TheTestSummary(unittest.TestCase):
     def test_the_python_flavour_uses_its_own_interpreter(self):
         self.assertEqual(test_runner.FLAVOURS["python"], "python")
         self.assertEqual(test_runner.INTERPRETERS,
-                         {"markdown": "python3.12", "python": "python3.12"})
+                         {"java": "python3.12", "markdown": "python3.12",
+                          "python": "python3.12"})
         self.assertEqual(test_runner.run("python", coverage=False), 0)
 
 
@@ -366,6 +367,7 @@ class TheShipRelease(unittest.TestCase):
                   "dockerfile-release.yml"),
                  ("docker-compose", "compose-v1.2.3", "Compose",
                   "docker-compose-release.yml"),
+                 ("java", "java-v1.2.3", "Java", "java-release.yml"),
                  ("markdown", "markdown-v1.2.3", "Markdown",
                   "markdown-release.yml"),
                  ("python", "python-v1.2.3", "Python",

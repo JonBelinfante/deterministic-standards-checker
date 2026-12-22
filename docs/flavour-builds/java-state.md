@@ -135,3 +135,4 @@ None yet.
 - Stop 1 (Jon, 22 Dec): APPROVED the solution design, test strategy and delivery plan (81 tasks). Next: stop 2, the corpus plan.
 - Stop 2 (Jon, 22 Dec): AGREED the corpus plan, 188 whole files (182 corpus + 6 comfort). Next: drafter fixes the standard preamble (Q71), then phase 0 scaffolder.
 - Standard preamble fixed (Q71): newer syntax fails STRUCT-002 only; version history note added.
+- T0-1 done (scaffold; gates architecture, build, test pass; 56 skeleton tests). Manual for Jon later: add java-v* to the GitHub rule "Release tags are fixed". Later docs task: README.md, CLAUDE.md, SECURITY.md, CITATION.cff, .gitleaksignore, docs/releasing.md, docs/new-flavour-guide.md, tools/README.md, tools/complexity.py folder list, tools/test_complexity.py, tools/test_drift.py, tools/vendor_covtrace.py, tools/refactor_*.py name the other flavours.

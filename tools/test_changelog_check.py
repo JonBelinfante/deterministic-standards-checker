@@ -46,6 +46,12 @@ class TheRule(unittest.TestCase):
         self.assertEqual([line.split(":")[0] for line in found], ["python"])
         self.assertEqual(check.problems([PYTHON_GOLDEN, PYTHON_LOG]), [])
 
+    def test_the_java_flavour_has_its_own_changelog(self):
+        golden = f"java/{GOLDEN}/JAV-DOC-001/fail/A.java"
+        found = check.problems([golden, BASH_LOG])
+        self.assertEqual([line.split(":")[0] for line in found], ["java"])
+        self.assertEqual(check.problems([golden, "java/CHANGELOG.md"]), [])
+
     def test_the_markdown_flavour_has_its_own_changelog(self):
         golden = f"markdown/{GOLDEN}/MKD-FILE-003/fail/a.md"
         found = check.problems([golden, BASH_LOG])
