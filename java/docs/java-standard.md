@@ -44,7 +44,7 @@
 
 <!-- tocstop -->
 
-Status: **version 1**, 21 December 2026. Jon Belinfante took every decision for it on 21 December 2026 (A1 to D17, recorded in `java/docs/design/java-standard-decisions.md` and `docs/flavour-builds/java-state.md`). There are 108 rules in 18 families. The checker, `javacheck`, is not built yet, and the PRD amendment for Java (decision A1) is a separate step: until it is applied, nothing here changes the PRD. Owner and approver: Jon Belinfante.
+Status: **version 1**, approved by Jon Belinfante on 22 December 2026 after he read it. The first release of the checker is planned as 0.1.0. Jon Belinfante took every decision for it on 21 December 2026 (A1 to D17, recorded in `java/docs/design/java-standard-decisions.md` and `docs/flavour-builds/java-state.md`). There are 108 rules in 18 families. The checker, `javacheck`, is not built yet, and the PRD amendment for Java (decision A1) is a separate step: until it is applied, nothing here changes the PRD. Owner and approver: Jon Belinfante.
 
 Principles are defined in [docs/deterministic-standards-constitution.md](../../docs/deterministic-standards-constitution.md): P1 Fail predictably, P2 Explicit over implicit, P3 Readable by the next person, P4 Consistent across the codebase, P5 Simple over clever, P6 Local and self-contained, P7 Separate configuration from code, P8 Observable.
 

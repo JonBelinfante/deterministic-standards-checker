@@ -54,3 +54,7 @@ Next: Jon decides the open items, one at a time.
 ## 2026-12-21 — decisions taken; sources filled; narrowed rules re-run
 Jon took every open decision (A1 to D17, recorded in java-state.md). Research-3 and research-4 added 14 sources (55 in the register), pinned Checkstyle 14.5.0 and read the licences. Proxy-2 re-ran 23 rules on 1,332 files; reports pass report_check. Open for Jon from proxy-2: NUM-001 (still 1,374 hits in 209 files; 38 per cent of the 40 read acceptable), OPT-001 (@Override exemption), IMM-005 (copy name pattern), ERR-006 (widen).
 Next: Jon decides those four, then the drafter writes the approved standard.
+
+## 2026-12-22 — standard approved
+Jon took every open decision (A1 to D17, E1 to E7, CLS-001, NAME-011 and its source), read java/docs/java-standard.md and approved it as standard version 1 (108 rules in 18 families); the first checker release is to be 0.1.0. rules-approved.json passes rules_lint. The register holds 54 sources.
+Next: draft the PRD amendment (A1) for Jon's approval, then the architect.
