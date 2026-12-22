@@ -34,7 +34,7 @@ Status: **agreed by Jon, 2026-12-22, and applied as the Product Requirements Doc
 | Section 16 | AC14 records that it does not apply to the Java checker. AC23 and AC24 are widened from the Python checker to the Python and Java checkers. |
 | Section 18 | One decision: the Java checker. |
 
-No other section changes. Section 10 already requires a flavour written in Python to give identical output on every supported interpreter, and section 11 already says how a file that cannot be parsed is judged.
+No other section changes. Section 10 already requires a flavour written in Python to give identical output on every supported interpreter, and section 11 already says that a file that cannot be parsed fails under its own rule. Section 11 also says that rules that work on raw text still run on such a file. The Java standard does not use that sentence: a file that does not parse is judged by STRUCT-001 alone, as the Python standard does (Jon, 22 December 2026).
 
 ## Why
 

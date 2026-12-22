@@ -119,3 +119,16 @@ None yet.
 - PRD amendment draft written: java/docs/design/prd-amendment-draft.md (v1.9; repository decision number is 010, the next free; date 22 December 2026 on approval). PRD already names Java in sections 1 and 8 (six binaries incl. Java), so no change to counts. Awaiting Jon: approve Part A and the decision; A15 (widen AC23, AC24 to Java).
 - Jon (22 Dec): APPROVED the PRD amendment (v1.9) and widened AC23 and AC24 to the Java checker. Applied to docs/prd-deterministic-standards-checker.md; new docs/decisions/010-java-flavour.md. Both pass the Markdown checker. Next: the architect (design, test strategy, corpus plan, delivery plan).
 - Architect done (java-design): solution design, test strategy, corpus plan (182 corpus files + 6 comfort), delivery plan (81 tasks, plan_lint passes), 13 Java decisions in java/docs/decisions/. Stops for Jon: (1) design, test strategy and delivery plan; (2) corpus plan separately. Open reading: PRD s11 says raw-text rules run on an unparseable file, STRUCT-001 says alone; Repository decision 010 wording to correct after Jon decides.
+- Q69 (Jon): a file that does not parse is judged by STRUCT-001 alone, matching Python and the standard (design decision 005 stands). Repository decision 010 wording corrected; PRD section 11 left unchanged, as for Python.
+- Q70 (Jon): a file that is not valid UTF-8 is judged by LAY-001 and LAY-002 only, on the bytes; no STRUCT-001 (design decision 005 table stands).
+- Q71 (Jon): newer or preview syntax fails STRUCT-002 only. Drafter to fix the preamble sentence in java-standard.md ("STRUCT-001 and STRUCT-002") at the next amendment; wording only.
+- Q72 (Jon): parser nesting limit 100; deeper fails STRUCT-001 (design decision 008).
+- Q73 (Jon): thresholds via --config FILE of "name = integer" lines (Bash model); values in force shown in the verdict header (design decision 010).
+- Q74 (Jon): the lexer accepts any code point from U+0080 up in an identifier; NAME-008 reports it (design decision 013).
+- Q75 (Jon): the kind line is exact: "// java-kind: <word>", nothing after the word, trailing space invalid, BOM stripped, CR LF tolerated (design decision 002).
+- Q76 (Jon): the six comfort files are authored whole files by the corpus author; the standard gets no examples.
+- Q77 (Jon): STRUCT-008 and STRUCT-009 samples use a paths.json sidecar; byte-exact samples use bytes.json and make py-bytes (design decision 011).
+- Q78 (Jon): a rule that raises ends the run with exit 3 and no report (design decision 004). Note: my claim that Python does the same was not checked; Bash reports incomplete (Bash decision 028).
+- Q79 (Jon): the checker's own Python is checked with the Python checker at acceptance (A-5) and in py-release, not as a suite test (design decision 012).
+- Q80 (Jon): py-real attaches a kind to a real file: application if the text has "static void main(", test if a path folder is named test or tests, otherwise library (development tool only, A-6).
+- All eleven architect readings answered. Next: Jon approves design, test strategy, delivery plan (stop 1), then the corpus plan (stop 2). Drafter to fix the standard preamble (Q71) at some point; architect to reflect Q69-Q80 outcomes (already its recommendations; no change except Q71 wording).
