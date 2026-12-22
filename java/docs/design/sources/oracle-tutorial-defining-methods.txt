@@ -1,0 +1,10 @@
+Kind: summary in the researcher's words of the "Naming a Method" part of the Java Tutorials page "Defining Methods"; nothing is quoted. Single words used to report the modal strength are marked as such.
+Source: https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html. Retrieved 2026-12-22.
+
+- A method name may be any legal identifier, but code conventions narrow the choice.
+- By convention (its phrase), a method name should (its word) be a verb in lower case, or a name of several words that starts with a lower-case verb followed by adjectives, nouns and so on; each word after the first starts with a capital letter.
+- Its examples: run, runFast, getBackground, getFinalData, compareTo, setX, isEmpty.
+- How strong: "should", framed as a convention. It does not say "must", and it says outright that the compiler accepts any legal identifier.
+- The page states that the Java Tutorials were written for JDK 8 and points to dev.java for current tutorials. The naming convention has not changed since, but the page is not maintained for later releases.
+
+Licence: Oracle documentation, all rights reserved (source oracle-docs-legal-notice): link and summarise, do not quote.

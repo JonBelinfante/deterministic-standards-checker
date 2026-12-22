@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of sections 5.2.2 (Class names) and 5.2.3 (Method names) of the Google Java Style Guide; nothing is quoted beyond single words that report the modal strength, marked as such. Section numbers are the guide's.
+Source: https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names. Retrieved 2026-12-22.
+Adds the exact strength of the naming wording to google-java-style, whose section 5 summary did not record it.
+
+- 5.2.3 Method names are written in lowerCamelCase, and the guide says they are typically (its word) verbs or verb phrases. Its examples: sendMessage, stop.
+- 5.2.2 Class names are written in UpperCamelCase and are typically (its word) nouns or noun phrases; interface names may sometimes be adjectives or adjective phrases instead (Readable).
+- How strong: "typically". The guide uses neither "must" nor "should" here. The case styles (lowerCamelCase, UpperCamelCase) are stated as requirements; the verb and noun parts are a description of usual practice, not a requirement.
+
+Licence: see google-styleguide-licence.

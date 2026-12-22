@@ -1,6 +1,0 @@
-Kind: summary in the researcher's words of GitHub's licence record for the pmd/pmd repository; nothing is quoted.
-Source: https://api.github.com/repos/pmd/pmd/license. Retrieved 2026-12-21.
-
-- GitHub reports licence key "other" and SPDX NOASSERTION.
-- The file holds a BSD-style licence (copyright InfoEther, LLC, 2003 to 2009) with a non-endorsement clause and a requirement to acknowledge DARPA support in end-user documentation, followed by the full Apache License 2.0 text. It does not say which parts of the project each covers.
-- Consequence for this project: rule names and the ideas behind them may be cited; PMD's rule descriptions are not copied. The mixed licence is recorded for a person to judge.

@@ -1,0 +1,16 @@
+Kind: summary in the researcher's words of the naming conventions in section 6.1 (Declarations) of the Java Language Specification, Java SE 21 Edition; nothing is quoted. Single words used to report the modal strength are marked as such.
+Source: https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html (section 6.1, subsections Naming Conventions, Class and Interface Names, Method Names). Retrieved 2026-12-22.
+
+Method names
+- The JLS says method names should (its word) be verbs or verb phrases, in mixed case starting with a lower-case letter, with each later word capitalised.
+- It gives patterns: getV and setV for reading and writing an attribute V (Thread's getPriority and setPriority); length for a method that returns a length (String); isV for a boolean test (Thread's isInterrupted); toF for a conversion to a format F (toString).
+
+Class and interface names
+- Class names should (its word) be descriptive nouns or noun phrases in mixed case with each word capitalised (ClassLoader). Interface names should be short and descriptive, either a noun phrase or an adjective for a behaviour (Runnable, Cloneable).
+
+How strong
+- Advisory. The JLS recommends (its word) these conventions for all Java programs, but says they should not be followed slavishly where long-held usage says otherwise, and gives Math.sin and Math.cos as accepted method names that are not verbs.
+- None of these conventions uses "must". They are not language rules: a program that breaks them still compiles.
+- Of the sources found, this is the most authoritative (the language's own specification), and its strength is "should".
+
+Licence: the specification is under Oracle's Limited License Grant (source jls21-licence): cite the section and summarise, do not quote.

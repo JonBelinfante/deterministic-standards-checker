@@ -1,6 +1,6 @@
 # Java standard: decisions and their outcomes
 
-Status: **every decision taken by Jon Belinfante on 21 December 2026**, with the outcomes written up in `java/docs/java-standard.md` (version 1, 107 rules in 18 families) and `java/docs/rules-approved.json`. Where this file differs from `docs/flavour-builds/java-state.md`, section "Standard decisions taken", the state file wins. Letters follow the Python model: A is the researcher's eight decisions, B its ten readings, C what the draft raised, D what the proxy test raised. Section E holds the readings the write-up raised, which Jon has since answered (22 December 2026).
+Status: **every decision taken by Jon Belinfante on 21 December 2026**, with the outcomes written up in `java/docs/java-standard.md` (version 1, 108 rules in 18 families) and `java/docs/rules-approved.json`. Where this file differs from `docs/flavour-builds/java-state.md`, section "Standard decisions taken", the state file wins. Letters follow the Python model: A is the researcher's eight decisions, B its ten readings, C what the draft raised, D what the proxy test raised. Section E holds the readings the write-up raised, which Jon has since answered (22 December 2026).
 
 Already settled by Jon before these decisions, and not reopened: one Java 21 baseline with no Java 17 version; inputs A to E, the firm additions and the "propose, then test" list (`docs/flavour-builds/java-state.md`); the names (`java`, `javacheck`, `JAV-`, `.java`, `// java-kind:`, `java-standard`, `java-v`, `python3.12`); the proxy set, which includes Java 21 code (Tomcat `coyote` and `catalina`, commit b8eff30a), with Helidon and gson held back.
 
@@ -113,6 +113,15 @@ The table above is the question as the write-up put it, with the drafter's recom
 | E7 | **Tunable keys:** `max_file_lines` (STRUCT-010), `max_class_methods` (CLS-001), `max_class_fields` (CLS-002). Named in the standard's Thresholds. |
 | E8 | **Accepted:** STRUCT-001's fix names no compiler command. |
 | E9 | **Noted:** the ban on `Optional` fields and parameters is IMM-006. |
+
+## F. Raised after the write-up
+
+| # | Decision | Outcome |
+| --- | --- | --- |
+| F1 | CLS-001 scope | **CLS-001 judges a class, an enum or a record** (as first drafted); an interface or annotation type is not judged. Jon's E1 answer was about CLS-002 only. |
+| F2 | JAV-NAME-011, a verb-first method name (Jon, 22 December 2026) | **Kept, narrowed, and added to the approved standard (108 rules).** Kinds A and L; reported at the method's name token, once per method. Proxy test 3 (`java-standard-proxy-test-3.md`) found 1,949 hits in 576 of 1,332 files on the first draft, about half of them plain nouns. Narrowing: the pinned verb list is extended with the verbs the test found and British spellings; `equals(Object)`, `hashCode()` and `toString()` are exempt with or without `@Override`; `builder()` and a method whose first word is `on` or `new` are exempt; nouns stay flagged. The rationale says plainly that it is a house rule that hardens the JLS 6.1 "should" into a "must", and that no source makes it mandatory. Cited: `jls21-6-1-naming`, `oracle-tutorial-defining-methods`, `google-java-style-naming`. The narrowed rule has not been re-run on the proxy set. |
+
+No class-suffix rule was added (Jon). Camel case for methods, fields, parameters and locals is NAME-002 and NAME-003, and an UpperCamelCase class name is NAME-001.
 
 ## Not decided here
 

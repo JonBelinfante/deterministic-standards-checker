@@ -17,14 +17,6 @@
       "url": "https://checkstyle.org/checks.html"
     },
     {
-      "file": "java/docs/design/sources/checkstyle-cyclomatic.txt",
-      "id": "checkstyle-cyclomatic",
-      "retrieved": "2026-12-21",
-      "sha256": "01a9695d8379d83cc8b760c95bae626474ce162f8f0563dee3643cb2126d53f9",
-      "size": 896,
-      "url": "https://checkstyle.org/checks/metrics/cyclomaticcomplexity.html"
-    },
-    {
       "file": "java/docs/design/sources/checkstyle-cyclomatic-14.5.0.txt",
       "id": "checkstyle-cyclomatic-14.5.0",
       "retrieved": "2026-12-21",
@@ -97,20 +89,20 @@
       "url": "https://raw.githubusercontent.com/google/google-java-format/master/LICENSE"
     },
     {
-      "file": "java/docs/design/sources/google-java-format-readme.txt",
-      "id": "google-java-format-readme",
-      "retrieved": "2026-12-21",
-      "sha256": "2e90de3731da652cebdfd3cdd3a768fdf22e8743de399152b817861e723d070b",
-      "size": 1417,
-      "url": "https://raw.githubusercontent.com/google/google-java-format/master/README.md"
-    },
-    {
       "file": "java/docs/design/sources/google-java-style.txt",
       "id": "google-java-style",
       "retrieved": "2026-12-21",
       "sha256": "b5ce302d629669cdc4ac8006701647a19b2782f599e6fd4348b6738e375c02e8",
       "size": 2639,
       "url": "https://google.github.io/styleguide/javaguide.html"
+    },
+    {
+      "file": "java/docs/design/sources/google-java-style-naming.txt",
+      "id": "google-java-style-naming",
+      "retrieved": "2026-12-22",
+      "sha256": "39158679c15a7068d16e3d23bcf0a41f02d3718bdac36549edc02e46ae23e915",
+      "size": 1080,
+      "url": "https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names"
     },
     {
       "file": "java/docs/design/sources/google-styleguide-licence.txt",
@@ -209,14 +201,6 @@
       "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
     },
     {
-      "file": "java/docs/design/sources/jdk21-optional.txt",
-      "id": "jdk21-optional",
-      "retrieved": "2026-12-21",
-      "sha256": "1aa403e741d8cb4aa6d640c6fafd92d8fc720f3322df23faf38689b6851b9a39",
-      "size": 945,
-      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
-    },
-    {
       "file": "java/docs/design/sources/jdk21-optional-summary.txt",
       "id": "jdk21-optional-summary",
       "retrieved": "2026-12-21",
@@ -255,6 +239,14 @@
       "sha256": "38f2f10fa3356e30e0c0670174f988e36254c5418235a8b1d8d82e19b3022859",
       "size": 2084,
       "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-6-1-naming.txt",
+      "id": "jls21-6-1-naming",
+      "retrieved": "2026-12-22",
+      "sha256": "e40b19b9435630905623361b065f2521c6f774f14dfcd04679907cbdea88a3ed",
+      "size": 1755,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.1"
     },
     {
       "file": "java/docs/design/sources/jls21-ch19-syntax.txt",
@@ -313,6 +305,14 @@
       "url": "https://docs.oracle.com/en/java/javase/21/language/records.html"
     },
     {
+      "file": "java/docs/design/sources/oracle-tutorial-defining-methods.txt",
+      "id": "oracle-tutorial-defining-methods",
+      "retrieved": "2026-12-22",
+      "sha256": "132dd95336ea3eb8c06f89b434716086142439abe887843765619052a9075a9b",
+      "size": 1185,
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+    },
+    {
       "file": "java/docs/design/sources/oracle-tutorial-lambdas.txt",
       "id": "oracle-tutorial-lambdas",
       "retrieved": "2026-12-21",
@@ -359,14 +359,6 @@
       "sha256": "ed5c6b5ec41205a127672241078556a0d6ee1cdd41b056aaeec29bbef1934d58",
       "size": 2611,
       "url": "https://docs.pmd-code.org/latest/pmd_rules_java.html"
-    },
-    {
-      "file": "java/docs/design/sources/pmd-licence.txt",
-      "id": "pmd-licence",
-      "retrieved": "2026-12-21",
-      "sha256": "5e095e9fb642d3806ec874117ea944fb3c9e8ad12fa5d3330364c5bfffb87a09",
-      "size": 710,
-      "url": "https://api.github.com/repos/pmd/pmd/license"
     },
     {
       "file": "java/docs/design/sources/pmd-licence-file.txt",
