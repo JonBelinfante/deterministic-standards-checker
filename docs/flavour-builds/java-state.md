@@ -133,3 +133,5 @@ None yet.
 - Q80 (Jon): py-real attaches a kind to a real file: application if the text has "static void main(", test if a path folder is named test or tests, otherwise library (development tool only, A-6).
 - All eleven architect readings answered. Next: Jon approves design, test strategy, delivery plan (stop 1), then the corpus plan (stop 2). Drafter to fix the standard preamble (Q71) at some point; architect to reflect Q69-Q80 outcomes (already its recommendations; no change except Q71 wording).
 - Stop 1 (Jon, 22 Dec): APPROVED the solution design, test strategy and delivery plan (81 tasks). Next: stop 2, the corpus plan.
+- Stop 2 (Jon, 22 Dec): AGREED the corpus plan, 188 whole files (182 corpus + 6 comfort). Next: drafter fixes the standard preamble (Q71), then phase 0 scaffolder.
+- Standard preamble fixed (Q71): newer syntax fails STRUCT-002 only; version history note added.
