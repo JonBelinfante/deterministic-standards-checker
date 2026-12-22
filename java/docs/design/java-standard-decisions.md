@@ -9,7 +9,7 @@ Already settled by Jon before these decisions, and not reopened: one Java 21 bas
 | # | Decision | Outcome |
 | --- | --- | --- |
 | A1 | PRD amendment | **Amend the PRD for Java.** Wording: judges Java 21 source without preview features; later versions are accepted only where the source uses no syntax newer than Java 21 (later syntax fails under the parse rule, and adding it is a tool release). The amendment is drafted as a separate stop; the drafter does not edit the PRD. |
-| A2 | Kinds and the `// java-kind:` line | **Three kinds (`application`, `library`, `test`) on line 1.** A licence comment goes below. Interface files are `library`. The standard says CLS-001 and CLS-002 do not judge interfaces (since E1, only class declarations are judged), and that DOC-001 covers implicit public interface methods (written into the rule texts and Definitions). |
+| A2 | Kinds and the `// java-kind:` line | **Three kinds (`application`, `library`, `test`) on line 1.** A licence comment goes below. Interface files are `library`. The standard says CLS-001 and CLS-002 do not judge interfaces (since E1, CLS-002 judges class declarations only; CLS-001 judges a class, enum or record), and that DOC-001 covers implicit public interface methods (written into the rule texts and Definitions). |
 | A3 | Identifiers | **ASCII only (house rule).** NAME-008 stays. |
 | A4 | Unicode escapes | **The lexer translates `\uXXXX` as JLS 3.3 says, and LAY-007 bans an escape outside a string, character or text-block literal.** |
 | A5 | Thresholds | **Bash model.** The tunable numbers are CLS-001, CLS-002 and STRUCT-010 only (CLS-003 was dropped). Everything else is fixed, complexity 8 by Repository decision 003. |
@@ -104,7 +104,7 @@ The table above is the question as the write-up put it, with the drafter's recom
 
 | # | Outcome |
 | --- | --- |
-| E1 | **CLS-001 and CLS-002 judge class declarations only,** not enums, records, interfaces or annotation types. The state file wins over the earlier CLS-001 text, which named class, enum and record: CLS-001 now reads "A class has at most 15 distinct method names" and both rules say that only a class declaration is judged. |
+| E1 | **CLS-002 judges class declarations only,** not enums, records, interfaces or annotation types. The coordinator corrected an earlier over-reading: Jon's E1 answer was about CLS-002 only, so **CLS-001 is restored** to "A class, enum or record has at most 15 distinct method names", with an interface or annotation type not judged. |
 | E2 | **Lists pinned.** ERR-006: a JDK name from `java.io` that ends in `InputStream`, `OutputStream`, `Reader` or `Writer`, and `Scanner`, `Socket`, `ServerSocket`. OPT-001 and IMM-005: `Collection`, `List`, `Set`, `Map`, `Queue`, `Deque` and the nine concrete types of IMM-004. The `java.io` members are fixed by the ending, because no registered source lists that package. |
 | E3 | **NUM-001 exempts a field of an interface and a compound bit assignment** (`&=`, `\|=`, `^=`, `<<=`, `>>=`, `>>>=`). **An array dimension is judged** (`new byte[13]`). |
 | E4 | **FLOW-001, FLOW-005 and the NUM-001 literal are reported at the first token of the faulty part.** Rows added to the position table: the body with no braces; the string literal or text block operand; the literal. |

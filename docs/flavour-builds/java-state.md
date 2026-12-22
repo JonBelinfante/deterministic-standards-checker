@@ -102,3 +102,7 @@ None yet.
 - E5: ERR-006 is reported at the name token of the variable declaration.
 - E6: FUNC-001 counts case null, default as one case label (+1); plain default counts nothing.
 - E7: tunable names max_file_lines (STRUCT-010), max_class_methods (CLS-001), max_class_fields (CLS-002).
+- Jon (22 Dec): add a candidate NAME-011, a verb-first method name rule (pinned verb list; exemptions for record accessors, fluent builders, @Override, test methods), to be drafted and proxy-tested before Jon decides. No class-suffix rule. camelCase for methods, fields, parameters and locals is already NAME-002 and NAME-003; class names UpperCamelCase is NAME-001.
+- CLS-001 scope: my state line for E1 wrongly extended Jon's CLS-002 answer to CLS-001. Question to Jon: does CLS-001 judge enums and records? Pending.
+- CLS-001 (Jon): judges class, enum and record (as first drafted); interfaces and annotation types not judged. CLS-002 stays classes only. Drafter must restore CLS-001 text.
+- CLS-001 restored. NAME-011 drafted in candidates only (verb list in its reason, about 230 words; *Builder types exempt; kinds A and L). Proxy test of NAME-011 running; then Jon decides keep, narrow or drop, the verb list, and the source question (researcher look vs house convention).

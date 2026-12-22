@@ -134,7 +134,7 @@ The decision points in the bodies of lambdas count in the method that holds them
 
 ### Types the class rules judge
 
-CLS-001 and CLS-002 judge class declarations only. They do not judge an enum, a record, an interface or an annotation type (decisions A2 and E1). CLS-004 judges every type, an interface included.
+CLS-001 judges a class, an enum or a record. CLS-002 judges class declarations only, not an enum, a record, an interface or an annotation type (decision E1). Neither CLS-001 nor CLS-002 judges an interface or an annotation type (decision A2). CLS-004 judges every type, an interface included.
 
 ### Pinned lists
 
@@ -408,7 +408,7 @@ Size and name proxies for single responsibility, and the contracts of `equals` a
 <!-- rules:begin CLS -->
 | ID | Rule | Why | How to fix | Principle | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| CLS-001 | A class has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. Only a class declaration is judged: an enum, a record, an interface and an annotation type are not. | A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing. | Split the class by job. | P3, P5 | A, L |
+| CLS-001 | A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. An interface or annotation type is not judged. | A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing. | Split the class by job. | P3, P5 | A, L |
 | CLS-002 | A class has at most 10 instance fields. Only a class declaration is judged: an enum, a record, an interface and an annotation type are not. | A class that holds much state is a sign that it does more than one job. The count is a proxy and proves nothing. | Group related fields into their own class or record. | P3, P5 | A, L |
 | CLS-004 | A type is not named with a last word of `Util`, `Utils`, `Helper`, `Helpers` or `Misc`. | A name like that says nothing about what the type does, and such types collect unrelated code. The name is a proxy and proves nothing. | Name the type for its job: `OrderPricer`, not `OrderHelper`. | P3 | A, L |
 | CLS-005 | A class that declares `equals(Object)` declares `hashCode()`, and a class that declares `hashCode()` declares `equals(Object)`. | Two equal objects must have the same hash code, or hashed collections lose them. | Declare both from the same fields. | P1, P3 | all |
@@ -581,4 +581,4 @@ The draft held 110 rules. Jon dropped three on 21 December 2026 after the proxy 
 
 - **Version 1** (21 December 2026): the initial standard, 107 rules in 18 families, written from the design documents in `java/docs/design/` and the decisions Jon took that day (A1 to D17). Changes from the draft of 110 rules: LAMBDA-003, LAMBDA-004 and CLS-003 dropped; `Manager` removed from CLS-004; FUNC-001 spells out the full count and names Checkstyle 14.5.0; NUM-001 exempts hexadecimal and binary literals, bit operands and `case` labels; OPT-001 exempts `@Override`; IMM-005 also exempts a constructor assignment from a call named `copy...`, `unmodifiable...` or `immutable...`; ERR-006 covers an assignment of `new` anywhere in the same method; OPT-003's fix names `Objects.requireNonNullElse` first and `Optional.ofNullable(x).orElse(d)` second; DOC-001, CLS-001 and CLS-002 say how they treat interfaces; and the rationale of IMM-006 says that the ban on `Optional` fields and parameters is the house reading of the JDK documentation.
 
-  Amended on 22 December 2026, before any release, on Jon's answers E1 to E7 (no rule added or removed, 107 rules): CLS-001 and CLS-002 judge class declarations only; the lists of ERR-006, OPT-001 and IMM-005 are pinned; NUM-001 also exempts an interface field and a compound bit assignment, and judges an array dimension; FLOW-001, FLOW-005, NUM-001 and ERR-006 have rows in the position table; FUNC-001 counts `case null, default` once; the tunable keys are named.
+  Amended on 22 December 2026, before any release, on Jon's answers E1 to E7 (no rule added or removed, 107 rules): CLS-002 judges class declarations only; the lists of ERR-006, OPT-001 and IMM-005 are pinned; NUM-001 also exempts an interface field and a compound bit assignment, and judges an array dimension; FLOW-001, FLOW-005, NUM-001 and ERR-006 have rows in the position table; FUNC-001 counts `case null, default` once; the tunable keys are named.

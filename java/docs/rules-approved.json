@@ -493,7 +493,7 @@
 
     {
       "id": "JAV-CLS-001", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A class has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. Only a class declaration is judged: an enum, a record, an interface and an annotation type are not.",
+      "text": "A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX`, are not counted, and overloads of one name count once. An interface or annotation type is not judged.",
       "why": "A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing.",
       "fix": "Split the class by job.",
       "profiles": ["A", "L"]
