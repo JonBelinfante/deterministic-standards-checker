@@ -61,3 +61,6 @@ Next: draft the PRD amendment (A1) for Jon's approval, then the architect.
 
 ## 2026-12-22 — PRD amendment v1.9 applied
 Jon approved the amendment as drafted and widened AC23 and AC24 to the Java checker. Applied to the PRD (version 1.9) and recorded as Repository decision 010. Next: the architect.
+
+## 2026-12-22 — design approved
+Jon answered the architect's eleven readings (all as recommended) and approved the solution design, test strategy and delivery plan (81 tasks). Next: the corpus plan, as a separate stop.

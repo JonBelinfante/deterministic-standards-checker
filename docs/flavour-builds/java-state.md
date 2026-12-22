@@ -132,3 +132,4 @@ None yet.
 - Q79 (Jon): the checker's own Python is checked with the Python checker at acceptance (A-5) and in py-release, not as a suite test (design decision 012).
 - Q80 (Jon): py-real attaches a kind to a real file: application if the text has "static void main(", test if a path folder is named test or tests, otherwise library (development tool only, A-6).
 - All eleven architect readings answered. Next: Jon approves design, test strategy, delivery plan (stop 1), then the corpus plan (stop 2). Drafter to fix the standard preamble (Q71) at some point; architect to reflect Q69-Q80 outcomes (already its recommendations; no change except Q71 wording).
+- Stop 1 (Jon, 22 Dec): APPROVED the solution design, test strategy and delivery plan (81 tasks). Next: stop 2, the corpus plan.
