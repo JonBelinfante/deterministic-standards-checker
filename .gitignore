@@ -18,3 +18,5 @@ python/logs/
 markdown/logs/
 markdown/.oracle/
 !markdown/plugin/bin/
+java/logs/
+!java/plugin/bin/
