@@ -58,6 +58,19 @@ class Case(unittest.TestCase):
         self.assertIn("has no clause lists", err)
 
 
+class AFolderWithPaths(unittest.TestCase):
+    """Java decision 011: a rule folder may hold a paths.json."""
+
+    def test_the_clauses_pass_beside_it(self):
+        repo = fixtures.Repository(self, clause_check)
+        folder = "java/testdata/golden/JAV-STRUCT-008"
+        repo.write(f"{folder}/pass/Order.java", "// java-kind: x\n")
+        repo.write(f"{folder}/paths.json", "{}")
+        repo.write("java/tools/clauses/struct_008.py", DATA)
+        self.assertEqual(repo.call("java")[:2],
+                         (0, {"passed": True, "problems": []}))
+
+
 class AsAProgram(unittest.TestCase):
     def test_it_runs_as_a_script(self):
         with (

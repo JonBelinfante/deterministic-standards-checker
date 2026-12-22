@@ -20,7 +20,7 @@ from javacheck.rules import base, registry
 
 MARKER = "q9z7-VALUE-4411"
 FOLDER = Path(__file__).resolve().parent.parent / "testdata" / "secret"
-PROFILES = ("script", "library", "test")
+PROFILES = ("application", "library", "test")
 FORMATS = ("text", "json")
 
 SNIPPETS = {
@@ -111,7 +111,7 @@ class NothingIsPrintedBack(unittest.TestCase):
                 self.assertEqual(found, [])
 
     def test_a_file_that_is_not_text_does_not_leak(self):
-        data = _written(SNIPPETS["assigned to a sensitive name"], "script")
+        data = _written(SNIPPETS["assigned to a sensitive name"], "application")
         found = leaks(data + b"\xff\xfe", self.rules, self.data)
         self.assertEqual(found, [])
 
@@ -140,10 +140,10 @@ class TheFrameworkFindsALeak(unittest.TestCase):
             "principles": [{"id": "P1", "name": "One"}],
             "rules": [{"id": "JAV-FAKE-001", "family": "FAKE", "stage": 3,
                        "principles": ["P1"], "text": "t", "why": "w",
-                       "fix": "f", "profiles": ["S", "L", "T"]}],
+                       "fix": "f", "profiles": ["A", "L", "T"]}],
         })
         found = leaks(
-            _written(SNIPPETS["a print"], "script"), [Quotes()], data
+            _written(SNIPPETS["a print"], "application"), [Quotes()], data
         )
         self.assertEqual(found, ["text output, exit 1", "json output, exit 1"])
 
@@ -160,10 +160,10 @@ class TheFrameworkFindsALeak(unittest.TestCase):
             "principles": [{"id": "P1", "name": "One"}],
             "rules": [{"id": "JAV-FAKE-001", "family": "FAKE", "stage": 3,
                        "principles": ["P1"], "text": "t", "why": "w",
-                       "fix": "f", "profiles": ["S", "L", "T"]}],
+                       "fix": "f", "profiles": ["A", "L", "T"]}],
         })
         found = leaks(
-            _written(SNIPPETS["a print"], "script"), [Raises()], data
+            _written(SNIPPETS["a print"], "application"), [Raises()], data
         )
         self.assertEqual(found, [])
 

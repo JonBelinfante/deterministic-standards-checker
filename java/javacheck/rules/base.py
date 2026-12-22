@@ -19,11 +19,11 @@ from typing import final
 
 from javacheck.sources import Source
 
-SCRIPT = "S"
+APPLICATION = "A"
 LIBRARY = "L"
 TEST = "T"
-ALL_PROFILES = (SCRIPT, LIBRARY, TEST)
-LETTERS = {"script": SCRIPT, "library": LIBRARY, "test": TEST}
+ALL_PROFILES = (APPLICATION, LIBRARY, TEST)
+LETTERS = {"application": APPLICATION, "library": LIBRARY, "test": TEST}
 
 
 @dataclass(frozen=True)

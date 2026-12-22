@@ -100,6 +100,20 @@ class TheChecks(_Corpus):
         self.repo.write(f"toy/corpus/{GOOD}", "one\ntwo\n" + DECLARED)
         self.assertIn("no `# toy-kind:` line", self._problems()[0])
 
+    def test_an_entry_that_declares_no_kind_is_exempt(self):
+        self.repo.write(f"toy/corpus/{GOOD}", "no kind here\n")
+        self._intend([{**ENTRIES[0], "declares_kind": False}, *ENTRIES[1:]])
+        self.assertEqual(self._problems(), [])
+
+    def test_a_file_without_the_field_and_without_a_kind_is_reported(self):
+        self.repo.write(f"toy/corpus/{GOOD}", "no kind here\n")
+        self.assertIn("no `# toy-kind:` line", self._problems()[0])
+
+    def test_only_false_exempts_a_file(self):
+        self.repo.write(f"toy/corpus/{GOOD}", "no kind here\n")
+        self._intend([{**ENTRIES[0], "declares_kind": True}, *ENTRIES[1:]])
+        self.assertIn("no `# toy-kind:` line", self._problems()[0])
+
     def test_a_declaration_after_a_shebang(self):
         self.repo.write(f"toy/corpus/{GOOD}", "#!/bin/toy\n" + DECLARED)
         self.assertEqual(self._problems(), [])

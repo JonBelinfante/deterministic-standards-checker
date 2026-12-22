@@ -210,6 +210,40 @@ class TheRefusals(unittest.TestCase):
         self.assertIn("not a usable manifest", self._refused("check", OUT))
 
 
+class AFolderWithPaths(unittest.TestCase):
+    """Java decision 011: a rule folder may hold a paths.json."""
+
+    RULE = "JAV-STRUCT-008"
+    FOLDER = f"java/testdata/golden/{RULE}"
+    PATHS = f"{FOLDER}/paths.json"
+
+    def setUp(self):
+        self.repo = fixtures.Repository(self, golden_freeze)
+        for name in ("tests/test_golden.py", "Makefile"):
+            self.repo.write(f"java/{name}", "x\n")
+        _git(self.repo.root, "init", "-q")
+        _git(self.repo.root, "add", ".")
+        self.repo.write(f"{self.FOLDER}/pass/Order.java", "// java-kind: x\n")
+        self.repo.write(self.PATHS, '{"Order.java": "com/example/Order.java"}')
+        self.repo.write("java/tools/clauses/struct_008.py",
+                        'STRUCT_008 = "STRUCT-008"\n')
+
+    def _save(self):
+        return self.repo.call("save", "java", self.RULE, "--out", OUT)
+
+    def test_it_is_saved_and_frozen(self):
+        self.assertEqual(self._save()[0], 0)
+        manifest = (self.repo.root / OUT).read_text(encoding="utf-8")
+        self.assertIn(self.PATHS, manifest)
+        self.assertEqual(self.repo.call("check", OUT)[0], 0)
+
+    def test_a_changed_paths_file_is_caught(self):
+        self._save()
+        self.repo.write(self.PATHS, '{"Order.java": "Order.java"}')
+        code, report, _ = self.repo.call("check", OUT)
+        self.assertEqual((code, report["changed"]), (1, [self.PATHS]))
+
+
 class TheEntryPoint(unittest.TestCase):
     def test_the_module_runs_as_a_script(self):
         with (

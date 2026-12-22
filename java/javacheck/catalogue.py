@@ -28,7 +28,7 @@ from typing import Self
 ID = "id"
 
 ID_PREFIX = "JAV-"
-PROFILE_LETTERS = ("S", "L", "T")
+PROFILE_LETTERS = ("A", "L", "T")
 STAGES = (1, 2, 3, 4)
 
 
@@ -61,7 +61,7 @@ class RuleInfo:
         text: What the rule requires.
         why: The reason for the rule.
         fix: How to meet the rule.
-        profiles: The profile letters it applies to: S, L or T.
+        profiles: The profile letters it applies to: A, L or T.
     """
 
     id: str
@@ -146,7 +146,7 @@ class Catalogue:
                 raise CatalogueError(f"rule {rule.id} has no {name}")
 
     def check_profiles(self, rule: RuleInfo) -> None:
-        """Refuse a rule with no profile, or one that is not S, L or T.
+        """Refuse a rule with no profile, or one that is not A, L or T.
 
         Args:
             rule: The rule.

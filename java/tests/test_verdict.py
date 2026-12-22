@@ -9,7 +9,7 @@ from javacheck import catalogue, verdict, version
 RULE = {
     "id": "JAV-DOC-001", "family": "DOC", "stage": 3,
     "principles": ["P2", "P3"], "text": "t", "why": "w", "fix": "f",
-    "profiles": ["S", "L", "T"],
+    "profiles": ["A", "L", "T"],
 }
 DATA = catalogue.Catalogue({
     "standard": {"name": "Java standard", "version": 1},
