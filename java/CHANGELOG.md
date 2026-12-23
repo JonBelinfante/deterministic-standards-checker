@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Standard text amended (23 December 2026, Q130 to Q132), before any release: STRUCT-001 ("other than LAY-001"), STRUCT-004 and STRUCT-009 (other modifiers; no package; too few directories), LAY-005 (a URL ends at white space; delimiter lines), LAY-011 (reported at the first misplaced modifier), NAME-004 (an array type is not judged), NAME-011 examples, IMP-004 fix, FUNC-001 to FUNC-004 (classes declared inside; compact and canonical record constructors; where a count starts) and TYPE-001 to TYPE-004 (what is judged inside a declared type, `new` with type arguments, brackets).
+
 - The skeleton of the checker, with no rules.
 - JAV-STRUCT-001 to JAV-STRUCT-003: a file that does not parse, syntax newer than Java 21, and the kind line. A newer form is reported once for each fault, at its own position (Java decision 005, amended).
 - JAV-STRUCT-008 to JAV-STRUCT-010: the file is named after its first top-level type, its path ends with the package, and it is at most 500 lines (`max_file_lines`).

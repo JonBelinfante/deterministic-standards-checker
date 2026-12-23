@@ -14,7 +14,7 @@
   "rules": [
     {
       "id": "JAV-STRUCT-001", "family": "STRUCT", "stage": 1, "principles": ["P1"],
-      "text": "The file parses as Java 21, as an ordinary compilation unit. A file that does not parse fails here and gets no other findings.",
+      "text": "The file parses as Java 21, as an ordinary compilation unit. A file that does not parse fails here and gets no other findings, other than LAY-001.",
       "why": "A file the parser cannot read cannot be judged, and a Java compiler would reject it too.",
       "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1, so it does not name the line; a Java 21 compiler run on the file does.",
       "profiles": ["A", "L", "T"]
@@ -35,7 +35,7 @@
     },
     {
       "id": "JAV-STRUCT-004", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
-      "text": "An application declares exactly one method named `main`, and it is `public static void main(String[] args)` (or `String... args`), in the top-level type. A `main` is judged by its modifiers, its return type and its parameter type only: the parameter name, `final`, a `throws` clause and `String args[]` (TYPE-004 judges the brackets) do not matter, and `final`, `synchronized`, `strictfp` and annotations on it are allowed. Only the methods of the top-level type itself count, so a `main` in a nested type is ignored. A file with no `main` is a finding. Each `main` after the first is a finding, and a `main` with a wrong signature is a finding of its own, so a later `main` that is also wrong gives two findings.",
+      "text": "An application declares exactly one method named `main`, and it is `public static void main(String[] args)` (or `String... args`), in the top-level type. A `main` is judged by its modifiers, its return type and its parameter type only: the parameter name, `final`, a `throws` clause and `String args[]` (TYPE-004 judges the brackets) do not matter, and `final`, `synchronized`, `strictfp` and annotations on it are allowed. Any other modifier on it (`abstract`, `native`, `private`, `protected` or `default`) is a wrong signature. Only the methods of the top-level type itself count, so a `main` in a nested type is ignored. A file with no `main` is a finding. Each `main` after the first is a finding, and a `main` with a wrong signature is a finding of its own, so a later `main` that is also wrong gives two findings.",
       "why": "One entry point means a reader knows where the application starts, and instance `main` methods are a preview feature in Java 21.",
       "fix": "Keep one `public static void main(String[] args)` that does little but call the code that does the work.",
       "profiles": ["A"]
@@ -70,7 +70,7 @@
     },
     {
       "id": "JAV-STRUCT-009", "family": "STRUCT", "stage": 3, "principles": ["P1", "P4"],
-      "text": "The directories of the file's path, relative to the root the caller names, end with the directories of the declared package, compared as whole names and with letter case (package `a.b` in a file under `.../a/b/`, not under `.../xa/b/` or `.../A/b/`).",
+      "text": "The directories of the file's path, relative to the root the caller names, end with the directories of the declared package, compared as whole names and with letter case (package `a.b` in a file under `.../a/b/`, not under `.../xa/b/` or `.../A/b/`). A file with no package declaration is not judged, which STRUCT-006 fails. A path with fewer directories than the package has parts fails.",
       "why": "A package that does not match its folder is found only by build configuration, and builds that rely on the folder break.",
       "fix": "Move the file to the folder that matches its package, or correct the package declaration.",
       "profiles": ["A", "L", "T"]
@@ -120,7 +120,7 @@
     },
     {
       "id": "JAV-LAY-005", "family": "LAY", "stage": 2, "principles": ["P3", "P4"],
-      "text": "No line is longer than 100 characters. A `package` or `import` line, a content line inside a text block (a line between its opening and closing delimiters; the delimiter lines are judged), and a line whose only content is a URL are exempt. A URL begins `http://` or `https://`. A comment marker (`//`, `*` or `/**`), then optional blanks and one URL, counts as a line whose only content is a URL.",
+      "text": "No line is longer than 100 characters. A `package` or `import` line, a content line inside a text block (a line between its opening and closing delimiters; the delimiter lines are judged, and a content line that ends in the closing delimiter is a delimiter line), and a line whose only content is a URL are exempt. A URL begins `http://` or `https://` and ends at the next white space. A comment marker (`//`, `*` or `/**`), then optional blanks and one URL, counts as a line whose only content is a URL.",
       "why": "Long lines are cut off or wrapped by editors and review tools.",
       "fix": "Break the line at an operator or after a comma, as the formatter does.",
       "profiles": ["A", "L", "T"]
@@ -162,7 +162,7 @@
     },
     {
       "id": "JAV-LAY-011", "family": "LAY", "stage": 2, "principles": ["P4"],
-      "text": "Modifiers appear in the order the Java Language Specification recommends: `public protected private abstract default static sealed non-sealed final transient volatile synchronized native strictfp`. Annotations are ignored. A declaration whose modifiers are out of order is one finding, at the first modifier that follows one that belongs after it.",
+      "text": "Modifiers appear in the order the Java Language Specification recommends: `public protected private abstract default static sealed non-sealed final transient volatile synchronized native strictfp`. Annotations are ignored. A declaration whose modifiers are out of order is one finding, at the first misplaced modifier, which is the first modifier that follows one that belongs after it.",
       "why": "One order means a reader does not wonder whether a different order means something.",
       "fix": "Reorder the modifiers.",
       "profiles": ["A", "L", "T"]
@@ -242,7 +242,7 @@
       "id": "JAV-NAME-011", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
       "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters that returns a value (its return type is not `void`), so that only a `void` method and a method with parameters are judged; a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`.",
       "why": "A method does something, so a name that starts with a verb says what, and a reader can tell a method from a field or a type at a glance. This is a house rule. The Java Language Specification (6.1) says method names should be verbs or verb phrases, the Java Tutorials say the same as a convention, and the Google guide says they are typically verbs. None of them makes it mandatory, and the compiler accepts any identifier: the standard hardens that \"should\" into a \"must\" so that one style holds across the code. A method with no parameters that returns a value is not judged, because it is named for what it returns (`name()`, `value()`): noun-named accessors of that kind were a large part of the plain-noun hits of the first proxy test. The verb list is a proxy: it cannot tell a good verb from a poor one.",
-      "fix": "Rename the method to start with a verb that says what it does: `getAccount`, not `account`; `isEmpty`, not `empty`.",
+      "fix": "Rename the method to start with a verb that says what it does: `setAccount(Account account)`, not `account(Account account)`; `addItem(Item item)`, not `item(Item item)`.",
       "profiles": ["A", "L"]
     },
 
@@ -271,7 +271,7 @@
       "id": "JAV-IMP-004", "family": "IMP", "stage": 3, "principles": ["P3", "P4"],
       "text": "Imports are in two blocks, all other imports first and then all static imports, with one blank line between the blocks and none inside one. Each block is sorted in ASCII order of the full name.",
       "why": "One order means a reader knows where to look for an import, and diffs do not shuffle them.",
-      "fix": "Sort the imports, as the formatter does.",
+      "fix": "Sort the imports into the two blocks. The order of google-java-format differs (it puts the static imports first), so sort them by hand.",
       "profiles": ["A", "L", "T"]
     },
     {
@@ -284,28 +284,28 @@
 
     {
       "id": "JAV-TYPE-001", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
-      "text": "The declared type of a field, parameter, return value or record component is not a concrete JDK collection: `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet` or `TreeSet`. The name must be a JDK name from `java.util` (Definitions).",
+      "text": "The declared type of a field, parameter, return value or record component is not a concrete JDK collection: `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet` or `TreeSet`. The name must be a JDK name from `java.util` (Definitions). Only the outer declared type is judged: a concrete collection inside a type argument (`List<ArrayList<String>>`) is not.",
       "why": "A declared type that names an implementation ties every caller to it, and hides which behaviour the code depends on.",
       "fix": "Declare the interface and create the object with `new ArrayList<>()` and so on: `List`, `Map` or `Set`; `NavigableMap` or `NavigableSet` for the tree types; `SequencedSet` or `SequencedMap` (Java 21) for the linked hash types where the order matters.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-TYPE-002", "family": "TYPE", "stage": 4, "principles": ["P2", "P1"],
-      "text": "No raw type: a JDK generic type (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `Iterable`, `Iterator`, `Optional`, `Comparable`, `Comparator`, `Class`, `ArrayList`, `HashMap`, `HashSet`) is written with type arguments, or `<?>`, in a declaration, a `new`, an `extends` or an `implements`. The name must be a JDK name (Definitions). `instanceof` and class literals are not judged.",
+      "text": "No raw type: a JDK generic type (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `Iterable`, `Iterator`, `Optional`, `Comparable`, `Comparator`, `Class`, `ArrayList`, `HashMap`, `HashSet`) is written with type arguments, or `<?>`, in a declaration, a `new`, an `extends` or an `implements`. A raw type nested in a type argument (`List<List>`) and a raw type used as an array element type (`List[]`) are judged as well. The name must be a JDK name (Definitions). `instanceof`, class literals, a cast, and a name used as a qualifier (`Map.Entry`) are not judged.",
       "why": "A raw type switches off the compiler's type checks for every use of the value, and a wrong element type fails at run time.",
       "fix": "Add the type arguments, or `<?>` where any element is acceptable.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-TYPE-003", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A `new` expression that initialises a variable or field declared with type arguments does not repeat them: `new ArrayList<String>()` for a declared `List<String>` is `new ArrayList<>()`.",
+      "text": "A `new` expression that initialises a variable or field declared with type arguments has no explicit type arguments of its own, whatever they are: `new ArrayList<String>()` for a declared `List<String>` is `new ArrayList<>()`. A `new` of an anonymous class is not judged, and nor is a `new` in a plain assignment (`list = new ArrayList<String>();`), which is not an initialiser.",
       "why": "Repeated type arguments are noise that can drift from the declaration.",
       "fix": "Write the diamond, `<>`.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-TYPE-004", "family": "TYPE", "stage": 4, "principles": ["P3", "P4"],
-      "text": "An array's brackets belong to the type: `String[] args`, not `String args[]`.",
+      "text": "An array's brackets belong to the type: `String[] args`, not `String args[]`. Each declarator that has brackets after its name is one finding, at its first `[` (`int a[][]` is one finding, `int a[], b[];` is two). A method that has brackets after its parameter list, `int m()[]`, is judged the same way.",
       "why": "The brackets are part of the type, and one place for them means a reader finds the type in one place.",
       "fix": "Move the brackets next to the type.",
       "profiles": ["A", "L", "T"]
@@ -313,28 +313,28 @@
 
     {
       "id": "JAV-FUNC-001", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "The cyclomatic complexity of a method, constructor or initialiser (static or instance) is at most 8 (Repository decision 003). It is counted as Checkstyle 14.5.0 counts it with its default settings: 1, plus 1 for each `switch` (statement or expression), each `case` label (a label that lists several constants counts once, and `case null, default` counts once; a plain `default` counts 0), each `when` guard, each `if`, `for` (plain or enhanced), `while`, `do`, `catch`, `?:`, `&&` and `||` in its body. `else`, `try`, `finally`, `break` and `continue` count 0. The decision points in the bodies of its lambdas count in the method that holds them. The body of a class declared inside it is not counted in it, and is counted on its own.",
+      "text": "The cyclomatic complexity of a method, constructor or initialiser (static or instance) is at most 8 (Repository decision 003). It is counted as Checkstyle 14.5.0 counts it with its default settings: 1, plus 1 for each `switch` (statement or expression), each `case` label (a label that lists several constants counts once, and `case null, default` counts once; a plain `default` counts 0), each `when` guard, each `if`, `for` (plain or enhanced), `while`, `do`, `catch`, `?:`, `&&` and `||` in its body. `else`, `try`, `finally`, `break` and `continue` count 0. The decision points in the bodies of its lambdas count in the method that holds them. The body of a class declared inside it (a local class, an anonymous class, or a local record, enum or interface) is not counted in it, and each such body is counted on its own. A compact constructor of a record is a constructor.",
       "why": "Each branch is another path a reader must hold in mind, and a method with many is hard to read and to test.",
       "fix": "Split the method, or replace a chain of branches with a `switch` expression or a small method.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-FUNC-002", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A method or constructor is at most 40 lines, from its first annotation or modifier to its closing brace. Blank and comment lines count.",
+      "text": "A method or constructor (a compact constructor of a record included) is at most 40 lines, from its first annotation or modifier, or from the first token of the declaration when it has neither, to its closing brace. Blank and comment lines count. An initialiser block is not judged.",
       "why": "A long method cannot be read at once, and is a sign that it does more than one thing.",
       "fix": "Extract part of the body into a method with a name that says what it does.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-FUNC-003", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A method or constructor has at most 5 parameters. A record's components are not parameters.",
+      "text": "A method or constructor has at most 5 parameters. A record's components are not parameters: an explicit canonical constructor of a record (one that declares the types and names of the record's components, in order) is exempt, and a compact constructor has no parameter list to count.",
       "why": "A long parameter list is hard to call correctly, and the order is easy to get wrong.",
       "fix": "Group related parameters in a record, and pass the record.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-FUNC-004", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "No more than 3 control statements are nested one inside another in a method: `if`, `for`, `while`, `do`, `switch`, `try` and `synchronized` count, and an `else if` is not a new level. A lambda body continues the count of its method. A method of a class declared inside starts again at 0.",
+      "text": "No more than 3 control statements are nested one inside another in a method: `if`, `for`, `while`, `do`, `switch`, `try` and `synchronized` count, and an `else if` is not a new level. A lambda body continues the count of its method. A method of a class declared inside it (a local class, an anonymous class, or a local record, enum or interface) starts again at 0, and each such class is counted on its own.",
       "why": "Deeply nested code needs the reader to remember every condition above it.",
       "fix": "Return early, or move the inner block into its own method.",
       "profiles": ["A", "L", "T"]
