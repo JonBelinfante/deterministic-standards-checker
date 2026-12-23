@@ -205,3 +205,10 @@ None yet.
 - **Q131 (FUNC), all agreed:** (1) an explicit canonical record constructor is exempt from FUNC-003; a compact constructor has no list; (2) FUNC-002 counts from the first token of the declaration when there is no annotation or modifier; FUNC-002 judges only methods and constructors, the position-table row is narrowed to FUNC-001; (3) "a class declared inside" (FUNC-001, FUNC-004) covers local class, anonymous class, local record, enum, interface; (4) a compact record constructor is a constructor for FUNC-001 and FUNC-002, reported at its name.
 - **Q132 (TYPE), all agreed:** (1) TYPE-001 judges only the outer declared type; (2) TYPE-002 judges a raw type nested in a type argument or as an array element, not a cast or a qualifier; (3) TYPE-003 any explicit type arguments on a `new` initialising a declared generic variable is a finding; an anonymous class and a plain assignment are not judged; (4) TYPE-004 one finding per declarator with brackets after its name, at the first `[`; `int m()[]` is judged.
 - Next: standard-drafter amends the texts; then clause authors add samples for the new readings; then freeze TYPE-A and FUNC-A.
+
+## Q133 to Q136 (Jon, 23 Dec: "agree to recommendation" each)
+
+- **Q133:** TYPE-001 judges an array by its element type (`ArrayList<String>[] f` is a finding), as TYPE-002 does.
+- **Q134:** FUNC-004 and FUNC-005 judge methods only (not constructors, compact constructors or initialiser blocks); the text says so.
+- **Q135:** FUNC-003's explicit canonical constructor is the JLS 8.10.4 meaning (types and names of the components, in order); kept as drafted.
+- **Q136:** the formatter section recommends google-java-format's option that skips import sorting (exact flag to be confirmed against the pinned source), so IMP-004 stays satisfied.
