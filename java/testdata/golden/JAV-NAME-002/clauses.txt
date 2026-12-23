@@ -1,0 +1,25 @@
+1	A method name that starts with an upper-case letter fails, at the name token.	lower_camel_methods	upper_start
+2	Outside a test, an underscore in a method name fails.	lower_camel_methods	underscore_in_method
+3	A dollar sign in a method name fails.	lower_camel_methods	dollar_in_method
+4	In a test, underscores between lowerCamelCase parts are allowed.	test_underscore_parts	underscore_in_method
+5	In a test, a method name in plain lowerCamelCase passes.	test_plain_camel	test_upper_start
+6	In a test, a part after an underscore must be lowerCamelCase too: one that starts with a capital fails.	test_underscore_parts	test_part_upper_start
+7	A run of underscores separates two parts in a test.	test_underscore_run	underscore_in_method
+8	In a test, a leading underscore fails: the first part is empty.	test_underscore_parts	test_leading_underscore
+9	In a test, a trailing underscore fails: the last part is empty.	test_underscore_parts	test_trailing_underscore
+10	In a test, a part that starts with a digit fails.	test_underscore_parts	test_digit_part
+11	In a test means a file of kind test: a method without @Test may have underscores there.	test_underscore_without_annotation	underscore_in_method
+12	A file that is not a test fails on an underscore in an application too.	test_underscore_parts	underscore_in_application
+13	@Test does not make a file a test: in a library an underscore still fails.	test_underscore_parts	underscore_with_test_annotation_in_library
+14	A constructor is not a method, so its name is not judged here.	constructor_not_a_method	upper_start
+15	The rule applies to a method of an interface.	interface_method_lower	interface_method_upper
+16	The rule applies to a method of an enum.	lower_camel_methods	enum_method_upper
+17	The rule applies to a method of a record.	lower_camel_methods	record_method_upper
+18	The rule applies to a method of an anonymous class.	lower_camel_methods	anonymous_class_method_upper
+19	The rule applies to a method in the body of an enum constant.	lower_camel_methods	enum_constant_body_method_upper
+20	Once per fault: each badly named method is a finding.	lower_camel_methods	two_bad_methods
+21	An element of an annotation type is a method and is judged.	annotation_element_lower	annotation_element_upper
+22	A method with @Override is judged like any other.	lower_camel_methods	override_not_exempt
+23	A call or a method reference of a badly named method is no fault.	calls_not_judged	upper_start
+24	A file with no valid kind line is judged too.	lower_camel_methods	no_kind_line
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	upper_start
