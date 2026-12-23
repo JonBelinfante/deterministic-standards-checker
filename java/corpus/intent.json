@@ -506,7 +506,7 @@
      "purpose": "An application whose work is one method of 46 lines with complexity 13, nesting 4 and 6 returns."},
     {"path": "poor/com/example/poor/UntidyTest.java", "set": "poor",
      "breaks": ["JAV-CMT-001", "JAV-CMT-002", "JAV-ERR-003", "JAV-FLOW-001", "JAV-FLOW-004", "JAV-IMP-001", "JAV-IMP-004", "JAV-LAY-003", "JAV-LAY-005"],
-     "purpose": "A test file never tidied: a static wildcard import after the others, a tab, a long line, commented-out code, a to-do with no ticket, == false, an if with no braces and printStackTrace."},
+     "purpose": "A test file never tidied: a static wildcard import with no blank line between it and the other imports, a tab, a long line, commented-out code, a to-do with no ticket, == false, an if with no braces and printStackTrace."},
     {"path": "poor/com/example/poor/StringlyTyped.java", "set": "poor",
      "breaks": ["JAV-API-001", "JAV-FLOW-005", "JAV-FLOW-007", "JAV-FUNC-006", "JAV-IDIOM-005"],
      "purpose": "A library that keeps a status in a string: a chain of equals tests, == on a string, a boolean flag parameter, a StringBuffer and a text joined from lines with +."},
