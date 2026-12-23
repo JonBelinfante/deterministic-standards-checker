@@ -40,7 +40,10 @@ def _run(
         The exit code, the message and the rules now in the copy.
     """
     if not target.exists():
-        target.write_text(SHIPPED.read_text(encoding=ENCODING),
+        # The copy starts with no rules, whatever families are shipped.
+        shipped = json.loads(SHIPPED.read_text(encoding=ENCODING))
+        shipped["rules"] = []
+        target.write_text(json.dumps(shipped, indent=2) + "\n",
                           encoding=ENCODING)
     error = io.StringIO()
     with contextlib.ExitStack() as stack:
