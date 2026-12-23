@@ -1,8 +1,8 @@
 # python-kind: library
 """The clauses of STRUCT-005, one for each statement.
 
-A `main` in a nested type has no clause yet, because its reading is
-open.
+A method named `main` anywhere in the file counts, nested types
+included.
 """
 
 __all__ = ["CLAUSES"]
@@ -52,6 +52,20 @@ CLAUSES = [
         "Once per fault: two methods named `main` give two findings.",
         LIBRARY_WITHOUT_MAIN,
         "two_mains",
+    ),
+    (
+        STRUCT_005,
+        0,
+        "A method named `main` in a nested type fails, at its name token.",
+        LIBRARY_WITHOUT_MAIN,
+        "nested_main",
+    ),
+    (
+        STRUCT_005,
+        0,
+        "A `main` in the top-level type and one in a nested type both fail.",
+        LIBRARY_WITHOUT_MAIN,
+        "main_in_two_types",
     ),
     (
         STRUCT_005,

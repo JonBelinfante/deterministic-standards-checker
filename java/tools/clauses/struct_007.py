@@ -1,11 +1,9 @@
 # python-kind: library
 """The clauses of STRUCT-007, one for each statement.
 
-A file with no top-level type, other than `package-info.java`, has no
-clause yet, because the line and column of its finding are open. So
-the exemption of `package-info.java` is paired with a fail sample of
-another fault; its own fail sample waits for that reading. A file with
-three or more top-level types has none either.
+The exemption of `package-info.java` depends on the file name, so its
+sample is judged under that path (`paths.json`). Its fail partner has
+the same text and is judged under its own name.
 """
 
 __all__ = ["CLAUSES"]
@@ -119,8 +117,35 @@ CLAUSES = [
         STRUCT_007,
         0,
         "A file named `package-info.java`, with no type, is exempt.",
-        "package-info",
-        TWO_CLASSES,
+        "package_info",
+        "kind_line_and_package_only",
+    ),
+    (
+        STRUCT_007,
+        0,
+        (
+            "A file with no top-level type fails, at line 1 column 1: "
+            "a kind line and a package only."
+        ),
+        ONE_CLASS,
+        "kind_line_and_package_only",
+    ),
+    (
+        STRUCT_007,
+        0,
+        "A file with no top-level type fails, at line 1 column 1: empty.",
+        ONE_CLASS,
+        "empty_file",
+    ),
+    (
+        STRUCT_007,
+        0,
+        (
+            "Once per fault: with three top-level types, the second "
+            "and the third each fail, at their name tokens."
+        ),
+        ONE_CLASS,
+        "three_classes",
     ),
     (
         STRUCT_007,

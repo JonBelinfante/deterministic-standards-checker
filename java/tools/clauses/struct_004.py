@@ -1,9 +1,10 @@
 # python-kind: library
 """The clauses of STRUCT-004, one for each statement.
 
-Four points have no clause yet, because their reading is open: the
-name of the parameter, a `main` in a nested type, three or more
-`main` methods, and a `throws` clause.
+A `main` is judged by its modifiers, return type and parameter type
+only. One point has no sample yet, because its reading is open: a
+second `main` whose signature is also wrong (one finding or two at the
+one name token).
 """
 
 __all__ = ["CLAUSES"]
@@ -43,9 +44,77 @@ CLAUSES = [
     (
         STRUCT_004,
         0,
+        "The name of the parameter does not matter.",
+        "parameter_named_other",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        "A `final` parameter is allowed.",
+        "final_parameter",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        "A `throws` clause is allowed.",
+        "throws_clause",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        "The array brackets may follow the name: `String args[]`.",
+        "c_style_array",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
         "A second method named `main` fails, at its name token.",
         MAIN_WITH_ARRAY,
         "two_mains",
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "Once per fault: each `main` after the first fails, at "
+            "its own name token."
+        ),
+        MAIN_WITH_ARRAY,
+        "three_mains",
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "A `main` with a wrong signature is a finding of its own, "
+            "besides the one for the `main` after it."
+        ),
+        MAIN_WITH_ARRAY,
+        "wrong_first_then_second",
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "Only the methods of the top-level type count: a `main` "
+            "in a nested type is ignored."
+        ),
+        "nested_main_ignored",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "A file whose only `main` is in a nested type has none, "
+            "and fails at the name token of the top-level type."
+        ),
+        MAIN_WITH_ARRAY,
+        "main_only_in_nested_type",
     ),
     (
         STRUCT_004,

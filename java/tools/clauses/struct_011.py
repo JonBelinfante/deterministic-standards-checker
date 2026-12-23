@@ -1,10 +1,10 @@
 # python-kind: library
 """The clauses of STRUCT-011, one for each statement.
 
-Five points have no clause yet, because their reading is open: a
-constructor or an initialiser block between overloads, constructors
-that share the class name, the methods of an interface, an enum or a
-record, and an overload that is separated more than once.
+Each overload that is not next to the one before it is a finding, at
+its name token. The rule applies to the body of any type: class,
+interface, enum and record. Constructors are not overloads that must
+be together.
 """
 
 __all__ = ["CLAUSES"]
@@ -48,12 +48,78 @@ CLAUSES = [
     (
         STRUCT_011,
         0,
+        "A constructor between two overloads fails.",
+        OVERLOADS_TOGETHER,
+        "constructor_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "An initialiser block between two overloads fails.",
+        OVERLOADS_TOGETHER,
+        "initialiser_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "A static initialiser block between two overloads fails.",
+        OVERLOADS_TOGETHER,
+        "static_initialiser_between",
+    ),
+    (
+        STRUCT_011,
+        0,
         (
             "An overload that follows a separated one, and is next "
             "to it, adds no finding."
         ),
         OVERLOADS_TOGETHER,
         "separated_overload_one_finding",
+    ),
+    (
+        STRUCT_011,
+        0,
+        (
+            "Once per fault: each overload that is not next to the "
+            "one before it fails, at its name token."
+        ),
+        OVERLOADS_TOGETHER,
+        "separated_twice",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "Each name is judged on its own: two names give two findings.",
+        OVERLOADS_TOGETHER,
+        "two_names_interleaved",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "Constructors are not overloads that must be together.",
+        "constructors_apart",
+        "constructor_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "The rule applies to the body of an interface.",
+        "interface_together",
+        "interface_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "The rule applies to the body of an enum.",
+        "enum_together",
+        "enum_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "The rule applies to the body of a record.",
+        "record_together",
+        "record_between",
     ),
     (
         STRUCT_011,
