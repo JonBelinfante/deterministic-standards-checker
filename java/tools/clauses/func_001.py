@@ -175,9 +175,60 @@ CLAUSES = [
     (
         FUNC_001,
         0,
+        (
+            "The body of an anonymous class is not counted in the "
+            "method that holds it, and is counted on its own: the "
+            "finding is at the name of the inner method."
+        ),
+        "anonymous_class_not_counted",
+        "anonymous_class_counted_alone",
+    ),
+    (
+        FUNC_001,
+        0,
+        (
+            "The body of a local record is not counted in the method "
+            "that holds it, and is counted on its own."
+        ),
+        "local_record_not_counted",
+        "local_record_counted_alone",
+    ),
+    (
+        FUNC_001,
+        0,
+        (
+            "The body of a local enum is not counted in the method "
+            "that holds it, and is counted on its own."
+        ),
+        "local_enum_not_counted",
+        "local_enum_counted_alone",
+    ),
+    (
+        FUNC_001,
+        0,
+        (
+            "The body of a local interface is not counted in the "
+            "method that holds it, and is counted on its own."
+        ),
+        "local_interface_not_counted",
+        "local_interface_counted_alone",
+    ),
+    (
+        FUNC_001,
+        0,
         "A constructor is judged, at its name token.",
         "constructor_at_8",
         "constructor_at_9",
+    ),
+    (
+        FUNC_001,
+        0,
+        (
+            "A compact constructor of a record is a constructor: it "
+            "is judged, at its name."
+        ),
+        "compact_constructor_at_8",
+        "compact_constructor_at_9",
     ),
     (
         FUNC_001,

@@ -4,10 +4,11 @@
 A method or constructor is at most 40 lines, counted from its first
 annotation or modifier to its closing brace, both lines included. A
 finding is at the name token of the method or constructor (not at the
-annotation), once for each one over the limit. Every sample gives the
-method a modifier, so that no sample depends on where a declaration
-without one starts, and none depends on an initialiser block, which
-the text does not name.
+annotation), once for each one over the limit. A declaration with
+neither starts at its first token, and a compact constructor of a
+record is a constructor. An initialiser block is not judged. The
+lines of a class declared inside a method count in that method, as
+the text counts from the first modifier to the closing brace.
 """
 
 __all__ = ["CLAUSES"]
@@ -132,6 +133,77 @@ CLAUSES = [
         ),
         "default_method_at_40",
         "default_method_at_41",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "A method of an anonymous class is judged on its own, at "
+            "its own name token, as well as the method that holds it."
+        ),
+        HOLDER_AT_40,
+        "anonymous_class_method_over_40",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "A method of a local record is judged on its own, at its "
+            "own name token, as well as the method that holds it."
+        ),
+        HOLDER_AT_40,
+        "local_record_method_over_40",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "A method of a local enum is judged on its own, at its "
+            "own name token, as well as the method that holds it."
+        ),
+        HOLDER_AT_40,
+        "local_enum_method_over_40",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "A method of a local interface is judged on its own, at "
+            "its own name token, as well as the method that holds it."
+        ),
+        HOLDER_AT_40,
+        "local_interface_method_over_40",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "A method with neither annotation nor modifier is counted "
+            "from the first token of its declaration: 40 lines pass, "
+            "41 fail."
+        ),
+        "no_modifier_at_40",
+        "no_modifier_at_41",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "A compact constructor of a record is a constructor: it "
+            "is judged, at its name."
+        ),
+        "compact_constructor_at_40",
+        "compact_constructor_at_41",
+    ),
+    (
+        FUNC_002,
+        0,
+        (
+            "An initialiser block is not judged: a static block and "
+            "an instance block of 46 lines pass."
+        ),
+        "initialiser_not_judged",
+        AT_41,
     ),
     (
         FUNC_002,
