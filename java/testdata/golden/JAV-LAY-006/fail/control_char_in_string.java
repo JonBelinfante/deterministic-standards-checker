@@ -3,5 +3,5 @@
 package com.example;
 
 public class ControlCharInString {
-    String text = "a b";
+    String text = "ab";
 }

@@ -1,0 +1,16 @@
+1	A bidirectional override such as U+202E fails, at the character.	non_ascii_text	bidi_in_comment
+2	The first of U+202A to U+202E fails, also inside a string.	escape_in_string	bidi_in_string
+3	U+2066 is the first of the isolates U+2066 to U+2069: it fails.	bidi_just_outside_the_ranges	bidi_isolate_start
+4	U+2069 is the last of the isolates: it fails.	bidi_just_outside_the_ranges	bidi_isolate_end
+5	Once per fault: two bidirectional characters give two findings.	non_ascii_text	two_bidi_one_line
+6	A Unicode escape of a bidirectional character, written in a string, is text and passes.	escape_in_string	bidi_in_string
+7	A form feed is a control character other than LF, CR and tab.	non_ascii_text	form_feed_in_comment
+8	A control character inside a string literal fails; an escape for it passes.	control_escapes_in_string	control_char_in_string
+9	U+0008, just below the tab, is a control character: it fails.	tab_is_judged_by_lay_003	control_char_below_tab
+10	U+000E, just above CR, is a control character: it fails.	tab_is_judged_by_lay_003	control_char_above_cr
+11	A tab is not judged here: LAY-003 judges it.	tab_is_judged_by_lay_003	form_feed_in_comment
+12	U+2029 and U+202F, either side of U+202A to U+202E, are not bidirectional overrides.	bidi_just_outside_the_ranges	bidi_in_comment
+13	DEL (U+007F) is a control character: it fails.	non_ascii_text	control_char_del
+14	A C1 control such as U+0085 is a control character: it fails.	non_ascii_text	control_char_c1
+15	A format character such as U+200B or U+206A is not a control character.	format_characters	control_char_c1
+16	Ordinary non-ASCII text is not a control character.	non_ascii_text	bidi_in_comment

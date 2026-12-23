@@ -3,5 +3,5 @@
 package com.example;
 
 public class ControlCharBelowTab {
-    // a b
+    // ab
 }

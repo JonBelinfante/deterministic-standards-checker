@@ -3,5 +3,5 @@
 package com.example;
 
 public class TrailingSpace {
-    private int count;
+    private int count; 
 }

@@ -1,0 +1,13 @@
+1	A line with trailing white space fails, at its first column.	one_final_newline	trailing_space
+2	Once per line: several trailing spaces give one finding.	one_final_newline	trailing_spaces_several
+3	A line of only spaces has trailing white space, at column 1.	one_final_newline	whitespace_only_line
+4	A comment line with trailing white space fails.	one_final_newline	trailing_space_in_comment
+5	A text block line with trailing white space fails; `\s` is the way to keep a space there.	space_escape_in_text_block	trailing_space_in_text_block
+6	Each line with trailing white space gives its own finding.	one_final_newline	trailing_space_on_two_lines
+7	The file ends with a newline: a missing final newline fails, on the last line, after its last character.	one_final_newline	missing_final_newline
+8	The file ends with exactly one newline: a doubled final newline fails, on the last (empty) line, at column 1.	one_final_newline	doubled_final_newline
+9	White space includes a tab: a trailing tab fails, at the tab.	one_final_newline	trailing_tab
+10	White space includes a form feed: a trailing one fails.	one_final_newline	trailing_form_feed
+11	A no-break space (U+00A0) is not white space: trailing one passes.	trailing_nbsp	trailing_space
+12	An empty file (zero bytes) passes.	empty_file	missing_final_newline
+13	A final CR LF counts as a final newline: LAY-004 says nothing (LAY-002 reports the CR).	final_crlf	missing_final_newline

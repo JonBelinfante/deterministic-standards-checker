@@ -1,0 +1,8 @@
+1	A tab that indents a line fails, at the tab.	spaces_only	tab_indent
+2	A tab in the middle of a line fails, at the tab.	spaces_only	tab_in_the_middle
+3	A tab after the code on a line fails, at the tab.	spaces_only	tab_after_code
+4	A tab inside a string literal fails; `\t` is the way to write it.	tab_escape_in_string	tab_in_string_literal
+5	A tab inside a comment fails.	spaces_only	tab_in_comment
+6	A tab inside a text block fails.	spaces_only	tab_in_text_block
+7	Once per line: two tabs on one line give one finding.	spaces_only	two_tabs_one_line
+8	Each line that has a tab gives its own finding.	spaces_only	tabs_on_two_lines

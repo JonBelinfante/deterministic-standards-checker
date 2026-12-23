@@ -106,6 +106,40 @@ CLAUSES = [
     (
         LAY_005,
         0,
+        "A URL may start with `http://` as well as `https://`.",
+        "http_url_is_exempt",
+        URL_WITH_WORDS_BEFORE,
+    ),
+    (
+        LAY_005,
+        0,
+        "Only `http://` and `https://` count as a URL: `ftp://` does not.",
+        "url_after_line_comment",
+        "ftp_url_is_not_exempt",
+    ),
+    (
+        LAY_005,
+        0,
+        (
+            "The line with the opening delimiter of a text block is "
+            "judged, not exempt."
+        ),
+        "text_block_line_is_exempt",
+        "long_opening_delimiter_line",
+    ),
+    (
+        LAY_005,
+        0,
+        (
+            "The line with the closing delimiter of a text block is "
+            "judged, not exempt."
+        ),
+        "text_block_line_is_exempt",
+        "long_closing_delimiter_line",
+    ),
+    (
+        LAY_005,
+        0,
         "The blanks between the marker and the URL are optional.",
         "url_right_after_marker",
         URL_WITH_WORDS_BEFORE,

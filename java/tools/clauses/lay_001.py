@@ -33,6 +33,16 @@ CLAUSES = [
         LAY_001,
         0,
         (
+            "The bytes are judged whether or not the file parses: a bad "
+            "byte in a file with a syntax error still gives 1:1."
+        ),
+        VALID_UTF8,
+        "invalid_utf8_and_syntax_error",
+    ),
+    (
+        LAY_001,
+        0,
+        (
             "A Unicode escape for U+FEFF written in a string is text, "
             "not a byte order mark."
         ),

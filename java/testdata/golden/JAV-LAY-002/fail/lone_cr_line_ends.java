@@ -1,6 +1,1 @@
-// java-kind: library
-
-package com.example;
-
-public class LoneCrLineEnds {
-}
+// java-kind: librarypackage com.example;public class LoneCrLineEnds {}

@@ -35,6 +35,16 @@ CLAUSES = [
     (
         LAY_002,
         0,
+        (
+            "A final CR LF fails, at the CR on the last line "
+            "(LAY-004 counts it as a newline)."
+        ),
+        LF_ONLY,
+        "final_crlf_only",
+    ),
+    (
+        LAY_002,
+        0,
         "A line end written as an escape in a string is not a line end.",
         "line_end_escapes_in_string",
         CRLF_EVERYWHERE,

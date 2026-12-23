@@ -99,6 +99,40 @@ CLAUSES = [
     (
         LAY_006,
         0,
+        (
+            "U+2029 and U+202F, either side of U+202A to U+202E, are not "
+            "bidirectional overrides."
+        ),
+        JUST_OUTSIDE,
+        "bidi_in_comment",
+    ),
+    (
+        LAY_006,
+        0,
+        "DEL (U+007F) is a control character: it fails.",
+        NON_ASCII_TEXT,
+        "control_char_del",
+    ),
+    (
+        LAY_006,
+        0,
+        "A C1 control such as U+0085 is a control character: it fails.",
+        NON_ASCII_TEXT,
+        "control_char_c1",
+    ),
+    (
+        LAY_006,
+        0,
+        (
+            "A format character such as U+200B or U+206A is not a "
+            "control character."
+        ),
+        "format_characters",
+        "control_char_c1",
+    ),
+    (
+        LAY_006,
+        0,
         "Ordinary non-ASCII text is not a control character.",
         NON_ASCII_TEXT,
         "bidi_in_comment",

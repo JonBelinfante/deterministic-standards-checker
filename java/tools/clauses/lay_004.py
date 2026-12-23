@@ -72,4 +72,42 @@ CLAUSES = [
         ONE_FINAL_NEWLINE,
         "doubled_final_newline",
     ),
+    (
+        LAY_004,
+        0,
+        "White space includes a tab: a trailing tab fails, at the tab.",
+        ONE_FINAL_NEWLINE,
+        "trailing_tab",
+    ),
+    (
+        LAY_004,
+        0,
+        "White space includes a form feed: a trailing one fails.",
+        ONE_FINAL_NEWLINE,
+        "trailing_form_feed",
+    ),
+    (
+        LAY_004,
+        0,
+        "A no-break space (U+00A0) is not white space: trailing one passes.",
+        "trailing_nbsp",
+        "trailing_space",
+    ),
+    (
+        LAY_004,
+        0,
+        "An empty file (zero bytes) passes.",
+        "empty_file",
+        "missing_final_newline",
+    ),
+    (
+        LAY_004,
+        0,
+        (
+            "A final CR LF counts as a final newline: LAY-004 says "
+            "nothing (LAY-002 reports the CR)."
+        ),
+        "final_crlf",
+        "missing_final_newline",
+    ),
 ]

@@ -3,5 +3,5 @@
 package com.example;
 
 public class InvalidUtf8 {
-    // a b
+    // aÿb
 }
