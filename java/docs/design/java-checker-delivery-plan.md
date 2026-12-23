@@ -261,3 +261,4 @@ From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 22 
 | F-1 | done |
 | P-3 | done |
 | P-4 | done |
+| F-2 | done |
