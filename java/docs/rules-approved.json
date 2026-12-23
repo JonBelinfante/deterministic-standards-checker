@@ -212,35 +212,35 @@
     },
     {
       "id": "JAV-NAME-007", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
-      "text": "A type variable is a single capital letter with an optional digit (`T`, `K`, `T2`), or a class-style name ending in `T` (`RequestT`).",
+      "text": "A type variable is a single capital letter with an optional digit (`T`, `K`, `T2`), or a class-style name ending in `T` (`RequestT`). A class-style name is NAME-001's pattern followed by a final `T`: `[A-Z][a-zA-Z0-9]*T`.",
       "why": "A type variable that looks like a type is mistaken for one.",
       "fix": "Rename the type variable.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-NAME-008", "family": "NAME", "stage": 3, "principles": ["P1", "P2"],
-      "text": "Every identifier uses only ASCII letters, digits and `_`. A `$` or a non-ASCII character in an identifier fails.",
+      "text": "Every identifier uses only ASCII letters, digits and `_`. A `$` or a non-ASCII character in an identifier fails. Every identifier token is judged, a use as well as a declaration, and each offending token is a finding. A non-ASCII character in code, outside a comment or a literal, is part of an identifier, so it fails here and not under STRUCT-001 (a C1 control character, U+0080 to U+009F, is the exception: it is a parse error). A Unicode escape in an identifier is judged as the character it stands for.",
       "why": "Which characters are letters depends on the Unicode data of the running tool, so a non-ASCII identifier could give another verdict on another interpreter. Look-alike letters also hide what a name is.",
       "fix": "Rename using ASCII letters and digits.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-NAME-009", "family": "NAME", "stage": 3, "principles": ["P3"],
-      "text": "No single-letter name, except: `i`, `j` and `k` as counters declared in a `for` header, `e` as a catch parameter, a type variable, and a lambda parameter.",
+      "text": "No declared name is a single letter, so a method, a type, an enum constant and a label are judged as well as a variable, a parameter and a field. A use of a name is not judged. Except: `i`, `j` and `k` as counters declared in the header of a basic `for` (not in an enhanced `for`, and not anywhere else), `e` as a catch parameter, a type variable, and a lambda parameter.",
       "why": "A one-letter name says nothing, and `l`, `O` and `I` look like digits.",
       "fix": "Use a name that says what the value is.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-NAME-010", "family": "NAME", "stage": 3, "principles": ["P1", "P4"],
-      "text": "The top-level type of a test ends in `Test`, `Tests` or `IT`.",
+      "text": "The first top-level type of a test ends in `Test`, `Tests` or `IT`. Only the first top-level type is judged.",
       "why": "Test runners and build tools find tests by name, so a test with another name may silently never run.",
       "fix": "Rename the class, and the file with it, to end in `Test`.",
       "profiles": ["T"]
     },
     {
       "id": "JAV-NAME-011", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
-      "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters that returns a value (its return type is not `void`), so that only a `void` method and a method with parameters are judged; a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`.",
+      "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). A name that does not start with a lower-case letter has an empty first word, which is not a verb, so it is a finding. Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters that returns a value (its return type is not `void`), so that only a `void` method and a method with parameters are judged; a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`.",
       "why": "A method does something, so a name that starts with a verb says what, and a reader can tell a method from a field or a type at a glance. This is a house rule. The Java Language Specification (6.1) says method names should be verbs or verb phrases, the Java Tutorials say the same as a convention, and the Google guide says they are typically verbs. None of them makes it mandatory, and the compiler accepts any identifier: the standard hardens that \"should\" into a \"must\" so that one style holds across the code. A method with no parameters that returns a value is not judged, because it is named for what it returns (`name()`, `value()`): noun-named accessors of that kind were a large part of the plain-noun hits of the first proxy test. The verb list is a proxy: it cannot tell a good verb from a poor one.",
       "fix": "Rename the method to start with a verb that says what it does: `setAccount(Account account)`, not `account(Account account)`; `addItem(Item item)`, not `item(Item item)`.",
       "profiles": ["A", "L"]
@@ -255,21 +255,21 @@
     },
     {
       "id": "JAV-IMP-002", "family": "IMP", "stage": 3, "principles": ["P3", "P5"],
-      "text": "No unused import. An import is used if its simple name appears as an identifier outside the import lines, or in a Javadoc `{@link}`, `{@linkplain}`, `@see`, `@throws` or `@exception`.",
+      "text": "No unused import. An import is used if its simple name appears as an identifier outside the import lines, or in a Javadoc `{@link}`, `{@linkplain}`, `@see`, `@throws` or `@exception`. A wildcard import is not judged here (IMP-001 bans it).",
       "why": "An unused import misleads a reader about what the file depends on.",
       "fix": "Delete the import.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-IMP-003", "family": "IMP", "stage": 3, "principles": ["P3", "P5"],
-      "text": "No redundant import: a repeated import, a single-type import of a top-level type of `java.lang`, or an import of a type of the file's own package.",
+      "text": "No redundant import: a repeated import (each copy after the first is a finding), a single-type import of a top-level type of `java.lang`, or an import of a top-level type of the file's own package. Not judged here: an import of a nested type of the own package, a static import of a member of the own package, and a wildcard import of the own package (IMP-001 bans it).",
       "why": "These imports change nothing, and suggest the file needs them.",
       "fix": "Delete the import.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-IMP-004", "family": "IMP", "stage": 3, "principles": ["P3", "P4"],
-      "text": "Imports are in two blocks, all other imports first and then all static imports, with one blank line between the blocks and none inside one. Each block is sorted in ASCII order of the full name.",
+      "text": "Imports are in two blocks, all other imports first and then all static imports, with one blank line between the blocks and none inside one. Each block is sorted in ASCII order of the full name. A comment line between two imports is allowed inside a block, and it is not the blank line between the blocks.",
       "why": "One order means a reader knows where to look for an import, and diffs do not shuffle them.",
       "fix": "Sort the imports into the two blocks. The order of google-java-format differs (it puts the static imports first), so sort them by hand.",
       "profiles": ["A", "L", "T"]
@@ -291,14 +291,14 @@
     },
     {
       "id": "JAV-TYPE-002", "family": "TYPE", "stage": 4, "principles": ["P2", "P1"],
-      "text": "No raw type: a JDK generic type (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `Iterable`, `Iterator`, `Optional`, `Comparable`, `Comparator`, `Class`, `ArrayList`, `HashMap`, `HashSet`) is written with type arguments, or `<?>`, in a declaration, a `new`, an `extends` or an `implements`. A raw type nested in a type argument (`List<List>`) and a raw type used as an array element type (`List[]`) are judged as well. The name must be a JDK name (Definitions). `instanceof`, class literals, a cast, and a name used as a qualifier (`Map.Entry`) are not judged.",
+      "text": "No raw type: a JDK generic type (`Collection`, `List`, `Set`, `Map`, `Queue`, `Deque`, `Iterable`, `Iterator`, `Optional`, `Comparable`, `Comparator`, `Class`, `ArrayList`, `HashMap`, `HashSet`) is written with type arguments, or `<?>`, in a declaration, a `new`, an `extends` or an `implements`. A raw type nested in a type argument (`List<List>`) and a raw type used as an array element type (`List[]`) are judged as well. The name must be a JDK name (Definitions). `instanceof`, class literals, a cast, a type pattern, a record pattern, a method reference and a name used as a qualifier (`Map.Entry`) are not judged.",
       "why": "A raw type switches off the compiler's type checks for every use of the value, and a wrong element type fails at run time.",
       "fix": "Add the type arguments, or `<?>` where any element is acceptable.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-TYPE-003", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A `new` expression that initialises a variable or field declared with type arguments has no explicit type arguments of its own, whatever they are: `new ArrayList<String>()` for a declared `List<String>` is `new ArrayList<>()`. A `new` of an anonymous class is not judged, and nor is a `new` in a plain assignment (`list = new ArrayList<String>();`), which is not an initialiser.",
+      "text": "A `new` expression that initialises a variable, a field or a resource (a variable declared in the header of a try-with-resources) declared with type arguments has no explicit type arguments of its own, whatever they are: `new ArrayList<String>()` for a declared `List<String>` is `new ArrayList<>()`. A `new` of an anonymous class is not judged, and nor is a `new` in a plain assignment (`list = new ArrayList<String>();`), which is not an initialiser.",
       "why": "Repeated type arguments are noise that can drift from the declaration.",
       "fix": "Write the diamond, `<>`.",
       "profiles": ["A", "L", "T"]

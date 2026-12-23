@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Standard text amended (23 December 2026, Q139 to Q141), before any release: IMP-002 to IMP-004 (wildcards, repeated and own-package imports, order and comment lines), TYPE-002 and TYPE-003 (patterns and method references; resources), NAME-007 to NAME-011 (class-style type variables, every identifier token, every declared name, first top-level type, empty first word). The NAME-008 exception for C1 control characters waits for Jon's confirmation (Q142).
+
 - Added FUNC-001 to FUNC-003 (cyclomatic complexity of 8 at most; 40 lines at most; 5 parameters at most), in `rules/methods.py`.
 
 - Standard text amended (23 December 2026, Q133, Q134, Q136), before any release: TYPE-001 judges an array by its element type; FUNC-004 and FUNC-005 judge methods only; the formatter section recommends the option that skips import sorting.
