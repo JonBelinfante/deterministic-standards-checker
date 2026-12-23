@@ -284,7 +284,7 @@
 
     {
       "id": "JAV-TYPE-001", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
-      "text": "The declared type of a field, parameter, return value or record component is not a concrete JDK collection: `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet` or `TreeSet`. The name must be a JDK name from `java.util` (Definitions). Only the outer declared type is judged: a concrete collection inside a type argument (`List<ArrayList<String>>`) is not.",
+      "text": "The declared type of a field, parameter, return value or record component is not a concrete JDK collection: `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet` or `TreeSet`. The name must be a JDK name from `java.util` (Definitions). An array is judged by its element type, as TYPE-002 does, so `ArrayList<String>[] f` is a finding. A concrete collection inside a type argument (`List<ArrayList<String>>`) is not judged.",
       "why": "A declared type that names an implementation ties every caller to it, and hides which behaviour the code depends on.",
       "fix": "Declare the interface and create the object with `new ArrayList<>()` and so on: `List`, `Map` or `Set`; `NavigableMap` or `NavigableSet` for the tree types; `SequencedSet` or `SequencedMap` (Java 21) for the linked hash types where the order matters.",
       "profiles": ["A", "L", "T"]
@@ -334,14 +334,14 @@
     },
     {
       "id": "JAV-FUNC-004", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "No more than 3 control statements are nested one inside another in a method: `if`, `for`, `while`, `do`, `switch`, `try` and `synchronized` count, and an `else if` is not a new level. A lambda body continues the count of its method. A method of a class declared inside it (a local class, an anonymous class, or a local record, enum or interface) starts again at 0, and each such class is counted on its own.",
+      "text": "No more than 3 control statements are nested one inside another in a method: `if`, `for`, `while`, `do`, `switch`, `try` and `synchronized` count, and an `else if` is not a new level. A lambda body continues the count of its method. A method of a class declared inside it (a local class, an anonymous class, or a local record, enum or interface) starts again at 0, and each such class is counted on its own. The rule judges methods only, not constructors, compact constructors or initialiser blocks.",
       "why": "Deeply nested code needs the reader to remember every condition above it.",
       "fix": "Return early, or move the inner block into its own method.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-FUNC-005", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A method has at most 4 `return` statements. The returns of its lambdas and of classes declared inside it are not counted. A method named `equals` or `compareTo` is exempt.",
+      "text": "A method has at most 4 `return` statements. The returns of its lambdas and of classes declared inside it are not counted. A method named `equals` or `compareTo` is exempt. The rule judges methods only, not constructors, compact constructors or initialiser blocks.",
       "why": "Many exits make it hard to see what a method gives back and when.",
       "fix": "Replace a chain of returns with a `switch` expression, or split the method.",
       "profiles": ["A", "L", "T"]
