@@ -13,6 +13,8 @@
 13	A new that is a return value or an argument initialises no variable, so it is not judged.	argument_and_return	field_repeated
 14	Once per fault: each repeating new is a finding.	diamond	two_repeats
 15	Two declarators of one declaration, each repeating, give two findings.	diamond	two_declarators
-16	The rule applies to a test file.	diamond	test_kind
-17	A file with no valid kind line is judged too.	diamond	no_kind_line
-18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_repeated
+16	A resource declared with type arguments and a new that repeats them fails, at the new; the diamond passes.	resource_diamond	resource_repeated
+17	A resource that names an existing variable, as try (r), has no new to judge.	resource_existing_variable	resource_repeated
+18	The rule applies to a test file.	diamond	test_kind
+19	A file with no valid kind line is judged too.	diamond	no_kind_line
+20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_repeated

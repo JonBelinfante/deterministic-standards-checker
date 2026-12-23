@@ -6,8 +6,9 @@ arguments (and without `<?>`) in a declaration, a `new`, an `extends` or an
 `implements`, is a finding, at the first token of the type name (a
 qualified name starts at its first part), once for each fault. The name
 must be a JDK name. A raw type nested in a type argument or used as an
-array element type is judged as well. `instanceof`, class literals, a cast
-and a name used as a qualifier are not judged.
+array element type is judged as well. `instanceof`, class literals, a cast,
+a type pattern, a record pattern, a method reference and a name used as a
+qualifier are not judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -339,6 +340,40 @@ CLAUSES = [
         "Once per fault: two raw types on one line are two findings.",
         TYPE_ARGUMENTS,
         "two_raw_one_line",
+    ),
+    (
+        TYPE_002,
+        0,
+        (
+            "A two-part name whose first part is an imported JDK name, "
+            "as List.ArrayList, is not judged."
+        ),
+        "qualified_by_jdk_name",
+        "field_raw_array_list",
+    ),
+    (
+        TYPE_002,
+        0,
+        (
+            "A raw type in a type pattern, after instanceof or in a "
+            "case label, is not judged."
+        ),
+        "type_pattern_raw",
+        "type_pattern_beside_raw_field",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A raw type in a record pattern is not judged.",
+        "record_pattern_raw",
+        "record_pattern_beside_raw_field",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A method reference such as ArrayList::new is not judged.",
+        "method_reference_raw",
+        "method_reference_beside_raw_field",
     ),
     (
         TYPE_002,

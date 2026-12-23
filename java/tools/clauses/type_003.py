@@ -5,7 +5,8 @@ A `new` expression that initialises a variable or a field declared with
 type arguments, and writes explicit type arguments of its own whatever they
 are, is a finding, at the `new` keyword, once for each fault. The rule does
 not name JDK types, so any class counts. A new of an anonymous class and a
-new in a plain assignment are not judged.
+new in a plain assignment are not judged. A resource of a
+try-with-resources that declares a variable is judged like a field.
 """
 
 __all__ = ["CLAUSES"]
@@ -138,6 +139,26 @@ CLAUSES = [
         ),
         DIAMOND,
         "two_declarators",
+    ),
+    (
+        TYPE_003,
+        0,
+        (
+            "A resource declared with type arguments and a new that "
+            "repeats them fails, at the new; the diamond passes."
+        ),
+        "resource_diamond",
+        "resource_repeated",
+    ),
+    (
+        TYPE_003,
+        0,
+        (
+            "A resource that names an existing variable, as try (r), "
+            "has no new to judge."
+        ),
+        "resource_existing_variable",
+        "resource_repeated",
     ),
     (
         TYPE_003,

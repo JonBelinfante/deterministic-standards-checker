@@ -41,6 +41,10 @@
 41	A class literal is not judged.	class_literal	field_raw_class
 42	A static call on a generic type is not a declaration.	static_call	field_raw_list
 43	Once per fault: two raw types on one line are two findings.	type_arguments	two_raw_one_line
-44	The rule applies to a test file.	type_arguments	test_kind
-45	A file with no valid kind line is judged too.	type_arguments	no_kind_line
-46	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_raw_list
+44	A two-part name whose first part is an imported JDK name, as List.ArrayList, is not judged.	qualified_by_jdk_name	field_raw_array_list
+45	A raw type in a type pattern, after instanceof or in a case label, is not judged.	type_pattern_raw	type_pattern_beside_raw_field
+46	A raw type in a record pattern is not judged.	record_pattern_raw	record_pattern_beside_raw_field
+47	A method reference such as ArrayList::new is not judged.	method_reference_raw	method_reference_beside_raw_field
+48	The rule applies to a test file.	type_arguments	test_kind
+49	A file with no valid kind line is judged too.	type_arguments	no_kind_line
+50	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_raw_list

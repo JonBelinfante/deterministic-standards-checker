@@ -235,6 +235,16 @@ CLAUSES = [
     (
         TYPE_001,
         0,
+        (
+            "A two-part name whose first part is an imported JDK name, "
+            "as List.ArrayList, is not judged."
+        ),
+        "qualified_by_jdk_name",
+        FIELD_ARRAY_LIST,
+    ),
+    (
+        TYPE_001,
+        0,
         "The rule applies to a test file.",
         INTERFACE_FIELD,
         "test_kind",

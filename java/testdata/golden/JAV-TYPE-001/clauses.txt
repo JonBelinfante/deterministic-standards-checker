@@ -26,6 +26,7 @@
 26	A java.util collection that is not one of the eight is not judged.	not_on_the_list	field_array_list
 27	Once per fault: each concrete declared type is a finding.	interface_field	two_faults
 28	A return type and a parameter on one line are two findings.	interface_field	return_and_parameter
-29	The rule applies to a test file.	interface_field	test_kind
-30	A file with no valid kind line is judged too.	interface_field	no_kind_line
-31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_array_list
+29	A two-part name whose first part is an imported JDK name, as List.ArrayList, is not judged.	qualified_by_jdk_name	field_array_list
+30	The rule applies to a test file.	interface_field	test_kind
+31	A file with no valid kind line is judged too.	interface_field	no_kind_line
+32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_array_list
