@@ -140,4 +140,8 @@ None yet.
 - Q82 (Jon, 23 December 2026): LAY-006 control characters are C0 (U+0000 to U+001F), DEL (U+007F) and C1 (U+0080 to U+009F), other than LF, CR and tab. P-1 `decode` already does this. The lexer (P-3) must decide how C1 characters reach identifiers (decision 013: code points from U+0080 up are identifier characters, NAME-008 reports them).
 - Q83 (Jon, 23 December 2026): a --config value must be a whole number of at least 1; 0 is refused. Decision 010 reworded.
 - Q84 (Jon, 23 December 2026): a C1 character (U+0080 to U+009F) outside a comment or literal is the parse error control (STRUCT-001 alone). Decision 013 reworded to U+00A0.
-- Pending readings to put to Jon, one at a time (recommend the built behaviour for each): F-3 NAME-002 (run of underscores separates), NAME-011 (first word ends at ASCII capital or digit only), NAME-009 (single letter is ASCII only); P-3 64-character limit on numeric literals only; form feed is white space in the lexer.
+- Q85 (Jon, 23 December 2026): the 64-character literal limit (STRUCT-001) applies to numeric literals only.
+- Q86 (Jon): a form feed is white space in the lexer; LAY-006 still reports it. Other C0, DEL and C1 characters outside comments and literals are the parse error control.
+- Q87 (Jon): NAME-002, one or more underscores separate parts of a test name; a leading or trailing underscore fails.
+- Q88 (Jon): NAME-011 first word ends only at an ASCII capital or digit.
+- Q89 (Jon): NAME-009 single letter is ASCII a-z or A-Z only.
