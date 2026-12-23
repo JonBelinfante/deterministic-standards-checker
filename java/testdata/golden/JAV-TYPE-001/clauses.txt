@@ -1,0 +1,26 @@
+1	A field declared as ArrayList fails, at the type name.	interface_field	field_array_list
+2	A field declared as LinkedList fails.	interface_field	field_linked_list
+3	A field declared as HashMap fails.	interface_field	field_hash_map
+4	A field declared as LinkedHashMap fails.	interface_field	field_linked_hash_map
+5	A field declared as TreeMap fails.	interface_field	field_tree_map
+6	A field declared as HashSet fails.	interface_field	field_hash_set
+7	A field declared as LinkedHashSet fails.	interface_field	field_linked_hash_set
+8	A field declared as TreeSet fails.	interface_field	field_tree_set
+9	A method parameter of a concrete collection type fails.	interface_parameter	parameter_hash_map
+10	A constructor parameter of a concrete collection type fails.	interface_parameter	constructor_parameter
+11	A return type of a concrete collection type fails.	interface_return	return_tree_map
+12	A record component of a concrete collection type fails.	interface_component	component_hash_set
+13	The field of a nested type is judged too.	interface_field	nested_field
+14	A local variable is not a field, parameter, return value or record component, so it is not judged.	local_concrete	field_array_list
+15	A raw concrete collection type is still a concrete collection.	interface_field	raw_array_list
+16	A fully qualified java.util name fails, at its first part.	interface_field	qualified_array_list
+17	An annotation or a modifier before the type does not move the finding from the type name.	interface_field	modifier_before_type
+18	A simple name that is not imported is not a JDK name.	no_import	field_array_list
+19	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_array_list
+20	A name imported or written in full from another package is not a JDK name.	other_package	field_array_list
+21	A java.util collection that is not one of the eight is not judged.	not_on_the_list	field_array_list
+22	Once per fault: each concrete declared type is a finding.	interface_field	two_faults
+23	A return type and a parameter on one line are two findings.	interface_field	return_and_parameter
+24	The rule applies to a test file.	interface_field	test_kind
+25	A file with no valid kind line is judged too.	interface_field	no_kind_line
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_array_list

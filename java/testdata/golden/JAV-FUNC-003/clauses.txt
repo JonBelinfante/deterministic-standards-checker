@@ -1,0 +1,14 @@
+1	A method with 5 parameters passes; one with 6 fails, at its name token.	five_parameters	six_parameters
+2	A constructor is judged like a method, at its name token.	constructor_five_parameters	constructor_six_parameters
+3	A varargs parameter counts as one parameter.	varargs_counts_once	varargs_makes_six
+4	Commas inside type arguments and annotation arguments separate no parameters, and `final`, annotations and array types do not change the count; the finding is at the name token, not at the first line of the list.	decorated_parameters_at_5	decorated_parameters_at_6
+5	A record's components are not parameters.	record_components_not_parameters	six_parameters
+6	The type parameters of a method are not parameters.	type_parameters_not_counted	six_parameters
+7	The parameters of a lambda are not parameters of a method.	lambda_parameters_not_counted	six_parameters
+8	A method without a body, in an interface, is judged too.	five_parameters	interface_method_six_parameters
+9	Once for each method: a method with 9 parameters gives one finding.	five_parameters	nine_parameters
+10	Each method over the limit gives its own finding.	five_parameters	two_methods_six_parameters
+11	A file of kind application is judged.	five_parameters	application_kind_six_parameters
+12	A file of kind test is judged.	five_parameters	test_kind_six_parameters
+13	A file with no valid kind line is judged too.	five_parameters	no_kind_line_six_parameters
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	six_parameters

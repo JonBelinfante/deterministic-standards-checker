@@ -1,0 +1,14 @@
+1	Brackets after the name of a field fail, at the opening bracket.	brackets_on_type	field_after_name
+2	Brackets after the name of a parameter fail.	parameter_on_type	parameter_after_name
+3	Brackets after the name of a local variable fail.	local_on_type	local_after_name
+4	Brackets after the name of the parameter of main fail.	main_on_type	main_after_name
+5	Brackets after the name of a for-each variable fail.	foreach_on_type	foreach_after_name
+6	Brackets on the type and again after the name fail, at the bracket after the name.	mixed_on_type	mixed_form
+7	The `...` of a varargs parameter has no brackets to judge.	varargs	parameter_after_name
+8	The brackets of an array creation and of an element access are not judged.	creation_and_access	local_after_name
+9	Brackets inside a type argument, a class literal or a cast are on a type and are not judged.	array_inside_type	field_after_name
+10	Each declarator with brackets after its name is a finding, at its own opening bracket.	brackets_on_type	two_declarators
+11	Once per fault: two fields with brackets after the name are two findings.	brackets_on_type	two_faults
+12	The rule applies to a test file.	brackets_on_type	test_kind
+13	A file with no valid kind line is judged too.	brackets_on_type	no_kind_line
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_after_name
