@@ -218,3 +218,4 @@ None yet.
 
 - **Q137:** FUNC-002 counts the lines of a class declared inside a method in that method (no text change). A record constructor with the component types but other names is not canonical; no sample.
 - **Q138:** (1) the parser accepts brackets after a for-each variable name (`for (String row[] : rows)`); `for (int x[] : a) ;` leaves `test_for_refused` in `test_syntax_grammar_statements.py`; TYPE-004 judges it. (2) TYPE-002 judges a raw `new List[3]`. (3) TYPE-003 judges a try-with-resources variable that repeats its type arguments.
+- FUNC-A (FUNC-001 to 003) frozen 23 Dec after Q131/Q137: 2064704e65381d9b91bb185a2d1eeca69460b57dc50d0b3145fe6f05f1f4e1e3
