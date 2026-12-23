@@ -41,7 +41,7 @@ class Source:
 
     @property
     def text(self) -> str:
-        """The text, with LF line endings.
+        """The text, with its line endings as they are.
 
         Empty when not valid UTF-8.
 
@@ -55,10 +55,22 @@ class Source:
     def lines(self) -> tuple[str, ...]:
         """The lines of the text, without line endings.
 
+        Lines end at CR, LF and CR LF (Java decision 013). The table of
+        lines is made by `syntax/decode.py` alone. A text that ends with
+        a line end has no empty last line.
+
         Returns:
             The lines, in order.
         """
-        found = self.text.split("\n")
+        text = self.text
+        table = self.parsed.decoded.lines
+        if not self.parsed.decoded.valid:
+            return ()
+        starts = table.starts + (len(text) + len(table.ends[-1]),)
+        found = [
+            text[start:following - len(end)]
+            for start, following, end in zip(starts, starts[1:], table.ends)
+        ]
         if found[-1] == "":
             found.pop()
         return tuple(found)
@@ -155,7 +167,8 @@ def load(
         if path not in found:
             limit = deadline_factory() if deadline_factory else None
             data = read(name, target)
-            found[path] = Source(path, data, parse.parse(data))
+            poll = limit.check if limit else None
+            found[path] = Source(path, data, parse.parse(data, poll))
             if limit:
                 limit.check(path)
     order = sorted(found, key=lambda path: path.encode("utf-8"))
