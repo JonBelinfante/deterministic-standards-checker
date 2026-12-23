@@ -145,3 +145,5 @@ None yet.
 - Q87 (Jon): NAME-002, one or more underscores separate parts of a test name; a leading or trailing underscore fails.
 - Q88 (Jon): NAME-011 first word ends only at an ASCII capital or digit.
 - Q89 (Jon): NAME-009 single letter is ASCII a-z or A-Z only.
+- Q90 (Jon, 23 December 2026): IDIOM-002 and IDIOM-003 colon switches are strict: an assigning arm needs a final unlabelled break unless it is the last arm; an empty (fall-through) arm or a return or throw arm with break is not uniform. As built in F-10.
+- Open readings, built as the recommendation, still to put to Jon: F-5 accessor (getX, isX, setX needs an ASCII capital or digit after the prefix and more text; CLS-001); F-6 FUNC-004 (only a switch statement is a nesting level, not a switch expression); P-5 nesting boundary (100 levels read, the 101st refused, decision 008 wording).
