@@ -25,6 +25,7 @@ SHORTEST_NEWLINE = 4  # the quotes around the two characters of the escape
 _PREFIX_LETTERS = ("x", "X", "b", "B")
 BACKSLASH = chr(92)
 _BLANK = " \t\f"
+_MARKERS = ("/**", "//", "*")
 _SCHEME = LETTERS | DIGITS | frozenset("+-.")
 
 
@@ -98,20 +99,37 @@ def _is_scheme(word: str) -> bool:
     )
 
 
+def _after_marker(word: str) -> str:
+    """Drop one comment marker, and the blanks after it.
+
+    Args:
+        word: A line with no blank at either end.
+
+    Returns:
+        The word without its marker, or the word itself.
+    """
+    for marker in _MARKERS:
+        if word.startswith(marker):
+            return word[len(marker):].strip(_BLANK)
+    return word
+
+
 def is_only_url(line: str) -> bool:
     """Say whether the only content of a line is a URL.
 
     A URL is a scheme of letters, digits, `+`, `-` and `.` that starts
     with a letter, then `://`, then at least one more character, with no
-    blank inside. Space, tab and form feed around it do not count.
+    blank inside. Blanks around it do not count, and neither does one
+    comment marker (`/**`, `//` or `*`) before it.
 
     Args:
         line: One line, with no line terminator.
 
     Returns:
-        True when nothing but blanks and one URL is on the line.
+        True when nothing but blanks, at most one marker and one URL is
+        on the line.
     """
-    word = line.strip(_BLANK)
+    word = _after_marker(line.strip(_BLANK))
     scheme, divider, rest = word.partition("://")
     return bool(divider) and _is_scheme(scheme) and bool(rest) and not any(
         char in _BLANK for char in rest
