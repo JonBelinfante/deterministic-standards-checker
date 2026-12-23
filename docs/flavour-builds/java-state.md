@@ -159,4 +159,6 @@ None yet.
 - Q100 (Jon, yes): an underscore ends the first word of a method name for NAME-011 (so calculate_total has first word calculate). NAME-011 text and javacheck/names.py first_word to be amended; this widens Q88.
 - K-1 to K-8 done: corpus complete, 182 whole files, corpus_lint passes.
 - P-13 (23 December 2026): make py-real on the 1,332 proxy files: 1,332 parsed, 0 failed, 0 skipped, in 4 seconds. The held-back files were not touched.
-- Open for Jon: Q101 (recursion margin: lower the nesting limit to about 80, or fix the recursion limit at the entry point); STRUCT-002 position per form (kept as built); a syntax error plus a newer form is reported as newer (kept as built).
+- Q101 (Jon, 23 December 2026): the nesting limit is 64 (65th level refused), with a switch at two levels and an anonymous class body at three; margin checked with the caller 300 frames deep on 3.12, 3.13, 3.14. Decision 008 rewritten.
+- Q102 (Jon): DOC-005 declarations are package, type (also local), method, constructor, compact constructor, field and enum constant; a Javadoc before an initialiser, import, parameter, record component or local variable is dangling. As built in F-8.
+- Open for Jon: STRUCT-002 position per form (built as the fault's own token; recommend keep); a syntax error plus a newer form is reported as newer (recommend keep); F-8 Javadoc attach (last Javadoc attaches, earlier ones dangle) and first sentence (ends at a period then blank, or the first block tag; recommend keep both).

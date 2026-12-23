@@ -391,7 +391,7 @@ class Limits(unittest.TestCase):
         return open_text * count + inner + close_text * count
 
     def test_lambdas_at_the_limit(self):
-        for count, ok in ((100, True), (101, False)):
+        for count, ok in ((64, True), (65, False)):
             text = "x -> " * (count - 1) + "x -> 1"
             with self.subTest(count=count):
                 if ok:
@@ -400,11 +400,11 @@ class Limits(unittest.TestCase):
                     refused(self, text, kind="nesting")
 
     def test_bracketed_lambdas_at_the_limit(self):
-        read("(a) -> " * 100 + "1")
-        refused(self, "(a) -> " * 101 + "1", kind="nesting")
+        read("(a) -> " * 64 + "1")
+        refused(self, "(a) -> " * 65 + "1", kind="nesting")
 
     def test_switches_cost_two_levels_each(self):
-        for count, ok in ((50, True), (51, False)):
+        for count, ok in ((32, True), (33, False)):
             text = "switch (x) { default -> " * count + "1" + "; }" * count
             with self.subTest(count=count):
                 if ok:
@@ -413,8 +413,8 @@ class Limits(unittest.TestCase):
                     refused(self, text, kind="nesting")
 
     def test_record_patterns_at_the_limit(self):
-        read("P(" * 100 + "int a" + ")" * 100, "parse_pattern")
-        refused(self, "P(" * 101 + "int a" + ")" * 101, "parse_pattern", "nesting")
+        read("P(" * 64 + "int a" + ")" * 64, "parse_pattern")
+        refused(self, "P(" * 65 + "int a" + ")" * 65, "parse_pattern", "nesting")
 
     def test_a_flat_run_of_cases_and_parameters(self):
         found = read("switch (x) {" + " case 1 -> 1;" * 3000 + " }")

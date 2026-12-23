@@ -539,7 +539,7 @@ class Spans(unittest.TestCase):
 
 class Limits(unittest.TestCase):
     def test_blocks(self):
-        for count, ok in ((100, True), (101, False)):
+        for count, ok in ((64, True), (65, False)):
             text = "{" * count + "}" * count
             with self.subTest(count=count):
                 if ok:
@@ -549,7 +549,7 @@ class Limits(unittest.TestCase):
 
     def test_bodies_without_braces(self):
         for opener in ("if (a) ", "while (a) ", "for (;;) ", "do ", "x: ", "synchronized (a) { "):
-            for count, ok in ((100, True), (101, False)):
+            for count, ok in ((64, True), (65, False)):
                 tail = " while (a);" if opener == "do " else ""
                 text = opener * count + "i++;" + tail * count
                 if opener.startswith("synchronized"):
@@ -568,7 +568,7 @@ class Limits(unittest.TestCase):
         self.assertIsInstance(read(text), tree.Block)
 
     def test_a_header_adds_a_level_of_its_own(self):
-        deep = "(" * 99 + "a" + ")" * 99
+        deep = "(" * 63 + "a" + ")" * 63
         read(f"if ({deep}) ;")
         refused(self, f"if (({deep})) ;", kind="nesting")
 
@@ -578,7 +578,7 @@ class Limits(unittest.TestCase):
         read("switch (a) {" + "case 1: b(); " * 3000 + "}")
 
     def test_a_deep_block_inside_deep_other_levels_does_not_overflow(self):
-        text = "{" * 50 + "if (a) " * 24 + "{ i++; }" + "}" * 50
+        text = "{" * 30 + "if (a) " * 20 + "{ i++; }" + "}" * 30
         read(text)
 
 

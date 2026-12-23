@@ -15,7 +15,7 @@ from typing import TypeVar
 
 from javacheck.syntax.tokens import Token
 
-NESTING_LIMIT = 100
+NESTING_LIMIT = 64
 POLL_EVERY = 64
 _WORD_KINDS = ("keyword", "op", "sep")
 _T = TypeVar("_T")

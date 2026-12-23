@@ -103,26 +103,26 @@ class Nesting(unittest.TestCase):
             return c.depth
         return c.nested(lambda: self.climb(c, levels - 1))
 
-    def test_the_limit_is_one_hundred(self):
-        self.assertEqual(NESTING_LIMIT, 100)
-        self.assertEqual(cursor("").limit, 100)
+    def test_the_limit_is_sixty_four(self):
+        self.assertEqual(NESTING_LIMIT, 64)
+        self.assertEqual(cursor("").limit, 64)
 
-    def test_one_hundred_levels_are_read(self):
+    def test_sixty_four_levels_are_read(self):
         c = cursor("")
-        self.assertEqual(self.climb(c, 100), 100)
+        self.assertEqual(self.climb(c, 64), 64)
 
-    def test_one_hundred_and_one_levels_are_refused(self):
+    def test_sixty_five_levels_are_refused(self):
         c = cursor("")
         with self.assertRaises(Refusal) as caught:
-            self.climb(c, 101)
+            self.climb(c, 65)
         self.assertEqual(caught.exception.kind, "nesting")
 
     def test_the_depth_comes_back_after_a_return_and_a_refusal(self):
         c = cursor("")
-        self.climb(c, 100)
+        self.climb(c, 64)
         self.assertEqual(c.depth, 0)
         with self.assertRaises(Refusal):
-            self.climb(c, 101)
+            self.climb(c, 65)
         self.assertEqual(c.depth, 0)
 
     def test_a_smaller_limit_is_kept(self):

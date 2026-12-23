@@ -384,7 +384,7 @@ A walking rule is applicable when one of its units is. A file with no method giv
 - **Findings** are at the positions of the standard's "How findings are reported": the name token of a declaration, the first token of a statement or expression, with the table of exceptions. Once per fault unless the standard says otherwise.
 - **Comments** are in the token stream's side list. `/** ... */` is Javadoc; `///` is an ordinary comment (standard decision B7).
 - **Numbers** are read with whole numbers only. A literal longer than 64 characters is a limit.
-- **Limits.** The checker's own: 100 levels of nesting (Java decision 008), a literal of 64 characters, and 5 seconds a file. A file past a structural limit fails STRUCT-001 at line 1, column 1.
+- **Limits.** The checker's own: 64 levels of nesting (Java decision 008), a literal of 64 characters, and 5 seconds a file. A file past a structural limit fails STRUCT-001 at line 1, column 1.
 - **A file named twice** is read and judged once.
 
 ## 6. The verdict

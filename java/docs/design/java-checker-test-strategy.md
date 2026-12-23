@@ -133,7 +133,7 @@ The real files are in `.agent/real-files/`, which git ignores, so they are never
 
 ## 8. Limits
 
-`tests/test_limits.py`: nesting at 100 and 101 levels (Java decision 008), on every interpreter; a 10,000-term string concatenation, a 5,000-branch `else if` chain and a 10,000-call member chain are parsed and judged; a literal of 64 and 65 characters; hostile inputs that would make a backtracking parser slow (thousands of nested `(` and `<`) end within the limit; a file of 20,000 lines is judged; a file that takes more than five seconds gives exit 3 and no verdict, with a clock the test controls.
+`tests/test_limits.py`: nesting at 64 and 65 levels (Java decision 008), on every interpreter; a 10,000-term string concatenation, a 5,000-branch `else if` chain and a 10,000-call member chain are parsed and judged; a literal of 64 and 65 characters; hostile inputs that would make a backtracking parser slow (thousands of nested `(` and `<`) end within the limit; a file of 20,000 lines is judged; a file that takes more than five seconds gives exit 3 and no verdict, with a clock the test controls.
 
 ## 9. Requirement mapping
 

@@ -107,7 +107,7 @@ class Newer(unittest.TestCase):
 
     def test_a_deep_refusal_is_not_taken_for_a_compact_file(self):
         with self.assertRaises(Refusal) as caught:
-            unit("void f() { " + "(" * 101 + "1" + ")" * 101 + "; }")
+            unit("void f() { " + "(" * 65 + "1" + ")" * 65 + "; }")
         self.assertEqual(caught.exception.kind, "nesting")
 
 
@@ -644,22 +644,22 @@ class Nesting(unittest.TestCase):
                 self.assertEqual(len(unit(text).types), 1)
 
     def test_the_limit_for_member_classes(self):
-        text = "class A { " * 100 + "}" * 100
+        text = "class A { " * 64 + "}" * 64
         self.assertEqual(len(unit(text).types), 1)
-        refused(self, "class A { " * 101 + "}" * 101, "nesting")
+        refused(self, "class A { " * 65 + "}" * 65, "nesting")
 
     def test_the_limit_for_enums(self):
-        text = "enum A { ; " + "class B { " * 99 + "}" * 99 + " }"
+        text = "enum A { ; " + "class B { " * 63 + "}" * 63 + " }"
         self.assertEqual(len(unit(text).types), 1)
-        refused(self, "enum A { ; " + "class B { " * 100 + "}" * 100 + " }", "nesting")
+        refused(self, "enum A { ; " + "class B { " * 64 + "}" * 64 + " }", "nesting")
 
     def test_a_constant_body_is_a_level_and_so_are_its_arguments(self):
-        refused(self, "enum A { B { " * 101 + "}" * 101 + " }", "nesting")
+        refused(self, "enum A { B { " * 65 + "}" * 65 + " }", "nesting")
 
     def test_a_method_body_adds_a_level(self):
-        text = "class A { void f() { " + "class B { void f() { " * 49 + "}  }" * 49 + " } }"
+        text = "class A { void f() { " + "class B { void f() { " * 31 + "}  }" * 31 + " } }"
         self.assertEqual(len(unit(text).types), 1)
-        text = "class A { void f() { " + "class B { void f() { " * 50 + "}  }" * 50 + " } }"
+        text = "class A { void f() { " + "class B { void f() { " * 32 + "}  }" * 32 + " } }"
         refused(self, text, "nesting")
 
     def test_an_anonymous_body_counts_as_three_levels(self):
@@ -671,10 +671,10 @@ class Nesting(unittest.TestCase):
         def field(depth):
             return "class X { Object o = " + "new A() { Object o = " * depth + "null;" + "}; " * depth + "}"
 
-        self.assertEqual(len(unit(method(24)).types), 1)
-        refused(self, method(25), "nesting")
-        self.assertEqual(len(unit(field(33)).types), 1)
-        refused(self, field(34), "nesting")
+        self.assertEqual(len(unit(method(15)).types), 1)
+        refused(self, method(16), "nesting")
+        self.assertEqual(len(unit(field(21)).types), 1)
+        refused(self, field(22), "nesting")
 
 
 class Random(unittest.TestCase):

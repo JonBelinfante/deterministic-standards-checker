@@ -148,7 +148,7 @@ class Switches(unittest.TestCase):
 
 
 class Nesting(unittest.TestCase):
-    """Each recursive form passes at 100 levels and is refused at 101."""
+    """Each recursive form passes at 64 levels and is refused at 65."""
 
     def forms(self):
         return {
@@ -166,7 +166,7 @@ class Nesting(unittest.TestCase):
             "type": lambda n: "(" + "A<" * n + "B" + ">" * n + ") x",
         }
 
-    def test_one_hundred_levels_pass(self):
+    def test_sixty_four_levels_pass(self):
         for name, make in self.forms().items():
             with self.subTest(form=name):
                 read(make(NESTING_LIMIT))
@@ -187,7 +187,7 @@ class Nesting(unittest.TestCase):
         found = read("a" + "<b" * 150)
         self.assertEqual(len(found.operands), 151)
 
-    def test_one_hundred_levels_pass_from_deep_in_the_stack(self):
+    def test_sixty_four_levels_pass_from_deep_in_the_stack(self):
         def descend(depth):
             if depth == 0:
                 return read("(" * NESTING_LIMIT + "x" + ")" * NESTING_LIMIT)
@@ -220,7 +220,7 @@ class Limits(unittest.TestCase):
 
     def test_tick_polls_the_deadline_in_a_long_scan(self):
         seen = []
-        lexed = lex("(" * 99 + "x" + ")" * 99)
+        lexed = lex("(" * 63 + "x" + ")" * 63)
         g = Grammar(lexed.tokens, poll=seen.append)
         g.parse_expression()
         self.assertTrue(seen)

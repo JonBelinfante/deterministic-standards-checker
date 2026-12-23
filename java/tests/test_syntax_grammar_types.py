@@ -159,16 +159,16 @@ class Annotations(unittest.TestCase):
     def test_the_element_value_refuses_a_missing_value(self):
         refused(self, "parse_element_value", "")
 
-    def test_one_hundred_levels_of_annotation_are_read(self):
-        text = "@A(" * 100 + "1" + ")" * 100
+    def test_sixty_four_levels_of_annotation_are_read(self):
+        text = "@A(" * 64 + "1" + ")" * 64
         self.assertEqual(read("parse_annotation", text).first, 0)
 
-    def test_one_hundred_and_one_levels_of_annotation_are_refused(self):
-        text = "@A(" * 101 + "1" + ")" * 101
+    def test_sixty_five_levels_of_annotation_are_refused(self):
+        text = "@A(" * 65 + "1" + ")" * 65
         refused(self, "parse_annotation", text, kind="nesting")
 
     def test_array_braces_count_as_levels(self):
-        for levels, ok in ((100, True), (101, False)):
+        for levels, ok in ((64, True), (65, False)):
             text = "{" * levels + "}" * levels
             with self.subTest(levels=levels):
                 if ok:
@@ -384,24 +384,24 @@ class Nesting(unittest.TestCase):
     def generic(levels):
         return "A<" * levels + "B" + ">" * levels
 
-    def test_one_hundred_levels_of_generics_are_read(self):
-        found = read("parse_type", self.generic(100))
-        self.assertEqual(found.last, 100 * 3)
+    def test_sixty_four_levels_of_generics_are_read(self):
+        found = read("parse_type", self.generic(64))
+        self.assertEqual(found.last, 64 * 3)
 
-    def test_one_hundred_and_one_levels_of_generics_are_refused(self):
-        refused(self, "parse_type", self.generic(101), kind="nesting")
+    def test_sixty_five_levels_of_generics_are_refused(self):
+        refused(self, "parse_type", self.generic(65), kind="nesting")
 
     def test_the_levels_are_the_same_in_type_parameters(self):
-        text = "<T extends " + self.generic(98) + ">"
+        text = "<T extends " + self.generic(62) + ">"
         self.assertEqual(len(read("parse_type_parameters", text)), 1)
-        refused(self, "parse_type_parameters", "<T extends " + self.generic(100) + ">", kind="nesting")
+        refused(self, "parse_type_parameters", "<T extends " + self.generic(64) + ">", kind="nesting")
 
     def test_levels_open_beside_each_other_are_not_added(self):
-        text = "A<" + ", ".join(self.generic(99) for _ in range(5)) + ">"
+        text = "A<" + ", ".join(self.generic(63) for _ in range(5)) + ">"
         self.assertEqual(len(read("parse_type", text).segments[0].arguments), 5)
 
     def test_speculation_keeps_the_refusal_of_nesting(self):
-        g = grammar(self.generic(101))
+        g = grammar(self.generic(65))
         with self.assertRaises(Refusal) as caught:
             g.speculate("t", g.parse_type)
         self.assertEqual(caught.exception.kind, "nesting")
