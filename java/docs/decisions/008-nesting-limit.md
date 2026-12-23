@@ -4,7 +4,7 @@ Status: **proposed with the design, 22 December 2026, for Jon. Not approved.**
 
 ## Decision
 
-The parser counts its own nesting: a block, a parenthesis, an argument list, a lambda, an anonymous or nested class, a generic argument list, an array initialiser and a conditional operand each add one level. A file that reaches **100 levels** fails STRUCT-001 at line 1, column 1, as a syntax error does. Binary expressions, `if` / `else if` chains and member chains (`a.b().c()`) are parsed in loops and add no level, so a long concatenation or a long chain is never refused.
+The parser counts its own nesting: a block, a parenthesis, an argument list, a lambda, an anonymous or nested class, a generic argument list, an array initialiser and a conditional operand each add one level. A file that nests **more than 100 levels** (the 101st level is refused) fails STRUCT-001 at line 1, column 1, as a syntax error does. Binary expressions, `if` / `else if` chains and member chains (`a.b().c()`) are parsed in loops and add no level, so a long concatenation or a long chain is never refused.
 
 The parser calls itself recursively and the interpreter's recursion limit differs between versions, so the limit is tested at 100 and 101 levels on 3.12, 3.13 and 3.14. If a supported interpreter cannot parse 100 levels within its own recursion limit, the number is lowered, never the interpreter's limit raised. No code calls `sys.setrecursionlimit`.
 
