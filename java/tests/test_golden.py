@@ -44,14 +44,15 @@ def judged_path(folder: Path, name: str) -> str:
         name: The file name of the sample.
 
     Returns:
-        The path in `paths.json` when it lists the sample, else the
-        file name.
+        The path in `paths.json` when it lists the sample's name
+        (the file name without its suffix, Java decision 011), else
+        the file name.
     """
     listing = folder / PATHS
     if not listing.is_file():
         return name
     found = json.loads(listing.read_text(encoding="utf-8"))
-    return found.get(name, name)
+    return found.get(Path(name).stem, name)
 
 
 def stray_files(golden: Path) -> list[str]:
@@ -177,11 +178,11 @@ class _Folder(unittest.TestCase):
 class ThePathOfASample(_Folder):
     def test_a_sample_not_listed_is_judged_under_its_own_name(self):
         self.assertEqual(judged_path(self.folder, "A.java"), "A.java")
-        self.put(PATHS, '{"B.java": "x/B.java"}')
+        self.put(PATHS, '{"B": "x/B.java"}')
         self.assertEqual(judged_path(self.folder, "A.java"), "A.java")
 
     def test_a_sample_listed_is_judged_under_its_path(self):
-        self.put(PATHS, '{"A.java": "com/example/orders/Order.java"}')
+        self.put(PATHS, '{"A": "com/example/orders/Order.java"}')
         self.assertEqual(
             judged_path(self.folder, "A.java"), "com/example/orders/Order.java"
         )
