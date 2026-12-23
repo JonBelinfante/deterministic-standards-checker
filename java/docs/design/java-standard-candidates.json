@@ -135,7 +135,7 @@
     },
     {
       "id": "JAV-LAY-005", "family": "LAY", "stage": 2, "principles": ["P3", "P4"],
-      "text": "No line is longer than 100 characters. A `package` or `import` line, a line inside a text block, and a line whose only content is a URL are exempt.",
+      "text": "No line is longer than 100 characters. A `package` or `import` line, a line inside a text block, and a line whose only content is a URL are exempt. A comment marker (`//`, `*` or `/**`), then optional blanks and one URL, counts as a line whose only content is a URL.",
       "why": "Long lines are cut off or wrapped by editors and review tools.",
       "fix": "Break the line at an operator or after a comma, as the formatter does.",
       "profiles": ["A", "L", "T"], "decidable": true,
