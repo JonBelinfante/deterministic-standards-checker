@@ -158,3 +158,5 @@ None yet.
 - Q99 (Jon, read as yes): an anonymous class body counts as three nesting levels; P-10 also turns RecursionError into the nesting error. Decision 008 reworded.
 - Q100 (Jon, yes): an underscore ends the first word of a method name for NAME-011 (so calculate_total has first word calculate). NAME-011 text and javacheck/names.py first_word to be amended; this widens Q88.
 - K-1 to K-8 done: corpus complete, 182 whole files, corpus_lint passes.
+- P-13 (23 December 2026): make py-real on the 1,332 proxy files: 1,332 parsed, 0 failed, 0 skipped, in 4 seconds. The held-back files were not touched.
+- Open for Jon: Q101 (recursion margin: lower the nesting limit to about 80, or fix the recursion limit at the entry point); STRUCT-002 position per form (kept as built); a syntax error plus a newer form is reported as newer (kept as built).
