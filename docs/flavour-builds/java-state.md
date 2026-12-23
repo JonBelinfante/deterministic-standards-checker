@@ -213,3 +213,8 @@ None yet.
 - **Q135:** FUNC-003's explicit canonical constructor is the JLS 8.10.4 meaning (types and names of the components, in order); kept as drafted.
 - **Q136:** the formatter section recommends google-java-format's option that skips import sorting (exact flag to be confirmed against the pinned source), so IMP-004 stays satisfied.
 - TYPE-A (TYPE-001 to 004) frozen 23 Dec after Q132/Q133: b9e070c2a0157c134ea57add8fe79402ddfb38587c85cb3a78b9514e52341189
+
+## Q137 and Q138 (Jon, 23 Dec: "agree to recommendation")
+
+- **Q137:** FUNC-002 counts the lines of a class declared inside a method in that method (no text change). A record constructor with the component types but other names is not canonical; no sample.
+- **Q138:** (1) the parser accepts brackets after a for-each variable name (`for (String row[] : rows)`); `for (int x[] : a) ;` leaves `test_for_refused` in `test_syntax_grammar_statements.py`; TYPE-004 judges it. (2) TYPE-002 judges a raw `new List[3]`. (3) TYPE-003 judges a try-with-resources variable that repeats its type arguments.
