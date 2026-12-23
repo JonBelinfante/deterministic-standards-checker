@@ -22,6 +22,7 @@ parameter list add none.
 
 __all__ = ["MemberGrammar"]
 
+from javacheck.syntax.cursor import Refusal
 from javacheck.syntax.grammar_statements import StatementGrammar
 from javacheck.syntax.tree import (
     Block,
@@ -219,8 +220,12 @@ class MemberGrammar(StatementGrammar):
         block inside the body is a plain statement, which the statement
         grammar has already refused.
         """
-        for index, statement in enumerate(body.statements):  # type: ignore[attr-defined]
+        statements = body.statements  # type: ignore[attr-defined]
+        for index, statement in enumerate(statements):
             if _is_constructor_call(statement) and not (may_start and index == 0):
+                if may_start:
+                    # A statement before `super(...)` is newer than Java 21.
+                    raise Refusal("newer", statements[0].first)
                 raise self.fail()
 
     # Methods and fields

@@ -7,7 +7,8 @@ error is a state in the result, never an exception. It reads no Unicode
 data: an identifier starts with "$", "_", an ASCII letter or any code
 point from U+00A0 up, and goes on with the same and ASCII digits (Java
 decision 013). A control character, which includes the C1 characters
-U+0080 to U+009F, is never part of a name: it is the error "control".
+U+0080 to U+009F, and a bidirectional-override character are never part
+of a name: they are the error "control". A form feed is white space.
 """
 
 __all__ = ["lex"]
@@ -28,10 +29,12 @@ from javacheck.syntax.tokens import (
 
 MAX_NUMBER = 64
 _SPACE = frozenset(" \t\x0c\r\n")
-_NAME = re.compile(
-    "[$_A-Za-z\u00a0-\U0010ffff][$_A-Za-z0-9\u00a0-\U0010ffff]*", re.ASCII
-)
-_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f]", re.ASCII)
+# U+00A0 up, except the bidirectional-override characters (U+202A to
+# U+202E and U+2066 to U+2069), which are the error "control" (Java
+# decision 005).
+_HIGH = "\u00a0-\u2029\u202f-\u2065\u206a-\U0010ffff"
+_NAME = re.compile(f"[$_A-Za-z{_HIGH}][$_A-Za-z0-9{_HIGH}]*", re.ASCII)
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", re.ASCII)
 _DIGIT = re.compile("[0-9]", re.ASCII)
 _LINE_END = re.compile("[\r\n]", re.ASCII)
 _GREATER = (">>>=", ">>=", ">=")

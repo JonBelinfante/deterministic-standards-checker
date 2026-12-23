@@ -69,12 +69,61 @@ class TheFile(unittest.TestCase):
     def test_what_is_refused(self):
         for text in ("package p", "package ;", "package p; package q;", "class A { } package p;",
                      "class A { } import a.B;", "import a.B", "import static;",
-                     "import a.*.B;", "import a.* ;;; class", "int x;", "module m { }",
-                     "open module m { }", "}", "{", "class", "class A", "@A", "@interface",
-                     "final;", "A b;", "void f() { }", "import a.B; package p;",
+                     "import a.*.B;", "import a.* ;;; class", "}", "{", "class", "class A", "@A", "@interface",
+                     "final;", "import a.B; package p;",
                      "class A { } }"):
             with self.subTest(text=text):
                 refused(self, text)
+
+
+class Newer(unittest.TestCase):
+    def test_a_method_or_field_at_the_top_is_a_compact_source_file(self):
+        for text in ("int x;", "A b;", "void f() { }", "static int f() { return 1; }",
+                     "package p; import a.B; void main() { }"):
+            with self.subTest(text=text):
+                with self.assertRaises(Refusal) as caught:
+                    unit(text)
+                self.assertEqual(caught.exception.kind, "newer")
+                self.assertEqual(caught.exception.at, 0 if "import" not in text else 8)
+
+    def test_the_first_token_is_where_it_starts(self):
+        with self.assertRaises(Refusal) as caught:
+            unit("class A { } public static void f() { }")
+        self.assertEqual((caught.exception.kind, caught.exception.at), ("newer", 4))
+
+    def test_other_things_at_the_top_are_a_syntax_error(self):
+        for text in ("{ }", "static { }", "A() { }", "int", "void f(", "A b c;"):
+            with self.subTest(text=text):
+                refused(self, text)
+
+    def test_import_module(self):
+        with self.assertRaises(Refusal) as caught:
+            unit("package p; import module java.base;")
+        self.assertEqual((caught.exception.kind, caught.exception.at), ("newer", 3))
+
+    def test_a_package_called_module_is_an_ordinary_import(self):
+        self.assertEqual(len(unit("import module.x.Y; import module.*; class A { }").imports), 2)
+        self.assertEqual(len(unit("import module;").imports), 1)
+
+    def test_a_deep_refusal_is_not_taken_for_a_compact_file(self):
+        with self.assertRaises(Refusal) as caught:
+            unit("void f() { " + "(" * 101 + "1" + ")" * 101 + "; }")
+        self.assertEqual(caught.exception.kind, "nesting")
+
+
+class Modules(unittest.TestCase):
+    def test_a_module_declaration_is_refused_by_what_it_says(self):
+        for text in ("module m { }", "open module m { }", "module a.b.c { requires x.y; }",
+                     "import a.B; @A module m { }", "@A open module m { }"):
+            with self.subTest(text=text):
+                refused(self, text, "module")
+
+    def test_what_looks_like_one_is_not(self):
+        for text in ("module m;", "module { }", "module m.{ }", "open { }", "module m n { }"):
+            with self.subTest(text=text):
+                with self.assertRaises(Refusal) as caught:
+                    unit(text)
+                self.assertNotEqual(caught.exception.kind, "module")
 
 
 class Modifiers(unittest.TestCase):
@@ -460,8 +509,38 @@ class Constructors(unittest.TestCase):
         self.assertIsInstance(member("A() { new B().super(1); }").body.statements[0].expression, tree.ConstructorCall)
 
     def test_an_explicit_call_only_comes_first(self):
-        for text in ("A() { f(); this(1); }", "A() { this(); super(); }", "void f() { this(); }",
-                     "void f() { super(); }", "{ this(); }", "static { super(); }"):
+        for text in ("void f() { this(); }", "void f() { super(); }", "{ this(); }",
+                     "static { super(); }"):
+            with self.subTest(text=text):
+                refused_member(self, text)
+
+    def test_a_statement_before_the_call_is_newer_than_java_21(self):
+        for text in ("A() { f(); this(1); }", "A() { this(); super(); }"):
+            with self.subTest(text=text):
+                g = grammar(f"A {text}")
+                g.advance()
+                with self.assertRaises(Refusal) as caught:
+                    g.parse_member(0, "class")
+                self.assertEqual(caught.exception.kind, "newer")
+                self.assertEqual(caught.exception.at, 5)
+
+    def test_a_call_with_type_arguments(self):
+        for text, qualifier in (("A() { <T>this(1); }", None), ("A() { <T, U>super(); }", None),
+                                ("A() { a.<T>super(1); }", "NameExpression"),
+                                ("A() { new B().<T>super(1); }", "ClassCreation")):
+            with self.subTest(text=text):
+                call = member(text).body.statements[0].expression
+                self.assertIsInstance(call, tree.ConstructorCall)
+                self.assertEqual(len(call.type_arguments), 2 if "U" in text else 1)
+                kind = None if call.qualifier is None else type(call.qualifier).__name__
+                self.assertEqual(kind, qualifier)
+
+    def test_a_call_without_type_arguments_has_none(self):
+        self.assertIsNone(member("A() { this(1); }").body.statements[0].expression.type_arguments)
+
+    def test_type_arguments_need_a_call(self):
+        for text in ("A() { <T>this; }", "A() { <T>f(); }", "A() { <T>super.f(); }", "A() { a.<T>super; }",
+                     "A() { <T>; }"):
             with self.subTest(text=text):
                 refused_member(self, text)
 
@@ -583,13 +662,19 @@ class Nesting(unittest.TestCase):
         text = "class A { void f() { " + "class B { void f() { " * 50 + "}  }" * 50 + " } }"
         refused(self, text, "nesting")
 
-    def test_anonymous_classes_read_to_a_depth_every_python_reaches(self):
-        # Measured on Python 3.12: 40 in a method and 54 in a field initialiser are read.
-        # 100 levels of anonymous classes do not fit the default recursion limit (a reading).
-        method = "class X { void f() { " + "new A() { void f() { " * 30 + "}  }; " * 30 + " } }"
-        self.assertEqual(len(unit(method).types), 1)
-        field = "class X { Object o = " + "new A() { Object o = " * 40 + "null;" + "}; " * 40 + "}"
-        self.assertEqual(len(unit(field).types), 1)
+    def test_an_anonymous_body_counts_as_three_levels(self):
+        # Java decision 008 (Q99): the class body, its block and the member in it.
+        # In a method: 2 levels of the outer class and method, then 4 for each anonymous class.
+        def method(depth):
+            return "class X { void f() { " + "new A() { void f() { " * depth + "}  }; " * depth + " } }"
+
+        def field(depth):
+            return "class X { Object o = " + "new A() { Object o = " * depth + "null;" + "}; " * depth + "}"
+
+        self.assertEqual(len(unit(method(24)).types), 1)
+        refused(self, method(25), "nesting")
+        self.assertEqual(len(unit(field(33)).types), 1)
+        refused(self, field(34), "nesting")
 
 
 class Random(unittest.TestCase):

@@ -25,18 +25,22 @@ class Refusal(Exception):
     """The tokens are not Java 21 as the grammar reads it.
 
     Attributes:
-        kind: A key of `errors.KINDS`: "syntax" or "nesting". Only
-            "syntax" may be undone by speculation.
+        kind: A key of `errors.KINDS`: "syntax", "nesting" or "newer".
+            Only "syntax" may be undone by speculation.
+        at: For "newer", the index of the first token of the form that
+            is newer than Java 21, or None.
     """
 
-    def __init__(self, kind: str = "syntax") -> None:
+    def __init__(self, kind: str = "syntax", at: int | None = None) -> None:
         """Keep the kind. The message never quotes the file.
 
         Args:
             kind: The key of `errors.KINDS`.
+            at: The index of the first token of a newer form, or None.
         """
         super().__init__(kind)
         self.kind = kind
+        self.at = at
 
 
 class Cursor:

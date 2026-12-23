@@ -129,6 +129,7 @@ class TheFrameworkFindsALeak(unittest.TestCase):
     def test_a_rule_that_quotes_a_value_is_caught(self):
         class Quotes(base.Rule):
             rule_id = "JAV-FAKE-001"
+            judges_unparsed = True
 
             def check_source(self, source):
                 text = source.text.splitlines()[1]

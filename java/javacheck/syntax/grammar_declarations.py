@@ -16,15 +16,19 @@ grammars call:
 Nesting (Java decision 008): the body of a type, anonymous or not, adds
 one level, and so does the body of an enum.
 
+A file that is a `module` declaration is refused with the kind "module",
+and a top-level method or field, which only a compact source file has,
+with the kind "newer", at its first token. So is `import module`.
+
 A name that a type declares may not be `var`, `yield`, `record`,
-`sealed` or `permits` (JLS 3.8). `module-info.java` is not read here: a
-file that starts with `module` or `open` is refused as a syntax error.
+`sealed` or `permits` (JLS 3.8).
 """
 
 __all__ = ["DeclarationGrammar"]
 
 from bisect import bisect_left
 
+from javacheck.syntax.cursor import Refusal
 from javacheck.syntax.grammar_members import MemberGrammar
 from javacheck.syntax.tokens import Comment
 from javacheck.syntax.tree import (
@@ -34,8 +38,10 @@ from javacheck.syntax.tree import (
     CompilationUnit,
     EnumConstant,
     EnumDecl,
+    FieldDecl,
     ImportDecl,
     InterfaceDecl,
+    MethodDecl,
     Modifiers,
     Node,
     PackageDecl,
@@ -103,6 +109,8 @@ class DeclarationGrammar(MemberGrammar):
 
     def _import(self) -> ImportDecl:
         first = self.advance()
+        if self.at_name("module") and self.at_name(None, 1):
+            raise Refusal("newer", first)
         is_static = self.accept("static") is not None
         name = self.parse_qualified_name()
         on_demand = False
@@ -113,10 +121,42 @@ class DeclarationGrammar(MemberGrammar):
         return ImportDecl(first, self.expect(";"), is_static, name, on_demand)
 
     def _top_level(self) -> Node:
+        start = self.pos
         modifiers = self.parse_declaration_modifiers()
+        if self._module_ahead():
+            raise Refusal("module")
         if not self.type_declaration_ahead():
-            raise self.fail()
+            self.pos = start
+            raise self._not_a_type()
         return self.parse_type_declaration(modifiers)
+
+    def _module_ahead(self) -> bool:
+        """Say whether `module` or `open module`, a name and `{` come next."""
+        ahead = 1 if self.at_name("open") else 0
+        if not self.at_name("module", ahead):
+            return False
+        ahead += 1
+        while self.at_name(None, ahead):
+            ahead += 1
+            if not self.at(".", ahead):
+                return self.at("{", ahead)
+            ahead += 1
+        return False
+
+    def _not_a_type(self) -> Refusal:
+        """Make the refusal for a top level that is not a type.
+
+        A method or a field there belongs to a compact source file, which
+        is newer than Java 21. Anything else is not Java.
+        """
+        start = self.pos
+        try:
+            found = self.parse_member(None, "class")
+        except Refusal as refusal:
+            return refusal if refusal.kind != "syntax" else self.fail()
+        if isinstance(found, (MethodDecl, FieldDecl)):
+            return Refusal("newer", start)
+        return self.fail()
 
     # Type declarations
 

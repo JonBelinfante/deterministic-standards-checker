@@ -49,6 +49,7 @@ from javacheck.syntax.tree import (
 _T = TypeVar("_T")
 _LITERAL_KINDS = frozenset(("int", "float", "char", "string", "textblock"))
 _LITERAL_WORDS = frozenset(("true", "false", "null"))
+_SYMBOL_PRIMARIES = {"(": "_parenthesised", "<": "_generic_constructor_call"}
 _KEYWORD_PRIMARIES = {
     "new": "_creation",
     "this": "_this_or_super",
@@ -100,13 +101,25 @@ class PrimaryGrammar(TypeGrammar):
             return self._literal()
         if token.kind == "ident":
             return self._name()
-        if token.kind == "sep" and token.text == "(":
-            first = self.advance()
-            inner = self.nested(self.parse_expression)  # type: ignore[attr-defined]
-            return Parenthesized(first, self.expect(")"), inner)
+        if token.kind in ("sep", "op") and token.text in _SYMBOL_PRIMARIES:
+            return getattr(self, _SYMBOL_PRIMARIES[token.text])()  # type: ignore[no-any-return]
         if token.kind == "keyword" and token.text in _KEYWORD_PRIMARIES:
             return getattr(self, _KEYWORD_PRIMARIES[token.text])()  # type: ignore[no-any-return]
         raise self.fail()
+
+    def _parenthesised(self) -> Node:
+        first = self.advance()
+        inner = self.nested(self.parse_expression)  # type: ignore[attr-defined]
+        return Parenthesized(first, self.expect(")"), inner)
+
+    def _generic_constructor_call(self) -> Node:
+        """Read `<T>this(...)` or `<T>super(...)`, an explicit call with type arguments."""
+        type_arguments = self.parse_type_arguments()
+        if not (self.at("this") or self.at("super")) or not self.at("(", 1):
+            raise self.fail()
+        index = self.advance()
+        arguments = self.nested(self._argument_list)
+        return ConstructorCall(index, self.pos - 1, index, None, arguments, type_arguments)
 
     def _literal(self) -> Node:
         token = self.peek()
@@ -190,6 +203,13 @@ class PrimaryGrammar(TypeGrammar):
         if self.at("<", 1):
             self.advance()
             type_arguments = self.parse_type_arguments()
+            if self.at("super") and self.at("(", 1):
+                keyword = self.advance()
+                arguments = self.nested(self._argument_list)
+                return ConstructorCall(
+                    root.first, self.pos - 1, keyword, _joined(root, links), arguments,
+                    type_arguments,
+                )
             name = self.expect_name()
             arguments = self.nested(self._argument_list)
             return CallLink(dot, self.pos - 1, type_arguments, name, arguments)
@@ -261,7 +281,10 @@ class PrimaryGrammar(TypeGrammar):
     def _anonymous_body(self) -> tuple[Node, ...] | None:
         if not self.at("{"):
             return None
-        return self.parse_class_body()  # type: ignore[attr-defined, no-any-return]
+        # Java decision 008: an anonymous body counts as three levels.
+        return self.nested(  # type: ignore[no-any-return]
+            lambda: self.nested(self.parse_class_body)  # type: ignore[attr-defined]
+        )
 
     def _array_with_initializer(self, first: int, found: ArrayType) -> Node:
         if not self.at("{"):

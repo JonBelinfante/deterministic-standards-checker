@@ -114,11 +114,14 @@ class ConstructorCall(Node):
         keyword: The token of "this" or "super".
         qualifier: The outer expression before ".super", or None.
         arguments: The arguments.
+        type_arguments: The type arguments before the word, as in
+            `<T>this(1)`, or None.
     """
 
     keyword: int
     qualifier: Node | None
     arguments: tuple[Node, ...]
+    type_arguments: tuple[Node, ...] | None = None
 
 
 @node
