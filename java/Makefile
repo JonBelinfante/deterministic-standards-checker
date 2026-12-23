@@ -2,11 +2,12 @@
 PYTHON ?= python3.12
 COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package javacheck
 JOBS ?= 4
+REAL ?= ../.agent/real-files/proxy/java
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
+.PHONY: py-real py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
 
 # Every test.
 py-test:
@@ -35,3 +36,7 @@ py-docs:
 # The single file and its checksum, in dist/ (reproducible).
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
+
+# Parse every .java file under REAL and list the failures. Reads only; writes nothing.
+py-real:
+	$(PYTHON) -B -m tools.parse_files $(REAL)
