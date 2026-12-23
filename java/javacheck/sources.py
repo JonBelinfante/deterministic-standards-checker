@@ -7,7 +7,7 @@ root, a file that is missing and a file that cannot be read are input
 errors, and the command line gives them exit 2.
 """
 
-__all__ = ["InputError", "Source", "load"]
+__all__ = ["InputError", "Source", "load", "read_config"]
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -173,3 +173,21 @@ def load(
                 limit.check(path)
     order = sorted(found, key=lambda path: path.encode("utf-8"))
     return tuple(found[path] for path in order)
+
+
+def read_config(name: str) -> str:
+    """Read the configuration file (Java decision 010).
+
+    Args:
+        name: The path of the file, as the caller wrote it.
+
+    Returns:
+        The text. Bytes that are not UTF-8 stay as lone surrogates, so
+        `config.parse` refuses them.
+
+    Raises:
+        InputError: The file is missing, is not a file or cannot be
+            read.
+    """
+    data = read(name, Path(name))
+    return data.decode("utf-8", "surrogateescape")

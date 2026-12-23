@@ -43,7 +43,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import final
 
-from javacheck import nodes
+from javacheck import config, nodes
 from javacheck.sources import Source
 from javacheck.syntax.parse import PARSED
 from javacheck.syntax.tokens import Lexed, Token
@@ -179,12 +179,22 @@ class Rule(ABC):
         judges_unparsed: Older shorthand for "every state". A rule that
             sets it is judged on a file in any state. New rules set
             `states`.
+        limits: The three tunable limits in force (Java decision 010).
     """
 
     rule_id: str = ""
     profiles: tuple[str, ...] = ALL_PROFILES
     states: tuple[str, ...] = (PARSED,)
     judges_unparsed: bool = False
+
+    def __init__(self, limits: config.Thresholds | None = None) -> None:
+        """Make the rule with the limits in force.
+
+        Args:
+            limits: The three tunable limits; the defaults when None.
+                Only the three rules that use them read them.
+        """
+        self.limits = limits if limits is not None else config.Thresholds()
 
     @property
     def short_id(self) -> str:

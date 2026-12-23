@@ -6,7 +6,7 @@ from typing import override
 import unittest
 from unittest import mock
 
-from javacheck import catalogue
+from javacheck import catalogue, config
 from javacheck.rules import base, registry
 
 
@@ -59,6 +59,14 @@ class TheList(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             registry.all_rules()
+
+    def test_each_rule_is_built_with_the_limits_in_force(self):
+        limits = config.Thresholds(max_file_lines=7)
+        with mock.patch.object(registry, "FAMILIES", (_family(_Early),)):
+            (rule,) = registry.all_rules(limits)
+            (plain,) = registry.all_rules()
+        self.assertIs(rule.limits, limits)
+        self.assertEqual(plain.limits, config.Thresholds())
 
     def test_no_families_give_no_rules(self):
         with mock.patch.object(registry, "FAMILIES", ()):

@@ -10,6 +10,7 @@ __all__ = ["FAMILIES", "all_rules"]
 
 import itertools
 
+from javacheck import config
 from javacheck.rules import (
     base,
 )
@@ -18,8 +19,13 @@ from javacheck.rules import (
 FAMILIES: tuple[object, ...] = ()
 
 
-def all_rules() -> tuple[base.Rule, ...]:
-    """Make every rule.
+def all_rules(
+    limits: config.Thresholds | None = None,
+) -> tuple[base.Rule, ...]:
+    """Make every rule, with the limits in force (Java decision 010).
+
+    Args:
+        limits: The three tunable limits; the defaults when None.
 
     Returns:
         One instance of each rule class, sorted by identifier.
@@ -30,7 +36,7 @@ def all_rules() -> tuple[base.Rule, ...]:
     classes = itertools.chain.from_iterable(
         family.RULES for family in FAMILIES
     )
-    rules = [cls() for cls in classes]
+    rules = [cls(limits) for cls in classes]
     rules.sort(key=lambda rule: rule.rule_id)
     for first, second in itertools.pairwise(rules):
         if first.rule_id == second.rule_id:

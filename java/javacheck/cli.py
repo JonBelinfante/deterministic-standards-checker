@@ -24,7 +24,14 @@ from pathlib import Path
 import sys
 from typing import TextIO
 
-from javacheck import catalogue, deadline, sources, verdict, version
+from javacheck import (
+    catalogue,
+    config,
+    deadline,
+    sources,
+    verdict,
+    version,
+)
 from javacheck.exits import (
     DidNotRunError,
     EXIT_CONFORMS,
@@ -61,6 +68,10 @@ def make_parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--format", choices=("text", "json"), default="text",
         help="the output format (default text)",
+    )
+    check.add_argument(
+        "--config", metavar="FILE",
+        help="a file of `name = integer` lines for the three thresholds",
     )
     check.add_argument(
         "files", nargs="+", metavar="FILE",
@@ -101,6 +112,7 @@ def check(
     args: argparse.Namespace,
     data: catalogue.Catalogue,
     rules: Sequence[base.Rule],
+    limits: config.Thresholds,
     clock: Callable[[], int] | None,
     out: TextIO,
 ) -> int:
@@ -109,7 +121,8 @@ def check(
     Args:
         args: The args.
         data: The data.
-        rules: The rules.
+        rules: The rules, built with the limits.
+        limits: The thresholds in force.
         clock: A function that gives the time in nanoseconds.
         out: Where the report is written.
 
@@ -123,7 +136,8 @@ def check(
     declared = sources.load(root, args.files, factory)
     results = Orchestrator(data, rules, factory).check(declared)
     result = verdict.build(
-        data, results, len(rules), tuple(item.path for item in declared)
+        data, results, len(rules), tuple(item.path for item in declared),
+        limits,
     )
     json_format = args.format == "json"
     render = verdict.render_json if json_format else verdict.render_text
@@ -135,6 +149,7 @@ def run(
     args: argparse.Namespace,
     data: catalogue.Catalogue,
     rules: Sequence[base.Rule],
+    limits: config.Thresholds,
     clock: Callable[[], int] | None,
     out: TextIO,
 ) -> int:
@@ -144,6 +159,7 @@ def run(
         args: The args.
         data: The data.
         rules: The rules.
+        limits: The thresholds in force.
         clock: A function that gives the time in nanoseconds.
         out: Where the report is written.
 
@@ -158,7 +174,7 @@ def run(
     elif args.command == "explain":
         explain(data, args.rule, out)
     else:
-        return check(args, data, rules, clock, out)
+        return check(args, data, rules, limits, clock, out)
     return EXIT_CONFORMS
 
 
@@ -180,20 +196,45 @@ def parse(argv: Sequence[str] | None) -> tuple[object, ...]:
         return None, code if isinstance(code, int) else EXIT_INPUT_ERROR
 
 
+def read_limits(args: argparse.Namespace) -> config.Thresholds:
+    """Read the thresholds from `--config`, or give the defaults.
+
+    Args:
+        args: The args.
+
+    Returns:
+        The thresholds in force.
+
+    Raises:
+        sources.InputError: The configuration file cannot be read, or is
+            not valid. No value is printed back.
+    """
+    name = getattr(args, "config", None)
+    if name is None:
+        return config.Thresholds()
+    try:
+        return config.parse(sources.read_config(name))
+    except config.ConfigError as error:
+        raise sources.InputError(f"--config {name}: {error}") from None
+
+
 def defaults(
-    data: catalogue.Catalogue | None, rules: Sequence[base.Rule] | None
+    data: catalogue.Catalogue | None,
+    rules: Sequence[base.Rule] | None,
+    limits: config.Thresholds,
 ) -> tuple[catalogue.Catalogue, Sequence[base.Rule]]:
     """Give the catalogue and the rules, or the packaged ones.
 
     Args:
         data: The data.
         rules: The rules.
+        limits: The thresholds the packaged rules are built with.
 
     Returns:
         The catalogue and the rules, or the packaged ones.
     """
     found = data if data is not None else catalogue.Catalogue.load()
-    made = rules if rules is not None else registry.all_rules()
+    made = rules if rules is not None else registry.all_rules(limits)
     return found, made
 
 
@@ -257,7 +298,8 @@ def main(
     if args is None:
         return code
     try:
-        found, made = defaults(data, rules)
-        return run(args, found, made, clock, out)
+        limits = read_limits(args)
+        found, made = defaults(data, rules, limits)
+        return run(args, found, made, limits, clock, out)
     except FAULTS as error:
         return fault_exit(error, err)

@@ -1,40 +1,213 @@
 # python-kind: test
-"""The command line of the empty checker."""
+"""The command line (C-5): commands, exit codes and the configuration."""
 
 import io
 import json
 from pathlib import Path
 import tempfile
+import types
 import unittest
+from unittest import mock
 
-from javacheck import catalogue, cli
-from javacheck.rules import registry
+from javacheck import catalogue, cli, version
+from javacheck.rules import base, registry
+
+A_CLASS = b"// java-kind: library\nclass A {}\n"
+
+DATA = catalogue.Catalogue({
+    "standard": {"name": "Java standard", "version": 1},
+    "constitutionVersion": 1,
+    "principles": [{"id": "P1", "name": "One"}],
+    "rules": [{
+        "id": "JAV-FAKE-001", "family": "FAKE", "stage": 1,
+        "principles": ["P1"], "text": "Text one.", "why": "Why one.",
+        "fix": "Fix one.", "profiles": ["A", "L", "T"],
+    }],
+})
 
 
-def _run(*argv: str) -> tuple[int, str]:
-    out = io.StringIO()
-    code = cli.main(list(argv), out=out, err=io.StringIO())
-    return code, out.getvalue()
+class _Fake(base.Rule):
+    rule_id = "JAV-FAKE-001"
+    finds = False
+    raises = False
+
+    def check_source(self, source):
+        if self.raises:
+            raise KeyError("secret")
+        found = (base.Finding(1, 1, "a thing"),) if self.finds else ()
+        return base.report(found)
 
 
-class TheCommandLine(unittest.TestCase):
-    def test_a_file_is_checked_and_the_verdict_is_json(self):
-        with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / "one.java").write_bytes(b"")
-            code, text = _run(
-                "check", "--root", folder, "--format", "json", "one.java"
-            )
-        self.assertIn(code, (0, 1))
-        self.assertIsInstance(json.loads(text), dict)
+class _Finds(_Fake):
+    finds = True
 
-    def test_a_missing_file_is_an_input_error(self):
-        with tempfile.TemporaryDirectory() as folder:
-            code, _ = _run("check", "--root", folder, "no.java")
+
+class _Raises(_Fake):
+    raises = True
+
+
+class _Limits(_Fake):
+    seen: list[dict[str, int]] = []
+
+    def check_source(self, source):
+        self.seen.append(self.limits.as_dict())
+        return base.report(())
+
+
+def _run(*argv: str, rules=None, data=None) -> tuple[int, str, str]:
+    out, err = io.StringIO(), io.StringIO()
+    code = cli.main(list(argv), data=data, rules=rules, out=out, err=err)
+    return code, out.getvalue(), err.getvalue()
+
+
+class _Folder(unittest.TestCase):
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        self.folder = Path(holder.name)
+        (self.folder / "A.java").write_bytes(A_CLASS)
+
+    def write(self, name: str, data: bytes) -> str:
+        (self.folder / name).write_bytes(data)
+        return str(self.folder / name)
+
+    def check(self, *more: str, rules=None, name="A.java"):
+        return _run(
+            "check", "--root", str(self.folder), *more, name,
+            rules=rules, data=DATA,
+        )
+
+
+class TheExitCodes(_Folder):
+    def test_a_file_that_conforms_is_exit_0(self):
+        code, text, _ = self.check(rules=[_Fake()])
+        self.assertEqual(code, 0)
+        self.assertIn("A.java: conforms to the Java standard", text)
+
+    def test_a_file_that_does_not_conform_is_exit_1(self):
+        code, text, _ = self.check(rules=[_Finds()])
+        self.assertEqual(code, 1)
+        self.assertIn("does not conform", text)
+
+    def test_a_missing_file_is_exit_2(self):
+        code, _, err = self.check(rules=[_Fake()], name="no.java")
+        self.assertEqual(code, 2)
+        self.assertIn("no.java", err)
+
+    def test_a_root_that_is_not_a_directory_is_exit_2(self):
+        code, _, _ = _run("check", "--root", str(self.folder / "A.java"),
+                          "A.java", rules=[], data=DATA)
         self.assertEqual(code, 2)
 
+    def test_a_usage_error_is_exit_2(self):
+        self.assertEqual(_run()[0], 2)
+        self.assertEqual(_run("check", "x.java")[0], 2)
 
-class TheRegistry(unittest.TestCase):
-    def test_every_rule_in_the_catalogue_is_registered_and_no_other(self):
-        listed = sorted(rule.id for rule in catalogue.Catalogue.load().rules)
-        built = [rule.rule_id for rule in registry.all_rules()]
-        self.assertEqual(built, listed)
+    def test_help_is_exit_0(self):
+        self.assertEqual(_run("--help")[0], 0)
+
+    def test_a_rule_that_raises_is_exit_3_and_no_verdict(self):
+        code, text, err = self.check(rules=[_Raises()])
+        self.assertEqual(code, 3)
+        self.assertEqual(text, "")
+        self.assertIn("did not run", err)
+        self.assertNotIn("secret", err)
+
+
+class TheFormat(_Folder):
+    def test_json_is_an_object_with_the_thresholds(self):
+        code, text, _ = self.check("--format", "json", rules=[_Fake()])
+        self.assertEqual(code, 0)
+        header = json.loads(text)["header"]
+        self.assertEqual(header["thresholds"], {
+            "max_class_fields": 10, "max_class_methods": 15,
+            "max_file_lines": 500,
+        })
+
+    def test_text_is_the_default(self):
+        _, text, _ = self.check(rules=[_Fake()])
+        self.assertIn("thresholds: max_class_fields 10", text)
+
+
+class TheCommands(unittest.TestCase):
+    def test_version(self):
+        code, text, _ = _run("version")
+        self.assertEqual(
+            (code, text), (0, f"javacheck {version.__version__}\n")
+        )
+
+    def test_rules_lists_each_rule_with_its_text(self):
+        code, text, _ = _run("rules", data=DATA)
+        self.assertEqual((code, text), (0, "JAV-FAKE-001  Text one.\n"))
+
+    def test_explain_says_what_why_and_fix(self):
+        code, text, _ = _run("explain", "JAV-FAKE-001", data=DATA)
+        self.assertEqual(code, 0)
+        for part in ("Rule: Text one.", "Why: Why one.", "Fix: Fix one.",
+                     "Principles: P1 One"):
+            self.assertIn(part, text)
+
+    def test_explain_of_no_rule_is_exit_2(self):
+        code, _, err = _run("explain", "JAV-NONE-001", data=DATA)
+        self.assertEqual(code, 2)
+        self.assertIn("JAV-NONE-001", err)
+
+    def test_the_packaged_catalogue_and_rules_run(self):
+        self.assertEqual(_run("rules")[0], 0)
+
+
+class TheConfiguration(_Folder):
+    def test_a_config_changes_the_limits_in_the_verdict(self):
+        path = self.write("c.cfg", b"# tune\nmax_file_lines = 700\n")
+        _, text, _ = self.check("--config", path, rules=[_Fake()])
+        self.assertIn("max_file_lines 700", text)
+
+    def test_the_rules_are_built_with_the_limits(self):
+        path = self.write("c.cfg", b"max_class_fields = 3\n")
+        _Limits.seen.clear()
+        families = (types.SimpleNamespace(RULES=(_Limits,)),)
+        with mock.patch.object(registry, "FAMILIES", families):
+            code, _, _ = _run(
+                "check", "--root", str(self.folder), "--config", path,
+                "A.java", data=DATA,
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(_Limits.seen[0]["max_class_fields"], 3)
+
+    def test_without_a_config_the_rules_get_the_defaults(self):
+        _Limits.seen.clear()
+        families = (types.SimpleNamespace(RULES=(_Limits,)),)
+        with mock.patch.object(registry, "FAMILIES", families):
+            _run("check", "--root", str(self.folder), "A.java", data=DATA)
+        self.assertEqual(_Limits.seen[0]["max_class_fields"], 10)
+
+    def test_a_rule_identifier_cannot_switch_a_rule_off(self):
+        for line in (b"JAV-FAKE-001 = 0\n", b"JAV-FAKE-001 = off\n",
+                     b"disable = JAV-FAKE-001\n"):
+            path = self.write("c.cfg", line)
+            code, text, err = self.check("--config", path, rules=[_Finds()])
+            with self.subTest(line=line):
+                self.assertEqual(code, 2)
+                self.assertEqual(text, "")
+                self.assertIn("config line 1", err)
+
+    def test_a_bad_value_is_exit_2_and_is_not_printed_back(self):
+        path = self.write("c.cfg", b"max_file_lines = 12x3\n")
+        code, _, err = self.check("--config", path, rules=[_Fake()])
+        self.assertEqual(code, 2)
+        self.assertNotIn("12x3", err)
+
+    def test_a_config_that_is_not_utf8_is_exit_2(self):
+        path = self.write("c.cfg", b"max_file_lines = 5\n\xff\n")
+        self.assertEqual(self.check("--config", path, rules=[])[0], 2)
+
+    def test_a_missing_config_is_exit_2(self):
+        code, _, err = self.check(
+            "--config", str(self.folder / "none.cfg"), rules=[]
+        )
+        self.assertEqual(code, 2)
+        self.assertIn("none.cfg", err)
+
+    def test_there_is_no_option_that_names_a_rule(self):
+        for option in ("--disable", "--enable", "--select", "--ignore"):
+            self.assertEqual(self.check(option, "X", rules=[])[0], 2)
