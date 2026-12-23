@@ -1,0 +1,140 @@
+# python-kind: test
+"""Seeded random input gives a result and never an exception.
+
+Four kinds of input, each of CASES cases from a fixed seed: random bytes,
+random sequences of tokens, fixtures and comfort files with one token
+deleted, doubled or swapped, and fixtures with bytes changed. Every
+result must hold together: a tree only for a file that parsed, the
+named error otherwise.
+"""
+
+import random
+import unittest
+from pathlib import Path
+
+from javacheck.syntax.errors import KINDS
+from javacheck.syntax.lexer import lex
+from javacheck.syntax.parse import Parsed, parse
+from tests.syntax_fixtures import FIXTURES
+
+CASES = 10_000
+COMFORT = sorted((Path(__file__).parent.parent / "testdata" / "comfort").rglob("*.java"))
+STATES = ("parsed", "newer", "not-parsed", "not-utf8")
+PIECES = (
+    "class", "A", "{", "}", "(", ")", ";", "int", "x", "=", "1", "enum", "record", "interface", "@", "sealed", "non",
+    "-", "permits", "extends", "implements", "public", "static", ",", "<", ">", ">>", ">>>", "void", "this", "super",
+    "default", "...", "[", "]", "import", "package", ".", "*", "throws", "new", "_", "module", "open", "case",
+    "instanceof", "switch", "->", "::", "\"", "'", "/*", "*/", "//", "\\u", "\\u0041", "\n", "\r", "\r\n", " ", "\t",
+    "\x0c", "\x85", "\u202e", '"""', "var", "yield", "when", "a_b", "0x", "1_", "1.5e3", "0b1", "'a'", '"s"', "if",
+    "else", "for", "while", "do", "try", "catch", "finally", "return", "break", "continue", "throw", "final", "?", ":",
+    "&&", "||", "!", "~", "+", "++", "--", "+=", ">>=", "\\{", "STR.\"\\{x}\"", "int[]", "List<String>", "f()",
+)
+
+
+def hold_together(test, data, result):
+    """Assert every property that any result of `parse` must have."""
+    test.assertIsInstance(result, Parsed)
+    test.assertIn(result.state, STATES)
+    test.assertEqual(result.error is None, result.state == "parsed", data)
+    if result.error is not None:
+        test.assertIn(result.error.kind, KINDS)
+    test.assertEqual(result.unit is not None, result.state == "parsed")
+    test.assertEqual(result.newer_at is not None, result.state == "newer")
+    test.assertEqual(result.state == "not-utf8", not result.decoded.valid)
+    if result.state != "parsed":
+        test.assertEqual((result.tokens, result.comments), ((), ()))
+        return
+    unit = result.unit
+    test.assertLessEqual(unit.last, len(result.tokens) - 1)
+    ends = [t.end for t in result.tokens]
+    test.assertEqual(ends, sorted(ends))
+
+
+def mutate(text, generator):
+    """Delete, double or swap one token of the text, or give it back if it has no token."""
+    lexed = lex(text)
+    tokens = lexed.tokens
+    if lexed.error is not None or len(tokens) < 2:
+        return text
+    index = generator.randrange(len(tokens) - 1)
+    token, after = tokens[index], tokens[index + 1]
+    operation = generator.randrange(3)
+    if operation == 0:
+        return text[: token.start] + text[token.end:]
+    if operation == 1:
+        return text[: token.end] + " " + text[token.start:]
+    return text[: token.start] + text[after.start:after.end] + text[token.end:after.start] + text[token.start:token.end] + text[after.end:]
+
+
+SOURCES = tuple(FIXTURES.values()) + tuple(path.read_text(encoding="utf-8") for path in COMFORT)
+
+
+class Random(unittest.TestCase):
+    def test_the_comfort_files_are_found(self):
+        self.assertGreaterEqual(len(COMFORT), 6)
+        for path in COMFORT:
+            self.assertEqual(parse(path.read_bytes()).state, "parsed", path.name)
+
+    def test_random_bytes(self):
+        generator = random.Random(20261223)
+        for _ in range(CASES):
+            data = bytes(generator.randrange(256) for _ in range(generator.randint(0, 80)))
+            hold_together(self, data, parse(data))
+
+    def test_random_bytes_from_the_alphabet_of_java(self):
+        generator = random.Random(31)
+        alphabet = b"abcxyz019 \t\r\n{}()[]<>;,.=+-*/&|!?:@\"'\\_$#%^~"
+        for _ in range(CASES):
+            data = bytes(generator.choice(alphabet) for _ in range(generator.randint(0, 80)))
+            hold_together(self, data, parse(data))
+
+    def test_random_sequences_of_tokens(self):
+        generator = random.Random(7)
+        for _ in range(CASES):
+            count = generator.randint(0, 40)
+            text = "".join(generator.choice(PIECES) + generator.choice((" ", "", "\n")) for _ in range(count))
+            data = text.encode("utf-8")
+            hold_together(self, data, parse(data))
+
+    def test_a_token_deleted_doubled_or_swapped(self):
+        generator = random.Random(11)
+        refused = 0
+        for _ in range(CASES):
+            text = generator.choice(SOURCES)
+            for _ in range(generator.randint(1, 3)):
+                text = mutate(text, generator)
+            data = text.encode("utf-8")
+            result = parse(data)
+            hold_together(self, data, result)
+            refused += result.state != "parsed"
+        self.assertGreater(refused, CASES // 10)
+
+    def test_bytes_changed_in_a_file(self):
+        generator = random.Random(13)
+        sources = [text.encode("utf-8") for text in SOURCES if text]
+        for _ in range(CASES):
+            data = bytearray(generator.choice(sources))
+            for _ in range(generator.randint(1, 4)):
+                data[generator.randrange(len(data))] = generator.randrange(256)
+            hold_together(self, bytes(data), parse(bytes(data)))
+
+    def test_the_same_bytes_give_the_same_result(self):
+        generator = random.Random(17)
+        for _ in range(500):
+            text = mutate(generator.choice(SOURCES), generator)
+            first, second = parse(text.encode("utf-8")), parse(text.encode("utf-8"))
+            self.assertEqual((first.state, first.error, first.newer_at), (second.state, second.error, second.newer_at))
+            self.assertEqual(first.unit, second.unit)
+            self.assertEqual(first.tokens, second.tokens)
+
+    def test_a_file_cut_short_at_every_token(self):
+        for name, text in FIXTURES.items():
+            lexed = lex(text)
+            for token in lexed.tokens:
+                data = text[: token.end].encode("utf-8")
+                with self.subTest(name=name, cut=token.end):
+                    hold_together(self, data, parse(data))
+
+
+if __name__ == "__main__":
+    unittest.main()

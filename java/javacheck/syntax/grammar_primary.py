@@ -49,7 +49,7 @@ from javacheck.syntax.tree import (
 _T = TypeVar("_T")
 _LITERAL_KINDS = frozenset(("int", "float", "char", "string", "textblock"))
 _LITERAL_WORDS = frozenset(("true", "false", "null"))
-_SYMBOL_PRIMARIES = {"(": "_parenthesised", "<": "_generic_constructor_call"}
+_SYMBOL_PRIMARIES = {"(": "_parenthesised", "<": "_generic_constructor_call", "@": "_annotated_type"}
 _KEYWORD_PRIMARIES = {
     "new": "_creation",
     "this": "_this_or_super",
@@ -179,6 +179,13 @@ class PrimaryGrammar(TypeGrammar):
             return found
         raise self.fail()
 
+    def _annotated_type(self) -> Node:
+        """Read an annotated type that is the target of a method reference."""
+        found = self.parse_type()
+        if self.at("::"):
+            return found
+        raise self.fail()
+
     def _type_primary(self) -> Node:
         if self.at("void"):
             index = self.advance()
@@ -268,15 +275,29 @@ class PrimaryGrammar(TypeGrammar):
         first = self.advance()
         type_arguments = self.parse_type_arguments() if self.at("<") else None
         found = self.parse_type(True)
-        if isinstance(found, ArrayType) and type_arguments is None:
-            return self._array_with_initializer(first, found)
-        if self.at("[") and type_arguments is None:
-            return self._array_with_sizes(first, found)
+        array = self._array_creation(first, found, type_arguments)
+        if array is not None:
+            return array
         if isinstance(found, PrimitiveType) or not self.at("("):
             raise self.fail()
         arguments = self.nested(self._argument_list)
         body = self._anonymous_body()
         return ClassCreation(first, self.pos - 1, type_arguments, found, arguments, body)
+
+    def _array_creation(
+        self, first: int, found: Node, type_arguments: tuple[Node, ...] | None
+    ) -> Node | None:
+        """Read the rest of `new T[...]`, or give None when the type is not an array's."""
+        starts_array = isinstance(found, ArrayType) or self.at("[") or self.at("@")
+        if not starts_array or _has_diamond(found):
+            if starts_array:
+                raise self.fail()  # JLS 15.10.1: an array creator has no diamond
+            return None
+        if type_arguments is not None:
+            return None
+        if isinstance(found, ArrayType):
+            return self._array_with_initializer(first, found)
+        return self._array_with_sizes(first, found)
 
     def _anonymous_body(self) -> tuple[Node, ...] | None:
         if not self.at("{"):
@@ -296,16 +317,27 @@ class PrimaryGrammar(TypeGrammar):
 
     def _array_with_sizes(self, first: int, element: Node) -> Node:
         sizes: list[Node] = []
-        while self.at("[") and not self.at("]", 1):
-            self.advance()
-            sizes.append(self.nested(self.parse_expression))  # type: ignore[attr-defined]
-            self.expect("]")
+        while self.at("[") or self.at("@"):
+            size = self.speculate("size", self._size)
+            if size is None:
+                break
+            sizes.append(size)
         count, _ = self.parse_dimensions()
-        if self.at("["):
+        if not sizes or self.at("[") or self.at("@"):
             raise self.fail()
         return ArrayCreation(
             first, self.pos - 1, element, tuple(sizes), len(sizes) + count, None
         )
+
+    def _size(self) -> Node:
+        """Read one annotated size of an array creation: `@A [1]`."""
+        self.parse_annotations()
+        self.expect("[")
+        if self.at("]"):
+            raise self.fail()
+        size = self.nested(self.parse_expression)  # type: ignore[attr-defined]
+        self.expect("]")
+        return size  # type: ignore[no-any-return]
 
     def parse_array_initializer(self) -> ArrayInitializer:
         """Read the braces round the elements of an array.
@@ -335,6 +367,13 @@ class PrimaryGrammar(TypeGrammar):
         if self.at("{"):
             return self.parse_array_initializer()
         return self.parse_expression()  # type: ignore[attr-defined, no-any-return]
+
+
+def _has_diamond(found: Node) -> bool:
+    element = found.element if isinstance(found, ArrayType) else found
+    return isinstance(element, ClassType) and any(
+        segment.arguments == () for segment in element.segments
+    )
 
 
 def _joined(root: Node, links: list[Node]) -> Node:

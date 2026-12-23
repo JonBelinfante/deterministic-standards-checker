@@ -79,6 +79,15 @@ class Creators(unittest.TestCase):
             with self.subTest(text=text):
                 refused(self, text)
 
+    def test_a_size_may_have_annotations_before_its_bracket(self):
+        # JLS 15.10.1: DimExpr is {Annotation} [ Expression ].
+        found = read("new int @A [3] @B [4] @C []")
+        self.assertEqual((len(found.sizes), found.dimensions), (2, 3))
+        self.assertEqual(read("new a.B @A [n]").dimensions, 1)
+        for text in ("new int @A []", "new int @A [3", "new int[3] @A", "new int @A [3 +]"):
+            with self.subTest(text=text):
+                refused(self, text)
+
     def test_array_with_sizes(self):
         found = read("new int[3]")
         self.assertIsInstance(found, tree.ArrayCreation)
