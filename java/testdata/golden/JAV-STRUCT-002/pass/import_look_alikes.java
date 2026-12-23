@@ -2,10 +2,10 @@
 
 package com.example;
 
-import static java.lang.Math.max;
-
 import java.util.List;
 import module.Thing;
+
+import static java.lang.Math.max;
 
 public class ImportLookAlikes {
 }
