@@ -1,0 +1,27 @@
+1	A method whose first word is a verb of the list passes; one whose first word is not on the list fails, at its name token.	verb_first	noun_with_parameter
+2	The first word ends before the first upper-case letter.	first_word_ends	noun_before_capital
+3	The first word ends before the first digit.	first_word_ends	noun_before_digit
+4	The first word ends before the first underscore.	first_word_ends	noun_before_underscore
+5	The whole first word must be on the list: a word that only begins with a listed verb fails.	verb_list_words	verb_prefix_word
+6	A name that is one listed word passes, the prepositions and prefixes of the list included.	verb_list_words	noun_with_parameter
+7	A constructor is not judged.	constructor_not_judged	noun_with_parameter
+8	A method annotated `@Override` is not judged; the same method without it is.	override_not_judged	override_missing
+9	A method named `main` is not judged; another method of an application is.	main_not_judged	application_judged
+10	`equals(Object)`, `hashCode()` and `toString()` are not judged, without `@Override` too.	equals_hash_code_to_string	equals_other_type
+11	`builder(...)` with a parameter is not judged; another name that starts with `builder` is.	builder_any_parameters	builder_for
+12	A method declared in an annotation type is not judged; a method of an interface is.	annotation_element	interface_method
+13	A method whose first word is `on` or `new` is not judged.	on_and_new	once_not_on
+14	A first word that only begins with `new` is another word, and is judged.	on_and_new	newline_not_new
+15	A method with no parameters that returns a value is not judged; a `void` method with no parameters is.	no_parameters_returns_value	void_no_parameters
+16	A method that returns a value and has a parameter is judged.	no_parameters_returns_value	value_with_parameter
+17	A method with no parameters named like a field of its own class is not judged.	void_named_for_field	void_no_parameters
+18	A method with no parameters named like a record component of its own record is not judged.	void_named_for_record_component	void_no_parameters
+19	A method with a parameter named like a field is judged.	void_named_for_field	field_name_with_parameter
+20	A field of another class, here the enclosing one, does not exempt the method.	void_named_for_field	field_of_other_class
+21	No method of a type whose name ends in `Builder` is judged; a type whose name starts with `Builder` gets no exemption.	widget_builder	builder_prefix_type
+22	A nested type named `Builder` ends in `Builder`.	builder_nested_type	builder_prefix_type
+23	A static method is judged.	verb_first	static_method
+24	Once per fault: each badly named method is a finding.	verb_first	two_bad_methods
+25	A test is not judged.	test_not_judged	noun_with_parameter
+26	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	noun_with_parameter
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	noun_with_parameter

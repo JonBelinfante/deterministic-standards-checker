@@ -1,0 +1,14 @@
+1	A single capital letter passes; a single lower-case letter fails, at the name token of the type variable.	single_capital_letters	lower_case_letter
+2	A capital letter followed by one digit passes; two digits fail, as one digit is the limit.	letter_and_digit	two_digits
+3	A class-style name ending in a capital T passes; a class-style name ending otherwise fails.	class_style_ending_in_t	class_style_not_ending_in_t
+4	A class-style name ending in a lower-case t fails.	class_style_ending_in_t	lower_t_ending
+5	A name that starts with a lower-case letter is not class-style, even when it ends in T, and fails.	class_style_ending_in_t	lower_camel_ending_in_t
+6	The type variables of a class are judged.	single_capital_letters	class_type_variable
+7	The type variables of an interface are judged.	single_capital_letters	interface_type_variable
+8	The type variables of a record are judged.	single_capital_letters	record_type_variable
+9	The type variables of a constructor are judged.	single_capital_letters	constructor_type_variable
+10	Once per fault: each badly named type variable is a finding.	single_capital_letters	two_bad_type_variables
+11	A type variable is judged where it is declared: its uses in a bound or a signature are no further finding.	single_capital_letters	uses_not_judged
+12	A type argument or a bound that names a class is not a type variable and is not judged.	type_arguments_not_judged	class_style_not_ending_in_t
+13	A file with no valid kind line is judged too.	single_capital_letters	no_kind_line
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	class_style_not_ending_in_t

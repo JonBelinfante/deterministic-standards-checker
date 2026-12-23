@@ -1,0 +1,14 @@
+1	The top-level type of a test ending in `Test` passes; one with another ending fails, at its name token.	suffix_test	no_test_suffix
+2	A name ending in `Tests` passes.	suffix_tests	no_test_suffix
+3	A name ending in `IT` passes.	suffix_it	no_test_suffix
+4	`Test` must end the name: a name that starts with it fails.	suffix_test	test_prefix
+5	`Test` followed by another word does not end the name, and fails.	suffix_test	test_case_suffix
+6	The ending is compared with letter case: a lower-case `test` fails.	suffix_test	lower_case_ending
+7	`It` is not `IT`, and fails.	suffix_it	it_lower_case
+8	Only the top-level type is judged: a nested type may have any name.	nested_types_not_judged	no_test_suffix
+9	A nested type whose name ends in `Test` does not make up for a top-level type whose name does not.	suffix_test	nested_test_does_not_help
+10	A top-level interface is judged like a class.	suffix_test	interface_top_level
+11	A library is not judged, even one with `@Test` methods.	library_not_judged	no_test_suffix
+12	An application is not judged.	application_not_judged	no_test_suffix
+13	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	no_test_suffix
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_test_suffix
