@@ -154,3 +154,7 @@ None yet.
 - Q95 (Jon, 23 December 2026): for DOC-005 a package declaration is a declaration, so a Javadoc comment directly before it (package-info.java) is attached and passes. DOC-005 wording may need one added phrase; the DOC family's clause author and the drafter to be told.
 - Q96 (Jon, 23 December 2026): DOC-003 allows @param <T> tags for type parameters and does not count them among the value parameters. DOC-003 text to be amended.
 - Q97 (Jon, 23 December 2026): a switch counts as two nesting levels (switch and case body); 50 nested switches pass, the 51st is refused. Decision 008 reworded. Frame cost of P-8 and P-9 constructs still to be checked at P-9.
+- Q98 (Jon, 23 December 2026, read as yes, the recommendation): DOC-002 counts an inline tag such as {@inheritDoc} as a non-empty first sentence. DOC-002 text to be amended.
+- Q99 (Jon, read as yes): an anonymous class body counts as three nesting levels; P-10 also turns RecursionError into the nesting error. Decision 008 reworded.
+- Q100 (Jon, yes): an underscore ends the first word of a method name for NAME-011 (so calculate_total has first word calculate). NAME-011 text and javacheck/names.py first_word to be amended; this widens Q88.
+- K-1 to K-8 done: corpus complete, 182 whole files, corpus_lint passes.
