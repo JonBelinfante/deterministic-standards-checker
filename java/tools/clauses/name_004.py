@@ -174,6 +174,17 @@ CLAUSES = [
     (
         NAME_004,
         0,
+        (
+            "A type written Other.String is not java.lang.String: a "
+            "two-part name whose first part is not a JDK package is not "
+            "judged as a listed type."
+        ),
+        "qualified_other_package_type",
+        CAMEL_CASE_NAME,
+    ),
+    (
+        NAME_004,
+        0,
         "An array is not a primitive, so an array constant is not judged.",
         "array_types_not_judged",
         CAMEL_CASE_NAME,

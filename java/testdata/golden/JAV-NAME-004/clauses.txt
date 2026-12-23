@@ -16,9 +16,10 @@
 16	A listed type name that is not imported is not a JDK name, so the field is not judged.	listed_type_not_imported	camel_case_name
 17	A listed type name imported from another package is not a JDK name.	other_package_import	camel_case_name
 18	A listed type written fully qualified is a JDK name: judged.	qualified_type_upper	qualified_type_lower
-19	An array is not a primitive, so an array constant is not judged.	array_types_not_judged	camel_case_name
-20	A field is static final whatever the order of its modifiers.	boundary_names	final_static_order
-21	A static final field of a nested type is judged too.	boundary_names	nested_type_constant
-22	Once per fault: each badly named constant is a finding.	boundary_names	two_bad_constants
-23	A file with no valid kind line is judged too.	boundary_names	no_kind_line
-24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	camel_case_name
+19	A type written Other.String is not java.lang.String: a two-part name whose first part is not a JDK package is not judged as a listed type.	qualified_other_package_type	camel_case_name
+20	An array is not a primitive, so an array constant is not judged.	array_types_not_judged	camel_case_name
+21	A field is static final whatever the order of its modifiers.	boundary_names	final_static_order
+22	A static final field of a nested type is judged too.	boundary_names	nested_type_constant
+23	Once per fault: each badly named constant is a finding.	boundary_names	two_bad_constants
+24	A file with no valid kind line is judged too.	boundary_names	no_kind_line
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	camel_case_name

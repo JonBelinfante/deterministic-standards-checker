@@ -166,6 +166,37 @@ CLAUSES = [
     (
         NAME_003,
         0,
+        (
+            "A try-with-resources variable is a local variable and is "
+            "judged, at its name token."
+        ),
+        "try_resource_good_name",
+        "try_resource_bad_name",
+    ),
+    (
+        NAME_003,
+        0,
+        (
+            "A resource that names an existing variable is not a "
+            "declaration: the variable is judged where it is declared, "
+            "and the resource adds no finding."
+        ),
+        "try_resource_existing_variable",
+        "try_resource_existing_bad_name",
+    ),
+    (
+        NAME_003,
+        0,
+        (
+            "A constant with exactly the modifiers static final is "
+            "named in UPPER_SNAKE_CASE without a finding."
+        ),
+        "static_final_no_other_modifiers",
+        "final_field_upper",
+    ),
+    (
+        NAME_003,
+        0,
         "A final field that is not static is not a constant.",
         LOWER_CAMEL_VALUES,
         "final_field_upper",
