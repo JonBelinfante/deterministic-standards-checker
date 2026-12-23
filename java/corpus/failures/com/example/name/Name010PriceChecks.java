@@ -1,0 +1,27 @@
+// java-kind: test
+// A test class whose name does not end in Test, Tests or IT.
+
+package com.example.name;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+final class Name010PriceChecks {
+
+  @Test
+  void formatsAPriceWithTwoDecimals() {
+    assertEquals("12.50", String.format("%.2f", 12.5));
+  }
+
+  @Test
+  void anEmptyLabelIsBlank() {
+    assertTrue("".isBlank());
+  }
+
+  @Test
+  void upperCaseLabelsMatchTheCatalogue() {
+    assertEquals("TEA", "tea".toUpperCase());
+  }
+}
