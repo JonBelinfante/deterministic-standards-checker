@@ -14,6 +14,8 @@ from javacheck import config
 from javacheck.rules import (
     base,
     filename,
+    layout_bytes,
+    layout_lines,
     layout_style,
     naming,
     structure,
@@ -22,6 +24,8 @@ from javacheck.rules import (
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple[object, ...] = (
     filename,
+    layout_bytes,
+    layout_lines,
     layout_style,
     naming,
     structure,
