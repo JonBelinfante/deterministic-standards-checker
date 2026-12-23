@@ -19,7 +19,7 @@ __all__ = [
     "NO_BLANK_BETWEEN_BLOCKS",
     "OWN_PACKAGE",
     "REPEATED",
-    "STATIC_AFTER_OTHER",
+    "OTHER_AFTER_STATIC",
     "UNSORTED",
     "first_out_of_place",
     "read",
@@ -36,7 +36,7 @@ from javacheck.syntax.tree import CompilationUnit, ImportDecl
 
 REPEATED = "repeated"
 OWN_PACKAGE = "own-package"
-STATIC_AFTER_OTHER = "static-after-other"
+OTHER_AFTER_STATIC = "other-after-static"
 UNSORTED = "unsorted"
 BLANK_INSIDE_BLOCK = "blank-inside-block"
 NO_BLANK_BETWEEN_BLOCKS = "no-blank-between-blocks"
@@ -63,7 +63,7 @@ class ImportFact:
             import of a type of `java.lang`) or "own-package" (a
             single-type import of a type of the file's own package);
             None when it is not redundant.
-        order: Why the import is out of place: "static-after-other",
+        order: Why the import is out of place: "other-after-static",
             "blank-inside-block", "no-blank-between-blocks",
             "several-blanks-between-blocks" or "unsorted"; None when it
             is in place.
@@ -113,10 +113,10 @@ def _between_blocks(blanks: int) -> str | None:
 
 
 def _order_fault(
-    previous: ImportFact | None, current: ImportFact, others_before: bool, blanks: int,
+    previous: ImportFact | None, current: ImportFact, static_before: bool, blanks: int,
 ) -> str | None:
-    if current.is_static and others_before:
-        return STATIC_AFTER_OTHER
+    if not current.is_static and static_before:
+        return OTHER_AFTER_STATIC
     if previous is None:
         return None
     if previous.is_static != current.is_static:
@@ -210,7 +210,7 @@ def read(
     for index, fact in enumerate(facts):
         previous = placed[-1] if placed else None
         blanks = _blank_lines(facts[index - 1].node, fact.node, tokens, decoded) if index else 0
-        others_before = any(not earlier.is_static for earlier in placed)
-        order = _order_fault(previous, fact, others_before, blanks)
+        static_before = any(earlier.is_static for earlier in placed)
+        order = _order_fault(previous, fact, static_before, blanks)
         placed.append(replace(fact, order=order))
     return tuple(placed)

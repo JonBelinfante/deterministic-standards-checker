@@ -120,8 +120,8 @@ class TheRedundancy(unittest.TestCase):
 class TheOrder(unittest.TestCase):
     # imports as written (a "" is a blank line), expected order faults
     TABLE = [
-        # in place
-        (["import static a.B.c;", "import static a.B.d;", "", "import a.B;", "import a.C;"],
+        # in place: other imports first, then static imports
+        (["import a.B;", "import a.C;", "", "import static a.B.c;", "import static a.B.d;"],
          [None, None, None, None]),
         (["import static a.B.c;"], [None]),
         (["import a.B;"], [None]),
@@ -129,8 +129,8 @@ class TheOrder(unittest.TestCase):
         (["import a.B;", "import a.B;"], [None, None]),
         # one block out of order, at the later import
         (["import a.C;", "import a.B;"], [None, "unsorted"]),
-        (["import static a.C.x;", "import static a.B.x;", "", "import a.B;"],
-         [None, "unsorted", None]),
+        (["import a.B;", "", "import static a.C.x;", "import static a.B.x;"],
+         [None, None, "unsorted"]),
         # ASCII order: a capital before a small letter, a digit before both
         (["import a.B;", "import a.a;"], [None, None]),
         (["import a.a;", "import a.B;"], [None, "unsorted"]),
@@ -141,19 +141,20 @@ class TheOrder(unittest.TestCase):
         (["import a.Z;", "import b.A;"], [None, None]),
         # a blank line inside a block
         (["import a.B;", "", "import a.C;"], [None, "blank-inside-block"]),
-        (["import static a.B.c;", "", "import static a.B.d;", "", "import a.B;"],
-         [None, "blank-inside-block", None]),
-        # blocks: static first, one blank line between
-        (["import static a.B.c;", "import a.B;"], [None, "no-blank-between-blocks"]),
-        (["import static a.B.c;", "", "", "import a.B;"],
+        (["import a.B;", "", "import static a.B.c;", "", "import static a.B.d;"],
+         [None, None, "blank-inside-block"]),
+        # blocks: one blank line between
+        (["import a.B;", "import static a.B.c;"], [None, "no-blank-between-blocks"]),
+        (["import a.B;", "", "", "import static a.B.c;"],
          [None, "several-blanks-between-blocks"]),
-        (["import a.B;", "", "import static a.B.c;"], [None, "static-after-other"]),
-        (["import a.B;", "import static a.B.c;"], [None, "static-after-other"]),
-        (["import a.B;", "", "import static a.B.c;", "import a.C;"],
-         [None, "static-after-other", "no-blank-between-blocks"]),
+        # an ordinary import after a static one
+        (["import static a.B.c;", "", "import a.B;"], [None, "other-after-static"]),
+        (["import static a.B.c;", "import a.B;"], [None, "other-after-static"]),
+        (["import static a.B.c;", "", "import a.B;", "import static a.C.d;"],
+         [None, "other-after-static", "no-blank-between-blocks"]),
         # a comment is not a blank line
         (["import a.B;", "// note", "import a.C;"], [None, None]),
-        (["import static a.B.c;", "// note", "import a.B;"],
+        (["import a.B;", "// note", "import static a.B.c;"],
          [None, "no-blank-between-blocks"]),
         (["import a.B;", "", "// note", "import a.C;"], [None, "blank-inside-block"]),
         # a line of blanks is blank
