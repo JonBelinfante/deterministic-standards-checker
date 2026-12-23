@@ -737,7 +737,7 @@
     },
     {
       "id": "JAV-DOC-003", "family": "DOC", "stage": 4, "principles": ["P3", "P4"],
-      "text": "The Javadoc of a method or constructor that DOC-001 covers has one `@param` for each parameter, in order, and no other `@param` for a value. A method annotated `@Override`, and a comment that contains `{@inheritDoc}`, are exempt.",
+      "text": "The Javadoc of a method or constructor that DOC-001 covers has one `@param` for each parameter, in order, and no other `@param` for a value. A tag for a type parameter, written `@param <T>`, is not counted and is allowed. A method annotated `@Override`, and a comment that contains `{@inheritDoc}`, are exempt.",
       "why": "A reader of the documentation learns what each argument means without opening the code, and a stale `@param` is caught.",
       "fix": "List the parameters with `@param name description`, in order.",
       "profiles": ["A", "L"]
@@ -751,7 +751,7 @@
     },
     {
       "id": "JAV-DOC-005", "family": "DOC", "stage": 4, "principles": ["P1", "P3"],
-      "text": "A `/** ... */` comment appears only directly before a declaration. A Javadoc comment anywhere else is dangling.",
+      "text": "A `/** ... */` comment appears only directly before a declaration. A Javadoc comment anywhere else is dangling. A `package` declaration is a declaration, so a comment directly before it, as in `package-info.java`, is attached.",
       "why": "Javadoc tools ignore a doc comment that is not attached to a declaration, so the text is never published.",
       "fix": "Move the comment to the declaration, or make it a `//` comment.",
       "profiles": ["A", "L", "T"]
