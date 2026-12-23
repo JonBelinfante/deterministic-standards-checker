@@ -240,7 +240,7 @@
     },
     {
       "id": "JAV-NAME-011", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
-      "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter or digit, is one of the verbs of the pinned list (Definitions). Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`.",
+      "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`.",
       "why": "A method does something, so a name that starts with a verb says what, and a reader can tell a method from a field or a type at a glance. This is a house rule. The Java Language Specification (6.1) says method names should be verbs or verb phrases, the Java Tutorials say the same as a convention, and the Google guide says they are typically verbs. None of them makes it mandatory, and the compiler accepts any identifier: the standard hardens that \"should\" into a \"must\" so that one style holds across the code. The verb list is a proxy: it cannot tell a good verb from a poor one.",
       "fix": "Rename the method to start with a verb that says what it does: `getAccount`, not `account`; `isEmpty`, not `empty`.",
       "profiles": ["A", "L"]
@@ -730,7 +730,7 @@
     },
     {
       "id": "JAV-DOC-002", "family": "DOC", "stage": 4, "principles": ["P3"],
-      "text": "The first sentence of a Javadoc comment is not empty, and every `@param`, `@return` and `@throws` tag has a description.",
+      "text": "The first sentence of a Javadoc comment is not empty, and every `@param`, `@return` and `@throws` tag has a description. A first sentence that consists only of an inline tag such as `{@inheritDoc}` is not empty.",
       "why": "A comment with no summary, or a tag with no words, says nothing and looks as if it says something.",
       "fix": "Write the summary and the descriptions, or delete the empty tag.",
       "profiles": ["A", "L", "T"]
