@@ -1,0 +1,16 @@
+1	A local variable declaration of two variables fails, at the name of the second.	one_variable_each	two_locals
+2	Two variables with initialisers in one declaration fail.	one_variable_each	two_with_initialisers
+3	A field declaration of two variables fails.	one_variable_each	two_fields
+4	Two constants in one declaration fail.	one_variable_each	constants_declared_together
+5	A second variable with an array dimension of its own fails.	one_variable_each	array_dimension_on_second
+6	The commas inside the type arguments of a type are not variable separators; two variables of such a type fail.	generic_type_arguments	generic_type_pair
+7	The header of a `for` statement is exempt.	for_header_declares_two	two_locals
+8	A declaration in the body of a `for` statement is judged.	for_header_declares_two	for_body_declaration
+9	The parameters of a method are not a declaration of two.	parameters_are_not_declarations	two_locals
+10	The components of a record are not a declaration of two.	record_components	two_locals
+11	The constants of an enum are not a declaration of two.	enum_constants_together	two_locals
+12	The parameters of a lambda are not a declaration of two.	lambda_parameters	two_locals
+13	The resources of a `try` statement are two declarations, not one of two.	two_resources	two_locals
+14	One finding for each declaration: three variables give one finding, at the second.	one_variable_each	three_variables_one_finding
+15	A file with no valid kind line is judged too.	one_variable_each	no_kind_line_two_locals
+16	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_locals

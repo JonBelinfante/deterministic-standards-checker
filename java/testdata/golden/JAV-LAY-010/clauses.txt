@@ -1,0 +1,14 @@
+1	A decimal literal that ends in an upper-case `L` passes; one that ends in `l` fails, at the literal.	upper_case_l	lower_case_l
+2	A hexadecimal literal that ends in `l` fails.	upper_case_l	hex_literal
+3	A binary literal that ends in `l` fails.	upper_case_l	binary_literal
+4	An octal literal that ends in `l` fails.	upper_case_l	octal_literal
+5	A literal with underscores that ends in `l` fails.	upper_case_l	underscored_literal
+6	The literal `0l`, of one digit, fails.	upper_case_l	zero_literal
+7	Once per fault: two literals on one line give two findings.	upper_case_l	two_on_one_line
+8	A literal in a call argument is judged too.	upper_case_l	in_call_argument
+9	An integer literal of type `int` has no suffix and passes.	int_literals	lower_case_l
+10	A letter `l` in an identifier is not a literal suffix.	l_in_identifiers	lower_case_l
+11	A character literal, a string literal and a comment that look like a long literal are not one.	l_in_text	lower_case_l
+12	A floating-point literal is not an integer literal.	floating_point_suffixes	lower_case_l
+13	A file with no valid kind line is judged too.	upper_case_l	no_kind_line_lower_case_l
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	lower_case_l

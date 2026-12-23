@@ -1,0 +1,18 @@
+1	`static` after `final` fails, at the later modifier `static`.	in_order	final_before_static
+2	`public` after `static` fails, at `public`.	in_order	static_before_public
+3	`public` after `abstract` fails, at `public`.	in_order	abstract_before_public
+4	`transient` after `volatile` fails, at `transient`.	in_order	volatile_before_transient
+5	`synchronized` after `native` fails, at `synchronized`.	in_order	native_before_synchronized
+6	`abstract` after `sealed` fails, at `abstract`.	sealed_modifiers_in_order	sealed_before_abstract
+7	`abstract` after `non-sealed` fails, at `abstract`; `non-sealed` stands after `abstract`, as the list has it.	sealed_modifiers_in_order	non_sealed_before_abstract
+8	`abstract` after `final` fails, on a class.	in_order	final_before_abstract
+9	`public` after the `default` of an interface method fails; `public default` passes.	default_method_in_order	default_before_public
+10	A member class is judged, as a field or a method is.	in_order	member_class_out_of_order
+11	Annotations are ignored: they pass at any place.	annotations_are_ignored	static_before_public
+12	An annotation between two modifiers does not hide a fault: `static @Deprecated public` fails, at `public`.	annotations_are_ignored	annotation_between_modifiers
+13	Once for each declaration: `final static public` gives one finding, at the first modifier that is out of order.	in_order	three_out_of_order_one_finding
+14	Each declaration is judged: two give two findings.	in_order	two_declarations_two_findings
+15	The `default` label of a `switch` is not a modifier.	default_label_is_not_a_modifier	final_before_static
+16	A `synchronized` block is not a modifier.	synchronized_block_is_not_a_modifier	final_before_static
+17	A file with no valid kind line is judged too.	in_order	no_kind_line_final_before_static
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	final_before_static
