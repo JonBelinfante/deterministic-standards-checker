@@ -19,6 +19,7 @@ from javacheck.syntax import ascii as ascii_sets
 
 UNDERSCORE = "_"
 _CAMEL = ascii_sets.LETTERS | ascii_sets.DIGITS
+_CAMEL_BREAK = ascii_sets.UPPER | ascii_sets.DIGITS
 _SNAKE = ascii_sets.UPPER | ascii_sets.DIGITS
 
 
@@ -87,17 +88,18 @@ def is_test_method_name(name: str) -> bool:
 
 
 def first_word(name: str) -> str:
-    """Take the letters before the first capital or digit.
+    """Take the letters before the first capital, digit or underscore.
 
     Args:
         name: A method name.
 
     Returns:
-        The characters of the name before the first ASCII capital or
-        digit, or the whole name when it has none.
+        The characters of the name before the first ASCII capital,
+        digit or underscore, or the whole name when it has none.
+        `$` and code points from U+0080 do not end it.
     """
     for index, char in enumerate(name):
-        if char in ascii_sets.UPPER or char in ascii_sets.DIGITS:
+        if char == UNDERSCORE or char in _CAMEL_BREAK:
             return name[:index]
     return name
 
