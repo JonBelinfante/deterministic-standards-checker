@@ -6,7 +6,7 @@ JOBS ?= 4
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-test py-branch py-clauses py-complexity py-docs py-build
+.PHONY: py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
 
 # Every test.
 py-test:
@@ -15,6 +15,10 @@ py-test:
 # Line and branch coverage must both be 100 per cent.
 py-branch:
 	$(COVTRACE) --jobs $(JOBS)
+
+# Write the samples whose bytes text cannot hold, from each bytes.json.
+py-bytes:
+	$(PYTHON) -B -m tools.write_bytes
 
 # Regenerate the clause manifests from tools/clauses/.
 py-clauses:
