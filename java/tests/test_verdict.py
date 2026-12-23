@@ -4,7 +4,7 @@
 import json
 import unittest
 
-from javacheck import catalogue, verdict, version
+from javacheck import catalogue, config, verdict, version
 
 RULE = {
     "id": "JAV-DOC-001", "family": "DOC", "stage": 3,
@@ -25,6 +25,10 @@ FAILING = verdict.FileResult(
     "src/A.java", "library", (REPORT,), ("JAV-DOC-001",), ("JAV-DOC-002",)
 )
 PASSING = verdict.FileResult("B.java", None, (), ("JAV-DOC-001",), ())
+THRESHOLDS = (
+    "thresholds: max_class_fields 10, max_class_methods 15, "
+    "max_file_lines 500"
+)
 
 
 def _made(*results) -> verdict.Verdict:
@@ -40,6 +44,9 @@ class TheHeader(unittest.TestCase):
             {"checker": "javacheck", "checkerVersion": version.__version__,
              "constitutionVersion": 1, "standard": "Java standard",
              "standardVersion": 1, "rulesInStandard": 2, "rulesChecked": 2,
+             "thresholds": {"max_class_fields": 10,
+                            "max_class_methods": 15,
+                            "max_file_lines": 500},
              "inputs": ["B.java"]},
         )
 
@@ -50,7 +57,8 @@ class TheText(unittest.TestCase):
             verdict.render_text(_made(PASSING)),
             "B.java: conforms to the Java standard, version 1\n"
             f"javacheck {version.__version__}; constitution 1; "
-            "2 of 2 rules checked\n",
+            "2 of 2 rules checked\n"
+            f"{THRESHOLDS}\n",
         )
 
     def test_a_failing_run_says_where_what_why_and_how(self):
@@ -63,7 +71,8 @@ class TheText(unittest.TestCase):
             "src/A.java: does not conform to the Java standard, version 1\n"
             "B.java: conforms to the Java standard, version 1\n"
             f"javacheck {version.__version__}; constitution 1; "
-            "2 of 2 rules checked\n",
+            "2 of 2 rules checked\n"
+            f"{THRESHOLDS}\n",
         )
 
     def test_the_words_never_say_that_a_file_is_good(self):
@@ -74,6 +83,36 @@ class TheText(unittest.TestCase):
     def test_the_text_does_not_change_between_runs(self):
         first = verdict.render_text(_made(FAILING, PASSING))
         self.assertEqual(first, verdict.render_text(_made(FAILING, PASSING)))
+
+
+class TheThresholds(unittest.TestCase):
+    def test_the_limits_in_force_are_in_the_header_in_a_fixed_order(self):
+        limits = config.Thresholds(3, 4, 5)
+        found = verdict.build(DATA, (PASSING,), 2, ("B.java",), limits)
+        self.assertEqual(
+            list(found.header["thresholds"].items()),
+            [("max_class_fields", 3), ("max_class_methods", 4),
+             ("max_file_lines", 5)],
+        )
+
+    def test_the_text_names_them(self):
+        limits = config.Thresholds(3, 4, 5)
+        found = verdict.build(DATA, (PASSING,), 2, ("B.java",), limits)
+        self.assertTrue(verdict.render_text(found).endswith(
+            "thresholds: max_class_fields 3, max_class_methods 4, "
+            "max_file_lines 5\n"))
+
+    def test_the_json_names_them(self):
+        data = json.loads(verdict.render_json(_made(PASSING)))
+        self.assertEqual(
+            data["header"]["thresholds"],
+            {"max_class_fields": 10, "max_class_methods": 15,
+             "max_file_lines": 500},
+        )
+
+    def test_a_header_with_no_limits_prints_an_empty_line_of_them(self):
+        self.assertEqual(
+            verdict.thresholds_line({"thresholds": None}), "thresholds: ")
 
 
 class TheJson(unittest.TestCase):

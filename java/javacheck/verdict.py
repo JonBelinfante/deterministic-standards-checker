@@ -20,7 +20,7 @@ __all__ = [
 from dataclasses import dataclass
 import json
 
-from javacheck import catalogue, version
+from javacheck import catalogue, config, version
 
 NEWLINE = "\n"
 RESULT = "result"
@@ -107,6 +107,7 @@ def build(
     results: tuple[FileResult, ...],
     rules_checked: int,
     inputs: tuple[str, ...],
+    thresholds: config.Thresholds | None = None,
 ) -> Verdict:
     """Make the verdict of a run.
 
@@ -115,10 +116,12 @@ def build(
         results: The result for each file.
         rules_checked: How many rules the checker ran on each file.
         inputs: The paths of the files, relative to the root.
+        thresholds: The three limits in force; the defaults when None.
 
     Returns:
         The verdict.
     """
+    limits = thresholds if thresholds is not None else config.Thresholds()
     header = {
         "checker": CHECKER,
         "checkerVersion": version.__version__,
@@ -127,6 +130,7 @@ def build(
         "standardVersion": data.standard_version,
         "rulesInStandard": len(data.rules),
         "rulesChecked": rules_checked,
+        "thresholds": limits.as_dict(),
         "inputs": list(inputs),
     }
     return Verdict(header, results)
@@ -147,6 +151,22 @@ def wording(result: FileResult, header: dict[str, object]) -> str:
     return (
         f"{result.path}: {verb} the {header['standard']}, "
         f"version {header['standardVersion']}"
+    )
+
+
+def thresholds_line(header: dict[str, object]) -> str:
+    """Name the limits in force, so a verdict names the law it applied.
+
+    Args:
+        header: The header.
+
+    Returns:
+        The line, such as `thresholds: max_class_fields 10, ...`.
+    """
+    limits = header["thresholds"]
+    pairs = limits.items() if isinstance(limits, dict) else ()
+    return "thresholds: " + ", ".join(
+        f"{name} {value}" for name, value in pairs
     )
 
 
@@ -177,6 +197,7 @@ def render_text(verdict: Verdict) -> str:
         f"{header['rulesChecked']} of {header['rulesInStandard']} "
         "rules checked"
     )
+    lines.append(thresholds_line(header))
     return NEWLINE.join(lines) + NEWLINE
 
 
