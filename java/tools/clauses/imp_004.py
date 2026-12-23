@@ -3,12 +3,13 @@
 
 The other imports come first and the static imports after them, with
 one blank line between the two blocks and none inside one, and each
-block is in ASCII order of the full name. A file whose imports break
-this is one finding, at the `import` keyword of the first import that
-is out of place. Which import that is, when the order is wrong, is an
-open reading: the clauses on the order of the blocks and the order
-inside a block wait for it, and only faults of blank lines are sampled
-here.
+block is in ASCII order of the full name. A comment line between two
+imports is allowed inside a block, and it is not the blank line between
+the blocks. A file whose imports break this is one finding, at the
+`import` keyword of the first import that is out of place (Jon's
+reading, Q139): for an ordering fault, the first import that follows
+one that belongs after it; for a blank-line fault, the import just
+after the faulty gap.
 """
 
 __all__ = ["CLAUSES"]
@@ -79,6 +80,84 @@ CLAUSES = [
         ),
         "static_block_only",
         "static_only_blank_inside",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A static import before an ordinary one fails, at the "
+            "ordinary import."
+        ),
+        TWO_BLOCKS,
+        "static_before_ordinary",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A block out of order fails, at the import that follows "
+            "one that belongs after it."
+        ),
+        "other_block_only",
+        "unsorted_block",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "The finding is at the first import that follows one that "
+            "belongs after it, not at the import that is too early."
+        ),
+        "other_block_only",
+        "middle_out_of_place",
+    ),
+    (
+        IMP_004,
+        0,
+        "A static block out of order fails.",
+        TWO_BLOCKS,
+        "unsorted_static_block",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "ASCII order puts an upper-case letter before a lower-case "
+            "one: java.util.Map before java.util.function.Function."
+        ),
+        "ascii_order",
+        "lower_case_first",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A name sorts before a longer name that starts with it: "
+            "java.util.Map before java.util.Map.Entry."
+        ),
+        "prefix_order",
+        "longer_name_first",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "The order is of the full name, not the simple name: "
+            "com.alpha.Zeta before org.zeta.Alpha."
+        ),
+        "full_name_order",
+        "simple_name_order",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A comment line between two imports is allowed inside a "
+            "block; it is not the blank line between the blocks, so a "
+            "comment in its place fails, at the first static import."
+        ),
+        "comment_inside_block",
+        "comment_instead_of_blank",
     ),
     (
         IMP_004,

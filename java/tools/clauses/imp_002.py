@@ -6,8 +6,8 @@ outside the import lines, or in a Javadoc {@link}, {@linkplain}, @see,
 @throws or @exception. An import that is not used is a finding, at the
 `import` keyword, once for each such import. A string, an ordinary
 comment, Javadoc prose and other Javadoc tags do not count, and only a
-/** ... */ comment is Javadoc. Whether a wildcard import is judged here
-is an open reading, and no sample depends on it.
+/** ... */ comment is Javadoc. A wildcard import is not judged here
+(IMP-001 bans it).
 """
 
 __all__ = ["CLAUSES"]
@@ -159,6 +159,16 @@ CLAUSES = [
         "A name that appears only in another import line is not used.",
         USED_AS_TYPE,
         "only_in_other_import",
+    ),
+    (
+        IMP_002,
+        0,
+        (
+            "A wildcard import, static or not, is not judged here, even "
+            "when nothing it brings in is used."
+        ),
+        "wildcard_not_judged",
+        UNUSED_IMPORT,
     ),
     (
         IMP_002,

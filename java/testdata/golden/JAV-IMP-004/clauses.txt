@@ -4,10 +4,18 @@
 4	A blank line inside the block of static imports fails, at the import after it.	two_blocks	blank_inside_static_block
 5	A file with other imports only has one block and needs no blank line; a blank line inside it still fails.	other_block_only	blank_inside_other_block
 6	A file with static imports only has one block; a blank line inside it still fails.	static_block_only	static_only_blank_inside
-7	A single import is in order.	single_import	no_blank_between_blocks
-8	A file with no imports gets no finding.	no_imports	no_blank_between_blocks
-9	The lines before the first import and after the last are not judged.	lines_around_imports	no_blank_between_blocks
-10	Once per file: two faults give one finding, at the first import out of place.	two_blocks	two_faults_one_finding
-11	The rule applies to a test file.	two_blocks	test_kind
-12	A file with no valid kind line is judged too.	two_blocks	no_kind_line
-13	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_blank_between_blocks
+7	A static import before an ordinary one fails, at the ordinary import.	two_blocks	static_before_ordinary
+8	A block out of order fails, at the import that follows one that belongs after it.	other_block_only	unsorted_block
+9	The finding is at the first import that follows one that belongs after it, not at the import that is too early.	other_block_only	middle_out_of_place
+10	A static block out of order fails.	two_blocks	unsorted_static_block
+11	ASCII order puts an upper-case letter before a lower-case one: java.util.Map before java.util.function.Function.	ascii_order	lower_case_first
+12	A name sorts before a longer name that starts with it: java.util.Map before java.util.Map.Entry.	prefix_order	longer_name_first
+13	The order is of the full name, not the simple name: com.alpha.Zeta before org.zeta.Alpha.	full_name_order	simple_name_order
+14	A comment line between two imports is allowed inside a block; it is not the blank line between the blocks, so a comment in its place fails, at the first static import.	comment_inside_block	comment_instead_of_blank
+15	A single import is in order.	single_import	no_blank_between_blocks
+16	A file with no imports gets no finding.	no_imports	no_blank_between_blocks
+17	The lines before the first import and after the last are not judged.	lines_around_imports	no_blank_between_blocks
+18	Once per file: two faults give one finding, at the first import out of place.	two_blocks	two_faults_one_finding
+19	The rule applies to a test file.	two_blocks	test_kind
+20	A file with no valid kind line is judged too.	two_blocks	no_kind_line
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_blank_between_blocks
