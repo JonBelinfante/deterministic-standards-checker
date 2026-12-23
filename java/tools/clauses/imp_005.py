@@ -1,0 +1,133 @@
+# python-kind: library
+"""The clauses of IMP-005, one for each statement.
+
+An import, static or not and wildcard or not, whose name starts with
+`sun.`, `com.sun.` or `jdk.internal.` is a finding, at the `import`
+keyword, once for each such import. The prefixes are whole parts at the
+start of the name. A qualified name in code or in a string is not an
+import.
+"""
+
+__all__ = ["CLAUSES"]
+
+IMP_005 = "IMP-005"
+PUBLIC_API_IMPORT = "public_api_import"
+SUN_IMPORT = "sun_import"
+COM_SUN_IMPORT = "com_sun_import"
+JDK_INTERNAL_IMPORT = "jdk_internal_import"
+NOT_PARSED = "not_parsed"
+
+CLAUSES = [
+    (
+        IMP_005,
+        0,
+        (
+            "An import from a public package passes; an import from "
+            "sun. fails, at the `import` keyword."
+        ),
+        PUBLIC_API_IMPORT,
+        SUN_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        "An import from com.sun. fails.",
+        PUBLIC_API_IMPORT,
+        COM_SUN_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        "An import from jdk.internal. fails.",
+        PUBLIC_API_IMPORT,
+        JDK_INTERNAL_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "A static import from a public type passes; a static import "
+            "from an internal package fails."
+        ),
+        "static_public_import",
+        "static_import_from_sun",
+    ),
+    (
+        IMP_005,
+        0,
+        "A wildcard import from an internal package fails.",
+        PUBLIC_API_IMPORT,
+        "wildcard_from_internal",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "sun. is a whole first part: sunrise., and a later part "
+            "named sun, are not internal."
+        ),
+        "sun_look_alikes",
+        SUN_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "com.sun. is two whole first parts: com.sunny., and "
+            "com.sun later in a name, are not internal."
+        ),
+        "com_sun_look_alikes",
+        COM_SUN_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "jdk.internal. is two whole first parts: jdk.internals. and "
+            "jdk.jfr. are not internal."
+        ),
+        "jdk_internal_look_alikes",
+        JDK_INTERNAL_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "An internal name written in full in code, or in a string, "
+            "is not an import."
+        ),
+        "not_an_import",
+        SUN_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        "Once per fault: two internal imports are two findings.",
+        PUBLIC_API_IMPORT,
+        "two_internal_imports",
+    ),
+    (
+        IMP_005,
+        0,
+        "The rule applies to a test file.",
+        PUBLIC_API_IMPORT,
+        "test_kind",
+    ),
+    (
+        IMP_005,
+        0,
+        "A file with no valid kind line is judged too.",
+        PUBLIC_API_IMPORT,
+        "no_kind_line",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "A file that does not parse is judged by STRUCT-001 only, "
+            "and gets no finding here."
+        ),
+        NOT_PARSED,
+        SUN_IMPORT,
+    ),
+]

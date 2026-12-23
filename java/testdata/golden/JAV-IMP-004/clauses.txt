@@ -1,0 +1,13 @@
+1	Two sorted blocks with one blank line between them pass; no blank line between the blocks fails, at the first static import.	two_blocks	no_blank_between_blocks
+2	Two blank lines between the blocks fail, at the first static import.	two_blocks	two_blanks_between_blocks
+3	A blank line inside the block of other imports fails, at the import after it.	two_blocks	blank_inside_other_block
+4	A blank line inside the block of static imports fails, at the import after it.	two_blocks	blank_inside_static_block
+5	A file with other imports only has one block and needs no blank line; a blank line inside it still fails.	other_block_only	blank_inside_other_block
+6	A file with static imports only has one block; a blank line inside it still fails.	static_block_only	static_only_blank_inside
+7	A single import is in order.	single_import	no_blank_between_blocks
+8	A file with no imports gets no finding.	no_imports	no_blank_between_blocks
+9	The lines before the first import and after the last are not judged.	lines_around_imports	no_blank_between_blocks
+10	Once per file: two faults give one finding, at the first import out of place.	two_blocks	two_faults_one_finding
+11	The rule applies to a test file.	two_blocks	test_kind
+12	A file with no valid kind line is judged too.	two_blocks	no_kind_line
+13	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_blank_between_blocks

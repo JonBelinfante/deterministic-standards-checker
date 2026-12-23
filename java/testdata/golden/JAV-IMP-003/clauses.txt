@@ -1,0 +1,13 @@
+1	A needed import passes; a single-type import of a top-level type of java.lang fails, at the `import` keyword.	needed_import	java_lang_string
+2	A type of a subpackage of java.lang is not of java.lang.	java_lang_subpackage	java_lang_string
+3	A nested type of a java.lang type is not a top-level type.	java_lang_nested_type	java_lang_string
+4	A wildcard import of java.lang is not a single-type import (IMP-001 judges it).	java_lang_wildcard	java_lang_string
+5	A static import of a member of a java.lang type is not a single-type import.	java_lang_static_member	java_lang_string
+6	An import of a type of the file's own package fails.	needed_import	own_package_type
+7	A type of a subpackage is not of the file's own package.	subpackage_type	own_package_type
+8	A type of the parent package is not of the file's own package.	parent_package_type	own_package_type
+9	Packages are compared as whole names: com.examples is not com.example.	similar_package_name	own_package_type
+10	Once per fault: two redundant imports are two findings.	needed_import	two_redundant_imports
+11	The rule applies to a test file.	needed_import	test_kind
+12	A file with no valid kind line is judged too.	needed_import	no_kind_line
+13	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	java_lang_string

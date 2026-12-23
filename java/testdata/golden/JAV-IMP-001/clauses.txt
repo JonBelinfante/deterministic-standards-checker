@@ -1,0 +1,8 @@
+1	An import by name passes; a wildcard import fails, at the `import` keyword.	import_by_name	wildcard_import
+2	A static import of one member passes; a static wildcard import fails.	static_import_by_name	static_wildcard_import
+3	A wildcard import of the members of a type fails.	import_by_name	wildcard_of_type_members
+4	An asterisk in a comment, a string or a multiplication is not a wildcard import.	star_look_alikes	wildcard_import
+5	Once per fault: a wildcard import and a static wildcard import are two findings.	import_by_name	two_wildcard_imports
+6	The rule applies to a test file.	import_by_name	test_kind
+7	A file with no valid kind line is judged too.	import_by_name	no_kind_line
+8	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	wildcard_import

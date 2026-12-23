@@ -1,0 +1,21 @@
+1	An import whose name is used as a type passes; one whose name appears nowhere else fails, at the `import` keyword.	used_as_type	unused_import
+2	A name used in an expression is used.	used_in_expression	unused_import
+3	A name used as an annotation is used.	used_in_annotation	unused_import
+4	A static import is used through the name of its member; an unused static import fails.	static_member_used	static_member_unused
+5	A name that appears as an identifier in a qualified name is used.	used_in_qualified_name	unused_import
+6	A name in a Javadoc {@link} is used; the same name in Javadoc prose is not.	used_in_link	only_in_javadoc_prose
+7	A name in a Javadoc {@linkplain} is used.	used_in_linkplain	only_in_javadoc_prose
+8	A name in a Javadoc @see is used.	used_in_see	only_in_javadoc_prose
+9	A name in a Javadoc @throws is used.	used_in_throws	only_in_javadoc_prose
+10	A name in a Javadoc @exception is used.	used_in_exception	only_in_javadoc_prose
+11	A name in another Javadoc tag, such as {@code}, is not used.	used_in_link	only_in_code_tag
+12	A name only in a string literal is not used.	used_as_type	only_in_string
+13	A name only in a // comment is not used.	used_as_type	only_in_line_comment
+14	A {@link} in a /* ... */ comment is not Javadoc, so its name is not used.	used_in_link	link_in_block_comment
+15	A {@link} in a /// comment is not Javadoc under Java 21, so its name is not used.	used_in_link	link_in_markdown_comment
+16	A name that is only part of a longer identifier is not used.	used_as_type	only_in_longer_identifier
+17	A name that appears only in another import line is not used.	used_as_type	only_in_other_import
+18	Once per fault: two unused imports are two findings.	used_as_type	two_unused_imports
+19	The rule applies to a test file.	used_as_type	test_kind
+20	A file with no valid kind line is judged too.	used_as_type	no_kind_line
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	unused_import
