@@ -168,3 +168,5 @@ None yet.
 - Q105 (Jon): STRUCT-002 bans a compact source file only in the sense of a top-level method or field outside any type; an interface, enum, record or annotation file is fine.
 - Q106 (Jon): STRUCT-002 positions: _ at the _ token; string template at the processor token; import module at the import keyword; primitive type pattern at the primitive type token; a statement before super/this at the first token of each misplaced statement, once per statement; compact source file at the name token of the first top-level method or field. The standard's position table gets a STRUCT-002 row.
 - Phase R started: R-1 (STRUCT-001 to 003) clauses written (56 samples), withheld STRUCT-002 clauses being added; not yet frozen.
+- Q107 (Jon, 23 December 2026): a BOM before the kind line is absent for STRUCT-003; LAY-001 reports it.
+- R-1 (STRUCT-001 to 003) frozen: manifest .agent/freeze/STRUCT-A.json, SHA-256 655e5868ceb7553b173eb5011ddb7af02b8bc9e9c40815bac7f5efa13f7ec70a, 324 files, commit 313632aa. Clauses 20, 35, 26. Rule implementer next.
