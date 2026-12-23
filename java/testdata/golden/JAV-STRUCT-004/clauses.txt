@@ -22,8 +22,12 @@
 22	The `main` returns void: a `main` that returns `int` fails.	main_with_array	main_returns_int
 23	The `main` takes a parameter: `main()` fails.	main_with_array	main_without_parameter
 24	The parameter is an array of String: `String args` fails.	main_with_array	main_with_string_parameter
-25	The `main` takes one parameter and no more.	main_with_array	main_with_two_parameters
-26	A field, a variable and a method that only resemble `main` (`mainLoop`, `Main`) are not a `main`.	look_alike_names	only_look_alikes
-27	Only an application is judged: a library needs no `main`.	library_has_no_main	no_main
-28	A file with no valid kind line is not judged here.	no_kind_line_no_main	no_main
-29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_main
+25	An array of a primitive type fails: `int[] args`.	main_with_array	main_with_int_array
+26	An array of another class type fails: `Object[] args`.	main_with_array	main_with_object_array
+27	Type arguments on `String` fail: `String<Integer>[] args`.	main_with_array	main_with_generic_string_array
+28	A fully qualified `java.lang.String[]` is accepted.	main_with_qualified_string	no_main
+29	The `main` takes one parameter and no more.	main_with_array	main_with_two_parameters
+30	A field, a variable and a method that only resemble `main` (`mainLoop`, `Main`) are not a `main`.	look_alike_names	only_look_alikes
+31	Only an application is judged: a library needs no `main`.	library_has_no_main	no_main
+32	A file with no valid kind line is not judged here.	no_kind_line_no_main	no_main
+33	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_main
