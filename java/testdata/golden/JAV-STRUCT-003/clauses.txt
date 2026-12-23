@@ -14,8 +14,13 @@
 14	There is a space after the slashes.	library_on_line_1	no_space_after_the_slashes
 15	There is a space after the colon.	library_on_line_1	no_space_after_the_colon
 16	Nothing comes before the slashes: a leading space fails.	library_on_line_1	leading_space
-17	Nothing follows the kind: a full stop fails.	library_on_line_1	trailing_space
-18	Nothing follows the kind: a second kind fails.	library_on_line_1	extra_text_after_the_kind
-19	The declaration is a `//` comment, not a `/* */` comment.	library_on_line_1	block_comment_kind
-20	Only line 1 is judged: a second bad line adds no finding.	library_on_line_1	two_bad_kind_lines
-21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed_no_declaration	no_declaration
+17	Nothing follows the kind: a full stop fails.	library_on_line_1	full_stop_after_the_kind
+18	Nothing follows the kind: a trailing space fails.	library_on_line_1	trailing_space
+19	Nothing follows the kind: a trailing tab fails.	library_on_line_1	trailing_tab
+20	The kind line ends at a CR LF: the CR is not part of the line.	crlf_after_the_kind	no_declaration
+21	The kind line ends at a lone CR: the CR is not part of the line.	cr_after_the_kind	no_declaration
+22	A byte order mark before the kind line is absent for this rule.	bom_before_the_kind_line	no_declaration
+23	Nothing follows the kind: a second kind fails.	library_on_line_1	extra_text_after_the_kind
+24	The declaration is a `//` comment, not a `/* */` comment.	library_on_line_1	block_comment_kind
+25	Only line 1 is judged: a second bad line adds no finding.	library_on_line_1	two_bad_kind_lines
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed_no_declaration	no_declaration

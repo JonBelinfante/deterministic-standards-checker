@@ -1,10 +1,5 @@
 # python-kind: library
-"""The clauses of STRUCT-002, one for each statement.
-
-Two named forms have no clause yet, because their reading is open: a
-primitive type in a pattern, `instanceof` or `switch`, and a file with
-no class declaration.
-"""
+"""The clauses of STRUCT-002, one for each statement."""
 
 __all__ = ["CLAUSES"]
 
@@ -13,6 +8,7 @@ JAVA21_ONLY = "java21_only"
 UNDERSCORE_IN_NAMES = "underscore_in_names"
 SUPER_IS_FIRST = "super_is_first"
 STATEMENT_BEFORE_SUPER = "statement_before_super"
+COMPONENT_IN_INSTANCEOF = "primitive_component_in_instanceof"
 
 CLAUSES = [
     (
@@ -131,5 +127,172 @@ CLAUSES = [
         ),
         "not_parsed",
         "unnamed_local_variable",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A primitive type pattern in `instanceof` fails, at the "
+            "primitive type."
+        ),
+        COMPONENT_IN_INSTANCEOF,
+        "primitive_instanceof_pattern",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A primitive type test in `instanceof` fails, at the type.",
+        COMPONENT_IN_INSTANCEOF,
+        "primitive_instanceof_type",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A primitive type pattern in a `case` label fails, at the "
+            "primitive type."
+        ),
+        "primitive_component_in_switch",
+        "primitive_case_pattern",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "Once per fault: two primitive `case` patterns give two findings.",
+        "primitive_component_in_switch",
+        "two_primitive_case_patterns",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A primitive component of a record pattern is Java 21 "
+            "syntax, in `instanceof`."
+        ),
+        COMPONENT_IN_INSTANCEOF,
+        "primitive_instanceof_pattern",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A primitive component of a record pattern is Java 21 "
+            "syntax, in a `case` label."
+        ),
+        "primitive_component_in_switch",
+        "primitive_case_pattern",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A switch on a primitive selector with ordinary labels is not judged.",
+        "primitive_selector_switch",
+        "primitive_case_pattern",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "An array of a primitive type is a reference type: not judged.",
+        "primitive_array_type",
+        "primitive_instanceof_type",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A top-level method outside any type fails, at the name "
+            "of the method."
+        ),
+        "interface_only",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A top-level field outside any type fails, at the name "
+            "of the field."
+        ),
+        "interface_only",
+        "compact_source_field",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "Once per file: only the first top-level member is "
+            "reported."
+        ),
+        "interface_only",
+        "compact_source_two_members",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A top-level method beside a class declaration fails too.",
+        "interface_only",
+        "method_beside_a_class",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A file with only an interface declaration is not judged.",
+        "interface_only",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A file with only an enum declaration is not judged.",
+        "enum_only",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A file with only a record declaration is not judged.",
+        "record_only",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A file with only an annotation type declaration is not judged.",
+        "annotation_only",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "An empty file is not judged.",
+        "empty_file",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        "A `package-info.java` file, with only a package, is not judged.",
+        "package_info",
+        "compact_source_method",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "Once per statement: two statements before `super(...)` "
+            "give two findings."
+        ),
+        SUPER_IS_FIRST,
+        "two_statements_before_super",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
+            "A declaration before `super(...)` fails, at its first "
+            "token."
+        ),
+        SUPER_IS_FIRST,
+        "declaration_before_super",
     ),
 ]
