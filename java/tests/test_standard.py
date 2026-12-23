@@ -106,10 +106,22 @@ class TheListsAgreeWithTheRuleTexts(unittest.TestCase):
         self.assertIn(" ".join(standard.MODIFIER_ORDER), spans)
 
     def test_the_bidirectional_ranges_are_those_of_lay_006(self):
+        text = RULES["JAV-LAY-006"]
+        after = text.split("bidirectional-override character (")[1]
         found = re.findall(r"U\+([0-9A-F]{4}) to U\+([0-9A-F]{4})",
-                           RULES["JAV-LAY-006"])
+                           after.split(")")[0])
         ranges = tuple((int(a, 16), int(b, 16)) for a, b in found)
         self.assertEqual(ranges, standard.BIDI_RANGES)
+
+    def test_the_control_ranges_are_those_named_by_lay_006(self):
+        text = RULES["JAV-LAY-006"]
+        named = text.split("A control character is")[1].split(".")[0]
+        self.assertIn("Unicode category Cc: U+0000 to U+001F, U+007F"
+                      " and U+0080 to U+009F", named)
+        found = re.findall(r"U\+([0-9A-F]{4}) to U\+([0-9A-F]{4})", named)
+        ranges = tuple((int(a, 16), int(b, 16)) for a, b in found)
+        self.assertEqual(ranges, ((0, 31), (128, 159)))
+        self.assertIn("U+007F", named)
 
     def test_the_numbers_allowed_are_those_of_num_001(self):
         text = RULES["JAV-NUM-001"]
@@ -123,7 +135,8 @@ class TheListsAgreeWithTheRuleTexts(unittest.TestCase):
                                     standard.BOXED_TYPES):
             with self.subTest(primitive=primitive):
                 self.assertEqual(boxed.lower()[:3], primitive[:3])
-        self.assertIn("a primitive, a boxed primitive", RULES["JAV-NAME-004"])
+        self.assertIn("a primitive, or a JDK name (Definitions) of a boxed"
+                      " primitive,", RULES["JAV-NAME-004"])
 
     def test_no_list_repeats_a_name(self):
         for name in standard.__all__:
