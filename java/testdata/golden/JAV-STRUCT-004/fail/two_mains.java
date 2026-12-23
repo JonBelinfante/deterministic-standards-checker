@@ -6,6 +6,6 @@ public class TwoMains {
     public static void main(String[] args) {
     }
 
-    public static void main(String[] args, int count) {
+    public static void main(String... args) {
     }
 }

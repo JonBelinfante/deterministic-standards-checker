@@ -1,0 +1,14 @@
+1	The directories of the path end with the directories of the package; a different directory fails, at line 1 column 1.	package_matches	package_differs
+2	Package `a.b` in a file under `a/b/` conforms.	text_example	package_differs
+3	A package of one name needs one directory of that name.	single_segment	single_segment_differs
+4	The directories only end with the package: more above it are fine.	under_a_source_root	package_differs
+5	A directory below the package directories fails.	package_matches	directory_beyond_the_package
+6	A directory name must equal the package part, not end with it.	package_matches	segment_look_alike
+7	A package that is declared and a file at the root fails.	package_matches	file_at_the_root
+8	The directories are in the order of the package parts.	package_matches	order_reversed
+9	A directory name differs from the package part by case: it fails.	package_matches	case_differs
+10	Every part of the package needs its directory.	under_a_source_root	missing_leading_directory
+11	A `package-info.java` file is judged like any other file.	package_info	package_info_wrong_folder
+12	The finding is at line 1 column 1, wherever the package declaration is in the file.	package_matches	package_on_a_late_line
+13	A file with no package declaration has nothing to compare.	no_package_declaration	file_at_the_root
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	package_differs

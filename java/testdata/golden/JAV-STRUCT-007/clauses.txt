@@ -1,0 +1,17 @@
+1	A file declares one top-level class.	one_class	two_classes
+2	A file may declare one top-level interface.	one_interface	class_and_interface
+3	A file may declare one top-level enum.	one_enum	class_and_enum
+4	A file may declare one top-level record.	one_record	class_and_record
+5	A file may declare one top-level annotation type.	one_annotation	class_and_annotation
+6	A second top-level class fails, at the name token of the second type.	one_class	two_classes
+7	A second top-level interface fails, at its name token.	one_interface	class_and_interface
+8	A second top-level enum fails, at its name token.	one_enum	class_and_enum
+9	A second top-level record fails, at its name token.	one_record	class_and_record
+10	A second top-level annotation type fails, at its name token.	one_annotation	class_and_annotation
+11	The convention holds for types that are not public: the language does not need it, the standard does.	one_class	two_package_private_types
+12	A nested, local or anonymous type is not a top-level type.	nested_types	two_classes
+13	A stray `;` after the type is not a type.	stray_semicolon	two_classes
+14	A file named `package-info.java`, with no type, is exempt.	package-info	two_classes
+15	A test with two top-level types fails.	one_class	test_two_classes
+16	A file with no valid kind line is judged too.	one_class	no_kind_line_two_classes
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_classes

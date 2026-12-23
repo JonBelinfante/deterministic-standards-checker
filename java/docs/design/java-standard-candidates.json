@@ -38,7 +38,7 @@
     },
     {
       "id": "JAV-STRUCT-004", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
-      "text": "An application declares exactly one method named `main`, and it is `public static void main(String[] args)` (or `String... args`), in the top-level type.",
+      "text": "An application declares exactly one method named `main`, and it is `public static void main(String[] args)` (or `String... args`), in the top-level type. A `main` is judged by its modifiers, its return type and its parameter type only: the parameter name, `final`, a `throws` clause and `String args[]` (TYPE-004 judges the brackets) do not matter. Only the methods of the top-level type itself count, so a `main` in a nested type is ignored. Each `main` after the first is a finding, and a `main` with a wrong signature is a finding of its own.",
       "why": "One entry point means a reader knows where the application starts, and instance `main` methods are a preview feature in Java 21.",
       "fix": "Keep one `public static void main(String[] args)` that does little but call the code that does the work.",
       "profiles": ["A"], "decidable": true,
@@ -46,7 +46,7 @@
     },
     {
       "id": "JAV-STRUCT-005", "family": "STRUCT", "stage": 3, "principles": ["P3", "P5"],
-      "text": "A library or test declares no method named `main`.",
+      "text": "A library or test declares no method named `main`, anywhere in the file, nested types included.",
       "why": "A file that is imported or run by a test runner has no entry point of its own, and a stray `main` hides the real one.",
       "fix": "Move the `main` method into an application file.",
       "profiles": ["L", "T"], "decidable": true,
@@ -62,7 +62,7 @@
     },
     {
       "id": "JAV-STRUCT-007", "family": "STRUCT", "stage": 3, "principles": ["P3", "P4"],
-      "text": "The file declares exactly one top-level type (class, interface, enum, record or annotation). A file named `package-info.java`, which declares none, is exempt. This is a house convention: the language requires a file name only for a public type.",
+      "text": "The file declares exactly one top-level type (class, interface, enum, record or annotation). A file named `package-info.java`, which declares none, is exempt; any other file with no top-level type fails. Each top-level type after the first is a finding. This is a house convention: the language requires a file name only for a public type.",
       "why": "One type per file means a type is found by its file name, and a file has one subject.",
       "fix": "Move each further top-level type into its own file, or nest it in the main type.",
       "profiles": ["A", "L", "T"], "decidable": true,
@@ -94,7 +94,7 @@
     },
     {
       "id": "JAV-STRUCT-011", "family": "STRUCT", "stage": 3, "principles": ["P3", "P4"],
-      "text": "The methods of one class that share a name are declared next to each other, with no other member between them.",
+      "text": "The methods of one type (class, interface, enum or record) that share a name are declared next to each other, with no other member between them. Any other member (a field, a nested type, a constructor or an initialiser block) between two overloads separates them, and each overload that is not next to the one before it is a finding. Constructors are not overloads that must be together.",
       "why": "Overloads read as one idea, and a reader scanning for one of them finds the rest.",
       "fix": "Move the overloads together.",
       "profiles": ["A", "L", "T"], "decidable": true,

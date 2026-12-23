@@ -1,0 +1,14 @@
+1	An application declares one `public static void main(String[] args)`.	main_with_array	no_main
+2	An application with no `main` fails, at the name token of the top-level type.	main_with_array	no_main
+3	The parameter may be written `String... args`.	main_with_varargs	no_main
+4	A second method named `main` fails, at its name token.	main_with_array	two_mains
+5	The `main` is public: a `main` without `public` fails.	main_with_array	not_public
+6	The `main` is static: an instance `main` fails.	main_with_array	instance_main
+7	The `main` returns void: a `main` that returns `int` fails.	main_with_array	main_returns_int
+8	The `main` takes a parameter: `main()` fails.	main_with_array	main_without_parameter
+9	The parameter is an array of String: `String args` fails.	main_with_array	main_with_string_parameter
+10	The `main` takes one parameter and no more.	main_with_array	main_with_two_parameters
+11	A field, a variable and a method that only resemble `main` (`mainLoop`, `Main`) are not a `main`.	look_alike_names	only_look_alikes
+12	Only an application is judged: a library needs no `main`.	library_has_no_main	no_main
+13	A file with no valid kind line is not judged here.	no_kind_line_no_main	no_main
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_main

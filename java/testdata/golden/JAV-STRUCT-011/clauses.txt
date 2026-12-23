@@ -1,0 +1,10 @@
+1	Overloads declared next to each other are in order.	overloads_together	method_between
+2	A method with another name between two overloads fails, at the name token of the second overload.	overloads_together	method_between
+3	A field between two overloads fails.	overloads_together	field_between
+4	A nested type between two overloads fails.	overloads_together	nested_class_between
+5	An overload that follows a separated one, and is next to it, adds no finding.	overloads_together	separated_overload_one_finding
+6	A comment or a blank line between overloads is no member.	comments_between	method_between
+7	Names that differ in letter case are different names.	case_differs	method_between
+8	A method of a nested class that has the same name is of another class.	same_name_in_two_classes	nested_class_between
+9	A file with no valid kind line is judged too.	overloads_together	no_kind_line_method_between
+10	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	method_between

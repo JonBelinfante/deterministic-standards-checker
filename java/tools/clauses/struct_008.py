@@ -1,5 +1,9 @@
 # python-kind: library
-"""The clauses of STRUCT-008, one for each statement."""
+"""The clauses of STRUCT-008, one for each statement.
+
+The sample `package_info` is judged under the path in `paths.json`, which
+ends in `package-info.java` (Java decision 011).
+"""
 
 __all__ = ["CLAUSES"]
 
@@ -81,8 +85,22 @@ CLAUSES = [
         STRUCT_008,
         0,
         "A file named `package-info.java` is exempt.",
-        "package-info",
+        "package_info",
         "package_info_look_alike",
+    ),
+    (
+        STRUCT_008,
+        0,
+        "A file with no top-level type is not applicable: no finding.",
+        "no_top_level_type",
+        NAME_DIFFERS,
+    ),
+    (
+        STRUCT_008,
+        0,
+        "With two top-level types only the first is compared.",
+        "first_type_matches",
+        "first_type_differs",
     ),
     (
         STRUCT_008,
