@@ -14,12 +14,14 @@ from javacheck import config
 from javacheck.rules import (
     base,
     filename,
+    naming,
     structure,
 )
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple[object, ...] = (
     filename,
+    naming,
     structure,
 )
 
