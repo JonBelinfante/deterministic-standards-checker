@@ -5,7 +5,9 @@ The declared type of a field, a parameter, a return value or a record
 component is not a concrete JDK collection. It is a finding, at the first
 token of the type name (a qualified name starts at its first part), once
 for each fault. The name must be a JDK name from `java.util`. A local
-variable is not in the list of declarations the rule judges.
+variable is not in the list of declarations the rule judges. An array is
+judged by its element type. A concrete collection inside a type argument
+is not judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -106,6 +108,47 @@ CLAUSES = [
         "The field of a nested type is judged too.",
         INTERFACE_FIELD,
         "nested_field",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "An array field is judged by its element type, so an array "
+            "of ArrayList fails."
+        ),
+        "interface_array",
+        "array_field",
+    ),
+    (
+        TYPE_001,
+        0,
+        "An array parameter is judged by its element type.",
+        "interface_array",
+        "array_parameter",
+    ),
+    (
+        TYPE_001,
+        0,
+        "An array return type is judged by its element type.",
+        "interface_array",
+        "array_return",
+    ),
+    (
+        TYPE_001,
+        0,
+        "An array record component is judged by its element type.",
+        "interface_array",
+        "array_component",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "A concrete collection inside a type argument is not "
+            "judged."
+        ),
+        "type_argument_concrete",
+        FIELD_ARRAY_LIST,
     ),
     (
         TYPE_001,

@@ -16,26 +16,31 @@
 16	A type written with `<?>` is not raw.	wildcard_argument	field_raw_list
 17	A raw type as a method parameter fails.	type_arguments	parameter_raw_list
 18	A raw type as a return type fails.	type_arguments	return_raw_set
-19	A raw type as a local variable fails.	type_arguments	local_raw_list
-20	A raw type as a record component fails.	type_arguments	component_raw_list
-21	A raw type after `new` fails, at the type name and not at the `new`.	new_with_arguments	new_raw_array_list
-22	The diamond after `new` is not a raw type (TYPE-001 and TYPE-003 prescribe it).	new_diamond	new_raw_array_list
-23	A class that extends a raw type fails.	extends_with_arguments	extends_raw
-24	A class that implements a raw type fails.	implements_with_arguments	implements_raw
-25	An interface that extends a raw type fails.	interface_extends_with_arguments	interface_extends_raw
-26	A type parameter bound is an `extends`, so a raw bound fails.	bound_with_arguments	bound_raw
-27	A fully qualified raw name fails, at its first part.	type_arguments	qualified_raw_list
-28	An annotation or a modifier before the type does not move the finding from the type name.	type_arguments	modifier_before_type
-29	A java.util name that is not imported is not a JDK name.	not_imported	field_raw_list
-30	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_raw_list
-31	A name imported or written in full from another package is not a JDK name.	other_package	field_raw_list
-32	A java.lang name that the file declares itself is not a JDK name.	declared_here	field_raw_comparable
-33	A java.lang name that the file imports from another package is not a JDK name.	java_lang_name_imported	field_raw_iterable
-34	A JDK generic type that is not on the pinned list is not judged.	not_on_the_list	field_raw_list
-35	A raw type after `instanceof` is not judged.	instanceof_raw	field_raw_list
-36	A class literal is not judged.	class_literal	field_raw_class
-37	A static call on a generic type is not a declaration.	static_call	field_raw_list
-38	Once per fault: two raw types on one line are two findings.	type_arguments	two_raw_one_line
-39	The rule applies to a test file.	type_arguments	test_kind
-40	A file with no valid kind line is judged too.	type_arguments	no_kind_line
-41	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_raw_list
+19	A raw type nested in a type argument fails, at the inner name.	nested_with_arguments	argument_raw_list
+20	A raw type in a wildcard bound inside a type argument fails.	wildcard_bound_with_arguments	wildcard_bound_raw
+21	A raw type used as an array element type fails.	array_with_arguments	array_raw_list
+22	A cast to a raw type is not judged.	cast_raw	field_raw_list
+23	A name used as a qualifier, as Map in Map.Entry, is not judged.	qualifier_map_entry	field_raw_map
+24	A raw type as a local variable fails.	type_arguments	local_raw_list
+25	A raw type as a record component fails.	type_arguments	component_raw_list
+26	A raw type after `new` fails, at the type name and not at the `new`.	new_with_arguments	new_raw_array_list
+27	The diamond after `new` is not a raw type (TYPE-001 and TYPE-003 prescribe it).	new_diamond	new_raw_array_list
+28	A class that extends a raw type fails.	extends_with_arguments	extends_raw
+29	A class that implements a raw type fails.	implements_with_arguments	implements_raw
+30	An interface that extends a raw type fails.	interface_extends_with_arguments	interface_extends_raw
+31	A type parameter bound is an `extends`, so a raw bound fails.	bound_with_arguments	bound_raw
+32	A fully qualified raw name fails, at its first part.	type_arguments	qualified_raw_list
+33	An annotation or a modifier before the type does not move the finding from the type name.	type_arguments	modifier_before_type
+34	A java.util name that is not imported is not a JDK name.	not_imported	field_raw_list
+35	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_raw_list
+36	A name imported or written in full from another package is not a JDK name.	other_package	field_raw_list
+37	A java.lang name that the file declares itself is not a JDK name.	declared_here	field_raw_comparable
+38	A java.lang name that the file imports from another package is not a JDK name.	java_lang_name_imported	field_raw_iterable
+39	A JDK generic type that is not on the pinned list is not judged.	not_on_the_list	field_raw_list
+40	A raw type after `instanceof` is not judged.	instanceof_raw	field_raw_list
+41	A class literal is not judged.	class_literal	field_raw_class
+42	A static call on a generic type is not a declaration.	static_call	field_raw_list
+43	Once per fault: two raw types on one line are two findings.	type_arguments	two_raw_one_line
+44	The rule applies to a test file.	type_arguments	test_kind
+45	A file with no valid kind line is judged too.	type_arguments	no_kind_line
+46	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_raw_list

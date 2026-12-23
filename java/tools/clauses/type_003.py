@@ -2,8 +2,10 @@
 """The clauses of TYPE-003, one for each statement.
 
 A `new` expression that initialises a variable or a field declared with
-type arguments, and repeats them, is a finding, at the `new` keyword, once
-for each fault. The rule does not name JDK types, so any class counts.
+type arguments, and writes explicit type arguments of its own whatever they
+are, is a finding, at the `new` keyword, once for each fault. The rule does
+not name JDK types, so any class counts. A new of an anonymous class and a
+new in a plain assignment are not judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -51,6 +53,30 @@ CLAUSES = [
         "A qualified new is judged too, and is reported at the `new`.",
         DIAMOND,
         "qualified_new",
+    ),
+    (
+        TYPE_003,
+        0,
+        (
+            "Any explicit type arguments on the new fail, whether or "
+            "not they equal the declared ones."
+        ),
+        DIAMOND,
+        "different_arguments",
+    ),
+    (
+        TYPE_003,
+        0,
+        "A new of an anonymous class is not judged.",
+        "anonymous_class",
+        FIELD_REPEATED,
+    ),
+    (
+        TYPE_003,
+        0,
+        "A new in a plain assignment is not an initialiser, so it passes.",
+        "plain_assignment",
+        FIELD_REPEATED,
     ),
     (
         TYPE_003,

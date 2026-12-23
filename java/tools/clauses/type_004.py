@@ -2,8 +2,9 @@
 """The clauses of TYPE-004, one for each statement.
 
 An array's brackets belong to the type. Brackets written after the name
-of a variable or parameter are a finding, at the opening bracket, once for
-each fault.
+of a variable or parameter are a finding, at the first opening bracket,
+once for each declarator, however many pairs it has. A method with
+brackets after its parameter list is judged the same way.
 """
 
 __all__ = ["CLAUSES"]
@@ -105,6 +106,36 @@ CLAUSES = [
         ),
         ON_TYPE,
         "two_faults",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A declarator with several pairs of brackets is one finding, "
+            "at its first opening bracket."
+        ),
+        "grid_on_type",
+        "two_pairs",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A method with brackets after its parameter list is judged, "
+            "at the first bracket."
+        ),
+        "method_on_type",
+        "method_after_parameters",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "The brackets of a method that has parameters are found "
+            "after the parameter list."
+        ),
+        "method_on_type",
+        "method_with_parameters",
     ),
     (
         TYPE_004,

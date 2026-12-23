@@ -5,7 +5,9 @@ A JDK generic type from the pinned list of fifteen, written without type
 arguments (and without `<?>`) in a declaration, a `new`, an `extends` or an
 `implements`, is a finding, at the first token of the type name (a
 qualified name starts at its first part), once for each fault. The name
-must be a JDK name. `instanceof` and class literals are not judged.
+must be a JDK name. A raw type nested in a type argument or used as an
+array element type is judged as well. `instanceof`, class literals, a cast
+and a name used as a qualifier are not judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -141,6 +143,41 @@ CLAUSES = [
         "A raw type as a return type fails.",
         TYPE_ARGUMENTS,
         "return_raw_set",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A raw type nested in a type argument fails, at the inner name.",
+        "nested_with_arguments",
+        "argument_raw_list",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A raw type in a wildcard bound inside a type argument fails.",
+        "wildcard_bound_with_arguments",
+        "wildcard_bound_raw",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A raw type used as an array element type fails.",
+        "array_with_arguments",
+        "array_raw_list",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A cast to a raw type is not judged.",
+        "cast_raw",
+        FIELD_RAW_LIST,
+    ),
+    (
+        TYPE_002,
+        0,
+        "A name used as a qualifier, as Map in Map.Entry, is not judged.",
+        "qualifier_map_entry",
+        "field_raw_map",
     ),
     (
         TYPE_002,

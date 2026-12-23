@@ -9,6 +9,9 @@
 9	Brackets inside a type argument, a class literal or a cast are on a type and are not judged.	array_inside_type	field_after_name
 10	Each declarator with brackets after its name is a finding, at its own opening bracket.	brackets_on_type	two_declarators
 11	Once per fault: two fields with brackets after the name are two findings.	brackets_on_type	two_faults
-12	The rule applies to a test file.	brackets_on_type	test_kind
-13	A file with no valid kind line is judged too.	brackets_on_type	no_kind_line
-14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_after_name
+12	A declarator with several pairs of brackets is one finding, at its first opening bracket.	grid_on_type	two_pairs
+13	A method with brackets after its parameter list is judged, at the first bracket.	method_on_type	method_after_parameters
+14	The brackets of a method that has parameters are found after the parameter list.	method_on_type	method_with_parameters
+15	The rule applies to a test file.	brackets_on_type	test_kind
+16	A file with no valid kind line is judged too.	brackets_on_type	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_after_name

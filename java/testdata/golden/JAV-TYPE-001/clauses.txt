@@ -11,16 +11,21 @@
 11	A return type of a concrete collection type fails.	interface_return	return_tree_map
 12	A record component of a concrete collection type fails.	interface_component	component_hash_set
 13	The field of a nested type is judged too.	interface_field	nested_field
-14	A local variable is not a field, parameter, return value or record component, so it is not judged.	local_concrete	field_array_list
-15	A raw concrete collection type is still a concrete collection.	interface_field	raw_array_list
-16	A fully qualified java.util name fails, at its first part.	interface_field	qualified_array_list
-17	An annotation or a modifier before the type does not move the finding from the type name.	interface_field	modifier_before_type
-18	A simple name that is not imported is not a JDK name.	no_import	field_array_list
-19	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_array_list
-20	A name imported or written in full from another package is not a JDK name.	other_package	field_array_list
-21	A java.util collection that is not one of the eight is not judged.	not_on_the_list	field_array_list
-22	Once per fault: each concrete declared type is a finding.	interface_field	two_faults
-23	A return type and a parameter on one line are two findings.	interface_field	return_and_parameter
-24	The rule applies to a test file.	interface_field	test_kind
-25	A file with no valid kind line is judged too.	interface_field	no_kind_line
-26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_array_list
+14	An array field is judged by its element type, so an array of ArrayList fails.	interface_array	array_field
+15	An array parameter is judged by its element type.	interface_array	array_parameter
+16	An array return type is judged by its element type.	interface_array	array_return
+17	An array record component is judged by its element type.	interface_array	array_component
+18	A concrete collection inside a type argument is not judged.	type_argument_concrete	field_array_list
+19	A local variable is not a field, parameter, return value or record component, so it is not judged.	local_concrete	field_array_list
+20	A raw concrete collection type is still a concrete collection.	interface_field	raw_array_list
+21	A fully qualified java.util name fails, at its first part.	interface_field	qualified_array_list
+22	An annotation or a modifier before the type does not move the finding from the type name.	interface_field	modifier_before_type
+23	A simple name that is not imported is not a JDK name.	no_import	field_array_list
+24	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_array_list
+25	A name imported or written in full from another package is not a JDK name.	other_package	field_array_list
+26	A java.util collection that is not one of the eight is not judged.	not_on_the_list	field_array_list
+27	Once per fault: each concrete declared type is a finding.	interface_field	two_faults
+28	A return type and a parameter on one line are two findings.	interface_field	return_and_parameter
+29	The rule applies to a test file.	interface_field	test_kind
+30	A file with no valid kind line is judged too.	interface_field	no_kind_line
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_array_list
