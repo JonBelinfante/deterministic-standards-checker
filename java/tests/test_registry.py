@@ -108,5 +108,6 @@ class TheCatalogue(unittest.TestCase):
                 self.assertTrue(
                     any(name in type(rule).__dict__
                         for name in ("check_source", "check_tokens",
-                                     "check_tree", "check_node"))
+                                     "check_tree", "check_node",
+                                     "check_type", "check_member"))
                 )

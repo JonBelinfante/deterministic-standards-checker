@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added FUNC-001 to FUNC-003 (cyclomatic complexity of 8 at most; 40 lines at most; 5 parameters at most), in `rules/methods.py`.
+
 - Standard text amended (23 December 2026, Q133, Q134, Q136), before any release: TYPE-001 judges an array by its element type; FUNC-004 and FUNC-005 judge methods only; the formatter section recommends the option that skips import sorting.
 
 - Standard text amended (23 December 2026, Q130 to Q132), before any release: STRUCT-001 ("other than LAY-001"), STRUCT-004 and STRUCT-009 (other modifiers; no package; too few directories), LAY-005 (a URL ends at white space; delimiter lines), LAY-011 (reported at the first misplaced modifier), NAME-004 (an array type is not judged), NAME-011 examples, IMP-004 fix, FUNC-001 to FUNC-004 (classes declared inside; compact and canonical record constructors; where a count starts) and TYPE-001 to TYPE-004 (what is judged inside a declared type, `new` with type arguments, brackets).
