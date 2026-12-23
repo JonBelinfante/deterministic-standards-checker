@@ -1,0 +1,293 @@
+# python-kind: library
+"""The grammar of a whole file and of the type declarations in it.
+
+The last mixin: the compilation unit, `package` and `import`, classes,
+interfaces, enums, records and annotation interfaces, with `sealed`,
+`non-sealed` and `permits`. It gives the two hooks that the earlier
+grammars call:
+
+- `parse_type_declaration(modifiers)`, at `class`, `interface`, `enum`,
+  `@interface` or the word `record`, with the modifiers already read (a
+  Modifiers or None). It returns the declaration.
+- `parse_class_body(owner=None, kind="anonymous")`, at `{`: the members
+  of a body and its closing brace, for an anonymous class or the body of
+  an enum constant.
+
+Nesting (Java decision 008): the body of a type, anonymous or not, adds
+one level, and so does the body of an enum.
+
+A name that a type declares may not be `var`, `yield`, `record`,
+`sealed` or `permits` (JLS 3.8). `module-info.java` is not read here: a
+file that starts with `module` or `open` is refused as a syntax error.
+"""
+
+__all__ = ["DeclarationGrammar"]
+
+from bisect import bisect_left
+
+from javacheck.syntax.grammar_members import MemberGrammar
+from javacheck.syntax.tokens import Comment
+from javacheck.syntax.tree import (
+    AnnotationTypeDecl,
+    ClassDecl,
+    CommentRef,
+    CompilationUnit,
+    EnumConstant,
+    EnumDecl,
+    ImportDecl,
+    InterfaceDecl,
+    Modifiers,
+    Node,
+    PackageDecl,
+    Parameter,
+    RecordDecl,
+    TypeDecl,
+    TypeParameter,
+)
+
+_RESERVED_TYPE_NAMES = frozenset(("var", "yield", "record", "sealed", "permits"))
+
+
+class DeclarationGrammar(MemberGrammar):
+    """The productions for a file and its type declarations."""
+
+    # The file
+
+    def parse_compilation_unit(self, comments: tuple[Comment, ...] = ()) -> CompilationUnit:
+        """Read every token as a package, imports and type declarations.
+
+        Args:
+            comments: The comments of the lexer. Each becomes a
+                CommentRef at the token that follows it.
+
+        Returns:
+            The compilation unit. A lone `;` between declarations is
+            read and dropped.
+
+        Raises:
+            Refusal: The tokens are not an ordinary compilation unit.
+        """
+        package = self._package()
+        imports: list[ImportDecl] = []
+        types: list[TypeDecl] = []
+        while self.pos < len(self.tokens):
+            if self.accept(";"):
+                continue
+            if self.at("import") and not types:
+                imports.append(self._import())
+            else:
+                types.append(self._top_level())  # type: ignore[arg-type]
+        return CompilationUnit(
+            0, len(self.tokens) - 1, package, tuple(imports), tuple(types),
+            self._comment_refs(comments),
+        )
+
+    def _comment_refs(self, comments: tuple[Comment, ...]) -> tuple[CommentRef, ...]:
+        starts = [token.start for token in self.tokens]
+        found = []
+        for number, comment in enumerate(comments):
+            index = bisect_left(starts, comment.start)
+            found.append(CommentRef(index, index, number))
+        return tuple(found)
+
+    def _package(self) -> PackageDecl | None:
+        """Read `package` with the annotations before it, or leave the cursor at the start."""
+        start = self.pos
+        annotations = self.parse_annotations()
+        if not self.at("package"):
+            self.pos = start
+            return None
+        self.advance()
+        name = self.parse_qualified_name()
+        return PackageDecl(start, self.expect(";"), annotations, name)
+
+    def _import(self) -> ImportDecl:
+        first = self.advance()
+        is_static = self.accept("static") is not None
+        name = self.parse_qualified_name()
+        on_demand = False
+        if self.at(".") and self.at("*", 1):
+            self.advance()
+            self.advance()
+            on_demand = True
+        return ImportDecl(first, self.expect(";"), is_static, name, on_demand)
+
+    def _top_level(self) -> Node:
+        modifiers = self.parse_declaration_modifiers()
+        if not self.type_declaration_ahead():
+            raise self.fail()
+        return self.parse_type_declaration(modifiers)
+
+    # Type declarations
+
+    def parse_type_declaration(self, modifiers: Modifiers | None) -> Node:
+        """Read a class, interface, enum, record or annotation interface.
+
+        Args:
+            modifiers: The modifiers already read, or None.
+
+        Returns:
+            The declaration.
+        """
+        start = modifiers.first if modifiers is not None else self.pos
+        if self.at("@"):
+            return self._annotation_type(start, modifiers)
+        reader = _READERS.get(self.peek().text if self.peek().kind == "keyword" else "record")
+        if reader is None or not self.type_declaration_ahead():
+            raise self.fail()
+        return getattr(self, reader)(start, modifiers)  # type: ignore[no-any-return]
+
+    def _type_name(self) -> int:
+        """Take the name of a declared type, which is not a restricted word."""
+        if self.peek().text in _RESERVED_TYPE_NAMES:
+            raise self.fail()
+        return self.expect_name()
+
+    def _header(self) -> tuple[int, tuple[TypeParameter, ...]]:
+        """Read the word that starts a declaration, its name and its type parameters."""
+        self.advance()
+        name = self._type_name()
+        return name, self.parse_type_parameters() if self.at("<") else ()
+
+    def _implements(self) -> tuple[Node, ...]:
+        return self.parse_class_type_list() if self.accept("implements") else ()  # type: ignore[return-value]
+
+    def _permits(self) -> tuple[Node, ...]:
+        if not self.at_name("permits"):
+            return ()
+        self.advance()
+        return self.parse_class_type_list()  # type: ignore[return-value]
+
+    def _class(self, start: int, modifiers: Modifiers | None) -> ClassDecl:
+        name, parameters = self._header()
+        extends = self.parse_class_type() if self.accept("extends") else None
+        implements = self._implements()
+        permits = self._permits()
+        members = self.parse_class_body(name, "class")
+        return ClassDecl(
+            start, self.pos - 1, modifiers, name, parameters, members, extends, implements,
+            permits,
+        )
+
+    def _interface(self, start: int, modifiers: Modifiers | None) -> InterfaceDecl:
+        name, parameters = self._header()
+        extends = self.parse_class_type_list() if self.accept("extends") else ()
+        permits = self._permits()
+        members = self.parse_class_body(name, "interface")
+        return InterfaceDecl(
+            start, self.pos - 1, modifiers, name, parameters, members, extends, permits  # type: ignore[arg-type]
+        )
+
+    def _annotation_type(self, start: int, modifiers: Modifiers | None) -> AnnotationTypeDecl:
+        self.advance()
+        self.expect("interface")
+        name = self._type_name()
+        members = self.parse_class_body(name, "annotation")
+        return AnnotationTypeDecl(start, self.pos - 1, modifiers, name, (), members)
+
+    def _record(self, start: int, modifiers: Modifiers | None) -> RecordDecl:
+        name, parameters = self._header()
+        components = self._record_components()
+        implements = self._implements()
+        members = self.parse_class_body(name, "record")
+        return RecordDecl(
+            start, self.pos - 1, modifiers, name, parameters, members, components, implements
+        )
+
+    def _record_components(self) -> tuple[Parameter, ...]:
+        """Read `(`, the components of a record and `)`; only the last may be varargs."""
+        self.expect("(")
+        found: list[Parameter] = []
+        if not self.at(")"):
+            found.append(self._component())
+            while self.accept(","):
+                found.append(self._component())
+        self.expect(")")
+        if any(item.is_varargs for item in found[:-1]):
+            raise self.fail()
+        return tuple(found)
+
+    def _component(self) -> Parameter:
+        start = self.pos
+        annotations = self.parse_annotations()
+        modifiers = (
+            Modifiers(start, self.pos - 1, annotations, (), tuple(a.first for a in annotations))
+            if annotations
+            else None
+        )
+        found = self.parse_type()
+        varargs = self.parse_varargs()
+        name = self.expect_name()
+        return Parameter(start, name, modifiers, found, varargs, name, 0)
+
+    # Bodies
+
+    def parse_class_body(
+        self, owner: int | None = None, kind: str = "anonymous"
+    ) -> tuple[Node, ...]:
+        """Read `{`, the members of a body and `}`.
+
+        Args:
+            owner: The token of the name of the type, or None.
+            kind: "class", "interface", "record", "annotation" or
+                "anonymous".
+
+        Returns:
+            The members in order. A lone `;` is read and dropped.
+        """
+        return self.nested(lambda: self._type_body(owner, kind))
+
+    def _type_body(self, owner: int | None, kind: str) -> tuple[Node, ...]:
+        self.expect("{")
+        found = self._members(owner, kind)
+        self.expect("}")
+        return found
+
+    def _members(self, owner: int | None, kind: str) -> tuple[Node, ...]:
+        found = []
+        while not self.at("}"):
+            if not self.accept(";"):
+                found.append(self.parse_member(owner, kind))
+        return tuple(found)
+
+    def _enum(self, start: int, modifiers: Modifiers | None) -> EnumDecl:
+        self.advance()
+        name = self._type_name()
+        implements = self._implements()
+        constants, members = self.nested(lambda: self._enum_body(name))
+        return EnumDecl(
+            start, self.pos - 1, modifiers, name, (), members, implements, constants
+        )
+
+    def _enum_body(self, owner: int) -> tuple[tuple[EnumConstant, ...], tuple[Node, ...]]:
+        self.expect("{")
+        constants = self._constants()
+        members = self._members(owner, "enum") if self.accept(";") else ()
+        self.expect("}")
+        return constants, members
+
+    def _constants(self) -> tuple[EnumConstant, ...]:
+        found: list[EnumConstant] = []
+        while self.at_name() or self.at("@"):
+            found.append(self._constant())
+            if not self.accept(","):
+                break
+        if not found:
+            self.accept(",")
+        return tuple(found)
+
+    def _constant(self) -> EnumConstant:
+        start = self.pos
+        annotations = self.parse_annotations()
+        name = self.expect_name()
+        arguments = self.parse_arguments() if self.at("(") else None
+        members = self.parse_class_body() if self.at("{") else None
+        return EnumConstant(start, self.pos - 1, annotations, name, arguments, members)
+
+
+_READERS: dict[str, str] = {
+    "class": "_class",
+    "interface": "_interface",
+    "enum": "_enum",
+    "record": "_record",
+}
