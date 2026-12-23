@@ -149,3 +149,4 @@ None yet.
 - Q91 (Jon): CLS-001 accessor is get, is or set followed by an ASCII capital or digit and more text.
 - Q92 (Jon): FUNC-004 counts a switch statement as a nesting level, not a switch expression.
 - Q93 (Jon): the parser reads 100 levels and refuses the 101st; decision 008 reworded.
+- Q94 (Jon, 23 December 2026): LAY-005 also exempts a comment line whose only other content is its marker (//, * or /**) and one URL. Rule text amended (standard-drafter, Stage: amend); F-7 is_only_url then to follow the new text.
