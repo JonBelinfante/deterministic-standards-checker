@@ -57,6 +57,10 @@ class Parsed:
         unit: The compilation unit, only when the state is "parsed".
         newer_at: The raw offset of the first token of the first newer
             form, only when the state is "newer".
+        newer_reports: The raw offsets where STRUCT-002 reports each
+            fault of a newer form (the name token of a compact source
+            file, the processor of a template), in order, only when the
+            state is "newer".
     """
 
     state: str
@@ -67,6 +71,7 @@ class Parsed:
     comments: tuple[Comment, ...] = ()
     unit: CompilationUnit | None = None
     newer_at: int | None = None
+    newer_reports: tuple[int, ...] = ()
 
 
 def _read_tree(
@@ -84,29 +89,76 @@ def _read_tree(
         return Refusal("nesting")
 
 
-def _failed(decoded: Decoded, profile: str | None, kind: str, at: int | None) -> Parsed:
+def _failed(
+    decoded: Decoded,
+    profile: str | None,
+    kind: str,
+    at: int | None,
+    reports: tuple[int, ...] = (),
+) -> Parsed:
     state = NEWER if kind == "newer" else NOT_PARSED
-    return Parsed(state, decoded, profile, ParseError(kind), newer_at=at)
+    marks = tuple(sorted(set(reports)))
+    return Parsed(
+        state, decoded, profile, ParseError(kind), newer_at=at, newer_reports=marks
+    )
+
+
+def _processor_of(lexed: Lexed, at: int) -> int:
+    """Give the offset of the processor of a template, which is before `.`."""
+    tokens = lexed.tokens
+    if len(tokens) >= 2 and tokens[-1].text == ".":
+        return tokens[-2].start
+    return at
 
 
 def _after_lexer(decoded: Decoded, profile: str | None, lexed: Lexed) -> Parsed:
     """Say what a lexical error is: a string template, or a plain error."""
     at = lexed.error_at
     if lexed.error == "lexical" and at is not None and newer.template_at(decoded.text, at):
-        return _failed(decoded, profile, "newer", at)
+        return _failed(decoded, profile, "newer", at, (_processor_of(lexed, at),))
     return _failed(decoded, profile, lexed.error or "lexical", None)
 
 
+def _after_syntax(
+    decoded: Decoded,
+    profile: str | None,
+    lexed: Lexed,
+    poll: Callable[[str], None] | None,
+) -> Parsed:
+    """Read the file again with its `_` and primitive patterns as names.
+
+    The file is newer when that reads, and not parsed when it does not.
+    """
+    found = newer.find_all_in_tokens(lexed.tokens)
+    if not found:
+        return _failed(decoded, profile, "syntax", None)
+    offsets = tuple(lexed.tokens[index].start for index in found)
+    tokens = newer.as_java21(lexed.tokens, found)
+    again = _read_tree(tokens, lexed.comments, poll)
+    if not isinstance(again, Refusal):
+        return _failed(decoded, profile, "newer", min(offsets), offsets)
+    if again.kind == "newer" and again.at is not None:
+        marks = again.reports or (again.at,)
+        both = offsets + tuple(tokens[index].start for index in marks)
+        return _failed(decoded, profile, "newer", min(both), both)
+    return _failed(decoded, profile, again.kind, None)
+
+
 def _after_refusal(
-    decoded: Decoded, profile: str | None, lexed: Lexed, refusal: Refusal
+    decoded: Decoded,
+    profile: str | None,
+    lexed: Lexed,
+    refusal: Refusal,
+    poll: Callable[[str], None] | None,
 ) -> Parsed:
     """Name the error of a refusal; a syntax error may hold a newer form."""
     if refusal.kind == "newer" and refusal.at is not None:
-        return _failed(decoded, profile, "newer", lexed.tokens[refusal.at].start)
+        tokens = lexed.tokens
+        marks = refusal.reports or (refusal.at,)
+        offsets = tuple(tokens[index].start for index in marks)
+        return _failed(decoded, profile, "newer", tokens[refusal.at].start, offsets)
     if refusal.kind == "syntax":
-        found = newer.find_in_tokens(lexed.tokens)
-        if found is not None:
-            return _failed(decoded, profile, "newer", found)
+        return _after_syntax(decoded, profile, lexed, poll)
     return _failed(decoded, profile, refusal.kind, None)
 
 
@@ -130,5 +182,5 @@ def parse(data: bytes, poll: Callable[[str], None] | None = None) -> Parsed:
         return _after_lexer(decoded, profile, lexed)
     found = _read_tree(lexed.tokens, lexed.comments, poll)
     if isinstance(found, Refusal):
-        return _after_refusal(decoded, profile, lexed, found)
+        return _after_refusal(decoded, profile, lexed, found, poll)
     return Parsed(PARSED, decoded, profile, None, lexed.tokens, lexed.comments, found)

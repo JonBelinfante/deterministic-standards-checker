@@ -225,7 +225,8 @@ class MemberGrammar(StatementGrammar):
             if _is_constructor_call(statement) and not (may_start and index == 0):
                 if may_start:
                     # A statement before `super(...)` is newer than Java 21.
-                    raise Refusal("newer", statements[0].first)
+                    before = tuple(item.first for item in statements[:index])
+                    raise Refusal("newer", statements[0].first, before)
                 raise self.fail()
 
     # Methods and fields

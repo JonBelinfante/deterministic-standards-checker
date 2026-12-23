@@ -154,8 +154,10 @@ class DeclarationGrammar(MemberGrammar):
             found = self.parse_member(None, "class")
         except Refusal as refusal:
             return refusal if refusal.kind != "syntax" else self.fail()
-        if isinstance(found, (MethodDecl, FieldDecl)):
-            return Refusal("newer", start)
+        if isinstance(found, MethodDecl):
+            return Refusal("newer", start, (found.name,))
+        if isinstance(found, FieldDecl):
+            return Refusal("newer", start, (found.declarators[0].name,))
         return self.fail()
 
     # Type declarations

@@ -15,7 +15,12 @@ A primitive type in a `switch` is found only as a pattern: `case int i`.
 Which type a selector has is not in the syntax.
 """
 
-__all__ = ["find_in_tokens", "template_at"]
+__all__ = [
+    "as_java21",
+    "find_all_in_tokens",
+    "find_in_tokens",
+    "template_at",
+]
 
 from javacheck.syntax.tokens import Token
 
@@ -56,6 +61,87 @@ def find_in_tokens(tokens: tuple[Token, ...]) -> int | None:
             if found is not None:
                 return tokens[found].start
     return None
+
+
+def _is_underscore(token: Token) -> bool:
+    return token.kind == "keyword" and token.text == "_"
+
+
+def find_all_in_tokens(tokens: tuple[Token, ...]) -> tuple[int, ...]:
+    """Find every `_` and every primitive pattern, as token indexes.
+
+    Args:
+        tokens: The tokens of a file that does not parse.
+
+    Returns:
+        The index of each such token, in order.
+    """
+    found: list[int] = []
+    for index, token in enumerate(tokens):
+        if _is_underscore(token):
+            found.append(index)
+        elif token.kind == "keyword" and token.text in _LEADERS:
+            at = _primitive_after(tokens, index)
+            if at is not None:
+                found.append(at)
+    return tuple(found)
+
+
+def _opening_bracket(tokens: tuple[Token, ...], index: int) -> int | None:
+    """Find the `(` that is still open at a token, or None."""
+    depth = 0
+    for back in range(index - 1, -1, -1):
+        text = tokens[back].text
+        depth += (text == ")") - (text == "(")
+        if depth < 0:
+            return back
+    return None
+
+
+def _stands_alone_in_a_pattern(tokens: tuple[Token, ...], index: int) -> bool:
+    """Say whether `_` is a whole component of a record pattern or a call.
+
+    The bracket around it follows a name, as `Point(` and `Box<A>(` do. A
+    parameter list of a lambda follows no name.
+    """
+    before = tokens[index - 1].text if index > 0 else ""
+    after = tokens[index + 1].text if index + 1 < len(tokens) else ""
+    if before not in ("(", ",") or after not in (",", ")"):
+        return False
+    opening = _opening_bracket(tokens, index)
+    if opening is None or opening == 0:
+        return False
+    leader = tokens[opening - 1]
+    return leader.kind == "ident" or leader.text == ">"
+
+
+def as_java21(
+    tokens: tuple[Token, ...], found: tuple[int, ...]
+) -> tuple[Token, ...]:
+    """Turn the newer forms into names, so the rest of the file can be read.
+
+    A primitive type becomes a type name and `_` becomes a name. An `_`
+    that is a whole component of a record pattern becomes a type name
+    and a name.
+
+    Args:
+        tokens: The tokens of a file that does not parse.
+        found: The indexes from `find_all_in_tokens`.
+
+    Returns:
+        The tokens, with those at `found` replaced.
+    """
+    chosen = set(found)
+    result: list[Token] = []
+    for index, token in enumerate(tokens):
+        if index not in chosen:
+            result.append(token)
+            continue
+        if _is_underscore(token) and _stands_alone_in_a_pattern(tokens, index):
+            result.append(Token("ident", "Object", token.start, token.end))
+        text = "_" if _is_underscore(token) else "Object"
+        result.append(Token("ident", text, token.start, token.end))
+    return tuple(result)
 
 
 def template_at(text: str, offset: int) -> bool:

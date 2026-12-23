@@ -29,18 +29,28 @@ class Refusal(Exception):
             Only "syntax" may be undone by speculation.
         at: For "newer", the index of the first token of the form that
             is newer than Java 21, or None.
+        reports: For "newer", the indexes of the tokens where each fault
+            of the form is reported. Empty means the token `at`.
     """
 
-    def __init__(self, kind: str = "syntax", at: int | None = None) -> None:
+    def __init__(
+        self,
+        kind: str = "syntax",
+        at: int | None = None,
+        reports: tuple[int, ...] = (),
+    ) -> None:
         """Keep the kind. The message never quotes the file.
 
         Args:
             kind: The key of `errors.KINDS`.
             at: The index of the first token of a newer form, or None.
+            reports: The indexes of the tokens where each fault is
+                reported, or empty for the token `at`.
         """
         super().__init__(kind)
         self.kind = kind
         self.at = at
+        self.reports = reports
 
 
 class Cursor:

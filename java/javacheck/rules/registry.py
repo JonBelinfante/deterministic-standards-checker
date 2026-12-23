@@ -13,10 +13,13 @@ import itertools
 from javacheck import config
 from javacheck.rules import (
     base,
+    structure,
 )
 
 # The rule families, as modules that each end with `RULES`.
-FAMILIES: tuple[object, ...] = ()
+FAMILIES: tuple[object, ...] = (
+    structure,
+)
 
 
 def all_rules(
