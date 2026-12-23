@@ -133,6 +133,13 @@ CLAUSES = [
     (
         LAY_006,
         0,
+        "A no-break space (U+00A0) is not a control character.",
+        "nbsp_in_comment",
+        "control_char_c1",
+    ),
+    (
+        LAY_006,
+        0,
         "Ordinary non-ASCII text is not a control character.",
         NON_ASCII_TEXT,
         "bidi_in_comment",

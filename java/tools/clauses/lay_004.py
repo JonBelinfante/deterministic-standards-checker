@@ -75,6 +75,26 @@ CLAUSES = [
     (
         LAY_004,
         0,
+        (
+            "A doubled final newline fails also in the smallest file, "
+            "of three lines, at the empty last line."
+        ),
+        ONE_FINAL_NEWLINE,
+        "doubled_newline_three_lines",
+    ),
+    (
+        LAY_004,
+        0,
+        (
+            "A doubled final newline fails when the line end before "
+            "the empty last line is CR LF."
+        ),
+        "final_crlf",
+        "doubled_newline_after_crlf",
+    ),
+    (
+        LAY_004,
+        0,
         "White space includes a tab: a trailing tab fails, at the tab.",
         ONE_FINAL_NEWLINE,
         "trailing_tab",

@@ -13,4 +13,5 @@
 13	DEL (U+007F) is a control character: it fails.	non_ascii_text	control_char_del
 14	A C1 control such as U+0085 is a control character: it fails.	non_ascii_text	control_char_c1
 15	A format character such as U+200B or U+206A is not a control character.	format_characters	control_char_c1
-16	Ordinary non-ASCII text is not a control character.	non_ascii_text	bidi_in_comment
+16	A no-break space (U+00A0) is not a control character.	nbsp_in_comment	control_char_c1
+17	Ordinary non-ASCII text is not a control character.	non_ascii_text	bidi_in_comment
