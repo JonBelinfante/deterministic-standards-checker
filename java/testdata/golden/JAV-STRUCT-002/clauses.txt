@@ -1,0 +1,15 @@
+1	`_` as an unnamed local variable fails, at the `_`.	java21_only	unnamed_local_variable
+2	`_` as an unnamed catch parameter fails, at the `_`.	java21_only	unnamed_catch_parameter
+3	`_` as an unnamed lambda parameter fails, at the `_`.	java21_only	unnamed_lambda_parameter
+4	`_` as an unnamed pattern fails, at the `_`.	java21_only	unnamed_pattern
+5	`_` as the name of a pattern variable fails, at the `_`.	java21_only	unnamed_pattern_variable
+6	Once per fault: two unnamed patterns give two findings.	java21_only	two_unnamed_patterns
+7	A name with an underscore among other characters is a name: `_count`, `count_`, `__`.	underscore_in_names	unnamed_local_variable
+8	A string template fails, at the first token of the expression.	template_look_alikes	string_template
+9	`import module` fails, at the `import` keyword.	import_look_alikes	import_module
+10	A statement before `super(...)` fails, at the first token of the statement.	super_is_first	statement_before_super
+11	A statement before `this(...)` fails, at the first token of the statement.	super_is_first	statement_before_this
+12	A comment before `super(...)` is not a statement.	comment_before_super	statement_before_super
+13	A statement after `super(...)` is Java 21 syntax.	statement_after_super	statement_before_super
+14	A call of `super.method()` is not `super(...)`.	super_method_after_statement	statement_before_super
+15	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	unnamed_local_variable
