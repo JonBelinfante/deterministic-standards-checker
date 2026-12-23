@@ -16,5 +16,9 @@
 16	Fields and other members are not statements: two fields on one line pass.	fields_on_one_line	two_statements_on_one_line
 17	Only the body of an arrow `case` label as a whole is exempt: statements of a block body on its own lines pass.	arrow_case_block_body_on_lines	statement_after_open_brace
 18	Statements inside the block of an arrow `case` body are judged: two on one line give one finding, at the first.	arrow_case_block_body_on_lines	arrow_case_block_statements_on_one_line
-19	A file with no valid kind line is judged too.	one_statement_per_line	no_kind_line_two_statements
-20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_statements_on_one_line
+19	A statement after the `{` of a `switch` whose `{` is on its own line fails, at the statement.	one_statement_per_line	switch_brace_on_its_own_line
+20	A statement that follows a block closed by a `}` in column 1 on the same line fails, at the statement.	one_statement_per_line	statement_after_block_end_at_column_zero
+21	A body nested in a body is judged once: two statements on one line in the block of a lambda give one finding.	nested_bodies_one_statement_per_line	nested_lambda_body_judged_once
+22	A body nested in a body is judged once: two statements on one line in a method of an anonymous class give one finding.	nested_bodies_one_statement_per_line	nested_anonymous_class_body_judged_once
+23	A file with no valid kind line is judged too.	one_statement_per_line	no_kind_line_two_statements
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_statements_on_one_line

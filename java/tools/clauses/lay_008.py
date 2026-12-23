@@ -175,6 +175,47 @@ CLAUSES = [
     (
         LAY_008,
         0,
+        (
+            "A statement after the `{` of a `switch` whose `{` is on "
+            "its own line fails, at the statement."
+        ),
+        ONE_PER_LINE,
+        "switch_brace_on_its_own_line",
+    ),
+    (
+        LAY_008,
+        0,
+        (
+            "A statement that follows a block closed by a `}` in "
+            "column 1 on the same line fails, at the statement."
+        ),
+        ONE_PER_LINE,
+        "statement_after_block_end_at_column_zero",
+    ),
+    (
+        LAY_008,
+        0,
+        (
+            "A body nested in a body is judged once: two statements "
+            "on one line in the block of a lambda give one finding."
+        ),
+        "nested_bodies_one_statement_per_line",
+        "nested_lambda_body_judged_once",
+    ),
+    (
+        LAY_008,
+        0,
+        (
+            "A body nested in a body is judged once: two statements "
+            "on one line in a method of an anonymous class give one "
+            "finding."
+        ),
+        "nested_bodies_one_statement_per_line",
+        "nested_anonymous_class_body_judged_once",
+    ),
+    (
+        LAY_008,
+        0,
         "A file with no valid kind line is judged too.",
         ONE_PER_LINE,
         "no_kind_line_two_statements",

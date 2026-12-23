@@ -95,6 +95,53 @@ CLAUSES = [
     (
         LAY_007,
         0,
+        (
+            "An escape that is the last character of a file with no "
+            "final newline is judged too."
+        ),
+        IN_STRING,
+        "last_character_is_an_escape",
+    ),
+    (
+        LAY_007,
+        0,
+        (
+            "A string literal whose opening quote is written as an "
+            "escape fails, at the escape: it is not inside the literal."
+        ),
+        IN_STRING,
+        "escape_opens_a_string",
+    ),
+    (
+        LAY_007,
+        0,
+        (
+            "A string literal whose closing quote is written as an "
+            "escape fails, at the escape."
+        ),
+        IN_STRING,
+        "escape_closes_a_string",
+    ),
+    (
+        LAY_007,
+        0,
+        (
+            "An escape outside a literal that comes before a later "
+            "string literal fails, at the escape."
+        ),
+        IN_STRING,
+        "escape_before_a_string",
+    ),
+    (
+        LAY_007,
+        0,
+        "A plain escape in the second of two string literals passes.",
+        "escape_in_second_string",
+        IN_LINE_COMMENT,
+    ),
+    (
+        LAY_007,
+        0,
         "A file with no valid kind line is judged too.",
         IN_STRING,
         "no_kind_line_escape_in_comment",
