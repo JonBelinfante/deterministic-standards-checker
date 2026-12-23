@@ -1,10 +1,8 @@
 # python-kind: library
 """The clauses of STRUCT-004, one for each statement.
 
-A `main` is judged by its modifiers, return type and parameter type
-only. One point has no sample yet, because its reading is open: a
-second `main` whose signature is also wrong (one finding or two at the
-one name token).
+A `main` is judged by `public`, `static`, its return type and its
+parameter type only. Other modifiers and annotations are not judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -29,10 +27,68 @@ CLAUSES = [
         0,
         (
             "An application with no `main` fails, at the name token "
-            "of the top-level type."
+            "of its first top-level type."
         ),
         MAIN_WITH_ARRAY,
         NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "With two top-level types and no `main`, the finding is at "
+            "the first type, once."
+        ),
+        MAIN_WITH_ARRAY,
+        "no_main_two_types",
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "An application with no top-level type at all fails, at "
+            "line 1 column 1."
+        ),
+        MAIN_WITH_ARRAY,
+        "no_type_at_all",
+    ),
+    (
+        STRUCT_004,
+        0,
+        "`final` on the `main` does not make the signature wrong.",
+        "final_main",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        "`synchronized` on the `main` does not make it wrong.",
+        "synchronized_main",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        "`strictfp` on the `main` does not make it wrong.",
+        "strictfp_main",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        "An annotation on the `main` does not make it wrong.",
+        "annotated_main",
+        NO_MAIN,
+    ),
+    (
+        STRUCT_004,
+        0,
+        (
+            "A later `main` that is also wrong gives two findings at "
+            "its name token: one extra `main`, one wrong signature."
+        ),
+        MAIN_WITH_ARRAY,
+        "second_main_also_wrong",
     ),
     (
         STRUCT_004,

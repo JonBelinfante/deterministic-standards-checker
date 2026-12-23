@@ -62,4 +62,14 @@ CLAUSES = [
         ONE_FINAL_NEWLINE,
         "missing_final_newline",
     ),
+    (
+        LAY_004,
+        0,
+        (
+            "The file ends with exactly one newline: a doubled final "
+            "newline fails, on the last (empty) line, at column 1."
+        ),
+        ONE_FINAL_NEWLINE,
+        "doubled_final_newline",
+    ),
 ]

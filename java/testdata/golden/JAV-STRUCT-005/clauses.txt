@@ -3,8 +3,10 @@
 3	An instance method named `main` fails too.	library_without_main	instance_main
 4	A method named `main` fails whatever its parameters and type.	library_without_main	main_with_other_signature
 5	Once per fault: two methods named `main` give two findings.	library_without_main	two_mains
-6	A method named `main` in an interface fails too.	library_without_main	interface_main
-7	A field, a variable, a call and a method that only resemble `main` are not a method named `main`.	look_alike_names	library_with_main
-8	An application is not judged here: it has a `main`.	application_with_main	library_with_main
-9	A file with no valid kind line is not judged here.	no_kind_line_with_main	library_with_main
-10	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	library_with_main
+6	A method named `main` in a nested type fails, at its name token.	library_without_main	nested_main
+7	A `main` in the top-level type and one in a nested type both fail.	library_without_main	main_in_two_types
+8	A method named `main` in an interface fails too.	library_without_main	interface_main
+9	A field, a variable, a call and a method that only resemble `main` are not a method named `main`.	look_alike_names	library_with_main
+10	An application is not judged here: it has a `main`.	application_with_main	library_with_main
+11	A file with no valid kind line is not judged here.	no_kind_line_with_main	library_with_main
+12	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	library_with_main

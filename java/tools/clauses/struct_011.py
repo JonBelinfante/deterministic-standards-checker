@@ -3,7 +3,7 @@
 
 Each overload that is not next to the one before it is a finding, at
 its name token. The rule applies to the body of any type: class,
-interface, enum and record. Constructors are not overloads that must
+interface, enum and record, and an anonymous or local class. Constructors are not overloads that must
 be together.
 """
 
@@ -99,6 +99,20 @@ CLAUSES = [
         "Constructors are not overloads that must be together.",
         "constructors_apart",
         "constructor_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "The rule applies to the body of an anonymous class.",
+        "anonymous_class_together",
+        "anonymous_class_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        "The rule applies to the body of a local class.",
+        "local_class_together",
+        "local_class_between",
     ),
     (
         STRUCT_011,

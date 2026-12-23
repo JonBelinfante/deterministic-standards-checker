@@ -106,6 +106,13 @@ CLAUSES = [
     (
         LAY_005,
         0,
+        "The blanks between the marker and the URL are optional.",
+        "url_right_after_marker",
+        URL_WITH_WORDS_BEFORE,
+    ),
+    (
+        LAY_005,
+        0,
         "A URL in a string literal is not exempt: code is not a comment.",
         "url_after_line_comment",
         "url_in_string",
