@@ -3,8 +3,9 @@
 
 Each overload that is not next to the one before it is a finding, at
 its name token. The rule applies to the body of any type: class,
-interface, enum and record, and an anonymous or local class. Constructors are not overloads that must
-be together.
+interface, enum and record, an anonymous or local class, and the body
+of an enum constant. Constructors are not overloads that must be
+together.
 """
 
 __all__ = ["CLAUSES"]
@@ -106,6 +107,16 @@ CLAUSES = [
         "The rule applies to the body of an anonymous class.",
         "anonymous_class_together",
         "anonymous_class_between",
+    ),
+    (
+        STRUCT_011,
+        0,
+        (
+            "The rule applies to the body of an enum constant, as to "
+            "an anonymous class."
+        ),
+        "enum_constant_body_together",
+        "enum_constant_body_between",
     ),
     (
         STRUCT_011,
