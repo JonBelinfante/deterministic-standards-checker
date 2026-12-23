@@ -212,3 +212,4 @@ None yet.
 - **Q134:** FUNC-004 and FUNC-005 judge methods only (not constructors, compact constructors or initialiser blocks); the text says so.
 - **Q135:** FUNC-003's explicit canonical constructor is the JLS 8.10.4 meaning (types and names of the components, in order); kept as drafted.
 - **Q136:** the formatter section recommends google-java-format's option that skips import sorting (exact flag to be confirmed against the pinned source), so IMP-004 stays satisfied.
+- TYPE-A (TYPE-001 to 004) frozen 23 Dec after Q132/Q133: b9e070c2a0157c134ea57add8fe79402ddfb38587c85cb3a78b9514e52341189
