@@ -4,7 +4,7 @@
 
 - Added IMP-001 to IMP-005 (no wildcard imports, no unused imports, no redundant or repeated imports, other imports first then static imports each sorted, no `sun`, `com.sun` or `jdk.internal` imports), in `rules/imports.py`.
 
-- Standard text amended (23 December 2026, Q139 to Q141), before any release: IMP-002 to IMP-004 (wildcards, repeated and own-package imports, order and comment lines), TYPE-002 and TYPE-003 (patterns and method references; resources), NAME-007 to NAME-011 (class-style type variables, every identifier token, every declared name, first top-level type, empty first word). The NAME-008 exception for C1 control characters waits for Jon's confirmation (Q142).
+- Standard text amended (23 December 2026, Q139 to Q141), before any release: IMP-002 to IMP-004 (wildcards, repeated and own-package imports, order and comment lines), TYPE-002 and TYPE-003 (patterns and method references; resources), NAME-007 to NAME-011 (class-style type variables, every identifier token, every declared name, first top-level type, empty first word). The NAME-008 exception for C1 control characters was confirmed (Q142).
 
 - Added FUNC-001 to FUNC-003 (cyclomatic complexity of 8 at most; 40 lines at most; 5 parameters at most), in `rules/methods.py`.
 

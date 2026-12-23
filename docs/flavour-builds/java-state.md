@@ -227,3 +227,5 @@ None yet.
 - **Q141 (NAME):** (1) NAME-007 class-style = NAME-001's pattern plus a final `T`; (2) NAME-008 judges every identifier token, uses included, once per token at its first character; (3) a non-ASCII character in code outside comments and literals is part of an identifier and fails NAME-008 (not STRUCT-001); (4) a Unicode escape is judged after translation; (5) NAME-009 judges every declared name (methods, types, enum constants, labels too), not uses; (6) `i`, `j`, `k` pass only in a basic `for` header; (7) NAME-010 judges the first top-level type only; (8) NAME-011 a name not starting with a lower-case letter has an empty first word and is a finding.
 - TYPE-A re-frozen 23 Dec after Q140 (Jon approved): c5a93e5aeeea66dab19e452bac4c3c31bc9c229da80ed926cc5272a926a953b3
 - IMP-A (IMP-001 to 005) frozen 23 Dec after Q139: a3fe566b3327d6914d4de8d6d47f5512395fcca8fa700eb643334888b776e20f
+- **Q142:** NAME-008 keeps the C1 exception (a C1 control character outside a comment or literal fails STRUCT-001 only).
+- NAME-B (NAME-007 to 011) frozen 23 Dec after Q141/Q142: 77e59d71697c3b8315eb83f72f074f2c98301e5770e5c7c0deae3fb2763b55dc
