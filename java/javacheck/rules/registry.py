@@ -19,6 +19,7 @@ from javacheck.rules import (
     layout_style,
     naming,
     structure,
+    toplevel,
 )
 
 # The rule families, as modules that each end with `RULES`.
@@ -29,6 +30,7 @@ FAMILIES: tuple[object, ...] = (
     layout_style,
     naming,
     structure,
+    toplevel,
 )
 
 
