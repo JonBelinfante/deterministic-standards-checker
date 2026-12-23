@@ -153,3 +153,4 @@ None yet.
 - Q94 follow-up: the LAY-005 amendment is applied (commit 1539ae0a) and F-7 follows it. Still to do at the LAY family: a golden sample for the new exemption, and a decision record.
 - Q95 (Jon, 23 December 2026): for DOC-005 a package declaration is a declaration, so a Javadoc comment directly before it (package-info.java) is attached and passes. DOC-005 wording may need one added phrase; the DOC family's clause author and the drafter to be told.
 - Q96 (Jon, 23 December 2026): DOC-003 allows @param <T> tags for type parameters and does not count them among the value parameters. DOC-003 text to be amended.
+- Q97 (Jon, 23 December 2026): a switch counts as two nesting levels (switch and case body); 50 nested switches pass, the 51st is refused. Decision 008 reworded. Frame cost of P-8 and P-9 constructs still to be checked at P-9.
