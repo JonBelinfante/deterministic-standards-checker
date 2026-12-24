@@ -1,0 +1,175 @@
+# python-kind: library
+"""The clauses of API-006, one for each statement.
+
+A call of a method named `setAccessible` or `trySetAccessible`, on any
+receiver and with any arguments, is a finding, at the first token of the
+call: the first token of the receiver, or the name of the method when
+there is no receiver (the standard's table has no row for API-006: the
+default of the first token of the expression applies). The count is the
+default, once for each fault: each call is a finding. The rule applies to
+the kinds application and library only: a file of kind test, and a file
+with no valid kind line, are not judged.
+
+Open points, not sampled: none.
+"""
+
+__all__ = ["CLAUSES"]
+
+API_006 = "API-006"
+PUBLIC_API = "public_api"
+SET_ACCESSIBLE = "set_accessible"
+NOT_PARSED = "not_parsed"
+
+CLAUSES = [
+    (
+        API_006,
+        0,
+        (
+            "`field.setAccessible(true)` fails, at the first token of "
+            "the receiver."
+        ),
+        PUBLIC_API,
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        "`field.trySetAccessible()` fails.",
+        PUBLIC_API,
+        "try_set_accessible",
+    ),
+    (
+        API_006,
+        0,
+        "The argument does not matter: `setAccessible(false)` fails.",
+        PUBLIC_API,
+        "set_accessible_false",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "The static form on an array, "
+            "`AccessibleObject.setAccessible(fields, true)`, fails, at "
+            "`AccessibleObject`."
+        ),
+        PUBLIC_API,
+        "static_array_form",
+    ),
+    (
+        API_006,
+        0,
+        "A call with no receiver, `setAccessible(true)`, fails, at the name.",
+        PUBLIC_API,
+        "unqualified_call",
+    ),
+    (
+        API_006,
+        0,
+        "A call through `super` fails, at the `super`.",
+        PUBLIC_API,
+        "super_call",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A call on a chained receiver is reported at the first "
+            "token of the receiver."
+        ),
+        PUBLIC_API,
+        "chained_receiver",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "Once for each fault: a `setAccessible` call and a "
+            "`trySetAccessible` call are two findings."
+        ),
+        PUBLIC_API,
+        "two_findings",
+    ),
+    (
+        API_006,
+        0,
+        "A file of kind library is judged.",
+        PUBLIC_API,
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        "A file of kind application is judged.",
+        PUBLIC_API,
+        "application_kind",
+    ),
+    (
+        API_006,
+        0,
+        "A file of kind test is not judged.",
+        "test_kind_not_judged",
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A file with no valid kind line is judged only by the "
+            "rules for every kind, so not by this one."
+        ),
+        "no_kind_line",
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "The declaration of a method named `setAccessible` or "
+            "`trySetAccessible` is not a call."
+        ),
+        "declaration_not_call",
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A method reference, `Field::trySetAccessible`, is not a "
+            "call."
+        ),
+        "method_reference",
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "Methods with a similar name, such as `setAccessibility`, "
+            "`setAccess`, `trySetAccess`, `isAccessible` and "
+            "`setAccessibleName`, are not judged."
+        ),
+        "similar_names",
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "The text of a call in a comment or in a string literal is "
+            "not a call."
+        ),
+        "comment_and_string",
+        SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A file that does not parse is judged by STRUCT-001 only, "
+            "and gets no finding here."
+        ),
+        NOT_PARSED,
+        SET_ACCESSIBLE,
+    ),
+]

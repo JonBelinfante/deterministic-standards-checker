@@ -1,0 +1,37 @@
+1	A field declared `java.util.Date` fails, at the first token of the type name, `java`.	java_time_types	field_date
+2	A field declared `java.util.Calendar` fails.	java_time_types	field_calendar
+3	A field declared `java.util.GregorianCalendar` fails.	java_time_types	field_gregorian_calendar
+4	A local variable of the type fails.	java_time_types	local_variable
+5	A parameter of the type fails.	java_time_types	parameter
+6	The return type of a method that is the type fails.	java_time_types	return_type
+7	`new java.util.Date()` fails, at the type name after `new`.	java_time_types	new_date
+8	A class that extends the type fails, at the type name.	java_time_types	extends_class
+9	The type as a type argument fails, at the type name.	java_time_types	type_argument
+10	The type in a cast fails, at the type name.	java_time_types	cast
+11	The type in an `instanceof` test fails, at the type name.	java_time_types	instance_of
+12	A method annotated `@Override` is judged too: unlike API-001, there is no exemption.	java_time_types	override_method
+13	Once for each fault: a declared type and a `new` of the type on one line are two findings.	java_time_types	two_findings
+14	A field declared `Date`, with `import java.util.Date;`, fails at the type name in the declaration.	java_time_types	import_date
+15	A field declared `Calendar`, with the import, fails.	java_time_types	import_calendar
+16	A field declared `GregorianCalendar`, with the import, fails.	java_time_types	import_gregorian_calendar
+17	`new Date()`, with the import, fails, at `Date` after `new`.	java_time_types	import_new
+18	Once for each fault: `Date start = new Date();` is two findings, and the import line is none.	java_time_types	import_two_findings
+19	The import lines of the three types, with no use, are not findings.	import_line_only	import_date
+20	A static call, `Calendar.getInstance()`, is a use: it fails, at `Calendar`.	java_time_types	get_instance
+21	A class literal, `Date.class`, is a use: it fails, at `Date`.	java_time_types	class_literal
+22	A constructor reference, `Date::new`, is a use: it fails, at `Date`.	java_time_types	constructor_reference
+23	An array of the type, `Date[]`, fails, at `Date`.	java_time_types	array_field
+24	A type variable bound, `T extends Date`, fails, at `Date`.	java_time_types	type_bound
+25	The type of a pattern variable, `other instanceof Date day`, fails, at `Date`.	java_time_types	pattern_variable
+26	A name from a wildcard import, `import java.util.*;`, is not a JDK name: not judged.	wildcard_import	field_date
+27	`java.sql.Date` imported by name is a JDK name but not `java.util.Date`: not judged.	sql_date	field_date
+28	A `Calendar` imported by name from another package is not a JDK name: not judged.	other_package_import	field_calendar
+29	`Date`, `Calendar` and `GregorianCalendar` with no import are not JDK names: not judged.	no_import	field_date
+30	A `Date` or `Calendar` that the file declares is not a JDK name: not judged.	declared_in_file	field_date
+31	A qualified name of another package, `com.example.time.Date` or `java.sql.Date`, is not judged.	qualified_other_package	field_date
+32	Names that only look like one of the types, such as `LocalDate`, `DateTimeFormatter`, `Dates`, `CalendarView` and a variable `date`, are not judged.	similar_names	field_date
+33	The text of a type in a comment or in a string literal is not a use.	comment_and_string	field_date
+34	A file of kind application is judged.	java_time_types	application_kind
+35	A file of kind test is judged.	java_time_types	test_kind
+36	A file with no valid kind line is judged too.	java_time_types	no_kind_line
+37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_date

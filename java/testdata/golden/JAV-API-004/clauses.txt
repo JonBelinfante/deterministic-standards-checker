@@ -1,0 +1,25 @@
+1	`System.exit(1)` in a method of an application other than `main` fails, at the first token of the call, `System`.	main_in_application	system_exit_other_method
+2	`Runtime.getRuntime().exit(1)` in another method fails, at `Runtime`.	main_in_application	runtime_exit_other_method
+3	`Runtime.getRuntime().halt(1)` in another method fails, at `Runtime`.	main_in_application	runtime_halt_other_method
+4	All three calls are allowed in the `main` method of an application, nested in an `if` or a `try` as well.	main_in_application	runtime_halt_other_method
+5	A call in a constructor fails, even in an application.	main_in_application	constructor
+6	A call in a static initialiser fails, even in an application.	main_in_application	static_initialiser
+7	A call in a method of a file of kind library fails.	main_in_application	library_method
+8	A `main` method of a library is not the `main` of an application: the call fails.	main_in_application	library_main
+9	A `main` method of a file of kind test is not the `main` of an application: the call fails.	main_in_application	test_main
+10	A file of kind test is judged: a call in another method fails.	main_in_application	test_kind
+11	A file with no valid kind line is judged too, and is not an application: a call outside `main` fails.	main_in_application	no_kind_line
+12	A call in a lambda inside `main` is in `main`: it passes.	lambda_in_main	system_exit_other_method
+13	A call in a method of an anonymous class inside `main` fails, at the call.	main_in_application	anonymous_class_in_main
+14	A call in a method of a local class inside `main` fails, at the call.	main_in_application	local_class_in_main
+15	A `main` of a nested type is not the `main` of the application: the call fails.	main_in_application	nested_type_main
+16	A `System` that the file declares is not the JDK type: `System.exit(1)` is not judged.	declared_system	system_exit_other_method
+17	A `Runtime` that the file declares is not the JDK type: `Runtime.getRuntime().exit(1)` and `.halt(2)` are not judged.	declared_runtime	runtime_exit_other_method
+18	`java.lang.System.exit(1)` written in full is judged, at the first part, `java`.	main_in_application	qualified_system
+19	`java.lang.Runtime.getRuntime().halt(1)` written in full is judged, at `java`.	main_in_application	qualified_runtime
+20	Once for each fault: a `System.exit` call and a `Runtime.getRuntime().halt` call are two findings.	main_in_application	two_findings
+21	Calls that only look like them are not judged: `System.out.println`, `availableProcessors()`, `addShutdownHook`, `exit` or `halt` on another receiver, and a method `exit` of the class itself.	lookalikes	system_exit_other_method
+22	`exit` and `halt` on a variable declared `Runtime` are not one of the three forms the text names: not judged.	variable_receiver	system_exit_other_method
+23	A method reference, `System::exit`, is not a call.	method_reference	system_exit_other_method
+24	The text of a call in a comment or in a string literal is not a call.	comment_and_string	system_exit_other_method
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	system_exit_other_method
