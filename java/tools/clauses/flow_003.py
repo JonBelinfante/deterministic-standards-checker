@@ -82,6 +82,26 @@ CLAUSES = [
         FLOW_003,
         0,
         (
+            "The pattern in the statements of a colon `case` fails, at "
+            "the `if` keyword."
+        ),
+        RETURN_CONDITION,
+        "colon_case",
+    ),
+    (
+        FLOW_003,
+        0,
+        (
+            "The pattern in the block of an arrow `case` fails, at the "
+            "`if` keyword."
+        ),
+        RETURN_CONDITION,
+        "arrow_case_block",
+    ),
+    (
+        FLOW_003,
+        0,
+        (
             "A final return that is not the literal `false` is not the "
             "pattern."
         ),

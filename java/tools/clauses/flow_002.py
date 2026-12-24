@@ -89,6 +89,27 @@ CLAUSES = [
         FLOW_002,
         0,
         (
+            "A parenthesised condition that starts with a call, "
+            "`(isOk(n) ? late : true) ? 1 : 0`, fails, at its `(`."
+        ),
+        SINGLE,
+        "call_in_parenthesised_condition",
+    ),
+    (
+        FLOW_002,
+        0,
+        (
+            "A nested conditional inside a call argument is judged on "
+            "its own: `count(ready ? 1 : late ? 2 : 0)` fails, at "
+            "`ready`."
+        ),
+        SINGLE,
+        "nested_inside_call_argument",
+    ),
+    (
+        FLOW_002,
+        0,
+        (
             "A chain three deep is two findings: at the outer "
             "conditional and at the middle one."
         ),

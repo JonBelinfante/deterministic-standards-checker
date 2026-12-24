@@ -11,7 +11,9 @@ that compares with a name or by another operator, and an `else` block
 that holds an `if` are not the pattern. A final `else` is allowed and
 not counted; either operand order counts (`"a".equals(x)`, `1 == x`);
 every comparing branch of the chain must match, so one other branch
-anywhere clears the chain (Jon's readings, Q147).
+anywhere clears the chain (Jon's readings, Q147). A unary minus
+directly before an integer literal counts as an integer literal, so
+`code == -1` and `-2 == code` count (Jon's reading, Q151).
 """
 
 __all__ = ["CLAUSES"]
@@ -19,6 +21,8 @@ __all__ = ["CLAUSES"]
 FLOW_007 = "FLOW-007"
 THREE_INT = "three_int_branches"
 FOUR_INT = "four_int_branches"
+THREE_STRING = "three_string_branches"
+FOUR_STRING = "four_string_branches"
 
 CLAUSES = [
     (
@@ -48,8 +52,8 @@ CLAUSES = [
             "Three branches that compare one name with a string "
             "literal by `.equals` pass; four fail."
         ),
-        "three_string_branches",
-        "four_string_branches",
+        THREE_STRING,
+        FOUR_STRING,
     ),
     (
         FLOW_007,
@@ -90,7 +94,7 @@ CLAUSES = [
             "and is not counted."
         ),
         "string_by_double_equals",
-        "four_string_branches",
+        FOUR_STRING,
     ),
     (
         FLOW_007,
@@ -143,7 +147,7 @@ CLAUSES = [
         FLOW_007,
         0,
         "The string literal written first, `\"add\".equals(name)`, counts.",
-        "three_string_branches",
+        THREE_STRING,
         "literal_first_string",
     ),
     (
@@ -179,6 +183,91 @@ CLAUSES = [
         ),
         "middle_branch_other_operator",
         FOUR_INT,
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "A branch that tests a plain boolean, `else if (flag)`, "
+            "clears the chain, even with four matching branches."
+        ),
+        "flag_branch",
+        FOUR_INT,
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "`request.name.equals(\"add\")` compares a qualified name, "
+            "not a simple name, and is not counted."
+        ),
+        "qualified_equals",
+        FOUR_STRING,
+    ),
+    (
+        FLOW_007,
+        0,
+        "Branches that compare by `!=` are not counted.",
+        "not_equals_branches",
+        FOUR_INT,
+    ),
+    (
+        FLOW_007,
+        0,
+        "A call of `startsWith` is not `.equals`, and is not counted.",
+        "starts_with_branches",
+        FOUR_STRING,
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "An `equals` call with two arguments does not compare the "
+            "name with one literal, and is not counted."
+        ),
+        "two_argument_equals",
+        FOUR_STRING,
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "A comparison in extra brackets, `((code == 3))`, is "
+            "counted: four such branches fail, at the first `if`."
+        ),
+        THREE_INT,
+        "bracketed_comparison",
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "A bracketed receiver in extra brackets, "
+            "`((name).equals(\"remove\"))`, is counted."
+        ),
+        THREE_STRING,
+        "bracketed_receiver",
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "A minus sign directly before an integer literal counts as "
+            "an integer literal: four negative branches fail, at the "
+            "first `if`."
+        ),
+        THREE_INT,
+        "negative_int_branches",
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "Negative and positive integer literals count together in "
+            "one chain."
+        ),
+        THREE_INT,
+        "mixed_sign_branches",
     ),
     (
         FLOW_007,

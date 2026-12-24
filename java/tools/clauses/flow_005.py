@@ -81,6 +81,26 @@ CLAUSES = [
         FLOW_005,
         0,
         (
+            "A parenthesised string literal on the left, `(\"admin\") "
+            "== name`, fails, at the literal."
+        ),
+        EQUALS_METHOD,
+        "parenthesised_literal_on_left",
+    ),
+    (
+        FLOW_005,
+        0,
+        (
+            "A parenthesised string literal after `!=` fails, at the "
+            "literal."
+        ),
+        EQUALS_METHOD,
+        "parenthesised_not_equals",
+    ),
+    (
+        FLOW_005,
+        0,
+        (
             "A concatenation is not a string literal: `name == \"admin\" "
             "+ suffix` passes."
         ),

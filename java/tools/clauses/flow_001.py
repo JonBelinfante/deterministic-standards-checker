@@ -40,6 +40,26 @@ CLAUSES = [
         FLOW_001,
         0,
         (
+            "A body that starts with a bracket, `(list).clear();`, "
+            "fails, at the bracket, which is its first token."
+        ),
+        BRACED_BODIES,
+        "bracketed_body_start",
+    ),
+    (
+        FLOW_001,
+        0,
+        (
+            "A body that starts with nested brackets, "
+            "`(find(x)).run();`, fails, at its first bracket."
+        ),
+        BRACED_BODIES,
+        "nested_bracket_body_start",
+    ),
+    (
+        FLOW_001,
+        0,
+        (
             "An `else` whose body is a block passes; one whose body is "
             "not fails, at the first token of the body."
         ),

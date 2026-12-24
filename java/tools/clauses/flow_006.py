@@ -76,6 +76,23 @@ CLAUSES = [
     (
         FLOW_006,
         0,
+        (
+            "An interface method with no body has nothing to end with, "
+            "and passes."
+        ),
+        "interface_method",
+        VOID_ENDS,
+    ),
+    (
+        FLOW_006,
+        0,
+        "An `abstract` method with no body passes.",
+        "abstract_method",
+        VOID_ENDS,
+    ),
+    (
+        FLOW_006,
+        0,
         "A method that ends with a `return` of a value is not `void`.",
         "value_return",
         VOID_ENDS,

@@ -88,6 +88,26 @@ CLAUSES = [
     (
         FLOW_004,
         0,
+        (
+            "A parenthesised literal, `done == (true)` and `(false) != "
+            "done`, fails, at the first token of each comparison."
+        ),
+        DIRECT,
+        "parenthesised_literal",
+    ),
+    (
+        FLOW_004,
+        0,
+        (
+            "A parenthesised value, `(done) == true` and `(isDone()) "
+            "== true`, fails, at the `(` that starts the comparison."
+        ),
+        DIRECT,
+        "parenthesised_value",
+    ),
+    (
+        FLOW_004,
+        0,
         "A `Boolean` object compared with `true` fails.",
         DIRECT,
         "boxed_boolean",
