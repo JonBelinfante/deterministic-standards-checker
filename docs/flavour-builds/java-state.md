@@ -284,3 +284,8 @@ None yet.
 - **Q158:** IDIOM-008 static members not judged; parameters and assignments both in field order; body only the assignments; only a class annotation counts. IDIOM-009 one `if` with no `else`; any no-argument `new ArrayList` or `new LinkedList`, explicit type arguments included.
 - Next: standard-drafter adds the six position rows (Q152); clause authors add the samples these readings need; then check, commit and freeze IDIOM-A and IDIOM-B.
 - IDIOM-B (IDIOM-004, 005, 008, 009, 010) frozen 24 Dec after Q152, Q157, Q158: 04f669eb466fe6c2aaafcd5a7d9b98c8e8b0ccc9d8d05469d524f2ef9107ee93
+
+## Q159 (Jon, 24 Dec: "yes")
+
+- IDIOM-006 judges a colon-form switch naming every constant; IDIOM-007 counts a binding variable as a test and does not treat `else { if }` as an `else if`; IDIOM-002 counts stacked colon labels as one arm. IDIOM-A samples then frozen.
+- R-12 FLOW merged 24 Dec (6378cadb). Accepted survivor: FLOW-007 has no sample for a non-literal prefix operand (`n == -m`). Parser defect (StatementGrammar._parenthesised shadows PrimaryGrammar._parenthesised) left for the hardener at A-5; flow.py works round it.
