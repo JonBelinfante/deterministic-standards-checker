@@ -233,3 +233,7 @@ None yet.
 ## Q143 (Jon, 23 Dec: "yes agreed")
 
 - NAME-B gets more samples (two-character type variable such as AB, try-with-resources name, one-letter label, test file with no top-level type, equals with a primitive, method in an anonymous class, Unicode escape in an identifier, NAME-009 method/type/enum constant names) and is re-frozen (approved). NAME-011 also exempts java.lang.Object and @java.lang.Override (accepted; text to say so). TYPE-002 also judging throws, catch and explicit generic-method type arguments: accepted, text and samples to follow; a TYPE-A re-freeze for that is to be asked separately.
+
+## Q144 (Jon, 24 Dec: "yes to Q144")
+
+- TYPE-002 text says it also judges a raw type in a throws clause, a catch parameter and an explicit generic-method type argument; samples added; TYPE-A re-frozen again (approved). The code already does this.
