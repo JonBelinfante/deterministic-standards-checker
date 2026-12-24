@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-CLS-001, 002, 004, 005 and 006: at most 15 distinct method names and 10 instance fields in a class, no type named with a last word of `Util`, `Helper` or `Misc`, `equals` and `hashCode` declared together, and `@Override` on `equals`, `hashCode`, `toString` and every method that overrides a method of a same-file supertype.
+
 - JAV-IDIOM-004, 005, 008, 009 and 010: an `instanceof` test followed by a cast uses a pattern, a concatenation of three or more string literals is a text block, a class that only holds private final fields and accessors is a record, a loop that only adds to a new list is a stream, and an index loop that only reads elements is an enhanced `for`.
 
 - JAV-IDIOM-001, 002, 003, 006 and 007: no colon labels in a `switch`; a final `switch` statement whose arms all return or throw, and a `switch` whose arms all assign one variable, are written as a `switch` expression; a `switch` over every enum constant or permitted subtype has no `default`; and an `if` / `else if` chain of `instanceof` tests on one name is a pattern `switch`.
