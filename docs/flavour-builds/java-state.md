@@ -308,3 +308,8 @@ None yet.
 - IDIOM-B re-frozen 24 Dec after Q160 (approved): 93f1a6e5968b76aecb9eb1253eea4195787001a06d1b2d214152e7d0d121c960
 - Q164 (Jon, 24 Dec: "agree for q164"): LAMBDA-001 only an unqualified call or a call on `this` is a call to its own method; any `this` token in the body counts; a same-file interface counts only its own abstract methods; only in-scope parameters and earlier locals of the enclosing method clash.
 - LAMBDA-A (LAMBDA-001, 002) frozen 24 Dec after Q162, Q164: 5aefdb5bb7e119aa3166911352af36e35aaed68581c31560fcccef3de41efda4
+
+## Q165 (Jon, 24 Dec: "Yes- agree")
+
+- LAMBDA-001: a qualified same-file interface (`new Outer.Handler() {...}`) is not judged; names come from the nearest enclosing method only; pattern variables (`instanceof String s`, `case Foo f ->`) count as clashing locals. LAMBDA-002: a qualified receiver `Outer.Inner.method(x)` is judged whenever its first name is upper case.
+- LAMBDA-A gets samples for these and for the verifier's survivors, then is re-frozen (approved). Implementer a00e6d589a4d51c23 then changes the code; second verifier round follows.
