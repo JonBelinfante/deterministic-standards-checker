@@ -246,3 +246,4 @@ None yet.
 - **Q146:** FLOW-002 parenthesised conditional is an operand, one finding per conditional with a conditional operand; FLOW-003 braceless form also fails; FLOW-004 judges `Boolean` operands compared with the literal, not `Boolean.TRUE`; FLOW-005 `"a" == "b"` is two findings, parentheses transparent, concatenation passes; FLOW-006 only the last statement of the body itself.
 - **Q147:** FLOW-007 a final `else` is not counted; either operand order counts; every comparing branch must match, one other branch clears the chain.
 - Clause author to add the samples these readings need, then check, commit and freeze FLOW-A.
+- FLOW-A (FLOW-001 to 007) frozen 24 Dec after Q145 to Q147: 491cd344c65cc0e9001b9e2cd1233d0019fe7f0c5e68b081481c07c50c086a81
