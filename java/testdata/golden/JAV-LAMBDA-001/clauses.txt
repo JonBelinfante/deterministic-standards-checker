@@ -1,0 +1,84 @@
+1	An anonymous `Runnable` fails, at the `new` keyword; java.lang needs no import.	already_lambda	iface_runnable
+2	An anonymous `Callable` fails.	already_lambda	iface_callable
+3	An anonymous `Comparator` fails.	already_lambda	iface_comparator
+4	An anonymous `BiConsumer` fails.	already_lambda	iface_bi_consumer
+5	An anonymous `BiFunction` fails.	already_lambda	iface_bi_function
+6	An anonymous `BinaryOperator` fails.	already_lambda	iface_binary_operator
+7	An anonymous `BiPredicate` fails.	already_lambda	iface_bi_predicate
+8	An anonymous `BooleanSupplier` fails.	already_lambda	iface_boolean_supplier
+9	An anonymous `Consumer` fails.	already_lambda	iface_consumer
+10	An anonymous `DoubleBinaryOperator` fails.	already_lambda	iface_double_binary_operator
+11	An anonymous `DoubleConsumer` fails.	already_lambda	iface_double_consumer
+12	An anonymous `DoubleFunction` fails.	already_lambda	iface_double_function
+13	An anonymous `DoublePredicate` fails.	already_lambda	iface_double_predicate
+14	An anonymous `DoubleSupplier` fails.	already_lambda	iface_double_supplier
+15	An anonymous `DoubleToIntFunction` fails.	already_lambda	iface_double_to_int_function
+16	An anonymous `DoubleToLongFunction` fails.	already_lambda	iface_double_to_long_function
+17	An anonymous `DoubleUnaryOperator` fails.	already_lambda	iface_double_unary_operator
+18	An anonymous `Function` fails.	already_lambda	iface_function
+19	An anonymous `IntBinaryOperator` fails.	already_lambda	iface_int_binary_operator
+20	An anonymous `IntConsumer` fails.	already_lambda	iface_int_consumer
+21	An anonymous `IntFunction` fails.	already_lambda	iface_int_function
+22	An anonymous `IntPredicate` fails.	already_lambda	iface_int_predicate
+23	An anonymous `IntSupplier` fails.	already_lambda	iface_int_supplier
+24	An anonymous `IntToDoubleFunction` fails.	already_lambda	iface_int_to_double_function
+25	An anonymous `IntToLongFunction` fails.	already_lambda	iface_int_to_long_function
+26	An anonymous `IntUnaryOperator` fails.	already_lambda	iface_int_unary_operator
+27	An anonymous `LongBinaryOperator` fails.	already_lambda	iface_long_binary_operator
+28	An anonymous `LongConsumer` fails.	already_lambda	iface_long_consumer
+29	An anonymous `LongFunction` fails.	already_lambda	iface_long_function
+30	An anonymous `LongPredicate` fails.	already_lambda	iface_long_predicate
+31	An anonymous `LongSupplier` fails.	already_lambda	iface_long_supplier
+32	An anonymous `LongToDoubleFunction` fails.	already_lambda	iface_long_to_double_function
+33	An anonymous `LongToIntFunction` fails.	already_lambda	iface_long_to_int_function
+34	An anonymous `LongUnaryOperator` fails.	already_lambda	iface_long_unary_operator
+35	An anonymous `ObjDoubleConsumer` fails.	already_lambda	iface_obj_double_consumer
+36	An anonymous `ObjIntConsumer` fails.	already_lambda	iface_obj_int_consumer
+37	An anonymous `ObjLongConsumer` fails.	already_lambda	iface_obj_long_consumer
+38	An anonymous `Predicate` fails.	already_lambda	iface_predicate
+39	An anonymous `Supplier` fails.	already_lambda	iface_supplier
+40	An anonymous `ToDoubleBiFunction` fails.	already_lambda	iface_to_double_bi_function
+41	An anonymous `ToDoubleFunction` fails.	already_lambda	iface_to_double_function
+42	An anonymous `ToIntBiFunction` fails.	already_lambda	iface_to_int_bi_function
+43	An anonymous `ToIntFunction` fails.	already_lambda	iface_to_int_function
+44	An anonymous `ToLongBiFunction` fails.	already_lambda	iface_to_long_bi_function
+45	An anonymous `ToLongFunction` fails.	already_lambda	iface_to_long_function
+46	An anonymous `UnaryOperator` fails.	already_lambda	iface_unary_operator
+47	A name written in full, `new java.util.function.Supplier`, is a JDK name, and the finding is at the `new`.	not_imported	fully_qualified
+48	A `java.util` name that is not imported is not a JDK name and is not judged.	not_imported	iface_comparator
+49	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	iface_function
+50	A name imported from another package is not a JDK name.	other_package	iface_callable
+51	A java.lang name that the file imports from another package is not a JDK name.	java_lang_name_imported	iface_runnable
+52	A java.lang name that the file declares itself, as a class and not as a one-method interface, is not a JDK name.	declared_here	iface_runnable
+53	A JDK functional interface that is not one of the 46 names, as `Comparable`, is not judged.	not_on_the_list	iface_comparator
+54	An interface that is neither a JDK name nor declared in the file is not judged.	unknown_interface	file_interface
+55	An interface declared in the same file with one abstract method fails, at the `new` keyword.	already_lambda	file_interface
+56	A default or a static method does not count as an abstract method: the interface still has one.	interface_two_methods	file_interface_default_static
+57	An interface declared after the anonymous class in the file is seen all the same.	interface_two_methods	file_interface_declared_later
+58	A same-file interface with two abstract methods is not a functional interface.	interface_two_methods	file_interface
+59	A same-file interface with no abstract method is not a functional interface.	interface_no_abstract	file_interface
+60	A class declared in the file, though it has one abstract method, is not an interface and is not judged.	abstract_class	file_interface
+61	An anonymous class that declares a method beside the interface's one method is not judged.	extra_method	iface_function
+62	An anonymous class that declares a field beside the interface's one method is not judged.	extra_field	iface_function
+63	A body that uses `this` is not judged.	uses_this	iface_function
+64	A body that uses `super` is not judged.	uses_super	iface_function
+65	A body that calls its own method, unqualified, is not judged; a call of a method of the enclosing class is not a call to its own method, and fails.	own_method_call	calls_enclosing_method
+66	A call of the same name on another object is not a call to its own method, and the anonymous class fails.	own_method_call	other_object_run
+67	A parameter with the name of a parameter of the enclosing method is not judged.	shadow_param_by_param	captures_parameter
+68	A parameter with the name of a local of the enclosing method is not judged.	shadow_local_by_param	different_local
+69	A local with the name of a parameter of the enclosing method is not judged.	shadow_param_by_local	captures_parameter
+70	A local with the name of a local of the enclosing method is not judged.	shadow_local_by_local	different_local
+71	A parameter with the name of a field, and not of a local or a parameter, does not exempt: it fails.	shadow_param_by_param	field_same_name
+72	`Outer.this` is a use of `this`: a body that has it is not judged.	outer_this	iface_runnable
+73	A `this` that belongs to a class nested in the body still counts as a use of `this`, and the body is not judged.	nested_class_this	iface_runnable
+74	A same-file interface counts the abstract methods of its own body only: one that extends another and declares none is not judged.	interface_extends	file_interface
+75	A local of the enclosing method that is declared after the anonymous class is not in scope there, and does not exempt a local of the same name: it fails.	shadow_local_by_local	later_local
+76	A local of the enclosing method in a block that has closed is not in scope, and does not exempt a local of the same name: it fails.	shadow_local_by_local	closed_block_local
+77	A method without `@Override` is judged all the same.	already_lambda	no_override
+78	An anonymous class in a field initialiser is judged, at its `new` keyword.	already_lambda	field_initialiser
+79	An anonymous class that is an argument of a call is reported at its own `new`, not at the receiver.	already_lambda	argument_position
+80	Once per fault: two anonymous classes are two findings.	already_lambda	two_anonymous
+81	A file of kind application is judged.	already_lambda	application_kind
+82	A file of kind test is judged.	already_lambda	test_kind
+83	A file with no valid kind line is judged too.	already_lambda	no_kind_line
+84	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	iface_function
