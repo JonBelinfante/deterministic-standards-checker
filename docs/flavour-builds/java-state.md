@@ -283,3 +283,4 @@ None yet.
 - **Q157:** IDIOM-004 only the whole `if` condition or the direct left operand of the `&&` holding the cast; IDIOM-005 every operand must be a string literal; IDIOM-010 the body must read at least one element.
 - **Q158:** IDIOM-008 static members not judged; parameters and assignments both in field order; body only the assignments; only a class annotation counts. IDIOM-009 one `if` with no `else`; any no-argument `new ArrayList` or `new LinkedList`, explicit type arguments included.
 - Next: standard-drafter adds the six position rows (Q152); clause authors add the samples these readings need; then check, commit and freeze IDIOM-A and IDIOM-B.
+- IDIOM-B (IDIOM-004, 005, 008, 009, 010) frozen 24 Dec after Q152, Q157, Q158: 04f669eb466fe6c2aaafcd5a7d9b98c8e8b0ccc9d8d05469d524f2ef9107ee93
