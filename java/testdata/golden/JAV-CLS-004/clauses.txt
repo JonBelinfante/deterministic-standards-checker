@@ -17,8 +17,14 @@
 17	An annotation type is judged, at its name token.	kinds_job_named	annotation_helper
 18	A nested type is judged, at its own name token.	kinds_job_named	nested_helper
 19	A local class is judged, at its own name token.	kinds_job_named	local_helper
-20	Once per fault: each badly named type is a finding.	job_named	two_bad_types
-21	A file of kind application is judged.	job_named	application_kind
-22	A test is not judged.	test_kind_not_judged	helper_class
-23	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	helper_class
-24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	helper_class
+20	A name with no upper-case letter has no word and is not judged.	no_capital	helper_class
+21	A digit after the word does not hide it: `Util2` fails.	job_named	util_digit
+22	An underscore after the word does not hide it: `Util_` fails.	job_named	util_underscore
+23	An underscore after the word `Helper` fails: `Helper_`.	job_named	helper_underscore
+24	A digit after the word `Misc` fails: `Misc3`.	job_named	misc_digit
+25	A digit after the last word of a longer name fails: `OrderHelper2`.	job_named	prefixed_helper_digit
+26	Once per fault: each badly named type is a finding.	job_named	two_bad_types
+27	A file of kind application is judged.	job_named	application_kind
+28	A test is not judged.	test_kind_not_judged	helper_class
+29	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	helper_class
+30	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	helper_class

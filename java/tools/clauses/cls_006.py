@@ -12,15 +12,21 @@ not matter. A class that extends or implements a type declared
 elsewhere is judged only for the first part. The rule is judged in
 files of every kind.
 
-Open points, not sampled: a method that matches a private or a static
-method of the supertype, where `@Override` does not compile; a class
-with one supertype in the file and one elsewhere; a supertype that is
-itself a subtype of another type in the file (an indirect supertype);
-parameter types that are type variables, varargs against an array, or
-a qualified name against a simple one; an enum, a record, an interface
-or an anonymous class that declares `equals(Object)`, `hashCode()`,
-`toString()` or a method of a supertype. Each sample uses a class
-declaration.
+Jon's readings (Q171): an anonymous class, the body of an enum
+constant, an enum and a record are judged like a class; the interfaces
+that a same-file interface extends are supertypes of the class too
+(and one finding for a method that two paths reach); a class that
+extends itself has no supertype; primitive and array parameter types
+are compared as written, with their dimensions; a private or static
+method of the supertype is not overridden, and a field is not a
+method.
+
+Open points, not sampled: a class with one supertype in the file and
+one elsewhere; an indirect superclass (a class that extends a class
+that extends a class); parameter types that are type variables, varargs
+against a single array (`f(String...)` and `f(String[])`), or a
+qualified name against a simple one; an interface that declares
+`equals(Object)`, `hashCode()` or `toString()`.
 """
 
 __all__ = ["CLAUSES"]
@@ -199,6 +205,129 @@ CLAUSES = [
         "An annotation other than `@Override` does not satisfy the rule.",
         "override_with_other_annotation",
         "other_annotation",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "An anonymous class that overrides a method of a class in "
+            "the file is judged, at the name token of the method."
+        ),
+        "anonymous_subclass_overridden",
+        "anonymous_subclass",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "The body of an enum constant is judged: `toString()` "
+            "without `@Override` fails."
+        ),
+        ANNOTATED,
+        "enum_constant_to_string",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "An enum that implements an interface of the file is "
+            "judged: its method without `@Override` fails."
+        ),
+        INTERFACE_OVERRIDDEN,
+        "enum_implements_interface",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A record that implements an interface of the file is "
+            "judged: its method without `@Override` fails."
+        ),
+        INTERFACE_OVERRIDDEN,
+        "record_implements_interface",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A method of an interface that the interface of the class "
+            "extends, both in the file, is judged: it fails without "
+            "`@Override`."
+        ),
+        INTERFACE_OVERRIDDEN,
+        "indirect_interface",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A class that extends itself has no supertype to judge "
+            "against: its method needs nothing."
+        ),
+        "self_extends",
+        "superclass_without_override",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A method that two interfaces reach through one "
+            "interface they both extend is one finding, not two."
+        ),
+        INTERFACE_OVERRIDDEN,
+        "diamond_interfaces",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "Primitive parameter types are compared exactly: "
+            "`f(long a)` beside `f(int a)` is an overload and needs "
+            "nothing."
+        ),
+        "primitive_overload",
+        "primitive_same",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "Array types are compared with their dimensions: "
+            "`f(String...)` is not `f(String[][])` (passes), and "
+            "`f(String[] b)` for `f(String[] a)` fails."
+        ),
+        "varargs_vs_nested_array",
+        "array_same",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A private method of the superclass is not overridden, "
+            "and a method of the same name needs nothing."
+        ),
+        "private_supertype_method",
+        "superclass_without_override",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A static method of the superclass is not overridden, "
+            "and a method of the same name needs nothing."
+        ),
+        "static_supertype_method",
+        "superclass_without_override",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A field of the supertype with the name of a method is "
+            "not a method: the method needs nothing."
+        ),
+        "supertype_field",
+        "superclass_without_override",
     ),
     (
         CLS_006,

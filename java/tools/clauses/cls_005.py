@@ -13,10 +13,12 @@ Assumed, not in the text: a class declares only the methods of its own
 body, so a method of a nested class or of a superclass is not a pair
 for the method of another class.
 
+Jon's readings (Q171): `equals(Object...)` and `equals(Object o[])` are
+not `equals(Object)`; an anonymous class and the body of an enum
+constant are classes that the rule judges; an interface is not judged.
+
 Open points, not sampled: `equals(java.lang.Object other)`, written
-fully qualified; an enum, a record, an anonymous class, a local class
-and an interface (which may declare `equals(Object)` without a body).
-Each sample uses a class declaration.
+fully qualified; a record and a local class.
 """
 
 __all__ = ["CLAUSES"]
@@ -149,6 +151,88 @@ CLAUSES = [
         ),
         BOTH,
         "partner_in_superclass",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "`equals(Object... o)` is not `equals(Object)`: a class "
+            "that declares only it is not judged."
+        ),
+        "equals_varargs",
+        EQUALS_ONLY,
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "`equals(Object... o)` is not the pair of `hashCode()`: "
+            "the `hashCode()` is without its pair."
+        ),
+        BOTH,
+        "false_partner_equals_varargs",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "`equals(Object o[])` is an array parameter, not "
+            "`equals(Object)`: a class that declares only it is not "
+            "judged."
+        ),
+        "equals_array_declarator",
+        EQUALS_ONLY,
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "`equals(Object o[])` is not the pair of `hashCode()`: "
+            "the `hashCode()` is without its pair."
+        ),
+        BOTH,
+        "false_partner_equals_array_declarator",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "`equals(int x)` is not the pair of `hashCode()`: the "
+            "`hashCode()` is without its pair."
+        ),
+        BOTH,
+        "false_partner_equals_int",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "An anonymous class is judged: `equals(Object)` alone in "
+            "`new Object() {...}` fails, at the name token of "
+            "`equals`."
+        ),
+        BOTH,
+        "anonymous_equals_only",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "The body of an enum constant is judged: `hashCode()` "
+            "alone fails, at the name token of `hashCode`."
+        ),
+        BOTH,
+        "enum_constant_hash_code_only",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "An interface that declares `equals(Object)` alone is not "
+            "judged."
+        ),
+        "interface_equals_declared",
+        EQUALS_ONLY,
     ),
     (
         CLS_005,

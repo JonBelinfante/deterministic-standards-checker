@@ -11,8 +11,11 @@ judged, an interface, an enum, a record, an annotation type, a nested
 type and a local type included. The rule is judged in files of kind
 application and library only.
 
-Open points, not sampled: a name with a digit or an underscore after
-the word (`OrderHelper2`, `Order_Helper`); a name in capitals
+Jon's readings (Q171): a digit or an underscore after the last word
+does not hide it (`Util2`, `Util_`, `Helper_`, `Misc3`, `OrderHelper2`
+fail); a name with no upper-case letter has no word and is not judged.
+
+Open points, not sampled: `Order_Helper`; a name in capitals
 (`OrderUTILS`); a type variable named `Helper`; an anonymous class,
 which has no name.
 """
@@ -176,6 +179,51 @@ CLAUSES = [
         "A local class is judged, at its own name token.",
         KINDS_JOB_NAMED,
         "local_helper",
+    ),
+    (
+        CLS_004,
+        0,
+        "A name with no upper-case letter has no word and is not judged.",
+        "no_capital",
+        HELPER,
+    ),
+    (
+        CLS_004,
+        0,
+        "A digit after the word does not hide it: `Util2` fails.",
+        JOB_NAMED,
+        "util_digit",
+    ),
+    (
+        CLS_004,
+        0,
+        "An underscore after the word does not hide it: `Util_` fails.",
+        JOB_NAMED,
+        "util_underscore",
+    ),
+    (
+        CLS_004,
+        0,
+        "An underscore after the word `Helper` fails: `Helper_`.",
+        JOB_NAMED,
+        "helper_underscore",
+    ),
+    (
+        CLS_004,
+        0,
+        "A digit after the word `Misc` fails: `Misc3`.",
+        JOB_NAMED,
+        "misc_digit",
+    ),
+    (
+        CLS_004,
+        0,
+        (
+            "A digit after the last word of a longer name fails: "
+            "`OrderHelper2`."
+        ),
+        JOB_NAMED,
+        "prefixed_helper_digit",
     ),
     (
         CLS_004,

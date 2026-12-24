@@ -11,8 +11,16 @@
 11	An abstract declaration counts as a declaration.	abstract_pair	abstract_equals_only
 12	A pair in a nested class is not the pair of a method of the class that holds it, and the nested class that has its own pair passes.	pair_in_each_class	pair_in_nested_class_only
 13	A pair declared by a superclass in the same file is not the pair of a method of the subclass.	both_declared	partner_in_superclass
-14	Once per fault: each class that lacks a pair is a finding.	both_declared	two_classes
-15	A file of kind application is judged.	both_declared	application_kind
-16	A file of kind test is judged.	both_declared	test_kind
-17	A file with no valid kind line is judged too.	both_declared	no_kind_line
-18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	equals_only
+14	`equals(Object... o)` is not `equals(Object)`: a class that declares only it is not judged.	equals_varargs	equals_only
+15	`equals(Object... o)` is not the pair of `hashCode()`: the `hashCode()` is without its pair.	both_declared	false_partner_equals_varargs
+16	`equals(Object o[])` is an array parameter, not `equals(Object)`: a class that declares only it is not judged.	equals_array_declarator	equals_only
+17	`equals(Object o[])` is not the pair of `hashCode()`: the `hashCode()` is without its pair.	both_declared	false_partner_equals_array_declarator
+18	`equals(int x)` is not the pair of `hashCode()`: the `hashCode()` is without its pair.	both_declared	false_partner_equals_int
+19	An anonymous class is judged: `equals(Object)` alone in `new Object() {...}` fails, at the name token of `equals`.	both_declared	anonymous_equals_only
+20	The body of an enum constant is judged: `hashCode()` alone fails, at the name token of `hashCode`.	both_declared	enum_constant_hash_code_only
+21	An interface that declares `equals(Object)` alone is not judged.	interface_equals_declared	equals_only
+22	Once per fault: each class that lacks a pair is a finding.	both_declared	two_classes
+23	A file of kind application is judged.	both_declared	application_kind
+24	A file of kind test is judged.	both_declared	test_kind
+25	A file with no valid kind line is judged too.	both_declared	no_kind_line
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	equals_only

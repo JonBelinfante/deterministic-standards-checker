@@ -17,8 +17,20 @@
 17	A class that does not extend or implement the type in the file is not judged by that type's methods.	unrelated_type	interface_without_override
 18	A method that matches two interfaces of the class is one finding, not two.	interface_overridden	two_interfaces
 19	An annotation other than `@Override` does not satisfy the rule.	override_with_other_annotation	other_annotation
-20	Once per fault: each method without `@Override` is a finding.	interface_overridden	two_missing
-21	A file of kind application is judged.	annotated_object_methods	application_kind
-22	A file of kind test is judged.	annotated_object_methods	test_kind
-23	A file with no valid kind line is judged too.	annotated_object_methods	no_kind_line
-24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_string_without_override
+20	An anonymous class that overrides a method of a class in the file is judged, at the name token of the method.	anonymous_subclass_overridden	anonymous_subclass
+21	The body of an enum constant is judged: `toString()` without `@Override` fails.	annotated_object_methods	enum_constant_to_string
+22	An enum that implements an interface of the file is judged: its method without `@Override` fails.	interface_overridden	enum_implements_interface
+23	A record that implements an interface of the file is judged: its method without `@Override` fails.	interface_overridden	record_implements_interface
+24	A method of an interface that the interface of the class extends, both in the file, is judged: it fails without `@Override`.	interface_overridden	indirect_interface
+25	A class that extends itself has no supertype to judge against: its method needs nothing.	self_extends	superclass_without_override
+26	A method that two interfaces reach through one interface they both extend is one finding, not two.	interface_overridden	diamond_interfaces
+27	Primitive parameter types are compared exactly: `f(long a)` beside `f(int a)` is an overload and needs nothing.	primitive_overload	primitive_same
+28	Array types are compared with their dimensions: `f(String...)` is not `f(String[][])` (passes), and `f(String[] b)` for `f(String[] a)` fails.	varargs_vs_nested_array	array_same
+29	A private method of the superclass is not overridden, and a method of the same name needs nothing.	private_supertype_method	superclass_without_override
+30	A static method of the superclass is not overridden, and a method of the same name needs nothing.	static_supertype_method	superclass_without_override
+31	A field of the supertype with the name of a method is not a method: the method needs nothing.	supertype_field	superclass_without_override
+32	Once per fault: each method without `@Override` is a finding.	interface_overridden	two_missing
+33	A file of kind application is judged.	annotated_object_methods	application_kind
+34	A file of kind test is judged.	annotated_object_methods	test_kind
+35	A file with no valid kind line is judged too.	annotated_object_methods	no_kind_line
+36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_string_without_override
