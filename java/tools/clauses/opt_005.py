@@ -1,0 +1,246 @@
+# python-kind: library
+"""The clauses of OPT-005, one for each statement.
+
+A `get` on a variable declared in the file as a JDK `Map` that is
+compared with `null` in the same expression (`map.get(k) != null`,
+`map.get(k) == null`) is a finding. The name `Map` must be a JDK name
+(Definitions). The standard's position table has no row for OPT-005, so
+the default applies: the first token of the expression, which for a
+call is the first token of the receiver (the `map` of `map.get(k)`),
+once for each comparison. A value read into a variable and tested on
+the next line is one lookup and is not judged. The rule applies to the
+kinds application and library only: a test, and a file with no valid
+kind line, are not judged.
+
+Decided readings (Jon's decision Q175): only a variable declared with
+the type `Map` is judged, so `HashMap`, `TreeMap` and `var` are not; a
+receiver written `this.cache` is judged, reported at the `this`;
+`null != map.get(k)` and `null == map.get(k)` are judged and reported
+at the `null`, the first token of the comparison.
+
+Open points, not sampled: `LinkedHashMap` as the declared type;
+`(v = map.get(k)) != null`; the same variable name declared with two
+types in one file.
+"""
+
+__all__ = ["CLAUSES"]
+
+OPT_005 = "OPT-005"
+FIX = "contains_key"
+NOT_NULL = "map_get_not_null"
+NOT_PARSED = "not_parsed"
+
+CLAUSES = [
+    (
+        OPT_005,
+        0,
+        (
+            "`map.get(k) != null` on a parameter of type `Map` fails, "
+            "at the first token of the comparison."
+        ),
+        FIX,
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        "`map.get(k) == null` fails too.",
+        FIX,
+        "map_get_equals_null",
+    ),
+    (
+        OPT_005,
+        0,
+        "A field declared as `Map` is judged.",
+        FIX,
+        "field_map",
+    ),
+    (
+        OPT_005,
+        0,
+        "A local variable declared as `Map` is judged.",
+        FIX,
+        "local_map",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "The comparison is judged wherever it stands, here in "
+            "the condition of an `if`, and is reported at its own "
+            "first token."
+        ),
+        FIX,
+        "in_if_condition",
+    ),
+    (
+        OPT_005,
+        0,
+        "`java.util.Map` written fully qualified is a JDK name.",
+        FIX,
+        "qualified_map",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "Once for each comparison: two in one expression are two "
+            "findings."
+        ),
+        FIX,
+        "two_comparisons",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A value read into a variable and tested on the next "
+            "line is one lookup and is not judged."
+        ),
+        "value_read_first",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `get` that is not itself compared with `null` is not "
+            "judged: a call on its value, a comparison with another "
+            "value, a comparison of what a call on it returns."
+        ),
+        "not_compared_with_null",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A method of a `Map` that is not `get` (`getOrDefault`, "
+            "`put`, `remove`) compared with `null` is not judged."
+        ),
+        "other_map_methods",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `get` on a `List`, and on a type of the file's own "
+            "package, is not a `get` on a `Map`."
+        ),
+        "not_a_map",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `Map` that the file does not import is not a JDK name, "
+            "so it is not judged."
+        ),
+        "map_not_imported",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `Map` imported from another package is not a JDK "
+            "name, so it is not judged."
+        ),
+        "map_other_package",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `Map` that the file declares itself is not a JDK "
+            "name, so it is not judged."
+        ),
+        "declared_map_class",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `get` on the result of a call is not a `get` on a "
+            "variable, so it is not judged."
+        ),
+        "receiver_not_a_variable",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A receiver written `this.cache` is judged, and the "
+            "finding is at the `this`."
+        ),
+        FIX,
+        "this_field_map",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "`null` on the left of the comparison, `null != "
+            "map.get(k)` and `null == map.get(k)`, is judged, and the "
+            "finding is at the `null`."
+        ),
+        FIX,
+        "null_on_the_left",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A variable declared as `HashMap` or `TreeMap`, or with "
+            "`var`, is not declared as `Map`, so it is not judged."
+        ),
+        "concrete_map_types",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        "A file of kind library is judged.",
+        FIX,
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        "A file of kind application is judged.",
+        FIX,
+        "application_kind",
+    ),
+    (
+        OPT_005,
+        0,
+        "A file of kind test is not judged.",
+        "test_kind_not_judged",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A file with no valid kind line is judged only by the "
+            "rules for every kind, so not by this one."
+        ),
+        "no_kind_line",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A file that does not parse is judged by STRUCT-001 only, "
+            "and gets no finding here."
+        ),
+        NOT_PARSED,
+        NOT_NULL,
+    ),
+]

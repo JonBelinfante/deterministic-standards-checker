@@ -1,0 +1,23 @@
+1	`map.get(k) != null` on a parameter of type `Map` fails, at the first token of the comparison.	contains_key	map_get_not_null
+2	`map.get(k) == null` fails too.	contains_key	map_get_equals_null
+3	A field declared as `Map` is judged.	contains_key	field_map
+4	A local variable declared as `Map` is judged.	contains_key	local_map
+5	The comparison is judged wherever it stands, here in the condition of an `if`, and is reported at its own first token.	contains_key	in_if_condition
+6	`java.util.Map` written fully qualified is a JDK name.	contains_key	qualified_map
+7	Once for each comparison: two in one expression are two findings.	contains_key	two_comparisons
+8	A value read into a variable and tested on the next line is one lookup and is not judged.	value_read_first	map_get_not_null
+9	A `get` that is not itself compared with `null` is not judged: a call on its value, a comparison with another value, a comparison of what a call on it returns.	not_compared_with_null	map_get_not_null
+10	A method of a `Map` that is not `get` (`getOrDefault`, `put`, `remove`) compared with `null` is not judged.	other_map_methods	map_get_not_null
+11	A `get` on a `List`, and on a type of the file's own package, is not a `get` on a `Map`.	not_a_map	map_get_not_null
+12	A `Map` that the file does not import is not a JDK name, so it is not judged.	map_not_imported	map_get_not_null
+13	A `Map` imported from another package is not a JDK name, so it is not judged.	map_other_package	map_get_not_null
+14	A `Map` that the file declares itself is not a JDK name, so it is not judged.	declared_map_class	map_get_not_null
+15	A `get` on the result of a call is not a `get` on a variable, so it is not judged.	receiver_not_a_variable	map_get_not_null
+16	A receiver written `this.cache` is judged, and the finding is at the `this`.	contains_key	this_field_map
+17	`null` on the left of the comparison, `null != map.get(k)` and `null == map.get(k)`, is judged, and the finding is at the `null`.	contains_key	null_on_the_left
+18	A variable declared as `HashMap` or `TreeMap`, or with `var`, is not declared as `Map`, so it is not judged.	concrete_map_types	map_get_not_null
+19	A file of kind library is judged.	contains_key	map_get_not_null
+20	A file of kind application is judged.	contains_key	application_kind
+21	A file of kind test is not judged.	test_kind_not_judged	map_get_not_null
+22	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	map_get_not_null
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	map_get_not_null

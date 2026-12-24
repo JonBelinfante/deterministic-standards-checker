@@ -1,0 +1,41 @@
+1	A `FileReader` assigned `new` and closed in a `finally` fails, at the name token of the variable's declaration; declared in a try-with-resources header it passes.	try_with_resources	file_reader_closed
+2	A name ending in `InputStream` is judged.	try_with_resources	file_input_stream_closed
+3	A name ending in `OutputStream` is judged.	try_with_resources	file_output_stream_closed
+4	A name ending in `Writer` is judged.	try_with_resources	file_writer_closed
+5	The ending decides, not a list: `PrintWriter` is judged as well.	try_with_resources	print_writer_closed
+6	The JDK name `Scanner` is judged.	try_with_resources	scanner_closed
+7	The JDK name `Socket` is judged.	try_with_resources	socket_closed
+8	The JDK name `ServerSocket` is judged.	try_with_resources	server_socket_closed
+9	The type after `new` decides: `InputStream in = new FileInputStream(...)` is judged.	try_with_resources	interface_type_declared
+10	A variable declared with `var` is judged.	try_with_resources	var_declaration
+11	A variable declared as `null` and assigned `new` later in the method is judged, at its declaration.	try_with_resources	later_assignment
+12	A `close()` inside an `if` in the `finally` block counts.	try_with_resources	close_in_if
+13	A `close()` inside a `try` in the `finally` block counts.	try_with_resources	close_in_nested_try
+14	Assigned `new` twice, the variable is one finding, at its declaration.	try_with_resources	second_assignment
+15	Two such variables are two findings, one at each declaration.	try_with_resources	two_variables
+16	Only the variable closed in the `finally` is judged: the one that is not closed there is not a finding.	try_with_resources	only_closed_variable_judged
+17	A type written fully qualified is a JDK name: judged.	try_with_resources	qualified_name
+18	A variable that is closed after the use and not in a `finally` is not judged.	closed_without_finally	file_reader_closed
+19	A `finally` that does not close the variable is not judged.	finally_without_close	file_reader_closed
+20	A helper that closes the variable, `closeQuietly(x)`, is not a `close()` call on it.	helper_close	file_reader_closed
+21	Closing another variable in the `finally` is not judged.	other_variable_closed	file_reader_closed
+22	`PrintStream` ends in `Stream`, not in `InputStream` or `OutputStream`: not judged.	print_stream_closed	file_output_stream_closed
+23	A name from a package other than `java.io`, `GZIPInputStream` of `java.util.zip`, is not judged.	zip_stream_closed	file_input_stream_closed
+24	A `Scanner` that is not imported is not a JDK name.	scanner_not_imported	scanner_closed
+25	A `FileReader` imported from another package is not a JDK name.	other_package_import	file_reader_closed
+26	A name that comes only from a wildcard import is not imported by name, and is not a JDK name.	wildcard_import	file_reader_closed
+27	A variable that is not assigned `new`, one given by a call such as `Files.newInputStream(path)`, is not judged.	factory_method	interface_type_declared
+28	The `new` and the `close()` must be in the same method: a `finally` close of a parameter in another method does not make the local of the first method a finding.	closed_in_another_method	file_reader_closed
+29	A field is not a local variable: not judged.	field_not_local	file_reader_closed
+30	A parameter that is only closed, not assigned `new`, is not judged.	parameter_closed	file_reader_closed
+31	A file of kind library is judged.	try_with_resources	file_reader_closed
+32	A file of kind application is judged.	try_with_resources	application_kind
+33	A file of kind test is judged.	try_with_resources	test_kind
+34	A file with no valid kind line is judged too.	try_with_resources	no_kind_line
+35	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	file_reader_closed
+36	A constructor counts as a method: its local is judged.	try_with_resources	constructor_method
+37	An initialiser block counts as a method: its local is judged.	try_with_resources	initialiser_block
+38	A lambda belongs to the method that holds it: a local of a lambda body is judged, at its declaration.	try_with_resources	lambda_body
+39	A parameter that is assigned `new` and closed in a `finally` is not a local variable: not judged.	parameter_assigned_new	file_reader_closed
+40	The same name declared in two scopes is two variables: each one closed in a `finally` is a finding of its own.	try_with_resources	same_name_two_scopes
+41	The same name declared in two scopes is judged by variable: only the one closed in a `finally` is a finding.	closed_without_finally	same_name_one_closed

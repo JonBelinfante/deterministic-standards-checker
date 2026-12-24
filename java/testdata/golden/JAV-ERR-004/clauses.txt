@@ -1,0 +1,24 @@
+1	A method that declares `throws Exception` fails, at the name token of the method.	specific_throws	throws_exception
+2	A method that declares `throws Throwable` fails.	specific_throws	throws_throwable
+3	A constructor that declares `throws Exception` fails, at its name token.	specific_throws	constructor_throws
+4	A method of an interface is judged too.	specific_throws	interface_method
+5	An abstract method is judged too.	specific_throws	abstract_method
+6	A method of a nested type is judged too.	specific_throws	nested_type
+7	`Exception` among other names in the `throws` list fails: one finding for the method.	specific_throws	throws_in_list
+8	`java.lang.Exception` written fully qualified is judged.	qualified_other_package	qualified_name
+9	A method annotated `@Override` is exempt; an annotation other than `@Override` does not exempt.	override_exempt	other_annotation
+10	`@Override` is still the exemption when another annotation stands beside it.	override_with_other_annotation	throws_exception
+11	The `main` method of an application is not exempt: only `@Override` is. A file of kind application is judged.	specific_throws	main_in_application
+12	Once for each fault: two methods that declare it are two findings.	specific_throws	two_findings
+13	A type variable in the `throws` list, `throws T` where `T extends Exception`, is not `Exception`.	generic_throws	throws_exception
+14	A Javadoc `@throws Exception` is not a `throws` clause of the method.	javadoc_throws	throws_exception
+15	A type named `Exception` that the file declares is not a JDK name: not judged.	declared_exception_class	throws_exception
+16	An `Exception` imported from another package is not a JDK name: not judged.	other_package_import	throws_exception
+17	An `Exception` written with the name of another package is not a JDK name: not judged.	qualified_other_package	throws_exception
+18	A file of kind library is judged.	specific_throws	throws_exception
+19	A file of kind test is not judged.	test_kind_not_judged	throws_exception
+20	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	throws_exception
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	throws_exception
+22	`throws Exception, Throwable` in one declaration is one finding for the method, at its name token.	specific_throws	throws_both_names
+23	A method of an anonymous class is judged.	specific_throws	anonymous_class_method
+24	A method of an enum constant body is judged.	specific_throws	enum_constant_body_method
