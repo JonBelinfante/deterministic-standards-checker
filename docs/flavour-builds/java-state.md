@@ -298,3 +298,8 @@ None yet.
 ## Q161 (Jon, 24 Dec: "agree to recommendation")
 
 - IDIOM-A gets samples for the verifier's 15 survivors and is re-frozen (approved). LAMBDA-A clause files are written (readings to follow as Q162).
+
+## Q162 and Q163 (Jon, 24 Dec: "agree to recommendation" x2)
+
+- **Q162:** LAMBDA-002 reports at the first token of the lambda once per lambda (a row to be added to the position table); no-parameter lambdas are judged; any upper-case receiver counts; the "declared more than once" exemption counts methods only and `new Box<>(x)` counts; `this.method(x)` is not judged; the declared-twice count is by name anywhere in the file.
+- **Q163:** IDIOM-006 a guarded label does not count as naming its type; guarded_label becomes a pass sample; null_label_beside_patterns and class_without_modifier stay fails.
