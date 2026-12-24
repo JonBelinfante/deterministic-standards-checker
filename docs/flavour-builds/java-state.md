@@ -326,3 +326,4 @@ None yet.
 ## Q168 (Jon, 24 Dec: "agree to recommendation")
 
 - CLS-004 a word ends at an upper-case letter, digit or underscore; a nested class is judged on its own members only; each declarator is a field; CLS-006 reports at the name token of the declaration, once per fault (position row to add with LAMBDA-002's).
+- CLS-A (CLS-001, 002, 004, 005, 006) frozen 24 Dec after Q166 to Q168: 009e096fdb9bc9d8615ad4d12216e9140d83981821731ee8146ea7f40053216c
