@@ -314,3 +314,7 @@ None yet.
 - LAMBDA-001: a qualified same-file interface (`new Outer.Handler() {...}`) is not judged; names come from the nearest enclosing method only; pattern variables (`instanceof String s`, `case Foo f ->`) count as clashing locals. LAMBDA-002: a qualified receiver `Outer.Inner.method(x)` is judged whenever its first name is upper case.
 - LAMBDA-A gets samples for these and for the verifier's survivors, then is re-frozen (approved). Implementer a00e6d589a4d51c23 then changes the code; second verifier round follows.
 - LAMBDA-A re-frozen 24 Dec after Q165 (approved): 6759e7cb3784679a3d647631c16b65bce8cf52c6ac2e23dd6fbd04f4e57b90c6. Author's extra readings (consistent with Q165, unsampled): `outerObject.new Inner() {...}` not judged; `new Outer.Inner(x)` counts as `new Type(...)` when first name is upper case. Pattern-variable clash samples are in pass/ (a clash exempts).
+
+## Q166 (Jon, 24 Dec: "agree to recommendation")
+
+- CLS-006: a private or static method is exempt from `@Override`; a class with one same-file supertype and one declared elsewhere is judged against the same-file one only; indirect same-file supertypes count; parameter types are compared as written, by simple name.
