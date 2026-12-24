@@ -255,3 +255,7 @@ None yet.
 - Clause author to add the samples these readings need, then check, commit and freeze FUNC-B.
 - FUNC-B (FUNC-004 to 006, NUM-001) frozen 24 Dec after Q148, Q149: 80e0d462b2c990c75b1a695f7d619157eca1e65f7967566db1aee52187c1e41c
 - NAME-B merged 24 Dec (23533aa7). Accepted survivor: NAME-011 annotation-type exemption (void element) has no sample; unit test covers it.
+
+## Q150 (Jon, 24 Dec: "agree to recommendation")
+
+- FLOW-A gets samples for the verifier's gaps (bracketed first operands, colon-form switch case, bodiless methods, FLOW-007 non-matching branch shapes) and is re-frozen (approved). FLOW-A freeze 491cd344... is superseded once the new one is recorded.
