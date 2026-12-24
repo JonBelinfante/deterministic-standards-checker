@@ -346,3 +346,8 @@ None yet.
 ## Q173 (Jon, 24 Dec: "agree to recommendation")
 
 - ERR-001: a body of only `;` is empty; only a no-argument call named `close` (with or without receiver) is exempt; a resource-header `try` is exempt too. ERR-002: only a method call with the bare caught variable as an argument counts as passing it (not `new Wrapper(e)` or concatenation); a throw or pass only inside a lambda or nested class does not exempt; only `public static void main(String[])` of the top-level type is exempt; a throw in an inner catch exempts the outer catch, the inner is judged on its own body.
+
+## Q174 (Jon, 24 Dec: "agree to recommendation")
+
+- ERR-004: `throws Exception, Throwable` is one finding per method (row to add to the once-per-definition table); a method of an anonymous class or enum constant body is judged. ERR-005: `new RuntimeException(...) {}` with a body is not judged; only the bare variable of the nearest enclosing catch counts as passed; a throw in a lambda or anonymous class in the catch body is not judged. ERR-006: constructor and initialiser count as a method, a lambda belongs to its holder, a `close()` anywhere in the finally block counts; a parameter is not a local variable, each declaration is its own variable. ERR-007: a throw in a try that has a catch is not judged, every other throw is; one finding per jump statement; a jump leaving only a lambda or anonymous-class method does not leave the finally.
+- ERR position rows still to add to the standard: ERR-003 (first token of the receiver), ERR-007 (the jump keyword), ERR-004 once-per-definition.
