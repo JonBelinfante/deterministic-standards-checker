@@ -380,3 +380,11 @@ None yet.
 
 - IMM-006: `Optional<String> a, b;` is one finding per declaration, at the type token (the standard's row is unchanged). Replaces the per-declarator part of Q178 item 9.
 - IMM-A (IMM-001 to 006) frozen 24 Dec after Q178, Q180: 7d6cf749deaf1132cbf17f513e69222cb65389602ddd112ee19254fc64672df0. IMM-005 pass samples for Map.ofEntries contradict the approved text until the amendment batch is applied.
+
+## 24 Dec: status after the four verifier rounds (no merge yet)
+
+- ERR-A (R-17, worktree agent-a1d69158562ed723b): verifier pass, ~25 missing-sample survivors; Q181 open (varargs `main` exempt, recommended yes).
+- OPT-A (R-19, worktree agent-a31227fa71db627e8): verifier fail on OPT-004 run cutting, fixed by implementer (code only); ~14 missing-sample survivors; implementer readings to put to Jon: OPT-005 file-wide set of Map names; OPT-004 `null != a` and a bracketed operand are not tests; OPT-003 `a.b.c` counts as x.
+- API-A (R-20, worktree agent-a6a4682f872845c8f): verifier fail on API-001 excluding a type-variable bound (Q182 open: API-001 judges `<T extends Vector>`? API-002 does by Q179); ~30 missing-sample survivors (qualified chains, non-name roots).
+- IMM-A (R-18, worktree agent-a145dde098a0fb1e9): verifier pass, ~15 missing-sample survivors (IMM-005 most). IMM-005's `return (names);` not flagged (clause 48). Added shared helper `javacheck/jdktypes.py` and rows in `tests/test_architecture_table.py`.
+- Next: Jon answers Q181, Q182, OPT readings; approve survivor samples and re-freeze per family; then merge each. DOC, CMT and CONC not started.
