@@ -2,10 +2,11 @@
 """The clauses of TYPE-002, one for each statement.
 
 A JDK generic type from the pinned list of fifteen, written without type
-arguments (and without `<?>`) in a declaration, a `new`, an `extends` or an
-`implements`, is a finding, at the first token of the type name (a
-qualified name starts at its first part), once for each fault. The name
-must be a JDK name. A raw type nested in a type argument or used as an
+arguments (and without `<?>`) in a declaration, a `new`, an `extends`, an
+`implements`, a `throws` clause, a `catch` parameter or an explicit type
+argument of a generic method call, is a finding, at the first token of the
+type name (a qualified name starts at its first part), once for each
+fault. The name must be a JDK name. A raw type nested in a type argument or used as an
 array element type is judged as well. `instanceof`, class literals, a cast,
 a type pattern, a record pattern, a method reference and a name used as a
 qualifier are not judged.
@@ -179,6 +180,30 @@ CLAUSES = [
         "A name used as a qualifier, as Map in Map.Entry, is not judged.",
         "qualifier_map_entry",
         "field_raw_map",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A raw type in a throws clause fails, at the type name.",
+        "throws_not_on_list",
+        "throws_raw",
+    ),
+    (
+        TYPE_002,
+        0,
+        "A raw type in a catch parameter fails, at the type name.",
+        "catch_not_on_list",
+        "catch_raw",
+    ),
+    (
+        TYPE_002,
+        0,
+        (
+            "A raw type as an explicit type argument of a generic "
+            "method call fails."
+        ),
+        "generic_call_with_arguments",
+        "generic_call_raw",
     ),
     (
         TYPE_002,
