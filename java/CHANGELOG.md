@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-NAME-007 to JAV-NAME-011: type variables in the class style, every identifier token in ASCII with a few exceptions, every declared name, the first top-level type, and no empty first word.
+
 - Standard text amended (23 and 24 December 2026, Q143 and Q144), before any release: NAME-011 also exempts `equals(java.lang.Object)` and `@java.lang.Override`; TYPE-002 also judges a raw type in a `throws` clause, a `catch` parameter and an explicit generic-method type argument.
 
 - Added TYPE-001 to TYPE-004 (no concrete JDK collection in a signature, no raw generic type, a diamond instead of repeated type arguments, array brackets on the type), in `rules/typeuse.py`. The parser now accepts brackets after a for-each variable name (Q138).

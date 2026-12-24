@@ -192,3 +192,175 @@ class TheName006Rule(unittest.TestCase):
         source = Source("package-info.java", data, parse.parse(data))
         outcome = naming.Name006().check(source)
         self.assertEqual([(f.line, f.column) for f in outcome.findings], [(4, 9)])
+
+
+class TheName007Rule(unittest.TestCase):
+    def test_it_is_one_of_the_rules_of_its_module(self):
+        self.assertIn(naming.Name007, naming.RULES)
+
+    def test_a_file_with_no_type_variable_is_not_applicable(self):
+        self.assertEqual(places(naming.Name007, "class A { }"), (False, []))
+
+    def test_the_forms_that_pass(self):
+        for name in ("T", "K", "T2", "T9", "RequestT", "TT", "AT"):
+            with self.subTest(name=name):
+                self.assertEqual(found(naming.Name007, f"class A<{name}> {{ }}"), [])
+
+    def test_the_forms_that_fail(self):
+        for name in ("t", "T12", "Item", "requestT", "Requestt", "t1", "A_T", "T_"):
+            with self.subTest(name=name):
+                self.assertEqual(
+                    found(naming.Name007, f"class A<{name}> {{ }}"), [(4, 9)]
+                )
+
+    def test_a_bound_is_judged_once_at_the_declaration(self):
+        body = "class A<T extends Comparable<T>> { }"
+        self.assertEqual(found(naming.Name007, body), [])
+
+    def test_a_test_is_judged_too(self):
+        self.assertEqual(
+            found(naming.Name007, "class A<Item> { }", kind="test"), [(4, 9)]
+        )
+
+    def test_the_detail_names_no_value(self):
+        data = b"// java-kind: library\nclass A<Qz9x> { }\n"
+        source = Source("A.java", data, parse.parse(data))
+        self.assertNotIn("Qz9x", naming.Name007().check(source).findings[0].detail)
+
+
+class TheName008Rule(unittest.TestCase):
+    def test_it_is_one_of_the_rules_of_its_module(self):
+        self.assertIn(naming.Name008, naming.RULES)
+
+    def test_an_ascii_file_passes(self):
+        self.assertEqual(
+            places(naming.Name008, "class A_1 { int b_2; }"), (True, [])
+        )
+
+    def test_a_dollar_fails_at_its_token(self):
+        self.assertEqual(found(naming.Name008, "class A { int a$b; }"), [(4, 15)])
+
+    def test_a_use_is_judged_as_well_as_a_declaration(self):
+        body = "class A { int a$b; int c() { return a$b; } }"
+        self.assertEqual(found(naming.Name008, body), [(4, 15), (4, 37)])
+
+    def test_a_unicode_escape_is_judged_as_the_character_it_stands_for(self):
+        self.assertEqual(
+            found(naming.Name008, "class A { int caf\\u00e9; }"), [(4, 15)]
+        )
+
+    def test_an_escape_for_an_ascii_letter_passes(self):
+        self.assertEqual(found(naming.Name008, "class A { int \\u0061; }"), [])
+
+    def test_a_non_ascii_character_in_a_literal_or_comment_passes(self):
+        body = 'class A { String s = "é$"; /* é$ */ char c = \'é\'; }'
+        self.assertEqual(found(naming.Name008, body), [])
+
+    def test_a_keyword_is_not_an_identifier(self):
+        self.assertEqual(found(naming.Name008, "class A { int _; }"), [])
+
+    def test_a_file_that_does_not_parse_is_not_applicable(self):
+        self.assertEqual(places(naming.Name008, "class A { int a$b }"), (False, []))
+
+
+class TheName009Rule(unittest.TestCase):
+    def test_it_is_one_of_the_rules_of_its_module(self):
+        self.assertIn(naming.Name009, naming.RULES)
+
+    def test_a_file_with_no_declaration_is_not_applicable(self):
+        self.assertEqual(places(naming.Name009, ""), (False, []))
+
+    def test_a_method_a_type_a_constant_and_a_label_are_judged(self):
+        cases = {
+            "method": "class Aa { void m() { } }",
+            "type": "class Aa { class B { } }",
+            "enum constant": "enum Aa { X }",
+            "label": "class Aa { void run() { a: while (true) { break a; } } }",
+        }
+        for label, body in cases.items():
+            with self.subTest(label=label):
+                self.assertEqual(len(found(naming.Name009, body)), 1)
+
+    def test_a_use_of_a_name_is_not_judged(self):
+        body = "class Aa { int count; int run() { return count + this.count; } }"
+        self.assertEqual(found(naming.Name009, body), [])
+
+    def test_a_constructor_is_not_judged_for_its_type_name(self):
+        self.assertEqual(found(naming.Name009, "class Aa { Aa() { } }"), [])
+
+    def test_a_counter_in_the_header_of_a_basic_for_passes(self):
+        body = "class Aa { void run() { for (int i = 0, j = 1; i < j; i++) { } } }"
+        self.assertEqual(found(naming.Name009, body), [])
+
+    def test_a_counter_in_a_for_header_is_judged_beside_another_letter(self):
+        body = "class Aa { void run() { for (int i = 0, n = 1; i < n; i++) { } } }"
+        self.assertEqual(found(naming.Name009, body), [(4, 41)])
+
+    def test_a_counter_of_an_enhanced_for_is_judged(self):
+        body = "class Aa { void run(int[] xs) { for (int i : xs) { } } }"
+        self.assertEqual(found(naming.Name009, body), [(4, 42)])
+
+    def test_a_counter_inside_the_body_of_a_for_is_judged(self):
+        body = "class Aa { void run() { for (;;) { int i = 0; } } }"
+        self.assertEqual(found(naming.Name009, body), [(4, 40)])
+
+    def test_e_is_allowed_for_a_catch_parameter_only(self):
+        body = "class Aa { void run() { try { } catch (Exception e) { } int e = 0; } }"
+        self.assertEqual(len(found(naming.Name009, body)), 1)
+
+    def test_a_lambda_parameter_passes_and_a_variable_in_its_body_fails(self):
+        body = "class Aa { Runnable fn = () -> { int x = 0; }; Fn gn = a -> a; }"
+        self.assertEqual(len(found(naming.Name009, body)), 1)
+
+    def test_a_resource_is_judged(self):
+        body = "class Aa { void run() { try (var r = open()) { } } }"
+        self.assertEqual(len(found(naming.Name009, body)), 1)
+
+    def test_a_name_of_two_characters_passes(self):
+        self.assertEqual(found(naming.Name009, "class Aa { int x1; int _a; }"), [])
+
+    def test_an_underscore_is_not_a_letter(self):
+        self.assertEqual(found(naming.Name009, "class Aa { int _; }"), [])
+
+    def test_a_non_ascii_letter_is_not_a_single_ascii_letter(self):
+        self.assertEqual(found(naming.Name009, "class Aa { int é; }"), [])
+
+    def test_a_test_is_judged_too(self):
+        self.assertEqual(
+            found(naming.Name009, "class Aa { int x; }", kind="test"), [(4, 16)]
+        )
+
+
+class TheName010Rule(unittest.TestCase):
+    def test_it_is_one_of_the_rules_of_its_module(self):
+        self.assertIn(naming.Name010, naming.RULES)
+
+    def test_it_is_for_a_test_only(self):
+        self.assertEqual(naming.Name010.profiles, ("T",))
+
+    def test_a_file_with_no_type_is_not_applicable(self):
+        self.assertEqual(places(naming.Name010, "", kind="test"), (False, []))
+
+    def test_the_endings_that_pass(self):
+        for name in ("ATest", "ATests", "AIT", "Test", "IT"):
+            with self.subTest(name=name):
+                body = f"class {name} {{ }}"
+                self.assertEqual(places(naming.Name010, body, kind="test"), (True, []))
+
+    def test_the_endings_that_fail(self):
+        for name in ("A", "TestA", "ATestCase", "Atest", "AIt", "ATESTS"):
+            with self.subTest(name=name):
+                body = f"class {name} {{ }}"
+                self.assertEqual(found(naming.Name010, body, kind="test"), [(4, 7)])
+
+    def test_only_the_first_top_level_type_is_judged(self):
+        body = "class ATest { }\nclass B { }"
+        self.assertEqual(found(naming.Name010, body, kind="test"), [])
+        body = "class B { }\nclass ATest { }"
+        self.assertEqual(found(naming.Name010, body, kind="test"), [(4, 7)])
+
+    def test_a_library_is_not_judged(self):
+        self.assertEqual(places(naming.Name010, "class A { }"), (False, []))
+
+    def test_an_enum_is_judged_like_a_class(self):
+        self.assertEqual(found(naming.Name010, "enum A { X }", kind="test"), [(4, 6)])

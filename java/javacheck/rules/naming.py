@@ -13,6 +13,10 @@ __all__ = [
     "Name004",
     "Name005",
     "Name006",
+    "Name007",
+    "Name008",
+    "Name009",
+    "Name010",
     "RULES",
 ]
 
@@ -25,6 +29,7 @@ from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import ascii as ascii_sets
 from javacheck.syntax import tree
+from javacheck.syntax.tokens import Lexed
 
 _SERIAL = "serialVersionUID"
 _TEST = "test"
@@ -45,6 +50,12 @@ _PACKAGE_OF = {
     "Path": "java.nio.file",
 }
 _PACKAGE_PART = ascii_sets.LOWER | ascii_sets.DIGITS
+_ASCII_NAME = ascii_sets.LETTERS | ascii_sets.DIGITS | frozenset("_")
+_IDENT = "ident"
+_SHORT_VARIABLE = 2
+_CATCH_LETTERS = frozenset("e")
+_COUNTER_LETTERS = frozenset("ijk")
+_TEST_ENDINGS = ("Test", "Tests", "IT")
 
 
 def _judge_token(
@@ -249,6 +260,132 @@ class Name006(base.NodeRule):
         )
 
 
+def _is_type_variable_name(name: str) -> bool:
+    """Say whether a name is a capital and a digit, or class-style ending in T."""
+    if len(name) <= _SHORT_VARIABLE and name[0] in ascii_sets.UPPER:
+        if len(name) == 1 or name[1] in ascii_sets.DIGITS:
+            return True
+    return name.endswith("T") and names.is_upper_camel(name)
+
+
+class Name007(base.NodeRule):
+    """JAV-NAME-007: a type variable is a capital and a digit, or ends in T."""
+
+    rule_id = "JAV-NAME-007"
+    node_types = (tree.TypeParameter,)
+
+    @override
+    def check_node(
+        self,
+        node: tree.Node,
+        parents: tuple[tree.Node, ...],
+        source: Source,
+    ) -> base.Outcome:
+        return _judge_token(
+            source, node.name, _is_type_variable_name,
+            "a type variable is neither a capital with a digit nor a name ending in T",
+        )
+
+
+def _is_ascii_name(name: str) -> bool:
+    return all(char in _ASCII_NAME for char in name)
+
+
+class Name008(base.TokenRule):
+    """JAV-NAME-008: every identifier is ASCII letters, digits and underscores."""
+
+    rule_id = "JAV-NAME-008"
+
+    @override
+    def check_tokens(self, found: Lexed, source: Source) -> base.Outcome:
+        detail = "an identifier is not made of ASCII letters, digits and underscores"
+        return base.report(
+            base.at_token(source, token, detail)
+            for token in found.tokens
+            if token.kind == _IDENT and not _is_ascii_name(token.text)
+        )
+
+
+def _declared_names(node: tree.Node) -> tuple[int, ...]:
+    """The name tokens a declaration introduces, a label included."""
+    if isinstance(node, tree.LabeledStatement):
+        return (node.label,)
+    return _value_names(node)
+
+
+def _exempt_letters(
+    node: tree.Node, parents: tuple[tree.Node, ...]
+) -> frozenset[str]:
+    """The single letters that a declaration may use."""
+    if isinstance(node, tree.Parameter) and isinstance(parents[-1], tree.Lambda):
+        return ascii_sets.LETTERS
+    if isinstance(node, tree.CatchClause):
+        return _CATCH_LETTERS
+    if isinstance(node, tree.LocalVariableStatement) and isinstance(
+        parents[-1], tree.ForStatement
+    ):
+        return _COUNTER_LETTERS
+    return frozenset()
+
+
+class Name009(base.NodeRule):
+    """JAV-NAME-009: no declared name is a single letter, with exceptions."""
+
+    rule_id = "JAV-NAME-009"
+    node_types = (
+        tree.FieldDecl,
+        tree.Parameter,
+        tree.LocalVariableStatement,
+        tree.ForEachStatement,
+        tree.CatchClause,
+        tree.TypePattern,
+        tree.Resource,
+        tree.MethodDecl,
+        tree.TypeDecl,
+        tree.EnumConstant,
+        tree.LabeledStatement,
+    )
+
+    @override
+    def check_node(
+        self,
+        node: tree.Node,
+        parents: tuple[tree.Node, ...],
+        source: Source,
+    ) -> base.Outcome:
+        allowed = _exempt_letters(node, parents)
+
+        def fits(name: str) -> bool:
+            return not names.is_single_letter(name) or name in allowed
+
+        return base.combine(
+            _judge_token(source, index, fits, "a declared name is a single letter")
+            for index in _declared_names(node)
+        )
+
+
+def _has_test_ending(name: str) -> bool:
+    return name.endswith(_TEST_ENDINGS)
+
+
+class Name010(base.TreeRule):
+    """JAV-NAME-010: the first top-level type of a test ends in a test word."""
+
+    rule_id = "JAV-NAME-010"
+    profiles = (base.TEST,)
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source
+    ) -> base.Outcome:
+        if not unit.types:
+            return base.Outcome()
+        return _judge_token(
+            source, unit.types[0].name, _has_test_ending,
+            "the first top-level type of a test does not end in Test, Tests or IT",
+        )
+
+
 RULES: tuple[type[base.Rule], ...] = (
     Name001,
     Name002,
@@ -256,4 +393,8 @@ RULES: tuple[type[base.Rule], ...] = (
     Name004,
     Name005,
     Name006,
+    Name007,
+    Name008,
+    Name009,
+    Name010,
 )
