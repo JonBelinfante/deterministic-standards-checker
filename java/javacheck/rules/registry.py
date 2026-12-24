@@ -12,6 +12,7 @@ import itertools
 
 from javacheck import config
 from javacheck.rules import (
+    api,
     base,
     classes,
     errors,
@@ -38,6 +39,7 @@ from javacheck.rules import (
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple[object, ...] = (
+    api,
     classes,
     errors,
     errors_flow,

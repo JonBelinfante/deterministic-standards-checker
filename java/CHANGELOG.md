@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-API-001 to 006: no `Vector`, `Hashtable`, `Stack`, `Dictionary` or `StringBuffer`, no `java.util.Date`, `Calendar` or `GregorianCalendar`, no method `finalize` declared or called, `System.exit` and `Runtime.getRuntime().exit` and `.halt` only in the `main` method of an application, no `exec` on a `Runtime`, and no call of `setAccessible` or `trySetAccessible`.
+
 - JAV-ERR-001 to 007: no empty `catch`, no `catch` of `Throwable` or `Exception` that neither rethrows nor passes the exception on, no `printStackTrace()`, no `throws Exception` or `throws Throwable`, a `throw new RuntimeException` in a `catch` passes the cause, a closeable `java.io` or `java.util.Scanner` or `java.net` socket local is not closed by hand in a `finally` (use try-with-resources), and no `return`, `break`, `continue` or `throw` that leaves a `finally`.
 
 - JAV-LAMBDA-001 and 002: an anonymous class that implements a one-method functional interface is a lambda, and a lambda that only passes its parameters to a method or constructor is a method reference.
