@@ -22,7 +22,12 @@ counts (`LOGGER.info(x)`); the exemption counts methods only, so two
 constructors are still a finding and `new Box<>(x)` counts; `this.
 method(x)` is not judged; the count is by name anywhere in the file.
 
-Open point, not sampled: a qualified type (`Outer.Inner.make(x)`).
+Jon's reading (Q165): a qualified receiver such as `Outer.Inner.
+method(x)` is judged whenever its first name is upper case; one that
+starts with a lower-case name (`java.lang.Integer.parseInt(x)`) is not.
+
+Open point, not sampled: a qualified type after `new`
+(`new Outer.Inner(x)`).
 """
 
 __all__ = ["CLAUSES"]
@@ -183,6 +188,46 @@ CLAUSES = [
         "`new Box<>(x)`, with a diamond, counts as `new Type(...)`.",
         METHOD_REFERENCE,
         "diamond_new",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A qualified receiver whose first name is upper case, "
+            "`Outer.Inner.make(x)`, is judged."
+        ),
+        METHOD_REFERENCE,
+        "qualified_type",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A qualified receiver whose first name is lower case, "
+            "`java.lang.Integer.parseInt(x)`, is not judged."
+        ),
+        "package_qualified",
+        TYPE_METHOD,
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A lambda with no parameters whose call passes an "
+            "argument is not judged."
+        ),
+        "no_parameters_argument",
+        "no_parameters_method",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A lambda with a parameter whose call passes no argument "
+            "is not judged."
+        ),
+        "parameter_unused",
+        "no_parameters_method",
     ),
     (
         LAMBDA_002,

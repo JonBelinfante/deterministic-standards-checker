@@ -74,11 +74,22 @@
 74	A same-file interface counts the abstract methods of its own body only: one that extends another and declares none is not judged.	interface_extends	file_interface
 75	A local of the enclosing method that is declared after the anonymous class is not in scope there, and does not exempt a local of the same name: it fails.	shadow_local_by_local	later_local
 76	A local of the enclosing method in a block that has closed is not in scope, and does not exempt a local of the same name: it fails.	shadow_local_by_local	closed_block_local
-77	A method without `@Override` is judged all the same.	already_lambda	no_override
-78	An anonymous class in a field initialiser is judged, at its `new` keyword.	already_lambda	field_initialiser
-79	An anonymous class that is an argument of a call is reported at its own `new`, not at the receiver.	already_lambda	argument_position
-80	Once per fault: two anonymous classes are two findings.	already_lambda	two_anonymous
-81	A file of kind application is judged.	already_lambda	application_kind
-82	A file of kind test is judged.	already_lambda	test_kind
-83	A file with no valid kind line is judged too.	already_lambda	no_kind_line
-84	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	iface_function
+77	A same-file interface written qualified, `new Outer.Handler() {...}`, is not judged.	qualified_interface	file_interface
+78	A name qualified by a JDK name, `new Function.Supplier()`, is not one of the 46 names and is not judged.	qualified_by_jdk_name	iface_function
+79	A creation with no class body, `new Runnable()`, is not an anonymous class and is not judged.	creation_without_body	iface_runnable
+80	The names come from the nearest enclosing method only: a parameter of the method outside a class in between does not exempt (fails), and one of the nearest method does (passes).	nearest_method_param	intervening_class_param
+81	A pattern variable of an `instanceof` that is in scope counts as a local of the enclosing method: the body is not judged.	pattern_variable_instanceof	pattern_variable_closed
+82	A pattern variable of a `case` label that is in scope counts as a local of the enclosing method: the body is not judged.	pattern_variable_case	pattern_variable_closed
+83	A catch parameter in scope counts as a local of the enclosing method; one whose `catch` has closed does not (fails).	catch_parameter	catch_parameter_closed
+84	The variable of an enhanced `for` in scope counts as a local; after the loop it does not (fails).	foreach_variable	foreach_variable_closed
+85	A resource of a `try` in scope counts as a local; after the `try` it does not (fails).	resource_variable	resource_variable_closed
+86	The variable of a plain `for` in scope counts as a local; after the loop it does not (fails).	for_variable	for_variable_closed
+87	A local declared under an earlier colon `case` is in scope in the later ones, and counts; under an arrow `case` block it is not in scope in the next case (fails).	switch_colon_local	switch_arrow_local
+88	A method without `@Override` is judged all the same.	already_lambda	no_override
+89	An anonymous class in a field initialiser is judged, at its `new` keyword.	already_lambda	field_initialiser
+90	An anonymous class that is an argument of a call is reported at its own `new`, not at the receiver.	already_lambda	argument_position
+91	Once per fault: two anonymous classes are two findings.	already_lambda	two_anonymous
+92	A file of kind application is judged.	already_lambda	application_kind
+93	A file of kind test is judged.	already_lambda	test_kind
+94	A file with no valid kind line is judged too.	already_lambda	no_kind_line
+95	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	iface_function

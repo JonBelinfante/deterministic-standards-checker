@@ -22,6 +22,17 @@ class nested in the body included; a same-file interface counts only
 the abstract methods of its own body; only the parameters and the
 earlier, in-scope locals of the enclosing method clash.
 
+Jon's readings (Q165): a same-file interface written qualified
+(`new Outer.Handler() {...}`) is not judged; the names come from the
+nearest enclosing method of the anonymous class only, not from a method
+outside a class in between; the pattern variables of `instanceof` and
+of `case` labels, a catch parameter, the variable of a `for` or an
+enhanced `for` and a resource of a `try` clash while they are in
+scope, and not after their statement has closed; a local of an earlier
+colon `case` is in scope in the later ones, a local of an arrow `case`
+block is not. A clashing name exempts the anonymous class, so those
+samples are in `pass/` (the brief said "fail samples": see the report).
+
 Open points, not sampled: an interface that redeclares an `Object`
 method or whose abstract method is generic; constructors, initialisers
 and lambda parameters as "enclosing method".
@@ -663,6 +674,123 @@ CLAUSES = [
         ),
         "shadow_local_by_local",
         "closed_block_local",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A same-file interface written qualified, `new "
+            "Outer.Handler() {...}`, is not judged."
+        ),
+        "qualified_interface",
+        FILE_INTERFACE,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A name qualified by a JDK name, `new Function.Supplier()`, "
+            "is not one of the 46 names and is not judged."
+        ),
+        "qualified_by_jdk_name",
+        IFACE_FUNCTION,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A creation with no class body, `new Runnable()`, is not "
+            "an anonymous class and is not judged."
+        ),
+        "creation_without_body",
+        IFACE_RUNNABLE,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "The names come from the nearest enclosing method only: "
+            "a parameter of the method outside a class in between "
+            "does not exempt (fails), and one of the nearest method "
+            "does (passes)."
+        ),
+        "nearest_method_param",
+        "intervening_class_param",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A pattern variable of an `instanceof` that is in scope "
+            "counts as a local of the enclosing method: the body is "
+            "not judged."
+        ),
+        "pattern_variable_instanceof",
+        "pattern_variable_closed",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A pattern variable of a `case` label that is in scope "
+            "counts as a local of the enclosing method: the body is "
+            "not judged."
+        ),
+        "pattern_variable_case",
+        "pattern_variable_closed",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A catch parameter in scope counts as a local of the "
+            "enclosing method; one whose `catch` has closed does not "
+            "(fails)."
+        ),
+        "catch_parameter",
+        "catch_parameter_closed",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "The variable of an enhanced `for` in scope counts as a "
+            "local; after the loop it does not (fails)."
+        ),
+        "foreach_variable",
+        "foreach_variable_closed",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A resource of a `try` in scope counts as a local; after "
+            "the `try` it does not (fails)."
+        ),
+        "resource_variable",
+        "resource_variable_closed",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "The variable of a plain `for` in scope counts as a "
+            "local; after the loop it does not (fails)."
+        ),
+        "for_variable",
+        "for_variable_closed",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A local declared under an earlier colon `case` is in "
+            "scope in the later ones, and counts; under an arrow "
+            "`case` block it is not in scope in the next case "
+            "(fails)."
+        ),
+        "switch_colon_local",
+        "switch_arrow_local",
     ),
     (
         LAMBDA_001,
