@@ -359,3 +359,5 @@ None yet.
 ## Q176 (Jon, 24 Dec: "agree to recommendation")
 
 - ERR-007: only the try block of an inner `try` that has a `catch` is protected; a throw in that inner try's catch clause or finally is judged like any other. OPT author's extra readings (consistent with Q175): a run of `!= null` tests cut by another operand is still a chain; `LinkedHashMap` not judged.
+- ERR-A (ERR-001 to 007) frozen 24 Dec after Q173, Q174, Q176: 6946a294725137d0e350b3dbee8b6f1d41075f72f8420baeb39ef887be9ca420
+- OPT-A (OPT-001 to 005) frozen 24 Dec after Q175: 48ddae499535193dd717c6a0c3762074e7e9efa019643ed6e21c1fad4247405d
