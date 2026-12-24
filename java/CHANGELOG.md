@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Standard text amended (24 December 2026, Q145 and Q152), before any release: the position and count tables gain rows for FLOW-002, FLOW-003, FLOW-004, FLOW-006, IDIOM-002 to IDIOM-006 and IDIOM-010. No rule text changed.
+
 - JAV-NAME-007 to JAV-NAME-011: type variables in the class style, every identifier token in ASCII with a few exceptions, every declared name, the first top-level type, and no empty first word.
 
 - Standard text amended (23 and 24 December 2026, Q143 and Q144), before any release: NAME-011 also exempts `equals(java.lang.Object)` and `@java.lang.Override`; TYPE-002 also judges a raw type in a `throws` clause, a `catch` parameter and an explicit generic-method type argument.

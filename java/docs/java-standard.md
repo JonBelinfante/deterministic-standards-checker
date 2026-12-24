@@ -217,14 +217,20 @@ Where a rule differs:
 | FUNC-001 to FUNC-005 | The name token of the method; FUNC-001 to FUNC-003 also judge a constructor, reported at its name token, and a compact constructor of a record, reported at its name (FUNC-001 and FUNC-002 judge it; FUNC-003 has no list to count). FUNC-001 also judges an initialiser block, reported at its opening brace. FUNC-004 and FUNC-005 judge methods only. |
 | FUNC-006 | The name token of the parameter. |
 | FLOW-007, IDIOM-007 | The first `if` of the chain. |
-| IDIOM-001 | The `switch` keyword. |
-| IDIOM-008 | The name token of the class. IDIOM-009: the `for` keyword. |
+| IDIOM-001, IDIOM-002, IDIOM-003, IDIOM-006 | The `switch` keyword. |
+| IDIOM-004 | The first token of the `x instanceof T` test (the `x`), once per test. |
+| IDIOM-005 | The first string literal of the whole concatenation, once per concatenation. |
+| IDIOM-008 | The name token of the class. IDIOM-009, IDIOM-010: the `for` keyword. |
 | LAMBDA-001 | The `new` keyword of the anonymous class. |
 | CLS-001, CLS-002, CLS-004 | The name token of the class (CLS-004: of the type). |
 | CLS-005 | The name token of the method that is declared without its pair. |
 | ERR-001, ERR-002 | The `catch` keyword. ERR-004: the name token of the method. ERR-005: the `throw` keyword. ERR-006: the name token of the variable's declaration. |
 | FLOW-001 | The first token of the body that has no braces. |
+| FLOW-002 | The first token of the outer conditional expression, the one that has a conditional expression as an operand, once per such conditional. |
+| FLOW-003 | The `if` keyword. |
+| FLOW-004 | The first token of the comparison. |
 | FLOW-005 | The first token of the string literal or text block that is an operand. |
+| FLOW-006 | The `return` keyword. |
 | NUM-001 | The literal. |
 | IMM-001 to IMM-004 | The name token of the field. IMM-005: the `return` keyword. |
 | OPT-001, OPT-002 | The `return` keyword. |
@@ -243,7 +249,10 @@ Where a rule differs:
 | class | CLS-001, CLS-002, IDIOM-008 |
 | file | LAY-001, STRUCT-010, IMP-004 (the first import out of place), LAY-004 for the final newline |
 | line | LAY-002, LAY-003, LAY-004 (trailing white space), LAY-005, LAY-008 |
-| `switch`, chain or loop | IDIOM-001 (not each label), FLOW-007, IDIOM-007, IDIOM-009 |
+| `switch`, chain or loop | IDIOM-001 (not each label), IDIOM-002, IDIOM-003, IDIOM-006, FLOW-007, IDIOM-007, IDIOM-009, IDIOM-010 |
+| `instanceof` test | IDIOM-004 |
+| concatenation | IDIOM-005 |
+| conditional expression that has a conditional operand | FLOW-002 |
 | Javadoc comment (whatever is wrong in it) | DOC-002, DOC-003, DOC-004 |
 | run of adjacent comment lines | CMT-001 |
 | `catch` clause | ERR-001, ERR-002 (not each caught name) |
@@ -655,3 +664,5 @@ The draft held 110 rules. Jon dropped three on 21 December 2026 after the proxy 
   Amended on 23 December 2026, before any release, on Jon's decision Q143 (no rule added or removed, 108 rules, no rule's principle changed): **NAME-011** applies its exemptions for `equals(Object)` and for `@Override` also when they are written `equals(java.lang.Object)` and `@java.lang.Override`. The rest of the rule is unchanged.
 
   Amended on 24 December 2026, before any release, on Jon's decision Q144 (no rule added or removed, 108 rules, no rule's principle changed): **TYPE-002** also judges a raw type in a `throws` clause, a `catch` parameter and an explicit type argument of a generic method call (`Collections.<List>emptyList()`). Everything it does not judge (`instanceof`, class literals, a cast, a type pattern, a record pattern, a method reference and a qualifier) is unchanged.
+
+  Amended on 24 December 2026, before any release, on Jon's decisions Q145 and Q152 (no rule added or removed, 108 rules, no rule's text changed): the position table gains rows for FLOW-002 to FLOW-004, FLOW-006 and IDIOM-002 to IDIOM-006 and IDIOM-010, and the count table says that IDIOM-002, IDIOM-003, IDIOM-006 and IDIOM-010 report once per `switch` or loop, IDIOM-004 once per `instanceof` test, IDIOM-005 once per concatenation and FLOW-002 once per outer conditional expression.
