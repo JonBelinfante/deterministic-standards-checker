@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-OPT-001 to 005: no `return null;` from a method that returns a JDK collection or `Optional`, no `return null;` from a method that returns another reference type, `x != null ? x : d` is `Objects.requireNonNullElse(x, d)`, a `&&` chain of `!= null` tests that each build on the one before is an `Optional` chain, and a `get` on a `Map` is not compared with `null` in the same expression.
+
 - JAV-IMM-001 to 006: a private field that is set in a constructor or initialiser and not changed elsewhere is `final`, no non-final `public` field, no non-final `static` field, no `static final` field initialised with `new` of a JDK collection, a non-private method does not return a collection field directly, and no `Optional` as a field, record component or parameter. IMM-005 also exempts `Map.ofEntries` (amendment agreed in Q178, approved text still to amend).
 
 - JAV-API-001 to 006: no `Vector`, `Hashtable`, `Stack`, `Dictionary` or `StringBuffer`, no `java.util.Date`, `Calendar` or `GregorianCalendar`, no method `finalize` declared or called, `System.exit` and `Runtime.getRuntime().exit` and `.halt` only in the `main` method of an application, no `exec` on a `Runtime`, and no call of `setAccessible` or `trySetAccessible`.
