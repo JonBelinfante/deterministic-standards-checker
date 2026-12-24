@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-IDIOM-004, 005, 008, 009 and 010: an `instanceof` test followed by a cast uses a pattern, a concatenation of three or more string literals is a text block, a class that only holds private final fields and accessors is a record, a loop that only adds to a new list is a stream, and an index loop that only reads elements is an enhanced `for`.
+
 - JAV-IDIOM-001, 002, 003, 006 and 007: no colon labels in a `switch`; a final `switch` statement whose arms all return or throw, and a `switch` whose arms all assign one variable, are written as a `switch` expression; a `switch` over every enum constant or permitted subtype has no `default`; and an `if` / `else if` chain of `instanceof` tests on one name is a pattern `switch`.
 
 - JAV-FUNC-004 to JAV-FUNC-006 and JAV-NUM-001: at most 3 nested control statements in a method, at most 4 `return` statements in a method, no boolean parameter used as a condition, and a numeric literal other than -1, 0, 1 and 2 only where the rule lists (constants, annotations, enum arguments, subscripts, case labels, bit operands and similar).

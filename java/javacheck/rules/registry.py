@@ -15,6 +15,8 @@ from javacheck.rules import (
     base,
     filename,
     flow,
+    idioms_data,
+    idioms_forms,
     idioms_switch,
     imports,
     layout_bytes,
@@ -33,6 +35,8 @@ from javacheck.rules import (
 FAMILIES: tuple[object, ...] = (
     filename,
     flow,
+    idioms_data,
+    idioms_forms,
     idioms_switch,
     imports,
     layout_bytes,
