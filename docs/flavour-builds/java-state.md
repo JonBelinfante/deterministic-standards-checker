@@ -341,3 +341,4 @@ None yet.
 
 - LAMBDA-002 judges `new Type(...)` only when the first name starts with a capital (`new java.util.ArrayList<>(x)` and `new box(x)` not judged). LAMBDA-A gets samples for this and for the round-2 survivors, then is re-frozen.
 - LAMBDA-A re-frozen 24 Dec after Q172: 90ec5643d03d1a33e929cd24bbccda25861a47f8948bbaec97170aa786c0d192. Author's reading: `Outer.new Inner(x)` / `holder.new Inner(x)` is not `new Type(...)`, not judged (as built).
+- R-15 LAMBDA-001, 002 merged 24 Dec after verifier round 3 (pass). Accepted survivors: two at lambdas.py line 262 (non-empty outer anonymous body) covered by unit tests only. LAMBDA-002 and CLS-006 position rows still to add to the standard.
