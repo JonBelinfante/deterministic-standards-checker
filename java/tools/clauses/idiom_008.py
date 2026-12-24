@@ -283,6 +283,128 @@ CLAUSES = [
     (
         IDIOM_008,
         0,
+        (
+            "One declaration of two fields, `private final int a, b;`, "
+            "is two private final fields: the class fails, with a "
+            "constructor and an accessor for each."
+        ),
+        "no_fields",
+        "multiple_declarators",
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "Brackets round a name do not hide it: `this.name = "
+            "(name);` and `return (name);` in an otherwise "
+            "record-shaped class fail."
+        ),
+        RECORD,
+        "bracketed_names",
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "The target of an assignment is `this.name`: `Holder.name "
+            "= name;` is not an assignment of the field."
+        ),
+        "other_target_assignment",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "The target is the field itself: `this.name.value = name;` "
+            "is not an assignment of the field."
+        ),
+        "nested_field_assignment",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "The accessor returns the field itself: `return "
+            "this.name.value;` is not a return of the field."
+        ),
+        "nested_field_return",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "The accessor returns the field, not a call: `return "
+            "this.count();` does not return it."
+        ),
+        "accessor_calls_itself",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "A `static { }` initialiser block is a static member and "
+            "does not stop the finding."
+        ),
+        RECORD,
+        "static_initialiser_block",
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "A plain `{ }` initialiser block is an instance member "
+            "other than the three allowed, and the class passes."
+        ),
+        "instance_initialiser_block",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "A constructor statement that is not an expression "
+            "statement (an `if`) is not judged."
+        ),
+        "constructor_if_statement",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "A constructor statement that is a call (`init(name);`) "
+            "is not judged."
+        ),
+        "constructor_call_statement",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "An accessor has no parameter: `count(int extra)` is not "
+            "an accessor, and the class passes."
+        ),
+        "accessor_with_parameter",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
+        (
+            "An accessor body is the one `return`: a body with a call "
+            "before it is not an accessor, and the class passes."
+        ),
+        "accessor_two_statements",
+        CANONICAL,
+    ),
+    (
+        IDIOM_008,
+        0,
         "A file of kind application is judged.",
         RECORD,
         "application_kind",

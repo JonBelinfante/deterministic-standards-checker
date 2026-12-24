@@ -26,7 +26,19 @@
 26	No other instance method: a class with one more instance method passes.	extra_instance_method	canonical_class
 27	`equals`, `hashCode` and `toString` are the exceptions: a class that also has the three fails.	extra_instance_method	equals_hash_code_to_string
 28	Once for each class: two such classes in one file are two findings, each at its own name.	already_a_record	two_classes
-29	A file of kind application is judged.	already_a_record	application_kind
-30	A test is not judged.	test_kind_not_judged	canonical_class
-31	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	canonical_class
-32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	canonical_class
+29	One declaration of two fields, `private final int a, b;`, is two private final fields: the class fails, with a constructor and an accessor for each.	no_fields	multiple_declarators
+30	Brackets round a name do not hide it: `this.name = (name);` and `return (name);` in an otherwise record-shaped class fail.	already_a_record	bracketed_names
+31	The target of an assignment is `this.name`: `Holder.name = name;` is not an assignment of the field.	other_target_assignment	canonical_class
+32	The target is the field itself: `this.name.value = name;` is not an assignment of the field.	nested_field_assignment	canonical_class
+33	The accessor returns the field itself: `return this.name.value;` is not a return of the field.	nested_field_return	canonical_class
+34	The accessor returns the field, not a call: `return this.count();` does not return it.	accessor_calls_itself	canonical_class
+35	A `static { }` initialiser block is a static member and does not stop the finding.	already_a_record	static_initialiser_block
+36	A plain `{ }` initialiser block is an instance member other than the three allowed, and the class passes.	instance_initialiser_block	canonical_class
+37	A constructor statement that is not an expression statement (an `if`) is not judged.	constructor_if_statement	canonical_class
+38	A constructor statement that is a call (`init(name);`) is not judged.	constructor_call_statement	canonical_class
+39	An accessor has no parameter: `count(int extra)` is not an accessor, and the class passes.	accessor_with_parameter	canonical_class
+40	An accessor body is the one `return`: a body with a call before it is not an accessor, and the class passes.	accessor_two_statements	canonical_class
+41	A file of kind application is judged.	already_a_record	application_kind
+42	A test is not judged.	test_kind_not_judged	canonical_class
+43	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	canonical_class
+44	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	canonical_class

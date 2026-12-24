@@ -16,7 +16,27 @@
 16	The body reads the array of the condition: a read of another array with the index is not judged.	reads_other_array	array_loop
 17	The body reads the list of the condition: a read of another list with the index is not judged.	reads_other_list	list_loop
 18	Once for each loop: two such loops are two findings, each at its own `for`.	enhanced_for	two_loops
-19	A file of kind application is judged.	enhanced_for	application_kind
-20	A file of kind test is judged.	enhanced_for	test_kind
-21	A file with no valid kind line is judged too.	enhanced_for	no_kind_line
-22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	array_loop
+19	Brackets round the index in the condition, `(index) < values.length`, do not hide the form: the loop fails, at the `for`.	enhanced_for	bracketed_condition
+20	The bound is `list.size()`: a call with explicit method type arguments, `values.<String>size()`, is not judged.	method_type_arguments_bound	list_loop
+21	The update is only `i++`: a second update, `index++, other++`, is not the form.	two_updates	array_loop
+22	The update is `i++`: `++index` is not the form.	prefix_update	array_loop
+23	The update is `i++`: `index--` is not the form.	decrement_update	array_loop
+24	The update is of the index: `other++` is not the form.	other_variable_update	array_loop
+25	The index is an `int`: a `long` index is not the form.	long_index	array_loop
+26	The loop declares its index: `for (index = 0; ...)` with an assignment is not the form.	assignment_init	array_loop
+27	A loop with no initialiser, `for (; ...)`, is not the form.	no_init	array_loop
+28	The loop declares one variable: `int index = 0, limit = 5` is not the form.	two_variables_init	array_loop
+29	The bound is `a.length`: `values.count` is not the form.	bound_is_field	array_loop
+30	The condition is `i < a.length`: `i != a.length` is not the form.	not_equal_condition	array_loop
+31	The condition is only `i < a.length`: `index < values.length < limit` is not the form.	chained_comparison	array_loop
+32	The condition tests the index: `other < values.length` is not the form.	condition_on_other_variable	array_loop
+33	The bound is `list.size()` with no argument: `values.size(1)` is not the form.	size_with_argument	list_loop
+34	The bound is `a.length`: an element, `values[0]`, is not the form.	array_element_bound	array_loop
+35	The element is only read: `++values[index];` writes it.	prefix_increment_element	array_loop
+36	The element is only read: `values[index]++;` writes it.	postfix_increment_element	array_loop
+37	A read in an operand with a sign, `total += -values[index];`, is a read: the loop fails.	enhanced_for	negated_element_read
+38	The array is used only so: a body that passes the array to a call, `emit(values, other[index]);`, is not judged.	array_passed_to_call	array_loop
+39	A file of kind application is judged.	enhanced_for	application_kind
+40	A file of kind test is judged.	enhanced_for	test_kind
+41	A file with no valid kind line is judged too.	enhanced_for	no_kind_line
+42	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	array_loop

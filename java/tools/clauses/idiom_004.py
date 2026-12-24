@@ -177,6 +177,17 @@ CLAUSES = [
     (
         IDIOM_004,
         0,
+        (
+            "Brackets round the test do not hide it: `if ((x "
+            "instanceof T))` fails, at the first token of the test, "
+            "the `x`, not at the bracket."
+        ),
+        BINDING,
+        "bracketed_test",
+    ),
+    (
+        IDIOM_004,
+        0,
         "A file of kind application is judged.",
         BINDING,
         "application_kind",

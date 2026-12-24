@@ -93,6 +93,47 @@ CLAUSES = [
     (
         IDIOM_005,
         0,
+        (
+            "Only `+` joins: three literals joined by another "
+            "operator (`-`), two of them ending in `\\n`, are not a "
+            "concatenation."
+        ),
+        "non_plus_operator",
+        THREE_LINES,
+    ),
+    (
+        IDIOM_005,
+        0,
+        (
+            "A literal that ends in an escaped backslash, `\"alpha\\\\\"`, "
+            "does not end in `\\n`."
+        ),
+        "escaped_backslash_at_end",
+        "two_newlines_of_three",
+    ),
+    (
+        IDIOM_005,
+        0,
+        (
+            "A literal that ends in three backslashes and an `n` ends "
+            "in a backslash and a newline, so it counts as a line end."
+        ),
+        "one_newline_of_three",
+        "three_backslashes_then_n",
+    ),
+    (
+        IDIOM_005,
+        0,
+        (
+            "A literal that ends in four backslashes and an `n` ends in "
+            "two backslashes and an `n`, so it is not a line end."
+        ),
+        "four_backslashes_then_n",
+        "three_backslashes_then_n",
+    ),
+    (
+        IDIOM_005,
+        0,
         "A file of kind application is judged.",
         TEXT_BLOCK,
         "application_kind",

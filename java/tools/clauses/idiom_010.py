@@ -193,6 +193,180 @@ CLAUSES = [
     (
         IDIOM_010,
         0,
+        (
+            "Brackets round the index in the condition, `(index) < "
+            "values.length`, do not hide the form: the loop fails, at "
+            "the `for`."
+        ),
+        ENHANCED,
+        "bracketed_condition",
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The bound is `list.size()`: a call with explicit method "
+            "type arguments, `values.<String>size()`, is not judged."
+        ),
+        "method_type_arguments_bound",
+        "list_loop",
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The update is only `i++`: a second update, `index++, "
+            "other++`, is not the form."
+        ),
+        "two_updates",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The update is `i++`: `++index` is not the form.",
+        "prefix_update",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The update is `i++`: `index--` is not the form.",
+        "decrement_update",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The update is of the index: `other++` is not the form.",
+        "other_variable_update",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The index is an `int`: a `long` index is not the form.",
+        "long_index",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The loop declares its index: `for (index = 0; ...)` with "
+            "an assignment is not the form."
+        ),
+        "assignment_init",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "A loop with no initialiser, `for (; ...)`, is not the form.",
+        "no_init",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The loop declares one variable: `int index = 0, limit = "
+            "5` is not the form."
+        ),
+        "two_variables_init",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The bound is `a.length`: `values.count` is not the form.",
+        "bound_is_field",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The condition is `i < a.length`: `i != a.length` is not the form.",
+        "not_equal_condition",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The condition is only `i < a.length`: `index < "
+            "values.length < limit` is not the form."
+        ),
+        "chained_comparison",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The condition tests the index: `other < values.length` "
+            "is not the form."
+        ),
+        "condition_on_other_variable",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The bound is `list.size()` with no argument: "
+            "`values.size(1)` is not the form."
+        ),
+        "size_with_argument",
+        "list_loop",
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The bound is `a.length`: an element, `values[0]`, is not "
+            "the form."
+        ),
+        "array_element_bound",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The element is only read: `++values[index];` writes it.",
+        "prefix_increment_element",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        "The element is only read: `values[index]++;` writes it.",
+        "postfix_increment_element",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "A read in an operand with a sign, `total += "
+            "-values[index];`, is a read: the loop fails."
+        ),
+        ENHANCED,
+        "negated_element_read",
+    ),
+    (
+        IDIOM_010,
+        0,
+        (
+            "The array is used only so: a body that passes the array "
+            "to a call, `emit(values, other[index]);`, is not judged."
+        ),
+        "array_passed_to_call",
+        ARRAY_LOOP,
+    ),
+    (
+        IDIOM_010,
+        0,
         "A file of kind application is judged.",
         ENHANCED,
         "application_kind",

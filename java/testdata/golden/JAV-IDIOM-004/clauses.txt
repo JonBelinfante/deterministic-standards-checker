@@ -15,7 +15,8 @@
 15	A negated test, `!(x instanceof T)`, with the cast in the `if` body is not judged.	negated_test	cast_in_if_body
 16	The test must be the whole condition: in `flag && x instanceof T` with the cast in the `if` body it is not judged.	test_in_longer_condition	cast_in_if_body
 17	Once for each test: two such tests in one method are two findings, each at its own `x`.	instanceof_with_binding	two_tests
-18	A file of kind application is judged.	instanceof_with_binding	application_kind
-19	A file of kind test is judged.	instanceof_with_binding	test_kind
-20	A file with no valid kind line is judged too.	instanceof_with_binding	no_kind_line
-21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	cast_in_if_body
+18	Brackets round the test do not hide it: `if ((x instanceof T))` fails, at the first token of the test, the `x`, not at the bracket.	instanceof_with_binding	bracketed_test
+19	A file of kind application is judged.	instanceof_with_binding	application_kind
+20	A file of kind test is judged.	instanceof_with_binding	test_kind
+21	A file with no valid kind line is judged too.	instanceof_with_binding	no_kind_line
+22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	cast_in_if_body

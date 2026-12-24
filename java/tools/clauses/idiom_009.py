@@ -207,6 +207,117 @@ CLAUSES = [
     (
         IDIOM_009,
         0,
+        (
+            "Brackets round the name do not hide it: `(names).add(item);` "
+            "is the `add` of the declared variable."
+        ),
+        STREAM,
+        "bracketed_receiver",
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "The `add` is on the declared variable: `this.add(item);` "
+            "is a call on the object, and is not judged."
+        ),
+        "this_add_call",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        "The declaration must be a list: an `int` followed by the loop passes.",
+        "declaration_not_a_list",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        "A body of `count++;` is not an `add`.",
+        "increment_body",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        "A body of `total += item;` is not an `add`.",
+        "compound_assignment_body",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "A body of `names.add(item).toString();` is not only the "
+            "`add`: its value is used."
+        ),
+        "chained_call_body",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "A call with explicit method type arguments, "
+            "`names.<String>add(item);`, is not judged."
+        ),
+        "explicit_method_type_arguments",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "The declaration and the loop are next to each other in a "
+            "colon `case`: the loop is judged, at its `for`."
+        ),
+        STREAM,
+        "colon_case",
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "The declaration and the loop are next to each other in "
+            "the block of an arrow `case`: the loop is judged too."
+        ),
+        STREAM,
+        "arrow_case_block",
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "A declaration in one arrow `case` and the loop in the "
+            "next one are not next to each other, and are not judged."
+        ),
+        "cases_apart",
+        "arrow_case_block",
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "One statement that declares two lists is not the form: a "
+            "loop that follows and adds to the first is not judged."
+        ),
+        "two_declarators",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
+        (
+            "`new ArrayList<String>.Inner<>()` creates another class, "
+            "and is not judged."
+        ),
+        "inner_class_creation",
+        LIST_LOOP,
+    ),
+    (
+        IDIOM_009,
+        0,
         "A file of kind application is judged.",
         STREAM,
         "application_kind",
