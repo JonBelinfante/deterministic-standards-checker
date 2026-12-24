@@ -1,0 +1,19 @@
+1	Two branches that test one name with `instanceof` pass; three fail, at the first `if`.	two_branches	three_branches
+2	Once per chain: a chain of five such branches is one finding, at its first `if`.	two_branches	five_branches
+3	Each chain is a finding of its own: two chains are two findings.	two_branches	two_chains
+4	A binding variable does not clear the chain: `value instanceof String text` still tests `value`.	two_branches	binding_patterns
+5	Branches that test different names are not the pattern.	different_names	three_branches
+6	A qualified name such as `this.value` is not a simple name.	qualified_name	three_branches
+7	A chain of three branches of which one does not test with `instanceof` is not the pattern.	last_branch_other_test	three_branches
+8	An `else` block that holds an `if` is not an `else if`: the two chains are judged apart.	else_block_holding_if	three_branches
+9	Three separate `if` statements, with no `else`, are not a chain.	separate_ifs	three_branches
+10	A final `else` is not counted: three `instanceof` branches and an `else` fail, at the first `if`.	two_branches	three_branches_and_else
+11	Two `instanceof` branches and an `else` pass.	two_branches_and_else	three_branches
+12	A first branch that tests something else clears the chain, even with three `instanceof` branches after it.	first_branch_other_test	three_branches
+13	A branch in the middle that tests something else clears the chain, even with three `instanceof` branches around it.	middle_branch_other_test	three_branches
+14	`x instanceof T && flag` is not a test of `x` by `instanceof`: three such branches pass.	and_flag_branches	three_branches
+15	`!(x instanceof T)` is not a test of `x` by `instanceof`: three such branches pass.	negated_branches	three_branches
+16	A file of kind application is judged.	two_branches	application_kind
+17	A file of kind test is judged.	two_branches	test_kind
+18	A file with no valid kind line is judged too.	two_branches	no_kind_line
+19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	three_branches
