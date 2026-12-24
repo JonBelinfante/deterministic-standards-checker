@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-FUNC-004 to JAV-FUNC-006 and JAV-NUM-001: at most 3 nested control statements in a method, at most 4 `return` statements in a method, no boolean parameter used as a condition, and a numeric literal other than -1, 0, 1 and 2 only where the rule lists (constants, annotations, enum arguments, subscripts, case labels, bit operands and similar).
+
 - JAV-FLOW-001 to JAV-FLOW-007: braces on every branch and loop body, no nested conditional expression, no redundant `if` that returns a boolean, no comparison of a boolean with `true` or `false`, no `==` on a string literal, no trailing `return;`, and no chain of four or more equality branches that a `switch` replaces.
 
 - Standard text amended (24 December 2026, Q145 and Q152), before any release: the position and count tables gain rows for FLOW-002, FLOW-003, FLOW-004, FLOW-006, IDIOM-002 to IDIOM-006 and IDIOM-010. No rule text changed.

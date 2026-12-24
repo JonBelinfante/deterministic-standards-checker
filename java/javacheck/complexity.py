@@ -9,6 +9,7 @@ methods are counted on their own. Nothing here judges a number.
 
 __all__ = [
     "complexity",
+    "levels",
     "lines",
     "nesting",
     "parameters",
@@ -55,6 +56,7 @@ _CONTROL = (
     TryStatement,
     SynchronizedStatement,
 )
+_LEVELLED = (*_CONTROL, SwitchExpression)
 _ONE_EACH = (
     IfBranch,
     ForStatement,
@@ -93,18 +95,23 @@ def _children(parent: Node, enter_lambdas: bool) -> tuple[Node, ...]:
     )
 
 
-def _depth_below(parent: Node, child: Node, depth: int) -> int:
+def _depth_below(
+    parent: Node, child: Node, depth: int, control: tuple[type, ...]
+) -> int:
     if isinstance(parent, IfChain) and child is parent.otherwise:
         return depth + (0 if isinstance(child, IfChain) else 1)
-    return depth + (1 if isinstance(parent, _CONTROL) else 0)
+    return depth + (1 if isinstance(parent, control) else 0)
 
 
-def _scan(unit: Node, enter_lambdas: bool) -> Iterator[tuple[Node, int]]:
+def _scan(
+    unit: Node, enter_lambdas: bool, control: tuple[type, ...] = _CONTROL
+) -> Iterator[tuple[Node, int]]:
     """Give each node of a unit body with the control depth around it.
 
     Args:
         unit: A method, constructor or initialiser.
         enter_lambdas: Whether the bodies of lambdas are entered.
+        control: The kinds of node that add a level.
 
     Yields:
         Each node of the body (not the body itself), with the number of
@@ -115,7 +122,9 @@ def _scan(unit: Node, enter_lambdas: bool) -> Iterator[tuple[Node, int]]:
     while pending:
         found, depth = pending.pop()
         for child in reversed(_children(found, enter_lambdas)):
-            pending.append((child, _depth_below(found, child, depth)))
+            pending.append(
+                (child, _depth_below(found, child, depth, control))
+            )
         yield found, depth
 
 
@@ -221,3 +230,27 @@ def lines(unit: Node, line_of_token: Sequence[int]) -> int:
     """
     _body(unit)
     return line_of_token[unit.last] - line_of_token[unit.first] + 1
+
+
+def levels(unit: Node) -> int:
+    """Count the deepest nesting, a `switch` expression being a level.
+
+    Args:
+        unit: A method, constructor, compact constructor or initialiser.
+
+    Returns:
+        The most `if`, `for`, `while`, `do`, `switch` (statement or
+        expression), `try` and `synchronized` one inside another: an
+        `else if` is not a new level, code in a `catch` or `finally` is
+        nested in its `try`, a lambda body continues the count and a
+        class declared inside is left out. 0 when there is none.
+
+    Raises:
+        TypeError: The node is not a method, constructor or initialiser.
+    """
+    deepest = [
+        depth + 1
+        for found, depth in _scan(unit, True, _LEVELLED)
+        if isinstance(found, _LEVELLED)
+    ]
+    return max(deepest, default=0)

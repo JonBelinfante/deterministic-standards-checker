@@ -7,13 +7,20 @@ are whole numbers only: a literal with a fraction or an exponent has no
 value here.
 """
 
-__all__ = ["MAX_LITERAL", "ends_with_newline", "is_only_url", "whole_value"]
+__all__ = [
+    "MAX_LITERAL",
+    "ends_with_newline",
+    "integral_value",
+    "is_only_url",
+    "whole_value",
+]
 
 from javacheck.syntax.ascii import DIGITS, HEX_DIGITS, LETTERS, fold
 from javacheck.syntax.escapes import translate
 
 # The longest literal the lexer accepts (design, "Limits").
 MAX_LITERAL = 64
+MAX_SCALE = 20
 _BINARY = frozenset("01")
 _OCTAL = frozenset("01234567")
 HEXADECIMAL = 16
@@ -134,3 +141,50 @@ def is_only_url(line: str) -> bool:
     return bool(divider) and _is_scheme(scheme) and bool(rest) and not any(
         char in _BLANK for char in rest
     )
+
+
+def integral_value(text: str) -> int | None:
+    """Read the value of a decimal floating point literal that is whole.
+
+    Args:
+        text: The spelling of a floating point literal, such as `2.0`,
+            `1e0f`, `.5` or `20d`. A leading minus is not part of it.
+
+    Returns:
+        The value when it is a whole number below 10 to the 20th, as
+        the digits spell it, or None for a hexadecimal floating point
+        literal, a fraction, a larger number, a literal of more than 64
+        characters and a spelling that is not a decimal literal.
+    """
+    if not text or len(text) > MAX_LITERAL or fold(text[:2]) == "0x":
+        return None
+    body = text[:-1] if text[-1] in "fFdD" else text
+    mantissa, _, exponent = fold(body).partition("e")
+    whole, _, fraction = mantissa.partition(".")
+    digits = (whole + fraction).replace("_", "")
+    scale = _exponent_of(exponent)
+    if scale is None or any(char not in DIGITS for char in digits):
+        return None
+    return _scaled(digits, scale - len(fraction.replace("_", "")))
+
+
+def _scaled(digits: str, scale: int) -> int | None:
+    """The whole value of digits times a power of ten, or None."""
+    significant = digits.rstrip("0")
+    if not significant.strip("0"):
+        return 0
+    scale += len(digits) - len(significant)
+    if scale < 0 or scale > MAX_SCALE:
+        return None
+    return int(significant) * 10**scale
+
+
+def _exponent_of(text: str) -> int | None:
+    """The exponent of a floating point literal: 0 when there is none."""
+    sign = text[:1] in ("+", "-")
+    digits = text[1:] if sign else text
+    if any(char not in DIGITS for char in digits):
+        return None
+    if not digits:
+        return 0
+    return -int(digits) if text[0] == "-" else int(digits)

@@ -276,6 +276,24 @@ class TheNesting(unittest.TestCase):
                 self.assertEqual(complexity.nesting(build(if_(block(if_())))), 2)
 
 
+class TheLevels(unittest.TestCase):
+    def test_a_switch_expression_is_a_level(self):
+        unit = method(stmt(switch_expression(case(body=(if_(),)))))
+        self.assertEqual(complexity.levels(unit), 2)
+        self.assertEqual(complexity.nesting(unit), 1)
+
+    def test_the_other_levels_are_those_of_nesting(self):
+        unit = method(if_(block(if_(otherwise=block(if_())))))
+        self.assertEqual(complexity.levels(unit), complexity.nesting(unit))
+
+    def test_a_method_with_no_control_statement_is_at_0(self):
+        self.assertEqual(complexity.levels(method(stmt())), 0)
+
+    def test_a_node_that_is_not_a_unit_is_refused(self):
+        with self.assertRaises(TypeError):
+            complexity.levels(block())
+
+
 class TheReturns(unittest.TestCase):
     def test_4_returns_and_5(self):
         self.assertEqual(complexity.returns(method(*[returning()] * 4)), 4)

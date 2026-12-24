@@ -113,5 +113,22 @@ class OnlyUrl(unittest.TestCase):
                 self.assertIs(literals.is_only_url(line), expected)
 
 
+class TheIntegralValue(unittest.TestCase):
+    def test_a_whole_decimal_floating_point_literal_has_its_value(self):
+        rows = [
+            ("2.0", 2), ("0.0", 0), ("1e0", 1), ("20d", 20), ("2f", 2),
+            ("0.2e1", 2), ("200e-2", 2), ("1_0.0", 10), ("2.", 2), ("0e5", 0),
+            ("1E1F", 10),
+        ]
+        for text, expected in rows:
+            with self.subTest(text):
+                self.assertEqual(literals.integral_value(text), expected)
+
+    def test_a_fraction_a_huge_number_or_a_hexadecimal_literal_has_none(self):
+        for text in ("1.5", ".5", "0.25", "1e30", "0x1p3", "", "1" * 65, "1e-1"):
+            with self.subTest(text):
+                self.assertIsNone(literals.integral_value(text))
+
+
 if __name__ == "__main__":
     unittest.main()
