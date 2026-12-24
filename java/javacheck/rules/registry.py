@@ -14,6 +14,9 @@ from javacheck import config
 from javacheck.rules import (
     base,
     classes,
+    errors,
+    errors_flow,
+    errors_resources,
     filename,
     flow,
     idioms_data,
@@ -36,6 +39,9 @@ from javacheck.rules import (
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple[object, ...] = (
     classes,
+    errors,
+    errors_flow,
+    errors_resources,
     filename,
     flow,
     idioms_data,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-ERR-001 to 007: no empty `catch`, no `catch` of `Throwable` or `Exception` that neither rethrows nor passes the exception on, no `printStackTrace()`, no `throws Exception` or `throws Throwable`, a `throw new RuntimeException` in a `catch` passes the cause, a closeable `java.io` or `java.util.Scanner` or `java.net` socket local is not closed by hand in a `finally` (use try-with-resources), and no `return`, `break`, `continue` or `throw` that leaves a `finally`.
+
 - JAV-LAMBDA-001 and 002: an anonymous class that implements a one-method functional interface is a lambda, and a lambda that only passes its parameters to a method or constructor is a method reference.
 
 - JAV-CLS-001, 002, 004, 005 and 006: at most 15 distinct method names and 10 instance fields in a class, no type named with a last word of `Util`, `Helper` or `Misc`, `equals` and `hashCode` declared together, and `@Override` on `equals`, `hashCode`, `toString` and every method that overrides a method of a same-file supertype.

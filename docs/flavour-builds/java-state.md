@@ -398,3 +398,4 @@ None yet.
 - API-001 judges a legacy type used as a type-variable bound (`<T extends Vector<String>>`), as API-002 does (Q179). Code change in api.py plus a sample; API-A gets samples for the verifier's ~30 survivors and is re-frozen.
 - ERR-A re-frozen 24 Dec after Q181 (survivor samples added): 2c33c41fbb90c9946758b89dd405449a7949d7fe351d8a5aeed8344b7f34520f. Author's reading consistent with the text: a local with no initialiser assigned a closeable `new` later, with a finally close, is a finding (declarator_without_initialiser).
 - API-A re-frozen 24 Dec after Q182 (survivor samples added): 11d59bbe71c9f4c7406ecaf28a73655baf6b6eee066a950a538e52ca1f4926e2
+- R-17 ERR-001 to 007 merged 24 Dec; gate green. Verifier round 1 passed; survivors sampled (Q181). Implementer reading accepted: Scanner is java.util, Socket and ServerSocket are java.net (JDK-name definition). Three modules: errors.py, errors_flow.py, errors_resources.py.
