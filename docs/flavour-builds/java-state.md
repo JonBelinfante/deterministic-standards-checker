@@ -275,3 +275,11 @@ None yet.
 
 - NUM-001 gets samples for the FUNC-B verifier's survivors (negative literals in allowed places, negative fraction, interface static field, nested class in an interface, literal in an anonymous class inside a static final initialiser); FUNC-B to be re-frozen (approved). FUNC-006 mutation was not seen by the verifier: re-run by the orchestrator before merge.
 - FUNC-B re-frozen 24 Dec after Q154 (approved): 213936f8d701e9c7a782c6c2591f70d54997f70197d9e635ea266ace781710af
+
+## Q155 to Q158 (Jon, 24 Dec: "agree to recommendation" x4)
+
+- **Q155:** IDIOM-002 `default` not required, arrow and colon forms count, at least one `return`, last statement of the method body only, constructors and lambdas not judged. IDIOM-003 plain `=` only, `this.x` and `x` the same field, arrow form only, all-throw switch not a finding. IDIOM-006 a sealed type with no `permits` counts (same-file subtypes), `case null, default` is a default, a qualified label names the constant.
+- **Q156:** IDIOM-007 final `else` not counted, any other branch clears the chain, `x instanceof T && flag` and `!(x instanceof T)` are not tests.
+- **Q157:** IDIOM-004 only the whole `if` condition or the direct left operand of the `&&` holding the cast; IDIOM-005 every operand must be a string literal; IDIOM-010 the body must read at least one element.
+- **Q158:** IDIOM-008 static members not judged; parameters and assignments both in field order; body only the assignments; only a class annotation counts. IDIOM-009 one `if` with no `else`; any no-argument `new ArrayList` or `new LinkedList`, explicit type arguments included.
+- Next: standard-drafter adds the six position rows (Q152); clause authors add the samples these readings need; then check, commit and freeze IDIOM-A and IDIOM-B.
