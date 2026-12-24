@@ -12,6 +12,12 @@
 12	A catch parameter of another single letter fails.	catch_parameter_e	catch_parameter_not_e
 13	A type variable may be a single letter.	type_variables	field
 14	A lambda parameter may be a single letter, typed or not; a method parameter may not.	lambda_parameters	parameter
-15	Once per fault: each one-letter name is a finding.	descriptive_names	two_single_letters
-16	A file with no valid kind line is judged too.	descriptive_names	no_kind_line
-17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field
+15	A try-with-resources variable of one letter fails.	try_existing_resource	try_resource_one_letter
+16	A resource that only names an existing variable declares none, so a one-letter name there is no finding.	try_existing_resource	try_resource_one_letter
+17	A label of one letter fails, once at the label: a `break` that names it is no further finding.	for_counters	label_one_letter
+18	A method name of one letter fails.	descriptive_names	method_one_letter
+19	A type name of one letter fails.	descriptive_names	type_one_letter
+20	An enum constant of one letter fails.	descriptive_names	enum_constant_one_letter
+21	Once per fault: each one-letter name is a finding.	descriptive_names	two_single_letters
+22	A file with no valid kind line is judged too.	descriptive_names	no_kind_line
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field

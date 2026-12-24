@@ -12,5 +12,6 @@
 12	Once per fault: each bad identifier is a finding.	ascii_identifiers	two_bad_identifiers
 13	Columns count code points: two bad identifiers on one line are two findings, the second after a non-ASCII character.	ascii_identifiers	same_line_code_points
 14	A `$` or a non-ASCII character in a comment, a string, a character literal or a text block is not in an identifier.	non_ascii_in_literals_and_comments	non_ascii_letter
-15	A file with no valid kind line is judged too.	ascii_identifiers	no_kind_line
-16	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	dollar_in_field
+15	An identifier is judged after its Unicode escapes are translated: an escape of a non-ASCII letter fails.	ascii_identifiers	unicode_escape_in_identifier
+16	A file with no valid kind line is judged too.	ascii_identifiers	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	dollar_in_field

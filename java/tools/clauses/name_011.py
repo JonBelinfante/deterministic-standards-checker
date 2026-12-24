@@ -120,6 +120,36 @@ CLAUSES = [
         NAME_011,
         0,
         (
+            "`equals` with a primitive parameter is not `equals(Object)`, "
+            "and is judged."
+        ),
+        "equals_hash_code_to_string",
+        "equals_primitive",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "`equals(java.lang.Object)` written in full and "
+            "`@java.lang.Override` are exempt like the short forms."
+        ),
+        "qualified_object_and_override",
+        "override_missing",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A method in the body of an anonymous class is judged like "
+            "any other."
+        ),
+        VERB_FIRST,
+        "anonymous_class_method",
+    ),
+    (
+        NAME_011,
+        0,
+        (
             "`builder(...)` with a parameter is not judged; another name "
             "that starts with `builder` is."
         ),

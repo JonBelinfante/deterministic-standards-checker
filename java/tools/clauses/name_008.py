@@ -7,12 +7,15 @@ names no row for NAME-008, so the default for a declaration applies:
 the name token, once for each badly named declaration. Columns count
 code points, not bytes.
 
+An identifier written with a Unicode escape is judged after the escape
+is translated, as the compiler reads it, so `caf\\u00e9` fails here
+(LAY-007 judges the escape as well; its finding is not listed here).
+
 Open points, not sampled: whether a use of an identifier is judged as
 well as its declaration (every sample declares each bad name once and
 never uses it); whether an identifier with two bad characters is one
-finding or two (every bad name has one); how a non-ASCII character that
-Java does not accept in an identifier is judged; and a Unicode escape
-inside an identifier.
+finding or two (every bad name has one); and how a non-ASCII character
+that Java does not accept in an identifier is judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -131,6 +134,16 @@ CLAUSES = [
         ),
         "non_ascii_in_literals_and_comments",
         NON_ASCII_LETTER,
+    ),
+    (
+        NAME_008,
+        0,
+        (
+            "An identifier is judged after its Unicode escapes are "
+            "translated: an escape of a non-ASCII letter fails."
+        ),
+        ASCII_IDENTIFIERS,
+        "unicode_escape_in_identifier",
     ),
     (
         NAME_008,

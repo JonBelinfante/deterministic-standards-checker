@@ -57,6 +57,16 @@ CLAUSES = [
     (
         NAME_007,
         0,
+        (
+            "Two capitals pass when the second is T; two capitals that "
+            "do not end in T, with no digit, fail."
+        ),
+        "two_letters_ending_in_t",
+        "two_capitals_not_ending_in_t",
+    ),
+    (
+        NAME_007,
+        0,
         "A class-style name ending in a lower-case t fails.",
         CLASS_STYLE_ENDING_IN_T,
         "lower_t_ending",

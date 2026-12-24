@@ -8,12 +8,14 @@ catch parameter, a type variable and a lambda parameter. The position
 table names no row for NAME-009, so the default for a declaration
 applies.
 
-Open points, not sampled: which declarations count as a "name" beyond
-variables, fields, parameters, record components and pattern variables
-(a method, a type, an enum constant, a label, a package part), and
-whether a use of a name is judged as well (no sample uses a non-exempt
-one-letter name); and whether `i`, `j` or `k` as the variable of an
-enhanced `for` is a counter.
+Every name the file declares is judged: a variable, field, parameter,
+record component, pattern variable, try-with-resources variable,
+method, type, enum constant and label. A use of a name is not judged
+(`break a;` gives no second finding), and a resource that only names
+an existing variable declares none.
+
+Open points, not sampled: a package part of one letter, and whether
+`i`, `j` or `k` as the variable of an enhanced `for` is a counter.
 """
 
 __all__ = ["CLAUSES"]
@@ -138,6 +140,54 @@ CLAUSES = [
         ),
         "lambda_parameters",
         PARAMETER,
+    ),
+    (
+        NAME_009,
+        0,
+        "A try-with-resources variable of one letter fails.",
+        "try_existing_resource",
+        "try_resource_one_letter",
+    ),
+    (
+        NAME_009,
+        0,
+        (
+            "A resource that only names an existing variable declares "
+            "none, so a one-letter name there is no finding."
+        ),
+        "try_existing_resource",
+        "try_resource_one_letter",
+    ),
+    (
+        NAME_009,
+        0,
+        (
+            "A label of one letter fails, once at the label: a `break` "
+            "that names it is no further finding."
+        ),
+        FOR_COUNTERS,
+        "label_one_letter",
+    ),
+    (
+        NAME_009,
+        0,
+        "A method name of one letter fails.",
+        DESCRIPTIVE_NAMES,
+        "method_one_letter",
+    ),
+    (
+        NAME_009,
+        0,
+        "A type name of one letter fails.",
+        DESCRIPTIVE_NAMES,
+        "type_one_letter",
+    ),
+    (
+        NAME_009,
+        0,
+        "An enum constant of one letter fails.",
+        DESCRIPTIVE_NAMES,
+        "enum_constant_one_letter",
     ),
     (
         NAME_009,
