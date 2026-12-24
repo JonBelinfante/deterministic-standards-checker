@@ -17,9 +17,12 @@ it starts with the path of the earlier (`a`, then `a.b()` or `a.b`);
 applies to the kinds application and library only: a test, and a file
 with no valid kind line, are not judged.
 
-Open points, not sampled: a run that another operand cuts in two
-(`a != null && a.isOpen() && a.b() != null`); `null != a && ...` with
-`null` on the left; a parenthesised operand.
+Decided (Jon's decision Q183): a test is `a != null` with `null` on
+the right and no brackets, so `null != a` and a bracketed `(a != null)`
+are not tests. Other operands may stand between the tests (`a != null
+&& x && a.b() != null`, `a != null && a.isOpen() && a.b() != null`), and
+the finding is at the first `a != null`. The same path tested twice
+(`a != null && a != null`) is not built from an earlier test.
 """
 
 __all__ = ["CLAUSES"]
@@ -170,6 +173,50 @@ CLAUSES = [
             "`a != null && find(a) != null`, is not built from it."
         ),
         "argument_use",
+        TWO_STEP,
+    ),
+    (
+        OPT_004,
+        0,
+        (
+            "Another operand between the tests, `a != null && x && "
+            "a.b() != null` or `a != null && a.isOpen() && a.b() != "
+            "null`, does not stop it being a chain: the finding is at "
+            "the first `a != null`."
+        ),
+        FIX,
+        "operand_between",
+    ),
+    (
+        OPT_004,
+        0,
+        (
+            "The same path tested twice, `a != null && a != null`, "
+            "is not a later test built from an earlier one."
+        ),
+        "same_path_twice",
+        TWO_STEP,
+    ),
+    (
+        OPT_004,
+        0,
+        (
+            "A bracketed operand, `(a != null) && a.b() != null` or "
+            "`a != null && (a.b() != null)`, is not a test, so the "
+            "chain has one test only."
+        ),
+        "bracketed_operands",
+        TWO_STEP,
+    ),
+    (
+        OPT_004,
+        0,
+        (
+            "`null != a` with `null` on the left is not a test, so "
+            "`null != a && null != a.b()` has no test and `null != a "
+            "&& a.b() != null` has one."
+        ),
+        "null_on_the_left",
         TWO_STEP,
     ),
     (

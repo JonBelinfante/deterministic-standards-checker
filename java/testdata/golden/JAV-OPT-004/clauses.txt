@@ -13,8 +13,12 @@
 13	An operand before the run, `open && a != null && a.b() != null`, does not move the position: the finding is at the first `!= null` test.	optional_chain	operand_before
 14	An operand after the run, `a != null && a.b() != null && open`, does not stop it being a chain.	optional_chain	operand_after
 15	A later test that uses the earlier name as an argument, `a != null && find(a) != null`, is not built from it.	argument_use	two_step_chain
-16	A file of kind library is judged.	optional_chain	two_step_chain
-17	A file of kind application is judged.	optional_chain	application_kind
-18	A file of kind test is not judged.	test_kind_not_judged	two_step_chain
-19	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	two_step_chain
-20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_step_chain
+16	Another operand between the tests, `a != null && x && a.b() != null` or `a != null && a.isOpen() && a.b() != null`, does not stop it being a chain: the finding is at the first `a != null`.	optional_chain	operand_between
+17	The same path tested twice, `a != null && a != null`, is not a later test built from an earlier one.	same_path_twice	two_step_chain
+18	A bracketed operand, `(a != null) && a.b() != null` or `a != null && (a.b() != null)`, is not a test, so the chain has one test only.	bracketed_operands	two_step_chain
+19	`null != a` with `null` on the left is not a test, so `null != a && null != a.b()` has no test and `null != a && a.b() != null` has one.	null_on_the_left	two_step_chain
+20	A file of kind library is judged.	optional_chain	two_step_chain
+21	A file of kind application is judged.	optional_chain	application_kind
+22	A file of kind test is not judged.	test_kind_not_judged	two_step_chain
+23	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	two_step_chain
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_step_chain

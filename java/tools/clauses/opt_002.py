@@ -291,6 +291,27 @@ CLAUSES = [
     (
         OPT_002,
         0,
+        (
+            "A two-part type name such as `Map.List` is a reference "
+            "type that OPT-001 does not judge, so it is judged here."
+        ),
+        PLAIN,
+        "two_part_type",
+    ),
+    (
+        OPT_002,
+        0,
+        (
+            "`java.util.List` written fully qualified, with no "
+            "import, is a JDK name and is judged by OPT-001, so it is "
+            "not judged here."
+        ),
+        "qualified_list_not_judged",
+        NULL_STRING,
+    ),
+    (
+        OPT_002,
+        0,
         "A file of kind library is judged.",
         PLAIN,
         NULL_STRING,

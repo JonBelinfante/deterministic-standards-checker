@@ -12,24 +12,25 @@
 12	An explicit type argument, `new ArrayList<String>()`, fails.	list_of	explicit_type_argument
 13	Arguments to the constructor do not exempt it.	list_of	with_arguments
 14	The order of the modifiers does not matter.	list_of	modifier_order
-15	A `public static final` field is judged too.	list_of	public_field
-16	The field of a nested class is judged, at its own name token.	list_of	nested_class
-17	Once for each fault: two such fields are two findings.	list_of	two_faults
-18	A field initialised with `List.of`, `Set.of`, `Map.of` or `Map.ofEntries` is not judged.	list_of	array_list
-19	A field whose initialiser is a call, such as `List.copyOf(new ArrayList<>(...))`, is not initialised with `new`.	copy_of_new	array_list
-20	A field built by a method that creates the collection inside the method is not judged.	built_in_method	array_list
-21	A JDK collection that is not one of the nine (`PriorityQueue`, `IdentityHashMap`) is not judged.	not_on_the_list	array_list
-22	A `final` field that is not `static` is not judged.	final_not_static	array_list
-23	A `static` field that is not `final` is not judged by this rule.	static_not_final	array_list
-24	A simple name that is not imported is not a JDK name.	no_import	array_list
-25	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	array_list
-26	A name imported or written in full from another package is not a JDK name.	other_package	array_list
-27	A field of an interface is `static final` by the language, so `new ArrayList<>()` in it fails, at the name token.	list_of	interface_field
-28	An anonymous subclass, `new ArrayList<String>() {{ }}`, is a `new` of the collection and fails.	list_of	anonymous_subclass
-29	An array creation, `new ArrayList[3]`, is not a `new` of a collection and is not judged.	array_creation	array_list
-30	An assignment in a `static {}` block is not an initialiser and is not judged.	static_block_assignment	array_list
-31	Once for each fault, even when two fields share one declaration: each name token is a finding.	list_of	two_declarators
-32	A file of kind application is judged.	list_of	application_kind
-33	A test is not judged.	test_kind_not_judged	array_list
-34	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	array_list
-35	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	array_list
+15	A package-private field with exactly `static final` is judged, at its name token.	list_of	package_private_modifiers
+16	A `public static final` field is judged too.	list_of	public_field
+17	The field of a nested class is judged, at its own name token.	list_of	nested_class
+18	Once for each fault: two such fields are two findings.	list_of	two_faults
+19	A field initialised with `List.of`, `Set.of`, `Map.of` or `Map.ofEntries` is not judged.	list_of	array_list
+20	A field whose initialiser is a call, such as `List.copyOf(new ArrayList<>(...))`, is not initialised with `new`.	copy_of_new	array_list
+21	A field built by a method that creates the collection inside the method is not judged.	built_in_method	array_list
+22	A JDK collection that is not one of the nine (`PriorityQueue`, `IdentityHashMap`) is not judged.	not_on_the_list	array_list
+23	A `final` field that is not `static` is not judged.	final_not_static	array_list
+24	A `static` field that is not `final` is not judged by this rule.	static_not_final	array_list
+25	A simple name that is not imported is not a JDK name.	no_import	array_list
+26	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	array_list
+27	A name imported or written in full from another package is not a JDK name.	other_package	array_list
+28	A field of an interface is `static final` by the language, so `new ArrayList<>()` in it fails, at the name token.	list_of	interface_field
+29	An anonymous subclass, `new ArrayList<String>() {{ }}`, is a `new` of the collection and fails.	list_of	anonymous_subclass
+30	An array creation, `new ArrayList[3]`, is not a `new` of a collection and is not judged.	array_creation	array_list
+31	An assignment in a `static {}` block is not an initialiser and is not judged.	static_block_assignment	array_list
+32	Once for each fault, even when two fields share one declaration: each name token is a finding.	list_of	two_declarators
+33	A file of kind application is judged.	list_of	application_kind
+34	A test is not judged.	test_kind_not_judged	array_list
+35	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	array_list
+36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	array_list

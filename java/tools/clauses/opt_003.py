@@ -15,9 +15,11 @@ Decided readings (Jon's decision Q175): only the two forms as written
 are judged, so `null != x ? x : d`, `null == x ? d : x` and
 `(x != null) ? x : d` are not.
 
+Decided (Jon's decision Q183): `x` may be a chain of field accesses
+from a name or from `this` (`a.b.c != null ? a.b.c : d` is judged).
+
 Open points, not sampled: `this.x != null ? x : d` (the same field
-written two ways); `d` being `null`; a field access of more than one
-step (`a.b.c`).
+written two ways); `d` being `null`.
 """
 
 __all__ = ["CLAUSES"]
@@ -54,6 +56,16 @@ CLAUSES = [
         ),
         FIX,
         "field_access",
+    ),
+    (
+        OPT_003,
+        0,
+        (
+            "`x` may be a chain of field accesses from a name or from "
+            "`this`, `a.b.c` or `this.a.b`."
+        ),
+        FIX,
+        "field_access_chain",
     ),
     (
         OPT_003,

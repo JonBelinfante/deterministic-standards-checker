@@ -16,8 +16,17 @@
 16	A receiver written `this.cache` is judged, and the finding is at the `this`.	contains_key	this_field_map
 17	`null` on the left of the comparison, `null != map.get(k)` and `null == map.get(k)`, is judged, and the finding is at the `null`.	contains_key	null_on_the_left
 18	A variable declared as `HashMap` or `TreeMap`, or with `var`, is not declared as `Map`, so it is not judged.	concrete_map_types	map_get_not_null
-19	A file of kind library is judged.	contains_key	map_get_not_null
-20	A file of kind application is judged.	contains_key	application_kind
-21	A file of kind test is not judged.	test_kind_not_judged	map_get_not_null
-22	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	map_get_not_null
-23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	map_get_not_null
+19	A name counts as a `Map` if any declaration of it in the file has the type `Map`, even one in another method.	contains_key	file_wide_declaration
+20	The variable of a for-each loop declared as `Map` is judged.	contains_key	for_each_variable
+21	A resource of `try` declared as `Map` is judged.	contains_key	try_resource
+22	`try (existing)` declares nothing, so it does not make `existing` a `Map`.	try_existing_resource	map_get_not_null
+23	A declarator with old array brackets, `Map<String, String> m[]`, is an array and not a `Map`.	old_array_brackets	map_get_not_null
+24	`Map.Map` is a type of another name than `Map`.	map_dot_map	map_get_not_null
+25	A `get` on a member of the variable (`m.next.get(k)`) or on a member of another object (`other.m.get(k)`) is not a `get` on the variable.	qualified_receiver	map_get_not_null
+26	`expected == map.get(k)` and `expected != map.get(k)` compare with a value and not with `null`.	value_on_the_left	map_get_not_null
+27	A variable of another type beside a `Map` (`int count`) does not make a comparison with it a finding.	int_beside_map	map_get_not_null
+28	A file of kind library is judged.	contains_key	map_get_not_null
+29	A file of kind application is judged.	contains_key	application_kind
+30	A file of kind test is not judged.	test_kind_not_judged	map_get_not_null
+31	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	map_get_not_null
+32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	map_get_not_null

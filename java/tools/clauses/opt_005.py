@@ -18,9 +18,18 @@ receiver written `this.cache` is judged, reported at the `this`;
 `null != map.get(k)` and `null == map.get(k)` are judged and reported
 at the `null`, the first token of the comparison.
 
+Decided (Jon's decision Q183): a name counts as a `Map` if any
+declaration of that name in the file has the type `Map`, anywhere in
+the file. A declaration is a field, a parameter, a local variable, a
+for-each variable and a resource of `try`; `try (existing)` declares
+nothing. A declarator with old array brackets (`Map<String, String>
+m[]`) is an array, not a `Map`. `Map.Map` is not `Map`. The receiver
+is the name itself, or `this.` and the name: `m.next.get(k)` and
+`other.m.get(k)` are not judged. A comparison with `null` is needed:
+`expected == map.get(k)` is not one.
+
 Open points, not sampled: `LinkedHashMap` as the declared type;
-`(v = map.get(k)) != null`; the same variable name declared with two
-types in one file.
+`(v = map.get(k)) != null`.
 """
 
 __all__ = ["CLAUSES"]
@@ -200,6 +209,88 @@ CLAUSES = [
             "`var`, is not declared as `Map`, so it is not judged."
         ),
         "concrete_map_types",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A name counts as a `Map` if any declaration of it in "
+            "the file has the type `Map`, even one in another method."
+        ),
+        FIX,
+        "file_wide_declaration",
+    ),
+    (
+        OPT_005,
+        0,
+        "The variable of a for-each loop declared as `Map` is judged.",
+        FIX,
+        "for_each_variable",
+    ),
+    (
+        OPT_005,
+        0,
+        "A resource of `try` declared as `Map` is judged.",
+        FIX,
+        "try_resource",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "`try (existing)` declares nothing, so it does not make "
+            "`existing` a `Map`."
+        ),
+        "try_existing_resource",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A declarator with old array brackets, `Map<String, "
+            "String> m[]`, is an array and not a `Map`."
+        ),
+        "old_array_brackets",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        "`Map.Map` is a type of another name than `Map`.",
+        "map_dot_map",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A `get` on a member of the variable (`m.next.get(k)`) or "
+            "on a member of another object (`other.m.get(k)`) is not "
+            "a `get` on the variable."
+        ),
+        "qualified_receiver",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "`expected == map.get(k)` and `expected != map.get(k)` "
+            "compare with a value and not with `null`."
+        ),
+        "value_on_the_left",
+        NOT_NULL,
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A variable of another type beside a `Map` (`int count`) "
+            "does not make a comparison with it a finding."
+        ),
+        "int_beside_map",
         NOT_NULL,
     ),
     (

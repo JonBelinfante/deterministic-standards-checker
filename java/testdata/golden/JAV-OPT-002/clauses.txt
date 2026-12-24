@@ -25,8 +25,10 @@
 25	`@Nullable` among the modifiers, after `public` and before the return type, annotates the method and exempts it.	nullable_after_modifier	other_annotation
 26	`@Nullable` inside the return type, on a type argument, does not annotate the method and does not exempt it.	nullable_exempt	type_argument_annotation
 27	`return (null);` and `return (String) null;` are not the statement `return null;` and are not findings.	parenthesised_null	null_string
-28	A file of kind library is judged.	non_null_return	null_string
-29	A file of kind application is judged.	non_null_return	application_kind
-30	A file of kind test is not judged.	test_kind_not_judged	null_string
-31	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	null_string
-32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	null_string
+28	A two-part type name such as `Map.List` is a reference type that OPT-001 does not judge, so it is judged here.	non_null_return	two_part_type
+29	`java.util.List` written fully qualified, with no import, is a JDK name and is judged by OPT-001, so it is not judged here.	qualified_list_not_judged	null_string
+30	A file of kind library is judged.	non_null_return	null_string
+31	A file of kind application is judged.	non_null_return	application_kind
+32	A file of kind test is not judged.	test_kind_not_judged	null_string
+33	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	null_string
+34	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	null_string

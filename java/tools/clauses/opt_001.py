@@ -271,6 +271,17 @@ CLAUSES = [
     (
         OPT_001,
         0,
+        (
+            "A two-part type name such as `Map.List` is not `List` "
+            "or `Map`, even with `java.util.Map` imported, so it is "
+            "not judged by this rule."
+        ),
+        "two_part_type",
+        NULL_LIST,
+    ),
+    (
+        OPT_001,
+        0,
         "A file of kind library is judged.",
         EMPTY,
         NULL_LIST,

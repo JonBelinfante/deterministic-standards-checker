@@ -469,6 +469,106 @@ CLAUSES = [
         IMM_005,
         0,
         (
+            "`return this.holder.items;` is not `this.field`: a field "
+            "of another object that has the name of a field is not "
+            "direct."
+        ),
+        "holder_field_return",
+        RETURN_LIST,
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A field assigned in a constructor with a call chain that "
+            "starts with a plain call (`factory().build()`) is judged."
+        ),
+        "constructor_copy_call",
+        "factory_chain",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A field assigned with a qualified call chain whose last "
+            "call is not exempt (`Lists.make().build()`) is judged."
+        ),
+        "constructor_copy_call",
+        "maker_chain",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A fully qualified `java.util.List.of(a)` is a call to "
+            "`List.of` and exempts the field."
+        ),
+        "qualified_list_of",
+        "factory_chain",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A field initialised with a field access named like a "
+            "copy (`Defaults.copyList`) is not a call and stays "
+            "judged."
+        ),
+        "initialised_copy_of",
+        "field_access_named_copy",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A catch parameter that has the name of a field is not "
+            "that field."
+        ),
+        "catch_parameter_shadow",
+        RETURN_LIST,
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "An exempt assignment to `other.items` does not exempt "
+            "this field."
+        ),
+        "constructor_list_of",
+        "other_assignment_no_effect",
+    ),
+    (
+        IMM_005,
+        0,
+        "An array element assignment has no effect on the field.",
+        "constructor_list_of",
+        "array_assignment_no_effect",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A bare assignment to a constructor parameter of the same "
+            "name is not an assignment of the field, so the exempt "
+            "`this.items = List.copyOf(items)` decides."
+        ),
+        "parameter_assignment_shadow",
+        "synchronized_wrapper",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A non-private method with a primitive, `void` or array "
+            "return type is not judged."
+        ),
+        "primitive_void_array_return",
+        RETURN_LIST,
+    ),
+    (
+        IMM_005,
+        0,
+        (
             "The exemption belongs to one field: a method that "
             "returns its neighbour field is judged."
         ),

@@ -330,6 +330,42 @@ CLAUSES = [
     (
         IMM_001,
         0,
+        (
+            "A parenthesised assignment target, `(name) = 1;`, in a "
+            "method is an assignment of that name and exempts the "
+            "field."
+        ),
+        "parenthesised_assignment_target",
+        READS_ONLY,
+    ),
+    (
+        IMM_001,
+        0,
+        (
+            "The constructor of a nested class that assigns its own "
+            "`this.x` is not an assignment elsewhere: it does not "
+            "exempt the outer field `x`, and the nested field is "
+            "flagged too, each at its own name token."
+        ),
+        ALREADY_FINAL,
+        "nested_constructor_not_elsewhere",
+    ),
+    (
+        IMM_001,
+        0,
+        (
+            "An outer field with no initialiser and no assignment in "
+            "its own constructors is not judged, although a nested "
+            "class constructor assigns its own `this.x` of the same "
+            "name: that assignment does not count for the outer "
+            "class."
+        ),
+        "nested_constructor_not_outer",
+        INITIALISER,
+    ),
+    (
+        IMM_001,
+        0,
         "A file of kind application is judged.",
         ALREADY_FINAL,
         "application_kind",

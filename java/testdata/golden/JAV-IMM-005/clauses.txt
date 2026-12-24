@@ -48,15 +48,25 @@
 48	The field in parentheses is not a direct return of the field.	parenthesised_return	return_list
 49	The field of another instance (`other.names`) is not direct.	other_instance_field	return_list
 50	A `return` inside a lambda in the method is not counted, so only the `return` of the method itself is judged.	lambda_return	return_list
-51	The exemption belongs to one field: a method that returns its neighbour field is judged.	initialised_list_of	exempt_neighbour
-52	A method annotated `@Override` is not exempt.	private_method	override_not_exempt
-53	Once for each fault: two `return` statements of fields are two findings.	returns_copy	two_returns
-54	The method of a nested class is judged, at its own `return`.	returns_copy	nested_class
-55	A return type written in full, `java.util.List`, is a JDK name and fails.	returns_copy	qualified_return_type
-56	A simple name that is not imported is not a JDK name.	no_import	return_list
-57	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	return_list
-58	A name imported from another package is not a JDK name.	other_package	return_list
-59	A file of kind application is judged.	returns_copy	application_kind
-60	A test is not judged.	test_kind_not_judged	return_list
-61	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	return_list
-62	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_list
+51	`return this.holder.items;` is not `this.field`: a field of another object that has the name of a field is not direct.	holder_field_return	return_list
+52	A field assigned in a constructor with a call chain that starts with a plain call (`factory().build()`) is judged.	constructor_copy_call	factory_chain
+53	A field assigned with a qualified call chain whose last call is not exempt (`Lists.make().build()`) is judged.	constructor_copy_call	maker_chain
+54	A fully qualified `java.util.List.of(a)` is a call to `List.of` and exempts the field.	qualified_list_of	factory_chain
+55	A field initialised with a field access named like a copy (`Defaults.copyList`) is not a call and stays judged.	initialised_copy_of	field_access_named_copy
+56	A catch parameter that has the name of a field is not that field.	catch_parameter_shadow	return_list
+57	An exempt assignment to `other.items` does not exempt this field.	constructor_list_of	other_assignment_no_effect
+58	An array element assignment has no effect on the field.	constructor_list_of	array_assignment_no_effect
+59	A bare assignment to a constructor parameter of the same name is not an assignment of the field, so the exempt `this.items = List.copyOf(items)` decides.	parameter_assignment_shadow	synchronized_wrapper
+60	A non-private method with a primitive, `void` or array return type is not judged.	primitive_void_array_return	return_list
+61	The exemption belongs to one field: a method that returns its neighbour field is judged.	initialised_list_of	exempt_neighbour
+62	A method annotated `@Override` is not exempt.	private_method	override_not_exempt
+63	Once for each fault: two `return` statements of fields are two findings.	returns_copy	two_returns
+64	The method of a nested class is judged, at its own `return`.	returns_copy	nested_class
+65	A return type written in full, `java.util.List`, is a JDK name and fails.	returns_copy	qualified_return_type
+66	A simple name that is not imported is not a JDK name.	no_import	return_list
+67	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	return_list
+68	A name imported from another package is not a JDK name.	other_package	return_list
+69	A file of kind application is judged.	returns_copy	application_kind
+70	A test is not judged.	test_kind_not_judged	return_list
+71	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	return_list
+72	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_list

@@ -148,6 +148,16 @@ CLAUSES = [
     (
         IMM_004,
         0,
+        (
+            "A package-private field with exactly `static final` is "
+            "judged, at its name token."
+        ),
+        LIST_OF,
+        "package_private_modifiers",
+    ),
+    (
+        IMM_004,
+        0,
         "A `public static final` field is judged too.",
         LIST_OF,
         "public_field",
