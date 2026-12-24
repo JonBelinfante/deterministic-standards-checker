@@ -274,3 +274,4 @@ None yet.
 ## Q154 (Jon, 24 Dec: "yes")
 
 - NUM-001 gets samples for the FUNC-B verifier's survivors (negative literals in allowed places, negative fraction, interface static field, nested class in an interface, literal in an anonymous class inside a static final initialiser); FUNC-B to be re-frozen (approved). FUNC-006 mutation was not seen by the verifier: re-run by the orchestrator before merge.
+- FUNC-B re-frozen 24 Dec after Q154 (approved): 213936f8d701e9c7a782c6c2591f70d54997f70197d9e635ea266ace781710af
