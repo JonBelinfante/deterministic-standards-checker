@@ -253,3 +253,5 @@ None yet.
 - **Q148:** FUNC-004 counts every `switch` (statement or expression) as a level; code in `catch` or `finally` is nested in its `try`; an `if` alone inside an `else` block is a new level. FUNC-005 `equals` exemption by name only. FUNC-006 parentheses are transparent; lambdas and classes in the body count; compact constructors not judged; only primitive `boolean`.
 - **Q149:** NUM-001 a unary minus directly before a literal is part of its value (`-2` fails, `-1` passes, reported at the `-`); numeric value compared (`2.0`, `0.0` allowed); enum argument, subscript and `case` label must be the whole literal; an annotation type's `default 10` is judged.
 - Clause author to add the samples these readings need, then check, commit and freeze FUNC-B.
+- FUNC-B (FUNC-004 to 006, NUM-001) frozen 24 Dec after Q148, Q149: 80e0d462b2c990c75b1a695f7d619157eca1e65f7967566db1aee52187c1e41c
+- NAME-B merged 24 Dec (23533aa7). Accepted survivor: NAME-011 annotation-type exemption (void element) has no sample; unit test covers it.
