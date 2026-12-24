@@ -322,3 +322,7 @@ None yet.
 ## Q167 (Jon, 24 Dec: "agree to recommendation")
 
 - CLS-005: every body that can declare both methods is judged (class, enum, record, local, anonymous; not interface); `equals(java.lang.Object)` counts. CLS-001: `X` in `getX`/`isX`/`setX` is upper-case-led; anonymous class not judged; a record counts declared methods only.
+
+## Q168 (Jon, 24 Dec: "agree to recommendation")
+
+- CLS-004 a word ends at an upper-case letter, digit or underscore; a nested class is judged on its own members only; each declarator is a field; CLS-006 reports at the name token of the declaration, once per fault (position row to add with LAMBDA-002's).
