@@ -388,3 +388,7 @@ None yet.
 - API-A (R-20, worktree agent-a6a4682f872845c8f): verifier fail on API-001 excluding a type-variable bound (Q182 open: API-001 judges `<T extends Vector>`? API-002 does by Q179); ~30 missing-sample survivors (qualified chains, non-name roots).
 - IMM-A (R-18, worktree agent-a145dde098a0fb1e9): verifier pass, ~15 missing-sample survivors (IMM-005 most). IMM-005's `return (names);` not flagged (clause 48). Added shared helper `javacheck/jdktypes.py` and rows in `tests/test_architecture_table.py`.
 - Next: Jon answers Q181, Q182, OPT readings; approve survivor samples and re-freeze per family; then merge each. DOC, CMT and CONC not started.
+
+## Q181 (Jon, 24 Dec: "yes")
+
+- ERR-002 exempts a varargs `public static void main(String... args)` as well as `String[]` and `String args[]`. ERR-A gets a sample for it and samples for the verifier's ~25 survivors, then is re-frozen (approved by the pattern of Q143 and Q150; confirm if wanted).
