@@ -26,8 +26,14 @@ Jon's reading (Q165): a qualified receiver such as `Outer.Inner.
 method(x)` is judged whenever its first name is upper case; one that
 starts with a lower-case name (`java.lang.Integer.parseInt(x)`) is not.
 
-Open point, not sampled: a qualified type after `new`
-(`new Outer.Inner(x)`).
+Jon's readings (Q170, Q172): every name before the method of a
+qualified receiver must start with a capital (`Outer.Inner.make(x)` is
+judged, `Outer.inner.make(x)` and `java.lang.Integer.parseInt(x)` are
+not); `new Type(...)` is judged only when the first name of the type
+starts with a capital (`new Outer.Inner(x)` is; `new
+java.util.ArrayList<>(x)` and `new box(x)` are not); a body that ends
+in a field, or in a creation qualified by an expression, is not a call
+of the three forms.
 """
 
 __all__ = ["CLAUSES"]
@@ -193,11 +199,73 @@ CLAUSES = [
         LAMBDA_002,
         0,
         (
-            "A qualified receiver whose first name is upper case, "
-            "`Outer.Inner.make(x)`, is judged."
+            "A qualified receiver in which every name before the "
+            "method starts with a capital, `Outer.Inner.make(x)`, is "
+            "judged."
         ),
         METHOD_REFERENCE,
         "qualified_type",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A qualified receiver with a name that starts with a "
+            "lower-case letter among the names, as in "
+            "`Outer.inner.make(x)`, is not judged."
+        ),
+        "mixed_case_qualifier",
+        "qualified_type",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "`new Type(...)` is judged when the first name of the "
+            "type starts with a capital: `new Outer.Inner(x)` fails."
+        ),
+        METHOD_REFERENCE,
+        "new_qualified_type",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "`new java.util.ArrayList<>(x)`, whose first name starts "
+            "with a lower-case letter, is not judged."
+        ),
+        "new_qualified_lower_case",
+        "new_qualified_type",
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "`new box(x)`, a type that starts with a lower-case "
+            "letter, is not judged."
+        ),
+        "new_lower_case_type",
+        NEW_TYPE,
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A body that ends in a field, `Config.VALUE`, is not a "
+            "call and is not judged."
+        ),
+        "field_chain",
+        TYPE_METHOD,
+    ),
+    (
+        LAMBDA_002,
+        0,
+        (
+            "A body that is a creation qualified by a name, `Outer.new "
+            "Inner(x)`, is not `new Type(...)` and is not judged."
+        ),
+        "qualified_creation_chain",
+        NEW_TYPE,
     ),
     (
         LAMBDA_002,

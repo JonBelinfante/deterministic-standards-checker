@@ -33,6 +33,18 @@ colon `case` is in scope in the later ones, a local of an arrow `case`
 block is not. A clashing name exempts the anonymous class, so those
 samples are in `pass/` (the brief said "fail samples": see the report).
 
+Jon's round-2 readings (Q172): a qualified name of a same-file
+interface (`new Outer.Handler()`), a creation qualified by an object
+(`holder.new Runnable() {...}`) and a body with another member only
+are not judged; a name declared inside the one method (a catch
+parameter, a pattern variable, a lambda parameter, the variable of an
+enhanced `for`, a resource) that has the name of an enclosing
+parameter or local clashes; a pattern variable on the left of `&&`
+reaches the right; a resource is in scope only for the resources after
+it and the block; a creation in the arguments of another creation
+belongs to the enclosing method, and one inside a lambda clashes with
+the lambda's parameter.
+
 Open points, not sampled: an interface that redeclares an `Object`
 method or whose abstract method is generic; constructors, initialisers
 and lambda parameters as "enclosing method".
@@ -791,6 +803,154 @@ CLAUSES = [
         ),
         "switch_colon_local",
         "switch_arrow_local",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A qualified name of an interface nested in another "
+            "same-file interface, `new Outer.Handler() {...}`, is not "
+            "judged."
+        ),
+        "qualified_nested_interface",
+        FILE_INTERFACE,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A body whose only member is another method, `stop()`, "
+            "does not declare the interface's one method: not judged."
+        ),
+        "other_method_only",
+        IFACE_RUNNABLE,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        "A body whose only member is a field is not judged.",
+        "field_only_body",
+        IFACE_RUNNABLE,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A catch parameter declared inside the one method, with "
+            "the name of a parameter of the enclosing method, clashes: "
+            "not judged."
+        ),
+        "inner_catch_clash",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A pattern variable declared inside the one method, with "
+            "the name of a parameter of the enclosing method, clashes: "
+            "not judged."
+        ),
+        "inner_pattern_clash",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A lambda parameter declared inside the one method, with "
+            "the name of a parameter of the enclosing method, clashes: "
+            "not judged."
+        ),
+        "inner_lambda_clash",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "The variable of an enhanced `for` declared inside the one "
+            "method, with the name of a parameter of the enclosing "
+            "method, clashes: not judged."
+        ),
+        "inner_foreach_clash",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A resource of a `try` declared inside the one method, "
+            "with the name of a parameter of the enclosing method, "
+            "clashes: not judged."
+        ),
+        "inner_resource_clash",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A pattern variable on the left of `&&` is in scope on "
+            "the right, where the creation is: its name clashes, and "
+            "the body is not judged."
+        ),
+        "pattern_left_of_and",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A resource declared after the creation, which sits in "
+            "the initialiser of an earlier resource, is not in scope "
+            "there: the name does not clash and the creation fails."
+        ),
+        "resource_variable",
+        "resource_later_name",
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A creation in the arguments of a creation without a "
+            "body, in a method that has a clashing name, is judged "
+            "against that method: not judged."
+        ),
+        "bodyless_new_arguments",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A creation in the arguments of another anonymous "
+            "creation belongs to the method outside it, so a clash "
+            "with that method's parameter exempts it."
+        ),
+        "nested_anonymous_arguments",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A creation inside a lambda that is an argument of an "
+            "anonymous creation clashes with the lambda's parameter: "
+            "not judged."
+        ),
+        "lambda_in_anonymous_arguments",
+        DIFFERENT_LOCAL,
+    ),
+    (
+        LAMBDA_001,
+        0,
+        (
+            "A creation qualified by an object, `holder.new "
+            "Runnable() {...}`, is not judged."
+        ),
+        "qualified_inner_creation",
+        IFACE_RUNNABLE,
     ),
     (
         LAMBDA_001,

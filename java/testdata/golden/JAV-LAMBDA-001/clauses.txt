@@ -85,11 +85,25 @@
 85	A resource of a `try` in scope counts as a local; after the `try` it does not (fails).	resource_variable	resource_variable_closed
 86	The variable of a plain `for` in scope counts as a local; after the loop it does not (fails).	for_variable	for_variable_closed
 87	A local declared under an earlier colon `case` is in scope in the later ones, and counts; under an arrow `case` block it is not in scope in the next case (fails).	switch_colon_local	switch_arrow_local
-88	A method without `@Override` is judged all the same.	already_lambda	no_override
-89	An anonymous class in a field initialiser is judged, at its `new` keyword.	already_lambda	field_initialiser
-90	An anonymous class that is an argument of a call is reported at its own `new`, not at the receiver.	already_lambda	argument_position
-91	Once per fault: two anonymous classes are two findings.	already_lambda	two_anonymous
-92	A file of kind application is judged.	already_lambda	application_kind
-93	A file of kind test is judged.	already_lambda	test_kind
-94	A file with no valid kind line is judged too.	already_lambda	no_kind_line
-95	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	iface_function
+88	A qualified name of an interface nested in another same-file interface, `new Outer.Handler() {...}`, is not judged.	qualified_nested_interface	file_interface
+89	A body whose only member is another method, `stop()`, does not declare the interface's one method: not judged.	other_method_only	iface_runnable
+90	A body whose only member is a field is not judged.	field_only_body	iface_runnable
+91	A catch parameter declared inside the one method, with the name of a parameter of the enclosing method, clashes: not judged.	inner_catch_clash	different_local
+92	A pattern variable declared inside the one method, with the name of a parameter of the enclosing method, clashes: not judged.	inner_pattern_clash	different_local
+93	A lambda parameter declared inside the one method, with the name of a parameter of the enclosing method, clashes: not judged.	inner_lambda_clash	different_local
+94	The variable of an enhanced `for` declared inside the one method, with the name of a parameter of the enclosing method, clashes: not judged.	inner_foreach_clash	different_local
+95	A resource of a `try` declared inside the one method, with the name of a parameter of the enclosing method, clashes: not judged.	inner_resource_clash	different_local
+96	A pattern variable on the left of `&&` is in scope on the right, where the creation is: its name clashes, and the body is not judged.	pattern_left_of_and	different_local
+97	A resource declared after the creation, which sits in the initialiser of an earlier resource, is not in scope there: the name does not clash and the creation fails.	resource_variable	resource_later_name
+98	A creation in the arguments of a creation without a body, in a method that has a clashing name, is judged against that method: not judged.	bodyless_new_arguments	different_local
+99	A creation in the arguments of another anonymous creation belongs to the method outside it, so a clash with that method's parameter exempts it.	nested_anonymous_arguments	different_local
+100	A creation inside a lambda that is an argument of an anonymous creation clashes with the lambda's parameter: not judged.	lambda_in_anonymous_arguments	different_local
+101	A creation qualified by an object, `holder.new Runnable() {...}`, is not judged.	qualified_inner_creation	iface_runnable
+102	A method without `@Override` is judged all the same.	already_lambda	no_override
+103	An anonymous class in a field initialiser is judged, at its `new` keyword.	already_lambda	field_initialiser
+104	An anonymous class that is an argument of a call is reported at its own `new`, not at the receiver.	already_lambda	argument_position
+105	Once per fault: two anonymous classes are two findings.	already_lambda	two_anonymous
+106	A file of kind application is judged.	already_lambda	application_kind
+107	A file of kind test is judged.	already_lambda	test_kind
+108	A file with no valid kind line is judged too.	already_lambda	no_kind_line
+109	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	iface_function
