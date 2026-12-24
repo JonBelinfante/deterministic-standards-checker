@@ -1,0 +1,26 @@
+1	A `boolean` parameter that is the condition of an `if` fails, at the name token of the parameter; one used in other ways (stored, passed on, returned, asserted) passes.	flag_used_otherwise	flag_as_if
+2	The parameter negated with `!` as the condition fails.	flag_used_otherwise	flag_negated
+3	The parameter as the condition of a `?:` fails.	flag_used_otherwise	flag_as_conditional
+4	The parameter as the condition of a `while` fails.	flag_used_otherwise	flag_as_while
+5	The parameter as the condition of a `for` fails.	flag_used_otherwise	flag_as_for
+6	The parameter as the condition of a `do` fails.	flag_used_otherwise	flag_as_do
+7	A constructor is judged, at the name token of the parameter.	flag_used_otherwise	constructor_flag
+8	A compact constructor is not judged: the components of a record are not its parameters.	compact_constructor_not_judged	constructor_flag
+9	Parentheses are transparent: the parameter in redundant parentheses as the condition fails.	flag_used_otherwise	flag_in_parentheses
+10	Parentheses are transparent after `!` too: `!(compact)` as the condition fails.	flag_used_otherwise	negated_in_parentheses
+11	A use inside a lambda in the body counts, at the name token of the method's parameter.	flag_used_otherwise	flag_in_lambda
+12	A use inside a method of an anonymous class in the body counts, at the name token of the outer parameter.	flag_used_otherwise	flag_in_anonymous_class
+13	A use inside a method of a local class in the body counts, at the name token of the outer parameter.	flag_used_otherwise	flag_in_local_class
+14	Only the primitive `boolean` is judged: a `Boolean` parameter as the condition passes.	boxed_boolean_not_judged	flag_as_if
+15	Only the parameter on its own or negated is judged: a condition that combines it (`compact && ready`, `compact == true`) or passes it to a call passes.	flag_in_compound_condition	flag_as_if
+16	The parameter as an operand of a `?:`, not its condition, passes.	flag_as_conditional_operand	flag_as_conditional
+17	A `boolean` local variable is not a parameter, and passes.	local_boolean_not_parameter	flag_as_if
+18	A `boolean` field is not a parameter, and passes.	field_not_parameter	flag_as_if
+19	A method annotated `@Override` is not judged; the same method without it is.	override_not_judged	override_missing
+20	Another annotation does not exempt the method.	override_not_judged	other_annotation_judged
+21	Once for each parameter: a parameter used as a condition twice gives one finding.	flag_used_otherwise	flag_used_twice
+22	Each `boolean` parameter used as a condition gives its own finding; a parameter of another type gives none.	flag_used_otherwise	two_flags
+23	A file of kind application is judged.	flag_used_otherwise	application_kind_flag
+24	A test is not judged.	test_not_judged	flag_as_if
+25	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	flag_as_if
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	flag_as_if
