@@ -165,6 +165,17 @@ CLAUSES = [
     (
         IDIOM_007,
         0,
+        (
+            "Extra brackets round a condition, `if ((value instanceof "
+            "String text))`, do not hide the test: three such "
+            "branches fail, at the first `if` (Q161)."
+        ),
+        TWO,
+        "extra_brackets",
+    ),
+    (
+        IDIOM_007,
+        0,
         "A file of kind application is judged.",
         TWO,
         "application_kind",

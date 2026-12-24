@@ -13,7 +13,8 @@
 13	A branch in the middle that tests something else clears the chain, even with three `instanceof` branches around it.	middle_branch_other_test	three_branches
 14	`x instanceof T && flag` is not a test of `x` by `instanceof`: three such branches pass.	and_flag_branches	three_branches
 15	`!(x instanceof T)` is not a test of `x` by `instanceof`: three such branches pass.	negated_branches	three_branches
-16	A file of kind application is judged.	two_branches	application_kind
-17	A file of kind test is judged.	two_branches	test_kind
-18	A file with no valid kind line is judged too.	two_branches	no_kind_line
-19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	three_branches
+16	Extra brackets round a condition, `if ((value instanceof String text))`, do not hide the test: three such branches fail, at the first `if` (Q161).	two_branches	extra_brackets
+17	A file of kind application is judged.	two_branches	application_kind
+18	A file of kind test is judged.	two_branches	test_kind
+19	A file with no valid kind line is judged too.	two_branches	no_kind_line
+20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	three_branches

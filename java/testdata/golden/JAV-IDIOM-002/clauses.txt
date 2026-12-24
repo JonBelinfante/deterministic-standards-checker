@@ -14,7 +14,8 @@
 14	A `switch` that is last in a trailing block is not the last statement of the method body, and passes.	switch_in_trailing_block	return_arms_with_default
 15	A `switch` in a constructor is not in a method, and passes.	switch_in_constructor	return_arms_with_default
 16	A `switch` in the block body of a lambda passes.	switch_in_lambda_body	return_arms_with_default
-17	A file of kind application is judged.	return_switch_expression	application_kind
-18	A file of kind test is judged.	return_switch_expression	test_kind
-19	A file with no valid kind line is judged too.	return_switch_expression	no_kind_line
-20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_arms_with_default
+17	A colon `switch` whose last label has no statement after it is not all returns: that empty last arm is neither a `return` nor a `throw`, and the `switch` passes (Q161).	colon_empty_last_arm	return_arms_with_default
+18	A file of kind application is judged.	return_switch_expression	application_kind
+19	A file of kind test is judged.	return_switch_expression	test_kind
+20	A file with no valid kind line is judged too.	return_switch_expression	no_kind_line
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_arms_with_default

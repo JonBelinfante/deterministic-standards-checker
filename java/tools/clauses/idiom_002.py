@@ -184,6 +184,17 @@ CLAUSES = [
     (
         IDIOM_002,
         0,
+        (
+            "A colon `switch` whose last label has no statement after "
+            "it is not all returns: that empty last arm is neither a "
+            "`return` nor a `throw`, and the `switch` passes (Q161)."
+        ),
+        "colon_empty_last_arm",
+        RETURNS,
+    ),
+    (
+        IDIOM_002,
+        0,
         "A file of kind application is judged.",
         EXPRESSION,
         "application_kind",

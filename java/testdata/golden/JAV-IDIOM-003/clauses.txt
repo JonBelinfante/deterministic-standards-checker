@@ -10,7 +10,8 @@
 10	`this.label` and `label` are the same field: arms that mix the two forms fail.	assignment_of_switch_expression	this_and_plain_field
 11	Only the arrow form counts: a colon `switch` passes.	colon_assignments	assignments_with_default
 12	At least one arm must assign: a `switch` whose arms all `throw` passes.	all_throw_arms	assignments_with_default
-13	A file of kind application is judged.	assignment_of_switch_expression	application_kind
-14	A file of kind test is judged.	assignment_of_switch_expression	test_kind
-15	A file with no valid kind line is judged too.	assignment_of_switch_expression	no_kind_line
-16	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	assignments_with_default
+13	An arm that is one assignment inside braces, `case 1 -> { label = ...; }`, counts as one assignment: with a `default` the `switch` fails, at the `switch` keyword (Q161).	assignment_of_switch_expression	braced_assignments
+14	A file of kind application is judged.	assignment_of_switch_expression	application_kind
+15	A file of kind test is judged.	assignment_of_switch_expression	test_kind
+16	A file with no valid kind line is judged too.	assignment_of_switch_expression	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	assignments_with_default

@@ -130,6 +130,18 @@ CLAUSES = [
     (
         IDIOM_003,
         0,
+        (
+            "An arm that is one assignment inside braces, `case 1 -> "
+            "{ label = ...; }`, counts as one assignment: with a "
+            "`default` the `switch` fails, at the `switch` keyword "
+            "(Q161)."
+        ),
+        EXPRESSION,
+        "braced_assignments",
+    ),
+    (
+        IDIOM_003,
+        0,
         "A file of kind application is judged.",
         EXPRESSION,
         "application_kind",

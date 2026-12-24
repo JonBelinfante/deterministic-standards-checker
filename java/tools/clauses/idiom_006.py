@@ -12,7 +12,11 @@ readings (Q152, Q155, Q156): a sealed type with no `permits` clause
 counts, with its permitted subtypes those declared in the same file;
 `case null, default` is a `default`; and a qualified label
 (`case Color.RED`) names the constant. A `case null ->` with no
-`default` is not a `default`.
+`default` is not a `default`. Q161 gaps: a label that is not a name
+of a constant or a class (an array type, a call link, a root that is
+not a name, `null`) names nothing and is no finding by itself. A
+guarded label does not name its subtype (Q163), and a permitted
+subtype not declared in the file is not named.
 """
 
 __all__ = ["CLAUSES"]
@@ -173,6 +177,84 @@ CLAUSES = [
         ),
         NO_DEFAULT,
         "qualified_constants",
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A pattern label of a type that is not a class "
+            "(`case int[] numbers ->`) names no permitted subtype, "
+            "and is no finding by itself: the `switch` passes."
+        ),
+        "array_pattern_label",
+        "sealed_all_subtypes",
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A label that is a name chain with a call link, `case "
+            "Color.valueOf(\"RED\") ->`, names no constant: with RED "
+            "not named elsewhere the `switch` passes, and the checker "
+            "does not fail on it."
+        ),
+        "call_link_label",
+        ALL_CONSTANTS,
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A label whose root is not a name, `case this.RED ->`, "
+            "names no constant: with RED not named elsewhere the "
+            "`switch` passes, and the checker does not fail on it."
+        ),
+        "non_name_root_label",
+        ALL_CONSTANTS,
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A guarded label (`case Circle circle when ... ->`) does "
+            "not name its subtype, so the `default` is needed and "
+            "the `switch` passes (Q163)."
+        ),
+        "guarded_label",
+        "sealed_all_subtypes",
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A `case null ->` label beside the pattern labels names no "
+            "subtype, and does not clear the `switch`: with every "
+            "permitted subtype named and a `default` it fails."
+        ),
+        "sealed_no_default",
+        "null_label_beside_patterns",
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A permitted subtype named in `permits` but not declared "
+            "in the file is not named by the `switch`: it passes with "
+            "its `default`."
+        ),
+        "permitted_subtype_not_in_file",
+        "sealed_all_subtypes",
+    ),
+    (
+        IDIOM_006,
+        0,
+        (
+            "A class with no modifier in the file does not hide the "
+            "enum: the `switch` over every constant with a `default` "
+            "still fails."
+        ),
+        NO_DEFAULT,
+        "class_without_modifier",
     ),
     (
         IDIOM_006,
