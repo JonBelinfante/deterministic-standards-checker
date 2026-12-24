@@ -336,3 +336,7 @@ None yet.
 - LAMBDA-A verifier round 2 failed: code defect (anonymous creation as argument of an anonymous creation loses enclosing names) goes back to the implementer; reading Q172 (`new Type(...)` first-name-capital) open; ~14 survivors to sample after Q172.
 - CLS-A re-frozen 24 Dec after Q171 (approved): e0b182dccbc00d05ee4bed65da2a21139f1bb5531b03af30d3ff5981b004a40f. Author's readings (consistent with Q166): indirect superclasses count; varargs and a single array of the same element type are the same parameter type (as built).
 - R-16 CLS-001, 002, 004, 005, 006 merged 24 Dec; gate green. Verifier round 1 passed; survivors sampled (Q171), no second round.
+
+## Q172 (Jon, 24 Dec: "agree to recommendation")
+
+- LAMBDA-002 judges `new Type(...)` only when the first name starts with a capital (`new java.util.ArrayList<>(x)` and `new box(x)` not judged). LAMBDA-A gets samples for this and for the round-2 survivors, then is re-frozen.
