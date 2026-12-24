@@ -1,0 +1,17 @@
+1	A boolean used as it is, or with `!`, passes; `done == true` fails, at the first token of the comparison.	value_used_directly	equals_true
+2	`done == false` fails.	value_used_directly	equals_false
+3	`done != true` fails.	value_used_directly	not_equals_true
+4	`done != false` fails.	value_used_directly	not_equals_false
+5	The literal on the left, `true == done`, fails, at the literal, which is the first token of the comparison.	value_used_directly	literal_on_left
+6	The value need not be a variable: the result of a call compared with `true` fails.	value_used_directly	call_result
+7	A comparison outside a condition fails too, at its first token.	value_used_directly	comparison_outside_condition
+8	Once per fault: two comparisons in one condition are two findings.	value_used_directly	two_comparisons
+9	A `Boolean` object compared with `true` fails.	value_used_directly	boxed_boolean
+10	`Boolean.TRUE` is not the literal `true`: a comparison with it passes.	boolean_constant	equals_true
+11	An assignment of `true` or `false` is not a comparison, and passes.	assignment_of_literal	equals_true
+12	`.equals(true)` is not `==` or `!=`, and passes.	equals_method	equals_true
+13	Two boolean values compared by `==` or `!=` are not compared with `true` or `false`, and pass.	compared_with_variable	equals_true
+14	A file of kind application is judged.	value_used_directly	application_kind
+15	A file of kind test is judged.	value_used_directly	test_kind
+16	A file with no valid kind line is judged too.	value_used_directly	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	equals_true

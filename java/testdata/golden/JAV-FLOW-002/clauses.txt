@@ -1,0 +1,16 @@
+1	A conditional with no conditional operand passes; one whose third operand is a conditional fails, at the first token of the outer conditional.	single_conditional	nested_in_third_operand
+2	A conditional whose second operand is a conditional fails, at the first token of the outer conditional.	single_conditional	nested_in_second_operand
+3	Two conditionals in separate statements are not nested, and pass.	two_conditionals_not_nested	nested_in_third_operand
+4	Two conditionals that are the operands of `+` are not operands of each other, and pass.	conditionals_added	nested_in_third_operand
+5	Once per fault: two nested conditionals are two findings.	single_conditional	two_nested_conditionals
+6	A parenthesised conditional is still an operand: as the second operand it fails, at the outer conditional.	single_conditional	parenthesised_operand
+7	A parenthesised conditional as the condition fails, at the first token of the outer conditional, its `(`.	single_conditional	parenthesised_condition
+8	A chain three deep is two findings: at the outer conditional and at the middle one.	single_conditional	three_deep_chain
+9	A conditional with two conditional operands is one finding, at its first token.	single_conditional	two_nested_operands
+10	A conditional inside a call argument within an operand is not an operand, and passes.	conditional_in_call_argument	parenthesised_operand
+11	A conditional inside a lambda body within an operand is not an operand, and passes.	conditional_in_lambda_body	parenthesised_operand
+12	A conditional inside an array index within an operand is not an operand, and passes.	conditional_in_index	parenthesised_operand
+13	A file of kind application is judged.	single_conditional	application_kind
+14	A file of kind test is judged.	single_conditional	test_kind
+15	A file with no valid kind line is judged too.	single_conditional	no_kind_line
+16	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	nested_in_third_operand

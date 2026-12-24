@@ -1,0 +1,17 @@
+1	An `if` whose body is a block passes; an `if` whose body is not fails, at the first token of the body.	braced_bodies	if_without_braces
+2	A body on the same line as its `if` fails too, at its first token.	braced_bodies	if_body_same_line
+3	An `else` whose body is a block passes; one whose body is not fails, at the first token of the body.	braced_bodies	else_without_braces
+4	A plain `for` whose body is not a block fails.	braced_bodies	for_without_braces
+5	An enhanced `for` whose body is not a block fails.	braced_bodies	enhanced_for_without_braces
+6	A `while` whose body is not a block fails.	braced_bodies	while_without_braces
+7	A `do` whose body is not a block fails, at the first token of the body.	braced_bodies	do_without_braces
+8	An `else if` is allowed: an `else` whose body is an `if` passes; an `else` whose body is another statement fails.	else_if_chain	else_without_braces
+9	The body of the `if` of an `else if` is judged: without braces it fails.	else_if_chain	else_if_body_without_braces
+10	An empty statement `;` is not a block in braces: it fails, at the `;`.	braced_bodies	empty_statement_body
+11	Once per fault: an `if` and its `else` without braces are two findings.	braced_bodies	if_and_else_without_braces
+12	An `if` that is the unbraced body of another `if` is a finding, and its own unbraced body is another.	braced_bodies	nested_if_without_braces
+13	A lambda body and an arrow `case` body are not the body of an `if`, `else`, `for`, `while` or `do`, and are not judged.	lambda_and_switch_bodies	if_without_braces
+14	A file of kind application is judged.	braced_bodies	application_kind
+15	A file of kind test is judged.	braced_bodies	test_kind
+16	A file with no valid kind line is judged too.	braced_bodies	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	if_without_braces
