@@ -1,0 +1,22 @@
+1	An enhanced `for` passes; `for (int index = 0; index < values.length; index++)` whose body only reads `values[index]` fails, at the `for` keyword.	enhanced_for	array_loop
+2	The list form, `index < values.size()` with `values.get(index)`, fails too.	enhanced_for	list_loop
+3	The loop starts at 0: a loop that starts at 1 is not judged.	start_not_zero	array_loop
+4	The condition is `<`, at the limit: `<=` is not the form.	less_or_equal_bound	array_loop
+5	The bound is `a.length` itself: `a.length - 1` is not the form.	bound_not_length	array_loop
+6	The step is `i++`: a step of 2 is not the form.	step_not_one	array_loop
+7	A loop that counts down is not the form.	counts_down	array_loop
+8	The index is used only to read the element: a body that also adds the index to a sum is not judged.	index_used_otherwise	array_loop
+9	A read of another element, `values[index + 1]`, uses the index otherwise, and is not judged.	neighbour_element	array_loop
+10	The body reads at least one element: a loop whose body never uses the index is not judged.	index_not_used	array_loop
+11	The index only reads: a write, `values[index] = 0`, is not judged.	array_written	array_loop
+12	The index only reads: `values.set(index, 0)` is not judged.	list_set	list_loop
+13	The array is used only so: a body that also reads `values.length` is not judged.	array_used_otherwise	array_loop
+14	The list is used only so: a body that also calls `values.size()` is not judged.	list_used_otherwise	list_loop
+15	The element is read once or more: a body that reads `values[index]` twice is judged.	enhanced_for	element_read_twice
+16	The body reads the array of the condition: a read of another array with the index is not judged.	reads_other_array	array_loop
+17	The body reads the list of the condition: a read of another list with the index is not judged.	reads_other_list	list_loop
+18	Once for each loop: two such loops are two findings, each at its own `for`.	enhanced_for	two_loops
+19	A file of kind application is judged.	enhanced_for	application_kind
+20	A file of kind test is judged.	enhanced_for	test_kind
+21	A file with no valid kind line is judged too.	enhanced_for	no_kind_line
+22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	array_loop
