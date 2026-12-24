@@ -374,3 +374,4 @@ None yet.
 
 - API-002 judges an array of the type, a type-variable bound and a pattern variable (as sampled).
 - API-A (API-001 to 006) frozen 24 Dec after Q177, Q179: 715f43145df51acca8a658b0d6c40db131890f968117e5aa6f3460842120a66b
+- Remaining-work plan recorded in docs/flavour-builds/java-remaining-work.md (24 Dec).
