@@ -239,3 +239,10 @@ None yet.
 - TYPE-002 text says it also judges a raw type in a throws clause, a catch parameter and an explicit generic-method type argument; samples added; TYPE-A re-frozen again (approved). The code already does this.
 - NAME-B re-frozen 24 Dec after Q143 (approved): 44b5fe6b01952ecde5535e6272ca33fdaf0cf2f97a47325a2f3ccfac192ef0ab
 - TYPE-A re-frozen 24 Dec after Q144 (approved): e279620263c1ae49958649914f837c52257daa213c345fafa1038468252b88ca
+
+## Q145 to Q147 (Jon, 24 Dec: "agree to recommendation" x3)
+
+- **Q145 positions:** FLOW-002 at the outer conditional's first token; FLOW-003 at the `if` keyword; FLOW-004 at the first token of the comparison; FLOW-006 at the `return` keyword.
+- **Q146:** FLOW-002 parenthesised conditional is an operand, one finding per conditional with a conditional operand; FLOW-003 braceless form also fails; FLOW-004 judges `Boolean` operands compared with the literal, not `Boolean.TRUE`; FLOW-005 `"a" == "b"` is two findings, parentheses transparent, concatenation passes; FLOW-006 only the last statement of the body itself.
+- **Q147:** FLOW-007 a final `else` is not counted; either operand order counts; every comparing branch must match, one other branch clears the chain.
+- Clause author to add the samples these readings need, then check, commit and freeze FLOW-A.
