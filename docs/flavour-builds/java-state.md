@@ -355,3 +355,7 @@ None yet.
 ## Q175 (Jon, 24 Dec: "agree to recommendation")
 
 - OPT-001/002: a collection or Optional return type counts only as a JDK name (imported from java.util or fully qualified); a `List` from another package is judged by OPT-002. A `return null;` in an anonymous or local class belongs to that class's own method; a lambda's `return` is not counted. The simple or qualified annotation `@Nullable` or `@Override` on the method's modifiers exempts; a type-use annotation inside the type does not. Only the literal `return null;` is judged. OPT-002 judges arrays and `Map.Entry` as reference types. OPT-003: only `x != null ? x : d` and `x == null ? d : x` as written, at the first token of the conditional. OPT-004: one finding per chain at the first `!= null` test of the run; "built from" is the path only. OPT-005: only a variable declared `Map`; `this.field` counts as the same variable; a `null` on the left is reported at its first token. Positions OPT-003 to 005 are the standard's default (rows to add).
+
+## Q176 (Jon, 24 Dec: "agree to recommendation")
+
+- ERR-007: only the try block of an inner `try` that has a `catch` is protected; a throw in that inner try's catch clause or finally is judged like any other. OPT author's extra readings (consistent with Q175): a run of `!= null` tests cut by another operand is still a chain; `LinkedHashMap` not judged.
