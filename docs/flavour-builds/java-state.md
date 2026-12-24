@@ -392,3 +392,7 @@ None yet.
 ## Q181 (Jon, 24 Dec: "yes")
 
 - ERR-002 exempts a varargs `public static void main(String... args)` as well as `String[]` and `String args[]`. ERR-A gets a sample for it and samples for the verifier's ~25 survivors, then is re-frozen (approved by the pattern of Q143 and Q150; confirm if wanted).
+
+## Q182 (Jon, 24 Dec: "Judge the bound.")
+
+- API-001 judges a legacy type used as a type-variable bound (`<T extends Vector<String>>`), as API-002 does (Q179). Code change in api.py plus a sample; API-A gets samples for the verifier's ~30 survivors and is re-frozen.
