@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-FLOW-001 to JAV-FLOW-007: braces on every branch and loop body, no nested conditional expression, no redundant `if` that returns a boolean, no comparison of a boolean with `true` or `false`, no `==` on a string literal, no trailing `return;`, and no chain of four or more equality branches that a `switch` replaces.
+
 - Standard text amended (24 December 2026, Q145 and Q152), before any release: the position and count tables gain rows for FLOW-002, FLOW-003, FLOW-004, FLOW-006, IDIOM-002 to IDIOM-006 and IDIOM-010. No rule text changed.
 
 - JAV-NAME-007 to JAV-NAME-011: type variables in the class style, every identifier token in ASCII with a few exceptions, every declared name, the first top-level type, and no empty first word.
