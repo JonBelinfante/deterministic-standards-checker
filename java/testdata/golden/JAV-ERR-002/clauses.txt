@@ -34,3 +34,10 @@
 34	A `catch` in a lambda inside `main` is not in the body of `main` itself and is not exempt.	main_in_application	catch_in_lambda_in_main
 35	A `throw` in an inner `catch` is contained in the body of the outer clause, which is exempt, and exempts the inner clause itself.	inner_throw_exempts_outer	catches_exception
 36	An inner `catch` is judged on its own body: the `throw` of the outer clause, outside it, does not exempt it.	inner_throw_exempts_outer	inner_judged_on_own_body
+37	`public static void main(String... args)`, with varargs, is the exempt `main` as well.	varargs_main	main_in_library
+38	A method of an application that is not named `main`, `public static void run(String[] a)`, is not exempt.	main_in_application	run_not_main
+39	A method `void main(String[] args)` with no modifiers is not the exempt `main`.	main_in_application	main_without_modifiers
+40	`public static void main(int[] args)` has the wrong parameter type and is not exempt.	main_in_application	main_int_array
+41	A swallowing `catch` in a constructor of an application fails.	main_in_application	catch_in_constructor
+42	A swallowing `catch` in a static initialiser of an application fails.	main_in_application	catch_in_static_initialiser
+43	A two-part name whose first part resolves to `java.lang`, `String.Exception`, is not `java.lang.Exception`: not judged.	qualified_first_part	qualified_exception

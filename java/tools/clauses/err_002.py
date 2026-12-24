@@ -373,4 +373,72 @@ CLAUSES = [
         "inner_throw_exempts_outer",
         "inner_judged_on_own_body",
     ),
+    (
+        ERR_002,
+        0,
+        (
+            "`public static void main(String... args)`, with varargs, "
+            "is the exempt `main` as well."
+        ),
+        "varargs_main",
+        "main_in_library",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "A method of an application that is not named `main`, "
+            "`public static void run(String[] a)`, is not exempt."
+        ),
+        "main_in_application",
+        "run_not_main",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "A method `void main(String[] args)` with no modifiers is "
+            "not the exempt `main`."
+        ),
+        "main_in_application",
+        "main_without_modifiers",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "`public static void main(int[] args)` has the wrong "
+            "parameter type and is not exempt."
+        ),
+        "main_in_application",
+        "main_int_array",
+    ),
+    (
+        ERR_002,
+        0,
+        "A swallowing `catch` in a constructor of an application fails.",
+        "main_in_application",
+        "catch_in_constructor",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "A swallowing `catch` in a static initialiser of an "
+            "application fails."
+        ),
+        "main_in_application",
+        "catch_in_static_initialiser",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "A two-part name whose first part resolves to `java.lang`, "
+            "`String.Exception`, is not `java.lang.Exception`: not "
+            "judged."
+        ),
+        "qualified_first_part",
+        "qualified_exception",
+    ),
 ]

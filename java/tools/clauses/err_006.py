@@ -390,4 +390,107 @@ CLAUSES = [
         "closed_without_finally",
         "same_name_one_closed",
     ),
+    (
+        ERR_006,
+        0,
+        (
+            "A local of a method of an anonymous class is judged on "
+            "its own: one finding, at the inner declaration only."
+        ),
+        "closed_without_finally",
+        "anonymous_class_local",
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "A local declared with no initialiser and assigned `new` "
+            "later is judged, at its declaration."
+        ),
+        TRY_WITH,
+        "declarator_without_initialiser",
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "A `finally` that only flushes the variable does not "
+            "close it: not judged."
+        ),
+        "finally_flush_only",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "`close(x)` with an argument is not a `close()` call: not "
+            "judged."
+        ),
+        "close_with_argument",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "A close through another receiver, `current().close()`, is "
+            "not a close of the variable: not judged."
+        ),
+        "close_through_method_call",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "`this.in.close()` closes the field, not the local of the "
+            "same name: not judged."
+        ),
+        "close_through_this_field",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "A two-part name that starts with an imported type, `new "
+            "File.FileReader(...)`, is not the JDK name `FileReader`: "
+            "not judged."
+        ),
+        "file_dot_name",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "A local of an inner block is out of scope in the "
+            "`finally`: the `r` closed there is the field, not the "
+            "local."
+        ),
+        "field_shadowed_in_block",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "A local declared in a switch group is out of scope after "
+            "the `switch`: the `r` closed after it is the field."
+        ),
+        "switch_group_local",
+        READER,
+    ),
+    (
+        ERR_006,
+        0,
+        (
+            "An assignment whose value is not a closeable `new` "
+            "(`reader = null;`, `count = 5;`) does not make the "
+            "variable a finding."
+        ),
+        "assignment_not_new",
+        READER,
+    ),
 ]

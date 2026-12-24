@@ -25,3 +25,4 @@
 25	The variable of an outer `catch` is not the caught exception of the clause the `throw` is in: judged.	nearest_variable_passed	outer_variable_passed
 26	A `throw` in a lambda inside the `catch` body is not judged.	throw_in_lambda_in_catch	message_only
 27	A `throw` in a method of an anonymous class inside the `catch` body is not judged.	throw_in_anonymous_class_in_catch	message_only
+28	A two-part name whose first part resolves to `java.lang`, `new String.RuntimeException(...)`, is not `java.lang.RuntimeException`: not judged.	qualified_first_part	qualified_name

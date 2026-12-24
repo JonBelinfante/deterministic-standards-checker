@@ -16,3 +16,6 @@
 16	A file of kind test is judged.	print_with_argument	test_kind
 17	A file with no valid kind line is judged too.	print_with_argument	no_kind_line
 18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	print_stack_trace
+19	A call that is the argument of another call, `consume(e.printStackTrace())`, is reported at its own receiver, `e`, not at `consume`.	print_with_argument	argument_of_call
+20	A receiver in parentheses, `consume((e).printStackTrace())`, is reported at the opening parenthesis.	print_with_argument	parenthesised_argument
+21	A receiver in two pairs of parentheses, `((e)).printStackTrace()`, is reported at the first parenthesis.	print_with_argument	double_parentheses

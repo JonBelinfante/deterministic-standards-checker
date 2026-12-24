@@ -274,4 +274,15 @@ CLAUSES = [
         "throw_in_anonymous_class_in_catch",
         MESSAGE_ONLY,
     ),
+    (
+        ERR_005,
+        0,
+        (
+            "A two-part name whose first part resolves to `java.lang`, "
+            "`new String.RuntimeException(...)`, is not "
+            "`java.lang.RuntimeException`: not judged."
+        ),
+        "qualified_first_part",
+        "qualified_name",
+    ),
 ]

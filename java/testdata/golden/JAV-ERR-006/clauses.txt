@@ -39,3 +39,13 @@
 39	A parameter that is assigned `new` and closed in a `finally` is not a local variable: not judged.	parameter_assigned_new	file_reader_closed
 40	The same name declared in two scopes is two variables: each one closed in a `finally` is a finding of its own.	try_with_resources	same_name_two_scopes
 41	The same name declared in two scopes is judged by variable: only the one closed in a `finally` is a finding.	closed_without_finally	same_name_one_closed
+42	A local of a method of an anonymous class is judged on its own: one finding, at the inner declaration only.	closed_without_finally	anonymous_class_local
+43	A local declared with no initialiser and assigned `new` later is judged, at its declaration.	try_with_resources	declarator_without_initialiser
+44	A `finally` that only flushes the variable does not close it: not judged.	finally_flush_only	file_reader_closed
+45	`close(x)` with an argument is not a `close()` call: not judged.	close_with_argument	file_reader_closed
+46	A close through another receiver, `current().close()`, is not a close of the variable: not judged.	close_through_method_call	file_reader_closed
+47	`this.in.close()` closes the field, not the local of the same name: not judged.	close_through_this_field	file_reader_closed
+48	A two-part name that starts with an imported type, `new File.FileReader(...)`, is not the JDK name `FileReader`: not judged.	file_dot_name	file_reader_closed
+49	A local of an inner block is out of scope in the `finally`: the `r` closed there is the field, not the local.	field_shadowed_in_block	file_reader_closed
+50	A local declared in a switch group is out of scope after the `switch`: the `r` closed after it is the field.	switch_group_local	file_reader_closed
+51	An assignment whose value is not a closeable `new` (`reader = null;`, `count = 5;`) does not make the variable a finding.	assignment_not_new	file_reader_closed

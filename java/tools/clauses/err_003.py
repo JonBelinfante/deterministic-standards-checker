@@ -184,4 +184,35 @@ CLAUSES = [
         NOT_PARSED,
         PRINT,
     ),
+    (
+        ERR_003,
+        0,
+        (
+            "A call that is the argument of another call, "
+            "`consume(e.printStackTrace())`, is reported at its own "
+            "receiver, `e`, not at `consume`."
+        ),
+        WITH_ARGUMENT,
+        "argument_of_call",
+    ),
+    (
+        ERR_003,
+        0,
+        (
+            "A receiver in parentheses, `consume((e).printStackTrace())`, "
+            "is reported at the opening parenthesis."
+        ),
+        WITH_ARGUMENT,
+        "parenthesised_argument",
+    ),
+    (
+        ERR_003,
+        0,
+        (
+            "A receiver in two pairs of parentheses, `((e))."
+            "printStackTrace()`, is reported at the first parenthesis."
+        ),
+        WITH_ARGUMENT,
+        "double_parentheses",
+    ),
 ]

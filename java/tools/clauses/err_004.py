@@ -238,4 +238,15 @@ CLAUSES = [
         SPECIFIC,
         "enum_constant_body_method",
     ),
+    (
+        ERR_004,
+        0,
+        (
+            "A two-part name whose first part resolves to `java.lang`, "
+            "`String.Exception`, is not `java.lang.Exception`: not "
+            "judged."
+        ),
+        "qualified_first_part",
+        "qualified_name",
+    ),
 ]

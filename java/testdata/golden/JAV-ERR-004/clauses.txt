@@ -22,3 +22,4 @@
 22	`throws Exception, Throwable` in one declaration is one finding for the method, at its name token.	specific_throws	throws_both_names
 23	A method of an anonymous class is judged.	specific_throws	anonymous_class_method
 24	A method of an enum constant body is judged.	specific_throws	enum_constant_body_method
+25	A two-part name whose first part resolves to `java.lang`, `String.Exception`, is not `java.lang.Exception`: not judged.	qualified_first_part	qualified_name
