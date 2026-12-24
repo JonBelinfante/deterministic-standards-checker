@@ -289,14 +289,22 @@ class StatementGrammar(PatternGrammar):
         header = self.nested(self._for_header)
         return header(first, self._body())  # type: ignore[no-any-return]
 
+    def _each_colon(self) -> bool:
+        """Say whether the name next is followed by brackets and a colon."""
+        ahead = 1
+        while self.at("[", ahead) and self.at("]", ahead + 1):
+            ahead += 2
+        return self.at(":", ahead)
+
     def _for_header(self) -> Callable[[int, Node], Node]:
         """Read `(` to `)`; give the function that adds the first token and body."""
         self.expect("(")
         start = self.pos
         modifiers = self._modifiers()
         found = self._variable_type(modifiers)
-        if found is not None and self.at_name() and self.at(":", 1):
+        if found is not None and self.at_name() and self._each_colon():
             name = self.advance()
+            self.parse_dimensions()
             self.advance()
             iterable = self.parse_expression()
             self.expect(")")

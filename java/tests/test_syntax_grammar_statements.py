@@ -335,10 +335,16 @@ class Loops(unittest.TestCase):
         self.assertEqual(len(found.modifiers.annotations), 1)
         self.assertIsInstance(read("for (int[] a : as) ;"), tree.ForEachStatement)
 
+    def test_for_each_with_brackets_after_the_name(self):
+        found = read("for (int x[][] : a) ;")
+        self.assertIsInstance(found, tree.ForEachStatement)
+        self.assertEqual(found.name, 3)
+        self.assertIsInstance(read("for (int x[] : a) ;"), tree.ForEachStatement)
+
     def test_for_refused(self):
         for text in ("for ;;) ;", "for (;;;) ;", "for (;) ;", "for (int i : ) ;", "for (int i : a)",
                      "for (a : b) ;", "for (i; ; ) ;", "for (;; i) ;", "for (int i = 0;;", "for (;;)",
-                     "for (int x[] : a) ;", "for (int i = 0 : a) ;", "for (static int i;;) ;",
+                     "for (int x[ : a) ;", "for (int i = 0 : a) ;", "for (static int i;;) ;",
                      "for (int i;; i < 1) ;"):
             with self.subTest(text=text):
                 refused(self, text)

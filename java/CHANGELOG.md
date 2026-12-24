@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added TYPE-001 to TYPE-004 (no concrete JDK collection in a signature, no raw generic type, a diamond instead of repeated type arguments, array brackets on the type), in `rules/typeuse.py`. The parser now accepts brackets after a for-each variable name (Q138).
+
 - Added IMP-001 to IMP-005 (no wildcard imports, no unused imports, no redundant or repeated imports, other imports first then static imports each sorted, no `sun`, `com.sun` or `jdk.internal` imports), in `rules/imports.py`.
 
 - Standard text amended (23 December 2026, Q139 to Q141), before any release: IMP-002 to IMP-004 (wildcards, repeated and own-package imports, order and comment lines), TYPE-002 and TYPE-003 (patterns and method references; resources), NAME-007 to NAME-011 (class-style type variables, every identifier token, every declared name, first top-level type, empty first word). The NAME-008 exception for C1 control characters was confirmed (Q142).
