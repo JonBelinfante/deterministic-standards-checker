@@ -400,3 +400,7 @@ None yet.
 - API-A re-frozen 24 Dec after Q182 (survivor samples added): 11d59bbe71c9f4c7406ecaf28a73655baf6b6eee066a950a538e52ca1f4926e2
 - R-17 ERR-001 to 007 merged 24 Dec; gate green. Verifier round 1 passed; survivors sampled (Q181). Implementer reading accepted: Scanner is java.util, Socket and ServerSocket are java.net (JDK-name definition). Three modules: errors.py, errors_flow.py, errors_resources.py.
 - R-20 API-001 to 006 merged 24 Dec; gate green. Verifier round 1 failed on the type bound (Q182) and ~30 survivors; fixed and sampled, no second round.
+
+## Q183 (Jon, 24 Dec: "yes")
+
+- OPT-005: a name counts as a Map if any declaration of it in the file has the type `Map` (file-wide, no scoping). OPT-004: `null != a` and a bracketed operand are not tests; only `a != null` with `null` on the right counts. OPT-003: `x` may be a chain of field accesses from a name or `this`.
