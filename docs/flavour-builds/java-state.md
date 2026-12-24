@@ -329,3 +329,8 @@ None yet.
 - CLS-A (CLS-001, 002, 004, 005, 006) frozen 24 Dec after Q166 to Q168: 009e096fdb9bc9d8615ad4d12216e9140d83981821731ee8146ea7f40053216c
 - Q169 (Jon, 24 Dec: agree): LAMBDA-001 intervening_class_param corrected to 11:24. LAMBDA-A re-frozen: 142399773c617c2243156f5fb23989cab834b3db37e63839293720aa4a7f6428
 - Q170 (Jon, 24 Dec: "agree to recommendation"): LAMBDA-002 judges a qualified receiver only when every name before the method starts with a capital (`Outer.Inner.make(x)` yes, `System.out.println(x)` no). Supersedes Q165 item 4's "first name". CLS-A implementer (R-16) done; unsampled choices: CLS-005 judges enum constant bodies; CLS-006 judges anonymous classes and enum constant bodies, ignores private/static supertype methods, varargs as an array dimension, ignores type arguments.
+
+## Q171 (Jon, 24 Dec: "agree - yes")
+
+- CLS-A gets samples for the verifier's ~25 missing-sample survivors (CLS-004, 005, 006) and is re-frozen (approved). Implementer removes the two unreachable `_type_key` lines.
+- LAMBDA-A verifier round 2 failed: code defect (anonymous creation as argument of an anonymous creation loses enclosing names) goes back to the implementer; reading Q172 (`new Type(...)` first-name-capital) open; ~14 survivors to sample after Q172.
