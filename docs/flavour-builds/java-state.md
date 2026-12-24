@@ -229,3 +229,7 @@ None yet.
 - IMP-A (IMP-001 to 005) frozen 23 Dec after Q139: a3fe566b3327d6914d4de8d6d47f5512395fcca8fa700eb643334888b776e20f
 - **Q142:** NAME-008 keeps the C1 exception (a C1 control character outside a comment or literal fails STRUCT-001 only).
 - NAME-B (NAME-007 to 011) frozen 23 Dec after Q141/Q142: 77e59d71697c3b8315eb83f72f074f2c98301e5770e5c7c0deae3fb2763b55dc
+
+## Q143 (Jon, 23 Dec: "yes agreed")
+
+- NAME-B gets more samples (two-character type variable such as AB, try-with-resources name, one-letter label, test file with no top-level type, equals with a primitive, method in an anonymous class, Unicode escape in an identifier, NAME-009 method/type/enum constant names) and is re-frozen (approved). NAME-011 also exempts java.lang.Object and @java.lang.Override (accepted; text to say so). TYPE-002 also judging throws, catch and explicit generic-method type arguments: accepted, text and samples to follow; a TYPE-A re-freeze for that is to be asked separately.
