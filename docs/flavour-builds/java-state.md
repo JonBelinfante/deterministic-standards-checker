@@ -305,3 +305,5 @@ None yet.
 - **Q163:** IDIOM-006 a guarded label does not count as naming its type; guarded_label becomes a pass sample; null_label_beside_patterns and class_without_modifier stay fails.
 - IDIOM-A re-frozen 24 Dec after Q161 and Q163 (approved): a41a8433889d3a0a2cbc7c1b4896e84fb5f947a9c7110197d387766f59c0f290
 - IDIOM-A freeze above replaced the same day (stale fail/guarded_label removed): 6cce6198e72d45124f7cc9d7e4785ba5a91074f82fd25550042629ee3177fa79
+- IDIOM-B re-frozen 24 Dec after Q160 (approved): 93f1a6e5968b76aecb9eb1253eea4195787001a06d1b2d214152e7d0d121c960
+- Q164 (Jon, 24 Dec: "agree for q164"): LAMBDA-001 only an unqualified call or a call on `this` is a call to its own method; any `this` token in the body counts; a same-file interface counts only its own abstract methods; only in-scope parameters and earlier locals of the enclosing method clash.
