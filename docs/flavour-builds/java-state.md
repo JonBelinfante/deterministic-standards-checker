@@ -404,3 +404,8 @@ None yet.
 ## Q183 (Jon, 24 Dec: "yes")
 
 - OPT-005: a name counts as a Map if any declaration of it in the file has the type `Map` (file-wide, no scoping). OPT-004: `null != a` and a bracketed operand are not tests; only `a != null` with `null` on the right counts. OPT-003: `x` may be a chain of field accesses from a name or `this`.
+
+## Q184 (Jon, 24 Dec: "Yes on Q184")
+
+- OPT-A re-frozen after Q183 and the verifier's survivors: d69d1db9fa2aa1d52ea52f9b3b151d0ce1ef84cdeed28574c33a25c18040e607
+- IMM-A re-frozen after the verifier's survivors: e5e0a5851b90a32307785a25f45d186f35aaadebfc04f88e0199c3d106733d1f
