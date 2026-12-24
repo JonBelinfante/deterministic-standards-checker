@@ -369,3 +369,7 @@ None yet.
 ## Q178 (Jon, 24 Dec: "yes on recommendations")
 
 - IMM-001: `--` counts like `++`; matched by name across the whole file; a lambda in a constructor counts as in the constructor; a field assigned twice in a constructor, or initialised and assigned in a constructor, is flagged as the text says. IMM-002/003: implicit modifiers count (interface fields are final). IMM-004: only the initialiser expression itself; an interface field counts as static final. IMM-005: static fields count, a record component does not; only a bare `field` or `this.field` returned by the method itself is direct; a lambda `return` is not counted; only initialiser and constructors judged; AMENDMENT: `Map.ofEntries` added to the exempt list (rule text change, changelog entry, standard-drafter). IMM-006: array or varargs judged by element type; lambda and enhanced-for variables not judged; one finding per declarator.
+
+## Q179 (Jon, 24 Dec: "Agree on Q179")
+
+- API-002 judges an array of the type, a type-variable bound and a pattern variable (as sampled).
