@@ -334,3 +334,4 @@ None yet.
 
 - CLS-A gets samples for the verifier's ~25 missing-sample survivors (CLS-004, 005, 006) and is re-frozen (approved). Implementer removes the two unreachable `_type_key` lines.
 - LAMBDA-A verifier round 2 failed: code defect (anonymous creation as argument of an anonymous creation loses enclosing names) goes back to the implementer; reading Q172 (`new Type(...)` first-name-capital) open; ~14 survivors to sample after Q172.
+- CLS-A re-frozen 24 Dec after Q171 (approved): e0b182dccbc00d05ee4bed65da2a21139f1bb5531b03af30d3ff5981b004a40f. Author's readings (consistent with Q166): indirect superclasses count; varargs and a single array of the same element type are the same parameter type (as built).
