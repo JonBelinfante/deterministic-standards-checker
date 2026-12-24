@@ -12,7 +12,10 @@ the value, and the finding is at the `-`; `2.0` and `0.0` have the
 values 2 and 0; an argument of an enum constant, an array subscript
 and a `case` label are allowed only when the literal is the whole of
 it; and the default value of an element of an annotation type is not
-in an annotation, so it is judged.
+in an annotation, so it is judged. A negative literal is allowed in
+the same places as any other (Jon, Q154). A method body inside an
+initialiser, such as a method of an anonymous class, is judged as a
+method, not as part of the initialiser.
 """
 
 __all__ = ["CLAUSES"]
@@ -88,6 +91,67 @@ CLAUSES = [
         ),
         ALLOWED,
         "binary_minus_not_sign",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A negative fraction in a method fails, at the `-`: "
+            "`use(-1.5)`."
+        ),
+        "allowed_floats",
+        "negative_fraction_judged",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A negative literal in the initialiser of a `static final` "
+            "field passes: `LOWEST = -40`."
+        ),
+        "negative_static_final",
+        "negative_seven_judged",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A negative literal that is the whole subscript passes: "
+            "`values[-5]`."
+        ),
+        "negative_subscript",
+        "subscript_expression_judged",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A negative literal that is the whole `case` label passes: "
+            "`case -5:`."
+        ),
+        "negative_case_label",
+        "case_label_expression_judged",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A negative literal as a direct operand of `&` passes: "
+            "`value & -5`; as an operand of `*` it fails."
+        ),
+        "negative_bit_operand",
+        "negative_two_judged",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A method of an anonymous class inside the initialiser of a "
+            "`static final` field is judged as a method: the 7 in "
+            "`use(7)` fails."
+        ),
+        "static_final_field",
+        "anonymous_class_in_constant",
     ),
     (
         NUM_001,
@@ -231,6 +295,17 @@ CLAUSES = [
         ),
         "interface_field",
         "interface_method_judged",
+    ),
+    (
+        NUM_001,
+        0,
+        (
+            "A field of an interface declared `static` passes; a "
+            "`static` field of a class nested in an interface is not a "
+            "field of the interface, and fails when it is not `final`."
+        ),
+        "interface_static_field",
+        "interface_nested_class_field",
     ),
     (
         NUM_001,
