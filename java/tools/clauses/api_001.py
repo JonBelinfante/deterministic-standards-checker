@@ -16,12 +16,15 @@ by name, a wildcard import and an import of another package's type are not
 JDK names. The import line is not one of the listed uses. A method
 annotated `@Override` is exempt in its signature only: a legacy type in
 its body is a finding. An array is judged by its element type, and the
-type of a pattern variable is a declared type. A cast, `instanceof` with
+type of a pattern variable is a declared type, and so is a type variable
+bound (`<T extends Vector<String>>`, Jon's reading Q182). A method with no
+modifier and no annotation is judged like any other. A two-part name such
+as `Stack.Vector` is not the type `Vector`. A cast, `instanceof` with
 no pattern variable, a class literal, a static member access and a
 constructor reference such as `Vector::new` are not judged (Jon's reading
 Q177). The rule is judged in files of every kind.
 
-Open points, not sampled: a type variable bound.
+Open points, not sampled: none.
 """
 
 __all__ = ["CLAUSES"]
@@ -236,6 +239,36 @@ CLAUSES = [
         ),
         MODERN,
         "pattern_variable",
+    ),
+    (
+        API_001,
+        0,
+        (
+            "A type variable bound, `<T extends Vector<String>>`, "
+            "fails, at `Vector`."
+        ),
+        MODERN,
+        "type_bound",
+    ),
+    (
+        API_001,
+        0,
+        (
+            "A method with no modifier and no annotation, "
+            "`Vector make()`, is judged: its return type fails."
+        ),
+        MODERN,
+        "no_modifier_method",
+    ),
+    (
+        API_001,
+        0,
+        (
+            "A two-part name, `Stack.Vector`, with `import "
+            "java.util.Stack;` is not the type `Vector`: not judged."
+        ),
+        "two_part_name",
+        FIELD_VECTOR,
     ),
     (
         API_001,

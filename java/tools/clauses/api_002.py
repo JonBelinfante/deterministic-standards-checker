@@ -15,6 +15,14 @@ position or not: `Calendar.getInstance()`, `Date.class`, `Date::new`, an
 array of the type, a type variable bound and a pattern variable are
 findings, at the first token of the name.
 
+A two-part type name, `Calendar.Date`, is a nested type and is not the
+type `Calendar` or `Date`: not judged. A call is judged by the root of its
+chain. The root must be a name of one of the types, so `new Foo().run()`
+and `"s".length()` are not judged, nor is a root that names another type
+(`java.util.List.of()`, `java.sql.Date.valueOf(s)`) or that has a call in
+its name (`java.util().Date.from(x)`). `java.util.Date.from(x)` and
+`java.util.Calendar.getInstance()` are findings, at `java`.
+
 Open points, not sampled: none.
 """
 
@@ -230,6 +238,105 @@ CLAUSES = [
         ),
         JAVA_TIME,
         "pattern_variable",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A static call on the fully qualified name, "
+            "`java.util.Date.from(x)`, fails, at `java`."
+        ),
+        JAVA_TIME,
+        "qualified_from_call",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "`java.util.Calendar.getInstance()` fails, at `java`."
+        ),
+        JAVA_TIME,
+        "qualified_get_instance",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A two-part type name, `Calendar.Date`, with `import "
+            "java.util.Calendar;` is not judged."
+        ),
+        "calendar_nested_date",
+        FIELD_DATE,
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A call chain whose root is not a name, `new Foo().run()` "
+            "and `\"s\".length()`, is not judged."
+        ),
+        "non_name_chain",
+        FIELD_DATE,
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A root that is a call, `java.util().Date.from(x)`, is not "
+            "a qualified name `java.util`: not judged."
+        ),
+        "call_on_call_name",
+        "qualified_from_call",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "`java.util.List.of()` is a call on another type of "
+            "`java.util`: not judged."
+        ),
+        "qualified_list_call",
+        "qualified_from_call",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "`java.sql.Date.valueOf(s)` is a call on another type "
+            "named `Date`: not judged."
+        ),
+        "qualified_sql_date_call",
+        "qualified_from_call",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "With `import java.util.List;`, `List.of(1)` is not "
+            "judged."
+        ),
+        "list_static_call",
+        "get_instance",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A `Date` that the file declares, with `Date.valueOf(s)`, "
+            "is not judged."
+        ),
+        "declared_date_call",
+        "get_instance",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A `Date` imported from `java.sql`, with `Date.valueOf(s)`, "
+            "is not judged."
+        ),
+        "sql_date_call",
+        "get_instance",
     ),
     (
         API_002,

@@ -17,9 +17,15 @@
 17	A `Runtime` that the file declares is not the JDK type: `Runtime.getRuntime().exit(1)` and `.halt(2)` are not judged.	declared_runtime	runtime_exit_other_method
 18	`java.lang.System.exit(1)` written in full is judged, at the first part, `java`.	main_in_application	qualified_system
 19	`java.lang.Runtime.getRuntime().halt(1)` written in full is judged, at `java`.	main_in_application	qualified_runtime
-20	Once for each fault: a `System.exit` call and a `Runtime.getRuntime().halt` call are two findings.	main_in_application	two_findings
-21	Calls that only look like them are not judged: `System.out.println`, `availableProcessors()`, `addShutdownHook`, `exit` or `halt` on another receiver, and a method `exit` of the class itself.	lookalikes	system_exit_other_method
-22	`exit` and `halt` on a variable declared `Runtime` are not one of the three forms the text names: not judged.	variable_receiver	system_exit_other_method
-23	A method reference, `System::exit`, is not a call.	method_reference	system_exit_other_method
-24	The text of a call in a comment or in a string literal is not a call.	comment_and_string	system_exit_other_method
-25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	system_exit_other_method
+20	A field initialiser of a local class inside `main` is in that class, not in `main`: the call fails.	main_in_application	local_class_field_initialiser
+21	A field initialiser of an anonymous class inside `main` is in that class: the call fails.	main_in_application	anonymous_field_initialiser
+22	A call in the constructor arguments of an anonymous class inside `main` is written in `main`: it passes.	anonymous_constructor_argument	system_exit_other_method
+23	A call in an annotation argument on a method other than `main` fails, at the call.	main_in_application	annotation_argument
+24	`java.lang().System.exit(1)` has a call in its name and is not `System.exit`: not judged.	call_named_java_lang	system_exit_other_method
+25	`Runtime rt = Runtime.getRuntime();` with no `exit` or `halt` is not judged.	runtime_variable_only	system_exit_other_method
+26	Once for each fault: a `System.exit` call and a `Runtime.getRuntime().halt` call are two findings.	main_in_application	two_findings
+27	Calls that only look like them are not judged: `System.out.println`, `availableProcessors()`, `addShutdownHook`, `exit` or `halt` on another receiver, and a method `exit` of the class itself.	lookalikes	system_exit_other_method
+28	`exit` and `halt` on a variable declared `Runtime` are not one of the three forms the text names: not judged.	variable_receiver	system_exit_other_method
+29	A method reference, `System::exit`, is not a call.	method_reference	system_exit_other_method
+30	The text of a call in a comment or in a string literal is not a call.	comment_and_string	system_exit_other_method
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	system_exit_other_method

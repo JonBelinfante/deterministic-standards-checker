@@ -21,7 +21,16 @@ is judged, at the `this`. The JDK-name definition applies: a `Runtime`
 that the file declares is not the JDK type, and `java.lang.Runtime`
 written in full is judged, at `java`.
 
-Open points, not sampled: a variable declared `java.lang.Runtime`.
+Also (Jon's reading Q182 and the verifier's survivors): a variable
+declared `java.lang.Runtime` counts, and one declared `other.Runtime` does
+not; a variable declared in the header of a `try` with resources counts,
+and a resource that only names an existing variable declares none;
+`java.lang().Runtime.getRuntime().exec(c)` has a call in its name and
+`java.util.Runtime.getRuntime().exec(c)` names another type: neither is
+judged; a field of another type (`this.name.length()`,
+`this.other.run()`) is not judged because a `Runtime` field sits beside it.
+
+Open points, not sampled: none.
 """
 
 __all__ = ["CLAUSES"]
@@ -193,6 +202,87 @@ CLAUSES = [
         ),
         PROCESS_BUILDER,
         "qualified_runtime",
+    ),
+    (
+        API_005,
+        0,
+        (
+            "A variable declared `java.lang.Runtime` counts: `exec` on "
+            "it fails, at the variable."
+        ),
+        PROCESS_BUILDER,
+        "qualified_variable",
+    ),
+    (
+        API_005,
+        0,
+        (
+            "A variable declared in the header of a try with "
+            "resources, `try (Runtime rt = ...)`, counts: `exec` on it "
+            "fails."
+        ),
+        PROCESS_BUILDER,
+        "try_resource",
+    ),
+    (
+        API_005,
+        0,
+        (
+            "A resource that only names an existing variable, "
+            "`try (existing)`, declares none: not judged."
+        ),
+        "try_existing",
+        "try_resource",
+    ),
+    (
+        API_005,
+        0,
+        (
+            "A variable declared `other.Runtime` is not declared "
+            "`Runtime`: not judged."
+        ),
+        "other_package_runtime",
+        CHAINED_EXEC,
+    ),
+    (
+        API_005,
+        0,
+        (
+            "`java.lang().Runtime.getRuntime().exec(c)` has a call in "
+            "its name: not judged."
+        ),
+        "lang_call_name",
+        CHAINED_EXEC,
+    ),
+    (
+        API_005,
+        0,
+        (
+            "`java.util.Runtime.getRuntime().exec(c)` names another "
+            "type: not judged."
+        ),
+        "util_runtime",
+        CHAINED_EXEC,
+    ),
+    (
+        API_005,
+        0,
+        (
+            "A variable of another type declared beside a `Runtime`, "
+            "`int count = 0;`, is not judged."
+        ),
+        "int_beside_runtime",
+        "variable_field",
+    ),
+    (
+        API_005,
+        0,
+        (
+            "`this.name.length()` and `this.other.run()` on fields of "
+            "another type are not judged."
+        ),
+        "this_other_field",
+        "this_field",
     ),
     (
         API_005,

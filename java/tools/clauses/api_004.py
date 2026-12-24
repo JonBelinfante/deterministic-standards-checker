@@ -22,6 +22,16 @@ the JDK-name definition applies, so a `System` or a `Runtime` that the
 file declares is not the JDK type, and `java.lang.System.exit(1)` and
 `java.lang.Runtime.getRuntime().halt(1)` are judged, at `java`.
 
+Also (Jon's reading Q182 and the verifier's survivors): the call is judged
+where it is written. A field initialiser of a local class or an anonymous
+class inside `main` is in that class, not in `main`, so it is a finding. A
+call in the constructor arguments of an anonymous class,
+`new Thread(Runtime.getRuntime().halt(1)) { }`, is written in `main`, so it
+passes. A call in an annotation argument on a method other than `main` is a
+finding. `java.lang().System.exit(1)` has a call in its name and is not
+`System.exit`. `Runtime rt = Runtime.getRuntime();` is no call of `exit` or
+`halt`.
+
 Open points, not sampled: a `main` with a wrong signature or an overload
 of `main` in the top-level type.
 """
@@ -209,6 +219,66 @@ CLAUSES = [
         ),
         MAIN,
         "qualified_runtime",
+    ),
+    (
+        API_004,
+        0,
+        (
+            "A field initialiser of a local class inside `main` is in "
+            "that class, not in `main`: the call fails."
+        ),
+        MAIN,
+        "local_class_field_initialiser",
+    ),
+    (
+        API_004,
+        0,
+        (
+            "A field initialiser of an anonymous class inside `main` "
+            "is in that class: the call fails."
+        ),
+        MAIN,
+        "anonymous_field_initialiser",
+    ),
+    (
+        API_004,
+        0,
+        (
+            "A call in the constructor arguments of an anonymous class "
+            "inside `main` is written in `main`: it passes."
+        ),
+        "anonymous_constructor_argument",
+        OTHER_METHOD,
+    ),
+    (
+        API_004,
+        0,
+        (
+            "A call in an annotation argument on a method other than "
+            "`main` fails, at the call."
+        ),
+        MAIN,
+        "annotation_argument",
+    ),
+    (
+        API_004,
+        0,
+        (
+            "`java.lang().System.exit(1)` has a call in its name and "
+            "is not `System.exit`: not judged."
+        ),
+        "call_named_java_lang",
+        OTHER_METHOD,
+    ),
+    (
+        API_004,
+        0,
+        (
+            "`Runtime rt = Runtime.getRuntime();` with no `exit` or "
+            "`halt` is not judged."
+        ),
+        "runtime_variable_only",
+        OTHER_METHOD,
     ),
     (
         API_004,
